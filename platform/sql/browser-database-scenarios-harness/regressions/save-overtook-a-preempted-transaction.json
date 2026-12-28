@@ -1,0 +1,71 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "save-overtook-a-preempted-transaction",
+  "summary": "A save took effect before the transaction that an urgent change of the same tab had interrupted.",
+  "invariant": "browser-database.a-tab-keeps-its-order",
+  "issue": 4006,
+  "failedAt": "399e8a7cbee08d646c17387573721349be77af2f",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "bb9a6b0bde9da9e8",
+    "scenario": {
+      "target": "browser-database/shared-worker",
+      "fidelity": "in-process",
+      "seed": 2008904148,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "openTab",
+          "args": [2, 33]
+        },
+        {
+          "action": "readThenSave",
+          "args": [
+            2,
+            2,
+            {
+              "how": "one by one",
+              "parts": 2,
+              "pauseMs": 3
+            }
+          ]
+        },
+        {
+          "action": "saveUrgently",
+          "args": [
+            2,
+            0,
+            {
+              "how": "batch",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "save",
+          "args": [2, 2]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

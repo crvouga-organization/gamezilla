@@ -28,6 +28,7 @@ import type {
   ConnectResult,
   DbChangedNotify,
 } from '@platform/sql-client-sqlite-web-shared/rpc';
+import { outcomeOf, passTime, settle } from './fake-browser';
 
 const noop = (): void => undefined;
 
@@ -459,24 +460,17 @@ describe('shared-worker transport orphaned transactions', () => {
     installSharedWorker();
     const clock = createHarnessClock();
     const deferred = Promise.withResolvers<void>();
-    const rolledBack: string[] = [];
+    const rolledBack: unknown[] = [];
+    const lost: unknown[] = [];
     const owner = createPage(({ dbName }) => ({
       ...stubOwnerRuntime(dbName, noop),
-      handleRequest: async (request) => {
-        if (request.op === 'beginTx') {
+      handleRequest: async ({ id, op, payload }) => {
+        if (op === 'beginTx') {
           await deferred.promise;
-          return { id: request.id, ok: true, result: { txId: 'tx_late_1' } };
+          return { id, ok: true, result: { txId: 'tx_late_1' } };
         }
-        if (
-          request.op === 'rollbackTx' &&
-          typeof request.payload === 'object' &&
-          request.payload !== null &&
-          'txId' in request.payload &&
-          typeof request.payload.txId === 'string'
-        ) {
-          rolledBack.push(request.payload.txId);
-        }
-        return { id: request.id, ok: true, result: null };
+        if (op === 'rollbackTx') rolledBack.push(payload);
+        return { id, ok: true, result: null };
       },
     }));
     const proxy = createSharedWorkerTransport({
@@ -485,20 +479,19 @@ describe('shared-worker transport orphaned transactions', () => {
       timers: clock.timers,
       workerUrl: '/db-host-shared-worker.js',
       createOwnerRuntimeFn: ({ dbName }) => stubOwnerRuntime(dbName, noop),
+      onLost: (error) => lost.push(error),
     });
     try {
       expect((await owner.connect()).role).toBe('owner');
       expect((await proxy.connect()).role).toBe('proxy');
-      const timedOut = proxy.request('beginTx', {}).then(
-        () => 'ok',
-        (error: unknown) => error
-      );
-      clock.clock.advance(31_000);
-      expect(await timedOut).toBeInstanceOf(Error);
+      const timedOut = outcomeOf(proxy.request('beginTx', {}));
+      await passTime(clock, 31_000);
+      expect(timedOut.value).toBeInstanceOf(Error);
+      expect(lost).toEqual([]);
 
       deferred.resolve();
-      for (let turn = 0; turn < 30; turn++) await Promise.resolve();
-      expect(rolledBack).toEqual(['tx_late_1']);
+      await settle();
+      expect(rolledBack).toEqual([{ txId: 'tx_late_1' }]);
     } finally {
       proxy.leaveOnUnload();
       owner.leaveOnUnload();

@@ -1,0 +1,4 @@
+{
+  "summary": "In the iOS app an urgent change could interrupt a background transaction whose commit was already on its way. The commit went through, and the transaction then ran again, so its changes were applied twice. A transaction that is committing can no longer be interrupted.",
+  "regressionTest": "platform/device/device-capacitor-client/tests/wall-capacitor-sqlite-write-order.test.ts"
+}

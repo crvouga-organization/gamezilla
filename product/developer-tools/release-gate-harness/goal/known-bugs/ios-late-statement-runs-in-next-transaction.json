@@ -1,0 +1,4 @@
+{
+  "summary": "In the iOS app every transaction shared one client object. A statement that an interrupted transaction sent late ran inside the transaction that came after it and was saved with it. Each transaction now has its own client, which refuses statements once the transaction is over.",
+  "regressionTest": "platform/device/device-capacitor-client/tests/wall-capacitor-sqlite-write-order.test.ts"
+}

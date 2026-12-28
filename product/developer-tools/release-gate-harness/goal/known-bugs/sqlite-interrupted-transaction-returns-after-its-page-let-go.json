@@ -1,0 +1,4 @@
+{
+  "summary": "An urgent change interrupted a background transaction, and before the page ran that transaction again it let go of the database, for example because another tab emptied it. The page still ran it later, after newer saves and on the emptied database. It is now given up, and the caller is told.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/page-write-order.test.ts"
+}

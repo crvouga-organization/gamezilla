@@ -1,0 +1,71 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "tab-could-not-save-after-a-wipe-and-a-preempted-transaction",
+  "summary": "After the local data was cleared, an urgent change of another tab interrupted a transaction, and its tab could not save anything afterwards.",
+  "invariant": "browser-database.every-tab-works-again",
+  "issue": 4002,
+  "failedAt": "399e8a7cbee08d646c17387573721349be77af2f",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "437ce46323ece0ce",
+    "scenario": {
+      "target": "browser-database/leader-election",
+      "fidelity": "in-process",
+      "seed": 2147483637,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "clearLocalData",
+          "args": [0, 1001]
+        },
+        {
+          "action": "saveTogether",
+          "args": [
+            0,
+            0,
+            {
+              "how": "one by one",
+              "parts": 2,
+              "pauseMs": 9996
+            }
+          ]
+        },
+        {
+          "action": "saveUrgently",
+          "args": [
+            1,
+            0,
+            {
+              "how": "batch",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [30]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

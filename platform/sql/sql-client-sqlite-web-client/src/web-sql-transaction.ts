@@ -138,16 +138,22 @@ async function rollbackWebTx(
     });
 }
 
-async function runTransactionOnce<T>(args: {
+type WebSqlTransaction<T> = {
   readonly gate: ConnectionGate;
   readonly transport: WebSqlTransport;
   readonly prepare: SqlClient['prepare'];
   readonly logger: Logger;
   readonly fn: (tx: SqlClient) => Promise<T>;
   readonly mode?: SqlTransactionMode | undefined;
-}): Promise<T> {
-  const { gate, transport, prepare, fn, logger, mode } = args;
+};
+
+export async function runTransactionOnce<T>(
+  { gate, transport, prepare, fn, logger, mode }: WebSqlTransaction<T>,
+  letGo?: AbortSignal
+): Promise<T> {
+  letGo?.throwIfAborted();
   return gate.use(async () => {
+    letGo?.throwIfAborted();
     const begin = await transport.request(
       'beginTx',
       mode === 'foreground-local-write'
@@ -170,18 +176,13 @@ async function runTransactionOnce<T>(args: {
   });
 }
 
-export async function runWebSqlTransaction<T>(args: {
-  readonly gate: ConnectionGate;
-  readonly transport: WebSqlTransport;
-  readonly prepare: SqlClient['prepare'];
-  readonly logger: Logger;
-  readonly fn: (tx: SqlClient) => Promise<T>;
-  readonly mode?: SqlTransactionMode | undefined;
-}): Promise<T> {
-  if (args.mode === 'foreground-local-write') return runTransactionOnce(args);
+export async function runBackgroundTransaction<T>(
+  transaction: WebSqlTransaction<T>,
+  letGo: AbortSignal
+): Promise<T> {
   for (let attempt = 0; attempt < TX_ABORT_RETRY_LIMIT; attempt += 1) {
     try {
-      return await runTransactionOnce(args);
+      return await runTransactionOnce(transaction, letGo);
     } catch (error: unknown) {
       if (!isRetryableTxAbort(error) || attempt === TX_ABORT_RETRY_LIMIT - 1)
         throw error;

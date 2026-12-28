@@ -1,0 +1,4 @@
+{
+  "summary": "A plain save went to the local database at once, while the background transactions that its page had asked for earlier still waited for each other in that page. The save took effect first, so an older change could then overwrite a newer one. Every write of a page now keeps the order in which the page asked for it.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/page-write-order.test.ts"
+}

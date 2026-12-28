@@ -1,0 +1,71 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "read-hung-after-a-preempted-transaction-was-given-up",
+  "summary": "A transaction that another tab interrupted and its own tab then gave up blocked every later request of that tab.",
+  "invariant": "browser-database.every-request-is-answered",
+  "issue": 3513,
+  "failedAt": "12d512eb375bb8c79e75bd634b9a2b78c93aafb8",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "c82e7b95238935ae",
+    "scenario": {
+      "target": "browser-database/leader-election",
+      "fidelity": "in-process",
+      "seed": 2006708751,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 1
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "openTab",
+          "args": [2, 0]
+        },
+        {
+          "action": "elapse",
+          "args": [32]
+        },
+        {
+          "action": "saveUrgently",
+          "args": [
+            2,
+            0,
+            {
+              "how": "at once",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "giveUp",
+          "args": [
+            0,
+            0,
+            {
+              "how": "at once",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

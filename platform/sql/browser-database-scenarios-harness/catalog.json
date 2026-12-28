@@ -603,18 +603,6 @@
       "replays": "b782150d55512849",
       "minimumSteps": 4
     },
-    "ending-a-transaction-twice-lost-the-next-one": {
-      "target": "browser-database/leader-election",
-      "invariant": "browser-database.every-request-is-answered",
-      "replays": "243ca0bd1bc1a633",
-      "minimumSteps": 6
-    },
-    "leader-ignored-requests-while-opening": {
-      "target": "browser-database/leader-election",
-      "invariant": "browser-database.a-tab-keeps-its-order",
-      "replays": "f4d59f4a8dc01781",
-      "minimumSteps": 3
-    },
     "left-page-during-reset-reopened-database": {
       "target": "browser-database/leader-election",
       "invariant": "browser-database.a-left-page-lets-go",
@@ -627,11 +615,17 @@
       "replays": "83053d94757f3707",
       "minimumSteps": 3
     },
-    "orphaned-transactions-stalled-owner-queue": {
+    "look-hung-after-another-tab-gave-up-its-transaction": {
       "target": "browser-database/shared-worker",
-      "invariant": "browser-database.every-tab-works-again",
-      "replays": "a9fccf6741d7a88b",
-      "minimumSteps": 37
+      "invariant": "browser-database.every-request-is-answered",
+      "replays": "a4eae59d30c47155",
+      "minimumSteps": 3
+    },
+    "read-hung-after-a-preempted-transaction-was-given-up": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.every-request-is-answered",
+      "replays": "c12a1855280919b9",
+      "minimumSteps": 4
     },
     "refrozen-busy-tab-stayed-hidden": {
       "target": "browser-database/leader-election",
@@ -645,17 +639,29 @@
       "replays": "3f7cd5838ae13a3e",
       "minimumSteps": 1
     },
+    "save-overtook-a-preempted-transaction": {
+      "target": "browser-database/shared-worker",
+      "invariant": "browser-database.a-tab-keeps-its-order",
+      "replays": "188bdfc0f14e96e7",
+      "minimumSteps": 4
+    },
+    "save-overtook-a-queued-transaction": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.a-tab-keeps-its-order",
+      "replays": "64b1cbd84f93248e",
+      "minimumSteps": 4
+    },
     "second-connect-left-a-timer": {
       "target": "browser-database/leader-election",
       "invariant": "browser-database.nothing-stays-behind",
       "replays": "e80b7fe6b684fb40",
       "minimumSteps": 5
     },
-    "second-tab-was-ignored": {
-      "target": "browser-database/leader-election",
+    "second-tab-could-not-save-after-a-preempted-transaction": {
+      "target": "browser-database/shared-worker",
       "invariant": "browser-database.every-tab-works-again",
-      "replays": "88e9f40e5c68306b",
-      "minimumSteps": 0
+      "replays": "028f70e01f5dcd2c",
+      "minimumSteps": 5
     },
     "slow-disk-repeated-a-save": {
       "target": "browser-database/leader-election",
@@ -663,10 +669,10 @@
       "replays": "d9d76d222bdabd66",
       "minimumSteps": 9
     },
-    "takeover-reversed-two-saves": {
-      "target": "browser-database/shared-worker",
-      "invariant": "browser-database.a-tab-keeps-its-order",
-      "replays": "124bdea72cf9f34c",
+    "tab-could-not-save-after-a-wipe-and-a-preempted-transaction": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.every-tab-works-again",
+      "replays": "99c4ba53e539586c",
       "minimumSteps": 4
     },
     "two-transactions-had-the-same-number": {

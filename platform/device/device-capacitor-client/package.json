@@ -28,6 +28,7 @@
     "@platform/secure-storage-shared": "workspace:*",
     "@platform/sign-in-shared": "workspace:*",
     "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-client-sqlite-shared": "workspace:*",
     "@platform/sql-shared": "workspace:*",
     "@platform/sync-engine-shared": "workspace:*",
     "capacitor-secure-storage-plugin": "0.15.0"

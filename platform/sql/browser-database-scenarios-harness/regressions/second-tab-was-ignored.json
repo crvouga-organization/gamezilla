@@ -7,7 +7,7 @@
   "issue": null,
   "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
   "minimumSteps": 0,
-  "supersededBy": null,
+  "supersededBy": "tab-could-not-save-after-a-wipe-and-a-preempted-transaction",
   "replay": {
     "schema": "scenario-replay",
     "version": 1,

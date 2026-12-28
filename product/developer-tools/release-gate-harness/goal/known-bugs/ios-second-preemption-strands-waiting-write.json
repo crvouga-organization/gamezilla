@@ -1,0 +1,4 @@
+{
+  "summary": "In the iOS app a write that waited behind an interrupted transaction was never answered when a second urgent change interrupted the same transaction again. A waiting write now waits for the transaction itself, however often it is tried.",
+  "regressionTest": "platform/device/device-capacitor-client/tests/wall-capacitor-sqlite-write-order.test.ts"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "Without a shared worker, a leading page that was still opening the database file ignored the requests of other pages. They waited 30 seconds and then ran in the wrong order. The leader now takes requests from the moment it starts to open the file.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/requests-during-takeover.test.ts"
+}

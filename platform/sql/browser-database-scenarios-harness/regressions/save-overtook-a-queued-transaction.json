@@ -1,0 +1,71 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "save-overtook-a-queued-transaction",
+  "summary": "A save took effect before a transaction that its tab had asked for earlier and that still waited for another one.",
+  "invariant": "browser-database.a-tab-keeps-its-order",
+  "issue": 4005,
+  "failedAt": "399e8a7cbee08d646c17387573721349be77af2f",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "c1f4dc8ecbb1b615",
+    "scenario": {
+      "target": "browser-database/leader-election",
+      "fidelity": "in-process",
+      "seed": 1175527237,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "openTab",
+          "args": [2, 26]
+        },
+        {
+          "action": "saveTogether",
+          "args": [
+            2,
+            0,
+            {
+              "how": "one by one",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "saveTogether",
+          "args": [
+            2,
+            3,
+            {
+              "how": "one by one",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "save",
+          "args": [2, 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

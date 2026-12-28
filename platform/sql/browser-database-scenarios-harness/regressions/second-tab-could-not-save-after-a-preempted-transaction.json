@@ -1,0 +1,75 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "second-tab-could-not-save-after-a-preempted-transaction",
+  "summary": "An urgent change of the first tab interrupted a transaction of the second tab, which could not save anything afterwards.",
+  "invariant": "browser-database.every-tab-works-again",
+  "issue": 3647,
+  "failedAt": "c471922da2551130fcebe32c71b737819504488d",
+  "minimumSteps": 5,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "6e774974694ce097",
+    "scenario": {
+      "target": "browser-database/shared-worker",
+      "fidelity": "in-process",
+      "seed": 1572752121,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "openTab",
+          "args": [0, 0]
+        },
+        {
+          "action": "openTab",
+          "args": [1, 0]
+        },
+        {
+          "action": "saveTogether",
+          "args": [
+            1,
+            0,
+            {
+              "how": "one by one",
+              "parts": 2,
+              "pauseMs": 9994
+            }
+          ]
+        },
+        {
+          "action": "saveUrgently",
+          "args": [
+            0,
+            0,
+            {
+              "how": "at once",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [53]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

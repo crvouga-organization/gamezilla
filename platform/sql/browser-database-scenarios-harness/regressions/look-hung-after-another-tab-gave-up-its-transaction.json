@@ -1,0 +1,80 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "look-hung-after-another-tab-gave-up-its-transaction",
+  "summary": "A tab was never answered again after an urgent change of the first tab interrupted the transaction that it gave up.",
+  "invariant": "browser-database.every-request-is-answered",
+  "issue": 4003,
+  "failedAt": "399e8a7cbee08d646c17387573721349be77af2f",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "d7de5386ca7ddf85",
+    "scenario": {
+      "target": "browser-database/shared-worker",
+      "fidelity": "in-process",
+      "seed": 2147483627,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "readThenSave",
+          "args": [
+            0,
+            47,
+            {
+              "how": "at once",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "saveUrgently",
+          "args": [
+            0,
+            0,
+            {
+              "how": "at once",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "giveUp",
+          "args": [
+            1,
+            0,
+            {
+              "how": "at once",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 1,
+              "index": 1
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

@@ -169,7 +169,7 @@ export async function settle(): Promise<void> {
 }
 
 export async function passTime(
-  { clock }: FakeBrowser,
+  { clock }: Pick<FakeBrowser, 'clock'>,
   ms: number,
   sliceMs = 1_000
 ): Promise<void> {

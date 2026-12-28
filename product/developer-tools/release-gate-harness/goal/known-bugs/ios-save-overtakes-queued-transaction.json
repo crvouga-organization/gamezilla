@@ -1,0 +1,4 @@
+{
+  "summary": "In the iOS app a plain save, or closing the database, overtook background transactions that were asked for earlier and still waited. The iOS client now keeps the same write order as the web client.",
+  "regressionTest": "platform/device/device-capacitor-client/tests/wall-capacitor-sqlite-write-order.test.ts"
+}

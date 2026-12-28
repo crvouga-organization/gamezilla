@@ -1,0 +1,4 @@
+{
+  "summary": "After an urgent change interrupted a transaction of another page, the database owner held back every other request of that page until the transaction was tried again. A page that gave the transaction up never tried again, so none of its requests was ever answered. The owner no longer holds anything back; each page orders its own writes.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/page-write-order.test.ts"
+}

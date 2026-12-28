@@ -112,8 +112,6 @@ export type OwnerHandlerDeps = {
   readonly endForegroundTxWait: () => void;
   readonly waitForForegroundTxIdle: () => Promise<void>;
   readonly getAbortError: (txId: string) => Error | null;
-  readonly waitForHeldOrigin: (request: RpcRequest) => Promise<void>;
-  readonly releaseHeldOrigin: (origin: string | undefined) => void;
   getActiveTx: () => ActiveTx | null;
   setActiveTx: (tx: ActiveTx | null) => void;
   getTxGate: () => Promise<void> | null;
@@ -283,7 +281,6 @@ export async function handleOwnerRequest(
   request: RpcRequest
 ): Promise<RpcResponse> {
   try {
-    await deps.waitForHeldOrigin(request);
     return await dispatchOwnerRequest(deps, request);
   } catch (error: unknown) {
     return {
@@ -441,7 +438,6 @@ async function finishTx(
     }
     tx.resolveGate();
     deps.setTxGate(null);
-    deps.releaseHeldOrigin(tx.origin);
   }
   if (emit) deps.emitChanged(txId, requestOrigin(request) ?? tx.origin);
   return { id: request.id, ok: true, result: null };

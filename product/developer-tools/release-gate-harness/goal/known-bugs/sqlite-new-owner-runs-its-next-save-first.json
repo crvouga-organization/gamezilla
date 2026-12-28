@@ -1,0 +1,4 @@
+{
+  "summary": "A page that became the owner of the database ran its next save directly, before a save that it had already sent through the shared worker had come back to it. While such a request is on its way, later ones now take the same way.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/requests-during-takeover.test.ts"
+}

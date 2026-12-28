@@ -1,0 +1,4 @@
+{
+  "summary": "An urgent change interrupted a background transaction of the same page. While the page ran that transaction again, a later save of the page was let through and took effect before it. The save now waits until the interrupted transaction is done.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/page-write-order.test.ts"
+}
