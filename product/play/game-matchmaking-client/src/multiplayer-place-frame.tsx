@@ -43,6 +43,7 @@ export function MultiplayerMenuPlace(
       route={placeScreenId(props)}
       title={props.title}
       description={props.subtitle}
+      decision={null}
       dataSet={placeMark(props)}
     >
       {props.notices}
@@ -52,9 +53,8 @@ export function MultiplayerMenuPlace(
 }
 
 /**
- * Before a game: what is about to be played over the one command that
- * starts the search, held at the foot of the
- * screen.
+ * Before a game: what is about to be played, over the one command that
+ * starts the search.
  */
 export function MultiplayerLobbyPlace(
   props: MultiplayerPlaceFrame & {

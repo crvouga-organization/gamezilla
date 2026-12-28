@@ -10,7 +10,7 @@ import {
   dailyPuzzleStanding,
   todaysPuzzle,
 } from '@product/game-puzzle-client/puzzle-feed-daily';
-import { PuzzleFeedDailyAction } from '@product/game-puzzle-client/puzzle-feed-daily-view';
+import { PuzzleFeedDailySetup } from '@product/game-puzzle-client/puzzle-feed-daily-view';
 import { attemptDailyLine } from '@product/game-puzzle-client/use-attempt-daily';
 import type { DailyPuzzleGame } from '@product/game-puzzle-daily-shared/daily-puzzle-games';
 import {
@@ -83,7 +83,7 @@ test('setup protects pending play and routes resume, retry and replay to the sam
   const [rows, setRows] = createSignal<readonly DailyResultRow[]>([]);
   mount(
     () => (
-      <PuzzleFeedDailyAction
+      <PuzzleFeedDailySetup
         daily={{
           id: 'a',
           standing: dailyStanding(rows(), GAME, dailyDayOf(1), dailyDayOf(1)),
@@ -103,6 +103,9 @@ test('setup protects pending play and routes resume, retry and replay to the sam
   const button = () => screen.getByTestId('puzzle-feed-daily');
   const share = () => screen.getByTestId('puzzle-feed-daily-share');
   const result = () => screen.getByTestId('puzzle-feed-daily-result');
+  const dock = screen.getByRole('contentinfo');
+  expect(dock.contains(button())).toBe(true);
+  expect(dock.contains(share())).toBe(false);
   expect(button().hasAttribute('disabled')).toBe(true);
   setPending('a');
   flush();
@@ -130,7 +133,7 @@ test('setup protects pending play and routes resume, retry and replay to the sam
 test('a missing board cannot spend a start', () => {
   mount(
     () => (
-      <PuzzleFeedDailyAction
+      <PuzzleFeedDailySetup
         daily={{
           id: 'a',
           standing: dailyStanding([], GAME, dailyDayOf(1), dailyDayOf(1)),
@@ -232,7 +235,7 @@ test('daily puzzle guidance replaces its inner text element when availability ch
   const [pending, setPending] = createSignal<string | null>(null);
   mount(
     () => (
-      <PuzzleFeedDailyAction
+      <PuzzleFeedDailySetup
         daily={{
           id: 'a',
           standing: dailyStanding([], GAME, dailyDayOf(1), dailyDayOf(1)),

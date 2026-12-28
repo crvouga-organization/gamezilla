@@ -1,6 +1,6 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { render } from '@solidjs/web';
-import { createSignal, flush, onCleanup } from 'solid-js';
+import { createSignal, flush, onCleanup, Show } from 'solid-js';
 import { Section } from '../src/semantic-section';
 
 test('lesson feedback and availability changes preserve the active board instance', () => {
@@ -41,4 +41,45 @@ test('lesson feedback and availability changes preserve the active board instanc
     dispose();
   }
   expect(disposed).toBe(1);
+});
+
+test('a confirmation that opens past the end of its region is scrolled whole into view', () => {
+  const region = document.createElement('div');
+  region.style.overflowY = 'auto';
+  Object.defineProperty(region, 'clientHeight', { value: 400 });
+  Object.defineProperty(region, 'scrollHeight', { value: 700 });
+  const places = spyOn(
+    HTMLElement.prototype,
+    'getBoundingClientRect'
+  ).mockImplementation(function (this: HTMLElement) {
+    return this === region
+      ? new DOMRect(0, 0, 320, 400)
+      : new DOMRect(0, 360, 320, 90);
+  });
+  document.body.append(region);
+  const [asked, ask] = createSignal(false);
+  const dispose = render(
+    () => (
+      <Show
+        when={asked()}
+        fallback={<Section purpose="workflow">Cancel registration</Section>}
+      >
+        <Section purpose="confirmation">
+          Cancel registration for everyone?
+        </Section>
+      </Show>
+    ),
+    region
+  );
+  try {
+    flush();
+    expect(region.scrollTop).toBe(0);
+    ask(true);
+    flush();
+    expect(region.scrollTop).toBe(50);
+  } finally {
+    dispose();
+    places.mockRestore();
+    region.remove();
+  }
 });

@@ -28,7 +28,7 @@ async function setup(
     survival ? 'survival' : 'sprint'
   );
   run.local.answer();
-  await screen.findByText(survival ? 'Start survival' : start);
+  await screen.findByText(/^Puzzles ready/);
   function move(action: string) {
     run.board().onAction(action);
     flush();

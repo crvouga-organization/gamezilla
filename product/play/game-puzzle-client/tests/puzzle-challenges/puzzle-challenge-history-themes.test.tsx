@@ -25,7 +25,7 @@ async function setup(
 ) {
   const run = mountPuzzleChallenge('alice', storage, mode, tags);
   run.local.answer();
-  await screen.findByText(start[mode]);
+  await screen.findByText(/^Puzzles ready/);
   function snapshot() {
     return Promise.all([
       storage.get(asKeyword(`puzzles.training/${mode}-history-v1`)),

@@ -7,7 +7,10 @@ import {
   tournamentRevision,
   tournamentSize,
 } from '@product/game-session-shared/space-tournament';
-import { TournamentRoster } from '@product/game-ui-client/game-menu-screen';
+import {
+  PreparationStep,
+  TournamentRoster,
+} from '@product/game-ui-client/game-menu-screen';
 import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
 import { UserUsername } from '@product/profile-client/user-username';
 import { createMemo, Show } from 'solid-js';
@@ -32,6 +35,7 @@ function RegistrationList(props: {
       players={props.entry.players}
       limit={props.limit}
       me={props.me}
+      closed={props.entry.limit !== null}
       avatar={(id) => <EntrantAvatar id={id} />}
       name={(id) => (
         <UserUsername profileId={id} purpose="player" withAt={false} />
@@ -70,41 +74,27 @@ function useRegistration(props: RegistrationProps) {
     !joined() && !full() && (!props.actions.host() || missing() > 0);
   const startDisabled = () =>
     !canStart() || props.actions.disabled() || props.actions.playing();
-  return { joined, size, ready, full, joinFirst, startDisabled, waiting };
+  return { joined, full, joinFirst, startDisabled, waiting };
 }
 
-export function Registration(props: RegistrationProps) {
-  const { joined, size, ready, full, joinFirst, startDisabled, waiting } =
+/** Where registration stands, over starting the tournament and taking or giving up a place. */
+export function RegistrationStep(props: RegistrationProps) {
+  const { joined, full, joinFirst, startDisabled, waiting } =
     useRegistration(props);
   return (
-    <Section purpose="workflow">
-      <Schedule startsAt={props.entry.startsAt} ready={ready()} />
-      <Show when={waiting()}>
-        <Narrative purpose="metadata" update="event">
-          {waiting()}
-        </Narrative>
-      </Show>
-      <Section purpose="decisions" scope="task">
-        <Show when={props.actions.host()}>
-          <Action
-            purpose={joinFirst() ? 'alternative' : 'primary'}
-            scope="choice"
-            task="play"
-            label={t`Start tournament`}
-            dataSet={{ testid: 'tournament-start' }}
-            disabled={startDisabled()}
-            run={() =>
-              void props.actions.send({
-                operation: 'start',
-                id: props.entry.id,
-                expected: tournamentRevision(props.entry),
-              })
-            }
-          />
+    <PreparationStep
+      task="start"
+      progress={
+        <Show when={waiting()}>
+          <Narrative purpose="guidance" update="event">
+            {waiting()}
+          </Narrative>
         </Show>
+      }
+      secondary={
         <Action
           purpose={joinFirst() ? 'primary' : 'alternative'}
-          scope="choice"
+          scope="step"
           task={joined() ? 'leave' : undefined}
           label={joined() ? t`Leave tournament` : t`Join tournament`}
           dataSet={{
@@ -118,7 +108,37 @@ export function Registration(props: RegistrationProps) {
             })
           }
         />
-      </Section>
+      }
+    >
+      <Show when={props.actions.host()}>
+        <Action
+          purpose={joinFirst() ? 'alternative' : 'primary'}
+          scope="step"
+          task="play"
+          label={t`Start tournament`}
+          dataSet={{ testid: 'tournament-start' }}
+          disabled={startDisabled()}
+          run={() =>
+            void props.actions.send({
+              operation: 'start',
+              id: props.entry.id,
+              expected: tournamentRevision(props.entry),
+            })
+          }
+        />
+      </Show>
+    </PreparationStep>
+  );
+}
+
+export function Registration(props: Omit<RegistrationProps, 'actions'>) {
+  const ready = useStartReady(() => props.entry.startsAt);
+  const size = createMemo(() =>
+    tournamentSize(props.entry.seats, props.entry.format)
+  );
+  return (
+    <Section purpose="workflow">
+      <Schedule startsAt={props.entry.startsAt} ready={ready()} />
       <RegistrationList entry={props.entry} limit={size().max} me={props.me} />
     </Section>
   );
