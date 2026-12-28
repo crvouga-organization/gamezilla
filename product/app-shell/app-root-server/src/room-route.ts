@@ -200,7 +200,7 @@ async function issueRoomTicket(c: Context<ApiHonoEnv>): Promise<Response> {
   if (unknown !== null) return c.json({ error: unknown }, 403);
 
   const accountId = sessionAccountId(
-    await tryResolveAuth(request, bearer, deviceId)
+    await resolveAuth(request, bearer, deviceId).catch(() => null)
   );
   if (accountId === null) {
     return c.json({ error: 'session not recognised' }, 401);
@@ -310,7 +310,7 @@ async function resolveRoomActor(
   const anonId = parseAnonId(request);
 
   if (anonId !== null && isUuid(anonId)) {
-    const auth = await tryResolveAuth(request, null, anonId);
+    const auth = await resolveAuth(request, null, anonId);
     const accountId = auth?.accountId ?? null;
     if (accountId !== null) {
       return {
@@ -351,26 +351,22 @@ async function decideRoomGrants(
   }
 }
 
-async function tryResolveAuth(
+async function resolveAuth(
   request: Request,
   bearerToken: string | null,
   deviceId: string
 ): Promise<AppAuth | null> {
-  try {
-    const { sqlClient, sessionAuth } = requireRequestStore();
-    const headers = new Headers({ [ANON_ID_HEADER]: deviceId });
-    if (bearerToken !== null)
-      headers.set('Authorization', `Bearer ${bearerToken}`);
-    const url = new URL(request.url);
-    url.search = '';
-    const claims = await sessionAuth.resolveAuthContext(
-      sqlClient,
-      new Request(url, { headers })
-    );
-    return appAuth(claims);
-  } catch {
-    return null;
-  }
+  const { sqlClient, sessionAuth } = requireRequestStore();
+  const headers = new Headers({ [ANON_ID_HEADER]: deviceId });
+  if (bearerToken !== null)
+    headers.set('Authorization', `Bearer ${bearerToken}`);
+  const url = new URL(request.url);
+  url.search = '';
+  const claims = await sessionAuth.resolveAuthContext(
+    sqlClient,
+    new Request(url, { headers })
+  );
+  return appAuth(claims);
 }
 
 function parseBearer(request: Request): string | null {

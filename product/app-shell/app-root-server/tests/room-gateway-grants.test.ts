@@ -27,8 +27,8 @@ import {
   recordingRoomHost,
   requestStore,
   SESSION_BEARER,
+  strangersSqlClient,
   TrackingSessionAuth,
-  unusedSqlClient,
   withTicketFixture,
 } from './room-gateway.fixture';
 
@@ -39,7 +39,7 @@ function plainStore(): ApiRequestAsyncStore {
   const time = createHarnessAdapters({ seed: 1, startMs: START_MS });
   return requestStore(
     time,
-    unusedSqlClient,
+    strangersSqlClient,
     new SessionAuth(NO_BEARER_AUTH_SERVER, time)
   );
 }
@@ -225,7 +225,7 @@ describe('room gateway: whether a device would be admitted, without connecting',
       '',
       requestStore(
         time,
-        unusedSqlClient,
+        strangersSqlClient,
         new RejectingSessionAuth(NO_BEARER_AUTH_SERVER, time)
       ),
       { Authorization: 'Bearer expired-session' }
@@ -326,7 +326,7 @@ async function expectInvalidTicket(
 test('a query token cannot authenticate a session that works in a header', async () => {
   const time = createHarnessAdapters({ seed: 1, startMs: START_MS });
   const auth = new TrackingSessionAuth(NO_BEARER_AUTH_SERVER, time);
-  const store = requestStore(time, unusedSqlClient, auth);
+  const store = requestStore(time, strangersSqlClient, auth);
   const query = `&token=${SESSION_BEARER}`;
   const admission = await askAdmission(grantsOnlyForAccount, query, store);
   const connection = await upgrade(grantsOnlyForAccount, {}, store, query);

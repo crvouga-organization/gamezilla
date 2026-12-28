@@ -12,7 +12,7 @@ import {
   NO_BEARER_AUTH_SERVER,
   recordingRoomHost,
   requestStore,
-  unusedSqlClient,
+  strangersSqlClient,
 } from './room-gateway.fixture';
 
 const SPACE_TOPIC = 'space:the-space';
@@ -23,7 +23,7 @@ function plainStore() {
   const time = createHarnessAdapters({ seed: 1, startMs: 1_000 });
   return requestStore(
     time,
-    unusedSqlClient,
+    strangersSqlClient,
     new SessionAuth(NO_BEARER_AUTH_SERVER, time)
   );
 }

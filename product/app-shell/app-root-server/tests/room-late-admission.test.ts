@@ -14,7 +14,7 @@ import {
   INSTALL_ID,
   NO_BEARER_AUTH_SERVER,
   requestStore,
-  unusedSqlClient,
+  strangersSqlClient,
 } from './room-gateway.fixture';
 
 const SPACE = 'space:the-space';
@@ -72,7 +72,7 @@ function connection(args: {
   const store = {
     ...requestStore(
       time,
-      withScopedRequestCache(unusedSqlClient),
+      withScopedRequestCache(strangersSqlClient),
       new SessionAuth(NO_BEARER_AUTH_SERVER, time)
     ),
     afterResponse: args.afterResponse,

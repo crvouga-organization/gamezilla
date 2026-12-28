@@ -51,6 +51,11 @@ export const unusedSqlClient: SqlClient = {
   prepare: unused,
 };
 
+export const strangersSqlClient: SqlClient = {
+  ...unusedSqlClient,
+  query: async () => [],
+};
+
 const unusedPorts: Pick<ApiRequestAsyncStore, 'objectStore' | 'kv' | 'http'> = {
   objectStore: {
     get: unused,
