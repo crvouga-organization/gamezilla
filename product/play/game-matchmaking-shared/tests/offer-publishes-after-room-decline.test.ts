@@ -168,12 +168,16 @@ type SavedGame = Pick<
   MultiplayerGame,
   | 'draw_offer_by'
   | 'outcome'
+  | 'rematch_offer_by'
   | 'revision'
   | 'white_rating_diff'
   | 'black_rating_diff'
 >;
 
-async function savedOffer(since: Partial<MatchRoomGame>) {
+async function savedOffer(
+  since: Partial<MatchRoomGame>,
+  meanwhile: (db: SqlClient) => Promise<unknown> = async () => undefined
+) {
   const { db, env } = await openOfferFixture();
   try {
     const liveEnv = { ...env, rooms: roomsThatMovedOn(env.actorId, since) };
@@ -186,12 +190,13 @@ async function savedOffer(since: Partial<MatchRoomGame>) {
       { tx: db, env: liveEnv },
       args
     );
+    await meanwhile(db);
     await offerMultiplayerDrawMutation.run(
       { tx: db, env: liveEnv, prepared },
       args
     );
     const [row] = await db.query(
-      sql<SavedGame>`SELECT draw_offer_by, outcome, revision, white_rating_diff, black_rating_diff
+      sql<SavedGame>`SELECT draw_offer_by, outcome, rematch_offer_by, revision, white_rating_diff, black_rating_diff
         FROM chess_multiplayer_games WHERE id = ${'game-1'}`
     );
     return { row, published: await publishedGames(db), actorId: env.actorId };
@@ -237,3 +242,13 @@ test.each([
     );
   }
 );
+
+test('a prepared offer that is saved after the game has ended leaves the result and the rematch offer standing', async () => {
+  const { row, published } = await savedOffer({}, (db) =>
+    db.run(sql`UPDATE chess_multiplayer_games
+      SET outcome = ${'black'}, reason = ${'resignation'}, rematch_offer_by = ${'bob'}
+      WHERE id = ${'game-1'}`)
+  );
+  expect(row).toMatchObject({ outcome: 'black', rematch_offer_by: 'bob' });
+  expect(published).toEqual([]);
+});
