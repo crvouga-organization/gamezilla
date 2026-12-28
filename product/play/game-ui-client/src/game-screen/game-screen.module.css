@@ -231,3 +231,87 @@
     }
   }
 }
+
+@container game-column (width < 550px) or (
+  (width < 880px) and (height >= 440px)
+) {
+  [data-game-column]:has(> [data-puzzle-attempt] [data-game-players]):has(
+      > [data-puzzle-attempt] > [data-game-slot="companion"]
+    )
+    > [data-game-heading]
+    > :is([data-game-heading-title], [data-game-facts]) {
+    visibility: hidden;
+  }
+  [data-game-fixed][data-puzzle-attempt]:has([data-game-players]) {
+    position: relative;
+    & > [data-game-slot="companion"] {
+      position: absolute;
+      inset-block-end: 100%;
+      inset-inline: 0 calc(var(--ui-space-12) + var(--ui-space-2));
+      min-block-size: 3.5rem;
+      max-block-size: 3.5rem;
+    }
+  }
+}
+
+@container game-column (width < 550px) or (
+  (width < 880px) and (height >= 440px)
+) {
+  [data-game-fixed][data-puzzle-attempt]:has(
+    [data-component="GameShowResult"]:only-child
+  ) {
+    --result-room: 10.75rem;
+    & [data-game-information] {
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      padding-inline: 0;
+      & > [data-game-slot="history"] {
+        inline-size: var(--ui-control-size-md);
+        border: 0;
+      }
+      & > [data-stage-status] {
+        flex: none;
+        inline-size: auto;
+        padding-block: 0;
+        & [data-component="ScrollViewContent"] > * {
+          padding: 0;
+        }
+      }
+    }
+    @container game-column (width < 22.5rem) {
+      --result-room: 5.75rem;
+      & [data-component="GameShowResult"] p {
+        position: absolute;
+        clip-path: inset(50%);
+      }
+    }
+    @container game-column (aspect-ratio > 0.58) {
+      & [data-game-information],
+      & > [data-game-slot="companion"] {
+        grid-row: 1 / 4;
+      }
+      & [data-game-information] {
+        align-self: center;
+        justify-self: end;
+        inline-size: var(--result-room);
+      }
+      & > [data-game-slot="companion"] {
+        inline-size: calc(100% - var(--result-room));
+        padding-block: 0;
+      }
+      @container game-column (width < 550px) {
+        & [data-component="SpeakingAvatar"] > :first-child > p {
+          display: none;
+        }
+        & [data-component="SpeechBubble"] {
+          --speech-lines: 3;
+          --speech-leading: 1rem;
+          & p {
+            font-size: var(--ui-font-size-xs);
+          }
+        }
+      }
+    }
+  }
+}
