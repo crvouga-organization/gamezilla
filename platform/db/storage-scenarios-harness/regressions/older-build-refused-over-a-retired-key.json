@@ -1,0 +1,67 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "older-build-refused-over-a-retired-key",
+  "summary": "storage/reconcile crashes with Error: db-schema postgres reconcile drift: w_1.c1: unique index is missing or invalid on an existing table (…",
+  "invariant": null,
+  "issue": 4057,
+  "failedAt": "2f810fa61901c44f75dd1b55d7d9573cc2178441",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "a48d85f96209dee6",
+    "scenario": {
+      "target": "storage/reconcile",
+      "fidelity": "in-process",
+      "seed": 14,
+      "input": {
+        "engine": "postgres",
+        "mutations": [
+          {
+            "kind": "addTable",
+            "unique": true
+          },
+          {
+            "backfilled": false,
+            "kind": "addColumn",
+            "table": 3,
+            "type": "integer"
+          },
+          {
+            "column": 0,
+            "kind": "retireColumn",
+            "table": 1
+          }
+        ]
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "reconcile",
+          "args": [
+            3,
+            {
+              "kind": "none"
+            }
+          ]
+        },
+        {
+          "action": "loseReconcileCommitAnswer",
+          "args": [2]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
