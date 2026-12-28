@@ -26,9 +26,9 @@ function firstVisit(
     },
     prepare: () => prepared.promise,
     finishLoading: () => finished.promise,
-    openAt: (intent) => {
-      if (!intent.startsWith('/')) return false;
-      log.push(`open at ${intent}`);
+    actWhileAppearing: (intent) => {
+      if (intent === 'discover' || intent === 'stopped') return false;
+      log.push(`${intent} as the app appears`);
       return true;
     },
     beginIntent: (intent) => () => void log.push(`tap ${intent}`),
@@ -138,31 +138,27 @@ test('a finger that is down when the app is complete finishes its tap on the ope
   ]);
 });
 
-test('a tab tapped before the app appears is where the app opens, and is not tapped again', async () => {
-  const visit = firstVisit();
+test('a tap made before the app appears is carried out while it appears, once', async () => {
+  const app = Promise.withResolvers<void>();
+  const visit = firstVisit(() => () => undefined, app.promise);
   visit.bridge.prepareAhead();
   await visit.load();
-  visit.bridge.setIntent('/search');
+  visit.bridge.setIntent('start-space');
   await visit.prepare();
+  expect(visit.log).toEqual([
+    'start-space as the app appears',
+    'show app',
+    'acted',
+  ]);
+  visit.bridge.setIntent('start-space');
+  app.resolve();
+  await drain();
   await visit.turn();
   expect(visit.log).toEqual([
-    'open at /search',
+    'start-space as the app appears',
     'show app',
     'acted',
     'first screen leaves',
-  ]);
-});
-
-test('a tab tapped while the app appears elsewhere is tapped once the app is there', async () => {
-  const visit = await appearingApp();
-  visit.bridge.setIntent('/search');
-  await visit.complete();
-  await visit.turn();
-  expect(visit.log).toEqual([
-    'show app',
-    'untouched',
-    'first screen leaves',
-    'tap /search',
   ]);
 });
 
@@ -231,10 +227,10 @@ test('a tap does not wait for the rest of an app that is loading ahead', async (
   await drain();
   await visit.turn();
   expect(visit.log).toEqual([
+    'start-space as the app appears',
     'show app',
     'acted',
     'first screen leaves',
-    'tap start-space',
   ]);
 });
 
@@ -247,10 +243,10 @@ test('a tap made while the app is being prepared is carried out once it shows', 
   await visit.prepare();
   await visit.turn();
   expect(visit.log).toEqual([
+    'start-space as the app appears',
     'show app',
     'acted',
     'first screen leaves',
-    'tap start-space',
   ]);
 });
 
@@ -288,10 +284,10 @@ test('the opening screen stays until a finger that is down has lifted and clicke
   await visit.turn();
   await visit.turn();
   expect(visit.log).toEqual([
+    'start-space as the app appears',
     'show app',
     'acted',
     'first screen leaves',
-    'tap start-space',
   ]);
 });
 
@@ -316,7 +312,7 @@ function failsOnce() {
     },
     prepare: () => Promise.resolve(),
     finishLoading: () => Promise.resolve(),
-    openAt: () => false,
+    actWhileAppearing: () => false,
     beginIntent: (intent) => () => void log.push(`tap ${intent}`),
     pressReleased: () => Promise.resolve(),
     show: () => {

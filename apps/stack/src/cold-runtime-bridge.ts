@@ -2,7 +2,7 @@ export type ColdRuntimeBridgePorts<Intent, Runtime> = {
   readonly load: () => Promise<Runtime>;
   readonly prepare: (runtime: Runtime) => Promise<void>;
   readonly finishLoading: (runtime: Runtime) => Promise<void>;
-  readonly openAt: (intent: Intent) => boolean;
+  readonly actWhileAppearing: (intent: Intent) => boolean;
   readonly beginIntent: (intent: Intent) => () => void;
   readonly beginFocus?: (() => (() => void) | undefined) | undefined;
   readonly pressReleased: () => Promise<void>;
@@ -98,15 +98,16 @@ async function handOver<Intent, Runtime>(
   runtime: Runtime
 ): Promise<void> {
   const early = visit.pending;
-  if (early !== null && ports.openAt(early.intent)) visit.pending = null;
+  const acting = early !== null && ports.actWhileAppearing(early.intent);
   const complete = ports.show(runtime);
   ports.shown(early !== null);
   await complete;
   await ports.pressReleased();
   if (visit.disposed) return;
   const held = visit.pending;
-  const finish =
-    held === null ? ports.beginFocus?.() : ports.beginIntent(held.intent);
+  const begin =
+    held === null ? ports.beginFocus : () => ports.beginIntent(held.intent);
+  const finish = acting ? undefined : begin?.();
   ports.leave();
   if (finish === undefined) return;
   ports.later(() => {

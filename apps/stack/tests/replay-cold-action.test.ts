@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { replayOnReplacement } from '@apps/stack/replay-cold-action';
+import {
+  controlBehind,
+  replayOnReplacement,
+} from '@apps/stack/replay-cold-action';
 
 function screen() {
   const taps: string[] = [];
@@ -43,6 +46,19 @@ test('a tap made on the first screen reaches the app that replaces it, once', ()
   page.show(page.button('full'));
   page.show(page.button('full again'));
   expect(page.taps).toEqual(['full']);
+});
+
+test('the control of the app is never the one of the screen in front of it', () => {
+  const [front, inFront, inFrontToo, behind] = [
+    document.createElement('main'),
+    document.createElement('button'),
+    document.createElement('button'),
+    document.createElement('button'),
+  ];
+  front.append(inFront, inFrontToo);
+  expect(controlBehind(front, [inFront, inFrontToo])).toBeNull();
+  expect(controlBehind(front, [inFront, inFrontToo, behind])).toBe(behind);
+  expect(controlBehind(null, [behind])).toBe(behind);
 });
 
 test('a tap whose control never appears is dropped, not made later', () => {

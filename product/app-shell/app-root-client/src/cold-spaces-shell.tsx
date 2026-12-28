@@ -38,12 +38,6 @@ export type ColdSpacesIntent =
   | { readonly kind: 'discover' }
   | { readonly kind: 'stopped' };
 
-export const coldSpacesTab: ColdSpacesIntent = {
-  kind: 'tab',
-  href: '/',
-  target: Handles.tabSpaces,
-};
-
 export function coldActionTarget(intent: ColdSpacesIntent): string {
   switch (intent.kind) {
     case 'start-space':

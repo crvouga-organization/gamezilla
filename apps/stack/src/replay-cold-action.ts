@@ -8,6 +8,17 @@ export type ReplayPorts<T extends Tappable = Tappable> = {
   readonly after: (ms: number, run: () => void) => void;
 };
 
+/** The first control that is not on the given screen: the one of the app behind it. */
+export function controlBehind<T extends Element>(
+  screen: Element | null,
+  controls: Iterable<T>
+): T | null {
+  for (const control of controls) {
+    if (!screen?.contains(control)) return control;
+  }
+  return null;
+}
+
 export function replayOnReplacement<T extends Tappable>(
   cold: T | null,
   ports: ReplayPorts<T>,

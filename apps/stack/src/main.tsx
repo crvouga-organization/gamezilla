@@ -16,7 +16,6 @@ import {
   type ColdSpacesShellProps,
   coldActionTarget,
   coldFocusTarget,
-  coldSpacesTab,
   deferredModule,
   prepareColdAction,
 } from '@product/app-root-client/cold-spaces-shell';
@@ -41,7 +40,7 @@ import type {
 } from './full-browser-runtime';
 import { pagePress } from './page-press';
 import './polyfill-entry';
-import { replayOnReplacement } from './replay-cold-action';
+import { controlBehind, replayOnReplacement } from './replay-cold-action';
 
 const POST_REVEAL_IDLE_MS = 60_000;
 const UI_AGENT_AFTER_READY_MS = 100;
@@ -111,15 +110,19 @@ function replayColdAction(
   intent: ColdSpacesIntent | null,
   target: string
 ): () => void {
-  const find = (): HTMLElement | null =>
-    document.querySelector<HTMLElement>(`[data-testid="${target}"]`);
-  const cold = find();
+  const selector = `#root [data-testid="${target}"]`;
+  const cold = document.querySelector<HTMLElement>(selector);
+  const firstScreen = document.querySelector('#root > *');
   const replay = prepareColdAction(intent, cold);
   return () =>
     replayOnReplacement(
       cold,
       {
-        find,
+        find: () =>
+          controlBehind(
+            firstScreen,
+            document.querySelectorAll<HTMLElement>(selector)
+          ),
         watch: (changed) => {
           const observer = new MutationObserver(changed);
           observer.observe(document.body, { childList: true, subtree: true });
@@ -162,24 +165,15 @@ function inLaterTurn(run: () => void): void {
   wallTimers.setTimeout(run, 0);
 }
 
-function openAtColdTab(intent: ColdSpacesIntent): boolean {
-  if (intent.kind !== 'tab') return false;
-  window.history.pushState(null, '', intent.href);
-  return true;
-}
-
-function pressCold(intent: ColdSpacesIntent): () => void {
+function beginColdIntent(intent: ColdSpacesIntent): () => void {
   return replayColdAction(intent, coldActionTarget(intent));
 }
 
-function beginColdIntent(intent: ColdSpacesIntent): () => void {
-  const act = pressCold(intent);
-  if (intent.kind === 'tab' || window.location.pathname === '/') return act;
-  const goToSpaces = pressCold(coldSpacesTab);
-  return () => {
-    goToSpaces();
-    act();
-  };
+function actWhileAppearing(intent: ColdSpacesIntent): boolean {
+  if (intent.kind === 'tab') window.history.pushState(null, '', intent.href);
+  else if (intent.kind === 'start-space') beginColdIntent(intent)();
+  else return false;
+  return true;
 }
 
 function beginColdFocus(): (() => void) | undefined {
@@ -205,7 +199,7 @@ function useFullRuntime(
     prepare: (mod) =>
       mod.prepareFullBrowserRuntime(http, args.frame, contact.allowed),
     finishLoading: (mod) => mod.loadAppAhead(),
-    openAt: openAtColdTab,
+    actWhileAppearing,
     beginIntent: beginColdIntent,
     beginFocus: beginColdFocus,
     pressReleased: pagePress.released,

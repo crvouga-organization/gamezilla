@@ -7,7 +7,6 @@ import {
   ColdSpacesShell,
   coldActionTarget,
   coldFocusTarget,
-  coldSpacesTab,
   prepareColdAction,
 } from '@product/app-root-client/cold-spaces-shell';
 import { createTimerAnimationFramePort } from '@product/app-root-client/in-memory-client-ports';
@@ -95,7 +94,6 @@ test('cold actions target the same control after replacement', () => {
       target: Handles.tabSearch,
     })
   ).toBe(Handles.tabSearch);
-  expect(coldActionTarget(coldSpacesTab)).toBe(Handles.tabSpaces);
 });
 
 async function mountCold(reducedMotion?: boolean, width = 390) {
