@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import { RECONCILE_TARGET } from '@platform/db-schema-harness/reconcile-world';
 import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
 import { knownDefectSuite } from '@platform/exploratory-testing-shared/exploratory-suite';
 import { DEFECT_SEARCH } from '@platform/exploratory-testing-shared/find-defect';
 import { SCHEMA_TARGET } from '../src/schema-target';
@@ -102,4 +104,49 @@ test('SQLite reports the original crash arguments across steps', async () => {
     [],
     [{ args: [2, count], fired: true }],
   ]);
+});
+
+const BACKFILLED = [
+  { kind: 'addColumn', table: 0, type: 'integer', backfilled: true },
+];
+
+const firstStart = { action: 'serverStarts', args: [0, 0] };
+
+const scenarioOf = (target: string, steps: ScenarioStep[]) => ({
+  target,
+  fidelity: 'in-process' as const,
+  input: { engine: 'postgres', mutations: BACKFILLED },
+  seed: 38,
+  decisions: null,
+  network: null,
+  steps,
+});
+
+test('only a version that started answers for the errors of its writes', async () => {
+  const { observed } = await trace(
+    SCHEMA_TARGET,
+    { engine: 'postgres', mutations: BACKFILLED },
+    firstStart,
+    { action: 'write', args: [0, 1] }
+  );
+  expect(observed).toMatchObject({ completed: 1, failed: 1 });
+
+  const { faulty } = present(
+    SCHEMA_DEFECTS.find(({ name }) => name === 'demands-its-columns'),
+    'demands-its-columns'
+  );
+  const broken = await replayScenario(
+    faulty,
+    scenarioOf(faulty.id, [
+      firstStart,
+      start,
+      { action: 'write', args: [0, 0] },
+    ]),
+    null
+  );
+  expect(broken.failure).toMatchObject({
+    kind: 'invariant',
+    invariant: 'schema.live-versions-keep-working',
+    message: expect.stringContaining('version 0 is live and got 23502'),
+  });
 });

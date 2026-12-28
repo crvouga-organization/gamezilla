@@ -829,20 +829,20 @@
   },
   "faults": [
     {
+      "appliesTo": ["storage/schema", "storage/transactions"],
       "action": "commitAnswerIsLost",
       "fault": "delayed-acknowledgement",
       "boundary": "server to PostgreSQL, after the commit",
       "level": "harsh",
-      "contract": "A TCP connection can break after PostgreSQL committed and before the server read the answer to COMMIT.",
-      "appliesTo": ["storage/schema", "storage/transactions"]
+      "contract": "A TCP connection can break after PostgreSQL committed and before the server read the answer to COMMIT."
     },
     {
+      "appliesTo": ["storage/outbox"],
       "action": "commitAnswerIsLost",
       "fault": "delayed-acknowledgement",
       "boundary": "worker to PostgreSQL, after the commit",
       "level": "harsh",
-      "contract": "A TCP connection can break after PostgreSQL committed and before the worker read the answer to COMMIT.",
-      "appliesTo": ["storage/outbox"]
+      "contract": "A TCP connection can break after PostgreSQL committed and before the worker read the answer to COMMIT."
     },
     {
       "action": "commitIsRefused",
@@ -852,36 +852,36 @@
       "contract": "PostgreSQL can refuse any SERIALIZABLE transaction at COMMIT with SQLSTATE 40001 and expects the client to repeat it."
     },
     {
+      "appliesTo": ["storage/transactions"],
       "action": "connectionBreaks",
       "fault": "disconnect",
       "boundary": "server to PostgreSQL, at any statement",
       "level": "harsh",
-      "contract": "A TCP connection to the database can break at any moment; PostgreSQL then rolls the open transaction back.",
-      "appliesTo": ["storage/transactions"]
+      "contract": "A TCP connection to the database can break at any moment; PostgreSQL then rolls the open transaction back."
     },
     {
+      "appliesTo": ["storage/outbox"],
       "action": "connectionBreaks",
       "fault": "disconnect",
       "boundary": "worker to PostgreSQL, at any statement",
       "level": "harsh",
-      "contract": "A worker can stop, or lose its connection, between two statements; PostgreSQL then rolls the open transaction back.",
-      "appliesTo": ["storage/outbox"]
+      "contract": "A worker can stop, or lose its connection, between two statements; PostgreSQL then rolls the open transaction back."
     },
     {
+      "appliesTo": ["storage/indexes"],
       "action": "databaseRestarts",
       "fault": "process-restart",
       "boundary": "the database process",
       "level": "harsh",
-      "contract": "After a crash PostgreSQL recovers what was committed and starts its usage statistics again from zero.",
-      "appliesTo": ["storage/indexes"]
+      "contract": "After a crash PostgreSQL recovers what was committed and starts its usage statistics again from zero."
     },
     {
+      "appliesTo": ["storage/outbox", "storage/schema", "storage/transactions"],
       "action": "databaseRestarts",
       "fault": "process-restart",
       "boundary": "the database process, or the app on the device",
       "level": "harsh",
-      "contract": "A database process or an app can stop at any moment; what was committed is still there when it starts again.",
-      "appliesTo": ["storage/outbox", "storage/schema", "storage/transactions"]
+      "contract": "A database process or an app can stop at any moment; what was committed is still there when it starts again."
     },
     {
       "action": "dropReconcileConnection",
@@ -926,36 +926,36 @@
       "contract": "A build may fail, time out or be interrupted before or after committing a valid or invalid index."
     },
     {
+      "appliesTo": ["storage/transactions"],
       "action": "sendAgain",
       "fault": "retry",
       "boundary": "device to server, over HTTP",
       "level": "ordinary",
-      "contract": "A device repeats a request whose answer it did not get, and any server can receive the repeat.",
-      "appliesTo": ["storage/transactions"]
+      "contract": "A device repeats a request whose answer it did not get, and any server can receive the repeat."
     },
     {
+      "appliesTo": ["storage/outbox"],
       "action": "sendAgain",
       "fault": "retry",
       "boundary": "device to server, over HTTP",
       "level": "ordinary",
-      "contract": "A device repeats a request whose answer it did not get, so the same event can be sent twice.",
-      "appliesTo": ["storage/outbox"]
+      "contract": "A device repeats a request whose answer it did not get, so the same event can be sent twice."
     },
     {
+      "appliesTo": ["storage/indexes"],
       "action": "serverCrashes",
       "fault": "process-restart",
       "boundary": "the server that changes the indexes, at any statement",
       "level": "harsh",
-      "contract": "A process can be stopped after any statement; what PostgreSQL committed until then stays, and the lease of the process stays until it expires.",
-      "appliesTo": ["storage/indexes"]
+      "contract": "A process can be stopped after any statement; what PostgreSQL committed until then stays, and the lease of the process stays until it expires."
     },
     {
+      "appliesTo": ["storage/schema"],
       "action": "serverCrashes",
       "fault": "process-restart",
       "boundary": "the server that changes the schema, at any statement",
       "level": "harsh",
-      "contract": "A process that changes the schema can be stopped after any statement; PostgreSQL then rolls its open transaction back.",
-      "appliesTo": ["storage/schema"]
+      "contract": "A process that changes the schema can be stopped after any statement; PostgreSQL then rolls its open transaction back."
     },
     {
       "action": "set-write-interruption",
@@ -985,6 +985,12 @@
       "invariant": "schema.nothing-that-works-is-removed",
       "replays": "96c46c16632e5245",
       "minimumSteps": 3
+    },
+    "live-version-blamed-for-a-write-it-never-made": {
+      "target": "storage/schema",
+      "invariant": "schema.live-versions-keep-working",
+      "replays": "7ae97d0abd98eab2",
+      "minimumSteps": 2
     },
     "older-build-refused-over-a-retired-key": {
       "target": "storage/reconcile",
