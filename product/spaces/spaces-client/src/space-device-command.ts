@@ -11,6 +11,8 @@ import {
   UseSpaceDevice,
 } from '@product/spaces-shared/space-device-control';
 
+export { spaceDeviceCanControl } from '@product/spaces-device-shared/space-device-in-control';
+
 export function prepareSpaceDeviceCommand(
   state: RoomState,
   payload: RoomCommandPayload,
@@ -31,13 +33,4 @@ export function prepareSpaceDeviceCommand(
     token: control?.token ?? initialSpaceDeviceToken(clientId),
     command: payload,
   });
-}
-
-export function spaceDeviceCanControl(
-  state: RoomState,
-  memberId: string,
-  clientId: string
-): boolean {
-  const control = spaceDeviceControlFor(state, memberId);
-  return control === undefined || control.clientId === clientId;
 }

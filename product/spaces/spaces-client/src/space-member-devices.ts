@@ -1,11 +1,17 @@
 import type { RoomActor } from '@platform/room-shared/types';
+import { spaceDeviceInControl } from '@product/spaces-device-shared/space-device-in-control';
 import type { SpaceDeviceControls } from '@product/spaces-device-shared/space-device-state';
 import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 
+import { type SpaceDeviceKind, sessionDeviceKind } from './space-device-kind';
+
 export type MemberDevices = {
-  readonly count: number;
-  readonly here: boolean;
-  readonly controller: 'here' | 'other' | 'absent' | 'unknown';
+  readonly connected: readonly {
+    readonly kind?: SpaceDeviceKind | undefined;
+    readonly here: boolean;
+    readonly inControl: boolean | null;
+  }[];
+  readonly controllerAbsent: boolean;
 };
 
 export function memberDevices(
@@ -23,19 +29,14 @@ export function memberDevices(
   }
   return (id: string): MemberDevices => {
     const clients = groups.get(id);
-    const owner = controls[id]?.clientId;
-    const here =
-      id === selfId && selfClientId !== null && !!clients?.has(selfClientId);
+    const control = controls[id];
     return {
-      count: clients?.size ?? 0,
-      here,
-      controller: !owner
-        ? 'unknown'
-        : !clients?.has(owner)
-          ? 'absent'
-          : here && owner === selfClientId
-            ? 'here'
-            : 'other',
+      connected: [...(clients ?? [])].sort().map((client) => ({
+        kind: sessionDeviceKind(client),
+        here: id === selfId && client === selfClientId,
+        inControl: control ? spaceDeviceInControl(control, client) : null,
+      })),
+      controllerAbsent: !!control && !clients?.has(control.clientId),
     };
   };
 }

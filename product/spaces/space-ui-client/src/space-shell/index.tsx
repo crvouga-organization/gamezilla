@@ -10,7 +10,9 @@ import { Button } from '@platform/ui-client/button';
 import type { IconComponent } from '@platform/ui-client/create-icon';
 import { IconButton } from '@platform/ui-client/icon-button';
 import {
+  ArrowRightIcon,
   ChevronLeftIcon,
+  EyeIcon,
   LogOutIcon,
   Minimize2Icon,
   PowerIcon,
@@ -527,6 +529,44 @@ function Where(props: SpaceBarProps): JSX.Element {
   );
 }
 
+export function SpectatorBanner(props: {
+  readonly pending: boolean;
+  readonly explain: boolean;
+  readonly onTakeControl: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <div
+      class={styles['spectatorBanner']}
+      data-control="following"
+      data-testid="space-device-control-status"
+    >
+      <span class={styles['spectatorLabel']} role="status">
+        <EyeIcon size="sm" />
+        {t`Spectating`}
+      </span>
+      <Show when={props.explain}>
+        <span
+          class={styles['spectatorReason']}
+          data-testid="space-device-reason"
+        >
+          {t`Another device is in control.`}
+        </span>
+      </Show>
+      <Button
+        size="sm"
+        variant="ghost"
+        title={props.pending ? t`Switching…` : t`Take over`}
+        aria-label={props.pending ? t`Switching…` : t`Take over on this device`}
+        endIcon={<ArrowRightIcon size="sm" />}
+        disabled={props.pending}
+        onClick={props.onTakeControl}
+        dataSet={{ testid: 'space-use-this-device' }}
+      />
+    </div>
+  );
+}
+
 function SpaceBar(props: SpaceBarProps): JSX.Element {
   const { t } = useLingui();
   const session = useSpaceSessionStatus();
@@ -534,6 +574,7 @@ function SpaceBar(props: SpaceBarProps): JSX.Element {
   const globalStatus = useAppFrameGlobalStatus();
   const notifications = useAppFrameNotifications();
   const following = (): boolean => session?.following === true;
+  const banner = () => following() && !session?.paused;
   return (
     <Bar
       as="header"
@@ -541,6 +582,7 @@ function SpaceBar(props: SpaceBarProps): JSX.Element {
       frameClass={styles['spaceBarFrame']}
       dataSet={{ component: 'SpaceBar', 'space-row': 'actions' }}
     >
+      <Show when={banner()}>{session?.toolbar}</Show>
       <div class={styles['spaceBarContext']}>
         <BarButton
           action="back"
@@ -561,7 +603,7 @@ function SpaceBar(props: SpaceBarProps): JSX.Element {
           class={styles['sessionStatus']}
           data-has-session={session === null ? undefined : 'true'}
         >
-          {session?.toolbar}
+          <Show when={!banner()}>{session?.toolbar}</Show>
         </span>
         <Show when={session?.readOnly && mode() === 'wide'}>
           <div class={styles['barViewActions']}>

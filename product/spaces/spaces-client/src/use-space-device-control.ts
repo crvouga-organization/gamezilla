@@ -2,10 +2,7 @@ import { useNamedRoomRoster } from '@platform/room-client/room-clients-context';
 import type { RoomActor } from '@platform/room-shared/types';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useMyId } from '@product/auth-client/use-current-user';
-import {
-  isViewingSpaceClient,
-  spaceDeviceClientId,
-} from '@product/spaces-device-shared/space-presence-client-id';
+import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import {
   SpaceDeviceControlAttr,
   UseSpaceDevice,
@@ -14,6 +11,7 @@ import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messa
 import { createMemo } from 'solid-js';
 import { useSpaceOpenRoomEntry } from './space-open-rooms-store';
 import {
+  useSpaceInControl,
   useSpaceRoomClientId,
   useSpaceRoomSessionId,
 } from './space-room-context';
@@ -104,12 +102,8 @@ export function useSpaceDeviceControl() {
     online() ? (entry()?.room ?? null) : null
   );
   const control = createMemo(() => controls()[memberId()]);
-  const following = createMemo(() => {
-    const current = control();
-    const id = clientId();
-    if (current === undefined || id === null) return false;
-    return spaceDeviceClientId(current.clientId) !== spaceDeviceClientId(id);
-  });
+  const inControl = useSpaceInControl(() => spaceId() ?? '');
+  const following = () => !inControl();
   const devices = createMemo(() => viewingDeviceIds(roster(), memberId()));
   return {
     control,

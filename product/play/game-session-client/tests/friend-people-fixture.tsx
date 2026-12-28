@@ -28,9 +28,8 @@ export function mountWithPeople(
                   person: { id, name, avatarConfig: null, bot: false },
                   isYou: false,
                   devices: {
-                    count: 1,
-                    here: false,
-                    controller: 'other' as const,
+                    connected: [{ here: false, inControl: true }],
+                    controllerAbsent: false,
                   },
                   idle: false,
                   isHost: false,

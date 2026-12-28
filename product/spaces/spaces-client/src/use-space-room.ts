@@ -1,4 +1,5 @@
 import { createLiveRead } from '@platform/async-client/live-read';
+import { wallWebUserAgent } from '@platform/device-client/wall-web-device';
 import { useKv } from '@platform/kv-client/solid';
 import type { RoomClient } from '@platform/room-client/room-client';
 import { createRoomStatus } from '@platform/room-client/room-signals';
@@ -22,6 +23,7 @@ import {
 } from '@product/spaces-device-shared/space-presence-client-id';
 import type { SpaceRoomConnectionBootstrap } from '@product/spaces-device-shared/space-room-connection-bootstrap';
 import { type Accessor, createMemo } from 'solid-js';
+import { spaceSessionId } from './space-device-kind';
 import { useSpaceOpenRooms } from './space-open-rooms-store';
 import { useRoomQueryRefresh } from './use-room-query-refresh';
 import { useRoomResumeLiveness } from './use-room-resume-liveness';
@@ -57,7 +59,10 @@ function useSpaceRoomIdentity(
       const device = deviceId();
       return id.length > 0 && device.length > 0 ? { id, device } : undefined;
     },
-    ({ id, device }) => rooms.clientId(id, device, createId)
+    ({ id, device }) =>
+      rooms.clientId(id, device, () =>
+        spaceSessionId(createId(), wallWebUserAgent())
+      )
   );
   const sessionId = createMemo(() =>
     identity.loading() ? '' : (identity.shown() ?? '')

@@ -103,14 +103,11 @@ type SpaceScreenOverlaysProps = {
 export function SpaceScreenOverlays(
   props: SpaceScreenOverlaysProps
 ): JSX.Element {
-  const session = useSpaceSessionStatus();
   const [renaming, setRenaming] = createSignal(false);
   useCloseOnHandoff(props.overlays, () => setRenaming(false));
-  const canManage = () => props.canManage && !session?.following;
-  const canRename = () => props.canRename && !session?.following;
-  const page = () => shownPage(props.overlays.page(), canManage());
+  const page = () => shownPage(props.overlays.page(), props.canManage);
   const renameSpaceId = createMemo(() =>
-    renaming() && canRename() && page()?.area === 'settings'
+    renaming() && props.canRename && page()?.area === 'settings'
       ? props.spaceId
       : null
   );
@@ -126,8 +123,8 @@ export function SpaceScreenOverlays(
             onNavigate={props.overlays.navigate}
             onActivity={props.overlays.openActivity}
             onClose={() => props.overlays.navigate(null)}
-            onRename={canRename() ? () => setRenaming(true) : undefined}
-            canManage={canManage()}
+            onRename={props.canRename ? () => setRenaming(true) : undefined}
+            canManage={props.canManage}
           />
         )}
       </Show>

@@ -3,7 +3,6 @@ import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import type { GameCues } from '@platform/turn-game-shared/game-cue';
-import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { useMyId } from '@product/auth-client/use-current-user';
 import {
   completeGameLesson,
@@ -154,11 +153,10 @@ function useSharedClassroom(props: {
     () => spaceId() ?? '',
     PERMISSION.spacesLeadClassroom
   );
-  const session = useSpaceSessionStatus();
   const board = useSpaceRoomSelector(ClassroomBoard.from);
   const dispatch = useSpaceRoomDispatch();
   const progress = useMyLessonProgress(() => props.gameId);
-  const watching = () => !leads() || session?.following === true;
+  const watching = () => !leads();
   const choose = (lesson: string | null): void => {
     if (watching()) return;
     dispatch(

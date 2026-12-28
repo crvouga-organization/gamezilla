@@ -34,8 +34,10 @@ terms:
       A disconnected controlling device retains control until an explicit
       handoff. Supported solo play remains available offline on that device,
       but its offline changes cannot alter shared play after a handoff.
-      Control does not grant another person's side or the host's privileges.
-    forms: [control, controls, took control, takes control, controlling phone]
+      A host can use host permissions only on the device in control.
+      Their other devices see the guest view. Taking control never changes
+      who hosts or which side a person plays.
+    forms: [control, in control, controls, took control, takes control, controlling phone]
     published: true
 
   - term: Use this device

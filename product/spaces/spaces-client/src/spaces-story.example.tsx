@@ -210,9 +210,8 @@ export const MEMBERS: readonly SpaceMemberRow[] = faces([
   ...face,
   isYou: index === 0,
   devices: {
-    count: 1,
-    here: index === 0,
-    controller: index === 0 ? 'here' : 'other',
+    connected: [{ here: index === 0, inControl: true }],
+    controllerAbsent: false,
   },
   idle: index === 2,
   isHost: index === 0,
