@@ -516,23 +516,23 @@
       "contract": "The browser releases the file handles of an ended worker some time after it ended. Until then nobody else can open the files."
     },
     {
-      "appliesTo": ["browser-database/sql-client-web"],
       "action": "killTab",
       "fault": "disconnect",
       "boundary": "tab to broker",
       "level": "ordinary",
-      "contract": "A tab can disappear without disconnecting first."
+      "contract": "A tab can disappear without disconnecting first.",
+      "appliesTo": ["browser-database/sql-client-web"]
     },
     {
-      "appliesTo": [
-        "browser-database/leader-election",
-        "browser-database/shared-worker"
-      ],
       "action": "killTab",
       "fault": "process-restart",
       "boundary": "a browser tab",
       "level": "ordinary",
-      "contract": "A browser or a phone may end a tab without telling the page. Its workers end with it, its locks are released, and its messages that were sent still arrive."
+      "contract": "A browser or a phone may end a tab without telling the page. Its workers end with it, its locks are released, and its messages that were sent still arrive.",
+      "appliesTo": [
+        "browser-database/leader-election",
+        "browser-database/shared-worker"
+      ]
     },
     {
       "action": "pageIsBusy",
