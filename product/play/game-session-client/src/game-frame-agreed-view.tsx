@@ -5,6 +5,7 @@ import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show, untrack } from 'solid-js';
 import { CLOCK_PRESETS, clockLabel } from './clock-choice';
@@ -97,12 +98,24 @@ function clockMode(clock: FrameClock, custom: boolean): ClockMode {
   );
 }
 
+function presetOf(mode: ClockMode) {
+  return CLOCK_PRESETS.find(({ key }) => key === mode);
+}
+
 function isClockMode(choice: string): boolean {
   return (
-    choice === 'untimed' ||
-    choice === 'timed' ||
-    CLOCK_PRESETS.some(({ key }) => key === choice)
+    choice === 'untimed' || choice === 'timed' || presetOf(choice) !== undefined
   );
+}
+
+function clockChoice(mode: ClockMode): GameSessionInput {
+  if (mode === 'untimed') return { operation: 'untimed' };
+  const preset = presetOf(mode);
+  return {
+    operation: 'clock',
+    minutes: preset?.minutes ?? 5,
+    increment: preset?.increment ?? 0,
+  };
 }
 
 function ClockModeSection(props: {
@@ -177,21 +190,13 @@ function useClockEditing(props: {
     setIncrement(String(clock.increment));
   };
   const send = async (next: ClockMode): Promise<void> => {
-    const preset = CLOCK_PRESETS.find((each) => each.key === next);
+    const preset = presetOf(next);
     setCustom(next === 'timed');
     if (preset) show(preset);
     else if (next === 'timed' || !validClock(minutes(), increment()))
       show(props.clock);
     if (next === 'timed' && props.clock.minutes > 0) return;
-    await props.onChoose(
-      next === 'untimed'
-        ? { operation: 'untimed' }
-        : {
-            operation: 'clock',
-            minutes: preset?.minutes ?? 5,
-            increment: preset?.increment ?? 0,
-          }
-    );
+    await props.onChoose(clockChoice(next));
   };
   const save = (): void => {
     if (!edited()) return;

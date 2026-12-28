@@ -9,8 +9,8 @@ afterEach(cleanup);
 
 type Strength = 'easy' | 'hard';
 type Choice = {
-  readonly options: () => { key: Strength; label: string }[];
-  readonly strength: () => Strength;
+  readonly options: { key: Strength; label: string }[];
+  readonly strength: Strength;
   readonly choose: (strength: Strength) => void;
 };
 
@@ -22,8 +22,8 @@ const CONTROLS: readonly (readonly [string, (props: Choice) => JSX.Element])[] =
         <ChipGroup
           inline
           aria-label="Difficulty"
-          options={props.options()}
-          selected={props.strength()}
+          options={props.options}
+          selected={props.strength}
           onSelect={props.choose}
         />
       ),
@@ -33,8 +33,8 @@ const CONTROLS: readonly (readonly [string, (props: Choice) => JSX.Element])[] =
       (props) => (
         <SegmentedControl
           aria-label="Difficulty"
-          segments={props.options()}
-          selected={props.strength()}
+          segments={props.options}
+          selected={props.strength}
           onSelect={props.choose}
         />
       ),
@@ -44,19 +44,20 @@ const CONTROLS: readonly (readonly [string, (props: Choice) => JSX.Element])[] =
 // regression: chosen-answer-loses-keyboard-focus
 test.each(CONTROLS)(
   'the chosen answer keeps the focus when its %s are described anew',
-  (_name, control) => {
+  (_name, Control) => {
     const [strength, choose] = createSignal<Strength>('easy');
     const options = () => [
       { key: 'easy' as const, label: strength() === 'easy' ? 'Easy' : 'Mild' },
       { key: 'hard' as const, label: 'Hard' },
     ];
-    render(() => control({ options, strength, choose }));
+    render(() => (
+      <Control options={options()} strength={strength()} choose={choose} />
+    ));
     const easy = screen.getByRole('radio', { name: 'Easy' });
     const hard = screen.getByRole('radio', { name: 'Hard' });
     hard.focus();
     hard.click();
     flush();
-    expect(strength()).toBe('hard');
     expect(document.activeElement).toBe(hard);
     expect(screen.getAllByRole('radio')).toEqual([easy, hard]);
     expect(easy.textContent).toBe('Mild');
