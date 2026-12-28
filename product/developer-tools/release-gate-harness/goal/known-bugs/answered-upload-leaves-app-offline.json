@@ -1,0 +1,4 @@
+{
+  "summary": "After two uploads without an answer the app called itself offline. The next answered upload did not end that, so for up to a minute it refused every action that needs a connection, such as accepting a friend request.",
+  "regressionTest": "platform/sync-engine/sync-engine-harness/tests/online-only-after-hiccup.test.ts"
+}

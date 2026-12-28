@@ -23,8 +23,8 @@ import {
   toWireRow,
 } from '@platform/sync-engine-snapshots-client/stored-mutation-rows';
 import { SyncHttpPayloadTooLargeError } from '@platform/sync-engine-wire-client/sync-http-payload-too-large-error';
-import { parseRateLimitRetryMs } from '@platform/sync-engine-wire-client/sync-http-rate-limit-error';
 import { prepareUpload } from '@platform/sync-engine-wire-client/sync-wire-client';
+import { uploadRetryMs } from '@platform/sync-engine-wire-client/upload-retry-delay';
 import {
   oversizedVerdict,
   validMutationResponse,
@@ -47,8 +47,6 @@ export { storeRejection } from './mutation-status';
 const BATCH_LIMIT = Math.min(2, MAX_MUTATIONS_BATCH);
 const IDLE_DELAY_MS = 100;
 const BACKGROUND_IDLE_DELAY_MS = 10_000;
-const ERROR_DELAY_MS = 2_000;
-const MAX_ERROR_DELAY_MS = 10_000;
 const QUEUE_LOOP_TURNS = Number.MAX_SAFE_INTEGER;
 
 export type MutationUploadRow = MutationRequestItem;
@@ -69,6 +67,7 @@ export type MutationUploadQueueOptions = {
     mutations: readonly MutationUploadRow[]
   ) => Promise<unknown>;
   readonly onError: (error: unknown) => void;
+  readonly onAnswered?: (() => void) | undefined;
   readonly onCommitted?: (
     ids: readonly string[],
     requiresRepair: boolean
@@ -342,15 +341,6 @@ export class MutationUploadQueue {
     });
   }
 
-  private errorBackoffMs(error: unknown): number {
-    const rateMs = parseRateLimitRetryMs(error);
-    if (rateMs !== null) return rateMs;
-    const base = ERROR_DELAY_MS * 2 ** Math.min(this.errorAttempts, 5);
-    const capped = Math.min(MAX_ERROR_DELAY_MS, base);
-    const jitter = this.random() * capped * 0.2;
-    return Math.floor(capped + jitter);
-  }
-
   private async refuseTooLarge(
     pending: readonly StoredMutation[]
   ): Promise<boolean> {
@@ -465,7 +455,10 @@ export class MutationUploadQueue {
             return 'too_large' as const;
           throw error;
         });
-        if (result === 'too_large') return this.refuseTooLarge(pending);
+        if (result === 'too_large') {
+          this.options.onAnswered?.();
+          return this.refuseTooLarge(pending);
+        }
         if (result === null || !this.running) return false;
         const applied = await applyUploadResult(
           this.options,
@@ -473,6 +466,7 @@ export class MutationUploadQueue {
           result,
           this.now
         );
+        this.options.onAnswered?.();
         this.waited.acknowledged(applied.verdicts.map((v) => v.mutationId));
         events.syncClockSkewObserved(span, applied.serverTimeMs - this.now());
         for (const verdict of applied.verdicts) {
@@ -536,7 +530,7 @@ export class MutationUploadQueue {
     )
       return this.waitForOriginRecovery();
     this.errorAttempts += 1;
-    await this.wait(this.errorBackoffMs(error));
+    await this.wait(uploadRetryMs(error, this.errorAttempts, this.random));
     return this.running;
   }
 }
