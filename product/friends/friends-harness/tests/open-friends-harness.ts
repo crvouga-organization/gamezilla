@@ -10,6 +10,7 @@ import {
 } from '@product/game-puzzle-shared/content-tables';
 import { puzzleFeedRatingEventsTable } from '@product/game-puzzle-shared/puzzle-tables';
 import { lessonCompletions } from '@product/game-session-app-module-shared/lesson-completions';
+import { finishedSessions } from '@product/game-session-app-module-shared/tables';
 import { NOTIFICATIONS_HARNESS_SLICE } from '@product/notifications-harness/notifications-harness-slice';
 import { PROFILE_HARNESS_SLICE } from '@product/profile-harness/profile-harness-slice';
 import { SEARCH_HARNESS_SLICE } from '@product/search-harness/search-harness-slice';
@@ -36,6 +37,7 @@ export const FRIENDS_SYSTEM = defineProductSystem(
         name: 'profile-activity',
         tables: [
           multiplayerGames,
+          finishedSessions,
           lessonCompletions,
           puzzleContentCompletions,
           puzzleContentPublications,
