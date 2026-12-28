@@ -1,7 +1,10 @@
 import { expect, test } from 'bun:test';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import { createLeaderTransport } from '@platform/sql-client-sqlite-web-client/db-host-leader';
-import { createSharedWorkerTransport } from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
+import {
+  createSharedWorkerTransport,
+  type WebSqlTransport,
+} from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
 import {
   fakeOwnerRuntime,
   installFakeBrowser,
@@ -40,12 +43,10 @@ test('a leading tab that still opens the database answers what others asked mean
   expect(answer.value).toBe('answered by leading');
 });
 
-const TURNS_TO_TAKE_OVER = 60;
-
 test('a tab that becomes the owner runs what it already sent before its next request', async () => {
   using browser = installFakeBrowser();
   const handled: string[] = [];
-  const openTab = () =>
+  const openTab = (whenOwner: () => void) =>
     createSharedWorkerTransport({
       dbName: 'app',
       timers: browser.timers,
@@ -53,22 +54,24 @@ test('a tab that becomes the owner runs what it already sent before its next req
       workerUrl: '/db-host-shared-worker.js',
       createOwnerRuntimeFn: () =>
         fakeOwnerRuntime({
+          open: async () => whenOwner(),
           handleRequest: async ({ id, op }) => {
             handled.push(op);
             return { id, ok: true, result: null };
           },
         }),
     });
-  const [first, next] = [openTab(), openTab()];
+  const asked: Promise<unknown>[] = [];
+  const first = openTab(() => undefined);
+  const next: WebSqlTransport = openTab(() => {
+    asked.push(next.request('query', { sql: 'SELECT 1', values: [] }));
+  });
   expect((await first.connect()).role).toBe('owner');
   expect((await next.connect()).role).toBe('proxy');
   first.leaveOnUnload();
-  const sent = next.request('run', { sql: 'DELETE FROM notes', values: [] });
-  for (let turn = 0; turn < TURNS_TO_TAKE_OVER && !next.isOwner(); turn += 1)
-    await Promise.resolve();
-  expect(next.isOwner()).toBe(true);
-  expect(handled).toEqual([]);
-  const following = next.request('query', { sql: 'SELECT 1', values: [] });
-  await Promise.all([sent, following]);
+  asked.push(next.request('run', { sql: 'DELETE FROM notes', values: [] }));
+  await settle();
+  expect(asked).toHaveLength(2);
+  await Promise.all(asked);
   expect(handled).toEqual(['run', 'query']);
 });
