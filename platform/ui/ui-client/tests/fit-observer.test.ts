@@ -428,27 +428,28 @@ test('a room that changes in the frame after a fit is fitted again, but not with
   });
   observer?.observe(panel);
   const stopSettle = settleBeforePaint(view, read, { passes: 1 });
-  const nextFrame = () => {
+  const nextFrame = async () => {
     runFrames();
     resizes.deliver();
+    await Promise.resolve();
   };
   try {
     await Promise.resolve();
     expect(fitted).toBe(390);
 
     room = 312;
-    nextFrame();
+    await nextFrame();
     expect(fitted).toBe(312);
 
     reads = 0;
-    nextFrame();
+    await nextFrame();
     expect(reads).toBe(0);
 
-    for (let frame = 0; frame < 5; frame++) {
+    for (let frame = 0; frame < 22; frame++) {
       room -= 1;
-      nextFrame();
+      await nextFrame();
     }
-    expect(reads).toBe(4);
+    expect(reads).toBe(21);
   } finally {
     stopSettle();
     observer?.disconnect();

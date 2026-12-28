@@ -355,7 +355,7 @@ export type FitObserver = {
   disconnect(): void;
 };
 
-const MISSED_CHANGES_IN_A_ROW = 3;
+const MISSED_CHANGES_IN_A_ROW = 20;
 
 function createPausedResizeObserver(
   view: FrameScheduler,
