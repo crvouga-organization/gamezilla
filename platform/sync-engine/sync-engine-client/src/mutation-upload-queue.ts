@@ -24,6 +24,7 @@ import {
 } from '@platform/sync-engine-snapshots-client/stored-mutation-rows';
 import { SyncHttpPayloadTooLargeError } from '@platform/sync-engine-wire-client/sync-http-payload-too-large-error';
 import { prepareUpload } from '@platform/sync-engine-wire-client/sync-wire-client';
+import { uploadRetryMs } from '@platform/sync-engine-wire-client/upload-retry-delay';
 import {
   oversizedVerdict,
   validMutationResponse,
@@ -40,7 +41,6 @@ import {
 } from './scope-progress';
 import { createPendingChangeTiming } from './sync-reachability';
 import type { TableChangeBus } from './table-change-bus';
-import { uploadRetryMs } from './upload-retry-delay';
 
 export { storeRejection } from './mutation-status';
 
