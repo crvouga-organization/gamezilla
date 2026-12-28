@@ -304,16 +304,16 @@ type SettledBoard = {
   readonly height: number;
 };
 
-function staysAsSettled(
+function limitAsSettled(
   settled: SettledBoard | undefined,
   place: string,
   room: BoardRoom
-): settled is SettledBoard {
-  return (
-    settled?.place === place &&
+): number | undefined {
+  if (settled?.place !== place) return undefined;
+  const same =
     room.boardWidth <= settled.limit &&
-    Math.abs(room.boardHeight - settled.height) < 1
-  );
+    Math.abs(room.boardHeight - settled.height) < 1;
+  return same ? settled.limit : undefined;
 }
 
 export function createBoardRoomFitter(): (
@@ -334,8 +334,8 @@ export function createBoardRoomFitter(): (
     const key = `${place} ${room.boardWidth} ${room.boardHeight}`;
     if (resume === undefined) {
       if (cache?.key === key) return { limit: cache.fit, settled: true };
-      if (staysAsSettled(settled, place, room))
-        return { limit: settled.limit, settled: true };
+      const kept = limitAsSettled(settled, place, room);
+      if (kept !== undefined) return { limit: kept, settled: true };
     }
     const result = boardRoomFitResult(room, maxTries, resume);
     if (!result.settled) return result;
@@ -373,17 +373,17 @@ export type ProportionalSample = {
   readonly smallest: number | undefined;
 };
 
-function isAsMeasured(
+function limitAsMeasured(
   board: PredictedBoard | undefined,
   sample: ProportionalSample
-): board is PredictedBoard {
-  return (
-    board?.drawn !== undefined &&
+): number | undefined {
+  if (board?.drawn === undefined) return undefined;
+  const same =
     board.height === sample.height &&
     board.limit <= sample.width &&
     sample.boardWidth <= board.limit &&
-    Math.abs(sample.boardHeight - board.drawn) < 1
-  );
+    Math.abs(sample.boardHeight - board.drawn) < 1;
+  return same ? board.limit : undefined;
 }
 
 export function predictProportionalLimit(
@@ -398,8 +398,8 @@ export function predictProportionalLimit(
     sample.boardHeight <= 0
   )
     return { hit: false };
-  if (isAsMeasured(state.predicted, sample))
-    return { hit: true, limit: state.predicted.limit };
+  const measured = limitAsMeasured(state.predicted, sample);
+  if (measured !== undefined) return { hit: true, limit: measured };
   const overflowed =
     state.predicted !== undefined &&
     Math.abs(sample.boardWidth - state.predicted.limit) <= 2 &&
