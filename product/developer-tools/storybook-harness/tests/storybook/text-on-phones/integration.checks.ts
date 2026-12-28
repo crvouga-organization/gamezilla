@@ -178,3 +178,23 @@ test('storybook integration: the people list keeps its actions whole on a 320px 
     page.getByRole('dialog').getByRole('button', { name: /^Remove / })
   );
 });
+
+// regression: editor-size-fields-hide-their-numbers
+test('storybook integration: the size fields of the Sokoban editor show their numbers on a tablet', async ({
+  page,
+}) => {
+  for (const screen of [
+    [768, 1024],
+    [820, 1180],
+  ] as const) {
+    await show(page, 'screens-games-sokoban-editor--shrunk-board', screen);
+    const size = page.getByTestId('sokoban-size');
+    await expectWholeWords(size);
+    const fields = size.getByRole('textbox');
+    await expect(fields).toHaveCount(2);
+    for (const field of await fields.all()) {
+      const box = await field.boundingBox();
+      expect(box?.width ?? 0, screen.join('x')).toBeGreaterThan(64);
+    }
+  }
+});
