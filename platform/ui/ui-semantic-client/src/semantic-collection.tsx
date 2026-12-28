@@ -67,6 +67,8 @@ type Common = { dataSet?: Tracking | undefined };
 type CollectionProps = Common & { children: JSX.Element } & (
     | {
         scope: 'sequence';
+        /** Keep the rows' room while they are not offered, so what is around them never moves. */
+        withheld?: boolean | undefined;
         title?: never;
         summary?: never;
         help?: never;
@@ -75,6 +77,7 @@ type CollectionProps = Common & { children: JSX.Element } & (
       }
     | ({
         scope: 'topic' | 'directory';
+        withheld?: never;
         title?: JSX.Element;
         /** What to know before the rows, under the title at every width. */
         summary?: JSX.Element;
@@ -109,7 +112,9 @@ export function Collection(props: CollectionProps): JSX.Element {
         </MenuSection>
       }
     >
-      <MenuList dataSet={props.dataSet}>{props.children}</MenuList>
+      <MenuList withheld={props.withheld} dataSet={props.dataSet}>
+        {props.children}
+      </MenuList>
     </Show>
   );
 }

@@ -1,0 +1,4 @@
+{
+  "summary": "The start screen's row that offers an account was added or taken away once the profile had been read, so everything on the screen moved 35px while a person was about to press Play. The row now keeps its room while the profile is unknown and stays out of reach until it is offered.",
+  "regressionTest": "product/spaces/spaces-client/tests/lobby-account-action.test.tsx"
+}
