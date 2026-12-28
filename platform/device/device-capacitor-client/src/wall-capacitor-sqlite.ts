@@ -1,18 +1,26 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { assert } from '@platform/assert-shared/singleton';
-import {
-  attachPipelinedCommit,
-  type PreparedStatement,
-  type RunResult,
-  type SqlClient,
-  type SqlTransactionMode,
+import type {
+  PreparedStatement,
+  RunResult,
+  SqlClient,
+  SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
+import {
+  createWriteOrder,
+  type WriteKind,
+} from '@platform/sql-client-shared/write-order';
 import type { Sql, Value } from '@platform/sql-shared/sql';
 import {
   createNativeSqlQueue,
   laneOfSql,
   type NativeSqlLane,
 } from './sqlite-queue';
+import {
+  isRetryableTxAbort,
+  type NativeStatements,
+  NativeTransaction,
+} from './sqlite-transaction';
 
 export type EncodedSqlParam =
   | { readonly t: 'n' }
@@ -137,35 +145,17 @@ function parseDecodedRows<T extends Record<string, unknown>>(
 }
 
 const TX_ABORT_RETRY_LIMIT = 8;
-const TX_PREEMPTED = 'E_TX_PREEMPTED';
 
-function txPreemptedError(): Error {
-  const error = new Error('Transaction preempted by a foreground write');
-  error.name = 'TxPreemptedError';
-  return Object.assign(error, { code: TX_PREEMPTED });
-}
-
-function isRetryableTxAbort(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'code' in error &&
-    error.code === TX_PREEMPTED
-  );
+function writeKindOf(q: Sql<unknown>): WriteKind {
+  return laneOfSql(q.sql) === undefined ? 'save' : 'bookkeeping';
 }
 
 class NativeSqliteClient implements ResettableCapacitorSqlClient {
   private readonly runExclusive = createNativeSqlQueue();
-  private txDepth = 0;
+  private readonly inOrder = createWriteOrder();
+  private readonly statements: NativeStatements;
   private activeTxLane: NativeSqlLane | undefined;
-  private txPreempted: Error | null = null;
-  private txAbort: PromiseWithResolvers<never> | null = null;
-  private foregroundTxWaiting = 0;
-  private backgroundWrites = Promise.resolve();
-  private backgroundWritesPending = 0;
-  private preemptRetry: PromiseWithResolvers<void> | null = null;
-
-  private readonly txClient: SqlClient;
+  private running: NativeTransaction | null = null;
 
   constructor(
     private readonly dbName: string,
@@ -176,31 +166,9 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
       'NativeSqliteClient dbName must be non-empty'
     );
     assert.defined(plugin, 'NativeSqliteClient plugin must be defined');
-    this.txClient = {
-      connect: () => Promise.resolve(),
-      disconnect: () => Promise.resolve(),
-      query: <T extends Record<string, unknown>>(q: Sql<T>) => {
-        this.throwIfTxPreempted();
-        return this.execQuery<T>(q.sql, q.values);
-      },
-      run: (q: Sql<unknown>) => {
-        this.throwIfTxPreempted();
-        return this.execRun(q.sql, q.values);
-      },
-      prepare: <T extends Record<string, unknown>>(
-        q: Sql<T>
-      ): PreparedStatement<T> => ({
-        query: (params?: Value[]) => {
-          this.throwIfTxPreempted();
-          return this.execQuery<T>(q.sql, params ?? q.values);
-        },
-        run: (params?: Value[]) => {
-          this.throwIfTxPreempted();
-          return this.execRun(q.sql, params ?? q.values);
-        },
-      }),
-      transaction: <T>(fn: (nested: SqlClient) => Promise<T>) =>
-        this.runNestedTransaction(fn),
+    this.statements = {
+      execQuery: (statement, values) => this.execQuery(statement, values),
+      execRun: (statement, values) => this.execRun(statement, values),
     };
   }
 
@@ -235,31 +203,6 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
     };
   }
 
-  private async runNestedTransaction<T>(
-    fn: (tx: SqlClient) => Promise<T>
-  ): Promise<T> {
-    assert.nonNegativeInteger(
-      this.txDepth,
-      'transaction nesting depth must be a non-negative integer'
-    );
-    this.txDepth += 1;
-    const sp = `sp_${this.txDepth}`;
-    await this.execRun(`SAVEPOINT ${sp}`, []);
-    try {
-      const result = await fn(this.txClient);
-      await this.execRun(`RELEASE SAVEPOINT ${sp}`, []);
-      return result;
-    } catch (error: unknown) {
-      await this.execRun(`ROLLBACK TO SAVEPOINT ${sp}`, []).catch(
-        () => undefined
-      );
-      await this.execRun(`RELEASE SAVEPOINT ${sp}`, []).catch(() => undefined);
-      throw error;
-    } finally {
-      this.txDepth -= 1;
-    }
-  }
-
   connect(): Promise<void> {
     return this.runExclusive(async () => {
       await this.plugin.open({ dbName: this.dbName });
@@ -279,77 +222,37 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
   }
 
   query<T extends Record<string, unknown>>(q: Sql<T>): Promise<T[]> {
-    return this.runExclusive(
-      () => this.execQuery<T>(q.sql, q.values),
-      laneOfSql(q.sql)
-    );
+    return this.read(q, q.values);
   }
 
-  async run(q: Sql<unknown>): Promise<RunResult> {
-    if (this.preemptRetry !== null) await this.preemptRetry.promise;
-    return this.runExclusive(
-      () => this.execRun(q.sql, q.values),
-      laneOfSql(q.sql)
-    );
-  }
-
-  private enqueueBackgroundWrite<T>(fn: () => Promise<T>): Promise<T> {
-    assert.nonNegativeInteger(
-      this.backgroundWritesPending,
-      'background write pending count must be a non-negative integer'
-    );
-    const run =
-      this.backgroundWritesPending === 0
-        ? fn()
-        : this.backgroundWrites.then(fn, fn);
-    this.backgroundWritesPending += 1;
-    this.backgroundWrites = run.then(
-      () => {
-        this.backgroundWritesPending -= 1;
-      },
-      () => {
-        this.backgroundWritesPending -= 1;
-      }
-    );
-    return run;
+  run(q: Sql<unknown>): Promise<RunResult> {
+    return this.save(q, q.values);
   }
 
   prepare<T extends Record<string, unknown>>(q: Sql<T>): PreparedStatement<T> {
-    const lane = laneOfSql(q.sql);
     return {
-      query: (params?: Value[]) =>
-        this.runExclusive(
-          () => this.execQuery<T>(q.sql, params ?? q.values),
-          lane
-        ),
-      run: async (params?: Value[]) => {
-        if (this.preemptRetry !== null) await this.preemptRetry.promise;
-        return this.runExclusive(
-          () => this.execRun(q.sql, params ?? q.values),
-          lane
-        );
-      },
+      query: (params?: Value[]) => this.read(q, params ?? q.values),
+      run: (params?: Value[]) => this.save(q, params ?? q.values),
     };
   }
 
-  private throwIfTxPreempted(): void {
-    if (this.txPreempted !== null) throw this.txPreempted;
-  }
-
-  private async preemptBackgroundTx(): Promise<void> {
-    assert.ok(
-      this.activeTxLane !== undefined &&
-        this.activeTxLane !== 'foreground-transaction',
-      'foreground writes may preempt only an active background transaction'
+  private read<T extends Record<string, unknown>>(
+    q: Sql<T>,
+    values: readonly Value[]
+  ): Promise<T[]> {
+    return this.runExclusive(
+      () => this.execQuery<T>(q.sql, values),
+      laneOfSql(q.sql)
     );
-    const preempted = txPreemptedError();
-    this.preemptRetry = Promise.withResolvers<void>();
-    this.txPreempted = preempted;
-    this.txAbort?.reject(preempted);
-    await this.execRun('ROLLBACK', []).catch(() => undefined);
   }
 
-  private async runTransactionOnce<T>(
+  private save(q: Sql<unknown>, values: readonly Value[]): Promise<RunResult> {
+    return this.inOrder(writeKindOf(q), () =>
+      this.runExclusive(() => this.execRun(q.sql, values), laneOfSql(q.sql))
+    );
+  }
+
+  private runTransactionOnce<T>(
     fn: (tx: SqlClient) => Promise<T>,
     lane: NativeSqlLane
   ): Promise<T> {
@@ -358,75 +261,36 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
         this.activeTxLane === undefined,
         'native SQLite transactions must not overlap on one connection'
       );
-      this.txPreempted = null;
-      this.txAbort = Promise.withResolvers<never>();
-      void this.txAbort.promise.catch(() => undefined);
+      const transaction = new NativeTransaction(this.statements);
       this.activeTxLane = lane;
-      let began = false;
-      let commitPromise: Promise<RunResult> | undefined;
+      this.running = transaction;
       try {
-        await this.execRun('BEGIN', []);
-        began = true;
-        this.throwIfTxPreempted();
-        attachPipelinedCommit(this.txClient, () => {
-          if (commitPromise !== undefined) return;
-          const pending = this.execRun('COMMIT', []);
-          commitPromise = pending;
-          void pending.catch(() => undefined);
-        });
-        const result = await Promise.race([
-          fn(this.txClient),
-          this.txAbort.promise,
-        ]);
-        this.throwIfTxPreempted();
-        await (commitPromise ?? this.execRun('COMMIT', []));
-        return result;
-      } catch (error: unknown) {
-        if (commitPromise !== undefined) {
-          await commitPromise.catch(() => undefined);
-        } else if (began) {
-          await this.execRun('ROLLBACK', []).catch(() => undefined);
-        }
-        throw error;
+        return await transaction.perform(fn);
       } finally {
         this.activeTxLane = undefined;
-        this.txAbort = null;
-        this.txPreempted = null;
+        this.running = null;
       }
     }, lane);
   }
 
-  async transaction<T>(
+  transaction<T>(
     fn: (tx: SqlClient) => Promise<T>,
     mode?: SqlTransactionMode
   ): Promise<T> {
-    const lane =
-      mode === 'foreground-local-write'
-        ? 'foreground-transaction'
-        : mode === 'read-only-snapshot'
-          ? 'read'
-          : 'transaction';
-    if (lane === 'foreground-transaction') {
-      this.foregroundTxWaiting += 1;
-      try {
-        const pending = this.runTransactionOnce(fn, lane);
-        if (
-          this.activeTxLane !== undefined &&
-          this.activeTxLane !== 'foreground-transaction'
-        )
-          await this.preemptBackgroundTx();
-        return await pending;
-      } finally {
-        this.foregroundTxWaiting -= 1;
-        assert.nonNegativeInteger(
-          this.foregroundTxWaiting,
-          'foreground transaction wait count must not underflow'
-        );
-      }
-    }
-    return this.enqueueBackgroundWrite(() =>
+    if (mode === 'foreground-local-write')
+      return this.inOrder('urgent', () => this.runForegroundTransaction(fn));
+    const lane = mode === 'read-only-snapshot' ? 'read' : 'transaction';
+    return this.inOrder('transaction', () =>
       this.runBackgroundTransaction(fn, lane)
     );
+  }
+
+  private runForegroundTransaction<T>(
+    fn: (tx: SqlClient) => Promise<T>
+  ): Promise<T> {
+    const pending = this.runTransactionOnce(fn, 'foreground-transaction');
+    if (this.activeTxLane !== 'foreground-transaction') this.running?.preempt();
+    return pending;
   }
 
   private async runBackgroundTransaction<T>(
@@ -437,19 +301,6 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
       lane !== 'foreground-transaction',
       'background transaction retry is only for non-foreground lanes'
     );
-    try {
-      return await this.retryBackgroundTransaction(fn, lane);
-    } finally {
-      const retry = this.preemptRetry;
-      this.preemptRetry = null;
-      retry?.resolve();
-    }
-  }
-
-  private async retryBackgroundTransaction<T>(
-    fn: (tx: SqlClient) => Promise<T>,
-    lane: NativeSqlLane
-  ): Promise<T> {
     for (let attempt = 0; attempt < TX_ABORT_RETRY_LIMIT; attempt += 1) {
       try {
         return await this.runTransactionOnce(fn, lane);

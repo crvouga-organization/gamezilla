@@ -1,0 +1,4 @@
+{
+  "summary": "A change that another tab had saved stayed on the screen after the server refused it, because this tab trusted its own notes that nothing had changed.",
+  "regressionTest": "platform/sync-engine/sync-engine-harness/tests/refused-changes-leave-the-screen.test.ts"
+}

@@ -101,8 +101,6 @@ function createTxState() {
       waitForForegroundTxIdle: async () => undefined,
       getAbortError: (txId: string) =>
         lastAbort?.txId === txId ? lastAbort.error : null,
-      waitForHeldOrigin: async () => undefined,
-      releaseHeldOrigin: () => undefined,
       getActiveTx: () => activeTx,
       setActiveTx: (next: ActiveTx | null) => {
         activeTx = next;

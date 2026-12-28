@@ -1,0 +1,72 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "refusal-of-another-tab-leaves-the-screen",
+  "summary": "A change that another tab had saved stayed on the screen after the server refused it",
+  "invariant": "sync.devices-recover-by-themselves",
+  "issue": 4053,
+  "failedAt": "2f810fa61901c44f75dd1b55d7d9573cc2178441",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "30e25a371c8e44e0",
+    "scenario": {
+      "target": "services/sync",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "atAppPace": false,
+        "bufferOutboundLive": false,
+        "clientCount": 1,
+        "liveResendOnReconnect": false,
+        "rowImageFanout": false
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "addPeerEngine",
+          "args": ["c2", "c0"]
+        },
+        {
+          "action": "disconnect",
+          "args": ["c0"]
+        },
+        {
+          "action": "domain",
+          "args": [
+            {
+              "args": {
+                "id": "s2",
+                "title": ""
+              },
+              "clientId": "c2",
+              "mutation": "createSpace"
+            }
+          ]
+        },
+        {
+          "action": "write",
+          "args": [
+            {
+              "by": "c0",
+              "note": 0,
+              "refused": true
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
