@@ -279,8 +279,10 @@ export async function readFeedTargetLabel(
   s: ProductHarness,
   actorId: string
 ): Promise<{ mode: FeedMode; rating: number } | null> {
-  const ui = await actorUi(s, actorId);
-  const mode = await ui.get('puzzle-rating').attribute('data-value');
+  const choice = (await actorUi(s, actorId)).get('puzzle-rating');
+  const mode = (await choice.isVisible())
+    ? await choice.attribute('data-value')
+    : 'auto';
   if (mode !== 'custom' && mode !== 'auto') return null;
   const rating = await readFeedModalTargetRating(s, actorId);
   return rating === null ? null : { mode, rating };
