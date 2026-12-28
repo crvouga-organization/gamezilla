@@ -155,115 +155,93 @@ function computationPool(url: string, timers: Timers) {
   });
 }
 
-type SharedWorkerState = {
-  worker: Resource | undefined;
-  idleTimer: unknown;
-  constrained: boolean;
-  readonly failures: Set<Failure>;
-};
-
-function createSharedWorkerRuntime(url: string, timers: Timers) {
-  const state: SharedWorkerState = {
-    worker: undefined,
-    idleTimer: undefined,
-    constrained: false,
-    failures: new Set(),
+function sharedLease(
+  ensure: () => Resource,
+  fails: Set<Failure>,
+  schedule: () => void
+): Lease {
+  let attached: Failure | undefined;
+  return {
+    connect(name, port, fail) {
+      try {
+        const target = ensure();
+        attached = fail;
+        fails.add(fail);
+        target.postMessage({ name, port }, [port]);
+      } catch {
+        if (attached) fails.delete(attached);
+        attached = undefined;
+        fail(new Error('Actor worker startup failed'));
+        schedule();
+      }
+    },
+    release(_reuse, port) {
+      if (attached) {
+        fails.delete(attached);
+        attached = undefined;
+        port.postMessage(null);
+      }
+      schedule();
+    },
   };
+}
 
-  function clearIdle() {
-    if (state.idleTimer === undefined) return;
-    timers.clearTimeout(state.idleTimer);
-    state.idleTimer = undefined;
-  }
-
-  function dropWorker() {
+function sharedWorkerHost(url: string, timers: Timers) {
+  let worker: Resource | undefined;
+  let idle: unknown;
+  let slow = false;
+  const fails = new Set<Failure>();
+  const clearIdle = () => {
+    if (idle === undefined) return;
+    timers.clearTimeout(idle);
+    idle = undefined;
+  };
+  const drop = () => {
     clearIdle();
-    const current = state.worker;
-    state.worker = undefined;
+    const current = worker;
+    worker = undefined;
     if (!current) return;
     current.onerror = null;
     current.onmessageerror = null;
     current.terminate();
-  }
-
-  function scheduleIdle() {
+  };
+  const schedule = () => {
     clearIdle();
-    if (!state.worker || state.failures.size > 0) return;
-    state.idleTimer = timers.setTimeout(
-      dropWorker,
-      state.constrained ? PRESSURE_IDLE_MS : IDLE_MS
-    );
-  }
-
-  function failAll(error: Error) {
-    dropWorker();
-    const pending = [...state.failures];
-    state.failures.clear();
-    for (const notify of pending) notify(error);
-  }
-
-  function ensureWorker(): Resource {
+    if (worker && fails.size === 0)
+      idle = timers.setTimeout(drop, slow ? PRESSURE_IDLE_MS : IDLE_MS);
+  };
+  const failAll = (msg: string) => {
+    drop();
+    const list = [...fails];
+    fails.clear();
+    for (const notify of list) notify(new Error(msg));
+  };
+  const ensure = (): Resource => {
     clearIdle();
-    if (state.worker) return state.worker;
+    if (worker) return worker;
     const next = startWorker(url, 'shared');
-    next.onerror = () => failAll(new Error('Actor worker failed'));
-    next.onmessageerror = () =>
-      failAll(new Error('Actor worker startup failed'));
-    state.worker = next;
+    next.onerror = () => failAll('Actor worker failed');
+    next.onmessageerror = () => failAll('Actor worker startup failed');
+    worker = next;
     return next;
-  }
-
-  return { state, dropWorker, scheduleIdle, ensureWorker };
-}
-
-function sharedWorkerHost(url: string, timers: Timers) {
-  const { state, dropWorker, scheduleIdle, ensureWorker } =
-    createSharedWorkerRuntime(url, timers);
-
-  function acquire(): Promise<Lease> {
-    let attached: Failure | undefined;
-    return Promise.resolve({
-      connect(name, port, fail) {
-        try {
-          const target = ensureWorker();
-          attached = fail;
-          state.failures.add(fail);
-          target.postMessage({ name, port }, [port]);
-        } catch {
-          if (attached) state.failures.delete(attached);
-          attached = undefined;
-          fail(new Error('Actor worker startup failed'));
-          scheduleIdle();
-        }
-      },
-      release(_reuse, port) {
-        if (attached) {
-          state.failures.delete(attached);
-          attached = undefined;
-          port.postMessage(null);
-        }
-        if (state.failures.size === 0) scheduleIdle();
-      },
-    });
-  }
-
+  };
   return {
-    acquire,
+    acquire: () => Promise.resolve(sharedLease(ensure, fails, schedule)),
     warm(name: string) {
       try {
-        ensureWorker().postMessage({ name, warm: true });
-        if (state.failures.size === 0) scheduleIdle();
+        ensure().postMessage({ name, warm: true });
+        schedule();
       } catch {
         return;
       }
     },
     setPressure(value: boolean) {
-      state.constrained = value;
-      if (state.worker && state.failures.size === 0) scheduleIdle();
+      slow = value;
+      schedule();
     },
     dispose() {
-      state.failures.clear();
-      dropWorker();
+      fails.clear();
+      drop();
     },
   };
 }
