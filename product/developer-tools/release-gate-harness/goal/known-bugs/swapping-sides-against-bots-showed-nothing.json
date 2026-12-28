@@ -1,0 +1,4 @@
+{
+  "summary": "Against bots \"Swap sides\" was a button without any visible effect: the set-up never said which side was yours, so pressing it again and again seemed to do nothing. It is now a choice between the sides, with yours marked.",
+  "regressionTest": "product/play/game-session-client/tests/own-side-choice.test.tsx"
+}

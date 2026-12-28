@@ -76,6 +76,21 @@ test('bot strength and time are editable together before starting a game', async
   expect(game.minutes).toBe(5);
 }, 120_000);
 
+test('the side picked before a game against a bot is the one you play', async () => {
+  await using s = await openPlayBots('chess');
+  const ui = await s.read((world) => actorUi(world, 'alice'));
+  await s.apply(tap, 'play-bots-settings');
+  await s.apply(tap, 'game-session-own-side-black');
+  await s.apply(tap, 'game-session-own-side-white');
+  await s.apply(tap, 'game-session-own-side-black');
+  await ui.get('play-bots-white-difficulty').expect.visible();
+  await s.apply(tap, 'play-bots-white-difficulty-hard');
+  await s.apply(tap, 'game-session-start');
+  const game = await underWay(s);
+  expect([game.white.kind, game.black.kind]).toEqual(['bot', 'person']);
+  expect(game.difficulty.white).toBe('hard');
+}, 120_000);
+
 test('a rematch starts in one press and a new game is one press from being played', async () => {
   await using s = await openPlayBots('chess');
   await s.apply(tap, 'game-session-start');

@@ -13,6 +13,7 @@ import {
 import { createFrameChoices } from './game-frame-choice';
 import type { FrameSetup } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
+import { OwnSideChoice } from './own-side-choice';
 import type { useFriendSettings } from './play-setup-entry';
 import { SetupTerms } from './session-setup-terms';
 
@@ -145,7 +146,20 @@ export function FriendTerms(props: {
       </Show>
       <Show when={props.session.entry?.clock}>
         <ClockChoice choices={props.choices.clock} />
-        <SidesSection choices={sides} onChoose={props.session.onChoose} />
+        <Show
+          when={props.choices.local() ? props.session.setup : null}
+          fallback={
+            <SidesSection choices={sides} onChoose={props.session.onChoose} />
+          }
+        >
+          {(setup) => (
+            <OwnSideChoice
+              seats={setup().seats}
+              choices={sides}
+              onChoose={props.session.onChoose}
+            />
+          )}
+        </Show>
       </Show>
       <FriendRules session={props.session} />
       <FriendBots session={props.session} />
