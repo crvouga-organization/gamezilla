@@ -117,7 +117,7 @@
 - [cardgames-io.flow.first-hand](../rivals/CARDGAMES_IO.md#cardgames-ioflowfirst-hand) Deal, pass and play a first Hearts hand (5 steps)
 - [cardgames-io.flow.multiplayer-entry](../rivals/CARDGAMES_IO.md#cardgames-ioflowmultiplayer-entry) Reach multiplayer (1 steps)
 - [cardgames-io.flow.finish-hand](../rivals/CARDGAMES_IO.md#cardgames-ioflowfinish-hand) Finish a hand and deal the next (4 steps)
-- [cardgames-io.flow.own-opponent](../rivals/CARDGAMES_IO.md#cardgames-ioflowown-opponent) Draw an own opponent and drop the holiday theme (3 steps)
+- [cardgames-io.flow.own-opponent](../rivals/CARDGAMES_IO.md#cardgames-ioflowown-opponent) Draw an own opponent (2 steps)
 - [cardgames-io.flow.read-rules](../rivals/CARDGAMES_IO.md#cardgames-ioflowread-rules) Read the rules beside the table (2 steps)
 - [cardgames-io.flow.reload-hand](../rivals/CARDGAMES_IO.md#cardgames-ioflowreload-hand) Load the page again in the middle of a hand (2 steps)
 - [cardgames-io.flow.multiplayer-name](../rivals/CARDGAMES_IO.md#cardgames-ioflowmultiplayer-name) Up to the multiplayer lobby (1 steps)

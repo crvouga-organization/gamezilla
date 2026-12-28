@@ -798,7 +798,7 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [ours.find-opponent-desktop.searching](OURS.md#oursfind-opponent-desktopsearching) Searching for an opponent
 
-![Multiplayer asks for a display name](../../docs/competitive-intelligence/images/cardgames-io-33e7cc009bd87cbb.webp)
+![Multiplayer asks for a display name](../../docs/competitive-intelligence/images/cardgames-io-ee461e5df80d07c6.webp)
 
 [cardgames-io.hearts-panels.multiplayer-name](rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsmultiplayer-name) Multiplayer asks for a display name
 
@@ -1012,19 +1012,19 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [cardgames-io.hearts-desktop.refusal](rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoprefusal) An illegal tap explains itself
 
-![Phone table before the deal](../../docs/competitive-intelligence/images/cardgames-io-19bc365e9af04f08.webp)
+![Phone table before the deal](../../docs/competitive-intelligence/images/cardgames-io-540a218230c6e35e.webp)
 
 [cardgames-io.hearts-phone.landing](rivals/CARDGAMES_IO.md#cardgames-iohearts-phonelanding) Phone table before the deal
 
-![Phone passing step](../../docs/competitive-intelligence/images/cardgames-io-f0e7dd2ea8c87011.webp)
+![Phone passing step](../../docs/competitive-intelligence/images/cardgames-io-395af7f978a1965c.webp)
 
 [cardgames-io.hearts-phone.pass](rivals/CARDGAMES_IO.md#cardgames-iohearts-phonepass) Phone passing step
 
-![Phone with three cards picked](../../docs/competitive-intelligence/images/cardgames-io-6e3062c1da4f50c5.webp)
+![Phone with three cards picked](../../docs/competitive-intelligence/images/cardgames-io-1ca1c365e058954f.webp)
 
 [cardgames-io.hearts-phone.pass-picked](rivals/CARDGAMES_IO.md#cardgames-iohearts-phonepass-picked) Phone with three cards picked
 
-![Phone trick play](../../docs/competitive-intelligence/images/cardgames-io-70eadc803fc3d140.webp)
+![Phone trick play](../../docs/competitive-intelligence/images/cardgames-io-25ebc78f2adc6e29.webp)
 
 [cardgames-io.hearts-phone.play](rivals/CARDGAMES_IO.md#cardgames-iohearts-phoneplay) Phone trick play
 
@@ -1040,13 +1040,9 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [cardgames-io.hearts-reload.wrong-suit](rivals/CARDGAMES_IO.md#cardgames-iohearts-reloadwrong-suit) Tapping a card that breaks the rules
 
-![Table with the renamed opponent](../../docs/competitive-intelligence/images/cardgames-io-eb2aba7e0b403f3a.webp)
+![Table with the renamed opponent](../../docs/competitive-intelligence/images/cardgames-io-d07277030e512b38.webp)
 
 [cardgames-io.opponents-desktop.named](rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopnamed) Table with the renamed opponent
-
-![Table without the holiday theme](../../docs/competitive-intelligence/images/cardgames-io-8505e29c16d4e4ab.webp)
-
-[cardgames-io.opponents-desktop.plain](rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopplain) Table without the holiday theme
 
 ![Dark theme](../../docs/competitive-intelligence/images/cardgames-io-86fd45c909fe4648.webp)
 
@@ -2382,7 +2378,7 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [ours.guest-record-desktop.stats](OURS.md#oursguest-record-desktopstats) Guest statistics
 
-![Statistics page](../../docs/competitive-intelligence/images/cardgames-io-e09f098862dca615.webp)
+![Statistics page](../../docs/competitive-intelligence/images/cardgames-io-52e13ad31bb70a30.webp)
 
 [cardgames-io.hearts-panels.stats](rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsstats) Statistics page
 
@@ -2406,7 +2402,7 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [nyt-games.store.307569751.screen-5](rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-5) NYT Games: Wordle & Crossword, store screenshot 5
 
-![Leaderboards](../../docs/competitive-intelligence/images/colonist-5b05ed666469ce51.webp)
+![Leaderboards](../../docs/competitive-intelligence/images/colonist-496732dd21687fa5.webp)
 
 [colonist.more.leaderboards](rivals/COLONIST.md#colonistmoreleaderboards) Leaderboards
 
@@ -2654,7 +2650,7 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [playok.watch-phone.table](rivals/PLAYOK.md#playokwatch-phonetable) Watching a public table
 
-![Games open for watching](../../docs/competitive-intelligence/images/colonist-9e46f62505d3fc13.webp)
+![Games open for watching](../../docs/competitive-intelligence/images/colonist-59ec2ade6963cba4.webp)
 
 [colonist.spectate-list.list](rivals/COLONIST.md#colonistspectate-listlist) Games open for watching
 
@@ -2692,7 +2688,7 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [sea-battle-2.store.913173849.screen-6](rivals/SEA_BATTLE_2.md#sea-battle-2store913173849screen-6) Tournament quarterfinal
 
-![Championship page](../../docs/competitive-intelligence/images/colonist-e2dfddb977e97b84.webp)
+![Championship page](../../docs/competitive-intelligence/images/colonist-104a426af4acd12f.webp)
 
 [colonist.spectate-list.championship](rivals/COLONIST.md#colonistspectate-listchampionship) Championship page
 
@@ -2876,11 +2872,11 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [skribbl.landing-lower.about](rivals/SKRIBBL.md#skribbllanding-lowerabout) About, news and how to play
 
-![Questions and answers](../../docs/competitive-intelligence/images/colonist-ecd0c4c8ec0bf0f9.webp)
+![Questions and answers](../../docs/competitive-intelligence/images/colonist-d8e8ee40a35834f6.webp)
 
 [colonist.more.faq](rivals/COLONIST.md#colonistmorefaq) Questions and answers
 
-![Rules page](../../docs/competitive-intelligence/images/colonist-6c833539a97bfbea.webp)
+![Rules page](../../docs/competitive-intelligence/images/colonist-264146955c06590f.webp)
 
 [colonist.more.rules](rivals/COLONIST.md#colonistmorerules) Rules page
 
@@ -2910,11 +2906,11 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [cardgames-io.chess-opponents.options](rivals/CARDGAMES_IO.md#cardgames-iochess-opponentsoptions) Chess options
 
-![Options panel](../../docs/competitive-intelligence/images/cardgames-io-e44ac2b1e6dff295.webp)
+![Options panel](../../docs/competitive-intelligence/images/cardgames-io-5d3aa58308a94908.webp)
 
 [cardgames-io.hearts-panels.options](rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions) Options panel
 
-![Opponent editor](../../docs/competitive-intelligence/images/cardgames-io-97da6cc63c382e32.webp)
+![Opponent editor](../../docs/competitive-intelligence/images/cardgames-io-c63e4aeeea173af6.webp)
 
 [cardgames-io.opponents-desktop.editor](rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopeditor) Opponent editor
 
@@ -3140,7 +3136,7 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [board-game-arena.missing.missing](rivals/BOARD_GAME_ARENA.md#board-game-arenamissingmissing) Unknown address
 
-![Unknown address](../../docs/competitive-intelligence/images/cardgames-io-f19a4ffd4d31defb.webp)
+![Unknown address](../../docs/competitive-intelligence/images/cardgames-io-c6e31c9c392655b6.webp)
 
 [cardgames-io.opponents-desktop.missing](rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopmissing) Unknown address
 
@@ -3168,7 +3164,7 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [scrabble-go.web-computer-desktop.placement-error](rivals/SCRABBLE_GO.md#scrabble-goweb-computer-desktopplacement-error) Rejected placement
 
-![Unknown address](../../docs/competitive-intelligence/images/colonist-6a3e2a80fd8018c6.webp)
+![Unknown address](../../docs/competitive-intelligence/images/colonist-cf55b12afbdea3a3.webp)
 
 [colonist.spectate-list.missing](rivals/COLONIST.md#colonistspectate-listmissing) Unknown address
 
@@ -3226,11 +3222,11 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [scrabble-go.web-dark-desktop.menu-open](rivals/SCRABBLE_GO.md#scrabble-goweb-dark-desktopmenu-open) Expanded side menu
 
-![Language choice](../../docs/competitive-intelligence/images/colonist-71ef338ca947b2bc.webp)
+![Language choice](../../docs/competitive-intelligence/images/colonist-c5c4499bf882b43f.webp)
 
 [colonist.more.language](rivals/COLONIST.md#colonistmorelanguage) Language choice
 
-![More menu](../../docs/competitive-intelligence/images/colonist-bc54c4522b5bc9de.webp)
+![More menu](../../docs/competitive-intelligence/images/colonist-f9c289576f03b91d.webp)
 
 [colonist.more.more](rivals/COLONIST.md#colonistmoremore) More menu
 
