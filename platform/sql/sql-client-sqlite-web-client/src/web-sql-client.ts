@@ -265,7 +265,7 @@ function buildPrepared<T extends Record<string, unknown>>(args: {
 
 type DatabaseFileOps = Pick<
   WebSqlClient,
-  'resetDatabase' | 'exportBytes' | 'importBytes'
+  'disconnect' | 'resetDatabase' | 'exportBytes' | 'importBytes'
 >;
 
 function pageReleased(): Error {
@@ -278,6 +278,10 @@ function createDatabaseFileOps(
   { letGo }: WriteOrder
 ): DatabaseFileOps {
   return {
+    disconnect: () => {
+      letGo(pageReleased());
+      return gate.disconnect();
+    },
     resetDatabase: async () => {
       letGo(pageReleased());
       await gate.forgetConnection();
@@ -356,7 +360,7 @@ export function createWebSqlClient(
       transport,
       prepared,
       nextPreparedKey,
-      order,
+      inOrder: order.inOrder,
       logger: options.logger,
     }),
   };
@@ -370,20 +374,15 @@ function createSqlClientOps(args: {
   readonly transport: WebSqlTransport;
   readonly prepared: PreparedCache;
   readonly nextPreparedKey: () => string;
-  readonly order: WriteOrder;
+  readonly inOrder: WriteOrder['inOrder'];
   readonly logger: Logger;
 }): Pick<
   WebSqlClient,
-  'connect' | 'disconnect' | 'query' | 'run' | 'prepare' | 'transaction'
+  'connect' | 'query' | 'run' | 'prepare' | 'transaction'
 > {
-  const { gate, transport, prepared, nextPreparedKey, order } = args;
-  const { inOrder } = order;
+  const { gate, transport, prepared, nextPreparedKey, inOrder } = args;
   return {
     connect: () => gate.use(() => Promise.resolve()),
-    disconnect: () => {
-      order.letGo(pageReleased());
-      return gate.disconnect();
-    },
     query: <T extends Record<string, unknown>>(query: Sql<T>) =>
       gate.use(async () =>
         parseRows<T>(
