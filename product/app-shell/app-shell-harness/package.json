@@ -79,6 +79,8 @@
     "@platform/db-schema-shared": "workspace:*",
     "@platform/fs-server": "workspace:*",
     "@platform/logger-shared": "workspace:*",
+    "@platform/sync-engine-server": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
     "@platform/test-runtime-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

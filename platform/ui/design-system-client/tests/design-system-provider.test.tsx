@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { observeSolidDiagnostics } from '@platform/bun-test-solid-client/diagnostics';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import {
   ClockProvider,
@@ -22,7 +23,7 @@ import { useUiCue } from '@platform/ui-client/theme-context';
 import { Options } from '@platform/ui-semantic-client/semantic-collection';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { flush } from 'solid-js';
+import { createEffect, createSignal, flush } from 'solid-js';
 import { DeviceFeedback } from '../src/application-host-runtime';
 import { usePreferenceTasks } from '../src/design-system-commands';
 import { DesignSystemProvider } from '../src/design-system-provider';
@@ -48,6 +49,21 @@ function Controls(): JSX.Element {
         quieter
       </button>
     </>
+  );
+}
+
+function SavedNotice(): JSX.Element {
+  const cue = useUiCue();
+  const [saved, setSaved] = createSignal(false);
+  createEffect(saved, (isSaved) => {
+    if (!isSaved) return;
+    cue('press');
+    cue('success');
+  });
+  return (
+    <button type="button" onClick={() => setSaved(true)}>
+      save
+    </button>
   );
 }
 
@@ -186,6 +202,18 @@ test('non-mutating chrome transitions stay silent and routine presses stay softe
   const successVolume = playerMatching(audio, SUCCESS_URLS)?.volume ?? 0;
   expect(routineVolume).toBeLessThan(primaryVolume);
   expect(primaryVolume).toBeLessThan(successVolume);
+});
+
+test('two cues of one effect play the weightier sound and leave Solid nothing to report', async () => {
+  const reportDiagnostics = observeSolidDiagnostics();
+  const { audio } = mountDesignSystem(SavedNotice);
+  fireEvent.click(screen.getByRole('button', { name: 'save' }));
+  flush();
+  await settle();
+  reportDiagnostics();
+  const played = audio.playedSources().map(sourceBase);
+  expect(played.some((url) => SUCCESS_URLS.has(url))).toBe(true);
+  expect(played.some((url) => PRESS_URLS.has(url))).toBe(false);
 });
 
 describe('DesignSystemProvider cues', () => {
