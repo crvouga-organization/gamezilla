@@ -1,0 +1,4 @@
+{
+  "summary": "The host of a space stayed on its loading screen for longer than five seconds while updates arrived, because each one started the wait over.",
+  "regressionTest": "product/spaces/spaces-client/tests/host-local-stage-fallback.test.tsx"
+}

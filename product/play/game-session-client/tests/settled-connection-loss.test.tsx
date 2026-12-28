@@ -97,3 +97,27 @@ test('a game that never connected says so at once, so waits for a connection sti
   view.setLost(false);
   expect(view.reading()).toBe('live');
 });
+
+// regression: connection-loss-told-late-while-retrying
+test('failed attempts to reconnect do not start the settle time over', () => {
+  const time = createHarnessClock();
+  const [connection, setConnection] = createSignal({ online: true });
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <Reading lost={() => !connection().online} />
+    </ClockProvider>
+  ));
+  const reading = () => view.getByTestId('reading').textContent;
+  const attempts = CONNECTION_LOSS_SETTLE_MS / 1_000;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    setConnection({ online: false });
+    flush();
+    expect(reading()).toBe('live');
+    time.clock.advance(1_000);
+    flush();
+  }
+  expect(reading()).toBe('lost');
+  setConnection({ online: false });
+  flush();
+  expect(reading()).toBe('lost');
+});

@@ -1,5 +1,10 @@
 import type { RoomCommandPayload } from '@platform/room-shared/types';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+} from 'solid-js';
 import type { SpaceOpenRoomEntry } from './space-open-rooms-store';
 
 type Room = Pick<SpaceOpenRoomEntry['room'], 'command'>;
@@ -7,7 +12,7 @@ type Room = Pick<SpaceOpenRoomEntry['room'], 'command'>;
 export function useSpaceDeviceTakeover(room: Accessor<Room | null>) {
   const [pending, setPending] = createSignal<string | null>(null);
   const [failed, setFailed] = createSignal(false);
-  createEffect(room, () => {
+  createEffect(createMemo(room), () => {
     setPending(null);
     setFailed(false);
   });

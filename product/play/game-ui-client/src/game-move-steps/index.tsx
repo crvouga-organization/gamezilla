@@ -311,9 +311,30 @@ function playbackStepDelayMs(speed: number): number {
   return 1200 / speed;
 }
 
-function useReplayPlayback(props: PlaybackProps) {
+function useNextStep(props: PlaybackProps, playing: () => boolean) {
   const timers = createMemo(useOptionalTimers);
   const visibility = createMemo(useOptionalVisibilityPort);
+  return createMemo(
+    () =>
+      playing() && props.ply < props.total
+        ? {
+            ply: props.ply,
+            speed: props.speed,
+            timers: timers(),
+            visibility: visibility(),
+          }
+        : null,
+    {
+      equals: (a, b) =>
+        a?.ply === b?.ply &&
+        a?.speed === b?.speed &&
+        a?.timers === b?.timers &&
+        a?.visibility === b?.visibility,
+    }
+  );
+}
+
+function useReplayPlayback(props: PlaybackProps) {
   const status = useSpaceSessionStatus();
 
   const { expected, setExpected, covered, pause } = untrack(
@@ -334,38 +355,28 @@ function useReplayPlayback(props: PlaybackProps) {
     if (playing()) pause();
     else show(props.ply >= props.total ? 0 : props.ply);
   };
-  createEffect(
-    () =>
-      playing() && props.ply < props.total
-        ? {
-            ply: props.ply,
-            speed: props.speed,
-            timers: timers(),
-            visibility: visibility(),
-          }
-        : null,
-    (step) => {
-      if (!step?.timers || step.visibility?.isVisible() === false) {
-        pause();
-        return;
-      }
-      const { timers, visibility } = step;
-      const handle = timers.setTimeout(
-        () =>
-          untrack(() => {
-            if (playing() && props.ply === step.ply) show(step.ply + 1);
-          }),
-        playbackStepDelayMs(step.speed)
-      );
-      const unsubscribe = visibility?.subscribe(() => {
-        if (!visibility.isVisible()) pause();
-      });
-      return () => {
-        timers.clearTimeout(handle);
-        unsubscribe?.();
-      };
+  const next = useNextStep(props, playing);
+  createEffect(next, (step) => {
+    if (!step?.timers || step.visibility?.isVisible() === false) {
+      pause();
+      return;
     }
-  );
+    const { timers, visibility } = step;
+    const handle = timers.setTimeout(
+      () =>
+        untrack(() => {
+          if (playing() && props.ply === step.ply) show(step.ply + 1);
+        }),
+      playbackStepDelayMs(step.speed)
+    );
+    const unsubscribe = visibility?.subscribe(() => {
+      if (!visibility.isVisible()) pause();
+    });
+    return () => {
+      timers.clearTimeout(handle);
+      unsubscribe?.();
+    };
+  });
   return {
     playing,
     toggle,

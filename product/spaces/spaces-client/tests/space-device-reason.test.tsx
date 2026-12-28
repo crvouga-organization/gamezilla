@@ -2,7 +2,10 @@ import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import { SampleAction } from '@platform/ui-evidence-client/testing';
+import {
+  Observation,
+  SampleAction,
+} from '@platform/ui-evidence-client/testing';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { GameVisit } from '@product/space-ui-client/testing';
 import { SpaceControlSession } from '@product/spaces-client/space-device-control-bar';
@@ -126,4 +129,63 @@ test('each missing host check holds play immediately and waits two seconds befor
     expect(stage?.disabled).toBe(false);
     expect(screen.queryByTestId('space-host-offline')).toBeNull();
   }
+});
+
+// regression: host-offline-forgotten-at-every-update
+test('updates while the host is away neither delay nor withdraw that they are offline', () => {
+  const [host, setHost] = createSignal({ away: true });
+  const { clock, timers } = createHarnessClock();
+  function Reading() {
+    const offline = useConfirmedHostAbsence(() => host().away);
+    return (
+      <Observation testId="host">
+        {offline() ? 'offline' : 'checking'}
+      </Observation>
+    );
+  }
+  renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <Reading />
+    </ClockProvider>
+  ));
+  const seen: (string | null)[] = [];
+  for (let second = 0; second < 4; second++) {
+    setHost({ away: true });
+    flush();
+    seen.push(screen.getByTestId('host').textContent);
+    clock.advance(1_000);
+    flush();
+  }
+  expect(seen).toEqual(['checking', 'checking', 'offline', 'offline']);
+});
+
+// regression: control-moved-message-cut-off-by-update
+test('updates leave the message that control moved here up for its five seconds', () => {
+  const [device, setDevice] = createSignal({ following: true });
+  const { clock, timers } = createHarnessClock();
+  renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+        <SpaceControlSession
+          online
+          following={device().following}
+          onTakeControl={() => {}}
+        >
+          <GameVisit members={() => {}} back={() => {}} leave={() => {}}>
+            <SampleAction>Move</SampleAction>
+          </GameVisit>
+        </SpaceControlSession>
+      </TaskContext>
+    </ClockProvider>
+  ));
+  flush();
+  const shown: boolean[] = [];
+  for (let second = 0; second < 6; second++) {
+    setDevice({ following: false });
+    flush();
+    shown.push(screen.queryByText('Control moved here.') !== null);
+    clock.advance(1_000);
+    flush();
+  }
+  expect(shown).toEqual([true, true, true, true, true, false]);
 });

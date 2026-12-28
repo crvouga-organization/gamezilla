@@ -212,18 +212,16 @@ function paddleSession(props: PongSceneProps) {
 
 function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
   const cues = useGameCuePort();
-  createEffect(
-    () => {
-      assert.positive(config.tickRate, 'pong tick rate must be positive');
-      return props.state.phase === 'countdown' && enabled()
-        ? Math.ceil(props.state.countdown / config.tickRate)
-        : null;
-    },
-    (seconds) => {
-      const cue = seconds === null ? null : countdownCue(seconds);
-      if (cue !== null) untrack(() => cues.play(cue));
-    }
-  );
+  const countdown = createMemo(() => {
+    assert.positive(config.tickRate, 'pong tick rate must be positive');
+    return props.state.phase === 'countdown' && enabled()
+      ? Math.ceil(props.state.countdown / config.tickRate)
+      : null;
+  });
+  createEffect(countdown, (seconds) => {
+    const cue = seconds === null ? null : countdownCue(seconds);
+    if (cue !== null) untrack(() => cues.play(cue));
+  });
   let rallyHits = 0;
   const rally = createMemo(() => props.state, {
     equals: (a, b) =>

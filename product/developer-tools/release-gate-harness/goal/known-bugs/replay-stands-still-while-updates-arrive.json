@@ -1,0 +1,4 @@
+{
+  "summary": "A playing replay waited longer at a move, or stood still, while the space received updates: each one started the step over.",
+  "regressionTest": "product/play/game-session-client/tests/replay-keeps-pace.test.tsx"
+}

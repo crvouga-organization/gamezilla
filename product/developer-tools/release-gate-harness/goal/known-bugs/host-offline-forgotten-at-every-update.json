@@ -1,0 +1,4 @@
+{
+  "summary": "Every update while the host of a space was away withdrew the message that they are offline and started its two seconds over.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-device-reason.test.tsx"
+}

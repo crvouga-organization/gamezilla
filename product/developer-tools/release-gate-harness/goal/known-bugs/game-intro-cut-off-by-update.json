@@ -1,0 +1,4 @@
+{
+  "summary": "The intro that names the players at the start of a game vanished as soon as the next update arrived, usually before it could be read. It now stays for its 1.35 seconds.",
+  "regressionTest": "product/play/game-ui-client/tests/versus.test.tsx"
+}

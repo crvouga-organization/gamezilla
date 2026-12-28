@@ -18,6 +18,7 @@ import type { JSX } from '@solidjs/web';
 import {
   createContext,
   createEffect,
+  createMemo,
   createSignal,
   Show,
   untrack,
@@ -365,22 +366,17 @@ function useMoveNotice(props: MoveMenuProps) {
   const timers = useOptionalTimers();
   const [open, setOpen] = createSignal(false);
   const [notice, announce] = createSignal('');
-  let previous = untrack(() => props.count);
-  createEffect(
-    () => props.count,
-    (count) => {
-      const advanced = count > previous;
-      previous = count;
-      const move = untrack(() => props.latest);
-      if (!advanced || !move || !timers || untrack(open)) {
-        announce('');
-        return;
-      }
-      announce(move);
-      const handle = timers.setTimeout(() => announce(''), 2000);
-      return () => timers.clearTimeout(handle);
+  const moves = createMemo(() => props.count);
+  createEffect(moves, (count, previous = count) => {
+    const move = untrack(() => props.latest);
+    if (count <= previous || !move || !timers || untrack(open)) {
+      announce('');
+      return;
     }
-  );
+    announce(move);
+    const handle = timers.setTimeout(() => announce(''), 2000);
+    return () => timers.clearTimeout(handle);
+  });
   return { open, setOpen, notice, announce };
 }
 

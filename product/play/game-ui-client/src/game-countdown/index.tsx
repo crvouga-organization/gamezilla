@@ -58,7 +58,7 @@ export function GameCountdown(props: {
         ? now + (props.deadline - now) - (left - 1) * 1000
         : null
   );
-  createEffect(seconds, (left, before) => {
+  createEffect(createMemo(seconds), (left, before) => {
     if (before !== undefined) untrack(() => props.onSecond?.(left));
   });
   const label = createMemo(() =>

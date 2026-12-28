@@ -1,0 +1,4 @@
+{
+  "summary": "When taking over control on another device failed, any update that arrived meanwhile swallowed the message, so nothing seemed to happen. The failure is now always told.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-device-takeover.test.ts"
+}

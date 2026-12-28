@@ -13,7 +13,14 @@ import { dataAttrs } from '@platform/ui-shared/component-id';
 import { swipeBackdropOpacity } from '@platform/ui-shared/escape-dismiss-stack';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createEffect, createSignal, For, onSettled, Show } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  onSettled,
+  Show,
+} from 'solid-js';
 import styles from './game-stage-overlay.module.css';
 import card from './result-card.module.css';
 
@@ -307,20 +314,18 @@ export type VersusRound = {
 export function Versus(props: { round: VersusRound | undefined }): JSX.Element {
   const timers = useOptionalTimers();
   const [visible, show] = createSignal(false);
+  const roundId = createMemo(() => props.round?.id);
   let last: string | undefined;
-  createEffect(
-    () => props.round?.id,
-    (id) => {
-      if (!id || id === last || !timers) {
-        show(false);
-        return;
-      }
-      last = id;
-      show(true);
-      const handle = timers.setTimeout(() => show(false), 1350);
-      return () => timers.clearTimeout(handle);
+  createEffect(roundId, (id) => {
+    if (!id || id === last || !timers) {
+      show(false);
+      return;
     }
-  );
+    last = id;
+    show(true);
+    const handle = timers.setTimeout(() => show(false), 1350);
+    return () => timers.clearTimeout(handle);
+  });
   return (
     <Show when={visible() && props.round}>
       {(round) => (

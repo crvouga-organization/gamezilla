@@ -30,29 +30,36 @@ function useControlChange(device: () => DeviceControlProps) {
   const [change, setChange] = createSignal<ControlChange | null>(null);
   let previous: boolean | undefined;
   let disconnected = false;
-  createEffect(
+  const control = createMemo(
     () => ({
       following: device().following,
       runsRoom: device().runsRoom,
       checking: device().checking,
       offline: !device().online || device().hostOffline,
     }),
-    ({ following, checking, offline, runsRoom }) => {
-      setChange(null);
-      if (checking) return;
-      if (offline) {
-        disconnected = true;
-        return;
-      }
-      if (previous !== undefined && previous !== following) {
-        setChange(following ? 'away' : 'here');
-      } else if (disconnected && !runsRoom) setChange('reconnected');
-      previous = following;
-      disconnected = false;
-      const timer = timers.setTimeout(() => setChange(null), 5000);
-      return () => timers.clearTimeout(timer);
+    {
+      equals: (a, b) =>
+        a.following === b.following &&
+        a.runsRoom === b.runsRoom &&
+        a.checking === b.checking &&
+        a.offline === b.offline,
     }
   );
+  createEffect(control, ({ following, checking, offline, runsRoom }) => {
+    setChange(null);
+    if (checking) return;
+    if (offline) {
+      disconnected = true;
+      return;
+    }
+    if (previous !== undefined && previous !== following) {
+      setChange(following ? 'away' : 'here');
+    } else if (disconnected && !runsRoom) setChange('reconnected');
+    previous = following;
+    disconnected = false;
+    const timer = timers.setTimeout(() => setChange(null), 5000);
+    return () => timers.clearTimeout(timer);
+  });
   return createMemo(() => {
     switch (change()) {
       case 'away':

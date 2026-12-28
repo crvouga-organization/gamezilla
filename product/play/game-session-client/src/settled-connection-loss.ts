@@ -1,5 +1,10 @@
 import { useTimers } from '@platform/clock-client/solid';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+} from 'solid-js';
 
 export const CONNECTION_LOSS_SETTLE_MS = 3_000;
 
@@ -7,8 +12,9 @@ export function createSettledConnectionLoss(
   lost: Accessor<boolean>
 ): Accessor<boolean> {
   const timers = useTimers();
+  const gone = createMemo(lost);
   const [settled, setSettled] = createSignal(false);
-  createEffect(lost, (isLost) => {
+  createEffect(gone, (isLost) => {
     if (!isLost) {
       setSettled(false);
       return;
@@ -19,7 +25,7 @@ export function createSettledConnectionLoss(
     );
     return () => timers.clearTimeout(timer);
   });
-  return () => lost() && settled();
+  return () => gone() && settled();
 }
 
 export function createLossAfterFirstConnection(

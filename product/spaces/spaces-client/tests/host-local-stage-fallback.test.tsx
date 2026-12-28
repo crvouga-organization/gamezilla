@@ -20,7 +20,10 @@ import type { MutationClient } from '@platform/sync-engine-client/create-mutatio
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import {
+  INITIAL_SYNC_STATUS,
+  type SyncEngineStatus,
+} from '@platform/sync-engine-client/sync-status';
 import {
   NavigationSession,
   TaskContext,
@@ -111,7 +114,34 @@ async function hydratedStorage(): Promise<SecureStorageStore> {
   return storage;
 }
 
-function presenceEngine(isHost: boolean): SyncEngine {
+function syncStatusFeed() {
+  const listeners = new Set<() => void>();
+  let current: SyncEngineStatus = {
+    ...INITIAL_SYNC_STATUS,
+    hasEverSynced: true,
+    online: true,
+  };
+  const status: SyncEngine['status'] = {
+    getSnapshot: () => current,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+  const update = (lastSyncedAtMs: number): void => {
+    current = { ...current, lastSyncedAtMs };
+    for (const listener of listeners) listener();
+    flush();
+  };
+  return { status, update };
+}
+
+function presenceEngine(
+  isHost: boolean,
+  status: SyncEngine['status']
+): SyncEngine {
   const hostId = isHost ? USER_ID : OTHER_MEMBER_ID;
   const base = syncEngineDouble();
   return syncEngineDouble({
@@ -119,14 +149,7 @@ function presenceEngine(isHost: boolean): SyncEngine {
     mutationFeedback: () => answeredEmpty(),
     unheardRefusals: () => answeredEmpty(),
     subscribeQuery: settledQuerySubscription,
-    status: {
-      getSnapshot: () => ({
-        ...INITIAL_SYNC_STATUS,
-        hasEverSynced: true,
-        online: true,
-      }),
-      subscribe: () => () => undefined,
-    },
+    status,
     watch: watchRows((query: Sql<unknown>) => {
       if (/\bFROM\s+spaces\b/.test(query.sql)) {
         return {
@@ -249,7 +272,8 @@ async function mountUnsyncedSpace(isHost: boolean) {
   const time = createHarnessClock();
   const storage = await hydratedStorage();
   const room = await openSpaceRoom(SPACE_ID);
-  const engine = presenceEngine(isHost);
+  const feed = syncStatusFeed();
+  const engine = presenceEngine(isHost, feed.status);
   const Router = spaceRouter();
 
   function MountRoom(): JSX.Element {
@@ -277,7 +301,7 @@ async function mountUnsyncedSpace(isHost: boolean) {
     </UnsyncedSpaceProviders>
   ));
 
-  return { time, view, room };
+  return { time, view, room, update: feed.update };
 }
 
 test('a host with a locally hydrated room enters their space after HOST_SYNC_GRACE_MS', async () => {
@@ -310,6 +334,27 @@ test('a guest keeps waiting on space-loading after HOST_SYNC_GRACE_MS when unsyn
     time.clock.advance(HOST_SYNC_GRACE_MS);
     flush();
     expect(view.queryByTestId(Handles.spaceLoading)).not.toBeNull();
+  } finally {
+    view.unmount();
+    room.close();
+  }
+});
+
+// regression: own-space-loading-while-updates-arrive
+test('updates do not start the wait of a host for their own space over', async () => {
+  const { time, view, room, update } = await mountUnsyncedSpace(true);
+  try {
+    await waitFor(() =>
+      expect(view.queryByTestId(Handles.spaceLoading)).not.toBeNull()
+    );
+    for (let waited = 0; waited < HOST_SYNC_GRACE_MS; waited += 1_000) {
+      update(waited);
+      time.clock.advance(1_000);
+      flush();
+    }
+    await waitFor(() =>
+      expect(view.queryByTestId(Handles.spaceLoading)).toBeNull()
+    );
   } finally {
     view.unmount();
     room.close();

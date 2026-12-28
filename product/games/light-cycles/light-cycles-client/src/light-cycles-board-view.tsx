@@ -188,21 +188,20 @@ function useArenaCues(
   cues: GameCuePort,
   live: () => LightCyclesState
 ): void {
-  createEffect(
-    () =>
-      props.state.phase === 'countdown' && !isAway(props.board.simulation)
-        ? Math.max(
-            1,
-            Math.ceil(
-              (config.countdownTicks - props.state.phaseTick) / config.tickRate
-            )
+  const countdown = createMemo(() =>
+    props.state.phase === 'countdown' && !isAway(props.board.simulation)
+      ? Math.max(
+          1,
+          Math.ceil(
+            (config.countdownTicks - props.state.phaseTick) / config.tickRate
           )
-        : null,
-    (seconds) => {
-      const cue = seconds === null ? null : countdownCue(seconds);
-      if (cue !== null) untrack(() => cues.play(cue));
-    }
+        )
+      : null
   );
+  createEffect(countdown, (seconds) => {
+    const cue = seconds === null ? null : countdownCue(seconds);
+    if (cue !== null) untrack(() => cues.play(cue));
+  });
   createEffect(
     () => {
       const state = live();

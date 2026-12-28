@@ -3,7 +3,7 @@ import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context'
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, Show } from 'solid-js';
+import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 import { GamesMainMenu } from './games-main-menu';
 import { useSpaceAdmissionsInFlight } from './space-admissions-in-flight';
 import {
@@ -79,16 +79,16 @@ function useHostLocalReady(args: {
   createEffect(args.synced, (synced) => {
     if (synced) setReadyFor(null);
   });
-  createEffect(
-    () => (runsRoom() && args.waiting() ? args.spaceId() : null),
-    (id) => {
-      if (id === null) return;
-      const timer = timers.setTimeout(() => {
-        setReadyFor(id);
-      }, HOST_SYNC_GRACE_MS);
-      return () => timers.clearTimeout(timer);
-    }
+  const waitingFor = createMemo(() =>
+    runsRoom() && args.waiting() ? args.spaceId() : null
   );
+  createEffect(waitingFor, (id) => {
+    if (id === null) return;
+    const timer = timers.setTimeout(() => {
+      setReadyFor(id);
+    }, HOST_SYNC_GRACE_MS);
+    return () => timers.clearTimeout(timer);
+  });
   return () => runsRoom() && readyFor() === args.spaceId();
 }
 

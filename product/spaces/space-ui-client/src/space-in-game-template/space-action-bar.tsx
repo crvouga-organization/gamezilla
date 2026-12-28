@@ -11,6 +11,7 @@ import type { JSX } from '@solidjs/web';
 import {
   createContext,
   createEffect,
+  createMemo,
   createSignal,
   For,
   Show,
@@ -195,7 +196,7 @@ export function createStageClaims() {
 export function useLiveBoardControls(active: () => boolean) {
   const boards = useContext(LiveBoards);
   if (boards)
-    createEffect(active, (enabled) =>
+    createEffect(createMemo(active), (enabled) =>
       enabled ? boards.register() : undefined
     );
 }

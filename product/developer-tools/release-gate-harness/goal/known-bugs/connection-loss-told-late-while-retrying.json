@@ -1,0 +1,4 @@
+{
+  "summary": "A lost game connection was told late or not at all while the app kept trying to reconnect: each failed attempt started the three seconds over.",
+  "regressionTest": "product/play/game-session-client/tests/settled-connection-loss.test.tsx"
+}

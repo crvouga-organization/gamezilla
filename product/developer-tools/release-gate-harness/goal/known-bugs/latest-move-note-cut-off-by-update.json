@@ -1,0 +1,4 @@
+{
+  "summary": "The note about the latest move on a phone vanished as soon as the next update arrived. It now stays for its two seconds or until the next move.",
+  "regressionTest": "product/play/game-ui-client/tests/board-moves.test.tsx"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "The tick of the last seconds before a first move was repeated by every update that arrived within the same second.",
+  "regressionTest": "product/play/game-matchmaking-client/tests/first-move-tick.test.tsx"
+}

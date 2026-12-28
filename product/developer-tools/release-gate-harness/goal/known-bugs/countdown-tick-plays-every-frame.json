@@ -1,0 +1,4 @@
+{
+  "summary": "The tick of the countdown in Pong and Light Cycles was played, and felt, with every frame instead of once per second.",
+  "regressionTest": "product/games/pong/pong-client/tests/pong-countdown-cue.test.tsx"
+}

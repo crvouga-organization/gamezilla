@@ -1,0 +1,4 @@
+{
+  "summary": "The messages that control moved or that the space is connected again vanished with the next update. They now stay for their five seconds.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-device-reason.test.tsx"
+}

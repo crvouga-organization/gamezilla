@@ -1,13 +1,15 @@
-import { expect, test } from 'bun:test';
+import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n as render } from '@platform/bun-test-solid-client/render';
 import {
   ClockProvider,
   type ClockProviderProps,
 } from '@platform/clock-client/solid';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
-import { screen } from '@solidjs/testing-library';
+import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { BoardMoves } from '../src/game-screen/index';
+
+afterEach(cleanup);
 
 test('new moves replace the timed notice without replaying the record on entry or undo', () => {
   const pending = new Map<unknown, () => void>();
@@ -61,4 +63,42 @@ test('new moves replace the timed notice without replaying the record on entry o
   expect(pending.size).toBe(1);
   view.unmount();
   expect(pending.size).toBe(0);
+});
+
+// regression: latest-move-note-cut-off-by-update
+test('an update that brings no move leaves the note about the latest one up', () => {
+  const pending = new Set<unknown>();
+  const timers: ClockProviderProps['timers'] = {
+    setTimeout: (fn) => {
+      pending.add(fn);
+      return fn;
+    },
+    clearTimeout: (handle) => {
+      pending.delete(handle);
+    },
+    setInterval: () => 0,
+    clearInterval: () => {},
+  };
+  const [record, setRecord] = createSignal(['e4']);
+  render(() => (
+    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+      <ClockProvider clock={{ now: () => 0 }} timers={timers}>
+        <BoardMoves
+          count={record().length}
+          latest={record().at(-1)}
+          review={undefined}
+          testId="review"
+        >
+          <p>Moves</p>
+        </BoardMoves>
+      </ClockProvider>
+    </ThemeProvider>
+  ));
+  setRecord(['e4', 'e5']);
+  flush();
+  const [timer] = pending;
+  setRecord(['e4', 'e5']);
+  flush();
+  expect(screen.getByRole('status').textContent).toBe('e5');
+  expect([...pending]).toEqual([timer]);
 });
