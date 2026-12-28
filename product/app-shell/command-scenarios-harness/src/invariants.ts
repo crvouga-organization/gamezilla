@@ -2,6 +2,7 @@ import type { Breach, Case, CommandInvariant, Evidence } from './cases';
 import {
   atEveryMoment,
   casesIn,
+  effectOf,
   effectsIn,
   firstOf,
   firstProblem,
@@ -9,6 +10,7 @@ import {
   isOwnNote,
   REFUSAL_NOTICES,
   receiptProblem,
+  toldOf,
 } from './cases';
 import type { Change } from './database';
 import type { Moment } from './moments';
@@ -27,14 +29,6 @@ const STEP = {
 } as const;
 const RIGHTS = { ...STEP, domain: 'auth' } as const;
 const SETTLED = { ...STEP, timing: 'settled' } as const;
-
-function kindOf({ before, after }: Change): string {
-  if (after === null) return 'removed';
-  return before === null ? 'added' : 'changed';
-}
-
-const toldOf = (effects: readonly Change[]): string =>
-  effects.map((change) => `${kindOf(change)} in ${change.table}`).join(', ');
 
 const effectsOfOne = (moment: Moment): readonly Change[] =>
   isAlone(moment) ? effectsIn(moment) : [];
@@ -228,19 +222,13 @@ const namesIn = ({ reactions }: Moment): string =>
     .flatMap(({ delivery }) => delivery.envelopes.map(({ name }) => name))
     .join(', ');
 
-function effectOf(cause: string, effects: readonly Change[]): Breach {
-  const [first] = effects;
-  return first === undefined
-    ? null
-    : { place: toldOf([first]), text: `${cause}: ${toldOf(effects)}` };
-}
-
 function secondEffect(moment: Moment): Breach {
-  const { kind, reactions, answeredBefore, changes } = moment;
+  const { kind, reactions, answeredBefore, changes, unlike } = moment;
   const isRepeated = reactions.every(({ delivery }) =>
     delivery.envelopes.every(({ id }) => answeredBefore.has(id))
   );
   if (kind !== 'again' || !isRepeated) return null;
+  if (unlike !== null) return firstOf(unlike);
   return effectOf(
     `${namesIn(moment)} sent again`,
     changes.filter((change) => change.before === null || !isOwnNote(change))
@@ -330,7 +318,7 @@ const SAVES: readonly CommandInvariant[] = [
     ...STEP,
     id: 'commands.sent-again-changes-nothing',
     contract:
-      'A command that arrives again with the same id, however late, changes nothing further and gets the answer it got before.',
+      'A command that arrives again with the same id, however late, changes nothing further and gets the answer it got before. It may finish work that its first arrival left undone, with the same result as a background round.',
     guarantee: 'safety',
     scope: 'every command',
     severity: 'critical',
@@ -403,14 +391,15 @@ const COURSE: readonly CommandInvariant[] = [
     trust: 'proven',
     ...atEveryMoment(
       'saves at the same moment had an effect that no order has',
-      ({ unlike, trouble }) => (trouble === 'none' ? firstOf(unlike) : null)
+      ({ kind, unlike, trouble }) =>
+        kind === 'saves' && trouble === 'none' ? firstOf(unlike ?? []) : null
     ),
   },
   {
     ...STEP,
     id: 'commands.trouble-changes-no-outcome',
     contract:
-      'A lost answer, a request that arrives twice, a repeated transaction or a stopped worker leaves the same state and the same answer as an undisturbed save.',
+      'A lost answer, a request that arrives twice, a repeated transaction or a stopped worker leaves the same state and the same answer as an undisturbed save, whether the work that follows it is done at once or in the next background round.',
     guarantee: 'recovery',
     scope:
       'every disturbed save or background round, including a stop on the first retry',
@@ -420,7 +409,8 @@ const COURSE: readonly CommandInvariant[] = [
     trust: 'proven',
     ...atEveryMoment(
       'trouble changed what a save or a background round does',
-      ({ unlike, trouble }) => (trouble === 'none' ? null : firstOf(unlike))
+      ({ unlike, trouble }) =>
+        trouble === 'none' ? null : firstOf(unlike ?? [])
     ),
   },
   {

@@ -33,6 +33,21 @@ export function firstOf(traces: readonly Trace[]): Breach {
     : { place: first.place, text: traces.map(({ text }) => text).join('\n') };
 }
 
+function kindOf({ before, after }: Change): string {
+  if (after === null) return 'removed';
+  return before === null ? 'added' : 'changed';
+}
+
+export const toldOf = (effects: readonly Change[]): string =>
+  effects.map((change) => `${kindOf(change)} in ${change.table}`).join(', ');
+
+export function effectOf(cause: string, effects: readonly Change[]): Breach {
+  const [first] = effects;
+  return first === undefined
+    ? null
+    : { place: toldOf([first]), text: `${cause}: ${toldOf(effects)}` };
+}
+
 export function atEveryMoment(
   claim: string,
   breachIn: (moment: Moment, world: World) => Breach
