@@ -15,10 +15,9 @@ const click = (name: string) => {
 const start = 'Start 60-second sprint';
 async function playing() {
   const run = mountPuzzleChallenge();
-  expect(screen.queryByText(start)).toBeNull();
+  expect(button(start)).toBeDisabled();
   run.local.answer();
-  await screen.findByText(start);
-  expect(screen.getByText('Puzzles ready: 4')).toBeVisible();
+  expect(await screen.findByText('Puzzles ready: 4')).toBeVisible();
   expect(screen.getByText('How many can you solve in a minute?')).toBeVisible();
   click(start);
   return run;
@@ -147,7 +146,7 @@ test('unreadable device storage does not block practice, and a partial line earn
 test('survival rules are available before the first move', async () => {
   const run = mountPuzzleChallenge('alice', new KvImplInMemory(), 'survival');
   run.local.answer();
-  await screen.findByText('Start survival');
+  await screen.findByText(/^Puzzles ready/);
   expect(screen.getByText('How many can you solve in a row?')).toBeVisible();
   expect(screen.getByText(/Take your time/)).toBeVisible();
   expect(screen.queryByText('Run history')).toBeNull();
@@ -159,10 +158,9 @@ test('survival rules are available before the first move', async () => {
 
 async function survival(storage = new KvImplInMemory()) {
   const run = mountPuzzleChallenge('alice', storage, 'survival');
-  expect(screen.queryByText('Start survival')).toBeNull();
+  expect(button('Start survival')).toBeDisabled();
   run.local.answer();
-  await screen.findByText('Start survival');
-  expect(screen.getByText('Puzzles ready: 4')).toBeVisible();
+  expect(await screen.findByText('Puzzles ready: 4')).toBeVisible();
   expect(
     screen.queryByText(/The first wrong move ends your streak/)
   ).toBeNull();
@@ -253,7 +251,7 @@ test('survival records are scoped to this player and are independent from timed 
   cleanup();
   const timed = mountPuzzleChallenge('alice', storage);
   timed.local.answer();
-  await screen.findByText(start);
+  await screen.findByText(/^Puzzles ready/);
   expect(screen.queryByText(/Best on this device/)).toBeNull();
   click(start);
   timed.board().onAction('win');
@@ -263,7 +261,7 @@ test('survival records are scoped to this player and are independent from timed 
   cleanup();
   const other = mountPuzzleChallenge('bob', storage, 'survival');
   other.local.answer();
-  await screen.findByText('Start survival');
+  await screen.findByText(/^Puzzles ready/);
   expect(screen.queryByText(/Best streak/)).toBeNull();
   cleanup();
   const back = mountPuzzleChallenge('alice', storage, 'survival');

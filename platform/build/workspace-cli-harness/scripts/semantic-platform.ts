@@ -285,7 +285,7 @@ function reflectiveAccess(key: string) {
 }
 
 const APPEARANCE =
-  /^(?:class(?:List|Name)?|style|css|sx|tw|as|ref|component|variant|appearance|tone|color|background|foreground|boardTheme|theme|bold|size|(?:min|max)?(?:width|height)|(?:min|max)(?:Width|Height)|lines|holds|wrap|align|justify|grow|shrink|self|gap|direction|padding\w*|margin\w*|columns|keyHint|shortcuts|shortcutRepeat|shortcutDescription|fullWidth|flex|overflow|placement|presentation|shape|radius|rounded|border|shadow|elevation|animation|transition|invisible|durationMs|breakpoint|fontSize|fontWeight|textAlign|objectFit|boxShadow|opacity|transform|cursor|whiteSpace|lineHeight|letterSpacing|position|inset|zIndex|layout|iconTone|tooltipPlacement|tooltipFloating|stackId|scroll|hideScrollbar|classNames|styles|innerHTML|outerHTML|dangerouslySetInnerHTML|estimateSize|class:.*|style:.*)$/;
+  /^(?:class(?:List|Name)?|style|css|sx|tw|as|ref|component|variant|appearance|tone|color|background|foreground|boardTheme|theme|bold|size|(?:min|max)?(?:width|height)|(?:min|max)(?:Width|Height)|lines|holds|wrap|align|justify|grow|shrink|self|gap|direction|padding\w*|margin\w*|columns|keyHint|shortcuts|shortcutRepeat|shortcutDescription|fullWidth|flex|overflow|placement|presentation|shape|radius|rounded|border|shadow|elevation|animation|transition|invisible|durationMs|breakpoint|fontSize|fontWeight|textAlign|objectFit|boxShadow|opacity|transform|cursor|whiteSpace|lineHeight|letterSpacing|position|inset|zIndex|layout|iconTone|tooltipPlacement|stackId|scroll|hideScrollbar|classNames|styles|innerHTML|outerHTML|dangerouslySetInnerHTML|estimateSize|class:.*|style:.*)$/;
 
 export function appearanceAttribute(contract: boolean, key: string) {
   return (

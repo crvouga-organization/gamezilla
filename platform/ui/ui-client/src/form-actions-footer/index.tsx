@@ -77,11 +77,12 @@ export function useFormActions(
 /**
  * `FormActionsFooter` -- the canonical Save / Cancel row for screen forms.
  *
- * Lives at the end of a form body (pinned to the bottom via the screen
- * `footer` slot) instead of in the screen header. The submit button runs the
- * mutation through {@link useMutationButton}. Save failures stay above the
- * controls so the draft can be corrected and submitted again. After success,
- * use Cancel (or breadcrumbs) to navigate away.
+ * Lives in the screen's `footer` slot, never in the header or the form body:
+ * pinned to the bottom of a phone, directly after the form on wide layouts.
+ * The submit button runs the mutation through {@link useMutationButton}.
+ * Save failures stay above the controls so the draft can be corrected and
+ * submitted again. After success, use Cancel (or breadcrumbs) to navigate
+ * away.
  *
  * The primary action comes first in reading and tab order. On phones
  * (compact) it is a full-width pill pinned where the thumb is, with Cancel

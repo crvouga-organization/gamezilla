@@ -10,6 +10,7 @@ import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import { Attempt } from '@product/game-companion-client/review';
 import { PUZZLE_REPLY_WINDOW_MS } from '@product/game-puzzle-shared/opponent-stage';
 import { PuzzleChallengeIntro } from '@product/game-ui-client/game-activity';
+import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
 import { usePuzzleModeLabel } from '@product/spaces-client/mode-screens';
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
@@ -32,10 +33,7 @@ import {
   usePuzzleChallengeBest,
 } from './use-puzzle-challenge';
 import { usePuzzleChallengeBank } from './use-puzzle-challenge-bank';
-import {
-  type PuzzleChallengeRun,
-  usePuzzleChallengeHistory,
-} from './use-puzzle-challenge-history';
+import { usePuzzleChallengeHistory } from './use-puzzle-challenge-history';
 import { usePuzzleOpponentMoveStage } from './use-puzzle-opponent-move-stage';
 
 function PuzzleChallengeBoard(props: {
@@ -217,64 +215,6 @@ function PuzzleChallengePlay(props: {
   );
 }
 
-function PuzzleChallengeStart(props: {
-  mode: PuzzleChallengeMode;
-  ready: boolean;
-  runs: readonly PuzzleChallengeRun[] | null | undefined;
-  again: boolean;
-  puzzles: readonly PuzzleChallengeEntry[];
-  practice: (puzzles: readonly PuzzleChallengeEntry[]) => void;
-  play: () => void;
-  onExit: () => void;
-}): JSX.Element {
-  const { t } = useLingui();
-  const label = () => {
-    if (props.mode === 'survival')
-      return props.again ? t`New streak` : t`Start survival`;
-    return props.again ? t`New sprint` : t`Start 60-second sprint`;
-  };
-  return (
-    <Show when={props.ready} fallback={<Loading scope="page" />}>
-      <Show
-        when={props.puzzles.length > 0}
-        fallback={
-          <Narrative purpose="guidance">
-            <Trans>
-              Finish a rated puzzle and sync it to this device to start
-              practicing.
-            </Trans>
-          </Narrative>
-        }
-      >
-        <Narrative purpose="guidance">
-          <Trans>Puzzles ready: {props.puzzles.length}</Trans>
-        </Narrative>
-        <Action
-          purpose="primary"
-          scope="step"
-          task="play"
-          label={label()}
-          run={props.play}
-        />
-      </Show>
-      <Action
-        scope="item"
-        purpose="support"
-        label={t`Game menu`}
-        run={props.onExit}
-      />
-      <Show when={props.runs === null || props.runs?.length}>
-        <PuzzleChallengeHistory
-          mode={props.mode}
-          runs={props.runs ?? null}
-          puzzles={props.puzzles}
-          practice={props.practice}
-        />
-      </Show>
-    </Show>
-  );
-}
-
 function PuzzleChallengeBest(props: {
   mode: PuzzleChallengeMode;
   scores: ReturnType<typeof usePuzzleChallengeBest>;
@@ -408,6 +348,82 @@ function RunIntro(props: { mode: PuzzleChallengeMode }) {
   );
 }
 
+type Runs = ReturnType<typeof useRuns>;
+
+function RunStart(props: {
+  mode: PuzzleChallengeMode;
+  state: Runs;
+  onExit: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  const label = () => {
+    const last = props.state.result();
+    if (props.mode === 'survival')
+      return last ? t`New streak` : t`Start survival`;
+    return last?.mode === 'sprint' ? t`New sprint` : t`Start 60-second sprint`;
+  };
+  return (
+    <PreparationStep
+      task="practice"
+      secondary={
+        <Action
+          scope="item"
+          purpose="support"
+          label={t`Game menu`}
+          run={props.onExit}
+        />
+      }
+    >
+      <Show when={props.state.isLoading() || props.state.puzzles().length > 0}>
+        <Action
+          purpose="primary"
+          scope="step"
+          task="play"
+          label={label()}
+          pending={props.state.isLoading()}
+          disabled={props.state.isLoading()}
+          run={props.state.play}
+        />
+      </Show>
+    </PreparationStep>
+  );
+}
+
+function RunStock(props: {
+  mode: PuzzleChallengeMode;
+  state: Runs;
+}): JSX.Element {
+  const runs = () => props.state.runs();
+  return (
+    <>
+      <PuzzleChallengeBest mode={props.mode} scores={props.state.scores} />
+      <Show when={!props.state.isLoading()} fallback={<Loading scope="page" />}>
+        <Narrative purpose="guidance">
+          <Show
+            when={props.state.puzzles().length > 0}
+            fallback={
+              <Trans>
+                Finish a rated puzzle and sync it to this device to start
+                practicing.
+              </Trans>
+            }
+          >
+            <Trans>Puzzles ready: {props.state.puzzles().length}</Trans>
+          </Show>
+        </Narrative>
+        <Show when={runs() === null || runs()?.length}>
+          <PuzzleChallengeHistory
+            mode={props.mode}
+            runs={runs() ?? null}
+            puzzles={props.state.puzzles()}
+            practice={props.state.practice}
+          />
+        </Show>
+      </Show>
+    </>
+  );
+}
+
 /** Puzzle Sprint and Puzzle Survival share the run, scoring and review controls. */
 export function PuzzleChallenge(props: {
   owner: string;
@@ -437,23 +453,12 @@ export function PuzzleChallenge(props: {
               )}
             </Show>
           }
+          next={<RunStart mode={mode} state={state} onExit={props.onExit} />}
         >
           <Show when={!result()}>
             <RunIntro mode={mode} />
           </Show>
-          <PuzzleChallengeBest mode={mode} scores={scores} />
-          <PuzzleChallengeStart
-            mode={mode}
-            runs={state.runs()}
-            ready={!state.isLoading()}
-            again={
-              mode === 'survival' ? !!result() : result()?.mode === 'sprint'
-            }
-            puzzles={state.puzzles()}
-            practice={state.practice}
-            play={state.play}
-            onExit={props.onExit}
-          />
+          <RunStock mode={mode} state={state} />
         </PuzzleChallengeSetup>
       }
     >

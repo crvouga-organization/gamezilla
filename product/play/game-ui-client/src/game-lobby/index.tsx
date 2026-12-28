@@ -113,9 +113,9 @@ export type GameLobbyDockProps = {
 };
 
 /**
- * `GameLobbyDock` -- the lobby's command, pinned to the foot of the screen
- * (`GameLobbyScreen`'s `dock`): where the lobby stands, then the one thing
- * to do next as a full-width command under the thumb.
+ * `GameLobbyDock` -- the lobby's command (`GameLobbyScreen`'s `dock`):
+ * where the lobby stands, then the one thing to do next as a full-width
+ * command.
  */
 export function GameLobbyDock(props: GameLobbyDockProps): JSX.Element {
   const status = createScreenSlot(() => props.status);
@@ -145,9 +145,12 @@ export function GameLobbyDock(props: GameLobbyDockProps): JSX.Element {
 export type GameLobbyScreenProps = {
   /** Stable screen identifier rendered as `data-screen`. */
   screenId: string;
-  /** The mode card, then the lobby's sections. They scroll under the dock. */
+  /** The mode card, then the lobby's sections. They scroll above the dock. */
   children: JSX.Element;
-  /** A `GameLobbyDock`: stays at the foot of the screen. */
+  /**
+   * A `GameLobbyDock`: at the foot of a phone, where the thumb is; directly
+   * after the content on wide layouts, as in any form. Always in view.
+   */
   dock?: JSX.Element | undefined;
   /** Optional settings or invitations below the roster. */
   aside?: JSX.Element | undefined;
@@ -160,7 +163,7 @@ export type GameLobbyScreenProps = {
 
 /**
  * `GameLobbyScreen` -- a game's lobby inside a host's chrome: one column at
- * a menu's measure, with the next action at the foot of the screen.
+ * a menu's measure, then the next action.
  *
  * @example
  * ```tsx
@@ -233,7 +236,8 @@ type PreparationRequest =
 /** Group the requirements for starting play with the next available action. */
 export function Preparation(
   props: PreparationRequest & {
-    next?: JSX.Element;
+    /** The command that starts play: a `PreparationStep`, never in the content. */
+    next: JSX.Element;
     /** What `next` acts on: the game's settings, or who to invite. */
     aside?: JSX.Element | undefined;
     children: JSX.Element;

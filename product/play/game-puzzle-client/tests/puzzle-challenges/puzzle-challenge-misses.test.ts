@@ -112,7 +112,8 @@ test('old and damaged references preserve scores across the next Sprint save', a
   const { local, board, clock } = mountPuzzleChallenge('alice', storage);
   local.answer();
   await screen.findByText(/Last 2 sprints · Average solved 3/);
-  fireEvent.click(await screen.findByText('Start 60-second sprint'));
+  await screen.findByText(/^Puzzles ready/);
+  fireEvent.click(screen.getByText('Start 60-second sprint'));
   flush();
   board().onAction('mistake');
   flush();
@@ -140,7 +141,8 @@ test('Survival stores the starting puzzle after a mistake halfway through a line
     'survival'
   );
   local.answer();
-  fireEvent.click(await screen.findByText('Start survival'));
+  await screen.findByText(/^Puzzles ready/);
+  fireEvent.click(screen.getByText('Start survival'));
   flush();
   board().onAction('first');
   flush();

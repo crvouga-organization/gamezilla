@@ -109,7 +109,6 @@ import {
 
 type ActivityProps = {
   route: string;
-  purpose: ActivityPurpose;
   title: JSX.Element;
   description?: JSX.Element;
   actions?: JSX.Element | undefined;
@@ -119,9 +118,21 @@ type ActivityProps = {
   onRefresh?: ScreenRefreshHandler | false | undefined;
   dataSet?: Tracking | undefined;
   children: JSX.Element;
-};
+} & (
+  | {
+      purpose: 'task';
+      /** What finishes the task, or `null` when choosing in the content does. */
+      decision: JSX.Element;
+    }
+  | { purpose: Exclude<ActivityPurpose, 'task'>; decision?: never }
+);
 
-/** A task within a host that already owns the navigation trail. A record keeps its own reading position. */
+/**
+ * A place within a host that already owns the navigation trail. A record
+ * keeps its own reading position. A task names the command that finishes it,
+ * and the frame places it: at the foot of a phone, after the content on wide
+ * layouts.
+ */
 export function Activity(props: ActivityProps): JSX.Element {
   const screenRefresh = useScreenRefresh();
   const refresh = (): ScreenRefreshHandler | undefined => {
@@ -142,6 +153,7 @@ export function Activity(props: ActivityProps): JSX.Element {
       subtitle={props.description}
       actions={props.actions}
       dataSet={props.dataSet}
+      {...(props.purpose === 'task' ? { footer: props.decision } : {})}
     >
       {props.children}
     </EmbeddedScreen>

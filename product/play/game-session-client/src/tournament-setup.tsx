@@ -7,6 +7,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { Tournament } from '@product/game-session-shared/space-tournament';
+import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { ClockChoice, createClockChoice } from './clock-choice';
@@ -30,7 +31,7 @@ export type SetupModel = {
   readonly available: () => boolean;
 };
 
-function useTournamentDraft(model: SetupModel, actions: Actions) {
+export function useTournamentDraft(model: SetupModel, actions: Actions) {
   const choice = createClockChoice(true);
   const start = createStartDelay();
   const [minutes, setMinutes] = createSignal(15);
@@ -56,13 +57,14 @@ function useTournamentDraft(model: SetupModel, actions: Actions) {
   return { choice, start, minutes, setMinutes, rules, invalid, create };
 }
 
+export type TournamentDraft = ReturnType<typeof useTournamentDraft>;
+
 function TournamentSetupForm(props: {
   model: SetupModel;
-  actions: Actions;
+  draft: TournamentDraft;
   modeControl?: (() => JSX.Element) | undefined;
 }) {
-  const model = props.model;
-  const draft = useTournamentDraft(model, props.actions);
+  const { model, draft } = props;
   return (
     <Section purpose="form">
       {props.modeControl?.()}
@@ -91,28 +93,46 @@ function TournamentSetupForm(props: {
           <StartDelay choice={draft.start} />
         </Section>
       </Details>
-      <Action
-        purpose="primary"
-        scope="step"
-        task="create"
-        label={t`Create tournament`}
-        dataSet={{ testid: 'tournament-create' }}
-        disabled={props.actions.disabled() || draft.invalid()}
-        run={draft.create}
-      />
     </Section>
+  );
+}
+
+function mayCreate(model: SetupModel, actions: Actions): boolean {
+  return actions.host() && model.available();
+}
+
+/** Opens registration with the choices of {@link CreateTournament}. */
+export function CreateTournamentStep(props: {
+  model: SetupModel;
+  draft: TournamentDraft;
+  actions: Actions;
+}) {
+  return (
+    <Show when={mayCreate(props.model, props.actions)}>
+      <PreparationStep task="opening">
+        <Action
+          purpose="primary"
+          scope="step"
+          task="create"
+          label={t`Create tournament`}
+          dataSet={{ testid: 'tournament-create' }}
+          disabled={props.actions.disabled() || props.draft.invalid()}
+          run={props.draft.create}
+        />
+      </PreparationStep>
+    </Show>
   );
 }
 
 export function CreateTournament(props: {
   model: SetupModel;
+  draft: TournamentDraft;
   actions: Actions;
   modeControl?: (() => JSX.Element) | undefined;
 }) {
-  const model = props.model;
   return (
     <Show
-      when={props.actions.host() && model.available()}
+      when={mayCreate(props.model, props.actions)}
       fallback={
         <Section purpose="description">
           <Narrative purpose="metadata">
@@ -124,8 +144,8 @@ export function CreateTournament(props: {
       }
     >
       <TournamentSetupForm
-        model={model}
-        actions={props.actions}
+        model={props.model}
+        draft={props.draft}
         modeControl={props.modeControl}
       />
     </Show>

@@ -11,11 +11,6 @@
   max-width: var(--ui-max-width-prose);
   align-self: center;
 }
-@media (min-width: 48rem) {
-  .screen[data-screen="vs-bot"]:has([data-phase="none"]) > :global(.scroll) {
-    flex: 0 1 auto;
-  }
-}
 .mode {
   display: flex;
   flex-direction: column;
@@ -98,11 +93,19 @@
 }
 .screen > .dock {
   max-block-size: 60%;
-  scrollbar-gutter: stable;
   overflow-y: auto;
+}
+@media (pointer: fine), (pointer: none) {
+  .screen > .dock {
+    scrollbar-gutter: stable;
+  }
 }
 .dock[data-inset="true"] {
   padding-inline: var(--ui-space-4);
+}
+.dock[data-inset="false"] {
+  margin-inline: calc(-1 * var(--ui-space-1));
+  padding-inline: var(--ui-space-1);
 }
 .dockColumn {
   display: flex;
@@ -153,7 +156,7 @@
 .dockActions :global([data-component="MenuSection"]) > * {
   background: var(--ui-color-surface-elevated);
 }
-.screen[data-wide="true"]:not([data-docked]) > :first-child {
+.screen[data-wide="true"] > :first-child {
   flex: 0 1 auto;
 }
 
