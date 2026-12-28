@@ -213,7 +213,6 @@ export function GameBoardStage(props: GameBoardStageProps): JSX.Element {
       data-viewport-fit={props.viewportFit}
       style={{
         '--game-board-fit': limit() === undefined ? undefined : `${limit()}px`,
-        '--game-board-room': room() === undefined ? undefined : `${room()}px`,
       }}
       data-game-board-stage
       data-board-narrowed={narrowed() ? 'true' : undefined}
@@ -221,12 +220,13 @@ export function GameBoardStage(props: GameBoardStageProps): JSX.Element {
       {...dataAttrs({ component: 'GameBoardStage', ...props.dataSet })}
     >
       <Show when={players.present()}>
-        <PlayerRegion>{players.content()}</PlayerRegion>
+        <PlayerRegion room={room}>{players.content()}</PlayerRegion>
       </Show>
       {props.information}
       <BoardRegion
         surface={setSurface}
         content={setContent}
+        room={room}
         preview={preview}
         overlay={overlay}
         feedback={feedback}
@@ -247,12 +247,22 @@ export function GameBoardStage(props: GameBoardStageProps): JSX.Element {
   );
 }
 
-function PlayerRegion(props: { children: JSX.Element }) {
+type BoardRoomLimit = Accessor<number | undefined>;
+
+function boardRoomStyle(room: BoardRoomLimit): JSX.CSSProperties {
+  const limit = room();
+  return {
+    '--game-board-room': limit === undefined ? undefined : `${limit}px`,
+  };
+}
+
+function PlayerRegion(props: { room: BoardRoomLimit; children: JSX.Element }) {
   const { t } = useLingui();
   const scroll = createScrollStop();
   return (
     <div
       class={componentStyles['players']}
+      style={boardRoomStyle(props.room)}
       data-game-players=""
       role="region"
       aria-label={t`Players`}
@@ -365,6 +375,7 @@ function createPress(): {
 function BoardRegion(props: {
   surface: (element: HTMLDivElement) => void;
   content: (element: HTMLDivElement) => void;
+  room: BoardRoomLimit;
   preview: () => boolean;
   overlay: ReturnType<typeof createScreenSlot>;
   feedback: ReturnType<typeof createScreenSlot>;
@@ -391,6 +402,7 @@ function BoardRegion(props: {
           componentStyles['content'],
           { relative: props.overlay.present() },
         ]}
+        style={boardRoomStyle(props.room)}
         data-game-board-content
       >
         <GameBoardPreviewContext value={preview}>

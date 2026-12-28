@@ -78,15 +78,14 @@ function createRelaxations(content: HTMLElement) {
 }
 
 function pendingRoomUpdate(
-  box: HTMLElement,
+  content: HTMLElement,
   roomLimit?: Accessor<number | undefined>
 ): boolean {
   if (roomLimit === undefined) return false;
   const pending = roomLimit();
   if (pending === undefined) return false;
-  const stage = box.closest<HTMLElement>('[data-game-board-stage]');
-  if (stage === null) return false;
-  return stage.style.getPropertyValue('--game-board-room') !== `${pending}px`;
+  if (content.closest('[data-game-board-stage]') === null) return false;
+  return content.style.getPropertyValue('--game-board-room') !== `${pending}px`;
 }
 
 function pendingWorkspaceRoom(
@@ -225,7 +224,7 @@ function createCompositeScaler(
       }
     }
     if (
-      !pendingRoomUpdate(box, roomLimit) &&
+      !pendingRoomUpdate(content, roomLimit) &&
       !pendingWorkspaceRoom(room.workspace, room.height)
     )
       fit(room);

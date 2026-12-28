@@ -72,18 +72,18 @@ export async function boardGeometry(page: Page) {
       window.dispatchEvent(new Event('resize'));
       await new Promise(requestAnimationFrame);
       await new Promise(requestAnimationFrame);
-      afterResize = stage.style.getPropertyValue('--game-board-room');
-      const prior = stage.style.getPropertyValue('--game-board-room');
+      afterResize = content.style.getPropertyValue('--game-board-room');
+      const prior = content.style.getPropertyValue('--game-board-room');
       for (const width of [325, 315, 314, 300, 286, 200]) {
-        stage.style.setProperty('--game-board-room', `${width}px`);
+        content.style.setProperty('--game-board-room', `${width}px`);
         trials.push({
           width,
           drawn: [content.offsetWidth, content.offsetHeight],
           maxWidth: getComputedStyle(content).maxWidth,
         });
       }
-      if (prior) stage.style.setProperty('--game-board-room', prior);
-      else stage.style.removeProperty('--game-board-room');
+      if (prior) content.style.setProperty('--game-board-room', prior);
+      else content.style.removeProperty('--game-board-room');
     }
     return {
       trials,

@@ -23,6 +23,7 @@ import {
   resetProportional,
   updateFixedProbeState,
 } from '../board-fit/index';
+import { boardContentHeight, createRoomProbe } from './height-probe';
 
 export {
   boardRoomFit,
@@ -45,56 +46,25 @@ function cellHeight(element: HTMLElement): number {
   return exact > 0 ? Math.min(client, Math.floor(exact)) : client;
 }
 
-function boardContentHeight(surface: HTMLElement): number {
-  const offset = surface.offsetHeight;
-  const scroll = surface.scrollHeight;
-  if (scroll > offset) return scroll;
-  if (surface.style.zoom !== '') return offset;
-  return surface.getBoundingClientRect().height || offset;
-}
-
-function createRoomProbe(
-  stage: HTMLElement,
-  surface: HTMLElement,
-  initialHeight: number
-) {
-  const prior = stage.style.getPropertyValue('--game-board-room');
-  let current = prior;
-  let applied: number | undefined;
-  let lastHeight = initialHeight;
-  return {
-    heightAt(width: number): number {
-      applied = width;
-      const next = `${width}px`;
-      if (current !== next) {
-        current = next;
-        stage.style.setProperty('--game-board-room', next);
-        lastHeight = boardContentHeight(surface);
-      }
-      return lastHeight;
-    },
-    lastHeight: (): number | undefined =>
-      applied === undefined ? undefined : lastHeight,
-    finish(limit: number | undefined): void {
-      if (applied === undefined || applied === limit || current === prior)
-        return;
-      if (prior === '') stage.style.removeProperty('--game-board-room');
-      else stage.style.setProperty('--game-board-room', prior);
-    },
+function createZoomWatch(surface: HTMLElement): () => boolean {
+  let seen = surface.style.zoom;
+  return () => {
+    const before = seen;
+    seen = surface.style.zoom;
+    return seen !== before;
   };
 }
 
 function roomFitMutationAffectsStage(
   stage: HTMLElement,
   surface: HTMLElement,
+  zoomed: () => boolean,
   record: MutationRecord
 ): boolean {
-  if (
-    record.target === stage &&
-    record.type === 'attributes' &&
-    record.attributeName === 'style'
-  )
-    return false;
+  if (record.type === 'attributes' && record.attributeName === 'style') {
+    if (record.target === stage) return false;
+    if (record.target === surface && !zoomed()) return false;
+  }
   if (record.type === 'childList') return true;
   if (
     record.type === 'attributes' &&
@@ -104,6 +74,19 @@ function roomFitMutationAffectsStage(
   if (surface.querySelector('[data-board-fits="itself"]') !== null)
     return false;
   return true;
+}
+
+function createRoomFitFilter(
+  stage: HTMLElement,
+  surface: HTMLElement,
+  invalidate: () => void
+): (record: MutationRecord) => boolean {
+  const zoomed = createZoomWatch(surface);
+  return (record) => {
+    const affects = roomFitMutationAffectsStage(stage, surface, zoomed, record);
+    if (affects) invalidate();
+    return affects;
+  };
 }
 
 export type StageRoomFitCallbacks =
@@ -149,11 +132,7 @@ export function createStageRoomFit(
       const cancelSettle = settleBeforePaint(view, read.measure, { passes: 1 });
       const observer = createFitObserver(view, read.measure, {
         passes: 1,
-        mutationsFilter: (record) => {
-          const affects = roomFitMutationAffectsStage(stage, surface, record);
-          if (affects) read.invalidate();
-          return affects;
-        },
+        mutationsFilter: createRoomFitFilter(stage, surface, read.invalidate),
       });
       for (const target of [stage.parentElement, stage, box, surface])
         if (target !== null) observer?.observe(target);
@@ -251,7 +230,7 @@ function probeRoomFit(args: {
   readonly commitUnsettled: boolean;
 }): BoardRoomStepResult {
   const { parts, fit, proportional, sample, fixedCell } = args;
-  const probe = createRoomProbe(parts.stage, parts.surface, sample.boardHeight);
+  const probe = createRoomProbe(parts.surface, sample.boardHeight);
   const fitted = fit(
     {
       ...sample,

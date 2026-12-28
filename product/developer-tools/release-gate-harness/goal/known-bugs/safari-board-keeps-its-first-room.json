@@ -1,0 +1,4 @@
+{
+  "summary": "On an iPhone the board did not fit and its pieces shrank to nothing after a game was reopened. The room a board may fill is registered as not inherited and was handed down with inherit, which Safari resolves once and never again, so every later fit measured the wrong board. The room is now written on the board and its players directly.",
+  "regressionTest": "product/play/game-ui-client/tests/board-room-placement.test.tsx"
+}

@@ -378,8 +378,8 @@ function mountProportionalFixedStage() {
   let boxHeight = 600;
   let boardSize = 650;
   let probeWrites = 0;
-  const origSetProperty = stage.style.setProperty.bind(stage.style);
-  stage.style.setProperty = (prop, value, priority) => {
+  const origSetProperty = surface.style.setProperty.bind(surface.style);
+  surface.style.setProperty = (prop, value, priority) => {
     if (prop === '--game-board-room') {
       probeWrites++;
       const parsed = Number.parseFloat(value ?? '');

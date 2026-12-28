@@ -16,7 +16,8 @@ test('a board can fit again after its guidance grows at a narrowed width', async
   cell.style.setProperty('--game-stage-room', '1');
   let guidance = 52;
   const width = () =>
-    Number.parseFloat(stage.style.getPropertyValue('--game-board-room')) || 414;
+    Number.parseFloat(surface.style.getPropertyValue('--game-board-room')) ||
+    414;
   Object.defineProperties(cell, {
     clientWidth: { get: () => 414 },
     clientHeight: { get: () => 546 },
@@ -40,11 +41,11 @@ test('a board can fit again after its guidance grows at a narrowed width', async
     await Promise.resolve();
     const first = owned.fit();
     expect(first).toBeDefined();
-    stage.style.setProperty('--game-board-room', `${first}px`);
+    surface.style.setProperty('--game-board-room', `${first}px`);
     guidance = 466 - width();
     window.dispatchEvent(new (eventConstructor(window))('resize'));
     flush();
-    stage.style.removeProperty('--game-board-room');
+    surface.style.removeProperty('--game-board-room');
     guidance = 52;
     window.dispatchEvent(new (eventConstructor(window))('resize'));
     flush();
