@@ -147,7 +147,13 @@ export function SpacesScreen(): JSX.Element {
         filter={filter()}
         onFilterChange={setFilter}
         accountAction={
-          filter() === 'active' ? <LobbyAccountAction /> : undefined
+          filter() === 'active' ? (
+            <LobbyAccountAction
+              keepsRoom={
+                lobby.spaces().length === 0 && lobby.hostedCount() === 0
+              }
+            />
+          ) : undefined
         }
         showDiscover
         showStopped

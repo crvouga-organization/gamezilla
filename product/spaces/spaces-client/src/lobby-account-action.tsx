@@ -15,18 +15,18 @@ import { Show } from 'solid-js';
 export function LobbyAccountActionView(props: {
   canUseFriends: boolean | null;
   needsName: boolean;
+  /** An empty lobby centers its message above this row, so the row keeps its room while the answer is unknown. */
+  keepsRoom?: boolean | undefined;
   signIn: () => void;
   chooseName: () => void;
 }): JSX.Element {
   const { t } = useLingui();
+  const offered = (): boolean =>
+    props.canUseFriends === false ||
+    (props.canUseFriends === true && props.needsName);
   return (
-    <Show
-      when={
-        props.canUseFriends === false ||
-        (props.canUseFriends && props.needsName)
-      }
-    >
-      <Collection scope="sequence">
+    <Show when={props.keepsRoom === true || offered()}>
+      <Collection scope="sequence" withheld={!offered()}>
         <Entry
           behavior="perform"
           dataSet={{
@@ -53,7 +53,9 @@ export function LobbyAccountActionView(props: {
   );
 }
 
-export function LobbyAccountAction(): JSX.Element {
+export function LobbyAccountAction(props: {
+  readonly keepsRoom: boolean;
+}): JSX.Element {
   const access = useDecisionRead(PERMISSION.friendsUse);
   const canUseFriends = () => {
     if (access.isLoading()) return null;
@@ -72,6 +74,7 @@ export function LobbyAccountAction(): JSX.Element {
         profile.row()?.id === id() &&
         profile.row()?.username_changed_at === null
       }
+      keepsRoom={props.keepsRoom}
       signIn={signIn.open}
       chooseName={() => router.push('/profile/handle')}
     />
