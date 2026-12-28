@@ -654,8 +654,8 @@
     "save-passed-an-interrupted-transaction": {
       "target": "browser-database/shared-worker",
       "invariant": "browser-database.a-tab-keeps-its-order",
-      "replays": "d47b73b9b225f010",
-      "minimumSteps": 7
+      "replays": "67ad5c384f7e410b",
+      "minimumSteps": 8
     },
     "second-connect-left-a-timer": {
       "target": "browser-database/leader-election",
