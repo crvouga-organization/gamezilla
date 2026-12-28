@@ -35,6 +35,7 @@ const commands = {
   'decline-invite': { scope: 'lobby', primary: false },
   'join-seat': { scope: 'lobby', primary: true },
   'open-table': { scope: 'lobby', primary: true },
+  'swap-sides': { scope: 'task', primary: false },
   reclaim: { scope: 'task', primary: true },
   move: { scope: 'task', primary: false },
 } as const satisfies Record<string, Plan>;
@@ -93,6 +94,7 @@ function useCommandFailure(): (request: Request) => string {
         'decline-invite': t`Couldn't decline the invitation.`,
         'join-seat': t`Couldn't take the seat.`,
         'open-table': t`Couldn't open the table.`,
+        'swap-sides': t`Couldn't swap the sides.`,
         reclaim: t`Couldn't take your seat back.`,
         move: t`Couldn't make that move.`,
       }) satisfies Record<keyof typeof commands, string>

@@ -34,13 +34,19 @@ Feature: Choose each side of a game session
       Then the first side is Alice
       And the second side is a bot
 
+    Scenario: The creator chooses the second side against a bot
+      Given Alice is setting up a game session against a bot
+      When Alice takes the second side
+      Then the second side is Alice
+      And the first side is a bot
+
     Scenario: A two-seat game session with people has no spare seat for a bot
       Given Alice is setting up a game session
       When Alice assigns a bot to the second side
       Then Alice cannot assign a bot to the second side
       And the second side is open
 
-  Rule: One person takes at most one side
+  Rule: One person takes at most one side, so taking another side swaps the two
 
     Scenario: The creator takes the second side instead of the first
       Given Alice is setting up a game session
@@ -48,9 +54,29 @@ Feature: Choose each side of a game session
       When Alice takes the second side
       Then the second side is Alice
 
-    Scenario: The creator cannot take both sides
+    @regression:seated-player-refused-an-open-seat
+    Scenario: A seated participant claims the open side and leaves their own side open
       Given Alice is setting up a game session
+      When Alice claims the second side
+      Then the second side is Alice
+      And the first side is open
+
+    Scenario: The creator takes the side of an accepted person, who moves to the creator's side
+      Given Alice is setting up a game session with Bob on the second side
+      And Alice and Bob are ready for the game session
       When Alice takes the second side
+      Then the first side is Bob and the second side is Alice
+      And neither person is ready for the game session
+
+    Scenario: A participant cannot claim a side that someone else has
+      Given Alice is setting up a game session with Bob on the second side
+      When Bob claims the first side
+      Then Bob is told that side is not open
+
+    Scenario: A person who has a side cannot be invited to another
+      Given Alice is setting up a game session with Bob on the second side
+      And Alice has opened the first side
+      When Alice invites Bob to the first side
       Then Alice is told a person cannot take both sides
 
   Rule: Swapping the sides requires people to become ready again

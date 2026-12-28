@@ -98,6 +98,7 @@ function FriendRules(props: {
           />
           <FrameAgreedSections
             options={options()}
+            seats={props.session.setup?.seats ?? []}
             excludeOptionId={primaryRuleOption(options())?.id}
             onChoose={props.session.onChoose}
           />
@@ -145,7 +146,11 @@ export function FriendTerms(props: {
       </Show>
       <Show when={props.session.entry?.clock}>
         <ClockChoice choices={props.choices.clock} />
-        <SidesSection choices={sides} onChoose={props.session.onChoose} />
+        <SidesSection
+          seats={props.session.setup?.seats ?? []}
+          choices={sides}
+          onChoose={props.session.onChoose}
+        />
       </Show>
       <FriendRules session={props.session} />
       <FriendBots session={props.session} />
@@ -173,6 +178,7 @@ export function TableTerms(props: {
       </Show>
       <FrameAgreedSections
         options={clock()}
+        seats={props.session.setup.seats}
         onChoose={props.session.onChoose}
       />
       <FriendRules session={props.session} />

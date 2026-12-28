@@ -67,13 +67,34 @@ test('bot strength and time are editable together before starting a game', async
   await ui.get('game-session-timed').expect.hidden();
   await s.apply(tap, 'play-bots-black-difficulty-hard');
   await s.apply(tap, 'play-bots-settings');
-  await s.apply(tap, 'game-session-time');
   await s.apply(tap, 'game-session-timed');
   expect((await s.read(gameSessionView, 'alice')).current).toBeNull();
   await s.apply(tap, 'game-session-start');
   const game = await underWay(s);
   expect(game.difficulty.black).toBe('hard');
   expect(game.minutes).toBe(5);
+}, 120_000);
+
+test('the side chosen before a bot game is the side played', async () => {
+  await using s = await openPlayBots('chess');
+  const ui = await s.read((world) => actorUi(world, 'alice'));
+  const side = ui.get('game-session-play-as');
+  await s.apply(tap, 'play-bots-black-difficulty-hard');
+  await s.apply(tap, 'play-bots-settings');
+  expect(await side.attribute('data-value')).toBe('white');
+  for (const pressed of ['black', 'white', 'black']) {
+    await s.apply(tap, `game-session-play-as-${pressed}`);
+    expect(await side.attribute('data-value')).toBe(pressed);
+  }
+  const strength = ui.get('play-bots-white-difficulty-hard');
+  expect(await strength.attribute('aria-checked')).toBe('true');
+  await s.apply(tap, 'game-session-start');
+  const game = await underWay(s);
+  expect(game.sides.map((played) => game[played].kind)).toEqual([
+    'bot',
+    'person',
+  ]);
+  expect(game.difficulty.white).toBe('hard');
 }, 120_000);
 
 test('a rematch starts in one press and a new game is one press from being played', async () => {

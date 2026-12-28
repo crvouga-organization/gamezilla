@@ -37,7 +37,6 @@ test('an invalid timed clock edit keeps the previous time and can be corrected',
     fireEvent.input(input, { target: { value } });
     fireEvent.change(input, { target: { value } });
   };
-  fireEvent.click(screen.getByTestId('game-session-time'));
   fireEvent.click(screen.getByTestId('game-session-timed'));
   flush();
   expect(chosen).toEqual([]);
@@ -77,7 +76,6 @@ test.each([390, 1440] as const)(
     );
     expect(shown('game-session-minutes')).toBe(false);
     expect(shown('game-session-increment')).toBe(false);
-    fireEvent.click(screen.getByTestId('game-session-time'));
     fireEvent.click(screen.getByTestId('game-session-timed'));
     flush();
     expect(minutes()).toBe(5);
@@ -89,12 +87,10 @@ test.each([390, 1440] as const)(
       'clock field'
     );
     fireEvent.input(field, { target: { value: '181' } });
-    fireEvent.click(screen.getByTestId('game-session-time'));
     fireEvent.click(screen.getByTestId('game-session-untimed'));
     await Promise.resolve();
     flush();
     expect(shown('game-session-minutes')).toBe(false);
-    fireEvent.click(screen.getByTestId('game-session-time'));
     fireEvent.click(screen.getByTestId('game-session-timed'));
     flush();
     expect(minutes()).toBe(5);

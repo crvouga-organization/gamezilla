@@ -5,11 +5,12 @@ import type { FramePlaceProps } from './game-session-screen-view';
 
 type Props = FramePlaceProps & { readonly setup: FrameSetup };
 
-/** What is agreed for the game being set up: its clock and its options. */
+/** What is agreed for the game being set up: its clock, sides and options. */
 export function SetupTerms(props: { readonly session: Props }): JSX.Element {
   return (
     <FrameAgreedSections
       options={props.session.setup.options}
+      seats={props.session.setup.seats}
       onChoose={props.session.onChoose}
     />
   );

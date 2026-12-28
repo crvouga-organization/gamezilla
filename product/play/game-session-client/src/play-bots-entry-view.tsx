@@ -14,7 +14,7 @@ import {
   FramePrimaryOption,
   primaryRuleOption,
 } from './game-frame-agreed-view';
-import type { FrameOptions } from './game-frame-view-types';
+import type { FrameSetup } from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 import { BotTable } from './play-bots-setup-view';
 
@@ -43,7 +43,7 @@ export function entryConnection(session: FramePlaceProps) {
     : session.connection;
 }
 
-function settingsSummary(options: FrameOptions | null) {
+function settingsSummary({ options, seats }: FrameSetup) {
   if (!options?.clock) return undefined;
   const { minutes, increment } = options.clock;
   const labels = options.groups.flatMap((group) => {
@@ -53,7 +53,12 @@ function settingsSummary(options: FrameOptions | null) {
     const selected = group.options.find((choice) => choice.value === value);
     return selected ? [selected.label()] : [];
   });
-  return [clockLabel(minutes, increment), ...labels].join(' · ');
+  const own = seats.find((seat) => seat.own);
+  return [
+    clockLabel(minutes, increment),
+    ...(own ? [own.sideLabel] : []),
+    ...labels,
+  ].join(' · ');
 }
 
 function BotEntryOptions(props: {
@@ -64,6 +69,7 @@ function BotEntryOptions(props: {
   const settings = () => (
     <FrameAgreedSections
       options={props.setup.options}
+      seats={props.setup.seats}
       excludeOptionId={arena() ? 'arena' : undefined}
       onChoose={props.session.onChoose}
     />
@@ -88,7 +94,7 @@ function BotEntryOptions(props: {
           purpose="alternatives"
           title={t`Game settings`}
           toggleTestId="play-bots-settings"
-          summary={settingsSummary(props.setup.options)}
+          summary={settingsSummary(props.setup)}
         >
           {settings()}
         </Details>

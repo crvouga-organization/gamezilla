@@ -69,9 +69,27 @@ export function selectionPolicy(
   } as const;
 }
 
-export function compareTogether(purpose: ChoicePurpose, count: number) {
-  return (
-    count > 0 && count <= 4 && (purpose === 'preference' || purpose === 'sort')
+const LETTER_WIDTH = 7.5;
+
+function textWidth(label: unknown): number {
+  return typeof label === 'string'
+    ? label.length * LETTER_WIDTH
+    : Number.POSITIVE_INFINITY;
+}
+
+const SEGMENTS = { most: 4, row: 246, gap: 4, padding: 8 } as const;
+
+export function compareTogether(
+  purpose: ChoicePurpose,
+  labels: readonly string[]
+): boolean {
+  const count = labels.length;
+  if (purpose !== 'preference' && purpose !== 'sort') return false;
+  if (count === 0 || count > SEGMENTS.most) return false;
+  const room =
+    (SEGMENTS.row - SEGMENTS.gap * (count - 1)) / count - SEGMENTS.padding;
+  return labels.every((label) =>
+    label.split(' ').every((word) => textWidth(word) <= room)
   );
 }
 
@@ -124,15 +142,49 @@ function panel(view: Viewport, content: 'help' | 'grouped' | 'directory') {
   return 'responsive';
 }
 
-function choice(view: Viewport, rows: number) {
-  if (rows === 2) return 'inline';
+function list(view: Viewport, rows: number) {
   const listHeight = rows * 48;
   if (listHeight <= Math.min(288, view.height * 0.4)) return 'dropdown';
   const fitsDialog = listHeight + 96 <= view.height * 0.85;
   return panel(view, fitsDialog ? 'grouped' : 'directory');
 }
 
-export const surfacePolicy = { defaults: surfacePlan, choice, panel };
+type Answer = { readonly label: unknown; readonly marked?: boolean };
+
+const CHIPS = {
+  most: 6,
+  rows: 2,
+  row: 288,
+  gap: 8,
+  frame: 26,
+  mark: 34,
+} as const;
+
+function chipRows(answers: readonly Answer[]): number {
+  let rows = 1;
+  let filled = 0;
+  for (const { label, marked } of answers) {
+    const width =
+      CHIPS.frame + textWidth(label) + (marked === true ? CHIPS.mark : 0);
+    if (width > CHIPS.row) return Number.POSITIVE_INFINITY;
+    filled += (filled === 0 ? 0 : CHIPS.gap) + width;
+    if (filled > CHIPS.row) {
+      rows += 1;
+      filled = width;
+    }
+  }
+  return rows;
+}
+
+function choice(view: Viewport, answers: readonly Answer[]) {
+  const count = answers.length;
+  const together =
+    count === 2 ||
+    (count > 2 && count <= CHIPS.most && chipRows(answers) <= CHIPS.rows);
+  return together ? 'inline' : list(view, count);
+}
+
+export const surfacePolicy = { defaults: surfacePlan, choice, list, panel };
 
 export type Consequence =
   | 'destructive'

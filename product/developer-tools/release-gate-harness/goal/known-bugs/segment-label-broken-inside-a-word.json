@@ -1,0 +1,4 @@
+{
+  "summary": "Up to four answers of a preference always shared one row as equal segments, whatever their words, so on a phone the chess board colour \"Tournament green\" and the piece style \"High contrast\" were broken in the middle of a word. Segments are now used only when every word fits its share of the narrowest screen; other answers open a list.",
+  "regressionTest": "platform/ui/ui-semantic-client/tests/semantic-policy.test.ts"
+}

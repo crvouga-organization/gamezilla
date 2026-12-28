@@ -310,7 +310,8 @@ terms:
   - term: take a side
     definition: >-
       The creator choosing themselves for a side before the game session
-      starts. One person takes at most one side.
+      starts. One person takes at most one side, so a creator who already
+      has one swaps with whoever holds the side they take.
     forms: [takes the first side, takes the second side, take both sides]
 
   - term: assign a bot
@@ -326,7 +327,8 @@ terms:
     definition: >-
       Someone in the space taking an open side for themselves before the
       game session starts. When people claim the same side at once, exactly
-      one of them gets it.
+      one of them gets it. Someone who already has a side leaves it open
+      for the others.
     forms: [claims, claim, claimant]
 
   - term: release a side

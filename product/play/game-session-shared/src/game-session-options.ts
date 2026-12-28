@@ -38,7 +38,6 @@ const PERSON_ONLY_OPERATIONS: readonly string[] = [
   'local',
   'open',
   'close',
-  'take',
 ];
 
 function modeRefusal(

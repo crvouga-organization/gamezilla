@@ -90,12 +90,27 @@ async function revealChoice(
   await openGameSessionPlace(s, actor, row, selector ?? target);
   if (
     selector !== null &&
+    !(await ui.get(target).isVisible()) &&
     (await controlUsable(s, actor, selector)) &&
     (await ui.get(selector).attribute('data-value')) !== input.operation
   ) {
     await ui.get(selector).tap();
     if (!(await ui.get(target).isVisible())) await ui.key('escape');
   }
+}
+
+async function ownSideControl(
+  s: ProductHarness,
+  actor: string,
+  input: GameSessionInput
+): Promise<string | null> {
+  if (input.operation !== 'take') return null;
+  const ui = await actorUi(s, actor);
+  const sides = ui.get('game-session-play-as');
+  if (!(await sides.isVisible())) return null;
+  return (await sides.attribute('data-value')) === input.side
+    ? null
+    : `game-session-play-as-${input.side}`;
 }
 
 async function revealControl(
@@ -241,7 +256,8 @@ async function tapAndSettle(
   input: GameSessionInput,
   probe: GameSessionProbe
 ): Promise<void> {
-  const target = gameSessionControl(input);
+  const target =
+    (await ownSideControl(s, actor, input)) ?? gameSessionControl(input);
   const ui = await actorUi(s, actor);
   const cancellingSetup =
     input.operation === 'cancel' && probe.current?.status === 'configuring';
@@ -278,7 +294,10 @@ export async function operateGameSessionControls(
     await chooseGameSession(s, actor, input);
     return;
   }
-  if (input.operation === 'cancel' && probe.current?.status === 'configuring')
+  if (
+    (input.operation === 'cancel' && probe.current?.status === 'configuring') ||
+    (await ownSideControl(s, actor, input)) !== null
+  )
     return tapAndSettle(s, actor, input, probe);
   await revealControl(s, actor, input, probe);
   if (!(await controlUsable(s, actor, target))) {

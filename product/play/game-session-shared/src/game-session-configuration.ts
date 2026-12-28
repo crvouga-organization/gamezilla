@@ -19,13 +19,15 @@ import {
   rotatedGameSessionSide,
 } from './game-session-state';
 
+function waiting({ kind }: GameSessionParticipant): boolean {
+  return kind === 'open' || kind === 'invitation';
+}
+
 function readyAfterSeatChange(
   game: GameSession,
   side: GameSessionSide,
   participant: GameSessionParticipant
 ): GameSessionSide[] {
-  const waiting = ({ kind }: GameSessionParticipant) =>
-    kind === 'open' || kind === 'invitation';
   const settingsStillAgreed =
     waiting(game[side]) &&
     (waiting(participant) || participant.kind === 'person');
@@ -48,6 +50,43 @@ export function replaceGameSessionSide(
     ...game,
     [side]: participant,
     ready: readyAfterSeatChange(game, side, participant),
+    revision: game.revision + 1,
+  };
+}
+
+type SeatMove = {
+  readonly from: GameSessionSide;
+  readonly to: GameSessionSide;
+};
+
+function readyAfterExchange(
+  game: GameSession,
+  { from, to }: SeatMove
+): GameSessionSide[] {
+  if (!waiting(game[to])) return [];
+  return game.sides.filter((side) =>
+    side === to
+      ? game.ready.includes(from)
+      : side !== from && game.ready.includes(side)
+  );
+}
+
+function exchangeGameSessionSides(
+  game: GameSession,
+  move: SeatMove,
+  person: GameSessionParticipant
+): GameSession {
+  const { from, to } = move;
+  return {
+    ...game,
+    [from]: game[to],
+    [to]: person,
+    difficulty: {
+      ...game.difficulty,
+      [from]: game.difficulty[to],
+      [to]: game.difficulty[from],
+    },
+    ready: readyAfterExchange(game, move),
     revision: game.revision + 1,
   };
 }
@@ -107,8 +146,18 @@ function seatGameParticipant(
   participant: GameSessionParticipant,
   actor: string
 ): GameSession {
-  const seated = replaceGameSessionSide(game, choice.side, participant);
+  const to = choice.side;
+  const from =
+    participant.kind === 'person'
+      ? game.sides.find((side) => game[side].person === actor)
+      : undefined;
+  const seated =
+    from === undefined || from === to
+      ? replaceGameSessionSide(game, to, participant)
+      : exchangeGameSessionSides(game, { from, to }, participant);
+  const sitsDown = from === undefined || game[from].kind !== 'person';
   return seated !== game &&
+    sitsDown &&
     (choice.operation === 'accept' || choice.operation === 'claim')
     ? setGameSessionReady(seated, actor, true)
     : seated;

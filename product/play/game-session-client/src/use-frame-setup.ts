@@ -43,11 +43,7 @@ function useFrameOptions(
       position: game.fen,
       editable: !game.tournamentRules && model.canConfigure(),
       clock: clock
-        ? {
-            minutes: game.minutes,
-            increment: game.increment,
-            fixedSeats: game.tournamentPairing !== undefined,
-          }
+        ? { minutes: game.minutes, increment: game.increment }
         : null,
     };
   });

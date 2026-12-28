@@ -116,7 +116,6 @@ export type FrameOptions = {
   readonly position: string;
   readonly editable: boolean;
   readonly clock: {
-    readonly fixedSeats?: boolean;
     readonly minutes: number;
     readonly increment: number;
   } | null;

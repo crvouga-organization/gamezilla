@@ -35,7 +35,6 @@ test.each([
     if (id.startsWith('quoridor'))
       expect(await selectedSetupMode(ui, id)).toBe(true);
     await ui.get('play-friend-challenge').expect.hidden();
-    await ui.get('friend-time').tap();
     await ui.get('friend-time-3+2').tap();
     const start = ui.get('game-session-create');
     await start.expect.text('Start game');

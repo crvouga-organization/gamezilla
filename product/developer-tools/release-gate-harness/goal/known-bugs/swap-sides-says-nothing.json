@@ -1,0 +1,4 @@
+{
+  "summary": "In a game against a bot the side was changed with a \"Swap sides\" button that named neither the current side nor the result, so a press seemed to do nothing and was repeated nine times. The settings now show \"Play as\" with every side and the current one chosen, and a host who only watches is told that the sides were swapped.",
+  "regressionTest": "product/play/game-session-client/tests/side-choice.test.tsx"
+}

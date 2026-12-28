@@ -1,0 +1,4 @@
+{
+  "summary": "In a game with friends the open seat offered \"Sit here\" to the host, who already had the other seat, and the server answered that a person cannot take both sides, so the press ended in an error message twice. Someone who already has a seat now moves: an open seat leaves their old one open, and a host who takes another person's or a bot's seat changes places with them.",
+  "regressionTest": "product/play/game-session-shared/tests/seat-exchange.test.ts"
+}

@@ -1,6 +1,7 @@
 import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import { configuredGameSession } from '@product/game-session-shared/game-session-options';
 import {
+  type GameSession,
   gameSessionPersonSide,
   gameSessionTerminal,
   newGameSession,
@@ -12,10 +13,35 @@ import type { BotSettingsMemory } from './use-bot-settings-memory';
 import type { FriendSettings } from './use-game-session-choices';
 import type { GameSessionScreenModel } from './use-game-session-screen';
 
-function updateDraft(
-  previous: readonly GameSessionInput[],
-  input: GameSessionInput
-) {
+type Changes = readonly GameSessionInput[];
+
+function movesPeople({ operation }: GameSessionInput): boolean {
+  return operation === 'swap' || operation === 'take';
+}
+
+function takeInDraft(
+  previous: Changes,
+  input: GameSessionInput,
+  preview: (changes: Changes) => GameSession
+): Changes {
+  const result = (changes: Changes) =>
+    JSON.stringify({ ...preview(changes), revision: 0 });
+  const every = [...previous, input];
+  const last = previous.findLastIndex(movesPeople);
+  if (last < 0) return every;
+  const wanted = result(every);
+  return (
+    [previous.toSpliced(last, 1), previous.with(last, input)].find(
+      (changes) => result(changes) === wanted
+    ) ?? every
+  );
+}
+
+export function updateDraft(
+  previous: Changes,
+  input: GameSessionInput,
+  preview: (changes: Changes) => GameSession
+): Changes {
   if (input.operation === 'clock' || input.operation === 'untimed') {
     const rest = previous.filter(
       (change) => change.operation !== 'clock' && change.operation !== 'untimed'
@@ -23,26 +49,26 @@ function updateDraft(
     return input.operation === 'untimed' ? rest : [...rest, input];
   }
   if (input.operation === 'difficulty' || input.operation === 'open') {
-    const swap = previous.findLastIndex(
-      (change) => change.operation === 'swap'
-    );
+    const moved = previous.findLastIndex(movesPeople);
     const rest = previous.filter(
       (change, index) =>
-        index < swap ||
+        index < moved ||
         (change.operation !== 'difficulty' && change.operation !== 'open') ||
         change.side !== input.side
     );
-    return input.operation === 'open' && swap < 0 ? rest : [...rest, input];
+    return input.operation === 'open' && moved < 0 ? rest : [...rest, input];
   }
-  return [...previous, input];
+  return input.operation === 'take'
+    ? takeInDraft(previous, input, preview)
+    : [...previous, input];
 }
 
 function previewDraftSession(
   model: GameSessionScreenModel,
   mode: PlayMode,
-  changes: readonly GameSessionInput[],
+  changes: Changes,
   rules: ReturnType<typeof useTurnGames>
-) {
+): GameSession {
   const creator = model.myId();
   const initial = newGameSession({
     id: 'preview',
@@ -89,7 +115,7 @@ function useDraftDefaults(
   mode: PlayMode,
   memory: BotSettingsMemory
 ) {
-  return createMemo((): readonly GameSessionInput[] => {
+  return createMemo((): Changes => {
     if (mode !== 'vs-bot') return [];
     const saved = memory.last();
     if (saved !== undefined) return saved;
@@ -112,13 +138,12 @@ export function useBotDraft(
 ) {
   const rules = useTurnGames();
   const defaults = useDraftDefaults(model, mode, memory);
-  const [changes, setChanges] =
-    createSignal<readonly GameSessionInput[]>(defaults);
+  const [changes, setChanges] = createSignal<Changes>(defaults);
   const editing = () => model.canCreate() && !model.current();
+  const preview = (drafted: Changes) =>
+    previewDraftSession(model, mode, drafted, rules);
   const current = createMemo(() =>
-    editing()
-      ? previewDraftSession(model, mode, changes(), rules)
-      : model.current()
+    editing() ? preview(changes()) : model.current()
   );
   return {
     model: {
@@ -140,7 +165,7 @@ export function useBotDraft(
         return;
       }
       if (!editing()) return model.choose(input);
-      setChanges((previous) => updateDraft(previous, input));
+      setChanges((previous) => updateDraft(previous, input, preview));
     },
     start: async (level?: Parameters<typeof model.startBots>[0]) => {
       const chosen = editing() ? changes() : undefined;
