@@ -17,6 +17,7 @@ import { localRoomService } from '@product/room-app-shared/local-room-service';
 import type { HarnessComposition } from './composition';
 import type { ProductExtra } from './ports';
 import { ensureRealStack } from './real-stack';
+import { drawRunTag } from './run-scope';
 import { openHarnessServerSqlFromSeedBytes } from './sql';
 import type { HarnessSql } from './sql-types';
 
@@ -100,7 +101,7 @@ async function openStackExtra(
   const { openStackSql } = await import('./postgres-handle');
   const addresses = await readStackAddresses();
   const roomToken = await readRoomToken(addresses.dataDir);
-  const accountTag = crypto.randomUUID().slice(0, 8);
+  const accountTag = drawRunTag(() => crypto.randomUUID().slice(0, 8));
   const serverEvents = openStackServerEvents(
     session,
     addresses.apiOrigin,
