@@ -2,6 +2,7 @@ import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import { APP } from '@product/app-shell-shared/app-subs';
 import { MUTATION_ACTIONS } from '@product/permissions-shared/mutation-actions';
+import type { Change } from './database';
 
 const registry = await APP.mutations();
 
@@ -70,6 +71,14 @@ const UNFINISHED: ReadonlySet<unknown> = new Set([
 
 export const isUnfinished = ({ status }: Fields): boolean =>
   UNFINISHED.has(status);
+
+export const leavesWork = (changes: readonly Change[]): boolean =>
+  changes.some(({ table, after }) => {
+    if (after === null) return false;
+    return table === 'sync_engine_operations'
+      ? isUnfinished(after)
+      : table === 'outbox_deliveries' && after['processed_at'] === null;
+  });
 
 export type Definition = { readonly kind: string; readonly fields: Fields };
 

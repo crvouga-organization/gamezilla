@@ -5,9 +5,9 @@ import {
   createPostgresCluster,
   scheduleOn,
 } from '@platform/storage-scenarios-harness/postgres-cluster';
+import { leavesWork } from './commands';
 import type { Change, Contents, Probe, Trace, Trouble } from './database';
 import { changesBetween, NO_TROUBLE } from './database';
-import { catchUp } from './follow-ups';
 import { peopleInvolved, peopleLinkedWith, peopleNamedIn } from './people';
 import type { Answer, Verdict, Verdicts } from './product-server';
 import { APPLIED, inVirtualTime, verdictsIn } from './product-server';
@@ -23,13 +23,13 @@ import {
 } from './stage';
 import type { Ran, Start } from './undisturbed';
 import {
+  afterCatchingUp,
   BETWEEN_SAVES_MS,
-  linesAfter,
+  finishesOwnOldWork,
   linesOf,
   ranOutOfTime,
   unlikeEveryOrder,
 } from './undisturbed';
-import { finishesOwnOldWork, leavesWork } from './unfinished-work';
 import type { Delivery, NextTrouble, World } from './world';
 import { requestFor, troubleFor } from './world';
 
@@ -271,7 +271,7 @@ async function compared(
   const image = imageOf(stage.place);
   const found: Ran = {
     lines: catchesUp
-      ? await linesAfter(world, start, image, (copy) => catchUp(world, copy))
+      ? await afterCatchingUp(world, start, image)
       : linesOf({ before, after, startMs, known }),
     answers: reactions.flatMap((reaction) => [
       ...reaction.verdicts,
