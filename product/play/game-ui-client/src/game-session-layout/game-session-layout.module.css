@@ -74,7 +74,7 @@
   .compactFixed[data-game-fixed][data-game-replay]:has([data-game-players]):not(
     :has([data-companion-figures])
   ) {
-    --status-room: 4.5rem;
+    --status-room: 4.75rem;
     grid-template-columns: minmax(12.5rem, 60%) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto var(--status-room) var(
         --controls-room
@@ -114,7 +114,8 @@
       padding-inline: var(--ui-space-1);
       & [data-stage-status] [data-shown-position] {
         flex-direction: column;
-        & > :first-child {
+        & > :first-child,
+        & p {
           line-height: var(--ui-space-4);
         }
       }
