@@ -526,7 +526,7 @@ type RecoveryProps = {
   title: JSX.Element;
   testId?: string | undefined;
 } & (
-  | { cause: 'loading'; body?: never; children?: never }
+  | { cause: 'loading'; body?: JSX.Element; children?: never }
   | {
       cause:
         | 'missing'
