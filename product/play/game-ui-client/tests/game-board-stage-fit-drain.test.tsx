@@ -40,8 +40,8 @@ function mountWrappingBoard(): {
 
   let boardWidth = 390;
   let probes = 0;
-  const origSetProperty = surface.style.setProperty.bind(surface.style);
-  surface.style.setProperty = (prop, value, priority) => {
+  const origSetProperty = stage.style.setProperty.bind(stage.style);
+  stage.style.setProperty = (prop, value, priority) => {
     if (prop === '--game-board-room') {
       const parsed = Number.parseFloat(value ?? '');
       if (Number.isFinite(parsed)) boardWidth = parsed;
@@ -321,7 +321,7 @@ test('composite fit bounds FrameBatch.drain to at most one zoom adjustment per f
   }
 });
 
-test('deferred room-fit style updates on the board content do not re-trigger the fit observer in a loop', async () => {
+test('deferred room-fit style updates on stage do not re-trigger fit observer in a loop', async () => {
   const view = document.defaultView;
   if (!view) throw new Error('Missing test window');
   const board = mountWrappingBoard();
@@ -333,8 +333,8 @@ test('deferred room-fit style updates on the board content do not re-trigger the
       {
         onLimit: (fit) => {
           if (fit === undefined)
-            board.surface.style.removeProperty('--game-board-room');
-          else board.surface.style.setProperty('--game-board-room', `${fit}px`);
+            board.stage.style.removeProperty('--game-board-room');
+          else board.stage.style.setProperty('--game-board-room', `${fit}px`);
         },
       }
     ),
@@ -383,9 +383,9 @@ function mountRefusingBoard() {
 
   let boardWidth = 390;
   let probes = 0;
-  const origSetProperty = surface.style.setProperty.bind(surface.style);
-  const origRemoveProperty = surface.style.removeProperty.bind(surface.style);
-  surface.style.setProperty = (prop, value, priority) => {
+  const origSetProperty = stage.style.setProperty.bind(stage.style);
+  const origRemoveProperty = stage.style.removeProperty.bind(stage.style);
+  stage.style.setProperty = (prop, value, priority) => {
     if (prop === '--game-board-room') {
       const parsed = Number.parseFloat(value ?? '');
       boardWidth = Number.isFinite(parsed) ? parsed : 390;
@@ -393,7 +393,7 @@ function mountRefusingBoard() {
     }
     origSetProperty(prop, value, priority);
   };
-  surface.style.removeProperty = (prop) => {
+  stage.style.removeProperty = (prop) => {
     if (prop === '--game-board-room') boardWidth = 390;
     return origRemoveProperty(prop);
   };
@@ -434,8 +434,8 @@ test('deferred room-fit that wraps after two probes never commits intermediate w
           latestRoom = fit;
           committed.push(fit);
           if (fit === undefined)
-            board.surface.style.removeProperty('--game-board-room');
-          else board.surface.style.setProperty('--game-board-room', `${fit}px`);
+            board.stage.style.removeProperty('--game-board-room');
+          else board.stage.style.setProperty('--game-board-room', `${fit}px`);
         },
       }
     );
@@ -456,7 +456,7 @@ test('deferred room-fit that wraps after two probes never commits intermediate w
     await settlePaintTurns(view);
     expect(limit()).toBeUndefined();
     expect(committed.every((fit) => fit === undefined)).toBe(true);
-    expect(board.surface.style.getPropertyValue('--game-board-room')).toBe('');
+    expect(board.stage.style.getPropertyValue('--game-board-room')).toBe('');
     expect(Number(board.surface.style.zoom)).toBeCloseTo(619 / 710);
 
     const settledProbes = board.probes();

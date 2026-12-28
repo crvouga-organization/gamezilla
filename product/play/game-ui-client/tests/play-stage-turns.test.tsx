@@ -147,10 +147,12 @@ test('a study paints its controls before it mounts the board, a lesson mounts bo
 });
 
 // regression: board-fit-restyles-every-square
-test('a board fit restyles only the parts that read the room, not what is inside them', () => {
+test('a board fit restyles the stage, its region, content and players, not what is inside them', () => {
   const stage = css('game-board-stage/game-board-stage.module.css');
   expect(stage).toMatch(
     /@property --game-board-room \{\s*syntax: "\*";\s*inherits: false;\s*\}/
   );
-  expect(stage).not.toMatch(/--game-board-room\s*:/);
+  expect(stage).toMatch(
+    /\.region,\s*\.content,\s*\.players \{\s*--game-board-room: inherit;\s*\}/
+  );
 });

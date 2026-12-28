@@ -18,9 +18,9 @@ test('composite fit defers zoom when room fit has a pending width update in the 
   fixed.setAttribute('data-game-fixed', 'true');
   const stage = document.createElement('div');
   stage.setAttribute('data-game-board-stage', '');
+  stage.style.setProperty('--game-board-room', '682px');
   const box = document.createElement('div');
   const content = document.createElement('div');
-  content.style.setProperty('--game-board-room', '682px');
   box.append(content);
   stage.append(box);
   fixed.append(stage);
@@ -55,7 +55,7 @@ test('composite fit defers zoom when room fit has a pending width update in the 
     flush();
     expect(content.style.zoom).toBe('');
 
-    content.style.setProperty('--game-board-room', '662px');
+    stage.style.setProperty('--game-board-room', '662px');
     contentHeight = 720;
     window.dispatchEvent(new WindowEvent('resize'));
     flush();
@@ -278,7 +278,7 @@ test('createStageRoomFit and createCompositeFit settle in one initial pass on mo
       {
         onLimit: (fit) => {
           if (fit !== undefined)
-            surface.style.setProperty('--game-board-room', `${fit}px`);
+            stage.style.setProperty('--game-board-room', `${fit}px`);
         },
       }
     );

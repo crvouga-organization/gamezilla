@@ -26,8 +26,7 @@ test('a board whose drawn height has a fraction still fits inside its room', () 
   Object.defineProperty(region, 'offsetHeight', { value: 366 });
   region.getBoundingClientRect = () => box(() => 366);
   const width = () =>
-    Number.parseFloat(surface.style.getPropertyValue('--game-board-room')) ||
-    414;
+    Number.parseFloat(stage.style.getPropertyValue('--game-board-room')) || 414;
   const drawn = () => width() + 0.4;
   Object.defineProperties(surface, {
     offsetWidth: { get: width },

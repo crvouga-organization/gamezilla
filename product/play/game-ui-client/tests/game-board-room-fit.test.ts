@@ -152,8 +152,8 @@ test('proportional fixed room fit ignores zoomed bounding rect height when compu
   fixed.append(cell);
   document.body.append(fixed);
   let boardSize = 423;
-  const origSetProperty = surface.style.setProperty.bind(surface.style);
-  surface.style.setProperty = (prop, value, priority) => {
+  const origSetProperty = stage.style.setProperty.bind(stage.style);
+  stage.style.setProperty = (prop, value, priority) => {
     if (prop === '--game-board-room') {
       const parsed = Number.parseFloat(value ?? '');
       if (Number.isFinite(parsed)) boardSize = parsed;
@@ -207,8 +207,8 @@ test('fixed-cell room fit skips redundant style probes across resizes once narro
   document.body.append(fixed);
   let width = 760;
   let probes = 0;
-  const origSetProperty = surface.style.setProperty.bind(surface.style);
-  surface.style.setProperty = (prop, value, priority) => {
+  const origSetProperty = stage.style.setProperty.bind(stage.style);
+  stage.style.setProperty = (prop, value, priority) => {
     if (prop === '--game-board-room') probes += 1;
     origSetProperty(prop, value, priority);
   };
@@ -287,8 +287,8 @@ function mountProportionalProbeBoard(): {
   let dirty = false;
   let forcedReads = 0;
   let probes = 0;
-  const origSetProperty = surface.style.setProperty.bind(surface.style);
-  surface.style.setProperty = (prop, value, priority) => {
+  const origSetProperty = stage.style.setProperty.bind(stage.style);
+  stage.style.setProperty = (prop, value, priority) => {
     if (prop === '--game-board-room') {
       const parsed = Number.parseFloat(value ?? '');
       if (Number.isFinite(parsed)) boardSize = parsed;

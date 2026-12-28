@@ -19,8 +19,7 @@ test('a stage whose refs arrive before attachment fits once its room exists', ()
   Object.defineProperty(stage, 'offsetHeight', { value: 546 });
   Object.defineProperty(region, 'offsetHeight', { value: 366 });
   const width = () =>
-    Number.parseFloat(surface.style.getPropertyValue('--game-board-room')) ||
-    414;
+    Number.parseFloat(stage.style.getPropertyValue('--game-board-room')) || 414;
   Object.defineProperties(surface, {
     offsetWidth: { get: width },
     offsetHeight: { get: () => width() + 52 },

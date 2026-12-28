@@ -53,8 +53,12 @@ function boardContentHeight(surface: HTMLElement): number {
   return surface.getBoundingClientRect().height || offset;
 }
 
-function createRoomProbe(surface: HTMLElement, initialHeight: number) {
-  const prior = surface.style.getPropertyValue('--game-board-room');
+function createRoomProbe(
+  stage: HTMLElement,
+  surface: HTMLElement,
+  initialHeight: number
+) {
+  const prior = stage.style.getPropertyValue('--game-board-room');
   let current = prior;
   let applied: number | undefined;
   let lastHeight = initialHeight;
@@ -64,7 +68,7 @@ function createRoomProbe(surface: HTMLElement, initialHeight: number) {
       const next = `${width}px`;
       if (current !== next) {
         current = next;
-        surface.style.setProperty('--game-board-room', next);
+        stage.style.setProperty('--game-board-room', next);
         lastHeight = boardContentHeight(surface);
       }
       return lastHeight;
@@ -74,33 +78,32 @@ function createRoomProbe(surface: HTMLElement, initialHeight: number) {
     finish(limit: number | undefined): void {
       if (applied === undefined || applied === limit || current === prior)
         return;
-      if (prior === '') surface.style.removeProperty('--game-board-room');
-      else surface.style.setProperty('--game-board-room', prior);
+      if (prior === '') stage.style.removeProperty('--game-board-room');
+      else stage.style.setProperty('--game-board-room', prior);
     },
   };
 }
 
-function createRoomFitFilter(
+function roomFitMutationAffectsStage(
   stage: HTMLElement,
   surface: HTMLElement,
-  invalidate: () => void
-): (record: MutationRecord) => boolean {
-  let zoom = surface.style.zoom;
-  const writtenByFit = (target: Node): boolean => {
-    if (target !== surface) return target === stage;
-    const before = zoom;
-    zoom = surface.style.zoom;
-    return zoom === before;
-  };
-  return ({ type, target, attributeName }) => {
-    if (attributeName === 'style' && writtenByFit(target)) return false;
-    const affects =
-      type === 'childList' ||
-      attributeName === 'data-board-fits' ||
-      surface.querySelector('[data-board-fits="itself"]') === null;
-    if (affects) invalidate();
-    return affects;
-  };
+  record: MutationRecord
+): boolean {
+  if (
+    record.target === stage &&
+    record.type === 'attributes' &&
+    record.attributeName === 'style'
+  )
+    return false;
+  if (record.type === 'childList') return true;
+  if (
+    record.type === 'attributes' &&
+    record.attributeName === 'data-board-fits'
+  )
+    return true;
+  if (surface.querySelector('[data-board-fits="itself"]') !== null)
+    return false;
+  return true;
 }
 
 export type StageRoomFitCallbacks =
@@ -146,7 +149,11 @@ export function createStageRoomFit(
       const cancelSettle = settleBeforePaint(view, read.measure, { passes: 1 });
       const observer = createFitObserver(view, read.measure, {
         passes: 1,
-        mutationsFilter: createRoomFitFilter(stage, surface, read.invalidate),
+        mutationsFilter: (record) => {
+          const affects = roomFitMutationAffectsStage(stage, surface, record);
+          if (affects) read.invalidate();
+          return affects;
+        },
       });
       for (const target of [stage.parentElement, stage, box, surface])
         if (target !== null) observer?.observe(target);
@@ -244,7 +251,7 @@ function probeRoomFit(args: {
   readonly commitUnsettled: boolean;
 }): BoardRoomStepResult {
   const { parts, fit, proportional, sample, fixedCell } = args;
-  const probe = createRoomProbe(parts.surface, sample.boardHeight);
+  const probe = createRoomProbe(parts.stage, parts.surface, sample.boardHeight);
   const fitted = fit(
     {
       ...sample,

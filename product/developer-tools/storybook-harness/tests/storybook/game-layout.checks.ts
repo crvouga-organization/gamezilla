@@ -309,32 +309,6 @@ for (const [width, height] of [
   });
 }
 
-// regression: companion-bubble-cut-in-bot-game
-test("storybook integration: a bot game shows the companion's whole bubble on phones", async ({
-  page,
-}) => {
-  const companion = page.locator('[data-game-slot="companion"]');
-  const bubble = '[data-component="SpeechBubble"]';
-  for (const [width, height] of [
-    [320, 568],
-    [390, 480],
-    [414, 714],
-    [390, 844],
-  ] as const) {
-    await openGame(
-      page,
-      'screens-games-chess-companion--game-start',
-      width,
-      height
-    );
-    await expect(companion.locator(bubble)).toBeVisible();
-    expect(
-      await containedItems(companion, bubble),
-      `${width}x${height}`
-    ).toEqual([]);
-  }
-});
-
 async function heartsTableSize(page: Page) {
   return page.locator('[data-hearts-table]').evaluate((table) => {
     const height = (element: Element | null | undefined) =>

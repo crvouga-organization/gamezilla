@@ -26,7 +26,7 @@ test('a board fits its overflowing content rather than its shrunken flex wrapper
   Object.defineProperty(region, 'offsetHeight', { value: 534 });
   region.getBoundingClientRect = () => box(() => 534);
   const width = () =>
-    Number.parseFloat(surface.style.getPropertyValue('--game-board-room')) ||
+    Number.parseFloat(stage.style.getPropertyValue('--game-board-room')) ||
     1180;
   const drawn = () => width() / 2 - 37.875;
   Object.defineProperties(surface, {
