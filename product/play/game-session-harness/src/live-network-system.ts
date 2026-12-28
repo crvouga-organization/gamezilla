@@ -29,6 +29,8 @@ import {
   DELIVERY_WINDOW,
   IMPAIRMENTS,
   type NetworkWindow,
+  roomFallsQuiet,
+  SLOWEST_DELIVERY_MS,
   watchDelivery,
 } from './delivery-window';
 import { checkDelivery } from './network-observations';
@@ -219,6 +221,8 @@ export const impairNetwork = defineAction({
   },
 });
 
+const SCREEN_REFRESH_MS = 20;
+
 export async function pauseRaceForEverybody({
   kit,
 }: Pick<NetworkSurface, 'kit'>): Promise<void> {
@@ -229,7 +233,7 @@ export async function pauseRaceForEverybody({
     present(client.room(), 'client.room()').live.send(
       RequestSimulationSnapshot({ version: 1 })
     );
-  await kit.runFor(20);
+  await kit.runFor(SCREEN_REFRESH_MS);
 }
 
 export const LIVE_DELIVERY_TARGET = systemTarget<Delivery>({
@@ -250,7 +254,9 @@ export const LIVE_DELIVERY_TARGET = systemTarget<Delivery>({
     runtimes: [ROOM_VIRTUAL_RUNTIME],
     args: { id: 'race-1' },
     create: async (session, { id }) => ({
-      ...(await createNetworkSurface(session, id)),
+      ...(await createNetworkSurface(session, id, {
+        room: { carryOnAfterMs: SLOWEST_DELIVERY_MS },
+      })),
       samples: { replies: [] },
     }),
     actions: [
@@ -282,6 +288,8 @@ export const LIVE_DELIVERY_TARGET = systemTarget<Delivery>({
       surface.samples.prior === undefined
     )
       await pauseRaceForEverybody(surface);
+    await roomFallsQuiet(surface);
+    await surface.kit.runFor(SCREEN_REFRESH_MS);
   },
   invariants: [
     {

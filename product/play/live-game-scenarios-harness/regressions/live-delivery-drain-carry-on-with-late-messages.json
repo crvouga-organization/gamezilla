@@ -1,0 +1,116 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "live-delivery-drain-carry-on-with-late-messages",
+  "summary": "services/live-delivery waited for an instant without messages in flight, which a live race with late messages never has",
+  "invariant": null,
+  "issue": 4056,
+  "failedAt": "2f810fa61901c44f75dd1b55d7d9573cc2178441",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "c819c1b2b618f894",
+    "scenario": {
+      "target": "services/live-delivery",
+      "fidelity": "in-process",
+      "seed": 2147483638,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "impairNetwork",
+          "args": [
+            {
+              "faults": {
+                "dropProbability": 0,
+                "duplicateProbability": 0,
+                "latencyJitterMs": 0,
+                "latencyMeanMs": 1,
+                "reorderProbability": 0
+              },
+              "hold": false
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": [
+            {
+              "link": "room:client:alice>room:server",
+              "nth": 20,
+              "deliveries": [43]
+            },
+            {
+              "link": "room:server>room:client:bob",
+              "nth": 62,
+              "deliveries": [47]
+            },
+            {
+              "link": "room:client:bob>room:server",
+              "nth": 21,
+              "deliveries": [47]
+            },
+            {
+              "link": "room:server>room:client:bob",
+              "nth": 67,
+              "deliveries": [65]
+            },
+            {
+              "link": "room:client:bob>room:server",
+              "nth": 24,
+              "deliveries": [62]
+            },
+            {
+              "link": "room:server>room:client:bob",
+              "nth": 75,
+              "deliveries": [56]
+            },
+            {
+              "link": "room:client:bob>room:server",
+              "nth": 27,
+              "deliveries": [40]
+            },
+            {
+              "link": "room:server>room:client:bob",
+              "nth": 83,
+              "deliveries": [62]
+            },
+            {
+              "link": "room:client:bob>room:server",
+              "nth": 30,
+              "deliveries": [44]
+            },
+            {
+              "link": "room:client:bob>room:server",
+              "nth": 31,
+              "deliveries": [30]
+            },
+            {
+              "link": "room:server>room:client:bob",
+              "nth": 91,
+              "deliveries": [9]
+            },
+            {
+              "link": "room:client:bob>room:server",
+              "nth": 32,
+              "deliveries": [34]
+            },
+            {
+              "link": "room:client:bob>room:server",
+              "nth": 33,
+              "deliveries": [64]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
