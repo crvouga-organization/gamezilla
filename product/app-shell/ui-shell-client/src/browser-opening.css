@@ -21,6 +21,13 @@ html {
   visibility: hidden;
 }
 
+#root[data-opening-behind] > :not(:first-child) {
+  inset: 0;
+  pointer-events: none;
+  position: fixed;
+  visibility: hidden;
+}
+
 .startup-shell {
   align-items: center;
   display: flex;

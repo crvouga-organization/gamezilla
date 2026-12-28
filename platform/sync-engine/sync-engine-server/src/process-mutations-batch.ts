@@ -255,6 +255,14 @@ async function settleAlongside<T>(
     : { ...result, alongside: await followed };
 }
 
+export function isLeftToWorker(
+  registry: MutationRegistry,
+  { name }: Pick<MutationRow, 'name'>
+): boolean {
+  const contract = registry[name];
+  return contract !== undefined && isServerMutation(contract);
+}
+
 function verdictOf(
   registry: MutationRegistry,
   row: MutationRow,
@@ -277,9 +285,8 @@ function verdictOf(
       accepted: false,
     };
   const verdict: MutationVerdict = { mutationId: row.id, status: 'applied' };
-  if (outcome.status !== 'applied')
-    return { verdict, applied: null, accepted: false };
-  const contract = registry[row.name];
+  const accepted = isLeftToWorker(registry, row);
+  if (outcome.status !== 'applied') return { verdict, applied: null, accepted };
   return {
     verdict,
     applied: {
@@ -288,7 +295,7 @@ function verdictOf(
       argsJson: row.args,
       capture: outcome.capture,
     },
-    accepted: contract !== undefined && isServerMutation(contract),
+    accepted,
   };
 }
 

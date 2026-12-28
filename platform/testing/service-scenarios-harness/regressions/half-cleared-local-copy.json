@@ -1,0 +1,49 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "half-cleared-local-copy",
+  "summary": "Storage that failed halfway through clearing this device's copy left it without its tables, so every read failed until a restart",
+  "invariant": null,
+  "issue": null,
+  "failedAt": "2f810fa61901c44f75dd1b55d7d9573cc2178441",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "f47cfb4b33a61a1b",
+    "scenario": {
+      "target": "services/sync",
+      "fidelity": "in-process",
+      "seed": 18,
+      "input": {
+        "atAppPace": false,
+        "bufferOutboundLive": false,
+        "clientCount": 3,
+        "liveResendOnReconnect": false,
+        "rowImageFanout": false
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "armStoragePressure",
+          "args": ["c2", "tornTxnAfterStatement", 20]
+        },
+        {
+          "action": "clearLocalData",
+          "args": ["c2"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

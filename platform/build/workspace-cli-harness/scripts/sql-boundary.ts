@@ -73,7 +73,7 @@ const ENGINE_PREFIXES = [
   'product/infrastructure/infra-server/tests/restore-copy-integrity.test.ts',
   'product/profile/profile-harness/tests/username-claim.property.test.ts',
   'product/profile/profile-harness/tests/username-integrity.test.ts',
-  'platform/device/device-capacitor-client/tests/wall-capacitor-sqlite.test.ts',
+  'platform/device/device-capacitor-client/tests/fake-native-sqlite.ts',
   'platform/matchmaking/matchmaking-harness/src/store.ts',
   'platform/matchmaking/matchmaking-harness/tests/schema-drift.test.ts',
   'product/app-shell/app-shell-server/tests/migrate-legacy-integer-width.test.ts',

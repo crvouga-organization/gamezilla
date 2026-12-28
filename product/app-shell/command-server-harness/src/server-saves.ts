@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
 import {
   createFaultSlot,
@@ -154,6 +155,7 @@ export function createServerSaves(args: SavePorts): ServerSaves {
       transaction,
     },
     madeBy: (saver) => {
+      assert.ok(state.open, 'only an open save has a maker');
       state.saver = saver;
     },
     isOpen: () => state.open,

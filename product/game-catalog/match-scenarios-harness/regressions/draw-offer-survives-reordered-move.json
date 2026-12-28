@@ -7,7 +7,7 @@
   "issue": 3742,
   "failedAt": "16167359349b5c64882b82bd978baacf8919efd4",
   "minimumSteps": 1,
-  "supersededBy": null,
+  "supersededBy": "a-draw-offer-beside-a-move-took-the-record-back",
   "replay": {
     "schema": "scenario-replay",
     "version": 1,

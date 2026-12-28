@@ -805,6 +805,12 @@
       "replays": "1210dd12d4ae4510",
       "minimumSteps": 2
     },
+    "a-draw-offer-beside-a-move-took-the-record-back": {
+      "target": "matches/pairs",
+      "invariant": "matched-game.record-keeps-what-the-room-decided",
+      "replays": "1d8123c3f2a0f2bf",
+      "minimumSteps": 2
+    },
     "a-game-that-everybody-left-ended-ten-minutes-late": {
       "target": "matches/pairs",
       "invariant": "matched-game.clock-ends-it-without-anybody-looking",
@@ -817,12 +823,6 @@
       "replays": "cc0d49b7b110b7a8",
       "minimumSteps": 6
     },
-    "a-late-resignation-took-back-a-rematch-offer": {
-      "target": "matches/pairs",
-      "invariant": "matched-rematch.needs-everybody-and-passes-the-sides-on",
-      "replays": "0357b5e959574da4",
-      "minimumSteps": 3
-    },
     "a-late-resignation-took-back-a-vote-for-a-rematch": {
       "target": "matches/groups",
       "invariant": "matched-rematch.needs-everybody-and-passes-the-sides-on",
@@ -834,6 +834,12 @@
       "invariant": "matched-command.answer-says-what-happened",
       "replays": "2d14ff0b347a1757",
       "minimumSteps": 2
+    },
+    "a-rematch-offer-was-credited-to-a-delivery": {
+      "target": "matches/pairs",
+      "invariant": "matched-rematch.needs-everybody-and-passes-the-sides-on",
+      "replays": "9260a4d852786184",
+      "minimumSteps": 1
     },
     "a-result-stayed-in-its-room-when-the-winner-went-away": {
       "target": "matches/pairs",
@@ -859,11 +865,11 @@
       "replays": "21ec7070ba2e20ce",
       "minimumSteps": 4
     },
-    "draw-offer-survives-reordered-move": {
-      "target": "matches/pairs",
+    "draw-offers-around-a-move-took-the-record-back": {
+      "target": "matches/groups",
       "invariant": "matched-game.record-keeps-what-the-room-decided",
-      "replays": "e4a0173514d8b202",
-      "minimumSteps": 1
+      "replays": "0a0a3a85d76d14d8",
+      "minimumSteps": 4
     },
     "late-news-brought-back-a-declined-draw-offer": {
       "target": "matches/pairs",
@@ -894,12 +900,6 @@
       "invariant": "matched-game.old-news-changes-nothing",
       "replays": "75b473bb3ebb8462",
       "minimumSteps": 6
-    },
-    "prepared-draw-older-than-record-after-room-ended": {
-      "target": "matches/groups",
-      "invariant": "matched-game.record-keeps-what-the-room-decided",
-      "replays": "786b94d360f41b29",
-      "minimumSteps": 1
     },
     "resign-from-left-seat-before-play": {
       "target": "matches/groups",

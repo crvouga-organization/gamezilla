@@ -1,0 +1,4 @@
+{
+  "summary": "The printed opening page was removed while a mouse button was down on one of its controls, so the browser sent no click and the visitor's first press was lost. Fixed by BrowserOpening, which waits for pressReleased before it removes the page.",
+  "regressionTest": "product/app-shell/ui-shell-client/tests/opening-handover.test.tsx"
+}
