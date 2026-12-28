@@ -145,6 +145,14 @@ export type FrameSetup = {
   readonly start: FrameStart;
 };
 
+export type FrameWaitingPerson = {
+  readonly person: string;
+  readonly plainName: string;
+  readonly host: boolean;
+  readonly own: boolean;
+  readonly away: boolean;
+};
+
 export type FramePlaySetup = {
   readonly showBoard: boolean;
   readonly choosing: boolean;

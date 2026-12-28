@@ -1,0 +1,4 @@
+{
+  "summary": "A friend waiting for the host saw a nearly empty page.",
+  "regressionTest": "product/play/game-session-client/tests/waiting-friend.test.tsx"
+}

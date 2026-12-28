@@ -1,6 +1,4 @@
-import { Trans } from '@platform/lingui-solid-client/macro';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
-import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { PlayConditions } from '@product/game-ui-client/game-subject';
 import {
   GameSetupMode,
@@ -18,6 +16,7 @@ import {
   untrack,
   useContext,
 } from 'solid-js';
+import { FriendTerms, TableTerms } from './friend-terms';
 import { FrameLobbyPage } from './game-frame-shell';
 import { setupTimeControl } from './game-frame-status-view';
 import type { FrameSetup } from './game-frame-view-types';
@@ -28,12 +27,9 @@ import {
   FriendStartDock,
   PlayFriendSetupPlace,
 } from './play-friend-setup-view';
-import {
-  FriendDraftAction,
-  FriendTerms,
-  useFriendSettings,
-} from './play-setup-entry';
+import { FriendDraftAction, useFriendSettings } from './play-setup-entry';
 import { SetupTerms } from './session-setup-terms';
+import { WaitingForHost } from './waiting-friend';
 
 function useSeatInvitation(draft: () => { readonly setup: FrameSetup } | null) {
   const [side, open] = createSignal<GameSide | null>(null);
@@ -157,11 +153,7 @@ function setupBody(
         fallback={
           <Show
             when={props.session.canCreate}
-            fallback={
-              <Alert severity="neutral">
-                <Trans>Waiting for the host to start a game.</Trans>
-              </Alert>
-            }
+            fallback={<WaitingForHost session={props.session} />}
           >
             <Show
               when={bots()}
@@ -209,7 +201,10 @@ function useSetupInvites(
   });
 }
 
-function PlayerSetup(props: { session: FramePlaceProps }): JSX.Element {
+function PlayerSetup(props: {
+  readonly session: FramePlaceProps;
+  readonly open: boolean;
+}): JSX.Element {
   const family = useContext(GameSetupModeContext);
   const arena = () => {
     const options = props.session.setup?.options;
@@ -217,7 +212,9 @@ function PlayerSetup(props: { session: FramePlaceProps }): JSX.Element {
     if (!options?.editable || group?.kind !== 'choice') return undefined;
     return { group, value: group.read(options.position) };
   };
-  const previous = untrack(() => family?.takeArena?.());
+  const previous = untrack(() =>
+    props.open ? undefined : family?.takeArena?.()
+  );
   if (previous)
     onSettled(() => {
       const current = untrack(arena);
@@ -234,7 +231,13 @@ function PlayerSetup(props: { session: FramePlaceProps }): JSX.Element {
         );
       }
     });
-  return <GameSetupMode activity={props.session.mode} arena={arena()?.value} />;
+  return (
+    <GameSetupMode
+      activity={props.session.mode}
+      arena={arena()?.value}
+      disabled={props.open}
+    />
+  );
 }
 
 export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
@@ -262,7 +265,11 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
       aside={
         table() ? (
           <Show when={table()}>
-            {(live) => <SetupTerms session={live()} />}
+            {(live) => (
+              <Show when={bots()} fallback={<TableTerms session={live()} />}>
+                <SetupTerms session={live()} />
+              </Show>
+            )}
           </Show>
         ) : undefined
       }
@@ -274,8 +281,8 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
         goal={props.session.goal}
         clock={setupTimeControlOrDefault()}
       />
-      <Show when={!table()}>
-        <PlayerSetup session={props.session} />
+      <Show when={!table() || !bots()}>
+        <PlayerSetup session={props.session} open={table() !== null} />
       </Show>
       {setupBody(props, state)}
       {props.session.otherGame}

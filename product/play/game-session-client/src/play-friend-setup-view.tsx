@@ -176,12 +176,7 @@ function SeatIdentity(props: {
                 <Trans>Your tournament seat</Trans>
               </Show>
             </Match>
-            <Match
-              when={
-                props.session.phase === 'none' &&
-                seatSharing(props.session, props.seat)
-              }
-            >
+            <Match when={seatSharing(props.session, props.seat)}>
               <Trans>Invite a friend</Trans>
             </Match>
           </Switch>

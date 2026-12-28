@@ -67,6 +67,7 @@ test('bot strength and time are editable together before starting a game', async
   await ui.get('game-session-timed').expect.hidden();
   await s.apply(tap, 'play-bots-black-difficulty-hard');
   await s.apply(tap, 'play-bots-settings');
+  await s.apply(tap, 'game-session-time');
   await s.apply(tap, 'game-session-timed');
   expect((await s.read(gameSessionView, 'alice')).current).toBeNull();
   await s.apply(tap, 'game-session-start');

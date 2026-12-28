@@ -173,6 +173,14 @@ Then(
     expect(game.black).toEqual({ kind: 'open', person: '' });
   }
 );
+Then(
+  'the game session is still being set up with {actor} on the second side',
+  async (w, second: string) => {
+    const game = await current(w);
+    expect(game.status).toBe('configuring');
+    expect(game.black).toEqual(await seatOf(w, second));
+  }
+);
 Then('neither person is ready for the game session', async (w) => {
   expect((await current(w)).ready).toEqual([]);
 });

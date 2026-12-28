@@ -45,16 +45,15 @@ import { useOtherGame } from './game-session-other-game';
 import { GameSessionSetupBoard } from './game-session-private-setup';
 import { frameConnection, useFrameStatus } from './game-session-status';
 import { GameSessionTest } from './game-session-test';
-import { useHostClosedNotice } from './host-closed-notice';
 import { PlayBotsScreenView } from './play-bots-screen-view';
 import { PlayFriendScreenView } from './play-friend-screen-view';
 import { sessionCompanionFacts } from './session-companion-facts';
 import { framePlays, SessionDenial } from './session-screen-view';
 import { createLossAfterFirstConnection } from './settled-connection-loss';
-import { canCancelSetup, useSetupReturn } from './setup-return';
 import { useBotDraft } from './use-bot-draft';
 import { useBotSettingsMemory } from './use-bot-settings-memory';
 import { useFirstGameLesson } from './use-first-game';
+import { useFrameExit } from './use-frame-exit';
 import {
   useFrameBoardState,
   useFrameNext,
@@ -71,6 +70,7 @@ import { useLeavePlay } from './use-leave-play';
 import { useLiveCompanion } from './use-live-companion';
 import { useQuickBotStart } from './use-quick-bot-start';
 import { useSessionCues } from './use-session-cues';
+import { useWaitingPeople } from './waiting-friend';
 
 export { useLeavePlay } from './use-leave-play';
 
@@ -264,41 +264,6 @@ function useFramePlaySetup(model: GameSessionScreenModel) {
   });
 }
 
-function useFrameExit(props: FrameProps) {
-  const source = props.model;
-  const tellHostClosed = useHostClosedNotice({
-    game: source.current,
-    me: source.myId,
-  });
-  const exit = useSetupReturn({
-    phase: () => source.current()?.status ?? 'none',
-    id: () => source.current()?.id,
-    snapshot: source.current,
-    started: () => source.current()?.startedAt != null,
-    choose: source.choose,
-    menu(id, origin) {
-      if (origin === 'remote') {
-        tellHostClosed();
-        props.onBackFromBoard(false);
-      } else source.back();
-      if (id !== undefined) source.dismiss(id);
-    },
-  });
-  const setupBack = (expired: boolean) => {
-    const game = source.current();
-    if (!game) return source.back();
-    if (game.status !== 'configuring') return;
-    if (!canCancelSetup(source.canCancel(), expired, source.canCreate()))
-      return props.onBackFromBoard(true);
-    void exit.cancel(game.id).catch(() => undefined);
-  };
-  const model = {
-    ...source,
-    current: createMemo(() => exit.held()?.value ?? source.current()),
-  };
-  return { ...exit, model, setupBack };
-}
-
 function useFrameState(props: FrameProps) {
   const exit = useFrameExit(props);
   const model = exit.model;
@@ -324,6 +289,7 @@ function useFrameState(props: FrameProps) {
   );
   return {
     model,
+    CloseDialog: exit.CloseDialog,
     review,
     heard,
     live,
@@ -335,6 +301,7 @@ function useFrameState(props: FrameProps) {
     status: useStageStatus(model, board),
     setup,
     opponents: useFrameOpponents(model),
+    waiting: useWaitingPeople(model),
     table,
     play,
     playSetup: useFramePlaySetup(model),
@@ -408,6 +375,7 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       entry={model.entry()}
       sides={model.sides()}
       opponents={frame.opponents()}
+      waiting={frame.waiting()}
       setup={frame.setup()}
       table={frame.table()}
       play={frame.play()}
@@ -456,6 +424,7 @@ function GameSessionFrame(props: FrameProps): JSX.Element {
   return (
     <>
       {frame.other.title()}
+      <frame.CloseDialog />
       <ModeScreens navigation={frame.leave} setup={screen} play={screen} />
       <HintMarks cells={frame.review.live() ? frame.live.marks() : []} />
       <FrameConfirmDialog

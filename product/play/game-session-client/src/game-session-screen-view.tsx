@@ -27,6 +27,7 @@ import type {
   FrameSetup,
   FrameStatus,
   FrameTable,
+  FrameWaitingPerson,
 } from './game-frame-view-types';
 import type { FriendSettings } from './use-game-session-choices';
 
@@ -83,6 +84,8 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
    * invite to it.
    */
   readonly opponents: readonly FrameInvitee[] | null;
+  /** The host and the viewer, while the viewer waits for a game to be opened. */
+  readonly waiting?: readonly FrameWaitingPerson[] | undefined;
   /** While the game is set up. */
   readonly setup: FrameSetup | null;
   /** The seats around the board once the game is played. */

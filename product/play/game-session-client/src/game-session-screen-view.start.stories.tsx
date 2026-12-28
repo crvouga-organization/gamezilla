@@ -11,6 +11,7 @@ import {
 } from './game-frame-story.example';
 import { StoryOtherGame } from './game-session-other-game.example';
 import { PlayFriendScreenView } from './play-friend-screen-view';
+import { waitingPeople } from './waiting-friend';
 
 const meta = {
   id: 'screens-game-sessions-home',
@@ -108,8 +109,29 @@ export const NoGameManyPlayers: Story = {
   },
 };
 
-/** No game yet, and the person may not create one: they wait for the creator. */
-export const WaitingForCreator: Story = { args: { canCreate: false } };
+const WAITING = waitingPeople({
+  host: PEOPLE.avery,
+  me: PEOPLE.jordan,
+  hostAway: false,
+  names: new Map([
+    [PEOPLE.avery, 'avery'],
+    [PEOPLE.jordan, 'jordan_plays'],
+  ]),
+});
+
+/** No game yet, and the person may not create one: they see who starts it, their own place and how to play. */
+export const WaitingForCreator: Story = {
+  args: { canCreate: false, setup: null, waiting: WAITING },
+};
+
+/** The host is away while a friend waits. */
+export const WaitingForAwayHost: Story = {
+  args: {
+    canCreate: false,
+    setup: null,
+    waiting: WAITING.map((each) => ({ ...each, away: each.host })),
+  },
+};
 
 /** Offline before a game: creating one needs the connection, and says so. */
 export const ConnectionNeeded: Story = { args: { connection: 'needed' } };

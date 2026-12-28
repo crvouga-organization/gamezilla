@@ -1,5 +1,7 @@
 import { expect } from 'bun:test';
 import {
+  answerGameBack,
+  gameBackOffered,
   goBackInGame,
   offeredGameChoices,
   openGameChoice,
@@ -69,6 +71,8 @@ When('{actor} opens the setup for playing a bot', async (w, actor: string) => {
 });
 When("{actor} goes back to the game's choices", async (w, actor: string) => {
   await w.s.apply(goBackInGame, actor);
+  if ((await w.s.read(gameBackOffered, actor)) === 'Close game')
+    await w.s.apply(answerGameBack, actor, 'confirm');
 });
 Then(
   '{actor} is offered a game against a bot with no table being set up',
@@ -111,5 +115,25 @@ Then(
         pred: Boolean,
       })
     ).toBe(true);
+  }
+);
+
+Then(
+  '{actor} is told that {actor}, the host, starts the game',
+  async (w, friend: string, host: string) => {
+    const waiting = await w.s.until(
+      async (s) => {
+        const ui = await actorUi(s, friend);
+        const row = ui.get('game-session-waiting-host');
+        return (await row.isVisible()) ? row.text() : null;
+      },
+      { maxMs: 15 * SECOND_MS, pred: Boolean }
+    );
+    expect(waiting).toContain('Host');
+    expect(waiting).toContain('Starts the game');
+    const own = await w.s.read(actorUi, friend);
+    expect(await own.get('game-session-waiting-you').isVisible()).toBe(true);
+    const theirs = await w.s.read(actorUi, host);
+    expect(await theirs.get('game-session-waiting').isVisible()).toBe(false);
   }
 );
