@@ -26,11 +26,13 @@ const ownerChannel = (params: { readonly userId: string }) => [
   `user:${params.userId}`,
 ];
 
+const MATCHED_GAMES = 'chess_multiplayer_games';
+const PLAYED_GAMES = [MATCHED_GAMES, 'game_finished_sessions'] as const;
+
 const own = {
   params: ownParams,
   sampleParams: { userId: 'player-sample' },
   retention: 'essential',
-  sources: ['chess_multiplayer_games'],
   prewarm: ({ actorId }: { readonly actorId: string }) =>
     actorId.length > 0 ? { userId: actorId } : null,
   entryChannel: ownerChannel,
@@ -39,6 +41,7 @@ const own = {
 export const matchRecord = defineQuery({
   name: 'matchRecord',
   ...own,
+  sources: PLAYED_GAMES,
   result: z.object({ finished: count, won: count, drawn: count }),
 });
 
@@ -52,6 +55,7 @@ const activityEntry = z.object({
 export const matchActivity = defineQuery({
   name: 'matchActivity',
   ...own,
+  sources: PLAYED_GAMES,
   result: z.object({
     recent: z.array(activityEntry).max(PROFILE_ACTIVITY_LIMIT),
   }),
@@ -74,7 +78,7 @@ export const headToHead = defineQuery({
   name: 'headToHead',
   params: ownParams,
   sampleParams: { userId: 'player-sample' },
-  sources: ['chess_multiplayer_games', 'game_finished_sessions'],
+  sources: PLAYED_GAMES,
   entryChannel: (_params, ctx) => [`user:${ctx.actorId}`],
   result: headToHeadResult,
 });
@@ -104,6 +108,7 @@ export const matchLeaderboard = defineQuery<
 >({
   name: 'matchLeaderboard',
   ...own,
+  sources: [MATCHED_GAMES],
   params: leaderboardParams,
   result: leaderboardResult,
 });

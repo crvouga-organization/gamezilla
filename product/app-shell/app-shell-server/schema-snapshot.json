@@ -292,6 +292,7 @@
         "record": "text",
         "red_id": "text",
         "space_id": "text",
+        "started_at": "timestamp",
         "white_id": "text",
         "winners": "text"
       },

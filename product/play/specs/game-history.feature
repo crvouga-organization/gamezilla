@@ -63,3 +63,5 @@ Feature: History and review of every game
       When Alice and Bob open each other's profile after playing
       Then Alice sees that she won 1 and Bob won 0 of their games
       And Bob sees that he won 0 and Alice won 1 of their games
+      And Alice sees 1 finished game, 0 wins and 0 draws on Bob's profile
+      And Bob sees 1 finished game, 1 win and 0 draws on Alice's profile

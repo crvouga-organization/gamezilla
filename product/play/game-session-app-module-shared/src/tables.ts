@@ -27,6 +27,7 @@ export const finishedSessions = defineTable({
     blue_id: 'text',
     outcome: 'text',
     winners: 'text',
+    started_at: 'timestamp',
     ended_at: 'timestamp',
     record: 'text',
   },

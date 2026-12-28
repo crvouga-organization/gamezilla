@@ -454,7 +454,7 @@
       "feature": "player-profile",
       "game": null,
       "choice": "fix",
-      "reason": "The record between two people and the Play button are built. A person’s own record and match list still leave out games with friends.",
+      "reason": "The record between two people, the Play button and one record for matched and space games are built. The activity feed still leaves out games in a space.",
       "revisit": null,
       "pullRequests": [],
       "decidedAt": "2026-12-22"

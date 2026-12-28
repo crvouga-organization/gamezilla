@@ -174,6 +174,8 @@ test('a finished game session between two people is kept once for both, however 
       white_id: 'alice',
       black_id: 'bob',
       outcome: 'white',
+      started_at: new Date(NOW - 60_000).toISOString(),
+      ended_at: new Date(NOW).toISOString(),
     });
     expect(
       FINISHED_SESSIONS_TOPIC_MAP.game_finished_sessions.topics(row ?? {})
@@ -181,6 +183,15 @@ test('a finished game session between two people is kept once for both, however 
     expect(await note(db, { current: WON, history: [] }, 'bob')).toEqual([]);
     expect(await note(db, { current: null, history: [WON] })).toEqual([]);
     expect(await kept(db)).toHaveLength(1);
+  }));
+
+test('a finished game session that never noted its start is kept as starting when it ended', () =>
+  withDb(async (db) => {
+    const [row] = await note(db, {
+      current: { ...WON, startedAt: null },
+      history: [],
+    });
+    expect(row?.['started_at']).toBe(new Date(NOW).toISOString());
   }));
 
 test('starting the next game keeps every earlier game the space still holds', () =>

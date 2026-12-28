@@ -90,6 +90,7 @@ export async function keepFinishedSessions(
           ...sessionResult(game, rules.rules),
           id,
           gameId: rules.rules.id,
+          startedAt: new Date(game.startedAt ?? game.endedAt).toISOString(),
           endedAt: new Date(game.endedAt).toISOString(),
           record: JSON.stringify(game),
         },
@@ -97,7 +98,7 @@ export async function keepFinishedSessions(
     })
     .slice(0, KEPT_SESSIONS_AT_ONCE);
   if (missing.length === 0) return;
-  await ctx.tx.run(sql`INSERT INTO game_finished_sessions (id, space_id, game_id, white_id, black_id, red_id, blue_id, outcome, winners, ended_at, record, created_at, updated_at, deleted_at)
+  await ctx.tx.run(sql`INSERT INTO game_finished_sessions (id, space_id, game_id, white_id, black_id, red_id, blue_id, outcome, winners, started_at, ended_at, record, created_at, updated_at, deleted_at)
     VALUES ${bulk(
       missing.map((row) => [
         row.id,
@@ -109,6 +110,7 @@ export async function keepFinishedSessions(
         row.blue_id,
         row.outcome,
         row.winners,
+        row.startedAt,
         row.endedAt,
         row.record,
         iso,

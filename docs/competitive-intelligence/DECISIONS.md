@@ -63,7 +63,7 @@ Being built, or next to be built.
 | Timed and streak modes (sokoban) | missing | [absent](OURS.md#ourspuzzle-modessokoban) | Runs of short boards suit this game less than path puzzles, but the same mode serves both once it exists. |  |  |
 | Daily puzzle (word-tiles) | behind | [present 2/5](OURS.md#oursdaily-puzzleword-tiles) | A shared challenge exists without a streak, a number or a result to share. It joins the common daily format. |  |  |
 | Slip prevention (word-tiles) | behind | [present 3/5](OURS.md#oursmove-confirmationword-tiles) | Passing with one tap gives away a turn without a question. It will ask first by default. |  |  |
-| Player profile | behind | [present 4/5](OURS.md#oursplayer-profile) | The record between two people and the Play button are built. A person’s own record and match list still leave out games with friends. |  |  |
+| Player profile | behind | [present 4/5](OURS.md#oursplayer-profile) | The record between two people, the Play button and one record for matched and space games are built. The activity feed still leaves out games in a space. |  |  |
 | Primary navigation | behind | [present 3/5](OURS.md#oursprimary-navigation) | Playing and solving puzzles are two levels down behind spaces. The play section brings both to the first screen. |  |  |
 | Private game | behind | [present 2/5](OURS.md#oursprivate-game) | A host who wants to play one friend is listed to strangers and is not told. New spaces will be open only to people with the link. |  |  |
 | Presence | behind | [present 3/5](OURS.md#oursroom-presence) | A friend who arrives for the first time is announced as being back. A first arrival will be announced as joining. |  |  |

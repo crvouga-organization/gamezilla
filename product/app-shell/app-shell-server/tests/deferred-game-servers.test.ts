@@ -295,7 +295,10 @@ const SAMPLE_STATS_ROWS = [
 
 function makeQueryCtx(rows: Record<string, unknown>[]): QueryCtx {
   return {
-    db: { query: async () => rows },
+    db: {
+      query: async ({ sql }) =>
+        sql.includes('game_finished_sessions') ? [] : rows,
+    },
     env: SAMPLE_MATCH_ENV,
   };
 }
