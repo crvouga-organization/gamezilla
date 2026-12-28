@@ -51,6 +51,7 @@ function toIdentity(row: Row): LinkedIdentity | null {
 export type LinkedIdentities = {
   readonly identities: Accessor<readonly LinkedIdentity[]>;
   readonly isLoading: Accessor<boolean>;
+  readonly accountArrived: Accessor<boolean>;
 };
 
 export function useLinkedIdentities(): LinkedIdentities {
@@ -64,7 +65,6 @@ export function useLinkedIdentities(): LinkedIdentities {
     SELECT provider, metadata
     FROM auth_external_accounts
     WHERE user_id = ${watchId()}
-      AND provider IN ('google', 'apple', 'email')
       AND deleted_at IS NULL
     ORDER BY provider
   `
@@ -75,5 +75,9 @@ export function useLinkedIdentities(): LinkedIdentities {
       .map(toIdentity)
       .filter((row): row is LinkedIdentity => row !== null)
   );
-  return { identities, isLoading: rows.isLoading };
+  return {
+    identities,
+    isLoading: rows.isLoading,
+    accountArrived: () => rows.rows().length > 0,
+  };
 }
