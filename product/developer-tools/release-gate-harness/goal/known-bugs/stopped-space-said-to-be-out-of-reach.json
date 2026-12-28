@@ -1,0 +1,4 @@
+{
+  "summary": "A phone that had missed the news that its space had stopped said \"Can't reach this space\" and offered Try again, which could never work. The server refused it without saying why.",
+  "regressionTest": "product/spaces/specs/space-unreachable.feature"
+}

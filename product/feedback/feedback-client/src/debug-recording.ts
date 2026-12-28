@@ -1,6 +1,8 @@
+import { isResizeNotice } from '@platform/browser-client/resize-notice';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import type { Timers } from '@platform/clock-shared/types';
 import type { DebugBuffer } from '@product/feedback-shared/debug-buffer';
+import type { CrashOrigin } from './automatic-crashes';
 
 const CONTROL =
   'button, a, summary, select, input, textarea, [contenteditable], [role="button"], [role="link"], [role="menuitem"], [role="tab"], [role="option"], [role="switch"], [role="checkbox"], [role="radio"]';
@@ -187,7 +189,7 @@ type Recording = {
   readonly debug: DebugBuffer;
   readonly timers: Timers;
   readonly applicationErrorEvent?: string;
-  readonly onCrash?: (reason: unknown) => Promise<void>;
+  readonly onCrash?: (reason: unknown, origin: CrashOrigin) => Promise<void>;
   readonly onKeep?: () => void;
 };
 
@@ -201,17 +203,29 @@ function caughtDetail(event: Event): unknown {
   return 'detail' in event ? event.detail : undefined;
 }
 
+type Crash = (reason: unknown, origin: CrashOrigin) => void;
+
 function surfaced(
-  where: string,
+  where: CrashOrigin['where'],
   trouble: (text: string) => void,
   read: (event: Event) => unknown,
-  crash: (reason: unknown) => void
+  crash: Crash
 ): EventListener {
   return (event) => {
     const reason = read(event);
-    crash(reason);
+    crash(reason, { where });
     trouble(surfacedTrouble(where, reason));
   };
+}
+
+function crashOfUncaught(event: Event, crash: Crash): void {
+  if (!(event instanceof ErrorEvent) || isResizeNotice(event)) return;
+  const { message, filename, lineno, colno } = event;
+  const reason: unknown = event.error ?? message;
+  crash(reason, {
+    where: 'An uncaught error',
+    script: `${filename}:${lineno}:${colno}`,
+  });
 }
 
 function troubleListeners(
@@ -219,9 +233,9 @@ function troubleListeners(
   trouble: (text: string) => void
 ): Listener[] {
   const { window, document, applicationErrorEvent } = options;
-  const crash = (reason: unknown): void => {
+  const crash: Crash = (reason, origin) => {
     try {
-      void options.onCrash?.(reason);
+      void options.onCrash?.(reason, origin);
     } catch {
       return;
     }
@@ -232,7 +246,7 @@ function troubleListeners(
       window,
       'error',
       (event) => {
-        if (event instanceof ErrorEvent) crash(event.error ?? event.message);
+        crashOfUncaught(event, crash);
         recordError(event);
       },
     ],

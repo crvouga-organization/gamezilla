@@ -39,6 +39,7 @@
         "@product/auth-client#src",
         "@product/auth-shared#src",
         "@product/collab-ui-client#src",
+        "@product/feedback-shared#src",
         "@product/friends-shared#src",
         "@product/game-sensory-client#src",
         "@product/moderation-client#src",

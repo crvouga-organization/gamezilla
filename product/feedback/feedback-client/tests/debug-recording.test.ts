@@ -4,7 +4,9 @@ import { present } from '@platform/assert-shared/present';
 import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { createDebugBuffer } from '@product/feedback-shared/debug-buffer';
+import type { CrashOrigin } from '../src/automatic-crashes';
 import { installDebugRecording, troubleText } from '../src/debug-recording';
+import { usePageEvents } from './support';
 
 const teardown: { stop: () => void } = { stop: () => undefined };
 
@@ -13,12 +15,16 @@ function record(html: string) {
   const { clock, timers } = createHarnessClock();
   const debug = createDebugBuffer({ clock });
   let kept = 0;
+  const crashes: [unknown, CrashOrigin][] = [];
   teardown.stop = installDebugRecording({
     window,
     document,
     debug,
     timers,
     applicationErrorEvent: 'product-crash',
+    onCrash: async (reason, origin) => {
+      crashes.push([reason, origin]);
+    },
     onKeep: () => kept++,
   });
   const press = (selector: string): void => {
@@ -31,7 +37,7 @@ function record(html: string) {
       .snapshot()
       .slice(1)
       .map((event) => `${event.kind}: ${event.text}`);
-  return { press, texts, kept: () => kept };
+  return { press, texts, kept: () => kept, crashes };
 }
 
 afterEach(() => {
@@ -129,6 +135,43 @@ describe('debug info, when the app catches trouble', () => {
       `trouble: Failed to load an image: ${window.location.origin}/art/cover.png`,
       'trouble: Failed to load an image',
       'trouble: Failed to load an audio file: https://cdn.example/tune.mp3',
+    ]);
+  });
+});
+
+describe('debug info, when the browser gives notice of its layout', () => {
+  // regression: resize-loop-reported-as-crash
+  test('keeps a layout notice from the browser in the trail without calling it a crash', () => {
+    const app = record('');
+    const script = 'https://app.example/assets/board-1a2b.js';
+    const restore = usePageEvents();
+    try {
+      for (const message of [
+        'ResizeObserver loop completed with undelivered notifications.',
+        'ResizeObserver loop limit exceeded',
+        'Script error.',
+      ])
+        window.dispatchEvent(
+          new ErrorEvent('error', {
+            message,
+            filename: script,
+            lineno: 3,
+            colno: 14,
+          })
+        );
+    } finally {
+      restore();
+    }
+    expect(app.texts()).toEqual([
+      'trouble: ResizeObserver loop completed with undelivered notifications.',
+      'trouble: ResizeObserver loop limit exceeded',
+      'trouble: Script error.',
+    ]);
+    expect(app.crashes).toEqual([
+      [
+        'Script error.',
+        { where: 'An uncaught error', script: `${script}:3:14` },
+      ],
     ]);
   });
 });
