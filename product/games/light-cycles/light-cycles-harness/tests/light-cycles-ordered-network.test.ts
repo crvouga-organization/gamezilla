@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { roomVirtual } from '@platform/room-harness/boot';
+import { RELIABLE_NETWORK } from '@platform/test-runtime-shared/network-state';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { orderedNetwork } from '@product/light-cycles-harness/light-cycles-ordered-network';
 import fc from 'fast-check';
@@ -127,5 +128,26 @@ test('a held flow waits, an interrupted connection loses what was in flight, and
       expect(() => link.network.setFaults(fault)).toThrow(
         'an ordered connection'
       );
+  });
+});
+
+test('a restored connection carries every frame again, the held ones first', async () => {
+  await withLinks(11, async ({ session, network, received }) => {
+    const healthy = { ...RELIABLE_NETWORK, latencyMeanMs: 5 };
+    network.partition('server', 'b');
+    network.hold('to-a');
+    network.send('server', 'a', 1, { key: 'to-a' });
+    network.setFaults({ latencyMeanMs: 90 }, 'to-a');
+    network.restore(healthy);
+    network.send('server', 'a', 2, { key: 'to-a' });
+    network.send('server', 'b', 3, { key: 'to-b' });
+    await session.scheduler.underlying.runFor(5);
+    expect(received).toEqual(
+      new Map([
+        ['a', [1, 2]],
+        ['b', [3]],
+      ])
+    );
+    expect(network.faults('to-a')).toEqual(healthy);
   });
 });

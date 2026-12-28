@@ -27,10 +27,7 @@ export function oweRevokedRestart(s: SyncHarness, clientId: string): void {
 }
 
 export function restoreNetworkForIdle(surface: SyncHarnessBase): void {
-  const network = surface.kit.network;
-  network.releaseAll();
-  network.restoreAllNetwork();
-  network.clearNodeFaults();
+  surface.kit.network.restoreAllNetwork();
 }
 
 async function ensureServerUp(surface: SyncHarnessBase): Promise<void> {
