@@ -254,12 +254,7 @@ function startOf(
 async function compared(
   world: World,
   start: Start,
-  {
-    kind,
-    trouble,
-    reactions,
-    changes,
-  }: Pick<Moment, 'kind' | 'trouble' | 'reactions' | 'changes'>
+  { kind, reactions, changes }: Pick<Moment, 'kind' | 'reactions' | 'changes'>
 ): Promise<readonly Trace[]> {
   const { memory, stage } = world;
   const { before, startMs, known } = start;
@@ -288,7 +283,6 @@ async function compared(
     found,
     image,
     orders: isAgain ? [[]] : undisturbedOrders(reactions),
-    isDisturbed: trouble !== 'none',
     catchesUp,
     tookMs,
     judgesRooms,

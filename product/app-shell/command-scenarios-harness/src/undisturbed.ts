@@ -278,15 +278,11 @@ export type Start = {
   readonly known: readonly string[];
 };
 
-type Circumstances = {
-  readonly isDisturbed: boolean;
-  readonly catchesUp: boolean;
-};
-
-type Course = Circumstances & {
+type Course = {
   readonly found: Ran;
   readonly image: PlaceImage;
   readonly orders: readonly (readonly Delivery[])[];
+  readonly catchesUp: boolean;
   readonly tookMs: number;
   readonly judgesRooms: boolean;
 };
@@ -378,13 +374,11 @@ export const afterCatchingUp = (
   linesAfter(world, start, image, (stage) => catchUp(world, stage));
 
 const CLAIMS_DELIVERIES = /^\s*UPDATE outbox_deliveries\s+SET claimed_until/;
-const CLAIMS_ANY_FOLLOW_UP =
-  /^\s*UPDATE (?:outbox_deliveries\s+SET claimed_until|sync_engine_operations\s+SET status = \?, lease_owner)/;
 
 type FollowUps = {
   readonly withheld: RegExp | null;
   readonly needsARound: boolean;
-  readonly isTried: (saves: number, circumstances: Circumstances) => boolean;
+  readonly isTried: (saves: number) => boolean;
 };
 
 const FOLLOW_UPS: Readonly<Record<string, FollowUps>> = {
@@ -393,12 +387,6 @@ const FOLLOW_UPS: Readonly<Record<string, FollowUps>> = {
     withheld: CLAIMS_DELIVERIES,
     needsARound: true,
     isTried: (saves) => saves !== 1,
-  },
-  'in later rounds': {
-    withheld: CLAIMS_ANY_FOLLOW_UP,
-    needsARound: false,
-    isTried: (saves, { isDisturbed, catchesUp }) =>
-      saves > 0 && isDisturbed && catchesUp,
   },
 };
 
@@ -493,9 +481,8 @@ export const ranOutOfTime = ({ lines }: Ran): boolean =>
 export async function unlikeEveryOrder(
   world: World,
   start: Start,
-  { found, image, orders, tookMs, judgesRooms, ...circumstances }: Course
+  { found, image, orders, catchesUp, tookMs, judgesRooms }: Course
 ): Promise<readonly Trace[]> {
-  const { catchesUp } = circumstances;
   const tolerated =
     tookMs + (catchesUp ? TOLERATED_AFTER_A_DELAY_MS : TOLERATED_MS);
   const judged = (lines: readonly Line[]): readonly Line[] =>
@@ -511,7 +498,7 @@ export async function unlikeEveryOrder(
   let closest: readonly Trace[] | null = null;
   for (const followUps of Object.values(FOLLOW_UPS)) {
     const courses = orders
-      .filter(({ length }) => followUps.isTried(length, circumstances))
+      .filter(({ length }) => followUps.isTried(length))
       .flatMap((deliveries) =>
         [BETWEEN_SAVES_MS, 0].map((gapMs) => ({ deliveries, gapMs }))
       );

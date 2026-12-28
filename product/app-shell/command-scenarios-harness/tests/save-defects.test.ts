@@ -82,24 +82,6 @@ const WORK_LEFT_BY_A_STOPPED_WORKER: History = {
   ],
 };
 
-const WORK_AFTER_A_LOST_ANSWER: History = {
-  breaks: 'commands.trouble-changes-no-outcome',
-  steps: [
-    ['signsInAgain', 'cleo'],
-    ['requestPersonalDataExport', 'cleo', {}],
-    ['nextAnswerIsLost'],
-    [
-      'startCheckout',
-      'cleo',
-      {
-        priceKey: { '#known price_key': 0 },
-        promotionCode: { '#text': 0 },
-        returnUrl: 'https://app.example.test/',
-      },
-    ],
-  ],
-};
-
 const WORK_AFTER_THE_LAST_OF_TWO_SAVES: History = {
   breaks: 'commands.overlapping-saves-act-in-turn',
   steps: [
@@ -196,20 +178,6 @@ test('a command that arrives again may neither do more than that nor only say th
       withTampering(ONLY_SAYS_THAT_OLD_WORK_IS_DONE)
     )
   ).toContain('missing: chess_opponent_searches');
-});
-
-test('work that follows a save whose answer was lost may wait for the next background round, but not get lost', async () => {
-  expect(await breachIn(WORK_AFTER_A_LOST_ANSWER)).toBeNull();
-  expect(
-    await breachIn(
-      WORK_AFTER_A_LOST_ANSWER,
-      withTampering(
-        whenArrivingAgain(
-          sql`DELETE FROM sync_engine_operations WHERE sync_engine_operations.status = ${'accepted'}`
-        )
-      )
-    )
-  ).toContain('missing: auth_external_accounts');
 });
 
 test('work that follows two saves of one request may wait for the last one, but the saves may not do more together', async () => {

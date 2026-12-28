@@ -409,7 +409,7 @@ const COURSE: readonly CommandInvariant[] = [
     ...STEP,
     id: 'commands.trouble-changes-no-outcome',
     contract:
-      'A lost answer, a request that arrives twice, a repeated transaction or a stopped worker leaves the same state and the same answer as an undisturbed save, whether the work that follows it is done at once or in the next background round.',
+      'A lost answer, a request that arrives twice, a repeated transaction or a stopped worker leaves the same state and the same answer as an undisturbed save.',
     guarantee: 'recovery',
     scope:
       'every disturbed save or background round, including a stop on the first retry',
