@@ -585,6 +585,12 @@
     }
   ],
   "regressions": {
+    "a-rollback-waited-for-an-ended-worker": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.every-request-is-answered",
+      "replays": "2a8215bb7acf02e6",
+      "minimumSteps": 6
+    },
     "abandoned-transaction-silenced-its-tab": {
       "target": "browser-database/shared-worker",
       "invariant": "browser-database.every-request-is-answered",
@@ -608,12 +614,6 @@
       "invariant": "browser-database.saved-work-stays",
       "replays": "b782150d55512849",
       "minimumSteps": 4
-    },
-    "ending-a-transaction-twice-lost-the-next-one": {
-      "target": "browser-database/leader-election",
-      "invariant": "browser-database.every-request-is-answered",
-      "replays": "243ca0bd1bc1a633",
-      "minimumSteps": 6
     },
     "left-page-during-reset-reopened-database": {
       "target": "browser-database/leader-election",

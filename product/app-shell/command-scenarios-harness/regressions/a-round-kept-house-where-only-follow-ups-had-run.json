@@ -1,0 +1,104 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-round-kept-house-where-only-follow-ups-had-run",
+  "summary": "commands/everybody blamed saves for what only the reference did: a background round stood in for the work after the last save, held up by the lease of a stopped round or doing more than that work",
+  "invariant": "commands.overlapping-saves-act-in-turn",
+  "issue": 3575,
+  "failedAt": "074fccd1d8301076b324d7d7c970c8413497d6c8",
+  "minimumSteps": 6,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "bbb02987f61ddfd5",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 16,
+      "input": {
+        "leaver": null
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "backgroundRoundStops",
+          "args": [2]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "sendFriendRequest",
+                "args": [
+                  "cleo",
+                  {
+                    "requestId": {
+                      "#fresh": 0
+                    },
+                    "toUserId": {
+                      "#known to_user_id": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "action": "patchAvatar",
+                "args": [
+                  "cleo",
+                  {
+                    "avatarConfig": {
+                      "seed": null,
+                      "style": false
+                    }
+                  }
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "goesOffline",
+          "args": ["moderator"]
+        },
+        {
+          "action": "acceptFriendRequest",
+          "args": [
+            "moderator",
+            {
+              "requestId": {
+                "#known request_id": 2
+              }
+            }
+          ]
+        },
+        {
+          "action": "claimUsername",
+          "args": [
+            "moderator",
+            {
+              "username": {
+                "#name": 0
+              }
+            }
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [3600000]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

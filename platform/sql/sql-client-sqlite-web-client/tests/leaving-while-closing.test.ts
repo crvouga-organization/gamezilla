@@ -1,19 +1,45 @@
 import { expect, test } from 'bun:test';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import { createLeaderTransport } from '@platform/sql-client-sqlite-web-client/db-host-leader';
+import type { OwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-runtime';
+import type { WebSqlTransport } from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
 import { createSharedWorkerTransport } from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
-import { fakeOwnerRuntime, installFakeBrowser, settle } from './fake-browser';
+import type { FakeBrowser } from './fake-browser';
+import {
+  fakeOwnerRuntime,
+  installFakeBrowser,
+  outcomeOf,
+  settle,
+} from './fake-browser';
 
-test.each(['shared worker', 'leader election'] as const)(
+const KINDS = ['shared worker', 'leader election'] as const;
+
+function openPage(
+  kind: (typeof KINDS)[number],
+  { timers }: FakeBrowser,
+  createRuntime: () => OwnerRuntime
+): WebSqlTransport {
+  const how = { dbName: 'app', timers };
+  return kind === 'shared worker'
+    ? createSharedWorkerTransport({
+        ...how,
+        logger: createNoopLogger(),
+        workerUrl: '/db-host-shared-worker.js',
+        createOwnerRuntimeFn: createRuntime,
+      })
+    : createLeaderTransport({
+        ...how,
+        tabId: 'page',
+        createOwnerRuntime: createRuntime,
+      });
+}
+
+test.each(KINDS)(
   'a page that is left while its database closes ends the closing worker at once, with %s',
   async (kind) => {
     using browser = installFakeBrowser();
     const events: string[] = [];
-    const how = {
-      dbName: 'app',
-      timers: browser.timers,
-    };
-    const createRuntime = () =>
+    const page = openPage(kind, browser, () =>
       fakeOwnerRuntime({
         close: () => {
           events.push('closing');
@@ -22,26 +48,27 @@ test.each(['shared worker', 'leader election'] as const)(
         release: () => {
           events.push('ended');
         },
-      });
-    const page =
-      kind === 'shared worker'
-        ? createSharedWorkerTransport({
-            ...how,
-            logger: createNoopLogger(),
-            workerUrl: '/db-host-shared-worker.js',
-            createOwnerRuntimeFn: createRuntime,
-          })
-        : createLeaderTransport({
-            ...how,
-            tabId: 'page',
-            createOwnerRuntime: createRuntime,
-          });
+      })
+    );
     expect((await page.connect()).role).toBe('owner');
     void page.disconnect();
     await settle();
     expect(events).toEqual(['closing']);
     page.leaveOnUnload();
     expect(events).toEqual(['closing', 'ended']);
+  }
+);
+
+test.each(KINDS)(
+  'a page that let go of its database refuses requests at once, with %s',
+  async (kind) => {
+    using browser = installFakeBrowser();
+    const page = openPage(kind, browser, fakeOwnerRuntime);
+    await page.connect();
+    await page.disconnect();
+    const answer = outcomeOf(page.request('exportBytes', {}));
+    await settle();
+    expect(answer.value).toEqual(new Error('SQLite page released'));
   }
 );
 
