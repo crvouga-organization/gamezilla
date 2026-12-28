@@ -14,68 +14,15 @@ import {
   createMemo,
   createSignal,
 } from 'solid-js';
+import {
+  compositeScale,
+  createRelaxations,
+  createZoomLimit,
+} from './composite-scale';
 
 type ElementRef = Accessor<HTMLElement | undefined>;
 
-export function compositeScale(
-  width: number,
-  height: number,
-  contentWidth: number,
-  contentHeight: number
-): number {
-  if (width <= 0 || height <= 0) return 1;
-  const heightScale =
-    contentHeight > height && contentHeight > 0
-      ? (height - 1) / contentHeight
-      : 1;
-  const widthScale =
-    contentWidth > width && contentWidth > 0 ? (width - 1) / contentWidth : 1;
-  return Math.min(1, heightScale, widthScale);
-}
-
-const SMALLEST_RELAXATION = 0.01;
 const COMPOSITE_SETTLE_PASSES = 6;
-
-function drawnHeight(content: HTMLElement): number {
-  let top = Number.POSITIVE_INFINITY;
-  let bottom = 0;
-  for (const child of content.children) {
-    if (!(child instanceof HTMLElement)) continue;
-    const height = child.offsetHeight;
-    if (height === 0) continue;
-    const y = child.offsetTop;
-    top = Math.min(top, y);
-    bottom = Math.max(bottom, y + Math.max(height, child.scrollHeight));
-  }
-  return bottom > top ? bottom - top : content.scrollHeight;
-}
-
-function createRelaxations(content: HTMLElement) {
-  let refused = Number.POSITIVE_INFINITY;
-  let trying: number | null = null;
-  return {
-    roomierScale(width: number, height: number, scale: number): number {
-      trying = null;
-      if (scale === 1) return scale;
-      const drawn = drawnHeight(content);
-      if (drawn >= refused) return scale;
-      const next = compositeScale(width, height, 0, drawn);
-      if (next - scale <= SMALLEST_RELAXATION) return scale;
-      trying = drawn;
-      if (content.querySelector('[data-board-fits="itself"]') !== null)
-        refused = drawn;
-      return next;
-    },
-    overflowed: (): void => {
-      if (trying !== null) refused = trying;
-      trying = null;
-    },
-    forget: (): void => {
-      refused = Number.POSITIVE_INFINITY;
-      trying = null;
-    },
-  };
-}
 
 function pendingRoomUpdate(
   box: HTMLElement,
@@ -192,6 +139,8 @@ function createCompositeScaler(
   let previousRoom: CompositeRoom | undefined;
   let scale = 1;
   const relaxations = createRelaxations(content);
+  const tallLimit = createZoomLimit();
+  const wideLimit = createZoomLimit();
   const zoom = (next: number): void => {
     if (next === scale) return;
     scale = next;
@@ -199,17 +148,24 @@ function createCompositeScaler(
     else content.style.zoom = String(next);
   };
   const fit = ({ width, height }: CompositeRoom): void => {
-    if (box.scrollHeight <= height && box.scrollWidth <= width) {
+    const isTooTall = box.scrollHeight > height;
+    const isTooWide = box.scrollWidth > width;
+    if (!isTooTall && !isTooWide) {
       zoom(relaxations.roomierScale(width, height, scale));
       return;
     }
     relaxations.overflowed();
-    const next = compositeScale(
-      width,
-      height,
-      content.scrollWidth,
-      content.scrollHeight
-    );
+    const tall = content.scrollHeight;
+    const wide = content.scrollWidth;
+    if (
+      (isTooTall &&
+        tallLimit.isReached({ scale, size: tall * scale }, height)) ||
+      (isTooWide && wideLimit.isReached({ scale, size: wide * scale }, width))
+    ) {
+      zoom(1);
+      return;
+    }
+    const next = compositeScale(width, height, wide, tall);
     if (next > 0 && next < scale) zoom(next);
   };
   const read = (reset = false): number | undefined => {
@@ -219,6 +175,8 @@ function createCompositeScaler(
     previousRoom = room;
     if (reflow) {
       relaxations.forget();
+      tallLimit.forget();
+      wideLimit.forget();
       if (scale !== 1) {
         zoom(1);
         return undefined;
