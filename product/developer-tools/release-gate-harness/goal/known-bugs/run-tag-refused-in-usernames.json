@@ -1,0 +1,4 @@
+{
+  "summary": "On a shared stack the test world puts a random run tag of eight hex digits into every actor's username. About one tag in twenty holds seven or more digits in a row, so the app refused a name such as bob_01576941 as a phone number; others read as a hate code or a swear word. Signing in then waited for a Saved that never came, and Regression Testing failed at localhost at random. A run now draws its tag again until the app's own username rule allows it for every actor.",
+  "regressionTest": "product/developer-tools/test-world-harness/tests/run-scope.test.ts"
+}

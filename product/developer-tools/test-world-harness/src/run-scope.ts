@@ -1,4 +1,5 @@
 import type { CreateId } from '@platform/uuid-shared/create-id';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import type { ProductHarness } from './harness';
 import { productExtra } from './harness';
 import { ACTOR_IDS } from './parameter-types';
@@ -26,6 +27,23 @@ const ACTOR_USERNAMES: ReadonlySet<string> = new Set(Object.values(ACTOR_IDS));
 
 export function taggedActorUsername(name: string, tag: string | null): string {
   return ACTOR_USERNAMES.has(name) ? taggedUsername(name, tag) : name;
+}
+
+const MAX_RUN_TAG_DRAWS = 100;
+
+export function drawRunTag(draw: () => string): string {
+  const rules = shippedModerationRules().current();
+  const allowedInUsernames = (tag: string): boolean =>
+    [...ACTOR_USERNAMES].every(
+      (name) => rules.checkWrite('username', taggedUsername(name, tag)).allowed
+    );
+  for (let drawn = 0; drawn < MAX_RUN_TAG_DRAWS; drawn += 1) {
+    const tag = draw();
+    if (allowedInUsernames(tag)) return tag;
+  }
+  throw new Error(
+    `No run tag in ${MAX_RUN_TAG_DRAWS} draws is allowed in usernames`
+  );
 }
 
 export function actorUsername(s: ProductHarness, name: string): string {
