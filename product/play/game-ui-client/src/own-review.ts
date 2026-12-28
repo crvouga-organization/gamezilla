@@ -1,10 +1,5 @@
 import { createContext, createEffect, untrack, useContext } from 'solid-js';
 
-/**
- * Looking back through the moves on a device that only watches. The space
- * locks its stage there, so its own bar shows the way in, and the review
- * claims the stage while it is open: it reaches nobody else.
- */
 export const OwnReview = createContext<{
   readonly offer: (open: () => void) => () => void;
   readonly begin: () => () => void;
