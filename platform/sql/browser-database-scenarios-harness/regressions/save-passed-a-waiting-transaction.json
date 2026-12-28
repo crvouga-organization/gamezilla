@@ -1,0 +1,79 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "save-passed-a-waiting-transaction",
+  "summary": "A plain save took effect before a transaction the same tab had asked for earlier, so the older write won",
+  "invariant": "browser-database.a-tab-keeps-its-order",
+  "issue": 4005,
+  "failedAt": "399e8a7cbee08d646c17387573721349be77af2f",
+  "minimumSteps": 6,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "c1f4dc8ecbb1b615",
+    "scenario": {
+      "target": "browser-database/leader-election",
+      "fidelity": "in-process",
+      "seed": 741621030,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 1
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "openTab",
+          "args": [2, 0]
+        },
+        {
+          "action": "save",
+          "args": [2, 27]
+        },
+        {
+          "action": "save",
+          "args": [2, 0]
+        },
+        {
+          "action": "saveTogether",
+          "args": [
+            2,
+            0,
+            {
+              "how": "one by one",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "saveTogether",
+          "args": [
+            2,
+            3,
+            {
+              "how": "one by one",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "save",
+          "args": [2, 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

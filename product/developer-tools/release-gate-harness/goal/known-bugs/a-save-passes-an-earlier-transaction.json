@@ -1,0 +1,4 @@
+{
+  "summary": "A plain save went straight to the web database while transactions waited their turn inside the tab, and an interrupted transaction was passed while it tried again. A later save could take effect before an earlier transaction, so the older write won.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/saves-keep-their-order.test.ts"
+}

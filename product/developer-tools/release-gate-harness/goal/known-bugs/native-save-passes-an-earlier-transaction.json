@@ -1,0 +1,4 @@
+{
+  "summary": "In the iOS app a plain save could take effect before a transaction the app had asked for earlier, so the older write won.",
+  "regressionTest": "platform/device/device-capacitor-client/tests/native-transactions.test.ts"
+}
