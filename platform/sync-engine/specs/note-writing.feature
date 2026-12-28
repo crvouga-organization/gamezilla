@@ -5,10 +5,20 @@ Feature: Write a note
   what they wrote was kept.
 
   Rule: A note shows on its writer's device at once and is kept
+    A person's own writing goes ahead of notes that are still arriving from
+    others. Neither undoes the other.
 
     Scenario: A new note shows at once on its writer's device
       When Alice writes the note "Groceries" saying "milk"
       Then Alice sees the note "Groceries" at once
+
+    Scenario: A note written while 100 changed notes arrive shows at once and is kept
+      Given Alice has written 100 notes that have reached Bob
+      And Alice has changed all 100 notes at once to say "done"
+      When Bob writes the note "Groceries" saying "milk"
+      Then Bob sees the note "Groceries" at once
+      And Alice sees the note "Groceries" saying "milk"
+      And Bob still sees the note "Groceries" saying "milk"
 
     Scenario: A note keeps its title and body after the app reopens
       Given Alice has written the note "Groceries" saying "milk"
