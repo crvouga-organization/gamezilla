@@ -667,6 +667,12 @@
       "replays": "658452a7b7924a7c",
       "minimumSteps": 2
     },
+    "lost-commit-answer-starts-server-work": {
+      "target": "commands/everybody",
+      "invariant": "commands.trouble-changes-no-outcome",
+      "replays": "2cf9843a845b4d77",
+      "minimumSteps": 4
+    },
     "notification-action-echo": {
       "target": "commands/everybody",
       "invariant": "commands.deleted-person-leaves-nothing",

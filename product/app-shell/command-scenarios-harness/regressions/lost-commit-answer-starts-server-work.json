@@ -1,0 +1,64 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "lost-commit-answer-starts-server-work",
+  "summary": "When the answer to a commit was lost, the repeated upload did not start the stored server work, which then waited for the next scheduled sweep",
+  "invariant": "commands.trouble-changes-no-outcome",
+  "issue": 4054,
+  "failedAt": "2f810fa61901c44f75dd1b55d7d9573cc2178441",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "aaf6a14d76839bbd",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 1873265235,
+      "input": {
+        "leaver": null
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "signsInAgain",
+          "args": ["cleo"]
+        },
+        {
+          "action": "requestPersonalDataExport",
+          "args": ["cleo", {}]
+        },
+        {
+          "action": "nextAnswerIsLost",
+          "args": []
+        },
+        {
+          "action": "startCheckout",
+          "args": [
+            "cleo",
+            {
+              "priceKey": {
+                "#known price_key": 0
+              },
+              "promotionCode": {
+                "#text": 0
+              },
+              "returnUrl": "https://app.example.test/"
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
