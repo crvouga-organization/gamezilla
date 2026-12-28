@@ -5,7 +5,7 @@ import { createCompositeFit } from '../src/game-board-stage/viewport-fit';
 
 type Drawing = { followsTheWidth: number; followsTheZoom: number };
 
-function mountStage(room: number, drawing: Drawing) {
+function holdFrames() {
   const frames: FrameRequestCallback[] = [];
   const request = spyOn(window, 'requestAnimationFrame').mockImplementation(
     (run) => frames.push(run)
@@ -13,6 +13,18 @@ function mountStage(room: number, drawing: Drawing) {
   const cancel = spyOn(window, 'cancelAnimationFrame').mockImplementation(
     () => undefined
   );
+  return {
+    runAll: (): void => {
+      for (const run of frames.splice(0)) run(0);
+    },
+    restore: (): void => {
+      request.mockRestore();
+      cancel.mockRestore();
+    },
+  };
+}
+
+function drawStage(room: number, drawing: Drawing) {
   const fixed = document.createElement('div');
   fixed.setAttribute('data-game-fixed', 'true');
   const stage = document.createElement('div');
@@ -23,19 +35,14 @@ function mountStage(room: number, drawing: Drawing) {
   stage.append(box);
   fixed.append(stage);
   document.body.append(fixed);
-  const size = { room };
   const zoom = () => Number(content.style.zoom || 1);
+  const drawnHeight = () =>
+    Math.round(drawing.followsTheWidth + drawing.followsTheZoom * zoom());
   Object.defineProperties(box, {
     clientWidth: { value: 414 },
-    clientHeight: { get: () => size.room },
+    clientHeight: { value: room },
     scrollWidth: { value: 414 },
-    scrollHeight: {
-      get: () =>
-        Math.max(
-          size.room,
-          Math.round(drawing.followsTheWidth + drawing.followsTheZoom * zoom())
-        ),
-    },
+    scrollHeight: { get: () => Math.max(room, drawnHeight()) },
   });
   Object.defineProperties(content, {
     scrollWidth: { get: () => Math.round(414 / zoom()) },
@@ -44,6 +51,12 @@ function mountStage(room: number, drawing: Drawing) {
         Math.round(drawing.followsTheWidth / zoom() + drawing.followsTheZoom),
     },
   });
+  return { fixed, box, content, zoom };
+}
+
+function mountStage(room: number, drawing: Drawing) {
+  const frames = holdFrames();
+  const { fixed, box, content, zoom } = drawStage(room, drawing);
   const seen: number[] = [];
   const dispose = createRoot((stop) => {
     createCompositeFit(
@@ -52,27 +65,24 @@ function mountStage(room: number, drawing: Drawing) {
     );
     return stop;
   });
-  const settle = async (turns = 90): Promise<void> => {
-    for (let turn = 0; turn < turns; turn++) {
-      flush();
-      await Promise.resolve();
-      seen.push(zoom());
-      for (const run of frames.splice(0)) run(0);
-      window.dispatchEvent(new (eventConstructor(window))('resize'));
-    }
-  };
   return {
     content,
-    size,
     zoom,
     seen,
     fits: () => box.scrollHeight <= box.clientHeight,
-    settle,
+    settle: async (turns = 90): Promise<void> => {
+      for (let turn = 0; turn < turns; turn++) {
+        flush();
+        await Promise.resolve();
+        seen.push(zoom());
+        frames.runAll();
+        window.dispatchEvent(new (eventConstructor(window))('resize'));
+      }
+    },
     remove: () => {
       dispose();
       fixed.remove();
-      request.mockRestore();
-      cancel.mockRestore();
+      frames.restore();
     },
   };
 }

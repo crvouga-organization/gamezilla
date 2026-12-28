@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
 import { createRoot, flush } from 'solid-js';
-import { compositeScale } from '../src/board-fit/index';
+import { compositeScale } from '../src/game-board-stage/composite-scale';
 import {
   boardRoomFit,
   boardRoomLimit,
