@@ -28,11 +28,10 @@ test.each(['chess', 'word-tiles', 'light-cycles'])(
     const roundRobin = ui.get('tournament-format-round-robin');
     const swiss = ui.get('tournament-format-swiss');
     await create.wait('enabled');
-    await format.tap();
-    expect(await roundRobin.attribute('aria-selected')).toBe('true');
+    expect(await roundRobin.attribute('aria-checked')).toBe('true');
     await swiss.tap();
     expect(await format.attribute('data-value')).toBe('swiss');
-    await roundRobin.expect.hidden();
+    expect(await roundRobin.attribute('aria-checked')).toBe('false');
     await create.wait('enabled');
 
     await s.apply(goBackInGame, 'alice');

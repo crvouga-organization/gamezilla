@@ -67,6 +67,7 @@ Register packages in `scenario-groups.ts`. Keep `catalog.json` in sync with `bun
 - Record removals, proof downgrades and changes to fault kind, boundary or level in `retired.json`. Shared actions use `appliesTo` for variants.
 - Cover game rules, test systems, mutations (`defineMutation`) and boundaries (`"scenarioBoundary": true`). In `participation.json`, cite a reason and test for exclusions, including targets with neither faults nor network profiles (`withoutFaults`).
 - Every target needs a proven invariant. Fault actions or network profiles require a proven `settled` check against independent evidence after recovery. Try the next legal operation when possible. Only proven rules can establish product bugs.
+- Lift network faults in recovery with `network.restore(healthy)`.
 
 ### Exercising faults
 

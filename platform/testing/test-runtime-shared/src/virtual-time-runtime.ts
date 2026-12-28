@@ -67,6 +67,10 @@ function wrapNetworkCaps(
       guard();
       network.healAll();
     },
+    restore(healthy) {
+      guard();
+      network.restore(healthy);
+    },
   };
 }
 
@@ -120,6 +124,7 @@ function makeVirtualSession(
     decisions: world.decisions.log,
     resumeSampling: world.decisions.resumeSampling,
     withSeededNetwork: world.decisions.withSeededNetwork,
+    startRecovery: world.decisions.startRecovery,
     caps: world.caps,
     fork(childName) {
       const existing = world.forks.get(childName);
