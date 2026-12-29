@@ -3,16 +3,15 @@ import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Icon } from '@platform/ui-client/icon';
 import { ActivityIcon, WifiOffIcon } from '@platform/ui-client/icons';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
-import { Action, Command } from '@platform/ui-semantic-client/semantic-action';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import {
   Status,
   Supplement,
 } from '@platform/ui-semantic-client/semantic-status';
 import {
   SpaceSessionStatusProvider,
+  SpaceSyncMark,
   SpectatorBanner,
 } from '@product/space-ui-client/space-shell';
 import type { JSX } from '@solidjs/web';
@@ -76,7 +75,6 @@ function useControlCopy(device: () => DeviceControlProps) {
   const host = () =>
     device().hostName?.length ? device().hostName : t`The host`;
   const title = () => {
-    if (device().following) return t`Spectating`;
     if (device().hostOffline) return t`Paused`;
     if (disconnected(device()) && !localHost(device())) return t`Offline`;
     return '';
@@ -113,11 +111,11 @@ function localHost(device: DeviceControlProps) {
     !device.checking
   );
 }
+
 function DeviceNoticeDetail(props: {
   readonly device: DeviceControlProps;
   readonly detail: () => string;
   readonly change: () => string;
-  readonly reason: () => string;
 }): JSX.Element {
   return (
     <Section purpose="status">
@@ -130,7 +128,7 @@ function DeviceNoticeDetail(props: {
         <Show when={props.detail()}>
           <Phrase
             purpose="annotation"
-            meaning={props.device.failed ? 'failure' : 'inactive'}
+            meaning="inactive"
             dataSet={
               props.device.hostOffline
                 ? { testid: 'space-host-offline' }
@@ -149,15 +147,6 @@ function DeviceNoticeDetail(props: {
             {props.change()}
           </Phrase>
         </Show>
-        <Show when={props.reason()}>
-          <Phrase
-            purpose="annotation"
-            meaning="inactive"
-            dataSet={{ testid: 'space-device-reason' }}
-          >
-            {props.reason()}
-          </Phrase>
-        </Show>
         <Show when={!waiting(props.device) && props.device.offlineGuests}>
           <Phrase purpose="annotation" meaning="warning">
             <Trans>Disconnected: {props.device.offlineGuests}</Trans>
@@ -173,20 +162,11 @@ function DeviceNotice(props: ControlStatusProps): JSX.Element {
     !syncing(props.device) && (props.locked || !localHost(props.device));
   const copy = useControlCopy(() => props.device);
   const change = useControlChange(() => props.device);
-  const statusHere = () => props.plan().status === 'notice';
-  const { t } = useLingui();
-  const reason = (): string =>
-    statusHere() &&
-    props.device.following &&
-    !waiting(props.device) &&
-    !copy.detail() &&
-    !change()
-      ? t`Another of your devices is in control.`
-      : '';
-  const detail = () =>
-    props.device.following && !waiting(props.device) ? '' : copy.detail();
+  const statusHere = () =>
+    props.plan().status === 'notice' && !props.device.following;
+  const detail = () => (props.device.following ? '' : copy.detail());
   const explained = (): boolean =>
-    !!(detail() || change() || reason() || props.device.offlineGuests);
+    !!(detail() || change() || props.device.offlineGuests);
   const noticeBucket = (): 'waiting' | 'session' | 'update' | undefined =>
     relevant() && (statusHere() || explained())
       ? waiting(props.device)
@@ -210,7 +190,6 @@ function DeviceNotice(props: ControlStatusProps): JSX.Element {
             device={props.device}
             detail={detail}
             change={change}
-            reason={reason}
           />
         </Show>
       </Section>
@@ -218,87 +197,26 @@ function DeviceNotice(props: ControlStatusProps): JSX.Element {
   );
 }
 
-function TakeControlButton(props: {
-  readonly device: DeviceControlProps;
-  readonly plan: () => ReturnType<typeof devicePlan>;
-}): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Show
-      when={props.plan().takeover === 'symbol'}
-      fallback={
-        <Action
-          purpose="primary"
-          scope="item"
-          label={props.device.pending ? t`Switching…` : t`Take over`}
-          name={
-            props.device.pending ? t`Switching…` : t`Take over on this device`
-          }
-          disabled={waiting(props.device) || props.device.pending}
-          run={props.device.onTakeControl}
-          dataSet={{ testid: 'space-use-this-device' }}
-        />
-      }
-    >
-      <Command
-        intent="take-control"
-        label={
-          props.device.pending ? t`Switching…` : t`Take over on this device`
-        }
-        disabled
-        run={props.device.onTakeControl}
-        dataSet={{ testid: 'space-use-this-device' }}
-      />
-    </Show>
-  );
-}
-
 function DeviceControlStatus(props: ControlStatusProps): JSX.Element {
-  const { t } = useLingui();
   const copy = useControlCopy(() => props.device);
-  const spinnerOnly = () => props.plan().syncOnly;
+  const title = () => (props.plan().syncOnly ? '' : copy.title());
   return (
     <Section
       purpose="presence"
       dataSet={{
         testid: 'space-device-control-status',
         control:
-          !props.device.online && props.locked
-            ? 'offline'
-            : props.device.following
-              ? 'following'
-              : 'controlling',
+          !props.device.online && props.locked ? 'offline' : 'controlling',
       }}
     >
-      <Show when={!spinnerOnly() && copy.title()}>
+      <Show when={title()}>
         <Section purpose="badge">
-          <Status
-            label={copy.title()}
-            meaning={disconnected(props.device) ? 'warning' : 'info'}
-            signal={disconnected(props.device) ? 'offline' : 'spectating'}
-          />
+          <Status label={title()} meaning="warning" signal="offline" />
         </Section>
-        <Supplement purpose="description">
-          {copy.role()}{' '}
-          <Show when={props.device.following}>
-            <Show
-              when={props.device.online || props.device.checking}
-              fallback={<Trans>Reconnect to use this device.</Trans>}
-            >
-              <Trans>Another device is in control.</Trans>
-            </Show>
-          </Show>
-        </Supplement>
-      </Show>
-      <Show when={!spinnerOnly() && props.device.following}>
-        <TakeControlButton device={props.device} plan={props.plan} />
+        <Supplement purpose="description">{copy.role()}</Supplement>
       </Show>
       <Show when={syncing(props.device)}>
-        <Loading
-          scope="sync"
-          label={t`Waiting for the space to sync…`}
-          dataSet={{ testid: 'space-sync-indicator' }}
-        />
+        <SpaceSyncMark />
       </Show>
     </Section>
   );
@@ -307,25 +225,30 @@ function DeviceControlStatus(props: ControlStatusProps): JSX.Element {
 function DeviceToolbar(props: ControlStatusProps) {
   const copy = useControlCopy(() => props.device);
   return (
-    <Show when={props.plan().status === 'toolbar'}>
-      <Show
-        when={props.device.following && !waiting(props.device)}
-        fallback={<DeviceControlStatus {...props} />}
-      >
-        <SpectatorBanner
-          pending={props.device.pending === true}
-          notice={copy.detail()}
-          onTakeControl={props.device.onTakeControl}
-        />
-      </Show>
+    <Show
+      when={props.device.following}
+      fallback={
+        <Show when={props.plan().status === 'toolbar'}>
+          <DeviceControlStatus {...props} />
+        </Show>
+      }
+    >
+      <SpectatorBanner
+        online={props.device.online}
+        waiting={waiting(props.device)}
+        syncing={syncing(props.device)}
+        pending={props.device.pending === true}
+        notice={syncing(props.device) ? '' : copy.detail()}
+        onTakeControl={props.device.onTakeControl}
+      />
     </Show>
   );
 }
 
 /**
  * Shows which device controls play and lets a spectator take control when
- * the space permits it. Connected mirrors use the same banner at every width.
- * Sync and offline notices retain their own placement.
+ * the space permits it. A mirror keeps one banner at every width: it says
+ * why play or a takeover waits in the same place, so nothing below it moves.
  */
 export function SessionControl(props: {
   device: DeviceControlProps;
@@ -335,11 +258,8 @@ export function SessionControl(props: {
   const mode = useLayoutMode();
   const plan = createMemo(() =>
     devicePlan(mode(), {
-      showState:
-        (props.device.following && waiting(props.device)) ||
-        (disconnected(props.device) && !localHost(props.device)),
+      showState: disconnected(props.device) && !localHost(props.device),
       syncing: syncing(props.device),
-      waiting: waiting(props.device),
     })
   );
   const locked = () => props.access !== 'play';
@@ -352,9 +272,8 @@ export function SessionControl(props: {
   const transient = createMemo(
     () =>
       syncing(props.device) ||
-      (!props.device.following &&
-        !props.device.hostOffline &&
-        props.device.online)
+      props.device.following ||
+      (!props.device.hostOffline && props.device.online)
   );
   return (
     <SpaceSessionStatusProvider

@@ -1,0 +1,4 @@
+{
+  "summary": "A device that only watched swapped its Spectating banner for a card while it was offline or its host was away, and kept that card's empty room above the page for good.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-device-reason.test.tsx"
+}

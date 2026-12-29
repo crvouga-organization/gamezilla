@@ -2,12 +2,11 @@ import type { LayoutMode } from '@platform/ui-client/layout-props';
 
 export function devicePlan(
   mode: LayoutMode,
-  state: { showState: boolean; syncing: boolean; waiting: boolean }
+  state: { showState: boolean; syncing: boolean }
 ) {
   const limited = mode === 'compact';
   return {
     status: limited && state.showState && !state.syncing ? 'notice' : 'toolbar',
-    takeover: limited && state.waiting ? 'symbol' : 'label',
     syncOnly: limited && state.syncing,
   } as const;
 }

@@ -1,64 +1,70 @@
-import { afterEach, expect, test } from 'bun:test';
+// @io-wall-ok timers
+import { afterAll, afterEach, expect, test } from 'bun:test';
 import { createSlideBelow } from '@platform/ui-client/slide-below';
+import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
 import { recordResizeTargets } from './resize-targets';
 
 const observers = recordResizeTargets();
-afterEach(() => {
-  cleanup();
-});
+afterEach(cleanup);
+afterAll(() => observers.restore());
 
 const BAR_PX = 57;
 const BANNER_PX = 50;
 
-type Slid = { readonly part: string; readonly from: unknown };
+type Part = 'banner' | 'title' | 'stage';
+type Slid = { readonly part: Part; readonly from: unknown };
 
-function headWithStage() {
+function headWithStage(reducedMotion = false) {
   const [banner, setBanner] = createSignal(false);
   const slid: Slid[] = [];
   let progress: number | null = null;
-  const view = render(() => {
+  const top = (part: Part): number => {
+    const pushed = banner() ? BANNER_PX : 0;
+    if (part === 'stage') return BAR_PX + pushed;
+    return part === 'title' ? pushed : 0;
+  };
+  const measured = (part: Part) => (element: HTMLElement) => {
+    Object.defineProperties(element, {
+      offsetTop: { get: () => top(part) },
+      animate: {
+        value: (frames: Keyframe[]) => {
+          slid.push({ part, from: frames[0]?.['transform'] });
+          return {
+            cancel: () => undefined,
+            effect: { getComputedTiming: () => ({ progress }) },
+          };
+        },
+      },
+    });
+  };
+  function Page() {
     const slide = createSlideBelow('header > *');
+    const stage = measured('stage');
     return (
       <div ref={slide.column}>
         <header>
           <Show when={banner()}>
-            <p data-part="banner">Spectating</p>
+            <p ref={measured('banner')}>Spectating</p>
           </Show>
-          <h1 data-part="title">Chess</h1>
+          <h1 ref={measured('title')}>Chess</h1>
         </header>
-        <main ref={slide.below} data-part="stage" />
+        <main
+          ref={(element) => {
+            stage(element);
+            slide.below(element);
+          }}
+        />
       </div>
     );
-  });
-  const top = (part: string | undefined): number => {
-    const pushed = view.queryByText('Spectating') === null ? 0 : BANNER_PX;
-    if (part === 'stage') return BAR_PX + pushed;
-    return part === 'title' ? pushed : 0;
-  };
-  const part = HTMLElement.prototype;
-  Object.defineProperty(part, 'offsetTop', {
-    configurable: true,
-    get(this: HTMLElement) {
-      return top(this.dataset['part']);
-    },
-  });
-  Object.defineProperty(part, 'animate', {
-    configurable: true,
-    value(this: HTMLElement, frames: Keyframe[]) {
-      slid.push({
-        part: this.dataset['part'] ?? '',
-        from: frames[0]?.['transform'],
-      });
-      return {
-        cancel: () => undefined,
-        effect: { getComputedTiming: () => ({ progress }) },
-      };
-    },
-  });
-  const stage = view.getByRole('main');
-  observers.reportHeights(new Map([[stage, 700]]));
+  }
+  const view = render(() => (
+    <ThemeProvider reducedMotion={reducedMotion}>
+      <Page />
+    </ThemeProvider>
+  ));
+  observers.reportHeights(new Map([[view.getByRole('main'), 700]]));
   return {
     slid: () => slid.splice(0),
     halfway: () => {
@@ -98,4 +104,11 @@ test('a banner that leaves while it still slides in turns around where it is', a
     { part: 'title', from: 'translateY(25px)' },
     { part: 'stage', from: 'translateY(25px)' },
   ]);
+});
+
+test('with reduced motion everything takes its new place at once', async () => {
+  const page = headWithStage(true);
+  await page.show(true);
+  await page.show(false);
+  expect(page.slid()).toEqual([]);
 });

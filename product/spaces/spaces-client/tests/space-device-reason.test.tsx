@@ -19,6 +19,7 @@ type Device = {
   readonly width?: number;
   readonly following?: boolean;
   readonly online?: boolean;
+  readonly hostOffline?: boolean;
   readonly controllerAbsent?: boolean;
   readonly failed?: boolean;
 };
@@ -36,6 +37,7 @@ function renderDevice(device: Device): void {
           hostName="Alice"
           online={device.online ?? true}
           following={device.following ?? true}
+          hostOffline={device.hostOffline ?? false}
           controllerAbsent={device.controllerAbsent ?? false}
           failed={device.failed ?? false}
           onTakeControl={() => {}}
@@ -64,16 +66,46 @@ test('a more specific explanation replaces the general one', () => {
   ];
   for (const [device, words] of specific) {
     renderDevice(device);
-    expect(screen.getAllByText(words).length).toBeGreaterThan(0);
-    if (device.online !== false) {
-      expect(
-        screen.getByTestId('space-device-control-status')
-      ).toHaveTextContent(words);
-    }
+    expect(screen.getByTestId('space-device-control-status')).toHaveTextContent(
+      words
+    );
     expect(screen.queryByTestId('space-device-reason')).toBeNull();
     cleanup();
   }
 });
+
+// regression: mirror-keeps-empty-room-after-offline
+test.each([
+  ['loses its connection', 'online', 'Reconnect to use this device.'],
+  ['waits for the host', 'hostOffline', 'Alice is offline'],
+] as const)(
+  'a mirror that %s says so in its banner and takes no room for it',
+  (_state, cause, words) => {
+    const [away, setAway] = createSignal(false);
+    renderDevice({
+      get online() {
+        return cause !== 'online' || !away();
+      },
+      get hostOffline() {
+        return cause === 'hostOffline' && away();
+      },
+    });
+    const banner = screen.getByTestId('space-device-control-status');
+    const takeOver = screen.getByTestId('space-use-this-device');
+    const part = (name: string) =>
+      document.querySelector(`[data-component="${name}"]`);
+    for (const waits of [true, false]) {
+      setAway(waits);
+      flush();
+      expect(screen.getByTestId('space-device-control-status')).toBe(banner);
+      expect(banner).toHaveTextContent('Spectating');
+      expect(banner).toHaveTextContent(waits ? words : REASON);
+      expect(takeOver.hasAttribute('disabled')).toBe(waits);
+      expect(part('ToastStackReserve')).toBeNull();
+      expect(part('SpaceSessionNotice')).toBeNull();
+    }
+  }
+);
 
 test('only the mirror has a banner above the wide toolbar', () => {
   renderDevice({ following: false });

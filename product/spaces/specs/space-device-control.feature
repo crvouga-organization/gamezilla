@@ -14,7 +14,9 @@ Feature: One controlling device per person in a space
   cannot choose a game, configure play, manage people, leave or stop the
   space. The person keeps the Host label when control moves.
   Normal control needs no badge, even with several devices connected.
-  Mirrors show Spectating and Take over. During play a mirror shows the
+  Mirrors show Spectating and Take over in one banner that never leaves:
+  it says there what stands in the way of play or a takeover, so the page
+  below keeps its place. During play a mirror shows the
   board and whose turn it is, not a personal turn prompt or play commands.
   Every live board keeps an action bar for the person viewing it. A mirror
   can use the keyboard to reach the board, flip it where supported and

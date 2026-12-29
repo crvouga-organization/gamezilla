@@ -1,13 +1,13 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 
-const STORIES = [
-  'screens-space-device-control--guest-host-offline',
-  'screens-space-device-control--guest-mirror-host-offline',
-];
-
-async function openSpace(page: Page, story: string, width: number) {
-  await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+async function openSpace(
+  page: Page,
+  story: string,
+  width: number,
+  height = width === 390 ? 844 : 900
+) {
+  await page.setViewportSize({ width, height });
   await page.goto(`/iframe.html?id=${story}&viewMode=story`);
   await expect(page.locator('#storybook-root')).toHaveAttribute(
     'data-story-ready',
@@ -21,25 +21,81 @@ async function openSpace(page: Page, story: string, width: number) {
   );
 }
 
-for (const story of STORIES)
-  test(`storybook integration: ${story} keeps the page heading below the session notice on a phone`, async ({
+test('storybook integration: the page heading stays below the notice of an offline host on a phone', async ({
+  page,
+}) => {
+  await openSpace(
+    page,
+    'screens-space-device-control--guest-host-offline',
+    390
+  );
+  const notice = page.locator('[data-component="SpaceSessionNotice"]');
+  const heading = page
+    .locator('[data-space-row="stage"]')
+    .getByRole('heading')
+    .first();
+  await expect(notice).toBeVisible();
+  await expect(heading).toBeVisible();
+  const noticeBox = await notice.boundingBox();
+  const headingBox = await heading.boundingBox();
+  expect(noticeBox).not.toBeNull();
+  expect(headingBox).not.toBeNull();
+  expect(noticeBox?.y ?? 0).toBeLessThan(headingBox?.y ?? 0);
+  expect((noticeBox?.y ?? 0) + (noticeBox?.height ?? 0)).toBeLessThanOrEqual(
+    headingBox?.y ?? 0
+  );
+});
+
+const MIRROR_STATES = [
+  'guest-spectating',
+  'guest-mirror-offline',
+  'guest-mirror-host-offline',
+  'guest-mirror-syncing',
+  'controller-disconnected',
+  'switch-failed',
+  'switching',
+];
+
+for (const [width, height] of [
+  [360, 740],
+  [390, 844],
+  [667, 375],
+  [1440, 900],
+] as const)
+  test(`storybook integration: a mirror at ${width}x${height} keeps one banner and one page place in every state`, async ({
     page,
   }) => {
-    await openSpace(page, story, 390);
-    const notice = page.locator('[data-component="SpaceSessionNotice"]');
-    const heading = page
-      .locator('[data-space-row="stage"]')
-      .getByRole('heading')
-      .first();
-    await expect(notice).toBeVisible();
-    await expect(heading).toBeVisible();
-    const noticeBox = await notice.boundingBox();
-    const headingBox = await heading.boundingBox();
-    expect(noticeBox).not.toBeNull();
-    expect(headingBox).not.toBeNull();
-    expect(noticeBox?.y ?? 0).toBeLessThan(headingBox?.y ?? 0);
-    expect((noticeBox?.y ?? 0) + (noticeBox?.height ?? 0)).toBeLessThanOrEqual(
-      headingBox?.y ?? 0
+    const places: Record<string, unknown> = {};
+    for (const state of MIRROR_STATES) {
+      await openSpace(
+        page,
+        `screens-space-device-control--${state}`,
+        width,
+        height
+      );
+      const banner = page.getByTestId('space-device-control-status');
+      await expect(banner).toContainText('Spectating');
+      await expect(page.getByTestId('space-use-this-device')).toBeInViewport({
+        ratio: 1,
+      });
+      await expect(
+        page.locator('[data-component="ToastStackReserve"]')
+      ).toHaveCount(0);
+      const [bannerBox, buttonBox, stageBox] = await Promise.all([
+        banner.boundingBox(),
+        page.getByTestId('space-use-this-device').boundingBox(),
+        page.locator('[data-space-row="stage"]').boundingBox(),
+      ]);
+      places[state] = {
+        banner: [bannerBox?.y, bannerBox?.height],
+        button: [buttonBox?.y, buttonBox?.width],
+        stage: stageBox?.y,
+      };
+    }
+    expect(places).toEqual(
+      Object.fromEntries(
+        MIRROR_STATES.map((state) => [state, places['guest-spectating']])
+      )
     );
   });
 

@@ -296,166 +296,6 @@
       position: static;
       margin-inline: var(--ui-space-2);
     }
-
-    @media (min-width: 480px) {
-      [data-component="SpaceSessionNotice"]:has([data-control="following"]) {
-        width: auto;
-        max-width: 100%;
-        & [data-control="following"] + [role="status"] > * {
-          min-width: 0;
-        }
-        & > div > div:has(> [data-control="following"]) {
-          display: grid;
-          grid-template-columns: max-content minmax(0, 1fr);
-          align-items: center;
-          padding-block: var(--ui-space-1);
-          @media (width < 600px) {
-            padding-inline: var(--ui-space-1);
-            gap: var(--ui-space-1);
-          }
-        }
-      }
-      &:has([data-toast-host="top"] [data-control="following"]):has(
-          .viewActions
-        ) {
-        --spectator-actions: 8rem;
-        @media (width < 600px) {
-          --spectator-actions: 3rem;
-        }
-
-        &:has(.shell [data-can-flip="true"]) {
-          --spectator-actions: 11rem;
-          @media (width < 600px) {
-            --spectator-actions: 6rem;
-          }
-        }
-
-        --spectator-moves: 0rem;
-        &:has(.viewActions [data-action="board-moves"]) {
-          --spectator-moves: 3rem;
-        }
-
-        &
-          .viewActions
-          :is([data-action="flip-board"], [data-action="board-moves"]) {
-          inline-size: var(--ui-control-size-md);
-          flex: 0 0 var(--ui-control-size-md);
-        }
-
-        &
-          .viewActions
-          :is([data-action="flip-board"], [data-action="board-moves"])
-          p {
-          position: absolute;
-          width: 1px;
-          height: 1px;
-          overflow: hidden;
-          clip-path: inset(50%);
-          white-space: nowrap;
-        }
-
-        & [data-toast-host="top"] {
-          inset-inline-end: calc(
-            var(--spectator-actions) +
-            var(--spectator-moves) +
-            var(--ui-space-4)
-          );
-          align-items: flex-end;
-        }
-
-        & .viewActions {
-          position: absolute;
-          inset-block: var(--ui-control-size-lg) auto;
-          inset-inline-start: auto;
-          inline-size: calc(var(--spectator-actions) + var(--spectator-moves));
-          margin-inline: 0;
-        }
-        @media (width < 600px) {
-          & .viewActions [data-action="focus-board"] {
-            flex: 0 0 var(--ui-control-size-md);
-            inline-size: var(--ui-control-size-md);
-          }
-          & .viewActions [data-action="focus-board"] p {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-            clip-path: inset(50%);
-            white-space: nowrap;
-          }
-        }
-        @media (width < 550px) {
-          &
-            .shell
-            [data-game-column]
-            > :is([data-game-heading], [data-screen-intro]):first-child {
-            position: absolute;
-            z-index: 1;
-            inset-block-start: 0;
-            inset-inline-end: 0;
-            inline-size: 15.5rem;
-            block-size: 3rem;
-            flex-wrap: nowrap;
-            gap: var(--ui-space-1);
-            align-items: center;
-            & [data-screen-intro-actions]:has(fieldset:disabled) {
-              display: none;
-            }
-            padding-inline: var(--ui-space-2);
-          }
-          &
-            .shell
-            [data-game-column]
-            > [data-game-fixed]:has([data-game-players]) {
-            --controls-room: 0px;
-            grid-template-columns: minmax(0, 1fr) 15.5rem;
-            grid-template-rows: 3rem minmax(0, 1fr) auto;
-            & [data-game-board-stage] > [data-game-board] {
-              grid-area: 1 / 1 / -1;
-            }
-            & [data-game-slot="companion"] {
-              display: none;
-            }
-            & [data-game-players] {
-              grid-area: 2 / 2;
-              align-self: center;
-              max-height: 100%;
-              overflow: auto;
-              & [data-component="GamePlayerRail"] {
-                padding-inline: 0;
-                flex-flow: row nowrap;
-                & > [data-seat-item] {
-                  flex: 1 1 0;
-                }
-              }
-            }
-            & [data-game-information] {
-              grid-area: 3 / 2;
-              max-height: 45cqb;
-            }
-            &:not([data-game-replay]) {
-              grid-template-rows: 3rem auto minmax(0, 1fr);
-              & [data-game-players] [data-component="GamePlayerRail"] {
-                flex-flow: row wrap;
-                & > [data-seat-item] {
-                  flex: 1 1 100%;
-                }
-              }
-              & [data-game-information] {
-                max-height: 100%;
-              }
-            }
-          }
-          &
-            .shell:has([data-action="focus-board"][aria-pressed="true"])
-            [data-game-fixed]
-            [data-game-board-stage]
-            > [data-game-board] {
-            grid-column: 1 / -1;
-          }
-        }
-      }
-    }
   }
 }
 
@@ -474,35 +314,51 @@
   display: flex;
   flex: 0 0 calc(100% + 2 * var(--ui-space-md));
   align-items: center;
-  justify-content: center;
   gap: var(--ui-space-2);
   min-block-size: 2.25rem;
   margin-inline: calc(-1 * var(--ui-space-md));
   margin-block-start: calc(-1 * var(--ui-space-xs));
-  padding-inline: var(--ui-space-md);
+  padding-inline: max(var(--ui-space-md), calc(50% - 15rem));
   border-start-start-radius: var(--ui-radius-bar);
   border-start-end-radius: var(--ui-radius-bar);
   background: var(--ui-color-tint-subtle);
   color: var(--ui-color-on-primary-soft);
   font-size: var(--ui-font-size-sm);
+  line-height: 1.125rem;
   & :global(.btn) {
-    background-color: var(--ui-color-surface);
+    flex: none;
     border-radius: var(--ui-radius-full);
-    color: inherit;
     min-block-size: 1.75rem;
+  }
+  & :global(.btn:is(:enabled, [data-phase="loading"])) {
+    background-color: var(--ui-color-surface);
+    color: inherit;
     box-shadow: var(--ui-elev-card);
   }
 }
 
+.spectatorSignal {
+  display: flex;
+  flex: none;
+}
+
+.spectatorWords {
+  flex: 1;
+  min-width: 0;
+}
+
+.spectatorTold {
+  display: contents;
+}
+
 .spectatorLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ui-space-1);
   font-weight: var(--ui-font-weight-bold);
 }
 
-.spectatorReason {
+.spectatorReason,
+.spectatorNotice {
   border-inline-start: var(--ui-space-hairline) solid var(--ui-color-border);
+  margin-inline-start: var(--ui-space-1);
   padding-inline-start: var(--ui-space-2);
   color: var(--ui-color-text-secondary);
 }
@@ -510,24 +366,84 @@
 .shell[data-layout="compact"] .spectatorBanner {
   flex-basis: calc(100% + 2 * var(--bar-px));
   margin: 0 calc(-1 * var(--bar-px));
-  justify-content: space-between;
   min-block-size: var(--ui-control-size-md);
+  padding-inline: var(--ui-space-md);
   border-radius: 0;
-  &:has(.spectatorNotice) {
-    flex-wrap: wrap;
-    row-gap: var(--ui-space-none);
-    padding-block: var(--ui-space-1);
+  & .spectatorWords {
+    min-block-size: 2.25rem;
   }
+  & .spectatorReason,
   & .spectatorNotice {
-    order: 1;
-    flex-basis: 100%;
+    display: block;
+    border: none;
+    margin: 0;
+    padding: 0;
+    font-size: var(--ui-font-size-xs);
   }
-  & .spectatorReason {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+}
+
+@container space-bar (width < 22rem) {
+  .shell[data-layout="compact"]
+    .spectatorBanner
+    :is(.spectatorReason, .spectatorNotice) {
+    display: inline;
+  }
+}
+
+@container space-bar (width < 19rem) {
+  .shell[data-layout="compact"] .spectatorBanner .spectatorWords {
+    min-block-size: 3.375rem;
+  }
+}
+
+@media (min-width: 480px) and (max-height: 440px) {
+  .spaceBarFrame > [data-component="SpaceBar"]:has(> .spectatorBanner) {
+    flex-wrap: nowrap;
+    & > .spaceBarContext {
+      flex: 0 0 auto;
+    }
+    & > .spaceBarTools {
+      order: 2;
+      min-block-size: 0;
+    }
+  }
+  .shell .spectatorBanner,
+  .shell[data-layout="compact"] .spectatorBanner {
+    order: 1;
+    flex: 0 1 22rem;
+    min-block-size: 2.25rem;
+    margin: 0 auto;
+    padding-inline: var(--ui-space-3) var(--ui-space-1);
+    border-radius: var(--ui-radius-full);
+    & .spectatorWords {
+      display: grid;
+      align-content: center;
+      align-self: stretch;
+      min-block-size: 0;
+    }
+    & .spectatorReason,
+    &:has(.spectatorNotice) .spectatorLabel {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}
+
+@media (min-width: 480px) and (max-width: 639px) and (max-height: 440px) {
+  .shell .spectatorBanner,
+  .shell[data-layout="compact"] .spectatorBanner {
+    flex: none;
+    & .spectatorWords {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 }
