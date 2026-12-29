@@ -279,7 +279,7 @@ const IN_PROGRESS: IntakeOutcome = {
   error: 'Bug report reception in progress',
 };
 
-async function receive(
+async function receiveReserved(
   options: IntakeOptions,
   input: Awaited<ReturnType<typeof readSubmission>>,
   limit: DailyLimitInput,
@@ -293,7 +293,7 @@ async function receive(
   const reservation = await options.store.records.reserve?.(submission.id);
   if (reservation === null) return IN_PROGRESS;
   try {
-    return await receiveOnce(options, input, {
+    return await receive(options, input, {
       records,
       limitCheck,
       assertCurrent,
@@ -303,7 +303,7 @@ async function receive(
   }
 }
 
-async function receiveOnce(
+async function receive(
   options: IntakeOptions,
   { submission, files }: Awaited<ReturnType<typeof readSubmission>>,
   checks: {
@@ -407,7 +407,12 @@ export function createBugReportIntake(options: IntakeOptions) {
       void Promise.resolve(dailyLimit).catch(() => undefined);
       return IN_PROGRESS;
     }
-    const outcome = receive(options, input, dailyLimit, lease.assertCurrent)
+    const outcome = receiveReserved(
+      options,
+      input,
+      dailyLimit,
+      lease.assertCurrent
+    )
       .catch((error: unknown): IntakeOutcome => {
         options.onFailure?.(error);
         return {
