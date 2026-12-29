@@ -7,8 +7,8 @@ import { HapticsPreferenceRow } from './preference-switches';
 import { SoundPreferenceRows } from './sound-controls';
 
 type Access =
-  | { scope: 'space'; children?: never }
-  | { scope: 'device'; children?: JSX.Element };
+  | { scope: 'space'; notices?: never; children?: never }
+  | { scope: 'device'; notices?: JSX.Element; children?: JSX.Element };
 /** Let the visitor change the preferences supported by this environment. */
 export function Preferences(props: Access) {
   const { t } = useLingui();
@@ -29,6 +29,7 @@ export function Preferences(props: Access) {
       >
         <ThemePreferenceRow />
         <HapticsPreferenceRow />
+        {props.notices}
       </Collection>
       <Collection
         scope="topic"

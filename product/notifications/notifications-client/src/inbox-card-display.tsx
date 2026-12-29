@@ -4,8 +4,8 @@ import type {
   Notification,
   NotificationSection,
 } from '@product/notifications-shared/notification';
+import { displayNotification } from '@product/notifications-shared/notification-display';
 import { type Accessor, createContext, createMemo, useContext } from 'solid-js';
-import { displayNotification } from './notification-display';
 
 type InboxCardDisplay = {
   readonly shown: Notification;

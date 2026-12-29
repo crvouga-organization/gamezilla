@@ -24,6 +24,7 @@
     "@platform/uuid-shared": "workspace:*",
     "@product/app-module-shared": "workspace:*",
     "@product/app-root-server": "workspace:*",
+    "@product/notifications-push-server": "workspace:*",
     "@product/notifications-shared": "workspace:*",
     "zod": "catalog:"
   },

@@ -1,3 +1,4 @@
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import type { NotificationFilter } from '@product/notifications-shared/notification';
 import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
@@ -5,13 +6,20 @@ import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { useDecision } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+} from 'solid-js';
 import {
   type InboxChoiceFailure,
   inboxChoiceFailure,
 } from './inbox-choice-failure';
 import { NotificationCard } from './notification-card';
 import { NotificationsScreenView } from './notifications-screen-view';
+import type { PushSwitch } from './push-switch';
+import { usePushSwitch } from './push-switch-context';
 import { useNotifications } from './use-notifications';
 import {
   type NotificationsActions,
@@ -91,6 +99,16 @@ function useInboxChoices() {
   };
 }
 
+function usePushOffer(): Accessor<PushSwitch | null> {
+  const active = useScreenActive();
+  const push = usePushSwitch();
+  return createMemo<PushSwitch | null>((shown) => {
+    if (active() && shown !== undefined) return shown;
+    const current = push();
+    return current?.neverAsked() && current.state() === 'off' ? current : null;
+  });
+}
+
 function NotificationsInbox(props: {
   readonly initialFilter?: NotificationFilter | undefined;
 }): JSX.Element {
@@ -100,8 +118,10 @@ function NotificationsInbox(props: {
     },
   });
   const choices = useInboxChoices();
+  const pushOffer = usePushOffer();
   return (
     <NotificationsScreenView
+      pushOffer={pushOffer()}
       sections={inbox.sections()}
       isLoading={inbox.isLoading()}
       filter={inbox.filter()}

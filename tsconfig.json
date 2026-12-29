@@ -478,6 +478,9 @@
       "@platform/vite-exports-server/*": [
         "./platform/build/vite-exports-server/src/*"
       ],
+      "@platform/web-push-server/*": [
+        "./platform/system/web-push-server/src/*"
+      ],
       "@platform/word-filter-shared/*": [
         "./platform/text-safety/word-filter-shared/src/*"
       ],
@@ -814,6 +817,12 @@
       ],
       "@product/notifications-harness/*": [
         "./product/notifications/notifications-harness/src/*"
+      ],
+      "@product/notifications-push-server/*": [
+        "./product/notifications/notifications-push-server/src/*"
+      ],
+      "@product/notifications-push-shared/*": [
+        "./product/notifications/notifications-push-shared/src/*"
       ],
       "@product/notifications-server/*": [
         "./product/notifications/notifications-server/src/*"

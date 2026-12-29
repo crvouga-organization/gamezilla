@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import ts from 'typescript';
+import { contractViolations } from './semantic-boundary';
 import { authoredMarkup } from './semantic-platform';
 import { walkSyntaxTree } from './source-imports';
 
@@ -72,4 +73,20 @@ test('scans repeated <path and <summary prefixes in linear time', () => {
       firstStringLiteral(`const s = ${JSON.stringify(`${repeatedSummary}>`)};`)
     )
   ).toBe(true);
+});
+
+const WORKER = 'product/app-shell/app-shell-vite-server/src/offline-worker.js';
+const ELSEWHERE = 'product/auth/auth-client/src/notices.ts';
+const RAISE = 'await client.focus()';
+
+test('the worker behind the app may bring an open window to the front', () => {
+  expect(contractViolations('', [{ path: WORKER, text: RAISE }])).toEqual([]);
+});
+
+test.each([
+  [WORKER, "document.createElement('button')"],
+  [WORKER, 'client.blur()'],
+  [ELSEWHERE, RAISE],
+])('nothing else gives %s a hold on a page: %s', (path, text) => {
+  expect(contractViolations('', [{ path, text }])).toHaveLength(1);
 });

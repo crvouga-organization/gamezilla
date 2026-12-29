@@ -33,6 +33,7 @@ export type SettingsScreenViewProps = {
   readonly offline: boolean;
   readonly companion?: CompanionDownload | null | undefined;
   readonly repairCompanion?: (() => void) | undefined;
+  readonly notices?: JSX.Element;
   readonly canViewBilling: boolean;
   readonly version: string;
   readonly bugReportsWaiting: number;
@@ -114,12 +115,12 @@ function SavedCount(props: {
 function PreferencesSection(props: {
   readonly settings: Pick<
     SettingsScreenViewProps,
-    'companion' | 'repairCompanion'
+    'companion' | 'repairCompanion' | 'notices'
   >;
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Preferences scope="device">
+    <Preferences scope="device" notices={props.settings.notices}>
       <Show when={props.settings.companion}>
         {(progress) => (
           <Entry

@@ -73,6 +73,7 @@ export const spaceInviteNoticeConsumer = defineOutboxConsumer({
       groupKey: 'spaces:invites',
       priority: 10,
       resurface: true,
+      urgent: true,
     });
     return { notifyUserIds: [userId] };
   },
