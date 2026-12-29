@@ -117,30 +117,3 @@ Feature: The daily matched game allowance
       And Alice has a free account that started 14 matched games today
       When Alice seeks an opponent for the game
       Then Alice can stop seeking an opponent
-
-  Rule: Previously earned matched game credits last until midnight UTC
-    Existing credits are shared across devices and games. They do not change
-    puzzle starts or the unfinished game limit. No new credits are offered.
-
-    Scenario: Three existing credits cover the eighteenth matched game
-      Given Alice plays with a daily matched game allowance of 10 for guests and 15 for free accounts
-      And Alice has a free account that started 17 matched games today
-      And Alice has three matched game credits from today
-      When Alice seeks an opponent for the game
-      Then Alice can stop seeking an opponent
-
-    Scenario: Three existing credits run out after eighteen matched games
-      Given Alice plays with a daily matched game allowance of 10 for guests and 15 for free accounts
-      And Alice has a free account that started 18 matched games today
-      And Alice has three matched game credits from today
-      When Alice seeks an opponent for the game
-      Then Alice is told no new matched game can start because today's matched game allowance is used
-      And Alice is not waiting for an opponent
-
-    Scenario: Unused credits expire at midnight
-      Given Alice plays with a daily matched game allowance of 10 for guests and 15 for free accounts
-      And Alice has a free account that started 15 matched games today
-      And Alice has three matched game credits from just before today
-      When Alice seeks an opponent for the game
-      Then Alice is told no new matched game can start because today's matched game allowance is used
-      And Alice is not waiting for an opponent

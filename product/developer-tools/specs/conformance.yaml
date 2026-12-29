@@ -71,7 +71,6 @@ product:
     - { id: subscribe, context: billing, decided by: access }
     - { id: use the billing portal, context: billing, decided by: access }
     - { id: submit a bug report, context: feedback, decided by: daily-bug-report-limit }
-    - { id: earn a matched game reward, context: matchmaking, decided by: access }
     - { id: wait for a match, context: matchmaking, decided by: access }
     - { id: see their matchmaking wait, context: matchmaking, decided by: access }
     - { id: stop waiting for a match, context: matchmaking, decided by: access }

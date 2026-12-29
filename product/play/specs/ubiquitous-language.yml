@@ -5,11 +5,6 @@ purpose: >-
   an opponent and the matched games it starts, puzzles, history and review. Each game adds only its own rules and
   board; a scenario here holds for every game that offers what it shows.
 terms:
-  - term: matched game credit
-    definition: >-
-      A previously earned extra matched game start that remains available
-      on the account until midnight UTC.
-    forms: [matched game credits]
   - term: Word Tiles
     from: word-tiles
   - term: Sokoban

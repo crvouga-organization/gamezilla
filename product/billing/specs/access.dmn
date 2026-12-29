@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="access-decisions" name="What each kind of person may do" namespace="urn:product:decisions">
   <decision id="access" name="May this person do this?">
-    <description>Guests edit their profile, play puzzles, host and join spaces, and wait for a match and play it. Social activity, the puzzle feed and paying need an account. Plus members are not offered another subscription. While payments are not offered, nobody sees the billing plans, subscribes or uses the billing portal. Nobody earns extra matched games by watching ads.</description>
+    <description>Guests edit their profile, play puzzles, host and join spaces, and wait for a match and play it. Social activity, the puzzle feed and paying need an account. Plus members are not offered another subscription. While payments are not offered, nobody sees the billing plans, subscribes or uses the billing portal.</description>
     <decisionTable id="access-table" hitPolicy="UNIQUE">
       <input id="who" label="who is asking">
         <inputExpression id="who-expression" typeRef="string"><text>who is asking</text></inputExpression>
@@ -9,7 +9,7 @@
       </input>
       <input id="capability" label="what they want to do">
         <inputExpression id="capability-expression" typeRef="string"><text>what they want to do</text></inputExpression>
-        <inputValues id="capability-values"><text>"keep a friends list","use people search","get notifications","see the billing plans","subscribe","use the billing portal","wait for a match","see their matchmaking wait","stop waiting for a match","change their matchmaking range","play multiplayer chess","resign multiplayer chess","play puzzles","customize the puzzle feed","start a space","join a space","edit their profile","react to activity","earn a matched game reward"</text></inputValues>
+        <inputValues id="capability-values"><text>"keep a friends list","use people search","get notifications","see the billing plans","subscribe","use the billing portal","wait for a match","see their matchmaking wait","stop waiting for a match","change their matchmaking range","play multiplayer chess","resign multiplayer chess","play puzzles","customize the puzzle feed","start a space","join a space","edit their profile","react to activity"</text></inputValues>
       </input>
       <input id="payments" label="payments are offered">
         <inputExpression id="payments-expression" typeRef="string"><text>payments are offered</text></inputExpression>
@@ -21,14 +21,6 @@
       <output id="reason" name="reason" typeRef="string">
         <outputValues id="reason-values"><text>"none","needs an account","not offered"</text></outputValues>
       </output>
-      <rule id="rewards-disabled">
-        <description>Matched game rewards are unavailable to everyone, even when payments are offered.</description>
-        <inputEntry id="rewards-disabled-in-1"><text>-</text></inputEntry>
-        <inputEntry id="rewards-disabled-in-2"><text>"earn a matched game reward"</text></inputEntry>
-        <inputEntry id="rewards-disabled-in-3"><text>-</text></inputEntry>
-        <outputEntry id="rewards-disabled-out-1"><text>"no"</text></outputEntry>
-        <outputEntry id="rewards-disabled-out-2"><text>"not offered"</text></outputEntry>
-      </rule>
       <rule id="guest-needs-an-account">
         <description>A guest is asked to make an account before anything social, posting or reacting to activity, the puzzle feed or paying.</description>
         <inputEntry id="guest-needs-an-account-in-1"><text>"guest"</text></inputEntry>
