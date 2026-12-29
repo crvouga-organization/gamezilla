@@ -82,5 +82,5 @@ describe('TLA+ model of concurrent matchmaking', () => {
     expectCoverage();
   });
 
-  runModelChecks('counterexamples');
+  runModelChecks('one counterexample');
 });

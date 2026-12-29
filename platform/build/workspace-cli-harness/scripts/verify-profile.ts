@@ -91,7 +91,6 @@ export const NIGHTLY_SUITES = {
       '@platform/sync-engine-harness#formal-nightly',
       '@platform/room-formal-harness#formal-nightly',
       '@product/billing-harness#formal-nightly',
-      '@platform/db-schema-harness#formal-nightly',
       '@platform/db-indexes-formal-harness#formal-nightly',
     ],
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
@@ -100,7 +99,8 @@ export const NIGHTLY_SUITES = {
     depth: 'release',
   },
   performance: {
-    summary: 'Hot-path benchmarks and the production Lighthouse audit',
+    summary:
+      'Hot-path benchmarks, the production Lighthouse audit and the widest schema model',
     tasks: [
       '@platform/room-harness#bench',
       '@platform/room-formal-harness#bench',
@@ -108,6 +108,7 @@ export const NIGHTLY_SUITES = {
       '@product/pong-harness#bench',
       '@platform/sql-shared#perf',
       '@apps/stack#lighthouse',
+      '@platform/db-schema-harness#formal-nightly',
     ],
     deadlineSeconds: 1800,
     shards: 1,

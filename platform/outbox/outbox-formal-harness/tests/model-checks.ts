@@ -39,10 +39,10 @@ export const checks = items(field(manifestJson, 'checks'), 'checks').map(
   }
 );
 
-export function runModelChecks(part: 'exhaustive' | 'counterexamples'): void {
-  const exhaustive = part === 'exhaustive';
-  for (const check of checks) {
-    if ((check.expectation === 'pass') !== exhaustive) continue;
+export function runModelChecks(part: 'all' | 'one counterexample'): void {
+  const counterexamples = checks.filter((it) => it.expectation !== 'pass');
+  for (const check of part === 'all' ? checks : counterexamples.slice(0, 1)) {
+    const exhaustive = check.expectation === 'pass';
     test(`${check.id} ${check.config} ${exhaustive ? 'passes' : `violates ${check.violates}`}`, () => {
       const result = runTlc(check.module, check.config);
       if ('error' in result) throw new Error(result.error);

@@ -176,11 +176,13 @@
         "http:apalache",
         "http:lean"
       ],
+      "@platform/room-formal-harness#test:contract": ["java", "http:apalache"],
       "@platform/db-schema-harness#test": [
         "java",
         "http:apalache",
         "http:lean"
       ],
+      "@platform/db-schema-harness#test:contract": ["java", "http:apalache"],
       "@platform/sync-engine-harness#test": [
         "java",
         "http:apalache",
@@ -190,6 +192,10 @@
         "java",
         "http:apalache",
         "http:lean"
+      ],
+      "@platform/db-indexes-formal-harness#test:contract": [
+        "java",
+        "http:apalache"
       ],
       "@product/game-session-formal-harness#test": [
         "java",

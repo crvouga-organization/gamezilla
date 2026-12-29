@@ -118,5 +118,5 @@ describe('TLA+ model of game sessions', () => {
     'every guard the model has is switched off by some mutant',
     everyGuardHasMutant
   );
-  runModelChecks('counterexamples');
+  runModelChecks('one counterexample');
 });

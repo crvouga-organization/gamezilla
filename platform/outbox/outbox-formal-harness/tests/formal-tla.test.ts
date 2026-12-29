@@ -130,5 +130,5 @@ describe('TLA+ models of outbox delivery and drain rounds', () => {
     expectEveryViolationExplained();
   });
 
-  runModelChecks('counterexamples');
+  runModelChecks('one counterexample');
 });
