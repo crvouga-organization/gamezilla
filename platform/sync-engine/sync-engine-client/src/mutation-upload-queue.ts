@@ -45,8 +45,7 @@ import type { TableChangeBus } from './table-change-bus';
 export { storeRejection } from './mutation-status';
 
 const BATCH_LIMIT = Math.min(2, MAX_MUTATIONS_BATCH);
-const IDLE_DELAY_MS = 5_000;
-const BACKGROUND_IDLE_DELAY_MS = 10_000;
+const IDLE_DELAY_MS = 10_000;
 const QUEUE_LOOP_TURNS = Number.MAX_SAFE_INTEGER;
 
 export type MutationUploadRow = MutationRequestItem;
@@ -311,11 +310,6 @@ export class MutationUploadQueue {
     });
   }
 
-  private idleDelayMs(): number {
-    const foreground = this.options.lifecycle?.isForeground() ?? true;
-    return foreground ? IDLE_DELAY_MS : BACKGROUND_IDLE_DELAY_MS;
-  }
-
   private consumePendingWake(): boolean {
     assert.boolean(this.pendingWake, 'pendingWake flag must be boolean');
     if (!this.pendingWake) return false;
@@ -500,7 +494,7 @@ export class MutationUploadQueue {
     try {
       this.consumePendingWake();
       const uploaded = await this.drainOnce();
-      if (!uploaded) await this.wait(this.idleDelayMs());
+      if (!uploaded) await this.wait(IDLE_DELAY_MS);
     } catch (error) {
       await this.recoverUploadError(error);
     }
