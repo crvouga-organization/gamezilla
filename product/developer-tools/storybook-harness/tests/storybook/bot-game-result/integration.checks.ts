@@ -11,8 +11,10 @@ const SIDEWAYS = [
 ];
 const UPRIGHT = [
   { width: 320, height: 568 },
+  { width: 375, height: 553 },
   { width: 390, height: 480 },
   { width: 390, height: 664 },
+  { width: 600, height: 500 },
   { width: 768, height: 1024 },
 ];
 
@@ -33,9 +35,14 @@ async function openStory(page: Page, id: string): Promise<void> {
 const openFinishedBotGame = (page: Page): Promise<void> =>
   openStory(page, 'screens-game-sessions-result--bot-opponent');
 
-function shownInRow(page: Page, slot: string, parts: string): Promise<Shown[]> {
+const LINE = '[data-game-slot="companion"]';
+const CARDS = '[data-game-players]';
+const BUTTONS = '[data-game-slot="controls"]';
+
+function shownInRow(page: Page, row: string, parts: string): Promise<Shown[]> {
   return page
-    .locator(`[data-bot-result] > [data-game-slot="${slot}"]`)
+    .locator(`[data-bot-result] ${row}`)
+    .first()
     .evaluate((row, wanted) => {
       const end = Math.min(row.getBoundingClientRect().bottom, innerHeight);
       return [...row.querySelectorAll<HTMLElement>(wanted)]
@@ -57,13 +64,20 @@ test('storybook integration: how a game against the computer ended is written wh
   for (const size of [...SIDEWAYS, ...UPRIGHT]) {
     await page.setViewportSize(size);
     await openFinishedBotGame(page);
-    expect(
-      await shownInRow(page, 'companion', 'h2, p'),
-      `${size.width}x${size.height}`
-    ).toEqual([
+    const phone = `${size.width}x${size.height}`;
+    expect(await shownInRow(page, LINE, 'h2, p'), phone).toEqual([
       { text: 'You won', cut: 0 },
       { text: 'Red circle wins by four in a row.', cut: 0 },
     ]);
+  }
+  for (const size of UPRIGHT) {
+    await page.setViewportSize(size);
+    await openFinishedBotGame(page);
+    const cards = await shownInRow(page, CARDS, '[data-chip-frame]');
+    expect(
+      cards.map(({ cut }) => cut),
+      `${size.width}x${size.height}`
+    ).toEqual([0, 0]);
   }
 });
 
@@ -74,7 +88,7 @@ test('storybook integration: every button after a game against the computer is w
   for (const size of SIDEWAYS) {
     await page.setViewportSize(size);
     await openFinishedBotGame(page);
-    const buttons = await shownInRow(page, 'controls', 'button');
+    const buttons = await shownInRow(page, BUTTONS, 'button');
     expect(buttons.map(({ text }) => text)).toContain('Done');
     expect(
       buttons.filter(({ cut }) => cut > 0),
@@ -91,7 +105,7 @@ test('storybook integration: after Battleship against the computer the buttons a
     const phone = `${size.width}x${size.height}`;
     await page.setViewportSize(size);
     await openStory(page, 'screens-games-battleship-board--won-against-a-bot');
-    const buttons = await shownInRow(page, 'controls', 'button');
+    const buttons = await shownInRow(page, BUTTONS, 'button');
     expect(buttons.map(({ text }) => text)).toContain('Done');
     expect(
       buttons.filter(({ cut }) => cut > 1),
@@ -152,5 +166,73 @@ test('storybook integration: a short phone shows in each card how many walls are
         { text: 'Walls 10', cut: 0 },
         { text: 'Walls 10', cut: 0 },
       ]);
+  }
+});
+
+type Words = { readonly text: string; readonly lines: number };
+type Told = {
+  readonly turn: string;
+  readonly cut: number;
+  readonly tools: readonly Words[];
+};
+
+function toldInQuoridor(page: Page): Promise<Told> {
+  return page.locator('[data-game-fixed]').evaluate((stage) => {
+    const written = (words: Node): DOMRect[] => {
+      const range = document.createRange();
+      range.selectNodeContents(words);
+      return [...range.getClientRects()].filter(({ width }) => width > 1);
+    };
+    const line = stage.querySelector('[data-turn-pill-line="title"] > span');
+    const turn = line?.lastChild;
+    if (!line || !turn) throw new Error('Nobody is told whose turn it is');
+    const roomEnd = Math.min(
+      ...['[data-stage-status]', '[data-game-information]'].map((box) => {
+        const room = line.closest(box);
+        if (room === null) throw new Error(`The turn stands outside ${box}`);
+        return room.getBoundingClientRect().bottom;
+      })
+    );
+    const lowest = Math.max(...written(turn).map(({ bottom }) => bottom));
+    const tools = [
+      ...stage.querySelectorAll(
+        ':is([data-quoridor-routes], [data-quoridor-turn]) button'
+      ),
+    ];
+    return {
+      turn: turn.textContent?.trim() ?? '',
+      cut: Math.max(0, Math.round(lowest - roomEnd)),
+      tools: tools
+        .filter((tool) => tool.checkVisibility())
+        .map((tool) => ({
+          text: tool.textContent.trim(),
+          lines: new Set(written(tool).map(({ top }) => Math.round(top))).size,
+        })),
+    };
+  });
+}
+
+// regression: quoridor-turn-line-cut-on-short-phones
+// regression: quoridor-routes-broken-in-two
+test('storybook integration: a short phone writes the turn and the three tools of Quoridor against the computer whole', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 430, height: 480 });
+  await openStory(page, 'screens-games-quoridor-four--classic-against-a-bot');
+  for (const width of [430, 414, 390, 360, 320]) {
+    await page.setViewportSize({ width, height: 480 });
+    await expect
+      .poll(() => toldInQuoridor(page), {
+        message: `${width}x480`,
+        timeout: 2000,
+      })
+      .toEqual({
+        turn: 'Your turn. Reach row 9.',
+        cut: 0,
+        tools: ['Routes', 'Move pawn', 'Place wall'].map((text) => ({
+          text,
+          lines: 1,
+        })),
+      });
   }
 });

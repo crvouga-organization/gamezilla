@@ -410,6 +410,21 @@
     }
   }
 }
+@container quoridor-room (width < 16.5rem) {
+  [data-game-fixed="true"]
+    [data-game-board-stage]
+    [data-quoridor-mode]:has(> [data-quoridor-turn]) {
+    grid-template-columns: minmax(max-content, 1fr) max-content;
+    & > :is([data-quoridor-routes], [data-quoridor-turn]) {
+      & [data-component="Button"] {
+        padding-inline: var(--ui-space-1);
+      }
+      & [data-button-label] {
+        white-space: nowrap;
+      }
+    }
+  }
+}
 @container quoridor-room (height < 540px) {
   [data-game-board-content]:has([data-quoridor-mode])
     + [data-game-board-feedback][data-board-refusal] {
