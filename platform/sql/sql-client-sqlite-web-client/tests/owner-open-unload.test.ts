@@ -15,7 +15,7 @@ test.each(['release', 'close'] as const)(
     const runtime = createOwnerRuntime({
       dbName: 'user_740c685e6cc0',
       timers: time.timers,
-      logger: { ...createNoopLogger(), warn: () => waiting.resolve() },
+      logger: { ...createNoopLogger(), info: () => waiting.resolve() },
       createOwner: () => ({
         open: () =>
           ++opens === 1

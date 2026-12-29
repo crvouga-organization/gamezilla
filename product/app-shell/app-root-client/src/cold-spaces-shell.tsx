@@ -28,7 +28,10 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, onSettled } from 'solid-js';
 import type { AppTabSpec } from './app-tabs';
 
-export { deferredModule } from '@platform/async-shared/deferred';
+export {
+  deferredModule,
+  setDeferredRetryPause,
+} from '@platform/async-shared/deferred';
 
 export type ColdSpacesIntent =
   | { readonly kind: 'start-space' }

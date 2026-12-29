@@ -41,6 +41,8 @@ import {
 import { createLeaderTransport } from './db-host-leader';
 import {
   type AskOwner,
+  type AwaitNextOwner,
+  createOwnerPause,
   createOwnerReader,
   parseRows,
   parseRunResult,
@@ -356,7 +358,8 @@ export function createWebSqlClient(
     onReturned: changes.notifyReturned,
   });
   const nextPreparedKey = createRpcIdFactory('prep');
-  const readAgain = createOwnerReader(options.timers);
+  const awaitNextOwner = createOwnerPause(options.timers);
+  const readAgain = createOwnerReader(awaitNextOwner);
   const askOwner: AskOwner = (read) => readAgain(() => gate.use(read));
   const order = createWriteOrder();
   const client: WebSqlClient = {
@@ -370,6 +373,7 @@ export function createWebSqlClient(
       prepared,
       nextPreparedKey,
       askOwner,
+      awaitNextOwner,
       inOrder: order.inOrder,
       logger: options.logger,
     }),
@@ -385,6 +389,7 @@ function createSqlClientOps(args: {
   readonly prepared: PreparedCache;
   readonly nextPreparedKey: () => string;
   readonly askOwner: AskOwner;
+  readonly awaitNextOwner: AwaitNextOwner;
   readonly inOrder: WriteOrder['inOrder'];
   readonly logger: Logger;
 }): Pick<
@@ -426,15 +431,8 @@ function createSqlClientOps(args: {
     ) =>
       inOrder(
         mode === 'foreground-local-write' ? 'urgent' : 'transaction',
-        (letGo) =>
-          runWebSqlTransaction({
-            gate,
-            transport,
-            logger: args.logger,
-            fn,
-            mode,
-            letGo,
-          })
+        (letGo, letNextStart) =>
+          runWebSqlTransaction({ ...args, fn, mode, letGo, letNextStart })
       ),
   };
 }
