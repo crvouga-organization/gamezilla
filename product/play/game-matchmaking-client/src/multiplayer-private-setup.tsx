@@ -1,4 +1,4 @@
-import { Trans } from '@platform/lingui-solid-client/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
@@ -54,61 +54,37 @@ export function MultiplayerSetupActions(props: {
   );
 }
 
-function SetupCompleteness(props: {
-  readonly setup: MultiplayerPrivateSetup;
-}): JSX.Element {
-  return (
-    <Show
-      when={props.setup.complete()}
-      fallback={<Trans>Your private setup is incomplete.</Trans>}
-    >
-      <Trans>Your private setup is complete.</Trans>
-    </Show>
-  );
-}
-
 export function SetupStatusLine(props: {
   readonly game: MultiplayerGame;
-  readonly setup: MultiplayerPrivateSetup;
+  readonly setup: Pick<MultiplayerPrivateSetup, 'ready' | 'complete'> & {
+    readonly side: () => ReturnType<MultiplayerPrivateSetup['side']>;
+  };
 }): JSX.Element {
-  const side = () => props.setup.side() ?? 'white';
+  const { t } = useLingui();
   const paired = () => multiplayerSides(props.game).length === 2;
   const allReady = () =>
     multiplayerSides(props.game).every((which) => props.setup.ready(which));
+  function words(): string {
+    const side = props.setup.side();
+    if (side === null) return t`Watching players set up.`;
+    if (!props.setup.ready(side))
+      return props.setup.complete()
+        ? t`Your private setup is complete.`
+        : t`Your private setup is incomplete.`;
+    if (!allReady())
+      return paired()
+        ? t`Ready. Waiting for your opponent.`
+        : t`Ready. Waiting for other players.`;
+    return paired() ? t`Both players are ready.` : t`All players are ready.`;
+  }
   return (
     <Narrative
       purpose="instruction"
       update="event"
+      liveValue
       dataSet={{ testid: 'multiplayer-setup-status' }}
     >
-      <Show
-        when={props.setup.side() !== null}
-        fallback={<Trans>Watching players set up.</Trans>}
-      >
-        <Show
-          when={props.setup.ready(side())}
-          fallback={<SetupCompleteness setup={props.setup} />}
-        >
-          <Show
-            when={allReady()}
-            fallback={
-              <Show
-                when={paired()}
-                fallback={<Trans>Ready. Waiting for other players.</Trans>}
-              >
-                <Trans>Ready. Waiting for your opponent.</Trans>
-              </Show>
-            }
-          >
-            <Show
-              when={paired()}
-              fallback={<Trans>All players are ready.</Trans>}
-            >
-              <Trans>Both players are ready.</Trans>
-            </Show>
-          </Show>
-        </Show>
-      </Show>
+      {words()}
     </Narrative>
   );
 }

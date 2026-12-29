@@ -39,6 +39,22 @@ test('storybook integration: battleship targeting instructions label their surfa
   }
 });
 
+// regression: battleship-status-jumps-when-the-fleet-is-sent
+test('storybook integration: the status a placing board hides keeps its place until the fleet is sent', async ({
+  page,
+}) => {
+  await openBattleStory(page, 'screens-games-battleship-setup--complete');
+  const status = page.locator('[data-stage-status]');
+  const words = status.locator('p');
+  await expect(status).toHaveCSS('clip-path', 'inset(50%)');
+  const [place, line] = [await status.boundingBox(), await words.boundingBox()];
+  await page.getByTestId('game-session-setup-choose').click();
+  await expect(status).toHaveCSS('clip-path', 'none');
+  await expect(words).toBeVisible();
+  expect(await status.boundingBox()).toEqual(place);
+  expect(await words.boundingBox()).toEqual(line);
+});
+
 // regression: battleship-phone-shot-history-overflow
 test('storybook integration: battleship shot history keeps the own seat on a phone', async ({
   page,

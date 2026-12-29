@@ -159,6 +159,9 @@
 .fixed[data-puzzle-attempt] .statusLine > [role="status"]:only-child {
   margin-inline: auto;
 }
+.fixed:not([data-puzzle-attempt]) .statusLine > p:only-child {
+  flex: 1 1 auto;
+}
 .strip:empty {
   display: none;
 }

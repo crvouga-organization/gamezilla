@@ -1,0 +1,4 @@
+{
+  "summary": "While someone placed their ships the game's status line was squeezed into one pixel, so its words jumped across the screen when the fleet was sent.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/battleship/layout/integration.checks.ts"
+}
