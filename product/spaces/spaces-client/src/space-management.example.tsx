@@ -50,9 +50,8 @@ function accessRows(props: {
       isYou,
       devices: online
         ? {
-            count: 1,
-            here: isYou,
-            controller: isYou ? 'here' : 'other',
+            connected: [{ here: isYou, inControl: true }],
+            controllerAbsent: false,
           }
         : null,
       idle: false,

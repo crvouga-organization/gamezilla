@@ -40,6 +40,7 @@ type SpaceAdmission = {
 };
 
 export type AccessScope = {
+  readonly spaceInControl?: boolean;
   readonly spacePresence?: SpacePresenceRole | null;
   readonly spaceAdmission?: SpaceAdmission;
   readonly puzzleOwnerId?: string;

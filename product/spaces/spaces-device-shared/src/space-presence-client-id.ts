@@ -33,3 +33,36 @@ export function isViewingSpaceClient(clientId: string): boolean {
 export function isPresentSpaceClient(clientId: string): boolean {
   return !clientId.startsWith(LOBBY_PREFIX);
 }
+
+const deviceCodes = [
+  ['iphone', 'i'],
+  ['ipad', 'p'],
+  ['android', 'a'],
+  ['edge', 'e'],
+  ['firefox', 'f'],
+  ['chrome', 'c'],
+  ['safari', 's'],
+] as const;
+export type SpaceDeviceKind = (typeof deviceCodes)[number][0];
+
+function deviceKind(agent: string): SpaceDeviceKind | undefined {
+  if (/iPhone/i.test(agent)) return 'iphone';
+  if (/iPad/i.test(agent)) return 'ipad';
+  if (/Android/i.test(agent)) return 'android';
+  if (/Edg\//i.test(agent)) return 'edge';
+  if (/Firefox\//i.test(agent)) return 'firefox';
+  if (/OPR\/|SamsungBrowser\/|Chromium\//i.test(agent)) return undefined;
+  if (/Chrome\//i.test(agent)) return 'chrome';
+  if (/Version\/.*Safari\//i.test(agent)) return 'safari';
+  return undefined;
+}
+
+export function spaceSessionId(id: string, agent: string | null): string {
+  const kind = deviceKind(agent ?? '');
+  const code = deviceCodes.find(([name]) => name === kind)?.[1];
+  return code ? `${id}.${code}` : id;
+}
+
+export function sessionDeviceKind(id: string): SpaceDeviceKind | undefined {
+  return deviceCodes.find(([, code]) => id.endsWith(`.${code}`))?.[0];
+}

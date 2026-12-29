@@ -9,6 +9,10 @@ Feature: One controlling device per person in a space
   replace the control each request saw; two requests based on the same
   control have exactly one winner.
 
+  People lists each connected viewing device under its person and marks
+  which one is in control. A host's other devices see guest screens and
+  cannot choose a game, configure play, manage people, leave or stop the
+  space. The person keeps the Host label when control moves.
   Normal control needs no badge, even with several devices connected.
   Mirrors show Spectating and Take over. During play a mirror shows the
   board and whose turn it is, not a personal turn prompt or play commands.

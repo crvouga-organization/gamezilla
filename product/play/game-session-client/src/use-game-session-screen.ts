@@ -255,20 +255,14 @@ type GameSessionPermissions = ReturnType<typeof useGameSessionPermissions>;
 function useGameSessionPermissions(
   scope: Accessor<string>,
   current: Accessor<GameSession | null>,
-  myId: Accessor<string>,
-  following: Accessor<boolean>
+  myId: Accessor<string>
 ) {
-  const can = (permission: AppPermission): Accessor<boolean> => {
-    const allowed = useGameSessionCan(scope, current, permission);
-    return createMemo(() => !following() && allowed());
-  };
-  const canInviteAtNew = useGameSessionCan(
+  const can = (permission: AppPermission) =>
+    useGameSessionCan(scope, current, permission);
+  const canInviteAtNewTable = useGameSessionCan(
     scope,
     () => ({ creator: myId() }),
     PERMISSION.gameSessionInvite
-  );
-  const canInviteAtNewTable: Accessor<boolean> = createMemo(
-    () => !following() && canInviteAtNew()
   );
   return {
     canCreate: can(PERMISSION.gameSessionCreate),
@@ -400,12 +394,7 @@ function useSessionState(args: {
   const selection = useGameSessionSelection(gameId, mode, myId, following);
   const { current, games, visible } = selection;
   const presence = useGameSessionPresence(current);
-  const permissions = useGameSessionPermissions(
-    scope,
-    current,
-    myId,
-    following
-  );
+  const permissions = useGameSessionPermissions(scope, current, myId);
   const workflow = useGameSessionWorkflow({
     mode,
     current,
