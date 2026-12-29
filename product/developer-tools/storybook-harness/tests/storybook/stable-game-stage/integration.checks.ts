@@ -24,13 +24,29 @@ async function visibleBoxes(nodes: Locator) {
   return boxes.flatMap((box) => (box && box.height > 0 ? [box] : []));
 }
 
-async function expectFullWidth(page: Page, drawing: Locator) {
+function uprightScreen(page: Page) {
   const viewport = page.viewportSize();
-  if (!viewport || viewport.width > 879 || viewport.width >= viewport.height)
-    return;
-  const box = await rect(drawing);
+  const upright =
+    viewport && viewport.width <= 879 && viewport.width < viewport.height;
+  return upright ? viewport : undefined;
+}
+
+async function expectFullWidth(page: Page, place: Locator) {
+  const viewport = uprightScreen(page);
+  if (!viewport) return;
+  const box = await rect(place);
   expect(box.x).toBeCloseTo(0, 0);
   expect(box.width).toBeCloseTo(viewport.width, 0);
+}
+
+async function expectLargestBoard(page: Page, drawing: Locator) {
+  const viewport = uprightScreen(page);
+  if (!viewport) return;
+  const box = await rect(drawing);
+  const place = await rect(page.locator('[data-game-board]'));
+  expect(box.x + box.width / 2).toBeCloseTo(viewport.width / 2, 0);
+  const free = Math.min(viewport.width - box.width, place.height - box.height);
+  expect(free, JSON.stringify({ box, place })).toBeLessThanOrEqual(1);
 }
 
 async function showLessonHint(page: Page) {
@@ -259,7 +275,10 @@ for (const viewport of [
         await open(page, story);
         await frame(page);
         if (story.includes('chess-board') || story.includes('quoridor-'))
-          await expectFullWidth(page, page.getByTestId('game-session-board'));
+          await expectLargestBoard(
+            page,
+            page.getByTestId('game-session-board')
+          );
         if (!story.includes('history-replay'))
           await expect(
             page.locator(
@@ -386,7 +405,7 @@ for (const [width, height] of [
         'screens-puzzle-feed-result--solved',
       ]) {
         await open(page, story);
-        await expectFullWidth(page, drawing);
+        await expectLargestBoard(page, drawing);
         await verifyPlayArea(page);
         expect(await rect(drawing)).toEqual(box);
         expect(await dialogueLayout(page)).toEqual(before);
@@ -402,14 +421,14 @@ for (const [width, height] of [
       const before = await dialogueLayout(page);
       await open(page, 'screens-game-sessions-stage--bot-thinking');
       expect(await dialogueLayout(page)).toEqual(before);
-      await expectFullWidth(page, page.getByTestId('game-session-board'));
+      await expectLargestBoard(page, page.getByTestId('game-session-board'));
     });
     test('a hint cannot resize or hide a lesson board', async ({ page }) => {
       await open(page, 'screens-game-home-how-to-play--skill-check');
       const drawing = page.locator('[data-game-surface]').first();
       const before = await rect(drawing);
       await verifyPlayArea(page);
-      await expectFullWidth(page, drawing);
+      await expectLargestBoard(page, drawing);
       const layout = await dialogueLayout(page);
       await showLessonHint(page);
       expect(await dialogueLayout(page)).toEqual(layout);

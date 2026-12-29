@@ -28,7 +28,7 @@ function replay(actions: string[], setup: string | null = null) {
       }}
     />
   ));
-  fireEvent.click(view.getByRole('button', { name: 'Review shots' }));
+  fireEvent.click(view.getByRole('button', { name: 'Compare shots' }));
   flush();
   return {
     view,
@@ -66,7 +66,7 @@ test('classic review forgets later sinks and shots when seeking, even with a pri
   expect(text()).not.toMatch(/Destroyer|J10|B9|Round 3/);
   goTo(0);
   expect(view.queryByRole('dialog')).toBeNull();
-  expect(view.queryByRole('button', { name: 'Review shots' })).toBeNull();
+  expect(view.queryByRole('button', { name: 'Compare shots' })).toBeNull();
 });
 
 test('streak review credits consecutive hits to the shooter and never assigns an unsunk ship', () => {

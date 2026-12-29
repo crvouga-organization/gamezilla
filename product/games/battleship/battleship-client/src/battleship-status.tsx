@@ -2,7 +2,10 @@ import { t } from '@lingui/core/macro';
 import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
 import { useClock, useTimers } from '@platform/clock-client/solid';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  type Continuation,
+} from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import type { BoardView } from '@product/battleship-board-client/encounter';
 import {
@@ -37,6 +40,7 @@ import {
   sideName,
   turnSentence,
 } from './battleship-copy';
+import { ReplayShots } from './battleship-review';
 
 function ownTurn(again: boolean): string {
   return again ? t`Go again.` : t`Your turn.`;
@@ -192,11 +196,12 @@ export function useBattleReview(battle: () => BattleshipPosition) {
   });
   const tools = createReviewTools(battle, events, cursor, setCursor);
   const reset = () => setCursor(events().length);
-  const steps = () => (
+  const steps = (first: Continuation) => (
     <>
       <Action
         purpose="alternative"
         label={t`First shot`}
+        continuation={first}
         disabled={cursor() <= 1}
         run={() => {
           setCursor(1);
@@ -231,7 +236,11 @@ export function useBattleReview(battle: () => BattleshipPosition) {
       {reviewStats(position)}
     </>
   );
-  const controls = () => <Show when={battle().winner}>{steps()}</Show>;
+  const controls = () => (
+    <Show when={battle().winner}>
+      <ReplayShots steps={steps} />
+    </Show>
+  );
   const fleets = createMemo(() => revealedFleets(battle()));
   return { position, controls, fleets };
 }

@@ -9,6 +9,7 @@ import {
 } from '@product/battleship-shared/battleship-position';
 import { resolveBattleshipShot } from '@product/battleship-shared/battleship-rules';
 import { cleanup, fireEvent } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
 import { renderBoard } from './render';
 
 afterEach(cleanup);
@@ -90,7 +91,7 @@ test('the seat counts identify the final fleets while the board reviews an earli
 
 test('the finished board compares both fleets from the public record alone', () => {
   const view = finished('white', null);
-  fireEvent.click(view.getByRole('button', { name: 'Review shots' }));
+  fireEvent.click(view.getByRole('button', { name: 'Compare shots' }));
   const review = view.getByRole('dialog').textContent;
   expect(review).toContain('17 hits · 0 misses · 5 sunk');
   expect(review).toContain('0 hits · 16 misses · 0 sunk');
@@ -99,10 +100,17 @@ test('the finished board compares both fleets from the public record alone', () 
   );
 });
 
-test('a finished game keeps replay steps ready and the comparison available', () => {
+// regression: battleship-boards-shrink-when-the-game-ends
+test('a finished game keeps one row under the boards until someone replays the shots', () => {
   const view = finished('white', BLUE);
   const button = (name: string) => view.getByRole('button', { name });
-  const reviewShots = button('Review shots');
+  const comparison = button('Compare shots');
+  expect(view.queryByRole('button', { name: 'First shot' })).toBeNull();
+  expect(view.queryByText(/^Shot 33 of 33/)).toBeNull();
+  fireEvent.click(button('Replay shots'));
+  flush();
+  expect(view.queryByRole('button', { name: 'Replay shots' })).toBeNull();
+  expect(button('First shot')).toHaveFocus();
   for (const label of [
     'First shot',
     'Previous shot',
@@ -110,7 +118,7 @@ test('a finished game keeps replay steps ready and the comparison available', ()
     'Final position',
   ]) {
     expect(
-      button(label).compareDocumentPosition(reviewShots) &
+      button(label).compareDocumentPosition(comparison) &
         Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
   }
@@ -120,13 +128,14 @@ test('a finished game keeps replay steps ready and the comparison available', ()
   fireEvent.click(button('Final position'));
   expect(button('Next shot')).toBeDisabled();
   expect(button('Previous shot')).toBeEnabled();
-  expect(button('Review shots')).toBeEnabled();
+  expect(button('Compare shots')).toBeEnabled();
 });
 
 test('shot analysis is opt-in, follows the replay cursor and can be hidden', () => {
   const view = finished('white', BLUE);
   const button = (name: string) => view.getByRole('button', { name });
   const analysis = () => view.queryByText(/Relative density/);
+  fireEvent.click(button('Replay shots'));
   expect(analysis()).toBeNull();
   expect(button('Analyze shot')).toHaveAttribute('aria-expanded', 'false');
   fireEvent.click(button('Analyze shot'));

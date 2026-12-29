@@ -305,7 +305,7 @@ test('toggling density adds no visible guidance paragraph and stays steady acros
   setInteractive(false);
   flush();
   expect(view.getByRole('button', { name: 'Hide likely spots' })).toBeTruthy();
-  expect(view.queryByRole('button', { name: 'Review shots' })).toBeNull();
+  expect(view.queryByRole('button', { name: 'Compare shots' })).toBeNull();
   expect(
     byTestId('density-steady-target-g5').getAttribute('aria-label')
   ).toMatch(/likely ship spot/);
@@ -341,12 +341,12 @@ test('density stays mounted and review stays hidden while a seated player’s sh
   );
 
   expect(view.getByRole('button', { name: 'Show likely spots' })).toBeTruthy();
-  expect(view.queryByRole('button', { name: 'Review shots' })).toBeNull();
+  expect(view.queryByRole('button', { name: 'Compare shots' })).toBeNull();
 
   setInteractive(false);
   flush();
   expect(view.getByRole('button', { name: 'Show likely spots' })).toBeTruthy();
-  expect(view.queryByRole('button', { name: 'Review shots' })).toBeNull();
+  expect(view.queryByRole('button', { name: 'Compare shots' })).toBeNull();
 });
 
 test('finishing a phone game remounts PairedPanels fresh so wrapping review actions never shift the live board', () => {
@@ -392,6 +392,7 @@ test('finishing a phone game remounts PairedPanels fresh so wrapping review acti
   expect(panelsAfter).not.toBe(panelsBefore);
   expect(boardAfter).not.toBe(boardBefore);
   expect(view.queryByRole('button', { name: 'Show likely spots' })).toBeNull();
-  expect(view.getByRole('button', { name: 'First shot' })).toBeTruthy();
-  expect(view.getByRole('button', { name: 'Review shots' })).toBeTruthy();
+  expect(view.getByRole('button', { name: 'Replay shots' })).toBeTruthy();
+  expect(view.queryByRole('button', { name: 'First shot' })).toBeNull();
+  expect(view.getByRole('button', { name: 'Compare shots' })).toBeTruthy();
 });

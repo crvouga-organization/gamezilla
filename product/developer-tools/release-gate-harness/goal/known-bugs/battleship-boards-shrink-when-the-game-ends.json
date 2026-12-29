@@ -1,0 +1,4 @@
+{
+  "summary": "When a Battleship game ended, six replay buttons and three lines of statistics appeared under the boards, so both boards shrank by 82 px on a large desktop. One row takes the place of the row during play now, and the steps open when someone asks for them.",
+  "regressionTest": "product/games/battleship/battleship-client/tests/end-line.test.tsx"
+}

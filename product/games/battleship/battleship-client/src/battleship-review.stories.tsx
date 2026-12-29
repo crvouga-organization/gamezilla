@@ -40,15 +40,16 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** After the game, Replay moves steps shot by shot through both boards, with the odds behind the chosen shot. */
+/** After the game, Replay shots steps shot by shot through both boards, with the odds behind the chosen shot. */
 export const ReplayMoves: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const page = within(canvasElement.ownerDocument.body);
     await userEvent.click(await page.findByTestId('game-result-close'));
     await userEvent.click(
-      await canvas.findByRole('button', { name: 'First shot' })
+      await canvas.findByRole('button', { name: 'Replay shots' })
     );
+    await userEvent.click(canvas.getByRole('button', { name: 'First shot' }));
     await userEvent.click(canvas.getByRole('button', { name: 'Next sinking' }));
     await userEvent.click(canvas.getByRole('button', { name: 'Analyze shot' }));
     await expect(canvas.getByText(/^Shot \d+ of \d+ · .*sank/)).toBeVisible();

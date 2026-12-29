@@ -1,6 +1,10 @@
 import { plural, t } from '@lingui/core/macro';
 import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  type Continuation,
+  useContinuation,
+} from '@platform/ui-semantic-client/semantic-action';
 import {
   Heading,
   Narrative,
@@ -17,6 +21,7 @@ import {
   lastRound,
   shotBreakdown,
 } from '@product/battleship-shared/battleship-review';
+import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { shipName, sideName } from './battleship-copy';
 import { roundName } from './battleship-target-grid';
@@ -64,6 +69,33 @@ function latestRound(battle: BattleshipPosition) {
   return t`Round ${battle.actions.length} · ${shooter} · ${name} · ${results}`;
 }
 
+/** The steps wait until someone asks for them, so the end of a game leaves the boards where they are. */
+export function ReplayShots(props: {
+  steps: (first: Continuation) => JSX.Element;
+}) {
+  const [open, setOpen] = createSignal(false);
+  const first = useContinuation();
+  const replay = () => {
+    setOpen(true);
+    first.resume();
+  };
+  return (
+    <Show
+      when={open()}
+      fallback={
+        <Action
+          task="play"
+          purpose="alternative"
+          label={t`Replay shots`}
+          run={replay}
+        />
+      }
+    >
+      {props.steps(first)}
+    </Show>
+  );
+}
+
 export function ShotReview(props: {
   battle: BattleshipPosition;
   testId: string;
@@ -75,7 +107,7 @@ export function ShotReview(props: {
         task="review"
         purpose="alternative"
         opens="dialog"
-        label={t`Review shots`}
+        label={t`Compare shots`}
         run={() => setOpen(true)}
         dataSet={{ testid: `${props.testId}-review-shots` }}
       />
