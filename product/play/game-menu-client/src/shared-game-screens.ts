@@ -19,15 +19,15 @@ export const PlayFriendScreen = deferredComponent(
   () => import('@product/game-session-client/play-friend-screen'),
   'PlayFriendScreen'
 );
-export const PuzzleFeedPlayScreen = deferredComponent(
+export const DeferredPuzzleFeedPlay = deferredComponent(
   () => import('@product/game-puzzle-client/puzzle-feed-play-screen'),
   'PuzzleFeedPlayScreen'
 );
-export const DailyPuzzlePlayScreen = deferredComponent(
+export const DeferredDailyPuzzlePlay = deferredComponent(
   () => import('@product/game-puzzle-client/puzzle-feed-play-screen'),
   'DailyPuzzlePlayScreen'
 );
-export const PuzzleChallengeScreen = deferredComponent(
+export const DeferredPuzzleChallenge = deferredComponent(
   () => import('@product/game-puzzle-client/puzzle-challenge-screen'),
   'PuzzleChallengeScreen'
 );
@@ -38,9 +38,9 @@ export function preloadPlayScreens(): Promise<unknown> {
 
 export function preloadPuzzleScreens(): Promise<unknown> {
   return Promise.all([
-    PuzzleFeedPlayScreen.preload(),
-    DailyPuzzlePlayScreen.preload(),
-    PuzzleChallengeScreen.preload(),
+    DeferredPuzzleFeedPlay.preload(),
+    DeferredDailyPuzzlePlay.preload(),
+    DeferredPuzzleChallenge.preload(),
   ]);
 }
 

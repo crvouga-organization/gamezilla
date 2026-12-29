@@ -20,12 +20,12 @@ import { GameClassroomScreen } from './game-classroom-screen';
 import type { GameClient } from './game-client';
 import { GameHistoryHomeScreenView } from './game-history-home-screen-view';
 import {
-  DailyPuzzlePlayScreen,
+  DeferredDailyPuzzlePlay,
+  DeferredPuzzleChallenge,
+  DeferredPuzzleFeedPlay,
   MultiplayerScreen,
   PlayBotsScreen,
   PlayFriendScreen,
-  PuzzleChallengeScreen,
-  PuzzleFeedPlayScreen,
   SHARED_GAME_SCREEN,
 } from './shared-game-screens';
 
@@ -308,19 +308,19 @@ function puzzleScreens(
   return [
     {
       screen: SHARED_GAME_SCREEN.puzzleFeedHome,
-      Screen: PuzzleFeedPlayScreen,
+      Screen: DeferredPuzzleFeedPlay,
     },
     ...(dailyPuzzleGameOf(game.shared)?.source === 'puzzle-feed'
       ? [
           {
             screen: SHARED_GAME_SCREEN.puzzleDaily,
-            Screen: DailyPuzzlePlayScreen,
+            Screen: DeferredDailyPuzzlePlay,
           },
         ]
       : []),
     ...PUZZLE_MODES.challenges.map((mode) => ({
       screen: challengeScreen[mode],
-      Screen: () => <PuzzleChallengeScreen mode={mode} onExit={back} />,
+      Screen: () => <DeferredPuzzleChallenge mode={mode} onExit={back} />,
     })),
     {
       screen: SHARED_GAME_SCREEN.puzzleStats,
