@@ -57,6 +57,7 @@ import { verifyPaddleSignature } from './signature';
 import { subscriptionStatusOf } from './subscription-status';
 import {
   PADDLE_CUSTOM_DATA,
+  PADDLE_PROVIDER,
   PADDLE_SIGNATURE_HEADER,
   type PaddleEvent,
   type PaddlePrice,
@@ -64,7 +65,7 @@ import {
   type PaddleTransaction,
 } from './wire';
 
-export const PADDLE_PROVIDER = 'paddle';
+export { PADDLE_PROVIDER };
 
 export type PaddleSubscriptionBillingOptions = {
   readonly apiKey: string;
