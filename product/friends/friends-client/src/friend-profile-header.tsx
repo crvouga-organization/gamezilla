@@ -26,13 +26,16 @@ function useMonthLabel(at: () => string | null): () => string | null {
   };
 }
 
+const HELD_LINE = '\u00a0';
+
 /**
  * Another person's name, the words beside their picture: the handle and when
  * they joined (or, live, the room they are in).
  */
 export function FriendProfileHeader(props: {
   readonly profile: FriendProfile;
-  readonly joinedAt?: string | null | undefined;
+  /** Undefined until it is known, when its line stays empty; null has no line. */
+  readonly joinedAt: string | null | undefined;
   /** What they are doing now, under the name. */
   readonly status?: JSX.Element | undefined;
 }): JSX.Element {
@@ -54,12 +57,12 @@ export function FriendProfileHeader(props: {
         testId={Handles.friendUserUsername}
         name={handle()}
       />
-      <Show when={joined()}>
-        {(month) => (
-          <Narrative purpose="metadata">
-            <Trans>Joined {month()}</Trans>
-          </Narrative>
-        )}
+      <Show when={props.joinedAt !== null}>
+        <Narrative purpose="metadata">
+          <Show when={joined()} fallback={HELD_LINE}>
+            {(month) => <Trans>Joined {month()}</Trans>}
+          </Show>
+        </Narrative>
       </Show>
       {props.status}
     </>

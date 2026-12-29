@@ -1,33 +1,20 @@
+import { present } from '@platform/assert-shared/present';
 import sql, { join } from '@platform/sql-shared/sql';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
-import { defineQuery } from '@platform/sync-engine-shared/define-query';
-import type { TopicMapEntry } from '@platform/sync-engine-shared/topic-map';
-import type {
-  GameSession,
-  GameSessions,
+import {
+  type MutationCtx,
+  type MutationEnv,
+  MutationError,
+} from '@platform/sync-engine-shared/mutations-types';
+import {
+  type GameSessions,
+  GameSessionsAttr,
+  gameSessionSeatedPeople,
+  gameSessionUnderWay,
 } from '@product/game-session-shared/game-session-state';
-import { gameSessionUnderWay } from '@product/game-session-shared/game-session-state';
+import { spaceRoomTopic } from '@product/spaces-shared/space-room-topic';
 import * as z from 'zod';
-
-export { GAME_SESSION_SEATS_TABLES } from './tables';
-
-export const GAME_SESSION_SEATS_TOPIC_MAP = {
-  chess_game_session_seats: {
-    topics(row, ctx) {
-      return [`user:${String(row['owner_id'] ?? ctx.actorId)}`];
-    },
-  } satisfies TopicMapEntry,
-} as const;
-
-export function gameSessionSeatedPeople(game: GameSession): string[] {
-  const people = game.sides.flatMap((side) => {
-    const seat = game[side];
-    return seat.kind === 'person' && seat.person !== undefined
-      ? [seat.person]
-      : [];
-  });
-  return [...new Set(people)].sort();
-}
+import { keepFinishedSessions } from './finished-sessions';
 
 export const noteGameSessionSeatsArgs = z.object({
   spaceId: z.string().min(1),
@@ -70,46 +57,57 @@ export function gameSessionSeatsNoteHolds(
   );
 }
 
+async function readSpaceSessions(
+  env: MutationEnv,
+  spaceId: string
+): Promise<GameSessions | null> {
+  if (env.serverNow === undefined) return null;
+  const rooms = present(env.rooms, 'the server reads the space being noted');
+  return GameSessionsAttr.from(await rooms.read(spaceRoomTopic(spaceId)));
+}
+
+async function noteSeats(
+  ctx: MutationCtx,
+  args: NoteGameSessionSeats
+): Promise<void> {
+  const iso = ctx.env.now().toISOString();
+  if (!args.underWay) {
+    await ctx.tx.run(
+      sql`UPDATE chess_game_session_seats SET under_way=${false},updated_at=${iso} WHERE space_id=${args.spaceId} AND game_session_id=${args.gameSessionId} AND under_way=${true}`
+    );
+    return;
+  }
+  const clearOthers = ctx.tx.run(
+    sql`UPDATE chess_game_session_seats SET under_way=${false},updated_at=${iso} WHERE space_id=${args.spaceId} AND game_session_id<>${args.gameSessionId} AND under_way=${true}`
+  );
+  const people = [...new Set(args.people)].sort();
+  if (people.length === 0) {
+    await clearOthers;
+    return;
+  }
+  const upsertSeats = ctx.tx.run(
+    sql`INSERT INTO chess_game_session_seats(id,owner_id,space_id,game_session_id,under_way,created_at,updated_at,deleted_at)VALUES ${join(
+      people.map(
+        (person) =>
+          sql`(${`${person}:${args.spaceId}`},${person},${args.spaceId},${args.gameSessionId},${true},${iso},${iso},${null})`
+      )
+    )} ON CONFLICT(id)DO UPDATE SET game_session_id=excluded.game_session_id,under_way=excluded.under_way,updated_at=excluded.updated_at,deleted_at=excluded.deleted_at`
+  );
+  await Promise.all([clearOthers, upsertSeats]);
+}
+
 export const noteGameSessionSeatsMutation = defineMutation({
   name: 'noteGameSessionSeats',
   startedByApp: true,
   args: noteGameSessionSeatsArgs,
   async run(ctx, args) {
-    const iso = ctx.env.now().toISOString();
-    if (!args.underWay) {
-      await ctx.tx.run(
-        sql`UPDATE chess_game_session_seats SET under_way=${false},updated_at=${iso} WHERE space_id=${args.spaceId} AND game_session_id=${args.gameSessionId} AND under_way=${true}`
+    const games = await readSpaceSessions(ctx.env, args.spaceId);
+    if (games !== null && !gameSessionSeatsNoteHolds(args, games))
+      throw new MutationError(
+        'GAME_SESSION_SEATS_STALE',
+        'The space has moved on from that game session.'
       );
-      return;
-    }
-    const clearOthers = ctx.tx.run(
-      sql`UPDATE chess_game_session_seats SET under_way=${false},updated_at=${iso} WHERE space_id=${args.spaceId} AND game_session_id<>${args.gameSessionId} AND under_way=${true}`
-    );
-    const people = [...new Set(args.people)].sort();
-    if (people.length === 0) {
-      await clearOthers;
-      return;
-    }
-    const upsertSeats = ctx.tx.run(
-      sql`INSERT INTO chess_game_session_seats(id,owner_id,space_id,game_session_id,under_way,created_at,updated_at,deleted_at)VALUES ${join(
-        people.map(
-          (person) =>
-            sql`(${`${person}:${args.spaceId}`},${person},${args.spaceId},${args.gameSessionId},${true},${iso},${iso},${null})`
-        )
-      )} ON CONFLICT(id)DO UPDATE SET game_session_id=excluded.game_session_id,under_way=excluded.under_way,updated_at=excluded.updated_at,deleted_at=excluded.deleted_at`
-    );
-    await Promise.all([clearOthers, upsertSeats]);
-  },
-});
-
-export const gameSessionSeatsQuery = defineQuery({
-  name: 'gameSessionSeats',
-  changesWith: 'owner',
-  async run(ctx) {
-    return {
-      chess_game_session_seats: await ctx.db.query(
-        sql`SELECT * FROM chess_game_session_seats WHERE owner_id = ${ctx.env.actorId} ORDER BY id`
-      ),
-    };
+    await noteSeats(ctx, args);
+    if (games !== null) await keepFinishedSessions(ctx, args.spaceId, games);
   },
 });

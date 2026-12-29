@@ -5,6 +5,7 @@ import { untrack } from 'solid-js';
 export type ProfileScreenSlots = {
   readonly matchActivity?: (userId?: string) => JSX.Element;
   readonly leaderboard?: (userId?: string) => JSX.Element;
+  readonly headToHead?: (userId: string, name: () => string) => JSX.Element;
   readonly stats?: () => JSX.Element;
   readonly openFriends?: () => void;
   readonly count?: () => JSX.Element;

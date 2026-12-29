@@ -265,6 +265,13 @@ export function gameSessionPersonSide(
   );
 }
 
+export function gameSessionSeatedPeople(game: GameSession): string[] {
+  const people = game.sides.flatMap((side) =>
+    game[side].kind === 'person' ? [game[side].person] : []
+  );
+  return [...new Set(people)].sort();
+}
+
 export function gameSessionSharesBoard(game: GameSession): boolean {
   return (
     game.execution === undefined &&

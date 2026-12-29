@@ -250,6 +250,7 @@ export function useBarFacts(props: { readonly session: Props }) {
     const now = sessionFacts(props.session);
     return {
       ...now,
+      record: spent() ? 'none' : now.record,
       history: props.session.phase !== 'active' && history(),
       accompanied: now.accompanied || hintSpent(),
       play: spent()

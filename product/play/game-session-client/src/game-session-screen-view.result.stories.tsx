@@ -120,6 +120,18 @@ export const RematchFromDialog: Story = {
   },
 };
 
+/** Two people who have played before: under the headline, how all their games stand. */
+export const Rivals: Story = {
+  args: {
+    result: {
+      headline: 'You won',
+      note: 'You lead jordan_plays 5–3 overall.',
+      scoreLabel: null,
+      standings: STANDINGS,
+    },
+  },
+};
+
 /** The viewer lost at a scored table: their place, everyone's points, and the same rematch button as the winner. */
 export const YouPlacedSecond: Story = {
   args: {

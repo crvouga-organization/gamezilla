@@ -15,6 +15,25 @@ const gameSessionSeats = defineTable({
 
 export const GAME_SESSION_SEATS_TABLES = [gameSessionSeats] as const;
 
+export const finishedSessions = defineTable({
+  domain: 'game',
+  name: 'game_finished_sessions',
+  columns: {
+    space_id: 'text',
+    game_id: 'text',
+    white_id: 'text',
+    black_id: 'text',
+    red_id: 'text',
+    blue_id: 'text',
+    outcome: 'text',
+    winners: 'text',
+    started_at: 'timestamp',
+    ended_at: 'timestamp',
+    record: 'text',
+  },
+  indexes: ['space_id'],
+});
+
 export const lessonCompletions = defineTable({
   domain: 'game',
   name: 'game_lesson_completions',
