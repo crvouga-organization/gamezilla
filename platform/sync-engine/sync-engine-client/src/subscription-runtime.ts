@@ -34,7 +34,6 @@ import {
   type QuerySubscriptionSpec,
   resetSweepEntry,
   resolveFlushWaiters,
-  resolveWaiters,
   type SubscriptionRuntimeOptions,
   scopeOfSpec,
   sumTableVersions,
@@ -433,11 +432,9 @@ export class SubscriptionRuntime {
     if (!this.lifecycle.isOnline()) return;
     const pending = this.pending;
     if (pending === null) return this.settleIdleFlush();
-    this.pending = null;
-    const active = this.sweepTargets(pending);
-    if (active.length === 0) return this.settleIdleFlush();
-    const { now, later } = unansweredFirst(pending, active);
-    if (later.length > 0) this.pending = mergePending(null, later);
+    const { now, later } = unansweredFirst(pending, this.sweepTargets(pending));
+    this.pending = later;
+    if (now.length === 0) return this.settleIdleFlush();
     await this.runSweep(pending, now);
   }
 
@@ -507,7 +504,7 @@ export class SubscriptionRuntime {
     this.inFlight = false;
     this.inFlightScopes = [];
     this.sweepsDone += 1;
-    resolveWaiters(this.inFlightDrain);
+    for (const drained of this.inFlightDrain.splice(0)) drained();
     resolveFlushWaiters(this.flushWaiters, this.sweepsDone);
     if (this.pending !== null) this.scheduleFlush();
   }

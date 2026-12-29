@@ -321,7 +321,8 @@ test('what a screen has just asked for is answered before known rows are checked
     coalesceMs: 0,
     reconcileIntervalMs: 0,
   });
-  for (const name of ['friends', 'games']) runtime.subscribe({ name, params: {} });
+  for (const name of ['friends', 'games'])
+    runtime.subscribe({ name, params: {} });
   const known = runtime.listActive().map((entry) => entry.scope);
   const settle = async () => {
     for (let turn = 0; turn < 200; turn += 1) await Promise.resolve();

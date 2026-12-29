@@ -43,23 +43,24 @@ export async function readPending(
   limit: number
 ): Promise<readonly StoredMutation[]> {
   const rows = await db.query(sql<StoredMutation>`
-    SELECT id, name, args, client_id, seq, created_at, origin_traceparent,
-      origin_session_id, origin_build_sha,
-      (
-        SELECT first.id FROM sync_engine_mutations AS first
-        WHERE first.client_id = ${clientId}
-        ORDER BY first.seq ASC, first.id ASC
-        LIMIT 1
-      ) AS queue_id
-    FROM sync_engine_mutations
-    WHERE client_id = ${clientId}
-      AND deleted_at IS NULL
+    WITH head AS (
+      SELECT id FROM sync_engine_mutations
+      WHERE client_id = ${clientId}
+      ORDER BY seq ASC, id ASC
+      LIMIT 1
+    )
+    SELECT waiting.id, waiting.name, waiting.args, waiting.client_id,
+      waiting.seq, waiting.created_at, waiting.origin_traceparent,
+      waiting.origin_session_id, waiting.origin_build_sha, head.id AS queue_id
+    FROM head
+    JOIN sync_engine_mutations AS waiting ON waiting.client_id = ${clientId}
+    WHERE waiting.deleted_at IS NULL
       AND NOT EXISTS (
         SELECT 1 FROM sync_engine_staged_mutation_blobs l
         JOIN sync_engine_staged_blobs b ON b.blob_id = l.blob_id
-        WHERE l.mutation_id = sync_engine_mutations.id AND b.state <> ${'ready'}
+        WHERE l.mutation_id = waiting.id AND b.state <> ${'ready'}
       )
-    ORDER BY seq ASC, id ASC
+    ORDER BY waiting.seq ASC, waiting.id ASC
     LIMIT ${limit}
   `);
   for (const row of rows) {

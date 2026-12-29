@@ -88,12 +88,6 @@ export function mergePending(
   return set;
 }
 
-export function resolveWaiters(waiters: Array<() => void>): void {
-  if (waiters.length === 0) return;
-  const pending = waiters.splice(0);
-  for (const resolve of pending) resolve();
-}
-
 export function resolveFlushWaiters(
   waiters: FlushWaiter[],
   sweepsDone: number
@@ -177,16 +171,12 @@ export function createSweepEntry(
 export function unansweredFirst<E extends PendingEntry>(
   pending: PendingSweep,
   active: readonly E[]
-): { readonly now: readonly E[]; readonly later: readonly string[] } {
-  const unanswered = active.filter((entry) => !entry.firstDone);
-  if (pending === 'all' || unanswered.length === 0)
-    return { now: active, later: [] };
-  return {
-    now: unanswered,
-    later: active
-      .filter((entry) => entry.firstDone)
-      .map((entry) => entry.scope),
-  };
+): { readonly now: readonly E[]; readonly later: PendingSweep | null } {
+  const now = active.filter((entry) => !entry.firstDone);
+  if (pending === 'all' || now.length === 0 || now.length === active.length)
+    return { now: active, later: null };
+  const known = active.filter((entry) => entry.firstDone);
+  return { now, later: new Set(known.map((entry) => entry.scope)) };
 }
 
 export function resetSweepEntry(entry: PendingEntry): void {
