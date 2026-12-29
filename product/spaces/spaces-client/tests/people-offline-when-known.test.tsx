@@ -99,6 +99,11 @@ function roomOver({ live, roster }: Connection): Promise<Room> {
 }
 
 function localData({ online }: Connection): SyncEngine {
+  const status = () => ({
+    ...INITIAL_SYNC_STATUS,
+    hasEverSynced: true,
+    online: online.read(),
+  });
   return syncEngineDouble({
     watch: watchRows((query) => ({
       rows: () =>
@@ -109,12 +114,8 @@ function localData({ online }: Connection): SyncEngine {
     mutationFeedback: () => answeredEmpty(),
     subscribeQuery: settledQuerySubscription,
     status: {
-      getSnapshot: () => ({
-        ...INITIAL_SYNC_STATUS,
-        hasEverSynced: true,
-        online: online.read(),
-      }),
-      subscribe: online.watch,
+      getSnapshot: status,
+      subscribe: (listener) => online.watch(() => listener(status())),
     },
   });
 }
