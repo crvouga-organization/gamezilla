@@ -6,6 +6,10 @@ import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { drainAndNotifyOutbox } from '@product/app-root-server/outbox-drain';
 import { MultiplayerGameChanged } from '@product/game-matchmaking-shared/match-room';
 import { MultiplayerNoticesDue } from '@product/game-matchmaking-shared/multiplayer-notices';
+import {
+  OpponentRequested,
+  OpponentRetryDue,
+} from '@product/game-matchmaking-shared/opponent-requested';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import type { PlayerIdentity } from '@product/test-world-harness/identity';
 import {
@@ -22,6 +26,22 @@ export async function multiplayerFixture(
   const owner = await playerIdentityOf(s, actor);
   if (owner === null) throw new Error(`Missing ${actor}'s identity`);
   await multiplayerTransaction(s, owner, run);
+}
+
+const A_DAY_MS = 86_400_000;
+
+export async function leaveMatchingToTheScenario(
+  tx: SqlTx,
+  nowMs: number
+): Promise<void> {
+  const later = new Date(nowMs + A_DAY_MS).toISOString();
+  const asked = sql`SELECT id FROM outbox_events
+    WHERE type IN (${OpponentRequested.type}, ${OpponentRetryDue.type})
+      AND deleted_at IS NULL`;
+  await tx.run(sql`UPDATE outbox_deliveries SET available_at = ${later}
+    WHERE processed_at IS NULL AND event_id IN (${asked})`);
+  await tx.run(sql`UPDATE outbox_events SET available_at = ${later}
+    WHERE id IN (${asked})`);
 }
 
 function gamePlayers(

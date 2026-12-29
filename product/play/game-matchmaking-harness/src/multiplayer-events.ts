@@ -1,11 +1,6 @@
 import type { MatchFormation } from '@platform/matchmaking-sql-shared/match-pass';
-import sql from '@platform/sql-shared/sql';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { acceptGameMatch } from '@product/game-matchmaking-shared/match-handoff';
-import {
-  OpponentRequested,
-  OpponentRetryDue,
-} from '@product/game-matchmaking-shared/opponent-requested';
 import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
 import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
@@ -13,6 +8,7 @@ import { multiplayerClient } from './multiplayer-client';
 import type { MultiplayerCommand } from './multiplayer-commands';
 import { sendMultiplayerCommand } from './multiplayer-commands';
 import {
+  leaveMatchingToTheScenario,
   multiplayerFixture,
   multiplayerTransaction,
 } from './multiplayer-fixtures-core';
@@ -63,16 +59,7 @@ export const controlledMultiplayerCommand = scenarioAction({
       } catch (error) {
         if (!(error instanceof MutationError)) throw error;
       }
-      const later = new Date(s.harness.clock.now() + 86_400_000).toISOString();
-      await tx.run(sql`UPDATE outbox_events SET available_at = ${later}
-          WHERE type IN (${OpponentRequested.type}, ${OpponentRetryDue.type})
-            AND deleted_at IS NULL`);
-      await tx.run(sql`UPDATE outbox_deliveries SET available_at = ${later}
-          WHERE processed_at IS NULL AND event_id IN (
-            SELECT id FROM outbox_events
-             WHERE type IN (${OpponentRequested.type}, ${OpponentRetryDue.type})
-               AND deleted_at IS NULL
-          )`);
+      await leaveMatchingToTheScenario(tx, s.harness.clock.now());
       return [serverEnv.actorId];
     });
   },

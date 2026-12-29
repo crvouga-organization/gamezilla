@@ -1,0 +1,4 @@
+{
+  "summary": "A scenario gave two people a search and then matched them itself. Every 15 seconds the server works off waiting searches, and when that round came in between, the server had already matched them, so the scenario waited 36 seconds for a match that existed and failed.",
+  "regressionTest": "product/game-catalog/game-plugins-harness/tests/given-searches-server-sweep.test.ts"
+}

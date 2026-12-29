@@ -13,7 +13,10 @@ import type { MultiplayerRatingPool } from '@product/game-matchmaking-shared/tim
 import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { playerIdOf } from '@product/test-world-harness/identity';
-import { multiplayerFixture } from './multiplayer-fixtures-core';
+import {
+  leaveMatchingToTheScenario,
+  multiplayerFixture,
+} from './multiplayer-fixtures-core';
 import { chooseKnownSetups } from './multiplayer-setups';
 import { multiplayerSpaceId } from './multiplayer-spaces';
 import { holdOpponentPool } from './opponent-pool-hold';
@@ -34,6 +37,7 @@ async function holdSearch(
       { tx, env },
       { ...search, spaceId: spaceId ?? 'no-space' }
     );
+    await leaveMatchingToTheScenario(tx, s.harness.clock.now());
     return [env.actorId];
   });
 }
