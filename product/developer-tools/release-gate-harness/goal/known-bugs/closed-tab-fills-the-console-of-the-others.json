@@ -1,4 +1,4 @@
 {
-  "summary": "When the tab that owns the database closes, the live views of the other tabs read again a quarter of a second later. Each of them still reported the interrupted read as a failure: 4,886 warnings in one nightly page audit.",
-  "regressionTest": "platform/sync-engine/sync-engine-client/tests/sql-watch-distinct.test.ts"
+  "summary": "When the tab that owns the database closed, every read that was waiting for it failed in the other tabs. Live views read again a quarter of a second later and reported a failure each time, 4,886 of them in one nightly page audit, and a tab that was just reading its profile gave up on it. A read is now asked again of the tab that takes over.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/reads-outlive-their-owner.test.ts"
 }

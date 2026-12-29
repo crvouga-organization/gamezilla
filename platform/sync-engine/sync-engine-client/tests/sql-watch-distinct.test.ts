@@ -208,7 +208,6 @@ test('retries back off to a ceiling while the database keeps failing', async () 
   }
 });
 
-// regression: closed-tab-fills-the-console-of-the-others
 test('SQLite handoff retries canceled reads and still reports query failures', async () => {
   const { clock, timers } = createHarnessClock();
   const warn = console.warn;
@@ -219,7 +218,6 @@ test('SQLite handoff retries canceled reads and still reports query failures', a
   const failures = [
     'SQLite page released',
     'SQLite worker terminated',
-    'Database owner disconnected',
     'query failed',
   ];
   const watch = createSqlWatch({
@@ -236,7 +234,7 @@ test('SQLite handoff retries canceled reads and still reports query failures', a
   });
   try {
     await settle();
-    for (const multiplier of [1, 2, 4, 8]) {
+    for (const multiplier of [1, 2, 4]) {
       clock.advance(WATCH_RETRY_FIRST_MS * multiplier);
       await settle();
     }

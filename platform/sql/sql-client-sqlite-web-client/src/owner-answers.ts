@@ -1,4 +1,18 @@
 import type { RunResult } from '@platform/sql-client-shared/interface';
+import { isLeaderLostError } from '@platform/sql-client-sqlite-web-shared/rpc';
+
+export const READ_ATTEMPTS = 8;
+
+export async function readFromAnyOwner<T>(read: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; attempt < READ_ATTEMPTS; attempt += 1) {
+    try {
+      return await read();
+    } catch (error: unknown) {
+      if (!isLeaderLostError(error)) throw error;
+    }
+  }
+  return read();
+}
 
 function isObjectValue(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;

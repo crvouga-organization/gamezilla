@@ -223,7 +223,7 @@ async function refreshWatch<T extends Record<string, unknown>>(
     if (
       errorChainMessageMatches(
         error,
-        /^(SQLite (page released|worker terminated)|Database owner disconnected)$/
+        /^SQLite (page released|worker terminated)$/
       )
     )
       return;

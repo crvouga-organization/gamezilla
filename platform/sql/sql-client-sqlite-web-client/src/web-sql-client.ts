@@ -39,7 +39,12 @@ import {
   yieldWhileHidden,
 } from './connection-gate';
 import { createLeaderTransport } from './db-host-leader';
-import { parseRows, parseRunResult, recordOf } from './owner-answers';
+import {
+  parseRows,
+  parseRunResult,
+  readFromAnyOwner,
+  recordOf,
+} from './owner-answers';
 import {
   canUseSharedWorker,
   DEFAULT_DB_HOST_SHARED_WORKER_URL,
@@ -325,7 +330,9 @@ function attachWebProjections(
     read: (query) =>
       query.projection.kind === 'forget'
         ? transport.request('query', query)
-        : gate.use(() => transport.request('query', query)),
+        : gate.use(() =>
+            readFromAnyOwner(() => transport.request('query', query))
+          ),
   });
   transactionProgramPreparers.set(client, async (program) => {
     await gate.use(() => transport.request('prepareProgram', { program }));
@@ -384,10 +391,12 @@ function createSqlClientOps(args: {
   return {
     connect: () => gate.use(() => Promise.resolve()),
     query: <T extends Record<string, unknown>>(query: Sql<T>) =>
-      gate.use(async () =>
-        parseRows<T>(
-          await transport.request('query', serializeSql(query)),
-          'query'
+      gate.use(() =>
+        readFromAnyOwner(async () =>
+          parseRows<T>(
+            await transport.request('query', serializeSql(query)),
+            'query'
+          )
         )
       ),
     run: (query: Sql<unknown>) =>
