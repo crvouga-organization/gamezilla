@@ -14,7 +14,6 @@ const SIZES = [
   { width: 1440, height: 900 },
 ] as const;
 
-/** How far each badge of a centred row stands from the middle of that row. */
 function offTheMiddle(badges: readonly Element[]): number[] {
   return badges.flatMap((badge) => {
     const row = badge.parentElement;
