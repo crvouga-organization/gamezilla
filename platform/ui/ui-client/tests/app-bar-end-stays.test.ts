@@ -12,7 +12,7 @@ const sheet = join(
 // regression: app-bar-end-moves-with-breadcrumbs
 test('the end of the app bar is as wide as what stands in it', async () => {
   const css = await Bun.file(sheet).text();
-  const rule = css.match(/\n\.appBarEnd \{([^}]*)\}/)?.[1];
+  const rule = /\n\.appBarEnd \{([^}]*)\}/.exec(css)?.[1];
   expect(rule).toContain('grid-column: 3;');
   expect(rule).toContain('justify-self: end;');
 });
