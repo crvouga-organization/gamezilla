@@ -21,7 +21,6 @@ import {
 import {
   begunGamesSql,
   decideMatchedGameAllowance,
-  rewardRows,
 } from '@product/permissions-shared/matched-game-allowance';
 import {
   type RuleRow,
@@ -146,15 +145,10 @@ async function matches({
     return explain(key, decideQuota(policy, subject, key, { used: 0, nowMs }));
   const start = sqlWindowStartIso(window.startMs);
   const games = await db.query(begunGamesSql(actorId, start));
-  const credits = await db.query(rewardRows(actorId, start));
   return explain(
     key,
     decideMatchedGameAllowance(policy, subject, {
       startedAt: games.map((row) => row['created_at']),
-      rewards: credits.map((row) => ({
-        amount: row['amount'],
-        consumed_at: row['consumed_at'],
-      })),
       nowMs,
     })
   );

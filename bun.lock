@@ -8687,7 +8687,6 @@
         "@product/app-config-server": "workspace:*",
         "@product/app-config-shared": "workspace:*",
         "@product/permissions-shared": "workspace:*",
-        "zod": "catalog:",
       },
       "devDependencies": {
         "@types/bun": "catalog:",

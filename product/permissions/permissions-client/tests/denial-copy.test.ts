@@ -95,6 +95,8 @@ describe('usage guidance', () => {
   });
 
   test('cached quota and hosting prompts cannot send players to sign-up or billing', () => {
+    renderWithI18n(() => null);
+    expect(unlockCtaLabel('billing')).toBeUndefined();
     const legacy = createUnlockResolver(() => ({
       ...policy,
       unlockRefs: {
@@ -133,7 +135,6 @@ describe('what a refused action says', () => {
   test('a permission somebody can lack never falls back to a bare “Not available”', () => {
     const silent = Object.values(PERMISSION).filter(
       (permission) =>
-        permission !== PERMISSION.matchedGameReward &&
         !HELD_BY_EVERYONE_WHO_CAN_ASK.has(permission) &&
         refs[permission]?.not_granted?.bodyKey === undefined
     );

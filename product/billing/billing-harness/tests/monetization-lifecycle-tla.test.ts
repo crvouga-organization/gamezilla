@@ -28,6 +28,13 @@ const MONETIZATION_CHECKS: readonly MonetizationCheck[] = [
     minDistinctStates: 1000,
   },
   {
+    id: 'monetization-capped',
+    config: 'monetization-capped.cfg',
+    kind: 'safety',
+    expect: 'pass',
+    minDistinctStates: 1000,
+  },
+  {
     id: 'monetization-liveness',
     config: 'monetization-liveness.cfg',
     kind: 'liveness',
@@ -48,8 +55,8 @@ const MONETIZATION_CHECKS: readonly MonetizationCheck[] = [
     violatedInvariant: 'PriceVersionImmutability',
   },
   {
-    id: 'mutant-ad-for-paid',
-    config: 'monetization-mutant-ad-for-paid.cfg',
+    id: 'mutant-ad-on-entry',
+    config: 'monetization-mutant-ad-on-entry.cfg',
     kind: 'mutant',
     expect: 'violation',
     violatedInvariant: 'AdFreeGuarantee',
@@ -109,8 +116,8 @@ test('monetization lifecycle TLC suite passes safety and liveness and catches al
   }
 }, 60_000);
 
-test('all six monetization TLC configurations and invariants exist in the module', () => {
-  expect(MONETIZATION_CHECKS).toHaveLength(6);
+test('all seven monetization TLC configurations and invariants exist in the module', () => {
+  expect(MONETIZATION_CHECKS).toHaveLength(7);
   for (const check of MONETIZATION_CHECKS) {
     const configPath = join(RECONCILIATION_TLA_DIR, check.config);
     expect(existsSync(configPath), check.config).toBe(true);

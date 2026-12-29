@@ -183,18 +183,17 @@ describe('buildPermissionPolicy usage limit overrides', () => {
   });
 });
 
-describe('permissionPolicyForAdmins usage limit overrides', () => {
-  test('forwards optional usage limit overrides', () => {
-    const policy = permissionPolicyForAdmins(['admin-1'], {
-      puzzleHints: { guest: 1, free: 4, paid: null },
-    });
-    expect(
-      decideQuota(policy, GUEST, ACTION.puzzleHintUse, { used: 1, nowMs: NOON })
-    ).toMatchObject({ allowed: false, limit: 1, remaining: 0 });
-    expect(policy.roles[ROLE.admin]?.when).toEqual({
-      auth: 'verified',
-      accountId: ['admin-1'],
-    });
+test('the deployment admin list leaves guest play unlimited', () => {
+  const policy = permissionPolicyForAdmins(['admin-1']);
+  expect(
+    decideQuota(policy, GUEST, ACTION.puzzleHintUse, {
+      used: 1000,
+      nowMs: NOON,
+    })
+  ).toMatchObject({ allowed: true });
+  expect(policy.roles[ROLE.admin]?.when).toEqual({
+    auth: 'verified',
+    accountId: ['admin-1'],
   });
 });
 

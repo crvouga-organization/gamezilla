@@ -1,13 +1,10 @@
 import { createTimedValue } from '@platform/clock-client/solid';
 import type { Decision } from '@platform/policy-shared/decision';
 import { decide, decideLimit } from '@platform/policy-shared/decision';
-import { createQuery } from '@platform/sync-engine-client/create-query';
-import { useMyId } from '@product/auth-client/use-current-user';
 import {
   decideMatchedGameAllowance,
   type MatchedGamesLeft,
   matchedGamesLeftShown,
-  rewardRows,
 } from '@product/permissions-shared/matched-game-allowance';
 import type {
   AppGrantKey,
@@ -64,19 +61,16 @@ export function useMatchedGameAllowance(
   readonly isLoading: Accessor<boolean>;
   readonly left: Accessor<MatchedGamesLeft | null>;
 } {
-  const { policy, subject } = usePermissionInputs();
-  const me = useMyId();
-  const rewards = createQuery(() => rewardRows(me()));
+  const { policy, subject, isLoading } = usePermissionInputs();
   const at = createTimedValue(
     (nowMs) => ({
       startedAt: begunAt(),
-      rewards: rewards.rows(),
       nowMs,
     }),
     (_, nowMs) => (Math.floor(nowMs / DAY_MS) + 1) * DAY_MS
   );
   return {
-    isLoading: rewards.isLoading,
+    isLoading,
     decision: () => decideMatchedGameAllowance(policy(), subject(), at()),
     left: () => matchedGamesLeftShown(policy(), subject(), at()),
   };

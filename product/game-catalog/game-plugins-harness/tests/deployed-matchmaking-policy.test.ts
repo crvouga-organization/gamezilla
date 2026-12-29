@@ -11,6 +11,7 @@ import {
 import { publishDeploymentPolicy } from '@product/permissions-server/publish-deployment-policy';
 import { decideMatchedGameAllowance } from '@product/permissions-shared/matched-game-allowance';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
 import { readPermissionPolicy } from '@product/permissions-shared/read-access';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
@@ -53,7 +54,7 @@ const upgrade = scenarioAction({
       db,
       harness.clock,
       present(harness.server.events, 'harness.server.events'),
-      ['staff']
+      permissionPolicyForAdmins(['staff'])
     );
     const current = await readPermissionPolicy(db);
     for (const accountId of ['player', 'staff']) {

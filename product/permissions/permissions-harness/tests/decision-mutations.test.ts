@@ -92,9 +92,6 @@ const UNGOVERNED = {
 };
 
 const ROUTES = {
-  'earn a matched game reward': routeGuardOperation(
-    PERMISSION.matchedGameReward
-  ),
   'get notifications': routeGuardOperation(PERMISSION.notificationsReceive),
   'wait for a match': routeGuardOperation(PERMISSION.matchmakingUse),
   'see their matchmaking wait': queryGuardOperation(PERMISSION.matchmakingView),
@@ -150,7 +147,11 @@ describe('the shipped permission system agrees with every table', () => {
       dailyPuzzleLimitClientLayer({ tables: TABLES })
     );
     expect([access.mismatched, daily.mismatched]).toEqual([0, 0]);
-    expect([access.checked, daily.checked]).toEqual([114, 54]);
+    const capabilities = 18;
+    const accountStates = 3;
+    const billingStates = 2;
+    expect(access.checked).toBe(capabilities * accountStates * billingStates);
+    expect(daily.checked).toBe(54);
   });
 });
 

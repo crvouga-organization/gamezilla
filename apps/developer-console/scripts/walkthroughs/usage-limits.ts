@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { openSignInOptions } from '@product/app-shell-harness/anonymous-gestures';
 import {
   expectPuzzlePlayable,
   startChessPuzzle,
@@ -7,7 +8,9 @@ import { journey, spaceRoutes } from '@product/experience-harness/catalog';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import { openGlobalMenu } from '@product/test-world-harness/driver-gestures';
 import type { Director, Plan } from '@product/walkthrough-harness/director';
+import { grantAccess, selectAccount } from './actions/account-actions';
 import { ideaHint, pieceHint } from './actions/annotations';
+import { open } from './actions/people';
 import { hosting } from './actions/variants';
 
 export async function verifyFreePlay(
@@ -61,6 +64,37 @@ async function guestPlay(d: Director): Promise<void> {
   await verifyFreePlay(d, 'usage-overview');
 }
 
+async function publishPuzzleLimit(d: Director) {
+  await open(d);
+  const admin = d.actor('B');
+  await d.step(
+    ['configure', 'Membership rules', 'B'],
+    'Set a global limit of zero puzzle starts with the local team account',
+    'The administrator reviews and publishes the rule',
+    async () => {
+      await openSignInOptions(admin.ui);
+      await selectAccount(admin, H.authMethodGoogle, 'admin@gmail.com');
+      await grantAccess(admin);
+      await admin.see(H.accountSignOut);
+      await admin.goto('/admin');
+      const button = (name: string | RegExp) =>
+        admin.page.getByRole('button', { name }).click();
+      const field = (name: string) => admin.page.getByRole('textbox', { name });
+      await button(/Membership rules/);
+      await button('Inspect global rules');
+      await field('Rules (JSON)').fill(
+        JSON.stringify({ 'puzzle.play.start': { value: 0 } })
+      );
+      await button('Review changes');
+      await field('Reason for change').fill('Check guest puzzle guidance');
+      await button('Publish rules');
+      await expect(
+        admin.page.getByText('Membership rules saved')
+      ).toBeVisible();
+    }
+  );
+}
+
 export const usageLimitsPlans: Plan[] = [
   {
     spec: journey({
@@ -82,21 +116,22 @@ export const usageLimitsPlans: Plan[] = [
       id: 'configured-puzzle-limit',
       title: 'A configured puzzle limit explains how to check usage',
       description:
-        'Set a guest puzzle limit on the isolated test server and check the guidance on a refused start.',
-      features: ['account', 'games', 'puzzles', 'spaces', 'chess'],
-      roles: ['Guest'],
-      routes: [...spaceRoutes, '/more/usage'],
-      states: ['puzzle-limit', 'usage'],
+        'An administrator sets a puzzle limit and a guest checks Usage after a refused start.',
+      features: [
+        'account',
+        'games',
+        'puzzles',
+        'spaces',
+        'chess',
+        'observatory',
+      ],
+      roles: ['Guest', 'Administrator'],
+      routes: [...spaceRoutes, '/more/usage', '/admin'],
+      states: ['configure', 'puzzle-limit', 'usage'],
       sources: ['play/puzzle-limit-upgrade', 'play/puzzle-quota'],
     }),
-    env: {
-      USAGE_LIMITS_JSON: JSON.stringify({
-        puzzlesPlayed: { guest: 0, free: null, paid: null },
-        ratedPuzzles: { guest: 0, free: null, paid: null },
-      }),
-    },
     async perform(d) {
-      await hosting(d, 'A');
+      await hosting(d, 'A', publishPuzzleLimit);
       const a = d.actor('A');
       await d.step(
         ['puzzle-limit', 'Puzzles', 'A'],

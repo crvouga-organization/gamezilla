@@ -27,7 +27,6 @@ export const PERMISSION = defineCatalog({
   billingView: 'billing:view',
   billingSubscribe: 'billing:subscribe',
   billingManage: 'billing:manage',
-  matchedGameReward: 'matchmaking:reward',
   matchmakingUse: 'matchmaking:use',
   matchmakingView: 'matchmaking:view',
   matchmakingStop: 'matchmaking:stop',

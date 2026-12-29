@@ -24,7 +24,7 @@ import { PROFILE_SECTIONS, type ProfileSection } from './resource-roles';
 
 export { DEFAULT_USAGE_LIMITS, type UsageLimitsConfig };
 
-export const PERMISSION_POLICY_VERSION = '2026-12-29.1';
+export const PERMISSION_POLICY_VERSION = '2026-12-29.2';
 
 const ADMIN_PERMISSIONS = [
   PERMISSION.adminAccess,
@@ -34,8 +34,6 @@ const ADMIN_PERMISSIONS = [
 ] as const;
 
 const UNLIMITED: QuotaGrant = { limit: null, window: 'day' };
-
-export const MATCHED_GAMES_PER_REWARD = 3;
 
 export const MATCHED_GAMES_LEFT_SHOWN_AT = 3;
 
@@ -234,11 +232,6 @@ const SOCIAL_ROLES: Readonly<Record<string, Role>> = {
 const POLICY_RESTRICTIONS: NonNullable<
   PermissionPolicy<AppPolicyKey, AppLimit>['restrictions']
 > = {
-  rewardsDisabled: {
-    when: 'always',
-    deny: [PERMISSION.matchedGameReward],
-    reason: 'not_granted',
-  },
   accountOnly: {
     when: { auth: 'anonymous' },
     deny: ACCOUNT_ONLY,
@@ -418,11 +411,7 @@ export const DEFAULT_PERMISSION_POLICY: PermissionPolicy<
 > = buildPermissionPolicy();
 
 export function permissionPolicyForAdmins(
-  accountIds: readonly string[],
-  usageLimits?: Partial<UsageLimitsConfig>
+  accountIds: readonly string[]
 ): PermissionPolicy<AppPolicyKey, AppLimit> {
-  return buildPermissionPolicy({
-    adminAccountIds: accountIds,
-    ...(usageLimits === undefined ? {} : { usageLimits }),
-  });
+  return buildPermissionPolicy({ adminAccountIds: accountIds });
 }

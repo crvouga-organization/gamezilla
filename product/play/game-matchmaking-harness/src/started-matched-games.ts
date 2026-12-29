@@ -2,11 +2,6 @@ import { assert } from '@platform/assert-shared/singleton';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { bulk, type RawValue } from '@platform/sql-shared/sql';
 import { runSqlChunks } from '@platform/sql-shared/sql-batches';
-import { MATCH_REWARD } from '@product/permissions-shared/matched-game-allowance';
-import {
-  MATCHED_GAMES_PER_REWARD,
-  PERMISSION_POLICY_VERSION,
-} from '@product/permissions-shared/permission-policy';
 import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import { multiplayerFixture } from './multiplayer-fixtures-core';
 
@@ -159,16 +154,3 @@ export function startOfToday(s: {
 }): number {
   return Math.floor(s.harness.clock.now() / DAY_MS) * DAY_MS;
 }
-
-export const givenAdReward = scenarioAction({
-  name: 'givenAdReward',
-  act: (s, actor: string, atMs: number) =>
-    multiplayerFixture(s, actor, async (tx, env) => {
-      const iso = new Date(atMs).toISOString();
-      const id = env.createId();
-      await tx.run(sql`INSERT INTO permissions_quota_ledger
-        (id, owner_id, quota, amount, idempotency_key, consumed_at, policy_version, created_at, updated_at)
-        VALUES (${id}, ${env.actorId}, ${MATCH_REWARD}, ${MATCHED_GAMES_PER_REWARD}, ${id}, ${iso}, ${PERMISSION_POLICY_VERSION}, ${iso}, ${iso})`);
-      return [env.actorId];
-    }),
-});

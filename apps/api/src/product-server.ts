@@ -73,7 +73,6 @@ import {
   readDeploymentProtection,
   readOptionalApiUrlOverride,
   readOptionalDatabaseUrlOverride,
-  readUsageLimitsJson,
   resolveCheckoutProvider,
   workerEnvToSecretRecord,
 } from '@product/app-root-shared/env';
@@ -198,7 +197,6 @@ function buildServerEnv(args: {
     serverUrl,
     databaseUrlOverride,
   } = args;
-  const usageLimitsJson = readUsageLimitsJson(env);
   return {
     clock: wallClock,
     timers: wallTimers,
@@ -223,7 +221,6 @@ function buildServerEnv(args: {
     moderation: shippedModerationRules(),
     protection: readDeploymentProtection(env),
     adminAccountIds: readAdminAccountIds(env),
-    ...(usageLimitsJson === undefined ? {} : { usageLimitsJson }),
     featureFlags: readFeatureFlagOverrides(env),
     serverUrl,
     ...telemetryEndpointOptions(env, workerHttp, () => crypto.randomUUID()),

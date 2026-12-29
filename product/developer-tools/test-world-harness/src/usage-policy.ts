@@ -1,5 +1,8 @@
 import { publishDeploymentPolicy } from '@product/permissions-server/publish-deployment-policy';
-import type { UsageLimitsConfig } from '@product/permissions-shared/permission-policy';
+import {
+  buildPermissionPolicy,
+  type UsageLimitsConfig,
+} from '@product/permissions-shared/permission-policy';
 import { ensureActor, scenarioAction } from './actor-ui';
 
 export const configureUsageLimits = scenarioAction({
@@ -13,7 +16,7 @@ export const configureUsageLimits = scenarioAction({
       harness.serverSql.sqlClient,
       harness.clock,
       harness.server.events,
-      { adminAccountIds, usageLimits }
+      buildPermissionPolicy({ adminAccountIds, usageLimits })
     );
     await session.waitForIdle();
   },

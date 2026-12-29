@@ -68,10 +68,6 @@ function checkFreePlay(
   const hosting = decideLimit(policy, subject, LIMIT.hostedSpaces, 1);
   expect(hosting.allowed, plan).toBe(true);
   expect(hosting.limit, plan).toBeUndefined();
-  expect(
-    decide(policy, subject, PERMISSION.matchedGameReward).allowed,
-    plan
-  ).toBe(false);
   for (const action of [
     ACTION.puzzleRatedSolve,
     ACTION.puzzlePlayStart,

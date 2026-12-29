@@ -15,32 +15,12 @@ import type {
 } from '@platform/sync-engine-shared/mutations-types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { isGuestUser } from '@product/auth-shared/anon-user-service';
-import type { AppAuth } from '@product/auth-shared/auth-context';
-import { decideForActor } from './decide-for-actor';
-import { sqlWindowStartIso, unitsSince } from './ledger-time';
+import { unitsSince } from './ledger-time';
 import type { AppLimit, AppPolicyKey } from './permission-catalog';
-import { ACTION, LIMIT, PERMISSION } from './permission-catalog';
+import { ACTION, LIMIT } from './permission-catalog';
 import { MATCHED_GAMES_LEFT_SHOWN_AT } from './permission-policy';
 import type { AccessIdentity, AccessReader } from './read-access';
 import { readAccess } from './read-access';
-
-export const MATCH_REWARD = 'game.matched.reward';
-
-export async function eligibleRewardOwner(
-  db: AccessReader,
-  actor: AppAuth | null,
-  nowMs: number
-) {
-  if (!actor || actor.synthetic || actor.isAnon || !actor.accountId)
-    return null;
-  const decision = await decideForActor(db, {
-    identity: { ...actor, actorId: actor.myId },
-    key: PERMISSION.matchedGameReward,
-    nowMs,
-    clientAtMs: nowMs,
-  });
-  return decision.allowed ? actor.myId : null;
-}
 
 type BegunGame = {
   created_at: unknown;
@@ -64,20 +44,6 @@ export function begunGamesSql(ownerId: string, dayStartIso?: string) {
       AND outcome <> ${'aborted'} AND deleted_at IS NULL`;
 }
 
-export function rewardRows(ownerId: string, dayStartIso?: string) {
-  if (dayStartIso !== undefined) {
-    return sql<{ amount: number; consumed_at: string }>`
-      SELECT amount, consumed_at FROM permissions_quota_ledger
-      WHERE owner_id = ${ownerId} AND quota = ${MATCH_REWARD}
-        AND deleted_at IS NULL AND consumed_at >= ${dayStartIso}
-    `;
-  }
-  return sql<{ amount: number; consumed_at: string }>`
-    SELECT amount, consumed_at FROM permissions_quota_ledger
-    WHERE owner_id = ${ownerId} AND quota = ${MATCH_REWARD} AND deleted_at IS NULL
-  `;
-}
-
 export type StartsSince = (sinceMs: number) => Promise<readonly unknown[]>;
 
 function countedSince(
@@ -94,60 +60,7 @@ function countedSince(
 type AllowanceUsage = {
   readonly startedAt: readonly unknown[];
   readonly nowMs: number;
-  readonly rewards?: readonly {
-    readonly amount: unknown;
-    readonly consumed_at: unknown;
-  }[];
 };
-
-function isValidCount(value: number): boolean {
-  return Number.isSafeInteger(value) && value >= 0;
-}
-
-function decideWithEarnedBonus(
-  policy: PolicyVersion<AppPolicyKey, AppLimit>,
-  subject: Subject,
-  args: {
-    readonly used: number;
-    readonly earned: number;
-    readonly nowMs: number;
-    readonly amount: number;
-  }
-): Decision {
-  const quota = ACTION.matchedGameStart;
-  if (
-    !isValidCount(args.used) ||
-    !isValidCount(args.earned) ||
-    !isValidCount(args.amount)
-  ) {
-    return decideQuota(policy, subject, quota, {
-      used: Number.NaN,
-      nowMs: args.nowMs,
-      amount: args.amount,
-    });
-  }
-  const probe = decideQuota(policy, subject, quota, {
-    used: 0,
-    nowMs: args.nowMs,
-    amount: 0,
-  });
-  if (!probe.allowed || probe.limit === undefined) return probe;
-  const effectiveLimit = probe.limit + args.earned;
-  const allowed = args.used + args.amount <= effectiveLimit;
-  const remaining = Math.max(
-    0,
-    effectiveLimit - args.used - (allowed ? args.amount : 0)
-  );
-  if (allowed) {
-    return { ...probe, allowed: true, remaining, limit: effectiveLimit };
-  }
-  const denied = decideQuota(policy, subject, quota, {
-    used: probe.limit,
-    nowMs: args.nowMs,
-    amount: 1,
-  });
-  return { ...denied, remaining, limit: effectiveLimit };
-}
 
 export function decideMatchedGameAllowance(
   policy: PolicyVersion<AppPolicyKey, AppLimit>,
@@ -165,19 +78,7 @@ export function decideMatchedGameAllowance(
           args.startedAt.map((at) => ({ amount: 1, consumed_at: at })),
           window.startMs
         );
-  const earned =
-    window !== undefined && subject.facts?.['auth'] === 'verified'
-      ? unitsSince(args.rewards ?? [], window.startMs)
-      : 0;
   const amount = args.amount ?? 1;
-  if (earned !== 0) {
-    return decideWithEarnedBonus(policy, subject, {
-      used,
-      earned,
-      nowMs: args.nowMs,
-      amount,
-    });
-  }
   return decideQuota(policy, subject, quota, {
     used,
     nowMs: args.nowMs,
@@ -211,42 +112,6 @@ export function matchedGamesLeftShown(
   };
 }
 
-async function rewardsFor(
-  db: AccessReader,
-  args: {
-    readonly owner: string;
-    readonly policy: PolicyVersion<AppPolicyKey, AppLimit>;
-    readonly subject: Subject;
-    readonly starts: readonly unknown[];
-    readonly nowMs: number;
-  }
-) {
-  if (args.subject.facts?.['auth'] !== 'verified') return [];
-  const window = quotaWindowOf(
-    args.policy,
-    args.subject,
-    ACTION.matchedGameStart,
-    { nowMs: args.nowMs }
-  );
-  if (window === undefined) return [];
-  const todayStarts = unitsSince(
-    args.starts.map((at) => ({ amount: 1, consumed_at: at })),
-    window.startMs
-  );
-  const base = decideQuota(args.policy, args.subject, ACTION.matchedGameStart, {
-    used: todayStarts,
-    nowMs: args.nowMs,
-  });
-  if (base.reason !== 'quota_exhausted') return [];
-  const rows = await db.query(
-    rewardRows(args.owner, sqlWindowStartIso(window.startMs))
-  );
-  return rows.map((row) => ({
-    amount: row['amount'],
-    consumed_at: row['consumed_at'],
-  }));
-}
-
 async function allowanceOf(
   tx: AccessReader,
   identity: AccessIdentity,
@@ -265,13 +130,6 @@ async function allowanceOf(
   return decideMatchedGameAllowance(policy, subject, {
     startedAt,
     nowMs: at.nowMs,
-    rewards: await rewardsFor(tx, {
-      owner: identity.actorId,
-      policy,
-      subject,
-      starts: startedAt,
-      nowMs: at.nowMs,
-    }),
   });
 }
 
@@ -340,13 +198,6 @@ export async function requireMatchedGameLimitsInMutation(
   const decision = limit.allowed
     ? decideMatchedGameAllowance(policy, subject, {
         startedAt: held.startedAt,
-        rewards: await rewardsFor(ctx.tx, {
-          owner: ctx.env.actorId,
-          policy,
-          subject,
-          starts: held.startedAt,
-          nowMs,
-        }),
         nowMs,
       })
     : limit;

@@ -114,7 +114,7 @@ describe('closed world: capability keys', () => {
 });
 
 describe('closed world: membership benefits', () => {
-  test('appearance choices and matched game rewards have distinct grants', () => {
+  test('appearance choices have distinct grants', () => {
     expect(grantKeyOf('show their membership badge')).toBe(
       PERMISSION.profileShowMembershipBadge
     );
@@ -123,9 +123,6 @@ describe('closed world: membership benefits', () => {
     );
     expect(grantKeyOf('apply an exclusive space theme')).toBe(
       PERMISSION.spacesApplyTheme
-    );
-    expect(grantKeyOf('earn a matched game reward')).toBe(
-      PERMISSION.matchedGameReward
     );
   });
 });
@@ -173,7 +170,6 @@ describe('closed world: benefit lifecycle', () => {
         can(spaceTheme, { spacePresence: 'guest', spaceInControl: true })
       ).toBe(false);
       expect(can(spaceTheme)).toBe(false);
-      expect(can('earn a matched game reward')).toBe(false);
     }
   });
 });

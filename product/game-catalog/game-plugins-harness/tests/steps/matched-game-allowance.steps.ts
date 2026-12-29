@@ -6,7 +6,6 @@ import {
 } from '@product/game-matchmaking-harness/multiplayer-reads';
 import { stopSeekingOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
 import {
-  givenAdReward,
   givenStartedMatchedGames,
   startOfToday,
 } from '@product/game-matchmaking-harness/started-matched-games';
@@ -115,18 +114,5 @@ Then(
   async (w, actor: string) => {
     await w.s.until((s) => findOffered(s, actor), { pred: Boolean });
     expect(await w.s.read(matchedGamesLeftShown, actor)).toBeNull();
-  }
-);
-
-Given(
-  '{actor} has three matched game credits from today',
-  async (w, actor: string) => {
-    await w.s.apply(givenAdReward, actor, await today(w));
-  }
-);
-Given(
-  '{actor} has three matched game credits from just before today',
-  async (w, actor: string) => {
-    await w.s.apply(givenAdReward, actor, (await today(w)) - 1);
   }
 );

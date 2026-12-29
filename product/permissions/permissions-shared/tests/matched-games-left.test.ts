@@ -105,60 +105,16 @@ describe('matched games left today', () => {
   });
 });
 
-test('a valid account credit extends a configured daily allowance by three games', () => {
+test('only starts in the current day count toward the configured account allowance', () => {
   const free = resolveSubject(POLICY, { auth: 'verified', membership: 'none' });
-  const rewards = [
-    { amount: 3, consumed_at: MIDNIGHT },
-    { amount: 3, consumed_at: MIDNIGHT - 1 },
-  ];
-  for (const today of [14, 15, 16, 17, 18, 19]) {
-    const at = { startedAt: begun(today, 7), nowMs: NOW, rewards };
-    expect(decideMatchedGameAllowance(POLICY, free, at).allowed).toBe(
-      today < 18
-    );
-    expect(decideMatchedGameAllowance(POLICY, GUEST, at).allowed).toBe(false);
-    expect(decideMatchedGameAllowance(POLICY, ACCOUNT, at).allowed).toBe(true);
+  for (const today of [0, 11, 12, 13, 14, 15, 16, 18]) {
+    const at = { startedAt: begun(today, 20), nowMs: NOW };
+    const decision = decideMatchedGameAllowance(POLICY, free, at);
+    expect(decision.allowed).toBe(today < 15);
+    expect(decision.limit).toBe(15);
+    expect(decision.remaining).toBe(Math.max(0, 14 - today));
     expect(matchedGamesLeftShown(POLICY, free, at)?.left ?? 0).toBe(
-      today >= 15 && today < 18 ? 18 - today : 0
+      today >= 12 && today < 15 ? 15 - today : 0
     );
   }
-});
-
-test('earned bonus games extend limit and remaining without clamping when earlier games were aborted', () => {
-  const free = resolveSubject(POLICY, { auth: 'verified', membership: 'none' });
-  const rewards = [{ amount: 3, consumed_at: MIDNIGHT }];
-  const withOneUsed = decideMatchedGameAllowance(POLICY, free, {
-    startedAt: begun(1, 0),
-    nowMs: NOW,
-    rewards,
-    amount: 0,
-  });
-  expect(withOneUsed).toMatchObject({
-    allowed: true,
-    limit: 18,
-    remaining: 17,
-  });
-  const startingNext = decideMatchedGameAllowance(POLICY, free, {
-    startedAt: begun(1, 0),
-    nowMs: NOW,
-    rewards,
-    amount: 1,
-  });
-  expect(startingNext).toMatchObject({
-    allowed: true,
-    limit: 18,
-    remaining: 16,
-  });
-  const exhausted = decideMatchedGameAllowance(POLICY, free, {
-    startedAt: begun(18, 0),
-    nowMs: NOW,
-    rewards,
-    amount: 1,
-  });
-  expect(exhausted).toMatchObject({
-    allowed: false,
-    reason: 'quota_exhausted',
-    limit: 18,
-    remaining: 0,
-  });
 });

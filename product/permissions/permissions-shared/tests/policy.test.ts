@@ -74,12 +74,6 @@ describe('DEFAULT_PERMISSION_POLICY', () => {
 });
 
 describe('DEFAULT_PERMISSION_POLICY', () => {
-  test('no role offers a matched-game reward', () => {
-    for (const role of Object.values(ROLE)) {
-      expect(allows(role, PERMISSION.matchedGameReward)).toBe(false);
-    }
-  });
-
   test('all plans have unlimited rated play and paid users can manage membership', () => {
     expect(ratedFor(ROLE.planGuest, 1_000_000).allowed).toBe(true);
     expect(ratedFor(ROLE.planFree, 1_000_000)).toEqual({
@@ -114,9 +108,7 @@ describe('DEFAULT_PERMISSION_POLICY', () => {
       }
     }
     for (const permission of Object.values(PERMISSION)) {
-      expect(declaredPermissions.has(permission)).toBe(
-        permission !== PERMISSION.matchedGameReward
-      );
+      expect(declaredPermissions.has(permission)).toBe(true);
     }
     for (const limit of Object.values(LIMIT)) {
       expect(declaredLimits.has(limit)).toBe(true);

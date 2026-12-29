@@ -14,6 +14,7 @@ import {
   ACTION,
   PERMISSION,
 } from '@product/permissions-shared/permission-catalog';
+import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
 import {
   mutationEnvFor,
   openConformanceDb,
@@ -35,9 +36,12 @@ async function deployment() {
     syncEngineTopicSeq,
   ]);
   const materialize = () =>
-    publishDeploymentPolicy(db, { now: () => nowMs }, null, {
-      adminAccountIds,
-    });
+    publishDeploymentPolicy(
+      db,
+      { now: () => nowMs },
+      null,
+      permissionPolicyForAdmins(adminAccountIds)
+    );
   await materialize();
   const { tx } = wrapMutationDb(db, env);
   await publishMembershipRules.run(

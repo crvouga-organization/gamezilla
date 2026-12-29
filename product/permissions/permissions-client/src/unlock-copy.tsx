@@ -91,7 +91,6 @@ const COPY: Readonly<Record<string, () => string>> = {
 };
 
 const CTA: Readonly<Record<string, () => string>> = {
-  billing: () => t`View membership`,
   signup: () => t`Sign in`,
   usage: () => t`View usage`,
 };

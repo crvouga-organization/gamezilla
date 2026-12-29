@@ -20,7 +20,6 @@ export type Stack = {
 export type Plan = {
   spec: Scenario;
   perform: (d: Director) => Promise<void>;
-  readonly env?: Readonly<Record<string, string>>;
 };
 
 export async function barrier<T>(tasks: Promise<T>[]) {
