@@ -92,14 +92,13 @@ function useFrameSeat(model: GameSessionScreenModel) {
   });
 }
 
-export function frameSeatState(
-  model: Pick<GameSessionScreenModel, 'awaySince' | 'myId'>,
+function seatState(
+  model: GameSessionScreenModel,
   out: boolean,
-  participant: Pick<GameSessionParticipant, 'kind' | 'person'>
+  participant: GameSessionParticipant
 ): GamePlayerState | null {
   if (out) return { kind: 'out', label: t`Out` };
   return participant.kind === 'person' &&
-    participant.person !== model.myId() &&
     model.awaySince(participant.person) !== null
     ? { kind: 'reconnecting', label: t`Away` }
     : null;
@@ -183,7 +182,7 @@ export function useFrameTable(
     return {
       ...seat(game, side),
       stat: reading?.stat ?? null,
-      state: frameSeatState(model, reading?.out === true, participant),
+      state: seatState(model, reading?.out === true, participant),
       standIn: game.standIns.includes(side),
       privateSetup: awaitingSetup,
       committed: awaitingSetup ? setupReady : game.committed.includes(side),

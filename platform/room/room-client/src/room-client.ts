@@ -61,6 +61,7 @@ import { createReadmission } from './room-readmission';
 import { restoreRoom } from './room-replay.actor';
 import { RoomSignalSubscriptions } from './room-signal-subscriptions';
 import { createSyncRetry, type SyncRetry } from './room-sync-retry';
+import { createTransportHandover } from './room-transport-handover';
 
 export type { RoomClientConfig } from './room-client-protocol';
 
@@ -98,6 +99,7 @@ export class RoomClient<
   private readonly env: WireEnv<S, C, E, Identity>;
   private readonly storage: ClientRoomStorage;
   private transport: ClientTransport;
+  private readonly handover = createTransportHandover();
   private readmission: ReturnType<typeof createReadmission>;
   private syncRetry: SyncRetry;
   private readonly onError: ((err: RoomError | Error) => void) | undefined;
@@ -313,7 +315,7 @@ export class RoomClient<
     this.inbox?.reset();
     this.unsubTransport?.();
     this.unsubHandlers?.();
-    this.transport.destroy();
+    this.handover.leave(this.transport);
     this.transport = transport;
     this.core.hasSyncedState = this.core.synced && this.core.hasSyncedState;
     this.core.synced = false;
@@ -378,6 +380,7 @@ export class RoomClient<
     if (this.destroyed) return;
     const msg = parseServerToClientWire(raw);
     if (msg === null) return;
+    this.handover.arrived();
     if (this.inbox) this.inbox.receive(msg);
     else this.applyWire(msg);
   }
@@ -512,6 +515,7 @@ export class RoomClient<
     this.unsubHandlers = null;
     this.subscribers.clear();
     this.signals.clear();
+    this.handover.arrived();
     this.transport.destroy();
     assert.equals(this.subscribers.size, 0, 'close must clear subscribers');
   }

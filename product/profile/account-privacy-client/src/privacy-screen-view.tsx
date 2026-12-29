@@ -15,7 +15,7 @@ import {
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, merge, Show } from 'solid-js';
 import { ExportChoice } from './export-choice';
 import { ExportDownload } from './export-download';
 import type { PrivacyActionAccess } from './privacy-action-access';
@@ -203,6 +203,25 @@ function PrivacySections(props: {
   );
 }
 
+function useStillBehindDialog(
+  props: PrivacyScreenViewProps
+): PrivacyScreenViewProps {
+  const still = (read: () => PrivacyActionAccess) =>
+    createMemo<PrivacyActionAccess>((shown) =>
+      props.deletionConfirming && shown !== undefined ? shown : read()
+    );
+  const exportAccess = still(() => props.exportAccess);
+  const deletionAccess = still(() => props.deletionAccess);
+  return merge(props, {
+    get exportAccess() {
+      return exportAccess();
+    },
+    get deletionAccess() {
+      return deletionAccess();
+    },
+  });
+}
+
 /**
  * `/profile/privacy` and `/profile/privacy/export/:accountId`,
  * presentational: what deletion means, the personal-data export (request,
@@ -211,18 +230,19 @@ function PrivacySections(props: {
  */
 export function PrivacyScreenView(props: PrivacyScreenViewProps): JSX.Element {
   const { t } = useLingui();
+  const page = useStillBehindDialog(props);
   return (
     <PrivacyScreenLayout>
       <Show
         when={props.deletionReceipt}
-        fallback={<PrivacySections privacy={props} />}
+        fallback={<PrivacySections privacy={page} />}
       >
         {(receipt) => (
           <>
             <Collection scope="directory">
               <DeletionOutcome receipt={receipt()} />
             </Collection>
-            <PrivacySections privacy={props} />
+            <PrivacySections privacy={page} />
           </>
         )}
       </Show>

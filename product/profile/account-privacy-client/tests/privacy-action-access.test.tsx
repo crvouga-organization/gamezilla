@@ -192,3 +192,40 @@ test('the narrow deletion dialog names permanence before the short destructive a
     'Delete account'
   );
 });
+
+// regression: privacy-page-moves-behind-deletion
+test('the page behind the deletion dialog keeps its place while the account goes', () => {
+  const [access, setAccess] = createSignal<PrivacyActionAccess>(allowed);
+  const [confirming, setConfirming] = createSignal(true);
+  mount(() => (
+    <PrivacyScreenView
+      status="ready"
+      row={null}
+      exportPhase="none"
+      exportAccess={access()}
+      deletionAccess={access()}
+      replacingExport={false}
+      download={{ kind: 'none' }}
+      deletionConfirming={confirming()}
+      deletionReceipt={null}
+      onRequestExport={done}
+      onReviewReplaceExport={done}
+      onCancelReplaceExport={done}
+      onReviewDelete={done}
+      onCancelDelete={() => setConfirming(false)}
+      onConfirmDelete={done}
+    />
+  ));
+  flush();
+  setAccess(denied);
+  flush();
+  expect(screen.queryAllByTestId('privacy-export-access')).toHaveLength(0);
+  expect(screen.getByTestId('privacy-export-request')).toBeDefined();
+  expect(screen.getByTestId('privacy-delete-review')).toBeDefined();
+
+  setConfirming(false);
+  flush();
+  expect(screen.queryAllByTestId('privacy-export-access')).toHaveLength(2);
+  expect(screen.queryByTestId('privacy-export-request')).toBeNull();
+  expect(screen.queryByTestId('privacy-delete-review')).toBeNull();
+});
