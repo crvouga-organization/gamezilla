@@ -65,12 +65,6 @@
     color: var(--ui-color-text);
   }
 
-  .text.appLogo {
-    font-weight: var(--ui-font-weight-bold);
-    letter-spacing: -0.03em;
-    color: var(--ui-color-tint);
-  }
-
   .btn .text,
   .fab .text,
   .chip .text,
