@@ -3,18 +3,40 @@ import { isHostLimit } from '@platform/gherkin-shared/registry';
 import { privacyTimePasses } from '@product/account-privacy-harness/privacy-actions';
 import { playGameSessionHistory } from '@product/game-session-harness/game-session-history';
 import { attemptHostPuzzleCommand } from '@product/game-session-harness/puzzle-room-probe';
-import { queueRoomDraws } from '@product/game-session-harness/room-draws';
+import {
+  queueBotDraw,
+  queueRoomDraws,
+} from '@product/game-session-harness/room-draws';
 import {
   restoreDeviceSimulation,
   restoreSharedSimulation,
 } from '@product/game-session-harness/simulation-fixtures';
 import { fakeProductHarness } from './fake-product-harness';
 
-function stackHarness() {
+function stackHarness(
+  parts: {
+    readonly path?: string;
+    readonly chooseRoomDraws?: (
+      topic: string,
+      draws: readonly number[]
+    ) => Promise<void>;
+  } = {}
+) {
   return fakeProductHarness({
+    actors: new Map([
+      ['alice', { currentPath: () => Promise.resolve(parts.path ?? '/') }],
+    ]),
     session: {
       caps: new Set<string>(),
-      ports: { http: { kind: 'stack' }, ui: { kind: 'bun-webview' } },
+      ports: {
+        http: { kind: 'stack' },
+        ui: { kind: 'bun-webview' },
+        sql: {},
+        drainServerHttp: {},
+        ...(parts.chooseRoomDraws && {
+          chooseRoomDraws: parts.chooseRoomDraws,
+        }),
+      },
       waitForIdle: () => Promise.resolve(),
     },
     harness: { roomNode: {} },
@@ -34,17 +56,42 @@ function outcomeOf(run: () => unknown): Promise<unknown> {
     );
 }
 
-describe('what a stack host cannot do ends the scenario as a host limit', () => {
-  // regression: under-way-game-room-deal
-  test('a game with no prescribed draws leaves the deal to the stack room', () => {
-    expect(() => queueRoomDraws(stackHarness(), [])).not.toThrow();
+describe('the deal of a game on a stack host', () => {
+  // regression: stack-room-draws-ignored
+  test('a known deal goes to the room of the space the player is in', async () => {
+    const chosen: unknown[] = [];
+    const s = stackHarness({
+      path: '/space/one?game=word-tiles',
+      chooseRoomDraws: async (topic, draws) => {
+        chosen.push({ topic, draws });
+      },
+    });
+    await queueRoomDraws(s, 'alice', [0.25, 0.5]);
+    expect(chosen).toEqual([{ topic: 'space:one', draws: [0.25, 0.5] }]);
   });
 
-  // regression: stack-room-draws-ignored
-  test("the stack room's random draws cannot be chosen from the test process", async () => {
-    const outcome = await outcomeOf(() =>
-      queueRoomDraws(stackHarness(), [0.5])
-    );
+  // regression: under-way-game-room-deal
+  test('a game with no prescribed draws leaves the deal to the stack room', async () => {
+    expect(
+      await outcomeOf(() => queueRoomDraws(stackHarness(), 'alice', []))
+    ).toBeNull();
+  });
+});
+
+describe('what a stack host cannot do ends the scenario as a host limit', () => {
+  test('a stack without a way to choose draws, or a player outside a space, has no known deal', async () => {
+    const chooseRoomDraws = () => Promise.resolve();
+    for (const s of [
+      stackHarness({ path: '/space/one' }),
+      stackHarness({ path: '/games', chooseRoomDraws }),
+    ])
+      expect(
+        isHostLimit(await outcomeOf(() => queueRoomDraws(s, 'alice', [0.5])))
+      ).toBe(true);
+  });
+
+  test("what a stack's bot draws cannot be chosen from the test process", async () => {
+    const outcome = await outcomeOf(() => queueBotDraw(stackHarness(), 0.5));
     expect(isHostLimit(outcome)).toBe(true);
   });
 

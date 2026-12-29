@@ -263,7 +263,7 @@ async function startGameSession(
   }
   const before = await readGameSessionProbe(s, host);
   if (before === null) throw new Error(`${host} sees no game session`);
-  queueRoomDraws(s, draws);
+  await queueRoomDraws(s, host, draws);
   await closeGameSessionSheets(s, host);
   await (await actorUi(s, host)).get('game-session-start').tap();
   const refused = await waitGameSessionSettled(s, host, before.settled);

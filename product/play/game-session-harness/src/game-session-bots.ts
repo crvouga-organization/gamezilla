@@ -5,7 +5,7 @@ import type { HarnessComposition } from '@product/test-world-harness/composition
 import { makeGameSessionMove } from './game-session-moves';
 import { readGameSessionProbe } from './game-session-probe';
 import { turnHarnessGameAt } from './harness-game-of';
-import { queuedRandom, queueRoomDraws } from './room-draws';
+import { queueBotDraw, queuedRandom } from './room-draws';
 
 export function gameSessionBotRoomNode(
   createNode: NonNullable<HarnessComposition['roomNode']>
@@ -37,7 +37,7 @@ export const chooseGameSessionBotMove = scenarioAction({
       moves.length,
       'legal bot move list must be non-empty'
     );
-    queueRoomDraws(s, [(index + 0.5) / moves.length]);
+    queueBotDraw(s, (index + 0.5) / moves.length);
   },
 });
 

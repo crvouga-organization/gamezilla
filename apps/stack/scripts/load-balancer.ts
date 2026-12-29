@@ -175,13 +175,18 @@ function attachUpstreamHandshake(
   });
 }
 
+const ROOM_OWNER_PATHS: readonly string[] = [
+  '/__room-service',
+  '/__room-draws',
+];
+
 function authorityKey(url: URL, isUpgrade: boolean): string | null {
   if (
     url.pathname === '/api/pubsub' ||
     url.pathname.startsWith('/__pubsub-hub')
   )
     return 'pubsub-hub';
-  if (isUpgrade || url.pathname === '/__room-service')
+  if (isUpgrade || ROOM_OWNER_PATHS.includes(url.pathname))
     return url.searchParams.get('topic') ?? '';
   return null;
 }

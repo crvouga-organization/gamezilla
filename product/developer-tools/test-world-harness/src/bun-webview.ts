@@ -13,6 +13,7 @@ import type {
   Session,
 } from '@platform/test-runtime-shared/runtime-types';
 import { STACK_BILLING_TEST_KEY } from '@product/app-module-shared/harness-constants';
+import { localRoomDraws } from '@product/room-app-shared/local-room-draws';
 import { localRoomService } from '@product/room-app-shared/local-room-service';
 import type { HarnessComposition } from './composition';
 import type { ProductExtra } from './ports';
@@ -93,6 +94,7 @@ async function openStackExtra(
     | 'http'
     | 'serverEvents'
     | 'serverRooms'
+    | 'chooseRoomDraws'
     | 'checkpointSqlFormat'
     | 'stackStripe'
   >
@@ -111,6 +113,11 @@ async function openStackExtra(
   return {
     serverEvents,
     serverRooms: localRoomService(
+      addresses.apiOrigin,
+      roomToken,
+      globalHttpFetch
+    ),
+    chooseRoomDraws: localRoomDraws(
       addresses.apiOrigin,
       roomToken,
       globalHttpFetch

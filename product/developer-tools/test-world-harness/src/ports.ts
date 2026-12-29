@@ -35,6 +35,10 @@ export type ProductExtra = {
   readonly checkpointSqlFormat?: HarnessCheckpointSqlFormat;
   readonly serverEvents?: PubSub;
   readonly serverRooms?: RoomServicePort;
+  readonly chooseRoomDraws?: (
+    topic: string,
+    draws: readonly number[]
+  ) => Promise<void>;
   readonly sql: HarnessSql;
   readonly ui: ProductUi;
   readonly http: ProductHttp;

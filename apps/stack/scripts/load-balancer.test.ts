@@ -198,6 +198,40 @@ test('every request for the pub/sub hub reaches one instance, as one Durable Obj
   }
 });
 
+test('what a scenario chooses for a room reaches the instance that runs it', async () => {
+  const backends = ['a', 'b', 'c'].map((id) =>
+    Bun.serve({
+      port: 0,
+      hostname: '127.0.0.1',
+      fetch: () => new Response(id),
+    })
+  );
+  const balancer = startLoadBalancer({
+    port: 0,
+    backends: backends.map((backend, index) => ({
+      id: String(index),
+      origin: backend.url.origin,
+    })),
+  });
+  const answeredBy = async (path: string, room: string): Promise<string> => {
+    const topic = encodeURIComponent(`space:${room}`);
+    return (await fetch(`${balancer.origin}${path}?topic=${topic}`)).text();
+  };
+  try {
+    const rooms = Array.from({ length: 12 }, (_, index) => `room-${index}`);
+    const owners = new Set<string>();
+    for (const room of rooms) {
+      const owner = await answeredBy('/__room-service', room);
+      owners.add(owner);
+      expect(await answeredBy('/__room-draws', room)).toBe(owner);
+    }
+    expect(owners.size).toBeGreaterThan(1);
+  } finally {
+    await balancer.stop();
+    for (const backend of backends) await backend.stop(true);
+  }
+});
+
 test('room WebSocket upgrades forward auth headers and close codes', async () => {
   const seenAuth: string[] = [];
   const backend = Bun.serve({

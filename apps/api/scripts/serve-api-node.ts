@@ -29,9 +29,11 @@ import {
   roomAuthority,
 } from '@product/infra-shared/room-authority';
 import { roomServiceClient } from '@product/room-app-shared/create-room-service';
+import { LOCAL_ROOM_DRAWS_PATH } from '@product/room-app-shared/local-room-draws';
 import { localRoomServiceRequest } from '@product/room-app-shared/local-room-service';
 import { composeRoomModules } from '@product/spaces-shared/load-game-plugins';
 import { createSpaceRoomAuthorizer } from '@product/spaces-shared/space-room-authorize';
+import { chosenRoomDraws } from './chosen-room-draws';
 import {
   createLocalPubSubHub,
   LOCAL_PUBSUB_PUBLISH_BATCH_PATH,
@@ -44,6 +46,7 @@ const PORT = Number(process.env['API_NODE_PORT'] ?? 0);
 const NODE_ID = process.env['API_NODE_ID'] ?? 'api-a';
 const UPGRADE_HEADER = 'x-bun-room-upgrade';
 const log = createLogger({ name: 'api-node', now: wallClock.now });
+const draws = chosenRoomDraws(Math.random);
 
 type SocketData =
   | { readonly kind: 'room'; readonly room: BunRoomSocketData }
@@ -61,8 +64,10 @@ function socketAttributes(data: BunRoomSocketData): Attributes {
 async function observeRoomCall<T>(
   name: string,
   attributes: Attributes,
-  run: () => Promise<T>
+  work: () => Promise<T>
 ): Promise<T> {
+  const topic = String(attributes[ATTR.APP_ROOM_TOPIC] ?? '');
+  const run = (): Promise<T> => draws.during(topic, work);
   return runHttpInvocation(localHttp, async (waitUntil) => {
     const telemetry = ensureWorkerTelemetry(
       workerEnv(),
@@ -84,7 +89,7 @@ const rooms = createBunRoomHost({
   modules: composeRoomModules(
     GAME_DEFINITIONS,
     () => wallClock.now(),
-    Math.random
+    draws.random
   ),
   authorize: createSpaceRoomAuthorizer(GAME_DEFINITIONS),
   clock: wallClock,
@@ -249,6 +254,14 @@ async function roomServiceResponse(
   );
 }
 
+async function chooseRoomDraws(request: Request, url: URL): Promise<Response> {
+  if (!roomServiceAuthorized(request))
+    return new Response(null, { status: 403 });
+  const topic = url.searchParams.get('topic') ?? '';
+  const taken = draws.choose(topic, await request.json());
+  return new Response(null, { status: taken ? 204 : 400 });
+}
+
 function upgradeToSocket(
   request: Request,
   data: SocketData
@@ -281,6 +294,9 @@ const server = Bun.serve<SocketData>({
     const url = new URL(request.url);
     if (url.pathname === '/__room-service') {
       return roomServiceResponse(request, url);
+    }
+    if (url.pathname === LOCAL_ROOM_DRAWS_PATH) {
+      return chooseRoomDraws(request, url);
     }
     if (
       url.pathname === LOCAL_PUBSUB_PUBLISH_PATH ||
