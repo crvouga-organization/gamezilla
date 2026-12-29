@@ -1,3 +1,9 @@
+import {
+  GAME_PLUGIN_STAGE,
+  GAME_RULES_STAGE,
+  NAVIGATION_STAGE,
+} from './start-stages.ts';
+
 export const clientOpeningGroups = (
   isPlatform: (id: string) => boolean,
   isPlatformShared: (id: string) => boolean
@@ -49,7 +55,25 @@ export const CLIENT_BOOT_ENTRIES = [
   '/product/app-shell/app-env-client/src/create-local-sync-engine.ts',
 ] as const;
 
-export const GAME_PLUGIN_STAGE = 'game-plugins';
+export const FULL_APP_PARTS = [
+  { name: 'app-schemas', entries: ['/zod/v4/classic/schemas.js'] },
+  {
+    name: 'app-content',
+    entries: [
+      '/platform/ui/ui-semantic-client/src/semantic-collection.tsx',
+      '/platform/ui/ui-semantic-client/src/semantic-session.tsx',
+      '/platform/ui/ui-semantic-client/src/semantic-status.tsx',
+    ],
+  },
+  {
+    name: 'app-access',
+    entries: [
+      '/product/permissions/permissions-shared/src/permission-policy.ts',
+      '/product/permissions/permissions-shared/src/read-access.ts',
+      '/product/auth/auth-client/src/auth-bridge-refresh.ts',
+    ],
+  },
+] as const;
 
 export const GAME_RULE_ENTRIES = [
   '/product/games/chess/chess-game-shared/src/chess-game.ts',
@@ -63,8 +87,6 @@ export const GAME_RULE_ENTRIES = [
   '/product/games/pong/pong-shared/src/pong-game.ts',
   '/product/games/light-cycles/light-cycles-shared/src/light-cycles-game.ts',
 ] as const;
-
-export const GAME_RULES_STAGE = 'game-rules';
 
 const GAME_PLUGIN_ENTRIES = [
   '/product/app-shell/app-shell-client/src/game-plugins-bundle.ts',
@@ -80,12 +102,17 @@ const GAME_PLUGIN_ENTRIES = [
   '/product/games/pong/pong-client/src/pong-game-client.tsx',
   '/product/games/light-cycles/light-cycles-client/src/light-cycles-game-client.tsx',
 ] as const;
-export const NAVIGATION_STAGE = 'navigation';
-
 const NAVIGATION_ENTRIES = [
   '/product/app-shell/app-shell-client/src/search-with-games.tsx',
   '/product/spaces/spaces-client/src/space.tsx',
   '/product/app-shell/app-shell-shared/src/app-subs-mutations.ts',
+] as const;
+
+export const START_ENTRIES = [
+  ...CLIENT_BOOT_ENTRIES,
+  '/product/moderation/moderation-shared/src/moderation-rules.ts',
+  '/platform/sync-engine/sync-engine-shared/src/write-capture.ts',
+  '/platform/sync-engine/sync-engine-client/src/apply-queued-mutation.ts',
 ] as const;
 
 const RETURNING_BOOT_ENTRIES = [

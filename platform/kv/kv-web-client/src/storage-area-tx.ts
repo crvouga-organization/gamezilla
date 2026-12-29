@@ -21,6 +21,11 @@ export class StorageAreaTx implements Kv {
 
   async get(key: Keyword): Promise<KvRecord | null> {
     assertKvKey(key);
+    return this.peek(key);
+  }
+
+  peek(key: Keyword): KvRecord | null {
+    assertKvKey(key);
     const raw = this.area.get(this.prefix + key);
     if (raw === null || raw.length === 0) return null;
     return parseKvRecordFromUnknown(hotAssert(), raw, 'kv web get');

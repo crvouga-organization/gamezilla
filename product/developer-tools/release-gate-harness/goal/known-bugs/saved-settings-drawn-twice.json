@@ -1,0 +1,4 @@
+{
+  "summary": "Every saved setting was first drawn with its default and then drawn again once its stored value had been read, one read at a time. At the start this prepared the board's look, the voice, the sounds and the dismissed hints twice, in the middle of drawing, which held slow phones up while people were already tapping.",
+  "regressionTest": "platform/kv/kv-client/tests/solid-kv-state.test.tsx"
+}
