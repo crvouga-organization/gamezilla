@@ -158,5 +158,10 @@
     "retired": "regression ending-a-transaction-twice-lost-the-next-one",
     "reason": "The corpus keeps one active case per fingerprint, and the case a-rollback-waited-for-an-ended-worker (issue 3513) has the same fingerprint (c82e7b95238935ae) and the same broken contract (browser-database.every-request-is-answered) on browser-database/leader-election. The retired case had stopped noticing its own defect: with it put back (a transaction that is being committed can be ended again) the case passes.",
     "evidence": "platform/sql/browser-database-scenarios-harness/regressions/ending-a-transaction-twice-lost-the-next-one.json is marked superseded by a-rollback-waited-for-an-ended-worker. 'a transaction that is being saved cannot be ended again, and the next one stays open' in platform/sql/sql-client-sqlite-web-shared/tests/owner-handlers.test.ts fails with that defect."
+  },
+  {
+    "retired": "regression answered-upload-leaves-app-offline",
+    "reason": "The corpus keeps one active case per fingerprint, and the case accept-request-on-a-slow-phone-after-stopping-a-space (issue 4055) has the same fingerprint (ffb478f8c30e732f) and the same broken contract (app.offered-actions-finish): accepting a friend request did not finish in time.",
+    "evidence": "product/journeys/journey-scenarios-harness/regressions/answered-upload-leaves-app-offline.json is marked superseded by accept-request-on-a-slow-phone-after-stopping-a-space. 'a server that answers a waiting change accepts online-only actions at once' in platform/sync-engine/sync-engine-harness/tests/online-only-after-hiccup.test.ts still checks it and fails when an answered upload only resets the count of unanswered requests."
   }
 ]
