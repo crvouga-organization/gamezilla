@@ -45,8 +45,10 @@ function isolated(overrides: Partial<Components>): Components {
 }
 function fixture() {
   const calls: string[] = [];
+  const reports: string[] = [];
   return {
     calls,
+    reports,
     paused: () => false,
     existing: () => false,
 
@@ -56,7 +58,6 @@ function fixture() {
     save: () => true,
     queue: () => [issue],
     review: () => ({ covered: false }),
-    current: () => 'base',
     get: () => issue,
     done: () => {
       calls.push('done');
@@ -77,7 +78,6 @@ function sweep(
     paused: () => r.paused(),
     key: checkpoint,
     revision: () => base,
-    current: () => r.current(),
     queue: {
       list: () => r.queue().map(task),
       get: () => task(r.get()),
@@ -94,7 +94,7 @@ function sweep(
     validate: (changes) => {
       expect(changes.length).toBeGreaterThan(0);
     },
-    report: () => undefined,
+    report: (message) => r.reports.push(message),
   });
 }
 test('search, inspect and replace exact text before publishing once', async () => {
@@ -149,7 +149,7 @@ test('ignore PRs, blocked issues and work covered by open PRs', () => {
     eligible(issue, [{ body: 'Refs #123', head: { ref: 'other' } }])
   ).toBeTrue();
 });
-test('pause, edited issue or new main stops publication', async () => {
+test('a pause or an edited issue stops publication', async () => {
   for (const state of [
     { paused: () => true },
     { get: () => ({ ...issue, title: 'updated' }) },
@@ -159,7 +159,6 @@ test('pause, edited issue or new main stops publication', async () => {
         labels: [...issue.labels, { name: 'slo-failure' }],
       }),
     },
-    { current: () => 'new' },
   ]) {
     const repo = fixture();
     await sweep(
@@ -171,6 +170,7 @@ test('pause, edited issue or new main stops publication', async () => {
       repo
     );
     expect(repo.calls).toEqual([]);
+    expect(repo.reports.at(-1)).toContain('Dropped the result: #12');
   }
 });
 test('an outage leaves the issue queued (regression: factory-infra-failure-skips-item)', async () => {
@@ -395,7 +395,6 @@ test('replace independent components without GitHub, git, Bun timers or network'
     },
     paused: async () => false,
     revision: () => 'v1',
-    current: async () => 'v1',
     source: {
       files: async () => new Set(['demo.txt']),
       read: async (path) => (path === 'demo.txt' ? 'before' : 'guide'),
@@ -453,7 +452,6 @@ test('a replacement agent still passes through independent validation', async ()
     },
     paused: () => false,
     revision: () => 'v1',
-    current: () => 'v1',
     source: { files: () => new Set(), read: () => '', search: () => [] },
     agent: async () => [{ path: 'example', content: 'proposal' }],
     validate: async (changes) => {
