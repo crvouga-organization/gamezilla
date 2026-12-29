@@ -3,7 +3,7 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createMemo, dynamicComponent, Match, Show, Switch } from 'solid-js';
+import { dynamicComponent, Match, Show, Switch } from 'solid-js';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
 import {
@@ -144,11 +144,8 @@ function MenuRowValue(props: {
   chevron: boolean;
 }): JSX.Element {
   const value = createScreenSlot(() => props.value);
-  const drawn = createMemo(
-    () => value.present() && (props.arrives || [value.content()])
-  );
   return (
-    <Show keyed when={drawn()}>
+    <Show keyed when={value.present() && (props.arrives || [value.content()])}>
       <div
         class={[
           'box min-w-0 text-right',
