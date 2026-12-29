@@ -51,7 +51,8 @@ terms:
       The existing name in billing scenarios for the optional membership
       shown as Supporter by default. It adds a profile badge, hidden until
       enabled, and exclusive themes for personal use and spaces the member
-      hosts. Everyone in a space sees its theme for free.
+      hosts. Everyone in a space sees its theme for free. Joining or leaving
+      the membership never changes a player's game, puzzle or hosting limits.
     forms: [Supporter]
     avoid: [premium, pro, subscription tier]
     published: true

@@ -90,7 +90,7 @@ Feature: A rematch after a matched game
   Rule: A configured matched game allowance also applies to rematches
 
     Background:
-      Given Alice plays with a daily matched game allowance of 10 for guests and 15 for free accounts
+      Given Alice plays with a daily matched game allowance of 10 for guests and 15 for signed-in players
 
     Scenario: A guest with no starts left is offered usage details when asking for a rematch
       Given Alice is a guest who has started 9 matched games today
