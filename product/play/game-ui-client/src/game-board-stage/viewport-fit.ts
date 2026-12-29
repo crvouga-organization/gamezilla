@@ -19,6 +19,7 @@ import {
   compositeScale,
   createRelaxations,
   createZoomLimit,
+  scaleAhead,
 } from './composite-scale';
 
 type ElementRef = Accessor<HTMLElement | undefined>;
@@ -156,18 +157,24 @@ function createCompositeScaler(
       return;
     }
     relaxations.overflowed();
-    const tall = content.scrollHeight;
-    const wide = content.scrollWidth;
+    const contentHeight = content.scrollHeight;
+    const contentWidth = content.scrollWidth;
+    const tall = { scale, size: contentHeight * scale };
+    const wide = { scale, size: contentWidth * scale };
     if (
-      (isTooTall &&
-        tallLimit.isReached({ scale, size: tall * scale }, height)) ||
-      (isTooWide && wideLimit.isReached({ scale, size: wide * scale }, width))
+      (isTooTall && tallLimit.isReached(tall, height)) ||
+      (isTooWide && wideLimit.isReached(wide, width))
     ) {
       zoom(1);
       return;
     }
-    const next = compositeScale(width, height, wide, tall);
-    if (next > 0 && next < scale) zoom(next);
+    const next = compositeScale(width, height, contentWidth, contentHeight);
+    if (next <= 0 || next >= scale) return;
+    const fitting = Math.min(
+      isTooTall ? tallLimit.fitting(tall, height) : scale,
+      isTooWide ? wideLimit.fitting(wide, width) : scale
+    );
+    zoom(scaleAhead(scale, next, fitting));
   };
   const read = (reset = false): number | undefined => {
     const room = compositeRoom(box, content);

@@ -1,8 +1,4 @@
-import {
-  afterPaint,
-  useOptionalFramePort,
-  useOptionalTimers,
-} from '@platform/clock-client/solid';
+import { InTurn } from '@platform/clock-client/in-turn';
 import { Preferences } from '@platform/design-system-client/preferences';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import type { CompanionDownload } from '@platform/tts-client/companion-download';
@@ -23,7 +19,7 @@ import type { Availability } from '@platform/ui-semantic-client/semantic-status'
 import { ValueExplanation } from '@platform/ui-semantic-client/semantic-status';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import { createSignal, onCleanup, Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { useConnectivityStatusLabel } from './connection-copy';
 
 export type SettingsScreenViewProps = {
@@ -281,27 +277,10 @@ function HelpSection(props: {
   );
 }
 
-function useStagedSettingsMount(): () => number {
-  const frame = useOptionalFramePort();
-  const timers = useOptionalTimers();
-  if (!frame?.synchronizedWithPaint || timers === undefined) return () => 2;
-  const [stage, setStage] = createSignal(0);
-  let stop = (): void => undefined;
-  stop = afterPaint(frame, timers, () => {
-    setStage(1);
-    stop = afterPaint(frame, timers, () => {
-      setStage(2);
-    });
-  });
-  onCleanup(() => stop());
-  return stage;
-}
-
 /** Presentational Settings screen: account, device preferences, sound, connection, help and about, then notices for this device. */
 export function SettingsScreenView(
   props: SettingsScreenViewProps
 ): JSX.Element {
-  const stage = useStagedSettingsMount();
   return (
     <Page
       purpose="settings"
@@ -312,14 +291,14 @@ export function SettingsScreenView(
       ]}
     >
       <AccountSection settings={props} />
-      <Show when={stage() >= 1}>
+      <InTurn>
         <PreferencesSection settings={props} />
-      </Show>
-      <Show when={stage() >= 2}>
+      </InTurn>
+      <InTurn>
         <ConnectionSection settings={props} />
         <HelpSection settings={props} />
         {props.notices}
-      </Show>
+      </InTurn>
     </Page>
   );
 }

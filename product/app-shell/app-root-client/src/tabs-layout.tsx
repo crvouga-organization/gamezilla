@@ -1,9 +1,6 @@
 import { whenForegroundIdle } from '@platform/clock-client/display-refresh';
-import {
-  afterPaint,
-  useOptionalFramePort,
-  useTimers,
-} from '@platform/clock-client/solid';
+import { InTurn } from '@platform/clock-client/in-turn';
+import { useTimers } from '@platform/clock-client/solid';
 import {
   normalizePath,
   usePathname,
@@ -27,7 +24,6 @@ import {
   createSignal,
   For,
   Loading,
-  onCleanup,
   Show,
   useContext,
 } from 'solid-js';
@@ -173,14 +169,8 @@ function PaintedRetainedMorePane(props: {
   readonly atMore: Accessor<boolean>;
   readonly screen: () => JSX.Element;
 }): JSX.Element {
-  const frame = useOptionalFramePort();
-  const timers = useTimers();
-  const waitsForPaint = frame?.synchronizedWithPaint === true;
-  const [painted, setPainted] = createSignal(!waitsForPaint);
-  if (waitsForPaint)
-    onCleanup(afterPaint(frame, timers, () => setPainted(true)));
   return (
-    <Show when={props.atMore() || painted()}>
+    <InTurn now={props.atMore()}>
       <PrimaryJourney
         purpose="retained-pane"
         paneId="/more"
@@ -188,7 +178,7 @@ function PaintedRetainedMorePane(props: {
       >
         <OpeningRoute path="/more" screen={props.screen} />
       </PrimaryJourney>
-    </Show>
+    </InTurn>
   );
 }
 

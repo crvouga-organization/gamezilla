@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { InTurn } from '@platform/clock-client/in-turn';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
@@ -95,11 +96,13 @@ function FriendRules(props: {
         <>
           <FramePrimaryOption
             options={options()}
+            last
             onChoose={props.session.onChoose}
           />
           <FrameAgreedSections
             options={options()}
             excludeOptionId={primaryRuleOption(options())?.id}
+            last
             onChoose={props.session.onChoose}
           />
         </>
@@ -119,13 +122,15 @@ function FriendBots(props: { readonly session: FramePlaceProps }): JSX.Element {
             (seat().holder.kind === 'open' || seat().holder.kind === 'bot')
           }
         >
-          <BotSeatChoice
-            seat={seat()}
-            friends
-            choose={(input) => {
-              void props.session.onChoose(input).catch(() => undefined);
-            }}
-          />
+          <InTurn>
+            <BotSeatChoice
+              seat={seat()}
+              friends
+              choose={(input) => {
+                void props.session.onChoose(input).catch(() => undefined);
+              }}
+            />
+          </InTurn>
         </Show>
       )}
     </For>

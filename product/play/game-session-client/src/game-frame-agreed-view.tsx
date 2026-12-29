@@ -38,6 +38,7 @@ export function primaryRuleOption(
 /** The game's primary pre-setup choice (such as map/arena or variant), inline before setup. */
 export function FramePrimaryOption(props: {
   readonly options: FrameOptions | null;
+  readonly last?: boolean | undefined;
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
   const promoted = () => {
@@ -53,6 +54,7 @@ export function FramePrimaryOption(props: {
           options={[entry().primary]}
           position={entry().options.position}
           editable={entry().options.editable}
+          last={props.last}
           apply={(choice) => props.onChoose({ operation: 'rules', choice })}
         />
       )}
@@ -64,6 +66,7 @@ function FrameOptionsSection(props: {
   readonly groups: readonly GameOptionGroup<JSX.Element>[];
   readonly position: string;
   readonly editable: boolean;
+  readonly last: boolean | undefined;
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
   return (
@@ -77,6 +80,7 @@ function FrameOptionsSection(props: {
         options={props.groups}
         position={props.position}
         editable={props.editable}
+        last={props.last}
         apply={(choice) => props.onChoose({ operation: 'rules', choice })}
       />
     </Section>
@@ -264,6 +268,8 @@ export function FrameAgreedSections(props: {
   readonly excludeOptionId?: string | undefined;
   /** The seats, where the screen shows no list of them. */
   readonly unlistedSeats?: readonly FrameSetupSeat[] | undefined;
+  /** Nothing already drawn stands below the options. */
+  readonly last?: boolean | undefined;
   readonly onChoose: Props['onChoose'];
 }): JSX.Element {
   const groups = (): readonly GameOptionGroup<JSX.Element>[] => {
@@ -289,6 +295,7 @@ export function FrameAgreedSections(props: {
             groups={groups()}
             position={options().position}
             editable={options().editable}
+            last={props.last}
             onChoose={props.onChoose}
           />
         )}

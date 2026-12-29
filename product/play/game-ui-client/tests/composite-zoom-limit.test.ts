@@ -134,3 +134,16 @@ test('a board given up on is fitted again once its drawing changes', async () =>
     stage.remove();
   }
 });
+
+// regression: card-table-shrinks-in-steps
+test('a table whose cards grow with the room finds its zoom in two steps', async () => {
+  const stage = mountStage(494, { followsTheWidth: 197, followsTheZoom: 406 });
+  try {
+    await stage.settle();
+    expect(stage.fits()).toBe(true);
+    expect(stage.zoom()).toBeGreaterThan(((493 - 197) / 406) * 0.99);
+    expect(new Set(stage.seen.filter((zoom) => zoom < 1)).size).toBe(2);
+  } finally {
+    stage.remove();
+  }
+});
