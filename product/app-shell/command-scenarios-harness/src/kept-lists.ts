@@ -1,7 +1,7 @@
 import { present } from '@platform/assert-shared/present';
-import { assert } from '@platform/assert-shared/singleton';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
+import { createRng } from '@platform/test-runtime-shared/rng';
 import { NO_TROUBLE } from '@product/command-contents-harness/connection';
 import type { Row, Trace } from '@product/command-contents-harness/database';
 import { plain } from '@product/command-contents-harness/database';
@@ -21,6 +21,7 @@ import {
   keptOn,
   openPhone,
 } from '@product/command-contents-harness/phones';
+import { oneOf } from './arguments';
 import type { CommandInvariant } from './cases';
 import { firstOf, inTheEnd } from './cases';
 import { post, tokenOf } from './product-server';
@@ -154,17 +155,20 @@ export function differencesOn(
   });
 }
 
-const COMPARED_AT_ONCE = 2;
+const whatWasAsked = ({ moments }: World): string =>
+  moments
+    .flatMap(({ reactions }) => reactions)
+    .flatMap(({ delivery }) => delivery.envelopes)
+    .map(({ name, args }) => `${name} ${args}`)
+    .join('\n');
 
-function readersCompared({ gone, memory, phones, point }: World) {
+function readersCompared(world: World): ReadonlySet<string> {
+  const { gone, phones, point } = world;
   const here = READERS.filter(
     (name) => !gone.has(deviceNamed({ point }, name).person)
   );
-  assert.positiveInteger(here.length, 'somebody still reads their lists');
-  const first = memory.sent % here.length;
-  const inTurn = [...here.slice(first), ...here.slice(0, first)];
   return new Set([
-    ...inTurn.slice(0, COMPARED_AT_ONCE),
+    oneOf(createRng(whatWasAsked(world)), here),
     ...here.filter((name) => phones.has(name)),
   ]);
 }

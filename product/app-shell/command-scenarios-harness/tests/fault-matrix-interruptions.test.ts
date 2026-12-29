@@ -5,7 +5,6 @@ import { commandsMissedBy, type Strike } from './struck-commands';
 const DURING_SAVE = 8;
 
 test.each<[string, Strike]>([
-  ['refused commit', (s) => s.apply(COMMAND_STEPS.nextCommitIsRefused)],
   [
     'deadlock',
     (s) => s.apply(COMMAND_STEPS.nextStatementMeetsDeadlock, DURING_SAVE),
