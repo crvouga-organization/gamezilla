@@ -130,7 +130,7 @@ export type FreshLandingMarkup = {
   readonly wide: string;
 };
 
-function appPreloadTagsAfterStylesheets(
+function earlyAppPreloadTags(
   html: string,
   modulePreloads: readonly string[]
 ): HtmlTagDescriptor[] {
@@ -143,7 +143,7 @@ function appPreloadTagsAfterStylesheets(
     {
       tag: 'script',
       children: scriptPreloadingAppUnlessFreshLanding(hrefs),
-      injectTo: 'body',
+      injectTo: 'head-prepend',
     },
   ];
 }
@@ -209,12 +209,13 @@ export function transformFreshLandingDocument(
     injectTo: 'head',
   }));
   return {
-    html: extracted.html,
+    html: extracted.html.replace(/<meta charset="utf-8"\s*\/?>/i, ''),
     tags: [
+      { tag: 'meta', attrs: { charset: 'UTF-8' }, injectTo: 'head-prepend' },
       styleTag,
       ...fontTags,
       ...freshLandingBodyTags(rendered),
-      ...appPreloadTagsAfterStylesheets(extracted.html, appPreloads),
+      ...earlyAppPreloadTags(extracted.html, appPreloads),
     ],
   };
 }

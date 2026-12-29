@@ -9,6 +9,7 @@ import {
 const SAMPLE_HTML = `<!doctype html>
 <html lang="en" data-app-shell>
 <head>
+  <meta charset="UTF-8" />
   <style>.startup-shell{position:fixed}</style>
   <script type="module" crossorigin src="/assets/index-abc.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/opening-vendor-xyz.js">
@@ -54,6 +55,10 @@ test('transformFreshLandingDocument promotes opening CSS, lifts font preloads in
   );
   expect(out.html).not.toContain('rel="modulepreload"');
   expect(out.html).toContain('data-startup-shell');
+  expect(out.html).not.toContain('charset=');
+  const early = out.tags.filter((tag) => tag.injectTo === 'head-prepend');
+  expect(early.map((tag) => tag.tag)).toEqual(['meta', 'script']);
+  expect(early[0]?.attrs?.['charset']).toBe('UTF-8');
   const styleTag = out.tags.find(
     (tag) => tag.tag === 'style' && tag.injectTo === 'head'
   );
@@ -134,7 +139,7 @@ function appPreloadScript(): string {
     compact: '',
     wide: '',
   }).tags.findLast((candidate) => candidate.tag === 'script');
-  expect(tag?.injectTo).toBe('body');
+  expect(tag?.injectTo).toBe('head-prepend');
   return String(tag?.children);
 }
 
