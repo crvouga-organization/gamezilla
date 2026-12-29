@@ -188,9 +188,9 @@ test('one win, one cutoff and one pickup are not spoken of like several', () => 
       drive: { ...initialDrive, used: 1, cutoffs: 1 },
     })),
   });
-  expect(frame.seats.facts(position, 'white', [])).toEqual(
-    expect.arrayContaining(['1 cutoff', '1 pickup'])
-  );
+  const facts = frame.seats.facts(position, 'white', []);
+  expect(facts).toContain('1 cutoff');
+  expect(facts).toContain('1 pickup');
 });
 
 function finishRound(start: LightCyclesState) {
