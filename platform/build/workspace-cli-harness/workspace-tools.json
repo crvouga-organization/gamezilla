@@ -196,15 +196,27 @@
         "http:apalache",
         "http:lean"
       ],
+      "@product/game-session-formal-harness#test:contract": [
+        "java",
+        "http:apalache"
+      ],
       "@platform/matchmaking-formal-harness#test": [
         "java",
         "http:apalache",
         "http:lean"
       ],
+      "@platform/matchmaking-formal-harness#test:contract": [
+        "java",
+        "http:apalache"
+      ],
       "@platform/outbox-formal-harness#test": [
         "java",
         "http:apalache",
         "http:lean"
+      ],
+      "@platform/outbox-formal-harness#test:contract": [
+        "java",
+        "http:apalache"
       ],
       "@platform/quint-server#test": ["java", "http:apalache"],
       "@product/billing-harness#test": ["java", "http:apalache"],

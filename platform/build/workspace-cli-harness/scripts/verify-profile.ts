@@ -47,6 +47,7 @@ export type NightlySuite = {
   readonly deadlineSeconds: number;
   readonly shards: number;
   readonly nightlyScope: 'whole' | 'rotating';
+  readonly depth?: VerifyProfileName;
 };
 
 const STORYBOOK_MCP_TEST = '@product/storybook-harness#storybook:mcp:test';
@@ -96,6 +97,7 @@ export const NIGHTLY_SUITES = {
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
     shards: 2,
     nightlyScope: 'whole',
+    depth: 'release',
   },
   performance: {
     summary: 'Hot-path benchmarks and the production Lighthouse audit',
@@ -215,8 +217,21 @@ export function suiteTaskBudgetSeconds(taskId: string): number | null {
   return suite?.deadlineSeconds ?? null;
 }
 
-export function applyProfileEnv(env: NodeJS.ProcessEnv): void {
-  for (const [name, value] of Object.entries(activeProfile(env).env))
+function depthProfile(
+  env: NodeJS.ProcessEnv,
+  args: readonly string[]
+): VerifyProfile {
+  const suites = args.flatMap((arg) => suiteOfAggregator(arg) ?? []);
+  return suites.length > 0 && suites.every((suite) => suite.depth === 'release')
+    ? PROFILES.release
+    : activeProfile(env);
+}
+
+export function applyProfileEnv(
+  env: NodeJS.ProcessEnv,
+  args: readonly string[] = []
+): void {
+  for (const [name, value] of Object.entries(depthProfile(env, args).env))
     if ((env[name]?.trim() ?? '') === '') env[name] = value;
 }
 

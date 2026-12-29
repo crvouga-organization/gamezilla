@@ -1,40 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  field,
-  items,
-  text,
-  texts,
-} from '@product/game-session-formal-harness/formal-json';
+import { field, texts } from '@product/game-session-formal-harness/formal-json';
 import { TLA_DIR } from '@product/game-session-formal-harness/paths';
-import {
-  runTlc,
-  TLC_TIMEOUT_MS,
-} from '@product/game-session-formal-harness/tlc';
-
-const manifestJson: unknown = JSON.parse(
-  readFileSync(join(TLA_DIR, 'manifest.json'), 'utf8')
-);
-
-const checks = items(field(manifestJson, 'checks'), 'checks').map((entry) => {
-  const expectation = text(field(entry, 'expect'), 'expect');
-  return {
-    id: text(field(entry, 'id'), 'id'),
-    config: text(field(entry, 'config'), 'config'),
-    kind: text(field(entry, 'kind'), 'kind'),
-    expectation,
-    properties: texts(field(entry, 'properties'), 'properties'),
-    violates:
-      expectation === 'violation'
-        ? text(field(entry, 'violates'), 'violates')
-        : '',
-    violationMessage:
-      expectation === 'violation'
-        ? text(field(entry, 'violationMessage'), 'violationMessage')
-        : '',
-  };
-});
+import { checks, manifestJson, runModelChecks } from './model-checks';
 
 const SAFETY = [
   'MoveByOwner',
@@ -132,33 +101,6 @@ function everyGuardHasMutant(): void {
   }
 }
 
-function registerModelChecks(): void {
-  for (const check of checks) {
-    test(
-      `${check.id} ${check.config} ${check.expectation === 'pass' ? 'passes' : `violates ${check.violates}`}`,
-      () => {
-        const result = runTlc(
-          check.config,
-          check.expectation === 'pass' ? 'auto' : '1'
-        );
-        if ('error' in result) throw new Error(result.error);
-        const tail = result.output.slice(-2000);
-        if (check.expectation === 'pass') {
-          expect(result.status, tail).toBe(0);
-          expect(result.output, tail).toContain(
-            'Model checking completed. No error has been found.'
-          );
-          expect(result.distinctStates ?? 0, tail).toBeGreaterThan(1000);
-          return;
-        }
-        expect(result.status, tail).not.toBe(0);
-        expect(result.output, tail).toContain(check.violationMessage);
-      },
-      TLC_TIMEOUT_MS
-    );
-  }
-}
-
 describe('TLA+ model of game sessions', () => {
   test(
     'every configuration is listed and every listed one exists',
@@ -176,5 +118,5 @@ describe('TLA+ model of game sessions', () => {
     'every guard the model has is switched off by some mutant',
     everyGuardHasMutant
   );
-  registerModelChecks();
+  runModelChecks('counterexamples');
 });
