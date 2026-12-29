@@ -78,8 +78,12 @@ Use Storybook MCP only for local UI work on port 6006. `bun run agents:sync` mai
 
 `stats` refreshes .cache/agent-imports.json. Source hashes, extractor code, Bun, TypeScript, root configs and lock data invalidate syntax entries. Corrupt JSON rebuilds automatically. Each run reads sources, paths, manifests and resolution live. `inspect Name` returns the signature, references and callers.
 
-## Optional local measurement
+## Local metrics
 
-Add `--session task-1` to each command for one task, plus `--retry` on retries. Pick a unique opaque ID. Use `bun agent metrics --session task-1` to review or append `--outcome success` or `--outcome failure` once to close it. Supply provider totals at close if available via `--input-tokens N --cached-tokens N --output-tokens N --cost-micros N` (millionths of USD). Omit unknowns. `bun agent metrics` aggregates local tasks, counting failed spend in cost per success. Ignored .cache/agent-sessions contains numeric records and outcomes only. Command duration and output bytes exclude shell overhead, uninstrumented work and raw streams. Delete local records to reset.
+Use `--session ID`, `--retry` and `bun agent metrics --session ID --outcome success` (or `failure`). Omit unknown provider totals. Delete .cache/agent-sessions to reset. `bench` compares Pong probes.
 
-`bench` compares Pong probes and shell commands by marker, exit, bytes and time. It excludes billing and task success.
+## Software factory
+
+[factory.yml](../.github/workflows/factory.yml) turns `agent-ready` issues into pull requests, lands armed ones and wakes monitors. Its `clock` job waits on the `factory-clock` environment timer (keep it at 5 minutes), then starts the next sweep. A person reviews and arms factory PRs.
+
+To enable `merge` and `worker`, put `FACTORY_GITHUB_TOKEN` (Contents, Issues, Pull requests and Workflows write) in the `factory` environment and set the variable `FACTORY_ENABLED=true`. Swap the model with `INFERENCE_PROTOCOL` (`chat-completions` or `ollama`), `INFERENCE_ENDPOINT`, `INFERENCE_MODEL` and secret `INFERENCE_TOKEN`. For a private model set `FACTORY_RUNNER` to a runner on its machine and use a loopback endpoint. Swap other parts through `defaults(host, {...})` in `factory-worker-cli.ts`. Work waits in GitHub during outages. Pause via `bun run factory`.
