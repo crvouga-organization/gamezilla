@@ -16918,7 +16918,7 @@
       "id": "ours.flow.chess-puzzle",
       "journey": "solve-a-puzzle",
       "title": "Try a rated chess puzzle with help",
-      "objective": "Open a first puzzle, use the hints and see how it is scored.",
+      "objective": "Open a first puzzle, use every hint and see how it is scored.",
       "game": "chess",
       "features": [
         "puzzle-library",
@@ -16931,21 +16931,21 @@
         "A fresh browser profile that has never opened the product, not signed in."
       ],
       "entryPoints": [
-        "Solve rated puzzles in the Chess menu."
+        "Puzzle Feed in the Chess menu."
       ],
       "steps": [
         {
           "actor": "player",
-          "action": "Presses 1 to 3: New space, Chess, Solve rated puzzles.",
-          "result": "A page stacks two challenge modes, a sign-in notice and a daily puzzle above the main button.",
+          "action": "Presses 1 to 3: New space, Chess, Puzzle Feed.",
+          "result": "A page shows the target rating of 1500, a notice about signing in and the rated puzzles left today around one main button.",
           "evidence": [
             "ours.chess-puzzle-desktop.puzzle-menu"
           ]
         },
         {
           "actor": "player",
-          "action": "Press 4: Solve puzzles.",
-          "result": "A puzzle near the starting rating of 1500 opens with a running clock.",
+          "action": "Press 4: Puzzle Feed.",
+          "result": "A puzzle opens with a running clock, the last opposing move and Hint, Skip puzzle and Share beside the board.",
           "evidence": [
             "ours.chess-puzzle-desktop.puzzle"
           ]
@@ -16953,23 +16953,31 @@
         {
           "actor": "player",
           "action": "Press Hint.",
-          "result": "The piece to move is highlighted.",
+          "result": "The companion says to look at checks and warns that the next hint costs rating and a star. Nothing is marked on the board, and the button becomes Show piece.",
           "evidence": [
             "ours.chess-puzzle-desktop.hint"
           ]
         },
         {
           "actor": "player",
+          "action": "Press the same button, now Show piece.",
+          "result": "The piece to move is framed and named, and the button becomes Reveal move.",
+          "evidence": [
+            "ours.chess-puzzle-desktop.piece-shown"
+          ]
+        },
+        {
+          "actor": "player",
           "action": "Press the same button, now Reveal move.",
-          "result": "An arrow shows the first move.",
+          "result": "An arrow shows the move, and the button becomes Reveal and end attempt.",
           "evidence": [
             "ours.chess-puzzle-desktop.after-reveal"
           ]
         },
         {
           "actor": "player",
-          "action": "Press the same button, now Reveal and end attempt.",
-          "result": "The solution is played out and the rating falls by 169.",
+          "action": "Press the same button once more.",
+          "result": "The solution is played out, the difficulty and four themes are named, and the rating falls by 172.",
           "evidence": [
             "ours.chess-puzzle-desktop.ended"
           ]
@@ -16977,7 +16985,7 @@
         {
           "actor": "player",
           "action": "Repeat on a phone.",
-          "result": "The same page and puzzle fit the narrow screen, but the count of puzzles left is cut off.",
+          "result": "The same page and puzzle fit the narrow screen, with the tools in a bar below the board.",
           "evidence": [
             "ours.chess-puzzle-phone.puzzle-menu",
             "ours.chess-puzzle-phone.puzzle"
@@ -16985,33 +16993,35 @@
         }
       ],
       "branches": [
-        "In a separate run a wrong move followed by the right one was marked failed, praised as nicely solved, and raised the rating by four."
+        "In a separate run on 21 December a wrong move followed by the right one was marked failed, praised as nicely solved, and raised the rating by four."
       ],
-      "completion": "The puzzle ends with its themes, a new rating and Next puzzle as the main button.",
+      "completion": "The puzzle ends with its difficulty, its themes, the rating change and Next puzzle as the main button.",
       "recovery": [
-        "Retry and Skip puzzle are both offered after a wrong move."
+        "Skip puzzle is offered during the attempt, and Retry after it."
       ],
       "strengths": [
-        "Help comes in clear stages from piece to move to full line.",
-        "Guests can solve rated puzzles without an account."
+        "Help comes in clear stages, from a sentence to the piece to an arrow, and the button always says what the next press will do.",
+        "Guests can solve rated puzzles without an account.",
+        "The first hint warns that the next one costs rating."
       ],
       "friction": [
-        "A notice reading sign in to continue sits above a button that works without signing in.",
-        "The first puzzle a newcomer sees is already rated and set at 1500. Nothing asks for a level, and nothing before the last press warns that help costs rating.",
-        "One revealed puzzle cost 169 points, while a failed one in another run gained four. The scoring cannot be understood from the screen.",
-        "The same button changes meaning twice, so quick presses give up the attempt."
+        "A notice reads sign in to continue although guests can press the button below it.",
+        "The first puzzle a newcomer sees is already rated and set at 1500, and nothing asks for a level.",
+        "No screen says how much a hint costs. Revealing the first puzzle took 172 points from a brand-new rating.",
+        "On a phone the count of rated puzzles left runs over the chip that says whose move it is."
       ],
       "verification": "verified",
       "evidence": [
         "ours.chess-puzzle-desktop.puzzle-menu",
         "ours.chess-puzzle-desktop.puzzle",
         "ours.chess-puzzle-desktop.hint",
+        "ours.chess-puzzle-desktop.piece-shown",
         "ours.chess-puzzle-desktop.after-reveal",
         "ours.chess-puzzle-desktop.ended",
         "ours.chess-puzzle-phone.puzzle-menu",
         "ours.chess-puzzle-phone.puzzle"
       ],
-      "observedAt": "2026-12-21",
+      "observedAt": "2026-12-29",
       "limitations": [
         "Each guest got a different puzzle, so the wrong-then-right result was seen live but has no recorded image."
       ]
@@ -17040,7 +17050,7 @@
         {
           "actor": "player",
           "action": "Presses 1 to 3: New space, the Numberlink shortcut, Start.",
-          "result": "A starter pack is recommended and its first puzzle opens.",
+          "result": "A starter pack of 32 small boards is recommended above the others, and its first puzzle opens.",
           "evidence": [
             "ours.numberlink-puzzle-desktop.packs"
           ]
@@ -17064,7 +17074,7 @@
         {
           "actor": "player",
           "action": "Drag two paths.",
-          "result": "Each path follows the pointer, and the counts of pairs and filled cells update.",
+          "result": "Each path follows the pointer along the grid, and the counts of joined pairs and filled cells update.",
           "evidence": [
             "ours.numberlink-puzzle-desktop.two-paths"
           ]
@@ -17072,7 +17082,7 @@
         {
           "actor": "player",
           "action": "Fill the last cell.",
-          "result": "Two of three stars, the reason for the missing star, and Next puzzle.",
+          "result": "A dialog shows two of three stars, moves and time beside the best, the reason for the missing star, and Next puzzle.",
           "evidence": [
             "ours.numberlink-puzzle-desktop.solved"
           ]
@@ -17080,16 +17090,7 @@
         {
           "actor": "player",
           "action": "Repeat on a phone.",
-          "result": "The pack list and the board fit the narrow screen, with the tools in a bottom bar.",
-          "evidence": [
-            "ours.numberlink-phone.packs",
-            "ours.numberlink-phone.puzzle"
-          ]
-        },
-        {
-          "actor": "player",
-          "action": "Repeat on a phone.",
-          "result": "The pack list and the board fit the narrow screen, with the tools in a bottom bar.",
+          "result": "The pack list and the board fill the narrow screen, with undo, redo, hint, restart and progress in a bottom bar.",
           "evidence": [
             "ours.numberlink-phone.packs",
             "ours.numberlink-phone.puzzle"
@@ -17099,19 +17100,19 @@
       "branches": [
         "Numberlink offers a daily challenge. On the day of the visit it was a ten by ten board marked hard."
       ],
-      "completion": "The starter puzzle was solved as a guest and the next puzzle was offered as the main button.",
+      "completion": "The starter puzzle was solved as a guest, and the next puzzle was offered as the main button.",
       "recovery": [
         "Undo, redo and restart stay visible, and progress is saved on the device."
       ],
       "strengths": [
         "The result shows stars, the reason for a lost star and an obvious next step.",
-        "Paths carry dash patterns as well as colour."
+        "Paths carry their own dash pattern as well as a colour.",
+        "A drawn path snaps to the grid, so a loose drag still gives a clean line."
       ],
       "friction": [
         "Start does two different things depending on how soon it is pressed.",
-        "A single hint gives away a whole path in Numberlink, which on a small board is a third of the puzzle.",
-        "Many pack pictures are identical placeholders, so packs cannot be told apart by eye.",
-        "Progress bars fill one segment while the text says none is solved."
+        "A single hint gives away a whole path, which on a small board is a third of the puzzle.",
+        "Packs that were never opened show the same placeholder picture, so they cannot be told apart by eye."
       ],
       "verification": "verified",
       "evidence": [
@@ -17123,14 +17124,14 @@
         "ours.numberlink-phone.packs",
         "ours.numberlink-phone.puzzle"
       ],
-      "observedAt": "2026-12-21",
+      "observedAt": "2026-12-28",
       "limitations": []
     },
     {
       "id": "ours.flow.find-opponent",
       "journey": "find-opponent",
       "title": "Search for a stranger and stop",
-      "objective": "Start a rated search, understand the wait and leave it cleanly.",
+      "objective": "Start a search for a stranger, understand the wait and leave it cleanly.",
       "game": "battleship",
       "features": [
         "quick-pairing",
@@ -17143,29 +17144,29 @@
         "A fresh browser profile that has never opened the product, not signed in."
       ],
       "entryPoints": [
-        "Find rated match in the Battleship menu."
+        "Find a match in the Battleship menu."
       ],
       "steps": [
         {
           "actor": "player",
-          "action": "Presses 1 to 3: New space, Battleship, Find rated match.",
-          "result": "Four presets and fourteen clocks in five groups are listed, with five minutes preselected.",
+          "action": "Presses 1 to 3: New space, Battleship, Find a match.",
+          "result": "One clock button and a choice between casual and rated stand above Find an opponent.",
           "evidence": [
             "ours.find-opponent-desktop.clock-choice"
           ]
         },
         {
           "actor": "player",
-          "action": "Presses 4 and 5: the 30+20 clock, then Find an opponent.",
-          "result": "The search shows the time waited, the rating range, people online and a typical wait.",
+          "action": "Presses 4 to 6: the clock button, the 30+20 clock, then Find an opponent.",
+          "result": "Both empty boards appear under a searching label, with the own rating, the clock and the seconds waited beside them.",
           "evidence": [
             "ours.find-opponent-desktop.searching"
           ]
         },
         {
           "actor": "player",
-          "action": "Press 6: Stop searching.",
-          "result": "The clock list returns with the choice kept.",
+          "action": "Press 7: Cancel.",
+          "result": "The menu of the game returns, but the line under Find a match still says that a search is running.",
           "evidence": [
             "ours.find-opponent-desktop.cancelled"
           ]
@@ -17174,16 +17175,17 @@
       "branches": [],
       "completion": "The search was stopped by choice after a few seconds, before anyone was paired.",
       "recovery": [
-        "Stopping keeps the chosen clock, and nothing is recorded as a loss."
+        "Cancel stands at the end of the side panel for the whole search and leads back to the menu of the game."
       ],
       "strengths": [
-        "The wait is honest: it shows how few people are online, and says that a bot may be paired and will be labelled as one.",
-        "A guest can enter rated play without an account."
+        "Two choices and one button stand between the menu and the search, and casual with five minutes is chosen already.",
+        "The search shows the boards, the own rating and clock and the seconds waited, so the page is recognisably the coming game.",
+        "A guest can enter a match without an account."
       ],
       "friction": [
-        "Eighteen choices for a game with single-digit numbers online split a tiny pool, and no choice shows where people are waiting.",
-        "The search promises a typical wait under five seconds. In an earlier try nine seconds passed on the same clock with nobody found.",
-        "While waiting there is only an empty dimmed board. Nothing suggests a computer game or puzzle in the meantime."
+        "How many people are online and how long a wait is typical stand behind Match details, so the first look says only that a search is running.",
+        "After cancelling, the line under Find a match keeps saying that it is searching for an opponent until the page is loaded again.",
+        "While waiting there is only an empty dimmed board. Nothing suggests a computer game or a puzzle in the meantime."
       ],
       "verification": "verified",
       "evidence": [
@@ -17191,7 +17193,7 @@
         "ours.find-opponent-desktop.searching",
         "ours.find-opponent-desktop.cancelled"
       ],
-      "observedAt": "2026-12-21",
+      "observedAt": "2026-12-29",
       "limitations": [
         "The search was cancelled within seconds to avoid pairing with a real person, so pairing itself was not seen."
       ]
@@ -17217,7 +17219,7 @@
         {
           "actor": "player",
           "action": "Open the settings page.",
-          "result": "Appearance, haptics and sound are on one page. Billing is briefly shown as unavailable.",
+          "result": "Account, appearance, haptics and sound are grouped on one page, each row with a small picture and a line of explanation.",
           "evidence": [
             "ours.settings-desktop.settings"
           ]
@@ -17225,7 +17227,7 @@
         {
           "actor": "player",
           "action": "Press Dark and open Kinds of sound.",
-          "result": "The page turns dark at once and four sound groups can be switched separately.",
+          "result": "The page turns dark at once, and the sound groups can be switched separately.",
           "evidence": [
             "ours.settings-desktop.dark-and-sound"
           ]
@@ -17233,7 +17235,7 @@
         {
           "actor": "player",
           "action": "Open Settings from the Chess menu.",
-          "result": "Four board themes and four piece styles are offered beside marks and coordinates.",
+          "result": "Four board themes and four piece styles are offered beside coordinates, the last move and legal moves, and a line says that they apply to this device only.",
           "evidence": [
             "ours.settings-desktop.board-settings"
           ]
@@ -17246,11 +17248,12 @@
       ],
       "strengths": [
         "A guest can change everything, including a high-contrast piece set.",
-        "Voice, music, play and interface sounds are independent."
+        "Sound has one switch, one volume and separate switches for interface, play, voice and music.",
+        "Appearance is a plain choice of three words, and every row says in one line what it holds."
       ],
       "friction": [
         "Board themes and piece styles are words only. The player must start a game to see what a choice looks like.",
-        "Three places are called Settings: the product, the space and the game. Only one of them holds the board choices."
+        "The product, the space and the game each have something called Settings. Only the one of the game holds the board choices."
       ],
       "verification": "verified",
       "evidence": [
@@ -17258,7 +17261,7 @@
         "ours.settings-desktop.dark-and-sound",
         "ours.settings-desktop.board-settings"
       ],
-      "observedAt": "2026-12-21",
+      "observedAt": "2026-12-28",
       "limitations": [
         "Sound was not heard, only its controls were seen."
       ]
