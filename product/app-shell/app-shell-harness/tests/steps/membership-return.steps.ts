@@ -24,12 +24,12 @@ When(
   async (w) =>
     start(
       w,
-      'Free hosting continues through an optional membership trial',
+      'Hosting stays free during an optional membership trial',
       freeHosting
     )
 );
 Then('Alice still sees both spaces on the same account', async (w) =>
-  finish(w, 'Free hosting continues through an optional membership trial')
+  finish(w, 'Hosting stays free during an optional membership trial')
 );
 When(
   'Alice cancels through the provider after her trial becomes a paid membership',

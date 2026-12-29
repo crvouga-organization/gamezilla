@@ -29,7 +29,7 @@ export const productRouteFeatures = {
     'product/app-shell/specs/manage.feature',
   'Membership credit pays before an expired card':
     'product/app-shell/specs/membership-return.feature',
-  'Free hosting continues through an optional membership trial':
+  'Hosting stays free during an optional membership trial':
     'product/app-shell/specs/membership-return.feature',
   'Cancellation keeps access through the period and grace':
     'product/app-shell/specs/membership-return.feature',
