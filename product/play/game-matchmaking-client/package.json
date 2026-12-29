@@ -65,6 +65,8 @@
     "@platform/bun-test-solid-client": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/property-shared": "workspace:*",
+    "@platform/secure-storage-client": "workspace:*",
+    "@platform/secure-storage-shared": "workspace:*",
     "@platform/sql-client-sqlite-server": "workspace:*",
     "@platform/sync-engine-results-shared": "workspace:*",
     "@platform/ui-evidence-client": "workspace:*",

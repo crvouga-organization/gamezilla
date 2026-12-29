@@ -97,13 +97,16 @@ function setupPage(first: FrameSetup) {
   );
   const seats = screen.getByTestId('game-session-setup-seats');
   return {
-    page: () => [...present(seats.parentElement).children],
+    page: () => [
+      ...present(seats.parentElement, 'the page of the setup').children,
+    ],
     told: () =>
       [
         ...present(
           document.querySelector(
             '[data-component="GameLobbyDock"] > :first-child'
-          )
+          ),
+          'the lines over the command'
         ).children,
       ].map((line) => line.textContent),
     become: (next: FrameSetup) => {
