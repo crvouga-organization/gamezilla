@@ -139,6 +139,7 @@ async function seedCase(db: SqlClient, entry: SeededCase): Promise<void> {
 }
 
 // regression: match-room-membership-disconnects-aborted-game
+// regression: leaving-a-space-wakes-every-finished-match
 test('leaving a space cuts people off from its matches that still run, and wakes no room of a match that is over', async () => {
   const db = await openConformanceDb([spaces, ...MULTIPLAYER_TABLES]);
   await reconcileOutbox(db);

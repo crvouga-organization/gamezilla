@@ -54,6 +54,7 @@ function openApp(options?: {
   };
 }
 
+// regression: every-open-asks-whether-the-server-is-up
 test('a server that answers what the app asks is never asked whether it is up', async () => {
   const app = openApp();
   expect(app.phase()).toBe('probing');

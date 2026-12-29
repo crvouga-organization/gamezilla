@@ -1,0 +1,4 @@
+{
+  "summary": "A device that already belonged to a space when it opened reloaded every list, as if it had just joined.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/push-topics.test.ts"
+}

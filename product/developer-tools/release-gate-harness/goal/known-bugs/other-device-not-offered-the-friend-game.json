@@ -1,0 +1,4 @@
+{
+  "summary": "A person who played with a friend on one device was no longer offered to return to that game on their other device. The offer waited for the space to connect, and a device that never opened the space never connects to it. A device now waits only for spaces it has open itself.",
+  "regressionTest": "product/play/game-matchmaking-client/tests/return-to-space-game.test.tsx"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "A connection that was lost for a moment made the device ask for every list again.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/asks-only-what-changed.test.ts"
+}

@@ -78,6 +78,7 @@ function renamedByAChange(
   });
 }
 
+// regression: release-renames-every-file-that-loads-a-changed-one
 test('a changed file takes a new name while the files that load it keep theirs', async () => {
   expect(await renamedByAChange([steadyChunkNames()])).toEqual(['rules']);
   expect(await renamedByAChange([])).toEqual(['game', 'index', 'rules']);
