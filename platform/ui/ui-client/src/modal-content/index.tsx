@@ -8,7 +8,7 @@ import {
 } from '@platform/ui-shared/modal-size';
 import { spacing } from '@platform/ui-shared/scale';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { Show, createMemo } from 'solid-js';
 import { ContentEdgePaddingProvider } from '../content-edge-padding/index';
 import { useModalDismissSwipe } from '../modal-title-id/index';
 import { OnColorReset } from '../on-color-context/index';
@@ -54,14 +54,14 @@ export function useModalContentMaxHeight(
 ): () => number {
   const layout = useThemeLayout();
   const marginPx = spacing[MODAL_CONTENT_MARGIN_STEP];
-  return () => {
+  return createMemo(() => {
     const viewportMax = resolveModalLayoutMaxHeight(
       layout.layout().height,
       marginPx
     );
     const wanted = maxHeight();
     return wanted === undefined ? viewportMax : Math.min(wanted, viewportMax);
-  };
+  });
 }
 
 function modalHeight(
@@ -112,13 +112,14 @@ export function ModalContent(props: ModalContentProps): JSX.Element {
   const swipe = useModalDismissSwipe();
   const marginPx = spacing[MODAL_CONTENT_MARGIN_STEP];
   const padded = (): boolean => props.padded ?? true;
-  const maxWidthPx = (): number =>
+  const maxWidthPx = createMemo(() =>
     resolveModalLayoutWidth(
       props.size ?? 'medium',
       layout.layout().width,
       marginPx,
       props.inset ?? false
-    );
+    )
+  );
   const maxHeightPx = useModalContentMaxHeight(() => props.maxHeight);
   return (
     <OnColorReset>
@@ -139,12 +140,14 @@ export function ModalContent(props: ModalContentProps): JSX.Element {
           ...props.dataSet,
         })}
         {...swipe?.attrs()}
-        style={modalContentStyle({
-          props,
-          maxWidthPx: maxWidthPx(),
-          maxHeightPx: maxHeightPx(),
-          swipeStyle: swipe?.style(),
-        })}
+        style={() =>
+          modalContentStyle({
+            props,
+            maxWidthPx: maxWidthPx(),
+            maxHeightPx: maxHeightPx(),
+            swipeStyle: swipe?.style(),
+          })
+        }
       >
         <Show when={padded()} fallback={props.children}>
           <ContentEdgePaddingProvider
