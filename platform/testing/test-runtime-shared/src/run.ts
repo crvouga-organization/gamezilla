@@ -13,6 +13,7 @@ import { initializeSession } from './create-runtime';
 import type { DecisionPlan } from './decisions';
 import type { CatalogAction, Read } from './effect';
 import { recordRunEvidence } from './evidence';
+import { NotThereYet } from './not-there-yet';
 import { ActionNotEnabled } from './probe';
 import type { RuntimeOption, SystemCore as System } from './registry';
 import { getSystemRegistry, resolveRuntime } from './registry';
@@ -97,6 +98,35 @@ function boundedPollCount(durationMs: number, stepMs: number): number {
   return Math.max(0, Math.ceil(durationMs / stepMs));
 }
 
+type Look<T> =
+  | { readonly there: true; readonly value: T }
+  | { readonly there: false; readonly why: NotThereYet };
+
+async function look<S, T>(
+  s: Pick<Run<S>, 'read'>,
+  read: Read<S, [], T>
+): Promise<Look<T>> {
+  try {
+    return { there: true, value: await s.read(read) };
+  } catch (why) {
+    if (why instanceof NotThereYet) return { there: false, why };
+    throw why;
+  }
+}
+
+function waitedInVain(
+  last: Look<unknown> | null,
+  maxMs: number,
+  stepMs: number
+): Error {
+  const seen =
+    last === null || last.there ? describeValue(last?.value) : last.why.message;
+  return new Error(
+    `until: predicate not met within ${String(maxMs)}ms of virtual time ` +
+      `(${String(Math.round(maxMs / stepMs))} polls); last value: ${seen}`
+  );
+}
+
 export async function runUntil<S, T>(
   s: Pick<Run<S>, 'read' | 'advanceTime'>,
   read: Read<S, [], T>,
@@ -114,11 +144,10 @@ export async function runUntil<S, T>(
   assert.positive(stepMs, 'until stepMs must be positive');
   let waited = 0;
   let granted = 0;
-  let lastValue: unknown;
+  let last: Look<T> | null = null;
   for (let poll = 0; poll < pollLimit; poll++) {
-    const value = await s.read(read);
-    lastValue = value;
-    if (pred(value)) return value;
+    last = await look(s, read);
+    if (last.there && pred(last.value)) return last.value;
     if (waited >= maxMs) break;
     const starvedBefore = starvedAdvances();
     await s.advanceTime(stepMs);
@@ -129,10 +158,7 @@ export async function runUntil<S, T>(
     }
     waited += stepMs;
   }
-  throw new Error(
-    `until: predicate not met within ${String(maxMs)}ms of virtual time ` +
-      `(${String(Math.round(maxMs / stepMs))} polls); last value: ${describeValue(lastValue)}`
-  );
+  throw waitedInVain(last, maxMs, stepMs);
 }
 
 function describeValue(value: unknown): string {

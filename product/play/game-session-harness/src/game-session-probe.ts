@@ -1,3 +1,4 @@
+import { NotThereYet } from '@platform/test-runtime-shared/not-there-yet';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import type { GameSessions } from '@product/game-session-shared/game-session-state';
 import { actorUi } from '@product/test-world-harness/actor-ui';
@@ -57,6 +58,6 @@ export async function readGameSessionProbe(
 
 export async function gameSessionView(s: ProductHarness, actor: string) {
   const probe = await readGameSessionProbe(s, actor);
-  if (probe === null) throw new Error(`${actor} sees no game session`);
+  if (probe === null) throw new NotThereYet(`${actor} sees no game session`);
   return probe;
 }
