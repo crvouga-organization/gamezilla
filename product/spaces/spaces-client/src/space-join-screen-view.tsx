@@ -56,7 +56,6 @@ export type SpaceJoinScreenViewProps = {
   readonly onRetry: () => Promise<void>;
 };
 
-/** "Spaces need a connection" — said plainly, never a silent failure. */
 function SpacesNeedConnectionNotice(): JSX.Element {
   return (
     <Alert cause="offline" dataSet={{ testid: Handles.spacesNeedConnection }}>
