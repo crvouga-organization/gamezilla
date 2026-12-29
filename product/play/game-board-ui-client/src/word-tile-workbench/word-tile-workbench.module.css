@@ -398,9 +398,25 @@
       & .board {
         min-height: calc(var(--board-span) + var(--ui-space-5));
       }
-      & .board [role="region"][data-enlarged="true"] {
+      &:not([data-bot-result], :has([data-component="CompanionLine"]))
+        .board
+        [role="region"][data-enlarged="true"] {
         height: var(--board-span);
         min-height: var(--board-span);
+      }
+      &[data-component]:is(
+          [data-bot-result],
+          :has([data-component="CompanionLine"])
+        ) {
+        --board-span: calc(4 * var(--ui-control-size-md) + 1.75rem);
+        min-height: 100%;
+        grid-template-rows: var(--word-room, 5.5rem) max-content minmax(
+            var(--play-height),
+            1fr
+          ) max-content var(--controls-room);
+      }
+      &[data-bot-result] {
+        --word-room: max-content;
       }
       & .layout .tray {
         min-height: 0;
