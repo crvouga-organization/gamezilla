@@ -1,0 +1,4 @@
+{
+  "summary": "Opening a space built its bar, the games and everything around them in one go. On a slow machine the page stood still for more than a tenth of a second.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-screen-frame.test.tsx"
+}
