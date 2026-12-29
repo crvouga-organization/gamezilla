@@ -496,15 +496,6 @@
       "decidedAt": "2026-12-22"
     },
     {
-      "feature": "puzzle-completion-feedback",
-      "game": "numberlink",
-      "choice": "fix",
-      "reason": "A perfect solve deserves to look like one, and the numbers beside it give a reason to try again.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
       "feature": "puzzle-creation",
       "game": "chess",
       "choice": "leave",
@@ -595,33 +586,6 @@
       "decidedAt": "2026-12-22"
     },
     {
-      "feature": "rematch",
-      "game": null,
-      "choice": "fix",
-      "reason": "Only the host can ask for another game, at the moment both players want it most. Every seated player gets the button.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
-      "feature": "replay-viewer",
-      "game": null,
-      "choice": "fix",
-      "reason": "The review people reach first, right after a game, ignores the arrow keys that work in the history replay.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
-      "feature": "room-presence",
-      "game": null,
-      "choice": "fix",
-      "reason": "A friend who arrives for the first time is announced as being back. A first arrival will be announced as joining.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
       "feature": "rule-variants",
       "game": "battleship",
       "choice": "leave",
@@ -663,33 +627,6 @@
       "choice": "leave",
       "reason": "Three sizes, wall counts and an original mode are all there. The rival rating covers its whole catalogue, and its extra choice is a team mode.",
       "revisit": "When four-player games fill without computer players.",
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
-      "feature": "rules-teaching",
-      "game": "battleship",
-      "choice": "fix",
-      "reason": "The course starts after setup, so placing and turning ships is learned only in a live game.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
-      "feature": "rules-teaching",
-      "game": "chess",
-      "choice": "fix",
-      "reason": "A true beginner finishes the course without promotion, stalemate, draws or how the queen moves.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
-      "feature": "rules-teaching",
-      "game": "sokoban",
-      "choice": "fix",
-      "reason": "The course never explains what a stuck crate is, nor undo and walking by tap.",
-      "revisit": null,
       "pullRequests": [],
       "decidedAt": "2026-12-22"
     },
