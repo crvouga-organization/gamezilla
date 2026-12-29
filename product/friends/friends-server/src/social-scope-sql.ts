@@ -9,7 +9,10 @@ import {
   userMatchesSql,
   userPuzzlesSql,
 } from './social-activity-sql';
-import { spaceActivityCtes } from './space-activity-sql';
+import {
+  outsideViewerBlocks,
+  spaceActivityForViewerCtes,
+} from './space-activity-sql';
 
 function pairOf(a: string, b: string): readonly [string, string] {
   return a < b ? [a, b] : [b, a];
@@ -51,9 +54,13 @@ function personScopeCtes(viewerId: string, targetId: string): Sql<unknown> {
   `;
 }
 
-function compactCoreSocialSql(userId: string): Sql<unknown> {
+export function otherCoreActivitySql(
+  viewerId: string,
+  userId: string
+): Sql<unknown> {
   return sql`
-    WITH friend_edges AS (
+    WITH ${spaceActivityForViewerCtes(userId, viewerId)},
+    friend_edges AS (
       SELECT id, created_at, user_high AS friend_id
       FROM friends_friendships
       WHERE user_low = ${userId} AND deleted_at IS NULL
@@ -66,10 +73,10 @@ function compactCoreSocialSql(userId: string): Sql<unknown> {
       SELECT e.id, e.created_at, e.friend_id, p.username AS friend_username
       FROM friend_edges AS e
       LEFT JOIN profile AS p ON p.id = e.friend_id
+      WHERE ${outsideViewerBlocks(sql`e.friend_id`)}
       ORDER BY e.created_at DESC, e.id ASC, e.friend_id ASC, p.id ASC
       LIMIT 8
-    ),
-    ${spaceActivityCtes(userId)}
+    )
     SELECT id, 'joined' AS src, created_at, NULL AS related_id, NULL AS related_name
     FROM profile
     WHERE id = ${userId} AND deleted_at IS NULL
@@ -88,7 +95,7 @@ export function otherActivityFeedWithScopeSql(
 ): Sql<unknown> {
   return sql`
     WITH ${personScopeCtes(viewerId, userId)},
-      core_activity AS (${compactCoreSocialSql(userId)}),
+      core_activity AS (${otherCoreActivitySql(viewerId, userId)}),
       lesson_activity AS (${userLessonsSql(userId)}),
       puzzle_activity AS (${userPuzzlesSql(userId)}),
       match_activity AS (${userMatchesSql(userId)}),
