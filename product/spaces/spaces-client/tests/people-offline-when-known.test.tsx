@@ -214,7 +214,7 @@ test('a guest whose host is away is not told that they and the others are offlin
   const device = connection();
   await peopleOn(device);
 
-  device.roster.set(HERE.filter((actor) => actor.id !== HOST));
+  device.roster.set([]);
   expect(said()).toEqual({
     host: ['Offline'],
     me: ['1 device'],

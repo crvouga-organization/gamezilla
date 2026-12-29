@@ -45,6 +45,29 @@ export function memberDevices(
 
 export type MemberConnection = MemberDevices | 'unknown' | null;
 
+type RoomConnection = {
+  readonly live: boolean;
+  readonly online: boolean;
+  readonly hostHere: boolean;
+  readonly clientId: string | null;
+};
+
+function ownConnection(
+  devices: MemberDevices,
+  room: RoomConnection
+): MemberConnection {
+  if (!room.online) return null;
+  if (!room.live) return 'unknown';
+  if (devices.connected.length > 0) return devices;
+  if (room.clientId === null) return 'unknown';
+  const thisDevice = {
+    kind: sessionDeviceKind(room.clientId),
+    here: true,
+    inControl: null,
+  };
+  return { connected: [thisDevice], controllerAbsent: false };
+}
+
 export function memberConnection(
   member: {
     readonly here: boolean;
@@ -52,15 +75,9 @@ export function memberConnection(
     readonly isHost: boolean;
     readonly devices: MemberDevices;
   },
-  room: {
-    readonly live: boolean;
-    readonly online: boolean;
-    readonly hostHere: boolean;
-  }
+  room: RoomConnection
 ): MemberConnection {
-  const here =
-    member.here || (member.isYou && member.devices.connected.length > 0);
-  if (room.live && here) return member.devices;
-  if (member.isYou) return room.online ? 'unknown' : null;
+  if (room.live && member.here) return member.devices;
+  if (member.isYou) return ownConnection(member.devices, room);
   return room.live && (room.hostHere || member.isHost) ? null : 'unknown';
 }

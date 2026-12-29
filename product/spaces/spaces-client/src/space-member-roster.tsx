@@ -135,6 +135,7 @@ export function SpaceMemberRoster(props: SpaceMemberRosterProps): JSX.Element {
         live: presence.live(),
         online: presence.online(),
         hostHere: presence.people().length > 0,
+        clientId: selfClientId(),
       }
     );
   const presentMembers = usePresentMembers({
