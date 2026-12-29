@@ -11,6 +11,7 @@ type Review = { covered: boolean; owned?: number };
 export type Source = {
   files: () => Result<Set<string>>;
   read: (path: string) => Result<string>;
+  search: (text: string) => Result<readonly string[]>;
 };
 type Result<T> = T | Promise<T>;
 export type Queue = {
