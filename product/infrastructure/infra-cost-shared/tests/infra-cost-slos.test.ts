@@ -1,109 +1,128 @@
-import { describe, expect, test } from 'bun:test';
-import {
-  compareWorkloads,
-  compositeMauUsage,
-} from '../src/infra-cost-benchmarks';
-import {
-  OPERATION_COST_FLOORS,
-  summarizeCostFloorGap,
-} from '../src/infra-cost-floor';
-import {
-  buildCostAttributionWaterfall,
-  buildScaleForecast,
-  FORECAST_MAU_TIERS,
-} from '../src/infra-cost-forecast';
+import { expect, test } from 'bun:test';
+import { ACTION_IDS, actionUsage, usageOf } from '../src/infra-cost-actions';
+import { FORECAST_MAU_TIERS, forecastAt } from '../src/infra-cost-forecast';
 import {
   COST_MODEL_VERSION,
-  estimateVariableUnitCost,
+  meteredUsd,
+  monthlyBill,
+  NO_USAGE,
+  PLANETSCALE_TIER_IDS,
+  PLANETSCALE_TIERS,
 } from '../src/infra-cost-model';
+import { actionPrices } from '../src/infra-cost-prices';
 import {
-  COST_SLO_BUDGETS,
-  DOCUMENTED_BUDGET_EXCEPTIONS,
-  evaluateCostSlos,
-  verifyCostRatchet,
+  ACTION_LIMITS_USD,
+  costLimits,
+  MONTHLY_LIMITS_USD,
 } from '../src/infra-cost-slos';
+import { overageAllowedUsd } from '../src/infra-cost-usage';
 
-describe('Cost Efficiency SLOs and Ratchet Gates', () => {
-  test('every financial, resource, and architectural cost SLO passes', () => {
-    const results = evaluateCostSlos();
-    expect(results.length).toBeGreaterThanOrEqual(19);
-    expect(results.filter((r) => !r.passed)).toEqual([]);
-  });
+const MILLION = 1_000_000;
 
-  test('post-optimization variable cost per MAU drops >99.8% and stays below $0.0001', () => {
-    const beforeMau = estimateVariableUnitCost(compositeMauUsage('before'));
-    const afterMau = estimateVariableUnitCost(compositeMauUsage('after'));
-    expect(afterMau.totalVariableUsd).toBeLessThan(
-      COST_SLO_BUDGETS.financial.maxVariableUsdPerMau
-    );
-    expect(afterMau.totalVariableUsd).toBeLessThan(
-      beforeMau.totalVariableUsd * 0.002
-    );
-  });
-
-  test('cost ratchet rejects regressions across all 12 standardized workloads', () => {
-    const ratchet = verifyCostRatchet();
-    expect(ratchet.length).toBeGreaterThanOrEqual(12);
-    expect(ratchet.filter((r) => !r.passed)).toEqual([]);
-  });
-
-  test('narrow exceptions are strictly bounded and attributable', () => {
-    for (const exc of DOCUMENTED_BUDGET_EXCEPTIONS) {
-      expect(exc.owner.length).toBeGreaterThan(0);
-      expect(exc.reason.length).toBeGreaterThan(20);
-      expect(exc.verificationTest.length).toBeGreaterThan(0);
-      expect(exc.reviewByIso).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(exc.maxPlanetScaleQueriesPerMove).toBeLessThanOrEqual(6);
-    }
-  });
+test('every month and every action stays within its limit', () => {
+  expect(costLimits().filter((limit) => !limit.passed)).toEqual([]);
 });
 
-describe('Cost Floor, Attribution Waterfall and Scale Forecasts', () => {
-  test('every standardized workload is cheaper or equal after optimization', () => {
-    const comparisons = compareWorkloads();
-    expect(comparisons.length).toBeGreaterThanOrEqual(12);
-    for (const item of comparisons) {
-      expect(item.afterCost.totalVariableUsd).toBeLessThanOrEqual(
-        item.beforeCost.totalVariableUsd
-      );
-    }
-  });
+test('no limit has room to spare: tighten it when the cost falls', () => {
+  expect(costLimits().filter((limit) => limit.tightenRecommended)).toEqual([]);
+});
 
-  test('cost floor covers all 15 fundamental operations', () => {
-    expect(OPERATION_COST_FLOORS.length).toBe(15);
-    const summary = summarizeCostFloorGap();
-    expect(summary.totalFloorUsd).toBeGreaterThan(0);
-    expect(summary.totalCurrentUsd).toBeGreaterThanOrEqual(
-      summary.totalFloorUsd
-    );
-  });
+test('every size of audience and every action has a limit', () => {
+  expect(Object.keys(MONTHLY_LIMITS_USD).map(Number)).toEqual([
+    ...FORECAST_MAU_TIERS,
+  ]);
+  expect(Object.keys(ACTION_LIMITS_USD).sort()).toEqual([...ACTION_IDS].sort());
+  expect(costLimits()).toHaveLength(
+    FORECAST_MAU_TIERS.length + ACTION_IDS.length
+  );
+});
 
-  test('cost attribution waterfall separates real resource savings from pricing corrections', () => {
-    const waterfall = buildCostAttributionWaterfall();
-    expect(waterfall.steps.length).toBe(6);
-    const sumDeltas = waterfall.steps.reduce(
-      (sum, step) => sum + step.deltaUsdPerMau,
-      0
-    );
-    expect(sumDeltas).toBeCloseTo(waterfall.totalSavingsUsdPerMau, 6);
-    expect(waterfall.resourceReductionSharePct).toBeGreaterThan(99.8);
-    expect(waterfall.pricingCorrectionSharePct).toBeGreaterThan(0);
-    expect(waterfall.pricingCorrectionSharePct).toBeLessThan(0.2);
-  });
+test('up to a thousand people the limit is the flat plans, to the nickel', () => {
+  for (const mau of [1, 10, 100, 1_000] as const)
+    expect(MONTHLY_LIMITS_USD[mau]).toBeLessThanOrEqual(10.05);
+});
 
-  test('the likeliest bill keeps its margin, and the database fits up to a million people', () => {
-    const forecast = buildScaleForecast();
-    expect(forecast.map((row) => row.mau)).toEqual([...FORECAST_MAU_TIERS]);
-    for (const row of forecast) {
-      expect(row.databaseFits).toBe(row.mau <= 1_000_000);
-      if (row.mau >= 100_000)
-        expect(row.grossMarginPctAtConservativeArpu).toBeGreaterThanOrEqual(
-          99.7
-        );
-    }
-  });
+test('each further person costs at most as much as the ones before', () => {
+  const perPerson = FORECAST_MAU_TIERS.map(
+    (mau) => MONTHLY_LIMITS_USD[mau] / mau
+  );
+  for (const [index, usd] of perPerson.entries())
+    expect(usd).toBeLessThanOrEqual((perPerson[index - 1] ?? Infinity) * 1.2);
+});
 
-  test('cost model is explicitly versioned', () => {
-    expect(COST_MODEL_VERSION).toMatch(/^\d{4}-\d{2}-v\d+$/);
-  });
+test('every action is cheaper than it was, and a first visit is free', () => {
+  for (const price of actionPrices())
+    expect(price.nowUsd).toBeLessThan(price.beforeUsd);
+  expect(
+    actionPrices().find((price) => price.id === 'firstVisit')?.nowUsd
+  ).toBe(0);
+});
+
+test('no action asks more of the server or the database than it did', () => {
+  for (const id of ACTION_IDS) {
+    const before = actionUsage(id, 'before');
+    const now = actionUsage(id, 'now');
+    expect(now.requests).toBeLessThanOrEqual(before.requests);
+    expect(now.statements).toBeLessThanOrEqual(before.statements);
+    expect(now.sentBytes).toBeLessThanOrEqual(before.sentBytes);
+    expect(now.keptForGoodBytes).toBeLessThanOrEqual(before.keptForGoodBytes);
+  }
+});
+
+test('actions add up', () => {
+  const both = usageOf({ puzzle: 3, botGame: 2 }, 'now');
+  const puzzle = actionUsage('puzzle', 'now');
+  const botGame = actionUsage('botGame', 'now');
+  expect(both.statements).toBe(puzzle.statements * 3 + botGame.statements * 2);
+  expect(both.keptForGoodBytes).toBe(
+    puzzle.keptForGoodBytes * 3 + botGame.keptForGoodBytes * 2
+  );
+});
+
+test('usage within the plans costs the plans, and only what is above them is billed', () => {
+  const within = { ...NO_USAGE, workerRequests: 10 * MILLION, fileWrites: 1 };
+  expect(monthlyBill(within, 'PS_DEV_AWS_ARM').totalUsd).toBe(10);
+  const above = { ...within, workerRequests: 11 * MILLION };
+  expect(monthlyBill(above, 'PS_DEV_AWS_ARM').totalUsd).toBeCloseTo(10.3, 9);
+  expect(meteredUsd(within)).toBeCloseTo(3 + 4.5 / MILLION, 9);
+});
+
+test('a larger database plan includes more outgoing data', () => {
+  const usage = { ...NO_USAGE, databaseSentGb: 100 };
+  expect(monthlyBill(usage, 'PS_DEV_AWS_ARM').meteredUsd).toBeCloseTo(5.4, 9);
+  expect(monthlyBill(usage, 'PS_10').meteredUsd).toBe(0);
+});
+
+test('usage that is not a number is refused', () => {
+  const broken = { ...NO_USAGE, fileReads: Number.NaN };
+  expect(() => monthlyBill(broken, 'PS_10')).toThrow('fileReads');
+  expect(() => meteredUsd({ ...NO_USAGE, fileReads: -1 })).toThrow('fileReads');
+});
+
+test('database plans are listed from small to large', () => {
+  const plans = PLANETSCALE_TIER_IDS.map((id) => PLANETSCALE_TIERS[id]);
+  for (const [index, plan] of plans.entries()) {
+    const smaller = plans[index - 1];
+    if (smaller === undefined) continue;
+    expect(plan.processors).toBeGreaterThan(smaller.processors);
+    expect(plan.monthlyFixedUsd).toBeGreaterThan(smaller.monthlyFixedUsd);
+    expect(plan.threeNodesUsd).toBeGreaterThan(plan.monthlyFixedUsd);
+  }
+});
+
+test('the daily check in production lets the forecast growth pass', () => {
+  for (const mau of FORECAST_MAU_TIERS) {
+    const { bill } = forecastAt(mau);
+    const cloudflareUsd = bill.lines
+      .filter((line) => !line.id.startsWith('database'))
+      .filter((line) => line.id !== 'cloudflarePlan')
+      .reduce((sum, line) => sum + line.usd, 0);
+    const requests =
+      bill.lines.find((line) => line.id === 'workerRequests')?.used ?? 0;
+    expect(cloudflareUsd).toBeLessThanOrEqual(overageAllowedUsd(requests));
+  }
+});
+
+test('cost model is explicitly versioned', () => {
+  expect(COST_MODEL_VERSION).toMatch(/^\d{4}-\d{2}-v\d+$/);
 });

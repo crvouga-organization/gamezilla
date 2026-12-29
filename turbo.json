@@ -226,7 +226,7 @@
         "$TURBO_ROOT$/platform/kv/kv-shared/src/tables.ts",
         "$TURBO_ROOT$/platform/matchmaking/matchmaking-sql-shared/src/tables.ts",
         "$TURBO_ROOT$/platform/outbox/outbox-shared/src/tables.ts",
-        "$TURBO_ROOT$/platform/sync-engine/sync-engine-client/src/local-schema.ts",
+        "$TURBO_ROOT$/platform/sync-engine/sync-engine-snapshots-client/src/local-schema.ts",
         "$TURBO_ROOT$/platform/sync-engine/sync-engine-shared/src/tables.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/storybook-source-comments.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/stylesheet-config-comments.ts",

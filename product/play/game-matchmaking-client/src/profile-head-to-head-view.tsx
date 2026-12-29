@@ -4,7 +4,7 @@ import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   drawRegion,
   type QueryRegion,
-} from '@platform/sync-engine-client/query-region';
+} from '@platform/sync-engine-snapshots-client/query-region';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import type { HeadToHeadScore } from '@product/game-matchmaking-shared/profile-match-queries';
 import { headToHeadTotal } from '@product/game-matchmaking-shared/profile-match-standings';

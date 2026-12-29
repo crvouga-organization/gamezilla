@@ -4,6 +4,10 @@ import type { ObjectStore } from '@platform/object-store-shared/interface';
 import { ObjectStorePrefix } from '@platform/object-store-shared/prefixes';
 
 import { normalizeTextForTts } from '@platform/tts-shared/normalize-text-for-tts';
+import {
+  isRecordingFile,
+  RECORDINGS_INDEX,
+} from '@platform/tts-shared/recording-files';
 import { ttsCacheKey } from '@platform/tts-shared/tts-cache-key';
 import type {
   TtsAudioFormat,
@@ -23,7 +27,7 @@ type FetchFn = (
 ) => Promise<Response>;
 
 export type TtsClientOptions = {
-  readonly apiUrl: string;
+  readonly recordingsUrl: string;
   readonly objectStore: ObjectStore;
   readonly fetch: FetchFn;
   readonly cacheLimits?: TtsAudioCacheLimits;
@@ -67,7 +71,10 @@ export class TtsClient {
   private disposed = false;
 
   constructor(options: TtsClientOptions) {
-    assert.string(options.apiUrl, 'TtsClient apiUrl must be a string');
+    assert.string(
+      options.recordingsUrl,
+      'TtsClient recordingsUrl must be a string'
+    );
     assert.defined(
       options.objectStore,
       'TtsClient objectStore must be defined'
@@ -76,7 +83,7 @@ export class TtsClient {
       typeof options.fetch === 'function',
       'TtsClient fetch must be a function'
     );
-    this.base = trimBaseUrl(options.apiUrl);
+    this.base = trimBaseUrl(options.recordingsUrl);
     this.fetchFn = options.fetch;
     this.cache = new TtsAudioCache(
       options.objectStore.withPrefix(ObjectStorePrefix.ttsAudio),
@@ -153,23 +160,16 @@ export class TtsClient {
     return open();
   }
 
-  async localRecordings(
+  async availableRecordings(
     signal: AbortSignal
   ): Promise<ReadonlySet<string> | undefined> {
-    if (
-      !['localhost', '127.0.0.1', '[::1]'].includes(new URL(this.base).hostname)
-    )
-      return undefined;
-    const res = await this.fetchFn(`${this.base}/api/tts/recordings`, {
+    const res = await this.fetchFn(`${this.base}/${RECORDINGS_INDEX}`, {
       signal,
     });
     if (res.status === 404) return new Set<string>();
     if (!res.ok) return undefined;
     const files: unknown = await res.json();
-    if (
-      !Array.isArray(files) ||
-      !files.every((file) => typeof file === 'string')
-    )
+    if (!Array.isArray(files) || !files.every(isRecordingFile))
       return undefined;
     return new Set(files);
   }
@@ -243,7 +243,7 @@ export class TtsClient {
   }
 
   private async download(key: string, req: RecordingRequest) {
-    const url = `${this.base}/api/tts/audio/${key}.${req.format}`;
+    const url = `${this.base}/${key}.${req.format}`;
     const response = await this.fetchFn(
       url,
       req.signal ? { signal: req.signal } : {}

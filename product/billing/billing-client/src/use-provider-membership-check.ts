@@ -10,7 +10,10 @@ export function useProviderMembershipCheck(
   const ask = useRefreshMembership();
   const engine = useSyncEngine();
   const check = (): Promise<boolean> =>
-    refreshMembership({ ask, refresh: () => void engine.refreshQueries() });
+    refreshMembership({
+      ask,
+      refresh: () => void engine.refreshQueries('changed'),
+    });
   createEffect(
     () => view().askProvider,
     (asks) => {

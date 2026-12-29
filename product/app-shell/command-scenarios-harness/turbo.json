@@ -7,8 +7,6 @@
         "@platform/assert-shared#src",
         "@platform/deterministic-scenario-shared#src",
         "@platform/secret-store-shared#src",
-        "@platform/sql-client-postgres-server#src",
-        "@platform/sql-client-postgres-shared#src",
         "@platform/sql-client-shared#src",
         "@platform/sql-shared#src",
         "@platform/storage-and-pubsub-scenarios-harness#src",
@@ -18,6 +16,7 @@
         "@product/app-root-server#src",
         "@product/app-shell-server#src",
         "@product/app-shell-shared#src",
+        "@product/command-contents-harness#src",
         "@product/moderation-shared#src",
         "@product/permissions-shared#src",
         "@product/spaces-harness#src"

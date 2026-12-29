@@ -1,4 +1,5 @@
 import { SpanStatusCode } from '@opentelemetry/api';
+import { present } from '@platform/assert-shared/present';
 import type { Clock } from '@platform/clock-shared/types';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
 import { ATTR } from '@platform/observability-shared/attributes';
@@ -25,14 +26,16 @@ import type { PubSub } from '@platform/pubsub-shared/interface';
 import { withPostgresTransactionBatching } from '@platform/sql-client-postgres-server/batch-postgres-tx';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
-import type { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import {
-  notifyCommittedPass,
+  type CapturedTransaction,
   optionalDrainBounds,
   orderedPublishes,
   type PublishQueue,
+  publishRaisedChanges,
+  type RaisedChanges,
+  raiseDeliveredChanges,
   settleDrainWithPostCommits,
   wrapConsumerTxWith,
 } from './outbox-drain-notify';
@@ -115,20 +118,20 @@ type DrainAndNotifyArgs = {
   readonly onLeaseReleaseFailed?: (claims: readonly ClaimRow[]) => void;
 };
 
-type WrappedCapture = ReturnType<typeof wrapMutationDb>;
 type AfterDelivery = NonNullable<DrainOutboxDeps['afterDelivery']>;
 
 type PendingDelivery = {
-  readonly capture: WrappedCapture | undefined;
+  readonly capture: CapturedTransaction;
   readonly dueAtMs: number | null;
+  readonly raised: RaisedChanges | undefined;
 };
 
 type PassTracker = {
-  readonly attempted: WrappedCapture[];
-  unobserved: WrappedCapture | undefined;
-  readonly committed: WrappedCapture[];
+  readonly attempted: CapturedTransaction[];
+  running: CapturedTransaction | undefined;
+  raised: RaisedChanges | undefined;
+  readonly committed: CapturedTransaction[];
   pending: PendingDelivery | undefined;
-  notified: number;
   foregroundProcessed: number;
 };
 
@@ -411,11 +414,15 @@ function measureDeliveryFor(
 
 function observeDeliveryFor(tracker: PassTracker): ObserveDelivery {
   return (info, run) => {
-    const capture = tracker.unobserved;
-    tracker.unobserved = undefined;
+    const capture = tracker.running;
     return observeOutboxDelivery(info, async () => {
       const result = await run();
-      if (result.ok) tracker.pending = { capture, dueAtMs: info.dueAtMs };
+      if (result.ok && capture !== undefined)
+        tracker.pending = {
+          capture,
+          dueAtMs: info.dueAtMs,
+          raised: tracker.raised,
+        };
       return result;
     });
   };
@@ -423,32 +430,27 @@ function observeDeliveryFor(tracker: PassTracker): ObserveDelivery {
 
 function afterDeliveryFor(
   context: PassContext,
-  registry: OutboxConsumerRegistry,
   tracker: PassTracker,
   drainChildren?: (capture: WriteCaptureSnapshot) => Promise<number>
 ): AfterDelivery {
   const { args, targets, publishes } = context;
   return async (result) => {
-    const pending = tracker.pending;
+    const pending = result.processed > 0 ? tracker.pending : undefined;
     let committedCapture: WriteCaptureSnapshot | undefined;
-    if (result.processed > 0 && pending?.capture !== undefined) {
+    if (pending !== undefined) {
       tracker.committed.push(pending.capture);
       committedCapture = pending.capture.getCapture();
       targets.noticesDelivered(pending.dueAtMs, committedCapture);
     }
     tracker.pending = undefined;
+    tracker.running = undefined;
     countExhaustedOutboxDeliveries(result.exhausted);
     targets.finished(result);
     if (committedCapture !== undefined) {
       kickCapturedPassOns(context, committedCapture);
     }
-    await notifyCommittedPass(
-      args,
-      registry,
-      tracker.committed.slice(tracker.notified),
-      { notifyUserIds: result.notifyUserIds, publishLater: publishes.later }
-    );
-    tracker.notified = tracker.committed.length;
+    if (pending?.raised !== undefined)
+      publishRaisedChanges(args, pending.raised, publishes.later);
     if (committedCapture !== undefined && drainChildren !== undefined) {
       tracker.foregroundProcessed += await drainChildren(committedCapture);
     }
@@ -468,9 +470,9 @@ function capturedPass(input: {
   const tracker: PassTracker = {
     attempted: [],
     committed: [],
-    unobserved: undefined,
+    running: undefined,
+    raised: undefined,
     pending: undefined,
-    notified: 0,
     foregroundProcessed: 0,
   };
   const deps: DrainOutboxDeps = {
@@ -488,13 +490,22 @@ function capturedPass(input: {
     ...(args.onLeaseReleaseFailed === undefined
       ? {}
       : { onLeaseReleaseFailed: args.onLeaseReleaseFailed }),
-    afterDelivery: afterDeliveryFor(context, registry, tracker, drainChildren),
+    afterDelivery: afterDeliveryFor(context, tracker, drainChildren),
     scheduleAfterCommit,
     observeDelivery: observeDeliveryFor(tracker),
+    beforeDelivered: async ({ notifyUserIds }) => {
+      const captured = present(tracker.running, 'the delivery being handled');
+      tracker.raised = await raiseDeliveredChanges(args, registry, {
+        transaction: captured.transaction,
+        capture: captured.getCapture(),
+        notifyUserIds,
+      });
+    },
     ...optionalDrainBounds(args, eventIds),
-    wrapConsumerTx: wrapConsumerTxWith(args, (wrapped) => {
-      tracker.attempted.push(wrapped);
-      tracker.unobserved = wrapped;
+    wrapConsumerTx: wrapConsumerTxWith(args, (captured) => {
+      tracker.attempted.push(captured);
+      tracker.running = captured;
+      tracker.raised = undefined;
     }),
   };
   return {

@@ -2,8 +2,11 @@ import {
   defineOutboxPassOn,
   type OutboxConsumerRegistry,
 } from '@platform/outbox-shared/define-consumer';
+import type { OutboxPrepareCtx } from '@platform/outbox-shared/types';
+import { putRoomAway } from '@platform/room-server/kept-rooms';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { spaceRoomTopic } from '@product/spaces-shared/space-room-topic';
 import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
 import {
@@ -13,9 +16,11 @@ import {
 } from '@product/spaces-shared/space-withdrawal';
 import type { SpaceBlockRelation } from './space-restrictions';
 import { refreshSpaceRestrictions } from './space-restrictions';
-import { membershipNow } from './space-seat-revision';
+import { memberSeatRevision, membershipNow } from './space-seat-revision';
 
 type Membership = ReturnType<typeof spaceRoomMembershipChanged>['payload'];
+
+const FOUNDING_REVISION = memberSeatRevision(0);
 
 function concernsEverybody({ change }: Membership): boolean {
   return change === 'stopped' || change === 'ended';
@@ -34,6 +39,23 @@ function roomCommand(payload: Membership, revision?: number) {
   ] as const;
 }
 
+async function close(
+  rooms: RoomServicePort,
+  { objectStore: files }: OutboxPrepareCtx,
+  payload: Membership
+) {
+  const [topic, ...lastCommand] = roomCommand(payload);
+  const told = await rooms.sendAndDisconnect(topic, ...lastCommand, null, {
+    mayBegin: false,
+  });
+  if (files === undefined || !told.ok) return;
+  const { state } = told;
+  if (!SpaceMembersRoomAttr.stopped.from(state)) return;
+  return {
+    afterCommit: () => putRoomAway({ rooms, files, topic, state, lastCommand }),
+  };
+}
+
 export function registerSpaceWithdrawal(
   registry: OutboxConsumerRegistry,
   rooms: RoomServicePort,
@@ -42,10 +64,7 @@ export function registerSpaceWithdrawal(
   const apply = async (tx: SqlTx, payload: Membership, revision?: number) => {
     const command = roomCommand(payload, revision);
     if (payload.change !== 'joined') {
-      await rooms.sendAndDisconnect(
-        ...command,
-        concernsEverybody(payload) ? null : payload.memberId
-      );
+      await rooms.sendAndDisconnect(...command, payload.memberId);
       return;
     }
     const sent = await rooms.send(...command);
@@ -60,7 +79,6 @@ export function registerSpaceWithdrawal(
       });
   };
   const applyIfStillTrue = async (tx: SqlTx, payload: Membership) => {
-    if (concernsEverybody(payload)) return apply(tx, payload);
     const { isMember, revision } = await membershipNow(tx, payload);
     if (isMember === (payload.change === 'joined'))
       await apply(tx, payload, revision);
@@ -70,7 +88,8 @@ export function registerSpaceWithdrawal(
       id: 'spaces-room-founding',
       delivery: 'unshared',
       on: spaceRoomFounded,
-      passOn: (ctx, founded) => apply(ctx.db, { ...founded, change: 'joined' }),
+      passOn: (ctx, founded) =>
+        apply(ctx.db, { ...founded, change: 'joined' }, FOUNDING_REVISION),
     })
   );
   registry.register(
@@ -85,7 +104,10 @@ export function registerSpaceWithdrawal(
     defineOutboxPassOn({
       id: 'spaces-room-membership',
       on: spaceRoomMembershipChanged,
-      passOn: (ctx, change) => applyIfStillTrue(ctx.db, change),
+      passOn: (ctx, change) =>
+        concernsEverybody(change)
+          ? close(rooms, ctx, change)
+          : applyIfStillTrue(ctx.db, change),
     })
   );
 }

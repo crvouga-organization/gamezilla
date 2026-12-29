@@ -13,8 +13,11 @@ import {
 } from '@product/permissions-shared/consume-quota-mutation';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
 import * as z from 'zod';
-
-import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
+import {
+  RATING_FOLLOWS_WITHIN_MS,
+  STEP_SHARED_WITHIN_MS,
+} from './attempt-types';
+import { isOutcomeKind, PUZZLE_INTERACTION_KIND } from './interaction-entities';
 import { puzzleAttemptedEvent, puzzleCompletedEvent } from './telemetry';
 
 const interactionArgs = z.object({
@@ -68,7 +71,12 @@ async function prepareHintQuota(
 
 export const appendPuzzleInteractionMutation = defineMutation({
   name: 'appendPuzzleInteraction',
+  concerns: 'owner',
   sealsAtWrite: true,
+  sharedLater: {
+    waitsMs: ({ kind }: z.infer<typeof interactionArgs>) =>
+      isOutcomeKind(kind) ? RATING_FOLLOWS_WITHIN_MS : STEP_SHARED_WITHIN_MS,
+  },
   args: interactionArgs,
   async run({ tx, env }, args) {
     if (args.ownerId !== env.actorId) {

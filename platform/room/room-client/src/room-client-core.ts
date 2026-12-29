@@ -16,6 +16,7 @@ import type {
   RoomModule,
   RoomState,
 } from '@platform/room-shared/types';
+import type { Unsaved } from '@platform/room-shared/unsaved';
 import type { OptimisticEffectSession } from './room-optimistic-effects';
 
 export type ClientCore<
@@ -32,6 +33,8 @@ export type ClientCore<
   committed: S;
   display: S;
   entries: LogEntry<E>[];
+  unsaved: Unsaved | null;
+  playedUnsaved: QueuedCommand[];
   lastSeq: number;
   queue: QueuedCommand[];
   synced: boolean;
@@ -59,6 +62,8 @@ export function createClientCore<
     committed: initial,
     display: initial,
     entries: [],
+    unsaved: null,
+    playedUnsaved: [],
     lastSeq: 0,
     queue: [],
     synced: false,
@@ -161,10 +166,56 @@ export function resetCommitted<
 >(core: ClientCore<S, C, E, Identity>): void {
   core.committed = core.module.initial();
   core.entries = [];
+  core.queue = commandsAtRisk(core);
+  noteUnsaved(core, null);
   core.lastSeq = 0;
   core.synced = false;
   core.hasSyncedState = false;
   core.logView = null;
+}
+
+type CommandsOfARoom = Pick<
+  ClientCore<RoomState, RoomCommandPayload, RoomEvent, unknown>,
+  'queue' | 'playedUnsaved' | 'unsaved'
+>;
+
+export function commandsAtRisk({
+  playedUnsaved,
+  queue,
+}: Pick<CommandsOfARoom, 'queue' | 'playedUnsaved'>): QueuedCommand[] {
+  return [...playedUnsaved, ...queue];
+}
+
+function isUnsaved({ unsaved }: CommandsOfARoom, { id }: QueuedCommand) {
+  return unsaved?.ids.includes(id) === true;
+}
+
+export function noteUnsaved(
+  core: CommandsOfARoom,
+  unsaved: Unsaved | null
+): { readonly isAnySavedNow: boolean } {
+  const before = core.playedUnsaved;
+  core.unsaved = unsaved;
+  core.playedUnsaved = before.filter((command) => isUnsaved(core, command));
+  return { isAnySavedNow: core.playedUnsaved.length < before.length };
+}
+
+export function takeUpCommands(
+  core: CommandsOfARoom,
+  { atRisk, unsaved }: AtRisk
+): void {
+  core.unsaved = unsaved;
+  core.playedUnsaved = atRisk.filter((command) => isUnsaved(core, command));
+  core.queue = atRisk.filter((command) => !isUnsaved(core, command));
+}
+
+type AtRisk = {
+  readonly atRisk: readonly QueuedCommand[];
+  readonly unsaved: Unsaved | null;
+};
+
+function answered(core: CommandsOfARoom, command: QueuedCommand): void {
+  if (isUnsaved(core, command)) core.playedUnsaved.push(command);
 }
 
 function queueIds(queue: readonly QueuedCommand[]): string[] {
@@ -245,6 +296,7 @@ export function dropQueued<
   const hadOverlay = core.optimistic.delete(commandId);
   core.effects?.forget(commandId);
   if (index === -1) return 'absent';
+  answered(core, present(queue[index], 'queue[index]'));
   queue.splice(index, 1);
   return hadOverlay ? 'overlay' : 'no-overlay';
 }
@@ -269,6 +321,7 @@ export function tryFastAck<
     if (!plainDeepEqual(predicted[i], present(entries[i], 'entries[i]').event))
       return false;
   }
+  answered(core, head);
   core.queue.shift();
   core.optimistic.delete(commandId);
   const effects = core.effects;

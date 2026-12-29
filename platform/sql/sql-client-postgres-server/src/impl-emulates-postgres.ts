@@ -35,7 +35,7 @@ import {
 import { createStatementCache } from '@platform/sql-client-shared/statement-cache';
 import type { Sql, Value } from '@platform/sql-shared/sql';
 import { Database, Snapshot } from 'emulates/postgres';
-import { emulatesSession } from './emulates-session';
+import { deliverTimes, emulatesSession } from './emulates-session';
 import { connectPoolAsync, type PinnedQuery } from './pool-adapter';
 
 const emulatesStatement = createStatementCache((db: Database, text: string) =>
@@ -91,6 +91,21 @@ function toBinds(values: readonly unknown[]): EmulatesPostgresBind[] {
   });
 }
 
+function isRowOf<T extends Row>(row: Row): row is T {
+  return typeof row === 'object';
+}
+
+function selectOnDb<T extends Row>(
+  db: Database,
+  text: string,
+  vals: readonly unknown[]
+): ExecResult<T> {
+  const found = emulatesStatement(db, text).result(...toBinds(vals));
+  const rows: Row[] = normalizePgInt8Rows(found.rows);
+  deliverTimes(rows, found);
+  return { rows: rows.filter(isRowOf<T>), rowCount: rows.length };
+}
+
 function emptyResult<T extends Row>(): ExecResult<T> {
   return { rows: [], rowCount: 0 };
 }
@@ -110,10 +125,7 @@ function execOnDb<T extends Row = Row>(
   const isSelect =
     /^\s*(select|with|show|values)\b/i.test(trimmed) ||
     /\breturning\b/i.test(trimmed);
-  if (isSelect) {
-    const rows = emulatesStatement(db, text).all<T>(...toBinds(vals));
-    return { rows: normalizePgInt8Rows(rows), rowCount: rows.length };
-  }
+  if (isSelect) return selectOnDb<T>(db, text, vals);
   if (vals.length === 0 && /;\s*\S/.test(trimmed)) {
     db.exec(text);
     return { rows: [], rowCount: db.changes };

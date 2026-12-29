@@ -37,7 +37,6 @@ export function syncEngineDouble(): SyncEngine {
     unheardRefusals: unused('unheardRefusals'),
     pendingMutationCount: unused('pendingMutationCount'),
     wakeUploads: unused('wakeUploads'),
-    notifyLocalMutation: unused('notifyLocalMutation'),
     ensurePush: unused('ensurePush'),
     openOperation: unused('openOperation'),
     blobs: { put: unused('blobs.put') },

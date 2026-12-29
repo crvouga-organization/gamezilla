@@ -70,6 +70,10 @@ function observeDelivery(
   return observe(deliveryInfo(args.consumer, args.event, args.claim), run);
 }
 
+export type BeforeDelivered = (delivered: {
+  readonly notifyUserIds: readonly string[];
+}) => Promise<void>;
+
 export type DeliveryResult = {
   readonly ok: boolean;
   readonly parked: boolean;
@@ -88,6 +92,7 @@ type DeliveryArgs = {
   readonly event: PendingEventRow;
   readonly claim: ClaimRow;
   readonly log: ReturnType<typeof createLogger>;
+  readonly beforeDelivered?: BeforeDelivered;
   readonly pipelineCommit?: boolean;
   readonly preparedHandler?: OutboxPreparedHandler;
   readonly useSavepoint?: boolean;
@@ -186,6 +191,15 @@ function successfulDelivery(
   };
 }
 
+async function handleDelivery(
+  args: DeliveryArgs,
+  payload: unknown
+): Promise<DeliveryResult> {
+  const delivered = successfulDelivery(await runHandler(args, payload));
+  await args.beforeDelivered?.(delivered);
+  return delivered;
+}
+
 async function invokeWithoutSavepoint(
   args: DeliveryArgs,
   policy: OutboxRetryPolicy,
@@ -193,13 +207,13 @@ async function invokeWithoutSavepoint(
 ): Promise<DeliveryResult> {
   const { tx, transaction, clock, claim } = args;
   try {
-    const result = await runHandler(args, payload);
+    const delivered = await handleDelivery(args, payload);
     const marked = markDeliveryProcessed(tx, claim, clock);
     if (args.pipelineCommit === true) {
       if (!schedulePipelinedCommit(tx)) schedulePipelinedCommit(transaction);
     }
     await marked;
-    return successfulDelivery(result);
+    return delivered;
   } catch (error: unknown) {
     if (isTransientConflict(error)) throw error;
     const message = error instanceof Error ? error.message : String(error);
@@ -229,6 +243,7 @@ export type ProcessClaimsArgs = {
     readonly registry: OutboxConsumerRegistry;
     readonly objectStore?: ObjectStore;
     readonly observeDelivery?: ObserveDelivery;
+    readonly beforeDelivered?: BeforeDelivered;
     readonly wrapConsumerTx?: (tx: SqlTx, consumer: OutboxConsumerDef) => SqlTx;
   };
   readonly tx: SqlTx;
@@ -276,6 +291,9 @@ function buildDeliveryContext(input: {
     event,
     claim,
     log,
+    ...(deps.beforeDelivered === undefined
+      ? {}
+      : { beforeDelivered: deps.beforeDelivered }),
     ...(pipelineCommit ? { pipelineCommit: true } : {}),
     ...(preparedHandler === undefined ? {} : { preparedHandler }),
     ...(args.useSavepoint === undefined
@@ -366,7 +384,7 @@ async function invokeConsumerHandler(
       savepointError = error;
     });
   try {
-    const result = await runHandler(args, payload);
+    const delivered = await handleDelivery(args, payload);
     if (savepointFailed) throw savepointError;
     const marked = markDeliveryProcessed(tx, claim, clock);
     if (args.pipelineCommit === true) {
@@ -374,7 +392,7 @@ async function invokeConsumerHandler(
     }
     await Promise.all([savepoint, marked]);
     if (savepointFailed) throw savepointError;
-    return successfulDelivery(result);
+    return delivered;
   } catch (error: unknown) {
     await savepoint;
     if (savepointFailed) throw savepointError;

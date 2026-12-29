@@ -6,6 +6,7 @@ import {
 import { configureGameSession } from '@product/game-session-harness/game-session-ui';
 import { joinViaLink, startSpace } from '@product/spaces-harness/space-actions';
 import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { shownSpaceLink } from '@product/spaces-harness/take-space-link';
 import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import type { ProductHarness } from '@product/test-world-harness/harness';
@@ -48,7 +49,7 @@ export const setGameSessionParticipation = scenarioAction({
   name: 'setGameSessionParticipation',
   act: async (s, actor: string, host: string, active: boolean) => {
     const link = await hostGameSessionSpace(s, host);
-    if ((await readSpaceLink(s, actor)) !== link)
+    if ((await shownSpaceLink(s, actor)) !== link)
       await Promise.resolve(joinViaLink.act(s, actor, link));
     await showGameSessions(s, actor, CHESS_GAME_ID);
     if ((await inActiveGameSession(s, actor)) === active) return;

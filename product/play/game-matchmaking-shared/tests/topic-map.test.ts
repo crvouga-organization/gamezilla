@@ -217,3 +217,46 @@ test('profile updates fan out to active multiplayer opponents', async () => {
     await db.disconnect();
   }
 });
+
+test('a match reaches behind bookmarks only once a player was erased from it', () => {
+  const { reachesBehindBookmarks } =
+    MULTIPLAYER_TOPIC_MAP.chess_multiplayer_games;
+  const match = { id: 'g1', white_id: 'alice', black_id: 'bob' };
+  expect(reachesBehindBookmarks({ ...match, outcome: 'draw' })).toBe(false);
+  for (const seat of ['white_id', 'black_id', 'red_id', 'blue_id'])
+    expect(reachesBehindBookmarks({ ...match, [seat]: 'deleted:g1:x' })).toBe(
+      true
+    );
+});
+
+test('a deleted account is made known to everybody who ever played it', async () => {
+  const db = SqlClientImplBunSqlite.openMemory();
+  try {
+    await db.run(sql`CREATE TABLE chess_multiplayer_players (
+      id TEXT PRIMARY KEY, owner_id TEXT, game_id TEXT, deleted_at TEXT)`);
+    await db.run(sql`CREATE TABLE chess_multiplayer_games (
+      id TEXT PRIMARY KEY, white_id TEXT, black_id TEXT, red_id TEXT, blue_id TEXT, updated_at TEXT, deleted_at TEXT)`);
+    await db.run(sql`INSERT INTO chess_multiplayer_players VALUES
+      ('p1', 'alice', 'g1', '2026-10-20T12:00:00.000Z')`);
+    await db.run(sql`INSERT INTO chess_multiplayer_games VALUES
+      ('g1', 'alice', 'bob', NULL, NULL, '2026-10-20T12:00:00.000Z', NULL),
+      ('g2', 'carol', 'dave', 'alice', NULL, '2026-10-13T12:00:01.000Z', NULL),
+      ('g3', 'alice', 'erin', NULL, NULL, '2026-10-11T12:00:00.000Z', NULL),
+      ('g4', 'bob', 'frank', NULL, NULL, '2026-10-20T12:00:00.000Z', NULL)`);
+    const topicsFor = (deleted_at: string | null) =>
+      MULTIPLAYER_FOREIGN_TOPICS.profile.topics(
+        { id: 'alice', deleted_at },
+        CTX,
+        db
+      );
+    expect(await topicsFor(null)).toEqual([]);
+    expect([...(await topicsFor('2026-10-20T12:00:00.000Z'))].sort()).toEqual([
+      'user:bob',
+      'user:carol',
+      'user:dave',
+      'user:erin',
+    ]);
+  } finally {
+    await db.disconnect();
+  }
+});

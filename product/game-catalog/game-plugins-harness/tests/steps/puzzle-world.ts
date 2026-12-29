@@ -425,13 +425,31 @@ export async function ownRatingOf(
   ).rating;
 }
 
-export async function otherDevicePuzzles(
+async function otherDeviceInSpace(
   w: HarnessWorld,
   actor: string
 ): Promise<string> {
   const device = otherDevice(actor);
   const link = required(await w.s.read(readSpaceLink, actor), 'a space');
   await w.s.apply(reopenSpaceLink, device, link);
+  return device;
+}
+
+export async function otherDevicePuzzles(
+  w: HarnessWorld,
+  actor: string
+): Promise<string> {
+  const device = await otherDeviceInSpace(w, actor);
+  await w.s.apply(openPuzzleFeedNoWait, device, puzzleGameId(w));
+  return device;
+}
+
+export async function takeOverPuzzles(
+  w: HarnessWorld,
+  actor: string
+): Promise<string> {
+  const device = await otherDeviceInSpace(w, actor);
+  await w.s.apply(controlHere, device);
   await w.s.apply(openPuzzleFeedNoWait, device, puzzleGameId(w));
   return device;
 }

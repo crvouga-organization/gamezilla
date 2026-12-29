@@ -1,25 +1,26 @@
 import type { ObjectStore } from '@platform/object-store-shared/interface';
 import { ObjectStorePrefix } from '@platform/object-store-shared/prefixes';
+import {
+  isRecordingFile,
+  RECORDINGS_INDEX,
+} from '@platform/tts-shared/recording-files';
 import { Hono } from 'hono';
 
 const audioPrefix = `shared/${ObjectStorePrefix.ttsAudio}elevenlabs/`;
-const recording = /^[0-9a-f]{32}\.mp3$/;
 
 export function createCompanionAudioApp(blob: ObjectStore, localIndex = false) {
   const app = new Hono();
   if (localIndex) {
-    app.get('/tts/recordings', async (c) => {
+    app.get(`/tts/audio/${RECORDINGS_INDEX}`, async (c) => {
       const keys = await blob.listKeys(audioPrefix);
       return c.json(
-        keys
-          .map((key) => key.slice(audioPrefix.length))
-          .filter((file) => recording.test(file))
+        keys.map((key) => key.slice(audioPrefix.length)).filter(isRecordingFile)
       );
     });
   }
   return app.get('/tts/audio/:file', async (c) => {
     const file = c.req.param('file');
-    if (!recording.test(file)) return c.notFound();
+    if (!isRecordingFile(file)) return c.notFound();
     const stored = await blob.get(audioPrefix + file);
     if (!stored) return c.notFound();
     return new Response(stored.body, {

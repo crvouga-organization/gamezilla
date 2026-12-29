@@ -2,7 +2,11 @@ import { assert } from '@platform/assert-shared/singleton';
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { assertGameCues } from '@platform/turn-game-shared/game-cue';
 import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
-import { gameFamily, gameSides } from '@platform/turn-game-shared/game-rules';
+import {
+  type GameCapability,
+  gameFamily,
+  gameSides,
+} from '@platform/turn-game-shared/game-rules';
 import type { PuzzleFeedClient } from '@product/game-puzzle-client/puzzle-feed-client';
 import type { PuzzlePacksClient } from '@product/game-puzzle-client/puzzle-packs-client';
 import type {
@@ -23,8 +27,13 @@ import {
   buildGameClientActions,
 } from './game-client-actions';
 import { assertContentFrame, assertFrame } from './game-frame-contract';
+import { warmInTurn } from './game-menu-downloads';
 import { assertGameSettings, type GameSettings } from './game-settings';
-import { MultiplayerScreen } from './shared-game-screens';
+import {
+  MultiplayerScreen,
+  preloadPlayScreens,
+  preloadPuzzleScreens,
+} from './shared-game-screens';
 
 const GameMenu = deferredComponent(() => import('./game-menu'), 'GameMenu');
 const PuzzleSessionEffects = deferredComponent(
@@ -70,32 +79,24 @@ type GameClientParts = {
   readonly quickActions?: readonly GameQuickActionKind[];
 };
 
-function createWarmer(
-  load: (() => Promise<unknown>) | undefined
-): (() => Promise<void>) | undefined {
-  if (load === undefined) return undefined;
-  let ready = false;
-  let warming: Promise<void> | undefined;
-  return () => {
-    if (ready) return Promise.resolve();
-    warming ??= load().then(
-      () => {
-        ready = true;
-        warming = undefined;
-      },
-      () => {
-        warming = undefined;
-      }
-    );
-    return warming;
-  };
+function offersAny(
+  game: GameClient,
+  capabilities: readonly GameCapability[]
+): boolean {
+  const offered = game.shared.registration?.capabilities;
+  return capabilities.some((each) => offered?.[each] !== undefined);
 }
 
-function offersMatches(game: GameClient): boolean {
-  return (
-    'capabilities' in game.shared &&
-    game.shared.capabilities.matchmaking !== undefined
-  );
+function createScreenWarmer(game: GameClient): () => Promise<void> {
+  const plays = offersAny(game, ['vs-bot', 'vs-human']);
+  const matches = offersAny(game, ['matchmaking']);
+  return warmInTurn([
+    [plays ? preloadPlayScreens : undefined, game.loadBoardAssets],
+    [
+      matches ? () => MultiplayerScreen.preload() : undefined,
+      game.puzzleFeed === undefined ? undefined : preloadPuzzleScreens,
+    ],
+  ]);
 }
 
 class DefinedGameClient implements GameClientDefinition {
@@ -134,19 +135,10 @@ class DefinedGameClient implements GameClientDefinition {
     if (game.presentation !== undefined)
       this.presentation = { ...game.presentation, id };
     if (game.puzzlePacks !== undefined) this.puzzlePacks = game.puzzlePacks;
-    const warmBoardAssets = createWarmer(game.loadBoardAssets);
-    const warmMatchScreen = createWarmer(
-      offersMatches(game) ? () => MultiplayerScreen.preload() : undefined
-    );
-    this.preloadMenu = () =>
-      Promise.all([
-        GameMenu.preload(),
-        warmMatchScreen?.(),
-        warmBoardAssets?.(),
-      ]);
+    const warmScreens = createScreenWarmer(game);
+    this.preloadMenu = () => GameMenu.preload().then(warmScreens);
     this.MainMenu = (props) => {
-      void warmMatchScreen?.();
-      void warmBoardAssets?.();
+      void this.preloadMenu().catch(() => undefined);
       return <GameMenu game={game} onBackToGames={props.onBackToGames} />;
     };
     const puzzleFeed = game.puzzleFeed;

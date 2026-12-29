@@ -3,14 +3,14 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { PubSub, PubSubStatus } from '@platform/pubsub-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import { attachPush } from '@platform/sync-engine-client/attach-push';
-import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import type { MergeApplierDeps } from '@platform/sync-engine-client/merge';
 import { SubscriptionRuntime } from '@platform/sync-engine-client/subscription-runtime';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import type {
   QueryDef,
   QueryRegistry,
 } from '@platform/sync-engine-shared/queries-types';
+import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 
 async function settle(): Promise<void> {
   for (let turn = 0; turn < 200; turn += 1) await Promise.resolve();

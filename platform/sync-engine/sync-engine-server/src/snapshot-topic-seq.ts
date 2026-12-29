@@ -7,12 +7,12 @@ import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cach
 import type { Sql } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
 import { canonicalJson } from '@platform/sync-engine-shared/canonical';
+import { topicRowId } from '@platform/sync-engine-shared/owner-changes';
 import type {
   QueryCtx,
   QueryDef,
   QueryRegistry,
 } from '@platform/sync-engine-shared/queries-types';
-import { topicRowId } from '@platform/sync-engine-shared/tables';
 import { enforceEntitySql } from './enforce-query-sql';
 import type { SharedQueryCache } from './shared-query-cache';
 import {

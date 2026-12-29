@@ -9,6 +9,7 @@
   width: 50%;
   display: flex;
   pointer-events: none;
+  contain: size layout;
 }
 .half[data-side="first"] {
   left: 0;
@@ -396,6 +397,10 @@
   stroke-width: 4;
   stroke-dasharray: 10 12;
   opacity: 0.55;
+}
+
+.obstacles[data-resting] {
+  opacity: 0.3;
 }
 
 .bumper {

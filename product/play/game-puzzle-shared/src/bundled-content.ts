@@ -151,6 +151,11 @@ export function isBundledContent(id: string): boolean {
   return id.startsWith(PREFIX);
 }
 
+export function bundledGameId(id: string): string | null {
+  if (!isBundledContent(id)) return null;
+  return id.slice(PREFIX.length).split(':', 1)[0] ?? null;
+}
+
 export function bundledIdPattern(gameId: string): string {
   return `${PREFIX}${gameId}:%`;
 }

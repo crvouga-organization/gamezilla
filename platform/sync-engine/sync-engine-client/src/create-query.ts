@@ -15,6 +15,15 @@ import type {
 import type { OperationSelection } from '@platform/sync-engine-snapshots-client/operation-observer';
 import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
 import {
+  connectRead,
+  observeQueryRead,
+  observeScreenQuery,
+  resolveScreenQueryOpening,
+  ScreenQueryOpening,
+} from '@platform/sync-engine-snapshots-client/screen-query-opening';
+import { watchKey } from '@platform/sync-engine-snapshots-client/sql-watch';
+import { flattenPages } from '@platform/sync-engine-snapshots-client/sql-watch-rows';
+import {
   type Accessor,
   createMemo,
   createSignal,
@@ -22,15 +31,6 @@ import {
   untrack,
   useContext,
 } from 'solid-js';
-import {
-  connectRead,
-  observeQueryRead,
-  observeScreenQuery,
-  resolveScreenQueryOpening,
-  ScreenQueryOpening,
-} from './screen-query-opening';
-import { watchKey } from './sql-watch';
-import { flattenPages } from './sql-watch-rows';
 import { useSyncEngineInstance } from './sync-engine-context';
 import type { SqlWatchSubscription } from './sync-engine-port';
 

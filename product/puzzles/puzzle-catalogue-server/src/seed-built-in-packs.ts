@@ -5,6 +5,11 @@ import type { PubSub } from '@platform/pubsub-shared/interface';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql, { bulk, join } from '@platform/sql-shared/sql';
 import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
+import {
+  numberedTransaction,
+  type RaisedNumbers,
+} from '@platform/sync-engine-server/numbered-transaction';
+import { changesTo } from '@platform/sync-engine-shared/owner-changes';
 import type { BundledPuzzlePack } from '@platform/turn-game-shared/game-puzzle-packs';
 import {
   BUNDLED_PUBLISHED_EPOCH_MS,
@@ -19,7 +24,10 @@ import type {
   ContentDocument,
   ContentRevision,
 } from '@product/game-puzzle-shared/content-types';
-import { decodePackDefinition } from '@product/game-puzzle-shared/puzzle-pack';
+import {
+  type BuiltInPackItem,
+  builtInPackItems,
+} from '@product/puzzle-import-shared/built-in-pack-items';
 
 export type BuiltInPackSet = {
   readonly gameId: string;
@@ -44,6 +52,7 @@ export type BuiltInPackSummary = {
 
 const PUBLISHED_EPOCH_MS = BUNDLED_PUBLISHED_EPOCH_MS;
 const ROWS_PER_STATEMENT = 400;
+const BUILT_IN_TOPICS = [puzzleContentTopic, puzzleBuiltInContentTopic];
 const BUILT_IN_TABLES = [
   'puzzle_content_documents',
   'puzzle_content_revisions',
@@ -61,21 +70,12 @@ type Stored = {
   readonly published_at: string | Date | null;
 };
 
-type PackItemSeed = readonly [
-  string,
-  string,
-  string,
-  string,
-  string | null,
-  number,
-];
-
 type Plan = {
   readonly documents: readonly (readonly [ContentDocument, number])[];
   readonly reordered: readonly (readonly [ContentDocument, number])[];
   readonly retiredPackIds: readonly string[];
   readonly revisions: readonly ContentRevision[];
-  readonly items: readonly PackItemSeed[];
+  readonly items: readonly BuiltInPackItem[];
   readonly packs: number;
   readonly puzzles: number;
   readonly replaced: number;
@@ -86,7 +86,7 @@ type PlanBuilder = {
   reordered: (readonly [ContentDocument, number])[];
   retiredPackIds: string[];
   revisions: ContentRevision[];
-  items: PackItemSeed[];
+  items: BuiltInPackItem[];
   packs: number;
   puzzles: number;
   replaced: number;
@@ -113,23 +113,6 @@ async function insertChunked<T>(
 function packOrder(set: BuiltInPackSet): Map<string, number> {
   return new Map(
     set.packs.map((pack, index) => [`bundled:${set.gameId}:${pack.id}`, index])
-  );
-}
-
-function packItems(
-  document: ContentDocument,
-  revision: ContentRevision
-): PackItemSeed[] {
-  return (decodePackDefinition(revision.definition)?.items ?? []).map(
-    (item, position) =>
-      [
-        `${revision.id}:${position}`,
-        document.owner_id,
-        revision.id,
-        item.puzzleId,
-        item.revisionId,
-        position,
-      ] as const
   );
 }
 
@@ -163,7 +146,7 @@ function addEdition(plan: PlanBuilder, candidate: Candidate): void {
   plan.revisions.push({ ...revision, edition: count });
   if (document.kind === 'pack') {
     plan.packs += 1;
-    plan.items.push(...packItems(document, revision));
+    plan.items.push(...builtInPackItems(revision));
   } else plan.puzzles += 1;
 }
 
@@ -214,7 +197,7 @@ export class SeedBuiltInPacks {
   ): Promise<readonly BuiltInPackSummary[]> {
     const summaries: BuiltInPackSummary[] = [];
     const at = new Date(this.ports.clock.now()).toISOString();
-    let changed = false;
+    let numbers: RaisedNumbers | undefined;
     for (const set of sets) {
       if (set.packs.length > BUILT_IN_PACK_LIMIT)
         throw new Error(
@@ -229,8 +212,14 @@ export class SeedBuiltInPacks {
         plan.reordered.length > 0 ||
         plan.retiredPackIds.length > 0
       ) {
-        changed = true;
-        await this.db.transaction(async (tx) => this.#write(tx, plan, at));
+        ({ numbers } = await numberedTransaction(
+          this.db,
+          (tx) => this.#write(tx, plan, at),
+          {
+            now: this.ports.clock.now,
+            changed: () => changesTo(BUILT_IN_TOPICS, BUILT_IN_TABLES),
+          }
+        ));
       }
       this.ports.logger.info('seed:puzzle-packs: game done', {
         gameId: set.gameId,
@@ -245,11 +234,12 @@ export class SeedBuiltInPacks {
         replaced: plan.replaced,
       });
     }
-    if (changed)
+    if (numbers !== undefined)
       await notifyChannels({
         sql: this.db,
         pubsub: this.ports.pubsub,
-        topics: [puzzleContentTopic, puzzleBuiltInContentTopic],
+        topics: BUILT_IN_TOPICS,
+        numbers,
         tables: BUILT_IN_TABLES,
         now: this.ports.clock.now,
         label: 'seed-platform-packs',
@@ -415,30 +405,21 @@ function publicationInsert(
           updated_at = excluded.updated_at`;
 }
 
-function packItemInsert(rows: readonly PackItemSeed[], at: string) {
+function packItemInsert(rows: readonly BuiltInPackItem[], at: string) {
   return sql`INSERT INTO puzzle_content_pack_items
         (id, owner_id, pack_revision_id, puzzle_id, puzzle_revision_id, position, created_at, updated_at, deleted_at)
         VALUES ${bulk(
-          rows.map(
-            ([
-              id,
-              ownerId,
-              packRevisionId,
-              puzzleId,
-              puzzleRevisionId,
-              position,
-            ]) => [
-              id,
-              ownerId,
-              packRevisionId,
-              puzzleId,
-              puzzleRevisionId,
-              position,
-              at,
-              at,
-              null,
-            ]
-          )
+          rows.map((item) => [
+            item.id,
+            item.owner_id,
+            item.pack_revision_id,
+            item.puzzle_id,
+            item.puzzle_revision_id,
+            item.position,
+            at,
+            at,
+            null,
+          ])
         )}
         ON CONFLICT (id) DO NOTHING`;
 }

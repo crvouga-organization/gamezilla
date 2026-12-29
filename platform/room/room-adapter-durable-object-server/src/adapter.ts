@@ -10,6 +10,7 @@ import type {
   DurableObjectInstanceState,
   DurableObjectTelemetry,
 } from '@platform/room-adapter-durable-object-shared/types';
+import type { EntryHolders } from '@platform/room-adapter-durable-object-shared/unsaved-tail';
 import { ROOM_GRANTS_HEADER } from '@platform/room-server/grants-header';
 import type { RoomEffectHandler } from '@platform/room-shared/handler';
 import type { RoomServerConfig } from '@platform/room-shared/room-server-types';
@@ -56,7 +57,8 @@ export type CreateDurableObjectAdapterOptions<
   createStorage?: (
     state: DurableObjectInstanceState,
     env: Env,
-    moduleName: RoomModuleName
+    moduleName: RoomModuleName,
+    holders: EntryHolders
   ) => RoomStorage;
   clock: Clock;
   timers?: Timers;
@@ -73,13 +75,6 @@ export type CreateDurableObjectAdapterOptions<
 
 function defaultParseIdentity(raw: string): string | null {
   return raw.length === 0 ? null : raw;
-}
-
-function createDefaultStorage(
-  state: DurableObjectInstanceState,
-  moduleName: RoomModuleName
-): RoomStorage {
-  return new DurableObjectRoomStorage(state.storage, moduleName);
 }
 
 function indexModulesByName<S extends RoomState>(
@@ -114,7 +109,11 @@ function resolveOptions<S extends RoomState, Env>(
     parseIdentity: options.parseIdentity ?? defaultParseIdentity,
     createStorage:
       options.createStorage ??
-      ((state, _env, moduleName) => createDefaultStorage(state, moduleName)),
+      ((state, _env, moduleName, holders) =>
+        new DurableObjectRoomStorage(state.storage, moduleName, {
+          holders,
+          createKey: options.createId,
+        })),
     clock: options.clock,
     timers: options.timers,
     createId: options.createId,

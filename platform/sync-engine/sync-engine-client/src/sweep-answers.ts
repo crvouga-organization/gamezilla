@@ -4,6 +4,7 @@ import type { QueryContract } from '@platform/sync-engine-shared/queries-types';
 import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
 import type { SyncQueryResponse } from '@platform/sync-engine-wire-client/query-wire-response';
+import { bookmarkToHold } from './held-bookmarks';
 import {
   type AnswerMerge,
   applyMergeBatch,
@@ -106,6 +107,7 @@ export type Settlement = {
   readonly isCurrent: () => boolean;
   readonly heldWhenAsked?: Held | undefined;
   readonly keepHeldRows?: boolean;
+  readonly bookmarkSent?: string | undefined;
 };
 
 async function fitsContract(
@@ -170,6 +172,7 @@ async function resultAnswer(
       if (outcome === 'applied') {
         ctx.recordSources(entry.scope, response.result.sources);
         ctx.activity.succeeded(entry.scope);
+        ctx.positions?.confirmed(entry.scope);
       }
       markSweepFirst(entry);
       ctx.onSynced();
@@ -179,13 +182,21 @@ async function resultAnswer(
   };
 }
 
-function entityAnswer(
+async function entityAnswer(
   ctx: SubscriptionSweepContext,
   entry: SweepEntry,
   response: Extract<OkResponse, { tables: unknown }>,
   settlement: Settlement
-): AnswerSettlement {
+): Promise<AnswerSettlement> {
   let rebasedPending = false;
+  const list = {
+    db: ctx.db,
+    query: ctx.queryRegistry?.[entry.spec.name],
+    params: entry.spec.params,
+    env: ctx.getMergeDeps().env,
+  };
+  const askedFrom = await bookmarkToHold(list, settlement.bookmarkSent);
+  const bookmark = await bookmarkToHold(list, response.bookmark);
   return {
     work: {
       kind: 'full',
@@ -197,6 +208,8 @@ function entityAnswer(
         ...(settlement.keepHeldRows === true ? { keepHeldRows: true } : {}),
         hash: response.hash,
         stamp: response.stamp,
+        askedFrom,
+        bookmark,
         tables: response.tables,
         isCurrent: settlement.isCurrent,
         onRebasedPending: () => {
@@ -207,6 +220,7 @@ function entityAnswer(
     settle: (outcome) => {
       if (!settlement.isCurrent()) return false;
       if (mustAskAgain(ctx, entry, outcome, settlement)) return false;
+      if (outcome === 'applied') ctx.positions?.confirmed(entry.scope);
       ctx.activity.succeeded(entry.scope);
       markSweepFirst(entry);
       ctx.onSynced();

@@ -29,6 +29,7 @@ type ColdAttachment = {
   readonly moduleName: string;
   readonly topic: string;
   readonly grants: readonly string[];
+  readonly holdsEntries: boolean;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -64,7 +65,24 @@ function readColdAttachment(ws: WebSocket): ColdAttachment | null {
   const grants = Array.isArray(rawGrants)
     ? rawGrants.filter((entry): entry is string => typeof entry === 'string')
     : [];
-  return { moduleName, topic, grants };
+  return {
+    moduleName,
+    topic,
+    grants,
+    holdsEntries: raw['held'] !== undefined,
+  };
+}
+
+function leavesNobodyBehind(
+  ctx: DurableObjectInstanceState,
+  ws: WebSocket
+): boolean {
+  const attached = readColdAttachment(ws);
+  if (attached === null) return true;
+  return (
+    !attached.holdsEntries &&
+    ctx.getWebSockets(attached.moduleName).every((other) => other === ws)
+  );
 }
 
 function hasOtherAuthoritySocket(args: {
@@ -245,11 +263,9 @@ export function createLazyRoomServerDurableObject<Env>(
       code: number,
       reason: string
     ): Promise<void> {
-      if (this.innerPromise === undefined) {
+      if (this.innerPromise === undefined && leavesNobodyBehind(this.ctx, ws))
         notifyColdAuthorityClose(this.ctx, this.env, ws, coldOptions);
-        return;
-      }
-      await (await this.innerPromise).webSocketClose?.(ws, code, reason);
+      else await (await this.getInner()).webSocketClose?.(ws, code, reason);
     }
   };
 }

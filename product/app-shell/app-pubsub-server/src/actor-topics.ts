@@ -5,6 +5,6 @@ import { userTopic } from '@product/app-module-shared/sync';
 export function pubsubTopicsForActor(
   actorId: string,
   featureTopics: readonly Topic[]
-): Topic[] {
+): [Topic, ...Topic[]] {
   return [userTopic(actorId), clientConfigTopic(), ...featureTopics];
 }

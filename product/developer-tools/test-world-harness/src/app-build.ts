@@ -1,5 +1,6 @@
 import {
   SYNC_PROTOCOL_HEADER,
+  SYNC_PROTOCOL_PARAM,
   SYNC_PROTOCOL_VERSION,
 } from '@platform/sync-engine-shared/v2';
 import type { ServerHttp } from '@product/app-module-shared/sync';
@@ -68,21 +69,41 @@ export function appBuildFetch(
       : inner(input, init);
 }
 
+type PageSocket = new (address: string) => object;
+
 type AppBuildPage = {
   fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+  WebSocket: PageSocket;
   __harnessAppBuild?: HarnessAppBuild;
-  __harnessAppBuildFetch?: true;
+  __harnessAppBuildSends?: true;
+};
+
+type SpokenProtocol = {
+  readonly header: string;
+  readonly param: string;
+  readonly outdated: string;
 };
 
 function setPageAppBuild(
   page: AppBuildPage,
   build: HarnessAppBuild,
-  header: string,
-  outdatedProtocol: string
+  { header, param, outdated }: SpokenProtocol
 ): void {
   page.__harnessAppBuild = build;
-  if (page.__harnessAppBuildFetch === true) return;
-  page.__harnessAppBuildFetch = true;
+  if (page.__harnessAppBuildSends === true) return;
+  page.__harnessAppBuildSends = true;
+  const spokenAt = (address: string): string => {
+    const url = new URL(address);
+    if (page.__harnessAppBuild !== 'outdated' || !url.searchParams.has(param))
+      return address;
+    url.searchParams.set(param, outdated);
+    return url.toString();
+  };
+  page.WebSocket = class extends page.WebSocket {
+    constructor(address: string) {
+      super(spokenAt(address));
+    }
+  };
   const sent = page.fetch;
   page.fetch = (input, init) => {
     if (page.__harnessAppBuild !== 'outdated')
@@ -91,14 +112,17 @@ function setPageAppBuild(
       init?.headers ?? (input instanceof Request ? input.headers : undefined)
     );
     if (!headers.has(header)) return sent.call(page, input, init);
-    headers.set(header, outdatedProtocol);
+    headers.set(header, outdated);
     return sent.call(page, input, { ...init, headers });
   };
 }
 
 export function pageAppBuildScript(build: HarnessAppBuild): string {
-  const args = [build, SYNC_PROTOCOL_HEADER, OUTDATED_SYNC_PROTOCOL].map(
-    (arg) => JSON.stringify(arg)
-  );
+  const spoken: SpokenProtocol = {
+    header: SYNC_PROTOCOL_HEADER,
+    param: SYNC_PROTOCOL_PARAM,
+    outdated: OUTDATED_SYNC_PROTOCOL,
+  };
+  const args = [build, spoken].map((arg) => JSON.stringify(arg));
   return `(${setPageAppBuild.toString()})(window, ${args.join(', ')})`;
 }

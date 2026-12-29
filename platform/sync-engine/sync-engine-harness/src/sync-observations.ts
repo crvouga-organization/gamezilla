@@ -1,6 +1,6 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
-import { mutationStatus } from '@platform/sync-engine-client/mutation-status';
+import { mutationStatus } from '@platform/sync-engine-snapshots-client/mutation-status';
 import {
   assertJsonValue,
   type JsonValue,

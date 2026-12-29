@@ -49,6 +49,7 @@ const EXPECTED_WORKFLOW_FILES = [
   'deploy.yml',
   'exploratory-testing.yml',
   'factory-scope.yml',
+  'factory.yml',
   'health.yml',
   'infra.yml',
   'mobile.yml',

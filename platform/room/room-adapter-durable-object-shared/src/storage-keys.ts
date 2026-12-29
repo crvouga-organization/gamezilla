@@ -7,12 +7,13 @@ const SEQ_KEY_PAD = 16;
 export const DO_KV_MULTI_KEY_LIMIT = 128;
 
 export type RoomDoKeyNs = {
+  everything: string;
   liveState: string;
   meta: string;
   topic: string;
+  missingSince: string;
   eventPrefix: string;
   dedupPrefix: string;
-  schedulePrefix: string;
   legacyBlob: Keyword;
 };
 
@@ -24,12 +25,13 @@ export function roomDoKeyNs(moduleName?: RoomModuleName): RoomDoKeyNs {
       ? asKeyword(`room.do/state-v2-${String(moduleName)}`)
       : asKeyword('room.do/state-v2');
   return {
+    everything: `${base}.`,
     liveState: `${base}.live-checkpoint`,
     meta: `${base}.meta`,
     topic: `${base}.topic`,
+    missingSince: `${base}.missing-since`,
     eventPrefix: `${base}.e.`,
     dedupPrefix: `${base}.d.`,
-    schedulePrefix: `${base}.s.`,
     legacyBlob: legacy,
   };
 }
@@ -40,8 +42,4 @@ export function eventKey(ns: RoomDoKeyNs, seq: number): string {
 
 export function dedupKey(ns: RoomDoKeyNs, commandId: string): string {
   return `${ns.dedupPrefix}${commandId}`;
-}
-
-export function scheduleKey(ns: RoomDoKeyNs, scheduleId: string): string {
-  return `${ns.schedulePrefix}${scheduleId}`;
 }

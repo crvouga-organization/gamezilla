@@ -43,6 +43,7 @@ function readContinuationPositions(
 
 export const choosePuzzleContinuationMutation = defineMutation({
   name: 'choosePuzzleContinuation',
+  concerns: 'owner',
   retainRowsOnRejection: true,
   args: z
     .object({

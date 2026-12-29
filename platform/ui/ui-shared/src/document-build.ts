@@ -1,5 +1,8 @@
 import { COLOR_PALETTE } from './color-palette.ts';
-import { OPENING_FONT_PRELOAD_PATTERN } from './colors-types.ts';
+import {
+  DOCUMENT_THEME_ATTRIBUTE,
+  OPENING_FONT_PRELOAD_PATTERN,
+} from './colors-types.ts';
 import {
   documentThemeBootScript,
   withDocumentPalette,
@@ -83,6 +86,11 @@ export function compileOpening(subject: OpeningSubject) {
     },
     inlineStyles: (source: string) =>
       `<script>${documentThemeBootScript()}</script><style>${withDocumentPalette(source)}</style>`,
+    themeSelectors: [
+      `[${DOCUMENT_THEME_ATTRIBUTE}]`,
+      `[${DOCUMENT_THEME_ATTRIBUTE}=dark]`,
+      `[${DOCUMENT_THEME_ATTRIBUTE}=light]`,
+    ],
     preload: subject === 'harness' ? null : OPENING_FONT_PRELOAD_PATTERN,
     recovery:
       subject === 'application' || subject === 'site'

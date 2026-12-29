@@ -1,3 +1,5 @@
+import { assert } from '@platform/assert-shared/singleton';
+
 export type RelativeTimeParts =
   | { readonly kind: 'justNow' }
   | { readonly kind: 'minutes'; readonly value: number }
@@ -7,25 +9,44 @@ export type RelativeTimeParts =
 
 export const RELATIVE_TIME_TICK_MS = 30_000;
 
-const MINUTE_MS = 60_000;
-const MINUTES_PER_HOUR = 60;
-const HOURS_PER_DAY = 24;
+const UNIT_MS = { minutes: 60_000, hours: 3_600_000, days: 86_400_000 };
 
 export function relativeTimeParts(
   at: string,
   nowMs: number
 ): RelativeTimeParts {
+  return readRelativeTime(at, nowMs).parts;
+}
+
+export function readRelativeTime(
+  at: string,
+  nowMs: number
+): { readonly parts: RelativeTimeParts; readonly refreshAt: number | null } {
   const then = Date.parse(at);
   if (!Number.isFinite(then)) {
     const trimmed = at.trim();
-    return trimmed.length > 0
-      ? { kind: 'raw', value: trimmed }
-      : { kind: 'justNow' };
+    return {
+      parts:
+        trimmed.length > 0
+          ? { kind: 'raw', value: trimmed }
+          : { kind: 'justNow' },
+      refreshAt: null,
+    };
   }
-  const mins = Math.floor((nowMs - then) / MINUTE_MS);
-  if (mins < 1) return { kind: 'justNow' };
-  if (mins < MINUTES_PER_HOUR) return { kind: 'minutes', value: mins };
-  const hours = Math.floor(mins / MINUTES_PER_HOUR);
-  if (hours < HOURS_PER_DAY) return { kind: 'hours', value: hours };
-  return { kind: 'days', value: Math.floor(hours / HOURS_PER_DAY) };
+  const elapsed = nowMs - then;
+  const kind =
+    elapsed < UNIT_MS.hours
+      ? 'minutes'
+      : elapsed < UNIT_MS.days
+        ? 'hours'
+        : 'days';
+  const unit = UNIT_MS[kind];
+  assert.positive(unit, 'Relative time units must be positive');
+  const value = Math.max(0, Math.floor(elapsed / unit));
+  const delay = Math.min(UNIT_MS.days, (value + 1) * unit - elapsed);
+  const ticks = Math.ceil(delay / RELATIVE_TIME_TICK_MS);
+  return {
+    parts: value === 0 ? { kind: 'justNow' } : { kind, value },
+    refreshAt: nowMs + ticks * RELATIVE_TIME_TICK_MS,
+  };
 }

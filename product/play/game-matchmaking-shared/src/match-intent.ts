@@ -43,6 +43,8 @@ const intentSchema = z.discriminatedUnion('kind', [
   simpleDecision.extend(actor).strict(),
   moveDecision.extend(actor).strict(),
 ]);
+export const MATCH_NOT_IN_ROOM = 'CHESS_GAME_UNAVAILABLE';
+
 export type MatchDecision =
   | z.infer<typeof simpleDecision>
   | z.infer<typeof moveDecision>;

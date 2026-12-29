@@ -24,7 +24,6 @@
     "@platform/clock-shared": "workspace:*",
     "@platform/db-schema-shared": "workspace:*",
     "@platform/db-schema-sqlite-shared": "workspace:*",
-    "@platform/equal-shared": "workspace:*",
     "@platform/http-client-shared": "workspace:*",
     "@platform/observability-shared": "workspace:*",
     "@platform/outbox-shared": "workspace:*",

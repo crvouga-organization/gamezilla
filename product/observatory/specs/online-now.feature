@@ -38,3 +38,18 @@ Feature: See whoever is online now
       Given Bob is using the app now
       When Bob opens Settings
       Then Alice sees Bob online now
+
+  Rule: A guest is listed once what they do involves other people
+    What a guest does alone stays on their device, so nobody can see it.
+
+    Background:
+      Given Alice has opened the User Observatory
+
+    Scenario: A guest who plays alone is not listed
+      When Bob plays alone as a guest for 5 minutes
+      Then Alice sees nobody else online now
+
+    Scenario: A guest who looks for someone is listed
+      Given Bob has played alone as a guest for 5 minutes
+      When Bob searches for "carol"
+      Then Alice sees Bob online now within 30 seconds

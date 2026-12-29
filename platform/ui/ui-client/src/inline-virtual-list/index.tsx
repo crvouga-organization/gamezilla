@@ -8,6 +8,7 @@ import {
   observeElementRect,
 } from '@tanstack/virtual-core';
 import {
+  type Accessor,
   createEffect,
   createMemo,
   createSignal,
@@ -27,7 +28,7 @@ export type InlineVirtualListProps<ItemT> = {
   readonly items: readonly ItemT[];
   /** Stable key per item (row identity + measurement cache). */
   readonly keyExtractor: (item: ItemT, index: number) => string;
-  readonly renderItem: (item: ItemT, index: number) => JSX.Element;
+  readonly renderItem: (item: ItemT, index: Accessor<number>) => JSX.Element;
   /** Estimated row height in px. Defaults to 56. */
   readonly estimateSize?: number | ((index: number) => number) | undefined;
   /** Rows rendered outside the viewport on each side. Defaults to 6. */

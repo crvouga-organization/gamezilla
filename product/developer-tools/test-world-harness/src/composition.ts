@@ -27,6 +27,7 @@ import type {
 import type { EnvTime } from '@product/app-module-shared/sync';
 
 import type { ProductHarness } from './harness';
+import type { HarnessRelease } from './release';
 
 export type MigrateHarnessPostgres = (args: {
   readonly sqlClient: SqlClient;
@@ -103,6 +104,7 @@ export type HarnessComposition = {
   ) => HarnessRoomNode;
   readonly pushOn?: (clientId: string) => PushPort;
   readonly seedServer?: (sqlClient: SqlClient) => Promise<void>;
+  readonly release?: HarnessRelease;
   readonly beforeScenario?: (s: ProductHarness) => Promise<void>;
   readonly billingOffer?: SubscriptionOffer;
   readonly properties?: readonly CatalogProperty<ProductHarness>[];

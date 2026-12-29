@@ -7,6 +7,7 @@ import { avatarConfigArg, avatarConfigJson } from './avatar-mutation-argument';
 
 export const patchAvatarMutation = defineMutation({
   name: 'patchAvatar',
+  concerns: 'owner',
   args: z.object({ avatarConfig: avatarConfigArg }),
   async run({ tx, env }, { avatarConfig }) {
     await tx.run(sql`

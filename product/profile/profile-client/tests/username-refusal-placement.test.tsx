@@ -7,14 +7,14 @@ import {
 } from '@platform/secure-storage-client/solid';
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
-import type { MutationFeedback } from '@platform/sync-engine-client/mutation-status';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import { acknowledgeWriteRejectionMutation } from '@platform/sync-engine-shared/acknowledge-write-rejection';
+import type { MutationFeedback } from '@platform/sync-engine-snapshots-client/mutation-status';
 import {
   INITIAL_SYNC_STATUS,
   type SyncEngineStatus,
-} from '@platform/sync-engine-client/sync-status';
-import { acknowledgeWriteRejectionMutation } from '@platform/sync-engine-shared/acknowledge-write-rejection';
+} from '@platform/sync-engine-snapshots-client/sync-status';
 import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';

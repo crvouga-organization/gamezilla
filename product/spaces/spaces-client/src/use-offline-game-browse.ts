@@ -1,11 +1,17 @@
+import {
+  createOriginAvailabilitySnapshot,
+  mayAnswer,
+} from '@platform/http-context-client/solid';
 import { useLogger } from '@platform/logger-client/solid';
 import { useSecureStorageStore } from '@platform/secure-storage-client/solid';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { SelectedGameId } from '@product/spaces-shared/games';
 import { SelectGame } from '@product/spaces-shared/games';
 import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
+import { useGameOutlines } from './game-registry-source';
 import { useSpaceRoomSessionId } from './space-room-context';
 import {
   useSpaceRoomDispatch,
@@ -76,7 +82,9 @@ function usePromoteStoredBrowse(
     () => ({
       choice: stored.local(),
       online:
-        engine.status().online && !session?.readOnly && !session?.checking,
+        reachesServer(engine.status()) &&
+        !session?.readOnly &&
+        !session?.checking,
       selected: selectedGame(),
       ready: stored.ready(),
       following: session?.following ?? false,
@@ -120,7 +128,7 @@ export function useOfflineGameBrowse(
   const synced = useSpaceRoomStatusField('isSynced');
   const chooseGame = (game: SelectedGameId): void => {
     if (session?.readOnly) return;
-    const online = engine.status().online;
+    const online = reachesServer(engine.status());
     if (online && synced()) {
       if (!stored.ready() || local().kind !== 'room') choose({ kind: 'room' });
     } else {
@@ -141,4 +149,25 @@ export function useOfflineGameBrowse(
     chooseGame,
     showList: () => chooseGame(null),
   };
+}
+
+export function useGameDownloads(opening: () => boolean): {
+  readonly offline: () => boolean;
+  readonly canDownload: () => boolean;
+} {
+  const engine = useSyncEngine();
+  const origin = createOriginAvailabilitySnapshot();
+  const outlines = useGameOutlines();
+  const offline = (): boolean =>
+    !engine.status().online || !mayAnswer(origin());
+  const canDownload = (): boolean => !offline();
+  createEffect(
+    () => canDownload() && opening(),
+    (wanted) => {
+      if (!wanted) return;
+      for (const outline of outlines)
+        void outline.preloadMenu?.().catch(() => undefined);
+    }
+  );
+  return { offline, canDownload };
 }

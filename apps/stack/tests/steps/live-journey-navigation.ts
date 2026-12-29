@@ -1,7 +1,7 @@
 import {
   type Device,
   type LiveTarget,
-  readLocation,
+  takeAddress,
 } from '@apps/stack/live-browser';
 import {
   type LiveDevices,
@@ -77,7 +77,7 @@ export function journeyNavigation(
     },
     spaceLink: async () =>
       spaceLinkFromLocation(
-        await readLocation(requireDevice(devices.host, 'device').view)
+        await takeAddress(requireDevice(devices.host, 'device').view)
       ),
     openLink: (link) =>
       navigateLiveDevice(

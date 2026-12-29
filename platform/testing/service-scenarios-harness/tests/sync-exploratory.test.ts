@@ -174,7 +174,6 @@ test('a device learns about a silent server write after refresh service returns'
       seed: 2147483637,
       input: {
         atAppPace: false,
-        bufferOutboundLive: false,
         clientCount: 2,
         liveResendOnReconnect: false,
         rowImageFanout: false,
@@ -236,7 +235,6 @@ test('a saved note reaches every HTTP variant and each measured device boundary 
       input: {
         clientCount: 2,
         atAppPace: false,
-        bufferOutboundLive: false,
         liveResendOnReconnect: false,
         rowImageFanout: false,
       },
@@ -296,7 +294,6 @@ test('a second tab can open on the same database while refresh is unavailable', 
       seed: 24,
       input: {
         atAppPace: false,
-        bufferOutboundLive: false,
         clientCount: 2,
         liveResendOnReconnect: false,
         rowImageFanout: false,

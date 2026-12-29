@@ -1,33 +1,24 @@
 import { afterEach, expect, test } from 'bun:test';
-import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import { AppLifecycleProvider } from '@platform/device-client/solid';
-import type { HttpFetch } from '@platform/http-client-shared/types';
-import { HttpClientProvider } from '@platform/http-context-client/solid';
-import { LoggerProvider } from '@platform/logger-client/solid';
 import { createNoopLogger } from '@platform/logger-shared/logger';
-import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
 import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
 import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
-import type { AuthSessionState } from '@platform/sign-in-shared/auth-session-state';
-import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
-import { IdProvider } from '@platform/uuid-client/solid';
 import {
-  AuthBridge,
-  FOREGROUND_REFRESH_THROTTLE_MS,
-  SESSION_REVALIDATE_MS,
+  AUTH_SESSION_INITIAL,
+  type AuthSessionState,
+} from '@platform/sign-in-shared/auth-session-state';
+import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import {
+  SIGN_IN_TRUSTED_FOR_MS,
   triggerImmediateSessionRevalidation,
-  WARM_BOOT_REFRESH_TTL_MS,
 } from '@product/auth-client/auth-bridge';
 import {
   AuthBridgeRefresh,
   type AuthBridgeRefreshDeps,
+  isRefreshDue,
   resolveWarmBootRefreshedAt,
-  shouldSkipForegroundRefresh,
 } from '@product/auth-client/auth-bridge-refresh';
-import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
-import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
 import {
   DEVICE_ID_KEY,
   LAST_LOCAL_ACCOUNT_ID_KEY,
@@ -37,182 +28,90 @@ import {
   SESSION_TOKEN_KEY,
   SIGNED_OUT_NOTICE_KEY,
 } from '@product/auth-shared/auth-storage-keys';
-import { cleanup, render } from '@solidjs/testing-library';
+import { cleanup } from '@solidjs/testing-library';
+import { mountBridge, renderBridge, settle } from './auth-bridge-fixture';
 import { authClientPortDouble } from './auth-client-port-double';
 
 afterEach(cleanup);
 
-async function settle(): Promise<void> {
-  for (let i = 0; i < 40; i++) await Promise.resolve();
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+const START_MS = 1_000_000;
+
+function daysFromStart(days: number): string {
+  return new Date(START_MS + days * DAY_MS).toISOString();
 }
 
-function hydratedPort(args: {
-  readonly expiresAt: Date | null;
-  readonly externalUserId?: string;
-  readonly onSessionRefresh: () => void;
-}): AuthClientPort {
-  const state: AuthSessionState = {
-    isHydrated: true,
-    error: null,
-    session: {
-      externalUserId: args.externalUserId ?? 'ext-1',
-      accountId: 'acc-1',
-      email: null,
-      expiresAt: args.expiresAt,
-      authenticatedAt: null,
-    },
-  };
-  return {
-    ...authClientPortDouble({
-      provider: 'test',
-      session: {
-        getSnapshot: () => state,
-        subscribe: () => () => undefined,
-        refresh: async () => {
-          args.onSessionRefresh();
-        },
-      },
-    }),
-    getFreshToken: () => Promise.resolve('tok-1'),
-  };
-}
-
-function renderBridge(args: {
-  readonly time: ReturnType<typeof createHarnessClock>;
-  readonly control: ReturnType<typeof createControllableLifecycle>;
-  readonly store: ReturnType<typeof createSecureStorageStore>;
-  readonly fetchFn: HttpFetch;
-  readonly port: AuthClientPort;
-}) {
-  return render(() => (
-    <ClockProvider clock={args.time.clock} timers={args.time.timers}>
-      <AppLifecycleProvider value={args.control.lifecycle}>
-        <IdProvider
-          createId={() => '22222222-2222-4222-8222-222222222222'}
-          random={() => 0.5}
-        >
-          <LoggerProvider value={createNoopLogger()}>
-            <HttpClientProvider value={{ fetch: args.fetchFn }}>
-              <SecureStorageStoreProvider value={args.store}>
-                <ConfigServiceProvider
-                  value={{ getApiUrl: () => 'http://localhost' }}
-                >
-                  <AuthClientProvider port={args.port}>
-                    <AuthBridge>{null}</AuthBridge>
-                  </AuthClientProvider>
-                </ConfigServiceProvider>
-              </SecureStorageStoreProvider>
-            </HttpClientProvider>
-          </LoggerProvider>
-        </IdProvider>
-      </AppLifecycleProvider>
-    </ClockProvider>
-  ));
-}
-
-async function mountBridge(args?: {
-  readonly initialNowMs?: number;
-  readonly expiresAt?: string | null;
-  readonly externalUserId?: string;
-  readonly backingStorage?: ReturnType<typeof createInMemorySecureStorage>;
-}) {
-  const time = createHarnessClock({
-    startMs: args?.initialNowMs ?? 1_000_000,
-  });
-  const control = createControllableLifecycle({ foreground: true });
-  const backing = args?.backingStorage ?? createInMemorySecureStorage();
-  const store = createSecureStorageStore(backing);
-  if (args?.backingStorage === undefined) {
-    await store.write(SESSION_TOKEN_KEY, 'tok-1');
-    await store.write(DEVICE_ID_KEY, '11111111-1111-4111-8111-111111111111');
-    if (args?.expiresAt) {
-      await store.write(SESSION_EXPIRES_AT_KEY, args.expiresAt);
-    }
+async function passHours(
+  app: Awaited<ReturnType<typeof mountBridge>>,
+  hours: number
+): Promise<void> {
+  for (let hour = 0; hour < hours; hour += 1) {
+    app.time.clock.advance(HOUR_MS);
+    await settle();
   }
-  let refreshPosts = 0;
-  let sessionRevalidates = 0;
-  const fetchFn: HttpFetch = async () => {
-    refreshPosts += 1;
-    return new Response(JSON.stringify({ accountId: 'acc-1' }), {
-      headers: { 'content-type': 'application/json' },
-    });
-  };
-  const port = hydratedPort({
-    expiresAt: args?.expiresAt ? new Date(args.expiresAt) : null,
-    ...(args?.externalUserId === undefined
-      ? {}
-      : { externalUserId: args.externalUserId }),
-    onSessionRefresh: () => {
-      sessionRevalidates += 1;
-    },
-  });
-  const view = renderBridge({ time, control, store, fetchFn, port });
-  await settle();
-  return {
-    view,
-    time,
-    control,
-    backing,
-    store,
-    refreshPosts: () => refreshPosts,
-    sessionRevalidates: () => sessionRevalidates,
-  };
 }
 
-test('SESSION_REVALIDATE_MS is 60 minutes and pauses while backgrounded', async () => {
-  expect(SESSION_REVALIDATE_MS).toBe(3_600_000);
-  const app = await mountBridge();
-  expect(app.sessionRevalidates()).toBe(0);
+test('an app left open asks about its sign-in once a week, and never while it is in the background', async () => {
+  expect(SIGN_IN_TRUSTED_FOR_MS).toBe(7 * DAY_MS);
+  const app = await mountBridge({
+    initialNowMs: START_MS,
+    expiresAt: daysFromStart(30),
+  });
+  expect(app.refreshPosts()).toBe(1);
 
-  app.time.clock.advance(60_000);
-  await settle();
-  expect(app.sessionRevalidates()).toBe(0);
-
-  app.time.clock.advance(SESSION_REVALIDATE_MS - 60_000);
-  await settle();
-  expect(app.sessionRevalidates()).toBe(1);
+  await passHours(app, 7 * 24 - 1);
+  expect(app.refreshPosts()).toBe(1);
+  await passHours(app, 1);
+  expect(app.refreshPosts()).toBe(2);
 
   app.control.setForeground(false);
-  app.time.clock.advance(SESSION_REVALIDATE_MS * 3);
-  await settle();
-  expect(app.sessionRevalidates()).toBe(1);
+  await passHours(app, 8 * 24);
+  expect(app.refreshPosts()).toBe(2);
 
   app.control.setForeground(true);
-  app.time.clock.advance(SESSION_REVALIDATE_MS);
   await settle();
-  expect(app.sessionRevalidates()).toBe(2);
-
+  expect(app.refreshPosts()).toBe(3);
+  expect(app.sessionRevalidates()).toBe(0);
   app.view.unmount();
 });
 
-test('foreground refresh is throttled within 30 minutes of last successful refresh unless token is near expiry', async () => {
-  expect(FOREGROUND_REFRESH_THROTTLE_MS).toBe(1_800_000);
-  expect(WARM_BOOT_REFRESH_TTL_MS).toBe(1_800_000);
-  const startMs = 1_000_000;
-  const farExpiry = new Date(startMs + 60 * 60 * 1000).toISOString();
+test('an app left open asks about its sign-in once it is about to lapse', async () => {
   const app = await mountBridge({
-    initialNowMs: startMs,
-    expiresAt: farExpiry,
+    initialNowMs: START_MS,
+    expiresAt: new Date(START_MS + 5 * HOUR_MS).toISOString(),
+  });
+  expect(app.refreshPosts()).toBe(1);
+  await passHours(app, 4);
+  expect(app.refreshPosts()).toBe(1);
+  await passHours(app, 1);
+  expect(app.refreshPosts()).toBe(2);
+  app.view.unmount();
+});
+
+test('coming back to the app asks about its sign-in only after a week or when it is about to lapse', async () => {
+  const app = await mountBridge({
+    initialNowMs: START_MS,
+    expiresAt: daysFromStart(30),
   });
   expect(app.refreshPosts()).toBe(1);
 
   app.control.setForeground(false);
-  app.time.clock.advance(60_000);
+  app.time.clock.advance(6 * DAY_MS);
   app.control.setForeground(true);
   await settle();
   expect(app.refreshPosts()).toBe(1);
 
   app.control.setForeground(false);
-  app.time.clock.advance(FOREGROUND_REFRESH_THROTTLE_MS);
+  app.time.clock.advance(DAY_MS);
   app.control.setForeground(true);
   await settle();
   expect(app.refreshPosts()).toBe(2);
   app.view.unmount();
 
-  const nearExpiry = new Date(startMs + 30_000).toISOString();
   const expiringApp = await mountBridge({
-    initialNowMs: startMs,
-    expiresAt: nearExpiry,
+    initialNowMs: START_MS,
+    expiresAt: new Date(START_MS + 30_000).toISOString(),
   });
   expect(expiringApp.refreshPosts()).toBe(1);
   expiringApp.control.setForeground(false);
@@ -223,38 +122,95 @@ test('foreground refresh is throttled within 30 minutes of last successful refre
   expiringApp.view.unmount();
 });
 
-test('warm reload within WARM_BOOT_REFRESH_TTL_MS makes 0 /identity/refresh requests', async () => {
-  const startMs = 1_000_000;
-  const farExpiry = new Date(startMs + 2 * 60 * 60 * 1000).toISOString();
+test('opening the app again within a week of its last check asks nothing about the sign-in', async () => {
   const firstBoot = await mountBridge({
-    initialNowMs: startMs,
-    expiresAt: farExpiry,
+    initialNowMs: START_MS,
+    expiresAt: daysFromStart(30),
   });
   expect(firstBoot.refreshPosts()).toBe(1);
   expect(firstBoot.store.getValue(SESSION_REFRESHED_AT_KEY)).toBe(
-    String(startMs)
+    String(START_MS)
   );
   firstBoot.view.unmount();
 
   const warmReload = await mountBridge({
-    initialNowMs: startMs + 10 * 60 * 1000,
-    expiresAt: farExpiry,
+    initialNowMs: START_MS + 5 * DAY_MS,
+    expiresAt: daysFromStart(30),
     backingStorage: firstBoot.backing,
   });
   expect(warmReload.refreshPosts()).toBe(0);
 
   warmReload.control.setForeground(false);
-  warmReload.time.clock.advance(5 * 60 * 1000);
+  warmReload.time.clock.advance(DAY_MS);
   warmReload.control.setForeground(true);
   await settle();
   expect(warmReload.refreshPosts()).toBe(0);
 
   warmReload.control.setForeground(false);
-  warmReload.time.clock.advance(15 * 60 * 1000);
+  warmReload.time.clock.advance(DAY_MS);
   warmReload.control.setForeground(true);
   await settle();
   expect(warmReload.refreshPosts()).toBe(1);
   warmReload.view.unmount();
+});
+
+async function reopenUnread(args: {
+  readonly minutesSinceCheck: number;
+  readonly keptToken?: string;
+}) {
+  const backing = createInMemorySecureStorage();
+  const store = createSecureStorageStore(backing);
+  await store.write(SESSION_TOKEN_KEY, 'tok-1');
+  await store.write(DEVICE_ID_KEY, '11111111-1111-4111-8111-111111111111');
+  await store.write(LAST_LOCAL_ACCOUNT_ID_KEY, 'acc-1');
+  await store.write(SESSION_EXPIRES_AT_KEY, daysFromStart(30));
+  await store.write(SESSION_REFRESHED_AT_KEY, String(START_MS));
+  let refreshPosts = 0;
+  let sessionReads = 0;
+  const view = renderBridge({
+    time: createHarnessClock({
+      startMs: START_MS + args.minutesSinceCheck * 60_000,
+    }),
+    control: createControllableLifecycle({ foreground: true }),
+    store,
+    fetchFn: async () => {
+      refreshPosts += 1;
+      return Response.json({ accountId: 'acc-1' });
+    },
+    port: {
+      ...authClientPortDouble({
+        provider: 'test',
+        session: {
+          getSnapshot: () => AUTH_SESSION_INITIAL,
+          subscribe: () => () => undefined,
+          refresh: async () => {
+            sessionReads += 1;
+          },
+        },
+      }),
+      getFreshToken: () => Promise.resolve(args.keptToken ?? 'tok-1'),
+    },
+  });
+  await settle();
+  view.unmount();
+  return { refreshPosts, sessionReads };
+}
+
+test('a reopened app reads its session only while the sign-in is new enough to prove who someone is', async () => {
+  expect(await reopenUnread({ minutesSinceCheck: 9 })).toEqual({
+    refreshPosts: 0,
+    sessionReads: 1,
+  });
+  expect(await reopenUnread({ minutesSinceCheck: 10 })).toEqual({
+    refreshPosts: 0,
+    sessionReads: 0,
+  });
+});
+
+test('a reopened app reads its session when it kept another sign-in than the one in use', async () => {
+  expect(
+    await reopenUnread({ minutesSinceCheck: 60, keptToken: 'tok-2' })
+  ).toEqual({ refreshPosts: 0, sessionReads: 1 });
 });
 
 function endedPort(error: Error | null): AuthClientPort {
@@ -351,8 +307,8 @@ test('an app opened while offline keeps its account and asks nothing', async () 
 });
 
 test('warm reload refreshes when stale or after immediate session revalidation', async () => {
-  const startMs = 1_000_000;
-  const farExpiry = new Date(startMs + 4 * 60 * 60 * 1000).toISOString();
+  const startMs = START_MS;
+  const farExpiry = daysFromStart(30);
   const firstBoot = await mountBridge({
     initialNowMs: startMs,
     expiresAt: farExpiry,
@@ -361,7 +317,7 @@ test('warm reload refreshes when stale or after immediate session revalidation',
   firstBoot.view.unmount();
 
   const staleReload = await mountBridge({
-    initialNowMs: startMs + WARM_BOOT_REFRESH_TTL_MS,
+    initialNowMs: startMs + SIGN_IN_TRUSTED_FOR_MS,
     expiresAt: farExpiry,
     backingStorage: firstBoot.backing,
   });
@@ -373,7 +329,7 @@ test('warm reload refreshes when stale or after immediate session revalidation',
   staleReload.view.unmount();
 
   const afterInvalidation = await mountBridge({
-    initialNowMs: startMs + WARM_BOOT_REFRESH_TTL_MS + 1_000,
+    initialNowMs: startMs + SIGN_IN_TRUSTED_FOR_MS + 1_000,
     expiresAt: farExpiry,
     backingStorage: firstBoot.backing,
   });
@@ -453,7 +409,7 @@ test('AuthBridgeRefresh persists and clears SESSION_REFRESHED_AT_KEY and enforce
     signOutIntentRef: { current: false },
   };
   expect(resolveWarmBootRefreshedAt({ deps, expiresAt: null })).toBeNull();
-  expect(shouldSkipForegroundRefresh({ deps, expiresAt: null })).toBe(false);
+  expect(isRefreshDue({ deps, expiresAt: null })).toBe(true);
 
   deps.now = time.clock.now;
   expect(resolveWarmBootRefreshedAt({ deps, expiresAt: null })).toBeNull();
@@ -465,6 +421,7 @@ test('AuthBridgeRefresh persists and clears SESSION_REFRESHED_AT_KEY and enforce
     force: true,
   });
   expect(store.getValue(SESSION_REFRESHED_AT_KEY)).toBe('2000000');
+  expect(isRefreshDue({ deps, expiresAt: null })).toBe(false);
   expect(resolveWarmBootRefreshedAt({ deps, expiresAt: 'invalid-date' })).toBe(
     2_000_000
   );

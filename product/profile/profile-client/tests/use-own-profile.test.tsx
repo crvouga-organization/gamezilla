@@ -10,7 +10,7 @@ import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-con
 import {
   INITIAL_SYNC_STATUS,
   type SyncEngineStatus,
-} from '@platform/sync-engine-client/sync-status';
+} from '@platform/sync-engine-snapshots-client/sync-status';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
 import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';

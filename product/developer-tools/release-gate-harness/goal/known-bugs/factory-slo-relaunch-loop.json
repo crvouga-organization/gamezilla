@@ -1,4 +1,4 @@
 {
-  "summary": "An SLO issue with a merged repair was relaunched every sweep: sloRepairMerged only exempted completed attempts from the retry budget, so the selector kept returning launch while workers re-confirmed the same pre-repair window residue and opened no PR. A merged repair now pauses dispatch (selector skip) until fresh Health evidence shows bad events after the repair deployed. Closure now has a receipt producer (slo-repair-receipt.ts) that re-runs the repair PR's regression test on the pre-repair and repair commits, but still waits until SLO_REPAIR_SIGNING_KEY / SLO_REPAIR_PUBLIC_KEY are provisioned.",
-  "regressionTest": "platform/build/workspace-cli-harness/scripts/factory-model-selection.test.ts"
+  "summary": "An SLO issue with a merged repair was started every sweep, while workers confirmed the same pre-repair window again and opened no PR. An SLO issue now leaves the queue once its repair PR is open, and stays open until Health verifies recovery.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/factory-worker.test.ts"
 }

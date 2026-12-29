@@ -76,8 +76,9 @@ const mobileBootEntries = [
 function productPlugins(
   analyze: boolean,
   designSystem: ReturnType<typeof designSystemViteSetup>,
-  bootEntries: readonly string[]
+  installed: boolean
 ): PluginOption[] {
+  const bootEntries = installed ? mobileBootEntries : CLIENT_BOOT_ENTRIES;
   const plugins: PluginOption[] = [
     compactDesignTokens(),
     splitIllustrations(),
@@ -90,7 +91,10 @@ function productPlugins(
     workspaceExportsResolver({ repoRoot }),
     skipLoadedPreloads(),
     runFilesInTurns(),
-    stageDynamicEntry('/src/main.tsx', bootEntries, CLIENT_STAGES),
+    stageDynamicEntry('/src/main.tsx', installed ? bootEntries : [], {
+      ...CLIENT_STAGES,
+      returning: CLIENT_BOOT_ENTRIES,
+    }),
     openingChunks({
       startup: '/src/root.ts',
       opening: '/src/main.tsx',
@@ -174,11 +178,7 @@ export default defineConfig(({ mode }) => {
     repoRoot,
     subject: mode === 'mobile' ? 'installed' : 'application',
   });
-  const plugins = productPlugins(
-    analyze,
-    designSystem,
-    mode === 'mobile' ? mobileBootEntries : CLIENT_BOOT_ENTRIES
-  );
+  const plugins = productPlugins(analyze, designSystem, mode === 'mobile');
   if (mode !== 'mobile')
     plugins.push(offlinePlay(resolve(clientDir, 'public')));
   if (mode === 'mobile') {
