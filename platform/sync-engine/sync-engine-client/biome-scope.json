@@ -2,6 +2,7 @@
   "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-locale-apis.grit": [
     "**/platform/sync-engine/sync-engine-client/src/await-mutation-verdict.ts",
     "**/platform/sync-engine/sync-engine-client/src/create-mutation-client.ts",
+    "**/platform/sync-engine/sync-engine-client/src/mutation-status.ts",
     "**/platform/sync-engine/sync-engine-client/src/optimistic-own-rows.ts",
     "**/platform/sync-engine/sync-engine-client/src/attach-configured-push.ts",
     "**/platform/sync-engine/sync-engine-client/src/attach-push-handle.ts",
@@ -11,10 +12,14 @@
     "**/platform/sync-engine/sync-engine-client/src/harness-ports.ts",
     "**/platform/sync-engine/sync-engine-client/src/last-synced.ts",
     "**/platform/sync-engine/sync-engine-client/src/local-schema-migrate.ts",
+    "**/platform/sync-engine/sync-engine-client/src/local-scope-hash.ts",
+    "**/platform/sync-engine/sync-engine-client/src/local-sync-status.ts",
     "**/platform/sync-engine/sync-engine-client/src/merge-upsert.ts",
     "**/platform/sync-engine/sync-engine-client/src/merge.ts",
     "**/platform/sync-engine/sync-engine-client/src/mutation-upload-queue.ts",
+    "**/platform/sync-engine/sync-engine-client/src/optimistic-fanout.ts",
     "**/platform/sync-engine/sync-engine-client/src/optimistic-peer-rows.ts",
+    "**/platform/sync-engine/sync-engine-client/src/post-query-batch.ts",
     "**/platform/sync-engine/sync-engine-client/src/push-subscriptions.ts",
     "**/platform/sync-engine/sync-engine-client/src/query-wire-validation.ts",
     "**/platform/sync-engine/sync-engine-client/src/shared-watch-registry.ts",
@@ -28,6 +33,7 @@
     "**/platform/sync-engine/sync-engine-client/src/sync-engine-port.ts",
     "**/platform/sync-engine/sync-engine-client/src/sync-http-client.ts",
     "**/platform/sync-engine/sync-engine-client/src/sync-http-rate-limit-error.ts",
+    "**/platform/sync-engine/sync-engine-client/src/sync-status.ts",
     "**/platform/sync-engine/sync-engine-client/src/table-change-sql-client.ts",
     "**/platform/sync-engine/sync-engine-client/src/create-query.ts",
     "**/platform/sync-engine/sync-engine-client/tests/subscription-runtime.test.ts"
@@ -35,6 +41,7 @@
   "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-optional-io.grit": [
     "**/platform/sync-engine/sync-engine-client/src/await-mutation-verdict.ts",
     "**/platform/sync-engine/sync-engine-client/src/create-mutation-client.ts",
+    "**/platform/sync-engine/sync-engine-client/src/mutation-status.ts",
     "**/platform/sync-engine/sync-engine-client/src/optimistic-own-rows.ts",
     "**/platform/sync-engine/sync-engine-client/src/attach-configured-push.ts",
     "**/platform/sync-engine/sync-engine-client/src/attach-push-handle.ts",
@@ -44,10 +51,14 @@
     "**/platform/sync-engine/sync-engine-client/src/harness-ports.ts",
     "**/platform/sync-engine/sync-engine-client/src/last-synced.ts",
     "**/platform/sync-engine/sync-engine-client/src/local-schema-migrate.ts",
+    "**/platform/sync-engine/sync-engine-client/src/local-scope-hash.ts",
+    "**/platform/sync-engine/sync-engine-client/src/local-sync-status.ts",
     "**/platform/sync-engine/sync-engine-client/src/merge-upsert.ts",
     "**/platform/sync-engine/sync-engine-client/src/merge.ts",
     "**/platform/sync-engine/sync-engine-client/src/mutation-upload-queue.ts",
+    "**/platform/sync-engine/sync-engine-client/src/optimistic-fanout.ts",
     "**/platform/sync-engine/sync-engine-client/src/optimistic-peer-rows.ts",
+    "**/platform/sync-engine/sync-engine-client/src/post-query-batch.ts",
     "**/platform/sync-engine/sync-engine-client/src/push-subscriptions.ts",
     "**/platform/sync-engine/sync-engine-client/src/query-wire-validation.ts",
     "**/platform/sync-engine/sync-engine-client/src/shared-watch-registry.ts",
@@ -61,6 +72,7 @@
     "**/platform/sync-engine/sync-engine-client/src/sync-engine-port.ts",
     "**/platform/sync-engine/sync-engine-client/src/sync-http-client.ts",
     "**/platform/sync-engine/sync-engine-client/src/sync-http-rate-limit-error.ts",
+    "**/platform/sync-engine/sync-engine-client/src/sync-status.ts",
     "**/platform/sync-engine/sync-engine-client/src/table-change-sql-client.ts",
     "**/platform/sync-engine/sync-engine-client/src/create-query.ts",
     "**/platform/sync-engine/sync-engine-client/tests/subscription-runtime.test.ts"
@@ -68,6 +80,7 @@
   "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-legacy-writes.grit": [
     "!**/platform/sync-engine/sync-engine-client/src/await-mutation-verdict.ts",
     "!**/platform/sync-engine/sync-engine-client/src/create-mutation-client.ts",
+    "!**/platform/sync-engine/sync-engine-client/src/mutation-status.ts",
     "!**/platform/sync-engine/sync-engine-client/src/optimistic-own-rows.ts"
   ],
   "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-sync-engine-terminology.grit": [
