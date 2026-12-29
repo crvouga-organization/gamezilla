@@ -191,7 +191,7 @@ test('an arrival is said once, with the name, when the name is a moment late', a
   expect(space.said).toEqual([null, 'morgan joined', null]);
 });
 
-test('an arrival whose name stays unknown is said after a second, and only once', async () => {
+test('an arrival whose name takes longer is said after a second, and named once it is known', async () => {
   const space = await openSpace();
   space.happens(morganJoined);
   space.pass(999);
@@ -199,7 +199,7 @@ test('an arrival whose name stays unknown is said after a second, and only once'
   space.pass(1);
   expect(space.said).toEqual([null, 'Someone joined']);
   space.device.arrives(MORGAN, 'morgan');
-  expect(space.said).toEqual([null, 'Someone joined']);
+  expect(space.said).toEqual([null, 'Someone joined', 'morgan joined']);
 });
 
 test('what needs no name is said at once', async () => {

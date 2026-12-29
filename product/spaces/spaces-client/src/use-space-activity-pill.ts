@@ -118,9 +118,10 @@ export function useSpaceActivity(
   const activity = createMemo<SpaceUpdate | null>((said) => {
     const item = told();
     if (item === null) return null;
-    if (said?.id === item.id) return said;
-    if (!namesOverdue() && !describe.knowsPeopleOf(item)) return null;
+    const before = said?.id === item.id ? said : null;
+    if (!namesOverdue() && !describe.knowsPeopleOf(item)) return before;
     const words = describe(item);
+    if (before?.text === words.text) return before;
     return { id: item.id, text: words.text, event: words.event };
   });
   return { activity, describe };

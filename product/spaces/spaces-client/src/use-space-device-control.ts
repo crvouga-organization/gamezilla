@@ -15,6 +15,7 @@ import {
   useSpaceRoomClientId,
   useSpaceRoomSessionId,
 } from './space-room-context';
+import { useConfirmedAbsences } from './use-confirmed-host-absence';
 import { useSpaceDeviceTakeover } from './use-space-device-takeover';
 import { useSpacePeople } from './use-space-people';
 import {
@@ -53,11 +54,12 @@ function useGuestConnections(online: () => boolean) {
       !hosts.some((actor) => actor.clientId === owner.clientId)
     );
   };
-  const guests = useSpacePeople(() =>
+  const missing = createMemo(() =>
     online()
       ? disconnectedGuests(roster(), Object.keys(seats()), host(), memberId())
       : []
   );
+  const guests = useSpacePeople(useConfirmedAbsences(missing, host));
   return {
     hostWaiting,
     offlineGuests: () =>

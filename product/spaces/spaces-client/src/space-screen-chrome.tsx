@@ -11,7 +11,6 @@ import {
 } from '@product/profile-shared/avatar-config';
 import type {
   SpacePersonCapability,
-  SpacePresencePerson,
   SpaceReferences,
   SpacePerson as SpaceShellPerson,
   SpaceUpdate,
@@ -46,7 +45,7 @@ import {
   SpaceScreenOverlays,
   useSpaceOverlays,
 } from './space-screen-overlays';
-import { spaceScreenPeople, spaceScreenPresence } from './space-screen-people';
+import { spaceScreenPeople } from './space-screen-people';
 import { useSpaceSessionUi } from './space-session-ui-context';
 import {
   useSpacesNavBack,
@@ -72,7 +71,6 @@ export type SpaceScreenChromeValue = {
   readonly hostName: string;
   readonly presentCount?: number;
   readonly inviting?: boolean | undefined;
-  readonly presentPeople?: readonly SpacePresencePerson[] | undefined;
   readonly people: readonly SpaceShellPerson[];
   readonly hostOffline: boolean;
   readonly status: SpaceDetailStatus;
@@ -92,26 +90,6 @@ export type SpaceScreenChromeValue = {
   readonly personCapabilities: readonly SpacePersonCapability[];
   readonly testIds: SpaceReferences;
 };
-
-function usePresentPeople(
-  host: Accessor<SpaceHostMembershipDisplay | null>,
-  participants: ReturnType<typeof useSpaceParticipants>
-): Accessor<readonly SpacePresencePerson[]> {
-  const faces = useSpacePresenceFaces(participants);
-  const myId = useMyId();
-  const idle = useIdleMemberIds();
-  return createMemo(() =>
-    spaceScreenPresence({
-      faces: faces().map((face) => ({
-        id: face.actor.id,
-        name: face.person?.name ?? null,
-      })),
-      hostId: host()?.profileId ?? null,
-      myId: myId(),
-      idle: idle(),
-    })
-  );
-}
 
 function usePeople(
   host: Accessor<SpaceHostMembershipDisplay | null>,
@@ -226,7 +204,6 @@ function useSpaceChromeSources() {
   const canRename = can(PERMISSION.spacesRename);
   const hostPerson = useSpacePerson(() => host()?.profileId ?? null);
   const participants = useLazy(useSpaceParticipants);
-  const presentPeople = useLazy(() => usePresentPeople(host, participants));
   const people = useLazy(() => usePeople(host, participants));
   const back = useBack(title);
   const screenTitle = useSpacesNavTitle();
@@ -247,7 +224,6 @@ function useSpaceChromeSources() {
     canRename,
     hostPerson,
     participants,
-    presentPeople,
     people,
     back,
     screenTitle,
@@ -337,9 +313,6 @@ function spaceChromeValue(
     },
     get inviting() {
       return hostIsAlone(sources, props.status);
-    },
-    get presentPeople() {
-      return sources.presentPeople();
     },
     get people() {
       return sources.people();

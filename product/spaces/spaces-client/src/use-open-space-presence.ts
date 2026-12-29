@@ -4,6 +4,7 @@ import {
   createRoomSnapshot,
   createRoomStatus,
 } from '@platform/room-client/room-signals';
+import type { RoomActor } from '@platform/room-shared/types';
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
@@ -15,6 +16,7 @@ import {
 } from '@product/spaces-shared/space-activity';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { type Accessor, createMemo } from 'solid-js';
+import { useRosterThroughDrops } from './ids-through-drops';
 import { type PresencePerson, presencePeople } from './presence-people';
 import { useSpaceOpenRoomEntry } from './space-open-rooms-store';
 import { useOwnSpaceActivity } from './use-own-space-activity';
@@ -27,6 +29,7 @@ export type OpenSpacePeople = {
 };
 
 export type OpenSpacePresence = OpenSpacePeople & {
+  readonly roster: Accessor<readonly RoomActor[]>;
   readonly idle: Accessor<ReadonlySet<string>>;
   readonly ownActivity: Accessor<string>;
   readonly ownIdle: Accessor<boolean>;
@@ -35,7 +38,6 @@ export type OpenSpacePresence = OpenSpacePeople & {
 function useOpenSpaceRoom(spaceId: Accessor<string>) {
   const entry = useSpaceOpenRoomEntry(spaceId);
   const room = () => entry()?.room ?? null;
-  const roster = createRoomRoster(room);
   const status = createRoomStatus(room);
   const snapshot = createRoomSnapshot(room);
   const myId = useMyId();
@@ -54,11 +56,18 @@ function useOpenSpaceRoom(spaceId: Accessor<string>) {
   const hostId = createMemo(() =>
     host.isLoading() ? null : (host.rows()[0]?.host_member_id ?? null)
   );
+  const seats = createMemo(() => SpaceMembersRoomAttr.seats.from(snapshot()));
+  const roster = useRosterThroughDrops({
+    roster: createRoomRoster(room),
+    seats,
+    hostId,
+    live,
+  });
   const people = createMemo(() =>
     presencePeople({
       roster: roster(),
       hostId: hostId(),
-      seated: new Set(Object.keys(SpaceMembersRoomAttr.seats.from(snapshot()))),
+      seated: new Set(Object.keys(seats())),
       connected: live(),
       selfId: myId(),
       selfClientId: entry()?.clientId ?? null,
@@ -137,6 +146,7 @@ export function useOpenSpacePresence(
     live,
     selectedGameId,
     isLoading,
+    roster,
     idle,
     ownActivity,
     ownIdle,
