@@ -7,7 +7,7 @@ import {
 import { Mistake, parseAnswer, plain, recent } from './factory-dialogue';
 import type { Inference, Message } from './factory-inference';
 
-const TURNS = 25;
+const TURNS = 35;
 const WINDOW = 16_000;
 
 export type Desk = {
@@ -125,6 +125,11 @@ export function edits(
     result.some((c) => !c.content.trim() || c.content.length > 100000)
   )
     throw new Mistake('The edits change nothing, or a file is empty or huge.');
+  const isTest = ({ path }: Change) => /\.test\.tsx?$/.test(path);
+  if (result.some((c) => /\.tsx?$/.test(c.path)) && !result.some(isTest))
+    throw new Mistake(
+      'Send all edits again with a regression test in a .test.ts file that fails without your fix.'
+    );
   return result;
 }
 
@@ -237,7 +242,7 @@ export async function propose(
       feedback = error.message;
     }
     const left = TURNS - turn;
-    const hurry = left <= 5 ? ' Send your edits now.' : '';
+    const hurry = left <= 8 ? ' Send your edits and their test now.' : '';
     messages.push({
       role: 'user',
       content: `${left} turns left.${hurry}\n${feedback}`,
