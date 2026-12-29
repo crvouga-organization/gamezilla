@@ -57,7 +57,6 @@ export function defaults(
   return {
     queue: hub.queue,
     paused,
-    current: hub.current,
     revision: git.revision,
     source: git.source,
     infer: (messages) => inference(host.inference, host.send)(messages),

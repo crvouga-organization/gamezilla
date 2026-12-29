@@ -34,7 +34,6 @@ export type Factory = {
   queue: Queue;
   paused: () => Result<boolean>;
   revision: () => Result<string>;
-  current: () => Result<string>;
   storage: Storage;
   reviews: Reviews;
   key: (task: Task, base: string) => string;
@@ -60,9 +59,15 @@ async function stale(f: Factory, job: Job): Promise<boolean> {
     changed(job.task, latest) ||
     f.key(latest, job.base) !== job.key ||
     (await f.reviews.snapshot())(latest).covered ||
-    (await f.current()) !== job.base ||
     (await f.paused())
   );
+}
+async function dropped(f: Factory, job: Job): Promise<boolean> {
+  if (!(await stale(f, job))) return false;
+  f.report(
+    `Dropped the result: #${job.task.number} changed, has a pull request, or the factory is paused.`
+  );
+  return true;
 }
 async function finish(f: Factory, task: Task, id: number) {
   if (await f.paused()) return;
@@ -78,11 +83,11 @@ async function prepare(f: Factory, job: Job): Promise<string | undefined> {
     }
     const changes = await f.work(job.task);
     await f.validate(changes);
-    if (await stale(f, job)) return undefined;
+    if (await dropped(f, job)) return undefined;
     return await f.storage.save(job, changes);
   } catch (error) {
     if (!(error instanceof InvalidProposal)) throw error;
-    if (await stale(f, job)) return undefined;
+    if (await dropped(f, job)) return undefined;
     await f.queue.triage(job.task.number);
     await f.queue.done(job.task.number);
     throw error;
@@ -109,7 +114,7 @@ export async function sweep(f: Factory) {
   const job = { task, base, key: f.key(task, base) };
   f.report(`Processing #${task.number}`);
   const reference = await prepare(f, job);
-  if (reference === undefined || (await stale(f, job))) return;
+  if (reference === undefined || (await dropped(f, job))) return;
   const id = await f.reviews.publish(job, reference);
   await finish(f, task, id);
 }
