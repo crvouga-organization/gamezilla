@@ -1,7 +1,7 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import type { JSX } from '@solidjs/web';
-import { Show, untrack, useContext } from 'solid-js';
+import { Show, useContext } from 'solid-js';
 import { MatchTerms } from './game-facts/index';
 import {
   BoardHelp,
@@ -261,17 +261,14 @@ export function GuidedPlay(props: Guidance): JSX.Element {
   );
 }
 
-import {
-  createScreenSlot,
-  useStageReady,
-} from '@platform/ui-client/screen-slot';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { playfieldPlan } from './game-board-stage/index';
 import {
   FixedStageShell,
   GameBoardSurface,
   GameBoardTemplate,
   StageDetails,
-  useDeferredBoard,
+  useBoardReady,
 } from './game-session-layout/fixed-game-session';
 
 type PlayfieldKind =
@@ -372,15 +369,10 @@ function participants(arena: Arena): JSX.Element {
 export function Playfield(
   props: Arena & { children: JSX.Element }
 ): JSX.Element {
-  const deferBoard = useDeferredBoard();
   const preparation = createScreenSlot(() =>
     'preparation' in props ? props.preparation : undefined
   );
-  const ready = useStageReady(
-    untrack(() =>
-      deferBoard || props.source === 'match' ? 'after-controls' : 'immediate'
-    )
-  );
+  const ready = useBoardReady(() => props.source === 'match');
   const plan = () => playfieldPlan(boardKind(props));
   return (
     <GameBoardSurface

@@ -23,7 +23,10 @@ import {
   GameStandings,
 } from './index';
 
-export { useLessonResult } from '../game-session-layout/game-result-dialog';
+export {
+  KeepBoardInView,
+  useLessonResult,
+} from '../game-session-layout/game-result-dialog';
 
 export type Competitor = GameResultPlayer;
 export type LessonResult = GameResultDialogState;

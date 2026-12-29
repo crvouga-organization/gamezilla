@@ -9,10 +9,12 @@ import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
+  createContext,
   createEffect,
   createMemo,
   createSignal,
   untrack,
+  useContext,
 } from 'solid-js';
 import styles from './game-result-dialog.module.css';
 
@@ -145,4 +147,47 @@ export function useLessonResult(complete: Accessor<boolean>) {
   const available = useResultReveal(() => hosted && complete());
   const state = createGameResultDialog(available);
   return { state, available };
+}
+
+type StageInView = { element: HTMLElement | null };
+
+const InView = createContext<StageInView | null>(null);
+const Replaces = createContext(false);
+
+/**
+ * Screens of one game that replace each other: play, its moves, its result.
+ * The leaving screen's board stays in view until the next one is drawn.
+ */
+export function KeepBoardInView(props: {
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return <InView value={{ element: null }}>{props.children}</InView>;
+}
+
+export function useStageInView(): {
+  readonly leaving: readonly Node[];
+  readonly show: (element: HTMLElement) => void;
+} {
+  const inView = useContext(InView);
+  return {
+    leaving: Array.from(inView?.element?.childNodes ?? []),
+    show: (element) => {
+      if (inView !== null) inView.element = element;
+    },
+  };
+}
+
+export function BoardReplaces(props: {
+  readonly leaving: readonly Node[];
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return (
+    <Replaces value={untrack(() => props.leaving.length > 0)}>
+      {props.children}
+    </Replaces>
+  );
+}
+
+export function useBoardReplaces(): boolean {
+  return useContext(Replaces);
 }

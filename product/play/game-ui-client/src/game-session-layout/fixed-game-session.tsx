@@ -44,9 +44,12 @@ import { GameActions } from '../game-section/index';
 import companionStyles from './command-bar.module.css';
 import styles from './fixed-stage.module.css';
 import {
+  BoardReplaces,
   createGameResultDialog,
   GameResultDialog,
   ShowResultButton,
+  useBoardReplaces,
+  useStageInView,
 } from './game-result-dialog';
 import layoutStyles from './game-session-layout.module.css';
 import railStyles from './side-rail.module.css';
@@ -155,8 +158,14 @@ export function useCompanionTurn(): Accessor<boolean> {
   return useContext(CompanionTurn);
 }
 
-export function useDeferredBoard(): boolean {
-  return useContext(Slots).deferBoard;
+export function useBoardReady(later: Accessor<boolean>): Accessor<boolean> {
+  const replaces = useBoardReplaces();
+  const slots = useContext(Slots);
+  return useStageReady(
+    !replaces && untrack(() => slots.deferBoard || later())
+      ? 'after-controls'
+      : 'immediate'
+  );
 }
 
 /** Players and board tools share the template grid with status and history. */
@@ -412,6 +421,7 @@ function sessionResult(props: FixedGameSessionProps, present: () => boolean) {
 
 function SessionStage(props: StageInformationProps): JSX.Element {
   const activity = untrack(() => props.source.activity);
+  const { leaving, show } = useStageInView();
   const ready = useStageReady(
     !untrack(() => props.source.preparing) &&
       (activity === 'play' ||
@@ -423,18 +433,22 @@ function SessionStage(props: StageInformationProps): JSX.Element {
   );
   return (
     <div
+      ref={show}
       class={styles['stage']}
       data-game-slot="stage"
       aria-busy={ready() ? undefined : 'true'}
+      inert={ready() ? undefined : true}
     >
-      <Show when={ready()}>
-        {props.source.children(
-          <StageInformation
-            source={props.source}
-            outcome={props.outcome}
-            dialog={props.dialog}
-          />
-        )}
+      <Show when={ready()} fallback={leaving}>
+        <BoardReplaces leaving={leaving}>
+          {props.source.children(
+            <StageInformation
+              source={props.source}
+              outcome={props.outcome}
+              dialog={props.dialog}
+            />
+          )}
+        </BoardReplaces>
       </Show>
     </div>
   );

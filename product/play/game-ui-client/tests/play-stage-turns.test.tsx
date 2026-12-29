@@ -11,8 +11,9 @@ import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { cleanup, render, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { flush, Show } from 'solid-js';
+import { createSignal, flush, Show } from 'solid-js';
 import { GuidedPlay, Playfield } from '../src/game-activity';
+import { KeepBoardInView } from '../src/game-result/completion';
 import {
   GameBoardTemplate,
   useCompanionTurn,
@@ -124,6 +125,71 @@ test('starting a game draws its controls first and its companion in a paint afte
   expect(screen.getByTestId('companion-room')).toBe(room);
   expect(screen.getByTestId('board')).toBe(board);
 });
+
+function GamePlace(props: {
+  readonly place: string;
+  readonly source: 'session' | 'match';
+}): JSX.Element {
+  const field = {
+    participants: 2,
+    players: <span data-testid="players" />,
+    state: undefined,
+    operations: undefined,
+  };
+  return (
+    <GameBoardTemplate
+      activity="play"
+      deferBoard
+      actions={<button type="button" data-testid={`${props.place}-actions`} />}
+    >
+      <Show
+        when={props.source === 'match'}
+        fallback={
+          <Playfield source="session" {...field}>
+            <div data-testid="board">{props.place}</div>
+          </Playfield>
+        }
+      >
+        <Playfield source="match" {...field}>
+          <div data-testid="board">{props.place}</div>
+        </Playfield>
+      </Show>
+    </GameBoardTemplate>
+  );
+}
+
+// regression: board-vanishes-when-a-game-ends
+test.each(['session', 'match'] as const)(
+  'the board of a %s stays on screen until its result has drawn its own',
+  (source) => {
+    const [over, setOver] = createSignal(false);
+    const stage = paintedStage(() => (
+      <KeepBoardInView>
+        <Show
+          when={over()}
+          fallback={<GamePlace place="play" source={source} />}
+        >
+          <GamePlace place="result" source={source} />
+        </Show>
+      </KeepBoardInView>
+    ));
+    stage.paint();
+    stage.paint();
+    const played = screen.getByTestId('board');
+    expect(slot('stage')?.hasAttribute('inert')).toBe(false);
+
+    setOver(true);
+    flush();
+    expect(screen.queryByTestId('result-actions')).not.toBeNull();
+    expect(screen.getByTestId('board')).toBe(played);
+    expect(slot('stage')?.contains(played)).toBe(true);
+    expect(slot('stage')?.hasAttribute('inert')).toBe(true);
+
+    stage.paint();
+    expect(screen.getByTestId('board').textContent).toBe('result');
+    expect(slot('stage')?.hasAttribute('inert')).toBe(false);
+  }
+);
 
 // regression: chess-study-mounts-in-one-frame
 test('a study paints its controls before it mounts the board, a lesson mounts both', () => {
