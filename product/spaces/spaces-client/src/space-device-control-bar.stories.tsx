@@ -67,6 +67,11 @@ export const ControllerDisconnected: Story = {
 export const HostOfflineSolo: Story = {
   args: { following: false, online: false },
 };
+/** Work offline is on: a phone has room for the mark, not for its words. */
+export const HostWorksOffline: Story = {
+  args: { following: false, online: false },
+  parameters: { table: { connection: 'chosen-offline' } },
+};
 export const GuestSpectating: Story = { args: { runsRoom: false } };
 export const GuestInControl: Story = {
   args: { runsRoom: false, following: false },
@@ -79,6 +84,10 @@ export const GuestMirrorOffline: Story = {
 };
 export const GuestCheckingHost: Story = {
   args: { runsRoom: false, following: false, checking: true },
+};
+/** The service is out of reach: the mark stands beside the spinner. */
+export const GuestOutOfReach: Story = {
+  args: { runsRoom: false, following: false, online: false, checking: true },
 };
 /** A spectator still catching up: a spinner in the bar, no toast. */
 export const GuestMirrorSyncing: Story = {
