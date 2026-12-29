@@ -177,3 +177,38 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('message', (event) => {
   if (event.data === 'apply-game-update') event.waitUntil(self.skipWaiting());
 });
+
+function appWindows() {
+  return self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+}
+
+async function showPush(push) {
+  const inFront = (await appWindows()).some((client) => client.focused);
+  if (inFront && !push.always) return;
+  await self.registration.showNotification(push.title, {
+    body: push.body,
+    tag: push.id,
+    renotify: true,
+    icon: '/pwa/manifest-icon-192.maskable.png',
+    data: { path: push.path },
+  });
+}
+
+async function openFromPush(path) {
+  const [client] = await appWindows();
+  if (client === undefined) {
+    await self.clients.openWindow(path);
+    return;
+  }
+  client.postMessage({ kind: 'push-opened', path });
+  await client.focus();
+}
+
+self.addEventListener('push', (event) =>
+  event.waitUntil(showPush(event.data.json()))
+);
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(openFromPush(event.notification.data.path));
+});

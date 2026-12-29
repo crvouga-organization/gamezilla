@@ -20,7 +20,7 @@ import { FRIENDS_BLOCK_RELATION } from '@product/friends-shared/block-relation';
 import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
 import { PUZZLE_PRIVACY } from '@product/game-puzzle-shared/puzzle-account-privacy';
 import { gameSessionPrivacy } from '@product/game-session-app-module-shared/account-privacy';
-import { NOTIFICATIONS_SERVER } from '@product/notifications-server/sub-server';
+import { createNotificationsServer } from '@product/notifications-server/sub-server';
 import { NOTIFICATIONS_PRIVACY } from '@product/notifications-shared/account-privacy';
 import { createObservatoryServer } from '@product/observatory-server/observatory-server';
 import { createLiveReportingServer } from '@product/observatory-server/sub-server';
@@ -43,6 +43,7 @@ export type AppSubServerDeps = {
   readonly rooms: RoomServicePort;
   readonly billing: SubscriptionProviders | null;
   readonly externalReads?: Parameters<typeof createBillingServer>[1];
+  readonly push?: Parameters<typeof createNotificationsServer>[0] | undefined;
 };
 
 export const APP_ACCOUNT_PRIVACY: readonly AccountPrivacyContribution[] = [
@@ -111,7 +112,7 @@ export function appSubServerCore(deps: AppSubServerDeps): AppSubServerCore {
     ],
     afterGames: [
       FRIENDS_SERVER,
-      NOTIFICATIONS_SERVER,
+      createNotificationsServer(deps.push ?? null),
       createLiveReportingServer(),
       createObservatoryServer(),
       createBillingServer(deps.billing, deps.externalReads),

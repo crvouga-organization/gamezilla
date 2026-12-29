@@ -146,8 +146,16 @@ function viewportDecision(node: ts.Node) {
   );
 }
 
+const PUSH_WORKER =
+  'product/app-shell/app-shell-vite-server/src/offline-worker.js';
+
+function raisesAppWindow(node: ts.Node, key: string) {
+  return key === 'focus' && node.getSourceFile().fileName === PUSH_WORKER;
+}
+
 function browserControl(node: ts.Node, key: string) {
   if (IMPERATIVE.test(key)) return true;
+  if (raisesAppWindow(node, key)) return false;
   if (
     !/^(?:focus|blur|scrollIntoView|scrollTo|scrollBy|matchMedia|innerWidth|innerHeight|visualViewport)$/.test(
       key
