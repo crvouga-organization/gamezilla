@@ -167,18 +167,16 @@ test('pause, edited issue or new main stops publication', async () => {
     expect(repo.calls).toEqual([]);
   }
 });
-test('inference outage preserves queue, exhausted proposals move to triage', async () => {
+test('an outage leaves the issue queued (regression: factory-infra-failure-skips-item)', async () => {
   const repo = fixture();
-  await expect(
-    sweep(
-      'base',
-      async () => {
-        throw new Error('503');
-      },
-      repo
-    )
-  ).rejects.toThrow('503');
+  const outage = async () => {
+    throw new Unavailable('503');
+  };
+  await expect(sweep('base', outage, repo)).rejects.toThrow('503');
   expect(repo.calls).toEqual([]);
+});
+test('an issue the model cannot solve leaves the queue after one attempt (regression: factory-item-churn) (regression: factory-gave-up-relaunch-loop)', async () => {
+  const repo = fixture();
   await expect(
     sweep(
       'base',
@@ -187,6 +185,28 @@ test('inference outage preserves queue, exhausted proposals move to triage', asy
     )
   ).rejects.toBeInstanceOf(InvalidProposal);
   expect(repo.calls).toEqual(['triage', 'done']);
+});
+test('a failing objective leaves the queue with its repair PR and stays open for Health (regression: factory-slo-relaunch-loop)', async () => {
+  const objective = {
+    ...issue,
+    labels: [{ name: 'agent-ready' }, { name: 'slo-failure' }],
+  };
+  const repo = {
+    ...fixture(),
+    queue: () => [objective],
+    get: () => objective,
+  };
+  const closes: boolean[] = [];
+  await sweep(
+    'base',
+    async (i) => {
+      closes.push(i.close);
+      return [{ path, content: 'fixed' }];
+    },
+    repo
+  );
+  expect(closes).toEqual([false]);
+  expect(repo.calls).toEqual(['publish', 'label', 'done']);
 });
 test('a conflicting branch needs triage and cannot be overwritten', async () => {
   const repo = fixture();
