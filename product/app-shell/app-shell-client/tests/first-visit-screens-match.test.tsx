@@ -37,7 +37,7 @@ async function home(view: () => JSX.Element) {
 }
 
 test.each([390, 1440])(
-  'the printed page and cold start keep all three Spaces tabs in place at %i px',
+  'the printed page and cold start keep both Spaces tabs in place at %i px',
   async (width) => {
     const time = createHarnessClock();
     const viewport = { width, height: 844 };
@@ -58,7 +58,6 @@ test.each([390, 1440])(
     expect(printed.tabs[0]?.id).toBe(Handles.spacesActiveTab);
     expect(printed.tabs.slice(1)).toEqual([
       { label: 'Discover', id: Handles.spacesDiscoverTab },
-      { label: 'Stopped', id: Handles.spacesStoppedTab },
     ]);
     expect(cold).toEqual(printed);
   }
@@ -67,13 +66,8 @@ test.each([390, 1440])(
 test('the latest filter selected before the lobby opens wins', async () => {
   const intent = await mountCold();
   fireEvent.click(screen.getByTestId(Handles.spacesDiscoverTab));
-  const stopped = screen.getByRole('tab', { name: 'Stopped' });
-  fireEvent.click(stopped);
-  expect(stopped).toHaveAttribute('aria-selected', 'true');
-  expect(screen.getByRole('status')).toHaveTextContent(
-    'Loading stopped spaces…'
-  );
-  expect(intent).toHaveBeenLastCalledWith({ kind: 'stopped' });
+  fireEvent.click(screen.getByTestId(Handles.spacesActiveTab));
+  expect(intent).toHaveBeenLastCalledWith({ kind: 'active' });
   fireEvent.click(screen.getByTestId(Handles.spacesDiscoverTab));
   expect(intent).toHaveBeenLastCalledWith({ kind: 'discover' });
 });
@@ -86,7 +80,6 @@ test('cold actions target the same control after replacement', () => {
   expect(coldActionTarget({ kind: 'discover' })).toBe(
     Handles.spacesDiscoverTab
   );
-  expect(coldActionTarget({ kind: 'stopped' })).toBe(Handles.spacesStoppedTab);
   expect(coldActionTarget({ kind: 'active' })).toBe(Handles.spacesActiveTab);
   expect(
     coldActionTarget({
@@ -170,7 +163,6 @@ function mountLobby(width = 390) {
           hostedCount={0}
           spaces={[]}
           showDiscover
-          showStopped
           onFilterChange={choose}
           onStartSpace={() => Promise.resolve()}
           onOpenSpace={() => undefined}
@@ -240,7 +232,6 @@ test.each([390, 1440])(
 test.each([
   ['active', ['ArrowRight', 'ArrowLeft'], Handles.spacesActiveTab],
   ['discover', ['ArrowRight'], Handles.spacesDiscoverTab],
-  ['stopped', ['ArrowRight', 'ArrowRight'], Handles.spacesStoppedTab],
 ] as const)(
   'keyboard focus survives the handoff to %s',
   async (kind, keys, id) => {
@@ -270,29 +261,24 @@ test.each([
   }
 );
 
-test.each(['discover', 'stopped'] as const)(
-  'a late %s replay leaves a newer keyboard selection alone',
-  async (kind) => {
-    await mountCold();
-    const id =
-      kind === 'discover'
-        ? Handles.spacesDiscoverTab
-        : Handles.spacesStoppedTab;
-    const current = screen.getByTestId(id);
-    current.focus();
-    current.click();
-    const replay = prepareColdAction({ kind }, current);
-    cleanup();
-    const choose = mountLobby();
-    const active = screen.getByTestId(Handles.spacesActiveTab);
-    active.focus();
-    replay(screen.getByTestId(id));
-    flush();
-    expect(document.activeElement).toBe(active);
-    expect(active).toHaveAttribute('aria-selected', 'true');
-    expect(choose).not.toHaveBeenCalled();
-  }
-);
+test('a late Discover replay leaves a newer keyboard selection alone', async () => {
+  await mountCold();
+  const kind = 'discover';
+  const id = Handles.spacesDiscoverTab;
+  const current = screen.getByTestId(id);
+  current.focus();
+  current.click();
+  const replay = prepareColdAction({ kind }, current);
+  cleanup();
+  const choose = mountLobby();
+  const active = screen.getByTestId(Handles.spacesActiveTab);
+  active.focus();
+  replay(screen.getByTestId(id));
+  flush();
+  expect(document.activeElement).toBe(active);
+  expect(active).toHaveAttribute('aria-selected', 'true');
+  expect(choose).not.toHaveBeenCalled();
+});
 
 test('reselecting Spaces during startup leaves history alone and other tabs still open', async () => {
   const intent = await mountCold();
