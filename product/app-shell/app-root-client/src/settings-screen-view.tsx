@@ -133,7 +133,11 @@ function PreferencesSection(props: {
                   : t`Connect and tap to retry missing recordings.`
             }
             valueKind="progress"
-            value={<SavedCount progress={progress()} />}
+            value={
+              progress().total > 0 ? (
+                <SavedCount progress={progress()} />
+              ) : undefined
+            }
             disabled={progress().busy}
             whenAvailable={props.settings.repairCompanion}
           />

@@ -21,6 +21,8 @@ export type FormScreenProps = Pick<
   Pick<FormActionsFooterProps, 'submit' | 'cancel'> & {
     /** Keep a short editor and its actions within the reading measure on desktop. */
     width?: 'menu' | 'prose' | undefined;
+    /** What is edited is still being read, so the form grows once more before its actions have their place on desktop. */
+    reading?: boolean | undefined;
     children: JSX.Element;
   };
 
@@ -53,6 +55,7 @@ export function FormScreen(props: FormScreenProps): JSX.Element {
             cancel={props.cancel}
             mutation={mutation}
             submitMode="form"
+            withheld={props.reading}
           />
         }
       >

@@ -446,6 +446,7 @@ export function ProfileDetailsScreenView(
         { name: <Trans>Edit profile</Trans>, href: '/profile/edit' },
         { name: <Trans>Location & play style</Trans> },
       ]}
+      reading={props.loading}
       cancel={{ label: <Trans>Cancel</Trans>, run: props.onCancel }}
       save={{
         label: <Trans>Save details</Trans>,

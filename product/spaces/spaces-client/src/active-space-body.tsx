@@ -179,7 +179,7 @@ export function ActiveSpaceBody(props: ActiveSpaceBodyProps): JSX.Element {
           hostOffline={hostOffline()}
           checkingHost={connection() === 'loading'}
         >
-          <SpaceScreenFrame>
+          <SpaceScreenFrame arriving={!props.live}>
             <GamesMainMenu browse={browse} />
           </SpaceScreenFrame>
         </SpaceScreenChromeProvider>

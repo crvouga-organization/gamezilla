@@ -7,6 +7,7 @@ import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { Observation } from '@platform/ui-evidence-client/testing';
+import { Application } from '@platform/ui-semantic-client/semantic-page';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { ClaimSpaceShell } from '@product/space-ui-client/testing';
@@ -117,6 +118,50 @@ test('while the space is reached the stage loads under the space’s rows', () =
   expect(stage?.contains(byTestId(container, Handles.spaceLoading))).toBe(true);
   expect(byTestId(container, Handles.spaceClose)).not.toBeNull();
   expect(byTestId(container, 'games')).toBeNull();
+});
+
+function renderInApp(width: number, arriving: () => boolean) {
+  const time = createHarnessClock();
+  return renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width, height: 900 }}>
+        <Application
+          navigation={<Observation testId="app-bar" />}
+          status={null}
+          account={null}
+          notifications={null}
+        >
+          <SpaceScreenChromeValueProvider value={chrome('loading')}>
+            <SpaceScreenFrame arriving={arriving()}>{null}</SpaceScreenFrame>
+          </SpaceScreenChromeValueProvider>
+        </Application>
+      </TaskContext>
+    </ClockProvider>
+  )).container;
+}
+
+function barsOn(container: HTMLElement): string[] {
+  return ['app-bar', Handles.spaceClose].filter(
+    (id) => byTestId(container, id) !== null
+  );
+}
+
+// regression: app-bar-blinks-before-invitation
+test('a wide screen keeps the app’s bar until the viewer is known to be in the space', () => {
+  const [arriving, setArriving] = createSignal(true);
+  const container = renderInApp(1440, arriving);
+  const wait = byTestId(container, Handles.spaceLoading);
+  expect(wait).not.toBeNull();
+  expect(barsOn(container)).toEqual(['app-bar']);
+  setArriving(false);
+  flush();
+  expect(barsOn(container)).toEqual([Handles.spaceClose]);
+  expect(byTestId(container, Handles.spaceLoading)).toBe(wait);
+});
+
+test('a phone, which has no app bar, shows the space’s own way back from the start', () => {
+  const container = renderInApp(390, () => true);
+  expect(barsOn(container)).toEqual([Handles.spaceClose]);
 });
 
 test('a screen that draws its own shell is rendered bare, once', () => {

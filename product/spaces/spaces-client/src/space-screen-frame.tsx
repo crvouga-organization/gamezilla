@@ -68,6 +68,8 @@ function usePeopleChange(chrome: ReturnType<typeof useSpaceScreenChrome>) {
 
 export function SpaceScreenFrame(props: {
   readonly children: JSX.Element;
+  /** Not yet known whether the viewer is in the space. */
+  readonly arriving?: boolean | undefined;
 }): JSX.Element {
   const chrome = useSpaceScreenChrome();
   const change = usePeopleChange(chrome);
@@ -77,6 +79,7 @@ export function SpaceScreenFrame(props: {
   );
   return (
     <SpaceVisit
+      arriving={props.arriving}
       peopleChange={change()}
       visit={chrome}
       notice={<SpaceScreenNotice />}

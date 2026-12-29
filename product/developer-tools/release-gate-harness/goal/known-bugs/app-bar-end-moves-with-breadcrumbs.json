@@ -1,0 +1,4 @@
+{
+  "summary": "The box around the notifications and the account in the desktop app bar filled the whole space beside the destinations. When breadcrumbs took the place of the destinations its start edge moved by up to 142 pixels. Nothing in it moves on screen, but the nightly page check counts every moved box and failed for it on eleven pages. The box is now as wide as what stands in it.",
+  "regressionTest": "platform/ui/ui-client/tests/app-bar-end-stays.test.ts"
+}
