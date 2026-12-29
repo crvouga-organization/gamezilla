@@ -5,6 +5,7 @@ import { BUG_REPORT_ID } from '@product/feedback-shared/bug-report';
 import type {
   BugReport,
   BugReportRecords,
+  BugReportReservation,
   CreatedIssue,
   DailyBugReports,
   ReceivedBugReport,
@@ -14,6 +15,7 @@ import { isRecord } from './json-records';
 
 const JSON_TYPE = 'application/json';
 const DAY_FORMAT = /^\d{4}-\d{2}-\d{2}$/;
+const RESERVATION_MS = 5 * 60_000;
 
 type DayBaseline = {
   readonly day: string;
@@ -29,6 +31,7 @@ type IndexedBugReportRecordsOptions = {
   readonly inner: IndexedInnerRecords;
   readonly store: ObjectStore;
   readonly clock: Clock;
+  readonly createId: () => string;
   readonly onIndexError?: (error: unknown) => void;
 };
 
@@ -222,6 +225,31 @@ async function findIndexed(
   return found;
 }
 
+async function reserveIndexed(
+  { store, clock, createId, onIndexError }: IndexedBugReportRecordsOptions,
+  id: string
+): Promise<BugReportReservation | null> {
+  const prefix = `reports/${id}/reservations/`;
+  const now = clock.now();
+  const own = `${now + RESERVATION_MS}-${createId()}`;
+  const release = (): Promise<void> =>
+    bestEffort(() => store.delete(prefix + own), onIndexError);
+  const isTakenByAnother = (key: string): boolean => {
+    const name = keySuffix(key, prefix);
+    return name !== own && Number(name.split('-', 1)[0]) > now;
+  };
+  try {
+    await writeUtf8(store, prefix + own, '', 'text/plain');
+    const reserved = await store.listKeys(prefix);
+    if (!reserved.some(isTakenByAnother)) return { release };
+  } catch (error) {
+    await release();
+    throw error;
+  }
+  await release();
+  return null;
+}
+
 async function countIndexedOnDay(
   options: IndexedBugReportRecordsOptions,
   day: string,
@@ -320,7 +348,7 @@ async function recordIndexed(
 
 export function createIndexedBugReportRecords(
   options: IndexedBugReportRecordsOptions
-): BugReportRecords {
+): BugReportRecords & Required<Pick<BugReportRecords, 'reserve'>> {
   const countOnDay = (day: string, reporterId: string) =>
     countIndexedOnDay(options, day, reporterId);
   return {
@@ -334,6 +362,7 @@ export function createIndexedBugReportRecords(
         countOnDay,
       };
     },
+    reserve: (id) => reserveIndexed(options, id),
     find: (id) =>
       findIndexed(options, id, (reportId) => options.inner.find(reportId)),
     countOnDay,
