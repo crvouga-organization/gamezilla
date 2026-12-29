@@ -4,6 +4,7 @@ import { ActivityRegion } from '@platform/ui-client/activity-region';
 import {
   KeepAlivePane,
   useScreenActive,
+  useStagedScreen,
 } from '@platform/ui-client/screen-focus';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import { useActivityNavigation } from '@platform/ui-semantic-client/semantic-page';
@@ -154,6 +155,17 @@ export function SpaceVisit(
       </SpaceShellClaimFrame>
     </VisitShellContext>
   );
+}
+
+/**
+ * The part of a screen that is built once the part around it has painted, so
+ * that opening a space or a game never holds one frame for all of it.
+ */
+export function AfterOpening(props: {
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const opened = useStagedScreen();
+  return <Show when={opened()}>{props.children}</Show>;
 }
 
 /**

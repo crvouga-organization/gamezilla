@@ -1,5 +1,6 @@
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { PlayConditions } from '@product/game-ui-client/game-subject';
+import { AfterOpening } from '@product/space-ui-client/visit';
 import {
   GameSetupMode,
   GameSetupModeContext,
@@ -261,16 +262,18 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
           : props.session.connection
       }
       screenId={props.session.mode}
-      dock={setupDock(props, state)}
+      dock={<AfterOpening>{setupDock(props, state)}</AfterOpening>}
       aside={
         table() ? (
-          <Show when={table()}>
-            {(live) => (
-              <Show when={bots()} fallback={<TableTerms session={live()} />}>
-                <SetupTerms session={live()} />
-              </Show>
-            )}
-          </Show>
+          <AfterOpening>
+            <Show when={table()}>
+              {(live) => (
+                <Show when={bots()} fallback={<TableTerms session={live()} />}>
+                  <SetupTerms session={live()} />
+                </Show>
+              )}
+            </Show>
+          </AfterOpening>
         ) : undefined
       }
     >
@@ -284,8 +287,10 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
       <Show when={!table() || !bots()}>
         <PlayerSetup session={props.session} open={table() !== null} />
       </Show>
-      {setupBody(props, state)}
-      {props.session.otherGame}
+      <AfterOpening>
+        {setupBody(props, state)}
+        {props.session.otherGame}
+      </AfterOpening>
     </FrameLobbyPage>
   );
 

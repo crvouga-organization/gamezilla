@@ -1,7 +1,7 @@
 import { DeferredFallback } from '@platform/async-client/deferred-component';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
-import { SpaceVisit } from '@product/space-ui-client/visit';
+import { AfterOpening, SpaceVisit } from '@product/space-ui-client/visit';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, Loading as Suspense } from 'solid-js';
@@ -84,13 +84,15 @@ export function SpaceScreenFrame(props: {
       visit={chrome}
       notice={<SpaceScreenNotice />}
     >
-      <DeferredFallback value={null}>
-        <Suspense fallback={spinner()}>
-          <Show when={chrome.status === 'ready'} fallback={spinner()}>
-            {props.children}
-          </Show>
-        </Suspense>
-      </DeferredFallback>
+      <AfterOpening>
+        <DeferredFallback value={null}>
+          <Suspense fallback={spinner()}>
+            <Show when={chrome.status === 'ready'} fallback={spinner()}>
+              {props.children}
+            </Show>
+          </Suspense>
+        </DeferredFallback>
+      </AfterOpening>
     </SpaceVisit>
   );
 }

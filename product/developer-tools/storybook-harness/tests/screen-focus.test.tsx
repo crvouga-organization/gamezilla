@@ -6,9 +6,10 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { AppFrame } from '@platform/ui-client/app-frame';
 import { moveFocus } from '@platform/ui-client/move-focus';
 import { ScreenBase } from '@platform/ui-client/screen-base';
+import { useStagedScreen } from '@platform/ui-client/screen-focus';
 import { screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Show } from 'solid-js';
+import { createSignal, For, flush, Show } from 'solid-js';
 import { renderUi } from './render';
 
 const COMPACT = { width: 390, height: 800 };
@@ -19,7 +20,10 @@ const HOSTS_CSS = join(
 
 type At = 'a' | 'b';
 
-function Screen(props: { id: At; controls: readonly string[] }): JSX.Element {
+function Screen(props: {
+  id: string;
+  controls: readonly string[];
+}): JSX.Element {
   return (
     <ScreenBase
       screenId={props.id}
@@ -228,4 +232,69 @@ test('ScreenFocusProvider defers focus handover until afterPaint when synchroniz
   harness.clock.advance(0);
   expect(beforePostPaint).toBeGreaterThan(0);
   expect(keyboardOn()).toBe('h1 Screen b');
+});
+
+function Staged(props: { children: JSX.Element }): JSX.Element {
+  const built = useStagedScreen();
+  return <Show when={built()}>{props.children}</Show>;
+}
+
+// regression: keyboard-lands-under-a-staged-screen
+test('the keyboard waits for a screen that is built after the first paint instead of going to the one underneath', () => {
+  const harness = createHarnessClock();
+  const waiting = new Map<number, (at: number) => void>();
+  let requested = 0;
+  const frame: FramePort = {
+    synchronizedWithPaint: true,
+    request: (callback) => {
+      requested += 1;
+      waiting.set(requested, callback);
+      return requested;
+    },
+    cancel: (handle) => {
+      waiting.delete(handle);
+    },
+  };
+  const paint = (): void => {
+    const due = [...waiting.values()];
+    waiting.clear();
+    for (const callback of due) callback(0);
+    harness.clock.advance(0);
+    flush();
+  };
+  const [open, setOpen] = createSignal(false);
+  renderUi(
+    () => (
+      <ClockProvider
+        clock={harness.clock}
+        timers={harness.timers}
+        frame={frame}
+      >
+        <AppFrame>
+          <Screen id="space" controls={['Leave']} />
+          <Show
+            when={open()}
+            fallback={<Screen id="menu" controls={['Play']} />}
+          >
+            <Staged>
+              <Screen id="setup" controls={['Start']} />
+            </Staged>
+          </Show>
+        </AppFrame>
+      </ClockProvider>
+    ),
+    COMPACT
+  );
+  paint();
+  focus('Play');
+  setOpen(true);
+  flush();
+  expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
+
+  paint();
+  expect(screen.queryByRole('button', { name: 'Start' })).not.toBeNull();
+  expect(keyboardOn()).toBe('nothing');
+
+  paint();
+  expect(keyboardOn()).toBe('h1 Screen setup');
 });

@@ -250,3 +250,57 @@ test('going back from a board that does not require confirmation returns immedia
   expect(screen.queryByTestId('game-back-confirm')).toBeNull();
   expect(screen.queryByTestId('game-back-stay')).toBeNull();
 });
+
+// regression: opening-a-setup-freezes-the-page
+test('a mode answers Back before its screen is built, and play then replaces the setup without a gap', () => {
+  const time = createHarnessClock();
+  const frame = paintedFrame();
+  const [playing, setPlaying] = createSignal(false);
+  let returns = 0;
+  function Mode() {
+    const navigation = usePlayNavigation(
+      () =>
+        playing() ? { phase: 'finished', id: 'match-1' } : { phase: 'setup' },
+      {
+        menu: () => {
+          returns += 1;
+        },
+      }
+    );
+    return (
+      <ModeScreens
+        navigation={navigation}
+        setup={() => <SampleAction run={() => undefined}>Ready</SampleAction>}
+        play={() => <SampleAction run={() => undefined}>Resign</SampleAction>}
+      />
+    );
+  }
+  function Chrome() {
+    const goBack = useSpacesNavBack();
+    return <SampleAction run={() => goBack()?.()}>Back</SampleAction>;
+  }
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers} frame={frame.port}>
+      <TaskContext viewport={{ width: 390, height: 844 }}>
+        <SpacesNavProvider>
+          <Chrome />
+          <Mode />
+        </SpacesNavProvider>
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const shown = (name: string) => screen.queryByRole('button', { name });
+  expect(shown('Ready')).toBeNull();
+  back();
+  expect(returns).toBe(1);
+
+  frame.paint();
+  time.clock.advance(0);
+  flush();
+  expect(shown('Ready')).not.toBeNull();
+
+  setPlaying(true);
+  flush();
+  expect(shown('Ready')).toBeNull();
+  expect(shown('Resign')).not.toBeNull();
+});
