@@ -73,6 +73,22 @@ export function decideGrant(args: {
   return decide(args.policy, resolveScopedSubject(args), args.key);
 }
 
+const RESOURCE_POLICY = policyAt(DEFAULT_PERMISSION_POLICY, 0);
+
+export function decideResourceGrant(args: {
+  readonly actorId: string;
+  readonly key: AppGrantKey;
+  readonly scope: AccessScope;
+}): Decision {
+  return decideGrant({
+    actorId: args.actorId,
+    policy: RESOURCE_POLICY,
+    facts: {},
+    key: args.key,
+    scope: args.scope,
+  });
+}
+
 export async function decideForActor(
   db: AccessReader,
   args: {

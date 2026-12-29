@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
-import { decideResourceGrant } from '@product/permissions-shared/decide-resource-grant';
+import { decideResourceGrant } from '@product/permissions-shared/decide-for-actor';
 import {
   PERMISSION,
   ROLE,

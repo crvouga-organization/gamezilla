@@ -1,5 +1,5 @@
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
-import { spaceByLink } from '@product/spaces-shared/space-by-link-query';
+import { spaceByLink } from '@product/spaces-shared/space-queries';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 
 export function useSpaceByLink(spaceId: Accessor<string>): Accessor<boolean> {

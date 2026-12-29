@@ -5,8 +5,7 @@ import {
   openSpaceSessions,
 } from './open-space-sessions-query';
 import { recommendedSpaces } from './recommended-spaces-query';
-import { spaceByLink } from './space-by-link-query';
-import { spaceTheme } from './space-theme-query';
+import { spaceByLink, spaceTheme } from './space-queries';
 
 export const SPACE_QUERIES = [
   mySpaces,

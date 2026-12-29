@@ -4,7 +4,7 @@ import {
   queryRegion,
 } from '@platform/sync-engine-client/query-region';
 import type { MembershipTheme } from '@product/permissions-shared/membership-themes';
-import { spaceTheme } from '@product/spaces-shared/space-theme-query';
+import { spaceTheme } from '@product/spaces-shared/space-queries';
 import { type Accessor, createMemo } from 'solid-js';
 
 export function useSpaceTheme(

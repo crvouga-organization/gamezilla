@@ -10,12 +10,12 @@ import {
 } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 import { ratedStartKey } from '@product/game-puzzle-shared/rated-start-key';
 import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
-import { PERMISSIONS_MUTATIONS } from '@product/permissions-shared/mutations';
 import { CASE_NOW_MS, DMN_INPUT } from '@product/permissions-shared/people';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
 import { buildPermissionPolicy } from '@product/permissions-shared/permission-policy';
 import type { ServerCase } from '@product/permissions-shared/server';
 import { replayOperation } from '@product/permissions-shared/server';
+import { PERMISSIONS_MUTATIONS } from '@product/permissions-shared/sub';
 import {
   mutationEnvFor,
   openConformanceDb,

@@ -8,8 +8,10 @@ import type { AccessReader } from './read-access';
 export function rulesFor(accountId: string | null) {
   return sql<RuleRow>`
     SELECT id, owner_id, settings, revision, deleted_at
-    FROM permissions_rules
-    WHERE (id = ${ruleOwnerKey(null)} OR owner_id = ${accountId}) AND deleted_at IS NULL
+    FROM permissions_rules WHERE id = ${ruleOwnerKey(null)} AND deleted_at IS NULL
+    UNION ALL
+    SELECT id, owner_id, settings, revision, deleted_at
+    FROM permissions_rules WHERE owner_id = ${accountId} AND deleted_at IS NULL
     ORDER BY id
   `;
 }
@@ -65,9 +67,13 @@ export const permissionRulesQuery = defineQuery({
     const account = env.isAnon ? null : env.accountId;
     return {
       permissions_rules: await db.query(sql`
-      SELECT id, owner_id, settings, revision, deleted_at FROM permissions_rules
-      WHERE id = ${ruleOwnerKey(null)} OR owner_id = ${account} ORDER BY id
-    `),
+        SELECT id, owner_id, settings, revision, deleted_at
+        FROM permissions_rules WHERE id = ${ruleOwnerKey(null)}
+        UNION ALL
+        SELECT id, owner_id, settings, revision, deleted_at
+        FROM permissions_rules WHERE owner_id = ${account}
+        ORDER BY id
+      `),
     };
   },
 });

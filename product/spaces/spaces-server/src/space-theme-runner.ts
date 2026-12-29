@@ -7,7 +7,7 @@ import { isMembershipTheme } from '@product/permissions-shared/membership-themes
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { readAccess } from '@product/permissions-shared/read-access';
 import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
-import { spaceTheme } from '@product/spaces-shared/space-theme-query';
+import { spaceTheme } from '@product/spaces-shared/space-queries';
 
 const DEFAULT_THEME = { theme: 'default' } as const;
 

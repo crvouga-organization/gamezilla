@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { isMembershipTheme } from '@product/permissions-shared/membership-themes';
 import { permissionRulesQuery } from '@product/permissions-shared/permission-rules-query';
+import { PERMISSIONS_TOPIC_MAP } from '@product/permissions-shared/queries';
 import { PERMISSIONS_SUB } from '@product/permissions-shared/sub';
-import { PERMISSIONS_TOPIC_MAP } from '@product/permissions-shared/topic-map';
 
 test('rule updates invalidate the right session without publishing settings or audit records', async () => {
   expect(PERMISSIONS_SUB.sessionQueries).toContain(permissionRulesQuery.name);

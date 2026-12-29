@@ -11,12 +11,12 @@ import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
 import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
-import { PERMISSIONS_MUTATIONS } from '@product/permissions-shared/mutations';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
 import {
   buildPermissionPolicy,
   DEFAULT_PERMISSION_POLICY,
 } from '@product/permissions-shared/permission-policy';
+import { PERMISSIONS_MUTATIONS } from '@product/permissions-shared/sub';
 import { PERMISSIONS_TABLES } from '@product/permissions-shared/tables';
 import fc from 'fast-check';
 

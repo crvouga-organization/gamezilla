@@ -59,8 +59,10 @@ import { NOTIFICATIONS_QUERIES } from '@product/notifications-shared/notificatio
 import { NOTIFICATIONS_TOPIC_MAP } from '@product/notifications-shared/topic-map';
 import { liveSession } from '@product/observatory-shared/live-session-query';
 import { onlineNow } from '@product/observatory-shared/online-now-query';
-import { PERMISSIONS_QUERIES } from '@product/permissions-shared/queries';
-import { PERMISSIONS_TOPIC_MAP } from '@product/permissions-shared/topic-map';
+import {
+  PERMISSIONS_QUERIES,
+  PERMISSIONS_TOPIC_MAP,
+} from '@product/permissions-shared/queries';
 import { PROFILE_QUERIES } from '@product/profile-shared/queries';
 import { PROFILE_TOPIC_MAP } from '@product/profile-shared/topic-map';
 import { catalogueLoadQuery } from '@product/puzzle-import-shared/catalogue-load-query';

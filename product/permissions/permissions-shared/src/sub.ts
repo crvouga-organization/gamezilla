@@ -1,9 +1,14 @@
 import { defineSub } from '@product/app-module-shared/manifest';
 import { PERMISSIONS_PRIVACY } from './account-privacy';
-import { PERMISSIONS_MUTATIONS } from './mutations';
-import { PERMISSIONS_QUERIES } from './queries';
+import { consumeQuotaMutation } from './consume-quota-mutation';
+import { publishMembershipRules } from './manage-membership-rules';
+import { PERMISSIONS_QUERIES, PERMISSIONS_TOPIC_MAP } from './queries';
 import { PERMISSIONS_TABLES } from './tables';
-import { PERMISSIONS_TOPIC_MAP } from './topic-map';
+
+export const PERMISSIONS_MUTATIONS = [
+  consumeQuotaMutation,
+  publishMembershipRules,
+] as const;
 
 export const PERMISSIONS_SUB = defineSub({
   name: 'permissions',

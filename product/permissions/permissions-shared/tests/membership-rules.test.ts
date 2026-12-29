@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
 import type { MutationArgs } from '@platform/sync-engine-shared/mutations-types';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { accountAccessIdentity } from '@product/permissions-shared/access-facts';
 import { PERMISSIONS_PRIVACY } from '@product/permissions-shared/account-privacy';
@@ -29,6 +30,10 @@ import {
   permissionRulesQuery,
   readMembershipRules,
 } from '@product/permissions-shared/permission-rules-query';
+import {
+  PERMISSIONS_TOPIC_MAP,
+  permissionQuotaLedgerQuery,
+} from '@product/permissions-shared/queries';
 import { snapshotWorld } from './mutation-snapshot-fixture';
 
 const nowMs = CASE_NOW_MS;
@@ -67,7 +72,11 @@ async function rulesWorld(person: Person = 'free account') {
       nowMs: atMs,
       clientAtMs: nowMs,
     });
-  return { db, env, publish, hosting };
+  const sync: QueryCtx = {
+    db: { query: (q) => db.query(sql<Record<string, unknown>>`${q}`) },
+    env,
+  };
+  return { db, env, publish, hosting, sync };
 }
 
 test('private grants replace public caps only for the intended account until expiry, including queued writes', async () => {
@@ -126,7 +135,7 @@ test('private grants replace public caps only for the intended account until exp
 });
 
 test('sync only exposes global rules and the current account’s own settings', async () => {
-  const { db, env, publish } = await rulesWorld();
+  const { db, sync, publish } = await rulesWorld();
   try {
     const expiresAtMs = nowMs + 10;
     await publish(null, 0, { rules: { [LIMIT.hostedSpaces]: { value: 2 } } });
@@ -142,10 +151,7 @@ test('sync only exposes global rules and the current account’s own settings', 
     ).toBeNull();
     for (const identity of [bob, identityFor('guest'), alice]) {
       const result = await permissionRulesQuery.run(
-        {
-          db: { query: (q) => db.query(sql<Record<string, unknown>>`${q}`) },
-          env: { ...env, ...identity },
-        },
+        { ...sync, env: { ...sync.env, ...identity } },
         {}
       );
       const visible = result['permissions_rules'] ?? [];
@@ -264,7 +270,7 @@ test('local replay and synthetic administrators cannot publish membership rules'
 });
 
 test('withdrawal removes personal rules and erasure scrubs the audit trail without removing other accounts’ rules', async () => {
-  const { db, env, publish } = await rulesWorld();
+  const { db, env, publish, sync } = await rulesWorld();
   try {
     await publish(actor, 0, { rules: { [LIMIT.hostedSpaces]: { value: 3 } } });
     await publish('bob', 0, { rules: { [LIMIT.hostedSpaces]: { value: 5 } } });
@@ -279,6 +285,17 @@ test('withdrawal removes personal rules and erasure scrubs the audit trail witho
     ]);
     await PERMISSIONS_PRIVACY.withdraw(ctx);
     expect(await readMembershipRules(db, actor)).toEqual([]);
+    const rules = await permissionRulesQuery.run(sync, {});
+    expect(rules['permissions_rules']).toMatchObject([
+      { owner_id: actor, deleted_at: expect.any(String) },
+    ]);
+    const ledger = await permissionQuotaLedgerQuery.run(sync, {});
+    expect(ledger['permissions_quota_ledger']).toMatchObject([
+      { id: 'hint', deleted_at: expect.any(String) },
+    ]);
+    expect(
+      PERMISSIONS_TOPIC_MAP.permissions_quota_ledger.topics({}, env)
+    ).toEqual([`user:${actor}`]);
     await PERMISSIONS_PRIVACY.erase(ctx);
     expect(await PERMISSIONS_PRIVACY.snapshot(ctx)).toEqual([]);
     expect(
