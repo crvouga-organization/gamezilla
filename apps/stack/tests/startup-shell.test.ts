@@ -183,6 +183,7 @@ function runLandingBoot(args: {
     },
   };
   const doc = {
+    documentElement: fakeNode('html'),
     getElementById(id: string) {
       if (id === 'fresh-landing-compact') return compact;
       if (id === 'fresh-landing-wide') return wide;
@@ -206,6 +207,10 @@ function runLandingBoot(args: {
   };
   runInNewContext(args.script, {
     document: doc,
+    MutationObserver: class {
+      observe(): void {}
+      disconnect(): void {}
+    },
     window: win,
     setTimeout: (run: () => void) => run(),
     location: { pathname: args.pathname },
@@ -230,6 +235,7 @@ test('fresh visitor on / mounts the viewport-matched landing shell while returni
 
   const compactRun = runLandingBoot({ script, pathname: '/', width: 390 });
   expect(compactRun.inserted).toHaveLength(1);
+  expect(compactRun.inserted[0]?.attrs['style']).toBeUndefined();
   expect(compactRun.inserted[0]?.attrs['data-fresh-landing-shell']).toBe(
     'compact'
   );

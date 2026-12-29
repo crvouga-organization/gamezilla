@@ -170,7 +170,7 @@ function appPreloadTags(
     {
       tag: 'script',
       children: scriptPreloadingAppUnlessFreshLanding(hrefs),
-      injectTo: 'body',
+      injectTo: 'head-prepend',
     },
   ];
 }
@@ -279,8 +279,9 @@ export function transformFreshLandingDocument(
     injectTo: 'head',
   }));
   return {
-    html: fonts.html,
+    html: fonts.html.replace(/<meta charset="utf-8"\s*\/?>/i, ''),
     tags: [
+      { tag: 'meta', attrs: { charset: 'UTF-8' }, injectTo: 'head-prepend' },
       styleTag,
       fontFaceTag,
       ...fontTags,
