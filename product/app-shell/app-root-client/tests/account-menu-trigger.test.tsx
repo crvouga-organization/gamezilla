@@ -113,8 +113,9 @@ test('shows a Billing menu item navigating to /more/billing when canViewBilling 
   expect(waitsForOpening('/profile/billing')).toBe(false);
 });
 
-// regression: account-menu-rows-arrive-late
-test('an account menu opened before anything is known keeps every row where it is', () => {
+function openBeforeAnythingIsKnown(
+  onNavigate: (href: string) => void = () => undefined
+): { readonly becomeGuest: () => void } {
   const [known, setKnown] = createSignal(false);
   renderChrome(() => (
     <AppHeaderGlobalMenuView
@@ -125,10 +126,35 @@ test('an account menu opened before anything is known keeps every row where it i
       }}
       connectivity={known() ? 'online' : 'pending'}
       canViewBilling={known()}
-      onNavigate={() => undefined}
+      onNavigate={onNavigate}
     />
   ));
   fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+  return {
+    becomeGuest: () => {
+      setKnown(true);
+      flush();
+    },
+  };
+}
+
+// regression: account-row-rebuilt-under-the-finger
+test('a press on Account is not lost when the row turns into Sign in', () => {
+  const navigate = mock();
+  const { becomeGuest } = openBeforeAnythingIsKnown(navigate);
+  const pressed = screen.getByRole('menuitem', { name: 'Account' });
+
+  becomeGuest();
+
+  expect(pressed.isConnected).toBe(true);
+  expect(screen.getByRole('menuitem', { name: 'Sign in' })).toBe(pressed);
+  fireEvent.click(pressed);
+  expect(navigate).toHaveBeenCalledWith('/more/account');
+});
+
+// regression: account-menu-rows-arrive-late
+test('an account menu opened before anything is known keeps every row where it is', () => {
+  const { becomeGuest } = openBeforeAnythingIsKnown();
   const rows = () => screen.getAllByRole('menuitem');
   const headerLines = () =>
     document.querySelectorAll('[data-component="FloatingMenuHeader"] p').length;
@@ -137,16 +163,30 @@ test('an account menu opened before anything is known keeps every row where it i
   const billing = screen.getByRole('menuitem', { name: 'Billing' });
   expect(billing).toBeDisabled();
 
-  setKnown(true);
-  flush();
+  becomeGuest();
 
   expect(rows()).toHaveLength(before.length);
-  expect(rows().slice(1)).toEqual(before.slice(1));
+  expect(rows().every((row, place) => row === before[place])).toBe(true);
   expect(screen.getByRole('menuitem', { name: 'Billing' })).toBe(billing);
   expect(billing).toBeEnabled();
   expect(screen.getByText('Guest on this device')).toBeTruthy();
   expect(headerLines()).toBe(lines);
   expect(lines).toBe(2);
+});
+
+// regression: long-name-pushes-the-account-menu-down
+test('a name that arrives in the open account menu takes one line, and all it needs the next time', () => {
+  const { becomeGuest } = openBeforeAnythingIsKnown();
+  becomeGuest();
+  expect(screen.getByText('@QuietOtter482')).toHaveClass('truncate');
+  expect(screen.getByText('Guest on this device')).toHaveClass('truncate');
+
+  const trigger = screen.getByRole('button', { name: 'Account menu' });
+  fireEvent.keyDown(document.body, { key: 'Escape' });
+  flush();
+  expect(screen.queryByRole('menu')).toBeNull();
+  fireEvent.click(trigger);
+  expect(screen.getByText('@QuietOtter482')).not.toHaveClass('truncate');
 });
 
 function mountGlobalMenu(): void {

@@ -1,0 +1,4 @@
+{
+  "summary": "The first row of the account menu reads Account until the guest's name is known and Sign in afterwards. The two counted as different rows, so the row was rebuilt when the name arrived, and a mouse press begun on the old one ended on the new one: the browser sent no click and nothing happened. It is one row now, and what stands inside a menu row no longer takes the pointer, so its icon and words may change under a press.",
+  "regressionTest": "product/app-shell/app-root-client/tests/account-menu-trigger.test.tsx"
+}

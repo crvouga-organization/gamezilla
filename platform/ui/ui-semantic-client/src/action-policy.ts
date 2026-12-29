@@ -361,6 +361,7 @@ const OPTION_IDS: Partial<Record<OptionTask, string>> = {
   'haptics-on': 'haptics',
   'haptics-off': 'haptics',
   restore: 'maximize',
+  'sign-in': 'account',
   unfriend: 'remove',
 };
 

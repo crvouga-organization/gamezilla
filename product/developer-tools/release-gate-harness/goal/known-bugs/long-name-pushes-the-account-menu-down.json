@@ -1,0 +1,4 @@
+{
+  "summary": "When the account menu was opened before the guest's name was known, a long name such as @AmberHummingbird482 took two lines on arrival and pushed every row 24 px down, so a press on Account landed between two rows and did nothing. Words that arrive in an open menu take one line each now; the next opening shows them whole.",
+  "regressionTest": "product/app-shell/app-root-client/tests/account-menu-trigger.test.tsx"
+}

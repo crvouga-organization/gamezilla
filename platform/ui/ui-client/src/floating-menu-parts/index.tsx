@@ -2,7 +2,7 @@ import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { Separator } from '@ui-sdk/solid/separator';
-import { dynamicComponent, Show } from 'solid-js';
+import { dynamicComponent, Show, untrack } from 'solid-js';
 import type {
   FloatingMenuHeaderSpec,
   FloatingMenuItemRow,
@@ -41,12 +41,14 @@ function HeaderLine(props: {
   variant: TextVariant;
   muted?: boolean | undefined;
 }): JSX.Element {
+  const atOpening = untrack(() => props.value);
   return (
     <Show when={isTexty(props.value)} fallback={props.value}>
       <p
         class={[
           'text controlLabel',
           {
+            truncate: props.value !== atOpening,
             textLabel: props.variant === 'label',
             textCaption: props.variant === 'caption',
             textTitle: props.variant === 'title',
@@ -66,6 +68,9 @@ function HeaderLine(props: {
 /**
  * Rows inside {@link FloatingMenu}: header block, tappable item, divider.
  * Internal to the menu; only the content spec types are public.
+ *
+ * The header wraps what it knows when the menu opens. Words that arrive while
+ * it is open take one line each, so no row moves under the finger.
  *
  * Items are 44px rows on 16px insets: a 20px icon in the `icon` tone, a
  * `textBody` label and an optional secondary caption on the trailing edge.

@@ -308,6 +308,10 @@
     cursor: not-allowed;
   }
 
+  .clickable[role="menuitem"] > * {
+    pointer-events: none;
+  }
+
   .clickable:focus-visible {
     outline: var(--ui-ring-edge) solid var(--ui-color-focus-ring);
     outline-offset: var(--ui-ring-edge);
