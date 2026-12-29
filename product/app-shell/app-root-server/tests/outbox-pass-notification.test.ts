@@ -169,7 +169,6 @@ function serverThatDies(db: SqlClient, after: () => boolean): SqlClient {
   };
 }
 
-// regression: a-crash-after-the-commit-leaves-a-change-unannounced
 test('a server that dies right after a delivery leaves the change with its number', async () => {
   const db = SqlClientImplBunSqlite.open(':memory:');
   await db.connect();

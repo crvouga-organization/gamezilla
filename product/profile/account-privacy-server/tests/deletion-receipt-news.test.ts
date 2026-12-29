@@ -97,7 +97,6 @@ async function toldWhenPaymentsStopped(account: string) {
   }
 }
 
-// regression: deletion-receipt-news-only-reaches-the-deleted-account
 test('the people now on the devices of a deleted account hear that its payments stopped', async () => {
   expect(await toldWhenPaymentsStopped('alice')).toEqual({
     notifyUserIds: ['alice', 'bob', 'guest-of-laptop'],

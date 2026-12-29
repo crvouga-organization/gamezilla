@@ -91,7 +91,6 @@ test('push-covered quiet scopes wait 20 ticks and back off to 120 while unpushed
   world.reconcile.stop();
 });
 
-// regression: every-save-speeds-up-every-check
 test('a save brings back only the scopes that no live update covers', () => {
   const world = openTicks({
     scopes: ['pushed', 'unpushed'],

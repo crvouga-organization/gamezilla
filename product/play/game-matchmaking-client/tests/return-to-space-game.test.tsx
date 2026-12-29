@@ -110,7 +110,6 @@ test('a game that nobody noted is offered on the device it is played on', () => 
   expect(app.offered()).toBeNull();
 });
 
-// regression: other-device-not-offered-the-friend-game
 test('a device without that space open offers the game it was told about', () => {
   using app = openApp(['space'], []);
   expect(app.offered()).toBe('space');

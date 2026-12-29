@@ -1,4 +1,0 @@
-{
-  "summary": "A published puzzle or setting made every connected device ask the server in the same moment. With many people connected they now ask in turn.",
-  "regressionTest": "platform/sync-engine/sync-engine-client/tests/ask-in-turn.test.ts"
-}

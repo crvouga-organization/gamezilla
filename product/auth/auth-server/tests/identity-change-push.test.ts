@@ -219,7 +219,6 @@ test('identity routes carry row images a new device accepts and skip no-op anon 
   }
 });
 
-// regression: a-crash-after-a-sign-in-leaves-it-unannounced
 test('a sign-in commits the number of its change even when nothing announces it', async () => {
   const db = SqlClientImplBunSqlite.open(':memory:');
   await db.connect();

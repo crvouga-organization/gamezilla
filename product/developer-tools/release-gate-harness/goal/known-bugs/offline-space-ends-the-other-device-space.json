@@ -1,4 +1,0 @@
-{
-  "summary": "Somebody on a free account started a space without a connection on each of two devices. When the connection came back, the second device could hear of the first space before the server had refused its own. It took its own space for the earlier one and ended the other, the server then refused its own, and the person was left without any space. The app now leaves the other space alone until the server has accepted the one started here.",
-  "regressionTest": "product/spaces/spaces-client/tests/hosting-collapse-and-invite.test.tsx"
-}

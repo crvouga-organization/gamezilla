@@ -241,7 +241,6 @@ async function savedPage(page: Response) {
   return stored.get('/');
 }
 
-// regression: offline-copy-pairs-a-new-page-with-old-files
 test('an update is saved only together with a page whose files all belong to it', async () => {
   expect(
     await savedPage(pageLoading('/assets/board-aaaaaaaa.js'))

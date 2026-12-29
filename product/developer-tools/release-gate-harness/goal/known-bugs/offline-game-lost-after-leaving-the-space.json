@@ -1,4 +1,0 @@
-{
-  "summary": "Somebody played the computer without a connection and left the space before the connection came back. The app then connected as a device outside the space and sent everything done inside it. The room only accepts that from inside, refused all of it, and the game was gone. A device now counts as inside a space until the room has confirmed everything it did there.",
-  "regressionTest": "product/game-catalog/game-plugins-harness/tests/game-kept-after-leaving.test.ts"
-}

@@ -1,4 +1,0 @@
-{
-  "summary": "A live message that carried no rows made a device ask the server for the same list twice.",
-  "regressionTest": "platform/sync-engine/sync-engine-client/tests/ask-in-turn.test.ts"
-}

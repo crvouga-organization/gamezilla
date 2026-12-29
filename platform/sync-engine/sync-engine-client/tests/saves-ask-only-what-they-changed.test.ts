@@ -71,7 +71,6 @@ test('what only the server knows about a save arrives as a message', async () =>
   await desk.close();
 });
 
-// regression: every-save-asks-again-for-what-is-loading
 test('a save leaves the lists that are loading alone when it cannot have changed them', async () => {
   const desk = await openWithLink();
   const before = desk.asked.length;
@@ -110,7 +109,6 @@ test('a list that is loading is asked again when the save may have changed it', 
   await desk.close();
 });
 
-// regression: every-request-for-news-asks-again-for-what-is-on-its-way
 test('asking for news while a question is being prepared asks once', async () => {
   const desk = await openWithLink(DECLARED);
   const before = desk.asked.length;

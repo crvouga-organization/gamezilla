@@ -1,4 +1,0 @@
-{
-  "summary": "A game against the computer that ended before the app had ever connected treated its only player as having left the space, so the result opened as a dialog over the board instead of on it. The host of a space now sits in it on their own device from the start.",
-  "regressionTest": "product/spaces/spaces-client/tests/space-room-own-seat.test.ts"
-}

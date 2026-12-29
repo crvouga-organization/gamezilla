@@ -41,7 +41,6 @@ async function seatedBeforeConnecting(hostsSpace: boolean) {
   return seated;
 }
 
-// regression: bot-result-says-player-left-before-connecting
 test('the host of a space sits in it on their own device before it ever connects', async () => {
   expect(await seatedBeforeConnecting(true)).toEqual(['alice']);
 });

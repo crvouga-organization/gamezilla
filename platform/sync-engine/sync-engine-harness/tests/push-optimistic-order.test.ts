@@ -142,7 +142,6 @@ async function exerciseHints(
   expect(await bodyOf(host)).toBe('bob 11');
 }
 
-// regression: early-hint-asks-before-anything-is-saved
 test('hints of older apps neither show unsaved work nor make the device ask the server', async () => {
   await assertProperty(
     'peer hints preserve confirmed content and cost no request',

@@ -301,7 +301,6 @@ test('a held row granting a new topic to a live subscription fetches every subsc
   }
 });
 
-// regression: known-membership-reloads-everything-at-every-open
 test('a grant the device already held when it opened asks again only for what joined the topic', async () => {
   const device = await openGrantFixture({ connected: true });
   await device.join('m1', 'known');

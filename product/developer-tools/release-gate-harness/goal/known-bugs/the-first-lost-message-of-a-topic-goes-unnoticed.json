@@ -1,4 +1,0 @@
-{
-  "summary": "A device learned the number of a topic only from its first message, so it could not notice when that message was lost.",
-  "regressionTest": "platform/sync-engine/sync-engine-client/tests/asks-only-what-changed.test.ts"
-}

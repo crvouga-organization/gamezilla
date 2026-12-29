@@ -1,4 +1,0 @@
-{
-  "summary": "A message published while the connection hub was restarting reached nobody. It is now sent again.",
-  "regressionTest": "platform/pubsub/pubsub-websocket-server/tests/hub-publisher.test.ts"
-}

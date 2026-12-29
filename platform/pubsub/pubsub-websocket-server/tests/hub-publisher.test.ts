@@ -132,7 +132,6 @@ async function publishThrough(failures: readonly (number | 'unreachable')[]) {
   return { outcome: await outcome, hub };
 }
 
-// regression: one-restart-of-the-hub-loses-the-push
 test('a hub that is restarting hears the message once it is back', async () => {
   const { outcome, hub } = await publishThrough(['unreachable', 503]);
   expect(outcome).toBe('heard');

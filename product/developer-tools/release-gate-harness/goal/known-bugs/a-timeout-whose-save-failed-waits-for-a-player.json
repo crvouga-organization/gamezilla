@@ -1,4 +1,0 @@
-{
-  "summary": "A match timeout whose save was interrupted was tried again only once a player came back to the match.",
-  "regressionTest": "platform/room/room-adapter-durable-object-harness/tests/timed-match-object.test.ts"
-}

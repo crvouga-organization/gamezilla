@@ -1,4 +1,0 @@
-{
-  "summary": "A sign-in saved its changes first and numbered them for open devices afterwards. A server that died in between left a sign-in that the person's other devices never asked about. The number is now saved together with the change.",
-  "regressionTest": "product/auth/auth-server/tests/identity-change-push.test.ts"
-}

@@ -1,4 +1,0 @@
-{
-  "summary": "A device told others about a change before the server had saved it. They asked at once, got the old answer and had to ask again.",
-  "regressionTest": "platform/sync-engine/sync-engine-harness/tests/push-optimistic-order.test.ts"
-}

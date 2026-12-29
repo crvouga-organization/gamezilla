@@ -147,7 +147,6 @@ test('nothing about a running clock is stored beside the moves', async () => {
   expect(added[0]).toContain('.e.');
 });
 
-// regression: a-timeout-whose-save-failed-waits-for-a-player
 test('a timeout whose save was interrupted ends the match a second later, with nobody returning', async () => {
   const match = timedMatch();
   await match.send('white', StartMatch({ whiteMs: 4_000, blackMs: 4_000 }));

@@ -163,7 +163,6 @@ test('a wake needed while the alarm rings is set once the ringing is over', asyn
   expect(kv.rowsWritten).toBe(1);
 });
 
-// regression: a-timer-that-keeps-failing-rings-without-a-pause
 test('a timer that keeps failing is tried again after ever longer waits, at most an hour', async () => {
   const kv = new AlarmKv();
   const { hub, clock } = hubOn(kv, 100_000);

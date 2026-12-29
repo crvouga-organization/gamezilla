@@ -1,4 +1,0 @@
-{
-  "summary": "Every start of the app sent warm-up requests that asked for nothing.",
-  "regressionTest": "product/app-shell/app-root-client/tests/requests-at-start.test.ts"
-}

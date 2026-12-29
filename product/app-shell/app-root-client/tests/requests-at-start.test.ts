@@ -79,7 +79,6 @@ async function settles(done: () => boolean): Promise<void> {
   expect(done()).toBe(true);
 }
 
-// regression: every-open-sends-requests-that-ask-for-nothing
 test('an opening app sends its questions and nothing ahead of them', async () => {
   const sent: string[] = [];
   const start = startingEngine(sent);

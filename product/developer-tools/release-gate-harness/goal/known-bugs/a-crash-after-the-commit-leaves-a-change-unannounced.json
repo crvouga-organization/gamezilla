@@ -1,4 +1,0 @@
-{
-  "summary": "A background delivery saved its changes first and numbered them for open devices afterwards. A server that died in between left changes that no open device ever asked about. The number is now saved together with the change.",
-  "regressionTest": "product/app-shell/app-root-server/tests/outbox-pass-notification.test.ts"
-}

@@ -300,7 +300,6 @@ test('a doubt about the sign-in that comes up offline is settled once the app is
   app.view.unmount();
 });
 
-// regression: every-returning-connection-checks-the-sign-in
 test('a connection that comes back asks nothing about the sign-in, because the connection itself needs one', async () => {
   const app = await mountRevocationApp({ withSyncBridge: true });
   expect(app.refreshPosts()).toBe(1);

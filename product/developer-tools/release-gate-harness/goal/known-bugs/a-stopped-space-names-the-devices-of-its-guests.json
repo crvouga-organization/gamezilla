@@ -1,4 +1,0 @@
-{
-  "summary": "Stopping a space sent its host the ids of the devices its guests were using.",
-  "regressionTest": "product/spaces/spaces-shared/tests/open-session-topics.test.ts"
-}

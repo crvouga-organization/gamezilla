@@ -1,4 +1,0 @@
-{
-  "summary": "Restoring the database from a copy left the numbers of its topics as they were, so an app that had seen the replaced rows took its lists for current and kept showing them. A restore now raises every number.",
-  "regressionTest": "product/app-shell/app-shell-server/tests/app-recovery-numbers.test.ts"
-}

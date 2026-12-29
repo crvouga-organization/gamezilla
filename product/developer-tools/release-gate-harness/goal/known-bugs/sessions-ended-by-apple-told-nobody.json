@@ -1,4 +1,0 @@
-{
-  "summary": "When a person stopped using Sign in with Apple for the app, the server ended their sessions without telling their devices. An open device only found out at its next question to the server, so a quiet device kept showing the account. The server now tells every device of the account, and does the same when somebody signs out everywhere.",
-  "regressionTest": "platform/sign-in/sign-in-inhouse-server/tests/ended-sessions.test.ts"
-}

@@ -82,7 +82,6 @@ test('a guest who leaves their first game and signs in keeps it, on every device
   expect(seen.current?.status).toBe('active');
 }, 240_000);
 
-// regression: offline-game-lost-after-leaving-the-space
 test('a game played offline is kept when the connection returns after leaving the space', async () => {
   await using s = await openConformanceHarness();
   await s.apply(signInWithGoogle, 'alice');

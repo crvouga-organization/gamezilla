@@ -1,4 +1,0 @@
-{
-  "summary": "The notes kept for the connection of somebody with more than about forty open spaces no longer fitted, and that person got no live updates at all.",
-  "regressionTest": "platform/pubsub/pubsub-websocket-server/tests/attachment-store.test.ts"
-}

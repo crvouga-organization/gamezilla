@@ -1,4 +1,0 @@
-{
-  "summary": "Whenever a lost connection came back, the app also asked whether its sign-in was still good, although the connection itself needs one.",
-  "regressionTest": "product/auth/auth-client/tests/auth-bridge-revocation.test.tsx"
-}

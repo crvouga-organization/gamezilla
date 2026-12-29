@@ -24,7 +24,6 @@ async function hear(desk: Desk, name: ListName, body: string): Promise<void> {
   await settle();
 }
 
-// regression: a-message-without-rows-asks-twice
 test('news for everybody is asked about at once while only a few are connected', async () => {
   const desk = await openAmong();
   const before = desk.asked.length;
@@ -33,7 +32,6 @@ test('news for everybody is asked about at once while only a few are connected',
   await desk.close();
 });
 
-// regression: everybody-asks-at-once-when-somebody-publishes
 test('in a crowd everybody waits for their turn', async () => {
   const desk = await openAmong(CROWD);
   const before = desk.asked.length;

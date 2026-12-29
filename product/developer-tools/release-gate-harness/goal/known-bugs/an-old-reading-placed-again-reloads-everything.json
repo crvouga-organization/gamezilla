@@ -1,4 +1,0 @@
-{
-  "summary": "Topic numbers that were read when the connection opened were taken for news when they were placed again, so a device asked for every list once more.",
-  "regressionTest": "platform/sync-engine/sync-engine-client/tests/list-positions.test.ts"
-}
