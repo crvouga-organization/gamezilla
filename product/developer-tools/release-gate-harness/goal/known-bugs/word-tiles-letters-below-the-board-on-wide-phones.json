@@ -1,0 +1,4 @@
+{
+  "summary": "On the widest phones held sideways, Word Tiles used its tablet layout with the letters under the board, so the board was smaller there than on a smaller phone. A stage held sideways now keeps the letters beside the board.",
+  "regressionTest": "product/play/game-board-ui-client/tests/word-tile-letters-beside.test.tsx"
+}
