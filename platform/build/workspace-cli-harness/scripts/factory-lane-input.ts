@@ -40,12 +40,13 @@ tip:commits(last:1){nodes{commit{statusCheckRollup{contexts(first:100){totalCoun
 `;
 const PAUSE =
   'pauses:issues(states:OPEN,labels:["factory-paused"],first:1){totalCount}';
-const QUERY = `query($owner:String!,$name:String!){repository(owner:$owner,name:$name){${PAUSE}
-pullRequests(states:OPEN,baseRefName:"main",first:50,orderBy:{field:CREATED_AT,direction:ASC}){nodes{${FIELDS}}}}}`;
+const PAGES = 20;
+const QUERY = `query($owner:String!,$name:String!,$after:String){repository(owner:$owner,name:$name){${PAUSE}
+pullRequests(states:OPEN,baseRefName:"main",first:10,after:$after,orderBy:{field:CREATED_AT,direction:ASC}){pageInfo{endCursor hasNextPage} nodes{${FIELDS}}}}}`;
 const REFRESH = `query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){${PAUSE}
 pullRequest(number:$number){${FIELDS}}}}`;
 
-const SHAPE = `.data.repository | {pauseCount:.pauses.totalCount,pulls:[ (.pullRequests.nodes // [.pullRequest])[] | select(.state=="OPEN" and .baseRefName=="main") | {
+const SHAPE = `.data.repository | {pauseCount:.pauses.totalCount,next:(.pullRequests.pageInfo | if .hasNextPage then .endCursor else null end),pulls:[ (.pullRequests.nodes // [.pullRequest])[] | select(.state=="OPEN" and .baseRefName=="main") | {
 id, number, title, body, autoMergeRequest, closingIssuesReferences,
 labelCount: .labels.totalCount, checkCount: .tip.nodes[0].commit.statusCheckRollup.contexts.totalCount,
 branch: .headRefName, head: .headRefOid, draft: .isDraft,
@@ -231,7 +232,7 @@ function validatePull(
 
 export class FactoryPauseError extends Error {}
 
-function unpausedRows(text: string): unknown[] {
+function unpausedPage(text: string) {
   const result: unknown = JSON.parse(text);
   if (!isRecord(result) || result['pauseCount'] !== 0)
     throw new FactoryPauseError(
@@ -240,11 +241,11 @@ function unpausedRows(text: string): unknown[] {
   const value = result['pulls'];
   if (!Array.isArray(value))
     throw new Error('GitHub returned pull requests in an unknown shape.');
-  return value;
+  const next = result['next'];
+  return { rows: value, next: typeof next === 'string' ? next : null };
 }
 
-function parsePulls(text: string, repo: string, gh: Gh) {
-  const value = unpausedRows(text);
+function parsePulls(value: readonly unknown[], repo: string, gh: Gh) {
   const pulls: LanePull[] = [];
   const errors: string[] = [];
   for (const row of value) {
@@ -270,12 +271,18 @@ function parsePulls(text: string, repo: string, gh: Gh) {
   return { pulls, errors };
 }
 
-export function readPulls(repo: string, gh: Gh, number?: number) {
+function readPage(
+  gh: Gh,
+  repo: string,
+  number: number | undefined,
+  after: string | null
+) {
   const [owner, name] = repo.split('/');
   const fields = [
     `query=${number ? REFRESH : QUERY}`,
     `owner=${owner}`,
     `name=${name}`,
+    ...(after === null ? [] : [`after=${after}`]),
   ];
   const read = gh([
     'api',
@@ -286,5 +293,17 @@ export function readPulls(repo: string, gh: Gh, number?: number) {
     SHAPE,
   ]);
   if (!read.ok) throw new Error(`Cannot read pull requests: ${read.text}`);
-  return parsePulls(read.text, repo, gh);
+  return unpausedPage(read.text);
+}
+
+export function readPulls(repo: string, gh: Gh, number?: number) {
+  const rows: unknown[] = [];
+  let after: string | null = null;
+  for (let page = 0; page < PAGES; page += 1) {
+    const read = readPage(gh, repo, number, after);
+    rows.push(...read.rows);
+    after = read.next;
+    if (after === null) return parsePulls(rows, repo, gh);
+  }
+  throw new Error('Too many open pull requests to read');
 }
