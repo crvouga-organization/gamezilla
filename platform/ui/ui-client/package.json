@@ -205,6 +205,7 @@
     "./segmented-control": "./src/segmented-control/index.tsx",
     "./select": "./src/select/index.tsx",
     "./semantic-list": "./src/semantic-list/index.tsx",
+    "./slide-below": "./src/slide-below.ts",
     "./social-sign-in-button": "./src/social-sign-in-button/index.tsx",
     "./social-sign-in-button/google-font.css": "./src/social-sign-in-button/google-font.css",
     "./sound-indicator": "./src/sound-indicator/index.tsx",

@@ -29,6 +29,7 @@ import {
   useScreenRefresh,
 } from '@platform/ui-client/pull-to-refresh';
 import type { UiCueChoice } from '@platform/ui-client/theme-context';
+import { createSlideBelow } from '@platform/ui-client/slide-below';
 import { ToastStack } from '@platform/ui-client/toast-stack';
 import { Tooltip } from '@platform/ui-client/tooltip';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
@@ -195,8 +196,10 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
   );
   const atHead = () =>
     !session?.transientNotice && (initialNotice() || session?.paused === true);
+  const slide = createSlideBelow('[data-space-row="actions"] > *');
   return (
     <div
+      ref={slide.column}
       class={styles['shell']}
       data-space-session={session ? '' : undefined}
       data-layout={mode()}
@@ -214,12 +217,14 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
       <ToastStack dataSet={{ component: 'SpaceNotice' }}>
         {props.notice}
       </ToastStack>
-      <SpaceStage
-        shell={props}
-        nested={nested}
-        blocked={blocked()}
-        readOnly={session?.readOnly === true}
-      />
+      <div ref={slide.below} class={styles['stagePlace']}>
+        <SpaceStage
+          shell={props}
+          nested={nested}
+          blocked={blocked()}
+          readOnly={session?.readOnly === true}
+        />
+      </div>
       <Show when={watching() && mode() !== 'wide'}>
         <div class={styles['viewActions']} data-view-actions>
           <GameCommandBar>
