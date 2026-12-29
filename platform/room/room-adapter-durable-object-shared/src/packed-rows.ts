@@ -1,7 +1,7 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { DurableObjectKvTransaction } from './types';
 
-export const PACK_FROM_CHARACTERS = 1_000;
+export const PACK_FROM_CHARACTERS = Number.MAX_SAFE_INTEGER;
 const MOST_BYTES_A_CHARACTER = 4;
 
 type PackedRow = { readonly _packed: Uint8Array<ArrayBuffer> };

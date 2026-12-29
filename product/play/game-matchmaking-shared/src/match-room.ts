@@ -341,8 +341,7 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
     return state;
   },
   groupedSaves: {
-    mayWait: (event) =>
-      MatchMoveApplied.is(event) && event.payload.outcome === 'ongoing',
+    mayWait: () => false,
     keepers(state) {
       const game = matchRoomGame(state);
       return game === null ? [] : multiplayerPeople(rosterOf(game));

@@ -15,7 +15,6 @@ import type {
   SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
 import sql, { bulk, type Sql } from '@platform/sql-shared/sql';
-import { isSettledMutation } from '@platform/sync-engine-server/known-mutations';
 import { reconcileSyncEnginePostgres } from '@platform/sync-engine-shared/reconcile-sync-engine-postgres';
 import { runScheduledOutboxRound } from '@product/app-root-server/scheduled-outbox-round';
 import { PERMISSIONS_TABLES } from '@product/permissions-shared/tables';
@@ -290,7 +289,7 @@ test('a kind of record that cannot be deleted leaves the others their turn', asy
   }
 });
 
-test('receipts of saved changes shrink to a mark each after a week', async () => {
+test('receipts of saved changes are all kept, and no marks are made yet', async () => {
   const h = await openHistory();
   try {
     await h.round();
@@ -315,20 +314,12 @@ test('receipts of saved changes shrink to a mark each after a week', async () =>
       SELECT (SELECT COUNT(*) FROM sync_engine_mutations_applied)
            + (SELECT COUNT(*) FROM sync_engine_write_rejections) AS rows
     `);
-    expect(Number(kept[0]?.rows)).toBe(0);
+    expect(Number(kept[0]?.rows)).toBe(5);
     const marks = await h.db.query(sql<{ id: string; marks: number }>`
       SELECT id, LENGTH(keys) / 12 AS marks
         FROM sync_engine_known_mutations ORDER BY id
     `);
-    expect(marks.map((row) => [row.id, Number(row.marks)])).toEqual([
-      ['2026-11:phone', 2],
-      ['2026-11:tablet', 1],
-    ]);
-    const known = (id: string, clientId: string) =>
-      isSettledMutation(h.db, { id, clientId }, START + WORK_DAYS * DAY_MS);
-    expect(await known('two', 'phone')).toBe(true);
-    expect(await known('three', 'tablet')).toBe(true);
-    expect(await known('four', 'phone')).toBe(false);
+    expect(marks).toEqual([]);
   } finally {
     await h.db.disconnect();
   }

@@ -82,11 +82,7 @@ export function progressedGameSessions(
 }
 
 export const gameSessionGroupedSaves: GroupedSaves = {
-  mayWait(event) {
-    if (!GameSessionProgressed.is(event)) return false;
-    const { status, execution } = event.payload.game;
-    return status === 'active' && execution === undefined;
-  },
+  mayWait: () => false,
   keepers(state) {
     const game = GameSessionsAttr.from(state).current;
     if (game === null) return [];

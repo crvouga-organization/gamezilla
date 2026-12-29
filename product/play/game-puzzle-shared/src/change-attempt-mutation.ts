@@ -315,5 +315,5 @@ async function forgetPassedPosition(
 
 export const STEPS_SHARED_LATER: SharedLater<ChangeAttemptArgs> = {
   waitsMs: () => STEPS_SHARED_AFTER_PAUSE_MS,
-  takesIn: { join: joinAttemptChanges, forget: forgetPassedPosition },
+  takesIn: { join: () => null, forget: forgetPassedPosition },
 };
