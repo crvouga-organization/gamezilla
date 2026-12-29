@@ -248,7 +248,7 @@
           "id": "first-hint",
           "title": "First hint press",
           "screen": "board",
-          "describes": "The first press of Hint answers with a general remark that one piece has not joined the game yet. The sentence is cut off after two lines, and no square or piece is marked on the board."
+          "describes": "The first press of Hint outlines sixteen squares around the king and the centre and says that one piece has not joined the game yet. The sentence is cut off after two lines."
         },
         {
           "do": "click",
@@ -263,7 +263,7 @@
           "id": "second-hint",
           "title": "Second hint press",
           "screen": "board",
-          "describes": "The second press of Hint names a piece and its square in words and still marks nothing on the board."
+          "describes": "The second press of Hint outlines a single square and names the piece on it, the bishop on f1."
         },
         {
           "do": "remember",
@@ -358,7 +358,7 @@
           "id": "review-report",
           "title": "Game review report",
           "screen": "review",
-          "describes": "The review report opens with a comment from the companion, an advantage chart, estimated accuracy for both sides and for the opening, average pawns lost per move and counts of graded moves that jump to the matching move. The Start review button is partly below the edge of the dialog at 800 pixels of height."
+          "describes": "The review report opens with a comment from the companion, an advantage chart, estimated accuracy for both sides and for the opening, average pawns lost per move and counts of graded moves that jump to the matching move. Start review stands below them as the main button."
         },
         {
           "do": "click",
@@ -533,7 +533,7 @@
           "id": "hint-empty-board",
           "title": "Hint pressed on an empty board",
           "screen": "board",
-          "describes": "Hint on an empty board narrows the choice to the three middle columns, in words only. No column is marked on the board."
+          "describes": "Hint on an empty board outlines the three middle columns and says that the best move is among them."
         },
         {
           "do": "tap-at",
@@ -588,7 +588,7 @@
           "id": "mid-game",
           "title": "Connect Four after three drops each",
           "screen": "board",
-          "describes": "After three drops each the newest disc is ringed, the hovered column shows where a disc would land and discs differ by shape as well as colour. The companion grades the computer's last move as a blunder, in words that leave open which side is meant."
+          "describes": "After three drops each the newest disc is ringed, the hovered column shows where a disc would land and discs differ by shape as well as colour. The companion names the column that makes a direct threat."
         }
       ]
     },
@@ -949,7 +949,7 @@
           "id": "hint",
           "title": "Word Tiles after one hint",
           "screen": "board",
-          "describes": "The first hint is a sentence from the companion: the first word has to cross the centre, and where to look. It is cut off after two lines, and no word, tile or square is marked."
+          "describes": "The first hint outlines the area where the best word fits and says that the first word has to cross the centre. The sentence is cut off after two lines."
         },
         {
           "do": "tap-at",
@@ -996,7 +996,7 @@
           "id": "live-check",
           "title": "Two tentative tiles checked before playing",
           "screen": "board",
-          "describes": "Two tentative tiles are checked before the word is played. The line under the board shows how the points add up, Play word becomes the main button and the rack shows where the tiles came from."
+          "describes": "Two tentative tiles are checked before the word is played: a line under the board says that they are not in the word list, Play word stays grey and the rack shows where the tiles came from."
         }
       ]
     },

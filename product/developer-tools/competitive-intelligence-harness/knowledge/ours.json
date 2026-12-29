@@ -2949,10 +2949,10 @@
       "feature": "in-game-assistant",
       "game": null,
       "status": "partial",
-      "statement": "A companion character with moods appears in games against the computer and in puzzles. In chess, connect four, battleship and quoridor it reacts to moves, warns of threats and gives hints in stages. Word tiles gets comments, but its Hint button does nothing. Hearts, pong and light cycles get tips, and pack puzzles get short reactions.",
+      "statement": "A companion character with moods appears in games against the computer and in puzzles. In chess, Connect Four, Battleship, Quoridor and Word Tiles it reacts to moves, warns of threats and gives hints in three steps: an area outlined on the board, then the piece, column or tiles, then the move. Hearts, Pong and Light Cycles get tips only, and pack puzzles get short reactions.",
       "quality": {
-        "rating": 3,
-        "reason": "Broad and unusual cover, but the first hint is often a general line, no square is marked before the last step, and the Word tiles hint is dead."
+        "rating": 4,
+        "reason": "Broad and unusual cover: every hint points at squares on the board and leaves something to find. Three of the ten games get no more than tips."
       },
       "proof": [
         {
@@ -3006,14 +3006,14 @@
       ],
       "limitations": [
         "It is not offered in games between people, casual ones included.",
-        "The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line."
+        "The first hint is cut off after two lines until the speech bubble is opened."
       ]
     },
     {
       "feature": "in-game-assistant",
       "game": "battleship",
       "status": "present",
-      "statement": "The companion comments on hits and search choices with staged hints, and a \"Show likely spots\" button shades the target grid by ship probability on either player's turn.",
+      "statement": "The companion comments on hits and search choices with hints in three steps, first an outlined area of the grid, then a few squares, then the shot. A \"Show likely spots\" button shades the target grid by ship probability on either player's turn.",
       "quality": {
         "rating": 3,
         "reason": "Useful for learning, yet the probability overlay solves the hunt for the player, and the board code shows no check that turns it off in games between people."
@@ -3045,18 +3045,17 @@
         }
       ],
       "limitations": [
-        "Fairness risk: the overlay condition checks only that the game is live, not who the opponent is.",
-        "The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line. Read from source and not captured for this game."
+        "Fairness risk: the overlay condition checks only that the game is live, not who the opponent is."
       ]
     },
     {
       "feature": "in-game-assistant",
       "game": "chess",
       "status": "present",
-      "statement": "The companion comments about 400 ms after a move settles, praises good moves, warns about slips and threats, and offers a three-step hint that marks the move only at the last step. The first step was a vague line in the live game. A second look uses up to 40,000 nodes before it criticises. Puzzles have their own assistant.",
+      "statement": "The companion comments about 400 ms after a move settles, praises good moves, warns about slips and threats, and gives hints in three steps: an outlined region of the board, then the piece, then the move. A second look uses up to 40,000 nodes before it criticises. Puzzles have their own assistant.",
       "quality": {
-        "rating": 3,
-        "reason": "Comments are double-checked and free, but the first hint can point at \"this spot\" with no spot marked, which wastes a press."
+        "rating": 4,
+        "reason": "Comments are double-checked and free, and each hint narrows the search on the board without giving the move away."
       },
       "proof": [
         {
@@ -3069,7 +3068,7 @@
         },
         {
           "kind": "source",
-          "path": "product/games/chess/chess-root-client/src/chess-second-look.ts"
+          "path": "product/games/chess/chess-match-shared/src/chess-second-look.ts"
         },
         {
           "kind": "source",
@@ -3105,18 +3104,17 @@
         }
       ],
       "limitations": [
-        "The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line.",
-        "After a resignation the companion advised on escaping check although the king was not in check."
+        "The first hint is cut off after two lines until the speech bubble is opened."
       ]
     },
     {
       "feature": "in-game-assistant",
       "game": "connect-four",
       "status": "present",
-      "statement": "The companion warns of an immediate threat, reacts to strong and weak drops and offers staged hints that end with the column.",
+      "statement": "The companion warns of an immediate threat, reacts to strong and weak drops and gives hints in three steps: up to three outlined columns, then one of them with a question, then the drop and its reason.",
       "quality": {
-        "rating": 3,
-        "reason": "Few apps for this game explain threats during play, but the first hint is an empty phrase and no column is marked until the last step."
+        "rating": 4,
+        "reason": "Few apps for this game explain threats during play, and the first hint already narrows the choice without ending it."
       },
       "proof": [
         {
@@ -3140,6 +3138,10 @@
           "path": "product/play/game-companion-shared/src/companion-dialogue.ts"
         },
         {
+          "kind": "source",
+          "path": "product/games/connect-four/connect-four-client/src/connect-four-hints.tsx"
+        },
+        {
           "kind": "observed",
           "path": "ours.connect-four-computer-desktop.hint-empty-board"
         },
@@ -3148,9 +3150,7 @@
           "path": "ours.connect-four-computer-desktop.mid-game"
         }
       ],
-      "limitations": [
-        "The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line."
-      ]
+      "limitations": []
     },
     {
       "feature": "in-game-assistant",
@@ -3288,7 +3288,7 @@
       "feature": "in-game-assistant",
       "game": "quoridor",
       "status": "present",
-      "statement": "The companion speaks in route lengths, warns when a wall or runner threatens, and stages hints. \"Compare routes\" draws every player's shortest path with its length.",
+      "statement": "The companion speaks in route lengths, warns when a wall or runner threatens, and gives hints in three steps, for walls as well as for steps of the pawn. \"Compare routes\" draws every player's shortest path with its length.",
       "quality": {
         "rating": 4,
         "reason": "Showing route lengths live teaches the core idea of the game directly."
@@ -3313,7 +3313,6 @@
       ],
       "limitations": [
         "The route comparison control in the board code has no check for rated or human games, a possible fairness complaint.",
-        "The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line. Read from source and not captured for this game.",
         "The verdict on a placed wall was cut off in the speech bubble at 1280 by 800."
       ]
     },
@@ -3363,11 +3362,11 @@
     {
       "feature": "in-game-assistant",
       "game": "word-tiles",
-      "status": "partial",
-      "statement": "The companion reacts to scores and points out better opportunities after a move. A Hint button is shown and stays enabled, but pressing it does nothing because the game supplies no suggestion. An optional meter, off by default, shows a tentative word as a percentage of the best score found.",
+      "status": "present",
+      "statement": "The companion reacts to scores, points out better opportunities after a move and gives hints in three steps: the outlined area where the best word fits, then the tiles to use, then the word with its points. An optional meter, off by default, shows a tentative word as a percentage of the best score found.",
       "quality": {
-        "rating": 2,
-        "reason": "Comments after a move help learners, but the one button that promises help gives no word, square or message each time it is pressed."
+        "rating": 4,
+        "reason": "Naming the tiles before the word lets a learner still find it alone, which few word games offer."
       },
       "proof": [
         {
@@ -3393,6 +3392,10 @@
         {
           "kind": "source",
           "path": "product/games/word-tiles/word-tiles-client/src/word-tiles-review.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/word-tiles/word-tiles-client/src/word-tiles-hints.tsx"
         },
         {
           "kind": "observed",
@@ -4625,10 +4628,10 @@
       "feature": "move-help-in-play",
       "game": null,
       "status": "partial",
-      "statement": "Chess, Connect Four and Quoridor allow taking back a move in untimed games outside tournaments: at once against a bot, and with everyone agreeing against people. Staged hints on your own turn work only against bots, in chess, Connect Four, Battleship and Quoridor. Word tiles shows a Hint button that does nothing. Matched games have neither.",
+      "statement": "Chess, Connect Four and Quoridor allow taking back a move in untimed games outside tournaments: at once against a bot, and with everyone agreeing against people. Hints in three steps work on the player's own turn and only against bots, in chess, Connect Four, Battleship, Quoridor and Word Tiles. Matched games have neither.",
       "quality": {
         "rating": 3,
-        "reason": "The rules are fair and the hints are stepwise, but half of the opponent games lack one or both forms of help."
+        "reason": "The rules are fair and the hints lead step by step, but five of the eight opponent games cannot take back a move and three give no hints."
       },
       "proof": [
         {
@@ -4672,10 +4675,7 @@
           "path": "ours.word-tiles-computer-desktop.hint"
         }
       ],
-      "limitations": [
-        "Friends who both want hints cannot switch them on.",
-        "The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line."
-      ]
+      "limitations": ["Friends who both want hints cannot switch them on."]
     },
     {
       "feature": "move-help-in-play",
@@ -4710,10 +4710,10 @@
       "feature": "move-help-in-play",
       "game": "chess",
       "status": "present",
-      "statement": "Against a bot, chess gives a stepwise hint on your turn, live comments on slips, and one-press take back when untimed. The first press can be a vague line, the second names a piece in words and only the last marks the board. Against people, taking back needs consent.",
+      "statement": "Against a bot, chess gives a hint in three steps on the player's turn, live comments on slips, and one-press take back when untimed. The first step outlines a region, the second frames the piece and the last shows the move. Against people, taking back needs consent.",
       "quality": {
-        "rating": 3,
-        "reason": "Help escalates and take back is easy, but the first press may say nothing useful and no square is marked until the end."
+        "rating": 4,
+        "reason": "Help grows in useful steps on the board itself, and a slip is undone with one press."
       },
       "proof": [
         {
@@ -4746,17 +4746,17 @@
         }
       ],
       "limitations": [
-        "The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line."
+        "The first hint is cut off after two lines until the speech bubble is opened."
       ]
     },
     {
       "feature": "move-help-in-play",
       "game": "connect-four",
       "status": "present",
-      "statement": "Connect Four has companion hints against bots and take back in untimed games, with consent against people.",
+      "statement": "Connect Four has hints in three steps against bots, each outlined on the board, and take back in untimed games, with consent against people.",
       "quality": {
-        "rating": 3,
-        "reason": "Both forms of help exist, which is uncommon for this game, but the first hint gave no direction in the live game."
+        "rating": 4,
+        "reason": "Both forms of help exist, which is uncommon for this game, and the first hint already points at a few columns."
       },
       "proof": [
         {
@@ -4784,9 +4784,7 @@
           "path": "ours.connect-four-computer-desktop.hint-empty-board"
         }
       ],
-      "limitations": [
-        "The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line."
-      ]
+      "limitations": []
     },
     {
       "feature": "move-help-in-play",
@@ -4819,10 +4817,10 @@
       "feature": "move-help-in-play",
       "game": "quoridor",
       "status": "present",
-      "statement": "Quoridor has companion hints against bots, including walls, and take back in untimed games with consent against people.",
+      "statement": "Quoridor has hints in three steps against bots, for walls as well as for steps of the pawn, and take back in untimed games with consent against people.",
       "quality": {
-        "rating": 3,
-        "reason": "Suggesting walls as well as steps helps beginners, but the first press can be a general line and nothing is marked until the last."
+        "rating": 4,
+        "reason": "Suggesting walls as well as steps helps beginners with the hardest choice of the game, and the hint outlines where to look first."
       },
       "proof": [
         {
@@ -4846,18 +4844,16 @@
           "path": "product/play/game-companion-shared/src/companion-dialogue.ts"
         }
       ],
-      "limitations": [
-        "The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line. Read from source and not captured for this game."
-      ]
+      "limitations": []
     },
     {
       "feature": "move-help-in-play",
       "game": "word-tiles",
       "status": "partial",
-      "statement": "Word tiles previews the score of a placement and blocks invalid words in the default rules. A Hint button is shown on the player's turn against bots, but pressing it changes nothing and says nothing. A move cannot be taken back.",
+      "statement": "Word tiles previews the score of a placement and blocks invalid words in the default rules. Against bots a hint on the player's turn outlines where the best word fits, then names the tiles and at last the word. A move cannot be taken back.",
       "quality": {
-        "rating": 1,
-        "reason": "Neither hint nor take-back works, and an enabled button that never responds looks broken."
+        "rating": 3,
+        "reason": "Three steps of help keep the search for a word alive, but a misplaced word cannot be taken back, not even against a bot."
       },
       "proof": [
         {
@@ -4873,13 +4869,15 @@
           "path": "product/play/game-session-client/src/use-live-companion.tsx"
         },
         {
+          "kind": "source",
+          "path": "product/games/word-tiles/word-tiles-client/src/word-tiles-hints.tsx"
+        },
+        {
           "kind": "observed",
           "path": "ours.word-tiles-computer-desktop.hint"
         }
       ],
-      "limitations": [
-        "The suggest function of this game always returns nothing, and the shared companion drops that result silently."
-      ]
+      "limitations": []
     },
     {
       "feature": "native-app",
@@ -9410,8 +9408,8 @@
       "id": "ours.battleship-computer-desktop.firing",
       "title": "Battleship after several shots",
       "description": "Both grids stand side by side with hits, misses and the newest shot marked, and the ships still afloat below each. The panel names the last shot in words and gives Hint, Learn and Resign; the move list is behind a button. An overlay with likely spots is optional.",
-      "url": "ours:/space/dadd898d-b8b1-41cd-933e-f935f1c5ed8b",
-      "capturedAt": "2026-12-29T00:06:31Z",
+      "url": "ours:/space/f103d249-fa2a-4e3a-bf79-a4e787246bd4",
+      "capturedAt": "2026-12-29T02:41:53Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -9445,7 +9443,6 @@
         "Notifications",
         "Resign",
         "Show likely spots",
-        "Show the whole message",
         "Space settings",
         "Stop space",
         "heading: Battleship",
@@ -9453,9 +9450,9 @@
         "heading: Your fleet"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-465f13e7da18383c.webp",
-        "sha256": "465f13e7da18383c25595cb16547862f4f503c96ac61207cd21d4e4296cceafd",
-        "dhash": "620e0f2f6e1e0e0e"
+        "path": "docs/competitive-intelligence/images/ours-6e91119c000f8019.webp",
+        "sha256": "6e91119c000f80190510572f7ef20fcac81d928e98eaf02aefb0766073f922e0",
+        "dhash": "626e6f4f4e1e0e0e"
       },
       "limitations": []
     },
@@ -9463,8 +9460,8 @@
       "id": "ours.battleship-computer-desktop.placement-empty",
       "title": "Empty fleet placement board",
       "description": "Placement shows an empty grid, the five ships as cards with their length, and buttons to rotate, undo and clear. Shuffle and Ready stand in the panel, Ready stays grey until all ships are placed, and the computer is already marked ready.",
-      "url": "ours:/space/dadd898d-b8b1-41cd-933e-f935f1c5ed8b",
-      "capturedAt": "2026-12-29T00:06:05Z",
+      "url": "ours:/space/f103d249-fa2a-4e3a-bf79-a4e787246bd4",
+      "capturedAt": "2026-12-29T02:41:26Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -9499,8 +9496,8 @@
         "heading: Battleship"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-bfdcccbd86bbbae1.webp",
-        "sha256": "bfdcccbd86bbbae125a1e0f4d8af1a79d9fea150dde03c2f45181efbdfad5e46",
+        "path": "docs/competitive-intelligence/images/ours-4ace5a04f76e0622.webp",
+        "sha256": "4ace5a04f76e0622b8801667ffbbf618432f4d95d3c0c30bcc7fbb7a8fb89975",
         "dhash": "62237b7e7e7e7c7a"
       },
       "limitations": []
@@ -9509,8 +9506,8 @@
       "id": "ours.battleship-computer-desktop.placement-random",
       "title": "Fleet placed at random",
       "description": "Shuffle fills the grid in one press, the line above says that all five ships are placed and Ready becomes the main button. Ships can still be turned or cleared.",
-      "url": "ours:/space/dadd898d-b8b1-41cd-933e-f935f1c5ed8b",
-      "capturedAt": "2026-12-29T00:06:11Z",
+      "url": "ours:/space/f103d249-fa2a-4e3a-bf79-a4e787246bd4",
+      "capturedAt": "2026-12-29T02:41:32Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -9540,9 +9537,9 @@
         "heading: Battleship"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-166f776d44cadc56.webp",
-        "sha256": "166f776d44cadc56645411eaf61e9984647d51ed191cef91ad5b9f3604519edd",
-        "dhash": "622b5b5e5e7e797a"
+        "path": "docs/competitive-intelligence/images/ours-cd91adce5ff6b606.webp",
+        "sha256": "cd91adce5ff6b6069802e0002f67c659840c9a00672924c4602624bdcb6322ed",
+        "dhash": "622b7b7e3e7e797a"
       },
       "limitations": []
     },
@@ -9550,8 +9547,8 @@
       "id": "ours.battleship-computer-desktop.setup",
       "title": "Battleship setup",
       "description": "Setup is one choice of three strengths above one Start game button. Everything else is folded into a settings row, whose summary repeats the whole ship list in three lines and contains a bare Off.",
-      "url": "ours:/space/dadd898d-b8b1-41cd-933e-f935f1c5ed8b",
-      "capturedAt": "2026-12-29T00:05:59Z",
+      "url": "ours:/space/f103d249-fa2a-4e3a-bf79-a4e787246bd4",
+      "capturedAt": "2026-12-29T02:41:20Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -9742,8 +9739,8 @@
       "id": "ours.chess-computer-desktop.after-reload",
       "title": "Same game after a page reload",
       "description": "Reloading the page mid-game brings back the same position, turn and side panel without any prompt.",
-      "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
-      "capturedAt": "2026-12-29T00:08:31Z",
+      "url": "ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e",
+      "capturedAt": "2026-12-29T02:38:18Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -9773,18 +9770,18 @@
         "heading: Chess"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-184d2ee8ed1f4166.webp",
-        "sha256": "184d2ee8ed1f41667b4db482c132bb63619dc0e99721d15cecbee42156734325",
-        "dhash": "6e5c4d4d4e4c6c6e"
+        "path": "docs/competitive-intelligence/images/ours-f8b1b201f8432fef.webp",
+        "sha256": "f8b1b201f8432fefab3d8b25bfbba7a0199765ba952c4852cf3575e6a08d3c54",
+        "dhash": "6e4c6d6d6e4c6c6e"
       },
       "limitations": []
     },
     {
       "id": "ours.chess-computer-desktop.first-hint",
       "title": "First hint press",
-      "description": "The first press of Hint answers with a general remark that one piece has not joined the game yet. The sentence is cut off after two lines, and no square or piece is marked on the board.",
-      "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
-      "capturedAt": "2026-12-29T00:08:18Z",
+      "description": "The first press of Hint outlines sixteen squares around the king and the centre and says that one piece has not joined the game yet. The sentence is cut off after two lines.",
+      "url": "ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e",
+      "capturedAt": "2026-12-29T02:38:05Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -9816,9 +9813,9 @@
         "heading: Chess"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-3c78cd72820facae.webp",
-        "sha256": "3c78cd72820facae10f1be54472fbb688c2bee596db8d42ed0d4165b8ec0c003",
-        "dhash": "6e5c4d4d4e4f6d6e"
+        "path": "docs/competitive-intelligence/images/ours-fdc0a4e8d6d40e97.webp",
+        "sha256": "fdc0a4e8d6d40e9768f583f4ff84b1b956cfc4ee4499362e463f6b6c3e34abee",
+        "dhash": "6e6c6d6d6e0f2d6e"
       },
       "limitations": []
     },
@@ -9826,8 +9823,8 @@
       "id": "ours.chess-computer-desktop.mid-game",
       "title": "Chess after three moves each",
       "description": "After three moves each the last move is tinted on the board. The panel shows the companion, both players with the one to move framed, Hint, Learn, Flip board, Undo my last move and Resign. The move list is behind a button in the panel header.",
-      "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
-      "capturedAt": "2026-12-29T00:08:13Z",
+      "url": "ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e",
+      "capturedAt": "2026-12-29T02:38:00Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -9858,9 +9855,9 @@
         "heading: Chess"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-7f96171bd77e98f0.webp",
-        "sha256": "7f96171bd77e98f04ea1d4f47be3d1a385f8ded5cfaa363853a3d5554312ec3f",
-        "dhash": "6e5c4d4d4e4c6d6e"
+        "path": "docs/competitive-intelligence/images/ours-6c58048b1b13f6a5.webp",
+        "sha256": "6c58048b1b13f6a5ed2bb7d1c9fa6fc59403edbcc3eeda137cd25aaf71c67361",
+        "dhash": "6e6c6d6d6e4c6d6e"
       },
       "limitations": []
     },
@@ -9868,8 +9865,8 @@
       "id": "ours.chess-computer-desktop.rematch-setup",
       "title": "Play again against the computer",
       "description": "Play again starts the next game at once with the sides swapped. The board is turned, the computer has already made the first move and the player is to move.",
-      "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
-      "capturedAt": "2026-12-29T00:09:15Z",
+      "url": "ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e",
+      "capturedAt": "2026-12-29T02:39:03Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -9898,9 +9895,9 @@
         "heading: Chess"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-7babb206f77eec16.webp",
-        "sha256": "7babb206f77eec16fb4b1080aec0257f7ca173fdfd93879f703f0b2357218c37",
-        "dhash": "6e6c6d6d6c6c4c6e"
+        "path": "docs/competitive-intelligence/images/ours-6d06bd4c33c63f8d.webp",
+        "sha256": "6d06bd4c33c63f8dc20d09da29536c7710cf8cccfaf82241e57538361cc0eee3",
+        "dhash": "6e6c6d6d4c6c4c6e"
       },
       "limitations": []
     },
@@ -9908,8 +9905,8 @@
       "id": "ours.chess-computer-desktop.resign-confirm",
       "title": "Resign confirmation",
       "description": "Resigning asks for confirmation, states that the game will be lost and offers Keep playing beside a red button.",
-      "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
-      "capturedAt": "2026-12-29T00:08:33Z",
+      "url": "ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e",
+      "capturedAt": "2026-12-29T02:38:21Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -9943,9 +9940,9 @@
         "heading: Resign game"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-01ba10d5e4b3e6e9.webp",
-        "sha256": "01ba10d5e4b3e6e91446e10c7dd964177d9c98fe2e7236e2a8d4734e394b0abf",
-        "dhash": "4c4c4d71616c6d6e"
+        "path": "docs/competitive-intelligence/images/ours-807f8537429c9458.webp",
+        "sha256": "807f8537429c94580f54362495197f7568e5ee4660ce842e46dfd87a40ee599a",
+        "dhash": "4c6c6d71606c6d6e"
       },
       "limitations": []
     },
@@ -9953,8 +9950,8 @@
       "id": "ours.chess-computer-desktop.resign-done",
       "title": "Result after resigning",
       "description": "Confirming a resignation puts the result in the side panel at once, with the reason, both players and Play again as the main button beside Done, Game settings and Review. No further dialog has to be closed.",
-      "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
-      "capturedAt": "2026-12-29T00:08:37Z",
+      "url": "ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e",
+      "capturedAt": "2026-12-29T02:38:25Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -9984,9 +9981,9 @@
         "heading: You lost"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-1dd054f3cf3cca62.webp",
-        "sha256": "1dd054f3cf3cca62983e34979101e3a6adb02bb8d17e02e7d15359977446f4e6",
-        "dhash": "5e5c4d4d4d4c6d6d"
+        "path": "docs/competitive-intelligence/images/ours-3b0d34c5efc9b203.webp",
+        "sha256": "3b0d34c5efc9b2031d167f3767778760a93c3e2215f4c0efd9f31b200f4386fd",
+        "dhash": "5e6c6d6d6d6c6d6d"
       },
       "limitations": []
     },
@@ -9994,8 +9991,8 @@
       "id": "ours.chess-computer-desktop.result",
       "title": "Result dialog of a lost game",
       "description": "Show result opens a dialog with the reason, a comment from the companion and the score. It has only a close button, because the next steps stay in the panel behind it.",
-      "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
-      "capturedAt": "2026-12-29T00:08:40Z",
+      "url": "ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e",
+      "capturedAt": "2026-12-29T02:38:28Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -10026,8 +10023,8 @@
         "heading: You lost"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-f1424e41f456a4c1.webp",
-        "sha256": "f1424e41f456a4c162d8bf31b5ed72536283e67bafe15ade48c48c8e93321118",
+        "path": "docs/competitive-intelligence/images/ours-0a92ab8a3c086c37.webp",
+        "sha256": "0a92ab8a3c086c37849dfffc74597c90d25bacf418ad0241ed874b5f970e030f",
         "dhash": "4c4c717372704c6c"
       },
       "limitations": []
@@ -10036,8 +10033,8 @@
       "id": "ours.chess-computer-desktop.review-arrow-keys",
       "title": "Review after three arrow-key presses",
       "description": "Three presses of the right arrow key after starting the review lead to the fourth half-move, with its grade, a comment and the advantage. No press on the page is needed first.",
-      "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
-      "capturedAt": "2026-12-29T00:09:01Z",
+      "url": "ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e",
+      "capturedAt": "2026-12-29T02:38:49Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -10071,18 +10068,18 @@
         "heading: Moves"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-c988df0172614918.webp",
-        "sha256": "c988df0172614918853351413ba6ac511e696149ae0901d06510c5f846995f34",
-        "dhash": "6e4c4d6d4d6d6d6c"
+        "path": "docs/competitive-intelligence/images/ours-db0d97901f79f2ba.webp",
+        "sha256": "db0d97901f79f2baf337e2dc70d15ddf387a120846a22ef7f6b4ae0f29557a55",
+        "dhash": "6e2c3d6d4d6c6d6c"
       },
       "limitations": []
     },
     {
       "id": "ours.chess-computer-desktop.review-report",
       "title": "Game review report",
-      "description": "The review report opens with a comment from the companion, an advantage chart, estimated accuracy for both sides and for the opening, average pawns lost per move and counts of graded moves that jump to the matching move. The Start review button is partly below the edge of the dialog at 800 pixels of height.",
-      "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
-      "capturedAt": "2026-12-29T00:08:50Z",
+      "description": "The review report opens with a comment from the companion, an advantage chart, estimated accuracy for both sides and for the opening, average pawns lost per move and counts of graded moves that jump to the matching move. Start review stands below them as the main button.",
+      "url": "ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e",
+      "capturedAt": "2026-12-29T02:38:37Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -10106,7 +10103,6 @@
         "Go to move",
         "Go to the next move graded Book for Bot (easy) (# total)",
         "Go to the next move graded Book for You (# total)",
-        "Go to the next move graded Excellent for Bot (easy) (# total)",
         "Go to the next move graded Excellent for You (# total)",
         "Go to the next move graded Good for Bot (easy) (# total)",
         "Invite people",
@@ -10123,9 +10119,9 @@
         "heading: Moves"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-73709d975392b238.webp",
-        "sha256": "73709d975392b238a4c732264cda7ab439ddde1fbf47192d9ec4f2440fd40452",
-        "dhash": "7072717171727170"
+        "path": "docs/competitive-intelligence/images/ours-8429912fd8f17965.webp",
+        "sha256": "8429912fd8f1796566515307fe421df30a790e6c25075b35bc3a56fd41c0166e",
+        "dhash": "7072797173727178"
       },
       "limitations": []
     },
@@ -10133,8 +10129,8 @@
       "id": "ours.chess-computer-desktop.review-step",
       "title": "Stepping through the review",
       "description": "Two more presses on the right half of the board advance the review to the last half-move, with a grade and an advantage label in the companion's bubble and the move marked in the list.",
-      "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
-      "capturedAt": "2026-12-29T00:09:07Z",
+      "url": "ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e",
+      "capturedAt": "2026-12-29T02:38:55Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -10168,18 +10164,18 @@
         "heading: Moves"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-ab1530757de13af2.webp",
-        "sha256": "ab1530757de13af290cc7183b1f1841df9e40cff27e1f38a768d77cbbe1ca481",
-        "dhash": "6e5c4d4d4d4c6d6c"
+        "path": "docs/competitive-intelligence/images/ours-1f917e23a31f92a7.webp",
+        "sha256": "1f917e23a31f92a774b080889f28682d3cc28be0c58b560be41d1a06229fe56a",
+        "dhash": "6e6c6d6d6d4c6d6c"
       },
       "limitations": []
     },
     {
       "id": "ours.chess-computer-desktop.second-hint",
       "title": "Second hint press",
-      "description": "The second press of Hint names a piece and its square in words and still marks nothing on the board.",
-      "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
-      "capturedAt": "2026-12-29T00:08:23Z",
+      "description": "The second press of Hint outlines a single square and names the piece on it, the bishop on f1.",
+      "url": "ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e",
+      "capturedAt": "2026-12-29T02:38:10Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -10210,9 +10206,9 @@
         "heading: Chess"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-ee4dfeddb98dfceb.webp",
-        "sha256": "ee4dfeddb98dfceb38d875a3452fa0a23dfa9f8b3427632c9b1fd9882e99bb20",
-        "dhash": "6e5c4d4d4c4f6d6e"
+        "path": "docs/competitive-intelligence/images/ours-51bd3b72eaf0e488.webp",
+        "sha256": "51bd3b72eaf0e4886861c16a582cd726070ae4d2bc2b21b5acee1434e1b240e8",
+        "dhash": "6e6c6d6d6e4f6d6e"
       },
       "limitations": []
     },
@@ -10220,8 +10216,8 @@
       "id": "ours.chess-computer-desktop.selected-piece",
       "title": "Selected pawn with legal squares",
       "description": "After one press the pawn is framed and its two legal squares carry dots.",
-      "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
-      "capturedAt": "2026-12-29T00:07:56Z",
+      "url": "ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e",
+      "capturedAt": "2026-12-29T02:37:43Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -10251,8 +10247,8 @@
         "heading: Chess"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-ac641cb0174d7a84.webp",
-        "sha256": "ac641cb0174d7a84cae74263ea5350e2b5ac9eb257f405adacd364be6d200477",
+        "path": "docs/competitive-intelligence/images/ours-f1d744414021efc3.webp",
+        "sha256": "f1d744414021efc3cf6006a31886c8316d06141a48a630de2f69846c70f590b4",
         "dhash": "6e4c4d6d4e6c1d6e"
       },
       "limitations": []
@@ -10577,9 +10573,9 @@
     {
       "id": "ours.connect-four-computer-desktop.hint-empty-board",
       "title": "Hint pressed on an empty board",
-      "description": "Hint on an empty board narrows the choice to the three middle columns, in words only. No column is marked on the board.",
-      "url": "ours:/space/b83cdd0d-fa4a-49d5-bcdc-97223d74e5b3",
-      "capturedAt": "2026-12-29T00:10:37Z",
+      "description": "Hint on an empty board outlines the three middle columns and says that the best move is among them.",
+      "url": "ours:/space/2263946c-55d8-40ac-a798-3509e4815d1a",
+      "capturedAt": "2026-12-29T02:39:26Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -10608,18 +10604,18 @@
         "heading: Connect Four"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-306bcb852358bd11.webp",
-        "sha256": "306bcb852358bd11eaa15dc5c73b7c04b2a96166edaf405f4aea1a02443fef28",
-        "dhash": "664e4e6f6e6e4e4e"
+        "path": "docs/competitive-intelligence/images/ours-048d7b131cc5630d.webp",
+        "sha256": "048d7b131cc5630d056e5e7bba8677120cbe3fc4e72cb9978662f72aa9ab0ed0",
+        "dhash": "664e4e6f6e6e4e6e"
       },
       "limitations": []
     },
     {
       "id": "ours.connect-four-computer-desktop.mid-game",
       "title": "Connect Four after three drops each",
-      "description": "After three drops each the newest disc is ringed, the hovered column shows where a disc would land and discs differ by shape as well as colour. The companion grades the computer's last move as a blunder, in words that leave open which side is meant.",
-      "url": "ours:/space/b83cdd0d-fa4a-49d5-bcdc-97223d74e5b3",
-      "capturedAt": "2026-12-29T00:10:57Z",
+      "description": "After three drops each the newest disc is ringed, the hovered column shows where a disc would land and discs differ by shape as well as colour. The companion names the column that makes a direct threat.",
+      "url": "ours:/space/2263946c-55d8-40ac-a798-3509e4815d1a",
+      "capturedAt": "2026-12-29T02:39:47Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -10649,9 +10645,9 @@
         "heading: Connect Four"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-12998b6f18136d77.webp",
-        "sha256": "12998b6f18136d77547a6ab86ce10065ecbfebaf3edc4a04c19e4076dd032207",
-        "dhash": "664e4d6f6e6e4e4e"
+        "path": "docs/competitive-intelligence/images/ours-84d9a7d9d14de3d3.webp",
+        "sha256": "84d9a7d9d14de3d30ef401cda52ba88902fde44febcbe43ebaf86763448f6a31",
+        "dhash": "664e4f4f4e4e4e6e"
       },
       "limitations": []
     },
@@ -10659,8 +10655,8 @@
       "id": "ours.connect-four-computer-desktop.setup",
       "title": "Connect Four setup",
       "description": "Setup is one choice of three strengths above one Start game button. Side, clock, rules, board size and series length are folded into a settings row that names the current choices.",
-      "url": "ours:/space/b83cdd0d-fa4a-49d5-bcdc-97223d74e5b3",
-      "capturedAt": "2026-12-29T00:10:25Z",
+      "url": "ours:/space/2263946c-55d8-40ac-a798-3509e4815d1a",
+      "capturedAt": "2026-12-29T02:39:15Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -14061,8 +14057,8 @@
       "id": "ours.quoridor-computer-desktop.setup",
       "title": "Quoridor setup",
       "description": "Setup offers three modes and three strengths before the start button. Side, clock, board size and walls are named in a settings row.",
-      "url": "ours:/space/ff13e610-c8f5-4369-bb0b-6fc015fc0207",
-      "capturedAt": "2026-12-28T23:02:57Z",
+      "url": "ours:/space/c62dbfde-9f01-46de-8d9c-4fe482fb32c1",
+      "capturedAt": "2026-12-29T02:40:45Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -14103,8 +14099,8 @@
       "id": "ours.quoridor-computer-desktop.wall-placed",
       "title": "After the wall is placed",
       "description": "The committed wall turns solid, the wall count drops to nine and the speech bubble judges it as a wall that did not lengthen the route. The verdict text is cut off.",
-      "url": "ours:/space/ff13e610-c8f5-4369-bb0b-6fc015fc0207",
-      "capturedAt": "2026-12-28T23:03:19Z",
+      "url": "ours:/space/c62dbfde-9f01-46de-8d9c-4fe482fb32c1",
+      "capturedAt": "2026-12-29T02:41:06Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -14163,8 +14159,8 @@
         "i# Empty, goal edge"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-5405edce51971e00.webp",
-        "sha256": "5405edce51971e003875a2e45800f86a5b269bbf6f1d811efb496f190c887e85",
+        "path": "docs/competitive-intelligence/images/ours-5c7e1e8fcdabb850.webp",
+        "sha256": "5c7e1e8fcdabb850b0497a748ced3b42fd226ab1b443fa3bff054a31074795bb",
         "dhash": "623a393b3a3e3a0e"
       },
       "limitations": []
@@ -14173,8 +14169,8 @@
       "id": "ours.quoridor-computer-desktop.wall-preview",
       "title": "Wall preview before confirming",
       "description": "After choosing Place wall and pressing a gap, a dashed wall is previewed with Rotate, Cancel and a second Place wall button to commit it.",
-      "url": "ours:/space/ff13e610-c8f5-4369-bb0b-6fc015fc0207",
-      "capturedAt": "2026-12-28T23:03:13Z",
+      "url": "ours:/space/c62dbfde-9f01-46de-8d9c-4fe482fb32c1",
+      "capturedAt": "2026-12-29T02:41:00Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -14229,8 +14225,8 @@
         "i# Empty, goal edge"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-e5ec52d638f6c4e1.webp",
-        "sha256": "e5ec52d638f6c4e1081a6e36b1cabaea6e1910f6ea7001f2352eb77de51a3467",
+        "path": "docs/competitive-intelligence/images/ours-5102c7cac6340c88.webp",
+        "sha256": "5102c7cac6340c887a48d819b1117f9f638d857367756cd724b47d8f63c1381f",
         "dhash": "623a3b3b3a3e1a1e"
       },
       "limitations": []
@@ -15836,8 +15832,8 @@
       "id": "ours.word-tiles-computer-desktop.before-hint",
       "title": "Word Tiles before pressing Hint",
       "description": "The opening position with a seven-tile rack, a greeting in the speech bubble and an enabled Hint button.",
-      "url": "ours:/space/cab9f5c5-ffd2-4e7e-96fe-9249c353e4d6",
-      "capturedAt": "2026-12-28T23:15:50Z",
+      "url": "ours:/space/b91bf050-ee09-4095-9187-e4b48ca0f74b",
+      "capturedAt": "2026-12-29T02:40:09Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -15881,10 +15877,11 @@
         "A, # points",
         "Back to Word Tiles",
         "Companion settings",
+        "D, # points",
         "E, # points",
+        "G, # points",
         "Hint",
         "How to play",
-        "I, # points",
         "Invite people",
         "Learn",
         "Minimize space",
@@ -15893,13 +15890,14 @@
         "Notifications",
         "O, # points",
         "Play word",
-        "Q, # points",
         "R, # points",
         "Recall tiles",
         "Resign",
+        "Show the whole message",
         "Shuffle rack",
         "Space settings",
         "Stop space",
+        "U, # points",
         "heading: Word Tiles",
         "i# empty",
         "j# empty",
@@ -15907,22 +15905,21 @@
         "l# empty",
         "m# empty",
         "n# empty",
-        "o# empty",
-        "★, h# start, double word, empty"
+        "o# empty"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-eff055c5b3be97ee.webp",
-        "sha256": "eff055c5b3be97eea5bfe242586abf86c7638db6fa2c421e48e0db760d8820cd",
-        "dhash": "3e2e3d2f2f1c2e7e"
+        "path": "docs/competitive-intelligence/images/ours-a111ec697bd99028.webp",
+        "sha256": "a111ec697bd9902815bb5f04b175912abec2f98198a7530ae7758af0d91f995d",
+        "dhash": "3e2e3d2f2f1c2e7a"
       },
       "limitations": []
     },
     {
       "id": "ours.word-tiles-computer-desktop.hint",
       "title": "Word Tiles after one hint",
-      "description": "The first hint is a sentence from the companion: the first word has to cross the centre, and where to look. It is cut off after two lines, and no word, tile or square is marked.",
-      "url": "ours:/space/cab9f5c5-ffd2-4e7e-96fe-9249c353e4d6",
-      "capturedAt": "2026-12-28T23:16:03Z",
+      "description": "The first hint outlines the area where the best word fits and says that the first word has to cross the centre. The sentence is cut off after two lines.",
+      "url": "ours:/space/b91bf050-ee09-4095-9187-e4b48ca0f74b",
+      "capturedAt": "2026-12-29T02:40:23Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -15966,10 +15963,11 @@
         "A, # points",
         "Back to Word Tiles",
         "Companion settings",
+        "D, # points",
         "E, # points",
+        "G, # points",
         "Hint",
         "How to play",
-        "I, # points",
         "Invite people",
         "Learn",
         "Minimize space",
@@ -15978,7 +15976,6 @@
         "Notifications",
         "O, # points",
         "Play word",
-        "Q, # points",
         "R, # points",
         "Recall tiles",
         "Resign",
@@ -15986,6 +15983,7 @@
         "Shuffle rack",
         "Space settings",
         "Stop space",
+        "U, # points",
         "heading: Word Tiles",
         "i# empty",
         "j# empty",
@@ -15993,22 +15991,21 @@
         "l# empty",
         "m# empty",
         "n# empty",
-        "o# empty",
-        "★, h# start, double word, empty"
+        "o# empty"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-5143ed2f373c432c.webp",
-        "sha256": "5143ed2f373c432c86dbd253d538851f3d25e000de4d26694e7802f4b65e16c0",
-        "dhash": "3e2e3d2f2f1c2f7e"
+        "path": "docs/competitive-intelligence/images/ours-fe77780ca7d5a8db.webp",
+        "sha256": "fe77780ca7d5a8db45782e64d8fc92c506e5f13a708925509692500336fad0b9",
+        "dhash": "3e3e3d2f2f1c2f7a"
       },
       "limitations": []
     },
     {
       "id": "ours.word-tiles-computer-desktop.live-check",
       "title": "Two tentative tiles checked before playing",
-      "description": "Two tentative tiles are checked before the word is played. The line under the board shows how the points add up, Play word becomes the main button and the rack shows where the tiles came from.",
-      "url": "ours:/space/cab9f5c5-ffd2-4e7e-96fe-9249c353e4d6",
-      "capturedAt": "2026-12-28T23:16:10Z",
+      "description": "Two tentative tiles are checked before the word is played: a line under the board says that they are not in the word list, Play word stays grey and the rack shows where the tiles came from.",
+      "url": "ours:/space/b91bf050-ee09-4095-9187-e4b48ca0f74b",
+      "capturedAt": "2026-12-29T02:40:31Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -16049,15 +16046,15 @@
         "#W, l# double word, empty",
         "#W, n# double word, empty",
         "#W, o# triple word, empty",
-        "A # h# your tentative tile",
         "A, # points",
-        "A, # points, return this tile from the board",
         "Back to Word Tiles",
         "Companion settings",
+        "D, # points",
         "E, # points",
+        "G # h# your tentative tile",
+        "G, # points, return this tile from the board",
         "Hint",
         "How to play",
-        "I, # points",
         "Invite people",
         "Learn",
         "Minimize space",
@@ -16066,7 +16063,6 @@
         "Notifications",
         "O, # points",
         "Play word",
-        "Q, # points",
         "R # i# your tentative tile",
         "R, # points, return this tile from the board",
         "Recall tiles",
@@ -16075,6 +16071,7 @@
         "Shuffle rack",
         "Space settings",
         "Stop space",
+        "U, # points",
         "heading: Word Tiles",
         "i# empty",
         "j# empty",
@@ -16083,9 +16080,9 @@
         "m# empty"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-5f8339be23469baf.webp",
-        "sha256": "5f8339be23469baf9ac54134f6ae7aaea51d0ab4df7ffa72c24e28d85e820e8f",
-        "dhash": "3e2e3d2f2f1c2e5a"
+        "path": "docs/competitive-intelligence/images/ours-c4cd97d0f311105d.webp",
+        "sha256": "c4cd97d0f311105db34ccf202b9a21ab05ce3a4bd7425904ea5831cd82df0c2e",
+        "dhash": "3e3e3d3f2f1c2e7e"
       },
       "limitations": []
     },
@@ -16093,8 +16090,8 @@
       "id": "ours.word-tiles-computer-desktop.setup",
       "title": "Word Tiles setup",
       "description": "Setup offers two to four players and three strengths. The board layout and the rest are named in a settings row, which still calls the word list by its technical name, ENABLE2K.",
-      "url": "ours:/space/cab9f5c5-ffd2-4e7e-96fe-9249c353e4d6",
-      "capturedAt": "2026-12-28T23:15:41Z",
+      "url": "ours:/space/b91bf050-ee09-4095-9187-e4b48ca0f74b",
+      "capturedAt": "2026-12-29T02:40:00Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
