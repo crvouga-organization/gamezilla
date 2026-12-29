@@ -92,3 +92,13 @@ test('a branch named after the issue counts as work in progress', () => {
     expect(on(ref)).toBeFalse();
   expect(on('t3/fix-issue-123-tabs')).toBeTrue();
 });
+test('an issue without the ready label is never taken (regression: factory-dispatches-owner-only-planetscale-issues)', () => {
+  const insight = { ...issue, labels: [{ name: 'planetscale-insight' }] };
+  expect(eligible(insight, [])).toBeFalse();
+  expect(
+    eligible(
+      { ...insight, labels: [...insight.labels, { name: 'agent-ready' }] },
+      []
+    )
+  ).toBeTrue();
+});
