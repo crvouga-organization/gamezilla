@@ -148,7 +148,16 @@ export type RpcResponse<O extends RpcOp = RpcOp> =
       readonly error: SerializedError;
     };
 
-export type BrokerToTabMessage = RpcRequest | RpcResponse | DbChangedNotify;
+export type OwnerChangedNotify = {
+  readonly type: 'owner-changed';
+  readonly dbName: string;
+};
+
+export type BrokerToTabMessage =
+  | RpcRequest
+  | RpcResponse
+  | DbChangedNotify
+  | OwnerChangedNotify;
 
 export function serializeSql(query: {
   readonly sql: string;

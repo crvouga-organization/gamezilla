@@ -80,6 +80,10 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
     'startCheckout promotionCode',
     'startCheckout returnUrl',
   ],
+  'where one device takes notices, read only by the sender of those notices': [
+    'turnOnPush endpoint',
+    'turnOnPush messageSecret',
+  ],
 };
 
 const moderated = SLOTS.filter((slot) => slot.rule !== undefined);

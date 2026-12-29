@@ -6,6 +6,7 @@ import type { TabLockOptions } from '@platform/browser-shared/tab-locks';
 import type { Timers } from '@platform/clock-shared/types';
 import {
   isDbChanged,
+  isOwnerChanged,
   isRpcRequest,
   isRpcResponse,
 } from '@platform/sql-client-sqlite-web-shared/broker-message-guards';
@@ -32,6 +33,7 @@ import type {
 import type { WebSqlTransport } from './shared-worker-transport';
 
 const VALID_GENERATION = 'leader generation must be a non-negative integer';
+const OWNER_GONE = 'Database owner disconnected';
 
 type LeaderTransportArgs = {
   readonly dbName: string;
@@ -120,7 +122,9 @@ class LeaderTransportImpl implements WebSqlTransport {
     try {
       await this.holdLock({ signal: inLine.signal });
       this.mustBeCurrent(generation);
-      this.rejectPending('Database owner disconnected');
+      this.rejectPending(OWNER_GONE);
+      const { dbName } = this.args;
+      this.rpcChannel?.post({ type: 'owner-changed', dbName });
       await this.becomeOwner();
       this.announce({ type: 'db-changed', dbName: this.args.dbName });
     } catch (error: unknown) {
@@ -152,6 +156,10 @@ class LeaderTransportImpl implements WebSqlTransport {
   }
 
   private async onRpcMessage(message: BrokerToTabMessage): Promise<void> {
+    if (isOwnerChanged(message)) {
+      this.rejectPending(OWNER_GONE);
+      return;
+    }
     if (isRpcResponse(message)) {
       if (
         !settleRpcResponse(this.pending, message, this.args.timers) &&

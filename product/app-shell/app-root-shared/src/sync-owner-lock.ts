@@ -55,9 +55,10 @@ export async function tryAcquireSyncOwnerLease(
     answer.resolve(held.lease);
     return held.hold;
   };
-  void Promise.try(() =>
-    locks.hold(syncOwnerLockName(dbName), { ifAvailable: true }, work)
-  ).catch(() => answer.resolve(fallback));
+  const ask = async (): Promise<void> => {
+    await locks.hold(syncOwnerLockName(dbName), { ifAvailable: true }, work);
+  };
+  void ask().catch(() => answer.resolve(fallback));
   return answer.promise;
 }
 
@@ -140,8 +141,9 @@ function waitForSyncOwnerLease(
     if (suspension.isSuspended()) held.lease.release();
     await held.hold;
   };
+  const heldNames = async (): Promise<readonly string[]> => await locks.held();
   const takeIfFree = async (signal: AbortSignal): Promise<void> => {
-    const names = await Promise.try(() => locks.held()).catch(() => null);
+    const names = await heldNames().catch(() => null);
     if (signal.aborted || life.signal.aborted || state.isMine) return;
     if (names !== null && !names.includes(syncOwnerLockName(dbName))) take();
   };

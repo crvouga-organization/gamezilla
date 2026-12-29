@@ -43,6 +43,41 @@ test('a leading tab that still opens the database answers what others asked mean
   expect(answer.value).toBe('answered by leading');
 });
 
+// regression: third-tab-waits-for-a-closed-owner
+test('every tab that waits for the leading tab hears at once that it is gone', async () => {
+  using browser = installFakeBrowser();
+  const openTab = (tabId: string, answer: () => Promise<string>) =>
+    createLeaderTransport({
+      dbName: 'app',
+      timers: browser.timers,
+      tabId,
+      createOwnerRuntime: () =>
+        fakeOwnerRuntime({
+          handleRequest: async ({ id }) => ({
+            id,
+            ok: true,
+            result: await answer(),
+          }),
+        }),
+    });
+  const busy = openTab('busy', () => new Promise(() => undefined));
+  const next = openTab('next', () => Promise.resolve('answered by next'));
+  const third = openTab('third', () => Promise.resolve('answered by third'));
+  expect((await busy.connect()).role).toBe('owner');
+  await next.connect();
+  await third.connect();
+  const ask = () =>
+    outcomeOf(third.request('query', { sql: 'SELECT 1', values: [] }));
+  const waiting = ask();
+  await settle();
+  busy.leaveOnUnload();
+  await settle();
+  expect(waiting.value).toMatchObject({ name: 'LeaderLostError' });
+  const again = ask();
+  await settle();
+  expect(again.value).toBe('answered by next');
+});
+
 test('a tab that becomes the owner runs what it already sent before its next request', async () => {
   using browser = installFakeBrowser();
   const handled: string[] = [];

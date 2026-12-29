@@ -84,9 +84,7 @@ terms:
     definition: >-
       The host stops their space for everyone. Everyone in it sees that it
       has stopped, it leaves every lobby, and its space link says it has
-      stopped from then on. A stopped space is never deleted: its host keeps
-      finding it under their stopped spaces in the lobby, where it stays
-      collapsed until asked for, but nobody can join it again.
+      stopped from then on. The space is preserved and nobody can join it again.
     forms: [stops the space, stopped the space, stopping the space]
     avoid: [end a space, ends the space, ended the space, ending the space, close the space, shut down, delete the space]
     published: true
@@ -94,9 +92,8 @@ terms:
   - term: stopped space
     definition: >-
       A space that has been stopped, by its host or by the host leaving it.
-      It is not deleted. Its host finds it in the lobby's collapsed section
-      for stopped spaces; nobody else's lobby lists it. Opening it, or its
-      space link, shows the space's own top bar over a body saying the space
+      It stays out of every lobby, including the host’s. Opening its space
+      link shows the space’s own top bar over a body saying the space
       has stopped, with the way back to the lobby.
     forms: [stopped spaces]
     avoid: [ended space, closed space, deleted space, archived space]

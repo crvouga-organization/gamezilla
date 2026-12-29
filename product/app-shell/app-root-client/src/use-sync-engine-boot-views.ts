@@ -1,3 +1,5 @@
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
 import { useTimers } from '@platform/clock-client/solid';
 import { useLogger } from '@platform/logger-client/solid';
 import type { SyncClientAuth } from '@platform/sync-engine-client/sync-http-client';
@@ -26,6 +28,7 @@ import { createSyncEngineBootState } from './create-sync-engine-boot-state';
 import { useAppHost } from './embedded-app-context';
 import { useLocalIdentity } from './identity-context';
 import { originAvailabilityFor } from './origin-availability-for-env';
+import { useStartOverAfterSleep } from './start-over-after-sleep';
 
 const BOOT_STUCK_MS = 30_000;
 
@@ -124,19 +127,29 @@ export type SyncEngineBootViews = {
   readonly stuckError: Accessor<Error | null>;
 };
 
-export function useSyncEngineBootViews(args: {
+type SyncEngineBootViewsArgs = {
   readonly userId: Accessor<string>;
   readonly enabled?: Accessor<boolean> | undefined;
-}): SyncEngineBootViews {
+  readonly page?: PageLifecycle | undefined;
+};
+
+export function useSyncEngineBootViews(
+  args: SyncEngineBootViewsArgs
+): SyncEngineBootViews {
   const timers = useTimers();
   const host = useAppHost();
   const log = useLogger('sync-engine-boot');
   const enabled = args.enabled ?? (() => true);
   const attempt = useSyncBootAttempt({ userId: args.userId, enabled });
 
+  const { wasPutToSleep } = useStartOverAfterSleep(
+    args.page ?? webPageLifecycle(),
+    () => untrack(boot).phase === 'loading'
+  );
   const boot = createSyncEngineBootState({
     boot: attempt,
     warm: () => null,
+    wasPutToSleep,
     onError: (error) =>
       log.error('local database boot failed', { error: error.message }),
   });
@@ -159,7 +172,10 @@ export function useSyncEngineBootViews(args: {
     ({ active, phase }) => {
       setStuck(false);
       if (!active || phase !== 'loading') return;
-      const id = timers.setTimeout(() => setStuck(true), BOOT_STUCK_MS);
+      const id = timers.setTimeout(
+        () => setStuck(!wasPutToSleep()),
+        BOOT_STUCK_MS
+      );
       return () => timers.clearTimeout(id);
     }
   );

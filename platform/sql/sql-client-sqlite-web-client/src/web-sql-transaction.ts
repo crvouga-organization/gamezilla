@@ -8,7 +8,11 @@ import {
 import { transactionPrograms } from '@platform/sql-client-shared/statements';
 import type { WebSqlTransport } from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
 import {
+  isLeaderLostError,
   isRetryableTxAbort,
+  RPC_ERROR_TX_ABORTED,
+  RPC_ERROR_TX_PREEMPTED,
+  RPC_ERROR_TX_TIMEOUT,
   serializeSql,
 } from '@platform/sql-client-sqlite-web-shared/rpc';
 import type { Sql } from '@platform/sql-shared/sql';
@@ -16,6 +20,11 @@ import type { ConnectionGate } from './connection-gate';
 import { parseRows, parseRunResult, recordOf } from './owner-answers';
 
 const TX_ABORT_RETRY_LIMIT = 8;
+const TX_ENDED: readonly unknown[] = [
+  RPC_ERROR_TX_ABORTED,
+  RPC_ERROR_TX_PREEMPTED,
+  RPC_ERROR_TX_TIMEOUT,
+];
 
 type Statement = Parameters<typeof serializeSql>[0];
 
@@ -85,6 +94,13 @@ function armPipelinedCommit(
   return () => commitPromise;
 }
 
+function hasEnded(error: unknown): boolean {
+  if (isLeaderLostError(error)) return true;
+  return error instanceof Error && 'code' in error
+    ? TX_ENDED.includes(error.code)
+    : false;
+}
+
 async function rollbackWebTx(
   transport: WebSqlTransport,
   txId: string,
@@ -98,6 +114,7 @@ async function rollbackWebTx(
   await transport
     .request('rollbackTx', { txId })
     .catch((rollbackError: unknown) => {
+      if (hasEnded(rollbackError)) return;
       logger.warn('rollback after a failed transaction failed', {
         txId,
         error: rollbackError,

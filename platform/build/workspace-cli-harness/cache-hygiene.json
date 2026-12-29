@@ -39,6 +39,7 @@
     "@product/game-simulation-shared": 75,
     "@product/moderation-client": 85,
     "@product/moderation-shared": 142,
+    "@product/notifications-push-shared": 101,
     "@product/notifications-shared": 97,
     "@product/infra-observability-shared": 143,
     "@product/observatory-shared": 52,

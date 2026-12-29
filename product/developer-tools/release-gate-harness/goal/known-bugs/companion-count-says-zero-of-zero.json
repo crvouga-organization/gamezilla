@@ -1,0 +1,4 @@
+{
+  "summary": "Settings said “0 of 0” beside Offline companion audio for at least the first three seconds after the app opened, until the list of recordings had been read, and the row's end then moved when the real count came. The count is now left out until the number of recordings is known.",
+  "regressionTest": "product/app-shell/app-root-client/tests/work-offline-caption.test.tsx"
+}

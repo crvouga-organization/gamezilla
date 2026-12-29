@@ -130,5 +130,6 @@ export async function sendTurnNotice(
     priority: left === null ? TURN_NOTICE_PRIORITY : TIME_CRITICAL_PRIORITY,
     resurface:
       !held.thisTurn || (remindLeft !== null && held.reminderLeft === null),
+    urgent: remindLeft !== null,
   });
 }

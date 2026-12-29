@@ -1,6 +1,7 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 
 const MAX_CAUSE_DEPTH = 32;
+export const MAX_OWNER_HANDOFFS = 8;
 
 function lostDatabaseOwner(error: unknown): boolean {
   const seen = new Set<Error>();
@@ -22,13 +23,15 @@ export async function initializeWithOwnerHandoff<T>(
   initialize: () => Promise<T>,
   onHandoff: () => void
 ): Promise<T> {
-  try {
-    return await initialize();
-  } catch (error) {
-    if (!lostDatabaseOwner(error)) throw error;
+  for (let handoff = 0; handoff < MAX_OWNER_HANDOFFS; handoff++) {
+    try {
+      return await initialize();
+    } catch (error) {
+      if (!lostDatabaseOwner(error)) throw error;
+    }
     onHandoff();
     await db.disconnect();
     await db.connect();
-    return initialize();
   }
+  return initialize();
 }

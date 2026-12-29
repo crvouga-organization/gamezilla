@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { SettingsScreenView } from '@product/app-root-client/settings-screen-view';
 import { cleanup, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import { renderChrome } from './render-chrome';
 
 afterEach(cleanup);
@@ -103,4 +104,27 @@ test('the companion count holds the finished count\u2019s room while it climbs',
   expect(screen.getByText('120 of 120').getAttribute('aria-hidden')).toBe(
     'true'
   );
+});
+
+// regression: companion-count-says-zero-of-zero
+test('the companion count is left out until the number of recordings is known', () => {
+  const [total, setTotal] = createSignal(0);
+  renderChrome(() => (
+    <SettingsScreenView
+      connectivity="online"
+      offline={false}
+      companion={{ saved: 0, total: total(), busy: true }}
+      canViewBilling={false}
+      version="1.0.0"
+      bugReportsWaiting={0}
+      onReportBug={() => undefined}
+      onOfflineChange={() => undefined}
+      onNavigate={() => undefined}
+    />
+  ));
+  expect(screen.getByText('Checking recordings…')).toBeTruthy();
+  expect(screen.queryAllByText(/^\d+ of \d+$/)).toEqual([]);
+  setTotal(80);
+  flush();
+  expect(screen.getByText('0 of 80')).toBeTruthy();
 });

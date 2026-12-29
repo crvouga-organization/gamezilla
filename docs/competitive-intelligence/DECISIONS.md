@@ -12,7 +12,6 @@ Being built, or next to be built.
 
 | Feature | Verdict | Ours | Why | Pull requests | Look again |
 | --- | --- | --- | --- | --- | --- |
-| Turn and invite notices | missing | [absent 1/5](OURS.md#oursturn-notifications) | The largest gap. People lose games on time because nothing reaches them once the app is closed. The notices will be built and tested, and sending to real people stays off until the owner turns it on. |  |  |
 | Daily puzzle (battleship) | missing | [absent](OURS.md#oursdaily-puzzlebattleship) | The rival evidence is a daily card deal and not a naval puzzle, but one hidden fleet for everybody, sunk in the fewest shots, suits this game well. It follows once the common daily format exists. |  |  |
 | Puzzle library (chess) | incomplete | [partial 2/5](OURS.md#ourspuzzle-librarychess) | Two thousand puzzles last a keen solver a few weeks, and the open source we use holds millions. The starting set will grow without slowing a release. |  |  |
 | Short path to the first move | incomplete | [partial 2/5](OURS.md#ourstime-to-first-move) | Six presses before a first move loses newcomers. The home screen gets a play section where one press opens a ready board against the computer. |  |  |
@@ -83,7 +82,9 @@ Being built, or next to be built.
 
 The code has changed. The gap stays open until the running app has been looked at and rated again.
 
-_Nothing recorded._
+| Feature | Verdict | Ours | Why | Pull requests | Look again |
+| --- | --- | --- | --- | --- | --- |
+| Turn and invite notices | missing | [absent 1/5](OURS.md#oursturn-notifications) | The largest gap. People lose games on time because nothing reaches them once the app is closed. The notices are built and tested, and sending to real people stays off until the owner turns it on. | #4119 |  |
 
 ## leave
 

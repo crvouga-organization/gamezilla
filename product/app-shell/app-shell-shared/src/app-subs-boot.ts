@@ -114,6 +114,7 @@ export const SURFACED_MUTATION_NAMES: readonly string[] = [
   'stopFindingChessOpponent',
   'stopPuzzleImport',
   'takeMultiplayerSeatBack',
+  'turnOnPush',
 ];
 
 export const GAME_SERVER_MUTATIONS_BEFORE_ACCEPT: ReadonlySet<string> = new Set(
