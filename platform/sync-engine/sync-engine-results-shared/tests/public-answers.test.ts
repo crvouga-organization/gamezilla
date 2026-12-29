@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { createPublicAnswers } from '@platform/sync-engine-results-shared/ask-public-answers';
 import {
   askedPublicQuestion,
+  publicAnswerPath,
   publicQuestions,
 } from '@platform/sync-engine-results-shared/public-answers';
 import type { ReleasedQuestion } from '@platform/sync-engine-results-shared/released-answers';
@@ -82,4 +83,13 @@ test('a failed or unreadable answer is an error, never an empty list', async () 
     await expect(server(() => response).answers.answer(NEWEST)).rejects.toThrow(
       'public answer'
     );
+});
+
+test('the server knows an address only by the question it was made from', () => {
+  const known = publicQuestions([NEWEST]);
+  const asked = (path: string) =>
+    askedPublicQuestion(known, `https://api.test${path}`);
+  expect(asked(publicAnswerPath(NEWEST))).toEqual(NEWEST);
+  expect(asked(publicAnswerPath(OLDER))).toBeUndefined();
+  expect(asked('/api/answers')).toBeUndefined();
 });

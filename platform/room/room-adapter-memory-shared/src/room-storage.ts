@@ -205,13 +205,18 @@ export class InMemoryRoomStorage implements RoomStorage {
     topic: string,
     commits: readonly CommandCommit[]
   ): Promise<void> {
-    const before = this.exportTopic(topic);
+    const before = this.topics.get(topic);
+    const kept = before && {
+      ...before,
+      entries: [...before.entries],
+      dedup: new Map(before.dedup),
+    };
     try {
       for (const { commandId, entries } of commits)
         await this.commitCommand(topic, commandId, entries);
     } catch (error) {
-      if (before === null) this.clearTopic(topic);
-      else this.replaceTopic(topic, { ...before, dedup: before.dedup ?? {} });
+      this.clearTopic(topic);
+      if (kept !== undefined) this.topics.set(topic, kept);
       throw error;
     }
   }

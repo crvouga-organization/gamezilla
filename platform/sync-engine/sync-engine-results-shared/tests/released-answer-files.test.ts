@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { createReleasedAnswerFiles } from '@platform/sync-engine-results-shared/read-released-answers';
 import {
   encodeReleasedAnswersIndex,
+  encodeReleasedTables,
   RELEASED_ANSWERS_INDEX,
   releasedAnswerFile,
 } from '@platform/sync-engine-results-shared/released-answer-files';
@@ -187,4 +188,33 @@ test('answers are loaded by the first question they cover, and again after a fai
   expect(await answers.has(HARD)).toBe(false);
   expect(await answers.answer(EASY)).toMatchObject({ status: 'ok' });
   expect(loads).toEqual(['failed', 'loaded']);
+});
+
+test('a release that is broken fails instead of answering with nothing', async () => {
+  const hash = hashQueryTables(puzzle('easy'));
+  const index = JSON.stringify({ [releasedQuestionKey(EASY)]: hash });
+  const broken = (list: string, file: () => Response) =>
+    createReleasedAnswerFiles({
+      url: 'https://site.test/answers',
+      queryNames: new Set(['pool']),
+      fetch: async (url) =>
+        url.endsWith(RELEASED_ANSWERS_INDEX) ? new Response(list) : file(),
+    });
+  const missing = () => new Response(null, { status: 404 });
+
+  expect(broken('{}', missing).covers('pool')).toBe(true);
+  expect(broken('{}', missing).covers('mine')).toBe(false);
+  await expect(broken(index, missing).answer(EASY)).rejects.toThrow(
+    'status 404'
+  );
+  await expect(broken('[]', missing).has(EASY)).rejects.toThrow('not a list');
+  await expect(broken('{"asked":"page"}', missing).has(EASY)).rejects.toThrow(
+    'names no file'
+  );
+  const files = [encodeReleasedTables({ pool: [] }), '{"pool":[1]}'];
+  const [whole, torn] = files.map((text) =>
+    broken(index, () => new Response(text))
+  );
+  expect(await whole?.answer(EASY)).toMatchObject({ tables: { pool: [] } });
+  await expect(torn?.answer(EASY)).rejects.toThrow('holds no tables');
 });
