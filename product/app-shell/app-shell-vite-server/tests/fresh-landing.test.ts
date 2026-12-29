@@ -51,12 +51,12 @@ test('transformFreshLandingDocument takes opening CSS out of the way of the firs
     },
     ['/assets/nunito-sans-latin-wght-normal-2.woff2']
   );
-  expect(out.html).not.toContain('/assets/opening-pkgs-123.css');
-  expect(out.html).not.toContain('rel="modulepreload"');
+  expect(out.html).not.toContain('<link rel="preload" as="style"');
+  expect(out.html).not.toContain('<link rel="modulepreload"');
   expect(out.html).toContain('data-startup-shell');
   expect(out.html).not.toContain('charset=');
   const early = out.tags.filter((tag) => tag.injectTo === 'head-prepend');
-  expect(early.map((tag) => tag.tag)).toEqual(['meta', 'script']);
+  expect(early.map((tag) => tag.tag)).toEqual(['meta']);
   expect(early[0]?.attrs?.['charset']).toBe('UTF-8');
   const styleTag = out.tags.find(
     (tag) => tag.tag === 'style' && tag.injectTo === 'head'
@@ -419,12 +419,16 @@ const BUILT_HTML = SAMPLE_HTML.replace(
 );
 
 function appPreloadScript(): string {
-  const tag = transformFreshLandingDocument(BUILT_HTML, {
+  const { html } = transformFreshLandingDocument(BUILT_HTML, {
     compact: '',
     wide: '',
-  }).tags.findLast((candidate) => candidate.tag === 'script');
-  expect(tag?.injectTo).toBe('head-prepend');
-  return String(tag?.children);
+  });
+  const [, script] =
+    /<script type="module"[^>]*><\/script>\s*<script>([^<]*)<\/script>/.exec(
+      html
+    ) ?? [];
+  if (script === undefined) throw new Error('No script asks for the app files');
+  return script;
 }
 
 function preloadsOnVisit(args: {
@@ -458,6 +462,15 @@ test('a returning device asks for every app file at once', () => {
   expect(preloadsOnVisit({ path: '/', account: 'account-1' })).toEqual(
     APP_FILES
   );
+});
+
+test('a page that never starts the app cannot ask for its files', () => {
+  expect(() =>
+    transformFreshLandingDocument(
+      BUILT_HTML.replace(/<script type="module"[^>]*><\/script>/, ''),
+      { compact: '', wide: '' }
+    )
+  ).toThrow('Missing the script that starts the app');
 });
 
 test('a first visit to a screen without a landing asks for the app files too', () => {
