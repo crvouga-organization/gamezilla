@@ -1,0 +1,4 @@
+{
+  "summary": "When the browser put a tab to sleep while the app was still starting, the start failed with 'SQLite page released', the app showed its failure screen for a moment and reported a crash, although the page starts over by itself when it wakes.",
+  "regressionTest": "product/app-shell/app-root-client/tests/local-database-boot.test.tsx"
+}

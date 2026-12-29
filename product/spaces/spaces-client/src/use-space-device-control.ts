@@ -117,8 +117,7 @@ export function useSpaceDeviceControl() {
       online() && following() && !devices().has(control()?.clientId ?? ''),
     takeControl: () => {
       const id = clientId();
-      if (id === null || !online() || !following() || !devices().has(id))
-        return;
+      if (id === null || !online() || !following()) return;
       takeover.take(
         UseSpaceDevice({
           clientId: id,
