@@ -661,11 +661,17 @@
     }
   ],
   "regressions": {
-    "answered-upload-leaves-app-offline": {
+    "accept-request-on-a-slow-phone-after-stopping-a-space": {
       "target": "journeys/app",
       "invariant": "app.offered-actions-finish",
-      "replays": "31fa05192411b99e",
-      "minimumSteps": 46
+      "replays": "6d79cb4cca4d5bf4",
+      "minimumSteps": 6
+    },
+    "ask-a-friend-to-play-on-a-slow-phone": {
+      "target": "journeys/app",
+      "invariant": "app.offered-actions-finish",
+      "replays": "f062469dc7ea6be4",
+      "minimumSteps": 2
     },
     "back-to-spaces-leads-to-the-page-before": {
       "target": "journeys/spaces",
@@ -690,6 +696,12 @@
       "invariant": "accounts.device-shows-its-account",
       "replays": "d911a0ba8d2dfb13",
       "minimumSteps": 3
+    },
+    "decline-request-on-a-slow-phone-after-leaving-a-space": {
+      "target": "journeys/app",
+      "invariant": "app.offered-actions-finish",
+      "replays": "f490bbd19c53005b",
+      "minimumSteps": 8
     },
     "decline-request-waits-for-modal-close": {
       "target": "journeys/people",
