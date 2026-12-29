@@ -3,8 +3,8 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
-import { zodWithoutJsonSchemas } from '@product/app-shell-vite-server/zod-without-json-schemas';
 import { build, type Plugin } from 'vite';
+import { zodWithoutJsonSchemas } from './zod-without-json-schemas.ts';
 
 const ENTRY = `import { z } from 'zod';
 export const player = z.object({

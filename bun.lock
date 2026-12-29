@@ -4994,7 +4994,6 @@
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
-        "zod": "catalog:",
       },
     },
     "product/app-shell/browser-device-scenarios-harness": {

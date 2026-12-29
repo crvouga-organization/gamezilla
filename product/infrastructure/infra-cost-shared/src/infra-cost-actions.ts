@@ -67,12 +67,12 @@ export const MEASURED_ACTIONS = {
   openAfterFriend: {
     name: 'Opening the app after a game with a friend',
     before: [10, 70, 0, 315_614, 2, 3, 5, 0, 0, 237, 0, 253, 0],
-    now: [1, 11, 12, 6645, 2, 2, 5, 0, 4, 0, 0, 0, 0],
+    now: [1, 11, 12, 7960, 2, 2, 5, 0, 4, 0, 0, 0, 0],
   },
   openAgain: {
     name: 'Opening the app again',
     before: [10, 70, 0, 315_614, 2, 3, 5, 0, 0, 237, 0, 253, 0],
-    now: [0, 9, 10, 5933, 2, 2, 6, 0, 5, 0, 0, 0, 0],
+    now: [1, 12, 10, 7500, 2, 2, 6, 0, 5, 0, 0, 0, 0],
   },
   openUnchanged: {
     name: 'Opening the app when nothing changed',
@@ -116,8 +116,8 @@ export const MEASURED_ACTIONS = {
   },
   friendGame: {
     name: 'A game with a friend, per person',
-    before: [22.5, 103, 0, 362_890.5, 2, 5, 15.5, 6.5, 0, 1198, 0, 759, 0],
-    now: [4, 21.5, 12, 11_644, 2, 2.5, 14, 2, 10, 409, 298.5, 322.5, 0],
+    before: [22.5, 103, 0, 362_890.5, 2, 5, 15.5, 6.5, 0, 2849, 0, 759, 0],
+    now: [7.5, 26, 12, 14_434, 2, 2.5, 14, 2, 10, 2060, 298.5, 322.5, 0],
   },
 } as const satisfies Readonly<Record<string, MeasuredAction>>;
 

@@ -44,6 +44,7 @@ type SeatsScene = {
   readonly me: string;
   readonly told: SeatsTold | null;
   readonly watched: string | null;
+  readonly now: number;
 };
 
 function activeGameSession({ current }: GameSessions): GameSession | null {
@@ -93,6 +94,12 @@ function dueOnceOver(
   };
 }
 
+function toldBeforeGamesWereKept(told: SeatsTold, now: number): boolean {
+  return (
+    now >= FINISHED_GAMES_KEPT_SINCE && told.toldAt < FINISHED_GAMES_KEPT_SINCE
+  );
+}
+
 function finishedTogether(game: GameSession, me: string): boolean {
   if (game.status !== 'completed') return false;
   const people = gameSessionSeatedPeople(game);
@@ -103,12 +110,13 @@ function unkeptGameSession({
   games: { current, history },
   me,
   told,
+  now,
 }: SeatsScene): string | null {
   const sessions = current === null ? history : [...history, current];
   const last = sessions.findLastIndex((game) => finishedTogether(game, me));
   const id = sessions[last]?.id;
   if (id === undefined) return null;
-  if (told === null || told.toldAt < FINISHED_GAMES_KEPT_SINCE) return id;
+  if (told === null || toldBeforeGamesWereKept(told, now)) return id;
   if (told.gameSessionId === id) return told.underWay ? id : null;
   const toldOf = sessions.findLastIndex(
     (game) => game.id === told.gameSessionId

@@ -171,6 +171,7 @@ async function openSpace(first: GameSessions) {
         me,
         told: await seatOf(me),
         watched: null,
+        now: nowMs,
       });
       return due === null ? null : due.note;
     },

@@ -1,4 +1,5 @@
 import {
+  useClock,
   useOptionalTimers,
   useOptionalVisibilityPort,
 } from '@platform/clock-client/solid';
@@ -78,6 +79,7 @@ function useDueNote(): Accessor<DueSeatsNote | null> {
   const spaceId = useSpaceRoomSessionId();
   const synced = useSpaceRoomStatusField('isSynced');
   const sync = useSyncEngine();
+  const clock = useClock();
   const myId = useMyId();
   const told = useSeatsTold(spaceId, myId);
   const watched = useWatchedGame(games, myId);
@@ -93,6 +95,7 @@ function useDueNote(): Accessor<DueSeatsNote | null> {
         me: myId(),
         told: known,
         watched: watched(),
+        now: clock.now(),
       });
     },
     { equals: (before, after) => keyOf(before) === keyOf(after) }

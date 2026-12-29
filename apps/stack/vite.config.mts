@@ -14,6 +14,7 @@ import {
   sqliteTransactionProgram,
   sqliteWebAssets,
 } from '@platform/sql-client-sqlite-web-server/sqlite-web-assets';
+import { steadyChunkNames } from '@platform/vite-exports-server/steady-chunk-names';
 import { workspaceExportsResolver } from '@platform/vite-exports-server/workspace';
 import {
   CLIENT_BOOT_ENTRIES,
@@ -39,14 +40,13 @@ import { runFilesInTurns } from '@product/app-shell-vite-server/run-files-in-tur
 import { skipLoadedPreloads } from '@product/app-shell-vite-server/skip-loaded-preloads';
 import { splitIllustrations } from '@product/app-shell-vite-server/split-illustrations';
 import { stageDynamicEntry } from '@product/app-shell-vite-server/stage-dynamic-entry';
-import { steadyChunkNames } from '@product/app-shell-vite-server/steady-chunk-names';
 import { workspaceWatchOptions } from '@product/app-shell-vite-server/workspace-watch';
-import { zodWithoutJsonSchemas } from '@product/app-shell-vite-server/zod-without-json-schemas';
 import { feedbackDevPlugin } from '@product/feedback-server/vite';
 import { brandHtmlPlugin } from '@product/product-brand-shared/brand-html';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig, type Plugin, type PluginOption } from 'vite';
 import { cachedLinguiMacro } from './scripts/cached-lingui-macro.ts';
+import { zodWithoutJsonSchemas } from './scripts/zod-without-json-schemas.ts';
 
 const consoleDir = import.meta.dirname;
 const repoRoot = findWorkspaceRoot(consoleDir);

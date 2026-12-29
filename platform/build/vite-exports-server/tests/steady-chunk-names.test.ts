@@ -9,7 +9,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
-import { steadyChunkNames } from '@product/app-shell-vite-server/steady-chunk-names';
+import { steadyChunkNames } from '@platform/vite-exports-server/steady-chunk-names';
 import { build, type Plugin } from 'vite';
 
 const SOURCES: Readonly<Record<string, string>> = {
