@@ -1,3 +1,4 @@
+import type { PushPort } from '@platform/device-shared/push';
 import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 import type { SubscriptionProviders } from '@platform/payments-shared/providers';
 import type {
@@ -100,6 +101,7 @@ export type HarnessComposition = {
     env: EnvTime,
     gateway: HarnessRoomGateway
   ) => HarnessRoomNode;
+  readonly pushOn?: (clientId: string) => PushPort;
   readonly seedServer?: (sqlClient: SqlClient) => Promise<void>;
   readonly beforeScenario?: (s: ProductHarness) => Promise<void>;
   readonly billingOffer?: SubscriptionOffer;

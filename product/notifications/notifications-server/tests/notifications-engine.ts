@@ -16,7 +16,7 @@ import { runQuery } from '@platform/sync-engine-server/run-query';
 import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
 import type { ServerMutation } from '@platform/sync-engine-shared/mutations-types';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
-import { NOTIFICATIONS_SERVER } from '@product/notifications-server/sub-server';
+import { createNotificationsServer } from '@product/notifications-server/sub-server';
 import { NOTIFICATIONS_SUB } from '@product/notifications-shared/sub';
 import { openNotificationsDb } from './notifications-db';
 
@@ -67,7 +67,7 @@ type Time = ReturnType<typeof createHarnessClock>;
 async function engineWorld(db: SqlClient, time: Time) {
   const ports = createHarnessAdapters({ seed: 7 });
   const executors = mutationExecutorRegistry(
-    NOTIFICATIONS_SERVER.mutationExecutors ?? []
+    createNotificationsServer(null).mutationExecutors ?? []
   );
   const mutations = mutationRegistry(await NOTIFICATIONS_SUB.mutations());
   const worker = createOperationWorker({
