@@ -19,6 +19,7 @@ import {
   coldSpacesTab,
   deferredModule,
   prepareColdAction,
+  setDeferredRetryPause,
 } from '@product/app-root-client/cold-spaces-shell';
 import { hasAnyPriorLocalDatabase } from '@product/app-root-client/local-db-boot-marker';
 import { createServerContact } from '@product/app-root-client/server-contact';
@@ -53,6 +54,10 @@ const http: BrowserHttpTransport = {
   fetch: (input: RequestInfo | URL, init?: RequestInit) =>
     globalThis.fetch(input, init),
 };
+
+setDeferredRetryPause(
+  (ms) => new Promise((resolve) => void wallTimers.setTimeout(resolve, ms))
+);
 
 const fullRuntime = deferredModule(() => import('./full-browser-runtime'));
 

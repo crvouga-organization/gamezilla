@@ -476,7 +476,7 @@ function nameRowOf(username: string | null): string {
   const name = container.querySelector(
     `[data-testid="${Handles.profileDisplayUsername}"]`
   );
-  const row = name?.closest('.min-h-ui-control-md')?.className ?? '';
+  const row = name?.closest('.min-h-ui-control-lg')?.className ?? '';
   cleanup();
   return row;
 }
@@ -484,7 +484,7 @@ function nameRowOf(username: string | null): string {
 test('the name row is one height before and after a long name arrives', () => {
   // regression: profile-long-username-shifts-layout
   const unread = nameRowOf(null);
-  expect(unread).toContain('min-h-ui-control-md');
+  expect(unread).toContain('min-h-ui-control-lg');
   expect(nameRowOf('DeterminedSparrow2026')).toBe(unread);
   expect(nameRowOf('Sparrow')).toBe(unread);
 });

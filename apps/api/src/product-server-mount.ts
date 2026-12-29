@@ -1,6 +1,9 @@
+import { createPushSender } from '@platform/web-push-server/push-sender';
+import { isFeatureFlagEnabled } from '@product/app-config-shared/feature-flags';
 import { composeSubServers } from '@product/app-module-shared/compose-server';
 import { setOutboxDrainPreparation } from '@product/app-root-server/outbox-drain';
 import { registerTelemetryConsumers } from '@product/app-root-server/telemetry-consumers';
+import { ApiSecretName } from '@product/app-root-shared/secret-names';
 import type { ServerEnv } from '@product/app-root-shared/server-env';
 import {
   type AppSubServerDeps,
@@ -9,11 +12,31 @@ import {
 } from '@product/app-shell-server/app-sub-servers-core';
 import { createDeferredGameServers } from '@product/app-shell-server/deferred-game-servers';
 import { APP as BOOT_APP } from '@product/app-shell-shared/app-subs-boot';
+import { webOrigin } from '@product/product-identity-shared/brand-hosts';
+
+function pushDelivery(env: ServerEnv): AppSubServerDeps['push'] {
+  const overrides = env.featureFlags ?? {};
+  if (!isFeatureFlagEnabled('push_notifications', { overrides })) return null;
+  return {
+    moderation: env.moderation.current,
+    sender: createPushSender({
+      ...env,
+      contact: webOrigin(),
+      secret: async () =>
+        (
+          await env.secrets.getRequired(ApiSecretName.authSecret)
+        ).readSecretValue(),
+    }),
+  };
+}
 
 export function mountProductApp(
-  deps: AppSubServerDeps & { readonly serverEnv: ServerEnv }
+  deps: Omit<AppSubServerDeps, 'push'> & { readonly serverEnv: ServerEnv }
 ) {
-  const core = appSubServerCore(deps);
+  const core = appSubServerCore({
+    ...deps,
+    push: pushDelivery(deps.serverEnv),
+  });
   const deferred = createDeferredGameServers(deps);
   const composed = composeSubServers([
     ...core.beforeGames,

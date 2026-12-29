@@ -45,6 +45,40 @@ export const CLOSED_GAME_SESSION_SIDE: GameSessionParticipant = {
   person: '',
 };
 
+const MOVE_CODE_LIMIT = 256;
+type RecordedMove = { uci: string; san: string };
+function isRecordedMove(value: unknown): value is RecordedMove {
+  if (typeof value !== 'object' || value === null) return false;
+  if (!('uci' in value && 'san' in value)) return false;
+  const { uci, san } = value;
+  return (
+    typeof uci === 'string' &&
+    uci.length > 0 &&
+    uci.length <= MOVE_CODE_LIMIT &&
+    typeof san === 'string' &&
+    san.length > 0 &&
+    Object.keys(value).length === 2
+  );
+}
+export const gameSessionMoveSchema = z.custom<RecordedMove>(isRecordedMove);
+
+function checkedOnce<T extends object>(schema: z.ZodType<T>) {
+  const checked = new WeakSet<object>();
+  function isChecked(value: unknown): value is T {
+    return typeof value === 'object' && value !== null && checked.has(value);
+  }
+  return z.unknown().transform((value, context): T => {
+    if (isChecked(value)) return value;
+    const result = schema.safeParse(value);
+    if (!result.success) {
+      for (const issue of result.error.issues) context.addIssue({ ...issue });
+      return z.NEVER;
+    }
+    checked.add(result.data);
+    return result.data;
+  });
+}
+
 export const PLAY_MODES = ['vs-human', 'vs-bot'] as const;
 export type PlayMode = (typeof PLAY_MODES)[number];
 
@@ -102,11 +136,7 @@ export const gameSessionSchema = z
       .strict(),
     turn: gameSessionSideSchema,
     fen: z.string().min(1),
-    moves: z.array(
-      z
-        .object({ uci: z.string().min(1).max(256), san: z.string().min(1) })
-        .strict()
-    ),
+    moves: z.array(gameSessionMoveSchema),
     outcome: z.string(),
     outcomeReason: z.string().default(''),
     undoApprovals: z.array(z.string().min(1)).max(4).optional(),
@@ -151,10 +181,11 @@ export const gameSessionSchema = z
         : 'vs-human'),
   }));
 export type GameSession = z.infer<typeof gameSessionSchema>;
+const keptGameSessionSchema = checkedOnce(gameSessionSchema);
 export const gameSessionsSchema = z
   .object({
-    current: gameSessionSchema.nullable(),
-    history: z.array(gameSessionSchema),
+    current: keptGameSessionSchema.nullable(),
+    history: z.array(keptGameSessionSchema),
   })
   .strict();
 export type GameSessions = z.infer<typeof gameSessionsSchema>;

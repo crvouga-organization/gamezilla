@@ -1,0 +1,4 @@
+{
+  "summary": "When the owner of the shared database closed, a tab that was starting disconnected and connected again. Often it had just been handed the database itself and so gave it away at once, which made every other starting tab lose its owner in turn. Four tabs opened together could all end on the crash screen. A starting tab now keeps its connection and asks again after a short pause.",
+  "regressionTest": "product/app-shell/app-root-client/tests/local-database-failure.test.ts"
+}

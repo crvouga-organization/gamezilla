@@ -1,5 +1,6 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import { isServerMutation } from '@platform/sync-engine-shared/mutations-types';
 import type { EngineBlobRuntime } from '@platform/sync-engine-snapshots-client/engine-blobs';
 import {
   createEngineBlobs,
@@ -126,9 +127,11 @@ export async function tablesAtRisk(
   mutationIds: readonly string[]
 ): Promise<ReadonlySet<string> | null> {
   const registry = await resolveMutationRegistry(options.mutationRegistry);
-  return readTablesAtRisk(options.db, mutationIds, (name) =>
-    Boolean(registry[name]?.startedByApp)
-  );
+  return readTablesAtRisk(options.db, mutationIds, (name) => {
+    const mutation = registry[name];
+    if (mutation === undefined) return false;
+    return mutation.startedByApp === true || isServerMutation(mutation);
+  });
 }
 
 type PushArgs = Parameters<typeof attachPushIfConfigured>;

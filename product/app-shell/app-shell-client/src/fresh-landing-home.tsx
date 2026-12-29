@@ -23,7 +23,6 @@ export function FreshLandingHome(props: {
           spaces={[]}
           filter="active"
           showDiscover
-          showStopped
           onStartSpace={NOOP_START}
           onOpenSpace={NOOP_OPEN}
         />

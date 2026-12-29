@@ -25,8 +25,16 @@ export async function withOpenTimeout<T>(
   }
 }
 
+const HANDOVER_DELAYS_MS = [50, 50, 150] as const;
+
 export const WEB_OPEN_RETRY_DELAYS_MS = [
-  250, 500, 1000, 2000, 4000, 4000, 3250,
+  ...HANDOVER_DELAYS_MS,
+  500,
+  1000,
+  2000,
+  4000,
+  4000,
+  3250,
 ] as const;
 
 export function isLikelyOpfsLockError(error: unknown): boolean {
@@ -63,10 +71,9 @@ export async function openWithWaitRetry<T>(args: {
   readonly timers: Timers;
   readonly logger: Logger;
   readonly openOnce: () => Promise<T>;
-  readonly delaysMs?: readonly number[];
   readonly signal?: AbortSignal;
 }): Promise<T> {
-  const delays = args.delaysMs ?? WEB_OPEN_RETRY_DELAYS_MS;
+  const delays = WEB_OPEN_RETRY_DELAYS_MS;
   let lastError: unknown;
   for (let attempt = 0; attempt <= delays.length; attempt++) {
     args.signal?.throwIfAborted();
@@ -83,7 +90,8 @@ export async function openWithWaitRetry<T>(args: {
         throw error;
       }
       const delay = delays[attempt] ?? 4000;
-      args.logger.warn('open locked; retrying', {
+      const level = attempt < HANDOVER_DELAYS_MS.length ? 'info' : 'warn';
+      args.logger[level]('open locked; retrying', {
         databaseName: args.databaseName,
         delayMs: delay,
         attempt: attempt + 1,

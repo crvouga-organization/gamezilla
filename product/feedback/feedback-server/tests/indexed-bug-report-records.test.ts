@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { Clock } from '@platform/clock-shared/types';
 import type { HttpClient } from '@platform/http-client-shared/types';
@@ -56,6 +56,7 @@ function createApp(args: {
   readonly clock: Clock;
   readonly indexed?: boolean;
   readonly dailyLimit?: number | null;
+  readonly createId?: () => string;
   readonly onIndexError?: (error: unknown) => void;
 }) {
   const github = new GitHubBugReportRecords({
@@ -73,6 +74,7 @@ function createApp(args: {
           inner: github,
           store: args.store,
           clock: args.clock,
+          createId: args.createId ?? (() => 'only-server'),
           ...(args.onIndexError ? { onIndexError: args.onIndexError } : {}),
         });
   return createBugReportHttpApp({
@@ -244,4 +246,68 @@ test('post-record index write failure does not fail a created issue and retries 
 
   failReceiptWrite = false;
   expect((await sendReport(app, clock, 1)).status).toBe(200);
+});
+
+describe('one report that reaches two servers at once', () => {
+  async function twoServers() {
+    const { clock, http } = await createGitHubRepo('2026-03-02T10:00:00.000Z');
+    const store = new ObjectStoreImplInMemory();
+    const filed: string[] = [];
+    const countingHttp: HttpClient = {
+      fetch(input, init) {
+        if (init?.method === 'POST') filed.push(String(input));
+        return http.fetch(input, init);
+      },
+    };
+    const server = (name: string) =>
+      createApp({
+        http: countingHttp,
+        store,
+        clock,
+        dailyLimit: null,
+        createId: () => name,
+      });
+    return { clock, store, filed, first: server('one'), second: server('two') };
+  }
+
+  // regression: one-report-filed-by-two-servers
+  test('is filed once, and a later try learns that it was received', async () => {
+    const { clock, filed, first, second } = await twoServers();
+    const answers = await Promise.all([
+      sendReport(first, clock, 1),
+      sendReport(second, clock, 1),
+    ]);
+    expect(filed.length).toBeLessThanOrEqual(1);
+    for (const { status } of answers) expect([201, 503]).toContain(status);
+    const later = await sendReport(second, clock, 1);
+    expect([200, 201]).toContain(later.status);
+    expect((await sendReport(first, clock, 1)).status).toBe(200);
+    expect(filed).toHaveLength(1);
+  });
+
+  test('is filed by the other server once the first one gave up on it', async () => {
+    const { clock, store, filed, second } = await twoServers();
+    const reservation = `reports/${reportId(1)}/reservations/${clock.now() + 60_000}-gone`;
+    await store.put(reservation, new Uint8Array(), 'text/plain');
+    expect((await sendReport(second, clock, 1)).status).toBe(503);
+    expect(filed).toEqual([]);
+    clock.advance(60_000);
+    expect((await sendReport(second, clock, 1)).status).toBe(201);
+    expect(filed).toHaveLength(1);
+  });
+
+  test('is taken again when the shared store could not be read', async () => {
+    const { clock, store, filed, second } = await twoServers();
+    const list = spyOn(store, 'listKeys').mockRejectedValueOnce(
+      new Error('store unavailable')
+    );
+    try {
+      expect((await sendReport(second, clock, 1)).status).toBe(503);
+      expect(filed).toEqual([]);
+      expect((await sendReport(second, clock, 1)).status).toBe(201);
+      expect(filed).toHaveLength(1);
+    } finally {
+      list.mockRestore();
+    }
+  });
 });

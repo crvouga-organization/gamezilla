@@ -13,6 +13,7 @@
         "@platform/uuid-shared#src",
         "@product/app-module-shared#src",
         "@product/app-root-server#src",
+        "@product/notifications-push-server#src",
         "@product/notifications-shared#src"
       ]
     }
