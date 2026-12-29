@@ -42,6 +42,11 @@ const SHORT_PHONES = [
   { width: 360, height: 640, rows: 4 },
   { width: 320, height: 568, rows: 3 },
 ];
+const SHORTER_PHONES = [
+  { width: 375, height: 553, rows: 3 },
+  { width: 390, height: 480, rows: 3 },
+  { width: 320, height: 454, rows: 3 },
+];
 
 // regression: word-tiles-against-a-bot-without-a-board
 test('storybook integration: word-tiles against a bot shows the board, the letters and Play word on a short phone', async ({
@@ -72,7 +77,7 @@ test('storybook integration: word-tiles against a bot shows the board, the lette
 test('storybook integration: word-tiles keeps Play again on the screen after a game against a bot', async ({
   page,
 }) => {
-  for (const { width, height, rows } of SHORT_PHONES.slice(0, 4)) {
+  for (const { width, height, rows } of [...SHORT_PHONES, ...SHORTER_PHONES]) {
     const phone = `${width}x${height}`;
     await page.setViewportSize({ width, height });
     await openStory(page, 'lost-to-a-bot');
