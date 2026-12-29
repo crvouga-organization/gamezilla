@@ -1,3 +1,4 @@
+import { profileFrames, SCREEN_LOG } from './frame-profile';
 import {
   describeLongFrame,
   FROZEN_FRAME_MS,
@@ -121,9 +122,19 @@ export async function watchChromeFrames(
   report: (message: string) => void = () => undefined
 ): Promise<FrameWatch> {
   const tally = createFrameTally(appOrigin);
+  let profiler: Awaited<ReturnType<typeof profileFrames>> | undefined;
+  const screens: string[] = [];
   view.addEventListener('Runtime.bindingCalled', (event) => {
     const payload = bindingPayload(event);
-    if (payload !== undefined) tally.seen(payload);
+    if (payload === undefined) return;
+    const frame = parsedJson(payload);
+    if (isRecord(frame) && typeof frame['screen'] === 'string') {
+      screens.push(frame['screen']);
+      return;
+    }
+    tally.seen(payload);
+    if (isLongFrame(frame) && originOf(frame.url) === appOrigin)
+      profiler?.seen(frame);
   });
   await view.cdp('Page.enable');
   await view.cdp('Runtime.enable');
@@ -131,6 +142,8 @@ export async function watchChromeFrames(
   await view.cdp('Page.addScriptToEvaluateOnNewDocument', {
     source: frameMonitorScript(),
   });
+  await view.cdp('Page.addScriptToEvaluateOnNewDocument', { source: SCREEN_LOG });
+  profiler = await profileFrames(view);
   let settled = false;
   return {
     problems: tally.problems,
@@ -149,6 +162,8 @@ export async function watchChromeFrames(
             `${view.url} reports neither long animation frames nor long tasks`
           );
       }
+      if (screens.length > 0) report(screens.map((line) => `[screen] ${line}`).join(String.fromCharCode(10)));
+      await profiler?.finish(report).catch((error: unknown) => report(`[frame] no profile: ${String(error)}`));
       report(describeFrameSummary(tally.summary()));
     },
   };
