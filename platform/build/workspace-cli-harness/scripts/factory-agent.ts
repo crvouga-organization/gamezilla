@@ -9,6 +9,8 @@ import type { Inference, Message } from './factory-inference';
 
 const TURNS = 35;
 const CHECKS = 4;
+const REPAIR = 3;
+const EXTRA = 15;
 const WINDOW = 16_000;
 
 export type Desk = {
@@ -267,16 +269,16 @@ Reply only with one JSON object per turn:
 {"edits":[{"path":"path","before":"exact text that occurs once","after":"replacement"}]} saves edits, at most 12 per turn, then runs lint, types and tests for the packages you changed. Passing checks finish the work. Failing checks come back to you: send more edits that fix them. Include a regression test. Use empty before only for new files.
 {"run":"bun agent check --tests --path path/to/a.test.ts"} runs one shell command in the repository with your saved edits, without network. Use it to see your test fail before the fix and pass after it.
 {"skip":"reason"} gives up when the fix needs files you may not edit or facts you cannot find.
-You may read source and configuration under apps, product, platform and docs. You may edit only ts, tsx, css and md there, and nothing in infrastructure, developer-tools, platform/build or secrets. You have ${TURNS} turns. Make the smallest correct change.
+You may read source and configuration under apps, product, platform and docs. You may edit only ts, tsx, css and md there, and nothing in infrastructure, developer-tools, platform/build or secrets. You have ${TURNS} turns to send edits, and each try at edits adds ${REPAIR} more to fix them. Make the smallest correct change.
 Lint rejects type assertions (as, !, any), code comments, functions over 60 lines and test files over 500 lines. In tests, build values that satisfy the real type or narrow the parameter type with Pick.`;
 
-export async function propose(
-  issue: Task,
-  desk: Desk,
-  ask: Inference,
-  allow = allowed
-): Promise<Change[]> {
-  const messages: Message[] = [
+function reply(left: number, feedback: string): Message {
+  const hurry = left <= 8 ? ' Send your edits and their test now.' : '';
+  return { role: 'user', content: `${left} turns left.${hurry}\n${feedback}` };
+}
+
+async function opening(issue: Task, desk: Desk): Promise<Message[]> {
+  return [
     { role: 'system', content: RULES },
     {
       role: 'user',
@@ -287,13 +289,26 @@ export async function propose(
       }),
     },
   ];
+}
+
+export async function propose(
+  issue: Task,
+  desk: Desk,
+  ask: Inference,
+  allow = allowed
+): Promise<Change[]> {
+  const messages = await opening(issue, desk);
   const draft: Draft = { seen: new Map(), original: new Map(), failures: 0 };
-  for (let turn = 1; turn <= TURNS; turn++) {
+  let limit = TURNS;
+  for (let turn = 1; turn <= TURNS + EXTRA; turn++) {
+    if (turn > limit) break;
     const answer = await ask(recent(messages));
     messages.push({ role: 'assistant', content: answer || '(empty)' });
     let feedback: string;
+    let editing = false;
     try {
       const action = parseAnswer(answer);
+      editing = Array.isArray(action['edits']);
       desk.note(`Turn ${turn}: ${step(action)}`);
       if (typeof action['skip'] === 'string')
         throw new InvalidProposal(`Skipped: ${plain(action['skip'])}`);
@@ -307,12 +322,8 @@ export async function propose(
       desk.note(`Turn ${turn}: ${plain(error.message)}`);
       feedback = error.message;
     }
-    const left = TURNS - turn;
-    const hurry = left <= 8 ? ' Send your edits and their test now.' : '';
-    messages.push({
-      role: 'user',
-      content: `${left} turns left.${hurry}\n${feedback}`,
-    });
+    if (editing) limit = Math.min(limit + REPAIR, TURNS + EXTRA);
+    messages.push(reply(limit - turn, feedback));
   }
-  throw new InvalidProposal(`No valid proposal in ${TURNS} turns`);
+  throw new InvalidProposal(`No valid proposal in ${limit} turns`);
 }

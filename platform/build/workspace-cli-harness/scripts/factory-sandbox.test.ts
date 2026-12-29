@@ -89,6 +89,23 @@ test('checks that keep failing send the issue to a person instead of opening a p
   await expect(result).rejects.toThrow('Checks failed 4 times');
 });
 
+test('edits sent on the last turn still get turns to pass the checks', async () => {
+  const looks = Array.from({ length: 34 }, () =>
+    JSON.stringify({ read: path })
+  );
+  const late = talk(
+    [...looks, edit('hello', 'a'), edit('a', 'b'), edit('b', 'c')],
+    ['bad', 'bad', undefined]
+  );
+  expect(await late.result).toEqual([{ path, content: 'c!' }]);
+  expect(late.heard[35]).toStartWith('3 turns left.');
+  const idle = talk(
+    Array.from({ length: 60 }, () => '{"find":"x"}'),
+    []
+  );
+  await expect(idle.result).rejects.toThrow('No valid proposal in 35 turns');
+});
+
 function factory(work: Factory['work'], calls: string[]): Factory {
   const forbidden = (name: string) => () => {
     calls.push(name);
