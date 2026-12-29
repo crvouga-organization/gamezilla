@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import { assert } from '@platform/assert-shared/singleton';
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
@@ -38,6 +38,7 @@ import {
 import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
 import type { JSX } from '@solidjs/web';
 import { createMemo, merge } from 'solid-js';
+import { winsText } from './light-cycles-course-label';
 import { decodeLightCycles, sameArena } from './light-cycles-decode';
 import { roundStatus, steeringLine } from './light-cycles-view';
 
@@ -396,7 +397,7 @@ export function lightCyclesFrame(
     target: (position) => {
       const state = readPosition(position);
       return state?.overtime
-        ? t`${state.targetScore} wins · lead by two`
+        ? t`${winsText(state.targetScore)} · lead by two`
         : t`First to ${state?.targetScore ?? LIGHT_CYCLES_CONFIG.targetScore}`;
     },
     createBoard: (props) => lightCyclesBoard(props, readPosition),
@@ -428,7 +429,9 @@ function roundFacts(state: LightCyclesState | null, side: GameSide) {
   const mark = String(index);
   let cells = 0;
   for (const cell of state.trails) if (cell === mark) cells++;
-  const stats = [t`${cells} trail cells`];
+  const stats = [
+    plural(cells, { one: '# trail cell', other: '# trail cells' }),
+  ];
   const drive = rider.drive;
   if (drive) {
     assert.positive(
@@ -438,8 +441,8 @@ function roundFacts(state: LightCyclesState | null, side: GameSide) {
     const seconds = (drive.ticks / LIGHT_CYCLES_CONFIG.tickRate).toFixed(1);
     stats.push(
       t`${seconds} s survived`,
-      t`${drive.cutoffs} cutoffs`,
-      t`${drive.used} pickups`
+      plural(drive.cutoffs, { one: '# cutoff', other: '# cutoffs' }),
+      plural(drive.used, { one: '# pickup', other: '# pickups' })
     );
   }
   return stats;
