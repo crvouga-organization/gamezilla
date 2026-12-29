@@ -13,7 +13,6 @@ import {
   createMutationClient,
   prefetchMutationCapture,
 } from '@platform/sync-engine-client/create-mutation-client';
-import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import {
   applyFullMerge,
   applyResultSnapshot,
@@ -22,9 +21,10 @@ import {
 import { bindTxToDb } from '@platform/sync-engine-client/merge-upsert';
 import { MutationUploadQueue } from '@platform/sync-engine-client/mutation-upload-queue';
 import { isOptimisticPeerCacheKnownEmpty } from '@platform/sync-engine-client/optimistic-peer-rows';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { buildPushAppliedUpsertStatement } from '@platform/sync-engine-shared/push-applied';
+import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 
 const budgetNotes = defineTable({
   domain: 'budget',
@@ -245,107 +245,130 @@ const appliedAckResponse = (batch: readonly { id: string; seq: number }[]) => ({
   topicPushSeqs: { 'user:alice': '7', 'space:s1': '12' },
 });
 
-test('upload acknowledgement batches verdicts, optimistic cleanup, and push cursors into one pipelined sqlite turn', async () => {
-  const { raw, env, createId } = await openFixture();
-  await prefetchMutationCapture();
-  const counted = roundTripCountingDb(raw);
-  try {
-    const saveNote = noteMutation('saveNoteForUploadAck', []);
-    const client = createMutationClient({
-      db: raw,
-      env,
-      ids: { clientId: 'device-1' },
-      connectivity: { isOnline: () => true },
-      createId,
-    });
-    const queued = await client.mutate(saveNote, { id: 'n1', body: 'ack' });
-    expect(queued.ok).toBe(true);
-    if (!queued.ok) return;
-
-    const committed = Promise.withResolvers<readonly string[]>();
-    const queue = new MutationUploadQueue({
-      db: counted.db,
+async function openUploads(fixture: Awaited<ReturnType<typeof openFixture>>) {
+  const { raw, env, createId } = fixture;
+  const saveNote = noteMutation('saveNoteForUploadAck', []);
+  const client = createMutationClient({
+    db: raw,
+    env,
+    ids: { clientId: 'device-1' },
+    connectivity: { isOnline: () => true },
+    createId,
+  });
+  const queued = await client.mutate(saveNote, { id: 'n1', body: 'ack' });
+  if (!queued.ok) throw new Error('the note was not saved');
+  const mutationId = queued.mutationId;
+  const queueOn = (
+    db: SqlClient,
+    options: Pick<
+      ConstructorParameters<typeof MutationUploadQueue>[0],
+      'onAckFence' | 'onCommitted' | 'onError'
+    >
+  ) =>
+    new MutationUploadQueue({
+      db,
       bus: createTableChangeBus(),
       clientId: () => 'device-1',
       postBatch: async (batch) => appliedAckResponse(batch),
-      onCommitted: (ids) => committed.resolve(ids),
-      onError: (err) => {
-        throw err;
-      },
       timers: parkedTimers,
       now: () => Date.parse('2026-12-18T00:00:05.000Z'),
+      ...options,
+    });
+  return { mutationId, queueOn };
+}
+
+const rethrow = (error: unknown): never => {
+  throw error;
+};
+
+test('upload acknowledgement batches verdicts, optimistic cleanup, and the bookkeeping of the lists into one pipelined sqlite turn', async () => {
+  const fixture = await openFixture();
+  const { raw } = fixture;
+  await prefetchMutationCapture();
+  const counted = roundTripCountingDb(raw);
+  try {
+    const { mutationId, queueOn } = await openUploads(fixture);
+    const committed = Promise.withResolvers<readonly string[]>();
+    const told: unknown[] = [];
+    const queue = queueOn(counted.db, {
+      onAckFence: async () => ({
+        statements: [
+          sql`INSERT INTO budget_tags (id, label) VALUES ('fenced', 'x')`,
+        ],
+        committed: (numbers) => told.push(numbers),
+        failed: () => told.push('failed'),
+      }),
+      onCommitted: (ids) => committed.resolve(ids),
+      onError: rethrow,
     });
 
     counted.reset();
     expect(isOptimisticPeerCacheKnownEmpty(raw)).toBe(false);
     queue.start();
-    expect(await committed.promise).toEqual([queued.mutationId]);
+    expect(await committed.promise).toEqual([mutationId]);
     await queue.stop();
     expect(isOptimisticPeerCacheKnownEmpty(raw)).toBe(true);
     const waves = counted.waves();
     expect(waves).toHaveLength(1);
     expect(waves[0]?.at(-1)).toBe('COMMIT');
-    const pushRows = await raw.query(sql<{
-      topic: string;
-      last_push_seq: string;
-    }>`
-      SELECT topic, last_push_seq
-      FROM sync_engine_push_applied
-      WHERE deleted_at IS NULL
-      ORDER BY topic ASC
-    `);
-    expect(pushRows).toEqual([
-      { topic: 'space:s1', last_push_seq: '12' },
-      { topic: 'user:alice', last_push_seq: '7' },
-    ]);
+    expect(waves[0]?.join('\n')).toContain('INSERT INTO budget_tags');
+    expect(told).toEqual([{ 'user:alice': '7', 'space:s1': '12' }]);
   } finally {
     await raw.disconnect();
   }
 });
 
-test('an acknowledgement names the topics whose earlier changes are still on their way', async () => {
-  const { raw, env, createId } = await openFixture();
+test('an acknowledgement does not claim that earlier changes of others have arrived', async () => {
+  const fixture = await openFixture();
+  const { raw } = fixture;
   await prefetchMutationCapture();
   try {
-    const client = createMutationClient({
-      db: raw,
-      env,
-      ids: { clientId: 'device-1' },
-      connectivity: { isOnline: () => true },
-      createId,
+    const { queueOn } = await openUploads(fixture);
+    const earlier = buildPushAppliedUpsertStatement(
+      'user:alice',
+      '5',
+      '2026-12-18T00:00:01.000Z'
+    );
+    if (earlier !== null) await raw.run(earlier);
+    const committed = Promise.withResolvers<readonly string[]>();
+    const queue = queueOn(raw, {
+      onCommitted: (ids) => committed.resolve(ids),
+      onError: rethrow,
     });
-    await client.mutate(noteMutation('saveNoteAfterOthers', []), {
-      id: 'n1',
-      body: 'mine',
-    });
-    for (const [topic, pushSeq] of [
-      ['user:alice', '5'],
-      ['space:s1', '11'],
-    ] as const) {
-      const statement = buildPushAppliedUpsertStatement(
-        topic,
-        pushSeq,
-        '2026-12-18T00:00:01.000Z'
-      );
-      if (statement !== null) await raw.run(statement);
-    }
-    const skipped = Promise.withResolvers<readonly string[]>();
-    const queue = new MutationUploadQueue({
-      db: raw,
-      bus: createTableChangeBus(),
-      clientId: () => 'device-1',
-      postBatch: async (batch) => appliedAckResponse(batch),
-      onPushesSkipped: skipped.resolve,
-      onError: (err) => {
-        throw err;
-      },
-      timers: parkedTimers,
-      now: () => Date.parse('2026-12-18T00:00:05.000Z'),
-    });
-
     queue.start();
-    expect(await skipped.promise).toEqual(['user:alice']);
+    await committed.promise;
     await queue.stop();
+    expect(
+      await raw.query(sql<{ topic: string; last_push_seq: string }>`
+        SELECT topic, last_push_seq FROM sync_engine_push_applied
+        WHERE deleted_at IS NULL
+      `)
+    ).toEqual([{ topic: 'user:alice', last_push_seq: '5' }]);
+  } finally {
+    await raw.disconnect();
+  }
+});
+
+test('an acknowledgement that could not be kept takes its bookkeeping back', async () => {
+  const fixture = await openFixture();
+  const { raw } = fixture;
+  await prefetchMutationCapture();
+  try {
+    const { queueOn } = await openUploads(fixture);
+    const told: unknown[] = [];
+    const failed = Promise.withResolvers<unknown>();
+    const queue = queueOn(raw, {
+      onAckFence: async () => ({
+        statements: [sql`INSERT INTO no_such_table (id) VALUES ('x')`],
+        committed: () => told.push('committed'),
+        failed: () => told.push('failed'),
+      }),
+      onError: failed.resolve,
+    });
+    queue.start();
+    expect(String(await failed.promise)).toContain('no_such_table');
+    await queue.stop();
+    expect(told).toEqual(['failed']);
   } finally {
     await raw.disconnect();
   }

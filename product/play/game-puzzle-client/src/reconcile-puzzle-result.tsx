@@ -9,6 +9,7 @@ import { usePuzzleGame } from './puzzle-feed-game-context';
 import {
   usePuzzleEntity,
   usePuzzleInteractions,
+  usePuzzleOutcomeAwaited,
 } from './puzzle-feed-play-queries';
 import { missingPuzzleMoves } from './recover-puzzle-moves';
 import { usePuzzleInteractionWrites } from './use-puzzle-interaction-writes';
@@ -34,6 +35,7 @@ export function ReconcilePuzzleResult(): null {
   const followedLine = useSpaceRoomSelector(PuzzlePlayAttr.line.from);
   const entity = usePuzzleEntity(puzzleId);
   const interactions = usePuzzleInteractions(puzzleId);
+  const outcomeAwaited = usePuzzleOutcomeAwaited(() => result().attempt);
   const writes = usePuzzleInteractionWrites({
     puzzleId,
     puzzleRating: () => entity.rating,
@@ -56,6 +58,7 @@ export function ReconcilePuzzleResult(): null {
       puzzleId,
       interactionsReady: () => interactions.ready() && entity.fen.length > 0,
       canRecord: () =>
+        outcomeAwaited() &&
         result().owner === myId() &&
         puzzleNamespaceOf(puzzleId()) === namespace,
       result,

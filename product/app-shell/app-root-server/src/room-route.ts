@@ -1,7 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { injectRequestHeaders } from '@platform/observability-server/worker-worker';
-import { withPostgresReadBatching } from '@platform/sql-client-postgres-server/coalesce-postgres-reads';
-import { withScopedRequestCache } from '@platform/sql-client-shared/statement-cache';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { isUuid } from '@platform/uuid-shared/uuid';
 import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
 import {
@@ -27,6 +26,7 @@ import {
 import { createRoomService } from '@product/room-app-shared/create-room-service';
 import type { Context } from 'hono';
 import { Hono } from 'hono';
+import { admissionDb } from './admission-db';
 import { settleAfterResponse } from './after-response';
 import { mintRoomTicket, verifyRoomTicket } from './room-ticket';
 
@@ -111,7 +111,9 @@ async function openRoom(
 
   const actor = await resolveRoomActor(c.req.raw, topic, ticket);
   if (actor === null) return c.json({ error: 'invalid room ticket' }, 401);
-  const grants = (await decideRoomGrants(roomGrants, { topic, actor })) ?? [];
+  const grants =
+    (await decideRoomGrants(roomGrants, { topic, actor, db: freshRights() })) ??
+    [];
   const refusal = roomRefusal(topic, grants);
   if (refusal !== null) return c.json({ error: refusal }, 403);
   const clientId = parseClientId(c.req.raw, topic);
@@ -134,44 +136,35 @@ async function openRoom(
   const response = await stub.fetch(new Request(url, { headers }));
   if (topic.startsWith(SPACE_ROOM_PREFIX) && takesPartInSpace(grants))
     await settleAfterResponse(async () => {
-      const args = { topic, actor, grants };
+      const args = { topic, actor, grants, db: freshRights() };
       const left = await disconnectDeparted(ns, roomGrants, args);
       if (!left) await tellRoomOfAdmission(roomAdmitted, args);
     });
   return response;
 }
 
+type OpenedRoom = {
+  readonly topic: string;
+  readonly actor: RoomActor;
+  readonly grants: readonly string[];
+  readonly db: SqlClient;
+};
+
 async function tellRoomOfAdmission(
   roomAdmitted: RoomAdmitted | undefined,
-  args: {
-    readonly topic: string;
-    readonly actor: RoomActor;
-    readonly grants: readonly string[];
-  }
+  args: OpenedRoom
 ): Promise<void> {
   if (roomAdmitted === undefined) return;
-  const { clock, sqlClient } = requireRequestStore();
-  await roomAdmitted({
-    db: withScopedRequestCache(sqlClient),
-    topic: args.topic,
-    actor: args.actor,
-    grants: args.grants,
-    nowMs: clock.now(),
-  });
+  await roomAdmitted({ ...args, nowMs: requireRequestStore().clock.now() });
 }
 
 async function disconnectDeparted(
   ns: Parameters<typeof createRoomService>[0],
   roomGrants: ComposedSubServers['roomGrants'],
-  args: {
-    readonly topic: string;
-    readonly actor: RoomActor;
-    readonly grants: readonly string[];
-  }
+  args: OpenedRoom
 ): Promise<boolean> {
-  const unremembered = withScopedRequestCache(requireRequestStore().sqlClient);
   const left = await leftWhileConnecting(args.grants, () =>
-    decideRoomGrants(roomGrants, args, unremembered)
+    decideRoomGrants(roomGrants, args)
   );
   if (left)
     await createRoomService(ns).disconnect(args.topic, args.actor.memberId);
@@ -226,7 +219,11 @@ async function answerAdmission(
 ): Promise<Response> {
   const actor = await resolveRoomActor(c.req.raw, topic, ticket);
   if (actor === null) return c.json({ error: 'invalid room ticket' }, 401);
-  const grants = await decideRoomGrants(roomGrants, { topic, actor });
+  const grants = await decideRoomGrants(roomGrants, {
+    topic,
+    actor,
+    db: freshRights(),
+  });
   if (grants === null) return c.json({ error: 'undecided' }, 503);
   const refusal = roomRefusal(topic, grants);
   if (refusal === null) return c.body(null, 204);
@@ -327,22 +324,20 @@ async function resolveRoomActor(
   };
 }
 
+function freshRights(): SqlClient {
+  return admissionDb(requireRequestStore().sqlClient);
+}
+
 async function decideRoomGrants(
   roomGrants: ComposedSubServers['roomGrants'],
-  args: { readonly topic: string; readonly actor: RoomActor },
-  sqlClient = requireRequestStore().sqlClient
+  args: Pick<OpenedRoom, 'topic' | 'actor' | 'db'>
 ): Promise<readonly string[] | null> {
   const { clock } = requireRequestStore();
-  const db = withPostgresReadBatching(sqlClient, { lanes: 1 });
   try {
     return await roomGrants({
-      db,
+      db: args.db,
       topic: args.topic,
-      actor: {
-        memberId: args.actor.memberId,
-        deviceId: args.actor.deviceId,
-        accountId: args.actor.accountId,
-      },
+      actor: args.actor,
       nowMs: clock.now(),
     });
   } catch {

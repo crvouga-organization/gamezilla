@@ -125,7 +125,7 @@ export function packQueryBatch(
 ): readonly SyncQueryResponse[] {
   return responses.map((response) => {
     if (response.status !== 'ok' || !('tables' in response)) return response;
-    const { status, checkpoint, hash, stamp, tables } = response;
+    const { status, checkpoint, hash, stamp, bookmark, tables } = response;
     const payload =
       responses.length === 1
         ? bytes
@@ -135,6 +135,7 @@ export function packQueryBatch(
       checkpoint,
       hash,
       ...(stamp === undefined ? {} : { stamp }),
+      ...(bookmark === undefined ? {} : { bookmark }),
       tables: { bytes: payload, ...tableCounts(tables) },
     };
   });

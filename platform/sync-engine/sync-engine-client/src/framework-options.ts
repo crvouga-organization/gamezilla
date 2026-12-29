@@ -2,6 +2,10 @@ import { deferredModule } from '@platform/async-shared/deferred';
 import { withFrameworkQueries } from '@platform/sync-engine-results-shared/with-framework-queries';
 import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
 import { withFrameworkMutations } from '@platform/sync-engine-shared/with-framework-mutations';
+import {
+  type ServerDemand,
+  serverAlwaysNeeded,
+} from '@platform/sync-engine-snapshots-client/server-demand';
 import type { CreateLocalSyncEngineOptions } from './sync-engine-port';
 
 export const LOCAL_WRITE_CAPTURE = deferredModule(
@@ -41,9 +45,10 @@ export async function resolveMutationRegistry(
 
 export type ResolvedLocalSyncEngineOptions = Omit<
   CreateLocalSyncEngineOptions,
-  'mutationRegistry' | 'loadMutationRegistry'
+  'mutationRegistry' | 'loadMutationRegistry' | 'serverDemand'
 > & {
   readonly mutationRegistry: MutationRegistrySource;
+  readonly serverDemand: ServerDemand;
 };
 
 export function withFrameworkOptions(
@@ -67,6 +72,7 @@ export function withFrameworkOptions(
     ...options,
     mutationRegistry,
     queryRegistry,
+    serverDemand: options.serverDemand ?? serverAlwaysNeeded(),
     ...(options.push === undefined
       ? {}
       : { push: { ...options.push, queryRegistry } }),

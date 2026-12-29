@@ -130,8 +130,9 @@ async function requireSearchLimits(
   ctx: MutationCtx,
   games: MultiplayerGameRepository
 ): Promise<void> {
-  const usage = await games.searchLimits(ctx.env.actorId);
-  return requireMatchedGameLimitsInMutation(ctx, usage);
+  return requireMatchedGameLimitsInMutation(ctx, (sinceMs) =>
+    games.searchLimits(ctx.env.actorId, sinceMs)
+  );
 }
 
 async function queueSearch(

@@ -3,8 +3,12 @@ import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 import { assertJsonValue } from '@platform/test-runtime-shared/json';
-import type { Columns, Contents, Row } from './database';
-import type { Device } from './people';
+import type {
+  Columns,
+  Contents,
+  Row,
+} from '@product/command-contents-harness/database';
+import type { Device } from '@product/command-contents-harness/people';
 
 const TOKEN_KINDS = [
   'count',

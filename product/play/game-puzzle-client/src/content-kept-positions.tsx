@@ -7,6 +7,7 @@ import {
 import { explained } from '@platform/ui-semantic-client/semantic-content';
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
 import { useCreateId } from '@platform/uuid-client/solid';
+import { attemptContinuations } from '@product/game-puzzle-shared/attempt-library';
 import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
 import { choosePuzzleContinuationMutation } from '@product/game-puzzle-shared/choose-attempt-position-mutation';
 import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
@@ -57,7 +58,7 @@ export function useContentPositionChoice(attempt: Accessor<ContentAttempt>) {
 
 export type ContentPositionChoice = ReturnType<typeof useContentPositionChoice>;
 
-/** The attempt's kept positions, a page at a time, the current one marked. */
+/** The ends of the attempt's kept continuations, a page at a time, the current one marked. */
 export function ContentKeptPositions(props: {
   attempt: ContentAttempt;
   disabled: boolean;
@@ -67,9 +68,7 @@ export function ContentKeptPositions(props: {
   const { t } = useLingui();
   const data = usePuzzlePacksLibraryState();
   const positions = createMemo(() =>
-    data
-      .play()
-      .positions.filter((position) => position.attempt_id === props.attempt.id)
+    attemptContinuations(data.play(), props.attempt.id)
       .toSorted(byContentId)
       .slice(0, data.pages.positions.limit())
   );

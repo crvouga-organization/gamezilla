@@ -13,6 +13,11 @@ import {
   startupCodeBudgetBytes,
   staticChunkImports,
 } from './bundle-budget';
+import {
+  builtChunkNames,
+  missingChunks,
+  withBuiltNames,
+} from './bundle-closure';
 import { gameRuleViolations } from './game-rule-chunks';
 
 const HTML = `<script type="module" src="/assets/index-a.js"></script>
@@ -427,4 +432,40 @@ test('the live application must reference the actor host and emit the sync and g
   expect(
     actorBundleViolations([runtime, ...workers.slice(0, -1)], HTML)
   ).toEqual(['Missing bundled actor light-cycles-simulation']);
+});
+
+test('a chunk that loads another by its steady name counts the file the page points at', () => {
+  const names = builtChunkNames(
+    '<script type="importmap">{"imports":{"/assets/board-steady12.js":"/assets/board-aaaaaaaa.js"}}</script>'
+  );
+  const screen = withBuiltNames(
+    {
+      path: 'assets/screen-a.js',
+      bytes: 1,
+      imports: ['assets/board-steady12.js', 'assets/plain-b.js'],
+      preloads: { 'assets/board-steady12.js': ['assets/board-steady12.js'] },
+    },
+    names
+  );
+  expect(screen.imports).toEqual([
+    'assets/board-aaaaaaaa.js',
+    'assets/plain-b.js',
+  ]);
+  expect(screen.preloads).toEqual({
+    'assets/board-aaaaaaaa.js': ['assets/board-aaaaaaaa.js'],
+  });
+  expect(builtChunkNames('<title>No names</title>').size).toBe(0);
+});
+
+test('a chunk that loads a file the build did not write is reported', () => {
+  const board = { path: 'assets/board-aaaaaaaa.js', bytes: 1 };
+  const screen = (path: string) => ({
+    path: 'assets/screen-a.js',
+    bytes: 1,
+    imports: [path],
+  });
+  expect(missingChunks([board, screen(board.path)])).toEqual([]);
+  expect(missingChunks([board, screen('assets/board-steady12.js')])).toEqual([
+    'assets/screen-a.js loads assets/board-steady12.js, which the build did not write',
+  ]);
 });

@@ -2,6 +2,7 @@ import type { Topic } from '@platform/pubsub-shared/topic';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql, { ident } from '@platform/sql-shared/sql';
 import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
+import { ownerTopic } from '@platform/sync-engine-shared/owner-changes';
 import type {
   QueryChannelsCtx,
   QueryContract,
@@ -14,6 +15,7 @@ import {
   topicsFromHeldRows,
 } from '@platform/sync-engine-shared/topic-map';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import type { FollowedList } from '@platform/sync-engine-snapshots-client/list-positions';
 import type { AttachPushOptions } from './push-subscriptions';
 import type { ActiveSubscription } from './subscription-runtime';
 
@@ -69,7 +71,8 @@ export async function readHeldTopics(
 
 export async function hasPendingMutations(db: SqlClient): Promise<boolean> {
   const rows = await db.query(sql<{ present: number }>`
-    SELECT 1 AS present FROM sync_engine_mutations WHERE deleted_at IS NULL LIMIT 1
+    SELECT 1 AS present FROM sync_engine_mutations
+    WHERE deleted_at IS NULL AND waits_until IS NULL LIMIT 1
   `);
   return rows.length > 0;
 }
@@ -147,14 +150,56 @@ export async function deriveScopeRowTopics(
   return result;
 }
 
+function alsoChangingWith(query: QueryContract | undefined): readonly Topic[] {
+  return query === undefined || isResultQuery(query)
+    ? []
+    : (query.changesAlsoWith ?? []);
+}
+
+function topicsFollowed(
+  options: TopicPlanOptions,
+  sub: ActiveSubscription,
+  ctx: QueryChannelsCtx,
+  byTable: TableTopics
+): ReadonlySet<Topic> {
+  const query = options.queryRegistry[sub.name];
+  return new Set([
+    ...entryTopics(options, sub, ctx),
+    ...alsoChangingWith(query),
+    ...hydratesOf(query).flatMap((table) => byTable.get(table) ?? []),
+  ]);
+}
+
+export function topicsDeciding(
+  query: QueryContract | undefined,
+  topics: ReadonlySet<Topic>,
+  actorId: string
+): ReadonlySet<Topic> {
+  if (query === undefined || isResultQuery(query)) return topics;
+  return query.changesWith === 'owner'
+    ? new Set([ownerTopic(actorId), ...alsoChangingWith(query)])
+    : topics;
+}
+
+type TopicPlanOptions = Pick<
+  AttachPushOptions,
+  'queryRegistry' | 'defaultEntryChannel' | 'canSubscribe'
+>;
+
 export function planTopics(
-  options: AttachPushOptions,
+  options: TopicPlanOptions,
   active: readonly ActiveSubscription[],
   ctx: QueryChannelsCtx,
   byTable: TableTopics
 ) {
   const desired = new Map<Topic, Set<string>>();
   const covered = new Set<string>();
+  const grantedBy = new Map<Topic, Set<string>>();
+  const followed = new Map<string, FollowedList>();
+  for (const [table, topics] of byTable) {
+    for (const topic of topics)
+      grantedBy.set(topic, (grantedBy.get(topic) ?? new Set()).add(table));
+  }
   const add = (topic: Topic, scope: string) => {
     let scopes = desired.get(topic);
     if (!scopes) {
@@ -166,10 +211,16 @@ export function planTopics(
     covered.add(scope);
   };
   for (const sub of active) {
-    for (const topic of entryTopics(options, sub, ctx)) add(topic, sub.scope);
-    for (const table of hydratesOf(options.queryRegistry[sub.name])) {
-      for (const topic of byTable.get(table) ?? []) add(topic, sub.scope);
-    }
+    const wanted = topicsFollowed(options, sub, ctx, byTable);
+    for (const topic of wanted) add(topic, sub.scope);
+    const topics = new Set([...wanted].filter((topic) => desired.has(topic)));
+    const query = options.queryRegistry[sub.name];
+    followed.set(sub.scope, {
+      name: sub.name,
+      topics: topicsDeciding(query, topics, ctx.actorId),
+    });
   }
-  return { desired, covered };
+  return { desired, covered, grantedBy, followed };
 }
+
+export type TopicPlan = ReturnType<typeof planTopics>;

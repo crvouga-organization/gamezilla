@@ -136,6 +136,19 @@ function composedAudience(
   };
 }
 
+function composedGroupedSaves(
+  games: readonly GameDefinition[]
+): Pick<RoomModule<RoomState, Message, Message, string>, 'groupedSaves'> {
+  const saves = games.flatMap(({ groupedSaves }) => groupedSaves ?? []);
+  if (saves.length === 0) return {};
+  return {
+    groupedSaves: {
+      mayWait: (event) => saves.some(({ mayWait }) => mayWait(event)),
+      keepers: (state) => saves.flatMap(({ keepers }) => [...keepers(state)]),
+    },
+  };
+}
+
 function reject(error: RoomError): HandleResult {
   return { ok: false, error };
 }
@@ -304,6 +317,7 @@ function handleSpaceCommand(
   const ctx = {
     identity,
     ts: command.ts,
+    ...(command.madeAt === undefined ? {} : { madeAt: command.madeAt }),
     commandId: command.id,
     random: route.random,
     authority: route.authority,
@@ -348,6 +362,7 @@ export function createSpaceModule(
       name,
       ...composedRuntime(games),
       ...composedAudience(games),
+      ...composedGroupedSaves(games),
       initial: (): RoomState => buildInitialState(games),
       decide: (state, command, identity) =>
         handleSpaceCommand(route, state, command, identity),

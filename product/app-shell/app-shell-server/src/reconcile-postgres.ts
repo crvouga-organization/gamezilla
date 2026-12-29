@@ -72,6 +72,10 @@ export const RETIRED_DECLARED_INDEX_NAMES: readonly string[] = [
   'ix_sync_engine_observability_events_9b832b16c59555b8',
   'ix_billing_subscriptions_5670407af613537d',
   'ix_population_live_sessions_65e6949467ea3069',
+  'ix_chess_multiplayer_games_cd79b41d168dad6f',
+  'ix_chess_multiplayer_games_b42de6cdfe0e3bb0',
+  'ix_chess_multiplayer_games_e3ce089e693e1f96',
+  'ix_chess_multiplayer_games_1df7f4af91475a2c',
 ];
 
 export type ReconcilePostgresDeps = {

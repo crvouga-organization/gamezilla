@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import { runLiveMatchCommand } from '@product/game-matchmaking-shared/live-match-command';
 import {
   MATCH_AWAY_CLAIM_MS,
@@ -40,7 +41,10 @@ test('the player who stayed connected claims the win a minute after the other on
     }
     const claim = (requestId: string) =>
       runLiveMatchCommand(
-        present(f.env.rooms, 'the room service'),
+        {
+          rooms: present(f.env.rooms, 'the room service'),
+          games: new MultiplayerGameRepository(f.db),
+        },
         f.seeded,
         { kind: 'claim-win', actorId: 'alice' },
         requestId

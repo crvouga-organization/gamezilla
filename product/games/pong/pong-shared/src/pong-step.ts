@@ -121,7 +121,11 @@ function scorePoint(
     !survival && winsPointTarget(state, side, score[side]) ? side : null;
   const resetVariant = state.variant
     ? (() => {
-        const { warpCooldown: _oldCooldown, ...rest } = state.variant;
+        const {
+          warpCooldown: _oldCooldown,
+          obstacles: _oldContacts,
+          ...rest
+        } = state.variant;
         const a = rest.arcade;
         return {
           ...rest,
@@ -200,6 +204,7 @@ function flights(
           arena: variant?.arena,
           arenaTick,
           warpCooldown: Math.max(0, extra.cooldown - 1),
+          contacts: variant?.obstacles,
         },
         seconds
       )
@@ -215,6 +220,7 @@ function flights(
       arena: variant?.arena,
       arenaTick,
       warpCooldown: preCooldown,
+      contacts: variant?.obstacles,
     },
     seconds
   );

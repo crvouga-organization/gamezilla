@@ -38,6 +38,7 @@
         "@platform/deterministic-scenario-shared#src",
         "@platform/http-client-shared#src",
         "@platform/object-store-shared#src",
+        "@platform/pubsub-contract-harness#src",
         "@platform/pubsub-shared#src",
         "@platform/sql-client-shared#src",
         "@platform/sql-client-sqlite-server#src",

@@ -113,7 +113,6 @@ export function fourSeatRoom() {
       }),
       at
     );
-  const fill = () => fillFourSeats(send);
   const expire = (at: number) =>
     deliver(
       ROOM_SCHEDULER_IDENTITY,
@@ -135,9 +134,10 @@ export function fourSeatRoom() {
     return change.effects ?? [];
   };
   return {
+    groupedSaves: present(module.groupedSaves, 'grouped saves'),
     current,
     send,
-    fill,
+    fill: () => fillFourSeats(send),
     expire,
     deliver,
     away,

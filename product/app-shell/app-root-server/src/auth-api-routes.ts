@@ -40,7 +40,7 @@ export function buildAuthApiRoutes(
   const routes = new AuthApiRoutes(
     env.clock,
     env.createId,
-    (userIds, tables, readRows) => {
+    ({ userIds, tables, numbers, readRows }) => {
       const request = apiRequestAsyncLocalStorage.getStore();
       return settleAfterResponse(async () => {
         let rows: Awaited<ReturnType<NonNullable<typeof readRows>>>;
@@ -49,6 +49,7 @@ export function buildAuthApiRoutes(
         } finally {
           await notifyUserChannels(userIds, 'auth-domain-write', {
             tables,
+            numbers,
             ...(rows === undefined
               ? {}
               : { rows, checkpoint: nextCheckpoint() }),

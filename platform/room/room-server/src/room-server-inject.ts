@@ -25,6 +25,7 @@ export async function processInjectedCommand<
   readonly topic: string;
   readonly now: () => number;
   readonly state: () => RoomState;
+  readonly lastSeq: () => number;
   readonly authorize: (command: RoomCommand<C>) => Promise<RoomError | null>;
   readonly handle: (command: RoomCommand<C>) => HandleResult<E>;
   readonly reject: (id: string, error: RoomError) => Promise<void>;
@@ -33,7 +34,8 @@ export async function processInjectedCommand<
   const commandId = args.command.id;
   const prior = await args.storage.getDedupOutcome(args.topic, commandId);
   if (prior?.kind === 'rejected') return { ok: false, error: prior.error };
-  if (prior?.kind === 'committed') return { ok: true, state: args.state() };
+  if (prior?.kind === 'committed')
+    return accepted(args.state(), prior.entries[0]?.seq === 1);
   const command = {
     id: commandId,
     ts: args.now(),
@@ -54,11 +56,18 @@ export async function processInjectedCommand<
     await args.reject(commandId, result.error);
     return result;
   }
-  await args.commit({
-    actor: { id: String(args.command.identity), clientId: 'scheduler' },
-    commandId,
-    events: result.events,
-    effects: result.effects ?? [],
-  });
-  return { ok: true, state: args.state() };
+  const { events, effects = [] } = result;
+  const isFirst = events.length > 0 && args.lastSeq() === 0;
+  if (events.length + effects.length > 0)
+    await args.commit({
+      actor: { id: String(args.command.identity), clientId: 'scheduler' },
+      commandId,
+      events,
+      effects,
+    });
+  return accepted(args.state(), isFirst);
+}
+
+function accepted(state: RoomState, isFirst: boolean): RoomServiceReceipt {
+  return { ok: true, state, ...(isFirst ? { isFirst } : {}) };
 }

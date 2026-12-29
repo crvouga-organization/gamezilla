@@ -19,10 +19,14 @@ import { CustomerLinks } from '@product/billing-shared/customer-links';
 import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
 import { decideForActor } from '@product/permissions-shared/decide-for-actor';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { applyCurrentMembership } from './apply-membership-change';
 import {
-  applyCurrentMembership,
+  CUSTOMER_TABLES,
+  customerChange,
+  MEMBERSHIP_TABLES,
+  NO_CHANGE,
   transactWith,
-} from './apply-membership-change';
+} from './billing-changes';
 import type { BillingRun, BillingServices } from './billing-execution';
 import {
   billingRun,
@@ -62,7 +66,9 @@ async function projectLiveMembership(
     change.provider === at.provider &&
     change.customerId === checkout.customerId &&
     (await applyCurrentMembership({
-      transact: transactWith(run.deps.getSqlClient()),
+      transact: transactWith(run.deps.getSqlClient(), () =>
+        run.deps.clock.now()
+      ),
       clock: run.deps.clock,
       accountId: run.accountId,
       change,
@@ -70,9 +76,11 @@ async function projectLiveMembership(
       read: () => at.readSubscription(change.subscriptionId),
     }))
   )
-    await run.deps.notifyUser(run.accountId, 'billing:membership', [
-      'billing_subscriptions',
-    ]);
+    await run.deps.notifyUser(
+      run.accountId,
+      'billing:membership',
+      MEMBERSHIP_TABLES
+    );
   throw refuse(
     REFUSALS.membershipPending,
     'A membership payment is still being confirmed.'
@@ -114,14 +122,18 @@ async function linkFirstCustomer(
   input: StartCheckoutInput,
   started: StartCheckoutResult
 ): Promise<StartCheckoutResult> {
-  const outcome = await run.deps.getSqlClient().transaction((tx) =>
-    new CustomerLinks(tx).link({
-      accountId: input.accountId,
-      provider: provider.provider,
-      customerId: started.customerId,
-      now: () => run.deps.clock.now(),
-      createId: run.deps.createId,
-    })
+  const now = () => run.deps.clock.now();
+  const outcome = await transactWith(run.deps.getSqlClient(), now)(
+    (tx) =>
+      new CustomerLinks(tx).link({
+        accountId: input.accountId,
+        provider: provider.provider,
+        customerId: started.customerId,
+        now,
+        createId: run.deps.createId,
+      }),
+    ({ kind }) =>
+      kind === 'linked' ? customerChange(input.accountId) : NO_CHANGE
   );
   if (outcome.kind === 'taken')
     throw refuse(
@@ -136,9 +148,11 @@ async function linkFirstCustomer(
       call: () =>
         provider.startCheckout({ ...input, customerId: outcome.customerId }),
     });
-  await run.deps.notifyUser(input.accountId, 'billing:customer', [
-    'auth_external_accounts',
-  ]);
+  await run.deps.notifyUser(
+    input.accountId,
+    'billing:customer',
+    CUSTOMER_TABLES
+  );
   return started;
 }
 

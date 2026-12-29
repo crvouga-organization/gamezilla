@@ -14,7 +14,7 @@ import { querySqlChunks } from '@platform/sql-shared/sql-batches';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
-
+import type { TableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import {
   MAX_SQLITE_VARS,
   type MergeGroup,
@@ -26,7 +26,6 @@ import type {
 } from '@platform/sync-engine-wire-client/query-wire-response';
 import type { MutationRegistrySource } from './framework-options';
 import type { Held } from './scope-progress';
-import type { TableChangeBus } from './table-change-bus';
 
 type Prepared = {
   readonly columns: readonly string[];
@@ -352,6 +351,8 @@ export type MergeFullInput = {
   readonly keepHeldRows?: boolean;
   readonly hash: string;
   readonly stamp?: string | undefined;
+  readonly askedFrom?: string | undefined;
+  readonly bookmark?: string | undefined;
   readonly tables: MergeTables;
   readonly isCurrent?: () => boolean;
   readonly onRebasedPending?: () => void;

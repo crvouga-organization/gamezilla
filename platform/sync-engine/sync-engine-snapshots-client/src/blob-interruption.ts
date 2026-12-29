@@ -1,8 +1,7 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql, { join } from '@platform/sql-shared/sql';
 import { querySqlChunks, runSqlChunks } from '@platform/sql-shared/sql-batches';
-
-export const UPLOAD_INTERRUPTED = 'upload_interrupted';
+import { UPLOAD_INTERRUPTED } from './blob-progress';
 
 const iso = (ms: number): string => new Date(ms).toISOString();
 

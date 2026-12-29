@@ -5,7 +5,7 @@ import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-con
 import {
   INITIAL_SYNC_STATUS,
   type SyncEngineStatus,
-} from '@platform/sync-engine-client/sync-status';
+} from '@platform/sync-engine-snapshots-client/sync-status';
 import { TaskSession } from '@platform/ui-semantic-client/testing';
 import { useFriendUserProfile } from '@product/friends-client/use-friend-user-profile';
 import {

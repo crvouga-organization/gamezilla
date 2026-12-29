@@ -14,6 +14,7 @@ import type {
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { applyMembershipChange } from '@product/billing-server/apply-membership-change';
@@ -70,6 +71,7 @@ async function openWorld() {
     db,
     registerTables([...AUTH_TABLES, ...BILLING_TABLES, ...OUTBOX_TABLES])
   );
+  await reconcileSqliteSchema(db, syncEngineServerSchema);
   await db.run(
     sql`INSERT INTO auth_external_accounts (id, user_id, provider, external_id) VALUES (${'billing:stub:cus_ada'}, ${ACCOUNT}, ${'billing:stub'}, ${'cus_ada'})`
   );

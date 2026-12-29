@@ -37,3 +37,32 @@ test('stopping a space tells its guests, and a guest who deleted the account is 
     await db.disconnect();
   }
 });
+
+test('a space reaches behind bookmarks only once its host is erased', () => {
+  const { reachesBehindBookmarks } = SPACES_TOPIC_MAP.spaces;
+  const space = { id: 'Trip', host_member_id: 'ada', host_account_id: 'ada' };
+  expect(reachesBehindBookmarks(space)).toBe(false);
+  expect(
+    reachesBehindBookmarks({ ...space, stopped_at: '2026-10-19T00:00:00.000Z' })
+  ).toBe(false);
+  expect(reachesBehindBookmarks({ ...space, host_account_id: null })).toBe(
+    false
+  );
+  expect(
+    reachesBehindBookmarks({
+      ...space,
+      host_account_id: null,
+      host_member_id: null,
+    })
+  ).toBe(true);
+});
+
+test('a membership reaches behind bookmarks only once its guest is erased', () => {
+  const { reachesBehindBookmarks } = SPACES_TOPIC_MAP.spaces_users;
+  expect(reachesBehindBookmarks({ space_id: 'Trip', user_id: 'ben' })).toBe(
+    false
+  );
+  expect(reachesBehindBookmarks({ space_id: 'Trip', user_id: null })).toBe(
+    true
+  );
+});

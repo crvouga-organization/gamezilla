@@ -88,8 +88,15 @@ const FRESH_LANDING_BOOT_SCRIPT = [
   'if(s.parentNode)replaced.observe(s.parentNode,{childList:true});',
   `setTimeout(show,${LANDING_FONT_WAIT_MS});`,
   `try{var fs=document.querySelector("style[${DOCUMENT_FONTS}]");`,
-  'if(fs)fs.textContent=fs.textContent.replace(/font-display:\\s*optional/g,"font-display:block");',
-  'document.fonts.forEach(function(f){loading.push(f.load());});',
+  `if(fs){var first=+fs.getAttribute("${DOCUMENT_FONTS}");`,
+  '[].forEach.call(fs.sheet.cssRules,function(rule,i){',
+  'var of=function(name){return rule.style.getPropertyValue(name);},',
+  'f=new FontFace(of("font-family").replace(/["\']/g,""),of("src"),{',
+  'style:of("font-style")||"normal",weight:of("font-weight")||"normal",',
+  'unicodeRange:of("unicode-range")||"U+0-10FFFF",',
+  'display:i<first?"block":of("font-display")||"optional"});',
+  'document.fonts.add(f);if(i<first)loading.push(f.load());',
+  '});fs.remove();}',
   'Promise.all(loading).then(function(){show(true);},show);}catch(_){show();}',
   'var q=window.__freshLandingClicks=[];',
   's.addEventListener("click",function(e){',
@@ -254,6 +261,7 @@ export function transformFreshLandingDocument(
   const modules = takeLinks(styles.html, MODULE_PRELOAD_PATTERN);
   const fonts = takeLinks(modules.html, FONT_PRELOAD_PATTERN);
   const printed = landingStyles(rendered, styles.hrefs.map(readStylesheet));
+  const fontFaces = [...printed.fonts.faces, ...printed.fonts.others];
   const styleTag: HtmlTagDescriptor = {
     tag: 'style',
     children: FRESH_LANDING_STYLE + printed.fonts.without,
@@ -261,8 +269,8 @@ export function transformFreshLandingDocument(
   };
   const fontFaceTag: HtmlTagDescriptor = {
     tag: 'style',
-    attrs: { [DOCUMENT_FONTS]: true },
-    children: rewriteSwapFontDisplay(printed.fonts.faces.join('')),
+    attrs: { [DOCUMENT_FONTS]: String(printed.fonts.faces.length) },
+    children: rewriteSwapFontDisplay(fontFaces.join('')),
     injectTo: 'head',
   };
   const fontTags: HtmlTagDescriptor[] = [
@@ -288,7 +296,7 @@ export function transformFreshLandingDocument(
       ...freshLandingBodyTags(rendered, printed),
       ...appPreloadTags(fonts.html, [...styles.hrefs, ...modules.hrefs]),
     ],
-    fontFaces: printed.fonts.faces,
+    fontFaces,
   };
 }
 

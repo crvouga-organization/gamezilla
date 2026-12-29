@@ -2,7 +2,8 @@ import { assert } from '@platform/assert-shared/singleton';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { mutationAppliedId } from '@platform/sync-engine-shared/tables';
-import type { ReplayOutcome } from './replay-mutation';
+import { isSettledMutation } from './known-mutations';
+import type { MutationRow, ReplayOutcome } from './replay-mutation';
 
 export type StoredVerdictRow = {
   status: string;
@@ -13,16 +14,20 @@ export type StoredVerdictRow = {
 
 export async function storedReplayVerdict(
   tx: SqlTx,
-  mutationId: string
+  mutation: Pick<MutationRow, 'id' | 'clientId'>,
+  nowMs: number
 ): Promise<ReplayOutcome> {
   const rows = await tx.query<StoredVerdictRow>(sql`
     SELECT a.status, r.code, r.message, r.meta
     FROM sync_engine_mutations_applied a
     LEFT JOIN sync_engine_write_rejections r ON r.mutation_id = a.mutation_id
-    WHERE a.id = ${mutationAppliedId(mutationId)}
+    WHERE a.id = ${mutationAppliedId(mutation.id)}
     LIMIT 1
   `);
-  return replayOutcomeOfStoredRow(rows[0]);
+  const [stored] = rows;
+  if (stored === undefined && (await isSettledMutation(tx, mutation, nowMs)))
+    return { status: 'duplicate' };
+  return replayOutcomeOfStoredRow(stored);
 }
 
 export function replayOutcomeOfStoredRow(

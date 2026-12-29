@@ -5,13 +5,12 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
 import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
-import { markPendingForCacheReplay } from '@platform/sync-engine-client/local-schema';
 import { migrateLocalSchema } from '@platform/sync-engine-client/local-schema-migrate';
 import {
   applyFullMerge,
   applyRowImages,
 } from '@platform/sync-engine-client/merge';
-import { readTablesAtRisk } from '@platform/sync-engine-client/optimistic-peer-rows';
+import { readAtRisk } from '@platform/sync-engine-client/save-fence';
 import type { Held } from '@platform/sync-engine-client/scope-progress';
 import {
   outdateEarlierAnswers,
@@ -22,10 +21,11 @@ import {
   heldForAnswer,
   mustAskAgain,
 } from '@platform/sync-engine-client/sweep-answers';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import { markPendingForCacheReplay } from '@platform/sync-engine-snapshots-client/local-schema';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 
 const AT = '2026-12-01T00:00:00.000Z';
 const TABLES = ['first_notes', 'first_labels'];
@@ -123,8 +123,8 @@ async function openDevice() {
 async function confirm(db: SqlClient, id: string, table: string) {
   const statements = outdateEarlierAnswers(
     { firstNotes: readNotes },
-    new Set([table]),
-    { id, at: AT, repeated: false }
+    { tables: new Set([table]), untouched: new Set() },
+    { id, at: AT, repeated: false, topics: null }
   );
   for (const statement of statements) await db.run(statement);
 }
@@ -275,25 +275,27 @@ async function savedNoteAndLabel() {
   const note = await device.client.mutate(writeNote, {});
   const label = await device.client.mutate(writeLabel, {});
   if (!note.ok || !label.ok) throw new Error('the writes were not saved');
-  const tablesOf = (id: string) =>
-    readTablesAtRisk(device.db, [id], () => false);
-  return { ...device, noteWrite: note.mutationId, tablesOf };
+  const atRisk = (id: string) => readAtRisk(device.db, [id], () => false);
+  return { ...device, noteWrite: note.mutationId, atRisk };
 }
 
-test('a waiting write still names its table after somebody else changed the same row', async () => {
-  const { db, deps, noteWrite, tablesOf } = await savedNoteAndLabel();
+test('a waiting write still names its table and row after somebody else changed the same row', async () => {
+  const { db, deps, noteWrite, atRisk } = await savedNoteAndLabel();
 
   await applyRowImages(deps, noteSaying('theirs'));
 
-  expect(await tablesOf(noteWrite)).toEqual(new Set(TABLES));
+  expect(await atRisk(noteWrite)).toEqual({
+    tables: new Set(TABLES),
+    rows: { first_notes: ['n1'] },
+  });
   await db.disconnect();
 });
 
 test('a waiting write does not claim to know its tables after the storage was emptied', async () => {
-  const { db, noteWrite, tablesOf } = await savedNoteAndLabel();
+  const { db, noteWrite, atRisk } = await savedNoteAndLabel();
 
   await markPendingForCacheReplay(db);
 
-  expect(await tablesOf(noteWrite)).toBeNull();
+  expect(await atRisk(noteWrite)).toEqual({ tables: null, rows: null });
   await db.disconnect();
 });

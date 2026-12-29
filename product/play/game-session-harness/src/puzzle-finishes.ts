@@ -43,6 +43,7 @@ import {
   readLocalPuzzleResult,
   readRecordedPuzzleResult,
 } from './puzzle-result-recovery';
+import { letRoomCatchUp } from './puzzle-room-probe';
 import {
   moveOnToNextPuzzle,
   retryGamePuzzle,
@@ -171,6 +172,7 @@ export const finishGamePuzzleAsAppCloses = scenarioAction({
     const puzzleId = await readPuzzleOnBoard(s, actor);
     if (!spaceId || !identity || puzzleId === null)
       throw new Error(`${actor} has no account, space or puzzle`);
+    await letRoomCatchUp(s, actor, spaceId);
     const state = await s.harness.roomNode.services.read(`space:${spaceId}`);
     const commands = finishCommands(s, { gameId, puzzleId, state }, finish);
     const frames: unknown[] = [];

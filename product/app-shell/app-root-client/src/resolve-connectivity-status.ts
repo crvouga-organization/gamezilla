@@ -1,4 +1,4 @@
-import type { SyncConnectionState } from '@platform/sync-engine-client/sync-status';
+import type { SyncConnectionState } from '@platform/sync-engine-snapshots-client/sync-status';
 import type { Availability } from '@platform/ui-semantic-client/semantic-status';
 
 export function resolveConnectivityStatus(args: {
@@ -18,5 +18,6 @@ export function resolveConnectivityStatus(args: {
   if (live) return 'online';
   if (!args.browserOnline) return 'offline';
   if (args.syncError || !args.syncOnline) return 'warning';
+  if (args.connection === 'idle') return 'online';
   return 'pending';
 }

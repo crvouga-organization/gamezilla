@@ -10,6 +10,7 @@ import type { createCompanionDialogue } from '@product/game-companion-shared/com
 import { useOpening } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { onCleanup } from 'solid-js';
+import { companionRecordingsUrl } from './release-files-url';
 
 const COMPANION_CHECK_DELAY_MS = 3_000;
 const COMPANION_PRELOAD_IDLE_MS = 60_000;
@@ -100,7 +101,7 @@ export function AppServicesProvider(props: {
   return (
     <ObjectStoreProvider value={env.objectStore}>
       <TtsProvider
-        apiUrl={env.serverUrl}
+        recordingsUrl={companionRecordingsUrl(env.serverUrl, env.origin())}
         checkCompanionAfter={downloads.check}
         preloadCompanionAfter={downloads.after}
       >

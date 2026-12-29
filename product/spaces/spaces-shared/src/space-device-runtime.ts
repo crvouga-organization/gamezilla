@@ -67,7 +67,7 @@ export function deviceControlledRuntime(create?: Factory): Factory {
 
 type RoomSeat = { readonly host: boolean; readonly clientId: string | null };
 
-function withHostSeat(
+export function withHostSeat(
   state: RoomState,
   myId: string,
   now: () => number

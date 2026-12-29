@@ -23,6 +23,7 @@ import { createBrowserNavigation } from './browser-navigation';
 import type { Harness } from './create-harness';
 import { inProcessDevice, webviewDevice } from './device-probes';
 import type {
+  ActorAddressBar,
   ActorExternalPagePort,
   ActorNetworkPort,
   HarnessActor,
@@ -37,6 +38,7 @@ import { createHarnessWaitPump } from './wait-pump';
 import {
   type ActorOfflineState,
   type WebviewView,
+  webviewAddressBar,
   webviewNetworkPort,
   webviewPageActions,
 } from './webview-actor-ports';
@@ -225,6 +227,18 @@ function inProcessNetworkPort(
   };
 }
 
+function inProcessAddressBar(
+  harness: Harness,
+  actorId: string,
+  runFor: (durationMs: number) => Promise<void>
+): ActorAddressBar {
+  const setFocused = (focused: boolean) => async (): Promise<void> => {
+    harness.setClientWindowFocused(actorId, focused);
+    await runFor(0);
+  };
+  return { select: setFocused(false), leave: setFocused(true) };
+}
+
 async function startWebviewPage(
   args: WebviewLaunchArgs,
   page: {
@@ -304,6 +318,7 @@ async function launchWebview(args: WebviewLaunchArgs) {
     closeResources,
     openLink,
     currentPath,
+    addressBar: webviewAddressBar(view),
     setViewport,
     device,
     network,
@@ -384,6 +399,7 @@ async function launchSolid(args: SolidLaunchArgs) {
     },
     openLink: (path: string) => navigateActor(history, runFor, path),
     currentPath,
+    addressBar: inProcessAddressBar(args.harness, args.id, runFor),
     setViewport,
     device,
     ...inProcessActorPorts(args.harness, args.id, {

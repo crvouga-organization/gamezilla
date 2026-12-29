@@ -2,7 +2,7 @@ import { createQuery } from '@platform/sync-engine-client/create-query';
 import {
   drawRegion,
   queryRegion,
-} from '@platform/sync-engine-client/query-region';
+} from '@platform/sync-engine-snapshots-client/query-region';
 import {
   type HeadToHead,
   headToHead,

@@ -39,6 +39,7 @@ function billingServices(
           : tables,
         sql,
         now,
+        numbers: 'stored',
       });
     },
   };

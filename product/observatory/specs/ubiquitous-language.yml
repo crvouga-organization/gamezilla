@@ -46,6 +46,8 @@ terms:
     from: app-shell
   - term: people search
     from: friends
+  - term: guest
+    from: profile
   - term: sign-in method
     from: profile
   - term: sign in

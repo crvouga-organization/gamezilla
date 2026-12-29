@@ -7,10 +7,6 @@ import {
   createMappedQuery,
   createQuery,
 } from '@platform/sync-engine-client/create-query';
-import {
-  LiveQueryScope,
-  ScreenQueryOpening,
-} from '@platform/sync-engine-client/screen-query-opening';
 // regression: sync-engine-self-export-skips-tsx
 import {
   SyncEnginePaintGateProvider,
@@ -18,10 +14,14 @@ import {
   useSyncEngine,
 } from '@platform/sync-engine-client/sync-engine-context';
 import type { WatchSubscription } from '@platform/sync-engine-client/sync-engine-port';
+import {
+  LiveQueryScope,
+  ScreenQueryOpening,
+} from '@platform/sync-engine-snapshots-client/screen-query-opening';
 import type {
   SyncEngineStatus,
   SyncStatusListener,
-} from '@platform/sync-engine-client/sync-status';
+} from '@platform/sync-engine-snapshots-client/sync-status';
 import {
   Observation,
   ObservedRecords,

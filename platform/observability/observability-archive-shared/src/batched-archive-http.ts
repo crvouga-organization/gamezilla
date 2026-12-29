@@ -5,7 +5,6 @@ import { OTLP_ARCHIVE_URLS } from './otlp-archive-sink';
 export const TELEMETRY_BATCH_PATH = '/__telemetry/batch';
 
 export type BatchedSignal = 'traces' | 'logs';
-export type BatchUrgency = 'prompt' | 'spaced';
 
 function signalOfArchiveUrl(url: string): BatchedSignal | null {
   if (url === OTLP_ARCHIVE_URLS.traces) return 'traces';
@@ -15,7 +14,6 @@ function signalOfArchiveUrl(url: string): BatchedSignal | null {
 export function createBatchedArchiveHttp(options: {
   readonly batcher: (request: Request) => Promise<Response>;
   readonly archive: HttpClient;
-  readonly urgency: BatchUrgency;
 }): HttpClient {
   assert.defined(options.batcher, 'batched archive requires a batcher');
   return {
@@ -34,7 +32,7 @@ export function createBatchedArchiveHttp(options: {
       const askBatcher = async () =>
         options.batcher(
           send(
-            `https://telemetry-batch.invalid${TELEMETRY_BATCH_PATH}?signal=${signal}&urgency=${options.urgency}`
+            `https://telemetry-batch.invalid${TELEMETRY_BATCH_PATH}?signal=${signal}`
           )
         );
       const batched = await askBatcher().catch(() => null);

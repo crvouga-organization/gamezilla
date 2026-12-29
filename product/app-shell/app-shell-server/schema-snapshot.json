@@ -1,5 +1,5 @@
 {
-  "release": 52,
+  "release": 53,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -652,10 +652,10 @@
       ["billing_cancellation_feedback", "account_id"],
       ["billing_payment_evidence", "erase_by"],
       ["billing_subscriptions", "account_id", "updated_at"],
-      ["chess_multiplayer_games", "black_id"],
-      ["chess_multiplayer_games", "blue_id"],
-      ["chess_multiplayer_games", "red_id"],
-      ["chess_multiplayer_games", "white_id"],
+      ["chess_multiplayer_games", "black_id", "created_at"],
+      ["chess_multiplayer_games", "blue_id", "created_at"],
+      ["chess_multiplayer_games", "red_id", "created_at"],
+      ["chess_multiplayer_games", "white_id", "created_at"],
       ["chess_multiplayer_hands", "owner_id"],
       ["chess_multiplayer_players", "game_id"],
       ["chess_multiplayer_setups", "owner_id"],
@@ -673,6 +673,7 @@
       ["friends_requests", "to_user_id", "status"],
       ["game_finished_sessions", "space_id"],
       ["notifications_push_devices", "user_id"],
+      ["permissions_quota_ledger", "consumed_at"],
       ["permissions_quota_ledger", "owner_id", "quota", "consumed_at"],
       ["population_commands", "user_id"],
       ["population_events", "created_at"],
@@ -700,7 +701,9 @@
       ["puzzle_content_publications", "owner_id"],
       ["puzzle_content_revisions", "document_id", "edition"],
       ["puzzle_content_revisions", "owner_id"],
+      ["spaces", "host_account_id", "stopped_at", "ended_at"],
       ["spaces", "host_id"],
+      ["spaces", "host_member_id", "stopped_at", "ended_at"],
       ["spaces_users", "user_id", "space_id"]
     ],
     "uniqueIndexes": [

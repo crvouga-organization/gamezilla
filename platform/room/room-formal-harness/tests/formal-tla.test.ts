@@ -31,6 +31,9 @@ test('every named safety invariant is checked by a passing configuration and vio
     'RoomIsolation',
     'SystemIdsNeverClientCommitted',
     'StaleVersionIgnored',
+    'ConfirmedMoveStaysWithItsPlayer',
+    'NothingToldIsLostWhenAllReturnInTime',
+    'WaitingMovesAreKeptByEverybody',
   ];
   const passing = new Set(
     manifest.checks

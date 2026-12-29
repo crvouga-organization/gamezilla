@@ -13,6 +13,7 @@ import { MAX_QUERY_BODY_BYTES } from '@platform/sync-engine-shared/v2';
 import type { Context, Hono } from 'hono';
 import { isAuthErrorBody } from './auth-error';
 import { syncBodyCap } from './body-cap';
+import { type ChangesBehind, changesBehindReader } from './bookmarked-query';
 import type { QueryBatchItem } from './parse-batch-body';
 import { parseQueryBatchBody, takeParsedQueryBatch } from './parse-batch-body';
 import {
@@ -79,6 +80,7 @@ type BuildRunQueryDepsArgs = {
   readonly auth: SyncAppAuth;
   readonly now: () => Date;
   readonly topicSeqState: BatchTopicSeqState | undefined;
+  readonly changesBehindBookmarks?: ChangesBehind | undefined;
   readonly sharedQueryCache?: SharedQueryCache | undefined;
   readonly onTruncated?: ((clip: QueryTruncation) => void) | undefined;
 };
@@ -89,6 +91,7 @@ function buildRunQueryDeps({
   auth,
   now,
   topicSeqState,
+  changesBehindBookmarks = changesBehindReader(db, auth.actorId),
   sharedQueryCache = deps.sharedQueryCache,
   onTruncated = deps.onQueryTruncated,
 }: BuildRunQueryDepsArgs): BatchRunQueryDeps {
@@ -99,6 +102,7 @@ function buildRunQueryDeps({
     ...(deps.composed === undefined ? {} : { composed: deps.composed }),
     auth: { ...auth, now },
     nextCheckpoint: deps.nextCheckpoint,
+    changesBehindBookmarks,
     ...(deps.strictQueryLimits === true ? { strictQueryLimits: true } : {}),
     ...(onTruncated === undefined ? {} : { onTruncated }),
     ...(sharedQueryCache === undefined
@@ -366,7 +370,9 @@ type ResolveQueriesArgs = {
 };
 
 function runInFull(
-  args: ResolveQueriesArgs,
+  args: ResolveQueriesArgs & {
+    readonly changesBehindBookmarks?: string | undefined;
+  },
   items: readonly QueryBatchItem[]
 ): Promise<BatchResponse[]> {
   const db = wrapBatchDb(args.deps, args.scopedDb, items);
@@ -414,7 +420,10 @@ async function resolveQueryResponses(
         scopedDb,
         new Set(changed.map((item) => item.name))
       );
-      return runInFull(args, changed);
+      return runInFull(
+        { ...args, changesBehindBookmarks: check.changesBehindBookmarks },
+        changed
+      );
     },
   });
 }

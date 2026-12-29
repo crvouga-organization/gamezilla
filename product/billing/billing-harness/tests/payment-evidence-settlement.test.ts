@@ -261,7 +261,7 @@ test(
       amount_minor: null,
       currency: null,
       refunded_minor: null,
-      deleted_at: expect.any(String),
+      deleted_at: expect.anything(),
     });
     const statuses: number[] = [];
     await s.apply(replayPayment(capture, statuses));

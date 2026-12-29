@@ -9,7 +9,11 @@ import { lastMutationId, lastMutationOk } from './sync-observations';
 import type { LedgerWrite } from './write-ledger';
 
 export type WorkloadStep =
-  | { readonly kind: 'append'; readonly device: number; readonly note: number }
+  | {
+      readonly kind: 'append' | 'jot';
+      readonly device: number;
+      readonly note: number;
+    }
   | { readonly kind: 'refused'; readonly device: number }
   | { readonly kind: 'wait'; readonly ms: number };
 
@@ -22,7 +26,7 @@ export function arbWorkloadStep(devices: number): fc.Arbitrary<WorkloadStep> {
     {
       weight: 6,
       arbitrary: fc.record({
-        kind: fc.constant('append' as const),
+        kind: fc.constantFrom('append' as const, 'jot' as const),
         device,
         note: fc.nat(WORKLOAD_NOTES - 1),
       }),
@@ -61,12 +65,15 @@ export async function performWorkloadStep(
   );
   const piece = `<${clientId}#${out.n}>`;
   const refusable = step.kind === 'refused';
-  const noteId = refusable ? `refused-${out.n}` : `shared-${step.note}`;
-  if (refusable) {
+  const noteId =
+    step.kind === 'refused' ? `refused-${out.n}` : `shared-${step.note}`;
+  if (step.kind === 'refused') {
     await s.apply(mutate, clientId, 'serverRejectNote', {
       id: noteId,
       body: piece,
     });
+  } else if (step.kind === 'jot') {
+    await s.apply(mutate, clientId, 'jotNote', { id: noteId, pieces: [piece] });
   } else {
     await s.apply(mutate, clientId, 'appendNote', { id: noteId, piece });
   }
@@ -87,7 +94,7 @@ export function seededWorkload(
     const roll = rng.int(9);
     if (roll < 6) {
       steps.push({
-        kind: 'append',
+        kind: roll < 3 ? 'jot' : 'append',
         device: rng.int(devices),
         note: rng.int(WORKLOAD_NOTES),
       });

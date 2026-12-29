@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
-import { getLocalSchemaTargetVersion } from '@platform/sync-engine-client/local-schema-version';
+import { getLocalSchemaTargetVersion } from '@platform/sync-engine-snapshots-client/local-schema-version';
 import { appHeldTopicProgram } from '@product/app-env-client/create-client-pubsub';
 import {
   prepare,
@@ -37,7 +37,7 @@ test('the SQLite subscription program is bound to the boot map and exact channel
 
 async function seed(db: Parameters<typeof run>[0]) {
   for (const statement of [
-    sql`CREATE TABLE sync_engine_mutations (deleted_at TEXT)`,
+    sql`CREATE TABLE sync_engine_mutations (deleted_at TEXT, waits_until TEXT)`,
     sql`CREATE TABLE spaces (id TEXT, ended_at TEXT, deleted_at TEXT)`,
     sql`CREATE TABLE spaces_users (space_id TEXT, user_id TEXT, deleted_at TEXT)`,
     sql`CREATE TABLE profile (id TEXT, deleted_at TEXT)`,
@@ -74,7 +74,7 @@ test('the production program respects cross-table grants and returns only affect
       pending: false,
       updates: [[], ['user:me'], null],
     });
-    await db.run(sql`INSERT INTO sync_engine_mutations VALUES (NULL)`);
+    await db.run(sql`INSERT INTO sync_engine_mutations VALUES (NULL, NULL)`);
     expect(await db.transaction((tx) => run(tx, input))).toEqual({
       pending: true,
     });

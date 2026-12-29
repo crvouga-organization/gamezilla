@@ -85,6 +85,20 @@ export function matchingMultiplayerRoomGame(
     : null;
 }
 
+export function matchRoomToOpen(
+  row: Pick<MultiplayerGame, 'id' | 'outcome'> | null
+): string | undefined {
+  return row?.outcome === 'ongoing' ? row.id : undefined;
+}
+
+export function lastShownInRoom(
+  shown: MatchRoomGame | null,
+  before: MatchRoomGame | null,
+  matchId: string | undefined
+): MatchRoomGame | null {
+  return shown ?? (before?.id === matchId ? before : null);
+}
+
 export function awaitsMatchRoom(
   row: Pick<MultiplayerGame, 'outcome' | 'fen'> | null,
   opening: boolean,
@@ -105,8 +119,8 @@ export function withRoom(
   row: MultiplayerGame,
   candidate: MatchRoomGame | null
 ): MultiplayerGame {
+  if (row.outcome !== 'ongoing') return row;
   const room = matchingMultiplayerRoomGame(row, candidate);
-  if (row.outcome !== 'ongoing' && room?.outcome === 'ongoing') return row;
   if (room === null) return row;
   const defined = Object.fromEntries(
     Object.entries(room).filter(([, value]) => value !== undefined)

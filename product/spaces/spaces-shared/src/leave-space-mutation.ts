@@ -101,6 +101,7 @@ const leaveSpaceArgs = spaceIdArgs.extend({
 
 export const leaveSpaceMutation = defineMutation({
   name: 'leaveSpace',
+  concerns: 'owner',
   sealsAtWrite: true,
   args: leaveSpaceArgs,
   readAhead: (tx, args, auth) => readLeaveSpaceAhead(tx, args, auth),

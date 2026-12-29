@@ -36,7 +36,6 @@ export type HarnessClientOpts = {
   readonly dstFaults?: boolean;
   readonly rowImageFanout?: boolean;
   readonly liveResendOnReconnect?: boolean;
-  readonly bufferOutboundLive?: boolean;
   readonly atAppPace?: boolean;
   readonly domain: HarnessDomainPack;
   readonly localSchema?: LocalDomainSchema;

@@ -81,6 +81,8 @@ export function prefetchOwnExternalAccounts(
 
 export const ownExternalAccounts = defineQuery({
   name: 'ownExternalAccounts',
+  changesWith: 'owner',
+  heldByNewOwner: true,
   limit: OWN_EXTERNAL_ACCOUNTS_LIMIT,
   async run(ctx) {
     const query = sql<Row>`

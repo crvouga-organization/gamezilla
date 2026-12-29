@@ -12,9 +12,9 @@ import {
   completeBlob,
   storeBlobChunk,
 } from '@platform/sync-engine-server/blob-upload';
+import { pruneMutationArtifacts } from '@platform/sync-engine-server/known-mutations';
 import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
 import { withFrameworkRunners } from '@platform/sync-engine-server/operation-query-runner';
-import { pruneMutationArtifacts } from '@platform/sync-engine-server/prune-mutation-artifacts';
 import type { ComposedQueryEnv } from '@platform/sync-engine-server/run-result-query';
 import type { MonotonicCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
 import { createMonotonicCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
@@ -43,6 +43,7 @@ export type HarnessServer = {
     readonly topics: readonly string[];
     readonly tables: readonly string[];
     readonly label: string;
+    readonly isLost?: boolean;
   }) => Promise<void>;
   readonly checkpointHighWater: () => bigint;
   readonly dispose: () => Promise<void>;
@@ -254,9 +255,9 @@ export async function openHarnessServer(
       serverBlobTransport(args, db, authForQuery(ctx, clientNode).actorId),
     pruneArtifacts: (olderThanMs) =>
       pruneMutationArtifacts(db, olderThanMs, new Date(args.now())),
-    notifyFanout: async ({ topics, tables, label }) => {
+    notifyFanout: async ({ topics, tables, label, isLost = false }) => {
       await notifyChannels({
-        pubsub: args.pubsub,
+        pubsub: isLost ? null : args.pubsub,
         sql: db,
         topics: [...topics],
         tables: [...tables],

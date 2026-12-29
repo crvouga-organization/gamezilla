@@ -13,7 +13,10 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
 import { OperationFault } from '@platform/sync-engine-server/operation-errors';
-import { syncEngineExternalEvents } from '@platform/sync-engine-shared/tables';
+import {
+  syncEngineExternalEvents,
+  syncEngineServerSchema,
+} from '@platform/sync-engine-shared/tables';
 import { ExternalAccountRepository } from '@product/auth-shared/external-account-repository';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { BillingApp } from '@product/billing-server/billing-app';
@@ -259,6 +262,7 @@ async function openTwoProviders(): Promise<TwoProviders> {
       clientConfigFixture,
     ])
   );
+  await reconcileSqliteSchema(db, syncEngineServerSchema);
   await enableBilling(db);
   const two = new TwoProviders(db);
   await two.stripe.seedPrices(

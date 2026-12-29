@@ -1,9 +1,9 @@
 import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import {
   type QueryRegion,
   queryRegion,
-} from '@platform/sync-engine-client/query-region';
-import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+} from '@platform/sync-engine-snapshots-client/query-region';
 import {
   ONLINE_SPACE_HOSTS_LIMIT,
   type OnlineSpaceHostsResult,

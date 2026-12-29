@@ -1,6 +1,6 @@
 import type { ActorDefinition } from '@platform/actor-shared/actor';
 import { assert } from '@platform/assert-shared/singleton';
-import { sqliteWireValue } from '@platform/sync-engine-shared/sqlite-wire-value';
+import { sqliteWireValue } from '@platform/sync-engine-shared/canonical';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 
 export const MAX_SQLITE_VARS = 999;

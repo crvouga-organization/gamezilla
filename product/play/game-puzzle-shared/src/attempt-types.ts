@@ -93,3 +93,7 @@ export function decodeAttemptHistory(text: string): AttemptHistory | null {
     return null;
   }
 }
+
+export const STEP_SHARED_WITHIN_MS = 300_000;
+export const STEPS_SHARED_AFTER_PAUSE_MS = 30_000;
+export const RATING_FOLLOWS_WITHIN_MS = 2_000;
