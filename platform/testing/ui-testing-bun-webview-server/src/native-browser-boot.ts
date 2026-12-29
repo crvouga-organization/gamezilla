@@ -193,6 +193,9 @@ serveBrowserProcess(async (raw: unknown) => {
     height: 844,
     backend,
     dataStore: options.dataStore,
+    console: (type: string, ...args: unknown[]) => {
+      console.error('[page]', type, ...args.map((a) => (typeof a === 'string' ? a : (JSON.stringify(a) ?? String(a))).slice(0, 2500)));
+    },
   });
   const diagnostics = browserCallDiagnostics(wallClock, wallTimers);
   const documentLoad = chromeDocumentLoad(view);
@@ -207,6 +210,10 @@ serveBrowserProcess(async (raw: unknown) => {
         )
       : undefined;
   if (chrome !== undefined) await view.navigate('about:blank');
+  if (chrome !== undefined) {
+    await serializedOpener.cdp('Page.enable', {});
+    await serializedOpener.cdp('Page.addScriptToEvaluateOnNewDocument', { source: await Bun.file('/var/tmp/claude-1000/-home-chris-vouga--t3-worktrees-gamezilla-t3-eef3ed91-6a2c097cadd93673/ac178fb9-57d8-4fe0-98e3-ccf3684b4171/scratchpad/arrival/page-hook-row.js').text() });
+  }
   const layout = await openLayout(
     view,
     serializedOpener,
