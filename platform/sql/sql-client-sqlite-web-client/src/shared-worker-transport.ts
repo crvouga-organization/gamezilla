@@ -130,16 +130,14 @@ class SharedWorkerTransport implements WebSqlTransport {
     this.hear(notify);
   }
 
-  private async takeOwnership(): Promise<void> {
+  private takeOwnership(): OwnerRuntime {
     assert.nonNegativeInteger(this.generation, VALID_GENERATION);
-    const generation = this.generation;
     const { dbName, timers, createOwnerRuntimeFn } = this.args;
-    if (this.ownerRuntime === null) {
-      this.ownerRuntime = createOwnerRuntimeFn({ dbName, timers });
-      this.ownerRuntime.onChanged((notify) => this.announce(notify));
-    }
-    await this.ownerRuntime.open();
-    this.mustBeCurrent(generation);
+    if (this.ownerRuntime !== null) return this.ownerRuntime;
+    const runtime = createOwnerRuntimeFn({ dbName, timers });
+    runtime.onChanged((notify) => this.announce(notify));
+    this.ownerRuntime = runtime;
+    return runtime;
   }
 
   private async dropOwnership(): Promise<void> {
@@ -153,10 +151,12 @@ class SharedWorkerTransport implements WebSqlTransport {
 
   private async succeedOwner(): Promise<void> {
     const { dbName, logger } = this.args;
+    const runtime = this.takeOwnership();
     try {
-      await this.takeOwnership();
+      await runtime.open();
     } catch (error: unknown) {
-      logger.warn('failed to take over the database', { dbName, error });
+      if (this.ownerRuntime === runtime)
+        logger.warn('failed to take over the database', { dbName, error });
     }
   }
 
@@ -337,7 +337,8 @@ class SharedWorkerTransport implements WebSqlTransport {
     try {
       const result = await this.handshakeWithBroker(generation);
       this.mustBeCurrent(generation);
-      if (result.role === 'owner') await this.takeOwnership();
+      if (result.role === 'owner') await this.takeOwnership().open();
+      this.mustBeCurrent(generation);
       this.heartbeatTimer = this.args.timers.setInterval(
         () => void this.beat(),
         HEARTBEAT_INTERVAL_MS

@@ -6,6 +6,9 @@
   min-width: 0;
   min-height: 0;
 }
+.form[data-grows="true"] [data-component="ScreenFooter"] {
+  visibility: hidden;
+}
 .column {
   display: flex;
   flex-direction: column;

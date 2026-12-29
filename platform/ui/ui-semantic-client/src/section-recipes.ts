@@ -368,6 +368,7 @@ export const recipes = {
     gap: { base: 'xs', md: 'md' },
   },
   edit: { direction: 'vertical', kind: 'frame', padding: 'xs' },
+  profileName: { direction: 'vertical', justify: 'center', minHeight: 'row' },
   profileActions: {
     direction: 'horizontal',
     width: 'full',

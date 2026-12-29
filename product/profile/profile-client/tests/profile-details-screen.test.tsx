@@ -176,7 +176,9 @@ test('a partial draft cannot erase unseen values while the profile is loading', 
 test('the buttons under the form wait until the saved details are in it', async () => {
   const { publish } = await mountDetailsScreen(blank, false);
   const waiting = () =>
-    screen.getByTestId('profile-details-save').closest('.invisible') !== null;
+    screen.getByTestId('profile-details-save').closest('form')?.dataset[
+      'grows'
+    ] === 'true';
   expect(waiting()).toBe(true);
   publish({ ...blank, city: 'Eugene' });
   await waitFor(() =>
