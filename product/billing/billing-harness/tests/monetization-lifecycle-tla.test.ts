@@ -62,6 +62,13 @@ const MONETIZATION_CHECKS: readonly MonetizationCheck[] = [
     violatedInvariant: 'AdFreeGuarantee',
   },
   {
+    id: 'mutant-member-quota',
+    config: 'monetization-mutant-member-quota.cfg',
+    kind: 'mutant',
+    expect: 'violation',
+    violatedInvariant: 'QuotaBoundInvariant',
+  },
+  {
     id: 'mutant-interrupt-game',
     config: 'monetization-mutant-interrupt-game.cfg',
     kind: 'mutant',
@@ -103,7 +110,7 @@ function assertCheckResult(check: MonetizationCheck, result: TlcResult): void {
   );
 }
 
-test('monetization lifecycle TLC suite passes safety and liveness and catches all four mutants', async () => {
+test('monetization lifecycle TLC suite passes safety and liveness and catches all five mutants', async () => {
   const results = await runModuleTlcPool(
     MONETIZATION_MODULE,
     MONETIZATION_CHECKS.map((check) => check.config),
@@ -116,8 +123,8 @@ test('monetization lifecycle TLC suite passes safety and liveness and catches al
   }
 }, 60_000);
 
-test('all seven monetization TLC configurations and invariants exist in the module', () => {
-  expect(MONETIZATION_CHECKS).toHaveLength(7);
+test('all eight monetization TLC configurations and invariants exist in the module', () => {
+  expect(MONETIZATION_CHECKS).toHaveLength(8);
   for (const check of MONETIZATION_CHECKS) {
     const configPath = join(RECONCILIATION_TLA_DIR, check.config);
     expect(existsSync(configPath), check.config).toBe(true);

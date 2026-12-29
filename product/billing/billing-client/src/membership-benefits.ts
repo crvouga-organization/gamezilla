@@ -4,16 +4,11 @@ import { decideGrant } from '@product/permissions-shared/decide-for-actor';
 import {
   type AppLimit,
   type AppPolicyKey,
+  MEMBERSHIP_BENEFITS,
   PERMISSION,
 } from '@product/permissions-shared/permission-catalog';
 
-const BENEFITS = [
-  PERMISSION.profileShowMembershipBadge,
-  PERMISSION.profileApplyTheme,
-  PERMISSION.spacesApplyTheme,
-] as const;
-
-export type MembershipBenefit = (typeof BENEFITS)[number];
+export type MembershipBenefit = (typeof MEMBERSHIP_BENEFITS)[number];
 
 export function membershipBenefits(
   policy: PolicyVersion<AppPolicyKey, AppLimit>,
@@ -45,7 +40,7 @@ export function membershipBenefits(
     !preview(PERMISSION.billingSubscribe, false).allowed
   )
     return [];
-  return BENEFITS.filter(
+  return MEMBERSHIP_BENEFITS.filter(
     (key) => preview(key, true).allowed && !preview(key, false).allowed
   );
 }

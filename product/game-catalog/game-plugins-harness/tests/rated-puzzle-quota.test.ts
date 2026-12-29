@@ -35,7 +35,7 @@ async function openGuestServer(): Promise<ServerCase> {
     nowMs: CASE_NOW_MS,
     policy: buildPermissionPolicy({
       usageLimits: {
-        ratedPuzzles: { guest: GUEST_LIMIT, free: null, paid: null },
+        ratedPuzzles: { guest: GUEST_LIMIT, account: null },
       },
     }),
   });

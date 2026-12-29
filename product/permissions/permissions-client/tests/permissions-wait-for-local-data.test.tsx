@@ -252,7 +252,7 @@ function MatchedLimit() {
 test('a configured matched game limit offers guests and signed-in players their usage and reset', async () => {
   const device = slowLocalDatabase(
     buildPermissionPolicy({
-      usageLimits: { matchedGames: { guest: 10, free: 15, paid: null } },
+      usageLimits: { matchedGames: { guest: 10, account: 15 } },
     })
   );
   const push = mock(() => undefined);

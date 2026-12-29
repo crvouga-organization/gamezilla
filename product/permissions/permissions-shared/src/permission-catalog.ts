@@ -73,6 +73,12 @@ export const PERMISSION = defineCatalog({
 });
 export type AppPermission = (typeof PERMISSION)[keyof typeof PERMISSION];
 
+export const MEMBERSHIP_BENEFITS = [
+  PERMISSION.profileShowMembershipBadge,
+  PERMISSION.profileApplyTheme,
+  PERMISSION.spacesApplyTheme,
+] as const;
+
 export const LIMIT = defineCatalog({
   hostedSpaces: 'spaces:hosted',
   unfinishedMultiplayerGames: 'chess:unfinished-multiplayer-games',
@@ -141,30 +147,29 @@ export type PlanRole =
   | typeof ROLE.planPaid;
 export type SpacePresenceRole = 'host' | 'guest';
 
-export type PlanUsageLimits = {
+export type UsageLimitsByIdentity = {
   readonly guest: number | null;
-  readonly free: number | null;
-  readonly paid: number | null;
+  readonly account: number | null;
 };
 
 export type UsageLimitsConfig = {
-  readonly matchedGames: PlanUsageLimits;
-  readonly onlineGames: PlanUsageLimits;
-  readonly puzzlesPlayed: PlanUsageLimits;
-  readonly ratedPuzzles: PlanUsageLimits;
-  readonly puzzleHints: PlanUsageLimits;
-  readonly hostedSpaces: PlanUsageLimits;
-  readonly bugReports: PlanUsageLimits;
+  readonly matchedGames: UsageLimitsByIdentity;
+  readonly onlineGames: UsageLimitsByIdentity;
+  readonly puzzlesPlayed: UsageLimitsByIdentity;
+  readonly ratedPuzzles: UsageLimitsByIdentity;
+  readonly puzzleHints: UsageLimitsByIdentity;
+  readonly hostedSpaces: UsageLimitsByIdentity;
+  readonly bugReports: UsageLimitsByIdentity;
 };
 
 export const DEFAULT_USAGE_LIMITS: UsageLimitsConfig = {
-  matchedGames: { guest: null, free: null, paid: null },
-  onlineGames: { guest: null, free: null, paid: null },
-  puzzlesPlayed: { guest: null, free: null, paid: null },
-  ratedPuzzles: { guest: null, free: null, paid: null },
-  puzzleHints: { guest: null, free: null, paid: null },
-  hostedSpaces: { guest: null, free: null, paid: null },
-  bugReports: { guest: 20, free: 100, paid: 100 },
+  matchedGames: { guest: null, account: null },
+  onlineGames: { guest: null, account: null },
+  puzzlesPlayed: { guest: null, account: null },
+  ratedPuzzles: { guest: null, account: null },
+  puzzleHints: { guest: null, account: null },
+  hostedSpaces: { guest: null, account: null },
+  bugReports: { guest: 20, account: 100 },
 };
 
 const SIGN_UP_UNLOCK = {

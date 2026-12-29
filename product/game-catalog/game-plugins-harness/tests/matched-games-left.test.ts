@@ -36,7 +36,7 @@ test.each([
     const ui = await s.read(actorUi, actor);
     await ui.get('multiplayer-games-left').expect.hidden();
     await s.apply(configureUsageLimits, actor, {
-      matchedGames: { guest: 10, free: 15, paid: null },
+      matchedGames: { guest: 10, account: 15 },
     });
     await ui
       .get('multiplayer-games-left')

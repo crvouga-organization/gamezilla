@@ -79,8 +79,8 @@ const authUsersFixture = defineTable({
 const FREE_MATCHED_GAMES_PER_DAY = 4;
 const LIMITED = buildPermissionPolicy({
   usageLimits: {
-    matchedGames: { guest: 2, free: FREE_MATCHED_GAMES_PER_DAY, paid: null },
-    ratedPuzzles: { guest: 20, free: null, paid: null },
+    matchedGames: { guest: 2, account: FREE_MATCHED_GAMES_PER_DAY },
+    ratedPuzzles: { guest: 20, account: null },
   },
 });
 

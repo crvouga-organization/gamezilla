@@ -210,7 +210,7 @@ Given('{actor} has hosted a space and stopped it', async (w, actor: Actor) => {
 
 Given('{actor} has a hosting limit of 1 space', async (w, actor: Actor) => {
   await w.s.apply(configureUsageLimits, actor, {
-    hostedSpaces: { guest: 1, free: 1, paid: 1 },
+    hostedSpaces: { guest: 1, account: 1 },
   });
 });
 

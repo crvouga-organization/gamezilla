@@ -29,25 +29,57 @@ const PAID = createSubject([ROLE.baseline, ROLE.planPaid]);
 const CUSTOM_POLICY = buildPermissionPolicy({
   adminAccountIds: ['admin-b', 'admin-a', 'admin-b'],
   usageLimits: {
-    puzzleHints: { guest: 2, free: 8, paid: 40 },
-    puzzlesPlayed: { guest: 12, free: 30, paid: null },
-    onlineGames: { guest: 4, free: 14, paid: null },
-    matchedGames: { guest: 3, free: 9, paid: 50 },
-    ratedPuzzles: { guest: 6, free: 25, paid: null },
-    hostedSpaces: { guest: 0, free: 3, paid: 10 },
-    bugReports: { guest: 5, free: 25, paid: 75 },
+    puzzleHints: { guest: 2, account: 8 },
+    puzzlesPlayed: { guest: 12, account: 30 },
+    onlineGames: { guest: 4, account: 14 },
+    matchedGames: { guest: 3, account: 9 },
+    ratedPuzzles: { guest: 6, account: 25 },
+    hostedSpaces: { guest: 0, account: 3 },
+    bugReports: { guest: 5, account: 25 },
   },
+});
+
+test('cached policies and queued actions use account limits even when an older policy exempts members', () => {
+  const old = {
+    ...CUSTOM_POLICY,
+    version: 'old',
+    roles: {
+      ...CUSTOM_POLICY.roles,
+      [ROLE.planPaid]: DEFAULT_PERMISSION_POLICY.roles[ROLE.planPaid],
+    },
+  };
+  const parsed = parsePermissionPolicy(
+    JSON.stringify({
+      ...old,
+      version: 'current',
+      activeFromMs: NOON,
+      history: [old],
+    })
+  );
+  expect(parsed.history).toHaveLength(1);
+  for (const version of [parsed, ...(parsed.history ?? [])]) {
+    expect(
+      decideQuota(version, PAID, ACTION.puzzleHintUse, { used: 8, nowMs: NOON })
+    ).toMatchObject({ allowed: false, limit: 8 });
+    expect(decideLimit(version, PAID, LIMIT.hostedSpaces, 3)).toMatchObject({
+      allowed: false,
+      limit: 3,
+    });
+    expect(version.roles[ROLE.planPaid]?.permissions).toEqual(
+      DEFAULT_PERMISSION_POLICY.roles[ROLE.planPaid]?.permissions
+    );
+  }
 });
 
 test('DEFAULT_USAGE_LIMITS matches the shipped defaults', () => {
   expect(DEFAULT_USAGE_LIMITS).toEqual({
-    matchedGames: { guest: null, free: null, paid: null },
-    onlineGames: { guest: null, free: null, paid: null },
-    puzzlesPlayed: { guest: null, free: null, paid: null },
-    ratedPuzzles: { guest: null, free: null, paid: null },
-    puzzleHints: { guest: null, free: null, paid: null },
-    hostedSpaces: { guest: null, free: null, paid: null },
-    bugReports: { guest: 20, free: 100, paid: 100 },
+    matchedGames: { guest: null, account: null },
+    onlineGames: { guest: null, account: null },
+    puzzlesPlayed: { guest: null, account: null },
+    ratedPuzzles: { guest: null, account: null },
+    puzzleHints: { guest: null, account: null },
+    hostedSpaces: { guest: null, account: null },
+    bugReports: { guest: 20, account: 100 },
   });
 });
 
@@ -132,19 +164,19 @@ describe('buildPermissionPolicy usage limit overrides', () => {
     const cases = [
       [GUEST, ACTION.puzzleHintUse, 2, false, 2],
       [FREE, ACTION.puzzleHintUse, 7, true, 8],
-      [PAID, ACTION.puzzleHintUse, 40, false, 40],
+      [PAID, ACTION.puzzleHintUse, 8, false, 8],
       [GUEST, ACTION.puzzlePlayStart, 12, false, 12],
       [FREE, ACTION.puzzlePlayStart, 30, false, 30],
       [GUEST, ACTION.onlineGameStart, 4, false, 4],
       [FREE, ACTION.onlineGameStart, 14, false, 14],
       [GUEST, ACTION.matchedGameStart, 3, false, 3],
       [FREE, ACTION.matchedGameStart, 9, false, 9],
-      [PAID, ACTION.matchedGameStart, 50, false, 50],
+      [PAID, ACTION.matchedGameStart, 9, false, 9],
       [GUEST, ACTION.puzzleRatedSolve, 6, false, 6],
       [FREE, ACTION.puzzleRatedSolve, 25, false, 25],
       [GUEST, ACTION.bugReportSubmit, 5, false, 5],
       [FREE, ACTION.bugReportSubmit, 25, false, 25],
-      [PAID, ACTION.bugReportSubmit, 75, false, 75],
+      [PAID, ACTION.bugReportSubmit, 25, false, 25],
     ] as const;
 
     for (const [subject, action, used, allowed, limit] of cases) {
@@ -170,10 +202,10 @@ describe('buildPermissionPolicy usage limit overrides', () => {
       remaining: 0,
     });
     expect(
-      decideLimit(CUSTOM_POLICY, PAID, LIMIT.hostedSpaces, 10)
+      decideLimit(CUSTOM_POLICY, PAID, LIMIT.hostedSpaces, 3)
     ).toMatchObject({
       allowed: false,
-      limit: 10,
+      limit: 3,
       remaining: 0,
     });
     expect(CUSTOM_POLICY.roles[ROLE.admin]?.when).toEqual({

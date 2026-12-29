@@ -7,7 +7,7 @@ test('the configured rated puzzle quota reads starts at the daily boundary', asy
   // regression: puzzle-quota-start-count-binding
   const decision = dailyPuzzleLimitApplicationLayer(
     buildPermissionPolicy({
-      usageLimits: { ratedPuzzles: { guest: 20, free: null, paid: null } },
+      usageLimits: { ratedPuzzles: { guest: 20, account: null } },
     })
   );
   const context = {

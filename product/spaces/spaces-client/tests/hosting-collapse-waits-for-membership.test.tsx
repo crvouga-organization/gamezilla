@@ -48,7 +48,7 @@ const LIMITED: readonly Row[] = [
     id: 'permission_policy',
     value: JSON.stringify(
       buildPermissionPolicy({
-        usageLimits: { hostedSpaces: { guest: 1, free: 1, paid: null } },
+        usageLimits: { hostedSpaces: { guest: 1, account: 1 } },
       })
     ),
     deleted_at: null,

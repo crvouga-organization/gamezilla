@@ -145,7 +145,7 @@ export const HostingLimitReached: Story = {
         seedSpace(MY_SPACE),
         async (db, now) => {
           const policy = buildPermissionPolicy({
-            usageLimits: { hostedSpaces: { guest: 1, free: 1, paid: 1 } },
+            usageLimits: { hostedSpaces: { guest: 1, account: 1 } },
           });
           const stamp = new Date(now).toISOString();
           await db.run(sql`

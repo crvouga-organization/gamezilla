@@ -47,10 +47,10 @@ const refs = DEFAULT_PERMISSION_POLICY.unlockRefs ?? {};
 
 const policy = buildPermissionPolicy({
   usageLimits: {
-    ratedPuzzles: { guest: 1, free: 2, paid: null },
-    puzzleHints: { guest: 5, free: 15, paid: null },
-    hostedSpaces: { guest: 1, free: 1, paid: null },
-    matchedGames: { guest: 10, free: 15, paid: 20 },
+    ratedPuzzles: { guest: 1, account: 2 },
+    puzzleHints: { guest: 5, account: 15 },
+    hostedSpaces: { guest: 1, account: 1 },
+    matchedGames: { guest: 10, account: 15 },
   },
 });
 const free = resolveSubject(policy, { auth: 'verified', membership: 'none' });
@@ -61,12 +61,12 @@ const paid = resolveSubject(policy, {
 const unlock = createUnlockResolver(() => policy);
 
 describe('usage guidance', () => {
-  test('a configured limit on rated puzzles or paid matches never asks an account to sign in', () => {
+  test('a configured puzzle or match limit never asks an account to sign in', () => {
     renderWithI18n(() => null);
     for (const decision of [
       decideQuota(policy, free, ACTION.puzzleRatedSolve, { used: 2, nowMs: 0 }),
       decideQuota(policy, paid, ACTION.matchedGameStart, {
-        used: 20,
+        used: 15,
         nowMs: 0,
       }),
     ]) {

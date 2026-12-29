@@ -37,8 +37,7 @@ Given(
     await w.s.apply(configureUsageLimits, actor, {
       ratedPuzzles: {
         guest: GUEST_DAILY_PUZZLE_STARTS,
-        free: null,
-        paid: null,
+        account: null,
       },
     });
   }

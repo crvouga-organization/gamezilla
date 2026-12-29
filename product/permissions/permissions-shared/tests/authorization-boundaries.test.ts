@@ -134,7 +134,7 @@ test('matched-game quota resets at the server day boundary even when the guest c
     payments: true,
     atMs: CASE_NOW_MS,
     policy: buildPermissionPolicy({
-      usageLimits: { matchedGames: { guest: 10, free: null, paid: null } },
+      usageLimits: { matchedGames: { guest: 10, account: null } },
     }),
   });
   const day = 86_400_000;

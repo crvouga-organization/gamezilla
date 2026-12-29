@@ -122,6 +122,37 @@ test('account erasure removes private settings, target identifiers and audit not
   }
 });
 
+test('the preview attributes a member’s play limits to the rule and their theme to membership', async () => {
+  const { db, preview } = await deployment();
+  try {
+    const end = new Date(nowMs + 86_400_000).toISOString();
+    await db.run(sql`
+      INSERT INTO billing_subscriptions (id, account_id, provider, provider_subscription_id, price_key, status, current_period_end, cancel_at_period_end)
+      VALUES ('sub', ${alice.actorId}, 'conformance', 'sub', 'subscription_monthly', 'active', ${end}, false)
+    `);
+    const response = await preview(env.actorId);
+    if (!('result' in response)) throw new Error('Expected a preview');
+    expect(response.result.value).toMatchObject({
+      decisions: expect.arrayContaining([
+        expect.objectContaining({
+          action: ACTION.puzzleHintUse,
+          source: 'account',
+          revision: 1,
+          limit: 5,
+          remaining: 5,
+        }),
+        expect.objectContaining({
+          action: PERMISSION.profileApplyTheme,
+          source: 'default',
+          allowed: true,
+        }),
+      ]),
+    });
+  } finally {
+    await db.disconnect();
+  }
+});
+
 test('the account preview explains feature and quota decisions using current usage', async () => {
   const { db, preview } = await deployment();
   try {

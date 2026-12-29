@@ -22,15 +22,15 @@ const POLICY = policyAt(
     usageLimits: {
       matchedGames: {
         guest: GUEST_MATCHED_GAMES_PER_DAY,
-        free: 15,
-        paid: null,
+        account: 15,
       },
     },
   }),
   NOW
 );
 const GUEST = resolveSubject(POLICY, { auth: 'anonymous', membership: 'none' });
-const ACCOUNT = resolveSubject(POLICY, {
+const FREE = resolveSubject(POLICY, { auth: 'verified', membership: 'none' });
+const MEMBER = resolveSubject(POLICY, {
   auth: 'verified',
   membership: 'active',
 });
@@ -45,20 +45,13 @@ function begun(today: number, earlier: number): readonly string[] {
 }
 
 const counts = fc.record({
-  today: fc.integer({ min: 0, max: GUEST_MATCHED_GAMES_PER_DAY + 3 }),
+  today: fc.integer({ min: 0, max: 20 }),
   earlier: fc.integer({ min: 0, max: 30 }),
 });
 
 describe('matched games left today', () => {
   test('the default policy never shows a counter or blocks a new match', () => {
-    for (const subject of [
-      GUEST,
-      ACCOUNT,
-      resolveSubject(DEFAULT_PERMISSION_POLICY, {
-        auth: 'verified',
-        membership: 'none',
-      }),
-    ]) {
+    for (const subject of [GUEST, FREE, MEMBER]) {
       const usage = { startedAt: begun(100, 7), nowMs: NOW };
       expect(
         matchedGamesLeftShown(DEFAULT_PERMISSION_POLICY, subject, usage)
@@ -90,30 +83,30 @@ describe('matched games left today', () => {
     );
   });
 
-  test('a Plus member is never told how many matched games are left', () => {
+  test('membership never changes the daily counter or permission to start a match', () => {
     assertProperty(
-      'a Plus member is never told how many matched games are left',
+      'membership never changes the daily counter or permission to start a match',
       fc.property(counts, ({ today, earlier }) => {
-        expect(
-          matchedGamesLeftShown(POLICY, ACCOUNT, {
-            startedAt: begun(today, earlier),
-            nowMs: NOW,
-          })
-        ).toBeNull();
+        const usage = { startedAt: begun(today, earlier), nowMs: NOW };
+        expect(matchedGamesLeftShown(POLICY, MEMBER, usage)).toEqual(
+          matchedGamesLeftShown(POLICY, FREE, usage)
+        );
+        expect(decideMatchedGameAllowance(POLICY, MEMBER, usage)).toEqual(
+          decideMatchedGameAllowance(POLICY, FREE, usage)
+        );
       })
     );
   });
 });
 
 test('only starts in the current day count toward the configured account allowance', () => {
-  const free = resolveSubject(POLICY, { auth: 'verified', membership: 'none' });
   for (const today of [0, 11, 12, 13, 14, 15, 16, 18]) {
     const at = { startedAt: begun(today, 20), nowMs: NOW };
-    const decision = decideMatchedGameAllowance(POLICY, free, at);
+    const decision = decideMatchedGameAllowance(POLICY, FREE, at);
     expect(decision.allowed).toBe(today < 15);
     expect(decision.limit).toBe(15);
     expect(decision.remaining).toBe(Math.max(0, 14 - today));
-    expect(matchedGamesLeftShown(POLICY, free, at)?.left ?? 0).toBe(
+    expect(matchedGamesLeftShown(POLICY, FREE, at)?.left ?? 0).toBe(
       today >= 12 && today < 15 ? 15 - today : 0
     );
   }

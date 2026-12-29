@@ -48,7 +48,7 @@ async function world(person: Person): Promise<SqlClient> {
   await seedAccess(db, {
     input: { [DMN_INPUT.who]: person },
     policy: buildPermissionPolicy({
-      usageLimits: { ratedPuzzles: { guest: LIMIT, free: null, paid: null } },
+      usageLimits: { ratedPuzzles: { guest: LIMIT, account: null } },
     }),
     nowMs: CASE_NOW_MS,
   });

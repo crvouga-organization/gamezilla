@@ -30,6 +30,7 @@ import {
   ACTION,
   LEDGER_QUOTA_ACTIONS,
   LIMIT,
+  MEMBERSHIP_BENEFITS,
   PERMISSION,
   ROLE,
 } from '@product/permissions-shared/permission-catalog';
@@ -40,17 +41,12 @@ import {
 } from '@product/permissions-shared/read-access';
 
 type Action = keyof MembershipRules;
-const FEATURES = [
-  PERMISSION.profileShowMembershipBadge,
-  PERMISSION.profileApplyTheme,
-  PERMISSION.spacesApplyTheme,
-  PERMISSION.billingSubscribe,
-] as const;
+const FEATURES = [...MEMBERSHIP_BENEFITS, PERMISSION.billingSubscribe] as const;
 
 function ruleSource(
   rows: readonly RuleRow[],
   nowMs: number,
-  protectedPlan: boolean
+  hasMembership: boolean
 ) {
   const own = rows.find((row) => row.id !== ruleOwnerKey(null));
   const global = rows.find((row) => row.id === ruleOwnerKey(null));
@@ -69,20 +65,20 @@ function ruleSource(
       : []
   );
   return (action: Action) => {
-    if (!protectedPlan || action === PERMISSION.billingSubscribe) {
-      for (const row of ordered) {
-        const rule = row.settings[action];
-        if (
-          !rule ||
-          (rule.expiresAtMs !== undefined && rule.expiresAtMs <= nowMs)
-        )
-          continue;
-        return {
-          source: row.source,
-          revision: row.revision,
-          expiresAtMs: rule.expiresAtMs,
-        };
-      }
+    if (hasMembership && MEMBERSHIP_BENEFITS.some((key) => key === action))
+      return { source: 'default' as const };
+    for (const row of ordered) {
+      const rule = row.settings[action];
+      if (
+        !rule ||
+        (rule.expiresAtMs !== undefined && rule.expiresAtMs <= nowMs)
+      )
+        continue;
+      return {
+        source: row.source,
+        revision: row.revision,
+        expiresAtMs: rule.expiresAtMs,
+      };
     }
     return { source: 'default' as const };
   };

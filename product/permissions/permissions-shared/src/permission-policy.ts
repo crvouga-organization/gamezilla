@@ -9,7 +9,7 @@ import type {
   AppPermission,
   AppPolicyKey,
   AppQuota,
-  PlanUsageLimits,
+  UsageLimitsByIdentity,
   UsageLimitsConfig,
 } from './permission-catalog';
 import {
@@ -17,6 +17,7 @@ import {
   buildPolicyUnlockRefs,
   DEFAULT_USAGE_LIMITS,
   LIMIT,
+  MEMBERSHIP_BENEFITS,
   PERMISSION,
   ROLE,
 } from './permission-catalog';
@@ -24,7 +25,7 @@ import { PROFILE_SECTIONS, type ProfileSection } from './resource-roles';
 
 export { DEFAULT_USAGE_LIMITS, type UsageLimitsConfig };
 
-export const PERMISSION_POLICY_VERSION = '2026-12-29.2';
+export const PERMISSION_POLICY_VERSION = '2026-12-29.3';
 
 const ADMIN_PERMISSIONS = [
   PERMISSION.adminAccess,
@@ -55,7 +56,7 @@ function dailyQuota(limit: number | null): QuotaGrant {
 
 function buildPlanQuotas(
   limits: UsageLimitsConfig,
-  plan: keyof PlanUsageLimits
+  plan: keyof UsageLimitsByIdentity
 ): Readonly<Record<AppQuota, QuotaGrant>> {
   return {
     [ACTION.puzzleRatedSolve]: dailyQuota(limits.ratedPuzzles[plan]),
@@ -68,9 +69,7 @@ function buildPlanQuotas(
 }
 
 const ACCOUNT_ONLY: readonly AppPermission[] = [
-  PERMISSION.profileShowMembershipBadge,
-  PERMISSION.profileApplyTheme,
-  PERMISSION.spacesApplyTheme,
+  ...MEMBERSHIP_BENEFITS,
   PERMISSION.adminAccess,
   PERMISSION.puzzlesManage,
   PERMISSION.friendsUse,
@@ -290,6 +289,13 @@ const POLICY_UNLOCK_REFS = buildPolicyUnlockRefs({
 function buildPlanRoles(
   limits: UsageLimitsConfig
 ): Readonly<Record<string, Role>> {
+  const accountUsage = {
+    limits: {
+      [LIMIT.hostedSpaces]: limits.hostedSpaces.account,
+      [LIMIT.unfinishedMultiplayerGames]: 1,
+    },
+    quotas: buildPlanQuotas(limits, 'account'),
+  };
   return {
     [ROLE.planGuest]: {
       when: { auth: 'anonymous' },
@@ -309,11 +315,7 @@ function buildPlanRoles(
     [ROLE.planFree]: {
       when: { auth: 'verified', membership: 'none' },
       permissions: [...ACCOUNT_PERMISSIONS, PERMISSION.billingSubscribe],
-      limits: {
-        [LIMIT.hostedSpaces]: limits.hostedSpaces.free,
-        [LIMIT.unfinishedMultiplayerGames]: 1,
-      },
-      quotas: buildPlanQuotas(limits, 'free'),
+      ...accountUsage,
     },
     [ROLE.membershipHost]: {
       when: { auth: 'verified', membership: 'active', controlsSpace: true },
@@ -327,11 +329,7 @@ function buildPlanRoles(
         PERMISSION.profileShowMembershipBadge,
         PERMISSION.profileApplyTheme,
       ],
-      limits: {
-        [LIMIT.hostedSpaces]: limits.hostedSpaces.paid,
-        [LIMIT.unfinishedMultiplayerGames]: 1,
-      },
-      quotas: buildPlanQuotas(limits, 'paid'),
+      ...accountUsage,
     },
   };
 }

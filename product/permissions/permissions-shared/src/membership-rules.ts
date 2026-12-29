@@ -9,6 +9,7 @@ import {
   type AppLimit,
   type AppPolicyKey,
   LIMIT,
+  MEMBERSHIP_BENEFITS,
   PERMISSION,
   ROLE,
 } from './permission-catalog';
@@ -36,12 +37,7 @@ const DAILY = [
   ACTION.puzzleHintUse,
 ] as const;
 
-const SWITCHES = [
-  PERMISSION.profileShowMembershipBadge,
-  PERMISSION.profileApplyTheme,
-  PERMISSION.spacesApplyTheme,
-  PERMISSION.billingSubscribe,
-] as const;
+const SWITCHES = [...MEMBERSHIP_BENEFITS, PERMISSION.billingSubscribe] as const;
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -133,7 +129,7 @@ function applyVersion(
   revision: string
 ): Version {
   const roles = { ...base.roles };
-  for (const id of [ROLE.planFree, ROLE.planGuest]) {
+  for (const id of [ROLE.planFree, ROLE.planPaid, ROLE.planGuest]) {
     const role = base.roles[id];
     if (role) roles[id] = adjustedPlan(role, rules, id);
   }

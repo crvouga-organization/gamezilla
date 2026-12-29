@@ -39,7 +39,7 @@ const HOUR = 3_600_000;
 
 const LIMIT = 20;
 const LIMITED = buildPermissionPolicy({
-  usageLimits: { ratedPuzzles: { guest: LIMIT, free: null, paid: null } },
+  usageLimits: { ratedPuzzles: { guest: LIMIT, account: null } },
 });
 
 async function openDb(

@@ -21,10 +21,10 @@ import { anotherGame, gameOf } from './game-world';
 import { actingDevice, readyPeople } from './matched-game';
 
 Given(
-  '{actor} plays with a daily matched game allowance of 10 for guests and 15 for free accounts',
+  '{actor} plays with a daily matched game allowance of 10 for guests and 15 for signed-in players',
   async (w, actor: string) => {
     await w.s.apply(configureUsageLimits, actor, {
-      matchedGames: { guest: 10, free: 15, paid: null },
+      matchedGames: { guest: 10, account: 15 },
     });
   }
 );
@@ -74,12 +74,15 @@ Given(
     });
   }
 );
+async function startedToday(w: HarnessWorld, actor: string, count: number) {
+  await started(w, actor, gameOf(w), { count, atMs: await today(w) });
+}
+
 Given(
   '{actor} has a free account that started {int} matched games today',
-  async (w, actor: string, count: number) => {
-    await started(w, actor, gameOf(w), { count, atMs: await today(w) });
-  }
+  startedToday
 );
+Given('{actor} has started {int} matched games today', startedToday);
 
 Then(
   "{actor} is told no new matched game can start because today's matched game allowance is used",

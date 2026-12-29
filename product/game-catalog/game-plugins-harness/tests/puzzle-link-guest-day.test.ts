@@ -41,7 +41,7 @@ const KNOWN = theKnownPuzzle(SOLO_COUNT_GAME).record.id;
 test('a guest who has played 18 Solo count puzzles today opens the link to the known puzzle as a first attempt', async () => {
   await using s = await openGameHarness(SYSTEM);
   await s.apply(configureUsageLimits, 'bob', {
-    ratedPuzzles: { guest: 20, free: null, paid: null },
+    ratedPuzzles: { guest: 20, account: null },
   });
   await s.apply(startSpace, 'bob');
   await s.apply(startUnnamedPuzzle, 'bob', GAME_ID);
@@ -65,7 +65,7 @@ test('a guest who has played 18 Solo count puzzles today opens the link to the k
 test('Next offers usage details when the guest finishes the pool on the last allowed start', async () => {
   await using s = await openGameHarness(SYSTEM);
   await s.apply(configureUsageLimits, 'bob', {
-    ratedPuzzles: { guest: 20, free: null, paid: null },
+    ratedPuzzles: { guest: 20, account: null },
   });
   await s.apply(startSpace, 'bob');
   await s.apply(startUnnamedPuzzle, 'bob', GAME_ID);

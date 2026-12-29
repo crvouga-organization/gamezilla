@@ -21,14 +21,14 @@ import {
 import type {
   AppLimit,
   AppPolicyKey,
-  PlanUsageLimits,
+  UsageLimitsByIdentity,
 } from './permission-catalog';
 import { PERMISSIONS_TABLES } from './tables';
 
 export type AppPolicy = PermissionPolicy<AppPolicyKey, AppLimit>;
 
-export function uniformTestLimit(limit: number): PlanUsageLimits {
-  return { guest: limit, free: limit, paid: limit };
+export function uniformTestLimit(limit: number): UsageLimitsByIdentity {
+  return { guest: limit, account: limit };
 }
 
 const SEEDED_AT = '2026-01-01T00:00:00.000Z';

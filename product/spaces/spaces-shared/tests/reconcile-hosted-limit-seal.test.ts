@@ -49,7 +49,7 @@ test('startSpace collapsing an existing hosted space does not seal the transacti
   const db = await openConformanceDb([...SPACES_TABLES, ...OUTBOX_TABLES]);
   try {
     const policy = buildPermissionPolicy({
-      usageLimits: { hostedSpaces: { guest: 1, free: 1, paid: null } },
+      usageLimits: { hostedSpaces: { guest: 1, account: 1 } },
     });
     await db.run(
       sql`INSERT INTO client_config (id, value) VALUES ('permission_policy', ${JSON.stringify(policy)})`

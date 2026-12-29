@@ -193,7 +193,7 @@ test('stale writes are rejected and rollback preserves revision history', async 
   }
 });
 
-test('pausing sales keeps management and existing paid benefits available', async () => {
+test('pausing sales preserves management and cosmetics while hosting limits still apply', async () => {
   const { db, publish, hosting, env } = await rulesWorld('Plus member');
   try {
     await publish(null, 0, {
@@ -220,9 +220,48 @@ test('pausing sales keeps management and existing paid benefits available', asyn
         })
       ).allowed
     ).toBe(true);
-    expect((await hosting(env, 20)).allowed).toBe(true);
+    expect(await hosting(env, 0)).toMatchObject({ allowed: false, limit: 0 });
   } finally {
     await db.disconnect();
+  }
+});
+
+test('gameplay rules apply equally with and without membership, including private exceptions and expiry', () => {
+  const daily = [
+    ACTION.puzzlePlayStart,
+    ACTION.puzzleRatedSolve,
+    ACTION.puzzleHintUse,
+    ACTION.matchedGameStart,
+    ACTION.onlineGameStart,
+  ];
+  const keys = [...daily, LIMIT.hostedSpaces];
+  const expiresAtMs = nowMs + 1000;
+  const rows = [
+    {
+      id: 'global',
+      revision: 1,
+      settings: Object.fromEntries(keys.map((key) => [key, { value: 0 }])),
+    },
+    {
+      id: 'account/alice',
+      owner_id: 'alice',
+      revision: 1,
+      settings: Object.fromEntries(
+        keys.map((key) => [key, { value: 3, expiresAtMs }])
+      ),
+    },
+  ];
+  for (const [id, at, expected] of [
+    ['bob', nowMs, 0],
+    ['alice', nowMs, 3],
+    ['alice', expiresAtMs, 0],
+  ] as const) {
+    const { roles } = effectiveMembershipPolicy(policy, rows, id, at).policy;
+    for (const account of [ROLE.planFree, ROLE.planPaid]) {
+      expect(roles[account]?.limits?.[LIMIT.hostedSpaces]).toBe(expected);
+      for (const key of daily)
+        expect(roles[account]?.quotas?.[key]?.limit).toBe(expected);
+    }
   }
 });
 

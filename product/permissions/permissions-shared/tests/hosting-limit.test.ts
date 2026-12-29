@@ -17,7 +17,7 @@ const FREE: Facts = { auth: 'verified', membership: 'none' };
 const PLUS: Facts = { auth: 'verified', membership: 'active' };
 
 const LIMITED = buildPermissionPolicy({
-  usageLimits: { hostedSpaces: { guest: 1, free: 1, paid: 2 } },
+  usageLimits: { hostedSpaces: { guest: 1, account: 1 } },
 });
 
 function hosting(
@@ -49,7 +49,7 @@ describe('hosting limit', () => {
     for (const [facts, cap] of [
       [GUEST, 1],
       [FREE, 1],
-      [PLUS, 2],
+      [PLUS, 1],
     ] as const) {
       expect(hosting(facts, cap - 1, LIMITED).allowed).toBe(true);
       const decision = hosting(facts, cap, LIMITED);

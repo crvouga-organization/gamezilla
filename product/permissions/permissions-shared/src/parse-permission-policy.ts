@@ -1,5 +1,8 @@
 import { parsePolicy } from '@platform/policy-shared/parse';
-import type { PermissionPolicy } from '@platform/policy-shared/policy';
+import type {
+  PermissionPolicy,
+  PolicyVersion,
+} from '@platform/policy-shared/policy';
 
 import {
   ACTION,
@@ -7,6 +10,7 @@ import {
   type AppPolicyKey,
   LIMIT,
   PERMISSION,
+  ROLE,
 } from './permission-catalog';
 import { DEFAULT_PERMISSION_POLICY } from './permission-policy';
 
@@ -50,11 +54,35 @@ export function validatePermissionPolicy(raw: unknown) {
   });
 }
 
+function shareAccountLimits(version: PolicyVersion<AppPolicyKey, AppLimit>) {
+  const account = version.roles[ROLE.planFree];
+  const member = version.roles[ROLE.planPaid];
+  if (!account || !member) return version;
+  return {
+    ...version,
+    roles: {
+      ...version.roles,
+      [ROLE.planPaid]: {
+        ...member,
+        limits: account.limits ?? {},
+        quotas: account.quotas ?? {},
+      },
+    },
+  };
+}
+
 function parseValidatedOrDefault(
   raw: unknown
 ): PermissionPolicy<AppPolicyKey, AppLimit> {
   const result = validatePermissionPolicy(raw);
-  return result.ok ? result.policy : DEFAULT_PERMISSION_POLICY;
+  if (!result.ok) return DEFAULT_PERMISSION_POLICY;
+  const { policy } = result;
+  return {
+    ...shareAccountLimits(policy),
+    ...(policy.history
+      ? { history: policy.history.map(shareAccountLimits) }
+      : {}),
+  };
 }
 
 function parseCachedStringPolicy(
