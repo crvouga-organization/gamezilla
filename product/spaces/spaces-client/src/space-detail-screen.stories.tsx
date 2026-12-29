@@ -114,12 +114,11 @@ export const SettingsOnASecondDevice: Story = {
   render: () => inSpace({ ...HOSTED, controlledFrom: 'avery-laptop' })(),
   play: async (context) => {
     const page = within(document.body);
-    const takeOver = await page.findByTestId(
-      'space-use-this-device',
-      undefined,
-      LOADED
-    );
-    await waitFor(() => expect(takeOver).toBeVisible());
+    await waitFor(() => {
+      const takeOver = page.getByTestId('space-use-this-device');
+      expect(takeOver).toBeEnabled();
+      expect(takeOver).toBeVisible();
+    }, LOADED);
     await Settings.play?.(context);
     const notice = document.querySelector(
       '[data-component="SpaceSessionNotice"]'
