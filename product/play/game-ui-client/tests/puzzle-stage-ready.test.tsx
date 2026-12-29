@@ -32,8 +32,13 @@ test('FixedGameSession stages puzzle board mounts after controls paint and invok
   const callbacks = new Map<number, (at: number) => void>();
   let nextId = 0;
   let beforePostPaint = 0;
+  let nowMs = 0;
   const frame: FramePort = {
     synchronizedWithPaint: true,
+    monotonicNow: () => {
+      nowMs += 9;
+      return nowMs;
+    },
     request: (cb) => {
       nextId += 1;
       callbacks.set(nextId, cb);
@@ -63,17 +68,23 @@ test('FixedGameSession stages puzzle board mounts after controls paint and invok
     </I18nProvider>
   ));
 
+  const paint = (): void => {
+    const queued = [...callbacks.values()];
+    callbacks.clear();
+    for (const cb of queued) cb(0);
+    const due = [...timeouts.values()];
+    timeouts.clear();
+    for (const fn of due) fn();
+    flush();
+  };
+  expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+
+  paint();
+  expect(beforePostPaint).toBe(1);
   expect(screen.getByRole('button', { name: 'Undo' })).toBeTruthy();
   expect(screen.queryByTestId('puzzle-board')).toBeNull();
 
-  const queued = [...callbacks.values()];
-  callbacks.clear();
-  for (const cb of queued) cb(0);
-  const due = [...timeouts.values()];
-  timeouts.clear();
-  for (const fn of due) fn();
-  flush();
-
-  expect(beforePostPaint).toBe(1);
+  paint();
+  expect(beforePostPaint).toBe(2);
   expect(screen.getByTestId('puzzle-board')).toBeTruthy();
 });

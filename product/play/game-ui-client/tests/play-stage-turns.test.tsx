@@ -27,6 +27,7 @@ function paintedStage(content: () => JSX.Element) {
   const timeouts = new Map<unknown, () => void>();
   const frames = new Map<number, (at: number) => void>();
   let next = 0;
+  let nowMs = 0;
   const timers: ClockProviderProps['timers'] = {
     setTimeout: (run) => {
       next += 1;
@@ -41,6 +42,10 @@ function paintedStage(content: () => JSX.Element) {
   };
   const frame: FramePort = {
     synchronizedWithPaint: true,
+    monotonicNow: () => {
+      nowMs += 9;
+      return nowMs;
+    },
     request: (run) => {
       next += 1;
       frames.set(next, run);
@@ -77,6 +82,13 @@ const drawn = (): readonly string[] =>
     (id) => screen.queryByTestId(id) !== null
   );
 
+function drawnNext(stage: { readonly paint: () => void }): readonly string[] {
+  const before = drawn().length;
+  for (let turn = 0; turn < 4 && drawn().length === before; turn += 1)
+    stage.paint();
+  return drawn();
+}
+
 function Companion(): JSX.Element {
   const turn = useCompanionTurn();
   return (
@@ -111,16 +123,14 @@ test('starting a game draws its controls first and its companion in a paint afte
       </Playfield>
     </GameBoardTemplate>
   ));
-  expect(drawn()).toEqual(['resign']);
+  expect(drawn()).toEqual([]);
+  expect(drawnNext(stage)).toEqual(['resign']);
   const room = screen.getByTestId('companion-room');
   expect(slot('companion')?.contains(room)).toBe(true);
-  stage.paint();
-  expect(drawn()).toEqual(['players', 'resign']);
-  stage.paint();
-  expect(drawn()).toEqual(['players', 'board', 'resign']);
+  expect(drawnNext(stage)).toEqual(['players', 'resign']);
+  expect(drawnNext(stage)).toEqual(['players', 'board', 'resign']);
   const board = screen.getByTestId('board');
-  stage.paint();
-  expect(drawn()).toEqual(['players', 'board', 'resign', 'portrait']);
+  expect(drawnNext(stage)).toEqual(['players', 'board', 'resign', 'portrait']);
   expect(screen.getByTestId('companion-room')).toBe(room);
   expect(screen.getByTestId('board')).toBe(board);
 });
@@ -138,9 +148,9 @@ test('a study paints its controls before it mounts the board, a lesson mounts bo
     </GuidedPlay>
   );
   const study = paintedStage(guided('study'));
-  expect(drawn()).toEqual(['resign']);
-  study.paint();
-  expect(drawn()).toEqual(['board', 'resign']);
+  expect(drawn()).toEqual([]);
+  expect(drawnNext(study)).toEqual(['resign']);
+  expect(drawnNext(study)).toEqual(['board', 'resign']);
   cleanup();
   paintedStage(guided('lesson'));
   expect(drawn()).toEqual(['board', 'resign']);
