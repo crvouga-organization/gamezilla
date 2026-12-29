@@ -11,6 +11,7 @@ import {
 import type { Person } from '@product/permissions-shared/people';
 import { CASE_NOW_MS, DMN_INPUT } from '@product/permissions-shared/people';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
+import { buildPermissionPolicy } from '@product/permissions-shared/permission-policy';
 import {
   mutationEnvFor,
   openConformanceDb,
@@ -46,6 +47,9 @@ async function world(person: Person): Promise<SqlClient> {
   const db = await openConformanceDb([billingSubscriptionsFixture]);
   await seedAccess(db, {
     input: { [DMN_INPUT.who]: person },
+    policy: buildPermissionPolicy({
+      usageLimits: { ratedPuzzles: { guest: LIMIT, free: null, paid: null } },
+    }),
     nowMs: CASE_NOW_MS,
   });
   return db;

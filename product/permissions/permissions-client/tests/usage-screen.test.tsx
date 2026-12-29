@@ -8,8 +8,7 @@ import {
   UsageScreenView,
   type UsageScreenViewProps,
 } from '@product/permissions-client/usage-screen-view';
-import { cleanup, fireEvent } from '@solidjs/testing-library';
-import { createSignal } from 'solid-js';
+import { cleanup } from '@solidjs/testing-library';
 
 afterEach(cleanup);
 
@@ -24,18 +23,12 @@ function renderUsage(props: Partial<UsageScreenViewProps> = {}) {
   const harness = createHarnessClock();
   const base: UsageScreenViewProps = {
     isLoading: false,
-    online: true,
     matchedGames: { remaining: 10, limit: 15 },
     onlineGames: { remaining: 16, limit: 20 },
     puzzlesPlayed: { remaining: 40, limit: 50 },
     ratedPuzzles: { remaining: null, limit: null },
     puzzleHints: { remaining: 11, limit: 15 },
     hostedSpaces: { active: 0, limit: 1 },
-    recharge: null,
-    canSubscribe: true,
-    canSignIn: false,
-    onOpenBilling: () => undefined,
-    onSignIn: () => undefined,
     ...props,
   };
   return renderWithI18n(() => (
@@ -46,18 +39,12 @@ function renderUsage(props: Partial<UsageScreenViewProps> = {}) {
       >
         <UsageScreenView
           isLoading={base.isLoading}
-          online={base.online}
           matchedGames={base.matchedGames}
           onlineGames={base.onlineGames}
           puzzlesPlayed={base.puzzlesPlayed}
           ratedPuzzles={base.ratedPuzzles}
           puzzleHints={base.puzzleHints}
           hostedSpaces={base.hostedSpaces}
-          recharge={base.recharge}
-          canSubscribe={base.canSubscribe}
-          canSignIn={base.canSignIn}
-          onOpenBilling={base.onOpenBilling}
-          onSignIn={base.onSignIn}
         />
       </TaskContext>
     </ClockProvider>
@@ -87,45 +74,14 @@ test('a zero hosting allowance reads as unavailable, not an exhausted daily limi
   expect(row.textContent).not.toContain('0 / 0');
 });
 
-test('no recharge offer or plan leaves no empty action group', () => {
-  const screen = renderUsage({
-    canSubscribe: false,
-    recharge: {
-      available: false,
-      busy: false,
-      failed: false,
-      onWatchAd: () => undefined,
-    },
-  });
-  expect(screen.queryByText('Recharge & plans')).toBeNull();
-  expect(screen.queryByText(/Add more matched games today/)).toBeNull();
+test('usage keeps its rows hidden until the policy and counts load', () => {
+  const screen = renderUsage({ isLoading: true });
+  expect(screen.getByTestId('usage-loading')).toBeDefined();
+  expect(screen.queryByTestId('usage-matched-games')).toBeNull();
+  expect(screen.queryByTestId('usage-hosted-spaces')).toBeNull();
 });
 
-test('recharge and plans share one action group without a second settings column', () => {
-  const screen = renderUsage({
-    recharge: {
-      available: true,
-      busy: false,
-      failed: false,
-      onWatchAd: () => undefined,
-    },
-  });
-  const watch = screen.getByTestId('usage-watch-ad');
-  const plans = screen.getByTestId('usage-see-plans');
-  expect(watch.parentElement).toBe(plans.parentElement);
-  expect(watch.closest('[data-component="MenuSectionContent"]')).toBeNull();
-});
-
-test('guests are directed to sign in without promising an ad or unlimited play', () => {
-  const screen = renderUsage({ canSubscribe: false, canSignIn: true });
-  expect(screen.queryByText(/Add more matched games today/)).toBeNull();
-  expect(screen.getByTestId('usage-sign-in').hasAttribute('disabled')).toBe(
-    false
-  );
-});
-
-test('free user with remaining usage sees all 6 rows, reset note, and Plus plans CTA', () => {
-  let openedBilling = 0;
+test('a configured policy shows all six rows and the reset without offering plans', () => {
   const screen = renderUsage({
     matchedGames: { remaining: 12, limit: 15 },
     onlineGames: { remaining: 18, limit: 20 },
@@ -133,10 +89,6 @@ test('free user with remaining usage sees all 6 rows, reset note, and Plus plans
     ratedPuzzles: { remaining: null, limit: null },
     puzzleHints: { remaining: 13, limit: 15 },
     hostedSpaces: { active: 0, limit: 1 },
-    canSubscribe: true,
-    onOpenBilling: () => {
-      openedBilling += 1;
-    },
   });
 
   expect(screen.getByTestId('usage-matched-games').textContent).toContain(
@@ -161,17 +113,11 @@ test('free user with remaining usage sees all 6 rows, reset note, and Plus plans
     0
   );
 
-  const plans = screen.getByTestId('usage-see-plans');
-  expect(plans.textContent).toContain('See Plus plans');
-  fireEvent.click(plans);
-  expect(openedBilling).toBe(1);
+  expect(screen.queryByTestId('usage-see-plans')).toBeNull();
   expect(screen.queryByTestId('usage-sign-in')).toBeNull();
 });
 
-test('exhausted free user sees ad-reward recharge button and inline error retry', () => {
-  const [failed, setFailed] = createSignal(false);
-  const [attempts, setAttempts] = createSignal(0);
-
+test('exhausted quotas show a reset without ad, billing or sign-in prompts', () => {
   const screen = renderUsage({
     matchedGames: { remaining: 0, limit: 15 },
     onlineGames: { remaining: 0, limit: 20 },
@@ -179,20 +125,6 @@ test('exhausted free user sees ad-reward recharge button and inline error retry'
     ratedPuzzles: { remaining: null, limit: null },
     puzzleHints: { remaining: 0, limit: 15 },
     hostedSpaces: { active: 1, limit: 1 },
-    recharge: {
-      available: true,
-      busy: false,
-      get failed() {
-        return failed();
-      },
-      onWatchAd: () => {
-        const next = attempts() + 1;
-        setAttempts(next);
-        setFailed(next === 1);
-      },
-    },
-    canSubscribe: true,
-    canSignIn: false,
   });
 
   expect(screen.getByTestId('usage-matched-games').textContent).toContain(
@@ -210,22 +142,14 @@ test('exhausted free user sees ad-reward recharge button and inline error retry'
   expect(screen.getByTestId('usage-hosted-spaces').textContent).toContain(
     '1 / 1'
   );
-  const watchButton = screen.getByTestId('usage-watch-ad');
-  expect(watchButton.textContent).toContain(
-    'Watch an ad for 3 more games today'
-  );
-  expect(screen.queryByTestId('usage-ad-error')).toBeNull();
-
-  fireEvent.click(watchButton);
-  expect(attempts()).toBe(1);
-  expect(screen.getByTestId('usage-ad-error')).toBeDefined();
-
-  fireEvent.click(watchButton);
-  expect(attempts()).toBe(2);
-  expect(screen.queryByTestId('usage-ad-error')).toBeNull();
+  expect(screen.getByText('Resets at midnight UTC')).toBeDefined();
+  expect(screen.queryByTestId('usage-watch-ad')).toBeNull();
+  expect(screen.queryByTestId('usage-see-plans')).toBeNull();
+  expect(screen.queryByTestId('usage-sign-in')).toBeNull();
+  expect(screen.queryByText(/Recharge|Plus|watch an ad/i)).toBeNull();
 });
 
-test('Plus user sees Unlimited across all 6 quotas and NO ad recharge option', () => {
+test('unlimited usage displays all six rows and the active hosting count for everyone', () => {
   const screen = renderUsage({
     matchedGames: { remaining: null, limit: null },
     onlineGames: { remaining: null, limit: null },
@@ -233,11 +157,11 @@ test('Plus user sees Unlimited across all 6 quotas and NO ad recharge option', (
     ratedPuzzles: { remaining: null, limit: null },
     puzzleHints: { remaining: null, limit: null },
     hostedSpaces: { active: 2, limit: null },
-    recharge: null,
-    canSubscribe: false,
-    canSignIn: false,
   });
 
+  expect(screen.getByTestId('usage-hosted-spaces').textContent).toContain(
+    '2 active'
+  );
   expect(screen.getAllByText('Unlimited')).toHaveLength(6);
   expect(screen.queryByText('Resets at midnight UTC')).toBeNull();
   expect(screen.queryByTestId('usage-watch-ad')).toBeNull();
@@ -245,8 +169,7 @@ test('Plus user sees Unlimited across all 6 quotas and NO ad recharge option', (
   expect(screen.queryByTestId('usage-sign-in')).toBeNull();
 });
 
-test('guest user sees all 6 daily limits and Sign in CTA with NO ad recharge option', () => {
-  let signInOpened = 0;
+test('a configured policy can count remaining rated starts without requesting sign-in', () => {
   const screen = renderUsage({
     matchedGames: { remaining: 6, limit: 10 },
     onlineGames: { remaining: 8, limit: 10 },
@@ -254,12 +177,6 @@ test('guest user sees all 6 daily limits and Sign in CTA with NO ad recharge opt
     ratedPuzzles: { remaining: 14, limit: 20 },
     puzzleHints: { remaining: 3, limit: 5 },
     hostedSpaces: { active: 0, limit: 1 },
-    recharge: null,
-    canSubscribe: false,
-    canSignIn: true,
-    onSignIn: () => {
-      signInOpened += 1;
-    },
   });
 
   expect(screen.getByTestId('usage-matched-games').textContent).toContain(
@@ -282,8 +199,5 @@ test('guest user sees all 6 daily limits and Sign in CTA with NO ad recharge opt
   );
   expect(screen.queryByTestId('usage-watch-ad')).toBeNull();
 
-  const signIn = screen.getByTestId('usage-sign-in');
-  expect(signIn.textContent).toContain('Sign in');
-  fireEvent.click(signIn);
-  expect(signInOpened).toBe(1);
+  expect(screen.queryByTestId('usage-sign-in')).toBeNull();
 });

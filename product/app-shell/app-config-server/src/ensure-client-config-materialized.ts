@@ -9,6 +9,7 @@ import type { ClientConfigKeyId } from '@product/app-config-shared/client-config
 import {
   CLIENT_CONFIG_KEYS,
   ClientConfigKey,
+  MEMBERSHIP_RULES_ACTIVE,
 } from '@product/app-config-shared/client-config-keys';
 import type { FeatureFlagOverrides } from '@product/app-config-shared/feature-flags';
 import {
@@ -174,6 +175,7 @@ export class EnsureClientConfigMaterialized {
       )
     );
     const stored = all.filter((row) => {
+      if (row.id === MEMBERSHIP_RULES_ACTIVE) return false;
       if (desired.kind === 'admin')
         return row.id === ClientConfigKey.permissionPolicy;
       if (desired.kind === 'product')

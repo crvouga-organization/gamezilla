@@ -39,34 +39,85 @@ const CUSTOM_POLICY = buildPermissionPolicy({
   },
 });
 
-describe('default usage limits and unlock refs', () => {
-  test('DEFAULT_USAGE_LIMITS matches the shipped defaults', () => {
-    expect(DEFAULT_USAGE_LIMITS).toEqual({
-      matchedGames: { guest: 10, free: 15, paid: null },
-      onlineGames: { guest: 10, free: 25, paid: null },
-      puzzlesPlayed: { guest: 25, free: 50, paid: null },
-      ratedPuzzles: { guest: 20, free: null, paid: null },
-      puzzleHints: { guest: 5, free: 15, paid: null },
-      hostedSpaces: { guest: 1, free: 1, paid: null },
-      bugReports: { guest: 20, free: 100, paid: 100 },
-    });
+test('DEFAULT_USAGE_LIMITS matches the shipped defaults', () => {
+  expect(DEFAULT_USAGE_LIMITS).toEqual({
+    matchedGames: { guest: null, free: null, paid: null },
+    onlineGames: { guest: null, free: null, paid: null },
+    puzzlesPlayed: { guest: null, free: null, paid: null },
+    ratedPuzzles: { guest: null, free: null, paid: null },
+    puzzleHints: { guest: null, free: null, paid: null },
+    hostedSpaces: { guest: null, free: null, paid: null },
+    bugReports: { guest: 20, free: 100, paid: 100 },
   });
+});
 
-  test('new quota actions resolve usage unlock refs when exhausted', () => {
+describe('default usage limits and unlock refs', () => {
+  test('all plans can keep playing and hosting without a reset or an upgrade', () => {
+    for (const subject of [GUEST, FREE, PAID]) {
+      for (const action of [
+        ACTION.matchedGameStart,
+        ACTION.onlineGameStart,
+        ACTION.puzzlePlayStart,
+        ACTION.puzzleRatedSolve,
+        ACTION.puzzleHintUse,
+      ]) {
+        expect(
+          decideQuota(DEFAULT_PERMISSION_POLICY, subject, action, {
+            used: 1_000_000,
+            nowMs: NOON,
+          })
+        ).toEqual({
+          allowed: true,
+          policyVersion: DEFAULT_PERMISSION_POLICY.version ?? '0',
+        });
+      }
+      expect(
+        decideLimit(
+          DEFAULT_PERMISSION_POLICY,
+          subject,
+          LIMIT.hostedSpaces,
+          1_000_000
+        )
+      ).toEqual({
+        allowed: true,
+        policyVersion: DEFAULT_PERMISSION_POLICY.version ?? '0',
+      });
+      expect(
+        decideLimit(
+          DEFAULT_PERMISSION_POLICY,
+          subject,
+          LIMIT.unfinishedMultiplayerGames,
+          1
+        ).allowed
+      ).toBe(false);
+      expect(
+        decideQuota(
+          DEFAULT_PERMISSION_POLICY,
+          subject,
+          ACTION.bugReportSubmit,
+          { used: 100, nowMs: NOON }
+        ).allowed
+      ).toBe(false);
+    }
+  });
+});
+
+describe('usage guidance', () => {
+  test('configured quotas point to usage and the reset when exhausted', () => {
     for (const [action, prefix] of [
+      [ACTION.matchedGameStart, 'unlock.matched.keep-playing'],
+      [ACTION.puzzleRatedSolve, 'unlock.rated.limit'],
       [ACTION.puzzleHintUse, 'unlock.hint.limit'],
       [ACTION.puzzlePlayStart, 'unlock.puzzle-play.limit'],
       [ACTION.onlineGameStart, 'unlock.online-game.limit'],
     ] as const) {
-      const denied = decideQuota(DEFAULT_PERMISSION_POLICY, GUEST, action, {
+      const denied = decideQuota(CUSTOM_POLICY, GUEST, action, {
         used: 100,
         nowMs: NOON,
       });
       expect(denied.allowed).toBe(false);
       expect(denied.reason).toBe('quota_exhausted');
-      expect(
-        resolveUnlockRef(DEFAULT_PERMISSION_POLICY, denied.unlockRef ?? '')
-      ).toEqual({
+      expect(resolveUnlockRef(CUSTOM_POLICY, denied.unlockRef ?? '')).toEqual({
         titleKey: `${prefix}.title`,
         bodyKey: `${prefix}.body`,
         ctaTarget: 'usage',

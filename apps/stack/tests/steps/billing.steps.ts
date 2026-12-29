@@ -6,7 +6,6 @@ import { SECRETS } from '@product/infra-secrets-server/registry';
 import { validateSecretOrError } from '@product/infra-secrets-shared/secret';
 import { isProductionEnv } from '@product/infra-shared/env-file';
 import { envFile } from '@product/infra-shared/envs';
-import { checkRewardPlayer } from './check-reward-player';
 import { awaitApiAnswered, liveRows } from './client-config.steps';
 import { Then } from './define';
 import { liveSecretOrEmpty, liveSecrets } from './live-secrets';
@@ -20,7 +19,7 @@ const LIVE_PREFIX: ReadonlyArray<readonly [string, string]> = [
 const PAYMENT_KEYS = [StripeSecretKeys.secretKey, PaddleSecretKeys.apiKey];
 
 Then(
-  'the chosen Plus payment provider accepts the production account settings',
+  'the chosen membership payment provider accepts the production account settings',
   async (w) => {
     const secrets = await liveSecrets(w);
     const provider = envFile(w.env.env).billing.provider;
@@ -88,37 +87,3 @@ Then('the app is ready to take payment notices', async (w) => {
     ).toBe(true);
   }
 });
-
-Then(
-  'the app is ready for ad rewards and refuses unsigned mobile rewards and requests without an account',
-  async (w) => {
-    const base = w.origins.api + '/api/rewards';
-    const ready = await w.http.fetch(base + '/ready');
-    expect(ready.status).toBe(200);
-    const config: unknown = await ready.json();
-    expect(config).toEqual({ ready: true });
-    const unsigned = await w.http.fetch(base + '/callback');
-    expect(unsigned.status).toBe(403);
-    const guest = await w.http.fetch(base + '/start', {
-      method: 'POST',
-      body: '{}',
-    });
-    expect(guest.status).toBe(403);
-    const claim = await w.http.fetch(base + '/web', {
-      method: 'POST',
-      body: 'health-probe',
-    });
-    expect(claim.status).toBe(403);
-  }
-);
-
-Then(
-  'the public site lists the approved web and mobile ad sellers',
-  async (w) => {
-    await checkRewardPlayer(w.http, w.origins, [
-      await liveSecretOrEmpty(w, 'ADSENSE_CLIENT_ID'),
-      await liveSecretOrEmpty(w, 'ADMOB_ANDROID_UNIT'),
-      await liveSecretOrEmpty(w, 'ADMOB_IOS_UNIT'),
-    ]);
-  }
-);

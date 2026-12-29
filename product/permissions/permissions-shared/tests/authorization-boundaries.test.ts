@@ -5,7 +5,7 @@ import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-
 import { requireMatchedGameAllowanceInMutation } from '@product/permissions-shared/matched-game-allowance';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
-import { GUEST_MATCHED_GAMES_PER_DAY } from '@product/permissions-shared/permission-policy';
+import { buildPermissionPolicy } from '@product/permissions-shared/permission-policy';
 import { decidePrivacyExportOwner } from '@product/permissions-shared/privacy-permission';
 import {
   decideInQuery,
@@ -133,11 +133,13 @@ test('matched-game quota resets at the server day boundary even when the guest c
     person: 'guest',
     payments: true,
     atMs: CASE_NOW_MS,
-    policy: snapshotPolicy([]),
+    policy: buildPermissionPolicy({
+      usageLimits: { matchedGames: { guest: 10, free: null, paid: null } },
+    }),
   });
   const day = 86_400_000;
   const midnight = Math.floor(CASE_NOW_MS / day) * day;
-  const full = Array.from({ length: GUEST_MATCHED_GAMES_PER_DAY }, () =>
+  const full = Array.from({ length: 10 }, () =>
     new Date(midnight).toISOString()
   );
   const ctx = { tx: db, env: { ...env, now: () => new Date(midnight + day) } };

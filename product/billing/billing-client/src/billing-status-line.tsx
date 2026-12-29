@@ -38,7 +38,7 @@ function NotRenewingLine(props: LineProps): JSX.Element {
   return (
     <Switch>
       <Match when={state() === 'canceling' && hasAccess()}>
-        <Trans>Canceled · Plus access until {access()}</Trans>
+        <Trans>Canceled · Membership access until {access()}</Trans>
       </Match>
       <Match when={state() === 'canceling' && !hasDate()}>
         <Trans>Canceled · end date unavailable</Trans>
@@ -47,14 +47,14 @@ function NotRenewingLine(props: LineProps): JSX.Element {
         <Trans>Canceled · ends {date()}</Trans>
       </Match>
       <Match when={state() === 'delinquent' && hasAccess()}>
-        <Trans>Payment failed · Plus access until {access()}</Trans>
+        <Trans>Payment failed · Membership access until {access()}</Trans>
       </Match>
       <Match when={state() === 'delinquent'}>
         <Trans>Payment failed</Trans>
       </Match>
       <Match when={hasAccess()}>
         <Trans>
-          Membership ended {date()} · Plus access until {access()}
+          Membership ended {date()} · Membership access until {access()}
         </Trans>
       </Match>
       <Match when={hasDate()}>

@@ -5,7 +5,10 @@ import {
   requestReadSharing,
 } from '@platform/sql-client-shared/statement-cache';
 import type { Sql } from '@platform/sql-shared/sql';
-import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
+import {
+  ClientConfigKey,
+  MEMBERSHIP_RULES_ACTIVE,
+} from '@product/app-config-shared/client-config-keys';
 import { clientConfig } from '@product/app-config-shared/client-config-query';
 import { parsePermissionPolicy } from '@product/permissions-shared/parse-permission-policy';
 import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
@@ -105,6 +108,38 @@ test('readAccess and parsePermissionPolicy memoize the parsed permission policy 
     readAccess(db, env, 1_700_000_000_000),
   ]);
   expect(snap1.policy).toBe(snap2.policy);
+});
+
+test('single-statement reads need the applicable membership rules before authorization completes', async () => {
+  const signedIn = { actorId: 'alice', accountId: 'alice', isAnon: false };
+  const guest = { actorId: 'guest', accountId: null, isAnon: true };
+  let ruleReads = 0;
+  const db = attachRequestReadScope({
+    query: async (q: Sql<unknown>) => {
+      if (q.sql.includes('client_config')) {
+        return [
+          { id: MEMBERSHIP_RULES_ACTIVE, value: 'true', deleted_at: null },
+        ];
+      }
+      if (q.sql.includes('permissions_rules')) ruleReads += 1;
+      return [];
+    },
+  });
+  rememberSignedInAccountSubscriptions(db, signedIn, Promise.resolve([]));
+  const config = readAccessConfig(db);
+  expect(hasCachedAccess(db, signedIn)).toBe(false);
+  await config;
+  expect(hasCachedAccess(db, signedIn)).toBe(false);
+  await readAccess(db, signedIn, 1000);
+  expect(hasCachedAccess(db, signedIn)).toBe(true);
+  expect(hasCachedAccess(db, guest)).toBe(false);
+  await readAccess(db, guest, 1000);
+  expect(hasCachedAccess(db, guest)).toBe(true);
+  await readAccess(db, signedIn, 1001);
+  expect(ruleReads).toBe(2);
+  bumpRequestReadVersion(db, 'access');
+  await readAccessConfig(db);
+  expect(hasCachedAccess(db, guest)).toBe(false);
 });
 
 test('hasCachedAccess tracks request-scoped config and signed-in subscription reads', async () => {

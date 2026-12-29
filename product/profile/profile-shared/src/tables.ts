@@ -32,6 +32,8 @@ const profileDetails = defineTable({
     favorite_games: 'json',
     interests: 'json',
     play_style: 'text',
+    show_membership_badge: 'boolean',
+    profile_theme: 'text',
   },
   uniqueIndexes: [['owner_id']],
 });

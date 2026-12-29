@@ -29,15 +29,9 @@ export const HOST_LIMITS: readonly HostLimit[] = [
   },
   {
     feature: 'product/billing/specs/payments.feature',
-    scenario: 'People can pay for Plus in production',
+    scenario: 'People can pay for membership in production',
     needs: 'production',
     why: 'only production takes real payments',
-  },
-  {
-    feature: 'product/billing/specs/payments.feature',
-    scenario: 'The rewarded ad player is ready in production',
-    needs: 'production',
-    why: 'only production has a registered video player and signed callbacks',
   },
   {
     feature: 'product/app-shell/specs/request-records.feature',

@@ -4,7 +4,7 @@ export function profileDetailsByOwnerSql(ownerId: string) {
   return sql<Record<string, unknown>>`
     SELECT
       id, owner_id, city, region, country, timezone, latitude_micros,
-        longitude_micros, play_style
+        longitude_micros, play_style, show_membership_badge, profile_theme
     FROM profile_details
     WHERE owner_id = ${ownerId} AND deleted_at IS NULL
     LIMIT 1

@@ -73,7 +73,8 @@ export const RIGHTS: Readonly<Record<string, Right>> = {
     'claimUsername',
     'patchAvatar',
     'updatePrivacySettings',
-    'updateProfileDetails'
+    'updateProfileDetails',
+    'updateProfileAppearance'
   ),
   'puzzles:play': everybody(
     'appendPuzzleInteraction',
@@ -169,7 +170,7 @@ export const RIGHTS: Readonly<Record<string, Right>> = {
   'admin:access': {
     crowd: 'the team',
     basis: 'product/friends/specs/report-player.feature',
-    commands: ['reviewReport'],
+    commands: ['reviewReport', 'publishMembershipRules'],
   },
 };
 
@@ -363,6 +364,19 @@ const ownActivity: Role = {
 };
 
 export const ROLES: Readonly<Record<string, Role>> = {
+  updateProfileAppearance: {
+    named: 'a member or someone restoring the default appearance',
+    refusal: 'not_granted',
+    basis: 'product/profile/specs/profile-appearance.dmn',
+    belongs: ({ device, args }) => {
+      const restoring =
+        args['showMembershipBadge'] === false ||
+        args['profileTheme'] === 'default';
+      return restoring || device.person === PLUS_MEMBER
+        ? 'theirs'
+        : 'not theirs';
+    },
+  },
   renameSpace: byTheHost,
   stopSpace: byTheHost,
   endSpace: byTheHost,

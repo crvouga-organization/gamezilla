@@ -9,7 +9,6 @@ export type BillingStatusReport = {
   readonly ok: boolean;
   readonly offerProblems: readonly string[];
   readonly provider: EnvFile['billing']['provider'];
-  readonly adsenseEnabled: boolean;
 };
 
 export function collectBillingStatus(
@@ -21,7 +20,6 @@ export function collectBillingStatus(
     ok: offerProblems.length === 0,
     offerProblems,
     provider: prd.billing.provider,
-    adsenseEnabled: prd.worker.adsense?.enabled ?? false,
   };
 }
 
@@ -30,7 +28,7 @@ export function billingStatusTool(): AgentTool {
     agent: {
       inputs: {},
       notes:
-        'Validate the Plus membership offer and inspect production billing and AdSense configuration.',
+        'Validate the membership offer and inspect production billing configuration.',
     },
     title: 'Billing readiness',
     view: () => ({ task: 'report', subject: 'billing' }) as const,

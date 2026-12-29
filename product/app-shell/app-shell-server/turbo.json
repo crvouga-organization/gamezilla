@@ -61,6 +61,7 @@
         "@product/notifications-shared#src",
         "@product/observatory-server#src",
         "@product/observatory-shared#src",
+        "@product/permissions-server#src",
         "@product/permissions-shared#src",
         "@product/profile-shared#src",
         "@product/puzzle-catalogue-server#src",

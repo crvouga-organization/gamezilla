@@ -1,3 +1,8 @@
 import { consumeQuotaMutation } from './consume-quota-mutation';
 
-export const PERMISSIONS_MUTATIONS = [consumeQuotaMutation] as const;
+import { publishMembershipRules } from './manage-membership-rules';
+
+export const PERMISSIONS_MUTATIONS = [
+  consumeQuotaMutation,
+  publishMembershipRules,
+] as const;

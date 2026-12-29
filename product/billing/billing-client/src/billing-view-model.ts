@@ -83,6 +83,10 @@ const DAY_MS = 86_400_000;
 
 export const CHECKOUT_CONFIRMING_MS = 2 * 60_000;
 
+export const HELD_PLAN: ReadonlySet<MembershipState> = new Set<MembershipState>(
+  ['trialing', 'active', 'canceling', 'delinquent']
+);
+
 const NOT_RENEWING: ReadonlySet<MembershipState> = new Set<MembershipState>([
   'canceling',
   'delinquent',
@@ -203,7 +207,7 @@ function noticeOf(
   if (primary === 'subscribe' && !input.online) return 'offline';
   if (facts.unverified) return 'unverified';
   if (state === 'delinquent') return 'delinquent';
-  if (state === 'incomplete') return 'incomplete';
+  if (state === 'incomplete' && primary === 'subscribe') return 'incomplete';
   return null;
 }
 
@@ -272,6 +276,20 @@ function manageOf(input: BillingViewInput, loading: boolean): boolean {
   return !loading && input.canView && input.canManage && input.hasCustomer;
 }
 
+function offerFor(
+  input: BillingViewInput,
+  state: MembershipState,
+  primary: BillingPrimaryAction
+): Pick<BillingView, 'showPricing' | 'trialOffered'> {
+  return {
+    showPricing:
+      input.canView &&
+      (input.canSubscribe || primary === 'unlock' || HELD_PLAN.has(state)),
+    trialOffered:
+      primary === 'unlock' || (primary === 'subscribe' && input.trialEligible),
+  };
+}
+
 export function buildBillingView(input: BillingViewInput): BillingView {
   const row = input.canManage ? input.row : null;
   const loading = loadingOf(input, row);
@@ -298,8 +316,7 @@ export function buildBillingView(input: BillingViewInput): BillingView {
     checkAgain: askProvider && (checkout === 'unconfirmed' || unverified),
     askProvider,
     notice: noticeOf(input, { state, primary, checkout, unverified }),
-    showPricing: input.canView,
-    trialOffered: !input.canManage || input.trialEligible,
+    ...offerFor(input, state, primary),
     creditCents: creditCentsOf(row),
   };
 }

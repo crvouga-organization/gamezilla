@@ -21,7 +21,33 @@ const permissionQuotaLedger = defineTable({
   indexes: [['owner_id', 'quota', 'consumed_at']],
 });
 
-export const PERMISSIONS_TABLES = [permissionQuotaLedger] as const;
+const permissionRules = defineTable({
+  domain: 'permissions',
+  name: 'permissions_rules',
+  columns: { owner_id: 'text', revision: 'integer', settings: 'json' },
+  uniqueIndexes: [['owner_id']],
+});
+
+const permissionRuleChanges = defineTable({
+  domain: 'permissions',
+  name: 'permissions_rule_changes',
+  columns: {
+    owner_id: 'text',
+    rule_id: 'text',
+    revision: 'integer',
+    settings: 'json',
+    changed_by: 'text',
+    reason: 'text',
+  },
+  uniqueIndexes: [['rule_id', 'revision']],
+  indexes: ['owner_id', 'changed_by'],
+});
+
+export const PERMISSIONS_TABLES = [
+  permissionQuotaLedger,
+  permissionRules,
+  permissionRuleChanges,
+] as const;
 
 export async function storedRows(
   db: SqlClient,

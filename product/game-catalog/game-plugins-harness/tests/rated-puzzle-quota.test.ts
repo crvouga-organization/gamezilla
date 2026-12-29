@@ -13,6 +13,7 @@ import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-
 import { PERMISSIONS_MUTATIONS } from '@product/permissions-shared/mutations';
 import { CASE_NOW_MS, DMN_INPUT } from '@product/permissions-shared/people';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
+import { buildPermissionPolicy } from '@product/permissions-shared/permission-policy';
 import type { ServerCase } from '@product/permissions-shared/server';
 import { replayOperation } from '@product/permissions-shared/server';
 import {
@@ -29,7 +30,15 @@ const TABLES = [...BILLING_TABLES, ...PUZZLE_TABLES];
 async function openGuestServer(): Promise<ServerCase> {
   const input = { [DMN_INPUT.who]: 'guest' };
   const db = await openConformanceDb(TABLES);
-  await seedAccess(db, { input, nowMs: CASE_NOW_MS });
+  await seedAccess(db, {
+    input,
+    nowMs: CASE_NOW_MS,
+    policy: buildPermissionPolicy({
+      usageLimits: {
+        ratedPuzzles: { guest: GUEST_LIMIT, free: null, paid: null },
+      },
+    }),
+  });
   return {
     db,
     env: mutationEnvFor('guest', CASE_NOW_MS),

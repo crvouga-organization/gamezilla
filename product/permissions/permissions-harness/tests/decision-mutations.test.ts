@@ -92,6 +92,9 @@ const UNGOVERNED = {
 };
 
 const ROUTES = {
+  'earn a matched game reward': routeGuardOperation(
+    PERMISSION.matchedGameReward
+  ),
   'get notifications': routeGuardOperation(PERMISSION.notificationsReceive),
   'wait for a match': routeGuardOperation(PERMISSION.matchmakingUse),
   'see their matchmaking wait': queryGuardOperation(PERMISSION.matchmakingView),
@@ -147,7 +150,7 @@ describe('the shipped permission system agrees with every table', () => {
       dailyPuzzleLimitClientLayer({ tables: TABLES })
     );
     expect([access.mismatched, daily.mismatched]).toEqual([0, 0]);
-    expect([access.checked, daily.checked]).toEqual([108, 54]);
+    expect([access.checked, daily.checked]).toEqual([114, 54]);
   });
 });
 
@@ -181,7 +184,7 @@ describe('seeded faults: a changed permission', () => {
 });
 
 describe('seeded faults: a changed quota or limit', () => {
-  test("a moved limit: a guest's daily puzzle limit is 21, not 20", async () => {
+  test('a guest is incorrectly limited to 21 rated puzzles', async () => {
     const policy = changeRole(ROLE.planGuest, (spec) => ({
       ...spec,
       quotas: {
@@ -209,7 +212,7 @@ describe('seeded faults: a changed quota or limit', () => {
     expect(client.mismatched).toBeGreaterThan(0);
   });
 
-  test('an off-by-one hosting limit: two open spaces, not one', async () => {
+  test('a free account is incorrectly limited to two open spaces', async () => {
     const twoSpaces = (spec: Spec): Spec => ({
       ...spec,
       limits: { 'spaces:hosted': 2 },
@@ -223,7 +226,7 @@ describe('seeded faults: a changed quota or limit', () => {
   });
 });
 
-describe('seeded faults: the server and the client', () => {
+describe('seeded faults: the server', () => {
   test('server enforcement removed: the replay authorizes everything', async () => {
     const result = await mismatches(
       ACCESS,
@@ -264,14 +267,25 @@ describe('seeded faults: the server and the client', () => {
       new Set(['the layer threw: the refused operation changed stored rows'])
     );
   });
+});
 
-  test('client gating broken: the device shows every sub', async () => {
+describe('seeded faults: the client', () => {
+  test('client gating catches both unintended grants and unintended limits', async () => {
     const alwaysShown = clientGatingLayer({
       tables: TABLES,
       probe: () => () => ({ answer: 'yes' }),
     });
-    for (const table of [ACCESS, SPACE_ROLES, HOSTING, DAILY]) {
-      const result = await mismatches(table, alwaysShown);
+    const alwaysHidden = clientGatingLayer({
+      tables: TABLES,
+      probe: () => () => ({ answer: 'no' }),
+    });
+    for (const [table, broken] of [
+      [ACCESS, alwaysShown],
+      [SPACE_ROLES, alwaysShown],
+      [HOSTING, alwaysHidden],
+      [DAILY, alwaysHidden],
+    ] as const) {
+      const result = await mismatches(table, broken);
       expect({ table: table[1], caught: result.mismatched > 0 }).toEqual({
         table: table[1],
         caught: true,

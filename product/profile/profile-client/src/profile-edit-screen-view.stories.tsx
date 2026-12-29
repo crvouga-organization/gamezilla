@@ -1,4 +1,5 @@
 import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
+import { DEFAULT_PROFILE_APPEARANCE } from '@product/profile-shared/profile-appearance';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ProfileEditScreenView } from './profile-edit-screen-view';
@@ -14,6 +15,12 @@ const meta = {
   args: {
     identity: STORY_IDENTITY,
     status: 'ready',
+    preferences: {
+      saved: DEFAULT_PROFILE_APPEARANCE,
+      canShowBadge: false,
+      canApplyTheme: false,
+      save: fn(async () => {}),
+    },
     onRetry: fn(),
     onNavigate: fn(),
   },
@@ -79,5 +86,64 @@ export const OpenSocialProfile: Story = {
     await expect(args.onNavigate).toHaveBeenCalledWith(
       '/profile/social-privacy'
     );
+  },
+};
+
+/** Everyone can see each preset without changing their profile. */
+export const PreviewOnly: Story = {
+  play: async ({ args, canvasElement }) => {
+    const page = within(canvasElement);
+    await userEvent.click(await page.findByText('Aurora'));
+    await expect(page.getByTestId('profile-theme-preview')).toHaveAttribute(
+      'data-theme-banner',
+      'aurora'
+    );
+    await expect(
+      page.queryByRole('button', { name: 'Apply theme' })
+    ).toBeNull();
+    await expect(args.preferences?.save).not.toHaveBeenCalled();
+  },
+};
+
+/** A preview is private until the person applies the new theme. */
+export const ChooseAppearance: Story = {
+  args: {
+    preferences: {
+      saved: DEFAULT_PROFILE_APPEARANCE,
+      canShowBadge: true,
+      canApplyTheme: true,
+      save: fn(async () => {}),
+    },
+  },
+  play: async ({ args, canvasElement }) => {
+    const page = within(canvasElement);
+    await expect(await page.findByRole('switch')).not.toBeChecked();
+    await userEvent.click(page.getByText('Twilight'));
+    await expect(args.preferences?.save).not.toHaveBeenCalled();
+    await userEvent.click(page.getByRole('button', { name: 'Apply theme' }));
+    await expect(args.preferences?.save).toHaveBeenCalledWith({
+      profileTheme: 'twilight',
+    });
+  },
+};
+
+/** Losing access keeps a way to clear both saved choices. */
+export const SavedAppearanceHidden: Story = {
+  args: {
+    preferences: {
+      saved: { showMembershipBadge: true, profileTheme: 'twilight' },
+      canShowBadge: false,
+      canApplyTheme: false,
+      save: fn(async () => {}),
+    },
+  },
+  play: async ({ args, canvasElement }) => {
+    const page = within(canvasElement);
+    await userEvent.click(
+      await page.findByRole('button', { name: 'Restore default theme' })
+    );
+    await expect(args.preferences?.save).toHaveBeenCalledWith({
+      profileTheme: 'default',
+    });
   },
 };

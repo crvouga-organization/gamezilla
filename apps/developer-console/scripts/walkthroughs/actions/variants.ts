@@ -355,7 +355,7 @@ export const variants: Plan[] = [
   {
     spec: journey({
       id: 'plans',
-      title: 'Compare Plus plans',
+      title: 'Compare membership plans',
       description: 'Inspect the advertised prices without starting a purchase.',
       features: ['account'],
       roles: ['Guest'],
@@ -385,7 +385,7 @@ export const variants: Plan[] = [
           await a.loc(H.settingsBilling).press('Enter');
           await a.see(H.billingPricing);
           await expectPlusPrices(a.ui);
-          await a.see(H.billingPricing);
+          await a.absent(H.billingSubscribe);
         }
       );
     },

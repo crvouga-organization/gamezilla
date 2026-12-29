@@ -368,31 +368,28 @@ test('production policy checks reject malformed settings and same-version plan d
       now
     )
   ).toThrow();
-  expect(() => checkPlanPolicy({ ...policy, restrictions: {} }, now)).toThrow();
-});
-
-test('reward readiness checks each Google seller without requesting ads', async () => {
-  const { checkRewardPlayer } = await import(
-    '../tests/steps/check-reward-player'
-  );
-  const origins = {
-    web: 'https://app.example.org',
-    api: 'https://api.example.org',
-    apex: 'https://example.org',
-  };
-  const unit = 'ca-app-pub-1234567890123456/1234567890';
-  const check = (client: string) =>
-    checkRewardPlayer(
+  const free = present(policy.roles['plan:free'], 'free plan');
+  expect(() =>
+    checkPlanPolicy(
       {
-        fetch: async () =>
-          new Response(
-            'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0',
-            { headers: { 'content-type': 'text/plain' } }
-          ),
+        ...policy,
+        roles: {
+          ...policy.roles,
+          'plan:free': {
+            ...free,
+            quotas: {
+              ...free.quotas,
+              'game.matched.start': {
+                limit: 15,
+                window: 'day',
+                resetBoundary: 'utcMidnight',
+              },
+            },
+          },
+        },
       },
-      origins,
-      [client, unit, unit]
-    );
-  await check('ca-pub-1234567890123456');
-  await expect(check('ca-pub-1234567890123457')).rejects.toThrow();
+      now
+    )
+  ).toThrow();
+  expect(() => checkPlanPolicy({ ...policy, restrictions: {} }, now)).toThrow();
 });

@@ -1,10 +1,15 @@
 import { t } from '@lingui/core/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { DenialReason } from '@platform/policy-shared/policy';
 import { ACCOUNT_PROOF_MAX_AGE_MS } from '@product/permissions-shared/privacy-permission';
+import { MEMBERSHIP_NAME } from '@product/product-identity-shared/product-identity';
+import type { Accessor } from 'solid-js';
 
 const PROOF_MINUTES = ACCOUNT_PROOF_MAX_AGE_MS / 60_000;
 
 const COPY: Readonly<Record<string, () => string>> = {
+  'unlock.appearance.title': () => t`This customization is unavailable`,
+  'unlock.appearance.body': () => t`You can still use the default appearance.`,
   'unlock.host-only.title': () => t`Only the host can do this`,
   'unlock.host-only.body': () => t`Ask the host, or host a space of your own.`,
   'unlock.members-only.title': () => t`Join the space first`,
@@ -36,7 +41,7 @@ const COPY: Readonly<Record<string, () => string>> = {
   'unlock.billing-off.body': () => t`Try again later.`,
   'unlock.subscribe-unavailable.title': () => t`You can't subscribe right now`,
   'unlock.subscribe-unavailable.body': () =>
-    t`If you already have Plus, manage it from Billing.`,
+    t`You can manage an existing membership in Billing.`,
   'unlock.puzzle-management.body': () =>
     t`You can still play puzzles and make your own.`,
   'unlock.multiplayer.finish.body': () =>
@@ -55,22 +60,18 @@ const COPY: Readonly<Record<string, () => string>> = {
   'unlock.privacy.connection.body': () =>
     t`Export and deletion only happen while you are online, so nothing is saved to send later. Reconnect, then try again.`,
   'unlock.rated.limit.title': () => t`You've hit today's puzzle limit`,
-  'unlock.rated.limit.body': () =>
-    t`Sign in free for unlimited puzzles, or come back tomorrow.`,
+  'unlock.rated.limit.body': () => t`Come back at midnight UTC.`,
   'unlock.hint.limit.title': () => t`You've used today's hints`,
-  'unlock.hint.limit.body': () =>
-    t`Get Plus for unlimited hints, or come back at midnight UTC.`,
+  'unlock.hint.limit.body': () => t`Come back at midnight UTC.`,
   'unlock.puzzle-play.limit.title': () =>
     t`You've reached today's puzzle limit`,
-  'unlock.puzzle-play.limit.body': () =>
-    t`Get Plus for unlimited puzzles, or come back at midnight UTC.`,
+  'unlock.puzzle-play.limit.body': () => t`Come back at midnight UTC.`,
   'unlock.online-game.limit.title': () =>
     t`You've reached today's online game limit`,
-  'unlock.online-game.limit.body': () =>
-    t`Get Plus for unlimited online games, or come back at midnight UTC.`,
-  'unlock.matched.keep-playing.title': () => t`You've used today's free games`,
-  'unlock.matched.keep-playing.body': () =>
-    t`Sign in for 15 daily games and keep your rating, or come back at midnight UTC.`,
+  'unlock.online-game.limit.body': () => t`Come back at midnight UTC.`,
+  'unlock.matched.keep-playing.title': () =>
+    t`You've used today's matched games`,
+  'unlock.matched.keep-playing.body': () => t`Come back at midnight UTC.`,
   'unlock.usage.limit.body': () =>
     t`Check your daily limits in Usage or come back at midnight UTC.`,
   'unlock.account.title': () => t`Sign in to continue`,
@@ -84,13 +85,13 @@ const COPY: Readonly<Record<string, () => string>> = {
   'unlock.notifications.body': () =>
     t`Friend requests and space invites will land here.`,
   'unlock.billing-subscribe.title': () => t`Sign in to subscribe`,
-  'unlock.hosted-spaces.title': () => t`Get Plus to host more spaces`,
+  'unlock.hosted-spaces.title': () => t`You've reached the hosting limit`,
   'unlock.hosted-spaces.body': () =>
-    t`You can host one space at a time. Stop it to start another, or get Plus to host as many as you like.`,
+    t`Check your hosted spaces in Usage. Stop an active space to free up a place.`,
 };
 
 const CTA: Readonly<Record<string, () => string>> = {
-  billing: () => t`See plans`,
+  billing: () => t`View membership`,
   signup: () => t`Sign in`,
   usage: () => t`View usage`,
 };
@@ -122,4 +123,13 @@ export function resetsInLabel(resetsAtMs: number, nowMs: number): string {
   if (minutes < 60) return t`Resets in ${minutes} min`;
   const hours = Math.ceil(minutes / 60);
   return t`Resets in ${hours} h`;
+}
+
+export function useMembershipName(): Accessor<string> {
+  const { t } = useLingui();
+  return () =>
+    t({
+      id: 'membership.name',
+      message: `${MEMBERSHIP_NAME}`,
+    });
 }

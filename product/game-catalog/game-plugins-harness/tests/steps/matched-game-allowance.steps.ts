@@ -16,9 +16,19 @@ import {
   type HarnessWorld,
   rememberGuest,
 } from '@product/test-world-harness/spec-world';
+import { configureUsageLimits } from '@product/test-world-harness/usage-policy';
 import { notWaiting, seeking } from './finding-an-opponent-world';
 import { anotherGame, gameOf } from './game-world';
 import { actingDevice, readyPeople } from './matched-game';
+
+Given(
+  '{actor} plays with a daily matched game allowance of 10 for guests and 15 for free accounts',
+  async (w, actor: string) => {
+    await w.s.apply(configureUsageLimits, actor, {
+      matchedGames: { guest: 10, free: 15, paid: null },
+    });
+  }
+);
 
 async function started(
   w: HarnessWorld,
@@ -108,11 +118,14 @@ Then(
   }
 );
 
-Given('{actor} earned an ad reward today', async (w, actor: string) => {
-  await w.s.apply(givenAdReward, actor, await today(w));
-});
 Given(
-  '{actor} earned an ad reward just before today',
+  '{actor} has three matched game credits from today',
+  async (w, actor: string) => {
+    await w.s.apply(givenAdReward, actor, await today(w));
+  }
+);
+Given(
+  '{actor} has three matched game credits from just before today',
   async (w, actor: string) => {
     await w.s.apply(givenAdReward, actor, (await today(w)) - 1);
   }

@@ -2,7 +2,7 @@ import { stepsFor } from '@platform/gherkin-shared/registry';
 import {
   cancel,
   credit,
-  unlock,
+  freeHosting,
 } from '@product/app-shell-harness/journey-membership-return';
 import {
   type AppWorld,
@@ -13,27 +13,31 @@ import {
 const { When, Then } = stepsFor<AppWorld>();
 When(
   'an annual member changes to monthly, their card expires and the renewal is due',
-  async (w) => start(w, 'Plus credit pays before an expired card', credit)
+  async (w) => start(w, 'Membership credit pays before an expired card', credit)
 );
 Then(
-  'the unused Plus credit pays for a new month and the membership stays active',
-  async (w) => finish(w, 'Plus credit pays before an expired card')
+  'the unused membership credit pays for a new month and the membership stays active',
+  async (w) => finish(w, 'Membership credit pays before an expired card')
 );
 When(
-  'Alice reaches her one-space limit and starts a seven-day Plus trial from that notice',
-  async (w) => start(w, 'Plus unlocks another hosted space', unlock)
+  'Alice hosts two spaces for free and starts a seven-day membership trial from Settings',
+  async (w) =>
+    start(
+      w,
+      'Free hosting continues through an optional membership trial',
+      freeHosting
+    )
 );
-Then(
-  'Alice can host two different spaces at once on the same account',
-  async (w) => finish(w, 'Plus unlocks another hosted space')
+Then('Alice still sees both spaces on the same account', async (w) =>
+  finish(w, 'Free hosting continues through an optional membership trial')
 );
 When(
-  'Alice cancels through the provider after her trial converts to paid Plus',
+  'Alice cancels through the provider after her trial becomes a paid membership',
   async (w) =>
     start(w, 'Cancellation keeps access through the period and grace', cancel)
 );
 Then(
-  'Alice keeps Plus until the paid period and its seven days of grace end, then returns to free access',
+  'Alice keeps membership benefits until the paid period and its seven days of grace end, then returns to free access',
   async (w) =>
     finish(w, 'Cancellation keeps access through the period and grace')
 );

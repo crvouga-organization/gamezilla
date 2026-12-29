@@ -36,13 +36,14 @@ const ALWAYS_REFUSED: ReadonlyMap<string, string> = new Map([
   ['applyEnsuredUsername', 'USERNAME_CHANGE_DISABLED'],
   ['toggleActivityReaction', 'REACTIONS_DISABLED'],
 ]);
-const ACCEPTED_IN_MATCH_TESTS: ReadonlyMap<string, string> = new Map([
+const ACCEPTED_IN_ROOM_TESTS: ReadonlyMap<string, string> = new Map([
   ['claimMultiplayerWin', 'CHESS_OPPONENT_MAY_RETURN'],
+  ['setSpaceTheme', 'SPACE_PERMISSION_DENIED'],
   ['takeMultiplayerSeatBack', 'CHESS_SEAT_NOT_TAKEN'],
 ]);
 const REFUSED_HERE: ReadonlyMap<string, string> = new Map([
   ...ALWAYS_REFUSED,
-  ...ACCEPTED_IN_MATCH_TESTS,
+  ...ACCEPTED_IN_ROOM_TESTS,
 ]);
 const OPEN_TO_ALL = {
   accountPrivate: false,
@@ -172,6 +173,27 @@ test('somebody with the right can still be refused by the person concerned', asy
   expect(answer.text).toContain(
     String(OTHERS_DECIDE.get('addSpaceUser')?.right)
   );
+});
+
+test('appearance changes distinguish member choices from restoring the defaults', async () => {
+  await using script = await openCommands();
+  await signInAll(script);
+  const change = (device: string, recipe: JsonValue) =>
+    answerTo(script, device, { name: 'updateProfileAppearance', recipe });
+  for (const device of ['ada', 'ada-tablet', 'guest', 'ben']) {
+    const expected =
+      device === 'ben'
+        ? 'applied'
+        : device === 'guest'
+          ? 'requires_account'
+          : 'not_granted';
+    expect(await change(device, { showMembershipBadge: true })).toBe(expected);
+    expect(await change(device, { profileTheme: 'aurora' })).toBe(expected);
+    expect(await change(device, { showMembershipBadge: false })).toBe(
+      'applied'
+    );
+    expect(await change(device, { profileTheme: 'default' })).toBe('applied');
+  }
 });
 
 const RETURN_URL = 'https://app.example.test/';

@@ -116,6 +116,16 @@ function presenceEngine(isHost: boolean): SyncEngine {
   const base = syncEngineDouble();
   return syncEngineDouble({
     db: { ...base.db, query: async () => [] },
+    openQuery: (def) => {
+      expect(def.name).toBe('spaceTheme');
+      return {
+        getSnapshot: () => ({
+          availability: 'not_downloaded',
+          sync: { kind: 'offline' },
+        }),
+        subscribe: () => () => undefined,
+      };
+    },
     mutationFeedback: () => answeredEmpty(),
     unheardRefusals: () => answeredEmpty(),
     subscribeQuery: settledQuerySubscription,

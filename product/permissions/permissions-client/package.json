@@ -18,8 +18,6 @@
     "@lingui/core": "catalog:",
     "@platform/async-client": "workspace:*",
     "@platform/clock-client": "workspace:*",
-    "@platform/device-client": "workspace:*",
-    "@platform/http-context-client": "workspace:*",
     "@platform/lingui-solid-client": "workspace:*",
     "@platform/policy-shared": "workspace:*",
     "@platform/sql-shared": "workspace:*",
@@ -32,6 +30,7 @@
     "@product/auth-client": "workspace:*",
     "@product/auth-shared": "workspace:*",
     "@product/permissions-shared": "workspace:*",
+    "@product/product-identity-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },

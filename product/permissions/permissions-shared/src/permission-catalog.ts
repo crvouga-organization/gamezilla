@@ -11,6 +11,9 @@ export const PERMISSION = defineCatalog({
   profileDeleteAccount: 'profile:delete-account',
   profileExportData: 'profile:export-data',
   profileEdit: 'profile:edit',
+  profileShowMembershipBadge: 'profile:show-membership-badge',
+  profileApplyTheme: 'profile:apply-theme',
+  spacesApplyTheme: 'spaces:apply-theme',
   profileReact: 'profile:react',
   profileView: 'profile:view',
   profileViewActivity: 'profile:view-activity',
@@ -24,6 +27,7 @@ export const PERMISSION = defineCatalog({
   billingView: 'billing:view',
   billingSubscribe: 'billing:subscribe',
   billingManage: 'billing:manage',
+  matchedGameReward: 'matchmaking:reward',
   matchmakingUse: 'matchmaking:use',
   matchmakingView: 'matchmaking:view',
   matchmakingStop: 'matchmaking:stop',
@@ -117,6 +121,7 @@ export const ROLE = defineCatalog({
   planGuest: 'plan:guest',
   planFree: 'plan:free',
   planPaid: 'plan:paid',
+  membershipHost: 'membership:host',
   puzzleAuthor: 'puzzle:author',
   puzzlePlayer: 'puzzle:player',
   spaceMember: 'space:member',
@@ -154,12 +159,12 @@ export type UsageLimitsConfig = {
 };
 
 export const DEFAULT_USAGE_LIMITS: UsageLimitsConfig = {
-  matchedGames: { guest: 10, free: 15, paid: null },
-  onlineGames: { guest: 10, free: 25, paid: null },
-  puzzlesPlayed: { guest: 25, free: 50, paid: null },
-  ratedPuzzles: { guest: 20, free: null, paid: null },
-  puzzleHints: { guest: 5, free: 15, paid: null },
-  hostedSpaces: { guest: 1, free: 1, paid: null },
+  matchedGames: { guest: null, free: null, paid: null },
+  onlineGames: { guest: null, free: null, paid: null },
+  puzzlesPlayed: { guest: null, free: null, paid: null },
+  ratedPuzzles: { guest: null, free: null, paid: null },
+  puzzleHints: { guest: null, free: null, paid: null },
+  hostedSpaces: { guest: null, free: null, paid: null },
   bugReports: { guest: 20, free: 100, paid: 100 },
 };
 
@@ -253,6 +258,18 @@ const STATIC_POLICY_UNLOCK_REFS: NonNullable<
     ...SIGN_UP_UNLOCK,
     ...notGranted('billing-off'),
   },
+  [PERMISSION.profileShowMembershipBadge]: {
+    ...SIGN_UP_UNLOCK,
+    ...notGranted('appearance'),
+  },
+  [PERMISSION.profileApplyTheme]: {
+    ...SIGN_UP_UNLOCK,
+    ...notGranted('appearance'),
+  },
+  [PERMISSION.spacesApplyTheme]: {
+    ...SIGN_UP_UNLOCK,
+    ...notGranted('appearance'),
+  },
   [PERMISSION.profileDeleteAccount]: PRIVACY_UNLOCK,
   [PERMISSION.profileExportData]: PRIVACY_UNLOCK,
   [LIMIT.unfinishedMultiplayerGames]: {
@@ -282,25 +299,11 @@ const STATIC_POLICY_UNLOCK_REFS: NonNullable<
     limit_reached: {
       titleKey: 'unlock.hosted-spaces.title',
       bodyKey: 'unlock.hosted-spaces.body',
-      ctaTarget: 'billing',
+      ctaTarget: 'usage',
     },
   },
-  [ACTION.matchedGameStart]: {
-    quota_exhausted: {
-      titleKey: 'unlock.matched.keep-playing.title',
-      bodyKey: 'unlock.matched.keep-playing.body',
-      ctaTarget: 'signup',
-      secondaryCta: 'wait_for_reset',
-    },
-  },
-  [ACTION.puzzleRatedSolve]: {
-    quota_exhausted: {
-      titleKey: 'unlock.rated.limit.title',
-      bodyKey: 'unlock.rated.limit.body',
-      ctaTarget: 'signup',
-      secondaryCta: 'wait_for_reset',
-    },
-  },
+  [ACTION.matchedGameStart]: usageQuotaUnlock('unlock.matched.keep-playing'),
+  [ACTION.puzzleRatedSolve]: usageQuotaUnlock('unlock.rated.limit'),
   [ACTION.puzzleHintUse]: usageQuotaUnlock('unlock.hint.limit'),
   [ACTION.puzzlePlayStart]: usageQuotaUnlock('unlock.puzzle-play.limit'),
   [ACTION.onlineGameStart]: usageQuotaUnlock('unlock.online-game.limit'),

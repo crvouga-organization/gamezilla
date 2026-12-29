@@ -17,10 +17,12 @@ import {
 import type { BillingView } from '@product/billing-client/billing-view-model';
 import { buildBillingView } from '@product/billing-client/billing-view-model';
 import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { MEMBERSHIP_NAME } from '@product/product-identity-shared/product-identity';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import {
+  BENEFITS,
   inputFor,
   MATRIX_CASES,
   matrixCaseName,
@@ -54,6 +56,7 @@ function renderView(view: BillingView, actions: BillingActions = NO_ACTIONS) {
         >
           <BillingScreenView
             view={view}
+            benefits={BENEFITS}
             offer={PLUS_MEMBERSHIP_OFFER}
             locale="en-US"
             formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
@@ -95,7 +98,7 @@ describe('billing screen: every caller × row × switch × customer', () => {
       );
       renderView(view);
       expect(screen.getByTestId(Handles.billingTier).textContent).toBe(
-        view.tier === 'paid' ? 'Plus' : 'Free'
+        view.tier === 'paid' ? MEMBERSHIP_NAME : 'Free'
       );
       expect(present(Handles.billingSubscribe)).toBe(
         view.primary === 'subscribe'
@@ -126,7 +129,7 @@ describe('billing screen: plus credit', () => {
     renderView(view);
     const credit = screen.getByTestId(Handles.billingCredit);
     expect(credit.getAttribute('data-credit-cents')).toBe('5300');
-    expect(credit.textContent).toContain('Plus credit');
+    expect(credit.textContent).toContain('Membership credit');
     expect(credit.textContent).toContain('yearly plan');
     expect(credit.textContent).toContain('$53.00');
     cleanup();
@@ -185,6 +188,7 @@ describe('billing screen layout', () => {
           >
             <BillingScreenView
               view={view}
+              benefits={BENEFITS}
               offer={PLUS_MEMBERSHIP_OFFER}
               locale="en-US"
               formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
@@ -215,6 +219,7 @@ test('renders store-localized display prices when storePrices override catalog p
         <TaskContext viewport={{ width: 1024, height: 768 }}>
           <BillingScreenBody
             view={view}
+            benefits={BENEFITS}
             offer={PLUS_MEMBERSHIP_OFFER}
             locale="en-US"
             formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
@@ -240,7 +245,9 @@ test('renders store-localized display prices when storePrices override catalog p
   expect(yearly.textContent).not.toContain('/month');
   expect(yearly.textContent).not.toContain('$');
   expect(screen.queryByTestId(Handles.billingPriceSaving)).toBeNull();
-  expect(screen.getByText('Manage or cancel anytime')).toBeDefined();
+  expect(screen.getByTestId(Handles.billingSubscribeTerms)).toHaveTextContent(
+    'Cancel anytime.'
+  );
   expect(screen.queryByText(/from the billing portal/)).toBeNull();
   cleanup();
 });
@@ -258,7 +265,7 @@ test('selecting yearly plan updates terms and passes selected priceKey and curre
     'Then $7.00 per month. Cancel anytime.'
   );
   expect(screen.getByTestId(Handles.billingPricing).textContent).toContain(
-    'Plus applicable tax.'
+    'Applicable tax is extra.'
   );
   fireEvent.click(
     screen.getByTestId(Handles.billingPrice('subscription_yearly'))
@@ -288,6 +295,7 @@ test('resolves regional currency from locale and formats zero-decimal JPY', () =
         >
           <BillingScreenView
             view={view}
+            benefits={BENEFITS}
             offer={PLUS_MEMBERSHIP_OFFER}
             locale="ja-JP"
             formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
@@ -341,6 +349,7 @@ test('surfaces retry UI without USD fallback when native storePrices fail to loa
         >
           <BillingScreenBody
             view={view}
+            benefits={BENEFITS}
             offer={PLUS_MEMBERSHIP_OFFER}
             locale="en-US"
             formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}

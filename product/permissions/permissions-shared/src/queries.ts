@@ -1,3 +1,10 @@
+import { membershipRulePreview } from './manage-membership-rules';
 import { permissionQuotaLedgerQuery } from './permission-quota-ledger-query';
 
-export const PERMISSIONS_QUERIES = [permissionQuotaLedgerQuery] as const;
+import { permissionRulesQuery } from './permission-rules-query';
+
+export const PERMISSIONS_QUERIES = [
+  permissionQuotaLedgerQuery,
+  permissionRulesQuery,
+  membershipRulePreview,
+] as const;

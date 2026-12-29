@@ -6,8 +6,14 @@ import type {
   SubscriptionChange,
 } from '@platform/payments-shared/subscription';
 import sql from '@platform/sql-shared/sql';
-import { startCheckout } from '@product/billing-shared/billing-operations';
-import { engineScope } from './billing-engine';
+import { MEMBERSHIP_RULES_ACTIVE } from '@product/app-config-shared/client-config-keys';
+import {
+  openBillingPortal,
+  startCheckout,
+} from '@product/billing-shared/billing-operations';
+import { ruleOwnerKey } from '@product/permissions-shared/membership-rules';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { engineScope, NOW_MS } from './billing-engine';
 import {
   linkCustomer,
   membershipStatuses,
@@ -106,6 +112,49 @@ describe('startCheckout, caller × provider answer', () => {
       )
     ).toEqual([]);
   });
+});
+
+test('pausing sales stops a queued checkout and new requests but leaves the billing portal open', async () => {
+  const calls: string[] = [];
+  const engine = await engines.open({
+    adapters: [movingProvider('stub', calls)],
+  });
+  await linkCustomer(engine.db, 'stub', 'cus_1');
+  const queued = await engine.submit(startCheckout, RETURN);
+  expect(queued.refused).toBeNull();
+  const settings = {
+    [PERMISSION.billingSubscribe]: {
+      value: false,
+      expiresAtMs: NOW_MS + 60_000,
+    },
+  };
+  await engine.db.run(sql`
+    INSERT INTO permissions_rules (id, owner_id, settings, revision)
+    VALUES (${ruleOwnerKey(null)}, ${null}, ${JSON.stringify(settings)}, ${1})
+  `);
+  await engine.db.run(sql`
+    INSERT INTO client_config (id, value)
+    VALUES (${MEMBERSHIP_RULES_ACTIVE}, ${'true'})
+  `);
+  await engine.settle();
+  expect(
+    await engine.outcomeOf(startCheckout, queued.mutationId)
+  ).toMatchObject({
+    phase: 'rejected',
+    code: 'restricted',
+  });
+  expect((await engine.run(startCheckout, RETURN)).refused?.code).toBe(
+    'restricted'
+  );
+  expect(calls).toEqual([]);
+  expect((await engine.run(openBillingPortal, RETURN)).outcome).toMatchObject({
+    phase: 'needs_action',
+    action: { url: 'https://pay.test/portal' },
+  });
+  engine.advance(60_000);
+  expect((await engine.run(startCheckout, RETURN)).outcome?.phase).toBe(
+    'needs_action'
+  );
 });
 
 describe('startCheckout, request validity', () => {

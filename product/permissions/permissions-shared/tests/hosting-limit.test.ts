@@ -7,48 +7,60 @@ import {
 import type { Facts } from '@platform/policy-shared/facts';
 import { resolveSubject } from '@platform/policy-shared/resolve';
 import { LIMIT } from '@product/permissions-shared/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
+import {
+  buildPermissionPolicy,
+  DEFAULT_PERMISSION_POLICY,
+} from '@product/permissions-shared/permission-policy';
 
 const GUEST: Facts = { auth: 'anonymous', membership: 'none' };
 const FREE: Facts = { auth: 'verified', membership: 'none' };
 const PLUS: Facts = { auth: 'verified', membership: 'active' };
 
-function hosting(facts: Facts, held: number) {
+const LIMITED = buildPermissionPolicy({
+  usageLimits: { hostedSpaces: { guest: 1, free: 1, paid: 2 } },
+});
+
+function hosting(
+  facts: Facts,
+  held: number,
+  policy = DEFAULT_PERMISSION_POLICY
+) {
   return decideLimit(
-    DEFAULT_PERMISSION_POLICY,
-    resolveSubject(DEFAULT_PERMISSION_POLICY, facts),
+    policy,
+    resolveSubject(policy, facts),
     LIMIT.hostedSpaces,
     held
   );
 }
 
 describe('hosting limit', () => {
-  test('a guest hosting one space is invited to Plus for another', () => {
-    const decision = hosting(GUEST, 1);
-    expect(decision.allowed).toBe(false);
-    expect(decision.reason).toBe('limit_reached');
-    expect(
-      resolveUnlockRef(DEFAULT_PERMISSION_POLICY, decision.unlockRef ?? '')
-        ?.ctaTarget
-    ).toBe('billing');
+  test('guests, free accounts and members can host more spaces by default', () => {
+    for (const facts of [GUEST, FREE, PLUS]) {
+      for (const held of [0, 1, 2, 100]) {
+        expect(hosting(facts, held)).toEqual({
+          allowed: true,
+          policyVersion: DEFAULT_PERMISSION_POLICY.version ?? '0',
+        });
+      }
+    }
   });
 
-  test('a free account hosting one space is invited to Plus for another', () => {
-    const decision = hosting(FREE, 1);
-    expect(decision.allowed).toBe(false);
-    expect(decision.reason).toBe('limit_reached');
-    expect(
-      resolveUnlockRef(DEFAULT_PERMISSION_POLICY, decision.unlockRef ?? '')
-        ?.ctaTarget
-    ).toBe('billing');
-  });
-
-  test('a stopped space frees the place', () => {
-    expect(hosting(GUEST, 0).allowed).toBe(true);
-    expect(hosting(FREE, 0).allowed).toBe(true);
-  });
-
-  test('a Plus member hosts a second space', () => {
-    expect(hosting(PLUS, 1).allowed).toBe(true);
+  test('a configured cap directs hosts to usage and a stopped space frees a place', () => {
+    for (const [facts, cap] of [
+      [GUEST, 1],
+      [FREE, 1],
+      [PLUS, 2],
+    ] as const) {
+      expect(hosting(facts, cap - 1, LIMITED).allowed).toBe(true);
+      const decision = hosting(facts, cap, LIMITED);
+      expect(decision).toMatchObject({
+        allowed: false,
+        reason: 'limit_reached',
+        limit: cap,
+      });
+      expect(
+        resolveUnlockRef(LIMITED, decision.unlockRef ?? '')?.ctaTarget
+      ).toBe('usage');
+    }
   });
 });

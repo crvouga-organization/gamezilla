@@ -12,13 +12,14 @@ import {
 } from '@product/game-session-harness/puzzle-screen';
 import {
   isPuzzleLimitShown,
-  isPuzzleLimitSignInOffered,
+  isPuzzleLimitUsageOffered,
   readPuzzleStartsLeft,
 } from '@product/game-session-harness/puzzle-screen-observations';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
 import { focusActor } from '@product/test-world-harness/shell-actions';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
+import { configureUsageLimits } from '@product/test-world-harness/usage-policy';
 import {
   enterUnnamedPuzzle,
   focusPuzzle,
@@ -29,6 +30,19 @@ import {
 } from './puzzle-world';
 
 const GUEST_DAILY_PUZZLE_STARTS = 20;
+
+Given(
+  '{actor} plays with a daily puzzle limit of 20 rated puzzles for guests',
+  async (w, actor: Actor) => {
+    await w.s.apply(configureUsageLimits, actor, {
+      ratedPuzzles: {
+        guest: GUEST_DAILY_PUZZLE_STARTS,
+        free: null,
+        paid: null,
+      },
+    });
+  }
+);
 
 async function afterStartsToday(
   w: HarnessWorld,
@@ -135,12 +149,9 @@ Then(
   }
 );
 
-Then(
-  '{actor} is invited to sign in for more puzzles',
-  async (w, actor: Actor) => {
-    expect(await w.s.read(isPuzzleLimitSignInOffered, actor)).toBe(true);
-  }
-);
+Then('{actor} is offered their puzzle usage', async (w, actor: Actor) => {
+  expect(await w.s.read(isPuzzleLimitUsageOffered, actor)).toBe(true);
+});
 
 Then(
   '{actor} can read that {int} rated puzzles remain today',

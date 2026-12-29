@@ -425,71 +425,66 @@ async function leaveOffline(d: Director) {
     }
   );
 }
-async function limit(d: Director) {
-  const a = d.actor('A');
-  await hosting(d);
+function hostedId(a: Player): string {
   const id = spaceLinkFromLocation(a.page.url()).split('/')[2];
   if (!id) throw Error('Space identifier missing');
+  return id;
+}
+
+export async function hostTwoSpaces(d: Director, prepare = open) {
+  await hosting(d, 'A', prepare);
+  const a = d.actor('A');
+  const first = hostedId(a);
   await d.step(
     ['lobby', 'Lobby', 'A'],
     'Minimize the hosted space',
     'The active space is still in the lobby',
     async () => {
       await a.hit(H.spaceClose);
-      await a.see(H.spaceLobbyCard(id));
+      await a.see(H.spaceLobbyCard(first));
       await a.see(H.spaceStart);
     }
   );
   await d.step(
-    ['limit', 'Membership', 'A'],
-    'Try to host a second space',
-    'The guest sees the limit and an invitation to Plus',
+    ['second', 'Hosting', 'A'],
+    'Host another space for free',
+    'A different space opens with games and host controls',
     async () => {
       await a.hit(H.spaceStart);
-      await a.see(H.spacesHostingLimit, 'Plus');
-      await a.see(H.spacesHostingLimit + '-action');
-      await expect(
-        a.page.locator('[data-testid^=space-lobby-card-]:visible')
-      ).toHaveCount(1);
+      await a.see(H.spaceStop);
+      await a.see(H.gameMenu('chess'));
+      expect(hostedId(a)).not.toBe(first);
+      await a.absent(H.spacesHostingLimit);
+      await a.absent(H.billingScreen);
+      await a.absent(H.authMethodGoogle);
     }
   );
+  const second = hostedId(a);
   await d.step(
-    ['options', 'Membership', 'A'],
-    'Inspect the upgrade offer',
-    'Plan information opens without starting checkout',
+    ['both', 'Lobby', 'A'],
+    'Return to the lobby',
+    'Both spaces remain available without an upgrade prompt',
     async () => {
-      await a.hit(H.spacesHostingLimit + '-action');
-      await a.see(H.billingScreen);
+      await a.hit(H.spaceClose);
+      await a.see(H.spaceLobbyCard(first));
+      await a.see(H.spaceLobbyCard(second));
+      await a.absent(H.spacesHostingLimit);
+      await a.absent(H.billingSubscribe);
     }
   );
+  return [first, second];
 }
-access.push(
-  {
-    spec: journey({
-      id: 'leave-away',
-      title: 'Leave without the host',
-      description:
-        'Leave a joined space while the host is offline. Verify membership from both devices after reconnecting.',
-      features: ['spaces', 'presence', 'auth'],
-      roles: ['Host', 'Guest'],
-      routes: spaceRoutes,
-      states: ['member', 'host offline', 'left', 'rejoin available'],
-      sources: ['spaces/space-leave-without-host', 'spaces/space-guest-leave'],
-    }),
-    perform: leaveOffline,
-  },
-  {
-    spec: journey({
-      id: 'host-limit',
-      title: 'One hosted space at a time',
-      description:
-        'Try to host a second space as a guest and open the Plus offer.',
-      features: ['account', 'spaces'],
-      roles: ['Guest host'],
-      routes: [...spaceRoutes, '/more/billing'],
-      states: ['retained space', 'hosting limit', 'upgrade offer'],
-      sources: ['spaces/space-host-limit', 'billing/billing-plans-details'],
-    }),
-    perform: limit,
-  }
-);
+access.push({
+  spec: journey({
+    id: 'leave-away',
+    title: 'Leave without the host',
+    description:
+      'Leave a joined space while the host is offline. Verify membership from both devices after reconnecting.',
+    features: ['spaces', 'presence', 'auth'],
+    roles: ['Host', 'Guest'],
+    routes: spaceRoutes,
+    states: ['member', 'host offline', 'left', 'rejoin available'],
+    sources: ['spaces/space-leave-without-host', 'spaces/space-guest-leave'],
+  }),
+  perform: leaveOffline,
+});

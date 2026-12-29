@@ -3,6 +3,7 @@ import { useLingui } from '@platform/lingui-solid-client/macro';
 import { portraitArtwork } from '@platform/ui-semantic-client/semantic-identity';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { useMyId } from '@product/auth-client/use-current-user';
+import type { MembershipTheme } from '@product/permissions-shared/membership-themes';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { renderAvatarSvg } from '@product/profile-client/avatar-style';
 import {
@@ -61,11 +62,13 @@ import { useSpaceIdentity } from './use-space-display-title';
 import { useSpaceFeed } from './use-space-feed';
 import type { SpaceHostMembershipDisplay } from './use-space-host-membership-display';
 import { useSpacePerson } from './use-space-people';
+import { useSpaceTheme } from './use-space-theme';
 
 export type SpaceDetailStatus = 'loading' | 'ready';
 
 export type SpaceScreenChromeValue = {
   readonly spaceId: string;
+  readonly theme?: MembershipTheme | undefined;
   readonly spaceName: string;
   readonly title: string;
   readonly runsRoom: boolean;
@@ -220,6 +223,7 @@ function useSpaceChromeSources() {
   const sessionUi = useSpaceSessionUi();
   const spaceId = (): string => sessionUi.spaceId;
   const { title, host } = useSpaceIdentity(spaceId);
+  const theme = useLazy(() => useSpaceTheme(spaceId));
   const { can, roleKnown } = useSpaceAccess(spaceId);
   const canStop = can(PERMISSION.spacesStop);
   const canManage = can(PERMISSION.spacesManageMembers);
@@ -241,6 +245,7 @@ function useSpaceChromeSources() {
     activity,
     sessionUi,
     spaceId,
+    theme,
     title,
     canStop,
     canManage,
@@ -322,6 +327,9 @@ function spaceChromeValue(
     },
     get spaceName() {
       return sources.title();
+    },
+    get theme() {
+      return sources.theme();
     },
     get title() {
       return sources.screenTitle() ?? sources.place() ?? sources.title();

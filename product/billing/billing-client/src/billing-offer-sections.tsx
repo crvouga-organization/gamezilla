@@ -11,13 +11,14 @@ import {
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
-import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
+import { useMembershipName } from '@product/permissions-client/unlock-copy';
 import { Handles } from '@product/test-ids-shared/handles';
-
 import type { JSX } from '@solidjs/web';
 import { For, Match, Show, Switch } from 'solid-js';
 import type { PriceSummary } from './billing-view-model';
 import { formatMinorUnits } from './billing-view-model';
+import { MembershipBenefitText } from './membership-benefit-text';
+import type { MembershipBenefit } from './membership-benefits';
 
 function PriceInterval(props: {
   readonly interval: PriceSummary['interval'];
@@ -168,7 +169,7 @@ function PricingNote(props: {
         <Match when={props.member}>
           <Trans>
             Switch between monthly and yearly or cancel anytime from Manage
-            subscription.
+            membership.
           </Trans>
         </Match>
         <Match when={props.trialDays > 0}>
@@ -181,7 +182,7 @@ function PricingNote(props: {
       <Show when={props.exclusiveTax}>
         {' '}
         <Narrative purpose="annotation">
-          <Trans>Plus applicable tax.</Trans>
+          <Trans>Applicable tax is extra.</Trans>
         </Narrative>
       </Show>
     </>
@@ -289,30 +290,29 @@ export function BillingPricing(props: BillingPricingProps): JSX.Element {
   );
 }
 
-function Benefit(props: { readonly title: JSX.Element }): JSX.Element {
-  return (
-    <Entry behavior="read" title={props.title} benefit topic="entitlement" />
-  );
-}
-
-export function BillingBenefits(): JSX.Element {
-  const productName = PRODUCT_NAME;
+export function BillingBenefits(props: {
+  readonly benefits: readonly MembershipBenefit[];
+}): JSX.Element {
+  const name = useMembershipName();
   return (
     <Collection
       scope="topic"
-      title={<Trans>What Plus includes</Trans>}
+      title={<Trans>What {name()} includes</Trans>}
+      note={
+        <Trans>Everyone can play and host games for free without ads.</Trans>
+      }
       dataSet={{ testid: Handles.billingBenefits }}
     >
-      <Benefit
-        title={<Trans>Unlimited access to {productName} servers</Trans>}
-      />
-      <Benefit title={<Trans>Host as many spaces as you like at once</Trans>} />
-      <Benefit
-        title={
-          <Trans>Everything in the free plan, synced across your devices</Trans>
-        }
-      />
-      <Benefit title={<Trans>Manage or cancel anytime</Trans>} />
+      <For each={props.benefits}>
+        {(benefit) => (
+          <Entry
+            behavior="read"
+            title={<MembershipBenefitText benefit={benefit} />}
+            benefit
+            topic="entitlement"
+          />
+        )}
+      </For>
     </Collection>
   );
 }

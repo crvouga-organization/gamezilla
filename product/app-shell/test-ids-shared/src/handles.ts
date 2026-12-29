@@ -4,6 +4,7 @@ export const Handles = {
   ...OpeningHandles,
   globalMenuAccount: 'global-menu-account',
   globalMenuSound: 'global-menu-sound',
+  globalMenuMembership: 'global-menu-membership',
   globalMenuSettings: 'global-menu-settings',
   appUpdateRequired: 'app-update-required',
   refusedChange: 'refused-change',

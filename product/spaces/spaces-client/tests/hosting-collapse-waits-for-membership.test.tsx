@@ -18,6 +18,7 @@ import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_TOKEN_KEY,
 } from '@product/auth-shared/auth-storage-keys';
+import { buildPermissionPolicy } from '@product/permissions-shared/permission-policy';
 import { HostingAccount } from '@product/spaces-client/hosting-invite';
 import { Handles } from '@product/test-ids-shared/handles';
 import { createRouter, memoryHistory } from '@solidjs/router';
@@ -41,6 +42,19 @@ const BILLING_ON: readonly Row[] = [
   { id: 'billing_enabled', value: 'true', deleted_at: null },
 ];
 
+const LIMITED: readonly Row[] = [
+  ...BILLING_ON,
+  {
+    id: 'permission_policy',
+    value: JSON.stringify(
+      buildPermissionPolicy({
+        usageLimits: { hostedSpaces: { guest: 1, free: 1, paid: null } },
+      })
+    ),
+    deleted_at: null,
+  },
+];
+
 const PLUS: readonly Row[] = [
   {
     status: 'active',
@@ -50,15 +64,19 @@ const PLUS: readonly Row[] = [
   },
 ];
 
-function rowsFor(sql: string, subscription: readonly Row[]): readonly Row[] {
-  if (sql.includes('FROM client_config')) return BILLING_ON;
+function rowsFor(
+  sql: string,
+  subscription: readonly Row[],
+  config: readonly Row[]
+): readonly Row[] {
+  if (sql.includes('FROM client_config')) return config;
   if (sql.includes('FROM billing_subscriptions')) return subscription;
   if (sql.includes('COUNT(*) AS hosted')) return [{ hosted: SPACES.length }];
   if (sql.includes('FROM spaces')) return SPACES;
   return [];
 }
 
-function localDatabase(subscription: readonly Row[]) {
+function localDatabase(subscription: readonly Row[], config: readonly Row[]) {
   let subscriptionAnswered = false;
   const listeners = new Set<() => void>();
   const stopped: unknown[] = [];
@@ -67,7 +85,9 @@ function localDatabase(subscription: readonly Row[]) {
       const slow = query.sql.includes('FROM billing_subscriptions');
       return {
         rows: () =>
-          slow && !subscriptionAnswered ? [] : rowsFor(query.sql, subscription),
+          slow && !subscriptionAnswered
+            ? []
+            : rowsFor(query.sql, subscription, config),
         hydrated: () => !slow || subscriptionAnswered,
         subscribe: (listener) => {
           listeners.add(listener);
@@ -187,12 +207,34 @@ async function settle(): Promise<void> {
 
 // regression: plus-member-denied-hosting-on-boot
 test('a Plus member who hosts spaces on two devices is not refused, nor has a space ended, before their membership has loaded', async () => {
-  const db = localDatabase(PLUS);
+  const db = localDatabase(PLUS, LIMITED);
   mount(db);
   await settle();
   expect(db.stopped).toEqual([]);
   expect(hostingLimit()).toHaveLength(0);
 
+  db.answerSubscription();
+  await settle();
+  expect(db.stopped).toEqual([]);
+  expect(hostingLimit()).toHaveLength(0);
+});
+
+test('the default policy keeps both spaces after a free account loads', async () => {
+  const db = localDatabase([], BILLING_ON);
+  mount(db);
+  await settle();
+  db.answerSubscription();
+  await settle();
+  expect(db.stopped).toEqual([]);
+  expect(hostingLimit()).toHaveLength(0);
+});
+
+test('a lower configured limit leaves existing spaces open on both devices', async () => {
+  const db = localDatabase([], LIMITED);
+  mount(db);
+  await settle();
+  expect(db.stopped).toEqual([]);
+  expect(hostingLimit()).toHaveLength(0);
   db.answerSubscription();
   await settle();
   expect(db.stopped).toEqual([]);

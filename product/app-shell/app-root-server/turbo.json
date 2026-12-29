@@ -9,7 +9,6 @@
         "@platform/http-client-shared#src",
         "@platform/kv-postgres-shared#src",
         "@platform/logger-shared#src",
-        "@platform/notification-adapter-shared#src",
         "@platform/object-store-s3-server#src",
         "@platform/object-store-s3-shared#src",
         "@platform/object-store-shared#src",

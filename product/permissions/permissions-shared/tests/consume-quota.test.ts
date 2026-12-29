@@ -13,7 +13,10 @@ import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
 import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
 import { PERMISSIONS_MUTATIONS } from '@product/permissions-shared/mutations';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
-import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
+import {
+  buildPermissionPolicy,
+  DEFAULT_PERMISSION_POLICY,
+} from '@product/permissions-shared/permission-policy';
 import { PERMISSIONS_TABLES } from '@product/permissions-shared/tables';
 import fc from 'fast-check';
 
@@ -33,7 +36,14 @@ const [consumeQuota] = PERMISSIONS_MUTATIONS;
 const DAY0 = Date.parse('2026-09-19T10:00:00.000Z');
 const HOUR = 3_600_000;
 
-async function openDb(): Promise<SqlClient> {
+const LIMIT = 20;
+const LIMITED = buildPermissionPolicy({
+  usageLimits: { ratedPuzzles: { guest: LIMIT, free: null, paid: null } },
+});
+
+async function openDb(
+  policy: typeof LIMITED | null = LIMITED
+): Promise<SqlClient> {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await reconcileSqliteSchema(
@@ -44,6 +54,11 @@ async function openDb(): Promise<SqlClient> {
       billingSubscriptionsFixture,
     ])
   );
+  if (policy !== null) {
+    await db.run(
+      sql`INSERT INTO client_config (id, value) VALUES ('permission_policy', ${JSON.stringify(policy)})`
+    );
+  }
   return db;
 }
 
@@ -104,12 +119,20 @@ async function ledgerCount(db: SqlClient, owner: string): Promise<number> {
   return Number(rows[0]?.n ?? 0);
 }
 
-const LIMIT =
-  DEFAULT_PERMISSION_POLICY.roles['plan:guest']?.quotas?.[
-    ACTION.puzzleRatedSolve
-  ]?.limit ?? 0;
-
 describe('consumeQuota', () => {
+  test('a guest keeps starting rated puzzles above the old limit with no deployed policy', async () => {
+    const db = await openDb(null);
+    const at = env({ actorId: 'anon', clientMs: DAY0, serverMs: DAY0 });
+    try {
+      for (let i = 0; i <= LIMIT; i++) {
+        expect(await consume(db, at, `k${i}`)).toBe('allowed');
+      }
+      expect(await ledgerCount(db, 'anon')).toBe(LIMIT + 1);
+    } finally {
+      await db.disconnect();
+    }
+  });
+
   test('anonymous: limit units per UTC day, then quota_exhausted', async () => {
     const db = await openDb();
     const at = env({ actorId: 'anon', clientMs: DAY0, serverMs: DAY0 });
@@ -232,7 +255,7 @@ describe('consumeQuota', () => {
 
 describe('consumeQuota', () => {
   test('offline replay evaluates under the policy version active at its client timestamp', async () => {
-    const db = await openDb();
+    const db = await openDb(null);
     const publishedAt = DAY0 + 2 * HOUR;
     const policy = {
       ...DEFAULT_PERMISSION_POLICY,

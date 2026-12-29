@@ -13,7 +13,7 @@ export const PROFILE_PRIVACY: AccountPrivacyContribution = {
       tx.query(
         sql<
           Record<string, unknown>
-        >`SELECT display_name, bio, street_address, city, region, postal_code, country, timezone, latitude_micros, longitude_micros, languages, favorite_games, interests, play_style FROM profile_details WHERE owner_id = ${env.actorId} AND deleted_at IS NULL`
+        >`SELECT display_name, bio, street_address, city, region, postal_code, country, timezone, latitude_micros, longitude_micros, languages, favorite_games, interests, play_style, show_membership_badge, profile_theme FROM profile_details WHERE owner_id = ${env.actorId} AND deleted_at IS NULL`
       ),
       tx.query(
         sql<
@@ -51,7 +51,7 @@ export const PROFILE_PRIVACY: AccountPrivacyContribution = {
       sql`UPDATE profile SET username = ${''}, username_norm = ${null}, avatar_config = ${null}, username_changed_at = ${null} WHERE id = ${env.actorId} AND deleted_at IS NOT NULL`
     );
     await tx.run(
-      sql`UPDATE profile_details SET display_name = ${null}, bio = ${null}, street_address = ${null}, city = ${null}, region = ${null}, postal_code = ${null}, country = ${null}, timezone = ${null}, latitude_micros = ${null}, longitude_micros = ${null}, languages = ${null}, favorite_games = ${null}, interests = ${null}, play_style = ${null} WHERE owner_id = ${env.actorId} AND deleted_at IS NOT NULL`
+      sql`UPDATE profile_details SET display_name = ${null}, bio = ${null}, street_address = ${null}, city = ${null}, region = ${null}, postal_code = ${null}, country = ${null}, timezone = ${null}, latitude_micros = ${null}, longitude_micros = ${null}, languages = ${null}, favorite_games = ${null}, interests = ${null}, play_style = ${null}, show_membership_badge = ${null}, profile_theme = ${null} WHERE owner_id = ${env.actorId} AND deleted_at IS NOT NULL`
     );
     await tx.run(
       sql`UPDATE profile_activity_posts SET body = ${''}, game_id = ${null} WHERE author_id = ${env.actorId} AND deleted_at IS NOT NULL`

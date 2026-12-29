@@ -186,6 +186,8 @@ async function refuseUnlessSubscribable(
     nowMs,
     clientAtMs: nowMs,
   });
+  if (decision.reason === 'restricted')
+    throw rejectOperation(decision.reason, 'New memberships are unavailable.');
   if (!decision.allowed)
     throw refuse(
       REFUSALS.hasMembership,

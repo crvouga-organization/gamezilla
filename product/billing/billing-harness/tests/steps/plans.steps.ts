@@ -20,7 +20,9 @@ import {
   billingNotice,
   membershipShown,
 } from '@product/billing-harness/billing-reads';
+import { Handles } from '@product/test-ids-shared/handles';
 import { Given, Then } from '@product/test-world-harness/define';
+import { shownText } from '@product/test-world-harness/observations';
 import type { Actor } from '@product/test-world-harness/parameter-types';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
@@ -73,6 +75,19 @@ Then(
       perMonth,
       savingPercent,
     });
+  }
+);
+
+Then(
+  '{actor} sees that play is free without ads and the membership adds an optional profile badge and exclusive themes',
+  async (w, actor: Actor) => {
+    const benefits = await w.s.read(shownText, actor, [
+      Handles.billingBenefits,
+    ]);
+    expect(benefits).toContain('free without ads');
+    expect(benefits).toContain('optional profile badge');
+    expect(benefits).toContain('Exclusive themes for your profile');
+    expect(benefits).toContain('spaces you host');
   }
 );
 

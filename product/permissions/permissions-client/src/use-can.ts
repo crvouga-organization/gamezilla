@@ -16,7 +16,6 @@ import type {
 import {
   LIMIT,
   PERMISSION,
-  ROLE,
 } from '@product/permissions-shared/permission-catalog';
 import type { UnfinishedGames } from '@product/permissions-shared/unfinished-games-permission';
 import { decideUnfinishedGames } from '@product/permissions-shared/unfinished-games-permission';
@@ -56,11 +55,6 @@ export function useUnfinishedGamesDecision(
     () => held().multiplayer
   );
   return () => decideUnfinishedGames(limit(), held().gameSessions);
-}
-
-export function useCanEarnMatchedGames(): Accessor<boolean> {
-  const { subject } = usePermissionInputs();
-  return () => subject().roles.includes(ROLE.planFree);
 }
 
 export function useMatchedGameAllowance(

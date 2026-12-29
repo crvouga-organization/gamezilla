@@ -10,10 +10,10 @@ import {
   Related,
   Section,
 } from '@platform/ui-semantic-client/semantic-section';
+import { useMembershipName } from '@product/permissions-client/unlock-copy';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
-
 import { billingFailureIn } from './billing-request-error';
 import type {
   BillingView,
@@ -47,6 +47,7 @@ function useSubscribeButton(props: {
   readonly storePricesError?: boolean | undefined;
 }): Operation {
   const { t } = useLingui();
+  const name = useMembershipName();
   const button: Operation = useOperation({
     operation: (allowDeparture) =>
       props.actions.subscribe(allowDeparture, {
@@ -55,6 +56,7 @@ function useSubscribeButton(props: {
       }),
     get disabled() {
       return (
+        props.view.primary !== 'subscribe' ||
         !props.view.online ||
         props.storePricesError === true ||
         props.price === null
@@ -64,7 +66,7 @@ function useSubscribeButton(props: {
       get idle() {
         return props.trialDays > 0
           ? t`Start ${props.trialDays}-day free trial`
-          : t`Subscribe`;
+          : t`Become a ${name()}`;
       },
       get loading() {
         return t`Opening…`;
@@ -93,7 +95,7 @@ function useManageButton(props: {
       get idle() {
         return props.view.state === 'delinquent'
           ? t`Update payment method`
-          : t`Manage subscription`;
+          : t`Manage membership`;
       },
       get loading() {
         return t`Opening…`;

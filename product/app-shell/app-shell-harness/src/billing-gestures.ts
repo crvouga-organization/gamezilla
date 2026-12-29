@@ -38,6 +38,16 @@ function priceText(price: {
 export async function expectPlusPrices(ui: Driver): Promise<void> {
   const { subscription_monthly: monthly, subscription_yearly: yearly } =
     PLUS_MEMBERSHIP_OFFER.prices;
+  const benefits = ui.get(Handles.billingBenefits);
+  for (const text of [
+    PLUS_MEMBERSHIP_OFFER.product.name,
+    'Everyone can play and host games for free without ads.',
+  ]) {
+    await benefits.expect.text(text, {
+      exact: false,
+      timeoutMs: JOURNEY_WAIT_MS,
+    });
+  }
   for (const price of [monthly, yearly]) {
     await ui
       .get(Handles.billingPrice(price.key))

@@ -20,11 +20,6 @@ export type ApiWorkerEnv = {
   API_URL?: string;
   DATABASE_URL?: string;
   BILLING_PROVIDER?: string;
-  ADS_ENABLED?: string;
-  ADSENSE_H5_ENABLED?: string;
-  ADMOB_ANDROID_UNIT?: string;
-  ADMOB_IOS_UNIT?: string;
-  ADSENSE_CLIENT_ID?: string;
   S3_ACCESS_KEY_ID?: string;
   S3_SECRET_ACCESS_KEY?: string;
   S3_BUCKET?: string;

@@ -64,6 +64,7 @@ function home(args: HomeArgs, { globals }: HomeContext, frame: HomeFrame = {}) {
   const viewpoint = spaceStoryViewpointOf(globals);
   return (
     <StorySpaceViewpoint
+      spaceTheme={frame.spaceTheme}
       status={frame.status}
       title={frame.title}
       activity={frame.activity}
@@ -186,6 +187,18 @@ export const LongName: Story = {
  * games, that only the host starts one.
  */
 export const GuestWaiting: Story = { globals: { spaceViewpoint: 'guest' } };
+
+export const GuestWithHostTheme: Story = {
+  globals: { spaceViewpoint: 'guest' },
+  render: (args, context) => home(args, context, { spaceTheme: 'aurora' }),
+  play: async ({ canvasElement }) => {
+    const banner = canvasElement.querySelector('[data-theme-banner="aurora"]');
+    await expect(banner).toHaveTextContent(STORY_SPACE_CHROME.spaceName);
+    await expect(
+      within(canvasElement).getByRole('region', { name: 'Games' })
+    ).toBeVisible();
+  },
+};
 
 /** Pressing a game as host selects it for the whole space. */
 export const SelectGame: Story = {

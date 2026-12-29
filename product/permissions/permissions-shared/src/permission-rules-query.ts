@@ -1,0 +1,73 @@
+import { requestReadSharing } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { clientConfigTopic } from '@product/app-config-shared/sync-topics';
+import { type RuleRow, ruleOwnerKey } from './membership-rules';
+import type { AccessReader } from './read-access';
+
+export function rulesFor(accountId: string | null) {
+  return sql<RuleRow>`
+    SELECT id, owner_id, settings, revision, deleted_at
+    FROM permissions_rules
+    WHERE (id = ${ruleOwnerKey(null)} OR owner_id = ${accountId}) AND deleted_at IS NULL
+    ORDER BY id
+  `;
+}
+
+function rulesSlot(accountId: string | null) {
+  return `membership/${ruleOwnerKey(accountId)}`;
+}
+
+export function hasCachedMembershipRules(
+  db: AccessReader,
+  accountId: string | null
+): boolean {
+  return (
+    requestReadSharing.getRows(db, 'access', rulesSlot(accountId)) !== undefined
+  );
+}
+
+export async function readMembershipRules(
+  db: AccessReader,
+  accountId: string | null
+): Promise<readonly RuleRow[]> {
+  const rows = await requestReadSharing.shareRows(
+    db,
+    'access',
+    rulesSlot(accountId),
+    () => db.query(rulesFor(accountId))
+  );
+  return rows.flatMap((row) => {
+    const id = row['id'];
+    const revision = Number(row['revision']);
+    if (
+      typeof id !== 'string' ||
+      !Number.isSafeInteger(revision) ||
+      revision < 1
+    )
+      return [];
+    const owner = row['owner_id'];
+    return [
+      {
+        id,
+        owner_id: typeof owner === 'string' ? owner : null,
+        settings: row['settings'],
+        revision,
+      },
+    ];
+  });
+}
+
+export const permissionRulesQuery = defineQuery({
+  name: 'permissionRules',
+  entryChannel: (_, ctx) => [clientConfigTopic(), `user:${ctx.actorId}`],
+  async run({ db, env }) {
+    const account = env.isAnon ? null : env.accountId;
+    return {
+      permissions_rules: await db.query(sql`
+      SELECT id, owner_id, settings, revision, deleted_at FROM permissions_rules
+      WHERE id = ${ruleOwnerKey(null)} OR owner_id = ${account} ORDER BY id
+    `),
+    };
+  },
+});

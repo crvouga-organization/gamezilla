@@ -61,6 +61,7 @@ import {
 import { focusActor } from '@product/test-world-harness/shell-actions';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { remember } from '@product/test-world-harness/spec-world';
+import { configureUsageLimits } from '@product/test-world-harness/usage-policy';
 import { recalledActors, recalledText } from './recalled-values';
 
 const SECOND_MS = 1_000;
@@ -201,7 +202,13 @@ Given('{actor} has hosted a space and stopped it', async (w, actor: Actor) => {
   await w.s.apply(stopSpace, actor);
 });
 
-async function hostingInviteVisible(
+Given('{actor} has a hosting limit of 1 space', async (w, actor: Actor) => {
+  await w.s.apply(configureUsageLimits, actor, {
+    hostedSpaces: { guest: 1, free: 1, paid: 1 },
+  });
+});
+
+async function hostingLimitVisible(
   s: Parameters<typeof hostingLimitShown>[0],
   actor: Actor
 ): Promise<boolean> {
@@ -212,16 +219,16 @@ async function hostingInviteVisible(
 }
 
 Then(
-  '{actor} is told their hosting limit is reached and invited to get Plus',
+  '{actor} is told their hosting limit is reached',
   async (w, actor: Actor) => {
-    await w.s.until((surf) => hostingInviteVisible(surf, actor), {
+    await w.s.until((surf) => hostingLimitVisible(surf, actor), {
       maxMs: PRESENCE_SETTLES_MS,
     });
   }
 );
 
-Then('{actor} is not invited to get Plus', async (w, actor: Actor) => {
-  expect(await w.s.read(hostingLimitShown, actor)).toBe(false);
+Then('{actor} is not shown a hosting limit', async (w, actor: Actor) => {
+  expect(await w.s.read(hostingLimitVisible, actor)).toBe(false);
 });
 
 Then('{actor} hosts {int} space(s)', async (w, actor: Actor, count: number) => {

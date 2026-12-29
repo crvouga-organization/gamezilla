@@ -25,6 +25,9 @@ bindDecisions({
       routes: {
         subscribe,
         'use the billing portal': openBillingPortal,
+        'earn a matched game reward': routeGuardOperation(
+          PERMISSION.matchedGameReward
+        ),
         'get notifications': routeGuardOperation(
           PERMISSION.notificationsReceive
         ),

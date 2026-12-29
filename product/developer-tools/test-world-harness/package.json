@@ -103,6 +103,8 @@
     "@product/auth-shared": "workspace:*",
     "@product/infra-storage-shared": "workspace:*",
     "@product/moderation-shared": "workspace:*",
+    "@product/permissions-client": "workspace:*",
+    "@product/permissions-server": "workspace:*",
     "@product/permissions-shared": "workspace:*",
     "@product/product-identity-shared": "workspace:*",
     "@product/room-app-shared": "workspace:*",

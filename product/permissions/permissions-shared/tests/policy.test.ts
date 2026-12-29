@@ -1,9 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { Decision } from '@platform/policy-shared/decision';
-import {
-  decideQuota,
-  resolveUnlockRef,
-} from '@platform/policy-shared/decision';
+import { decideQuota } from '@platform/policy-shared/decision';
 import { can } from '@platform/policy-shared/evaluate';
 import { createSubject } from '@platform/policy-shared/subject';
 import { parsePermissionPolicy } from '@product/permissions-shared/parse-permission-policy';
@@ -60,16 +57,14 @@ describe('DEFAULT_PERMISSION_POLICY', () => {
 });
 
 describe('DEFAULT_PERMISSION_POLICY', () => {
-  test('a guest at the rated limit is invited to sign in, not to pay', () => {
-    const denied = ratedFor(ROLE.planGuest, 1_000_000);
-    expect(denied.reason).toBe('quota_exhausted');
-    expect(
-      resolveUnlockRef(DEFAULT_PERMISSION_POLICY, denied.unlockRef ?? '')
-    ).toMatchObject({ ctaTarget: 'signup', secondaryCta: 'wait_for_reset' });
+  test('no role offers a matched-game reward', () => {
+    for (const role of Object.values(ROLE)) {
+      expect(allows(role, PERMISSION.matchedGameReward)).toBe(false);
+    }
   });
 
-  test('paid never hits a usage limit and may start a new membership', () => {
-    expect(ratedFor(ROLE.planGuest, 1_000_000).allowed).toBe(false);
+  test('all plans have unlimited rated play and paid users can manage membership', () => {
+    expect(ratedFor(ROLE.planGuest, 1_000_000).allowed).toBe(true);
     expect(ratedFor(ROLE.planFree, 1_000_000)).toEqual({
       allowed: true,
       policyVersion: DEFAULT_PERMISSION_POLICY.version ?? '0',
@@ -102,7 +97,9 @@ describe('DEFAULT_PERMISSION_POLICY', () => {
       }
     }
     for (const permission of Object.values(PERMISSION)) {
-      expect(declaredPermissions.has(permission)).toBe(true);
+      expect(declaredPermissions.has(permission)).toBe(
+        permission !== PERMISSION.matchedGameReward
+      );
     }
     for (const limit of Object.values(LIMIT)) {
       expect(declaredLimits.has(limit)).toBe(true);

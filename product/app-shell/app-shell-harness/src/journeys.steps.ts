@@ -241,9 +241,12 @@ When('they look at the billing plans', async (w) => {
   await w.journey.act('viewBillingPlans', viewBillingPlans);
 });
 
-Then('Plus is offered at its monthly and yearly prices', async (w) => {
-  await w.journey.act('expectPlusPrices', expectPlusPrices);
-});
+Then(
+  'the optional membership shows monthly and yearly prices and explains that play is free without ads',
+  async (w) => {
+    await w.journey.act('expectPlusPrices', expectPlusPrices);
+  }
+);
 
 When('a guest follows its stopped link and returns to Spaces', async (w) => {
   const link = await w.journey.spaceLink();

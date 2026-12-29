@@ -16,7 +16,7 @@ import {
 import {
   multiplayerCommandReply,
   multiplayerRefusalCode,
-  multiplayerSignInInvited,
+  multiplayerUsageOffered,
 } from '@product/game-matchmaking-harness/multiplayer-commands';
 import { setMultiplayerConnection } from '@product/game-matchmaking-harness/multiplayer-connection';
 import { pairGameOpponents } from '@product/game-matchmaking-harness/multiplayer-fixtures';
@@ -240,14 +240,17 @@ Then(
 Then('{actor} is not waiting for an opponent', (w, actor: string) =>
   notWaiting(w, actor)
 );
-Then('{actor} is invited to sign in', async (w, actor: string) => {
-  expect(
-    await w.s.until(
-      (s) => multiplayerSignInInvited(s, actingDevice(w, actor)),
-      { pred: Boolean }
-    )
-  ).toBe(true);
-});
+Then(
+  '{actor} is offered their matched game usage',
+  async (w, actor: string) => {
+    expect(
+      await w.s.until(
+        (s) => multiplayerUsageOffered(s, actingDevice(w, actor)),
+        { pred: Boolean }
+      )
+    ).toBe(true);
+  }
+);
 Then(
   '{actor} is told finding an opponent needs a connection',
   async (w, actor: string) => {

@@ -18,6 +18,7 @@ import {
 } from '@product/billing-client/billing-view-model';
 import { PlusWelcomeModal } from '@product/billing-client/plus-welcome-modal';
 import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { MEMBERSHIP_NAME } from '@product/product-identity-shared/product-identity';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import {
@@ -28,7 +29,14 @@ import {
   waitFor,
 } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { DAY, inputFor, NOW, PERIOD_END, row } from './billing-matrix';
+import {
+  BENEFITS,
+  DAY,
+  inputFor,
+  NOW,
+  PERIOD_END,
+  row,
+} from './billing-matrix';
 
 const GRACE_MS = 7 * DAY;
 
@@ -52,6 +60,7 @@ function renderView(
         <TaskContext scope="conversation" viewport={viewport}>
           <BillingScreenView
             view={typeof view === 'function' ? view() : view}
+            benefits={BENEFITS}
             offer={PLUS_MEMBERSHIP_OFFER}
             locale="en-US"
             formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
@@ -73,6 +82,29 @@ function statusText(): string {
 
 const PHONE = { width: 390, height: 844 };
 
+test('a sales pause withdraws the offer from an open page and keeps restoration available', () => {
+  const [canSubscribe, setCanSubscribe] = createSignal(true);
+  const restore = mock(async () => undefined);
+  renderView(
+    () => buildBillingView(account({ canSubscribe: canSubscribe() })),
+    { ...NO_ACTIONS, restore },
+    PHONE
+  );
+  try {
+    expect(screen.getByTestId(Handles.billingSubscribe)).toBeEnabled();
+    setCanSubscribe(false);
+    flush();
+    expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
+    expect(screen.queryByTestId(Handles.billingSubscribeTerms)).toBeNull();
+    expect(screen.queryByTestId(Handles.billingPricing)).toBeNull();
+    expect(screen.queryByTestId(Handles.billingBenefits)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Restore purchases' }));
+    expect(restore).toHaveBeenCalledTimes(1);
+  } finally {
+    cleanup();
+  }
+});
+
 test('the offline warning stays with the disabled checkout on a phone', () => {
   renderView(buildBillingView(account({ online: false })), NO_ACTIONS, PHONE);
   const notice = screen.getByTestId(Handles.billingNotice);
@@ -87,7 +119,7 @@ test('the offline warning stays with the disabled checkout on a phone', () => {
 
 describe('billing screen: before the membership is known', () => {
   // regression: billing-free-plan-flash-before-membership-loads
-  test('a Plus member whose row has not loaded is never shown the free plan or a checkout', () => {
+  test('a member whose row has not loaded is never shown the free plan or a checkout', () => {
     const view = buildBillingView(account({ row: null, loading: true }));
     expect(view.state).toBe('loading');
     expect(view.primary).toBe('none');
@@ -236,7 +268,7 @@ describe('billing screen: back from paying at checkout', () => {
   });
 });
 
-describe('billing screen: welcome to Plus', () => {
+describe('billing screen: membership welcome', () => {
   test('a new membership welcomes the person once, then stays dismissed', () => {
     let open = true;
     const harness = createHarnessClock();
@@ -248,12 +280,14 @@ describe('billing screen: welcome to Plus', () => {
           <TaskContext viewport={{ width: 1024, height: 768 }}>
             <BillingScreenView
               view={view}
+              benefits={BENEFITS}
               offer={PLUS_MEMBERSHIP_OFFER}
               locale="en-US"
               formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
               actions={NO_ACTIONS}
               welcome={
                 <PlusWelcomeModal
+                  benefits={BENEFITS}
                   open={open}
                   onClose={() => {
                     open = false;
@@ -267,7 +301,7 @@ describe('billing screen: welcome to Plus', () => {
     ));
     expect(
       screen.getByTestId(Handles.billingPlusWelcome).textContent
-    ).toContain('Welcome to Plus');
+    ).toContain(`Welcome, ${MEMBERSHIP_NAME}!`);
     fireEvent.click(screen.getByTestId(Handles.billingPlusWelcomeContinue));
     expect(open).toBe(false);
     cleanup();
@@ -325,7 +359,7 @@ describe('billing screen: the last day of paid access', () => {
     );
     expect(view.accessEndsMs).toBe(accessEnd);
     renderView(view);
-    expect(statusText()).toContain(`Plus access until ${accessDay}`);
+    expect(statusText()).toContain(`Membership access until ${accessDay}`);
     expect(
       screen.getByTestId(Handles.billingStatus).getAttribute('data-access-end')
     ).toBe(new Date(accessEnd).toISOString());
@@ -338,7 +372,7 @@ describe('billing screen: the last day of paid access', () => {
     );
     renderView(view);
     expect(statusText()).toContain(
-      `Payment failed · Plus access until ${accessDay}`
+      `Payment failed · Membership access until ${accessDay}`
     );
     cleanup();
   });
@@ -351,7 +385,7 @@ describe('billing screen: the last day of paid access', () => {
     expect(view.tier).toBe('paid');
     renderView(view);
     const day = new Date(NOW - DAY + GRACE_MS).toISOString().slice(0, 10);
-    expect(statusText()).toContain(`Plus access until ${day}`);
+    expect(statusText()).toContain(`Membership access until ${day}`);
     cleanup();
   });
 

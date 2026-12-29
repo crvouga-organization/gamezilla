@@ -73,10 +73,10 @@ function SpacesAndPayments(): JSX.Element {
     >
       <Consequences>
         <Consequence outcome={<Trans>Hosted spaces will stop</Trans>} />
-        <Consequence outcome={<Trans>Plus ends without a refund</Trans>}>
+        <Consequence outcome={<Trans>Membership ends without a refund</Trans>}>
           <Trans>
-            If you have Plus, Plus ends at once: the remaining paid time and
-            Plus credit are not refunded.
+            Your membership ends at once. The remaining paid time and membership
+            credit are not refunded.
           </Trans>
         </Consequence>
         <Consequence

@@ -21,6 +21,7 @@ import { useCurrentUser } from '@product/auth-client/use-current-user';
 import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
 import { useUnlock } from '@product/permissions-client/unlock';
 import { useCan, useDecision } from '@product/permissions-client/use-can';
+import { usePermissionInputs } from '@product/permissions-client/use-permission-subject';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useHostingInvite } from '@product/spaces-client/hosting-invite';
 import type { JSX } from '@solidjs/web';
@@ -40,6 +41,10 @@ import { CancellationFeedbackSection } from './cancellation-feedback-section';
 import { type CheckoutReturn, useCheckoutReturn } from './checkout-return';
 import { confirmCheckoutReturn } from './confirm-checkout-return';
 import { manageMembership } from './manage-membership';
+import {
+  type MembershipBenefit,
+  membershipBenefits,
+} from './membership-benefits';
 import { openCheckout } from './open-checkout';
 import { usePlusWelcome } from './plus-welcome';
 import { PlusWelcomeModal } from './plus-welcome-modal';
@@ -55,6 +60,7 @@ import { useProviderMembershipCheck } from './use-provider-membership-check';
 
 function useBillingView(
   subscribe: Accessor<Decision>,
+  benefits: Accessor<readonly MembershipBenefit[]>,
   checkoutReturn: CheckoutReturn
 ): Accessor<BillingView> {
   const membership = useMyMembershipRow();
@@ -66,16 +72,18 @@ function useBillingView(
   const storeBilling = env?.storeBilling;
   const billingAvailable =
     storeBilling !== undefined || env?.hostedBillingAvailable !== false;
+  const canOffer = () => billingAvailable && benefits().length > 0;
   const canView = useCan(PERMISSION.billingView);
   const canManage = useCan(PERMISSION.billingManage);
   const input = createTimedValue(
     (nowMs): BillingViewInput => ({
       canView: canView(),
-      canSubscribe: billingAvailable && subscribe().allowed,
+      canSubscribe: canOffer() && subscribe().allowed,
       canManage: billingAvailable && canManage(),
-      subscribeUnlockLabel: billingAvailable
-        ? (unlock.label(subscribe()) ?? null)
-        : null,
+      subscribeUnlockLabel:
+        canOffer() && subscribe().reason === 'requires_account'
+          ? (unlock.label(subscribe()) ?? null)
+          : null,
       hasCustomer:
         currentUser.billingCustomerId !== null ||
         (storeBilling !== undefined && membership.row() !== null),
@@ -340,12 +348,20 @@ function useBillingRefresh(
   };
 }
 
+function useMembershipBenefits(): Accessor<readonly MembershipBenefit[]> {
+  const { policy, subject, isLoading } = usePermissionInputs();
+  return createMemo(() =>
+    isLoading() ? [] : membershipBenefits(policy(), subject().facts)
+  );
+}
+
 export function BillingScreen(): JSX.Element {
   const env = useOptionalClientEnv();
   const storePrices = useNativeStorePrices(env?.storeBilling);
+  const benefits = useMembershipBenefits();
   const subscribeDecision = useDecision(PERMISSION.billingSubscribe);
   const checkoutReturn = useCheckoutReturnTracking();
-  const view = useBillingView(subscribeDecision, checkoutReturn);
+  const view = useBillingView(subscribeDecision, benefits, checkoutReturn);
   const checkWithProvider = useProviderMembershipCheck(view);
   const { i18n } = useLinguiRuntime();
   const unlock = useUnlock();
@@ -362,6 +378,7 @@ export function BillingScreen(): JSX.Element {
 
   return (
     <BillingScreenView
+      benefits={benefits()}
       cancellationFeedback={<CancellationFeedbackSection />}
       view={view()}
       offer={PLUS_MEMBERSHIP_OFFER}
@@ -373,7 +390,10 @@ export function BillingScreen(): JSX.Element {
       onRetryStorePrices={storePrices.retry}
       onRefresh={refresh}
       actions={{
-        subscribe: startCheckout,
+        subscribe: (allowDeparture, options) =>
+          view().primary === 'subscribe'
+            ? startCheckout(allowDeparture, options)
+            : Promise.resolve(),
         manage,
         unlock: () => unlock.run(subscribeDecision()),
         checkAgain,
@@ -381,6 +401,7 @@ export function BillingScreen(): JSX.Element {
       }}
       welcome={
         <PlusWelcomeModal
+          benefits={benefits()}
           open={plusWelcomeDue({
             state: view().state,
             welcomed: welcome.welcomed(),

@@ -30,7 +30,7 @@ import { usageLimitsPlans } from './usage-limits';
 
 const outage = membership([
   'provider-outage',
-  'Plus during a payment provider outage',
+  'Membership during a payment provider outage',
   'Complete a real local charge and return to plans six and eight days after a simulated period end. Restore the provider and check again.',
   ['paid', 'unconfirmed', 'grace', 'free', 'recovered'],
   ['unreachable-payment-provider'],
@@ -73,7 +73,7 @@ const outage = membership([
     await d.step(
       ['restore', 'Recovery', 'A'],
       'Restore provider access and check the plan again',
-      'Plus returns within 30 seconds without a new checkout',
+      'Member benefits return within 30 seconds without a new checkout',
       async () => {
         const retry = a.loc(H.billingCheckAgain);
         if (await retry.isVisible()) await retry.click();

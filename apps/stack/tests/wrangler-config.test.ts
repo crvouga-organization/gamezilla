@@ -276,13 +276,7 @@ describe('wrangler.toml', () => {
         directory: '../dist',
         binding: 'ASSETS',
         not_found_handling: 'none',
-        run_worker_first: [
-          '/api',
-          '/api/*',
-          '/robots.txt',
-          '/ads.txt',
-          '/app-ads.txt',
-        ],
+        run_worker_first: ['/api', '/api/*', '/robots.txt'],
       });
       expect(rendered['triggers']).toEqual({ crons: ['* * * * *'] });
       expect(rendered['durable_objects']).toEqual({
@@ -429,50 +423,17 @@ describe('wrangler.toml feature flags', () => {
   });
 });
 
-describe('wrangler.toml AdSense bindings', () => {
-  test('can publish an AdSense publisher before enabling ads', () => {
-    const production = ENV_FILES['prd'];
-    if (production === undefined)
-      throw new Error('Missing production environment');
-    const publisher = 'ca-pub-1234567890123456';
-    const configured = parseEnvFile(
-      {
-        ...production,
-        worker: { ...production.worker, adsense: { publisher_id: publisher } },
-      },
-      'synthetic production.tfvars.json'
-    );
-    const vars = stringVars(renderWranglerConfig(base, configured));
-    expect(vars['ADSENSE_CLIENT_ID']).toBe(publisher);
-    expect(vars['ADS_ENABLED']).toBe('false');
-    expect(vars['ADSENSE_H5_ENABLED']).toBe('false');
-  });
-
-  test('the release can use an injected publisher with a declarative serving switch', () => {
-    const production = ENV_FILES['prd'];
-    if (production === undefined)
-      throw new Error('Missing production environment');
-    const configured = parseEnvFile(
-      {
-        ...production,
-        worker: { ...production.worker, adsense: { enabled: true } },
-      },
-      'synthetic production.tfvars.json'
-    );
-    const publisher = 'ca-pub-1234567890123456';
-    const bindings = Object.fromEntries(
-      getApiWorkerSecrets().map((entry) => [entry.name, 'fixture-value'])
-    );
-    expect(
-      workerSecretPayload(configured, {
-        ...bindings,
-        ADSENSE_CLIENT_ID: publisher,
-      })['ADSENSE_CLIENT_ID']
-    ).toBe(publisher);
-    const vars = stringVars(renderWranglerConfig(base, configured));
-    expect(vars['ADSENSE_CLIENT_ID']).toBeUndefined();
-    expect(vars['ADS_ENABLED']).toBe('true');
-    expect(vars['ADSENSE_H5_ENABLED']).toBe('true');
+describe('wrangler.toml bindings', () => {
+  test('deployments have no ad settings or credentials', () => {
+    const secretNames = getApiWorkerSecrets().map((entry) => entry.name);
+    for (const env of Object.values(ENV_FILES)) {
+      const vars = stringVars(renderWranglerConfig(base, env));
+      expect(
+        [...Object.keys(vars), ...secretNames].filter((name) =>
+          /^(ADS|ADSENSE|ADMOB)_/.test(name)
+        )
+      ).toEqual([]);
+    }
   });
 
   test("binds the environment's Hyperdrive config as HYPERDRIVE", () => {

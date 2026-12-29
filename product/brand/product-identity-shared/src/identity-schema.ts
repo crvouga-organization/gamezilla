@@ -12,6 +12,7 @@ export const productIdentitySchema = z
     brand: z
       .object({
         name: z.string().min(2).max(40),
+        membershipName: z.string().trim().min(1).max(40).optional(),
         shortName: z.string().min(2).max(12),
         domain,
         themeColor: color,

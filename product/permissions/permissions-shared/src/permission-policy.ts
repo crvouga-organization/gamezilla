@@ -24,7 +24,7 @@ import { PROFILE_SECTIONS, type ProfileSection } from './resource-roles';
 
 export { DEFAULT_USAGE_LIMITS, type UsageLimitsConfig };
 
-export const PERMISSION_POLICY_VERSION = '2026-12-28.1';
+export const PERMISSION_POLICY_VERSION = '2026-12-29.1';
 
 const ADMIN_PERMISSIONS = [
   PERMISSION.adminAccess,
@@ -35,9 +35,6 @@ const ADMIN_PERMISSIONS = [
 
 const UNLIMITED: QuotaGrant = { limit: null, window: 'day' };
 
-export const GUEST_MATCHED_GAMES_PER_DAY = 10;
-
-export const FREE_MATCHED_GAMES_PER_DAY = 15;
 export const MATCHED_GAMES_PER_REWARD = 3;
 
 export const MATCHED_GAMES_LEFT_SHOWN_AT = 3;
@@ -73,6 +70,9 @@ function buildPlanQuotas(
 }
 
 const ACCOUNT_ONLY: readonly AppPermission[] = [
+  PERMISSION.profileShowMembershipBadge,
+  PERMISSION.profileApplyTheme,
+  PERMISSION.spacesApplyTheme,
   PERMISSION.adminAccess,
   PERMISSION.puzzlesManage,
   PERMISSION.friendsUse,
@@ -234,6 +234,11 @@ const SOCIAL_ROLES: Readonly<Record<string, Role>> = {
 const POLICY_RESTRICTIONS: NonNullable<
   PermissionPolicy<AppPolicyKey, AppLimit>['restrictions']
 > = {
+  rewardsDisabled: {
+    when: 'always',
+    deny: [PERMISSION.matchedGameReward],
+    reason: 'not_granted',
+  },
   accountOnly: {
     when: { auth: 'anonymous' },
     deny: ACCOUNT_ONLY,
@@ -317,9 +322,18 @@ function buildPlanRoles(
       },
       quotas: buildPlanQuotas(limits, 'free'),
     },
+    [ROLE.membershipHost]: {
+      when: { auth: 'verified', membership: 'active', controlsSpace: true },
+      permissions: [PERMISSION.spacesApplyTheme],
+    },
     [ROLE.planPaid]: {
       when: { auth: 'verified', membership: 'active' },
-      permissions: [...ACCOUNT_PERMISSIONS, PERMISSION.billingSubscribe],
+      permissions: [
+        ...ACCOUNT_PERMISSIONS,
+        PERMISSION.billingSubscribe,
+        PERMISSION.profileShowMembershipBadge,
+        PERMISSION.profileApplyTheme,
+      ],
       limits: {
         [LIMIT.hostedSpaces]: limits.hostedSpaces.paid,
         [LIMIT.unfinishedMultiplayerGames]: 1,

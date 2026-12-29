@@ -109,3 +109,13 @@ export function accessFactsChangeAtMs(inputs: AccessInputs): number | null {
     momentOf(inputs)
   );
 }
+
+export function accountAccessIdentity(accountId: string) {
+  return { actorId: accountId, accountId, isAnon: false };
+}
+
+export const ACCESS_SOURCES = [
+  'client_config',
+  'billing_subscriptions',
+  'permissions_rules',
+] as const;

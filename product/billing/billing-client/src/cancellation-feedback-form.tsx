@@ -129,7 +129,7 @@ function CancellationFeedbackIntro(): JSX.Element {
   return (
     <>
       <Heading purpose="topic">
-        <Trans>Help us improve Plus</Trans>
+        <Trans>Help us improve the membership</Trans>
       </Heading>
       <Narrative purpose="body">
         <Trans>

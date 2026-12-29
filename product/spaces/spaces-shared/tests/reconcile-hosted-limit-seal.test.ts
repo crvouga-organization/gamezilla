@@ -9,6 +9,7 @@ import sql from '@platform/sql-shared/sql';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { bindSaveWaveSeal } from '@platform/sync-engine-shared/predicted-write';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { buildPermissionPolicy } from '@product/permissions-shared/permission-policy';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
@@ -47,6 +48,12 @@ function withSealGuard(db: SqlClient) {
 test('startSpace collapsing an existing hosted space does not seal the transaction before inserting the new space', async () => {
   const db = await openConformanceDb([...SPACES_TABLES, ...OUTBOX_TABLES]);
   try {
+    const policy = buildPermissionPolicy({
+      usageLimits: { hostedSpaces: { guest: 1, free: 1, paid: null } },
+    });
+    await db.run(
+      sql`INSERT INTO client_config (id, value) VALUES ('permission_policy', ${JSON.stringify(policy)})`
+    );
     await db.run(sql`
       INSERT INTO spaces (id, host_id, host_member_id, created_at)
       VALUES ('later-space', 'device_1', ${ACTOR}, ${LATER_CREATED_AT})

@@ -1,4 +1,6 @@
 import { present } from '@platform/assert-shared/present';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { ThemeBanner } from '@platform/ui-semantic-client/semantic-identity';
 import {
   type AvailableGame,
   Gather,
@@ -7,7 +9,7 @@ import {
 } from '@product/space-ui-client/visit';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import { createMemo } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import type { GameOutline } from './game-registry-source';
 import {
   SPACE_QUICK_ACTIONS_TEST_ID,
@@ -110,7 +112,18 @@ export function SpaceHomeScreenView(
       visit={model.chrome}
       notice={<SpaceScreenNotice />}
       roleKnown={props.roleKnown !== false}
-      offer={<SpaceOffer />}
+      offer={
+        <>
+          <Show when={model.chrome.theme !== 'default' && model.chrome.theme}>
+            {(theme) => (
+              <ThemeBanner palette={theme()}>
+                <Narrative purpose="body">{model.chrome.spaceName}</Narrative>
+              </ThemeBanner>
+            )}
+          </Show>
+          <SpaceOffer />
+        </>
+      }
       permissions={props.can}
       present={model.presentCount()}
       games={model.games()}

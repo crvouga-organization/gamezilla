@@ -1,14 +1,21 @@
 import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import type { MembershipRow } from '@product/billing-shared/membership-row';
 import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
+import { MEMBERSHIP_NAME } from '@product/product-identity-shared/product-identity';
 import { Handles } from '@product/test-ids-shared/handles';
+import type { JSX } from '@solidjs/web';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { BillingRequestError } from './billing-request-error';
-import { BillingScreenView } from './billing-screen-view';
+import {
+  BillingScreenView,
+  type BillingScreenViewProps,
+} from './billing-screen-view';
 import type { BillingView, BillingViewInput } from './billing-view-model';
 import { buildBillingView } from './billing-view-model';
 import { CancellationFeedbackExample } from './cancellation-feedback.example';
+import { membershipBenefits } from './membership-benefits';
 import { PlusWelcomeModal } from './plus-welcome-modal';
 
 const NOW = Date.parse('2026-11-02T12:00:00.000Z');
@@ -72,6 +79,7 @@ const meta = {
   },
   args: {
     view: view({}),
+    benefits: membershipBenefits(DEFAULT_PERMISSION_POLICY),
     offer: PLUS_MEMBERSHIP_OFFER,
     locale: 'en-US',
     formatDate: (ms: number) => DATE_FORMAT.format(new Date(ms)),
@@ -87,7 +95,29 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** No membership yet: the trial offer with what it costs afterwards under the button, then prices and benefits. */
-export const FreePlan: Story = {};
+export const FreePlan: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId(Handles.billingBenefits)
+    ).toHaveTextContent('free without ads');
+    await expect(
+      canvas.getByTestId(Handles.billingSubscribe)
+    ).toHaveTextContent('7-day free trial');
+  },
+};
+
+export const SalesPaused: Story = {
+  args: { view: view({ canSubscribe: false, hasCustomer: true }) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByTestId(Handles.billingManage)
+    ).toHaveTextContent('Manage membership');
+    await expect(canvas.queryByTestId(Handles.billingSubscribe)).toBeNull();
+    await expect(canvas.queryByTestId(Handles.billingPricing)).toBeNull();
+  },
+};
 
 /** The membership row has not loaded: no plan is named and nothing is offered. */
 export const Loading: Story = {
@@ -197,18 +227,30 @@ export const ActiveWithCredit: Story = {
   },
 };
 
-/** Canceled but still paid up: the last day of Plus access, with the portal still at the page's foot. */
+function FeedbackStory(props: {
+  readonly args: BillingScreenViewProps;
+  readonly children: JSX.Element;
+}) {
+  return (
+    <BillingScreenView
+      view={props.args.view}
+      benefits={props.args.benefits}
+      offer={props.args.offer}
+      locale={props.args.locale}
+      formatDate={props.args.formatDate}
+      actions={props.args.actions}
+      welcome={props.args.welcome}
+      cancellationFeedback={props.children}
+    />
+  );
+}
+
+/** Canceled but still paid up: the last day of membership access, with the portal still at the page's foot. */
 export const Canceling: Story = {
   render: (args) => (
-    <BillingScreenView
-      view={args.view}
-      offer={args.offer}
-      locale={args.locale}
-      formatDate={args.formatDate}
-      actions={args.actions}
-      welcome={args.welcome}
-      cancellationFeedback={<CancellationFeedbackExample />}
-    />
+    <FeedbackStory args={args}>
+      <CancellationFeedbackExample />
+    </FeedbackStory>
   ),
   args: {
     view: buildBillingView({
@@ -230,20 +272,12 @@ export const Canceling: Story = {
 export const CancellationFeedbackWaiting: Story = {
   args: { ...Canceling.args },
   render: (args) => (
-    <BillingScreenView
-      view={args.view}
-      offer={args.offer}
-      locale={args.locale}
-      formatDate={args.formatDate}
-      actions={args.actions}
-      welcome={args.welcome}
-      cancellationFeedback={
-        <CancellationFeedbackExample
-          delivery="pending"
-          saved={{ reason: 'price', comment: 'Maybe next season.' }}
-        />
-      }
-    />
+    <FeedbackStory args={args}>
+      <CancellationFeedbackExample
+        delivery="pending"
+        saved={{ reason: 'price', comment: 'Maybe next season.' }}
+      />
+    </FeedbackStory>
   ),
 };
 
@@ -251,20 +285,12 @@ export const CancellationFeedbackWaiting: Story = {
 export const CancellationFeedbackShared: Story = {
   args: { ...Canceling.args },
   render: (args) => (
-    <BillingScreenView
-      view={args.view}
-      offer={args.offer}
-      locale={args.locale}
-      formatDate={args.formatDate}
-      actions={args.actions}
-      welcome={args.welcome}
-      cancellationFeedback={
-        <CancellationFeedbackExample
-          delivery="confirmed"
-          saved={{ reason: 'price', comment: 'Maybe next season.' }}
-        />
-      }
-    />
+    <FeedbackStory args={args}>
+      <CancellationFeedbackExample
+        delivery="confirmed"
+        saved={{ reason: 'price', comment: 'Maybe next season.' }}
+      />
+    </FeedbackStory>
   ),
 };
 
@@ -272,20 +298,12 @@ export const CancellationFeedbackShared: Story = {
 export const CancellationFeedbackOffline: Story = {
   args: { ...Canceling.args },
   render: (args) => (
-    <BillingScreenView
-      view={args.view}
-      offer={args.offer}
-      locale={args.locale}
-      formatDate={args.formatDate}
-      actions={args.actions}
-      welcome={args.welcome}
-      cancellationFeedback={
-        <CancellationFeedbackExample
-          online={false}
-          saved={{ reason: 'low usage', comment: 'Less time to play.' }}
-        />
-      }
-    />
+    <FeedbackStory args={args}>
+      <CancellationFeedbackExample
+        online={false}
+        saved={{ reason: 'low usage', comment: 'Less time to play.' }}
+      />
+    </FeedbackStory>
   ),
 };
 
@@ -293,15 +311,9 @@ export const CancellationFeedbackOffline: Story = {
 export const CancellationFeedbackFailure: Story = {
   args: { ...Canceling.args },
   render: (args) => (
-    <BillingScreenView
-      view={args.view}
-      offer={args.offer}
-      locale={args.locale}
-      formatDate={args.formatDate}
-      actions={args.actions}
-      welcome={args.welcome}
-      cancellationFeedback={<CancellationFeedbackExample fail />}
-    />
+    <FeedbackStory args={args}>
+      <CancellationFeedbackExample fail />
+    </FeedbackStory>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -329,7 +341,7 @@ export const Ended: Story = {
     const canvas = within(canvasElement);
     await expect(
       await canvas.findByTestId(Handles.billingSubscribe)
-    ).toHaveTextContent(/^Subscribe$/);
+    ).toHaveTextContent(`Become a ${MEMBERSHIP_NAME}`);
     await expect(
       canvas.getByTestId(Handles.billingSubscribeTerms)
     ).toHaveTextContent(/^\$7\.00 per month\. Cancel anytime\.$/);
@@ -411,18 +423,21 @@ export const OpeningCheckout: Story = {
   },
 };
 
-/** Back from a paid checkout: a one-time welcome to Plus over the plan. */
+/** Back from a paid checkout: a one-time welcome over the plan. */
 export const WelcomeToPlus: Story = {
   args: { view: member('active') },
   render: (args) => (
     <BillingScreenView
       view={args.view}
+      benefits={args.benefits}
       offer={args.offer}
       locale={args.locale}
       formatDate={args.formatDate}
       actions={args.actions}
       cancellationFeedback={args.cancellationFeedback}
-      welcome={<PlusWelcomeModal open onClose={fn()} />}
+      welcome={
+        <PlusWelcomeModal benefits={args.benefits} open onClose={fn()} />
+      }
     />
   ),
 };
@@ -525,7 +540,7 @@ export const TrialLastDay: Story = {
   },
 };
 
-/** The membership ended but its paid days are not used up: the last day of Plus access is told. */
+/** The membership ended but its paid days are not used up: the last day of membership access is told. */
 export const EndedWithAccess: Story = {
   args: {
     view: view({

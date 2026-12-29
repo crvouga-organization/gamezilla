@@ -8,6 +8,7 @@ import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { PERMISSIONS_TABLES } from '@product/permissions-shared/tables';
 import { clientConfigFixture } from './client-config-fixture';
 
 export async function openBillingDb(): Promise<SqlClient> {
@@ -18,6 +19,7 @@ export async function openBillingDb(): Promise<SqlClient> {
     registerTables([
       ...AUTH_TABLES,
       ...BILLING_TABLES,
+      ...PERMISSIONS_TABLES,
       ...OUTBOX_TABLES,
       clientConfigFixture,
     ])

@@ -1,6 +1,5 @@
 import { expect } from '@playwright/test';
 import { expectPlusPrices } from '@product/app-shell-harness/billing-gestures';
-import { spaceLinkFromLocation } from '@product/app-shell-harness/journey-types';
 import {
   enterTestPaymentMethod,
   STRIPE_PAGE as stripe,
@@ -14,8 +13,8 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { hostTwoSpaces } from './actions/access';
 import { authenticate, open } from './actions/people';
-import { hosting } from './actions/variants';
 import { deletion } from './continuity';
 
 export function membership([id, title, description, states, sources, perform]: [
@@ -35,7 +34,7 @@ export function membership([id, title, description, states, sources, perform]: [
       features: [
         'account',
         'billing',
-        ...(id === 'plus-spaces' ? ['spaces'] : []),
+        ...(id === 'supporter-spaces' ? ['spaces'] : []),
       ],
       roles: [id === 'guest-pricing' ? 'Guest' : 'Subscriber'],
       routes: [
@@ -43,9 +42,12 @@ export function membership([id, title, description, states, sources, perform]: [
         '/sso-callback',
         '/more/settings',
         '/more/billing',
-        ...(id === 'plus-spaces' ? spaceRoutes : []),
+        ...(id === 'supporter-spaces' ? spaceRoutes : []),
       ],
-      sources: sources.map((s) => 'billing/' + s),
+      sources: [
+        ...sources.map((s) => 'billing/' + s),
+        ...(id === 'supporter-spaces' ? ['spaces/space-theme'] : []),
+      ],
     }),
     perform,
   };
@@ -53,6 +55,9 @@ export function membership([id, title, description, states, sources, perform]: [
 async function pricing(d: Director, guest = false) {
   if (guest) await open(d);
   else await authenticate(d);
+  return reviewPlans(d, guest);
+}
+async function reviewPlans(d: Director, guest = false) {
   const a = d.actor('A');
   await d.step(
     ['settings', 'Membership', 'A'],
@@ -67,11 +72,12 @@ async function pricing(d: Director, guest = false) {
   await d.step(
     ['pricing', 'Membership', 'A'],
     'Compare plans',
-    'Free access and both Plus prices appear',
+    'The optional membership shows both prices, the trial and free play without ads',
     async () => {
       await a.loc(H.settingsBilling).press('Enter');
       await a.see(H.billingPricing);
       await expectPlusPrices(a.ui);
+      await a.see(H.billingPricing, '7-day free trial');
       await a.attribute(H.billingTier, 'data-tier', 'free');
       await a.see(guest ? H.billingUnlock : H.billingSubscribe);
     }
@@ -100,7 +106,7 @@ export async function subscribe(d: Director, a: Player) {
   await d.step(
     ['subscribe', 'Membership', 'A'],
     'Complete checkout using the local test card',
-    'Plus is active and the welcome screen appears',
+    'The membership starts and the welcome screen appears',
     async () => {
       expect(new URL(a.page.url()).origin).toBe(d.stack.billing);
       await enterTestPaymentMethod(a.ui);
@@ -163,7 +169,7 @@ async function cancel(d: Director) {
   await d.step(
     ['return', 'Membership', 'A'],
     'Return without sending product feedback',
-    'Renewal is off but the subscriber still has Plus access',
+    'Renewal is off but the subscriber keeps membership benefits',
     async () => {
       await a.hit(stripe.portalReturn);
       await a.attribute(H.billingStatus, 'data-state', 'canceling');
@@ -186,7 +192,23 @@ async function guest(d: Director) {
     }
   );
 }
-export const membershipPlans = [
+export const membershipPlans: Plan[] = [
+  {
+    spec: journey({
+      id: 'guest-spaces',
+      title: 'Host two spaces as a guest',
+      description:
+        'Start a second space for free and find both spaces in the lobby without signing in.',
+      features: ['spaces'],
+      roles: ['Guest host'],
+      routes: spaceRoutes,
+      states: ['retained space', 'second space', 'both in lobby'],
+      sources: ['spaces/space-host-limit', 'spaces/space-guest-host'],
+    }),
+    async perform(d) {
+      await hostTwoSpaces(d);
+    },
+  },
   membership([
     'guest-pricing',
     'Guest subscription gate',
@@ -198,7 +220,7 @@ export const membershipPlans = [
   membership([
     'cancel-trial',
     'Start a trial and stop renewal',
-    'Complete local Stripe checkout, cancel renewal, and return with Plus access intact.',
+    'Complete local Stripe checkout, cancel renewal, and return with membership benefits intact.',
     [
       'free',
       'checkout',
@@ -252,7 +274,7 @@ async function interval(d: Director, a: Player, target: 'yearly' | 'monthly') {
   await d.step(
     [second ? 'balance' : 'return', 'Membership', 'A'],
     'Return to billing',
-    'The member has Plus access and can still manage the subscription',
+    'The member keeps their benefits and can still manage the subscription',
     async () => {
       await a.hit(stripe.portalReturn);
       await a.attribute(H.billingTier, 'data-tier', 'paid');
@@ -260,60 +282,35 @@ async function interval(d: Director, a: Player, target: 'yearly' | 'monthly') {
     }
   );
 }
-const spaceId = (a: Player) => {
-  const id = spaceLinkFromLocation(a.page.url()).split('/')[2];
-  if (!id) throw Error('Missing hosted space');
-  return id;
-};
-async function unlockSpace(d: Director) {
-  await hosting(d, 'A', authenticate);
-  const a = d.actor('A');
-  const original = spaceId(a);
-  await d.step(
-    ['limit', 'Hosting', 'A'],
-    'Try to host a second space on the free plan',
-    'The first space stays available and a limit notice offers Plus',
-    async () => {
-      await a.hit(H.spaceClose);
-      await a.see(H.spaceLobbyCard(original));
-      await a.hit(H.spaceStart);
-      await a.see(H.spacesHostingLimit, 'Plus');
-    }
-  );
-  await d.step(
-    ['offer', 'Membership', 'A'],
-    'Open the upgrade from the limit notice',
-    'The offer leads straight to the free trial',
-    async () => {
-      await a.hit(H.spacesHostingLimit + '-action');
-      await a.see(H.billingPricing);
-      await a.see(H.billingSubscribe);
-    }
-  );
+async function freeHosting(d: Director) {
+  const spaces = await hostTwoSpaces(d, authenticate);
+  const a = await reviewPlans(d);
   await subscribe(d, a);
   await d.step(
-    ['second', 'Hosting', 'A'],
-    'Return to Spaces and create another space',
-    'A second space opens without a limit notice',
+    ['retained', 'Hosting', 'A'],
+    'Return to Spaces after the optional trial starts',
+    'The same two spaces are still listed',
     async () => {
       await a.goto('/');
-      await a.see(H.spaceLobbyCard(original));
-      await a.hit(H.spaceStart);
-      await a.see(H.spaceStop);
-      await a.see(H.gameMenu('chess'));
-      expect(spaceId(a)).not.toBe(original);
+      for (const id of spaces) await a.see(H.spaceLobbyCard(id));
       await a.absent(H.spacesHostingLimit);
     }
   );
-  const second = spaceId(a);
   await d.step(
-    ['both', 'Hosting', 'A'],
-    'Inspect the lobby',
-    'Both space identifiers are present on the subscriber’s account',
+    ['theme', 'Hosting', 'A'],
+    'Choose Twilight in the first space’s settings',
+    'The host can apply Twilight and see it on the space home',
     async () => {
-      await a.hit(H.spaceClose);
-      await a.see(H.spaceLobbyCard(original));
-      await a.see(H.spaceLobbyCard(second));
+      const first = spaces[0];
+      if (!first) throw new Error('The first space is missing');
+      await a.hit(H.spaceLobbyCard(first), H.spaceSettings);
+      await a.page.getByRole('tab', { name: 'Theme' }).click();
+      await a.page.getByRole('radio', { name: 'Twilight' }).click();
+      await a.page.getByRole('button', { name: 'Apply to space' }).click();
+      await a.hit(H.spaceMembersClose);
+      await expect(
+        a.page.locator('[data-theme-banner="twilight"]:visible')
+      ).toBeVisible();
     }
   );
 }
@@ -327,12 +324,19 @@ membershipPlans.push(
     changePlan,
   ]),
   membership([
-    'plus-spaces',
-    'Open a second space',
-    'Start a trial from the hosting limit and check the original space alongside the new one.',
-    ['limit', 'checkout', 'trial', 'two spaces'],
-    ['free-trial'],
-    unlockSpace,
+    'supporter-spaces',
+    'Host two spaces before starting a membership',
+    'Host both spaces for free, choose a trial through Settings and return to the same two spaces.',
+    [
+      'two free spaces',
+      'pricing',
+      'checkout',
+      'trial',
+      'retained spaces',
+      'theme',
+    ],
+    ['billing-plans-details', 'free-trial'],
+    freeHosting,
   ])
 );
 
@@ -355,7 +359,7 @@ export async function activateTrial(d: Director, a: Player) {
   await d.step(
     ['renew', 'Membership', 'A'],
     'End the trial at the local provider',
-    'The first successful charge activates Plus',
+    'The first successful charge activates the membership',
     async () => {
       await billing.endTrial();
       await providerState(a, billing, 'active');
@@ -374,10 +378,10 @@ async function credit(d: Director) {
   await d.step(
     ['credit', 'Membership', 'A'],
     'Review the remaining balance',
-    'The active monthly plan lists a positive Plus credit',
+    'The active monthly plan lists a positive membership credit',
     async () => {
       await paid(a, 'active');
-      await a.see(H.billingCredit, 'Plus credit');
+      await a.see(H.billingCredit, 'Membership credit');
       await expect(a.loc(H.billingCredit)).toHaveAttribute(
         'data-credit-cents',
         /^[1-9]\d*$/
@@ -454,7 +458,7 @@ async function withdrawn(d: Director) {
 }
 membershipPlans.push(
   membership([
-    'plus-credit',
+    'membership-credit',
     'Keep credit when switching back',
     'Switch a paid membership to yearly and then to monthly in the portal.',
     ['active', 'yearly', 'monthly', 'credit'],
@@ -463,7 +467,7 @@ membershipPlans.push(
   ]),
   membership([
     'trial-refund',
-    'Activate Plus and refund the charge',
+    'Activate a membership and refund the charge',
     'End the trial, verify paid access and follow a simulated refund back to free access.',
     ['trial', 'active', 'refunded', 'ended'],
     ['membership-renewal', 'refunds'],

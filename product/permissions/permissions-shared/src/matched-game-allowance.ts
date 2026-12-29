@@ -16,13 +16,11 @@ import type {
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { isGuestUser } from '@product/auth-shared/anon-user-service';
 import type { AppAuth } from '@product/auth-shared/auth-context';
+import { decideForActor } from './decide-for-actor';
 import { sqlWindowStartIso, unitsSince } from './ledger-time';
 import type { AppLimit, AppPolicyKey } from './permission-catalog';
-import { ACTION, LIMIT, ROLE } from './permission-catalog';
-import {
-  FREE_MATCHED_GAMES_PER_DAY,
-  MATCHED_GAMES_LEFT_SHOWN_AT,
-} from './permission-policy';
+import { ACTION, LIMIT, PERMISSION } from './permission-catalog';
+import { MATCHED_GAMES_LEFT_SHOWN_AT } from './permission-policy';
 import type { AccessIdentity, AccessReader } from './read-access';
 import { readAccess } from './read-access';
 
@@ -35,9 +33,13 @@ export async function eligibleRewardOwner(
 ) {
   if (!actor || actor.synthetic || actor.isAnon || !actor.accountId)
     return null;
-  const access = await readAccess(db, { ...actor, actorId: actor.myId }, nowMs);
-  const subject = resolveSubject(policyAt(access.policy, nowMs), access.facts);
-  return subject.roles.includes(ROLE.planFree) ? actor.myId : null;
+  const decision = await decideForActor(db, {
+    identity: { ...actor, actorId: actor.myId },
+    key: PERMISSION.matchedGameReward,
+    nowMs,
+    clientAtMs: nowMs,
+  });
+  return decision.allowed ? actor.myId : null;
 }
 
 type BegunGame = {
@@ -151,7 +153,7 @@ export function decideMatchedGameAllowance(
           window.startMs
         );
   const earned =
-    window !== undefined && subject.roles.includes(ROLE.planFree)
+    window !== undefined && subject.facts?.['auth'] === 'verified'
       ? unitsSince(args.rewards ?? [], window.startMs)
       : 0;
   const amount = args.amount ?? 1;
@@ -206,7 +208,7 @@ async function rewardsFor(
     readonly nowMs: number;
   }
 ) {
-  if (!args.subject.roles.includes(ROLE.planFree)) return [];
+  if (args.subject.facts?.['auth'] !== 'verified') return [];
   const window = quotaWindowOf(
     args.policy,
     args.subject,
@@ -218,7 +220,11 @@ async function rewardsFor(
     args.starts.map((at) => ({ amount: 1, consumed_at: at })),
     window.startMs
   );
-  if (todayStarts < FREE_MATCHED_GAMES_PER_DAY) return [];
+  const base = decideQuota(args.policy, args.subject, ACTION.matchedGameStart, {
+    used: todayStarts,
+    nowMs: args.nowMs,
+  });
+  if (base.reason !== 'quota_exhausted') return [];
   const rows = await db.query(
     rewardRows(args.owner, sqlWindowStartIso(window.startMs))
   );

@@ -36,7 +36,7 @@ import {
   openSettings,
 } from '@product/test-world-harness/shell-actions';
 import { existing, original } from './journey-account';
-import { type Device, device, newSpace } from './journey-app';
+import { createSpace, type Device, device, newSpace } from './journey-app';
 import type { AppWorld, Path, Transition } from './journey-route';
 import { via } from './journey-route';
 
@@ -77,9 +77,11 @@ export function viewPlans(d: Device): Transition[] {
 export function checkout(d: Device): Transition[] {
   return [
     via(
-      'Chooses Plus with an account and an available provider',
+      'Chooses membership with an account and an available provider',
       'Billing: Opening checkout',
       async () => {
+        await tier(d, 'free');
+        await d.text(H.billingBenefits, PLUS_MEMBERSHIP_OFFER.product.name);
         await pressBillingButton(d.s, d.id, 'subscribe');
       }
     ),
@@ -146,8 +148,8 @@ export async function credit(w: AppWorld): Promise<Path> {
       }),
       ...startAnnualPlan(d),
       via(
-        'Switches from yearly to monthly and keeps unused Plus credit',
-        'Billing: Plus credit available',
+        'Switches from yearly to monthly and keeps unused membership credit',
+        'Billing: Membership credit available',
         async () => {
           await switchPlan(d, monthly);
           const m = await state(d, 'active', (v) => v.creditCents > 0);
@@ -157,7 +159,7 @@ export async function credit(w: AppWorld): Promise<Path> {
         }
       ),
       via(
-        'Plus credit covers renewal despite an expired card',
+        'Membership credit covers renewal despite an expired card',
         'Billing: Active membership',
         async () => {
           await w.s.apply(providerEvent, d.id, 'expire_card');
@@ -180,30 +182,32 @@ export async function credit(w: AppWorld): Promise<Path> {
     },
   };
 }
-export async function unlock(w: AppWorld): Promise<Path> {
-  const { steps, d, signed } = await existing(w);
-  let first = '';
+export async function freeHosting(w: AppWorld): Promise<Path> {
+  const { steps, d, signed, account } = await existing(w);
+  const hosted = new Set<string>();
+  const checkLobby = async () => {
+    await d.see(H.spaceStart);
+    for (const id of hosted) await d.see(H.spaceLobbyCard(id));
+    await d.hidden(H.spacesHostingLimit);
+    await d.hidden(H.billingScreen);
+  };
+  const minimize = () =>
+    via('Opens Spaces', 'App: Spaces', async () => {
+      const id = (await w.journey.spaceLink()).split('/')[2];
+      if (!id) throw new Error('Missing hosted space identifier');
+      expect(hosted.has(id)).toBe(false);
+      hosted.add(id);
+      await w.s.apply(closeSpaceScreen, d.id);
+      await checkLobby();
+    });
   return {
     steps: [
       ...steps,
-      via('Opens Spaces', 'App: Spaces', async () => {
-        for (const t of newSpace(d)) await t[2]();
-        first = await w.journey.spaceLink();
-        await w.s.apply(closeSpaceScreen, d.id);
-        await d.see(H.spaceStart);
-      }),
-      via(
-        'Creates at the hosting limit',
-        'Spaces: Hosting limit reached',
-        async () => {
-          await d.hit(H.spaceStart);
-          await d.see(H.spacesHostingLimit);
-        }
-      ),
-      via('Opens Plus from the hosting limit', 'App: Billing', async () => {
-        await d.hit(H.spacesHostingLimit + '-action');
-        await d.see(H.billingScreen);
-      }),
+      ...newSpace(d),
+      minimize(),
+      ...createSpace(d),
+      minimize(),
+      ...viewPlans(d),
       ...checkout(d),
       via(
         'PaidAccessStarted',
@@ -214,13 +218,21 @@ export async function unlock(w: AppWorld): Promise<Path> {
           await w.s.apply(backToTabs, d.id);
         }
       ),
-      ...newSpace(d),
+      via('Opens Spaces', 'App: Spaces', async () => {
+        await d.tab(H.tabSpaces);
+        await d.see(H.spaceStart);
+      }),
     ],
     ends: {
       'Identity: Account signed in': signed,
-      'Spaces: Hosting a space': async () => {
-        await d.see(H.spaceStop);
-        expect(await w.journey.spaceLink()).not.toBe(first);
+      'Access: Paid access': async () => {
+        expect((await serverMembershipRow(d.s, account))?.status).toBe(
+          'trialing'
+        );
+      },
+      'Spaces: Lobby': async () => {
+        expect(hosted.size).toBe(2);
+        await checkLobby();
       },
     },
   };

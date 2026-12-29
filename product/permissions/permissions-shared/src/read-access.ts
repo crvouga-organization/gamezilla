@@ -9,13 +9,21 @@ import {
 import type { Sql } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
 import { DEFAULT_QUERY_LIMIT } from '@platform/sync-engine-shared/queries-types';
-import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
+import {
+  ClientConfigKey,
+  MEMBERSHIP_RULES_ACTIVE,
+} from '@product/app-config-shared/client-config-keys';
 import type { ClientConfigDbRow } from '@product/app-config-shared/parse-client-config';
 import { parseClientConfigRows } from '@product/app-config-shared/parse-client-config';
 import type { SubscriptionRow } from './access-facts';
 import { governingSubscription, resolveAccessFacts } from './access-facts';
+import { effectiveMembershipPolicy } from './membership-rules';
 import { parsePermissionPolicy } from './parse-permission-policy';
 import type { AppLimit, AppPolicyKey } from './permission-catalog';
+import {
+  hasCachedMembershipRules,
+  readMembershipRules,
+} from './permission-rules-query';
 
 type Row = Record<string, unknown>;
 
@@ -33,6 +41,7 @@ const ACCESS_CONFIG_KEYS = [
   ClientConfigKey.permissionPolicy,
   ClientConfigKey.billingEnabled,
   ClientConfigKey.billingGracePeriodMs,
+  MEMBERSHIP_RULES_ACTIVE,
 ];
 
 function textOrNull(value: unknown): string | null {
@@ -72,6 +81,7 @@ export const ACCOUNT_SUBSCRIPTIONS_CACHE_LIMIT = 50;
 type ConfigCacheEntry = {
   readonly version: number;
   readonly promise: Promise<readonly ClientConfigDbRow[]>;
+  membershipRulesActive?: boolean;
 };
 
 type CachedSubscriptionRead = {
@@ -133,7 +143,7 @@ async function queryAccessConfig(
   return clientConfigRowsOf(
     await db.query(sql<Row>`
     SELECT id, value, deleted_at FROM client_config
-    WHERE id IN (${ACCESS_CONFIG_KEYS[0]}, ${ACCESS_CONFIG_KEYS[1]}, ${ACCESS_CONFIG_KEYS[2]})
+    WHERE id IN (${ACCESS_CONFIG_KEYS[0]}, ${ACCESS_CONFIG_KEYS[1]}, ${ACCESS_CONFIG_KEYS[2]}, ${ACCESS_CONFIG_KEYS[3]})
       AND deleted_at IS NULL
   `)
   );
@@ -167,16 +177,29 @@ function hasCachedAccountSubscriptions(
   );
 }
 
+function membershipRulesActive(rows: readonly ClientConfigDbRow[]): boolean {
+  return rows.some(
+    (r) => r.id === MEMBERSHIP_RULES_ACTIVE && r.deleted_at === null
+  );
+}
+
 export function hasCachedAccess(
   db: AccessReader,
   identity: AccessIdentity
 ): boolean {
-  if (!hasCachedAccessConfig(db)) return false;
-  if (identity.isAnon || identity.accountId === null) return true;
   const scope = getRequestReadScope(db);
+  if (!scope) return false;
+  const config = configReadCaches.get(scope);
+  if (
+    config?.membershipRulesActive === undefined ||
+    config.version !== requestReadVersion(scope, ACCESS_CACHE_KEY)
+  )
+    return false;
+  const accountId = identity.isAnon ? null : identity.accountId;
   return (
-    scope !== undefined &&
-    hasCachedAccountSubscriptions(scope, identity.accountId)
+    (!config.membershipRulesActive ||
+      hasCachedMembershipRules(db, accountId)) &&
+    (accountId === null || hasCachedAccountSubscriptions(scope, accountId))
   );
 }
 
@@ -190,14 +213,22 @@ export async function readAccessConfig(
   if (cached !== undefined && cached.version === version) {
     return cached.promise;
   }
-  const promise = queryAccessConfig(db).catch((error: unknown) => {
-    if (configReadCaches.get(scope)?.promise === promise) {
-      configReadCaches.delete(scope);
-    }
-    throw error;
-  });
-  configReadCaches.set(scope, { version, promise });
-  return promise;
+  const entry: ConfigCacheEntry = {
+    version,
+    promise: queryAccessConfig(db).then(
+      (rows) => {
+        entry.membershipRulesActive = membershipRulesActive(rows);
+        return rows;
+      },
+      (error: unknown) => {
+        if (configReadCaches.get(scope) === entry)
+          configReadCaches.delete(scope);
+        throw error;
+      }
+    ),
+  };
+  configReadCaches.set(scope, entry);
+  return entry.promise;
 }
 
 type ParsedConfigSnapshot = {
@@ -403,15 +434,28 @@ async function readSubscriptionRows(
   );
 }
 
-function accessSnapshotOf(args: {
-  readonly configRows: readonly ClientConfigDbRow[];
-  readonly identity: AccessIdentity;
-  readonly subscriptions: readonly SubscriptionRow[];
-  readonly nowMs: number;
-  readonly confirmedAtMs?: number | null;
-}): AccessSnapshot {
+async function accessSnapshotOf(
+  db: AccessReader,
+  args: {
+    readonly configRows: readonly ClientConfigDbRow[];
+    readonly identity: AccessIdentity;
+    readonly subscriptions: readonly SubscriptionRow[];
+    readonly nowMs: number;
+    readonly confirmedAtMs?: number | null;
+  }
+): Promise<AccessSnapshot> {
   const signedIn = !args.identity.isAnon && args.identity.accountId !== null;
-  const { policy, config } = parsedConfigOf(args.configRows);
+  const { policy: basePolicy, config } = parsedConfigOf(args.configRows);
+  const enabled = membershipRulesActive(args.configRows);
+  const accountId = signedIn ? args.identity.accountId : null;
+  const policy = enabled
+    ? effectiveMembershipPolicy(
+        basePolicy,
+        await readMembershipRules(db, accountId),
+        accountId,
+        args.nowMs
+      ).policy
+    : basePolicy;
   return {
     policy,
     facts: resolveAccessFacts({
@@ -437,7 +481,7 @@ export async function readAccess(
     readAccessConfig(db),
     readSubscriptionRows(db, identity),
   ]);
-  return accessSnapshotOf({
+  return accessSnapshotOf(db, {
     configRows,
     identity,
     subscriptions,
@@ -456,7 +500,7 @@ export async function readAccessForPolicy(
 ): Promise<AccessSnapshot> {
   if (identity.isAnon || identity.accountId === null) {
     const configRows = await readAccessConfig(db);
-    return accessSnapshotOf({
+    return accessSnapshotOf(db, {
       configRows,
       identity,
       subscriptions: [],
@@ -470,5 +514,5 @@ export async function readAccessForPolicy(
   const subscriptions = needsSubscriptions(policyOf(configRows))
     ? await readSubscriptionRows(db, identity)
     : [];
-  return accessSnapshotOf({ configRows, identity, subscriptions, nowMs });
+  return accessSnapshotOf(db, { configRows, identity, subscriptions, nowMs });
 }

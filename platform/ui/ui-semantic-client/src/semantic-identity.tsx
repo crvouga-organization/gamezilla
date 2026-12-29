@@ -348,3 +348,16 @@ export const topics = {
   quota: ClockIcon,
   failure: CircleAlertIcon,
 } as const;
+
+/** A cosmetic accent around content. Text keeps the reader's own contrast settings. */
+export function ThemeBanner(props: {
+  readonly children: JSX.Element;
+  readonly testId?: string;
+  readonly palette: 'default' | 'twilight' | 'aurora';
+}): JSX.Element {
+  return (
+    <div data-theme-banner={props.palette} data-testid={props.testId}>
+      {props.children}
+    </div>
+  );
+}

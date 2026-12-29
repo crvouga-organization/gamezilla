@@ -38,6 +38,7 @@ const CHECK_THE_RIGHT_THEMSELVES: ReadonlySet<string> = new Set(
     'confirmAccountDeletion',
     'declineFriendRequest',
     'removeFriend',
+    'publishMembershipRules',
     'requestPersonalDataExport',
     'reviewReport',
     'savePuzzleFeedSettings',

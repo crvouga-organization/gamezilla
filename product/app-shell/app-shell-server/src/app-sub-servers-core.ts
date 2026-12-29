@@ -25,6 +25,7 @@ import { NOTIFICATIONS_PRIVACY } from '@product/notifications-shared/account-pri
 import { createObservatoryServer } from '@product/observatory-server/observatory-server';
 import { createLiveReportingServer } from '@product/observatory-server/sub-server';
 import { OBSERVATORY_PRIVACY } from '@product/observatory-shared/account-privacy';
+import { membershipRulePreviewRunner } from '@product/permissions-server/membership-rule-preview';
 import { PERMISSIONS_PRIVACY } from '@product/permissions-shared/account-privacy';
 import { PROFILE_PRIVACY } from '@product/profile-shared/profile-privacy';
 import {
@@ -112,6 +113,7 @@ export function appSubServerCore(deps: AppSubServerDeps): AppSubServerCore {
     ],
     afterGames: [
       FRIENDS_SERVER,
+      { name: 'permissions', queryRunners: [membershipRulePreviewRunner] },
       createNotificationsServer(deps.push ?? null),
       createLiveReportingServer(),
       createObservatoryServer(),

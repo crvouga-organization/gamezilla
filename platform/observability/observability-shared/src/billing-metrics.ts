@@ -121,20 +121,4 @@ export const BILLING_LIFECYCLE_METRICS = {
     dimensions: {},
     environmentScoped: true,
   },
-  quotaDenied: {
-    name: 'billing.quota.denied',
-    description: 'Requests denied due to billing quota limits',
-    type: 'counter',
-    unit: '{denial}',
-    dimensions: {},
-    environmentScoped: true,
-  },
-  adRewards: {
-    name: 'billing.ad.rewards',
-    description: 'Ad reward grants credited to accounts',
-    type: 'counter',
-    unit: '{reward}',
-    dimensions: {},
-    environmentScoped: true,
-  },
 } as const satisfies Readonly<Record<string, MetricContract>>;

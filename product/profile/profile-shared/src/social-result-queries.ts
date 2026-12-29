@@ -1,5 +1,7 @@
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { userWritten } from '@product/moderation-shared/user-written';
+import { ACCESS_SOURCES } from '@product/permissions-shared/access-facts';
+import { MEMBERSHIP_THEMES } from '@product/permissions-shared/membership-themes';
 import * as z from 'zod';
 import { playStyleSchema, reactionEmojiSchema } from './social-types';
 
@@ -15,6 +17,8 @@ const userProfileViewResultSchema = z.object({
   username: userWritten('username').nullable(),
   locationLabel: userWritten('placeName').nullable(),
   playStyle: playStyleSchema.nullable(),
+  showMembershipBadge: z.boolean().optional(),
+  profileTheme: z.enum(MEMBERSHIP_THEMES).optional(),
   joinedAt: z.string().nullable(),
   friendsCount: count.nullable(),
   mutualFriendsCount: count,
@@ -43,7 +47,7 @@ export const userProfileView = defineQuery({
     'profile_privacy_settings',
     'friends_friendships',
     'friends_blocks',
-    'client_config',
+    ...ACCESS_SOURCES,
     'chess_multiplayer_games',
     'game_finished_sessions',
   ],

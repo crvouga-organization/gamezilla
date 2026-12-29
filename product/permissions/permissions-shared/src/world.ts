@@ -18,10 +18,18 @@ import {
   paymentsOfferedOf,
   personOf,
 } from './people';
-import type { AppLimit, AppPolicyKey } from './permission-catalog';
+import type {
+  AppLimit,
+  AppPolicyKey,
+  PlanUsageLimits,
+} from './permission-catalog';
 import { PERMISSIONS_TABLES } from './tables';
 
 export type AppPolicy = PermissionPolicy<AppPolicyKey, AppLimit>;
+
+export function uniformTestLimit(limit: number): PlanUsageLimits {
+  return { guest: limit, free: limit, paid: limit };
+}
 
 const SEEDED_AT = '2026-01-01T00:00:00.000Z';
 

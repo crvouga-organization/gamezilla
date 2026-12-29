@@ -11,6 +11,10 @@ import {
 } from '@product/observatory-shared/observatory-routes';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { useCan, useDecision } from '@product/permissions-client/use-can';
+import {
+  membershipRulePreview,
+  publishMembershipRules,
+} from '@product/permissions-shared/manage-membership-rules';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
@@ -21,6 +25,7 @@ import {
   ReportQueueView,
   type ReportReview,
 } from './admin-dashboard-screen-view';
+import { MembershipRulesView } from './membership-rules-view';
 import { observedRead } from './observed-read';
 import { useOnlineNowGlance } from './use-online-now';
 
@@ -36,6 +41,7 @@ function ObservedDashboard(props: {
   return (
     <AdminDashboardScreenView
       reports={<ReportQueue />}
+      membership={<MembershipRulesPanel />}
       online={online()}
       onObservatory={props.tools.onObservatory}
       onPuzzles={props.tools.onPuzzles}
@@ -62,6 +68,7 @@ function AdminDashboardContent(): JSX.Element {
       fallback={
         <AdminDashboardScreenView
           reports={<ReportQueue />}
+          membership={<MembershipRulesPanel />}
           onObservatory={tools().onObservatory}
           onPuzzles={tools().onPuzzles}
           onSignOut={tools().onSignOut}
@@ -86,6 +93,25 @@ export function AdminDashboardScreen(): JSX.Element {
     >
       <AdminDashboardContent />
     </DecisionGate>
+  );
+}
+
+export function MembershipRulesPanel(): JSX.Element {
+  const engine = useSyncEngine();
+  const client = useMutationClient();
+  return (
+    <MembershipRulesView
+      observe={(target) => {
+        const query = createQuery(membershipRulePreview, () => target);
+        return createMemo(() => observedRead(query()));
+      }}
+      onRefresh={() => void engine.refreshQueries()}
+      onPublish={async (args) => {
+        const result = await client.mutate(publishMembershipRules, args);
+        void engine.refreshQueries();
+        if (!result.ok) throw new Error(result.failures[0]?.message);
+      }}
+    />
   );
 }
 

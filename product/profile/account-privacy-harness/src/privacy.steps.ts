@@ -176,22 +176,22 @@ Then(
   }
 );
 Then(
-  '{actor} sees that Plus ends at once without refunding the remaining paid time or Plus credit',
+  '{actor} sees that membership ends at once without refunding the remaining paid time or membership credit',
   async (w, actor: Actor) => {
     const text = await w.s.read(privacyText, actor, 'privacy-consequences');
-    expect(text).toContain('Plus ends at once');
+    expect(text).toContain('membership ends at once');
     expect(text).toContain(
-      'remaining paid time and Plus credit are not refunded'
+      'remaining paid time and membership credit are not refunded'
     );
   }
 );
 Then(
-  '{actor} is asked to confirm that Plus ends at once without refunding the remaining paid time or Plus credit',
+  '{actor} is asked to confirm that membership ends at once without refunding the remaining paid time or membership credit',
   async (w, actor: Actor) => {
     const text = await w.s.read(privacyText, actor, 'privacy-delete-modal');
-    expect(text).toContain('Plus ends at once');
+    expect(text).toContain('membership ends at once');
     expect(text).toContain(
-      'remaining paid time and Plus credit are not refunded'
+      'remaining paid time and membership credit are not refunded'
     );
   }
 );

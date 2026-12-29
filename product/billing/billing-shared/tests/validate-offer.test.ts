@@ -6,6 +6,10 @@ import type {
 } from '@platform/payments-shared/offer';
 import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
 import { validatePlusMembershipOffer } from '@product/billing-shared/validate-offer';
+import {
+  MEMBERSHIP_NAME,
+  PRODUCT_NAME,
+} from '@product/product-identity-shared/product-identity';
 
 type Draft = {
   product: { catalogProductId: string; name: string; description: string };
@@ -40,6 +44,34 @@ function offer(patch: (draft: Draft) => void): SubscriptionOffer {
 
 test('the shipped offer is sound', () => {
   expect(validatePlusMembershipOffer(PLUS_MEMBERSHIP_OFFER)).toEqual([]);
+});
+
+test('membership branding keeps the original catalog, price versions and trial terms', () => {
+  const { product, portal, prices } = PLUS_MEMBERSHIP_OFFER;
+  expect(product.catalogProductId).toBe('subscription');
+  expect(PLUS_MEMBERSHIP_OFFER.callbackDescription).toBe(
+    `${PRODUCT_NAME} plus membership projection`
+  );
+  expect(product.name).toBe(MEMBERSHIP_NAME);
+  expect(portal.businessProfileHeadline).toBe(
+    `${PRODUCT_NAME} ${MEMBERSHIP_NAME}`
+  );
+  expect(product.description).not.toMatch(/unlimited|servers/i);
+  for (const [key, unitAmount] of [
+    ['subscription_monthly', 700],
+    ['subscription_yearly', 6000],
+  ] as const) {
+    expect(prices[key]).toMatchObject({
+      key,
+      catalogPriceId: key,
+      unitAmount,
+      currency: 'usd',
+      version: '2026-12',
+      trialPeriodDays: 7,
+      taxBehavior: 'exclusive',
+      migrationPolicy: 'keep_existing',
+    });
+  }
 });
 
 describe('things that would produce a broken provider catalogue', () => {

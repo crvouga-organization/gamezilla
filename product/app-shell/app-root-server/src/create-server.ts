@@ -55,7 +55,6 @@ import {
   createSaveAuthHintCache,
   type SaveAuthHintCache,
 } from './resolve-save-auth';
-import { createRewardApp } from './reward-route';
 import { createRoomApp } from './room-route';
 import type { ServerHosts } from './server-hosts';
 import { createServerHosts } from './server-hosts';
@@ -277,7 +276,6 @@ function mountFeatureRouters(
       '/',
       createRoomApp(servers.roomGrants, servers.roomAdmitted, servers.roomEnded)
     )
-    .route('/', createRewardApp())
     .route('/', createBugReporterTrustApp());
 }
 

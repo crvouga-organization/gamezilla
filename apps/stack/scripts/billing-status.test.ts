@@ -10,7 +10,6 @@ describe('billing:status', () => {
       ok: true,
       offerProblems: [],
       provider: 'stripe',
-      adsenseEnabled: true,
     });
   });
 
@@ -23,7 +22,6 @@ describe('billing:status', () => {
     expect(report.ok).toBe(false);
     expect(report.offerProblems.length).toBeGreaterThan(0);
     expect(report.provider).toBe('stripe');
-    expect(report.adsenseEnabled).toBe(true);
   });
 
   test('exposes a read-only agent tool returning structured JSON', async () => {
@@ -36,7 +34,6 @@ describe('billing:status', () => {
       ok: true,
       offerProblems: [],
       provider: 'stripe',
-      adsenseEnabled: true,
     });
   });
 });

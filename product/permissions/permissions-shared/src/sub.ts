@@ -10,7 +10,7 @@ export const PERMISSIONS_SUB = defineSub({
   accountPrivacy: PERMISSIONS_PRIVACY,
   tables: PERMISSIONS_TABLES,
   topicMap: PERMISSIONS_TOPIC_MAP,
-  sessionQueries: ['permissionQuotaLedger'],
+  sessionQueries: ['permissionQuotaLedger', 'permissionRules'],
   queries: PERMISSIONS_QUERIES,
   mutations: async () => PERMISSIONS_MUTATIONS,
 });

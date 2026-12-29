@@ -10,11 +10,10 @@ import {
   Status,
   type StatusMeaning,
 } from '@platform/ui-semantic-client/semantic-status';
+import { useMembershipName } from '@product/permissions-client/unlock-copy';
 import { Handles } from '@product/test-ids-shared/handles';
-
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
-
 import type { BillingActions } from './billing-plan-actions';
 import { BillingPlanActions } from './billing-plan-actions';
 import { BillingStatusLine } from './billing-status-line';
@@ -31,7 +30,7 @@ type PlanCardProps = {
   readonly trialDays: number;
   readonly formatDate: (ms: number) => string;
   readonly actions: BillingActions;
-  /** Formatted Plus credit, or `null` when there is none to show. */
+  /** Formatted membership credit, or `null` when there is none to show. */
   readonly creditAmount: string | null;
   /** The price subscribing starts at, or `null` when the offer has none. */
   readonly price: OfferedPrice | null;
@@ -46,6 +45,7 @@ const TIER_INTENT: Record<BillingTier, StatusMeaning> = {
 };
 
 function TierChip(props: { readonly tier: BillingTier }): JSX.Element {
+  const name = useMembershipName();
   return (
     <Status
       subject={props.tier === 'paid' ? 'entitlement' : 'fact'}
@@ -54,7 +54,7 @@ function TierChip(props: { readonly tier: BillingTier }): JSX.Element {
       label={
         <Phrase purpose="subscription">
           <Show when={props.tier === 'paid'} fallback={<Trans>Free</Trans>}>
-            <Trans>Plus</Trans>
+            {name()}
           </Show>
         </Phrase>
       }
@@ -68,13 +68,17 @@ const PAUSED: ReadonlySet<MembershipState> = new Set<MembershipState>([
 ]);
 
 function PlanTitle(props: { readonly view: BillingView }): JSX.Element {
+  const name = useMembershipName();
   return (
     <Switch>
-      <Match when={props.view.tier === 'paid'}>
-        <Trans>Plus</Trans>
-      </Match>
+      <Match when={props.view.tier === 'paid'}>{name()}</Match>
       <Match when={PAUSED.has(props.view.state)}>
-        <Trans>Plus paused</Trans>
+        <Trans>{name()} paused</Trans>
+      </Match>
+      <Match
+        when={props.view.trialOffered && props.view.primary === 'subscribe'}
+      >
+        <Trans>Become a {name()}</Trans>
       </Match>
       <Match when={props.view.tier === 'free'}>
         <Trans>Free plan</Trans>
@@ -94,7 +98,7 @@ function CreditLine(props: {
       testId={Handles.billingCredit}
       dataSet={{ 'credit-cents': String(props.cents) }}
     >
-      <Trans>Plus credit · {amount()} left from your yearly plan</Trans>
+      <Trans>Membership credit · {amount()} left from your yearly plan</Trans>
     </Narrative>
   );
 }

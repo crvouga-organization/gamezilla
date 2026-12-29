@@ -27,9 +27,9 @@ export const productRouteFeatures = {
     'product/app-shell/specs/manage.feature',
   'Host, share, rename and stop a space':
     'product/app-shell/specs/manage.feature',
-  'Plus credit pays before an expired card':
+  'Membership credit pays before an expired card':
     'product/app-shell/specs/membership-return.feature',
-  'Plus unlocks another hosted space':
+  'Free hosting continues through an optional membership trial':
     'product/app-shell/specs/membership-return.feature',
   'Cancellation keeps access through the period and grace':
     'product/app-shell/specs/membership-return.feature',
@@ -67,7 +67,7 @@ export const productRouteFeatures = {
     'product/app-shell/specs/puzzle-return.feature',
   'Hints, wrong moves and review keep one attempt':
     'product/app-shell/specs/puzzle-return.feature',
-  'Signing in lifts the guest puzzle limit':
+  'A guest keeps solving without signing in':
     'product/app-shell/specs/puzzle-return.feature',
   'A watched board catches up then its space stops':
     'product/app-shell/specs/puzzle-return.feature',

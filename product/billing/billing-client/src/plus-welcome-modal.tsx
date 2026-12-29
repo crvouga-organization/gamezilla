@@ -1,40 +1,38 @@
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Milestone } from '@platform/ui-semantic-client/semantic-surface';
-import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
+import { useMembershipName } from '@product/permissions-client/unlock-copy';
 import { Handles } from '@product/test-ids-shared/handles';
-
 import type { JSX } from '@solidjs/web';
+import { For } from 'solid-js';
+import { MembershipBenefitText } from './membership-benefit-text';
+import type { MembershipBenefit } from './membership-benefits';
 
 export function PlusWelcomeModal(props: {
   readonly open: boolean;
   readonly onClose: () => void;
+  readonly benefits: readonly MembershipBenefit[];
 }): JSX.Element {
-  const productName = PRODUCT_NAME;
+  const name = useMembershipName();
   return (
     <Milestone
       visible={props.open}
-      title={<Trans>Welcome to Plus</Trans>}
+      title={<Trans>Welcome, {name()}!</Trans>}
       onContinue={props.onClose}
       continueLabel={<Trans>Continue</Trans>}
       continueId={Handles.billingPlusWelcomeContinue}
       dataSet={{ testid: Handles.billingPlusWelcome }}
     >
       <Narrative purpose="body">
-        <Trans>You're a Plus member. Here's what you can do now.</Trans>
+        <Trans>Thanks for helping everyone play for free without ads.</Trans>
       </Narrative>
-      <Narrative purpose="explanation">
-        <Trans>
-          Unlimited access to {productName} servers, and as many spaces as you
-          like at once.
-        </Trans>
-      </Narrative>
-      <Narrative purpose="explanation">
-        <Trans>
-          Everything in the free plan, synced across your devices. Manage or
-          cancel anytime from the billing portal.
-        </Trans>
-      </Narrative>
+      <For each={props.benefits}>
+        {(benefit) => (
+          <Narrative purpose="explanation">
+            <MembershipBenefitText benefit={benefit} />
+          </Narrative>
+        )}
+      </For>
     </Milestone>
   );
 }

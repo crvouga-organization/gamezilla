@@ -463,7 +463,7 @@ async function graceDeadline(d: Director) {
 firstUse.push({
   spec: journey({
     id: 'offline-grace',
-    title: 'Plus on an offline device',
+    title: 'Membership on an offline device',
     description:
       'Disconnect immediately after signup and reopen billing six and eight days later using the browser clock. The local service stays on its own clock.',
     roles: ['Subscriber'],

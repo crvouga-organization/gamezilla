@@ -25,17 +25,19 @@ import {
 import { BillingPlanCard } from './billing-plan-card';
 import type {
   BillingView,
-  MembershipState,
   OfferedPrice,
   PriceSummary,
 } from './billing-view-model';
 import {
   formatMinorUnits,
+  HELD_PLAN,
   offeredPrice,
   summarizeOffer,
 } from './billing-view-model';
+import type { MembershipBenefit } from './membership-benefits';
 
 export type BillingScreenViewProps = {
+  readonly benefits: readonly MembershipBenefit[];
   /** What to show, from `buildBillingView`. */
   readonly view: BillingView;
   readonly offer: SubscriptionOffer;
@@ -60,13 +62,6 @@ export type BillingScreenViewProps = {
   /** Retry loading native store prices. */
   readonly onRetryStorePrices?: (() => void) | undefined;
 };
-
-const HELD_PLAN: ReadonlySet<MembershipState> = new Set<MembershipState>([
-  'trialing',
-  'active',
-  'canceling',
-  'delinquent',
-]);
 
 type BillingOffer = {
   readonly prices: () => readonly PriceSummary[];
@@ -198,8 +193,8 @@ function BillingPlan(props: {
 }
 
 /**
- * The billing screen's body: the plan and its prices, then what Plus
- * includes. On a wide screen the two sit side by side. The way to the billing
+ * The billing screen's body: the plan and its prices, then the membership
+ * benefits. On a wide screen the two sit side by side. The way to the billing
  * portal comes last, below both.
  */
 export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
@@ -220,7 +215,9 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
           <BillingPlan billing={props} offer={offer} />
           <Section purpose="document">
             <Show when={props.view.showPricing}>
-              <BillingBenefits />
+              <Show when={props.benefits.length > 0}>
+                <BillingBenefits benefits={props.benefits} />
+              </Show>
               <PaymentsNote />
             </Show>
             {props.cancellationFeedback}
@@ -255,6 +252,7 @@ export function BillingScreenView(props: BillingScreenViewProps): JSX.Element {
       }
     >
       <BillingScreenBody
+        benefits={props.benefits}
         view={props.view}
         offer={props.offer}
         locale={props.locale}

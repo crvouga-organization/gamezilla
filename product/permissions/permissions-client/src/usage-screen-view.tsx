@@ -1,12 +1,10 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
-import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Alert, Loading } from '@platform/ui-semantic-client/semantic-state';
+import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -21,27 +19,14 @@ type UsageHostedSpacesRow = {
   readonly limit: number | null;
 };
 
-export type UsageRechargeState = {
-  readonly available: boolean;
-  readonly busy: boolean;
-  readonly failed: boolean;
-  readonly onWatchAd: () => void;
-};
-
 export type UsageScreenViewProps = {
   readonly isLoading: boolean;
-  readonly online: boolean;
   readonly matchedGames: UsageQuotaRow;
   readonly onlineGames: UsageQuotaRow;
   readonly puzzlesPlayed: UsageQuotaRow;
   readonly ratedPuzzles: UsageQuotaRow;
   readonly puzzleHints: UsageQuotaRow;
   readonly hostedSpaces: UsageHostedSpacesRow;
-  readonly recharge: UsageRechargeState | null;
-  readonly canSubscribe: boolean;
-  readonly canSignIn: boolean;
-  readonly onOpenBilling: () => void;
-  readonly onSignIn: () => void;
 };
 
 function QuotaStatus(props: { readonly row: UsageQuotaRow }): JSX.Element {
@@ -50,11 +35,7 @@ function QuotaStatus(props: { readonly row: UsageQuotaRow }): JSX.Element {
     <Show
       when={props.row.limit !== null}
       fallback={
-        <Status
-          meaning="membership"
-          subject="entitlement"
-          label={t`Unlimited`}
-        />
+        <Status meaning="neutral" subject="fact" label={t`Unlimited`} />
       }
     >
       <Status
@@ -75,11 +56,7 @@ function HostedSpacesStatus(props: {
     <Show
       when={props.row.limit !== null}
       fallback={
-        <Status
-          meaning="membership"
-          subject="entitlement"
-          label={t`Unlimited`}
-        />
+        <Status meaning="neutral" subject="fact" label={t`Unlimited`} />
       }
     >
       <Status
@@ -199,130 +176,6 @@ function UsageSummarySection(props: {
   );
 }
 
-function UsageRechargeAlerts(props: {
-  readonly online: boolean;
-  readonly recharge: UsageRechargeState | null;
-}): JSX.Element {
-  return (
-    <>
-      <Show when={!props.online && props.recharge !== null}>
-        <Alert cause="offline">
-          <Trans>Reconnect to watch an ad and add more matched games.</Trans>
-        </Alert>
-      </Show>
-      <Show when={props.recharge?.failed === true}>
-        <Alert severity="error" dataSet={{ testid: 'usage-ad-error' }}>
-          <Trans>
-            The ad or reward could not be completed. Try again or come back at
-            midnight UTC.
-          </Trans>
-        </Alert>
-      </Show>
-    </>
-  );
-}
-
-function UsageRechargeActions(props: {
-  readonly online: boolean;
-  readonly recharge: UsageRechargeState | null;
-  readonly canSubscribe: boolean;
-  readonly canSignIn: boolean;
-  readonly onOpenBilling: () => void;
-  readonly onSignIn: () => void;
-}): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <>
-      <Show when={props.recharge?.available === true}>
-        <Action
-          purpose="primary"
-          scope="workflow"
-          task="play"
-          label={t`Watch an ad for 3 more games today`}
-          pending={props.recharge?.busy === true}
-          pendingLabel={t`Opening ad…`}
-          disabled={!props.online || props.recharge?.busy === true}
-          run={() => props.recharge?.onWatchAd()}
-          dataSet={{ testid: 'usage-watch-ad' }}
-        />
-      </Show>
-      <Show when={props.canSubscribe}>
-        <Action
-          purpose="alternative"
-          scope="workflow"
-          task="billing"
-          label={t`See Plus plans`}
-          run={props.onOpenBilling}
-          dataSet={{ testid: 'usage-see-plans' }}
-        />
-      </Show>
-      <Show when={props.canSignIn}>
-        <Action
-          purpose="primary"
-          scope="workflow"
-          task="unlock"
-          label={t`Sign in`}
-          run={props.onSignIn}
-          dataSet={{ testid: 'usage-sign-in' }}
-        />
-      </Show>
-    </>
-  );
-}
-
-function UsageRechargeSection(props: {
-  readonly online: boolean;
-  readonly recharge: UsageRechargeState | null;
-  readonly canSubscribe: boolean;
-  readonly canSignIn: boolean;
-  readonly onOpenBilling: () => void;
-  readonly onSignIn: () => void;
-}): JSX.Element {
-  const { t } = useLingui();
-  const recharge = () =>
-    props.recharge !== null &&
-    (!props.online || props.recharge.available || props.recharge.failed);
-  const title = () => {
-    if (recharge())
-      return props.canSubscribe ? t`Recharge & plans` : t`Recharge`;
-    return props.canSubscribe ? t`Plus plans` : t`Your account`;
-  };
-  return (
-    <Show when={recharge() || props.canSubscribe || props.canSignIn}>
-      <Collection
-        scope="topic"
-        title={title()}
-        summary={
-          recharge() && props.canSubscribe
-            ? t`Add more matched games today or unlock unlimited play`
-            : undefined
-        }
-      >
-        <Section purpose="configuration">
-          <Section purpose="actions">
-            <UsageRechargeAlerts
-              online={props.online}
-              recharge={props.recharge}
-            />
-            <UsageRechargeActions
-              online={props.online}
-              recharge={props.recharge}
-              canSubscribe={props.canSubscribe}
-              canSignIn={props.canSignIn}
-              onOpenBilling={props.onOpenBilling}
-              onSignIn={props.onSignIn}
-            />
-          </Section>
-        </Section>
-      </Collection>
-    </Show>
-  );
-}
-
-/**
- * Presentational settings screen showing daily matched-game and rated-puzzle
- * quotas, active hosted space counts, and optional ad-recharge or upgrade actions.
- */
 export function UsageScreenView(props: UsageScreenViewProps): JSX.Element {
   return (
     <Page
@@ -355,14 +208,6 @@ export function UsageScreenView(props: UsageScreenViewProps): JSX.Element {
         <Collection scope="topic" title={<Trans>Spaces</Trans>}>
           <HostedSpacesUsageEntry row={props.hostedSpaces} />
         </Collection>
-        <UsageRechargeSection
-          online={props.online}
-          recharge={props.recharge}
-          canSubscribe={props.canSubscribe}
-          canSignIn={props.canSignIn}
-          onOpenBilling={props.onOpenBilling}
-          onSignIn={props.onSignIn}
-        />
       </Show>
     </Page>
   );

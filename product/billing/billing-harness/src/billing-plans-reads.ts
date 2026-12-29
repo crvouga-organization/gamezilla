@@ -135,7 +135,7 @@ export async function paidAccessLastDayShown(
   actorId: string
 ): Promise<string | null> {
   const status = await nodeText(s, actorId, [Handles.billingStatus]);
-  const shown = /Plus access until (.+)$/.exec(status?.trim() ?? '')?.[1];
+  const shown = /Membership access until (.+)$/.exec(status?.trim() ?? '')?.[1];
   if (shown === undefined) return null;
   const ms = Date.parse(shown);
   return Number.isFinite(ms) ? dayOf(ms) : null;

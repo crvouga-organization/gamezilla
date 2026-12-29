@@ -20,10 +20,7 @@ import {
 } from '@product/app-shell-client/app-sub-clients';
 import { technicalKey } from '@product/product-identity-shared/technical-names';
 import { wallSpaceRoomTransport } from '@product/spaces-client/wall-room-transport';
-import {
-  ApplicationRewards,
-  renderApplication,
-} from '@product/ui-shell-client/browser-entry';
+import { renderApplication } from '@product/ui-shell-client/browser-entry';
 import {
   BrowserOpening,
   useBrowserOpening,
@@ -213,11 +210,7 @@ function AppBoot(props: {
     cancelPreload();
     props.onDisposeAgent();
   });
-  return (
-    <ApplicationRewards platform={platform}>
-      <client.App />
-    </ApplicationRewards>
-  );
+  return <client.App />;
 }
 const uiAgent = createAfterRevealLoader();
 const dispose = renderApplication(

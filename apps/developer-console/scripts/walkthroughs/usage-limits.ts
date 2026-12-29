@@ -1,6 +1,4 @@
 import { expect } from '@playwright/test';
-import { openSignInOptions } from '@product/app-shell-harness/anonymous-gestures';
-import { stopActiveSpace } from '@product/app-shell-harness/journey-gestures';
 import {
   expectPuzzlePlayable,
   startChessPuzzle,
@@ -9,174 +7,119 @@ import { journey, spaceRoutes } from '@product/experience-harness/catalog';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import { openGlobalMenu } from '@product/test-world-harness/driver-gestures';
 import type { Director, Plan } from '@product/walkthrough-harness/director';
-import { grantAccess, selectAccount } from './actions/account-actions';
-import { host } from './actions/play';
+import { ideaHint, pieceHint } from './actions/annotations';
 import { hosting } from './actions/variants';
 
-const TIGHT_USAGE_LIMITS = JSON.stringify({
-  matchedGames: { guest: 0, free: 0, paid: null },
-  onlineGames: { guest: 0, free: 0, paid: null },
-  puzzlesPlayed: { guest: 1, free: 0, paid: null },
-  ratedPuzzles: { guest: 1, free: 0, paid: null },
-  puzzleHints: { guest: 0, free: 0, paid: null },
-  hostedSpaces: { guest: 1, free: 1, paid: null },
-});
-
-async function openUsageFromMenu(d: Director): Promise<void> {
-  const a = d.actor('A');
-  await openGlobalMenu(a.ui, H.globalMenuSettings, 20000);
-  const item = a.page.getByRole('menuitem', { name: 'Usage' });
-  await expect(item).toBeVisible({ timeout: 20000 });
-  await item.click();
-}
-
-async function hitHintLimit(d: Director): Promise<void> {
-  await hosting(d, 'A');
+export async function verifyFreePlay(
+  d: Director,
+  state: string
+): Promise<void> {
   const a = d.actor('A');
   await d.step(
-    ['hint-limit', 'Puzzle hints', 'A'],
-    'Open a chess puzzle and ask for a hint with zero daily hints remaining',
-    'The puzzle hint limit modal appears with a link to Usage',
+    [state, 'Usage', 'A'],
+    'Open Usage from the account menu',
+    'Games, puzzles, hints and hosting are unlimited without ads or upgrade prompts',
     async () => {
-      await startChessPuzzle(a.ui);
-      await expectPuzzlePlayable(a.ui);
-      await a.see(H.puzzleFeedActionHint);
-      await a.hit(H.puzzleFeedActionHint);
-      await a.attribute('puzzle-assistant', 'data-observation', 'idea');
-      await a.hit(H.puzzleFeedActionHint);
-      await a.see('puzzle-hint-limit', "You've used today's hints");
-      await a.see('puzzle-hint-limit-action', 'View usage');
-    }
-  );
-}
-
-async function signInAsFree(d: Director): Promise<void> {
-  const a = d.actor('A');
-  await d.step(
-    ['sign-in', 'Accounts', 'A'],
-    'Dismiss the hint alert and sign in to a free account',
-    'The free account is active and hosts a fresh space',
-    async () => {
-      await a.hit('puzzle-hint-limit-dismiss');
-      await stopActiveSpace(a.ui);
-      await a.hit('space-back-to-spaces');
-      await a.see(H.spaceStart);
-      await openSignInOptions(a.ui);
-      await selectAccount(a, H.authMethodGoogle, a.email);
-      await grantAccess(a);
-      await a.see(H.accountSignOut);
-      await a.goto('/');
-      await a.see(H.spaceStart);
-      await host(a);
-    }
-  );
-}
-
-async function hitPuzzleLimit(d: Director): Promise<void> {
-  const a = d.actor('A');
-  await d.step(
-    ['puzzle-limit', 'Puzzles played', 'A'],
-    'Try to start a chess puzzle past the daily puzzles-played limit',
-    'The puzzle limit alert appears with a link to Usage',
-    async () => {
-      await a.hit(H.gameMenu('chess'), H.gameChoice('puzzle'));
-      await a.see(H.puzzleFeedSetup);
-      await a.hit(H.puzzleFeedStart);
-      await a.see(H.puzzleFeedLimit, "You've reached today's puzzle limit");
-      await a.see('puzzle-feed-limit-action', 'View usage');
-    }
-  );
-}
-
-async function hitMatchedLimit(d: Director): Promise<void> {
-  const a = d.actor('A');
-  await d.step(
-    ['matched-limit', 'Matchmaking', 'A'],
-    'Dismiss the puzzle limit modal, open Matchmaking, and try to find an opponent past the daily matched-games limit',
-    'The matchmaking limit modal appears with a link to Usage',
-    async () => {
-      await a.hit('puzzle-feed-limit-dismiss');
-      await a.hit(H.navBack);
-      await a.hit(H.gameChoice('multiplayer'));
-      await a.see('multiplayer-find');
-      await a.hit('multiplayer-find');
-      await a.see(
-        'multiplayer-command-denial',
-        "You've used today's free games"
-      );
-      await a.see('multiplayer-command-denial-action', 'View usage');
-    }
-  );
-}
-
-async function hitHostingLimit(d: Director): Promise<void> {
-  const a = d.actor('A');
-  await d.step(
-    ['hosting-limit', 'Hosting', 'A'],
-    'Dismiss the matchmaking limit modal, return to the lobby, and try to start a second space',
-    'The hosting limit modal appears offering Plus',
-    async () => {
-      await a.hit('multiplayer-command-denial-dismiss');
-      await a.hit(H.spaceClose);
-      await a.see(H.spaceStart);
-      await a.hit(H.spaceStart);
-      await a.see(H.spacesHostingLimit, 'Get Plus to host more spaces');
-    }
-  );
-}
-
-async function verifyUsageOverview(d: Director): Promise<void> {
-  const a = d.actor('A');
-  await d.step(
-    ['usage-overview', 'Usage', 'A'],
-    'Open Usage from the global account menu to inspect all daily limits',
-    'All six daily limits appear exhausted alongside See Plus plans',
-    async () => {
-      await a.hit(H.spacesHostingLimit + '-dismiss');
-      await openUsageFromMenu(d);
+      await openGlobalMenu(a.ui, H.globalMenuSettings, 20000);
+      await a.page.getByRole('menuitem', { name: 'Usage' }).click();
       await expect(
         a.page.getByRole('heading', { name: 'Usage', exact: true })
       ).toBeVisible({ timeout: 20000 });
-      await a.see('usage-matched-games', '0 / 0');
-      await a.see('usage-online-games', '0 / 0');
-      await a.see('usage-puzzles-played', '0 / 0');
-      await a.see('usage-rated-puzzles', '0 / 0');
-      await a.see('usage-puzzle-hints', '0 / 0');
-      await a.see('usage-hosted-spaces', '1 / 1');
-      await a.see('usage-see-plans', 'See Plus plans');
+      for (const row of [
+        'matched-games',
+        'online-games',
+        'puzzles-played',
+        'rated-puzzles',
+        'puzzle-hints',
+        'hosted-spaces',
+      ]) {
+        await a.see('usage-' + row, 'Unlimited');
+      }
+      await a.absent('usage-watch-ad');
+      await a.absent('usage-see-plans');
+      await expect(a.page.getByText(/midnight UTC/i)).toHaveCount(0);
     }
   );
 }
 
-async function exerciseUsageLimits(d: Director): Promise<void> {
-  await hitHintLimit(d);
-  await signInAsFree(d);
-  await hitPuzzleLimit(d);
-  await hitMatchedLimit(d);
-  await hitHostingLimit(d);
-  await verifyUsageOverview(d);
+async function guestPlay(d: Director): Promise<void> {
+  await hosting(d, 'A');
+  const a = d.actor('A');
+  await d.step(
+    ['hints', 'Puzzle hints', 'A'],
+    'Open a chess puzzle as a guest and ask for two hints',
+    'The first hint gives an idea and the next identifies a piece',
+    async () => {
+      await startChessPuzzle(a.ui);
+      await expectPuzzlePlayable(a.ui);
+      await ideaHint(a);
+      await pieceHint(a);
+      await a.absent('puzzle-hint-limit');
+      await a.goto('/');
+    }
+  );
+  await verifyFreePlay(d, 'usage-overview');
 }
 
 export const usageLimitsPlans: Plan[] = [
   {
     spec: journey({
       id: 'usage-limits',
-      title: 'Hit every live usage limit alert and inspect Usage',
+      title: 'Guests can play without limits',
       description:
-        'Trigger live permission denial alerts for puzzle hints, puzzles played, matched games, and hosted spaces under a tight USAGE_LIMITS_JSON policy, then verify all six limits on Usage.',
-      features: ['account', 'billing', 'games', 'puzzles', 'spaces', 'chess'],
-      roles: ['Player'],
-      routes: [...spaceRoutes, '/more/account', '/sso-callback', '/more/usage'],
-      states: [
-        'hint-limit',
-        'puzzle-limit',
-        'matched-limit',
-        'hosting-limit',
-        'usage-overview',
-      ],
-      sources: ['billing/free-trial', 'play/puzzle-refusals'],
+        'Host a space, ask for puzzle hints and check that all six usage rows show unlimited access.',
+      features: ['account', 'games', 'puzzles', 'spaces', 'chess'],
+      roles: ['Guest'],
+      routes: [...spaceRoutes, '/more/usage'],
+      states: ['hints', 'usage-overview'],
+      sources: ['play/puzzle-guest-play', 'chess/puzzle-assistant'],
     }),
-    env: { USAGE_LIMITS_JSON: TIGHT_USAGE_LIMITS },
-    perform: exerciseUsageLimits,
+    perform: guestPlay,
+  },
+
+  {
+    spec: journey({
+      id: 'configured-puzzle-limit',
+      title: 'A configured puzzle limit explains how to check usage',
+      description:
+        'Set a guest puzzle limit on the isolated test server and check the guidance on a refused start.',
+      features: ['account', 'games', 'puzzles', 'spaces', 'chess'],
+      roles: ['Guest'],
+      routes: [...spaceRoutes, '/more/usage'],
+      states: ['puzzle-limit', 'usage'],
+      sources: ['play/puzzle-limit-upgrade', 'play/puzzle-quota'],
+    }),
+    env: {
+      USAGE_LIMITS_JSON: JSON.stringify({
+        puzzlesPlayed: { guest: 0, free: null, paid: null },
+        ratedPuzzles: { guest: 0, free: null, paid: null },
+      }),
+    },
+    async perform(d) {
+      await hosting(d, 'A');
+      const a = d.actor('A');
+      await d.step(
+        ['puzzle-limit', 'Puzzles', 'A'],
+        'Ask for a chess puzzle with no starts remaining',
+        'The alert offers a link to Usage',
+        async () => {
+          await a.hit(H.gameMenu('chess'), H.gameChoice('puzzle'));
+          await a.see(H.puzzleFeedSetup);
+          await a.hit(H.puzzleFeedStart);
+          await a.see(H.puzzleFeedLimit);
+          await a.see('puzzle-feed-limit-action', 'View usage');
+        }
+      );
+      await d.step(
+        ['usage', 'Usage', 'A'],
+        'Check the remaining allowance',
+        'Usage shows the configured limit without an upgrade prompt',
+        async () => {
+          await a.hit('puzzle-feed-limit-action');
+          await a.see('usage-puzzles-played', '0 / 0');
+          await a.absent('usage-see-plans');
+        }
+      );
+    },
   },
 ];

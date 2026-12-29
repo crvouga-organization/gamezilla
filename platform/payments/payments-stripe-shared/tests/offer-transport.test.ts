@@ -75,16 +75,19 @@ const webhook = {
 };
 
 type State = {
+  readonly headline?: string;
   readonly detail?: unknown;
   readonly products?: readonly unknown[];
   readonly webhook?: unknown;
   readonly fresh?: boolean;
   readonly extraPrices?: readonly unknown[];
 };
-function provider(state: State = {}) {
-  const writes: { path: string; data: URLSearchParams }[] = [];
-  const live = {
+function livePortal(state: State) {
+  return {
     ...portal,
+    business_profile: {
+      headline: state.headline ?? offer.portal.businessProfileHeadline,
+    },
     features: {
       ...portal.features,
       subscription_update: {
@@ -93,10 +96,14 @@ function provider(state: State = {}) {
       },
     },
   };
+}
+
+function provider(state: State = {}) {
+  const writes: { path: string; data: URLSearchParams }[] = [];
   const lists = new Map<string, readonly unknown[]>([
     ['/v1/products', [product]],
     ['/v1/prices', [price, ...(state.extraPrices ?? [])]],
-    ['/v1/billing_portal/configurations', [live]],
+    ['/v1/billing_portal/configurations', [livePortal(state)]],
     ['/v1/webhook_endpoints', [state.webhook ?? webhook]],
   ]);
   const transport = async (input: string, init: RequestInit) => {
@@ -182,6 +189,19 @@ test('replaying a matching catalog does not update prices, portal or webhook', a
   expect(await client.reconcile()).toEqual(original);
   expect(original.prices).toEqual([{ key: 'monthly', priceId: price.id }]);
   expect(client.writes).toEqual([]);
+});
+
+test('a renamed portal headline updates in place without replacing any price', async () => {
+  const client = provider({ headline: 'Previous name' });
+  const result = await client.reconcile();
+  expect(result.prices).toEqual([{ key: 'monthly', priceId: price.id }]);
+  expect(result.portalConfigurationId).toBe(portal.id);
+  expect(client.writes.map((entry) => entry.path)).toEqual([
+    '/v1/billing_portal/configurations/portal_plus',
+  ]);
+  expect(client.writes[0]?.data.get('business_profile[headline]')).toBe(
+    offer.portal.businessProfileHeadline
+  );
 });
 
 for (const [reason, detail] of Object.entries({

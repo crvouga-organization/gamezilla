@@ -56,6 +56,9 @@ const EXPECTED: ReadonlyArray<readonly [string, string, string, string]> = [
   [PERMISSION.profileDeleteAccount, 'deny', 'allow', 'allow'],
   [PERMISSION.profileExportData, 'deny', 'allow', 'allow'],
   [PERMISSION.profileEdit, 'allow', 'allow', 'allow'],
+  [PERMISSION.profileShowMembershipBadge, 'deny', 'deny', 'allow'],
+  [PERMISSION.profileApplyTheme, 'deny', 'deny', 'allow'],
+  [PERMISSION.spacesApplyTheme, 'deny', 'deny', 'deny'],
   [PERMISSION.profileReact, 'deny', 'allow', 'allow'],
   [PERMISSION.profileView, 'deny', 'deny', 'deny'],
   [PERMISSION.profileViewActivity, 'deny', 'deny', 'deny'],
@@ -69,6 +72,7 @@ const EXPECTED: ReadonlyArray<readonly [string, string, string, string]> = [
   [PERMISSION.billingView, 'allow', 'allow', 'allow'],
   [PERMISSION.billingSubscribe, 'deny', 'allow', 'allow'],
   [PERMISSION.billingManage, 'deny', 'allow', 'allow'],
+  [PERMISSION.matchedGameReward, 'deny', 'deny', 'deny'],
   [PERMISSION.matchmakingUse, 'allow', 'allow', 'allow'],
   [PERMISSION.matchmakingView, 'allow', 'allow', 'allow'],
   [PERMISSION.matchmakingStop, 'allow', 'allow', 'allow'],
@@ -114,11 +118,11 @@ const EXPECTED: ReadonlyArray<readonly [string, string, string, string]> = [
   [PERMISSION.gameSessionPlay, 'deny', 'deny', 'deny'],
   [PERMISSION.gameSessionWatch, 'deny', 'deny', 'deny'],
   [PERMISSION.gameSessionRunLocal, 'deny', 'deny', 'deny'],
-  [ACTION.puzzleRatedSolve, '20/day', 'unlimited/day', 'unlimited/day'],
-  [ACTION.puzzleHintUse, '5/day', '15/day', 'unlimited/day'],
-  [ACTION.puzzlePlayStart, '25/day', '50/day', 'unlimited/day'],
-  [ACTION.onlineGameStart, '10/day', '25/day', 'unlimited/day'],
-  [ACTION.matchedGameStart, '10/day', '15/day', 'unlimited/day'],
+  [ACTION.puzzleRatedSolve, 'unlimited/day', 'unlimited/day', 'unlimited/day'],
+  [ACTION.puzzleHintUse, 'unlimited/day', 'unlimited/day', 'unlimited/day'],
+  [ACTION.puzzlePlayStart, 'unlimited/day', 'unlimited/day', 'unlimited/day'],
+  [ACTION.onlineGameStart, 'unlimited/day', 'unlimited/day', 'unlimited/day'],
+  [ACTION.matchedGameStart, 'unlimited/day', 'unlimited/day', 'unlimited/day'],
   [ACTION.bugReportSubmit, '20/day', '100/day', '100/day'],
 ];
 
@@ -158,7 +162,7 @@ describe('shipped policy matrix', () => {
       limitCell('guest', LIMIT.hostedSpaces),
       limitCell('free', LIMIT.hostedSpaces),
       limitCell('paid', LIMIT.hostedSpaces),
-    ]).toEqual(['1', '1', 'unlimited']);
+    ]).toEqual(['unlimited', 'unlimited', 'unlimited']);
   });
 
   test('each fact combination resolves to exactly one plan role', () => {
@@ -210,6 +214,7 @@ describe('shipped policy matrix', () => {
       row(PERMISSION.friendsUse),
       row(PERMISSION.peopleSearch),
       row(PERMISSION.notificationsReceive),
+      row(PERMISSION.matchedGameReward),
       row(PERMISSION.matchmakingUse),
       row(PERMISSION.puzzlesCustomizeFeed),
       row(PERMISSION.billingView),
@@ -220,6 +225,7 @@ describe('shipped policy matrix', () => {
       [PERMISSION.friendsUse, ACCOUNT, A, A, A, A],
       [PERMISSION.peopleSearch, ACCOUNT, A, A, A, A],
       [PERMISSION.notificationsReceive, ACCOUNT, A, A, A, A],
+      [PERMISSION.matchedGameReward, OFF, OFF, OFF, OFF, OFF],
       [PERMISSION.matchmakingUse, A, A, A, A, A],
       [PERMISSION.puzzlesCustomizeFeed, ACCOUNT, A, A, A, A],
       [PERMISSION.billingView, A, A, A, A, OFF],

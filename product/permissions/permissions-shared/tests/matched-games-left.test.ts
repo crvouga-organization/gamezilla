@@ -7,8 +7,8 @@ import {
   matchedGamesLeftShown,
 } from '@product/permissions-shared/matched-game-allowance';
 import {
+  buildPermissionPolicy,
   DEFAULT_PERMISSION_POLICY,
-  GUEST_MATCHED_GAMES_PER_DAY,
   MATCHED_GAMES_LEFT_SHOWN_AT,
 } from '@product/permissions-shared/permission-policy';
 import fc from 'fast-check';
@@ -16,7 +16,19 @@ import fc from 'fast-check';
 const DAY_MS = 86_400_000;
 const NOW = Date.parse('2026-09-19T12:00:00.000Z');
 const MIDNIGHT = Math.floor(NOW / DAY_MS) * DAY_MS;
-const POLICY = policyAt(DEFAULT_PERMISSION_POLICY, NOW);
+const GUEST_MATCHED_GAMES_PER_DAY = 10;
+const POLICY = policyAt(
+  buildPermissionPolicy({
+    usageLimits: {
+      matchedGames: {
+        guest: GUEST_MATCHED_GAMES_PER_DAY,
+        free: 15,
+        paid: null,
+      },
+    },
+  }),
+  NOW
+);
 const GUEST = resolveSubject(POLICY, { auth: 'anonymous', membership: 'none' });
 const ACCOUNT = resolveSubject(POLICY, {
   auth: 'verified',
@@ -38,6 +50,26 @@ const counts = fc.record({
 });
 
 describe('matched games left today', () => {
+  test('the default policy never shows a counter or blocks a new match', () => {
+    for (const subject of [
+      GUEST,
+      ACCOUNT,
+      resolveSubject(DEFAULT_PERMISSION_POLICY, {
+        auth: 'verified',
+        membership: 'none',
+      }),
+    ]) {
+      const usage = { startedAt: begun(100, 7), nowMs: NOW };
+      expect(
+        matchedGamesLeftShown(DEFAULT_PERMISSION_POLICY, subject, usage)
+      ).toBeNull();
+      expect(
+        decideMatchedGameAllowance(DEFAULT_PERMISSION_POLICY, subject, usage)
+          .allowed
+      ).toBe(true);
+    }
+  });
+
   test('a guest is told what is left only when 1 to 3 matched games are', () => {
     assertProperty(
       'a guest is told what is left only when 1 to 3 matched games are',
@@ -73,7 +105,7 @@ describe('matched games left today', () => {
   });
 });
 
-test('a verified reward extends only the free daily allowance by exactly three games', () => {
+test('a valid account credit extends a configured daily allowance by three games', () => {
   const free = resolveSubject(POLICY, { auth: 'verified', membership: 'none' });
   const rewards = [
     { amount: 3, consumed_at: MIDNIGHT },

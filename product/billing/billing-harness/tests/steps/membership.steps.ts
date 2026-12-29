@@ -356,7 +356,7 @@ Step(
     );
     expect(next.creditCents).toBeGreaterThan(0);
     const text = await w.s.read(nodeText, actor, [Handles.billingCredit]);
-    expect(text ?? '').toMatch(/Plus credit/i);
+    expect(text ?? '').toMatch(/Membership credit/i);
     expect(text ?? '').toMatch(/yearly plan/i);
   }
 );

@@ -33,8 +33,8 @@ import {
 import { requireChargedInMutation } from '@product/permissions-shared/mutation-permission';
 import { ACTION, ROLE } from '@product/permissions-shared/permission-catalog';
 import {
+  buildPermissionPolicy,
   DEFAULT_PERMISSION_POLICY,
-  FREE_MATCHED_GAMES_PER_DAY,
 } from '@product/permissions-shared/permission-policy';
 import {
   readAccess,
@@ -79,7 +79,15 @@ const authUsersFixture = defineTable({
   },
 });
 
-async function openDb(): Promise<SqlClient> {
+const FREE_MATCHED_GAMES_PER_DAY = 4;
+const LIMITED = buildPermissionPolicy({
+  usageLimits: {
+    matchedGames: { guest: 2, free: FREE_MATCHED_GAMES_PER_DAY, paid: null },
+    ratedPuzzles: { guest: 20, free: null, paid: null },
+  },
+});
+
+async function openDb(policy?: typeof LIMITED): Promise<SqlClient> {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await reconcileSqliteSchema(
@@ -91,6 +99,11 @@ async function openDb(): Promise<SqlClient> {
       authUsersFixture,
     ])
   );
+  if (policy) {
+    await db.run(
+      sql`INSERT INTO client_config (id, value) VALUES (${ClientConfigKey.permissionPolicy}, ${JSON.stringify(policy)})`
+    );
+  }
   return db;
 }
 
@@ -120,7 +133,7 @@ test('begunGamesSql and rewardRows push day-start filtering into SQL', async () 
 });
 
 test('evaluateQuota pushes window-start filter into SQL and accepts Postgres timestamp text', async () => {
-  const db = await openDb();
+  const db = await openDb(LIMITED);
   try {
     const statements: string[] = [];
     const counted: SqlClient = {
@@ -146,7 +159,7 @@ test('evaluateQuota pushes window-start filter into SQL and accepts Postgres tim
       clientAtMs: NOW_MS,
       amount: 1,
     });
-    expect(decision.allowed).toBe(true);
+    expect(decision).toMatchObject({ allowed: true, limit: 20, remaining: 18 });
     const ledgerSql = statements.find((s) =>
       s.includes('FROM permissions_quota_ledger')
     );
@@ -157,7 +170,7 @@ test('evaluateQuota pushes window-start filter into SQL and accepts Postgres tim
 });
 
 test('rewardsFor ignores prior-day starts and skips ledger query when today starts are below free limit', async () => {
-  const db = await openDb();
+  const db = await openDb(LIMITED);
   try {
     await db.run(sql`
       INSERT INTO auth_users (id, is_anon, created_at, updated_at)
@@ -320,39 +333,16 @@ test('decideMatchedGameAllowance handles invalid counts and unlimited bonus prob
     auth: 'verified',
     membership: 'none',
   });
-  const invalidAmount = decideMatchedGameAllowance(
-    DEFAULT_PERMISSION_POLICY,
-    freeSubject,
-    {
-      startedAt: [TODAY_ISO],
-      nowMs: NOW_MS,
-      rewards: [{ amount: 3, consumed_at: TODAY_ISO }],
-      amount: -1,
-    }
-  );
+  const invalidAmount = decideMatchedGameAllowance(LIMITED, freeSubject, {
+    startedAt: [TODAY_ISO],
+    nowMs: NOW_MS,
+    rewards: [{ amount: 3, consumed_at: TODAY_ISO }],
+    amount: -1,
+  });
   expect(invalidAmount.allowed).toBe(false);
 
-  const freeRole = DEFAULT_PERMISSION_POLICY.roles[ROLE.planFree];
-  if (freeRole === undefined) throw new Error('missing planFree role');
-  const unlimitedFreePolicy = {
-    ...DEFAULT_PERMISSION_POLICY,
-    roles: {
-      ...DEFAULT_PERMISSION_POLICY.roles,
-      [ROLE.planFree]: {
-        ...freeRole,
-        quotas: {
-          ...freeRole.quotas,
-          [ACTION.matchedGameStart]: {
-            limit: null,
-            window: 'day' as const,
-            resetBoundary: 'utcMidnight' as const,
-          },
-        },
-      },
-    },
-  };
   const bonusWithUnlimited = decideMatchedGameAllowance(
-    unlimitedFreePolicy,
+    DEFAULT_PERMISSION_POLICY,
     freeSubject,
     {
       startedAt: [TODAY_ISO],
@@ -364,7 +354,7 @@ test('decideMatchedGameAllowance handles invalid counts and unlimited bonus prob
 });
 
 test('server matched-game reward lookup and empty-prefix charge guard', async () => {
-  const db = await openDb();
+  const db = await openDb(LIMITED);
   try {
     await db.run(sql`
       INSERT INTO permissions_quota_ledger (
@@ -396,6 +386,14 @@ test('server matched-game reward lookup and empty-prefix charge guard', async ()
       })
     ).toBe(true);
 
+    expect(
+      await otherPersonHasMatchedGameLeft(tx, {
+        id: 'alice',
+        startedAt: [...startsAtLimit, TODAY_ISO, TODAY_ISO, TODAY_ISO],
+        nowMs: NOW_MS,
+      })
+    ).toBe(false);
+
     const anonEnv = {
       actorId: 'anon-empty-prefix',
       deviceId: 'dev-2',
@@ -420,7 +418,7 @@ test('eligibleRewardOwner, unfiltered SQL, and requireMatchedGameLimitsInMutatio
   expect(begunGamesSql('alice').sql).not.toContain('created_at >=');
   expect(rewardRows('alice').sql).not.toContain('consumed_at >=');
 
-  const db = await openDb();
+  const db = await openDb(LIMITED);
   try {
     const base = {
       synthetic: false,
@@ -441,7 +439,7 @@ test('eligibleRewardOwner, unfiltered SQL, and requireMatchedGameLimitsInMutatio
         { ...base, myId: 'alice', accountId: 'alice', isAnon: false },
         NOW_MS
       )
-    ).toBe('alice');
+    ).toBeNull();
 
     const env = {
       actorId: 'alice',

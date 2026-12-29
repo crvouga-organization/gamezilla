@@ -92,7 +92,7 @@ test('a signed-in account opens Account from its menu', () => {
   expect(navigate).toHaveBeenCalledWith('/more/account');
 });
 
-test('shows a Billing menu item navigating to /more/billing when canViewBilling is true', () => {
+test('shows a Supporter menu item navigating to /more/billing when canViewBilling is true', () => {
   const navigate = mock();
   renderChrome(() => (
     <AppHeaderGlobalMenuView
@@ -107,7 +107,7 @@ test('shows a Billing menu item navigating to /more/billing when canViewBilling 
     />
   ));
   fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Billing' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Supporter' }));
   expect(navigate).toHaveBeenCalledWith('/more/billing');
   expect(waitsForOpening('/more/billing')).toBe(true);
   expect(waitsForOpening('/profile/billing')).toBe(false);

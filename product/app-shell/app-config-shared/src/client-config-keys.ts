@@ -1,3 +1,5 @@
+export const MEMBERSHIP_RULES_ACTIVE = 'membership_rules_active';
+
 export const ClientConfigKey = {
   googleEnabled: 'google_enabled',
   appleEnabled: 'apple_enabled',

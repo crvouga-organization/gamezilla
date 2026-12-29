@@ -1,10 +1,16 @@
-import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { AccessScope } from '@product/permissions-shared/access-scope';
 import { decideGrantsForActor } from '@product/permissions-shared/decide-for-actor';
-import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
+import {
+  type AppGrantKey,
+  PERMISSION,
+} from '@product/permissions-shared/permission-catalog';
+import type {
+  AccessIdentity,
+  AccessReader,
+} from '@product/permissions-shared/read-access';
 
 export function decideGrantsOnServer(
-  db: Pick<SqlClient, 'query'>,
+  db: AccessReader,
   args: {
     readonly actor: {
       readonly deviceId: string;
@@ -26,4 +32,19 @@ export function decideGrantsOnServer(
     clientAtMs: args.nowMs,
     scope: args.scope,
   });
+}
+
+export async function canAdminister(
+  db: AccessReader,
+  identity: AccessIdentity,
+  nowMs: number
+): Promise<boolean> {
+  if (identity.isAnon || !identity.accountId) return false;
+  const grants = await decideGrantsForActor(db, {
+    identity,
+    keys: [PERMISSION.adminAccess],
+    nowMs,
+    clientAtMs: nowMs,
+  });
+  return grants.includes(PERMISSION.adminAccess);
 }

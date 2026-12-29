@@ -26,7 +26,6 @@ import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_TOKEN_KEY,
 } from '@product/auth-shared/auth-storage-keys';
-import { isActiveGameRoute } from '@product/spaces-client/hosting-collapse';
 import {
   HostingAccount,
   useHostingInvite,
@@ -232,22 +231,8 @@ async function settle(): Promise<void> {
   }
 }
 
-test('isActiveGameRoute recognizes active game routes and space game params', () => {
-  expect(isActiveGameRoute('/play/stub-game')).toBe(true);
-  expect(isActiveGameRoute('/game/123')).toBe(true);
-  expect(isActiveGameRoute('/games/stub-game/123')).toBe(true);
-  expect(isActiveGameRoute('/match/abc')).toBe(true);
-  expect(isActiveGameRoute('/daily-game/multiplayer')).toBe(true);
-  expect(isActiveGameRoute('/space/s1', 'stub-game')).toBe(true);
-  expect(isActiveGameRoute('/space/s1', ['stub-game'])).toBe(true);
-
-  expect(isActiveGameRoute('/')).toBe(false);
-  expect(isActiveGameRoute('/profile')).toBe(false);
-  expect(isActiveGameRoute('/space/s1')).toBe(false);
-  expect(isActiveGameRoute('/space/s1', '')).toBe(false);
-});
-
-test('HostingCollapse defers collapse and denial modal while on an active game route', async () => {
+// regression: automatic-space-ending-refusal-reappears-after-dismiss
+test('returning from a game leaves both devices’ spaces open without a prompt', async () => {
   const mounted = mountHosting({
     kv: new KvImplInMemory(),
     initialPath: '/space/second-space?game=stub-game',
@@ -262,12 +247,9 @@ test('HostingCollapse defers collapse and denial modal while on an active game r
   expect(screen.queryAllByTestId(Handles.spacesHostingLimit)).toHaveLength(0);
 
   mounted.history.set({ value: '/' });
-  await waitFor(() => {
-    expect(mounted.db.stopped).toEqual([{ spaceId: 'second-space' }]);
-    expect(
-      screen.queryAllByTestId(Handles.spacesHostingLimit).length
-    ).toBeGreaterThan(0);
-  });
+  await settle();
+  expect(mounted.db.stopped).toEqual([]);
+  expect(screen.queryAllByTestId(Handles.spacesHostingLimit)).toHaveLength(0);
 });
 
 test('HostingAccount persists dismissal in KV across reloads while honoring explicit offer', async () => {
@@ -282,6 +264,7 @@ test('HostingAccount persists dismissal in KV across reloads while honoring expl
   };
 
   const first = mountHosting({ kv });
+  first.invite().note(decision);
   await waitFor(() =>
     expect(
       screen.queryAllByTestId(Handles.spacesHostingLimit).length
@@ -303,6 +286,9 @@ test('HostingAccount persists dismissal in KV across reloads while honoring expl
   await settle();
   expect(screen.queryAllByTestId(Handles.spacesHostingLimit)).toHaveLength(0);
 
+  reloaded.invite().note(decision);
+  await settle();
+  expect(screen.queryAllByTestId(Handles.spacesHostingLimit)).toHaveLength(0);
   reloaded.invite().offer(decision);
   await waitFor(() =>
     expect(
@@ -311,7 +297,7 @@ test('HostingAccount persists dismissal in KV across reloads while honoring expl
   );
 });
 
-test('HostingAccount defers HostingCollapse until the local database is ready', async () => {
+test('HostingAccount defers the hosted space query until the local database is ready', async () => {
   const [dbReady, setDbReady] = createSignal(false);
   const mounted = mountHosting({
     kv: new KvImplInMemory(),

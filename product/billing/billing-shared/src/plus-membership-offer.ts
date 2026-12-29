@@ -2,13 +2,16 @@ import type {
   OfferPriceSpec,
   SubscriptionOffer,
 } from '@platform/payments-shared/offer';
-import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
+import {
+  MEMBERSHIP_NAME,
+  PRODUCT_NAME,
+} from '@product/product-identity-shared/product-identity';
 
 export const PLUS_MEMBERSHIP_OFFER = {
   product: {
     catalogProductId: 'subscription',
-    name: 'Unlimited',
-    description: `Get unlimited access to ${PRODUCT_NAME} servers.`,
+    name: MEMBERSHIP_NAME,
+    description: `Support ${PRODUCT_NAME}. Play is free without ads.`,
   },
   prices: {
     subscription_monthly: {
@@ -68,7 +71,7 @@ export const PLUS_MEMBERSHIP_OFFER = {
   switchablePriceKeys: ['subscription_monthly', 'subscription_yearly'],
   portal: {
     defaultReturnUrlPath: '/more/billing',
-    businessProfileHeadline: `${PRODUCT_NAME} Unlimited`,
+    businessProfileHeadline: `${PRODUCT_NAME} ${MEMBERSHIP_NAME}`,
     cancellationReasons: ['too_expensive', 'missing_features', 'other'],
   },
   callbackPath: '/api/billing/callback',

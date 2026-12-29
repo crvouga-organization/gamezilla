@@ -205,6 +205,14 @@ const FEED_SETTINGS = JSON.stringify({
 });
 
 const OTHERS: Readonly<Record<string, Hint>> = {
+  'publishMembershipRules.reason': words(
+    'Temporary access',
+    'Restore settings'
+  ),
+  'publishMembershipRules.expectedRevision': {
+    source: 'numbers',
+    numbers: [0, 1, 2],
+  },
   'applyEnsuredUsername.username': USER_NAME,
   'claimUsername.username': USER_NAME,
   'ensureProfile.username': USER_NAME,
