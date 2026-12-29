@@ -401,8 +401,9 @@ function someMoveBy(world: MatchWorld, suits: Suits): Gen<Move> {
 function movesInRoom({ world, life }: Seat): boolean {
   if (life?.choice.play !== 'open' || life.choice.clock.kind === 'days')
     return false;
-  const topic = matchRoomTopic(truthOf(life).id);
-  return matchRoomGame(world.rooms.stateOf(topic) ?? {}) !== null;
+  const { id, ending } = truthOf(life);
+  const room = world.rooms.stateOf(matchRoomTopic(id));
+  return ending !== null || matchRoomGame(room ?? {}) !== null;
 }
 
 const playMultiplayerMove = defineAction<MatchWorld, Move>({

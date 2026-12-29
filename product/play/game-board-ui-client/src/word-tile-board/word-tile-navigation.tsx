@@ -1,3 +1,7 @@
+import {
+  cancelFrameBatch,
+  scheduleFrameBatch,
+} from '@platform/ui-client/observe-element-resize';
 import { onInputInterrupted } from '@platform/ui-client/use-document-shortcuts';
 
 export type Contact = { x: number; y: number };
@@ -9,6 +13,35 @@ type Interaction = {
 };
 
 const point = (e: PointerEvent): Contact => ({ x: e.clientX, y: e.clientY });
+
+function framePreview(view: Window | null, drag: Interaction): Interaction {
+  if (!view?.requestAnimationFrame) return drag;
+  let latest: Contact | undefined;
+  const paint = () => {
+    const next = latest;
+    latest = undefined;
+    if (next) drag.move(next);
+  };
+  const clear = () => {
+    if (latest) cancelFrameBatch(view, paint);
+    latest = undefined;
+  };
+  return {
+    ...drag,
+    move(next) {
+      if (!latest) scheduleFrameBatch(view, paint, 'write');
+      latest = next;
+    },
+    release(at) {
+      clear();
+      drag.release(at);
+    },
+    cancel() {
+      clear();
+      drag.cancel();
+    },
+  };
+}
 
 type ContactState = {
   readonly contacts: Set<number>;
@@ -36,8 +69,9 @@ function beginGesture(
 ): boolean {
   if (!e.isPrimary || e.button !== 0 || !insideHost(host, e.target))
     return false;
-  state.active = start(e);
-  if (!state.active) return false;
+  const drag = start(e);
+  if (!drag) return false;
+  state.active = framePreview(host.ownerDocument.defaultView, drag);
   state.origin = point(e);
   state.moved = false;
   return true;

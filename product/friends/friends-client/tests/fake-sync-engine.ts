@@ -3,7 +3,7 @@ import type {
   SyncEngine,
   WatchSubscription,
 } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 
 function unusedMember(): never {
   throw new Error('sync engine member is not used by this test');
@@ -44,7 +44,6 @@ function fakeSyncEngine(overrides: Partial<SyncEngine>): SyncEngine {
     unheardRefusals: unusedMember,
     pendingMutationCount: unusedMember,
     wakeUploads: () => undefined,
-    notifyLocalMutation: () => undefined,
     ensurePush: () => undefined,
     openOperation: unusedMember,
     blobs: { put: unusedMember },

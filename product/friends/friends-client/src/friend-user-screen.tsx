@@ -1,5 +1,5 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { queryRegion } from '@platform/sync-engine-client/query-region';
+import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navigation';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';

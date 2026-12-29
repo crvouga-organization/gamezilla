@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { runInNewContext } from 'node:vm';
 import {
   SYNC_PROTOCOL_HEADER,
+  SYNC_PROTOCOL_PARAM,
   SYNC_PROTOCOL_VERSION,
 } from '@platform/sync-engine-shared/v2';
 import { createHarnessAppBuilds } from '@product/test-world-harness/app-build';
@@ -13,11 +14,19 @@ import { unwired, unwiredDriver } from './unwired-driver';
 
 type Page = {
   fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+  WebSocket: new (address: string) => object;
 };
+
+const LINK = 'wss://api.test/api/pubsub?anonId=alice';
 
 function browserDevice() {
   const sent: string[] = [];
   const openDocument = (): Page => ({
+    WebSocket: class {
+      constructor(address: string) {
+        sent.push(address);
+      }
+    },
     fetch: (input, init) => {
       const headers = new Headers(init?.headers);
       sent.push(`${String(input)} ${headers.get(SYNC_PROTOCOL_HEADER)}`);
@@ -37,7 +46,7 @@ function browserDevice() {
     evaluate: (script: string) =>
       Promise.resolve(
         script.includes('__harnessAppBuild')
-          ? runInNewContext(script, { window: page, Headers, Request })
+          ? runInNewContext(script, { window: page, Headers, Request, URL })
           : null
       ),
   };
@@ -62,7 +71,8 @@ function browserDevice() {
       body: '{}',
     });
   const other = () => page.fetch('https://api.test/api/health');
-  return { sent, storage, sync, other };
+  const connect = (address: string) => new page.WebSocket(address);
+  return { sent, storage, sync, other, connect };
 }
 
 // regression: browser-outdated-app-build-ignored
@@ -94,6 +104,31 @@ test('a browser device on an outdated build speaks the outdated protocol from it
     'https://api.test/api/health null',
     `https://api.test/sync/pull ${outdated}`,
     `https://api.test/sync/pull ${current}`,
+  ]);
+});
+
+test('a browser device on an outdated build asks for its live link as the outdated app would', async () => {
+  const device = browserDevice();
+  const appBuilds = createHarnessAppBuilds();
+  await launchWebviewActor({
+    ui: { kind: 'bun-webview', webOrigin: 'https://web.test' },
+    id: 'alice',
+    harness: { appBuilds, clientNamespace: unwired },
+    browserStorage: device.storage,
+  });
+  const link = (version: number) =>
+    `${LINK}&${SYNC_PROTOCOL_PARAM}=${String(version)}`;
+  device.connect(link(SYNC_PROTOCOL_VERSION));
+  await appBuilds.set('alice', 'outdated');
+  device.connect(link(SYNC_PROTOCOL_VERSION));
+  device.connect(LINK);
+  await appBuilds.set('alice', 'current');
+  device.connect(link(SYNC_PROTOCOL_VERSION));
+  expect(device.sent).toEqual([
+    link(SYNC_PROTOCOL_VERSION),
+    link(SYNC_PROTOCOL_VERSION - 1),
+    LINK,
+    link(SYNC_PROTOCOL_VERSION),
   ]);
 });
 

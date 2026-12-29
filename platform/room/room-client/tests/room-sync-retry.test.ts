@@ -243,7 +243,7 @@ test('a stalled room worker drains queued frames locally once and retries an int
     expect(rig.sent.at(-1)).toMatchObject({ kind: 'sync', fromSeq: 2 });
     rig.clock.advance(SYNC_RETRY_MS);
     expect(rig.sent.slice(-2)).toEqual(
-      Array(2).fill({ v: 1, kind: 'sync', fromSeq: 2 })
+      Array(2).fill({ v: 1, kind: 'sync', fromSeq: 2, keepsEntries: true })
     );
   } finally {
     room.close();

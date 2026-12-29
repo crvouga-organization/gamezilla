@@ -1,6 +1,6 @@
-import type { MutationFeedbackScope } from '@platform/sync-engine-client/mutation-status';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
+import type { MutationFeedbackScope } from '@platform/sync-engine-snapshots-client/mutation-status';
 import { sendFriendRequestMutation } from '@product/friends-shared/send-friend-request-mutation';
 import { type Accessor, createMemo } from 'solid-js';
 import type { FriendRequestOutcome } from './friend-request-feedback-view';

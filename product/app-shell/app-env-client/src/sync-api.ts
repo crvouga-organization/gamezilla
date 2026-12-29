@@ -70,23 +70,6 @@ export async function postMutationBatch(args: {
   );
 }
 
-type PrimeArgs = {
-  readonly config: ConfigService;
-  readonly fetchFn: SyncApiFetch;
-  readonly auth: SyncClientAuth;
-  readonly getFreshAuthToken?: GetFreshAuthToken | undefined;
-  readonly clock: Clock;
-  readonly timers: Timers;
-};
-
-export function primeAppReads(args: PrimeArgs): Promise<void> {
-  return httpClient(args).primeReads();
-}
-
-export function primeAppWrites(args: PrimeArgs): Promise<void> {
-  return httpClient(args).primeWrites();
-}
-
 export function appBlobTransport(args: {
   readonly config: ConfigService;
   readonly fetchFn: SyncApiFetch;

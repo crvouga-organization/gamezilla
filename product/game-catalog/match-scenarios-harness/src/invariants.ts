@@ -274,6 +274,16 @@ const AFTER_ALL_TROUBLE: Readonly<Partial<Record<Subject, Told>>> = {
     basis:
       'platform/matchmaking/specs/waiting-for-a-match.feature and platform/matchmaking/specs/complete-groups.feature',
   },
+  roomEmpties: {
+    contract:
+      'Once the result of a matched game is saved, its room keeps nothing: what the app stores does not grow with the games that were played in the past.',
+    domain: 'resources',
+    guarantee: 'resource',
+    scope: 'the room of every matched game that is over',
+    severity: 'medium',
+    evidence: 'the game, its ending and how many entries its room still keeps',
+    basis: 'product/app-shell/specs/cost-efficiency.openslo.yaml',
+  },
   outboxEmpty: {
     contract:
       'Once the trouble is over, all work of the outbox that is due gets done, and no delivery fails more often than its retry policy allows.',

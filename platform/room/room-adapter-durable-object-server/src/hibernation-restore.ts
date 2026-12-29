@@ -14,6 +14,7 @@ import type {
 const crash: Assert = Assert.crash();
 
 export const WS_CLOSE_SESSION_LOST = 1011;
+const WS_CLOSE_SERVICE_RESTART = 1012;
 
 export type WsMeta<Identity> = {
   readonly id: string;
@@ -23,6 +24,10 @@ export type WsMeta<Identity> = {
   readonly moduleName: RoomModuleName;
   readonly topic: string;
   readonly traceparent: string | null;
+};
+
+type Versioned = {
+  readonly connections: { readonly schemaVersion?: string };
 };
 
 type RestoreDeps<
@@ -39,8 +44,35 @@ type RestoreDeps<
     topic: string,
     moduleName: RoomModuleName
   ) => Promise<RoomServer<S, C, E, string>>;
+  flushStorage: (moduleName: RoomModuleName) => Promise<void>;
   sendJson: (ws: WebSocket, payload: unknown) => void;
+  leaving: WebSocket | undefined;
+  leave: (ws: WebSocket) => void;
 };
+
+function isOutdated(
+  {
+    modulesByName,
+  }: { readonly modulesByName: ReadonlyMap<RoomModuleName, Versioned> },
+  { moduleName, schemaVersion }: RoomSocketAttachment
+): boolean {
+  const version = modulesByName.get(moduleName)?.connections.schemaVersion;
+  return version !== undefined && version !== schemaVersion;
+}
+
+async function saveWhatOutdatedAppsHold<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+  Env,
+>(deps: RestoreDeps<S, C, E, Env>, sockets: Iterable<WebSocket>) {
+  for (const ws of sockets) {
+    const note = readRoomSocketAttachment(ws);
+    if (note?.held === undefined || !isOutdated(deps.config, note)) continue;
+    await deps.createServerLocked(note.topic, note.moduleName);
+    await deps.flushStorage(note.moduleName);
+  }
+}
 
 async function restoreOneSocket<
   S extends RoomState,
@@ -53,9 +85,7 @@ async function restoreOneSocket<
     ws.close(WS_CLOSE_SESSION_LOST, 'missing socket attachment');
     return;
   }
-  const version = deps.config.modulesByName.get(attachment.moduleName)
-    ?.connections.schemaVersion;
-  if (version !== undefined && version !== attachment.schemaVersion) {
+  if (isOutdated(deps.config, attachment)) {
     ws.close(4002, 'upgrade_required');
     return;
   }
@@ -85,6 +115,10 @@ async function attachRestoredSocket<
     'RoomServer topic drifted while restoring hibernated socket',
     { existing: server.topic, requested: topic, moduleName }
   );
+  if (server.missesEntries) {
+    ws.close(WS_CLOSE_SERVICE_RESTART, 'bring back what you keep');
+    return;
+  }
   deps.wsMeta.set(ws, {
     id: connId,
     identity,
@@ -101,6 +135,7 @@ async function attachRestoredSocket<
       actor: { id: identityRaw, clientId },
       silent: true,
       grants: attachment.grants,
+      keepsEntries: attachment.keepsEntries === true,
     });
   }
 }
@@ -111,10 +146,14 @@ export async function restoreHibernatedSockets<
   E extends RoomEvent,
   Env,
 >(deps: RestoreDeps<S, C, E, Env>): Promise<void> {
-  const sockets = deps.ctx.getWebSockets();
+  const { leaving } = deps;
+  const sockets = new Set(deps.ctx.getWebSockets());
+  if (leaving !== undefined) sockets.add(leaving);
+  await saveWhatOutdatedAppsHold(deps, sockets);
   for (const ws of sockets) {
     await restoreOneSocket(deps, ws);
   }
+  if (leaving !== undefined) deps.leave(leaving);
   const seen = new Set<RoomServer<S, C, E, string>>();
   for (const server of deps.servers.values()) {
     if (seen.has(server)) continue;

@@ -1,6 +1,4 @@
 import { useClock, useTimers } from '@platform/clock-client/solid';
-import { useAppLifecycle } from '@platform/device-client/solid';
-import { onAppResume } from '@platform/device-shared/web-app-lifecycle';
 import {
   useHttpClient,
   useOptionalOriginAvailability,
@@ -16,8 +14,10 @@ import { writeSecureStorageItem } from '@platform/secure-storage-shared/secure-s
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 import type { AuthSessionState } from '@platform/sign-in-shared/auth-session-state';
 import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
+import type { ServerDemand } from '@platform/sync-engine-snapshots-client/server-demand';
 import { useCreateId } from '@platform/uuid-client/solid';
 import {
+  GUEST_INTRODUCTION_KEY,
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_EXPIRES_AT_KEY,
   SESSION_EXTERNAL_USER_ID_KEY,
@@ -39,6 +39,7 @@ import {
   createEffect,
   createMemo,
   type ParentProps,
+  untrack,
 } from 'solid-js';
 import type {
   AuthBridgeRefreshDeps,
@@ -47,8 +48,8 @@ import type {
 import {
   AuthBridgeRefresh,
   createAuthBridgeRefs,
+  mustReadSessionAtBoot,
   resolveWarmBootRefreshedAt,
-  shouldSkipForegroundRefresh,
 } from './auth-bridge-refresh';
 import { useAuthClientPort } from './auth-client-provider';
 import { useConfigService } from './config-service-context';
@@ -57,23 +58,21 @@ import {
   type AuthRevocationSubscriber,
   useAuthRevocationChannel,
   useRevalidateSession,
-  useRevalidateSessionWhenOriginReturns,
 } from './session-invalidation';
 import { SignOutIntentContext, signOutIntentOf } from './sign-out-intent';
 import { useDeviceId } from './use-device-id';
 import { useFreshAuthToken } from './use-fresh-auth-token';
+import { useRefreshWhenDue } from './use-refresh-when-due';
 
-export {
-  FOREGROUND_REFRESH_THROTTLE_MS,
-  WARM_BOOT_REFRESH_TTL_MS,
-} from './auth-bridge-refresh';
+export { SIGN_IN_TRUSTED_FOR_MS } from './auth-bridge-refresh';
 
 export {
   type AuthRevocationSubscriber,
   notifyAuthHttpStatus,
-  SESSION_REVALIDATE_MS,
   triggerImmediateSessionRevalidation,
 } from './session-invalidation';
+
+export { DUE_CHECK_EVERY_MS } from './use-refresh-when-due';
 
 function normalizeExpiresAt(raw: unknown): string | null {
   if (raw instanceof Date) return raw.toISOString();
@@ -183,6 +182,7 @@ function useStorageFirstBoot(args: {
         void new AuthBridgeRefresh(deps).bindLocalAccountThenEnsure();
         return;
       }
+      deps.serverDemand?.need('session');
       const expiresAt = session.readExpiresAt();
       const refreshedAt = resolveWarmBootRefreshedAt({ deps, expiresAt });
       if (refreshedAt !== null) {
@@ -285,39 +285,6 @@ function useReconcileAuthSession(args: {
   );
 }
 
-function useRefreshOnAppForeground(args: {
-  enabled: Accessor<boolean>;
-  port: AuthClientPort;
-  expiresAt: Accessor<string | null>;
-  externalUserId: Accessor<string | null>;
-  deps: Accessor<AuthBridgeRefreshDeps>;
-}): void {
-  const lifecycle = useAppLifecycle();
-  createEffect(
-    () => args.enabled(),
-    (enabled) => {
-      if (!enabled) return;
-      return onAppResume(lifecycle, () => {
-        void (async () => {
-          const deps = args.deps();
-          const expiresAt = args.expiresAt();
-          if (shouldSkipForegroundRefresh({ deps, expiresAt })) return;
-          const token = await new SessionBearerTokenResolver(
-            deps.timers
-          ).resolve(args.port);
-          if (token === null) return;
-          await new AuthBridgeRefresh(deps).runRefresh({
-            token,
-            expiresAt,
-            externalUserId: args.externalUserId(),
-            force: true,
-          });
-        })();
-      });
-    }
-  );
-}
-
 type CountUnshared = (accountId: string) => Promise<number | null>;
 type ForgetUnshared = (accountId: string) => Promise<void>;
 
@@ -336,6 +303,7 @@ function useBridgeEnvironment() {
     authToken: useFreshAuthToken(),
     tokenItem: createSecureStorageItem(SESSION_TOKEN_KEY),
     accountItem: createSecureStorageItem(LAST_LOCAL_ACCOUNT_ID_KEY),
+    introductionItem: createSecureStorageItem(GUEST_INTRODUCTION_KEY),
     expiresItem: createSecureStorageItem(SESSION_EXPIRES_AT_KEY),
     externalUserItem: createSecureStorageItem(SESSION_EXTERNAL_USER_ID_KEY),
     refreshedAtItem: createSecureStorageItem(SESSION_REFRESHED_AT_KEY),
@@ -377,6 +345,7 @@ function createBridgeDeps(args: {
   props: {
     readonly countUnshared?: CountUnshared | undefined;
     readonly forgetUnshared?: ForgetUnshared | undefined;
+    readonly serverDemand?: ServerDemand | undefined;
   };
 }): Accessor<AuthBridgeRefreshDeps> {
   const { env, refs, props } = args;
@@ -393,6 +362,7 @@ function createBridgeDeps(args: {
     ...refs,
     countUnshared: props.countUnshared,
     forgetUnshared: props.forgetUnshared,
+    serverDemand: props.serverDemand,
     ...(origin?.kind === 'health'
       ? {
           waitUntilAvailable: (signal?: AbortSignal | null) =>
@@ -407,6 +377,7 @@ function useStorageHydrated(env: BridgeEnvironment): Accessor<boolean> {
     () =>
       env.tokenItem.isHydrated() &&
       env.accountItem.isHydrated() &&
+      env.introductionItem.isHydrated() &&
       env.expiresItem.isHydrated() &&
       env.externalUserItem.isHydrated() &&
       env.refreshedAtItem.isHydrated()
@@ -442,7 +413,7 @@ function useBridgeLifecycles(args: {
     if (typeof stored === 'string' && stored.length > 0) return stored;
     return authState().session?.accountId ?? null;
   });
-  useRefreshOnAppForeground({
+  useRefreshWhenDue({
     enabled: refreshEnabled,
     port: env.port,
     expiresAt: args.expiresAt,
@@ -453,16 +424,12 @@ function useBridgeLifecycles(args: {
     enabled: refreshEnabled,
     port: env.port,
     origin: env.originAvailability,
+    mustReadAtBoot: () => mustReadSessionAtBoot(untrack(deps), env.port),
     accountId,
     onImmediateInvalidation: () => {
       refs.lastSyncedAtRef.current = null;
       void writeSecureStorageItem(env.store, SESSION_REFRESHED_AT_KEY, null);
     },
-  });
-  useRevalidateSessionWhenOriginReturns({
-    enabled: refreshEnabled,
-    port: env.port,
-    origin: env.originAvailability,
   });
   if (args.revocationChannel !== undefined) {
     useAuthRevocationChannel({
@@ -483,6 +450,8 @@ export function AuthBridge(
     readonly countUnshared?: CountUnshared;
     /** See {@link AuthBridgeRefreshDeps.forgetUnshared}. */
     readonly forgetUnshared?: ForgetUnshared;
+    /** Lets a new guest stay on the device until something needs the server. */
+    readonly serverDemand?: ServerDemand | undefined;
     readonly revocationChannel?: RevocationChannelProp | undefined;
   }>
 ): JSX.Element {

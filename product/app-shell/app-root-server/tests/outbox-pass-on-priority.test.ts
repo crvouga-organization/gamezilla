@@ -13,7 +13,6 @@ import {
 } from '@platform/outbox-shared/define-consumer';
 import { Outbox } from '@platform/outbox-shared/outbox';
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
-import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { drainAndNotifyOutbox } from '@product/app-root-server/outbox-drain';
@@ -126,32 +125,6 @@ test('a scheduled batch delivers a foreground pass-on child before a slow backgr
   }
 });
 
-function gateTopicSeqQueries(db: SqlClient) {
-  let notifyFinished = false;
-  let releaseNotify: (() => void) | undefined;
-  const observedDb: SqlClient = {
-    connect: () => db.connect(),
-    disconnect: () => db.disconnect(),
-    prepare: (query) => db.prepare(query),
-    query: async (query) => {
-      if (query.sql.includes('sync_engine_topic_seq')) {
-        await new Promise<void>((resolve) => {
-          releaseNotify = resolve;
-        });
-        notifyFinished = true;
-      }
-      return db.query(query);
-    },
-    run: (query) => db.run(query),
-    transaction: (body, mode) => db.transaction(body, mode),
-  };
-  return {
-    observedDb,
-    notifyFinished: () => notifyFinished,
-    releaseNotify: () => releaseNotify?.(),
-  };
-}
-
 function registerScopedChainedConsumers(
   registry: OutboxConsumerRegistry,
   onPassOn: () => void
@@ -180,35 +153,35 @@ function registerScopedChainedConsumers(
   );
 }
 
-test('a scoped pass kicks a chained pass-on before waiting for parent push notification queries', async () => {
+test('a scoped pass kicks a chained pass-on without waiting for the push about its parent', async () => {
   const clock = { now: () => SERVER_MS };
   const stop = installSyncPerformance(clock.now, { cohort: () => 'server' });
   const db = SqlClientImplBunSqlite.open(':memory:');
   await db.connect();
-  let passOnStartedBeforeNotifyFinished = false;
+  const passOnStarted = Promise.withResolvers<void>();
+  const pushed: string[] = [];
   try {
     await reconcileOutbox(db);
     await reconcileSqliteSchema(db, syncEngineServerSchema);
     let nextId = 0;
     const createId = () => `scoped-child-${++nextId}`;
     const registry = new OutboxConsumerRegistry();
-    const gate = gateTopicSeqQueries(db);
-    registerScopedChainedConsumers(registry, () => {
-      passOnStartedBeforeNotifyFinished = !gate.notifyFinished();
-      gate.releaseNotify();
-    });
+    registerScopedChainedConsumers(registry, () => passOnStarted.resolve());
     await new Outbox({
       tx: db,
       env: { now: () => new Date(SERVER_MS), createId },
     }).send({ id: 'parent-1', message: Settled({ n: 1 }) });
     const processed = await drainAndNotifyOutbox({
-      db: gate.observedDb,
+      db,
       clock,
       createId,
       consumerRegistry: registry,
       eventIds: ['parent-1'],
       pubsub: {
-        publish: async () => undefined,
+        publish: async (topic) => {
+          await passOnStarted.promise;
+          pushed.push(topic);
+        },
         subscribe: () => () => undefined,
         status: () => 'connected',
         onStatus: () => () => undefined,
@@ -217,8 +190,7 @@ test('a scoped pass kicks a chained pass-on before waiting for parent push notif
       objectStore: new ObjectStoreImplInMemory(),
     });
     expect(processed).toBe(2);
-    expect(passOnStartedBeforeNotifyFinished).toBe(true);
-    expect(gate.notifyFinished()).toBe(true);
+    expect(pushed).toEqual(['user:alice']);
   } finally {
     stop();
     await db.disconnect();

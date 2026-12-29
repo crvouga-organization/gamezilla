@@ -19,7 +19,10 @@ import {
 import type { SpacePerson } from './space-person-view';
 import { useSpaceRoomClientId } from './space-room-context';
 import type { SpaceFeedLine } from './use-space-feed-words';
-import { useSpaceRoomDispatch } from './use-space-room-selector';
+import {
+  useSpaceRoomDispatch,
+  useSpaceRoomSendWaiting,
+} from './use-space-room-selector';
 
 const RemoveSpacePersonModal = deferredComponent(
   () => import('./remove-space-person-modal'),
@@ -47,11 +50,13 @@ export function useSpaceOverlays() {
     navigate({ area: 'people', tab: 'people' });
   }
   const [activityOpen, setActivityOpen] = createSignal(false);
+  const sendWaiting = useSpaceRoomSendWaiting();
   return {
     page,
     navigate,
     activityOpen,
     openActivity: () => {
+      sendWaiting();
       navigate(null);
       setActivityOpen(true);
     },

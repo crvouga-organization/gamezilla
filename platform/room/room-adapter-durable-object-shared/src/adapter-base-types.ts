@@ -14,6 +14,7 @@ import type {
   DurableObjectInstanceState,
   DurableObjectTelemetry,
 } from './types';
+import type { EntryHolders } from './unsaved-tail';
 
 export type RoomServiceReadyContext = {
   readonly moduleName: RoomModuleName;
@@ -36,7 +37,8 @@ export type ResolvedAdapterConfig<
   createStorage: (
     state: DurableObjectInstanceState,
     env: Env,
-    moduleName: RoomModuleName
+    moduleName: RoomModuleName,
+    holders: EntryHolders
   ) => RoomStorage;
   clock: Clock;
   timers: Timers | undefined;

@@ -10,6 +10,7 @@ import type {
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { present } from '@product/billing-harness/present-value';
 import {
@@ -20,10 +21,8 @@ import {
   type TlaState,
   type TlaValue,
 } from '@product/billing-harness/tla-trace';
-import {
-  applyCurrentMembership,
-  transactWith,
-} from '@product/billing-server/apply-membership-change';
+import { applyCurrentMembership } from '@product/billing-server/apply-membership-change';
+import { transactWith } from '@product/billing-server/billing-changes';
 import { reconcileAccountMembership } from '@product/billing-server/reconcile-account-membership';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { clientConfigFixture } from './client-config-fixture';
@@ -194,6 +193,7 @@ async function openWorld(world: ProviderWorld, time: { now: number }) {
       clientConfigFixture,
     ])
   );
+  await reconcileSqliteSchema(db, syncEngineServerSchema);
   await db.run(
     sql`INSERT INTO auth_external_accounts (id, user_id, provider, external_id) VALUES (${`billing:${PROVIDER}:${CUSTOMER}`}, ${ACCOUNT}, ${`billing:${PROVIDER}`}, ${CUSTOMER})`
   );
@@ -239,7 +239,7 @@ async function applyReading(
     if (provider.pending === null) return outcome.kind !== 'unavailable';
     provider.pending = null;
     await applyCurrentMembership({
-      transact: transactWith(world.db),
+      transact: transactWith(world.db, () => world.clock.now()),
       clock: world.clock,
       accountId: ACCOUNT,
       change,

@@ -14,11 +14,10 @@ export async function writeNoteBody(
   await server.db.run(sql`
     UPDATE notes SET body = ${args.body} WHERE id = ${args.id}
   `);
-  if (args.notify === true) {
-    await server.notifyFanout({
-      topics: [NOTES_ALL_TOPIC],
-      tables: ['notes'],
-      label: 'writeNoteBody',
-    });
-  }
+  await server.notifyFanout({
+    topics: [NOTES_ALL_TOPIC],
+    tables: ['notes'],
+    label: 'writeNoteBody',
+    isLost: args.notify !== true,
+  });
 }

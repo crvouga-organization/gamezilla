@@ -4,7 +4,6 @@ import type { CreateId } from '@platform/uuid-shared/create-id';
 export type ObservatoryPorts = {
   readonly clock: Clock;
   readonly createId: CreateId;
-  readonly presenceChanged: () => Promise<void>;
   readonly askForPlace: (accountId: string) => Promise<void>;
 };
 

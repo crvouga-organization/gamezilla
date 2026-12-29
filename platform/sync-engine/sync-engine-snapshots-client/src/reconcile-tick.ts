@@ -1,6 +1,7 @@
 import type { Timers } from '@platform/clock-shared/types';
 import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 
+export const RECONCILE_FIRST_TICKS_PUSHED = 20;
 export const RECONCILE_MAX_TICKS_PUSHED = 120;
 export const RECONCILE_MAX_TICKS_UNPUSHED = 8;
 
@@ -20,6 +21,7 @@ type Backoff = {
   readonly due: (scope: string, pushed: boolean) => boolean;
   readonly answered: (scope: string, response: Answer) => void;
   readonly forget: (scope: string) => void;
+  readonly saved: () => void;
   readonly reset: () => void;
 };
 
@@ -28,14 +30,20 @@ export type PushCovers = (scope: string) => boolean;
 export type ReconcileTick = Omit<Backoff, 'due'> & {
   readonly start: () => void;
   readonly stop: () => void;
-  readonly setPushCovers: (covers: PushCovers | null) => void;
 };
+
+type NamedScope = { readonly scope: string; readonly name: string };
 
 type ReconcileTickOptions = {
   readonly timers: Timers;
   readonly intervalMs: number;
   readonly canAsk: () => boolean;
-  readonly scopes: () => readonly string[];
+  readonly lists: () => readonly NamedScope[];
+  readonly checks: {
+    readonly covers: PushCovers;
+    readonly keepsCurrent: (list: NamedScope) => boolean;
+    readonly dueAtTick: () => readonly string[];
+  };
   readonly ask: (scopes: 'all' | readonly string[]) => void;
 };
 
@@ -48,7 +56,7 @@ function isUnchanged(state: QuietScope, response: Answer): boolean {
 }
 
 function restart(state: QuietScope): void {
-  state.every = 1;
+  state.every = state.wasPushed ? RECONCILE_FIRST_TICKS_PUSHED : 1;
   state.waited = 0;
 }
 
@@ -71,13 +79,14 @@ function createBackoff(): Backoff {
   return {
     due: (scope, pushed) => {
       const state = stateOf(scope);
-      if (state.wasPushed && !pushed) {
+      if (state.wasPushed !== pushed) {
+        state.wasPushed = pushed;
         restart(state);
-        state.wasPushed = false;
-        state.probing = true;
-        return true;
+        if (!pushed) {
+          state.probing = true;
+          return true;
+        }
       }
-      state.wasPushed = pushed;
       state.waited += 1;
       if (state.waited < state.every) return false;
       state.waited = 0;
@@ -98,6 +107,11 @@ function createBackoff(): Backoff {
     forget: (scope) => {
       scopes.delete(scope);
     },
+    saved: () => {
+      for (const state of scopes.values()) {
+        if (!state.wasPushed) restart(state);
+      }
+    },
     reset: () => {
       for (const state of scopes.values()) restart(state);
     },
@@ -107,46 +121,42 @@ function createBackoff(): Backoff {
 export const FOREGROUND_RECONCILE_FRESH_MS = 900_000;
 
 export function isForegroundSyncFresh(args: {
-  readonly pushCovers: PushCovers | null;
+  readonly pushCovers: PushCovers;
   readonly lastSyncedAtMs: number | null;
   readonly now: (() => number) | undefined;
   readonly activeScopes: readonly string[];
 }): boolean {
-  if (
-    args.pushCovers === null ||
-    args.lastSyncedAtMs === null ||
-    args.now === undefined
-  ) {
+  if (args.lastSyncedAtMs === null || args.now === undefined) {
     return false;
   }
   const elapsed = args.now() - args.lastSyncedAtMs;
   if (elapsed < 0 || elapsed >= FOREGROUND_RECONCILE_FRESH_MS) return false;
-  if (args.activeScopes.length === 0) return true;
-  return args.activeScopes.every((scope) => args.pushCovers?.(scope) === true);
+  return args.activeScopes.every(args.pushCovers);
 }
 
 export function createReconcileTick(
   options: ReconcileTickOptions
 ): ReconcileTick {
+  const { checks } = options;
   const backoff = createBackoff();
-  let pushCovers: PushCovers | null = null;
   let timer: unknown = null;
   const tick = (): void => {
     if (!options.canAsk()) return;
-    const active = options.scopes();
-    const due = active.filter((scope) =>
-      backoff.due(scope, pushCovers?.(scope) === true)
-    );
+    const active = options.lists();
+    const late = new Set(checks.dueAtTick());
+    const due = active.filter((list) => {
+      const { scope } = list;
+      if (checks.keepsCurrent(list)) return late.has(scope);
+      return backoff.due(scope, checks.covers(scope)) || late.has(scope);
+    });
     if (due.length === active.length) options.ask('all');
-    else if (due.length > 0) options.ask(due);
+    else if (due.length > 0) options.ask(due.map(({ scope }) => scope));
   };
   return {
     answered: backoff.answered,
     forget: backoff.forget,
+    saved: backoff.saved,
     reset: backoff.reset,
-    setPushCovers: (covers) => {
-      pushCovers = covers;
-    },
     start: () => {
       if (timer !== null || options.intervalMs <= 0) return;
       timer = options.timers.setInterval(tick, options.intervalMs);

@@ -10,6 +10,8 @@
         "@platform/http-client-shared#src",
         "@platform/http-context-client#src",
         "@platform/intl-format-client#src",
+        "@platform/keyword-shared#src",
+        "@platform/kv-shared#src",
         "@platform/lingui-solid-client#src",
         "@platform/sql-shared#src",
         "@platform/sync-engine-client#src",

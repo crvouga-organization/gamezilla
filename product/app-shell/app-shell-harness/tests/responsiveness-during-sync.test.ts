@@ -3,11 +3,7 @@ import '@product/test-world-harness/preload';
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import sql, { bulk } from '@platform/sql-shared/sql';
-import { allocateTopicPushSeqs } from '@platform/sync-engine-server/allocate-topic-push-seq';
-import {
-  changesTo,
-  ownerTopic,
-} from '@platform/sync-engine-shared/owner-changes';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import {
   openGameChoice,
@@ -55,11 +51,13 @@ async function incomingRequests(s: OpenHarness) {
       (id, from_user_id, to_user_id, status, created_at, updated_at)
     VALUES ${bulk(rows.map((row) => [row.id, row.sender, member, 'pending', created, created]))}
   `);
-  await allocateTopicPushSeqs(
-    sqlClient,
-    changesTo([ownerTopic(member)], ['friends_requests']),
-    () => harness.clock.now()
-  );
+  await notifyChannels({
+    pubsub: null,
+    sql: harness.serverSql.sqlClient,
+    topics: [`user:${member}`],
+    tables: ['friends_requests'],
+    now: harness.clock.now,
+  });
   const received = async () => {
     const [row] = await local.query(sql<{ total: number }>`
       SELECT COUNT(*) AS total FROM friends_requests
@@ -155,12 +153,18 @@ test('a Pong rally keeps its pace and answers reversals on the next frame during
   batch.deliver();
   const merging = await steer(s, ui, -1);
   const returning = await steer(s, ui, 1);
+  const stillMerging = await steer(s, ui, -1);
   expect(await batch.received()).toBeGreaterThan(0);
   await s.until(() => refreshed, { maxMs: 1000, stepMs: FRAME_MS });
   await refresh;
   expect(await batch.received()).toBe(REQUESTS);
 
-  for (const distance of [...waiting, ...merging, ...returning]) {
+  for (const distance of [
+    ...waiting,
+    ...merging,
+    ...returning,
+    ...stillMerging,
+  ]) {
     expect(Math.abs(distance - pace) / pace).toBeLessThanOrEqual(0.5);
   }
 }, 60_000);

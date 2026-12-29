@@ -35,8 +35,13 @@ test('a command refused for a lapsed session leaves no verdict and is accepted o
 
 test('a command refused for what it is keeps its verdict, lapsed session or not', async () => {
   const rig = await startServer({
-    authorize: async () => ({ ok: false, reason: 'watching only' }),
+    authorize: async (identity) =>
+      identity === 'alice'
+        ? { ok: false, reason: 'watching only' }
+        : { ok: true },
   });
+  connectPerson(rig, 'bob');
+  await rig.server.peer('bob', 'bob').receive(addOneCommand('c0'));
   const lapsed = connectPerson(rig, 'alice', ['session-until:0']);
   await rig.server.peer('alice', 'alice').receive(addOneCommand('c1'));
   expect(framesOfKind(lapsed.frames, 'rejected')).toEqual([
@@ -45,7 +50,7 @@ test('a command refused for what it is keeps its verdict, lapsed session or not'
       reason: 'watching only',
     }),
   ]);
-  expect(rig.storage.dedup.size).toBe(1);
+  expect(rig.storage.dedup.get('c1')?.kind).toBe('rejected');
 });
 
 test('a device refused for a lapsed session opens its connection afresh and sends the command once more', async () => {

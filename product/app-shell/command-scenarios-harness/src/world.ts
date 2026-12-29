@@ -7,12 +7,19 @@ import {
 } from '@platform/test-runtime-shared/fault-sites';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import type { Trouble } from '@product/command-contents-harness/connection';
+import { NO_TROUBLE } from '@product/command-contents-harness/connection';
+import type {
+  Contents,
+  Table,
+  Trace,
+} from '@product/command-contents-harness/database';
+import type { Device } from '@product/command-contents-harness/people';
+import type { People } from '@product/command-contents-harness/people-concerned';
+import { peopleAmong } from '@product/command-contents-harness/people-concerned';
+import type { Phone } from '@product/command-contents-harness/phones';
 import { type Fields, fieldsIn } from './commands';
-import type { Contents, Trace, Trouble } from './database';
-import { NO_TROUBLE } from './database';
 import type { Moment } from './moments';
-import type { Device, People } from './people';
-import { peopleAmong } from './people';
 import type { Farewell } from './personal-data';
 import type { Envelope, Verdict } from './product-server';
 import { saving, tokenOf } from './product-server';
@@ -36,9 +43,11 @@ type Gathering = {
 };
 
 type Ending = {
+  readonly refusals: Table | null;
   readonly unfinished: readonly Trace[];
   readonly altered: readonly Trace[];
   readonly farewell: Farewell | null;
+  readonly lists: readonly Trace[];
 };
 
 export type NextTrouble =
@@ -86,10 +95,18 @@ export type World = Setting & {
   readonly people: People;
   readonly touched: Set<string>;
   readonly gone: Set<string>;
+  readonly phones: Map<string, Phone>;
+  readonly unannounced: Trace[];
   readonly memory: Memory;
 };
 
-const NOT_ENDED: Ending = { unfinished: [], altered: [], farewell: null };
+const NOT_ENDED: Ending = {
+  refusals: null,
+  unfinished: [],
+  altered: [],
+  farewell: null,
+  lists: [],
+};
 
 function rejectionsNobodyHears(session: Session): string[] {
   const reasons: string[] = [];
@@ -127,6 +144,8 @@ export async function openWorld(
     people: peopleAmong(point.devices),
     touched: new Set(),
     gone: new Set(),
+    phones: new Map(),
+    unannounced: [],
     memory: {
       contents: point.contents,
       made: 0,
@@ -146,7 +165,10 @@ export function requestFor(
   return parts.request(saving({ id: device.id, token }, envelopes));
 }
 
-export function deviceNamed({ point }: Setting, name: string): Device {
+export function deviceNamed(
+  { point }: Pick<Setting, 'point'>,
+  name: string
+): Device {
   return present(
     point.devices.find((device) => device.name === name),
     `a device named ${name}`

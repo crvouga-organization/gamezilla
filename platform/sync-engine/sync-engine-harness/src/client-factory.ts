@@ -72,7 +72,6 @@ export type BuildHarnessClientArgs = {
     ctx: QueryChannelsCtx
   ) => readonly Topic[];
   readonly rowImageFanout?: boolean;
-  readonly bufferOutboundLive?: boolean;
   readonly atAppPace?: boolean;
   readonly authControl?: HarnessAuthControl;
   readonly schemaEpoch?: number;
@@ -158,7 +157,6 @@ async function connectEngine(
     sessionQuery: args.sessionQuery,
     ...(args.alsoOpen === undefined ? {} : { alsoOpen: args.alsoOpen }),
     rowImageFanout: args.rowImageFanout !== false,
-    bufferOutboundLive: args.bufferOutboundLive === true,
     atAppPace: args.atAppPace === true,
     ...(args.createPushChannels !== undefined
       ? { createPushChannels: args.createPushChannels }

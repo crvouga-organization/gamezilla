@@ -1,19 +1,12 @@
+import { deferredModule } from '@platform/async-shared/deferred';
 import type { Timers } from '@platform/clock-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { BlobTransport } from '@platform/sync-engine-results-shared/blob-wire';
 import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
-import { blobRefusal } from '@platform/sync-engine-shared/failures';
-import {
-  SYNC_ENGINE_STAGED_BLOB_CHUNKS,
-  SYNC_ENGINE_STAGED_BLOBS,
-  SYNC_ENGINE_STAGED_MUTATION_BLOBS,
-} from '@platform/sync-engine-shared/tables';
 import type { CreateId } from '@platform/uuid-shared/create-id';
-import { markMutationBlobsInterrupted } from './blob-interruption';
 import type { BlobPut } from './blob-put';
-import { createBlobPut } from './blob-put';
-import { releaseMutationBlobs } from './blob-release';
-import { createBlobUploader } from './blob-uploader';
+
+const UPLOADS = deferredModule(() => import('./blob-runtime'));
 
 export type EngineBlobs = {
   readonly put: BlobPut;
@@ -52,58 +45,43 @@ export type EngineBlobDeps = {
   readonly onError: (error: unknown) => void;
 };
 
-const PROGRESS_TABLES = [
-  SYNC_ENGINE_STAGED_BLOBS,
-  SYNC_ENGINE_STAGED_BLOB_CHUNKS,
-] as const;
-
-export const STAGED_BLOB_TABLES = [
-  ...PROGRESS_TABLES,
-  SYNC_ENGINE_STAGED_MUTATION_BLOBS,
-] as const;
-
-export function createEngineBlobs(deps: EngineBlobDeps): EngineBlobRuntime {
-  const changed = (): void => deps.bus.emit(PROGRESS_TABLES);
-  const uploader =
-    deps.transport === undefined
-      ? null
-      : createBlobUploader({
-          db: deps.db,
-          transport: deps.transport,
-          timers: deps.timers,
-          now: deps.now,
-          random: deps.random ?? (() => 0),
-          lifecycle: deps.lifecycle,
-          changed,
-          onReady: () => deps.uploadQueue.wake(),
-          onFailed: (ids, code) =>
-            deps.uploadQueue.rejectLocally(ids, blobRefusal(code)),
-          onError: deps.onError,
-        });
-  deps.bus.subscribe((tables) => {
-    if (tables.has(SYNC_ENGINE_STAGED_MUTATION_BLOBS)) uploader?.wake();
-  });
+export function createEngineBlobs(
+  deps: EngineBlobDeps,
+  download = UPLOADS.load
+): EngineBlobRuntime {
+  let runtime: EngineBlobRuntime | null = null;
+  let isWanted = false;
+  const open = async (): Promise<EngineBlobRuntime> => {
+    const { createBlobRuntime } = await download();
+    const opened = runtime ?? createBlobRuntime(deps);
+    runtime = opened;
+    return opened;
+  };
+  const start = (): void => {
+    isWanted = true;
+    void open()
+      .then((opened) => {
+        if (isWanted) opened.start();
+      })
+      .catch(deps.onError);
+  };
   return {
     api: {
-      put: createBlobPut({
-        db: deps.db,
-        createId: deps.createId,
-        now: deps.now,
-        onStaged: changed,
-      }),
+      put: async (source, options) => (await open()).api.put(source, options),
     },
-    start: () => uploader?.start(),
+    start,
     stop: async () => {
-      await uploader?.stop();
+      isWanted = false;
+      await runtime?.stop();
     },
-    wake: () => uploader?.wake(),
-    release: async (mutationIds) => {
-      await releaseMutationBlobs(deps.db, mutationIds);
-      deps.bus.emit(STAGED_BLOB_TABLES);
+    wake: () => {
+      if (runtime !== null) runtime.wake();
+      else if (isWanted) start();
     },
+    release: async (mutationIds) => (await open()).release(mutationIds),
     markInterrupted: async (mutationIds) => {
-      await markMutationBlobsInterrupted(deps.db, mutationIds, deps.now());
-      changed();
+      const opened = await open().catch(deps.onError);
+      await opened?.markInterrupted(mutationIds);
     },
   };
 }

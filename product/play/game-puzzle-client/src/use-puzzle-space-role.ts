@@ -1,4 +1,5 @@
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
@@ -23,6 +24,6 @@ export function useIsPuzzleDriver(): Accessor<boolean> {
       leads() &&
       !session?.readOnly &&
       !session?.checking &&
-      (!engine.status().online || synced())
+      (!reachesServer(engine.status()) || synced())
   );
 }

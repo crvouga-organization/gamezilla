@@ -25,6 +25,8 @@
     "@platform/http-client-shared": "workspace:*",
     "@platform/http-context-client": "workspace:*",
     "@platform/intl-format-client": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
+    "@platform/kv-shared": "workspace:*",
     "@platform/lingui-solid-client": "workspace:*",
     "@platform/sql-shared": "workspace:*",
     "@platform/sync-engine-client": "workspace:*",

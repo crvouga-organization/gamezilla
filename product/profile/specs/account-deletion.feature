@@ -61,6 +61,7 @@ Feature: Permanently delete an account
       Then Alice's other device is signed out within 150 seconds
       And Alice's other device cannot make changes as the deleted account
 
+    @regression:reconnect-rechecks-session
     Scenario: An offline device loses deleted access when it returns
       Given Alice's account deletion has been confirmed on another device
       And Alice's phone is offline

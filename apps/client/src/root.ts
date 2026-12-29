@@ -2,6 +2,7 @@
 
 import './polyfill-entry';
 import { globalHttpFetch } from '@platform/http-client-shared/global';
+import { hasAnyPriorLocalDatabase } from '@product/app-root-client/local-db-boot-marker';
 import {
   showBrowserStartupFailure,
   startBrowserApplication,
@@ -12,6 +13,7 @@ import { wallOfflineNetworkController } from '@product/app-root-client/wall-offl
 import {
   createWallOfflineHttp,
   evaluateOpeningStagesOnWall,
+  preloadStagedModulesOnWall,
   refreshStartupModulesOnWall,
   wallCreateId,
   warmLocalDatabase,
@@ -22,7 +24,9 @@ import { bootBrowserBugReports } from '@product/feedback-client/wall';
 import { technicalKey } from '@product/product-identity-shared/technical-names';
 import { revealNativeSplash } from './load-platform-ports';
 
-if (location.protocol !== 'capacitor:') {
+const installed = import.meta.env.MODE === 'mobile';
+const restore = !installed && hasAnyPriorLocalDatabase();
+if (location.protocol !== 'capacitor:' && (installed || restore)) {
   warmLocalDatabase();
 }
 
@@ -38,6 +42,7 @@ function reloadWithCurrentModules(): void {
 function startApplication(): Promise<void> {
   return startBrowserApplication({
     load: async () => {
+      if (restore) preloadStagedModulesOnWall('returning');
       await evaluateOpeningStagesOnWall(document);
       await import('./main');
     },

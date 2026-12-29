@@ -6,7 +6,10 @@ import type {
   RoomState,
 } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
-import type { GameCommandContext } from '@product/spaces-shared/game';
+import {
+  commandMadeAt,
+  type GameCommandContext,
+} from '@product/spaces-shared/game';
 import { PUZZLE_PLAY_STATUS, PuzzlePlayAttr } from './play-attr';
 import { handleRequestHint, handleRevealSolution } from './play-hint-handlers';
 import {
@@ -102,7 +105,7 @@ function handleSubmitMove(
   if (verdict.kind === 'wrong') {
     return handleWrongMove(state, game, position, verdict);
   }
-  return handleAcceptedMove(game, idx, verdict, ctx.ts);
+  return handleAcceptedMove(game, idx, verdict, commandMadeAt(ctx));
 }
 
 function handleAcceptedMove(
@@ -184,7 +187,7 @@ function handleStart(
     fen,
     moves,
     hostIdentity: ctx.identity,
-    startedAtMs: ctx.ts,
+    startedAtMs: commandMadeAt(ctx),
     attemptId: ctx.commandId,
   };
   if (setup.kind === 'invalid') {
@@ -268,7 +271,7 @@ function resetToSetup(
     ...(attemptId === undefined ? {} : { attemptId }),
     ...(PuzzlePlayAttr.endedAtMs.from(state) === null
       ? {}
-      : { startedAtMs: ctx.ts }),
+      : { startedAtMs: commandMadeAt(ctx) }),
   };
   const setup =
     game === null

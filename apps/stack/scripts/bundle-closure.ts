@@ -21,6 +21,58 @@ export function stagedDocumentPaths(
   return [];
 }
 
+const CHUNK_NAMES = /<script type="importmap"[^>]*>([^<]*)<\/script>/;
+
+export function builtChunkNames(html: string): ReadonlyMap<string, string> {
+  const source = CHUNK_NAMES.exec(html)?.[1];
+  if (source === undefined) return new Map();
+  const parsed: unknown = JSON.parse(source);
+  const imports: unknown =
+    typeof parsed === 'object' && parsed !== null
+      ? Reflect.get(parsed, 'imports')
+      : undefined;
+  if (typeof imports !== 'object' || imports === null)
+    throw new Error('The page lists no chunk names');
+  return new Map(
+    Object.entries(imports).map(([name, path]) => [
+      name.replace(/^\//, ''),
+      String(path).replace(/^\//, ''),
+    ])
+  );
+}
+
+export function withBuiltNames(
+  file: BundleFile,
+  names: ReadonlyMap<string, string>
+): BundleFile {
+  const built = (path: string): string => names.get(path) ?? path;
+  return {
+    ...file,
+    ...(file.imports === undefined ? {} : { imports: file.imports.map(built) }),
+    ...(file.preloads === undefined
+      ? {}
+      : {
+          preloads: Object.fromEntries(
+            Object.entries(file.preloads).map(([entry, paths]) => [
+              built(entry),
+              paths.map(built),
+            ])
+          ),
+        }),
+  };
+}
+
+export function missingChunks(files: readonly BundleFile[]): readonly string[] {
+  const written = new Set(files.map((file) => file.path));
+  return files.flatMap((file) =>
+    [...(file.imports ?? []), ...Object.values(file.preloads ?? {}).flat()]
+      .filter((path) => !written.has(path))
+      .map(
+        (path) => `${file.path} loads ${path}, which the build did not write`
+      )
+  );
+}
+
 export function reachablePaths(
   files: readonly BundleFile[],
   seeds: readonly string[]

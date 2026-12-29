@@ -1,0 +1,252 @@
+import { createHash } from 'node:crypto';
+import type { Command } from './factory-command';
+import {
+  InvalidProposal,
+  type Job,
+  type Queue,
+  type Reviews,
+  type Storage,
+  type Task,
+} from './factory-core';
+
+type Issue = {
+  number: number;
+  title: string;
+  body: string | null;
+  state: string;
+  labels: { name: string }[];
+  pull_request?: unknown;
+};
+type Pull = {
+  number?: number;
+  body: string | null;
+  head: { ref: string; repo?: { full_name: string } | null };
+  user?: { id: number };
+  base?: { ref: string };
+};
+const ready = 'agent-ready';
+const blocked = new Set([
+  'claimed',
+  'do-not-merge',
+  'wontfix',
+  'duplicate',
+  'invalid',
+  'question',
+  'factory-paused',
+]);
+const labeled = (issue: Issue, label: string) =>
+  issue.labels.some((item) => item.name === label);
+function rank(issue: Issue): number {
+  if (labeled(issue, 'ci-failure')) return 0;
+  if (labeled(issue, 'bug-report') || labeled(issue, 'bug')) return 1;
+  return labeled(issue, 'slo-failure') ? 3 : 2;
+}
+const branch = (id: number) => `factory/issue-${id}`;
+
+export function checkpoint(issue: Task, base: string) {
+  const key = createHash('sha256')
+    .update(
+      JSON.stringify([
+        base,
+        issue.title,
+        issue.body,
+        issue.close ? 'Closes' : 'Refs',
+      ])
+    )
+    .digest('hex');
+  return branch(issue.number) + '-' + key.slice(0, 24);
+}
+function queued(issue: Issue) {
+  return (
+    issue.state === 'open' &&
+    !issue.pull_request &&
+    labeled(issue, ready) &&
+    !issue.labels.some((item) => blocked.has(item.name))
+  );
+}
+function saved(pull: Pull, issue: Task, repository: string): boolean {
+  return (
+    pull.head.ref.startsWith(`${branch(issue.number)}-`) &&
+    pull.head.repo?.full_name === repository &&
+    pull.base?.ref === 'main'
+  );
+}
+function covered(issue: Task, pulls: Pull[]) {
+  const named = new RegExp(`(?:^|/)(?:fix-)?issue-${issue.number}(?:-|$)`);
+  const mentioned = new RegExp(`#${issue.number}\\b`);
+  return pulls.some(
+    ({ head, body }) => named.test(head.ref) || mentioned.test(body ?? '')
+  );
+}
+export function eligible(issue: Issue, pulls: Pull[]) {
+  return queued(issue) && !covered(task(issue), pulls);
+}
+export function issueLink(issue: Issue) {
+  return labeled(issue, 'slo-failure') ? 'Refs' : 'Closes';
+}
+
+export function task(i: Issue): Task {
+  return {
+    number: i.number,
+    title: i.title,
+    body: i.body,
+    ready: queued(i),
+    close: issueLink(i) === 'Closes',
+  };
+}
+type Api = <T>(path: string, data?: object, method?: string) => T;
+type List = <T>(path: string) => T[];
+
+function client(command: Command, repository: string) {
+  const api: Api = <T>(
+    path: string,
+    data?: object,
+    method = data ? 'POST' : 'GET'
+  ): T => {
+    const args = ['api', `repos/${repository}/${path}`, '--method', method];
+    if (data) args.push('--input', '-');
+    const raw = command('gh', args, data && JSON.stringify(data));
+    return JSON.parse(raw || 'null');
+  };
+  const list: List = <T>(path: string): T[] => {
+    const pages: T[][] = JSON.parse(
+      command('gh', [
+        'api',
+        '--paginate',
+        '--slurp',
+        `repos/${repository}/${path}${path.includes('?') ? '&' : '?'}per_page=100`,
+      ])
+    );
+    return pages.flat();
+  };
+  return { api, list };
+}
+
+function issueQueue(api: Api, list: List): Queue {
+  return {
+    list: () =>
+      list<Issue>(
+        'issues?state=open&labels=agent-ready&sort=created&direction=asc'
+      )
+        .toSorted((a, b) => rank(a) - rank(b))
+        .map(task),
+    get: (id) => task(api<Issue>(`issues/${id}`)),
+    done: (id) => api(`issues/${id}/labels/agent-ready`, undefined, 'DELETE'),
+    triage: (id) => api(`issues/${id}/labels`, { labels: ['triage'] }),
+  };
+}
+
+type Commit = {
+  parents: { sha: string }[];
+  commit: { message: string };
+  files: { filename: string; status: string }[];
+};
+const commitTitle = (id: number) => `Factory change for #${id}`;
+
+function expected(
+  { task: { number }, base }: Job,
+  { parents, commit, files }: Commit,
+  allow: (path: string) => boolean
+): boolean {
+  return (
+    parents.length === 1 &&
+    parents[0]?.sha === base &&
+    commit.message === commitTitle(number) &&
+    files.length > 0 &&
+    files.length <= 12 &&
+    files.every(
+      ({ filename, status }) =>
+        allow(filename) && ['added', 'modified'].includes(status)
+    )
+  );
+}
+
+function branches(
+  { api, list }: { api: Api; list: List },
+  allow: (path: string) => boolean,
+  stop: () => Promise<boolean>
+): Storage {
+  return {
+    async save({ task: { number }, base, key: ref }, changes) {
+      const tree = api<{ sha: string }>('git/trees', {
+        base_tree: api<{ tree: { sha: string } }>(`git/commits/${base}`).tree
+          .sha,
+        tree: changes.map((change) => ({
+          ...change,
+          mode: '100644',
+          type: 'blob',
+        })),
+      });
+      const commit = api<{ sha: string }>('git/commits', {
+        message: commitTitle(number),
+        parents: [base],
+        tree: tree.sha,
+      });
+      if (await stop()) return undefined;
+      api('git/refs', { ref: `refs/heads/${ref}`, sha: commit.sha });
+      return ref;
+    },
+    existing(job) {
+      const found = list<{ ref: string; object: { sha: string } }>(
+        `git/matching-refs/heads/${job.key}`
+      ).find((item) => item.ref === `refs/heads/${job.key}`);
+      if (!found) return undefined;
+      if (!expected(job, api<Commit>(`commits/${found.object.sha}`), allow))
+        throw new InvalidProposal('Unexpected branch contents');
+      return job.key;
+    },
+  };
+}
+
+function pullReviews(
+  { api, list }: { api: Api; list: List },
+  command: Command,
+  repository: string
+): Reviews {
+  const account = (): number =>
+    JSON.parse(command('gh', ['api', 'user', '--jq', '.id']));
+  return {
+    async checkSaved(ref) {
+      const [owner] = repository.split('/');
+      if (list<Pull>(`pulls?state=closed&head=${owner}:${ref}`).length > 0)
+        throw new InvalidProposal('Prior PR was closed');
+    },
+    publish({ task: issue }, ref) {
+      const pull = api<{ number: number }>('pulls', {
+        base: 'main',
+        head: ref,
+        title: commitTitle(issue.number),
+        body: `${issue.close ? 'Closes' : 'Refs'} #${issue.number}\n\nGenerated by the software factory. PR CI is the first test run, so review it before merging.`,
+      });
+      return pull.number;
+    },
+    mark: (id) => api(`issues/${id}/labels`, { labels: ['agent-generated'] }),
+    snapshot: () => {
+      const open = list<Pull>('pulls?state=open');
+      let owner: number | undefined;
+      return (issue) => {
+        const pull = open.find((item) => saved(item, issue, repository));
+        if (pull?.number) {
+          owner ??= account();
+          if (pull.user?.id === owner)
+            return { covered: true, owned: pull.number };
+        }
+        return { covered: !!pull || covered(issue, open) };
+      };
+    },
+  };
+}
+
+export function github(command: Command, repository: string) {
+  const hub = client(command, repository);
+  return {
+    queue: issueQueue(hub.api, hub.list),
+    reviews: pullReviews(hub, command, repository),
+    storage: (allow: (path: string) => boolean, stop: () => Promise<boolean>) =>
+      branches(hub, allow, stop),
+    paused: () =>
+      hub
+        .list<Issue>('issues?state=open&labels=factory-paused')
+        .some((issue) => !issue.pull_request),
+  };
+}

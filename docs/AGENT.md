@@ -60,7 +60,7 @@ Add a production story per distinct state with behavior checks. `bun run storybo
 
 Use `bun agent check --tests --path product/games/pong/pong-shared/src/pong-variant.ts --depth 1` for inferred same-owner Bun tests or pass a test file. This bypasses custom test scripts. `check --path product/games/pong/pong-shared` runs owner tc, test and lint until failure. Both refresh declared feature variants. Unscoped `check` covers staged, unstaged and untracked changes, whitespace, changed TS formatting and root gates for root edits. After a shared contract edit run `types`. Expand to `check --full` for shared configuration.
 
-Owner checks, fixes, `mise run check`, root lint and batch types queue across checkouts. Direct Biome and tsc run outside it. Preview Bun fixes with `bun agent fix --lint --path <pkg>`. Add `--write` to apply. See the [root tooling guide](ROOT_CLEANUP_PLAN.md).
+Owner checks, fixes, `mise run check`, root lint and batch types queue across checkouts. Direct Biome and tsc run outside it. Preview Bun fixes with `bun agent fix --lint --path <pkg>`. Add `--write` to apply. See [root tooling](ROOT_CLEANUP_PLAN.md).
 
 `bun verify` stops on failure. With `VERIFY_KEEP_GOING=1` it finishes independent tasks and still exits nonzero. On Linux ARM64 set BUN_CHROME_PATH to an absolute path to local Chromium for browser and Storybook checks. Other hosts use the pinned mise renderer.
 
@@ -72,14 +72,14 @@ Defaults: 30 rows, 8,192 UTF-8 bytes, depth 3, 120,000 ms/child (2 h for `--full
 
 ## Integration and measurements
 
-[Client worker checklist](CLIENT_WORKERS.md)
+[Client worker checklist](CLIENT_WORKERS.md) · [Cost and sync rules](COST_AND_SYNC.md)
 
 Use Storybook MCP only for local UI work on port 6006. `bun run agents:sync` maintains client configs. Without discovery, read AGENTS.md and both workspace skills.
 
-`stats` refreshes .cache/agent-imports.json. Source hashes, extractor code, Bun, TypeScript, root configs and lock data invalidate syntax entries. Corrupt JSON rebuilds automatically. Each run reads sources, paths, manifests and resolution live. `inspect Name` returns the signature, references and callers.
+`stats` refreshes .cache/agent-imports.json. Source hashes, extractor code, Bun, TypeScript, root configs and lock data invalidate syntax entries. Corrupt JSON rebuilds. Each run reads sources, paths, manifests and resolution live. `inspect Name` returns the signature, references and callers.
 
 ## Optional local measurement
 
-Add `--session task-1` to each command for one task, plus `--retry` on retries. Pick a unique opaque ID. Use `bun agent metrics --session task-1` to review or append `--outcome success` or `--outcome failure` once to close it. Supply provider totals at close if available via `--input-tokens N --cached-tokens N --output-tokens N --cost-micros N` (millionths of USD). Omit unknowns. `bun agent metrics` aggregates local tasks, counting failed spend in cost per success. Ignored .cache/agent-sessions contains numeric records and outcomes only. Command duration and output bytes exclude shell overhead, uninstrumented work and raw streams. Delete local records to reset.
+Add `--session task-1` to each command for one task, plus `--retry` on retries. Pick a unique opaque ID. Use `bun agent metrics --session task-1` to review or append `--outcome success` or `--outcome failure` once to close it. Supply provider totals at close if available via `--input-tokens N --cached-tokens N --output-tokens N --cost-micros N` (millionths of USD). Omit unknowns. `bun agent metrics` aggregates local tasks, counting failed spend in cost per success. Ignored .cache/agent-sessions holds only numbers and outcomes. Command duration and output bytes exclude shell overhead, uninstrumented work and raw streams. Delete records to reset.
 
 `bench` compares Pong probes and shell commands by marker, exit, bytes and time. It excludes billing and task success.

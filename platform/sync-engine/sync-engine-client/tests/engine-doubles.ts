@@ -1,4 +1,5 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { LiveLink } from '@platform/sync-engine-client/list-checks';
 import type { MergeApplierDeps } from '@platform/sync-engine-client/merge';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 
@@ -39,6 +40,17 @@ export function mergeDepsDouble(db: SqlClient): MergeApplierDeps {
   };
 }
 
+export function openLink(overrides: Partial<LiveLink> = {}): LiveLink {
+  return {
+    state: () => 'open',
+    covers: () => true,
+    canLook: () => false,
+    look: async () => false,
+    returnWithinMs: () => 0,
+    ...overrides,
+  };
+}
+
 export function syncEngineDouble(options: {
   readonly db?: SqlClient;
   readonly disconnect?: () => Promise<void>;
@@ -64,7 +76,6 @@ export function syncEngineDouble(options: {
     blobs: { put: unexpectedCall },
     cancelUnacceptedMutation: unexpectedCall,
     wakeUploads: unexpectedCall,
-    notifyLocalMutation: unexpectedCall,
     ensurePush: unexpectedCall,
     registerMutationDrain: unexpectedCall,
   };

@@ -1,0 +1,45 @@
+import '@product/test-world-harness/preload';
+
+import { expect, test } from 'bun:test';
+import { playUntilSolved } from '@product/chess-puzzle-harness/chess-actions';
+import {
+  moveOnToNextPuzzle,
+  openPuzzleFeed,
+} from '@product/game-session-harness/puzzle-screen';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { restartApp } from '@product/test-world-harness/actions';
+import { playerIdOf } from '@product/test-world-harness/identity';
+import { aMemberArrives, openMeteredApp } from './action-meter';
+import { expectPlanned } from './held-to-model';
+import { seedAYearOfPlay } from './year-of-play';
+
+const MINUTE = 60_000;
+
+test('solving puzzles costs what the cost model plans, also after a year of them', async () => {
+  await using app = await openMeteredApp();
+  const { s, pass, take } = app;
+  await aMemberArrives(app, 'bob');
+  await s.apply(startSpace, 'bob');
+  await pass(MINUTE);
+  take();
+  await s.apply(openPuzzleFeed, 'bob', 'chess');
+  await pass(6 * MINUTE);
+  expectPlanned('puzzleFeed', take(), { onlineReports: 1 });
+
+  await s.apply(playUntilSolved, 'bob');
+  await pass(6 * MINUTE);
+
+  const player = String(await s.read(playerIdOf, 'bob'));
+  await s.read((world) => seedAYearOfPlay(world, player, 'puzzles'));
+  await s.apply(restartApp, 'bob');
+  await pass(6 * MINUTE);
+  expect(take().sentBytes).toBeGreaterThan(300_000);
+  await s.apply(moveOnToNextPuzzle, 'bob');
+  await s.apply(playUntilSolved, 'bob');
+  await pass(6 * MINUTE);
+  expectPlanned('puzzle', take(), { onlineReports: 1 });
+
+  await s.apply(restartApp, 'bob');
+  await pass(6 * MINUTE);
+  expectPlanned('openAfterPuzzles', take(), { onlineReports: 2 });
+}, 240_000);

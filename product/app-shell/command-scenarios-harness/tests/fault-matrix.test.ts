@@ -2,16 +2,10 @@ import { expect, test } from 'bun:test';
 import { exploreFaults } from '@platform/deterministic-scenario-shared/fault-exploration';
 import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
-import { createRng } from '@platform/test-runtime-shared/rng';
+import { MEMBERS } from '@product/command-contents-harness/people';
 import { COMMAND_STEPS } from '../src/actions';
-import { oneOf, recipeFor } from '../src/arguments';
-import { COMMANDS } from '../src/commands';
-import { MEMBERS } from '../src/people';
-import { hasRight, LEAVING } from '../src/rights';
 import { EVERYBODY_TARGET, RIGHTS_TARGET } from '../src/targets';
-import { ask, type Commands, openCommands, signInAll } from './command-script';
-
-const DURING_SAVE = 8;
+import { commandsMissedBy } from './struck-commands';
 
 const save = { action: 'ensureProfile', args: ['ada', {}] };
 
@@ -141,47 +135,12 @@ test('ordinary redelivery is not a retry and a background stop reaches recovery'
   expect(report).toMatchObject({ fired: 1, failures: [] });
 });
 
-const strikes: readonly [string, (script: Commands) => Promise<void>][] = [
-  ['duplicate request', (s) => s.apply(COMMAND_STEPS.nextRequestArrivesTwice)],
-  ['lost commit answer', (s) => s.apply(COMMAND_STEPS.nextAnswerIsLost)],
-  ['refused commit', (s) => s.apply(COMMAND_STEPS.nextCommitIsRefused)],
-  [
-    'deadlock',
-    (s) => s.apply(COMMAND_STEPS.nextStatementMeetsDeadlock, DURING_SAVE),
-  ],
-  [
-    'stopped worker',
-    (s) => s.apply(COMMAND_STEPS.nextWorkerStops, DURING_SAVE),
-  ],
-];
-
-test.each(strikes)('every command survives a %s', async (label, inject) => {
-  const missed: string[] = [];
-  for (const command of COMMANDS.values()) {
-    const { name } = command;
-    const rng = createRng(`fault matrix ${name} ${label}`);
-    await using script = await openCommands();
-    await signInAll(script);
-    const device = oneOf(
-      rng,
-      await script.read(({ point }) =>
-        point.devices.filter((d) => hasRight(d, name))
-      )
-    );
-    await inject(script);
-    const reaction = await ask(script, device.name, {
-      name,
-      recipe: recipeFor(command, rng),
-    });
-    const { struck, gone } = await script.read(({ moments, gone }) => ({
-      struck: moments.at(-1)?.struck,
-      gone: gone.has(device.person),
-    }));
-    const deleted = name === LEAVING && gone && reaction.answer.status === 401;
-    if (!struck || (reaction.verdicts.size === 0 && !deleted))
-      missed.push(name);
-  }
-  expect(missed).toEqual([]);
+test('every command survives a refused commit', async () => {
+  expect(
+    await commandsMissedBy('refused commit', (script) =>
+      script.apply(COMMAND_STEPS.nextCommitIsRefused)
+    )
+  ).toEqual([]);
 });
 
 test('the final SQL statement, later commits and a delayed redelivery remain reachable', async () => {

@@ -2,9 +2,13 @@ import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch
 import { requestHref } from '@platform/http-client-shared/origin-href';
 import { createLogger } from '@platform/logger-shared/logger';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+import { createServerDemand } from '@platform/sync-engine-snapshots-client/server-demand';
 import type { ClientEnv } from '@product/app-env-client/client-env';
 import type { ClientPubSubArgs } from '@product/app-env-client/create-client-pubsub';
+import type { Doorbells } from '@product/app-module-shared/doorbell';
+import type { ServerHttp } from '@product/app-module-shared/sync';
 import { withNetworkState } from '@product/app-root-shared/app-sync-lifecycle';
+import { createDoorbells } from './doorbells';
 import { createOfflineAuthClient } from './offline-auth-client';
 import { createOfflineAudioPlayback } from './offline-network-audio';
 import {
@@ -24,6 +28,12 @@ import {
   originAvailabilityFor,
   setOriginAvailability,
 } from './origin-availability-for-env';
+import {
+  createDemandedOrigin,
+  createDemandingHttp,
+  createDemandingLinks,
+  createFirstContact,
+} from './server-demand-ports';
 
 const CALLBACK_CONNECT_WAIT_MS = 15_000;
 
@@ -31,6 +41,24 @@ export type OfflineClientEnv = {
   readonly env: ClientEnv;
   readonly offline: OfflineNetworkController;
 };
+
+function serverWithinReach(
+  source: ClientEnv,
+  offline: OfflineNetworkController,
+  availability: ReturnType<typeof originAvailabilityFor>
+): ServerHttp {
+  return createOfflineHttp(
+    offline,
+    createDeadlineFetch({
+      fetch: source.server,
+      timers: source.timers,
+      onTimeout: (input) => {
+        if (availability.matchesOrigin(requestHref(input)))
+          availability.noteNetworkFailure();
+      },
+    })
+  );
+}
 
 export function createOfflineClientEnv(
   source: ClientEnv,
@@ -44,29 +72,30 @@ export function createOfflineClientEnv(
     );
   let auth: AuthClientPort | null = null;
   let events: ClientEnv['events'] | null = null;
+  const serverDemand = source.serverDemand ?? createServerDemand();
   const availability = originAvailabilityFor(source);
-  const server = createOfflineHttp(
-    offline,
-    createDeadlineFetch({
-      fetch: source.server,
-      timers: source.timers,
-      onTimeout: (input) => {
-        if (availability.matchesOrigin(requestHref(input)))
-          availability.noteNetworkFailure();
-      },
-    })
+  const server = createDemandingHttp(
+    serverDemand,
+    serverWithinReach(source, offline, availability)
   );
   const network = createOfflineNetworkState(offline, source.network);
   const lifecycle = withNetworkState(source.lifecycle, network);
   const env: ClientEnv = {
     ...source,
+    ...createDemandingLinks(serverDemand, source),
     server,
+    serverDemand,
     get events() {
       return (events ??= createOfflinePubSub(offline, () => source.events));
     },
     createPubSub: (args) => configuredOfflinePubSub(source, offline, args),
+    doorbells: doorbellsOf(source, offline, server),
     room: (args) =>
-      createOfflineRoomTransport(offline, () => source.room(args)),
+      createOfflineRoomTransport(
+        offline,
+        () => source.room(args),
+        serverDemand
+      ),
     network,
     lifecycle,
     audio: createOfflineAudioPlayback(offline, source.audio),
@@ -74,7 +103,7 @@ export function createOfflineClientEnv(
       (auth ??= createOfflineAuthClient(
         offline,
         source.createAuthClient(server),
-        () => originAvailabilityFor(source).getSnapshot().phase === 'available',
+        createFirstContact(serverDemand, availability, source),
         () => waitForServer(source)
       )),
     openExternalUrl: async (url) => {
@@ -84,9 +113,31 @@ export function createOfflineClientEnv(
   };
   setOriginAvailability(
     env,
-    createOfflineOriginAvailability(offline, originAvailabilityFor(source))
+    createOfflineOriginAvailability(
+      offline,
+      createDemandedOrigin(serverDemand, availability)
+    )
   );
   return { env, offline };
+}
+
+function doorbellsOf(
+  source: ClientEnv,
+  offline: OfflineNetworkController,
+  server: ServerHttp
+): Doorbells {
+  const logger = createLogger({ name: 'doorbell', now: source.clock.now });
+  return createDoorbells({
+    connect: (url) =>
+      configuredOfflinePubSub(source, offline, {
+        url,
+        credentials: async () => ({}),
+        timers: source.timers,
+        random: source.random,
+        logger,
+      }),
+    send: (url, init) => server(new URL(url, source.serverUrl), init),
+  });
 }
 
 function configuredOfflinePubSub(

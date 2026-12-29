@@ -71,6 +71,41 @@ const measureKeptRow: NonNullable<
   );
 };
 
+type FocusedRow = Pick<VirtualItem, 'index' | 'key'>;
+
+function focusIndex(
+  options: ListVirtualizerOptions,
+  row: FocusedRow | null,
+  previous: number | null | undefined
+): number | null {
+  if (row === null) return null;
+  const { key, index } = row;
+  const { count, getItemKey } = options;
+  if (!getItemKey) return index < count ? index : null;
+  const matches = (at: number) => at < count && getItemKey(at) === key;
+  if (matches(index)) return index;
+  if (previous != null && matches(previous)) return previous;
+  for (let i = 0; i < count; i++) {
+    if (getItemKey(i) === key) return i;
+  }
+  return null;
+}
+
+function useFocusedRow(options: Accessor<ListVirtualizerOptions>) {
+  const [row, setRow] = createSignal<FocusedRow | null>(null);
+  const focus = (index: number | null): void => {
+    setRow(
+      index === null
+        ? null
+        : { index, key: options().getItemKey?.(index) ?? index }
+    );
+  };
+  const focused = createMemo<number | null>((previous) =>
+    focusIndex(options(), row(), previous)
+  );
+  return { focused, focus };
+}
+
 function includeFocus(index: number | null) {
   return (range: Range) => {
     const visible = defaultRangeExtractor(range);
@@ -131,8 +166,8 @@ export function createListVirtualizer(
   const active = useScreenActive();
   const [reports, setReports] = createSignal(0);
   const report = () => setReports((count) => count + 1);
-  const [focused, focus] = createSignal<number | null>(null);
   const base = createMemo(options);
+  const { focused, focus } = useFocusedRow(base);
   let deriving = false;
   const resolved = createMemo<VirtualizerOptions<HTMLElement, HTMLDivElement>>(
     () => ({

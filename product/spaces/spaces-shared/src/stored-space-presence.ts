@@ -3,11 +3,10 @@ import {
   getRequestReadScope,
   type RequestReadScope,
 } from '@platform/sql-client-shared/statement-cache';
-import sql from '@platform/sql-shared/sql';
+import sql, { type Sql } from '@platform/sql-shared/sql';
 import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import type { SpacePresenceRole } from '@product/permissions-shared/permission-catalog';
 
-import { spaceUserEntityId } from './participation-ids';
 import { isSpaceHostActor } from './space-participation-policy';
 
 type SpaceHostRow = {
@@ -38,6 +37,7 @@ export type SpacePresenceRow = SpaceHostRow & {
   readonly visibility: string | null;
   readonly listed_id: string | null;
   readonly joined_id: string | null;
+  readonly departures: number | null;
 };
 
 function isSpacePresenceRow(
@@ -57,6 +57,13 @@ export const spaceMembershipReaders = new WeakMap<
   ) => Promise<SpacePresenceRow | undefined | null> | undefined
 >();
 
+export function spaceMembershipsSql(
+  memberId: string,
+  spaces: Sql<unknown>
+): Sql<SpacePresenceRow> {
+  return sql<SpacePresenceRow>`SELECT s.host_id,s.host_member_id,s.host_account_id,s.visibility,su.id AS listed_id,CASE WHEN su.joined=${true} THEN su.id END AS joined_id,su.participation_revision AS departures FROM spaces AS s LEFT JOIN spaces_users AS su ON su.space_id=s.id AND su.user_id=${memberId} AND su.deleted_at IS NULL WHERE ${spaces} AND s.deleted_at IS NULL AND s.stopped_at IS NULL AND s.ended_at IS NULL`;
+}
+
 export async function readSpaceMembership(
   db: Pick<SqlClient, 'query'>,
   spaceId: string,
@@ -73,7 +80,7 @@ export async function readSpaceMembership(
     `sm:${spaceId}:${actor.memberId}`,
     async () => {
       const rows = await db.query(
-        sql<SpacePresenceRow>`SELECT s.host_id,s.host_member_id,s.host_account_id,s.visibility,su.id AS listed_id,CASE WHEN su.joined=${true} THEN su.id END AS joined_id FROM spaces AS s LEFT JOIN spaces_users AS su ON su.id=${spaceUserEntityId(spaceId, actor.memberId)} AND su.deleted_at IS NULL WHERE s.id=${spaceId} AND s.deleted_at IS NULL AND s.stopped_at IS NULL AND s.ended_at IS NULL LIMIT 1`
+        spaceMembershipsSql(actor.memberId, sql`s.id=${spaceId}`)
       );
       return rows[0];
     },

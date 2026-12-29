@@ -7,10 +7,7 @@ import {
 } from '@platform/clock-shared/wall';
 import type { HttpClient } from '@platform/http-client-shared/types';
 import { createLogger } from '@platform/logger-shared/logger';
-import {
-  type BatchUrgency,
-  createBatchedArchiveHttp,
-} from '@platform/observability-archive-shared/batched-archive-http';
+import { createBatchedArchiveHttp } from '@platform/observability-archive-shared/batched-archive-http';
 import {
   createOtlpArchiveHttp,
   OTLP_ARCHIVE_URLS,
@@ -83,8 +80,7 @@ export type TelemetrySink = {
 export function telemetrySink(
   env: TelemetrySinkEnv & Pick<ApiWorkerEnv, 'PUBSUB_HUB'>,
   http: HttpClient,
-  createId: () => string,
-  urgency: BatchUrgency = 'spaced'
+  createId: () => string
 ): TelemetrySink | undefined {
   if (observabilityOff(env)) return undefined;
   if (!isDeployed(env)) {
@@ -109,7 +105,6 @@ export function telemetrySink(
         : createBatchedArchiveHttp({
             batcher: aggregateFetcher(aggregate),
             archive,
-            urgency,
           }),
   };
 }
@@ -251,7 +246,7 @@ export function businessEventDeliveryOptions(
   timers: Timers,
   createId: () => string
 ) {
-  const sink = telemetrySink(env, http, createId, 'prompt');
+  const sink = telemetrySink(env, http, createId);
   if (sink === undefined) return {};
   const deliverBusinessEvent = createBusinessEventDelivery(
     {

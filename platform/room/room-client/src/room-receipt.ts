@@ -50,7 +50,7 @@ function observeResult(observers: Set<Observer>, listener: Observer) {
   return () => observers.delete(listener);
 }
 
-function pendingReceipt(id: string, timers: Timers) {
+function pendingReceipt(id: string, timers: Timers, awaited: () => void) {
   let outcome: CommandResult | undefined;
   const observers = new Set<Observer>();
   const receipt: CommandReceipt = {
@@ -58,6 +58,7 @@ function pendingReceipt(id: string, timers: Timers) {
     error: null,
     wait({ signal, timeoutMs } = {}) {
       if (outcome !== undefined) return Promise.resolve(outcome);
+      awaited();
       return new Promise<CommandResult>((resolve) => {
         let timer: unknown;
         const abort = () => finish({ kind: 'unknown', reason: 'aborted' });
@@ -80,6 +81,7 @@ function pendingReceipt(id: string, timers: Timers) {
   };
   return {
     receipt,
+    isAwaited: () => observers.size > 0,
     settle(result: CommandResult) {
       if (outcome !== undefined) return;
       outcome = result;
@@ -94,10 +96,18 @@ export class Receipts {
     ReturnType<typeof pendingReceipt>
   >();
 
+  constructor(private readonly awaited: () => void) {}
+
   begin(id: string, timers: Timers): CommandReceipt {
-    const entry = pendingReceipt(id, timers);
+    const entry = pendingReceipt(id, timers, this.awaited);
     this.pending.set(id, entry);
     return entry.receipt;
+  }
+
+  areAwaited(): boolean {
+    for (const entry of this.pending.values())
+      if (entry.isAwaited()) return true;
+    return false;
   }
 
   commit(

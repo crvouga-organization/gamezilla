@@ -4,6 +4,8 @@ import { readOwnAccountDeviceRows } from './own-auth-batch-read';
 
 export const ownAccountDevices = defineQuery({
   name: 'ownAccountDevices',
+  changesWith: 'owner',
+  heldByNewOwner: true,
   limit: 500,
   async run(ctx) {
     const rows = await readOwnAccountDeviceRows(ctx, () =>

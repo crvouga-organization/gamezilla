@@ -1,8 +1,18 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
-import type { Contents, Database, Image, Probe, Trouble } from './database';
-import { connectionTo, copyOf, rowsOf } from './database';
+import type {
+  Probe,
+  Trouble,
+} from '@product/command-contents-harness/connection';
+import { connectionTo } from '@product/command-contents-harness/connection';
+import type {
+  Contents,
+  Database,
+  Image,
+} from '@product/command-contents-harness/database';
+import { copyOf, rowsOf } from '@product/command-contents-harness/database';
+import { recordWrites } from '@product/command-contents-harness/written-tables';
 import type { Service } from './product-server';
 import { inVirtualTime, openService } from './product-server';
 import type { StartingPoint } from './starting-point';
@@ -50,8 +60,6 @@ export type Stage = {
   readonly server: { service: Service };
 };
 
-const WRITES =
-  /(?:INSERT INTO|UPDATE|DELETE FROM|TRUNCATE(?: TABLE)?)\s+"?([a-z_]+)"?/gi;
 const READ_OR_CONTROL: ReadonlySet<string> = new Set([
   'BEGIN',
   'COMMIT',
@@ -61,11 +69,6 @@ const READ_OR_CONTROL: ReadonlySet<string> = new Set([
 ]);
 const ROW_WRITES: ReadonlySet<string> = new Set(['INSERT', 'UPDATE', 'DELETE']);
 const HAS_CTE = /^\s*WITH\b/i;
-
-export function recordWrites(sql: string, written: Set<string>): void {
-  for (const [, table = ''] of sql.matchAll(WRITES))
-    written.add(table.toLowerCase());
-}
 
 export function openPlace(
   session: Session,

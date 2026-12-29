@@ -3,7 +3,7 @@ import { SecureStorageStoreProvider } from '@platform/secure-storage-client/soli
 import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import type { Sql } from '@platform/sql-shared/sql';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
 import { useFriendshipRelation } from '@product/friends-client/use-friendship-status';

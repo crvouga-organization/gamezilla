@@ -39,6 +39,7 @@
     "@platform/ui-testing-shared": "workspace:*",
     "@platform/uuid-shared": "workspace:*",
     "@product/account-privacy-harness": "workspace:*",
+    "@product/app-config-shared": "workspace:*",
     "@product/app-root-server": "workspace:*",
     "@product/auth-shared": "workspace:*",
     "@product/billing-harness": "workspace:*",

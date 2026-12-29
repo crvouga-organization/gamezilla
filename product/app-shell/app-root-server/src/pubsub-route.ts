@@ -1,13 +1,11 @@
 import type { PubSub } from '@platform/pubsub-shared/interface';
-import {
-  encodeHubGrants,
-  HUB_GRANTS_HEADER,
-  PUBSUB_HUB_NAME,
-} from '@platform/pubsub-websocket-server/hub-http';
+import { connectAtHome } from '@platform/pubsub-websocket-server/hub-ring';
 import { withPostgresReadBatching } from '@platform/sql-client-postgres-server/coalesce-postgres-reads';
 import { isAuthErrorBody } from '@platform/sync-engine-server/auth-error';
+import { isOutdatedLink } from '@platform/sync-engine-server/sync-protocol-gate';
 import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
 import { pubsubTopicsForActor } from '@product/app-pubsub-server/actor-topics';
+import { liveHubs } from '@product/app-pubsub-server/hub-routes';
 import { serverPubSub } from '@product/app-pubsub-server/server-pubsub';
 import { resolveSessionReplayAuth } from '@product/app-root-shared/query-auth';
 import {
@@ -39,6 +37,8 @@ async function handlePubSubUpgrade(
   c: Context<ApiHonoEnv>,
   servers: ComposedSubServers
 ): Promise<Response> {
+  if (isOutdatedLink(c.req.url))
+    return c.json({ error: 'upgrade_required' }, 403);
   const store = requireRequestStore();
   const db = withPostgresReadBatching(store.sqlClient, { lanes: 1 });
   const hub = c.env?.PUBSUB_HUB;
@@ -72,14 +72,11 @@ async function handlePubSubUpgrade(
     db,
     nowMs: store.clock.now(),
   });
-  const headers = new Headers(c.req.raw.headers);
-  headers.set(
-    HUB_GRANTS_HEADER,
-    encodeHubGrants(pubsubTopicsForActor(auth.actorId, featureTopics))
+  return connectAtHome(
+    { hubs: hub, ring: liveHubs },
+    c.req.raw,
+    pubsubTopicsForActor(auth.actorId, featureTopics)
   );
-  return hub
-    .get(hub.idFromName(PUBSUB_HUB_NAME))
-    .fetch(new Request(c.req.raw, { headers }));
 }
 
 export function createPubSubApp(

@@ -24,6 +24,9 @@ function createQueryNetworkRetry(timers: Timers, wake: () => void) {
   };
   return {
     reset,
+    succeeded: (withEverything: boolean): void => {
+      if (withEverything || timer === null) reset();
+    },
     failed: (error: unknown): number | null => {
       if (!transient(error)) return null;
       if (timer !== null) return delay;
@@ -47,27 +50,28 @@ type Scopes = 'all' | readonly string[];
 type Reader = {
   readonly signal: () => AbortSignal;
   readonly ask: (scopes: Scopes) => void;
+  readonly check: () => void;
 };
 
-function createAskOnceReachable(
+function createOnceReachable(
   untilReachable: UntilReachable | undefined,
   reader: Reader
-): (scopes: Scopes) => void {
+): (read: () => void) => void {
   let holding = false;
   const release = (): void => {
     holding = false;
   };
-  return (scopes) => {
+  return (read) => {
     if (holding) return;
     const reached = untilReachable?.(reader.signal());
     if (reached === undefined) {
-      reader.ask(scopes);
+      read();
       return;
     }
     holding = true;
     void reached.then(() => {
       release();
-      reader.ask('all');
+      reader.check();
     }, release);
   };
 }
@@ -79,10 +83,12 @@ export function createUnpromptedReads(
   },
   reader: Reader
 ) {
-  const ask = createAskOnceReachable(options.untilReachable, reader);
+  const onceReachable = createOnceReachable(options.untilReachable, reader);
   return {
-    retry: createQueryNetworkRetry(options.timers, () => ask('all')),
-    reconcile: ask,
+    retry: createQueryNetworkRetry(options.timers, () =>
+      onceReachable(reader.check)
+    ),
+    reconcile: (scopes: Scopes) => onceReachable(() => reader.ask(scopes)),
   };
 }
 

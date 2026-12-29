@@ -5,6 +5,7 @@ import sql from '@platform/sql-shared/sql';
 import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
 import { runQuery } from '@platform/sync-engine-server/run-query';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
+import { syncEngineTopicSeq } from '@platform/sync-engine-shared/tables';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
@@ -36,6 +37,7 @@ async function openPlayedGames() {
     ...MULTIPLAYER_TABLES,
     ...PROFILE_TABLES,
     ...BILLING_TABLES,
+    syncEngineTopicSeq,
     finishedSessions,
   ]);
   await db.run(sql`INSERT INTO chess_multiplayer_games

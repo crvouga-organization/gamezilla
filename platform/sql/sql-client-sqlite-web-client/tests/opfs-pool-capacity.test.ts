@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { OpfsSahPoolBackend } from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 
@@ -38,10 +39,10 @@ test('a pool that an interrupted start left without files is filled before the d
       vfsName: 'sahpool-app',
       wipeFiles: unused,
     });
-  const backend = new OpfsSahPoolBackend({
-    ...sqlite,
-    installOpfsSAHPoolVfs: install,
-  });
+  const backend = new OpfsSahPoolBackend(
+    { ...sqlite, installOpfsSAHPoolVfs: install },
+    createHarnessClock().timers
+  );
   const { persistent } = await backend.open('app');
   expect(persistent).toBe(true);
   expect(pool.capacity).toBe(6);

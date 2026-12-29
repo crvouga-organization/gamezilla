@@ -43,23 +43,43 @@ export async function areSpaceFriends(
   return rows.length > 0;
 }
 
+async function isFriendOfHost(
+  db: Pick<SqlClient, 'query'>,
+  spaceId: string,
+  memberId: string
+): Promise<boolean> {
+  if (memberId.length === 0) return false;
+  const rows = await db.query(sql<{ readonly id: string }>`
+    SELECT f.id
+    FROM friends_friendships AS f
+    INNER JOIN spaces AS s ON s.id = ${spaceId}
+    WHERE f.deleted_at IS NULL
+      AND (
+        (f.user_low = ${memberId} AND f.user_high IN (s.host_account_id, s.host_member_id))
+        OR (f.user_high = ${memberId} AND f.user_low IN (s.host_account_id, s.host_member_id))
+      )
+    ORDER BY f.id ASC
+    LIMIT 1
+  `);
+  return rows.length > 0;
+}
+
 export async function storedSpaceJoinScope(
   db: Pick<SqlClient, 'query'>,
   spaceId: string,
   actor: SpaceActor
 ): Promise<AccessScope | null> {
-  const row = await readSpaceMembership(db, spaceId, actor);
+  const [row, friendOfHost] = await Promise.all([
+    readSpaceMembership(db, spaceId, actor),
+    isFriendOfHost(db, spaceId, actor.memberId),
+  ]);
   if (row === undefined) return null;
   return {
     spacePresence: membershipRole(row, actor),
     spaceAdmission: {
       visibility: row.visibility ?? 'private',
       listed: row.listed_id != null,
-      friendOfHost: await areSpaceFriends(db, {
-        viewerMemberId: actor.memberId,
-        hostAccountId: row.host_account_id,
-        hostMemberId: row.host_member_id,
-      }),
+      friendOfHost,
     },
   };
 }

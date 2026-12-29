@@ -21,12 +21,35 @@ const desired: DesiredClientConfig = {
   billingGracePeriodMs: 0,
 };
 
+function isRowOf<T extends Record<string, unknown>>(
+  value: unknown
+): value is T {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+const RAISED: readonly unknown[] = [{ topic: 'system:client_config', n: 4 }];
+const NUMBERS = new Map([['system:client_config', '4']]);
+
+function answering(
+  rows: readonly unknown[],
+  onRead: () => void = () => undefined
+): SqlClient['query'] {
+  return async <T extends Record<string, unknown>>(query: {
+    readonly sql: string;
+  }) => {
+    if (query.sql.includes('INSERT INTO sync_engine_topic_seq'))
+      return RAISED.filter(isRowOf<T>);
+    onRead();
+    return rows.filter(isRowOf<T>);
+  };
+}
+
 function database(failure: object) {
   let attempts = 0;
   const db: SqlClient = {
     connect: async () => undefined,
     disconnect: async () => undefined,
-    query: async () => [],
+    query: answering([]),
     run: async () => ({ changes: 1, lastInsertRowid: 0 }),
     prepare: () => {
       throw new Error('unused');
@@ -49,7 +72,10 @@ test('materialization recovers a PostgreSQL-confirmed serialization abort', asyn
     fixture.db,
     createHarnessClock().clock
   );
-  expect(await service.execute(desired)).toEqual({ updated: true });
+  expect(await service.execute(desired)).toEqual({
+    updated: true,
+    numbers: NUMBERS,
+  });
   expect(fixture.attempts()).toBe(2);
 });
 
@@ -64,21 +90,14 @@ test('materialization propagates permanent failures without repeating writes', a
   expect(fixture.attempts()).toBe(1);
 });
 
-function isRowOf<T extends Record<string, unknown>>(
-  value: unknown
-): value is T {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
 function mockConfigDb(rows: readonly Record<string, unknown>[]) {
   let reads = 0;
   const db: SqlClient = attachRequestReadScope<SqlClient>({
     connect: async () => undefined,
     disconnect: async () => undefined,
-    query: async <T extends Record<string, unknown>>() => {
+    query: answering(rows, () => {
       reads += 1;
-      return rows.filter(isRowOf<T>);
-    },
+    }),
     run: async () => ({ changes: 1, lastInsertRowid: 0 }),
     prepare: () => {
       throw new Error('unused');
@@ -119,7 +138,7 @@ test('materialization shares matching client_config rows in RequestReadScope and
   const stale = mockConfigDb([]);
   expect(
     await new EnsureClientConfigMaterialized(stale.db, clock).execute(desired)
-  ).toEqual({ updated: true });
+  ).toEqual({ updated: true, numbers: NUMBERS });
   expect(
     requestReadSharing.getRows(stale.db, 'access', 'client_config:all')
   ).toBeUndefined();

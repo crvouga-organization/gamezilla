@@ -36,6 +36,18 @@ test('the shared definition supplies canonical hashing and needs no runtime for 
   }
 });
 
+test('a room that turns outdated apps away may save entries in groups', () => {
+  const groupedSaves = {
+    mayWait: () => true,
+    keepers: () => ['alice', 'bob'],
+  };
+  const connections = { schemaVersion: '3' };
+  const module = defineRoom({ ...tally, groupedSaves, connections });
+  expect(module.groupedSaves).toBe(groupedSaves);
+  expect(module.connections).toBe(connections);
+  expect(defineRoom({ ...tally, connections }).groupedSaves).toBeUndefined();
+});
+
 test('runtime inputs commit through the same rules and preserve custom recovery and hashing', async () => {
   const updates: number[] = [];
   const errors: unknown[] = [];

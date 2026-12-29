@@ -245,7 +245,9 @@ export const NIGHTLY_LIMITS: TlcLimits = {
   timeoutMs: 25 * 60_000,
 };
 
-const TLA_ROOT_MODULE = 'room.tla';
+function rootModule(config: string): string {
+  return config.startsWith('unsaved-') ? 'unsaved.tla' : 'room.tla';
+}
 
 async function runTlc(
   config: string,
@@ -276,7 +278,7 @@ async function runTlc(
       config,
       '-metadir',
       metadir,
-      TLA_ROOT_MODULE,
+      rootModule(config),
     ],
     { cwd: TLA_DIR, timeoutMs: limits.timeoutMs }
   );

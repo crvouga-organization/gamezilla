@@ -206,7 +206,7 @@ export async function confirmSnapshots(
   });
 }
 
-export async function presentEntitySnapshotScopes(
+export async function presentSnapshotScopes(
   db: SqlTx,
   scopes: readonly string[]
 ): Promise<Set<string>> {

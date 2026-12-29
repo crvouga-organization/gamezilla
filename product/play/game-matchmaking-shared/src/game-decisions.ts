@@ -7,14 +7,18 @@ import {
   otherPerson,
   requireUnfinished,
 } from './game-state';
+import { STAYED_AWAY } from './match-presence';
 import { stayedPeople } from './match-turn-limit';
 import {
   multiplayerPeople,
+  multiplayerSideOf,
   multiplayerSides,
   multiplayerVotes,
 } from './multiplayer-roster';
 
 const RESIGNATION = 'resignation';
+const ABORT = 'abort';
+const AGREEMENT = 'agreement';
 
 function wonWithout(game: MultiplayerGame, actorId: string): 'white' | 'black' {
   return game.white_id === actorId ? 'black' : 'white';
@@ -64,11 +68,44 @@ export function abortGame(
       'CHESS_ABORT_TOO_LATE',
       'The multiplayer game can no longer be aborted.'
     );
-  return endMultiplayerGame(game, 'aborted', 'abort');
+  return endMultiplayerGame(game, 'aborted', ABORT);
 }
 
 function drawByAgreement(game: MultiplayerGame): MultiplayerGame {
-  return endMultiplayerGame(game, 'draw', 'agreement');
+  return endMultiplayerGame(game, 'draw', AGREEMENT);
+}
+
+function askedFor(
+  kind: string,
+  game: MultiplayerGame,
+  actorId: string
+): Pick<MultiplayerGame, 'outcome' | 'reason'> | null {
+  switch (kind) {
+    case 'abort':
+      return { outcome: 'aborted', reason: ABORT };
+    case 'offer-draw':
+    case 'accept-draw':
+      return { outcome: 'draw', reason: AGREEMENT };
+    case 'claim-win': {
+      const side = multiplayerSideOf(game, actorId);
+      return side === null ? null : { outcome: side, reason: STAYED_AWAY };
+    }
+    default:
+      return null;
+  }
+}
+
+export function hasComeTrue(
+  kind: string,
+  game: MultiplayerGame,
+  actorId: string
+): boolean {
+  const asked = askedFor(kind, game, actorId);
+  return (
+    asked !== null &&
+    game.outcome === asked.outcome &&
+    game.reason === asked.reason
+  );
 }
 
 export function offerDraw(
