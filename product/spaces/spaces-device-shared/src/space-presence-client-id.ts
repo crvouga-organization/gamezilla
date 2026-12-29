@@ -1,5 +1,10 @@
-const AWAY_PREFIX = 'away:';
-const LOBBY_PREFIX = 'lobby:';
+import {
+  SPACE_CLIENT_DEVICE_CODES,
+  SPACE_CLIENT_PLACE_PREFIX,
+} from '@product/app-module-shared/space-client-id';
+
+const AWAY_PREFIX = SPACE_CLIENT_PLACE_PREFIX['hosting-from-lobby'];
+const LOBBY_PREFIX = SPACE_CLIENT_PLACE_PREFIX.lobby;
 
 export type SpaceClientPlace = 'viewing' | 'hosting-from-lobby' | 'lobby';
 
@@ -34,16 +39,7 @@ export function isPresentSpaceClient(clientId: string): boolean {
   return !clientId.startsWith(LOBBY_PREFIX);
 }
 
-const deviceCodes = [
-  ['iphone', 'i'],
-  ['ipad', 'p'],
-  ['android', 'a'],
-  ['edge', 'e'],
-  ['firefox', 'f'],
-  ['chrome', 'c'],
-  ['safari', 's'],
-] as const;
-export type SpaceDeviceKind = (typeof deviceCodes)[number][0];
+export type SpaceDeviceKind = (typeof SPACE_CLIENT_DEVICE_CODES)[number][0];
 
 function deviceKind(agent: string): SpaceDeviceKind | undefined {
   if (/iPhone/i.test(agent)) return 'iphone';
@@ -59,10 +55,12 @@ function deviceKind(agent: string): SpaceDeviceKind | undefined {
 
 export function spaceSessionId(id: string, agent: string | null): string {
   const kind = deviceKind(agent ?? '');
-  const code = deviceCodes.find(([name]) => name === kind)?.[1];
+  const code = SPACE_CLIENT_DEVICE_CODES.find(([name]) => name === kind)?.[1];
   return code ? `${id}.${code}` : id;
 }
 
 export function sessionDeviceKind(id: string): SpaceDeviceKind | undefined {
-  return deviceCodes.find(([, code]) => id.endsWith(`.${code}`))?.[0];
+  return SPACE_CLIENT_DEVICE_CODES.find(([, code]) =>
+    id.endsWith(`.${code}`)
+  )?.[0];
 }

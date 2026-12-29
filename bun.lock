@@ -10284,6 +10284,7 @@
         "@platform/attribute-shared": "workspace:*",
         "@platform/message-shared": "workspace:*",
         "@platform/room-shared": "workspace:*",
+        "@product/app-module-shared": "workspace:*",
       },
       "devDependencies": {
         "@typescript/native": "catalog:",

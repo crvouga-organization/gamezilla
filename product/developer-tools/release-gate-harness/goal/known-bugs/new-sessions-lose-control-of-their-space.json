@@ -1,0 +1,4 @@
+{
+  "summary": "A person who opened a space in a new browser session was told that another device is in control and could not start a game. The browser had begun to add a letter for its kind to its own id, the server accepted only plain UUIDs and gave the session a random id instead, so the page never recognised itself as the device in control.",
+  "regressionTest": "product/app-shell/app-root-server/tests/room-gateway-client-id.test.ts"
+}
