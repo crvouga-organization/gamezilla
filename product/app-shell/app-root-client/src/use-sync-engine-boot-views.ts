@@ -26,6 +26,7 @@ import { createSyncEngineBootState } from './create-sync-engine-boot-state';
 import { useAppHost } from './embedded-app-context';
 import { useLocalIdentity } from './identity-context';
 import { originAvailabilityFor } from './origin-availability-for-env';
+import { useStartOverAfterSleep } from './start-over-after-sleep';
 
 const BOOT_STUCK_MS = 30_000;
 
@@ -134,9 +135,13 @@ export function useSyncEngineBootViews(args: {
   const enabled = args.enabled ?? (() => true);
   const attempt = useSyncBootAttempt({ userId: args.userId, enabled });
 
+  const { wasPutToSleep } = useStartOverAfterSleep(
+    () => untrack(boot).phase === 'loading'
+  );
   const boot = createSyncEngineBootState({
     boot: attempt,
     warm: () => null,
+    wasPutToSleep,
     onError: (error) =>
       log.error('local database boot failed', { error: error.message }),
   });
@@ -159,7 +164,10 @@ export function useSyncEngineBootViews(args: {
     ({ active, phase }) => {
       setStuck(false);
       if (!active || phase !== 'loading') return;
-      const id = timers.setTimeout(() => setStuck(true), BOOT_STUCK_MS);
+      const id = timers.setTimeout(
+        () => setStuck(!wasPutToSleep()),
+        BOOT_STUCK_MS
+      );
       return () => timers.clearTimeout(id);
     }
   );

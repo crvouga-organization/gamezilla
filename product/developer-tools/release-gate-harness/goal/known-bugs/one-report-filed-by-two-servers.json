@@ -1,0 +1,4 @@
+{
+  "summary": "A bug report that was sent twice within two seconds, for example because the page reloaded while it was sending, became two GitHub issues. Each server only knew the reports it was handling itself, so two servers filed the same one.",
+  "regressionTest": "product/feedback/feedback-server/tests/indexed-bug-report-records.test.ts"
+}
