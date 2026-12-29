@@ -53,6 +53,50 @@ test('host option encodings compose and survive restart', () => {
   expect(pongStatus(state, undefined)).toContain('4 returns');
 });
 
+function courtAt(position: string) {
+  return renderOnDevice(() => (
+    <TaskContext scope="content" viewport={{ width: 960, height: 700 }}>
+      <PongBoard
+        position={position}
+        orientation="white"
+        interactive={true}
+        sound={false}
+        syncKey={0}
+        testId="pong"
+        setup={null}
+        hand={null}
+        committed={[]}
+        commitment={null}
+        onAction={() => undefined}
+        simulation={{
+          paused: false,
+          stale: false,
+          sides: ['white'],
+          onInput: () => undefined,
+          onRelease: () => undefined,
+        }}
+      />
+    </TaskContext>
+  ));
+}
+
+test('obstacles that let the ball through are drawn faintly', () => {
+  const rules = pongGameShared.registration.rules;
+  const chosen = rules.configuration?.apply(rules.initial(), 'arena=portals');
+  const state = chosen ? pongPositionCodec.decode(chosen) : null;
+  if (!state?.variant) throw new Error('Missing portals');
+  const { variant } = state;
+  const restingAfter = (obstacles: number) => {
+    const position = { ...state, variant: { ...variant, obstacles } };
+    const view = courtAt(pongPositionCodec.encode(position));
+    const portal = view.getByTestId('pong-portal-0');
+    const resting = portal.closest('[data-resting]') !== null;
+    cleanup();
+    return resting;
+  };
+  expect([restingAfter(4), restingAfter(5)]).toEqual([false, true]);
+});
+
 test('arena variants render bumpers, portals, barriers, and vortex on the court', () => {
   const rules = pongGameShared.registration.rules;
   const setup = rules.configuration;
@@ -66,30 +110,7 @@ test('arena variants render bumpers, portals, barriers, and vortex on the court'
   for (const [choice, testId] of cases) {
     const position = setup.apply(rules.initial(), choice);
     if (!position) throw new Error(choice);
-    const view = renderOnDevice(() => (
-      <TaskContext scope="content" viewport={{ width: 960, height: 700 }}>
-        <PongBoard
-          position={position}
-          orientation="white"
-          interactive={true}
-          sound={false}
-          syncKey={0}
-          testId="pong"
-          setup={null}
-          hand={null}
-          committed={[]}
-          commitment={null}
-          onAction={() => undefined}
-          simulation={{
-            paused: false,
-            stale: false,
-            sides: ['white'],
-            onInput: () => undefined,
-            onRelease: () => undefined,
-          }}
-        />
-      </TaskContext>
-    ));
+    const view = courtAt(position);
     expect(view.getByTestId(testId)).toBeDefined();
     cleanup();
   }
