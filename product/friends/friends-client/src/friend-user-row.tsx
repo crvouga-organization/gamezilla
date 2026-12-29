@@ -2,16 +2,13 @@ import { Entry } from '@platform/ui-semantic-client/semantic-collection';
 import { MatchedParticipant } from '@platform/ui-semantic-client/semantic-profile';
 import type { FriendProfile } from '@product/friends-shared/friends-types';
 import { useModeration } from '@product/moderation-client/moderation-context';
-import {
-  usernameLabel,
-  usernameText,
-} from '@product/moderation-shared/display';
-import type { AppModeration } from '@product/moderation-shared/policy';
+import { usernameText } from '@product/moderation-shared/display';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
+import { usePersonLabel } from './use-person-label';
 
 export type FriendUserRowProps = {
   readonly profile: FriendProfile;
@@ -36,14 +33,6 @@ export type FriendUserRowProps = {
   readonly pressTestID?: string | undefined;
 };
 
-function profileLabel(
-  moderation: AppModeration,
-  profile: FriendProfile
-): string {
-  const label = usernameLabel(moderation, profile.username, profile.userId);
-  return label.length > 0 ? label : profile.userId.slice(0, 8);
-}
-
 /**
  * A person in a list: the one settings-row recipe every list row uses, with
  * the 40px directory avatar, the name as the row title (the typed part
@@ -52,7 +41,8 @@ function profileLabel(
  */
 export function FriendUserRow(props: FriendUserRowProps): JSX.Element {
   const moderation = useModeration();
-  const label = createMemo(() => profileLabel(moderation(), props.profile));
+  const personLabel = usePersonLabel();
+  const label = createMemo(() => personLabel(props.profile));
   const shownName = createMemo(() =>
     usernameText(moderation(), props.profile.username, props.profile.userId)
   );

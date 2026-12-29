@@ -9,6 +9,7 @@ import { DeferredFriendRequests } from '@product/friends-client/deferred-friend-
 import { FriendRequestsEntry } from '@product/friends-client/friend-requests-entry';
 
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
 import { flush } from 'solid-js';
 import { lateRowEngine, type Row } from './fake-sync-engine';
 
@@ -26,7 +27,7 @@ const REQUEST = {
   responded_at: null,
 };
 
-async function openRequests(rows: readonly Row[]) {
+function mountRequests(rows: readonly Row[], requests: () => JSX.Element) {
   const device = lateRowEngine(rows);
   const storage = new SecureStorageStore({
     getItem: async (key: string) =>
@@ -47,13 +48,16 @@ async function openRequests(rows: readonly Row[]) {
             canGoBack: () => false,
           }}
         >
-          <TaskSession collection={PHONE}>
-            <FriendRequestsEntry />
-          </TaskSession>
+          <TaskSession collection={PHONE}>{requests()}</TaskSession>
         </TaskContext>
       </SyncEngineProvider>
     </SecureStorageStoreProvider>
   ));
+  return device;
+}
+
+async function openRequests(rows: readonly Row[]) {
+  const device = mountRequests(rows, () => <FriendRequestsEntry />);
   await waitFor(() => expect(device.asked()).toBe(true));
   return () => {
     device.answer();
@@ -79,8 +83,10 @@ test('the row says None once the requests are read and nobody asked', async () =
   expect(await screen.findByText('None')).toBeVisible();
 });
 
-test('the row does not say that nobody asked while its code is on the way', () => {
-  renderWithI18n(() => <DeferredFriendRequests />);
+test('the row does not say that nobody asked while its code is on the way', async () => {
+  const device = mountRequests([REQUEST], () => <DeferredFriendRequests />);
   expect(screen.getByText('Friend requests')).toBeVisible();
+  expect(screen.queryByText('None')).toBeNull();
+  await waitFor(() => expect(device.asked()).toBe(true));
   expect(screen.queryByText('None')).toBeNull();
 });
