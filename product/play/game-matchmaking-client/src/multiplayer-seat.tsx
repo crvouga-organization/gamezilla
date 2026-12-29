@@ -56,19 +56,59 @@ function SeatRatingDiff(props: {
   );
 }
 
-function SeatName(props: {
+function SeatRating(props: {
+  readonly rating: string;
+  readonly side: MultiplayerSide;
+}): JSX.Element {
+  return (
+    <Show when={props.rating}>
+      {(value) => (
+        <>
+          {' '}
+          <Phrase
+            purpose="reference"
+            meaning="inactive"
+            testId={`multiplayer-seat-${props.side}-rating`}
+          >
+            ({value()})
+          </Phrase>
+        </>
+      )}
+    </Show>
+  );
+}
+
+type SeatNameProps = {
   readonly game: MultiplayerGame;
   readonly side: MultiplayerSide;
   readonly profileId: string;
   readonly own: boolean;
   readonly viewer: MultiplayerViewer;
   readonly multiple?: boolean;
-}): JSX.Element {
-  const rating = () => props.game[`${props.side}_rating`] ?? '';
-  const diff = () =>
-    props.game.outcome === 'ongoing'
-      ? null
-      : props.game[`${props.side}_rating_diff`];
+};
+
+const ratingOf = (props: SeatNameProps): string =>
+  props.game[`${props.side}_rating`] ?? '';
+
+const diffOf = (props: SeatNameProps): number | null =>
+  props.game.outcome === 'ongoing'
+    ? null
+    : (props.game[`${props.side}_rating_diff`] ?? null);
+
+function OwnFigures(props: { readonly seat: SeatNameProps }): JSX.Element {
+  return (
+    <Show when={`${ratingOf(props.seat)}/${String(diffOf(props.seat))}`} keyed>
+      {(_figures) => (
+        <>
+          <SeatRating rating={ratingOf(props.seat)} side={props.seat.side} />
+          <SeatRatingDiff diff={diffOf(props.seat)} side={props.seat.side} />
+        </>
+      )}
+    </Show>
+  );
+}
+
+function SeatName(props: SeatNameProps): JSX.Element {
   return (
     <Phrase purpose="citation">
       <Show
@@ -76,22 +116,9 @@ function SeatName(props: {
         fallback={
           <>
             <UserUsername profileId={props.profileId} withAt={false} />
-            <Show when={props.multiple}>
-              <SeatRatingDiff diff={diff()} side={props.side} />
-            </Show>
-            <Show when={rating()}>
-              {(value) => (
-                <>
-                  {' '}
-                  <Phrase
-                    purpose="reference"
-                    meaning="inactive"
-                    testId={`multiplayer-seat-${props.side}-rating`}
-                  >
-                    ({value()})
-                  </Phrase>
-                </>
-              )}
+            <Show when={props.multiple} fallback={<OwnFigures seat={props} />}>
+              <SeatRatingDiff diff={diffOf(props)} side={props.side} />
+              <SeatRating rating={ratingOf(props)} side={props.side} />
             </Show>
           </>
         }
@@ -99,9 +126,7 @@ function SeatName(props: {
         <Phrase purpose="citation" testId="multiplayer-opponent" liveValue>
           {`${props.viewer.opponentName} (${props.viewer.opponentRating})`}
         </Phrase>
-      </Show>
-      <Show when={!props.multiple}>
-        <SeatRatingDiff diff={diff()} side={props.side} />
+        <SeatRatingDiff diff={diffOf(props)} side={props.side} />
       </Show>
     </Phrase>
   );

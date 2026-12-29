@@ -78,6 +78,16 @@ export function MultiplayerCommandsControl(props: {
   );
 }
 
+const winClaimable = (game: MultiplayerGameView): boolean =>
+  game.opponent === 'claimable' && game.draw !== 'answer';
+
+const drawRoom = (game: MultiplayerGameView): 'both-answers' | 'one' =>
+  (game.draw === 'offer' || game.draw === 'offered') &&
+  game.seat !== 'left' &&
+  !winClaimable(game)
+    ? 'both-answers'
+    : 'one';
+
 function DrawAcceptAction(props: {
   readonly match: Pick<PlayProps, 'game' | 'commands' | 'canCommand'>;
 }): JSX.Element {
@@ -124,25 +134,30 @@ function DrawOfferedAction(props: {
   readonly match: Pick<PlayProps, 'game'>;
 }): JSX.Element {
   return (
-    <Show when={props.match.game.draw === 'offered'}>
-      <Action
-        purpose="alternative"
-        task="accept"
-        disabled
-        label={
-          <Show
-            when={props.match.game.drawVotes}
-            fallback={<Trans>Draw offered</Trans>}
-          >
-            {(votes) => (
-              <Trans>
-                Draw offered ({votes().agreed}/{votes().total})
-              </Trans>
-            )}
-          </Show>
-        }
-        dataSet={{ testid: 'multiplayer-draw-offered' }}
-      />
+    <Show
+      when={props.match.game.draw === 'offered' && drawRoom(props.match.game)}
+      keyed
+    >
+      {(_room) => (
+        <Action
+          purpose="alternative"
+          task="accept"
+          disabled
+          label={
+            <Show
+              when={props.match.game.drawVotes}
+              fallback={<Trans>Draw offered</Trans>}
+            >
+              {(votes) => (
+                <Trans>
+                  Draw offered ({votes().agreed}/{votes().total})
+                </Trans>
+              )}
+            </Show>
+          }
+          dataSet={{ testid: 'multiplayer-draw-offered' }}
+        />
+      )}
     </Show>
   );
 }
@@ -179,12 +194,7 @@ function ClaimWinAction(props: {
   readonly match: Pick<PlayProps, 'game' | 'commands' | 'canCommand'>;
 }): JSX.Element {
   return (
-    <Show
-      when={
-        props.match.game.opponent === 'claimable' &&
-        props.match.game.draw !== 'answer'
-      }
-    >
+    <Show when={winClaimable(props.match.game)}>
       <GameCommand
         intent="claim-win"
         run={props.match.commands.claimWin}
@@ -223,17 +233,22 @@ function OfferDrawAction(props: {
     },
   });
   return (
-    <Show when={props.match.game.draw === 'offer'}>
-      <Action
-        purpose="alternative"
-        task="draw"
-        operation={offer}
-        dataSet={{
-          testid: props.more
-            ? 'multiplayer-offer-draw-now'
-            : 'multiplayer-offer-draw',
-        }}
-      />
+    <Show
+      when={props.match.game.draw === 'offer' && drawRoom(props.match.game)}
+      keyed
+    >
+      {(_room) => (
+        <Action
+          purpose="alternative"
+          task="draw"
+          operation={offer}
+          dataSet={{
+            testid: props.more
+              ? 'multiplayer-offer-draw-now'
+              : 'multiplayer-offer-draw',
+          }}
+        />
+      )}
     </Show>
   );
 }
@@ -290,7 +305,10 @@ function MatchCommandBar(props: { readonly match: PlayProps }): JSX.Element {
     <TurnActions
       scope="session"
       name={t`Game actions`}
-      dataSet={{ answering: String(props.match.game.draw === 'answer') }}
+      dataSet={{
+        answering: String(props.match.game.draw === 'answer'),
+        'draw-room': drawRoom(props.match.game),
+      }}
     >
       <SeatLeftActions match={props.match} />
       <ClaimWinAction match={props.match} />

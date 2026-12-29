@@ -55,8 +55,9 @@ export type GameTurnPillProps = {
   wording?: string | undefined;
   /**
    * The detail line as text, for words that change in place under the
-   * headline (rating changes, rematch offers). A new wording is drawn as a
-   * new span, so centred words are never pushed sideways.
+   * headline (rating changes, rematch offers). Both lines are drawn anew
+   * with every new wording of either, so no words travel up, down or
+   * sideways when a line joins them.
    */
   detailWording?: string | undefined;
 };
@@ -256,39 +257,63 @@ function createTitleLine(words: () => TitleWords, spokenOnly: boolean) {
   return { titleLine, fit };
 }
 
+function createLines(
+  props: GameTurnPillProps,
+  title: () => TitleLineEntry
+): () => { readonly title: TitleLineEntry; readonly detail?: DetailWords } {
+  const words = createDetailWords(props);
+  const detailed = createMemo(() => Boolean(props.detail));
+  return createMemo(() =>
+    detailed() ? { title: title(), detail: words() } : { title: title() }
+  );
+}
+
 function PillWords(
   props: GameTurnPillProps & { yours: boolean; thinking?: boolean }
 ): JSX.Element {
   const plain = (): boolean => props.look === 'plain';
   const words = createTitleWords(props);
-  const detailWords = createDetailWords(props);
   const { titleLine, fit } = createTitleLine(
     words,
     untrack(() => props.spokenOnly === true)
   );
+  const lines = createLines(props, titleLine);
   return (
     <div
-      class={`${styles['turnWords']} box min-w-0`}
+      class={[
+        `${styles['turnWords']} box min-w-0`,
+        { 'text-start': lines().detail !== undefined },
+      ]}
       role={props.live === true ? 'status' : undefined}
       aria-live={props.live === true ? 'polite' : undefined}
       aria-atomic={props.live === true ? 'true' : undefined}
       data-turn-pill-words=""
       {...dataAttrs({ component: 'GameTurnPillWords', ...props.dataSet })}
     >
-      <Show when={titleLine()} keyed>
-        {(entry) => (
-          <TitleLine entry={entry} source={props} plain={plain()} fit={fit} />
+      <Show when={lines()} keyed>
+        {(shown) => (
+          <>
+            <TitleLine
+              entry={shown.title}
+              source={props}
+              plain={plain()}
+              fit={fit}
+            />
+            <Show when={shown.detail}>
+              {(words) => (
+                <div
+                  data-turn-pill-line="detail"
+                  class={[
+                    'text textCaption',
+                    { 'text-on-primary-soft': props.yours },
+                  ]}
+                >
+                  <span>{words().detail}</span>
+                </div>
+              )}
+            </Show>
+          </>
         )}
-      </Show>
-      <Show when={props.detail}>
-        <div
-          data-turn-pill-line="detail"
-          class={['text textCaption', { 'text-on-primary-soft': props.yours }]}
-        >
-          <Show when={detailWords()} keyed>
-            {(shown) => <span>{shown.detail}</span>}
-          </Show>
-        </div>
       </Show>
     </div>
   );

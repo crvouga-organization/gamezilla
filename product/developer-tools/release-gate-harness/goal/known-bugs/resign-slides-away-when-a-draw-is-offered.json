@@ -1,0 +1,4 @@
+{
+  "summary": "When the other player offered a draw, Accept and Decline squeezed into the command bar and pushed Flip board and Abort or Resign up to 64 px sideways, under the finger of whoever was about to press them.",
+  "regressionTest": "product/play/game-matchmaking-client/tests/match-commands-hold-still.test.tsx"
+}

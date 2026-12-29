@@ -474,8 +474,6 @@ export function MatchDecisions(props: {
   const choices = createMemo(() => matchPlan(props.facts, space.capacity()));
   return (
     <>
-      <Show when={choices().direct.includes('flip')}>{props.flip}</Show>
-      <Show when={choices().direct.includes('moves')}>{props.moves}</Show>
       {props.response({
         get leave() {
           return choices().leave;
@@ -484,6 +482,8 @@ export function MatchDecisions(props: {
           return choices().menu;
         },
       })}
+      <Show when={choices().direct.includes('flip')}>{props.flip}</Show>
+      <Show when={choices().direct.includes('moves')}>{props.moves}</Show>
       <Show when={choices().menu}>{props.other}</Show>
     </>
   );

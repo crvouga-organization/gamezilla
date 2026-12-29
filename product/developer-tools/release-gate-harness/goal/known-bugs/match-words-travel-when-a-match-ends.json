@@ -1,0 +1,4 @@
+{
+  "summary": "When a matched game ended by agreement, the line “You offered a draw.” dropped by a line as the headline filled in above it, the headline moved sideways when the rating joined the second line, and the player's own rating slid left as its change appeared.",
+  "regressionTest": "product/play/game-ui-client/tests/turn-pill-new-lines.test.tsx"
+}
