@@ -29,6 +29,7 @@ export type UpdatePrivacySettingsInput = z.infer<
 
 export const updatePrivacySettingsMutation = defineMutation({
   name: 'updatePrivacySettings',
+  concerns: 'owner',
   args: updatePrivacySettingsArgs,
   async run({ tx, env }, args) {
     const id = env.actorId;

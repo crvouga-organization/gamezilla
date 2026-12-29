@@ -68,12 +68,41 @@ describe('hot-path budgets: operation counts that must not grow', () => {
     expect(storage.callsTo('loadEventsAfter')).toBe(0);
   });
 
+  test('commands sent together cost one verdict read each and one commit for all, and one message to every reader', async () => {
+    const { server, storage, received } = await room();
+    storage.reset();
+    for (const frames of received.values()) frames.length = 0;
+    const commands = Array.from({ length: 50 }, (_, index) => ({
+      id: `c${String(index)}`,
+      ts: 1,
+      payload: AddOne({}),
+    }));
+    await server
+      .peer('p0', 'p0')
+      .receive({ v: WIRE_VERSION, kind: ROOM_WIRE_KIND.commands, commands });
+    expect(storage.callsTo('getDedupOutcome')).toBe(commands.length);
+    expect(storage.callsTo('commitCommands')).toBe(1);
+    expect(storage.callsTo('commitCommand')).toBe(0);
+    expect(storage.callsTo('loadEventsAfter')).toBe(0);
+    for (const frames of received.values()) expect(frames).toHaveLength(1);
+  });
+
   test('a refused command costs one verdict read and one verdict write, never a commit', async () => {
     const { server, storage } = await room();
+    await server.peer('p0', 'p0').receive(command('good', AddOne({})));
     storage.reset();
     await server.peer('p0', 'p0').receive(command('bad', { not: 'a message' }));
     expect(storage.callsTo('getDedupOutcome')).toBe(1);
     expect(storage.callsTo('putDedupOutcome')).toBe(1);
+    expect(storage.callsTo('commitCommand')).toBe(0);
+  });
+
+  test('a command refused by a room that holds nothing costs no write at all', async () => {
+    const { server, storage, received } = await room();
+    storage.reset();
+    await server.peer('p0', 'p0').receive(command('bad', { not: 'a message' }));
+    expect(received.get('p0')?.map(kindOf)).toContain(ROOM_WIRE_KIND.rejected);
+    expect(storage.callsTo('putDedupOutcome')).toBe(0);
     expect(storage.callsTo('commitCommand')).toBe(0);
   });
 

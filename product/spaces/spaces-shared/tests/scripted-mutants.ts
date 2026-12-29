@@ -1,0 +1,38 @@
+import {
+  type Mutant,
+  runMutations,
+} from '@platform/property-shared/mutation-runner';
+
+const seats = {
+  file: 'product/spaces/spaces-shared/src/space-service-command.ts',
+  test: 'tests/space-device-control.test.ts',
+};
+
+const mutants: readonly Mutant[] = [
+  {
+    ...seats,
+    id: 'a-known-member-joins-again',
+    find: 'events: isKnownSeat(state, command.payload)',
+    replace: 'events: isOvertaken(state, command.payload)',
+    evidence: /\(fail\) a member who is known with this revision joins once/,
+  },
+  {
+    ...seats,
+    id: 'somebody-alone-is-written-down',
+    find: 'spaceSeatMemberIds(state).length <= 1',
+    replace: 'spaceSeatMemberIds(state).length < 1',
+    evidence: /\(fail\) the only member of a space comes and goes without a/,
+  },
+  {
+    ...seats,
+    id: 'nobody-is-noticed-leaving',
+    find: 'if (present.length === 0 && spaceSeatMemberIds(state).length <= 1)',
+    replace: 'if (present.length === 0)',
+    evidence: /\(fail\) the only member of a space comes and goes without a/,
+  },
+];
+
+export const campaign = { entry: import.meta, mutants };
+runMutations(campaign);
+
+export const poolId = 'spaces-shared-ts';

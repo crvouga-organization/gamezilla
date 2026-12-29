@@ -33,6 +33,7 @@ type FixtureOptions = {
   readonly emailSignIn?: boolean;
   readonly mailDown?: boolean;
   readonly onProviderTokenReleased?: CreateAuthAppDeps['onProviderTokenReleased'];
+  readonly onUserChanged?: CreateAuthAppDeps['onUserChanged'];
 };
 
 type Post = (
@@ -124,6 +125,9 @@ function authDepsFor(args: {
     ...(options.onProviderTokenReleased === undefined
       ? {}
       : { onProviderTokenReleased: options.onProviderTokenReleased }),
+    ...(options.onUserChanged === undefined
+      ? {}
+      : { onUserChanged: options.onUserChanged }),
     ...(delivery === undefined ? {} : { emailLinks: delivery }),
   };
 }

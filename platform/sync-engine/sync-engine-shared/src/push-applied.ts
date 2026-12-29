@@ -7,7 +7,7 @@ import {
 } from '@platform/sql-shared/sql-batches';
 
 import { managedUpdatedAtIso } from './managed-columns';
-import { topicRowId } from './tables';
+import { topicRowId } from './owner-changes';
 
 const LEGACY_WALL_CLOCK_MIN = 10n ** 15n;
 

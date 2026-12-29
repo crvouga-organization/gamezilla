@@ -6,6 +6,7 @@ import { DecideMultiplayerGame } from '@product/game-matchmaking-shared/match-in
 import {
   MultiplayerGameChanged,
   matchRoomGame,
+  matchRoomTopic,
   SubmitMatchMove,
 } from '@product/game-matchmaking-shared/match-room';
 import type { Account } from './account';
@@ -23,6 +24,7 @@ export type Life = {
   readonly moves: string[];
   recorded: number;
   inRoom: number | null;
+  isBegunAgain: boolean;
 };
 
 export type Asking = {
@@ -80,6 +82,11 @@ function newsIn({ payload, commandId, identity }: RoomDecision): RoomNews {
         ? { kind: 'move', version: intent.revision, action: intent.uci }
         : { kind: intent.kind },
   };
+}
+
+function accountIn(room: RoomDecision['before']): Account | null {
+  const game = matchRoomGame(room);
+  return game === null ? null : accountOf(game);
 }
 
 export function truthOf({ states }: Life): Account {
@@ -212,6 +219,7 @@ export class GameLedger {
       moves: [],
       recorded: 0,
       inRoom: null,
+      isBegunAgain: false,
     };
     this.lives.set(account.id, life);
     return life;
@@ -219,29 +227,48 @@ export class GameLedger {
 
   decided(decision: RoomDecision): void {
     const { before, after, atMs } = decision;
-    const game = after === null ? null : matchRoomGame(after);
-    const life = game === null ? undefined : this.lives.get(game.id);
-    if (game === null || life === undefined) return;
-    const account = accountOf(game);
+    const now = after === null ? null : accountIn(after);
+    const life = now === null ? undefined : this.lives.get(now.id);
+    if (now === null || life === undefined) return;
+    const earlier = accountIn(before);
+    if (earlier === null) life.isBegunAgain = !isUnfinished(life);
+    if (life.isBegunAgain) return;
     const news = newsIn(decision);
-    if (news.kind === 'told') {
-      const earlier = matchRoomGame(before);
-      this.told(life, earlier === null ? null : accountOf(earlier), account);
-      return;
+    if (news.kind === 'told') this.told(life, earlier, now);
+    if (news.kind === 'other') this.advance(life, now);
+    if (news.kind === 'deed') this.done(life, news, { earlier, now, atMs });
+  }
+
+  private done(
+    life: Life,
+    { person, request, deed }: Extract<RoomNews, { kind: 'deed' }>,
+    room: {
+      readonly earlier: Account | null;
+      readonly now: Account;
+      readonly atMs: number;
     }
-    if (news.kind === 'other') {
-      this.advance(life, account);
-      return;
-    }
-    const { person, request, deed } = news;
+  ): void {
+    const { earlier, now, atMs } = room;
     const asking = { person, deed, nowMs: atMs, secrets: NO_SECRETS };
-    const earlier = matchRoomGame(before);
     const shown =
-      earlier === null
-        ? account
-        : withRecordedOffer(life, accountOf(earlier), account);
+      earlier === null ? now : withRecordedOffer(life, earlier, now);
     if (this.applied(life, asking, shown)) this.around.counted(person, request);
     life.inRoom = life.states.length - 1;
+  }
+
+  emptied(topic: string): void {
+    const life = this.all().find(
+      (each) => matchRoomTopic(truthOf(each).id) === topic
+    );
+    if (life === undefined) return;
+    life.inRoom = null;
+    life.isBegunAgain = false;
+    if (isUnfinished(life))
+      this.around.doubts.raise({
+        invariant: INVARIANT.rooms,
+        claim: 'the room of an unfinished matched game is emptied',
+        evidence: { states: life.states },
+      });
   }
 
   applied(life: Life, asking: Asking, inRoom: Account): boolean {

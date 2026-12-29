@@ -1,5 +1,6 @@
 import { isNamespacedKeyword } from '@platform/keyword-shared/keyword';
 import { isMessageEnvelope } from '@platform/message-shared/message';
+import { MAX_COMMAND_WAIT_MS, MAX_COMMANDS_PER_FRAME } from './bounds';
 import type {
   LogEntry,
   RoomActor,
@@ -7,6 +8,12 @@ import type {
   RoomError,
 } from './types';
 import { ROOM_ERROR_TYPE, ROOM_ERROR_TYPES } from './types';
+import {
+  parseReturnedEntries,
+  parseUnsaved,
+  type ReturnedEntries,
+  type Unsaved,
+} from './unsaved';
 
 export const WIRE_VERSION = 1 as const;
 
@@ -20,6 +27,7 @@ export function isClientCommandId(id: string): boolean {
 
 export const ROOM_WIRE_KIND = {
   command: 'command',
+  commands: 'commands',
   sync: 'sync',
   ping: 'ping',
   pong: 'pong',
@@ -29,6 +37,18 @@ export const ROOM_WIRE_KIND = {
   roster: 'roster',
   signal: 'signal',
 } as const;
+
+export type WireCommand = {
+  readonly id: string;
+  readonly ts: number;
+  readonly payload: unknown;
+  readonly waitedMs?: number;
+};
+
+export type CommittedCommand = {
+  readonly id: string;
+  readonly events: number;
+};
 
 export type ClientToServerWire =
   | {
@@ -44,16 +64,26 @@ export type ClientToServerWire =
       id: string;
       ts: number;
       payload: unknown;
+      waitedMs?: number;
+    }
+  | {
+      v: typeof WIRE_VERSION;
+      kind: typeof ROOM_WIRE_KIND.commands;
+      commands: readonly WireCommand[];
     }
   | {
       v: typeof WIRE_VERSION;
       kind: typeof ROOM_WIRE_KIND.sync;
       fromSeq: number;
+      keepsEntries?: true;
+      returns?: ReturnedEntries;
     }
   | {
       v: typeof WIRE_VERSION;
       kind: typeof ROOM_WIRE_KIND.ping;
     };
+
+export type SyncFrame = Extract<ClientToServerWire, { kind: 'sync' }>;
 
 export type ServerToClientWire =
   | {
@@ -67,12 +97,16 @@ export type ServerToClientWire =
       fromSeq: number;
       lastSeq: number;
       entries: LogEntry[];
+      commandsPerFrame?: number;
+      unsaved?: Unsaved;
     }
   | {
       v: typeof WIRE_VERSION;
       kind: typeof ROOM_WIRE_KIND.committed;
       commandId?: string;
+      commands?: readonly CommittedCommand[];
       entries: LogEntry[];
+      unsaved?: Unsaved;
     }
   | {
       v: typeof WIRE_VERSION;
@@ -167,21 +201,32 @@ function parseClientSync(
 ): ClientToServerWire | null {
   const fromSeq = raw['fromSeq'];
   if (!isFiniteNumber(fromSeq) || fromSeq < 0) return null;
+  const returns = parseReturnedEntries(raw['returns'], isLogEntryWire);
   return {
     v: WIRE_VERSION,
     kind: ROOM_WIRE_KIND.sync,
     fromSeq: Math.floor(fromSeq),
+    ...(raw['keepsEntries'] === true ? { keepsEntries: true } : {}),
+    ...(returns === null ? {} : { returns }),
   };
 }
 
 function parseCommandEnvelope(
   raw: Record<string, unknown>
-): { id: string; ts: number; payload: unknown } | null {
+): WireCommand | null {
   const id = raw['id'];
   const ts = raw['ts'];
   if (!isNonEmptyString(id) || !isFiniteNumber(ts)) return null;
   if (!('payload' in raw)) return null;
-  return { id, ts, payload: raw['payload'] };
+  const waitedMs = raw['waitedMs'];
+  return {
+    id,
+    ts,
+    payload: raw['payload'],
+    ...(isCount(waitedMs)
+      ? { waitedMs: Math.min(waitedMs, MAX_COMMAND_WAIT_MS) }
+      : {}),
+  };
 }
 
 function parseClientCommand(
@@ -189,12 +234,26 @@ function parseClientCommand(
 ): ClientToServerWire | null {
   const envelope = parseCommandEnvelope(raw);
   if (envelope === null || !isClientCommandId(envelope.id)) return null;
+  return { v: WIRE_VERSION, kind: ROOM_WIRE_KIND.command, ...envelope };
+}
+
+function parseClientCommands(
+  raw: Record<string, unknown>
+): ClientToServerWire | null {
+  const listed = raw['commands'];
+  if (!Array.isArray(listed) || listed.length > MAX_COMMANDS_PER_FRAME)
+    return null;
+  const commands = new Map<string, WireCommand>();
+  for (const item of listed) {
+    const command = isRecord(item) ? parseCommandEnvelope(item) : null;
+    if (command === null || !isClientCommandId(command.id)) return null;
+    commands.set(command.id, command);
+  }
+  if (commands.size === 0 || commands.size !== listed.length) return null;
   return {
     v: WIRE_VERSION,
-    kind: ROOM_WIRE_KIND.command,
-    id: envelope.id,
-    ts: envelope.ts,
-    payload: envelope.payload,
+    kind: ROOM_WIRE_KIND.commands,
+    commands: [...commands.values()],
   };
 }
 
@@ -224,6 +283,8 @@ export function parseClientToServerWire(
       return parseClientSync(raw);
     case ROOM_WIRE_KIND.command:
       return parseClientCommand(raw);
+    case ROOM_WIRE_KIND.commands:
+      return parseClientCommands(raw);
     case ROOM_WIRE_KIND.signal:
       return parseClientSignal(raw);
     default:
@@ -252,13 +313,41 @@ function parseWelcomeWire(
   if (!isFiniteNumber(fromSeq) || !isFiniteNumber(lastSeq)) return null;
   const entries = parseWireArray(raw['entries'], isLogEntryWire);
   if (entries === null) return null;
+  const perFrame = raw['commandsPerFrame'];
   return {
     v: WIRE_VERSION,
     kind: ROOM_WIRE_KIND.welcome,
     fromSeq: Math.floor(fromSeq),
     lastSeq: Math.floor(lastSeq),
     entries,
+    ...(isCount(perFrame) ? { commandsPerFrame: perFrame } : {}),
+    ...unsavedIn(raw),
   };
+}
+
+function unsavedIn(raw: Record<string, unknown>): { unsaved?: Unsaved } {
+  const unsaved = parseUnsaved(raw['unsaved']);
+  return unsaved === null ? {} : { unsaved };
+}
+
+function isCount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+}
+
+function isCommittedCommand(value: unknown): value is CommittedCommand {
+  if (!isRecord(value) || !isNonEmptyString(value['id'])) return false;
+  const events = value['events'];
+  return events === 0 || isCount(events);
+}
+
+function parseCommittedCommands(
+  raw: unknown,
+  entries: readonly LogEntry[]
+): readonly CommittedCommand[] | null {
+  const commands = parseWireArray(raw, isCommittedCommand);
+  if (commands === null) return null;
+  const events = commands.reduce((sum, command) => sum + command.events, 0);
+  return events === entries.length ? commands : null;
 }
 
 function parseCommittedWire(
@@ -274,9 +363,18 @@ function parseCommittedWire(
       kind: ROOM_WIRE_KIND.committed,
       commandId,
       entries,
+      ...unsavedIn(raw),
     };
   }
-  return { v: WIRE_VERSION, kind: ROOM_WIRE_KIND.committed, entries };
+  const committed = {
+    v: WIRE_VERSION,
+    kind: ROOM_WIRE_KIND.committed,
+    entries,
+    ...unsavedIn(raw),
+  } as const;
+  if (raw['commands'] === undefined) return committed;
+  const commands = parseCommittedCommands(raw['commands'], entries);
+  return commands === null ? null : { ...committed, commands };
 }
 
 function parseRejectedWire(

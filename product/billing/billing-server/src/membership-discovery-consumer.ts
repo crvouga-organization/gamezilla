@@ -25,11 +25,7 @@ import {
 } from '@product/billing-shared/membership-discovery';
 import type { MembershipRow } from '@product/billing-shared/membership-row';
 import { readBillingGracePeriodMs } from '@product/permissions-shared/read-access';
-import {
-  type Transact,
-  transactWith,
-  transactWithin,
-} from './apply-membership-change';
+import { type Transact, transactWith, transactWithin } from './billing-changes';
 import { CHECKOUT_SETTLEMENT_CONSUMER } from './checkout-settlement-consumer';
 import { settleClosedCustomerPayments } from './closed-customer-payments';
 import { MEMBERSHIP_RECHECK_CONSUMER } from './membership-recheck-consumer';
@@ -329,7 +325,7 @@ async function discoverOutsideTx(
       clock: ctx.clock,
       createId: ctx.createId,
     };
-    const transact = transactWith(ctx.db);
+    const transact = transactWith(ctx.db, () => ctx.clock.now());
     for (const provider of providers?.byId.values() ?? []) {
       const found = await discoverMemberships(
         stepCtx,

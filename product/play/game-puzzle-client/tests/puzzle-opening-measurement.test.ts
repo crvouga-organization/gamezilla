@@ -10,7 +10,7 @@ import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconci
 import { installSyncPerformance } from '@platform/observability-shared/metric-contract';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
-import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
+import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { PuzzleInteractionDb } from '@product/game-puzzle-client/puzzle-interaction-db';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';

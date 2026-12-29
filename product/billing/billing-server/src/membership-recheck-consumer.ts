@@ -22,7 +22,7 @@ import {
 } from '@product/billing-shared/membership-recheck';
 import { recordPaymentEvidence } from '@product/billing-shared/payment-evidence';
 
-import { transactWithin } from './apply-membership-change';
+import { transactWithin } from './billing-changes';
 import { BillingSubscriptionRepository } from './billing-subscription-repository';
 import type { MembershipReconciliation } from './reconcile-membership-change';
 import {

@@ -6,6 +6,7 @@ import { RecordSecretStore } from '@platform/secret-store-shared/record-secret-s
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
 import {
@@ -62,6 +63,7 @@ test('a harness request preserves a thrown database route error', async () => {
   await db.connect();
   try {
     await reconcileSqliteSchema(db, registerTables(CLIENT_CONFIG_TABLES));
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
     const app = requestApp(db, {
       kind: 'complete',
       google: false,
@@ -87,6 +89,7 @@ test('the first request to a fixture API preserves the deployment operator polic
   await db.connect();
   try {
     await reconcileSqliteSchema(db, registerTables(CLIENT_CONFIG_TABLES));
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
     const before = [
       { id: 'permission_policy', value: '{"version":"operator-spec"}' },
       { id: 'pubsub_url', value: '"wss://stack.invalid/api/pubsub"' },
@@ -115,6 +118,7 @@ test('each application refreshes only the configuration it owns', async () => {
   await db.connect();
   try {
     await reconcileSqliteSchema(db, registerTables(CLIENT_CONFIG_TABLES));
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
     const admin = {
       kind: 'admin',
       permissionPolicy: { version: 'staff' },
@@ -219,6 +223,7 @@ test('the readiness probe answers without refreshing client configuration or wai
   await db.connect();
   try {
     await reconcileSqliteSchema(db, registerTables(CLIENT_CONFIG_TABLES));
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
     const statements: string[] = [];
     const background: Promise<unknown>[] = [];
     const response = await readyApp(db, statements).request(
@@ -369,6 +374,7 @@ test('cold auth and identity requests skip client_config materialization until a
   await db.connect();
   try {
     await reconcileSqliteSchema(db, registerTables(CLIENT_CONFIG_TABLES));
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
     const statements: string[] = [];
     const app = sessionConfigApp(db, statements);
 
@@ -394,6 +400,7 @@ test('cold POST /api/query defers client_config materialization into waitUntil',
   const background: Promise<unknown>[] = [];
   try {
     await reconcileSqliteSchema(db, registerTables(CLIENT_CONFIG_TABLES));
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
     const statements: string[] = [];
     let statementsDuringRoute: string[] = [];
     const app = sessionConfigApp(db, statements, () => {

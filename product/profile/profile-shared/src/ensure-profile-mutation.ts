@@ -228,6 +228,7 @@ function ensureProfilePrefetchTopics(
 
 export const ensureProfileMutation = defineMutation({
   name: 'ensureProfile',
+  concerns: 'owner',
   startedByApp: true,
   sealsAtWrite: true,
   args: z.object({

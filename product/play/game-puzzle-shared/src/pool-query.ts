@@ -24,6 +24,7 @@ const namespaceParam = z
 
 export const puzzleFeedPoolQuery = defineQuery({
   name: 'chessPuzzlePool',
+  changesWith: 'followed',
   params: z
     .object({
       ratingMin: z
@@ -88,6 +89,7 @@ function nearestRank(
 
 export const puzzleFeedNearestQuery = defineQuery({
   name: 'chessPuzzleNearest',
+  changesWith: 'followed',
   params: z.object({
     rating: z.number().int().min(0).max(PUZZLE_POOL_RATING_CEILING).default(0),
     namespace: namespaceParam,

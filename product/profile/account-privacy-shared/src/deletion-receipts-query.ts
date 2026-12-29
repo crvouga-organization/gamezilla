@@ -4,6 +4,8 @@ import { readDeletionReceiptRows } from './account-privacy-batch-read';
 
 export const deletionReceipts = defineQuery({
   name: 'deletionReceipts',
+  changesWith: 'owner',
+  heldByNewOwner: true,
   allowAnon: true,
   async run(ctx) {
     return {

@@ -13,7 +13,7 @@ test('a listed member is a guest only while joined, and a removed member loses a
       sql`CREATE TABLE spaces (id text PRIMARY KEY, host_id text, host_member_id text, host_account_id text, visibility text, deleted_at text, stopped_at text, ended_at text)`
     );
     await db.run(
-      sql`CREATE TABLE spaces_users (id text PRIMARY KEY, joined boolean, deleted_at text)`
+      sql`CREATE TABLE spaces_users (id text PRIMARY KEY, space_id text, user_id text, joined boolean, participation_revision integer, deleted_at text)`
     );
     await db.run(
       sql`CREATE TABLE friends_friendships (id text PRIMARY KEY, user_low text, user_high text, deleted_at text)`
@@ -22,7 +22,7 @@ test('a listed member is a guest only while joined, and a removed member loses a
       sql`INSERT INTO spaces VALUES ('room','host','host',NULL,'private',NULL,NULL,NULL)`
     );
     await db.run(
-      sql`INSERT INTO spaces_users VALUES ('room:visitor', false, NULL)`
+      sql`INSERT INTO spaces_users VALUES ('room:visitor', 'room', 'visitor', false, 0, NULL)`
     );
     let queries = 0;
     const read = () =>

@@ -9,6 +9,7 @@ import {
   HUB_PUBLISH_BATCH_PATH,
   HUB_PUBLISH_PATH,
 } from '@platform/pubsub-websocket-server/hub-http';
+import type { PositionsSource } from '@platform/pubsub-websocket-server/shared-reading';
 
 const LOCAL_PUBSUB_HUB_PATH = '/__pubsub-hub';
 export const LOCAL_PUBSUB_PUBLISH_PATH = `${LOCAL_PUBSUB_HUB_PATH}${HUB_PUBLISH_PATH}`;
@@ -23,6 +24,7 @@ export function createLocalPubSubHub(args: {
   readonly serviceToken: string;
   readonly createId: () => string;
   readonly logger: Logger;
+  readonly positions: PositionsSource;
   readonly upgradeHeader: string;
 }) {
   const authorized = (request: Request): boolean => {
@@ -34,6 +36,7 @@ export function createLocalPubSubHub(args: {
   const host = createHubHost({
     createId: args.createId,
     logger: args.logger,
+    positions: args.positions,
     upgradeHeader: args.upgradeHeader,
     publishVia: async (request) => {
       const headers = new Headers(request.headers);

@@ -41,6 +41,7 @@ function optionalEnvFields(
     | 'emailSignIn'
     | 'shareLink'
     | 'storeBilling'
+    | 'windowFocus'
   >
 > {
   return {
@@ -56,6 +57,7 @@ function optionalEnvFields(
       args.emailSignIn !== undefined && { emailSignIn: args.emailSignIn }),
     ...(args.shareLink !== undefined && { shareLink: args.shareLink }),
     ...(args.storeBilling !== undefined && { storeBilling: args.storeBilling }),
+    ...(args.windowFocus !== undefined && { windowFocus: args.windowFocus }),
   };
 }
 

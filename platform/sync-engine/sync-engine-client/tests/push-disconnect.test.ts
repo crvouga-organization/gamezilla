@@ -10,10 +10,11 @@ function statusPubSub(): {
   readonly notify: (status: PubSubStatus) => void;
 } {
   let listener: (status: PubSubStatus) => void = () => undefined;
+  let current: PubSubStatus = 'connected';
   const pubsub: PubSub = {
     publish: async () => undefined,
     subscribe: () => () => undefined,
-    status: () => 'connected',
+    status: () => current,
     onStatus: (next) => {
       listener = next;
       return () => {
@@ -22,15 +23,26 @@ function statusPubSub(): {
     },
     close: () => undefined,
   };
-  return { pubsub, notify: (status) => listener(status) };
+  const notify = (status: PubSubStatus): void => {
+    current = status;
+    listener(status);
+  };
+  return { pubsub, notify };
 }
 
 async function settle(): Promise<void> {
   for (let turn = 0; turn < 100; turn += 1) await Promise.resolve();
 }
 
+const TWO_FAILED_RETURNS = [
+  'connecting',
+  'down',
+  'connecting',
+  'down',
+] as const;
+
 // regression: sync-push-loss-hides-outage
-test('push loss checks the server once, even when no mutation is pending', async () => {
+test('live updates that cannot come back check the server once, even when no mutation is pending', async () => {
   const { timers } = createHarnessClock();
   const db = emptySql();
   const mergeDeps = mergeDepsDouble(db);
@@ -67,11 +79,14 @@ test('push loss checks the server once, even when no mutation is pending', async
     now: () => 0,
   });
   try {
+    notify('down');
+    await settle();
+    expect(requests).toBe(1);
     reachable = false;
-    notify('down');
-    await settle();
-    notify('down');
-    await settle();
+    for (const status of TWO_FAILED_RETURNS) {
+      notify(status);
+      await settle();
+    }
     expect(requests).toBe(2);
     expect(errors).toEqual([unavailable]);
     reachable = true;

@@ -1,8 +1,8 @@
-import { type Accessor, createMemo, createSignal, onCleanup } from 'solid-js';
 import type {
   MutationFeedback,
   MutationFeedbackScope,
-} from './mutation-status';
+} from '@platform/sync-engine-snapshots-client/mutation-status';
+import { type Accessor, createMemo, createSignal, onCleanup } from 'solid-js';
 import { useSyncEngineInstance } from './sync-engine-context';
 
 export function useMutationFeedback(

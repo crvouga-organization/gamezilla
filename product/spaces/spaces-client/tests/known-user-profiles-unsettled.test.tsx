@@ -3,7 +3,7 @@ import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
 import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';

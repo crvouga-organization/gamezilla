@@ -247,7 +247,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the broken law and the values that differ",
-      "basis": "platform/room/room-shared/src/tiger-invariants.ts",
+      "basis": "platform/room/room-harness/src/tiger-invariants.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },

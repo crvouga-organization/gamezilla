@@ -2,6 +2,7 @@
 
 // @io-wall-ok random network process environment
 
+import { readHubPositions } from '@apps/api/hub-positions';
 import workerHandler from '@apps/api/server';
 import { ensureWorkerTelemetry } from '@apps/api/worker-telemetry';
 import { wallClock, wallTimers } from '@platform/clock-shared/wall';
@@ -20,6 +21,7 @@ import {
   ROOM_GRANTS_HEADER,
 } from '@platform/room-server/grants-header';
 import { prepareTurnGames } from '@platform/turn-game-shared/game-rules';
+import { DOORBELL_PATH } from '@product/app-module-shared/doorbell';
 import type { ApiWorkerEnv, RoomNamespace } from '@product/app-root-shared/env';
 import type { ExecutionContext } from '@product/app-root-shared/worker-handler';
 import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
@@ -176,6 +178,12 @@ const pubsubHub = createLocalPubSubHub({
   serviceToken: process.env['LOCAL_ROOM_SERVICE_TOKEN'] ?? '',
   createId: () => crypto.randomUUID(),
   logger: createLogger({ name: 'pubsub-hub', now: wallClock.now }),
+  positions: {
+    timers: wallTimers,
+    read: (topics) => readHubPositions(process.env, topics, wallClock.now),
+    onFailure: (error) =>
+      log.warn('topic positions could not be read', { error }),
+  },
   upgradeHeader: UPGRADE_HEADER,
 });
 
@@ -269,8 +277,10 @@ async function socketUpgrade(request: Request): Promise<Response | undefined> {
   return upgradeToSocket(request, data);
 }
 
+const SOCKET_PATHS = ['/api/room', '/api/pubsub', DOORBELL_PATH];
+
 function isSocketPath(pathname: string): boolean {
-  return pathname === '/api/room' || pathname === '/api/pubsub';
+  return SOCKET_PATHS.includes(pathname);
 }
 
 const server = Bun.serve<SocketData>({

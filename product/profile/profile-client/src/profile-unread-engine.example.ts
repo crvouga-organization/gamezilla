@@ -1,5 +1,5 @@
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 
 function unused(): never {
   throw new Error('This profile story never calls the sync engine');
@@ -39,7 +39,6 @@ export const UNREAD_PROFILES_ENGINE: SyncEngine = {
   unheardRefusals: unused,
   pendingMutationCount: unused,
   wakeUploads: () => undefined,
-  notifyLocalMutation: () => undefined,
   ensurePush: () => undefined,
   openOperation: unused,
   blobs: { put: unused },

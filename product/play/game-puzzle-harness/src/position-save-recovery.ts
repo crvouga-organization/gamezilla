@@ -156,10 +156,11 @@ export const retryFailedPositionOffline = defineAction({
 export async function settlePositionSave(s: ContentHarness): Promise<void> {
   if (s.retriedPosition === null) return;
   if (s.offline.has(DEVICE)) await connectContentDevice(s, DEVICE);
+  const { engine } = contentClient(s, DEVICE);
+  await engine.shareWaitingChanges?.();
   await waitForContent(
     s,
-    async () =>
-      (await contentClient(s, DEVICE).engine.pendingMutationCount()) === 0
+    async () => (await engine.pendingMutationCount()) === 0
   );
 }
 

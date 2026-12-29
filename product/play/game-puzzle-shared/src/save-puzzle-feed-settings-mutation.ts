@@ -15,6 +15,7 @@ const MAX_CONFIG_LENGTH = 4_000;
 
 export const savePuzzleFeedSettingsMutation = defineMutation({
   name: 'savePuzzleFeedSettings',
+  concerns: 'owner',
   args: z.object({
     config: z.string().min(2).max(MAX_CONFIG_LENGTH),
     namespace: z

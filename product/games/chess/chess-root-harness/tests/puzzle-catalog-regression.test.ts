@@ -29,6 +29,7 @@ import { ASSISTANT_PUZZLES } from './steps/assistant-fixtures';
 // regression: puzzle-catalog-fixtures-withhold-push
 test('an open puzzle pool receives newly ingested rows and retirement tombstones', async () => {
   await using s = await openHarness();
+  await s.apply(signInWithGoogle, 'alice');
   await s.apply(startSpace, 'alice');
   await s.apply(openPuzzleFeed, 'alice', CHESS_GAME_ID);
   const puzzle = NAMED_PUZZLES.twoRookClearance;

@@ -12,6 +12,7 @@ import {
 import { TTS_AUDIO_KEYS_KEY } from '@platform/tts-client/tts-audio-cache';
 import { TtsClient } from '@platform/tts-client/tts-client';
 import { companionRecordings } from '@platform/tts-shared/companion-script';
+import { answerRecording, isRecordingsIndex } from './recordings-folder';
 
 const total = companionRecordings().size;
 const digest = spyOn(crypto.subtle, 'digest');
@@ -25,13 +26,11 @@ function launch(store: ObjectStoreImplInMemory, gates?: CompanionGates) {
   const requests: string[] = [];
   const reports: CompanionDownload[] = [];
   const client = new TtsClient({
-    apiUrl: 'https://first-party.test',
+    recordingsUrl: 'https://first-party.test/voice',
     objectStore: store,
     fetch: async (url) => {
-      requests.push(String(url));
-      return new Response('audio', {
-        headers: { 'Content-Type': 'audio/mpeg' },
-      });
+      if (!isRecordingsIndex(url)) requests.push(String(url));
+      return answerRecording(url);
     },
   });
   const companion = createCompanionDownload(

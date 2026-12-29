@@ -6,7 +6,8 @@
   "exports": {
     "./workspace": "./src/workspace.ts",
     "./depth-first": "./src/depth-first.ts",
-    "./printed-page-styles": "./src/printed-page-styles.ts"
+    "./printed-page-styles": "./src/printed-page-styles.ts",
+    "./steady-chunk-names": "./src/steady-chunk-names.ts"
   },
   "scripts": {
     "lint": "bun run ../workspace-cli-harness/scripts/lint-package.ts",

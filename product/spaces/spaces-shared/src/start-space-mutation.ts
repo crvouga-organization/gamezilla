@@ -205,6 +205,7 @@ function readStartSpaceState(
 
 export const startSpaceMutation = defineMutation({
   name: 'startSpace',
+  concerns: 'owner',
   sealsAtWrite: true,
   args: z.object({ spaceId: z.string().min(1) }),
   readAhead: readStartSpaceAhead,
@@ -270,6 +271,7 @@ export const startSpaceMutation = defineMutation({
 
 export const createSpaceMutation = defineMutation({
   name: 'createSpace',
+  concerns: 'owner',
   sealsAtWrite: true,
   args: startSpaceMutation.args,
   readAhead: readStartSpaceAhead,

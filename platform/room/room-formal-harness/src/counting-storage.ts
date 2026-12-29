@@ -30,6 +30,13 @@ export class CountingStorage extends FaultyRoomStorage {
     return super.commitCommand(...args);
   }
 
+  override commitCommands(
+    ...args: Parameters<FaultyRoomStorage['commitCommands']>
+  ): ReturnType<FaultyRoomStorage['commitCommands']> {
+    this.count('commitCommands');
+    return super.commitCommands(...args);
+  }
+
   override getDedupOutcome(
     ...args: Parameters<FaultyRoomStorage['getDedupOutcome']>
   ): ReturnType<FaultyRoomStorage['getDedupOutcome']> {

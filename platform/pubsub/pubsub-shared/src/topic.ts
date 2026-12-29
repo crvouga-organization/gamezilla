@@ -3,6 +3,12 @@ export type Topic = string;
 const TOPIC_PATTERN = /^[a-z0-9_-]+(:[A-Za-z0-9_-]+)*$/;
 const TOPIC_MAX_LENGTH = 128;
 
+const EVERYBODYS_PREFIX = 'system:';
+
+export function isEverybodysTopic(topic: Topic): boolean {
+  return topic.startsWith(EVERYBODYS_PREFIX);
+}
+
 export function assertValidTopic(t: string): asserts t is Topic {
   if (t.length === 0 || t.length > TOPIC_MAX_LENGTH) {
     throw new Error(

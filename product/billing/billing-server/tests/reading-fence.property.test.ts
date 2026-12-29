@@ -10,6 +10,7 @@ import { assertProperty } from '@platform/property-shared/assert-property';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { projectMembershipChange } from '@product/billing-server/apply-membership-change';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
@@ -58,6 +59,7 @@ async function openStore() {
     db,
     registerTables([...AUTH_TABLES, ...BILLING_TABLES, ...OUTBOX_TABLES])
   );
+  await reconcileSqliteSchema(db, syncEngineServerSchema);
   const time = { now: NOW };
   return { db, time, clock: { now: () => time.now } };
 }

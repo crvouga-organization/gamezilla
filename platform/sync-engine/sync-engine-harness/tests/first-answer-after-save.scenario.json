@@ -4,7 +4,6 @@
   "seed": 2147483638,
   "input": {
     "atAppPace": false,
-    "bufferOutboundLive": true,
     "clientCount": 2,
     "liveResendOnReconnect": true,
     "rowImageFanout": false

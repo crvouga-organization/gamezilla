@@ -8,7 +8,7 @@ import {
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { installSyncPerformance } from '@platform/observability-shared/metric-contract';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import { createRecoveryObservation } from '@platform/sync-engine-client/recovery-observation';
+import { createRecoveryObservation } from '@platform/sync-engine-snapshots-client/recovery-observation';
 import { emptySql } from './engine-doubles';
 import { fakeSqlClient } from './fake-sql-client';
 

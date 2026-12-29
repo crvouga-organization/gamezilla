@@ -5,7 +5,10 @@ import {
   DEFAULT_LOCAL_PREVIEW_API_ORIGIN,
   loopbackBrowserOrigin,
 } from '@product/app-config-shared/local-preview-api-origin';
-import { apiHost } from '@product/product-identity-shared/brand-hosts';
+import {
+  apiHost,
+  websiteHosts,
+} from '@product/product-identity-shared/brand-hosts';
 
 type ViteEnv = {
   readonly DEV?: boolean;
@@ -45,6 +48,23 @@ function coerceDevBundleApiOrigin(origin: string): string {
   return DEFAULT_LOCAL_PREVIEW_API_ORIGIN;
 }
 
+export function serverUrlForPage(
+  apiOrigin: string,
+  pageOrigin: string | null
+): string {
+  if (pageOrigin === null || !URL.canParse(pageOrigin)) return apiOrigin;
+  const page = new URL(pageOrigin);
+  return page.protocol === 'https:' &&
+    websiteHosts().includes(page.hostname) &&
+    isProductionApiHostname(new URL(apiOrigin).hostname)
+    ? page.origin
+    : apiOrigin;
+}
+
+function pageOrigin(): string | null {
+  return typeof location === 'undefined' ? null : location.origin;
+}
+
 export function getServerBaseUrl(): string {
   const raw = viteEnv().VITE_API_URL;
   if (typeof raw !== 'string' || raw.trim().length === 0) {
@@ -63,5 +83,7 @@ export function getServerBaseUrl(): string {
     'Tiger invariant: development client must not use the production API',
     { origin }
   );
-  return origin;
+  const url = serverUrlForPage(origin, pageOrigin());
+  assert.nonEmptyString(url, 'the app needs the address of its server');
+  return url;
 }

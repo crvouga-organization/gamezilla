@@ -135,6 +135,10 @@ export class RoomServerRuntime<
     return this.session?.projectState?.(state) ?? state;
   }
 
+  isPlaying(state: S): boolean {
+    return this.commandState(state) !== state;
+  }
+
   presence(actors: readonly RoomActor[]): void {
     assert.array(actors, 'room runtime presence actors must be an array');
     this.actors = actors;

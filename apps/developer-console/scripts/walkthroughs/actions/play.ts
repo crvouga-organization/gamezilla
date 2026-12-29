@@ -18,7 +18,7 @@ export async function host(p: Player) {
   await p.see(H.spaceStop);
 }
 export async function join(p: Player, owner: Player) {
-  await p.goto(spaceLinkFromLocation(owner.page.url()));
+  await p.goto(spaceLinkFromLocation(await owner.takeAddress()));
   await joinFromLink(p.ui);
   await p.see(H.gameMenu('chess'));
   await p.see(H.spaceLeave);

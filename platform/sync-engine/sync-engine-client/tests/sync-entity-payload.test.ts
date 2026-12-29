@@ -5,16 +5,16 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
-import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import { applyFullMerge } from '@platform/sync-engine-client/merge';
 import { registerMergeProgram } from '@platform/sync-engine-client/merge-preparation';
 import { runMergeProgram } from '@platform/sync-engine-client/run-merge-program';
 import { createSweepEntry } from '@platform/sync-engine-client/subscription-pending';
 import { runSubscriptionSweep } from '@platform/sync-engine-client/subscription-runtime-sweep';
 import { createSyncHttpClient } from '@platform/sync-engine-client/sync-http-client';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
 import { DEFAULT_RETENTION_LIMITS } from '@platform/sync-engine-snapshots-client/result-retention';
 import { createScopeActivity } from '@platform/sync-engine-snapshots-client/scope-activity';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import {
   isPackedTables,
   type SyncQueryResponse,

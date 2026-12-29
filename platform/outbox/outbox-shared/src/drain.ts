@@ -28,6 +28,7 @@ import {
   runPostCommitObservers,
 } from './reschedule-conflict';
 import {
+  type BeforeDelivered,
   type DeliveryInfo,
   type DeliveryResult,
   deliveryInfo,
@@ -60,6 +61,7 @@ export type DrainOutboxDeps = {
   readonly causationIds?: readonly string[];
   readonly reconcileSinceMs?: number;
   readonly observeDelivery?: ObserveDelivery;
+  readonly beforeDelivered?: BeforeDelivered;
   readonly observePhase?: ObserveOutboxPhase;
   readonly measureDelivery?: (info: {
     readonly consumerId: string;

@@ -416,7 +416,8 @@ export async function denyScope(
         ),
         tx.run(sql`
           UPDATE sync_engine_scope_meta
-          SET deleted_at = ${nowIso}, updated_at = ${nowIso}
+          SET deleted_at = ${nowIso}, updated_at = ${nowIso},
+              last_positions = NULL, last_bookmark = NULL
           WHERE scope_hash = ${args.scopeHash} AND deleted_at IS NULL
         `),
       ]);

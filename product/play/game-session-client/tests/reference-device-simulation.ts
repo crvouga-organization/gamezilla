@@ -1,6 +1,6 @@
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { OFFLINE_STATUS } from '@platform/room-client/room-client';
-import type { RoomState } from '@platform/room-shared/types';
+import type { RoomActor, RoomState } from '@platform/room-shared/types';
 import type { connectRoomSimulation } from '@product/game-session-client/room-simulation-session';
 import {
   type GameSession,
@@ -36,6 +36,7 @@ export class DeviceSimulation {
       alice: { clientId: 'first', token: 'first-1' },
     }),
   };
+  roster: readonly RoomActor[] = [];
   readonly changed = new Set<() => void>();
   readonly receivers = new Set<(message: Message) => void>();
   readonly errors: unknown[] = [];
@@ -48,6 +49,8 @@ export class DeviceSimulation {
     for (const receive of [...this.receivers]) receive(message);
   }
   device(clientId: string) {
+    this.roster = [...this.roster, { id: 'alice', clientId }];
+    this.notify();
     return new SimulationDevice(this, clientId);
   }
   current() {

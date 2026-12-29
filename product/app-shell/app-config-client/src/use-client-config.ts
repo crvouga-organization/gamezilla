@@ -1,10 +1,10 @@
 import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import {
   resolveScreenQueryOpening,
   ScreenQueryOpening,
-} from '@platform/sync-engine-client/screen-query-opening';
-import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
-import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+} from '@platform/sync-engine-snapshots-client/screen-query-opening';
 import type {
   ClientConfigDbRow,
   ClientRuntimeConfig,

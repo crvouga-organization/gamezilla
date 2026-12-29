@@ -4,6 +4,7 @@ import type { HttpClient } from '@platform/http-client-shared/types';
 import {
   createOriginAvailabilitySnapshot,
   HttpClientProvider,
+  mayAnswer,
   OriginAvailabilityProvider,
   useHttpClient,
 } from '@platform/http-context-client/solid';
@@ -53,3 +54,24 @@ describe('http-client solid bindings', () => {
     expect(screen.getByRole('status')).toHaveTextContent('https://api/health');
   });
 });
+
+test.each([
+  ['available', false, true],
+  ['available', undefined, true],
+  ['probing', true, true],
+  ['probing', false, false],
+  ['probing', undefined, false],
+  ['unavailable', false, false],
+] as const)(
+  'a server that is %s (not asked yet: %p) may answer: %p',
+  (phase, notAskedYet, expected) => {
+    expect(
+      mayAnswer({
+        phase,
+        lastLatencyMs: null,
+        healthUrl: 'https://api/health',
+        ...(notAskedYet === undefined ? {} : { notAskedYet }),
+      })
+    ).toBe(expected);
+  }
+);

@@ -15,6 +15,7 @@ import {
   activeSpaceVisible,
   readSpaceLink,
 } from '@product/spaces-harness/spaces-ui-reads';
+import { shownSpaceLink } from '@product/spaces-harness/take-space-link';
 import {
   backToTabs,
   focusActor,
@@ -77,7 +78,7 @@ export async function joinHostsSpace(
   const link = await w.s.read(readSpaceLink, host);
   if (link === null) throw new Error(`${host} is not in a space`);
   await w.s.apply(focusActor, person);
-  if ((await w.s.read(readSpaceLink, person)) === link) return;
+  if ((await w.s.read(shownSpaceLink, person)) === link) return;
   await w.s.apply(joinViaLink, person, link);
 }
 

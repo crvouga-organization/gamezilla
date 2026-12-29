@@ -144,13 +144,19 @@ type DeviceArb = fc.Arbitrary<number>;
 
 function writeCommands(device: DeviceArb): fc.Arbitrary<LongOfflineCommand>[] {
   return [
-    fc.record({ device, note: fc.nat(WORKLOAD_NOTES - 1) }).map((w) =>
-      command(
-        labelOf('write', w.device, `, note ${String(w.note)}`),
-        (m) => alive(m, deviceAt(m, w.device)),
-        (m, r) => write(m, r, { kind: 'append', ...w })
-      )
-    ),
+    fc
+      .record({
+        kind: fc.constantFrom('append' as const, 'jot' as const),
+        device,
+        note: fc.nat(WORKLOAD_NOTES - 1),
+      })
+      .map((w) =>
+        command(
+          labelOf(w.kind, w.device, `, note ${String(w.note)}`),
+          (m) => alive(m, deviceAt(m, w.device)),
+          (m, r) => write(m, r, w)
+        )
+      ),
     device.map((d) =>
       command(
         labelOf('refusedWrite', d),

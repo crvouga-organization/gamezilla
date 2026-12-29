@@ -38,6 +38,18 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     reason: 'routes only protocol-tagged sync query and mutation requests',
   },
   {
+    path: 'platform/sync-engine/sync-engine-results-shared/src/ask-public-answers.ts',
+    category: 'ENGINE_TRANSPORT',
+    reason:
+      'asks for rows that read the same for everyone, through the fetch it is handed; the engine merges them like any other answer',
+  },
+  {
+    path: 'platform/sync-engine/sync-engine-results-shared/src/read-released-answers.ts',
+    category: 'ENGINE_TRANSPORT',
+    reason:
+      'reads the answers a release carries as files, through the fetch it is handed; the engine merges them like any other answer',
+  },
+  {
     path: 'platform/system/browser-client/src/sync-post.actor.ts',
     category: 'ENGINE_TRANSPORT',
     reason: 'injects browser fetch into the dedicated sync transport worker',
@@ -114,6 +126,18 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     category: 'INJECTED_CLIENT',
     reason:
       'serves static application assets through the asset binding it is handed; carries no feature data',
+  },
+  {
+    path: 'product/app-shell/app-root-client/src/release-files-url.ts',
+    category: 'BINARY_TRANSFER',
+    reason:
+      'names where recorded voice lines are: beside the page, or the audio route of a local stack',
+  },
+  {
+    path: 'product/app-shell/app-module-shared/src/doorbell.ts',
+    category: 'ROOM_BOUNDARY',
+    reason:
+      'names the socket a guest waits at for visitors; it carries a ring, never rows',
   },
   {
     path: 'product/app-shell/app-root-client/src/offline-client-env.ts',

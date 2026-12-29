@@ -181,7 +181,7 @@ test('someone whose seat was taken can look for another game while this one goes
   expect(await available('alice')).toBe(false);
   await settle(START_MS + TURN_MS);
   expect(await repository().unfinishedCount('alice')).toBe(0);
-  expect((await repository().searchLimits('alice')).unfinished).toBe(0);
+  expect((await repository().searchLimits('alice', 0)).unfinished).toBe(0);
   expect(
     (await repository().matchmakingFacts(['alice', 'bob'])).get('alice')
   ).toMatchObject({ unfinished: 0 });

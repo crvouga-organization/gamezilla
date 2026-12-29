@@ -1,4 +1,7 @@
-import { MAX_WELCOME_ENTRIES_PER_FRAME } from '@platform/room-shared/bounds';
+import {
+  MAX_COMMANDS_PER_FRAME,
+  MAX_WELCOME_ENTRIES_PER_FRAME,
+} from '@platform/room-shared/bounds';
 import type { RoomConnection } from '@platform/room-shared/room-server-types';
 import type { RoomStorage } from '@platform/room-shared/server-core-storage';
 import type { LogEntry, RoomActor } from '@platform/room-shared/types';
@@ -17,6 +20,16 @@ export type WelcomePorts = {
   readonly tip: () => Promise<number>;
   readonly view: (connection: RoomConnection) => WelcomeView;
 };
+
+export function sendStartOver(conn: RoomConnection, fromSeq: number): void {
+  conn.send({
+    v: WIRE_VERSION,
+    kind: ROOM_WIRE_KIND.welcome,
+    fromSeq,
+    lastSeq: 0,
+    entries: [],
+  });
+}
 
 export async function welcomeConnection(
   ports: WelcomePorts,
@@ -99,6 +112,7 @@ function fanOutWelcome(args: {
       fromSeq: 0,
       lastSeq,
       entries: ports.view(conn)(entries),
+      commandsPerFrame: MAX_COMMANDS_PER_FRAME,
     });
     conn.send({
       v: WIRE_VERSION,

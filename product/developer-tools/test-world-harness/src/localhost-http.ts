@@ -1,6 +1,7 @@
 // @io-wall-ok network environment
 import type { HubSocketData } from '@platform/pubsub-websocket-server/hub-host';
 import type { ClientTransport } from '@platform/room-shared/transport';
+import { DOORBELL_PATH } from '@product/app-module-shared/doorbell';
 import type { Harness } from './create-harness';
 import {
   type HarnessPubSubBridge,
@@ -13,6 +14,7 @@ import { forwardHarnessRoomRequest } from './localhost-room-upgrade';
 const DEFAULT_PORT = 8787;
 const ACTOR_HEADER = 'x-harness-actor';
 const BROWSER_INGRESS_ID = 'browser';
+const PUBSUB_SOCKET_PATHS = ['/api/pubsub', DOORBELL_PATH];
 
 export type HarnessHttpListener = {
   readonly apiUrl: string;
@@ -128,7 +130,10 @@ export async function listenHarnessHttpServer(
       const isWsUpgrade =
         req.headers.get('upgrade')?.toLowerCase() === 'websocket';
       try {
-        if (isWsUpgrade && new URL(req.url).pathname === '/api/pubsub') {
+        if (
+          isWsUpgrade &&
+          PUBSUB_SOCKET_PATHS.includes(new URL(req.url).pathname)
+        ) {
           return await forwardPubSubUpgrade(req, {
             pubsubBridge,
             createId: harness.server.createId,

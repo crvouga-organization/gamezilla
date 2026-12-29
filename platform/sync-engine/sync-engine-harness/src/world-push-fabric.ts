@@ -1,3 +1,8 @@
+import type { Timers } from '@platform/clock-shared/types';
+import {
+  createPlacedPubSub,
+  type ReadPositions,
+} from '@platform/pubsub-contract-harness/placed-pubsub';
 import type { PubSub } from '@platform/pubsub-shared/interface';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import type { PushMessageLog, WorldPush } from './result-world';
@@ -16,17 +21,22 @@ type Subscriber = {
 export function createPushFabric() {
   const subscribers = new Set<Subscriber>();
   const log: PushMessageLog[] = [];
-  const clientPubSub = (): PubSub => ({
-    publish: async () => undefined,
-    subscribe: (topic, handler) => {
-      const entry = { topic, handler };
-      subscribers.add(entry);
-      return () => subscribers.delete(entry);
-    },
-    status: () => 'connected',
-    onStatus: () => () => undefined,
-    close: () => undefined,
-  });
+  const clientPubSub = (timers: Timers, read: ReadPositions): PubSub =>
+    createPlacedPubSub({
+      timers,
+      read,
+      inner: {
+        publish: async () => undefined,
+        subscribe: (topic, handler) => {
+          const entry = { topic, handler };
+          subscribers.add(entry);
+          return () => subscribers.delete(entry);
+        },
+        status: () => 'connected',
+        onStatus: () => () => undefined,
+        close: () => undefined,
+      },
+    });
   const serverPubSub: PubSub = {
     publish: async (topic, data) => {
       log.push({ topic, data });

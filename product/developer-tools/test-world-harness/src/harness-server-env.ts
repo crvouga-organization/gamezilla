@@ -7,6 +7,7 @@ import {
 } from '@platform/pubsub-shared/in-memory';
 import type { PubSub } from '@platform/pubsub-shared/interface';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
 import type { NotificationGate } from '@platform/test-runtime-shared/notification-policy';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { HARNESS_SERVER_URL } from '@product/app-module-shared/harness-constants';
@@ -15,14 +16,14 @@ import { gatedPubSub } from './notification-channels';
 import type { SharedServerServices } from './shared-server-services';
 
 function sharedRequestSqlClient(shared: SqlClient): SqlClient {
-  return {
+  return propagateRequestMeta(shared, {
     connect: () => shared.connect(),
     disconnect: () => Promise.resolve(),
     query: (query) => shared.query(query),
     run: (query) => shared.run(query),
     transaction: (fn, mode) => shared.transaction(fn, mode),
     prepare: (query) => shared.prepare(query),
-  };
+  });
 }
 
 function wholeMillisecondClock(harnessClock: Clock): Clock {

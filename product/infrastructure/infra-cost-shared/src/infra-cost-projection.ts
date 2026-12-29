@@ -12,10 +12,11 @@ import {
 } from './infra-cost-assumptions';
 import {
   FORECAST_MAU_TIERS,
+  FORECAST_NOW,
+  type ForecastBasis,
+  type ForecastRow,
   forecastAt,
-  type ScaleForecastRow,
 } from './infra-cost-forecast';
-import { PROVIDER_PRICING } from './infra-cost-model';
 
 const DRAWS = 2_000;
 const LIKELY_LOW = 0.1;
@@ -25,7 +26,7 @@ const SEED = 20_261_226;
 
 export type CostRange = {
   readonly mau: number;
-  readonly likeliest: ScaleForecastRow;
+  readonly likeliest: ForecastRow;
   readonly middleUsd: number;
   readonly likelyLowUsd: number;
   readonly likelyHighUsd: number;
@@ -46,44 +47,21 @@ export function drawAssumption(
   chance: number
 ): number {
   if (low === high) return expected;
-  const width = high - low;
+  assert.positive(low, 'an assumption can be compared by its ratio');
+  const width = Math.log(high / low);
   assert.ok(width !== 0, 'an assumption range must have a width');
-  const mode = (expected - low) / width;
+  const mode = Math.log(expected / low) / width;
   const share =
     chance < mode
       ? Math.sqrt(chance * mode)
       : 1 - Math.sqrt((1 - chance) * (1 - mode));
-  return low + share * width;
+  return low * Math.exp(share * width);
 }
 
 function quantile(sorted: readonly number[], share: number): number {
   const value = sorted[Math.floor(share * (sorted.length - 1))];
   assert.defined(value, 'a quantile needs draws');
   return value;
-}
-
-export function projectCost(
-  mau: number,
-  production: ProductionUsage = MEASURED_PRODUCTION_WEEK,
-  expected: AssumptionValues = scenarioValues('expected')
-): CostRange {
-  const next = repeatableDraws(SEED);
-  const totals = Array.from({ length: DRAWS }, () => {
-    const values = assumptionValues((assumption, id) =>
-      drawAssumption(around(assumption, expected[id]), next())
-    );
-    return forecastAt(mau, values, production).totalMonthlyUsd;
-  }).toSorted((a, b) => a - b);
-  return {
-    mau,
-    likeliest: forecastAt(mau, expected, production),
-    middleUsd: quantile(totals, 0.5),
-    likelyLowUsd: quantile(totals, LIKELY_LOW),
-    likelyHighUsd: quantile(totals, LIKELY_HIGH),
-    bestUsd: forecastAt(mau, scenarioValues('low'), production).totalMonthlyUsd,
-    worstUsd: forecastAt(mau, scenarioValues('high'), production)
-      .totalMonthlyUsd,
-  };
 }
 
 function around(assumption: CostAssumption, expected: number): CostAssumption {
@@ -98,13 +76,37 @@ function around(assumption: CostAssumption, expected: number): CostAssumption {
   };
 }
 
+export function projectCost(
+  mau: number,
+  world: ForecastBasis = FORECAST_NOW,
+  expected: AssumptionValues = scenarioValues('expected')
+): CostRange {
+  const next = repeatableDraws(SEED);
+  const usd = (values: AssumptionValues) =>
+    forecastAt(mau, values, world).bill.totalUsd;
+  const totals = Array.from({ length: DRAWS }, () =>
+    usd(
+      assumptionValues((assumption, id) =>
+        drawAssumption(around(assumption, expected[id]), next())
+      )
+    )
+  ).toSorted((a, b) => a - b);
+  return {
+    mau,
+    likeliest: forecastAt(mau, expected, world),
+    middleUsd: quantile(totals, 0.5),
+    likelyLowUsd: quantile(totals, LIKELY_LOW),
+    likelyHighUsd: quantile(totals, LIKELY_HIGH),
+    bestUsd: usd(scenarioValues('low')),
+    worstUsd: usd(scenarioValues('high')),
+  };
+}
+
 export function projectCosts(
-  production: ProductionUsage = MEASURED_PRODUCTION_WEEK,
+  world: ForecastBasis = FORECAST_NOW,
   expected: AssumptionValues = scenarioValues('expected')
 ): readonly CostRange[] {
-  return FORECAST_MAU_TIERS.map((mau) =>
-    projectCost(mau, production, expected)
-  );
+  return FORECAST_MAU_TIERS.map((mau) => projectCost(mau, world, expected));
 }
 
 export type CostSensitivity = {
@@ -120,7 +122,7 @@ export function costSensitivity(mau: number): readonly CostSensitivity[] {
   return ASSUMPTION_IDS.map((id) => {
     const assumption: CostAssumption = COST_ASSUMPTIONS[id];
     const withValue = (value: number) =>
-      forecastAt(mau, { ...expected, [id]: value }).totalMonthlyUsd;
+      forecastAt(mau, { ...expected, [id]: value }).bill.totalUsd;
     const lowUsd = withValue(assumption.low);
     const highUsd = withValue(assumption.high);
     return { id, assumption, lowUsd, highUsd, swingUsd: highUsd - lowUsd };
@@ -135,47 +137,48 @@ export type AssumptionReading = {
   readonly withinRange: boolean;
 };
 
+function readingOf(id: AssumptionId, measured: number): AssumptionReading {
+  const assumption: CostAssumption = COST_ASSUMPTIONS[id];
+  return {
+    id,
+    label: assumption.label,
+    measured,
+    assumption,
+    withinRange: measured >= assumption.low && measured <= assumption.high,
+  };
+}
+
 export function readAssumptions(
   production: ProductionUsage
 ): readonly AssumptionReading[] {
-  const { workerRequests: requests, r2ClassAOps: writes } = production;
-  if (requests <= 0 || writes <= 0) return [];
+  const { workerRequests: requests, days, r2StoredBytes: files } = production;
+  if (requests <= 0 || days <= 0) return [];
   assert.positive(requests, 'readings need requests');
-  assert.positive(writes, 'readings need archive writes');
-  const memoryGb = PROVIDER_PRICING.cloudflare.doMemoryGbPerInstance;
-  assert.positive(memoryGb, 'Durable Object memory must be positive');
-  const measured: Partial<Record<AssumptionId, number>> = {
-    cpuMsPerRequest: production.workerCpuMs / requests,
-    objectRequestsPerRequest: production.objectRequests / requests,
-    objectSecondsPerRequest: production.objectGbSeconds / memoryGb / requests,
-    rowsWrittenPerRequest: production.objectRowsWritten / requests,
-    archiveWritesPerRequest: writes / requests,
-    archiveReadsPerWrite: production.r2ClassBOps / writes,
-  };
-  return ASSUMPTION_IDS.flatMap((id) => {
-    const value = measured[id];
-    if (value === undefined || value <= 0) return [];
-    const assumption: CostAssumption = COST_ASSUMPTIONS[id];
-    return [
-      {
-        id,
-        label: assumption.label,
-        measured: value,
-        assumption,
-        withinRange: value >= assumption.low && value <= assumption.high,
-      },
-    ];
-  });
+  assert.positive(days, 'readings need days');
+  const recorded = MEASURED_PRODUCTION_WEEK;
+  assert.positive(recorded.days, 'the recorded week has days');
+  assert.positive(recorded.workerRequests, 'the recorded week has requests');
+  assert.positive(recorded.r2StoredBytes, 'the recorded week has files');
+  const recordedPerDay = recorded.workerRequests / recorded.days;
+  assert.positive(recordedPerDay, 'the recorded week has requests every day');
+  return [
+    readingOf('cpuMsPerRequest', production.workerCpuMs / requests),
+    readingOf('ownTraffic', requests / days / recordedPerDay),
+    readingOf('ownFiles', files / recorded.r2StoredBytes),
+  ];
 }
 
 export function projectFromProduction(
   production: ProductionUsage
 ): readonly CostRange[] {
-  const readings = readAssumptions(production);
-  const expected = assumptionValues(
-    (assumption, id) =>
-      readings.find((reading) => reading.id === id)?.measured ??
-      assumption.expected
+  const cpu = readAssumptions(production).find(
+    (reading) => reading.id === 'cpuMsPerRequest'
   );
-  return projectCosts(production, expected);
+  const expected = scenarioValues('expected');
+  return projectCosts(
+    { ...FORECAST_NOW, production, ownAsMeasured: true },
+    cpu === undefined
+      ? expected
+      : { ...expected, cpuMsPerRequest: cpu.measured }
+  );
 }

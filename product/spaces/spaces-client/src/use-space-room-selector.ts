@@ -34,6 +34,15 @@ export function useSpaceRoomDispatch(): (payload: RoomCommandPayload) => void {
   };
 }
 
+export function useSpaceRoomSendWaiting(): () => void {
+  const spaceId = useSpaceRoomSessionId();
+  const openRooms = useSpaceOpenRooms();
+  return () => {
+    const id = untrack(spaceId);
+    if (id !== null) openRooms.getEntry(id)?.room.sendWaiting();
+  };
+}
+
 export function useSpaceRoomStatus() {
   return useRoomStatus(SPACE_ROOM_NAME);
 }
