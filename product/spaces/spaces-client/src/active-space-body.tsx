@@ -6,7 +6,7 @@ import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presen
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Show } from 'solid-js';
 import { GamesMainMenu } from './games-main-menu';
-import { useSpaceAdmissionsInFlight } from './space-admissions-in-flight';
+import { useSpaceStartedHere } from './space-admissions-in-flight';
 import {
   type SpaceOpenRoomEntry,
   useSpaceOpenRoomEntry,
@@ -55,18 +55,6 @@ function ActiveSpaceEffects(props: { spaceId: string }): JSX.Element {
   return null;
 }
 
-function useStartedHere(
-  spaceId: () => string,
-  entry: () => SpaceOpenRoomEntry | null
-): () => boolean {
-  const admissions = useSpaceAdmissionsInFlight();
-  return () => {
-    if (admissions?.startedHere(spaceId()) !== true) return false;
-    const room = entry()?.room;
-    return room === undefined || room.diagnostics.sequence() === 0;
-  };
-}
-
 export const HOST_SYNC_GRACE_MS = 5_000;
 
 function useHostLocalReady(args: {
@@ -101,7 +89,10 @@ function useSpaceStageStatus(
   const entry = useSpaceOpenRoomEntry(() => props.spaceId);
   const hasSyncedState = useSpaceRoomStatusField('hasSyncedState');
   const isSynced = useSpaceRoomStatusField('isSynced');
-  const startedHere = useStartedHere(() => props.spaceId, entry);
+  const startedHere = useSpaceStartedHere(
+    () => props.spaceId,
+    () => entry()?.room
+  );
   const [shownRoom, setShownRoom] = createSignal<
     SpaceOpenRoomEntry['room'] | null
   >(null);
