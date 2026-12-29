@@ -7,7 +7,7 @@ export type Task = {
 };
 export type Change = { path: string; content: string };
 export type Job = { task: Task; base: string; key: string };
-export type Review = { covered: boolean; owned?: number };
+type Review = { covered: boolean; owned?: number };
 export type Source = {
   files: () => Result<Set<string>>;
   read: (path: string) => Result<string>;
