@@ -1,5 +1,5 @@
-const COMMENT_OR_TEXT =
-  /\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\[\s\S])*"|'(?:[^'\\]|\\[\s\S])*'|url\([^)"']*\)|\\[\s\S]/g;
+import { endAfter, rewritePieces } from './text-pieces.ts';
+
 const RULE_GROUP = /^@(?:media|supports|layer|container|scope)\b/;
 const LAYER = /^@layer\s+([\s\S]+)$/;
 const NESTING: Readonly<Record<string, number>> = {
@@ -22,14 +22,48 @@ export type CssRules = {
   readonly layers: readonly string[];
 };
 
+function endOfText(css: string, from: number, close: string): number {
+  let escaped = false;
+  for (let at = from; at < css.length; at++) {
+    const character = css.charAt(at);
+    if (escaped) escaped = false;
+    else if (character === '\\') escaped = true;
+    else if (character === close) return at + 1;
+  }
+  return css.length;
+}
+
+function isQuote(character: string): boolean {
+  return character === '"' || character === "'";
+}
+
+function endOfAddress(css: string, from: number): number | undefined {
+  for (let at = from; at < css.length; at++) {
+    const character = css.charAt(at);
+    if (isQuote(character)) return undefined;
+    if (character.trim() !== '') return endOfText(css, at, ')');
+  }
+  return css.length;
+}
+
+function endOfCommentOrText(css: string, at: number): number | undefined {
+  const character = css.charAt(at);
+  if (isQuote(character)) return endOfText(css, at + 1, character);
+  if (character === '\\') return at + 2;
+  if (css.startsWith('/*', at)) return endAfter(css, '*/', at + 2);
+  return css.startsWith('url(', at) ? endOfAddress(css, at + 4) : undefined;
+}
+
 function withoutComments(css: string): string {
-  return css.replace(COMMENT_OR_TEXT, (text) =>
-    text.startsWith('/*') ? '' : text
+  return rewritePieces(css, endOfCommentOrText, (piece) =>
+    piece.startsWith('/*') ? '' : piece
   );
 }
 
-function structureOf(css: string): string {
-  return css.replace(COMMENT_OR_TEXT, (text) => '_'.repeat(text.length));
+export function structureOf(css: string): string {
+  return rewritePieces(css, endOfCommentOrText, (piece) =>
+    '_'.repeat(piece.length)
+  );
 }
 
 export function splitCss(css: string, separator: string): readonly string[] {

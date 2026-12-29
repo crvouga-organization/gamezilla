@@ -3,15 +3,17 @@ import {
   type CssRules,
   readCss,
   splitCss,
+  structureOf,
   writeCss,
 } from './css-rules.ts';
 import { walkDepthFirst } from './depth-first.ts';
+import { readMarkup } from './printed-markup.ts';
 
 const CUSTOM_PROPERTY = /--(?:[\w-]|\\.)+/g;
 const CHOICE = /:(is|where|has)\(([^()]*)\)|:[\w-]+\([^()]*\)/g;
 const SELECTOR_PART =
   /\[\s*([\w-]+)\s*(?:([~|^$*]?=)\s*("[^"]*"|'[^']*'|[^\]\s]+)[^\]]*)?\]|::?[\w-]+|([.#]?(?:[\w-]|\\.|[^\0-\x7f])+)|[\s>+~*&|]+/g;
-const FONT_FACE = /@font-face\s*\{(?:\/\*[\s\S]*?\*\/|[^{}])*\}/g;
+const FONT_FACE = /@font-face\s*\{[^{}]*\}/g;
 const ABSENT = '!';
 
 function readMarkupText(text: string): string {
@@ -29,16 +31,19 @@ function attributeSelectors(name: string, value: string): readonly string[] {
   return [...either, ...value.split(/\s+/).map((part) => `.${part}`)];
 }
 
-function selectorsIn(markup: string): readonly string[] {
-  return [...markup.matchAll(/<([a-z][\w-]*)((?:"[^"]*"|[^">])*)>/gi)].flatMap(
-    ([, tag = '', attributes = '']) => [
-      tag.toLowerCase(),
-      ...[...attributes.matchAll(/([^\s"=/]+)(?:="([^"]*)")?/g)].flatMap(
-        ([, name = '', value = '']) =>
-          attributeSelectors(name, readMarkupText(value))
+function selectorsIn(tags: readonly string[]): readonly string[] {
+  return tags.flatMap((tag) => {
+    const name = /^<([a-z][\w-]*)/i.exec(tag)?.[1];
+    if (name === undefined) return [];
+    const attributes = tag.slice(name.length + 1);
+    return [
+      name.toLowerCase(),
+      ...[...attributes.matchAll(/([^\s"=/>]+)(?:="([^"]*)")?/g)].flatMap(
+        ([, attribute = '', value = '']) =>
+          attributeSelectors(attribute, readMarkupText(value))
       ),
-    ]
-  );
+    ];
+  });
 }
 
 function plainName(name: string): string {
@@ -204,10 +209,10 @@ function readFontFace({ declarations }: CssRule): FontFaceRule {
 function facesInUse(
   rules: readonly CssRule[],
   declarations: readonly Declaration[],
-  markup: string
+  words: string
 ): readonly FontFaceRule[] {
   const text =
-    readMarkupText(markup.replace(/<[^>]*>/g, '')) +
+    readMarkupText(words) +
     declarations.map(({ css }) => /^content:.*/.exec(css)?.[0] ?? '').join('');
   return rules
     .filter((rule) => rule.prelude === '@font-face')
@@ -241,13 +246,17 @@ export function takeFontFaces(
   faces: ReadonlySet<string>
 ): { readonly css: string; readonly taken: readonly string[] } {
   const taken: string[] = [];
-  const rest = css.replace(FONT_FACE, (block) => {
-    const [face] = readCss(block).rules.map(readFontFace);
-    if (face === undefined || !faces.has(face.css)) return block;
+  let rest = '';
+  let from = 0;
+  for (const { 0: block, index } of structureOf(css).matchAll(FONT_FACE)) {
+    const end = index + block.length;
+    const [face] = readCss(css.slice(index, end)).rules.map(readFontFace);
+    if (face === undefined || !faces.has(face.css)) continue;
     taken.push(face.css);
-    return '';
-  });
-  return { css: rest, taken };
+    rest += css.slice(from, index);
+    from = end;
+  }
+  return { css: rest + css.slice(from), taken };
 }
 
 export type PrintedPageStyles = {
@@ -262,13 +271,14 @@ export function printedPageStyles(args: {
   readonly withoutFonts: string;
 }): PrintedPageStyles {
   const { rules, layers }: CssRules = readCss(args.stylesheets.join(''));
+  const page = readMarkup(args.markup);
   const matching = matchingRules(
     rules,
-    new Set([...args.around, ...selectorsIn(args.markup)])
+    new Set([...args.around, ...selectorsIn(page.tags)])
   );
   const kept = rulesInUse(matching, styleDeclarations(matching), args.markup);
   const declarations = styleDeclarations(kept);
-  const faces = facesInUse(rules, declarations, args.markup);
+  const faces = facesInUse(rules, declarations, page.text);
   const lists = familyListsWithout(faces, declarations);
   return {
     rules: writeCss({ rules: kept, layers }),
