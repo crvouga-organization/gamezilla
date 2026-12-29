@@ -76,14 +76,15 @@ test('the end of the game is said to the winner, the loser and a watcher', () =>
   expect(loser).not.toContain('Red fleet destroyed');
 });
 
-test('the seat counts identify the final fleets while the board reviews an earlier shot', () => {
+// regression: ships-left-jump-when-the-game-ends
+test('a seat counts the ships left in the same words during the game and after it', () => {
   const position = blueWins();
   expect(battleshipFrame.seats.stat(position, 'white')).toEqual({
-    label: 'Final ships',
+    label: 'Ships',
     value: '5',
   });
   expect(battleshipFrame.seats.stat(position, 'black')).toEqual({
-    label: 'Final ships',
+    label: 'Ships',
     value: '0',
   });
 });

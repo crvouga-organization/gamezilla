@@ -41,6 +41,7 @@ function pendingOpponent(): { ui: Driver; gestures: string[] } {
         },
         text: unused,
         visible: async () => {
+          if (id === 'board-moves') return;
           gestures.push(id);
           if (id === 'multiplayer-move-2') received = true;
         },

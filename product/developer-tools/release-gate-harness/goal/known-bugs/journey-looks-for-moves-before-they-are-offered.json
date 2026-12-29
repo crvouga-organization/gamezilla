@@ -1,0 +1,4 @@
+{
+  "summary": "A release journey that came back to a running game looked for the Moves button in the very frame in which the board was drawn. The button comes a paint later, so the journey concluded there was none, never opened the moves and waited 20 seconds for one of them. A final result that opened over the moves had the same effect. The journey now waits for the button and puts a late result away.",
+  "regressionTest": "product/app-shell/app-shell-harness/tests/game-session-move-list.test.ts"
+}

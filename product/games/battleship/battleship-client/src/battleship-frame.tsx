@@ -163,7 +163,7 @@ export const battleshipFrame: GameFrame<JSX.Element> = {
       const state = battle(position);
       const incoming = state.shots[otherSide(requireTwoPlayerSide(side))];
       return {
-        label: state.winner === null ? t`Ships` : t`Final ships`,
+        label: t`Ships`,
         value: String(
           boardFor(state.mode).ships.length - sunkShipCells(incoming).size
         ),

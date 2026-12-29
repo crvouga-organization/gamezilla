@@ -79,7 +79,7 @@ function boardAwaitingOpponentsMove(): {
     tap: unused,
     layout: async () => ({ x: 0, y: 0, width: 400, height: 400 }),
     expect: {
-      visible: unused,
+      visible: async () => {},
       hidden: unused,
       text: async (expected) => {
         if (id === 'multiplayer-move-1' && expected === 'e4') {

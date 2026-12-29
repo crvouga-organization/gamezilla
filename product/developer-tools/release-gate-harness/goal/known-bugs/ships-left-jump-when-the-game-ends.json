@@ -1,0 +1,4 @@
+{
+  "summary": "When a Battleship game ended, the seats changed “Ships” into “Final ships”, and the numbers beside the words jumped 39 and 33 px to the side. The words now stay the same.",
+  "regressionTest": "product/games/battleship/battleship-client/tests/end-line.test.tsx"
+}
