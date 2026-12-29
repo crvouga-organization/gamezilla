@@ -57,21 +57,40 @@ export type ListRow =
     }
   | { readonly kind: 'loading'; readonly key: 'loading' };
 
-function pushItems(out: ListRow[], section: NotificationSection): void {
+function pushItems(
+  out: ListRow[],
+  section: NotificationSection,
+  items: WeakMap<Notification, ListRow>
+): void {
   for (const interaction of section.items) {
-    out.push({
-      kind: 'item',
-      key: interaction.id,
-      interaction,
-    });
+    let row = items.get(interaction);
+    if (!row) {
+      row = { kind: 'item', key: interaction.id, interaction };
+      items.set(interaction, row);
+    }
+    out.push(row);
   }
+}
+
+function sameHeading(old: ListRow, next: HeadingRow): boolean {
+  if (old.kind !== next.kind || old.key !== next.key) return false;
+  if (old.title !== next.title || old.leading !== next.leading) return false;
+  return old.kind === 'header'
+    ? next.kind === 'header' && old.nested === next.nested
+    : next.kind === 'group' && old.count === next.count;
 }
 
 export function notificationRows(
   sections: readonly NotificationSection[],
-  activityTitle: JSX.Element
+  activityTitle: JSX.Element,
+  previous?: readonly ListRow[],
+  items = new WeakMap<Notification, ListRow>()
 ): ListRow[] {
   const out: ListRow[] = [];
+  function heading(next: HeadingRow) {
+    const old = previous?.[out.length];
+    out.push(old && sameHeading(old, next) ? old : next);
+  }
   const shown = sections.filter((section) => section.items.length > 0);
   const grouped = shown.some(
     (section) => section.key === NEEDS_YOU_SECTION_KEY
@@ -79,20 +98,20 @@ export function notificationRows(
   let activityOpen = false;
   for (const section of shown) {
     if (section.key === NEEDS_YOU_SECTION_KEY) {
-      out.push({
+      heading({
         kind: 'group',
         key: `g:${section.key}`,
         title: section.title,
         count: section.items.length,
         leading: out.length === 0,
       });
-      pushItems(out, section);
+      pushItems(out, section, items);
       continue;
     }
     const opensActivity = grouped && !activityOpen;
     if (opensActivity) {
       activityOpen = true;
-      out.push({
+      heading({
         kind: 'group',
         key: 'g:activity',
         title: activityTitle,
@@ -100,14 +119,14 @@ export function notificationRows(
         leading: out.length === 0,
       });
     }
-    out.push({
+    heading({
       kind: 'header',
       key: `h:${section.key}`,
       title: section.title,
       leading: out.length === 0 || opensActivity,
       nested: grouped,
     });
-    pushItems(out, section);
+    pushItems(out, section, items);
   }
   return out;
 }
@@ -233,14 +252,21 @@ export function NotificationsList(props: NotificationsListProps): JSX.Element {
     props.sections.every((section) => section.items.length === 0)
   );
 
-  const rows = createMemo((): ListRow[] => {
-    const out = notificationRows(props.sections, <Trans>Activity</Trans>);
+  const items = new WeakMap<Notification, ListRow>();
+  const rows = createMemo<ListRow[]>((previous) => {
+    const out = notificationRows(
+      props.sections,
+      <Trans>Activity</Trans>,
+      previous,
+      items
+    );
     if (props.isLoading) {
       out.push({ kind: 'loading', key: 'loading' });
     }
     return out;
   });
 
+  const first = createMemo(() => rows()[0]);
   return (
     <Show
       when={!noItems()}
@@ -258,7 +284,9 @@ export function NotificationsList(props: NotificationsListProps): JSX.Element {
           purpose="inbox"
           items={rows()}
           identify={(row) => row.key}
-          describe={(row) => renderListRow(row, props, row === rows()[0])}
+          describe={(row) =>
+            renderListRow(row, props, row.kind !== 'item' && row === first())
+          }
           isRecord={(row) => row.kind === 'item'}
         />
       </InboxCards>

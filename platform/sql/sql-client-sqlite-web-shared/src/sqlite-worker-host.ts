@@ -19,6 +19,7 @@ import { type LoadWatchProgram, QueryProjections } from './query-projection';
 import type { SqlWire } from './rpc';
 import { serializeError } from './rpc';
 import { sqlBatchFromWire, sqlFromWire } from './sql-wire';
+import type { WalFolding } from './wal-folding';
 
 export type SqliteWorkerDatabase = SqlClient & {
   exportDatabaseBytes: () => Uint8Array;
@@ -35,6 +36,7 @@ type RunProgram = (
 ) => Promise<ProgramResult | null>;
 type PrepareProgram = (program: TransactionProgram) => Promise<void>;
 export type SqliteWorkerBackend = {
+  readonly walFolding?: WalFolding;
   open: (dbName: string) => Promise<SqliteWorkerOpenedDatabase>;
   wipe: (dbName: string) => Promise<void>;
 };
@@ -312,16 +314,24 @@ class SqliteWorkerHostImpl implements SqliteWorkerHost {
   }
 
   async handle(request: SqliteWorkerRequest): Promise<SqliteWorkerResponse> {
+    this.backend.walFolding?.workStarted();
     try {
       const result = await this.dispatch(request);
       return { id: request.id, ok: true, result };
     } catch (error: unknown) {
       return { id: request.id, ok: false, error: serializeError(error) };
+    } finally {
+      this.backend.walFolding?.workEnded(this.idleDb());
     }
   }
 
-  dispose(): Promise<void> {
-    return this.closeDb();
+  private idleDb(): SqliteWorkerDatabase | null {
+    return this.inTx || this.opened === null ? null : this.opened.db;
+  }
+
+  async dispose(): Promise<void> {
+    this.backend.walFolding?.workStarted();
+    await this.closeDb();
   }
 }
 

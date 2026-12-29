@@ -1,4 +1,3 @@
-import { useShownChoice } from '@platform/clock-client/solid';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import {
@@ -64,8 +63,11 @@ import {
   availableMenuPlace,
   GAME_MENU_PLACES,
   type GameMenuPlace,
+  useOpeningChoice,
 } from './game-menu-places';
 import { SHARED_GAME_SCREEN } from './shared-game-screens';
+
+export { preloadPlayScreens } from './shared-game-screens';
 
 function menuBackLabel(
   screen: string,
@@ -347,7 +349,7 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
     navigation,
   });
   useOpenLinkedPuzzlePackDaily(() => props.menu.game, navigation);
-  const { opening, openAfterShowing } = useShownChoice();
+  const { opening, openAfterShowing } = useOpeningChoice(navigation.screen);
   const onChoose = (screen: string) =>
     openAfterShowing(screen, () => navigation.show(screen));
   const screens = createMemo(

@@ -21,6 +21,7 @@ import { OPPONENT_SEEKING_ACTIONS } from '@product/game-matchmaking-harness/oppo
 import type { GameClientRegistration } from '@product/game-menu-client/game-client';
 import { createPuzzleCatalogueClient } from '@product/game-puzzle-client/puzzle-catalogue-client';
 import { createPuzzleLinkClient } from '@product/game-puzzle-client/puzzle-link-client';
+import { puzzleLinkGamesOf } from '@product/game-puzzle-client/puzzle-link-games';
 import { GAME_PUZZLE_SERVER } from '@product/game-puzzle-shared/puzzle-sub-server';
 import { seedStarterContent } from '@product/game-puzzle-shared/starter-content';
 import {
@@ -185,10 +186,9 @@ function gamePuzzleSlices(
     (sub): HarnessSlice => ({
       name: 'game-puzzle',
       sub,
-      client: createPuzzleLinkClient({
-        turnGames: async () => turnGames,
-        games: async () => definitions,
-      }),
+      client: createPuzzleLinkClient(async () =>
+        puzzleLinkGamesOf(turnGames, definitions)
+      ),
       server: () => GAME_PUZZLE_SERVER,
       seedServer: gamePuzzleSeeder(turnGames, games, options, definitions),
     })

@@ -47,10 +47,11 @@ function InboxView(props: {
   readonly notification: NotificationsScreenViewProps;
 }): JSX.Element {
   const { t } = useLingui();
-  const hasUnread = (): boolean =>
+  const hasUnread = createMemo(() =>
     props.notification.sections.some((section) =>
       section.items.some((item) => item.isUnread)
-    );
+    )
+  );
   const markAllRead = createMemo((): MarkAllRead | undefined =>
     props.notification.filter === 'all' && hasUnread()
       ? {

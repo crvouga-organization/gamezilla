@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { createIdPages } from '@platform/sync-engine-client/create-query';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import { PROFILES_BY_IDS_QUERY_NAME } from '@product/profile-shared/profiles-by-ids-name';
@@ -6,105 +7,96 @@ import {
   type Accessor,
   createEffect,
   createMemo,
+  createRoot,
   createSignal,
   onCleanup,
+  runWithOwner,
 } from 'solid-js';
 
 const MAX_SYNCED_PROFILES = 200;
-
-type ActiveChunk = {
-  readonly ids: ReadonlySet<string>;
-  readonly unsubscribe: () => void;
-  settled: boolean;
+type ProfileSubscriber = Pick<SyncEngine, 'subscribeQuery'>;
+type Page = readonly string[];
+type Caller = {
+  ids: readonly string[];
+  readonly settle: (ids: readonly string[]) => void;
 };
 
 type ProfilePool = {
-  readonly callers: Map<symbol, readonly string[]>;
-  readonly active: Map<string, ActiveChunk>;
-  readonly listeners: Set<() => void>;
+  readonly callers: Set<Caller>;
+  readonly refresh: () => void;
+  readonly dispose: () => void;
 };
 
-const ENGINE_POOLS = new WeakMap<object, ProfilePool>();
+const ENGINE_POOLS = new WeakMap<ProfileSubscriber, ProfilePool>();
 
-function poolFor(engine: object): ProfilePool {
+function poolFor(engine: ProfileSubscriber): ProfilePool {
   const existing = ENGINE_POOLS.get(engine);
   if (existing !== undefined) return existing;
-  const created: ProfilePool = {
-    callers: new Map(),
-    active: new Map(),
-    listeners: new Set(),
-  };
+  const created = runWithOwner(null, () =>
+    createRoot((dispose) => createProfilePool(engine, dispose))
+  );
   ENGINE_POOLS.set(engine, created);
   return created;
 }
 
-function notifyPoolListeners(pool: ProfilePool): void {
-  for (const listener of [...pool.listeners]) listener();
-}
-
-function allIdsSettled(pool: ProfilePool, ids: readonly string[]): boolean {
-  if (ids.length === 0) return false;
-  for (const id of ids) {
-    let found = false;
-    for (const chunk of pool.active.values()) {
-      if (chunk.settled && chunk.ids.has(id)) {
-        found = true;
-        break;
-      }
+function createProfilePool(
+  engine: ProfileSubscriber,
+  dispose: () => void
+): ProfilePool {
+  const callers = new Set<Caller>();
+  const active = new Map<Page, () => void>();
+  const settled = new Set<string>();
+  const [revision, update] = createSignal(0);
+  const pages = createIdPages(() => {
+    revision();
+    const ids: string[] = [];
+    for (const caller of callers) {
+      for (const id of caller.ids) ids.push(id);
     }
-    if (!found) return false;
-  }
-  return true;
-}
+    return ids;
+  }, MAX_SYNCED_PROFILES);
 
-function chunkIds(list: readonly string[]): string[][] {
-  const chunkCount = Math.ceil(list.length / MAX_SYNCED_PROFILES);
-  assert.nonNegativeInteger(
-    chunkCount,
-    'synced profile chunk count must be a nonnegative integer'
-  );
-  return Array.from({ length: chunkCount }, (_, index) =>
-    list.slice(index * MAX_SYNCED_PROFILES, (index + 1) * MAX_SYNCED_PROFILES)
-  );
-}
-
-function mergedIds(callers: ReadonlyMap<symbol, readonly string[]>): string[] {
-  const all = new Set<string>();
-  for (const list of callers.values()) {
-    for (const id of list) all.add(id);
-  }
-  return [...all].sort();
-}
-
-type ProfileSubscriber = Pick<SyncEngine, 'subscribeQuery'>;
-
-function syncProfilePool(engine: ProfileSubscriber, pool: ProfilePool): void {
-  const nextChunks = new Map<string, string[]>();
-  for (const chunk of chunkIds(mergedIds(pool.callers))) {
-    nextChunks.set(chunk.join('\0'), chunk);
-  }
-  for (const [key, entry] of [...pool.active]) {
-    if (!nextChunks.has(key)) {
-      entry.unsubscribe();
-      pool.active.delete(key);
+  function notify() {
+    for (const { ids, settle } of callers) {
+      if (ids.length && ids.every((id) => settled.has(id))) settle(ids);
     }
   }
-  for (const [key, ids] of nextChunks) {
-    if (pool.active.has(key)) continue;
+
+  function subscribe(ids: Page) {
     const handle = engine.subscribeQuery(PROFILES_BY_IDS_QUERY_NAME, { ids });
-    const entry: ActiveChunk = {
-      ids: new Set(ids),
-      unsubscribe: handle.unsubscribe,
-      settled: false,
-    };
-    pool.active.set(key, entry);
+    active.set(ids, handle.unsubscribe);
     void handle.waitForFirstSync().then(() => {
-      if (pool.active.get(key) !== entry) return;
-      entry.settled = true;
-      notifyPoolListeners(pool);
+      if (!active.has(ids)) return;
+      for (const id of ids) settled.add(id);
+      notify();
     });
   }
-  notifyPoolListeners(pool);
+
+  createEffect(
+    () => ({ pages: pages(), revision: revision() }),
+    ({ pages }) => {
+      assert.nonNegativeInteger(
+        pages.length,
+        'synced profile chunk count must be a nonnegative integer'
+      );
+      const next = new Set(pages);
+      for (const [ids, unsubscribe] of active) {
+        if (next.has(ids)) continue;
+        unsubscribe();
+        active.delete(ids);
+        for (const id of ids) settled.delete(id);
+      }
+      for (const ids of pages) {
+        if (!active.has(ids)) subscribe(ids);
+      }
+      notify();
+    }
+  );
+  onCleanup(() => {
+    for (const unsubscribe of active.values()) unsubscribe();
+    active.clear();
+  });
+  return { callers, refresh: () => update((n) => n + 1), dispose };
 }
 
 export function useSyncedProfiles(
@@ -112,32 +104,30 @@ export function useSyncedProfiles(
 ): Accessor<boolean> {
   const engine = useSyncEngineInstance();
   const pool = poolFor(engine);
-  const token = Symbol('useSyncedProfiles');
-  const [settledKey, setSettledKey] = createSignal('');
+  const [settledIds, setSettledIds] = createSignal<readonly string[]>([]);
   const wanted = createMemo(
     () => [...new Set(ids().filter((id) => id.length > 0))].sort(),
-    { equals: (a, b) => a.join('\n') === b.join('\n') }
-  );
-  let currentList: readonly string[] = [];
-  const onPoolChange = () => {
-    if (allIdsSettled(pool, currentList)) setSettledKey(currentList.join('\0'));
-  };
-  pool.listeners.add(onPoolChange);
-  onCleanup(() => {
-    pool.listeners.delete(onPoolChange);
-    pool.callers.delete(token);
-    syncProfilePool(engine, pool);
-  });
-  createEffect(
-    () => wanted(),
-    (list) => {
-      currentList = list;
-      pool.callers.set(token, list);
-      syncProfilePool(engine, pool);
+    {
+      equals: (a, b) =>
+        a.length === b.length && a.every((id, i) => id === b[i]),
     }
   );
+  const caller: Caller = { ids: [], settle: setSettledIds };
+  pool.callers.add(caller);
+  onCleanup(() => {
+    pool.callers.delete(caller);
+    if (pool.callers.size) pool.refresh();
+    else {
+      ENGINE_POOLS.delete(engine);
+      pool.dispose();
+    }
+  });
+  createEffect(wanted, (list) => {
+    caller.ids = list;
+    pool.refresh();
+  });
   return () => {
     const list = wanted();
-    return list.length > 0 && settledKey() === list.join('\0');
+    return list.length > 0 && settledIds() === list;
   };
 }

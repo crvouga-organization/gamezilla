@@ -18,9 +18,11 @@ function assetRequest(path) {
   return new Request(path, {
     credentials: 'omit',
     cache: path.startsWith('/assets/') ? 'default' : 'reload',
+    priority: 'low',
   });
 }
 
+const INSTALL_CONCURRENCY = 4;
 const ASSET_FETCH_ATTEMPTS = 3;
 const ASSET_RETRY_BASE_MS = 250;
 const ASSET_RETRY_MAX_MS = 2_000;
@@ -66,6 +68,16 @@ async function cacheAsset(cache, path) {
   if (response.ok) await cache.put(path, response);
 }
 
+async function cacheDeferred(cache, files) {
+  const queue = files.values();
+  async function download() {
+    for (const path of queue) {
+      await cacheAsset(cache, path).catch(() => undefined);
+    }
+  }
+  await Promise.all(Array.from({ length: INSTALL_CONCURRENCY }, download));
+}
+
 async function prepare() {
   const page = await fetch('/', { cache: 'no-store', credentials: 'omit' });
   if (!page.ok || !(await page.clone().text()).includes(release.entry)) {
@@ -79,15 +91,19 @@ async function prepare() {
     else deferredPaths.push(path);
   }
   try {
-    await cache.addAll(corePaths.map(assetRequest));
+    const count = Math.ceil(corePaths.length / INSTALL_CONCURRENCY);
+    for (let batch = 0; batch < count; batch++) {
+      const start = batch * INSTALL_CONCURRENCY;
+      await cache.addAll(
+        corePaths.slice(start, start + INSTALL_CONCURRENCY).map(assetRequest)
+      );
+    }
     await cache.put('/', page);
   } catch (error) {
     await caches.delete(name);
     throw error;
   }
-  await Promise.allSettled(
-    deferredPaths.map((path) => cacheAsset(cache, path))
-  );
+  await cacheDeferred(cache, deferredPaths);
 }
 
 self.addEventListener('install', (event) => event.waitUntil(prepare()));
@@ -138,16 +154,18 @@ function navigateResponse(request) {
 
 async function storeAssetInCache(path, response) {
   const cache = await caches.open(name);
-  await cache.put(path, response.clone());
+  await cache.put(path, response);
 }
 
-async function cachedOrFetchAsset(path, request) {
+async function cachedOrFetchAsset(path, event) {
   try {
     return await cached(path);
   } catch {
-    const response = await fetchAssetWithRetry(request);
+    const response = await fetchAssetWithRetry(event.request);
     if (response.ok && path.startsWith('/assets/')) {
-      await storeAssetInCache(path, response).catch(() => undefined);
+      event.waitUntil(
+        storeAssetInCache(path, response.clone()).catch(() => undefined)
+      );
     }
     return response;
   }
@@ -166,7 +184,7 @@ self.addEventListener('fetch', (event) => {
     (paths.has(path) || path.startsWith('/assets/')) &&
     (!url.search || flagged)
   ) {
-    event.respondWith(cachedOrFetchAsset(path, request));
+    event.respondWith(cachedOrFetchAsset(path, event));
     return;
   }
   if (isDocumentNavigate(request, path)) {

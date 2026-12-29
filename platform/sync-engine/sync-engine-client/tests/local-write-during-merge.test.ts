@@ -144,6 +144,49 @@ function startWriteDuringMerge(
   return timing;
 }
 
+test('a chunked merge reads pending writes only in the final transaction', async () => {
+  const { db, client, deps } = await openMergeFixture();
+  try {
+    const saved = await client.mutate(saveNote, {
+      id: 'large-n0',
+      body: 'mine',
+    });
+    expect(saved.ok).toBe(true);
+    const transaction = db.transaction.bind(db);
+    let transactions = 0;
+    const readingTransactions = new Set<number>();
+    db.transaction = (fn, mode) =>
+      transaction((tx) => {
+        transactions += 1;
+        return fn({
+          ...tx,
+          query(statement) {
+            if (statement.sql.includes('FROM sync_engine_mutations'))
+              readingTransactions.add(transactions);
+            return tx.query(statement);
+          },
+        });
+      }, mode);
+    const result = await applyFullMerge(deps, {
+      scopeHash: 'scope-large',
+      queryName: 'notesAndTags',
+      checkpoint: '2',
+      hash: 'hash-large',
+      tables: mergeRows(100, 'large'),
+    });
+    expect(result).toBe('applied');
+    expect(transactions).toBeGreaterThan(1);
+    expect([...readingTransactions]).toEqual([transactions]);
+    expect(
+      await db.query(sql<{ body: string }>`
+        SELECT body FROM budget_notes WHERE id = ${'large-n0'}
+      `)
+    ).toEqual([{ body: 'mine' }]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
 test('a foreground write that starts during a large merge finishes within 50 ms', async () => {
   const { db, client, deps } = await openMergeFixture();
   try {

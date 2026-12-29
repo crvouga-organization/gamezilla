@@ -1,4 +1,7 @@
-export type TableChangeListener = (tables: ReadonlySet<string>) => void;
+export type TableChangeListener = (
+  tables: ReadonlySet<string>,
+  commit?: symbol
+) => void;
 
 export function createTableChangeBus() {
   const listeners = new Set<TableChangeListener>();
@@ -9,10 +12,10 @@ export function createTableChangeBus() {
         listeners.delete(listener);
       };
     },
-    emit(tables: readonly string[]): void {
+    emit(tables: readonly string[], commit?: symbol): void {
       if (tables.length === 0) return;
       const set = new Set(tables);
-      for (const listener of listeners) listener(set);
+      for (const listener of listeners) listener(set, commit);
     },
   };
 }
