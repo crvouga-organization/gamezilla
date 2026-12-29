@@ -4,6 +4,7 @@ import type {
   SqlClient,
   TransactionProgram,
 } from '@platform/sql-client-shared/interface';
+import { noStorageError } from '@platform/sql-client-sqlite-web-client/no-storage-error';
 import {
   isOpfsSahPoolSupported,
   OpfsSahPoolBackend,
@@ -24,7 +25,7 @@ function pickBackend(sqlite3: Sqlite3Static): SqliteWorkerBackend {
   if (isOpfsSahPoolSupported()) {
     return new OpfsSahPoolBackend(sqlite3);
   }
-  throw new Error('Durable SQLite requires OPFS sync access handles');
+  throw noStorageError();
 }
 
 type SqliteProgram = {
