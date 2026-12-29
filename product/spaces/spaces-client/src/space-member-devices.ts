@@ -42,3 +42,25 @@ export function memberDevices(
     };
   };
 }
+
+export type MemberConnection = MemberDevices | 'unknown' | null;
+
+export function memberConnection(
+  member: {
+    readonly here: boolean;
+    readonly isYou: boolean;
+    readonly isHost: boolean;
+    readonly devices: MemberDevices;
+  },
+  room: {
+    readonly live: boolean;
+    readonly online: boolean;
+    readonly hostHere: boolean;
+  }
+): MemberConnection {
+  const here =
+    member.here || (member.isYou && member.devices.connected.length > 0);
+  if (room.live && here) return member.devices;
+  if (member.isYou) return room.online ? 'unknown' : null;
+  return room.live && (room.hostHere || member.isHost) ? null : 'unknown';
+}
