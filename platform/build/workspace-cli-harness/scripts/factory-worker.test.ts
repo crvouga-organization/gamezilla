@@ -13,7 +13,7 @@ const issue = {
   state: 'open',
   labels: [{ name: 'agent-ready' }],
 };
-const path = 'product/play/example/src/a.ts';
+const path = 'product/play/example/tests/a.test.ts';
 const files = new Set([path]);
 const change = { path, before: 'hello', after: 'world' };
 const desk = (read: () => string) => ({

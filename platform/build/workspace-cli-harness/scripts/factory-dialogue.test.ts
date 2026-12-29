@@ -6,7 +6,7 @@ import { parseAnswer, plain, recent } from './factory-dialogue';
 import { gitSource } from './factory-git-source';
 import type { Message } from './factory-inference';
 
-const path = 'product/play/example/src/a.ts';
+const path = 'product/play/example/tests/a.test.ts';
 const issue: Task = {
   number: 12,
   title: 'Fix',
@@ -103,6 +103,24 @@ test('the worker reads configuration it may not edit, and nothing outside the pr
   expect(asked[4]).toContain(`You may not edit ${policy}.`);
 });
 
+test('a code change without a regression test is sent back', async () => {
+  const source = {
+    path: 'product/play/example/src/new.ts',
+    before: '',
+    after: 'x',
+  };
+  const proof = { ...source, path: path.replace('a.test', 'new.test') };
+  const { result, heard } = talk([
+    JSON.stringify({ edits: [source] }),
+    JSON.stringify({ edits: [source, proof] }),
+  ]);
+  expect((await result).map((change) => change.path)).toEqual([
+    source.path,
+    proof.path,
+  ]);
+  expect(heard[1]).toContain('fails without your fix');
+});
+
 test('an empty answer costs one turn, not the issue', async () => {
   const { result, heard } = talk([
     '',
@@ -135,8 +153,10 @@ test('a skipped issue goes to triage and the last turns ask for edits', async ()
   await expect(skipped.result).rejects.toThrow('Skipped: needs error a replay');
   const idle = talk([]);
   await expect(idle.result).rejects.toBeInstanceOf(InvalidProposal);
-  expect(idle.heard).toHaveLength(25);
-  expect(idle.heard.at(-1)).toContain('1 turns left. Send your edits now.');
+  expect(idle.heard).toHaveLength(35);
+  expect(idle.heard.at(-1)).toContain(
+    '1 turns left. Send your edits and their test now.'
+  );
 });
 
 test('old file text leaves the conversation before it outgrows the model', () => {
