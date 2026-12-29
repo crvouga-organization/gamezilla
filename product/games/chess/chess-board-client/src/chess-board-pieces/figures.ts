@@ -130,12 +130,16 @@ export function figureBackground(
 
 const readyFigures = new Map<PieceSetId, readonly HTMLImageElement[]>();
 
-export function prepareFigures(pieceSet: PieceSetId = 'carved'): void {
-  if (typeof Image === 'undefined' || readyFigures.has(pieceSet)) return;
+export function prepareFigures(
+  pieceSet: PieceSetId = 'carved'
+): readonly HTMLImageElement[] {
+  const ready = readyFigures.get(pieceSet);
+  if (ready !== undefined || typeof Image === 'undefined') return ready ?? [];
   const pictures = Object.values(BACKGROUNDS_BY_SET[pieceSet]).map((url) => {
     const picture = new Image();
     picture.src = url.slice('url("'.length, -'")'.length);
     return picture;
   });
   readyFigures.set(pieceSet, pictures);
+  return pictures;
 }

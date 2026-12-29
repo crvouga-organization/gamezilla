@@ -22,8 +22,13 @@ function createManualPaintClock(): {
   const callbacks = new Map<number, (at: number) => void>();
   let nextId = 0;
   let beforePostPaint = 0;
+  let nowMs = 0;
   const frame: FramePort = {
     synchronizedWithPaint: true,
+    monotonicNow: () => {
+      nowMs += 9;
+      return nowMs;
+    },
     request: (cb) => {
       nextId += 1;
       callbacks.set(nextId, cb);
@@ -81,16 +86,20 @@ test('SettingsScreenView stages lower sections across paint frames when synchron
   ));
 
   expect(screen.getByTestId('settings-account')).toBeTruthy();
-  expect(screen.queryByRole('slider', { name: 'Volume' })).toBeNull();
-  expect(screen.queryByTestId(Handles.settingsAbout)).toBeNull();
+  expect(screen.queryByRole('heading', { name: 'Preferences' })).toBeNull();
 
   paintNext();
   expect(beforePostPaintCalls()).toBe(1);
+  expect(screen.getByRole('heading', { name: 'Preferences' })).toBeTruthy();
+  expect(screen.queryByRole('slider', { name: 'Volume' })).toBeNull();
+
+  paintNext();
+  expect(beforePostPaintCalls()).toBe(2);
   expect(screen.getByRole('slider', { name: 'Volume' })).toBeTruthy();
   expect(screen.queryByTestId(Handles.settingsAbout)).toBeNull();
 
   paintNext();
-  expect(beforePostPaintCalls()).toBe(2);
+  expect(beforePostPaintCalls()).toBe(3);
   expect(screen.getByTestId(Handles.settingsConnection)).toBeTruthy();
   expect(screen.getByTestId(Handles.settingsAbout)).toBeTruthy();
 });

@@ -1,0 +1,4 @@
+{
+  "summary": "Opening a page of Settings, for example the account page, also built the whole Settings list unseen behind it while the page itself was still being drawn, so slow devices waited for both. The hidden list is now built two seconds later, once the person pauses.",
+  "regressionTest": "product/app-shell/app-root-client/tests/tabs-keep-alive.test.tsx"
+}

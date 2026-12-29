@@ -292,23 +292,16 @@ test('PersistentTabDeck does not eagerly mount /more before the user visits Sett
   expect(paneActive('/more')).toBeNull();
 });
 
-test('entering Settings from a sibling screen paints it before the hidden Settings pane mounts', async () => {
-  const frames: (() => void)[] = [];
-  const app = mountKeepAliveTabs({
-    persistent: true,
-    frame: {
-      synchronizedWithPaint: true,
-      request: (paint) => frames.push(() => paint(0)),
-      cancel: () => undefined,
-    },
-  });
+// regression: hidden-settings-built-behind-an-opening-page
+test('a page of Settings opens without building the hidden list behind it until the person pauses', async () => {
+  const app = mountKeepAliveTabs({ persistent: true });
   await waitFor(() => expect(paneActive('/')).toBe('true'));
   app.open('/more/account');
   flush();
-  expect(paneActive('/more')).toBeNull();
-  for (const paint of frames.splice(0)) paint();
-  app.advance(0);
+  app.advance(1_900);
   flush();
+  expect(paneActive('/more')).toBeNull();
+  app.advance(100);
   await waitFor(() => expect(paneActive('/more')).toBe('false'));
   app.open('/more');
   await waitFor(() => expect(paneActive('/more')).toBe('true'));

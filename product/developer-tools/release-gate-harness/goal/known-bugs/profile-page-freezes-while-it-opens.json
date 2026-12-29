@@ -1,0 +1,4 @@
+{
+  "summary": "Opening a profile drew its picture, name, statistics, history and every tab in one piece, which held slow devices for more than a tenth of a second. The page now shows who it belongs to first and draws the statistics and the tabs right after.",
+  "regressionTest": "product/profile/profile-client/tests/profile-in-turns.test.tsx"
+}

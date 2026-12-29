@@ -1,0 +1,4 @@
+{
+  "summary": "On phones the card table found its size by trying one small step after the other, so it was laid out five times and visibly shrank while a game opened. It now works out from the room it has measured how far it has to go and is there in two steps.",
+  "regressionTest": "product/play/game-ui-client/tests/composite-zoom-limit.test.ts"
+}

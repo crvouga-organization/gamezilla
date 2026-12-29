@@ -1,0 +1,4 @@
+{
+  "summary": "The browser reads its language data when the first date or number is formatted. That happened while the first page with a date was opening and held slow devices for about 40 ms. The app now formats one date in a quiet moment after it has opened.",
+  "regressionTest": "product/app-shell/app-root-client/tests/warm-formats.test.ts"
+}

@@ -3,8 +3,9 @@ import { yieldForPrewarm } from './turn-gap';
 
 export async function warmFormats(
   signal: AbortSignal,
-  yieldTurn = () => yieldForPrewarm(signal)
+  yieldTurn = () => yieldForPrewarm(signal),
+  format: () => unknown = () => dateTimeFormat(undefined)
 ): Promise<void> {
   await yieldTurn();
-  if (!signal.aborted) dateTimeFormat(undefined);
+  if (!signal.aborted) format();
 }

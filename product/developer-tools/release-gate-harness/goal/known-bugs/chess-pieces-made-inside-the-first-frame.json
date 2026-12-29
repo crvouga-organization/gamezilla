@@ -1,0 +1,4 @@
+{
+  "summary": "The twelve pictures of the chess pieces were only created while the browser laid out the first board, which held slow devices for about 30 ms more at the start of every first game. They are now loaded as soon as the board's file has arrived.",
+  "regressionTest": "product/games/chess/chess-board-client/tests/pieces-ready.test.ts"
+}

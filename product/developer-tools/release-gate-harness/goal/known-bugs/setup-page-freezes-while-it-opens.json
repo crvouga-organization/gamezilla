@@ -1,0 +1,4 @@
+{
+  "summary": "Opening the setup page of a game with friends drew every seat and every setting at once, also those far below the screen, and slow devices stood still for more than a tenth of a second. The seats now come first and each setting after them in a turn of its own.",
+  "regressionTest": "product/play/game-session-client/tests/setup-in-turns.test.tsx"
+}
