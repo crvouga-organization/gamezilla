@@ -110,6 +110,23 @@ test('the database broker is reused between returns without asking again', () =>
   );
 });
 
+// regression: returning-launch-asked-again-for-each-sql-program
+test('SQL programs named by their content are kept without asking again', () => {
+  const headers = distHeadersFile([
+    'index.html',
+    'sql-workers/sql-host.html',
+    'sql-workers/sql-host.js',
+    'sql-workers/programs/program-a1.js',
+    'sql-workers/programs/chunk-b2.js',
+  ]);
+
+  expect(headers).toContain(
+    '/sql-workers/programs/*\n\t! Cache-Control\n\tCache-Control: public, max-age=31536000, immutable\n'
+  );
+  expect(headers).not.toContain('program-a1.js');
+  expect(headers).not.toContain('chunk-b2.js');
+});
+
 test('inlineScriptHashes handles spaced script end tags and skips external scripts', () => {
   const inlineCode = 'window.x=1;';
   const expectedHash = `'sha256-${createHash('sha256').update(inlineCode).digest('base64')}'`;

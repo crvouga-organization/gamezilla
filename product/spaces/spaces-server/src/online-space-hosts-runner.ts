@@ -11,7 +11,7 @@ import type {
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
 import { isRestrictedInScope } from '@product/permissions-shared/resource-roles';
-import { onlineSpaceHosts } from '@product/spaces-shared/queries';
+import { onlineSpaceHosts } from '@product/spaces-shared/open-space-sessions-query';
 import { spaceRoomTopic } from '@product/spaces-shared/space-room-topic';
 
 type RunnerDb = {

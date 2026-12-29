@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone every change to a hearts table laid the table out twice. Its board area was a flex column, and a flex column measures a size container before it places it. The table now stands in a centred block on phones, in the same place, and is laid out once.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/health-cls-guards.test.ts"
+}

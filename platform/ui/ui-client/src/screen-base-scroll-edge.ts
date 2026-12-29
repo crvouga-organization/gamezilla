@@ -14,9 +14,10 @@ export function useBodyScrolled(
     (host) => {
       if (host === undefined) return undefined;
       const updateFromTarget = (target: HTMLElement): void => {
-        if (!current && target.scrollTop === 0) return;
+        const pastTop = target.scrollTop > 0;
+        if (pastTop === current) return;
         const next = bodyScrolledPastTop(target);
-        if (next === undefined || next === current) return;
+        if (next === undefined) return;
         current = next;
         setScrolled(next);
       };

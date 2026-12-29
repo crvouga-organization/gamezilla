@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, mock, test } from 'bun:test';
 import {
   moveSwipe,
   shouldDismissSwipe,
@@ -39,21 +39,24 @@ describe('swipe-dismiss state machine', () => {
 
   test('rejects gestures moving in a disallowed direction or when scroll cannot engage', () => {
     const start = startSwipe({ x: 100, y: 200, timeMs: 0 });
+    const canEngage = mock(() => false);
     const horizontal = moveSwipe(
       start,
       { x: 130, y: 202, timeMs: 16 },
       DOWN_CONFIG,
-      SPAN_300
+      { ...SPAN_300, canEngage }
     );
     expect(horizontal.phase).toBe('rejected');
+    expect(canEngage).not.toHaveBeenCalled();
 
     const blockedByScroll = moveSwipe(
       start,
       { x: 100, y: 220, timeMs: 16 },
       DOWN_CONFIG,
-      { spanPx: () => 300, canEngage: () => false }
+      { ...SPAN_300, canEngage }
     );
     expect(blockedByScroll.phase).toBe('rejected');
+    expect(canEngage).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -4,11 +4,58 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
 import { EnsureClientConfigMaterialized } from '@product/app-config-server/ensure-client-config-materialized';
 import { clientConfigChannels } from '@product/app-config-shared/sync-topics';
+import type { PlanUsageLimits } from '@product/permissions-shared/permission-catalog';
 import {
   buildPermissionPolicy,
-  parseUsageLimitsConfig,
   type UsageLimitsConfig,
 } from '@product/permissions-shared/permission-policy';
+import * as z from 'zod';
+
+const limitValueSchema = z.number().int().min(0).nullable();
+
+const planUsageLimitsSchema = z
+  .object({
+    guest: limitValueSchema,
+    free: limitValueSchema,
+    paid: limitValueSchema,
+  })
+  .strict();
+
+const usageLimitsOverrideSchema = z
+  .object({
+    matchedGames: planUsageLimitsSchema.optional(),
+    onlineGames: planUsageLimitsSchema.optional(),
+    puzzlesPlayed: planUsageLimitsSchema.optional(),
+    ratedPuzzles: planUsageLimitsSchema.optional(),
+    puzzleHints: planUsageLimitsSchema.optional(),
+    hostedSpaces: planUsageLimitsSchema.optional(),
+    bugReports: planUsageLimitsSchema.optional(),
+  })
+  .strict();
+
+const USAGE_LIMIT_KEYS: readonly (keyof UsageLimitsConfig)[] = [
+  'matchedGames',
+  'onlineGames',
+  'puzzlesPlayed',
+  'ratedPuzzles',
+  'puzzleHints',
+  'hostedSpaces',
+  'bugReports',
+];
+
+export function parseUsageLimitsConfig(
+  raw: unknown
+): Partial<UsageLimitsConfig> {
+  const candidate: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  const parsed = usageLimitsOverrideSchema.parse(candidate);
+  const result: { -readonly [K in keyof UsageLimitsConfig]?: PlanUsageLimits } =
+    {};
+  for (const key of USAGE_LIMIT_KEYS) {
+    const value = parsed[key];
+    if (value !== undefined) result[key] = value;
+  }
+  return result;
+}
 
 export type PublishDeploymentPolicyConfig = {
   readonly adminAccountIds: readonly string[];

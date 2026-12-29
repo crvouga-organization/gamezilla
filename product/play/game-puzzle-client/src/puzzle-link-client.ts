@@ -2,9 +2,7 @@ import {
   deferredComponent,
   deferredModule,
 } from '@platform/async-client/deferred-component';
-import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import { defineSubClient } from '@product/app-module-client/client';
-import type { OfferedGame } from '@product/game-puzzle-daily-shared/daily-puzzle-games';
 import {
   DAILY_PUZZLE_ARCHIVE_ROUTE,
   DAILY_PUZZLE_ROUTE,
@@ -13,36 +11,34 @@ import {
 import { PUZZLE_LINK_ROUTE } from '@product/game-puzzle-shared/puzzle-link';
 import { createComponent } from 'solid-js';
 import type { DailyPuzzleScreen } from './daily-puzzle-screens';
+import type { PuzzleLinkGames } from './puzzle-link-games';
 
 const PUZZLE_LINK_SCREEN = deferredModule(() => import('./puzzle-link-screen'));
 const DAILY_SCREENS = deferredModule(() => import('./daily-puzzle-screens'));
 
-export type PuzzleLinkGames = {
-  readonly turnGames: () => Promise<TurnGames>;
-  readonly games: () => Promise<readonly OfferedGame[]>;
-};
-
-export function createPuzzleLinkClient(source: PuzzleLinkGames) {
-  const daily = (screen: DailyPuzzleScreen) =>
+export function createPuzzleLinkClient(
+  loadGames: () => Promise<PuzzleLinkGames>
+) {
+  const dailyScreen = (screen: DailyPuzzleScreen) =>
     deferredComponent(async () => {
-      const [loaded, games] = await Promise.all([
+      const [loaded, { daily: games }] = await Promise.all([
         DAILY_SCREENS.load(),
-        source.games(),
+        loadGames(),
       ]);
       return { default: loaded.dailyPuzzleScreens(games)[screen] };
     });
   const Screen = deferredComponent(async () => {
-    const [loaded, turnGames] = await Promise.all([
+    const [loaded, { linked: games }] = await Promise.all([
       PUZZLE_LINK_SCREEN.load(),
-      source.turnGames(),
+      loadGames(),
     ]);
     return {
-      default: () => createComponent(loaded.PuzzleLinkScreen, { turnGames }),
+      default: () => createComponent(loaded.PuzzleLinkScreen, { games }),
     };
   });
-  const DailyPuzzlesScreen = daily('today');
-  const DailyPuzzleArchiveScreen = daily('archive');
-  const DailyPuzzleLinkScreen = daily('day');
+  const DailyPuzzlesScreen = dailyScreen('today');
+  const DailyPuzzleArchiveScreen = dailyScreen('archive');
+  const DailyPuzzleLinkScreen = dailyScreen('day');
   return defineSubClient({
     name: 'puzzle-link',
     routes: [

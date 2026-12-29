@@ -1,0 +1,4 @@
+{
+  "summary": "A returning launch started its database worker early but asked for the program that checks the schema only after the app code had run and the database was open. The first screen waited for that download. The early worker is now asked for the program at once on a device that already has a saved database.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/sqlite-worker-slot.test.ts"
+}
