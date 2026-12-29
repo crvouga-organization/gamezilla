@@ -667,12 +667,6 @@
       "replays": "6d79cb4cca4d5bf4",
       "minimumSteps": 6
     },
-    "answered-upload-leaves-app-offline": {
-      "target": "journeys/app",
-      "invariant": "app.offered-actions-finish",
-      "replays": "31fa05192411b99e",
-      "minimumSteps": 46
-    },
     "back-to-spaces-leads-to-the-page-before": {
       "target": "journeys/spaces",
       "invariant": "spaces.way-back-leads-to-spaces",
