@@ -437,7 +437,7 @@
       grid-template-rows: 0 minmax(0, auto) var(--status-room) minmax(0, 1fr) var(
           --controls-room
         );
-      &:has([data-has-status], [data-has-history]) {
+      &:has([data-has-status], [data-has-history], [data-keeps-status]) {
         --status-room: var(--ui-space-10);
         @container game-column (height < 440px) {
           --status-room: var(--ui-space-6);

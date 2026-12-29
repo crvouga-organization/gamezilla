@@ -214,6 +214,8 @@ test('storybook integration: literal won Connect Four retains its move record', 
 });
 
 async function expectFinishedRecord(page: Page) {
+  await page.getByTestId('game-result-close').click();
+  await page.getByTestId('board-moves').click();
   const moves = page
     .getByTestId('game-session-record')
     .getByRole('list', { name: 'Moves played' })

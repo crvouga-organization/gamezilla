@@ -226,6 +226,11 @@ function StageInformation(props: StageInformationProps): JSX.Element {
       data-game-information
       data-has-history={hasHistory() ? 'true' : undefined}
       data-has-status={showStatus() ? 'true' : undefined}
+      data-keeps-status={
+        props.source.activity === 'play' || props.source.activity === 'match'
+          ? 'true'
+          : undefined
+      }
     >
       <HistoryStrip
         history={history.content()}

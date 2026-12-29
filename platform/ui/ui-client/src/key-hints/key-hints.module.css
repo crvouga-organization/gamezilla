@@ -20,7 +20,7 @@
 .key {
   display: inline-grid;
   place-items: center;
-  min-width: var(--ui-space-5);
+  min-width: var(--ui-space-6);
   padding: 0 var(--ui-space-1);
   border: 1px solid var(--ui-color-border);
   border-radius: var(--ui-radius-sm);

@@ -40,7 +40,8 @@ export const States: StoryObj = {
 
 /**
  * Use one primary button for the main action in a view; choose neutral intent
- * for alternatives. Controls explore the same production prop contract.
+ * for alternatives. Controls explore the same production prop contract. The
+ * button keeps its own width here, so its label stays put while it is edited.
  * @summary The main action in a view
  */
 export const Interactive: StoryObj<typeof meta> = {
@@ -48,7 +49,9 @@ export const Interactive: StoryObj<typeof meta> = {
   args: { title: 'Save', intent: 'primary', size: 'md', variant: 'solid' },
   render: (args) => (
     <StackHorizontal>
-      <Button {...args} />
+      <StackHorizontal>
+        <Button {...args} />
+      </StackHorizontal>
     </StackHorizontal>
   ),
   play: async ({ canvasElement }) => {
