@@ -219,6 +219,15 @@ const lostCommit = defineAction<World, [number, number?]>({
     attemptReconcile(s, version, { kind: 'ambiguous-commit', at }),
 });
 
+export function deployVersion(world: World, version: number): boolean {
+  if (!world.reconciled.has(version) || world.deployed.has(version)) {
+    return false;
+  }
+  world.deployed.add(version);
+  world.outcome = null;
+  return true;
+}
+
 const deploy = defineAction({
   name: 'deploy',
   weight: 2,
@@ -228,8 +237,7 @@ const deploy = defineAction({
     return present(open[Math.floor(rng.next() * open.length)], 'open version');
   },
   act: (s: World, version: number) => {
-    s.deployed.add(version);
-    s.outcome = null;
+    deployVersion(s, version);
   },
 });
 
