@@ -8,6 +8,53 @@ import { useBodyScrolled } from '../src/screen-base-scroll-edge';
 
 afterEach(cleanup);
 
+test('the header checks vertical overflow only when crossing the top edge', () => {
+  let heightReads = 0;
+  function Harness() {
+    const [root, setRoot] = createSignal<HTMLElement>();
+    const scrolled = useBodyScrolled(root);
+    return (
+      <div ref={setRoot} data-scrolled={String(scrolled())}>
+        <div data-testid="body">
+          <div data-testid="horizontal" />
+        </div>
+      </div>
+    );
+  }
+  const view = render(() => <Harness />);
+  const body = view.getByTestId('body');
+  Object.defineProperties(body, {
+    scrollHeight: {
+      get: () => {
+        heightReads++;
+        return 800;
+      },
+    },
+    clientHeight: {
+      get: () => {
+        heightReads++;
+        return 400;
+      },
+    },
+    scrollTop: { writable: true, value: 0 },
+  });
+  const scroll = (top: number) => {
+    body.scrollTop = top;
+    body.dispatchEvent(new Event('scroll'));
+    flush();
+  };
+  for (let top = 1; top <= 60; top++) scroll(top);
+  expect(body.parentElement).toHaveAttribute('data-scrolled', 'true');
+  expect(heightReads).toBe(2);
+  view.getByTestId('horizontal').dispatchEvent(new Event('scroll'));
+  flush();
+  expect(body.parentElement).toHaveAttribute('data-scrolled', 'true');
+  scroll(0);
+  scroll(-1);
+  expect(body.parentElement).toHaveAttribute('data-scrolled', 'false');
+  expect(heightReads).toBe(4);
+});
+
 test('useBodyScrolled batches its initial scroll read with scheduleFrameBatch instead of requesting a separate rAF', () => {
   const frames: FrameRequestCallback[] = [];
   const origRaf = window.requestAnimationFrame;

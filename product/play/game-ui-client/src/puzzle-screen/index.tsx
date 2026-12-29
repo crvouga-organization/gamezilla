@@ -61,7 +61,11 @@ export function PuzzleScreen(props: PuzzleScreenProps): JSX.Element {
       headingComponent="PuzzleTitle"
       facts={props.facts}
       keepTitle
-      dataSet={{ component: 'PuzzleScreen', ...props.dataSet }}
+      dataSet={{
+        component: 'PuzzleScreen',
+        'puzzle-screen': '',
+        ...props.dataSet,
+      }}
     >
       <FixedGameSession
         dataSet={{ 'puzzle-attempt': 'true' }}

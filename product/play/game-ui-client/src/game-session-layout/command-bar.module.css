@@ -182,7 +182,7 @@
         min-width: 44px;
         padding-inline: calc(var(--ui-space-1) / 4);
       }
-      & [data-slot="button"][aria-haspopup="dialog"] {
+      & [aria-haspopup="dialog"][data-slot="button"] {
         min-inline-size: 3.5rem;
       }
     }
@@ -381,7 +381,7 @@
       & > .compact[data-game-slot="companion"] {
         block-size: 100%;
         padding-block: 0;
-        & [data-component="SpeakingAvatar"] {
+        & :where([data-muted])[data-component="SpeakingAvatar"] {
           --speech-lines: 3;
           & [data-speech-heading]:empty {
             display: none;
@@ -407,15 +407,23 @@
     & > .compact[data-game-slot="companion"] {
       grid-area: 1 / 2;
       padding: 0 var(--ui-space-1);
-      & [data-component="SpeakingAvatar"] > :first-child,
-      & [data-component="SpeechBubble"] > :first-child {
+      &
+        [data-component="SpeakingAvatar"]
+        > :where([data-companion-portrait]):first-child,
+      &
+        [data-component="SpeechBubble"]
+        > :where([data-speech-tail]):first-child {
         display: none;
       }
-      & [data-component="SpeechBubble"] > :last-child {
+      &
+        [data-component="SpeechBubble"]
+        > :where([data-speech-card]):last-child {
         padding-inline: var(--ui-space-1);
       }
     }
-    & [data-game-players] [data-component="GamePlayerRail"] {
+    &
+      [data-game-players]
+      :where([data-player-rail])[data-component="GamePlayerRail"] {
       flex-flow: row nowrap;
       padding: 0;
       & > [data-seat-item] {
@@ -423,7 +431,10 @@
       }
       & [data-chip-frame] {
         padding-inline: var(--ui-space-1);
-        & > [aria-hidden="true"]:has([data-component="Avatar"]) {
+        &
+          > :where([data-chip-avatar])[aria-hidden="true"]:has(
+            [data-component="Avatar"]
+          ) {
           display: none;
         }
       }

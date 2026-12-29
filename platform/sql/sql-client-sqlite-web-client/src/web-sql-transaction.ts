@@ -115,6 +115,7 @@ async function rollbackWebTx(
     await commitPromise.catch(() => undefined);
     return;
   }
+  if (transport.pageReleased) return;
   await transport
     .request('rollbackTx', { txId })
     .catch((rollbackError: unknown) => {

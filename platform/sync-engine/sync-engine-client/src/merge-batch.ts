@@ -275,8 +275,9 @@ async function applyTogether(
       merges.length,
       'a merge batch must decide every answer'
     );
+    const batchCommit = Symbol();
     for (const [index, { outcome, changed }] of results.entries()) {
-      if (changed.length > 0) deps.bus.emit(changed);
+      if (changed.length > 0) deps.bus.emit(changed, batchCommit);
       merges[index]?.settle(outcome);
     }
     return true;

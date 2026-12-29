@@ -171,6 +171,8 @@ export function openingPreloads(args: {
   return tags;
 }
 
+export const OPENING_STYLES_META = 'opening-styles';
+
 function stageTag(name: string, content: string) {
   return {
     tag: 'meta',
@@ -212,6 +214,13 @@ export function stageDynamicEntry(
           stageTag(
             'opening-stages',
             stages.map((file) => `${base}${file}`).join(' ')
+          ),
+          stageTag(
+            OPENING_STYLES_META,
+            tags
+              .filter((tag) => tag.attrs?.['as'] === 'style')
+              .map((tag) => String(tag.attrs?.['href']))
+              .join(' ')
           ),
           ...Object.entries(deferred).map(([name, entries]) =>
             stageTag(

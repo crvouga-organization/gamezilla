@@ -211,7 +211,13 @@ function ConnectionSection(props: {
       <Entry
         behavior="visit"
         title={t`Connection status`}
-        value={status(props.settings.connectivity)}
+        value={
+          <ValueExplanation
+            possibilities={['online', 'offline', 'pending', 'warning'] as const}
+            current={props.settings.connectivity}
+            describe={status}
+          />
+        }
         topic="connectivity"
         href="/more/troubleshooting"
         navigate={props.settings.onNavigate}

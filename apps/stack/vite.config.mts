@@ -137,6 +137,16 @@ const OPENING_FILES = [
   ...CLIENT_BOOT_ENTRIES,
 ];
 
+const WEB_STAGES = {
+  ...CLIENT_STAGES,
+  landing: [
+    '/apps/stack/src/boot.ts',
+    '/apps/stack/src/main.tsx',
+    '/apps/stack/src/full-browser-runtime.tsx',
+    ...CLIENT_BOOT_ENTRIES,
+  ],
+};
+
 function devPlugins(): PluginOption[] {
   return [
     compactDesignTokens(),
@@ -153,7 +163,7 @@ function devPlugins(): PluginOption[] {
     workspaceExportsResolver({ repoRoot }),
     skipLoadedPreloads(),
     runFilesInTurns(),
-    stageDynamicEntry('/src/main.tsx', [], CLIENT_STAGES),
+    stageDynamicEntry('/src/main.tsx', [], WEB_STAGES),
     openingChunks({
       bootEntries: OPENING_FILES,
       deferredEntries: DEFERRED_ENTRIES,

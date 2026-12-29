@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
@@ -8,8 +9,9 @@ import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { NotificationsProviderRegistry } from '@product/notifications-client/notifications-provider-registry';
+import { useNotifications } from '@product/notifications-client/use-notifications';
 import { useNotificationsUnreadCount } from '@product/notifications-client/use-notifications-unread-count';
-import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
+import { cleanup, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 
 afterEach(cleanup);
@@ -63,13 +65,14 @@ function unusedEngine(): SyncEngine {
 
 function slowLocalDatabase() {
   let hydrated = false;
+  let rows: readonly Record<string, unknown>[] = [];
   let asked = false;
   const listeners = new Set<() => void>();
   const engine: SyncEngine = Object.assign(unusedEngine(), {
     watch: () => {
       asked = true;
       return {
-        getSnapshot: () => (hydrated ? [{ count: 3 }] : []),
+        getSnapshot: () => rows,
         getHydrated: () => hydrated,
         subscribe: (listener: () => void) => {
           listeners.add(listener);
@@ -81,7 +84,8 @@ function slowLocalDatabase() {
   return {
     engine,
     asked: () => asked,
-    answer: () => {
+    answer: (next: readonly Record<string, unknown>[]) => {
+      rows = next;
       hydrated = true;
       for (const listener of listeners) listener();
       flush();
@@ -98,7 +102,7 @@ function Probe() {
   );
 }
 
-test('the unread count is unknown, never zero, until the local inbox answers', async () => {
+function mountInbox(Reader: () => ReturnType<typeof Probe>) {
   const device = slowLocalDatabase();
   const time = createHarnessClock();
   const storage = new SecureStorageStore({
@@ -106,21 +110,55 @@ test('the unread count is unknown, never zero, until the local inbox answers', a
     setItem: async () => undefined,
     deleteItem: async () => undefined,
   });
-  render(() => (
+  renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <SecureStorageStoreProvider value={storage}>
         <SyncEngineProvider value={device.engine}>
           <NotificationsProviderRegistry userId="person-1">
-            <Probe />
+            <Reader />
           </NotificationsProviderRegistry>
         </SyncEngineProvider>
       </SecureStorageStoreProvider>
     </ClockProvider>
   ));
+  return device;
+}
+
+test('the unread count is unknown, never zero, until the local inbox answers', async () => {
+  const device = mountInbox(Probe);
   await waitFor(() => expect(device.asked()).toBe(true));
   expect(screen.getByTestId('count').textContent).toBe('unknown');
-  device.answer();
+  device.answer([{ count: 3 }]);
   await waitFor(() =>
     expect(screen.getByTestId('count').textContent).toBe('known')
   );
+});
+
+test('marking one notification read only decodes the changed row', () => {
+  let inbox: ReturnType<typeof useNotifications> | undefined;
+  const device = mountInbox(() => {
+    inbox = useNotifications();
+    return null;
+  });
+  if (!inbox) throw new Error('Inbox did not mount');
+  const rows = Array.from({ length: 256 }, (_, i) => ({
+    id: String(i),
+    created_at: '2024-01-01T00:00:00Z',
+    payload: JSON.stringify({ index: i }),
+    read_at: null,
+  }));
+  device.answer(rows);
+  const before = inbox.interactions();
+  expect(before).toHaveLength(256);
+  expect(before[129]?.isUnread).toBe(true);
+  device.answer(
+    rows.map((row, i) =>
+      i === 129 ? { ...row, read_at: '2024-01-02T00:00:00Z' } : row
+    )
+  );
+  const after = inbox.interactions();
+  expect(after[129]?.isUnread).toBe(false);
+  expect(after[129]?.payload).toEqual({ index: 129 });
+  expect(inbox.sections()[0]?.items[129]).toBe(after[129]);
+  expect(after.filter((item, i) => item !== before[i]).length).toBe(1);
 });

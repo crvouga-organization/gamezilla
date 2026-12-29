@@ -199,9 +199,11 @@ function resolvePendingSwipe(
     slopPx
   );
   if (direction === null) return { phase: 'pending', start };
-  const allowed = config.directions.includes(direction);
-  const canEngage = context.canEngage?.(direction) ?? true;
-  if (!allowed || !canEngage) return { phase: 'rejected' };
+  if (
+    !config.directions.includes(direction) ||
+    context.canEngage?.(direction) === false
+  )
+    return { phase: 'rejected' };
   const startPos = swipePointCoord(start, direction);
   const pos = swipePointCoord(point, direction);
   const sign = swipeSign(direction);
