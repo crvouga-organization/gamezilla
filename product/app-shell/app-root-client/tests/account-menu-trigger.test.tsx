@@ -12,7 +12,7 @@ import { SyncStatusRoot } from '@product/app-root-client/sync-status-context';
 import { Handles } from '@product/test-ids-shared/handles';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import { renderChrome } from './render-chrome';
 
 afterEach(cleanup);
@@ -111,6 +111,42 @@ test('shows a Billing menu item navigating to /more/billing when canViewBilling 
   expect(navigate).toHaveBeenCalledWith('/more/billing');
   expect(waitsForOpening('/more/billing')).toBe(true);
   expect(waitsForOpening('/profile/billing')).toBe(false);
+});
+
+// regression: account-menu-rows-arrive-late
+test('an account menu opened before anything is known keeps every row where it is', () => {
+  const [known, setKnown] = createSignal(false);
+  renderChrome(() => (
+    <AppHeaderGlobalMenuView
+      identity={{
+        usernameLabel: known() ? '@QuietOtter482' : null,
+        email: null,
+        avatar: null,
+      }}
+      connectivity={known() ? 'online' : 'syncing'}
+      canViewBilling={known()}
+      onNavigate={() => undefined}
+    />
+  ));
+  fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+  const rows = () => screen.getAllByRole('menuitem');
+  const headerLines = () =>
+    document.querySelectorAll('[data-component="FloatingMenuHeader"] p').length;
+  const before = rows();
+  const lines = headerLines();
+  const billing = screen.getByRole('menuitem', { name: 'Billing' });
+  expect(billing).toBeDisabled();
+
+  setKnown(true);
+  flush();
+
+  expect(rows()).toHaveLength(before.length);
+  expect(rows().slice(1)).toEqual(before.slice(1));
+  expect(screen.getByRole('menuitem', { name: 'Billing' })).toBe(billing);
+  expect(billing).toBeEnabled();
+  expect(screen.getByText('Guest on this device')).toBeTruthy();
+  expect(headerLines()).toBe(lines);
+  expect(lines).toBe(2);
 });
 
 function mountGlobalMenu(): void {

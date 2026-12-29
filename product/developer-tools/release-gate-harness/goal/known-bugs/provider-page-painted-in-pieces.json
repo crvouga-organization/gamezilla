@@ -1,0 +1,4 @@
+{
+  "summary": "The local sign-in provider's page is one document of half a megabyte with its content centred at the very end, so a browser scenario sometimes saw it painted without its last lines and then move by them, which failed the scenario although our own page had not moved.",
+  "regressionTest": "apps/stack/tests/whole-page.test.ts"
+}

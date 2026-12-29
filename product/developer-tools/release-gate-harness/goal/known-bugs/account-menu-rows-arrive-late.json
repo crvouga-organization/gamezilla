@@ -1,0 +1,4 @@
+{
+  "summary": "The account menu opened right after the start gained a Billing row once the first sync was through and a second header line once the name was known, so the rows below moved 44 px and 4 px under the finger. Both places now stand from the start.",
+  "regressionTest": "product/app-shell/app-root-client/tests/account-menu-trigger.test.tsx"
+}

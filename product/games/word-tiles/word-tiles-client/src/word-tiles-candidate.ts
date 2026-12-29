@@ -61,15 +61,18 @@ function rackOf(hand: string | null): readonly number[] {
   return parseHand(hand ?? '') ?? [];
 }
 
-function rebasedOrder(
+function refilledOrder(
   order: readonly number[],
   rack: readonly number[],
   held: ReadonlySet<number>
 ): number[] {
-  return [
-    ...order.filter((id) => held.has(id)),
-    ...rack.filter((id) => !order.includes(id)),
-  ];
+  const drawn = rack.filter((id) => !order.includes(id));
+  const played = order.filter((id) => !held.has(id));
+  const refill = (id: number): readonly number[] => {
+    const place = played.indexOf(id);
+    return place === -1 ? [id] : drawn.slice(place, place + 1);
+  };
+  return [...order.flatMap(refill), ...drawn.slice(played.length)];
 }
 
 function keepsPlacedTile(
@@ -114,7 +117,7 @@ export function rebase(
   return {
     ...candidate,
     base: position,
-    order: rebasedOrder(candidate.order, rack, held),
+    order: refilledOrder(candidate.order, rack, held),
     placed,
     selected: rebasedSelected(candidate.selected, held),
     exchange: rebasedExchange(candidate, position, held),

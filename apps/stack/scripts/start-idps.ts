@@ -1,8 +1,13 @@
 // @io-wall-ok random
 
 import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
-import type { Account } from 'emulates/oauth';
-import { createServer } from 'emulates/oauth/server';
+import {
+  type Account,
+  createRuntime,
+  type OAuthRuntime,
+  type OAuthRuntimeOptions,
+} from 'emulates/oauth';
+import { listen } from 'emulates/runtime/adapter-node';
 import { emulatesSqliteFile } from './emulates-sqlite';
 import {
   LOCAL_ADMIN_ACCOUNTS,
@@ -10,6 +15,7 @@ import {
   localAdminIdentities,
 } from './local-admin-accounts';
 import type { IdpStateMode } from './stack-options';
+import { paintedWhole } from './whole-page';
 
 const GOOGLE_CLIENT_ID = 'localhost-stack.apps.googleusercontent.com';
 const GOOGLE_CLIENT_SECRET = 'localhost-stack-google-secret';
@@ -44,7 +50,9 @@ export type IdpState = {
   readonly path: string | null;
 };
 
-type IdpServer = Awaited<ReturnType<typeof createServer>>;
+type IdpServer = Awaited<ReturnType<typeof listen>> & {
+  readonly runtime: OAuthRuntime;
+};
 
 export type StackIdps = {
   readonly google: IdpServer;
@@ -102,10 +110,21 @@ function callbackUris(apiOrigin: string, provider: 'google' | 'apple') {
   return [`${apiOrigin}/api/auth/callback/${provider}`];
 }
 
+async function startIdp(
+  port: number,
+  options: OAuthRuntimeOptions
+): Promise<IdpServer> {
+  const runtime = createRuntime(options);
+  const server = await listen(
+    { fetch: async (request) => paintedWhole(await runtime.fetch(request)) },
+    { port }
+  );
+  return { ...server, runtime };
+}
+
 function startGoogleIdp(args: IdpLaunch): Promise<IdpServer> {
-  return createServer({
+  return startIdp(args.ports.google, {
     provider: 'google',
-    port: args.ports.google,
     issuer: loopbackOrigin(args.ports.google),
     ...storageOf(args.state),
     accounts: [...GOOGLE_ACCOUNTS.map(accountAt), ...LOCAL_ADMIN_ACCOUNTS],
@@ -124,9 +143,8 @@ function startAppleIdp(
   args: IdpLaunch,
   keys: AppleClientKeys
 ): Promise<IdpServer> {
-  return createServer({
+  return startIdp(args.ports.apple, {
     provider: 'apple',
-    port: args.ports.apple,
     issuer: loopbackOrigin(args.ports.apple),
     ...storageOf(appleState(args.state)),
     accounts: [...APPLE_ACCOUNTS.map(accountAt), ...LOCAL_ADMIN_ACCOUNTS],

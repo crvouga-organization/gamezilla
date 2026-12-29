@@ -186,3 +186,15 @@ test('dragging off board, over another tile or from a stale source leaves the dr
   ] as const)
     expect(moveDraftTile(initial, from, to)).toBe(initial);
 });
+
+// regression: rack-closes-up-after-a-word
+test('new letters take the places of the ones played, so every other letter stays where it was', () => {
+  const arranged = swapRackTiles(placeOn([h8, i8], [0, 25]), 11, 69);
+  expect(arranged.order).toEqual([69, 0, 82, 98, 25, 77, 11]);
+  const drawn = rebase(arranged, START, '11,82,98,77,69,3,40');
+  expect(drawn.order).toEqual([69, 3, 82, 98, 40, 77, 11]);
+  const bagRanOut = rebase(arranged, START, '11,82,98,77,69,3');
+  expect(bagRanOut.order).toEqual([69, 3, 82, 98, 77, 11]);
+  const fuller = rebase(newCandidate(START, '11,0'), START, '11,0,3');
+  expect(fuller.order).toEqual([11, 0, 3]);
+});

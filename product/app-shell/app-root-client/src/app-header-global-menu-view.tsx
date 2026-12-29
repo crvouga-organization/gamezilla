@@ -85,16 +85,13 @@ function useGlobalMenuActions(
       run: go('/more'),
       dataSet: { testid: Handles.globalMenuSettings },
     },
-    ...(props.canViewBilling === true
-      ? [
-          {
-            task: 'open' as const,
-            panel: 'billing',
-            label: t`Billing`,
-            run: go('/more/billing'),
-          },
-        ]
-      : []),
+    {
+      task: 'open' as const,
+      panel: 'billing',
+      label: t`Billing`,
+      disabled: props.canViewBilling !== true,
+      run: go('/more/billing'),
+    },
     {
       task: 'open' as const,
       panel: 'usage',
@@ -119,6 +116,8 @@ function accountFace(
   if (render === null) return <Portrait subject="self" purpose={purpose} />;
   return render(purpose);
 }
+
+const NAME_TO_COME = '\u00a0';
 
 function useGlobalMenuHeader(props: AppHeaderGlobalMenuViewProps): Accessor<{
   title: string;
@@ -147,7 +146,7 @@ function useGlobalMenuHeader(props: AppHeaderGlobalMenuViewProps): Accessor<{
     if (email !== null && email.length > 0) {
       return { title: email, portrait };
     }
-    return { title: t`Account`, portrait };
+    return { title: t`Account`, description: NAME_TO_COME, portrait };
   });
 }
 

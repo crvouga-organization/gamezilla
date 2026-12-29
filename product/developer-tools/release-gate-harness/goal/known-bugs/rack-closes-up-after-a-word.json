@@ -1,0 +1,4 @@
+{
+  "summary": "When Word Tiles drew new letters after a word, the letters still on the rack slid left into the gaps, up to 96 px on a phone, and the new ones joined at the end, so a rack arranged by hand jumped under the finger. New letters now take the places of the ones played.",
+  "regressionTest": "product/games/word-tiles/word-tiles-client/tests/word-tiles-candidate.test.ts"
+}
