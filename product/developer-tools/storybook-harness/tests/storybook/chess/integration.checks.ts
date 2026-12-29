@@ -14,8 +14,6 @@ import {
 import { measureChessFrame } from './frame-performance';
 
 test.use({
-  video: 'retain-on-failure',
-  trace: 'retain-on-failure',
   hasTouch: true,
 });
 

@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 
-test.use({ trace: 'retain-on-failure', hasTouch: true });
+test.use({ hasTouch: true });
 
 async function openNarrowPlay(page: Page) {
   await page.setViewportSize({ width: 320, height: 640 });

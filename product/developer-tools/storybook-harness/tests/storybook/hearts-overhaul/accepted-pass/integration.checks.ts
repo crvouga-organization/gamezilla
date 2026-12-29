@@ -1,12 +1,12 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from '../../../../storybook/browser-test';
+import { failureRecording } from '../../../../storybook/recording';
 import { auditHearts, captureHearts, openHearts } from '../evidence';
 import { saveHeartsMetrics, startHeartsMetrics } from '../metrics';
 import { pressRefusedCard } from '../refused-input';
 
 test.use({
-  video: { mode: 'retain-on-failure', size: { width: 1440, height: 1024 } },
-  trace: 'retain-on-failure',
+  video: { mode: failureRecording, size: { width: 1440, height: 1024 } },
 });
 
 async function activate(card: Locator, touch: boolean) {

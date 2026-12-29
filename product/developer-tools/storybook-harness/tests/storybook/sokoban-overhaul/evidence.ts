@@ -7,11 +7,6 @@ export async function openSokoban(
   story: string,
   motion?: 'system'
 ) {
-  await page.route('**/*', (route) =>
-    new URL(route.request().url()).hostname === '127.0.0.1'
-      ? route.continue()
-      : route.abort()
-  );
   await page.addInitScript(() => {
     Object.assign(globalThis, { __STORYBOOK_HIGHLIGHT_INITIALIZED: true });
   });

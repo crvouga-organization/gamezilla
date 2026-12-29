@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../../../storybook/browser-test';
+import { failureRecording } from '../../../../../storybook/recording';
 import { retainEvidence } from '../../../word-tiles/retained-evidence';
 import { openBattleStory } from '../../evidence';
 import { defineInputChecks } from '../checks';
@@ -9,8 +10,7 @@ const viewport = { width: 1440, height: 900 };
 test.use({
   viewport,
   hasTouch: true,
-  video: { mode: 'retain-on-failure', size: viewport },
-  trace: 'retain-on-failure',
+  video: { mode: failureRecording, size: viewport },
 });
 
 test.describe('desktop', () => {

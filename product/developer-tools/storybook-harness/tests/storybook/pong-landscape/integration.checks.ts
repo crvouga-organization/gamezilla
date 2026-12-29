@@ -37,8 +37,6 @@ function courtFit(element: Element) {
   };
 }
 
-test.use({ video: 'retain-on-failure', trace: 'retain-on-failure' });
-
 // regression: pong-landscape-court-overflows-window
 // regression: pong-landscape-court-below-fold-on-load
 // regression: pong-landscape-court-under-floor

@@ -1,4 +1,5 @@
 import { expect, test } from '../../../storybook/browser-test';
+import { failureRecording } from '../../../storybook/recording';
 import {
   accessibility,
   capture,
@@ -10,8 +11,7 @@ import {
 
 test.use({
   viewport: { width: 390, height: 844 },
-  video: { mode: 'retain-on-failure', size: { width: 390, height: 844 } },
-  trace: 'retain-on-failure',
+  video: { mode: failureRecording, size: { width: 390, height: 844 } },
 });
 
 test(`storybook integration: numberlink-recovery editor selection dark`, async ({

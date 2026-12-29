@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../../storybook/browser-test';
+import { failureRecording } from '../../../../storybook/recording';
 import { openHearts } from '../evidence';
 import { saveHeartsMetrics, startHeartsMetrics } from '../metrics';
 
@@ -95,8 +96,7 @@ async function drag(
 }
 
 test.use({
-  video: { mode: 'retain-on-failure', size: { width: 1440, height: 900 } },
-  trace: 'retain-on-failure',
+  video: { mode: failureRecording, size: { width: 1440, height: 900 } },
 });
 for (const phone of [true, false]) {
   const viewport = phone

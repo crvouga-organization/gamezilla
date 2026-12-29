@@ -18,11 +18,6 @@ export async function openBoard(
   story: string,
   motion: 'reduced' | 'system' = 'reduced'
 ) {
-  await page.route('**/*', (route) =>
-    new URL(route.request().url()).hostname === '127.0.0.1'
-      ? route.continue()
-      : route.abort()
-  );
   if (!isolatedPages.has(page)) {
     isolatedPages.add(page);
     await page.addInitScript(() => {

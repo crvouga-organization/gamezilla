@@ -310,3 +310,32 @@ for (const width of [390, 1280]) {
     });
   });
 }
+
+// regression: nightly-visual-checks-asked-about-every-request
+test('storybook integration: a story page reaches its own server and nothing else', async ({
+  playwright,
+  launchOptions,
+  baseURL,
+}) => {
+  const browser = await playwright.chromium.launch(launchOptions);
+  try {
+    const page = await browser.newPage();
+    const own = new URL('/index.json', baseURL);
+    await page.goto(own.href);
+    const reach = (url: string) =>
+      page.evaluate(
+        (target) =>
+          fetch(target, { mode: 'no-cors' }).then(
+            () => 'reached',
+            () => 'refused'
+          ),
+        url
+      );
+    expect(await reach(own.href)).toBe('reached');
+    const elsewhere = new URL(own);
+    elsewhere.hostname = 'localhost';
+    expect(await reach(elsewhere.href)).toBe('refused');
+  } finally {
+    await browser.close();
+  }
+});

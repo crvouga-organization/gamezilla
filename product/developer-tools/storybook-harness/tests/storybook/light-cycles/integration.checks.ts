@@ -1,6 +1,7 @@
 import type { Page, TestInfo } from '@playwright/test';
 import axe from 'axe-core';
 import { expect, test } from '../../../storybook/browser-test';
+import { failureRecording } from '../../../storybook/recording';
 import { markStorybookHighlightReady, messageKeyOf } from '../axe-support';
 import { verifySharedSwipeCapture } from '../light-cycles-pointer';
 import { verifyStoryScenario } from '../verify-story-scenario';
@@ -12,8 +13,7 @@ import { logEvidence, longTasks, percentile } from './summary';
 import { sharedNativeTouch } from './touch';
 
 test.use({
-  video: 'retain-on-failure',
-  trace: { mode: 'retain-on-failure', snapshots: false },
+  trace: { mode: failureRecording, snapshots: false },
 });
 
 const screens = [
@@ -29,11 +29,6 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function openArena(page: Page, story: string) {
-  await page.route('**/*', (route) =>
-    new URL(route.request().url()).hostname === '127.0.0.1'
-      ? route.continue()
-      : route.abort()
-  );
   await page.goto(
     `/iframe.html?id=screens-games-light-cycles-stage--${story}&viewMode=story&globals=motion:system`
   );

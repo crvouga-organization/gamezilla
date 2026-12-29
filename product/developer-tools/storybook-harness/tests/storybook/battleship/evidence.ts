@@ -9,11 +9,6 @@ const pageErrorListeners = new WeakMap<Page, (error: Error) => void>();
 
 async function configureBattlePage(page: Page): Promise<void> {
   if (configuredPages.has(page)) return;
-  await page.route('**/*', (route) =>
-    new URL(route.request().url()).hostname === '127.0.0.1'
-      ? route.continue()
-      : route.abort()
-  );
   await page.addInitScript(markStorybookHighlightReady);
   configuredPages.add(page);
 }

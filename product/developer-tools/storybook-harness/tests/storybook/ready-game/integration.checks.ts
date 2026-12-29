@@ -1,8 +1,9 @@
 import type { Page, TestInfo } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
+import { failureRecording } from '../../../storybook/recording';
 
 const viewport = { width: 390, height: 844 };
-test.use({ viewport, video: { mode: 'retain-on-failure', size: viewport } });
+test.use({ viewport, video: { mode: failureRecording, size: viewport } });
 
 async function firstMove(
   page: Page,

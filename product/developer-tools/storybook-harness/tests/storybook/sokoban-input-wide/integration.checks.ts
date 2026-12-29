@@ -1,12 +1,12 @@
 import { expect, test } from '../../../storybook/browser-test';
+import { failureRecording } from '../../../storybook/recording';
 import { capture, counts, openSokoban } from '../sokoban-overhaul/evidence';
 
 const viewport = { width: 1440, height: 900 };
 test.use({
   hasTouch: true,
   viewport,
-  video: { mode: 'retain-on-failure', size: viewport },
-  trace: 'retain-on-failure',
+  video: { mode: failureRecording, size: viewport },
 });
 
 test('storybook integration: Sokoban wide touch board keeps full crate targets and sends one move per tap', async ({

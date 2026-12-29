@@ -1,4 +1,5 @@
 import { expect, test } from '../../../storybook/browser-test';
+import { failureRecording } from '../../../storybook/recording';
 import { timingTrace } from '../../../storybook/timing-trace';
 import {
   accessibility,
@@ -11,7 +12,7 @@ import { measureSokoban } from '../sokoban-overhaul/responsiveness';
 const viewport = { width: 390, height: 844 };
 test.use({
   viewport,
-  video: { mode: 'retain-on-failure', size: viewport },
+  video: { mode: failureRecording, size: viewport },
   trace: timingTrace,
 });
 

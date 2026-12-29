@@ -2,8 +2,6 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 import { setCurrentStory } from '../story-channel';
 
-test.use({ trace: 'retain-on-failure' });
-
 const SEQUENCES = {
   pong: {
     drawing: '[data-testid="game-session-board-drawing"]',

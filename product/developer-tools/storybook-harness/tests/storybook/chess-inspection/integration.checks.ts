@@ -6,8 +6,6 @@ import { recordNavigation } from './timing';
 
 test.use({
   hasTouch: true,
-  video: 'retain-on-failure',
-  trace: 'retain-on-failure',
 });
 
 const viewport = (page: Page) => page.locator('[data-component="ChessBoard"]');

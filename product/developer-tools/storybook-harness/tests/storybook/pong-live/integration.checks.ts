@@ -11,7 +11,7 @@ declare global {
   var reconnect: { clicked: number; interactive: number };
 }
 
-test.use({ video: 'retain-on-failure', trace: timingTrace });
+test.use({ trace: timingTrace });
 
 const renderingTraces = new WeakMap<Page, () => Promise<string>>();
 test.beforeEach(async ({ page }, info) => {

@@ -1,12 +1,12 @@
 import { expect, test } from '../../../../storybook/browser-test';
+import { failureRecording } from '../../../../storybook/recording';
 import { captureHearts, openHearts } from '../evidence';
 import { pressRefusedCard } from '../refused-input';
 
 test.use({
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  video: { mode: 'retain-on-failure', size: { width: 390, height: 844 } },
-  trace: 'retain-on-failure',
+  video: { mode: failureRecording, size: { width: 390, height: 844 } },
 });
 
 // regression: hearts-refused-card-locator-waits-for-enabled

@@ -1,4 +1,5 @@
 import { expect, test } from '../../../storybook/browser-test';
+import { failureRecording } from '../../../storybook/recording';
 import { timingTrace } from '../../../storybook/timing-trace';
 import { openSokoban } from '../sokoban-overhaul/evidence';
 import { solveAndRecover } from '../sokoban-overhaul/solve-and-recover';
@@ -6,7 +7,7 @@ import { solveAndRecover } from '../sokoban-overhaul/solve-and-recover';
 const viewport = { width: 768, height: 1024 };
 test.use({
   viewport,
-  video: { mode: 'retain-on-failure', size: viewport },
+  video: { mode: failureRecording, size: viewport },
   trace: timingTrace,
 });
 

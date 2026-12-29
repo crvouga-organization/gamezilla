@@ -1,9 +1,10 @@
 import type { Locator, Page, TestInfo } from '@playwright/test';
 import { expect, test } from '../../../../storybook/browser-test';
+import { failureRecording } from '../../../../storybook/recording';
 import { logEvidence } from '../summary';
 
 test.use({
-  video: { mode: 'retain-on-failure', size: { width: 1440, height: 900 } },
+  video: { mode: failureRecording, size: { width: 1440, height: 900 } },
 });
 
 async function open(page: Page, story: string) {

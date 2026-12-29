@@ -1,4 +1,5 @@
 import { expect, test } from '../../../storybook/browser-test';
+import { failureRecording } from '../../../storybook/recording';
 import { builderGeometry } from '../sokoban-input/builder-geometry';
 import { capture, openSokoban } from '../sokoban-overhaul/evidence';
 
@@ -6,8 +7,7 @@ const viewport = { width: 1200, height: 884 };
 test.use({
   hasTouch: true,
   viewport,
-  video: { mode: 'retain-on-failure', size: viewport },
-  trace: 'retain-on-failure',
+  video: { mode: failureRecording, size: viewport },
 });
 
 test('storybook integration: Sokoban builder controls remain reachable at the reported viewport', async ({

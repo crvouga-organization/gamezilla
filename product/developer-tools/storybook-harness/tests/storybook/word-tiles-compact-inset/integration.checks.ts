@@ -1,6 +1,5 @@
 import { expect, test } from '../../../storybook/browser-test';
 
-test.use({ video: 'retain-on-failure', trace: 'retain-on-failure' });
 test.afterEach(async ({ page }, info) => {
   const path = info.outputPath('compact-inset.png');
   await page.screenshot({ path });

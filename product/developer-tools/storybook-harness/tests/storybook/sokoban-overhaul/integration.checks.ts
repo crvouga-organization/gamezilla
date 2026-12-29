@@ -1,11 +1,12 @@
 import { test } from '../../../storybook/browser-test';
+import { failureRecording } from '../../../storybook/recording';
 import { timingTrace } from '../../../storybook/timing-trace';
 import { solveAndRecover } from './solve-and-recover';
 
 const viewport = { width: 390, height: 844 };
 test.use({
   viewport,
-  video: { mode: 'retain-on-failure', size: viewport },
+  video: { mode: failureRecording, size: viewport },
   trace: timingTrace,
 });
 

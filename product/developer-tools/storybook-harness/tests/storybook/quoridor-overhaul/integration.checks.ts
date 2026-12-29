@@ -8,8 +8,6 @@ import { exerciseQuoridorNativeInput } from './native-input';
 import { quoridorSweeps } from './sweeps';
 
 test.use({
-  video: 'retain-on-failure',
-  trace: 'retain-on-failure',
   hasTouch: true,
 });
 
@@ -22,11 +20,6 @@ for (const { title, variant, width, journeys } of quoridorSweeps())
     });
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.route('**/*', (route) =>
-      new URL(route.request().url()).hostname === '127.0.0.1'
-        ? route.continue()
-        : route.abort()
-    );
     await observeQuoridorInput(page);
     await warmQuoridorStory(page, `screens-games-quoridor-${variant}--opening`);
     const cdp = await page.context().newCDPSession(page);

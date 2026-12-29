@@ -26,11 +26,6 @@ export async function openHearts(
       set: () => undefined,
     });
   });
-  await page.route('**/*', (route) =>
-    new URL(route.request().url()).hostname === '127.0.0.1'
-      ? route.continue()
-      : route.abort()
-  );
   await page.goto(
     `/iframe.html?id=${story}&viewMode=story&globals=motion:system`
   );

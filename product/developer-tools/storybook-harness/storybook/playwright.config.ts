@@ -1,6 +1,7 @@
 // @io-wall-ok environment
 import { defineConfig } from '@playwright/test';
-import { storybookTestNetwork } from './network';
+import { onlyRequestsTo, storybookTestNetwork } from './network';
+import { failureRecording } from './recording';
 import { executablePath } from './renderer';
 import { storybookShard } from './shard';
 import { storybookWorkers } from './workers';
@@ -62,13 +63,16 @@ export default defineConfig({
     timezoneId: 'UTC',
     contextOptions: { reducedMotion: 'reduce' },
     serviceWorkers: 'block',
-    trace: 'retain-on-failure',
-    video: 'retain-on-failure',
+    trace: failureRecording,
+    video: failureRecording,
   },
   projects: [
     {
       name: 'chromium',
-      use: { browserName: 'chromium', launchOptions: { executablePath } },
+      use: {
+        browserName: 'chromium',
+        launchOptions: { executablePath, args: [onlyRequestsTo(network.host)] },
+      },
     },
   ],
   webServer: {

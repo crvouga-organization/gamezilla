@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
+import { failureRecording } from '../../../storybook/recording';
 import { openSokoban } from '../sokoban-overhaul/evidence';
 import { inspectWarehouse } from './inspect-warehouse';
 
@@ -7,8 +8,7 @@ const viewport = { width: 390, height: 844 };
 test.use({
   viewport,
   hasTouch: true,
-  video: { mode: 'retain-on-failure', size: viewport },
-  trace: 'retain-on-failure',
+  video: { mode: failureRecording, size: viewport },
 });
 
 // regression: sokoban-motion-global-in-view-mode

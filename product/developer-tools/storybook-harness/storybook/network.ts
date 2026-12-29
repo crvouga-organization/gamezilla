@@ -6,6 +6,10 @@ export function storybookTestNetwork(env: Record<string, string | undefined>) {
   return network(env, 'STORYBOOK_TEST_PORT', '6007');
 }
 
+export function onlyRequestsTo(host: string): string {
+  return `--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE ${host}`;
+}
+
 function network(
   env: Record<string, string | undefined>,
   key: string,

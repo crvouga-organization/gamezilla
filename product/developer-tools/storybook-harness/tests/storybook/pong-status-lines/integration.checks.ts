@@ -2,8 +2,6 @@ import { expect, test } from '../../../storybook/browser-test';
 import { openPong, recordPong } from '../pong-overhaul/evidence';
 import { logSummary } from '../pong-overhaul/log-evidence';
 
-test.use({ video: 'retain-on-failure', trace: 'retain-on-failure' });
-
 // regression: pong-status-breaks-mid-phrase
 test('storybook integration: pong-overhaul court status keeps each part on one line on a phone', async ({
   page,

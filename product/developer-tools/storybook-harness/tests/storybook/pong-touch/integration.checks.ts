@@ -3,8 +3,6 @@ import { openPong, recordPong } from '../pong-overhaul/evidence';
 import { logVideo } from '../pong-overhaul/log-evidence';
 
 test.use({
-  video: 'retain-on-failure',
-  trace: 'retain-on-failure',
   hasTouch: true,
 });
 

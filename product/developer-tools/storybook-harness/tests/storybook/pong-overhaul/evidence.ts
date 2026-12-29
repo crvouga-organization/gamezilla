@@ -9,11 +9,6 @@ export async function openPong(page: Page, state: string) {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.addInitScript(markStorybookHighlightReady);
-  await page.route('**/*', (route) =>
-    new URL(route.request().url()).hostname === '127.0.0.1'
-      ? route.continue()
-      : route.abort()
-  );
   await page.goto(
     `/iframe.html?id=screens-games-pong-stage--${state}&viewMode=story&globals=motion:system`
   );

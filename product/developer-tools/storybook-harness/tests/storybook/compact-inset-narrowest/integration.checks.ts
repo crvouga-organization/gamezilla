@@ -1,7 +1,5 @@
 import { expect, test } from '../../../storybook/browser-test';
 
-test.use({ video: 'retain-on-failure', trace: 'retain-on-failure' });
-
 // regression: compact-inset-narrow-applies-at-390
 test('storybook integration: narrowest compact inset is 4px only below 360px', async ({
   page,

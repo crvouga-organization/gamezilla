@@ -1,0 +1,4 @@
+{
+  "summary": "Every nightly visual check recorded a trace and a video, a fifth of its processor time, although that job keeps neither. Three of the eight parts ran out of time every night, so their checks never reported.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook-recording.test.ts"
+}

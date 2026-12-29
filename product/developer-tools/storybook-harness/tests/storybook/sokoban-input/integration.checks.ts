@@ -1,5 +1,6 @@
 import type { CDPSession, Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
+import { failureRecording } from '../../../storybook/recording';
 import {
   accessibility,
   capture,
@@ -11,8 +12,7 @@ const viewport = { width: 390, height: 844 };
 test.use({
   hasTouch: true,
   viewport,
-  video: { mode: 'retain-on-failure', size: viewport },
-  trace: 'retain-on-failure',
+  video: { mode: failureRecording, size: viewport },
 });
 
 test('storybook integration: Sokoban editor corrects a missing worker', async ({

@@ -12,7 +12,6 @@ import { reportMeasurements, startMeasurements } from './performance';
 test.use({
   viewport: { width: 1440, height: 1024 },
   video: { mode: 'on', size: { width: 1440, height: 1024 } },
-  trace: 'retain-on-failure',
   hasTouch: true,
 });
 

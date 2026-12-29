@@ -1,4 +1,5 @@
 import { expect, test } from '../../../../../storybook/browser-test';
+import { failureRecording } from '../../../../../storybook/recording';
 import { openBattleStory } from '../../evidence';
 import { defineInputChecks } from '../checks';
 import { defineLockedInspectionChecks } from '../locked-checks';
@@ -7,8 +8,7 @@ const viewport = { width: 768, height: 1024 };
 test.use({
   viewport,
   hasTouch: true,
-  video: { mode: 'retain-on-failure', size: viewport },
-  trace: 'retain-on-failure',
+  video: { mode: failureRecording, size: viewport },
 });
 
 test.describe('tablet', () => {

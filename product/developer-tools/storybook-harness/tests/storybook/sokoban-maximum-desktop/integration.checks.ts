@@ -1,11 +1,11 @@
 import { expect, test } from '../../../storybook/browser-test';
+import { failureRecording } from '../../../storybook/recording';
 import { capture, openSokoban } from '../sokoban-overhaul/evidence';
 
 const viewport = { width: 1440, height: 844 };
 test.use({
   viewport,
-  video: { mode: 'retain-on-failure', size: viewport },
-  trace: 'retain-on-failure',
+  video: { mode: failureRecording, size: viewport },
 });
 
 // regression: sokoban-maximum-board-pushes-pad-off-screen

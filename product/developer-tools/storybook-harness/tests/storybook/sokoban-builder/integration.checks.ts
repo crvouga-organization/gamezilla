@@ -1,12 +1,12 @@
 import type { Page, TestInfo } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
+import { failureRecording } from '../../../storybook/recording';
 import { builderControlsUncovered } from '../builder-control-visibility';
 
 const viewport = { width: 1200, height: 884 };
 test.use({
   viewport,
-  video: { mode: 'retain-on-failure', size: viewport },
-  trace: 'retain-on-failure',
+  video: { mode: failureRecording, size: viewport },
 });
 
 async function openBuilder(page: Page) {

@@ -1,10 +1,11 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
+import { failureRecording } from '../../../storybook/recording';
 import { center, input, type Point } from '../quoridor-gestures/native';
 import { expectQuoridorStoryPasses } from '../quoridor-overhaul/evidence';
 
 test.use({
-  video: { mode: 'retain-on-failure', size: { width: 1440, height: 1024 } },
+  video: { mode: failureRecording, size: { width: 1440, height: 1024 } },
   viewport: { width: 390, height: 844 },
   hasTouch: true,
 });

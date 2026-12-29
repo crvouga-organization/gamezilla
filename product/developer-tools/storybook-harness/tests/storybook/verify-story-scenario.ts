@@ -72,11 +72,6 @@ export async function verifyStoryScenario(
   await page.setViewportSize({ width, height });
   const failures: string[] = [];
   page.on('pageerror', (error) => failures.push(error.message));
-  await page.route('**/*', (route) =>
-    new URL(route.request().url()).hostname === '127.0.0.1'
-      ? route.continue()
-      : route.abort()
-  );
   await page.goto(
     `/iframe.html?id=${storyId}&viewMode=story&globals=${globalsParamOf(globals)}`
   );

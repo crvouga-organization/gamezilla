@@ -4,11 +4,6 @@ import { expect, test } from '../../../storybook/browser-test';
 test('storybook integration: pong board starts under the game title on one column', async ({
   page,
 }) => {
-  await page.route('**/*', (route) =>
-    new URL(route.request().url()).hostname === '127.0.0.1'
-      ? route.continue()
-      : route.abort()
-  );
   for (const viewport of [
     { width: 768, height: 1024 },
     { width: 390, height: 844 },

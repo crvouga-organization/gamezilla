@@ -1,5 +1,6 @@
 import type { Locator, Page, TestInfo } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
+import { failureRecording } from '../../../storybook/recording';
 import {
   accessibility,
   attachJson,
@@ -11,8 +12,7 @@ import {
 const viewport = { width: 390, height: 844 };
 test.use({
   viewport,
-  video: { mode: 'retain-on-failure', size: viewport },
-  trace: 'retain-on-failure',
+  video: { mode: failureRecording, size: viewport },
 });
 
 async function tabUntilFirstCell(page: Page, first: Locator) {

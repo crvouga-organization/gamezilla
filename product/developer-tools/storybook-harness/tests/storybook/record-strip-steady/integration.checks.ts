@@ -1,8 +1,6 @@
 import { expect, test } from '../../../storybook/browser-test';
 
 test.use({
-  video: 'retain-on-failure',
-  trace: 'retain-on-failure',
   hasTouch: true,
 });
 

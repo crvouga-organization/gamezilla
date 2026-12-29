@@ -10,8 +10,6 @@ import {
 
 test.use({
   viewport: { width: 390, height: 844 },
-  video: 'retain-on-failure',
-  trace: 'retain-on-failure',
 });
 
 // regression: battleship-target-instructions-crowd-cells

@@ -1,12 +1,12 @@
 import { expect, test } from '../../../../storybook/browser-test';
+import { failureRecording } from '../../../../storybook/recording';
 import { auditHearts, captureHearts, openHearts } from '../evidence';
 import { saveHeartsMetrics, startHeartsMetrics } from '../metrics';
 
 test.use({
   viewport: { width: 320, height: 568 },
   hasTouch: true,
-  video: { mode: 'retain-on-failure', size: { width: 320, height: 568 } },
-  trace: 'retain-on-failure',
+  video: { mode: failureRecording, size: { width: 320, height: 568 } },
 });
 
 test('storybook integration: Hearts short passing view keeps scores and selected cards available', async ({

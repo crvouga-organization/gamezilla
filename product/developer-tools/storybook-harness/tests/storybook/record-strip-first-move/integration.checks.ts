@@ -1,8 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 
-test.use({ video: 'retain-on-failure', trace: 'retain-on-failure' });
-
 async function boardGeometry(page: Page, story: string) {
   await page.goto(
     `/iframe.html?id=screens-games-battleship-board--${story}&viewMode=story`

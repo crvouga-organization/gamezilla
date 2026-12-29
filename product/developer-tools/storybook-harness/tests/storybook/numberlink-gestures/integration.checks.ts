@@ -1,5 +1,6 @@
 import type { Locator, Page, TestInfo } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
+import { failureRecording } from '../../../storybook/recording';
 import {
   capture,
   mousePath,
@@ -10,8 +11,7 @@ import {
 test.use({
   hasTouch: true,
   contextOptions: { reducedMotion: 'no-preference' },
-  video: { mode: 'retain-on-failure', size: { width: 1440, height: 1024 } },
-  trace: 'retain-on-failure',
+  video: { mode: failureRecording, size: { width: 1440, height: 1024 } },
 });
 
 async function pickUpAndCorrect(page: Page, info: TestInfo, first: Locator) {

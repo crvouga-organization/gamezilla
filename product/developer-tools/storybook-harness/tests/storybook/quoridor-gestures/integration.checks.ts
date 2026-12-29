@@ -1,5 +1,6 @@
 import type { Locator, Page, TestInfo } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
+import { failureRecording } from '../../../storybook/recording';
 import {
   expectQuoridorStoryPasses,
   observeQuoridorInput,
@@ -8,8 +9,7 @@ import { gestureMetrics, observeDragFrames } from './metrics';
 import { center, input, type Point } from './native';
 
 test.use({
-  video: { mode: 'retain-on-failure', size: { width: 1440, height: 1024 } },
-  trace: 'retain-on-failure',
+  video: { mode: failureRecording, size: { width: 1440, height: 1024 } },
 });
 
 type Session = {

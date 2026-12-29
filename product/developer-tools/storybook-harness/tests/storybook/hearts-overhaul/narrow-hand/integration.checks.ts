@@ -1,11 +1,11 @@
 import { expect, test } from '../../../../storybook/browser-test';
+import { failureRecording } from '../../../../storybook/recording';
 import { captureHearts, openHearts } from '../evidence';
 
 test.use({
   viewport: { width: 320, height: 568 },
   hasTouch: true,
-  video: { mode: 'retain-on-failure', size: { width: 320, height: 568 } },
-  trace: 'retain-on-failure',
+  video: { mode: failureRecording, size: { width: 320, height: 568 } },
 });
 
 // regression: hearts-320-thirteen-card-targets

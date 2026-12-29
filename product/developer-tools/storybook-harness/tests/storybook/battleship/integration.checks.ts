@@ -4,8 +4,6 @@ import { captureBattleEvidence, openBattleStory } from './evidence';
 import { measureTargeting } from './responsiveness';
 
 test.use({
-  video: 'retain-on-failure',
-  trace: 'retain-on-failure',
   hasTouch: true,
 });
 

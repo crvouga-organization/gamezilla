@@ -1,0 +1,4 @@
+{
+  "summary": "To keep story pages off the network, the test process was asked about every single request of a page, two fifths of the processor time of a check. The browser itself now refuses every other host.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/essentials.checks.ts"
+}

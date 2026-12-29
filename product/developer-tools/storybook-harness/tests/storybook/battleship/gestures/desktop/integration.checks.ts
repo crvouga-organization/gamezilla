@@ -1,4 +1,5 @@
 import { test } from '../../../../../storybook/browser-test';
+import { failureRecording } from '../../../../../storybook/recording';
 import { verifyDrag } from '../checks';
 
 const viewport = { width: 1440, height: 900 };
@@ -6,8 +7,7 @@ test.use({
   viewport,
   hasTouch: true,
   contextOptions: { reducedMotion: 'no-preference' },
-  video: { mode: 'retain-on-failure', size: viewport },
-  trace: 'retain-on-failure',
+  video: { mode: failureRecording, size: viewport },
 });
 
 test('Battleship board gestures: drag the Carrier from C1 to C2 and cancel interrupted placement', async ({
