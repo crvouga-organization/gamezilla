@@ -81,6 +81,12 @@ test('a missing wait timer stops the chain instead of restarting sweeps without 
   expect(shouldTick(run(10, { createdAt: ago(5) }), [], NOW)).toBeTrue();
 });
 
+test('a label that starts no clock cannot take the clock from the running sweep', () => {
+  const labeled = run(11, { event: 'issues', status: 'queued' });
+  expect(shouldTick(run(10), [labeled], NOW)).toBeTrue();
+  expect(shouldTick(run(10), [run(12, { status: 'queued' })], NOW)).toBeFalse();
+});
+
 test('the clock survives a short GitHub outage and fails when it lasts', async () => {
   const short = world({ outages: 3 });
   await tick(short.io, REPO, 10);

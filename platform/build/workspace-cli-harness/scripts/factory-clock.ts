@@ -51,8 +51,11 @@ export function shouldTick(
   runs: readonly FactoryRun[],
   now: number
 ): boolean {
-  if (runs.some(({ id, status }) => id > self.id && status !== 'completed'))
-    return false;
+  const newer = runs.some(
+    ({ event, id, status }) =>
+      event !== 'issues' && id > self.id && status !== 'completed'
+  );
+  if (newer) return false;
   if (self.attempt === 1 && now - Date.parse(self.createdAt) < MIN_TICK_MS)
     throw new Error(
       'The factory-clock environment has no wait timer. Restore it, or sweeps would restart without a pause.'

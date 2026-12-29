@@ -19,6 +19,9 @@ jobs:
       (github.event_name != 'issues' || github.event.label.name == 'agent-ready')
     runs-on: ubuntu-24.04
     timeout-minutes: 6
+    concurrency:
+      group: factory-clock
+      cancel-in-progress: false
     environment:
       name: factory-clock
       deployment: false
