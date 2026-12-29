@@ -4,7 +4,7 @@ import {
   deferredComponent,
 } from '@platform/async-client/deferred-component';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
-import { ClockProvider } from '@platform/clock-client/solid';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { Application } from '@platform/ui-semantic-client/semantic-page';
@@ -22,6 +22,7 @@ import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
+import { paintedFrame } from './painted-frame';
 
 afterEach(cleanup);
 
@@ -62,10 +63,12 @@ function renderFrame(
   status: SpaceDetailStatus | (() => SpaceDetailStatus),
   screen: () => JSX.Element,
   people: () => SpaceScreenChromeValue['people'] = () => chrome('ready').people,
-  time = createHarnessClock()
+  time: ReturnType<typeof createHarnessClock> & {
+    readonly frame?: FramePort;
+  } = createHarnessClock()
 ) {
   return renderWithI18n(() => (
-    <ClockProvider clock={time.clock} timers={time.timers}>
+    <ClockProvider clock={time.clock} timers={time.timers} frame={time.frame}>
       <TaskContext scope="content" viewport={{ width: 390, height: 800 }}>
         <SpaceScreenChromeValueProvider
           value={{
@@ -106,6 +109,36 @@ test('at the space’s root back leads to Spaces and says so, over the screen', 
   expect(byTestId(container, Handles.spaceTitle)?.textContent).toBe('Chess');
   const stage = container.querySelector('[data-space-row="stage"]');
   expect(stage?.contains(byTestId(container, 'games'))).toBe(true);
+});
+
+// regression: opening-a-space-freezes-the-page
+test('a space shows its bar first and builds what is in it after that has painted', () => {
+  const time = createHarnessClock();
+  const frame = paintedFrame();
+  let built = 0;
+  const { container } = renderFrame(
+    'ready',
+    () => {
+      built += 1;
+      return (
+        <Section purpose="process" testId="games">
+          {null}
+        </Section>
+      );
+    },
+    undefined,
+    { ...time, frame: frame.port }
+  );
+  expect(byTestId(container, Handles.spaceTitle)?.textContent).toBe('Chess');
+  expect(byTestId(container, Handles.spaceLoading)).toBeNull();
+  expect(built).toBe(0);
+
+  frame.paint();
+  time.clock.advance(0);
+  flush();
+  const stage = container.querySelector('[data-space-row="stage"]');
+  expect(stage?.contains(byTestId(container, 'games'))).toBe(true);
+  expect(built).toBe(1);
 });
 
 test('while the space is reached the stage loads under the space’s rows', () => {

@@ -1,0 +1,4 @@
+{
+  "summary": "Opening the setup of a game with a friend, a bot or an opponent built the whole screen in the same step as everything behind it. On a slow machine the page stood still for up to 150 ms after the press.",
+  "regressionTest": "product/spaces/spaces-client/tests/game-stage-back.test.tsx"
+}
