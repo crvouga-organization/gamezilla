@@ -89,7 +89,7 @@ test('storybook integration: word-tiles sideways opens the other actions on the 
     await openStory(page, 'more-actions');
     expect(
       inside(
-        await boxOf(page.getByRole('region', { name: 'More actions' })),
+        await boxOf(page.getByRole('group', { name: 'More actions' })),
         await boxOf(page.locator('[data-game-board]'))
       ),
       `${size.width}x${size.height}`

@@ -111,7 +111,10 @@
     & > div:has(.workbench) {
       position: relative;
     }
-    & :is(.commands > *, .workbench, [data-panel-id="word-moves"]) {
+    & :is(.commands > *, [data-panel-id="word-moves"]) {
+      position: static;
+    }
+    & .workbench {
       position: static;
     }
     & .workbench [data-panel-id="more"] {
