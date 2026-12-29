@@ -1,0 +1,4 @@
+{
+  "summary": "The last allowed step of a number field switches its button off while the pointer is still down, and Chrome sends no click to a disabled button. The browser driver took the press for lost and pressed for 15 seconds, so every scenario that steps to a limit failed. A press that switches its own button off now counts as arrived.",
+  "regressionTest": "platform/testing/ui-testing-bun-webview-shared/tests/native-click.test.ts"
+}

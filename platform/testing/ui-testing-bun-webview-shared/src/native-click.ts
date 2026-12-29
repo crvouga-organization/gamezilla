@@ -5,10 +5,16 @@ import type { BunWebView } from './bun-webview-host';
 function pointerCounterScript(selector: string | undefined): string {
   return `(function () {
   if (window.__uiTestingPointerCounts === undefined) {
-    var counts = { down: 0, up: 0, mouse: 0, click: 0, selector: null, matchesTarget: false, hit: '' };
+    var counts = { down: 0, up: 0, mouse: 0, click: 0, selector: null, matchesTarget: false, hit: '', turnedOff: false };
     window.__uiTestingPointerCounts = counts;
     document.addEventListener('pointerdown', function (e) {
-      if (e.isTrusted) counts.down += 1;
+      if (!e.isTrusted) return;
+      counts.down += 1;
+      counts.turnedOff = false;
+      var control = e.target instanceof Element ? e.target.closest('button, input, select, textarea') : null;
+      if (control === null || control.matches(':disabled')) return;
+      counts.turnedOff = null;
+      setTimeout(function () { counts.turnedOff = control.matches(':disabled'); }, 0);
     }, true);
     document.addEventListener('mousedown', function (e) {
       if (e.isTrusted) counts.mouse += 1;
@@ -29,7 +35,7 @@ function pointerCounterScript(selector: string | undefined): string {
   var counts = window.__uiTestingPointerCounts;
   counts.selector = ${JSON.stringify(selector ?? null)};
   return [counts.down, counts.up, counts.click, performance.timeOrigin,
-    counts.matchesTarget, counts.hit, counts.mouse];
+    counts.matchesTarget, counts.hit, counts.mouse, counts.turnedOff];
 })()`;
 }
 
@@ -48,6 +54,8 @@ type PointerCounts = {
   readonly documentId: number;
   readonly matchesTarget: boolean;
   readonly hit: string;
+  /** The press switched its own control off, so no release or click follows. */
+  readonly turnedOff: 'yes' | 'no' | 'unknown';
 };
 
 async function readPointerCounts(
@@ -70,6 +78,7 @@ async function readPointerCounts(
     documentId: typeof raw[3] === 'number' ? raw[3] : 0,
     matchesTarget: raw[4] === true,
     hit: typeof raw[5] === 'string' ? raw[5] : 'unknown',
+    turnedOff: raw[7] === null ? 'unknown' : raw[7] === true ? 'yes' : 'no',
   };
 }
 
@@ -87,9 +96,10 @@ function clickProgress(
       );
     return 'delivered';
   }
-  return counts.down > initial.down && counts.up > initial.up
-    ? 'pending'
-    : 'send';
+  if (counts.down === initial.down) return 'send';
+  if (counts.turnedOff === 'yes') return 'delivered';
+  if (counts.turnedOff === 'unknown') return 'pending';
+  return counts.up > initial.up ? 'pending' : 'send';
 }
 
 function pressArrived(counts: PointerCounts, sent: PointerCounts): boolean {
@@ -115,7 +125,10 @@ function pointerPressFinished(
   awaitsRelease: boolean
 ): boolean {
   state.pressed ||= counts.down > sent.down;
-  return state.pressed && (!awaitsRelease || counts.up > sent.up);
+  return (
+    state.pressed &&
+    (!awaitsRelease || counts.up > sent.up || counts.turnedOff === 'yes')
+  );
 }
 
 function queuedPressStep(

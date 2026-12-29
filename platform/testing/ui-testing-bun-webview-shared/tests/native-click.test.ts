@@ -111,3 +111,92 @@ test('a press still queued in a busy page is awaited, not sent a second time', a
     await window.happyDOM.close();
   }
 });
+
+function trustedEvents(window: Window) {
+  return (type: string) => {
+    const event = new window.MouseEvent(type, {
+      bubbles: true,
+      composed: true,
+    });
+    Object.defineProperty(event, 'isTrusted', { value: true });
+    return event;
+  };
+}
+
+function pageView(window: Window, click: () => void): BunWebView {
+  return {
+    navigate: async () => undefined,
+    press: async () => undefined,
+    screenshot: async () => new Uint8Array(),
+    close: () => undefined,
+    evaluate: async (script: string) => window.eval(script),
+    click: async () => click(),
+  };
+}
+
+test('a press that switches its own button off is not sent again', async () => {
+  // regression: last-step-of-a-stepper-pressed-forever
+  const window = new Window();
+  window.document.body.innerHTML = '<button data-testid="lower">-</button>';
+  const button = present(
+    window.document.querySelector('button'),
+    'the button that lowers'
+  );
+  button.addEventListener('pointerdown', () => {
+    button.disabled = true;
+  });
+  const trusted = trustedEvents(window);
+  let sends = 0;
+  try {
+    await nativeClick(
+      pageView(window, () => {
+        sends++;
+        button.dispatchEvent(trusted('pointerdown'));
+      }),
+      '[data-testid="lower"]',
+      'primary',
+      'click'
+    );
+    expect(sends).toBe(1);
+  } finally {
+    await window.happyDOM.close();
+  }
+});
+
+test('a press on a button that something else switches off is sent again', async () => {
+  const window = new Window();
+  window.document.body.innerHTML = '<button data-testid="save">Save</button>';
+  const button = present(
+    window.document.querySelector('button'),
+    'the button that saves'
+  );
+  const trusted = trustedEvents(window);
+  let sends = 0;
+  let saved = 0;
+  button.addEventListener('click', () => {
+    saved++;
+  });
+  const switchOff = () => {
+    button.disabled = true;
+  };
+  const press = () => {
+    sends++;
+    button.disabled = false;
+    button.dispatchEvent(trusted('pointerdown'));
+    if (sends === 1) window.setTimeout(switchOff, 10);
+    else
+      for (const type of ['pointerup', 'click'])
+        button.dispatchEvent(trusted(type));
+  };
+  try {
+    await nativeClick(
+      pageView(window, press),
+      '[data-testid="save"]',
+      'primary',
+      'click'
+    );
+    expect([sends, saved]).toEqual([2, 1]);
+  } finally {
+    await window.happyDOM.close();
+  }
+});
