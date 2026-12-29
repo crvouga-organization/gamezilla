@@ -1,0 +1,4 @@
+{
+  "summary": "The nightly start score is one cold run of the app, and it was also the first run of the browser on that machine. The browser read itself from the disk while the page was being drawn, which froze the page twice for 120 to 213 ms: the same code scored between 84 and 99 in that run and 97 to 99 in the next ones. The audit now reads the browser's files into memory first, and only the app starts cold.",
+  "regressionTest": "apps/stack/scripts/lighthouse-audit.test.ts"
+}

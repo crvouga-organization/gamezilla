@@ -1,6 +1,6 @@
 // @io-wall-ok network
 import { expect, test } from 'bun:test';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -22,6 +22,33 @@ import {
   routeShiftFailures,
   routeVisits,
 } from './lighthouse-route-shift';
+import { readBrowserIntoMemory } from './read-browser';
+
+function installedBrowser(files: Readonly<Record<string, string>>): string {
+  const root = mkdtempSync(join(tmpdir(), 'audited-browser-'));
+  const folder = join(root, 'chrome');
+  mkdirSync(join(folder, 'locales'), { recursive: true });
+  for (const [name, content] of Object.entries(files))
+    writeFileSync(join(folder, name), content);
+  const command = join(root, 'google-chrome');
+  symlinkSync(join(folder, 'chrome'), command);
+  return command;
+}
+
+// regression: start-score-counts-loading-the-browser
+test('every file of the browser is in memory before the start is measured', async () => {
+  const command = installedBrowser({
+    chrome: 'program',
+    'icudtl.dat': 'words',
+    'locales/en.pak': 'en',
+  });
+  expect(await readBrowserIntoMemory(command)).toBe(14);
+});
+
+test('a browser command in a folder of other programs reads none of them', async () => {
+  const command = installedBrowser({ chrome: 'program', other: 'program' });
+  expect(await readBrowserIntoMemory(command)).toBe(0);
+});
 
 test('a Lighthouse report fails any category under 90', () => {
   const scores = categoryScores({

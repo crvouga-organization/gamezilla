@@ -11,6 +11,7 @@ import {
   layoutShiftFailures,
 } from './lighthouse-layout-shift';
 import { routeShiftFailures } from './lighthouse-route-shift';
+import { readBrowserIntoMemory } from './read-browser';
 
 const CATEGORIES = [
   'performance',
@@ -402,6 +403,8 @@ export async function auditDist(dist: string): Promise<{
     readonly report: LighthouseReport;
   }[] = [];
   try {
+    const browserBytes = await readBrowserIntoMemory(chromePath());
+    process.stdout.write(`browser in memory ${String(browserBytes)} B\n`);
     for (const run of auditRuns()) {
       const out = join(dist, run.file);
       await runLighthouse(new URL(run.path, site.url).href, run.form, out);
