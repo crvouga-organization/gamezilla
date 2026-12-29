@@ -165,6 +165,25 @@ test('the job that runs the model writes nothing, and the publishing job checks 
   expect(calls).toEqual(['triage Invalid changes', 'done']);
 });
 
+test('a monitor rewriting the issue text mid-work does not throw the result away', async () => {
+  const calls: string[] = [];
+  const steady = factory(async () => [{ path, content: 'x' }], calls);
+  const outcome = await prepare({ ...steady, key: (task) => `${task.body}` });
+  const rewritten = {
+    ...steady,
+    key: (task: Task) => `${task.body}`,
+    queue: { ...steady.queue, get: () => ({ ...issue, body: 'New numbers' }) },
+  };
+  expect(await publish(rewritten, outcome)).toBeUndefined();
+  expect(calls).toEqual(['save', 'publish', 'mark', 'done']);
+  calls.length = 0;
+  const forged = { ...outcome, job: { task: issue, base, key: 'other' } };
+  expect(
+    await publish(rewritten, { ...forged, kind: 'saved' })
+  ).toBeUndefined();
+  expect(calls).toEqual([]);
+});
+
 test('a give-up reaches the issue with its reason', async () => {
   const calls: string[] = [];
   const stuck = factory(async () => {

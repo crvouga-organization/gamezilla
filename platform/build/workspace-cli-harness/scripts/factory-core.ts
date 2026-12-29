@@ -53,7 +53,6 @@ function changed(before: Task, after: Task) {
   return (
     before.number !== after.number ||
     before.title !== after.title ||
-    before.body !== after.body ||
     before.close !== after.close
   );
 }
@@ -62,7 +61,7 @@ async function stale(f: Factory, job: Job): Promise<boolean> {
   return (
     !latest.ready ||
     changed(job.task, latest) ||
-    f.key(latest, job.base) !== job.key ||
+    f.key(job.task, job.base) !== job.key ||
     (await f.reviews.snapshot())(latest).covered ||
     (await f.paused())
   );
