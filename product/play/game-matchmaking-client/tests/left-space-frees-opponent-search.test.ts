@@ -48,3 +48,12 @@ test('someone who left the space mid-game has no game to finish there', async ()
   await db.run(sql`DELETE FROM spaces`);
   expect(await unfinishedFor('bob')).toEqual([]);
 });
+
+test('a lingering seat and membership cannot offer a stopped or missing space', async () => {
+  const { db, unfinishedFor } = await gameInAlicesSpace();
+  await db.run(sql`UPDATE spaces SET stopped_at = ${AT}`);
+  expect(await unfinishedFor('alice')).toEqual([]);
+  expect(await unfinishedFor('bob')).toEqual([]);
+  await db.run(sql`DELETE FROM spaces`);
+  expect(await unfinishedFor('bob')).toEqual([]);
+});

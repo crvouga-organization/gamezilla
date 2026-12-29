@@ -124,10 +124,10 @@ function dailyPreview(
 export function seatedGameSql(myId: string) {
   return sql<SeatRow>`
       SELECT c.space_id FROM chess_game_session_seats AS c
-      LEFT JOIN spaces AS s ON s.id = c.space_id
+      JOIN spaces AS s ON s.id = c.space_id
       WHERE c.owner_id = ${myId} AND c.under_way = ${true}
         AND c.deleted_at IS NULL
-        AND (s.id IS NULL OR ((s.stopped_at IS NULL AND s.ended_at IS NULL) AND s.deleted_at IS NULL))
+        AND s.stopped_at IS NULL AND s.ended_at IS NULL AND s.deleted_at IS NULL
         AND (
           s.host_member_id = ${myId}
           OR s.host_account_id = ${myId}
