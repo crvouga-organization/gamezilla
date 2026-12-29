@@ -36,13 +36,13 @@ Proof: [source](../../product/profile/profile-client/src/social-activity-feed-vi
 
 present · 5/5
 
-No banner or full-screen ad is shown during play or navigation. The only ad is one that a free account may choose to watch, after using up its 15 matched games, to get 3 more. It uses Google H5 ads on the web and AdMob on phones, and an operator setting can switch it off.
+Games, results and navigation are ad-free for everyone. Players never need to watch a video to keep playing.
 
-**Why.** Nothing ever interrupts play and the only ad is asked for, which beats almost every free rival except donation-funded ones.
+**Why.** Guests and members can play and start another game without any advertising or ad consent prompts.
 
-**Limits.** Searched for banner, interstitial, adsense and admob; all product uses belong to the rewarded offer.
+**Limits.** The checks cover the source and mobile dependencies. They do not inspect installed store builds.
 
-Proof: [source](../../product/permissions/permissions-shared/src/matched-game-allowance.ts), [source](../../product/app-shell/app-root-server/src/reward-route.ts), [source](../../platform/device/device-client/src/wall-h5-reward.ts), [source](../../platform/device/device-capacitor-client/src/wall-rewards.ts), [test](../../product/permissions/permissions-client/tests/h5-reward.test.ts), [test](../../product/app-shell/app-root-server/tests/reward-route.test.ts)
+Proof: [spec](../../product/billing/specs/billing-plans-details.feature), [test](../../product/developer-tools/release-gate-harness/scripts/ads-only-on-request.test.ts), [test](../../apps/stack/tests/worker-adsense.test.ts), [test](../../product/app-shell/app-root-client/tests/settings-ad-privacy.test.tsx)
 
 #### ours.arcade-controls.light-cycles
 
@@ -938,13 +938,13 @@ Proof: [source](../../product/search/search-client/src/search-screen-view.tsx), 
 
 present · 4/5
 
-A visitor gets an anonymous guest identity and can host one shared room, play bots, solve puzzles, play a friend by link and enter matchmaking without giving an email. Guest daily allowances are 10 matched games, 10 online games, 25 puzzles, 20 rated puzzles and 5 hints per UTC day.
+Guests can host spaces, play bots or friends, enter matchmaking and solve puzzles without giving an email address. By default there is no cap on hosted spaces and no daily limit on games, puzzles or hints.
 
-**Why.** Even hosting and rated matchmaking work for guests, which many rivals reserve for accounts; the tight daily caps and the need to open a space first hold it back.
+**Why.** Guests can host and use rated matchmaking. They still have to open a space before searching for an opponent.
 
 **Limits.** Friends, people search and the notification inbox still need an account.
 
-Proof: [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [source](../../product/permissions/permissions-shared/src/permission-policy.ts), [source](../../product/spaces/spaces-client/src/spaces-screen-view.tsx), [test](../../product/permissions/permissions-shared/tests/policy-matrix.test.ts), [spec](../../product/spaces/specs/space-guest-host.feature), [spec](../../product/play/specs/puzzle-guest-play.feature), [ours.guest-record-desktop.limits](OURS.md#oursguest-record-desktoplimits), [ours.guest-record-desktop.profile](OURS.md#oursguest-record-desktopprofile), [ours.friend-link-desktop.mid-game](OURS.md#oursfriend-link-desktopmid-game)
+Proof: [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [source](../../product/permissions/permissions-shared/src/permission-policy.ts), [source](../../product/spaces/spaces-client/src/spaces-screen-view.tsx), [test](../../product/permissions/permissions-shared/tests/policy-matrix.test.ts), [spec](../../product/spaces/specs/space-guest-host.feature), [spec](../../product/play/specs/puzzle-guest-play.feature), [test](../../product/permissions/permissions-shared/tests/usage-limits-config.test.ts), [ours.guest-record-desktop.profile](OURS.md#oursguest-record-desktopprofile), [ours.friend-link-desktop.mid-game](OURS.md#oursfriend-link-desktopmid-game)
 
 #### ours.guest-to-account-carryover
 
@@ -1582,7 +1582,7 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 partial · 3/5
 
-The web app can be installed through its manifest and icons, though it never invites the person to do so. Capacitor projects for iOS and Android and a separate Swift client exist in source with haptics, sharing and rewarded ads. None has push notifications.
+The web app can be installed through its manifest and icons, though it never invites the person to do so. Capacitor projects for iOS and Android and a separate Swift client exist in source with haptics and sharing. None has push notifications.
 
 **Why.** Installable web and two mobile projects are a sound base, but without push a mobile app loses much of its point.
 
@@ -1614,15 +1614,15 @@ Proof: [source](../../product/play/how-to-play-client/src/tour.tsx), [source](..
 
 #### ours.paid-tier
 
-present · 3/5
+present · 4/5
 
-One membership costs 7 US dollars a month or 60 a year plus tax, with a 7-day trial and prices in 13 other currencies. It removes the daily limits and allows any number of hosted spaces. It adds no exclusive features and cannot be bought where the app disables hosted billing on phones.
+One optional Supporter membership costs 7 US dollars per month or 60 per year plus applicable tax. Eligible players get a seven-day trial. It offers an opt-in profile badge and two visual themes for profiles and hosted spaces. Guests see a host’s theme for free.
 
-**Why.** The offer is simple and fair, but it sells the removal of limits rather than something to look forward to, and the price is close to rivals with far more content.
+**Why.** The offer keeps play and shared history open to everyone. The badge is private by default and the theme collection is small.
 
 **Limits.** Members still have the limit of one unfinished matched game.
 
-Proof: [source](../../product/billing/billing-shared/src/plus-membership-offer.ts), [source](../../product/billing/billing-client/src/billing-screen.tsx), [source](../../product/billing/billing-client/src/billing-offer-sections.tsx), [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [test](../../product/billing/billing-client/tests/billing-screen-offer.test.tsx), [spec](../../product/billing/specs/billing-plans-details.feature), [ours.guest-record-desktop.plans](OURS.md#oursguest-record-desktopplans)
+Proof: [source](../../product/billing/billing-shared/src/plus-membership-offer.ts), [source](../../product/billing/billing-client/src/billing-screen.tsx), [source](../../product/billing/billing-client/src/billing-offer-sections.tsx), [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [test](../../product/billing/billing-client/tests/billing-screen-offer.test.tsx), [spec](../../product/billing/specs/billing-plans-details.feature), [test](../../product/billing/billing-client/tests/membership-benefits.test.ts), [spec](../../product/spaces/specs/space-theme.feature)
 
 #### ours.pass-and-play
 
@@ -1694,15 +1694,15 @@ Proof: [source](../../product/games/numberlink/numberlink-shared/src/numberlink-
 
 #### ours.paywall-timing
 
-present · 2/5
+present · 4/5
 
-Limits reset at midnight UTC. A free account gets 15 matched games, 25 online games, 50 puzzles and 15 hints a day; a guest gets 10, 10, 25 and 5. The matched-game count appears once 3 or fewer are left. A usage screen shows all allowances, and a game in progress is not cut off.
+Default access includes hosting, games, puzzles and hints without daily commercial limits, ads or upgrade prompts. The account menu and appearance settings let people discover the optional membership.
 
-**Why.** A keen free player hits a wall in ordinary play with friends, puzzles and hints, while the strongest rivals leave live play unlimited.
+**Why.** Friends can keep playing together. Explicitly configured limits lead to Usage and leave games in progress open.
 
 **Limits.** An operator can change the limits, so the live values may differ from the defaults in source.
 
-Proof: [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [source](../../product/permissions/permissions-shared/src/permission-policy.ts), [source](../../product/permissions/permissions-client/src/usage-screen-view.tsx), [test](../../product/permissions/permissions-shared/tests/matched-games-left.test.ts), [test](../../product/permissions/permissions-shared/tests/usage-limits-config.test.ts), [spec](../../product/play/specs/daily-matched-game-limit.feature), [spec](../../product/play/specs/puzzle-limit-upgrade.feature), [ours.guest-record-desktop.limits](OURS.md#oursguest-record-desktoplimits), [ours.guest-record-desktop.second-space](OURS.md#oursguest-record-desktopsecond-space), [ours.chess-puzzle-desktop.puzzle](OURS.md#ourschess-puzzle-desktoppuzzle)
+Proof: [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [source](../../product/permissions/permissions-shared/src/permission-policy.ts), [source](../../product/permissions/permissions-client/src/usage-screen-view.tsx), [test](../../product/permissions/permissions-shared/tests/matched-games-left.test.ts), [test](../../product/permissions/permissions-shared/tests/usage-limits-config.test.ts), [spec](../../product/play/specs/daily-matched-game-limit.feature), [spec](../../product/play/specs/puzzle-limit-upgrade.feature), [ours.chess-puzzle-desktop.puzzle](OURS.md#ourschess-puzzle-desktoppuzzle), [test](../../product/permissions/permissions-shared/tests/hosting-limit.test.ts)
 
 #### ours.perceived-load-speed
 
@@ -2112,13 +2112,13 @@ Proof: [source](../../product/play/game-puzzle-shared/src/hint-stage.ts), [sourc
 
 partial · 3/5
 
-One hint draws a complete correct path for the next unsolved pair and costs a star. "Check paths" is a lighter help that names a blocked pair, a path to redraw, a trapped square or uncovered squares. Guests get 5 hints a day and free accounts 15.
+One hint draws a complete correct path for the next unsolved pair and costs a star. "Check paths" is a lighter help that names a blocked pair, a path to redraw, a trapped square or uncovered squares. Hints have no daily limit by default.
 
 **Why.** The checker leaves the solving to the player, but the hint itself has no smaller step than a whole finished path.
 
 **Limits.** Nothing partial, such as only the first squares of a path, is offered.
 
-Proof: [source](../../product/games/numberlink/numberlink-shared/src/numberlink-puzzle-packs.ts), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-hint.ts), [test](../../product/games/numberlink/numberlink-shared/tests/hint.test.ts), [test](../../product/games/numberlink/numberlink-shared/tests/hint-large.test.ts), [source](../../product/games/numberlink/numberlink-client/src/numberlink-replay.tsx), [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [test](../../product/games/numberlink/numberlink-harness/tests/numberlink-catalog-pack.test.tsx), [ours.numberlink-puzzle-desktop.hint](OURS.md#oursnumberlink-puzzle-desktophint)
+Proof: [source](../../product/games/numberlink/numberlink-shared/src/numberlink-puzzle-packs.ts), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-hint.ts), [test](../../product/games/numberlink/numberlink-shared/tests/hint.test.ts), [test](../../product/games/numberlink/numberlink-shared/tests/hint-large.test.ts), [source](../../product/games/numberlink/numberlink-client/src/numberlink-replay.tsx), [test](../../product/permissions/permissions-shared/tests/usage-limits-config.test.ts), [test](../../product/games/numberlink/numberlink-harness/tests/numberlink-catalog-pack.test.tsx), [ours.numberlink-puzzle-desktop.hint](OURS.md#oursnumberlink-puzzle-desktophint)
 
 #### ours.puzzle-hints.quoridor
 
@@ -2646,11 +2646,11 @@ Proof: [source](../../product/play/game-puzzle-client/src/use-puzzle-share.tsx),
 
 present · 4/5
 
-A space keeps people together while the host switches among ten games without inviting again; watchers, seats, bots and results stay in the room. Guests and free accounts can host 1 space at a time, Plus members any number. Only the host chooses the game.
+The host can switch among ten games while everyone stays in the same space. Seats, bots and results stay with the group. Guests, free accounts and members can host any number of spaces by default.
 
 **Why.** One room for ten different games with bots filling seats is a real distinction; depending on the host device being online is the weak point.
 
-Proof: [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [source](../../product/spaces/spaces-client/src/games-main-menu.tsx), [source](../../product/spaces/spaces-shared/src/space-module.ts), [test](../../product/spaces/spaces-client/tests/space-home-screen.test.tsx), [spec](../../product/spaces/specs/spaces.feature), [spec](../../product/spaces/specs/hosting-limit.dmn), [spec](../../product/play/specs/space-follows-the-host.feature), [ours.friend-link-desktop.host-sees-join](OURS.md#oursfriend-link-desktophost-sees-join)
+Proof: [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [source](../../product/spaces/spaces-client/src/games-main-menu.tsx), [source](../../product/spaces/spaces-shared/src/space-module.ts), [test](../../product/spaces/spaces-client/tests/space-home-screen.test.tsx), [spec](../../product/spaces/specs/spaces.feature), [spec](../../product/spaces/specs/hosting-limit.dmn), [spec](../../product/play/specs/space-follows-the-host.feature), [ours.friend-link-desktop.host-sees-join](OURS.md#oursfriend-link-desktophost-sees-join), [test](../../product/permissions/permissions-shared/tests/hosting-limit.test.ts)
 
 #### ours.sign-in-methods
 

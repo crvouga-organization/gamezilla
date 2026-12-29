@@ -60,39 +60,31 @@
       "feature": "ad-interruption",
       "game": null,
       "status": "present",
-      "statement": "No banner or full-screen ad is shown during play or navigation. The only ad is one that a free account may choose to watch, after using up its 15 matched games, to get 3 more. It uses Google H5 ads on the web and AdMob on phones, and an operator setting can switch it off.",
+      "statement": "Games, results and navigation are ad-free for everyone. Players never need to watch a video to keep playing.",
       "quality": {
         "rating": 5,
-        "reason": "Nothing ever interrupts play and the only ad is asked for, which beats almost every free rival except donation-funded ones."
+        "reason": "Guests and members can play and start another game without any advertising or ad consent prompts."
       },
       "proof": [
         {
-          "kind": "source",
-          "path": "product/permissions/permissions-shared/src/matched-game-allowance.ts"
-        },
-        {
-          "kind": "source",
-          "path": "product/app-shell/app-root-server/src/reward-route.ts"
-        },
-        {
-          "kind": "source",
-          "path": "platform/device/device-client/src/wall-h5-reward.ts"
-        },
-        {
-          "kind": "source",
-          "path": "platform/device/device-capacitor-client/src/wall-rewards.ts"
+          "kind": "spec",
+          "path": "product/billing/specs/billing-plans-details.feature"
         },
         {
           "kind": "test",
-          "path": "product/permissions/permissions-client/tests/h5-reward.test.ts"
+          "path": "product/developer-tools/release-gate-harness/scripts/ads-only-on-request.test.ts"
         },
         {
           "kind": "test",
-          "path": "product/app-shell/app-root-server/tests/reward-route.test.ts"
+          "path": "apps/stack/tests/worker-adsense.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/app-shell/app-root-client/tests/settings-ad-privacy.test.tsx"
         }
       ],
       "limitations": [
-        "Searched for banner, interstitial, adsense and admob; all product uses belong to the rewarded offer."
+        "The checks cover the source and mobile dependencies. They do not inspect installed store builds."
       ]
     },
     {
@@ -2772,10 +2764,10 @@
       "feature": "guest-play",
       "game": null,
       "status": "present",
-      "statement": "A visitor gets an anonymous guest identity and can host one shared room, play bots, solve puzzles, play a friend by link and enter matchmaking without giving an email. Guest daily allowances are 10 matched games, 10 online games, 25 puzzles, 20 rated puzzles and 5 hints per UTC day.",
+      "statement": "Guests can host spaces, play bots or friends, enter matchmaking and solve puzzles without giving an email address. By default there is no cap on hosted spaces and no daily limit on games, puzzles or hints.",
       "quality": {
         "rating": 4,
-        "reason": "Even hosting and rated matchmaking work for guests, which many rivals reserve for accounts; the tight daily caps and the need to open a space first hold it back."
+        "reason": "Guests can host and use rated matchmaking. They still have to open a space before searching for an opponent."
       },
       "proof": [
         {
@@ -2803,8 +2795,8 @@
           "path": "product/play/specs/puzzle-guest-play.feature"
         },
         {
-          "kind": "observed",
-          "path": "ours.guest-record-desktop.limits"
+          "kind": "test",
+          "path": "product/permissions/permissions-shared/tests/usage-limits-config.test.ts"
         },
         {
           "kind": "observed",
@@ -4834,7 +4826,7 @@
       "feature": "native-app",
       "game": null,
       "status": "partial",
-      "statement": "The web app can be installed through its manifest and icons, though it never invites the person to do so. Capacitor projects for iOS and Android and a separate Swift client exist in source with haptics, sharing and rewarded ads. None has push notifications.",
+      "statement": "The web app can be installed through its manifest and icons, though it never invites the person to do so. Capacitor projects for iOS and Android and a separate Swift client exist in source with haptics and sharing. None has push notifications.",
       "quality": {
         "rating": 3,
         "reason": "Installable web and two mobile projects are a sound base, but without push a mobile app loses much of its point."
@@ -4989,8 +4981,12 @@
           "path": "product/billing/specs/billing-plans-details.feature"
         },
         {
-          "kind": "observed",
-          "path": "ours.guest-record-desktop.plans"
+          "kind": "test",
+          "path": "product/billing/billing-client/tests/membership-benefits.test.ts"
+        },
+        {
+          "kind": "spec",
+          "path": "product/spaces/specs/space-theme.feature"
         }
       ],
       "limitations": [
@@ -5216,15 +5212,11 @@
         },
         {
           "kind": "observed",
-          "path": "ours.guest-record-desktop.limits"
-        },
-        {
-          "kind": "observed",
-          "path": "ours.guest-record-desktop.second-space"
-        },
-        {
-          "kind": "observed",
           "path": "ours.chess-puzzle-desktop.puzzle"
+        },
+        {
+          "kind": "test",
+          "path": "product/permissions/permissions-shared/tests/hosting-limit.test.ts"
         }
       ],
       "limitations": [
@@ -6493,7 +6485,7 @@
       "feature": "puzzle-hints",
       "game": "numberlink",
       "status": "partial",
-      "statement": "One hint draws a complete correct path for the next unsolved pair and costs a star. \"Check paths\" is a lighter help that names a blocked pair, a path to redraw, a trapped square or uncovered squares. Guests get 5 hints a day and free accounts 15.",
+      "statement": "One hint draws a complete correct path for the next unsolved pair and costs a star. \"Check paths\" is a lighter help that names a blocked pair, a path to redraw, a trapped square or uncovered squares. Hints have no daily limit by default.",
       "quality": {
         "rating": 3,
         "reason": "The checker leaves the solving to the player, but the hint itself has no smaller step than a whole finished path."
@@ -6520,8 +6512,8 @@
           "path": "product/games/numberlink/numberlink-client/src/numberlink-replay.tsx"
         },
         {
-          "kind": "source",
-          "path": "product/permissions/permissions-shared/src/permission-catalog.ts"
+          "kind": "test",
+          "path": "product/permissions/permissions-shared/tests/usage-limits-config.test.ts"
         },
         {
           "kind": "test",
@@ -8179,7 +8171,7 @@
       "feature": "shared-room",
       "game": null,
       "status": "present",
-      "statement": "A space keeps people together while the host switches among ten games without inviting again; watchers, seats, bots and results stay in the room. Guests and free accounts can host 1 space at a time, Plus members any number. Only the host chooses the game.",
+      "statement": "The host can switch among ten games while everyone stays in the same space. Seats, bots and results stay with the group. Guests, free accounts and members can host any number of spaces by default.",
       "quality": {
         "rating": 4,
         "reason": "One room for ten different games with bots filling seats is a real distinction; depending on the host device being online is the weak point."
@@ -8216,6 +8208,10 @@
         {
           "kind": "observed",
           "path": "ours.friend-link-desktop.host-sees-join"
+        },
+        {
+          "kind": "test",
+          "path": "product/permissions/permissions-shared/tests/hosting-limit.test.ts"
         }
       ],
       "limitations": []
