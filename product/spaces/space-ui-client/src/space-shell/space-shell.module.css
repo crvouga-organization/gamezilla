@@ -135,10 +135,6 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.peopleIcon {
-  display: flex;
-  inline-size: var(--ui-space-8);
-}
 .peopleCount {
   display: inline-block;
   min-inline-size: 2ch;

@@ -22,7 +22,7 @@ export default function BadgedIconExample(): JSX.Element {
         </StackHorizontal>
       </ExampleSection>
       <ExampleSection title="A number count: zero is bare, 1,000 and up is compact">
-        <StackHorizontal gap="lg" align="center">
+        <StackHorizontal gap="3xl" align="center">
           <BadgedIcon badge={0}>
             <BellIcon size="lg" />
           </BadgedIcon>

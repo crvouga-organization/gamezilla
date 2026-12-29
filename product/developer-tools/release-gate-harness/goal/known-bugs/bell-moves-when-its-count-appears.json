@@ -1,0 +1,4 @@
+{
+  "summary": "The box of an icon with a count grew with the count, so a bell moved to the side when its first unread notification came, and in the wide bar every destination moved with it. The count now hangs on the icon's corner and takes no room of its own.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/app-bar/integration.checks.ts"
+}

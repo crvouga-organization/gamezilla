@@ -1,4 +1,4 @@
-import type { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 
 async function expectUnclipped(control: Locator) {
@@ -165,5 +165,87 @@ for (const width of [320, 1440]) {
       positions.push(await art.boundingBox());
     }
     expect(positions[0]).toEqual(positions[1]);
+  });
+}
+
+const BELLS = [
+  {
+    bar: 'wide app bar',
+    width: 1440,
+    stories: [
+      'screens-shell-app-bar--spaces-current',
+      'screens-shell-app-bar--unread-notifications',
+      'screens-shell-app-bar--many-unread-notifications',
+    ],
+  },
+  {
+    bar: 'phone tab bar',
+    width: 390,
+    stories: [
+      'screens-shell-tab-bar--notifications-current',
+      'screens-shell-tab-bar--unread-notifications',
+      'screens-shell-tab-bar--many-unread-notifications',
+    ],
+  },
+  {
+    bar: 'space bar',
+    width: 390,
+    stories: [
+      'shell-space-bar-destinations--notifications',
+      'shell-space-bar-destinations--unread-notifications',
+    ],
+  },
+];
+
+async function bellPlaces(page: Page, story: string) {
+  await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  await page.evaluate(() => document.fonts.ready);
+  return page.locator('[data-component="BadgedIcon"]').evaluate((bell) => {
+    const place = (element: Element | null | undefined) => {
+      const box = element?.getBoundingClientRect();
+      return box
+        ? [box.x, box.y, box.width, box.height].map(Math.round)
+        : undefined;
+    };
+    const control = bell.closest('button, a');
+    const label = control?.querySelector('[data-slot="label"]');
+    const mark = bell.querySelector('[data-component="Badge"]');
+    const beside =
+      label !== undefined &&
+      label !== null &&
+      label.getBoundingClientRect().left > bell.getBoundingClientRect().right;
+    const words = [...(mark?.querySelectorAll('*') ?? [])];
+    return {
+      whole: words.every((word) => word.scrollWidth <= word.clientWidth),
+      still: {
+        icon: place(bell.firstElementChild),
+        label: place(label),
+        controls: [...(control?.parentElement?.children ?? [])].map(place),
+      },
+      free:
+        !beside ||
+        mark === null ||
+        mark.getBoundingClientRect().right <=
+          label.getBoundingClientRect().left,
+    };
+  });
+}
+
+// regression: bell-moves-when-its-count-appears
+for (const { bar, width, stories } of BELLS) {
+  test(`storybook integration: the bell of the ${bar} keeps its place with any count`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    const places = [];
+    for (const story of stories) places.push(await bellPlaces(page, story));
+    for (const { still, free, whole } of places) {
+      expect(still).toEqual(places[0]?.still);
+      expect([free, whole]).toEqual([true, true]);
+    }
   });
 }

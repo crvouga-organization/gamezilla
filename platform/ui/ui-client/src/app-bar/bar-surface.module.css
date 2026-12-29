@@ -159,6 +159,10 @@
   flex: none;
 }
 
+.appBarArt:has([data-component="BadgedIcon"]) {
+  margin-inline-end: var(--ui-space-sm);
+}
+
 .appBarEnd {
   display: flex;
   align-items: center;
@@ -199,6 +203,9 @@
     justify-content: center;
     min-width: var(--ui-control-size-md);
     padding-inline: 0;
+  }
+  .appBarArt:has([data-component="BadgedIcon"]) {
+    margin-inline-end: 0;
   }
   .appBarItemLabel {
     position: absolute;

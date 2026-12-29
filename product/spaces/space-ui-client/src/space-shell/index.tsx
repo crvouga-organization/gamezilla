@@ -339,16 +339,12 @@ function CompactBarButton(
       disabled={props.disabled}
       dataSet={spaceDataSet({ action: props.action }, props.testId)}
     >
-      <span
-        class={props.action === 'people' ? styles['peopleIcon'] : undefined}
-      >
-        <BadgedIcon badge={props.count} intent="neutral">
-          <props.icon
-            size="lg"
-            color={props.destructive ? 'destructive' : 'icon'}
-          />
-        </BadgedIcon>
-      </span>
+      <BadgedIcon badge={props.count} intent="neutral">
+        <props.icon
+          size="lg"
+          color={props.destructive ? 'destructive' : 'icon'}
+        />
+      </BadgedIcon>
     </IconButton>
   );
 }
