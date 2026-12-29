@@ -40,3 +40,13 @@ test('a handoff sends the replacement token and fences the previous device', () 
     'Use this device'
   );
 });
+
+test('revoking control does not restore initial device privileges', () => {
+  const state = {
+    ...SpaceDeviceControlAttr.initialized(['alice']),
+    ...SpaceDeviceControlAttr.controls({}),
+  };
+  expect(() => mutationControl(state, 'alice', 'phone')).toThrow(
+    'Use this device'
+  );
+});

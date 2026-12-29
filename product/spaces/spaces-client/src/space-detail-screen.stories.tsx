@@ -87,20 +87,26 @@ export const OpeningTheRoom: Story = {
   },
 };
 
+async function openSpaceSheet(canvasElement: HTMLElement, button: string) {
+  const canvas = within(canvasElement);
+  await canvas.findByTestId(
+    Handles.gameMenu(launcherKey('Hearts')),
+    undefined,
+    LOADED
+  );
+  await userEvent.click(await canvas.findByTestId(button, undefined, LOADED));
+  const shown = await within(document.body).findByRole(
+    'dialog',
+    undefined,
+    LOADED
+  );
+  await waitFor(() => expect(shown).toBeVisible());
+}
+
 /** The host opens Settings to rename, share or end the space. */
 export const Settings: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const target = await canvas.findByTestId(
-      Handles.spaceSettings,
-      undefined,
-      LOADED
-    );
-    await userEvent.click(target);
-    const sheet = within(document.body);
-    const shown = await sheet.findByRole('dialog', undefined, LOADED);
-    await waitFor(() => expect(shown).toBeVisible());
-  },
+  play: ({ canvasElement }) =>
+    openSpaceSheet(canvasElement, Handles.spaceSettings),
 };
 
 /** Settings opened on a second device: the take-over bar waits under the sheet. */
@@ -124,16 +130,6 @@ export const SettingsOnASecondDevice: Story = {
 
 /** The people in the space, with the ways to add more. */
 export const People: Story = {
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const target = await canvas.findByTestId(
-      Handles.spaceMembersButton,
-      undefined,
-      LOADED
-    );
-    await userEvent.click(target);
-    const sheet = within(document.body);
-    const shown = await sheet.findByRole('dialog', undefined, LOADED);
-    await waitFor(() => expect(shown).toBeVisible());
-  },
+  play: ({ canvasElement }) =>
+    openSpaceSheet(canvasElement, Handles.spaceMembersButton),
 };

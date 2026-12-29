@@ -65,6 +65,7 @@ const MIN_HEIGHT: Readonly<Record<MinHeight, string>> = {
   row: 'min-h-ui-control-lg',
   lead: 'min-h-26',
   state: 'min-h-50',
+  invitation: 'min-h-103',
   screen: 'min-h-dvh',
 };
 

@@ -45,3 +45,16 @@ export function stylesheetViolations(
 ): readonly string[] {
   return [...repeatedStylesheets(sheets), ...lateComponentLayers(sheets)];
 }
+
+const PAGE_RULES = ['[data-hinted-cell]'] as const;
+
+export function droppedRuleViolations(
+  sheets: readonly Stylesheet[]
+): readonly string[] {
+  return PAGE_RULES.filter(
+    (rule) => !sheets.some(({ source }) => source.includes(rule))
+  ).map(
+    (rule) =>
+      `no stylesheet of the site styles ${rule}: the build leaves out a CSS module whose class names nobody imports — keep page rules in a plain .css file`
+  );
+}

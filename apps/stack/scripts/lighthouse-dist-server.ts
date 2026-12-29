@@ -160,6 +160,7 @@ const RESULT_QUERY_DEFAULTS: Readonly<Record<string, unknown>> = {
   matchRecord: { finished: 0, won: 0, drawn: 0 },
   matchActivity: { recent: [] },
   matchLeaderboard: { overall: { entries: [], total: 0 }, games: [] },
+  headToHead: { countedUntil: null, games: [] },
   'observatory.onlineNow': { entries: [] },
   'observatory.liveSession': { online: false },
 };

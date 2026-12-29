@@ -104,7 +104,7 @@ async function expectFollowing(
   const canvas = within(canvasElement);
   const heading = viewpoint.paused
     ? 'Waiting to reconnect'
-    : viewpoint.seat === 'host'
+    : viewpoint.can.chooseGame
       ? 'Watching game selection'
       : 'bob is choosing a game';
   await expect(canvas.getByRole('heading', { name: heading })).toBeVisible();

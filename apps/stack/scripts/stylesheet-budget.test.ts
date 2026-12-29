@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import { stylesheetViolations } from './stylesheet-budget';
+import {
+  droppedRuleViolations,
+  stylesheetViolations,
+} from './stylesheet-budget';
 
 const APPLICATION = {
   path: 'assets/opening-a.css',
@@ -31,4 +34,19 @@ test('component styles must rank below the application layers', () => {
   expect(stylesheetViolations([late])).toEqual([
     expect.stringContaining("must declare '@layer ui-sdk'"),
   ]);
+});
+
+// regression: hints-never-mark-the-board
+test('a site that lost the outline of hinted squares fails the bundle', () => {
+  const hints = {
+    path: 'assets/companion-d.css',
+    source: '[data-hinted-cell]:not(:focus-visible){outline:3px solid}',
+  };
+
+  expect(droppedRuleViolations([APPLICATION, MODULE])).toEqual([
+    expect.stringContaining(
+      'no stylesheet of the site styles [data-hinted-cell]'
+    ),
+  ]);
+  expect(droppedRuleViolations([APPLICATION, MODULE, hints])).toEqual([]);
 });

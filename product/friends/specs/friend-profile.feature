@@ -47,3 +47,25 @@ Feature: Another person's profile
       When Bob declines Alice's request from Alice's profile
       Then Bob can ask Alice again within 5 seconds
       And Bob's inbox does not show a friend request from Alice
+
+  Rule: A friend's profile leads into a space with them
+
+    Scenario: Asking a friend to play takes a person to their own space
+      Given Alice and Bob are friends
+      And Alice is viewing Bob's profile
+      When Alice asks Bob to play
+      Then Alice is in the space
+      And Bob's inbox shows that Alice asked them to play within 15 seconds
+
+    Scenario: A friend who was asked to play joins from their inbox
+      Given Alice and Bob are friends
+      And Alice has asked Bob to play from Bob's profile
+      When Bob joins Alice's space from their inbox
+      Then Bob is in the space
+      And Alice sees 2 people in the space within 20 seconds
+
+    Scenario: A friend who lets nobody ask them to play cannot be asked
+      Given Alice and Bob are friends
+      And Bob lets nobody ask them to play
+      When Alice looks up Bob
+      Then Alice cannot ask Bob to play

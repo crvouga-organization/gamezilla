@@ -48,6 +48,9 @@ async function playedGames() {
     id TEXT PRIMARY KEY, outcome TEXT, winners TEXT, fen TEXT, updated_at TEXT, time_control TEXT,
     white_id TEXT DEFAULT 'alice', black_id TEXT DEFAULT 'bob', red_id TEXT DEFAULT 'carol',
     blue_id TEXT DEFAULT 'dan', deleted_at TEXT)`);
+  await db.run(sql`CREATE TABLE game_finished_sessions (
+    id TEXT PRIMARY KEY, space_id TEXT, game_id TEXT, white_id TEXT, black_id TEXT, red_id TEXT,
+    blue_id TEXT, ended_at TEXT, record TEXT, deleted_at TEXT)`);
   const { rules } = raceGame.registration;
   await db.run(sql`INSERT INTO chess_multiplayer_games (id, outcome, winners, fen, updated_at)
     VALUES ${bulk(NEWEST_FIRST.map(({ outcome }, age) => [outcome, outcome.includes(',') ? 'draw' : outcome, outcome.includes(',') ? outcome : null, rules.initial(), `2026-12-0${9 - age}`]))}`);
@@ -66,6 +69,12 @@ test('the history of matched games names everybody who shared a victory and call
       (read) => () => read({})
     ),
     spyOn(sync, 'useSyncEngineInstance').mockReturnValue(engine),
+    spyOn(sync, 'useSyncEngine').mockReturnValue({
+      ...engine,
+      status: engine.status.getSnapshot,
+      getStatus: engine.status.getSnapshot,
+      paintReady: () => true,
+    }),
   ];
   const { history, dispose } = createRoot((dispose) => ({
     history: useGameRecords(() => raceGame.registration.rules.id),

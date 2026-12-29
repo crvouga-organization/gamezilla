@@ -69,12 +69,6 @@
   }
 }
 
-@layer components {
-  html[data-app-shell] .safe-bottom {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-}
-
 @layer base {
   [data-modal-placement] {
     position: absolute;

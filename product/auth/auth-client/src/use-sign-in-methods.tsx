@@ -1,3 +1,4 @@
+import { useTimers } from '@platform/clock-client/solid';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useLogger } from '@platform/logger-client/solid';
 import type {
@@ -22,6 +23,8 @@ import { useIdentityRefresh } from './use-identity-refresh';
 import type { LinkedIdentities, LinkedIdentity } from './use-linked-identities';
 import { useLinkedIdentities } from './use-linked-identities';
 
+const ACCOUNT_WAIT_MS = 10_000;
+
 function asError(error: unknown): Error {
   return error instanceof Error ? error : new Error(String(error));
 }
@@ -41,6 +44,20 @@ function signInProviderOptions(
   return [...enabled, ...extra];
 }
 
+function useOverdue(waiting: Accessor<boolean>): Accessor<boolean> {
+  const timers = useTimers();
+  const [overdue, setOverdue] = createSignal(() => {
+    waiting();
+    return false;
+  });
+  createEffect(waiting, (isWaiting) => {
+    if (!isWaiting) return;
+    const timer = timers.setTimeout(() => setOverdue(true), ACCOUNT_WAIT_MS);
+    return () => timers.clearTimeout(timer);
+  });
+  return overdue;
+}
+
 function useMethodsArrival(
   signedIn: Accessor<boolean>,
   linked: LinkedIdentities
@@ -48,9 +65,13 @@ function useMethodsArrival(
   const { status } = useSyncEngine();
   const capabilities = useSignInCapabilities();
   const firstSyncFailed = useFirstSyncFailed();
-  const accountMissing = () => signedIn() && !linked.accountArrived();
+  const accountMissing = createMemo(
+    () => signedIn() && !linked.isLoading() && !linked.accountArrived()
+  );
+  const overdue = useOverdue(accountMissing);
   const syncFailed = () =>
-    firstSyncFailed() || (accountMissing() && status().lastError !== null);
+    firstSyncFailed() ||
+    (accountMissing() && (status().lastError !== null || overdue()));
   const arriving = () =>
     linked.isLoading() ||
     ((accountMissing() || !capabilities.ready) && !syncFailed());

@@ -70,7 +70,7 @@
 | Casual or rated choice | incomplete | [partial 2/5](../OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](../rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 4 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 4 |
 | Player-made tournaments | incomplete | [partial 3/5](../OURS.md#oursplayer-made-tournaments) | [board-game-arena.player-made-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenaplayer-made-tournaments) | 3 |
-| Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [playok.game-history](../rivals/PLAYOK.md#playokgame-history) | 2 |
+| Game history | unrated | [present 4/5](../OURS.md#oursgame-history) | [playok.game-history](../rivals/PLAYOK.md#playokgame-history) | 2 |
 | Personal statistics | level | [present 4/5](../OURS.md#ourspersonal-statistics) | [cardgames-io.personal-statistics](../rivals/CARDGAMES_IO.md#cardgames-iopersonal-statistics) 4/5 | 7 |
 | Teaching the rules | level | [present 3/5](../OURS.md#oursrules-teachinghearts) | [cardgames-io.rules-teaching](../rivals/CARDGAMES_IO.md#cardgames-iorules-teaching) 3/5 | 6 |
 | Lessons | level | [present 4/5](../OURS.md#oursstructured-lessonshearts) | [board-game-arena.structured-lessons](../rivals/BOARD_GAME_ARENA.md#board-game-arenastructured-lessons) 4/5 | 5 |

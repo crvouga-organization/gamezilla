@@ -1,0 +1,4 @@
+{
+  "summary": "On tablets and desktops \"Joined November 2023\" stood eight pixels lower than \"Friends 11\" beside it, and the player's name jumped three pixels when the friends count became a button: a contained button has no text baseline to align to. The two facts are now centred on one line.",
+  "regressionTest": "product/profile/profile-client/tests/profile-identity-facts.test.tsx"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "The stylesheet that every visitor loads first held 3.8 KB nobody uses. The generator takes any word in the code for a class, so “transition” in a comment, “filter” in a sentence and “backdrop-filter” in the styles of the recovery page each brought a utility along, two of them with nine registered properties. Four older rules had lost their last user. The start-up budget was full to the last 262 bytes, so that small fixes failed the build.",
+  "regressionTest": "platform/ui/tailwind-harness/tests/theme-utilities.test.ts"
+}

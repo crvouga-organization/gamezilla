@@ -22,6 +22,7 @@ import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import type { Href } from '@platform/ui-shared/href';
 import type { JSX } from '@solidjs/web';
 import {
+  type Accessor,
   createContext,
   createMemo,
   onSettled,
@@ -342,8 +343,8 @@ export function Application(
   );
 }
 
-export function useActivityNavigation(): void {
-  useSetAppFrameHeader(false);
+export function useActivityNavigation(entered?: Accessor<boolean>): void {
+  useSetAppFrameHeader(false, entered);
 }
 
 type Route = {

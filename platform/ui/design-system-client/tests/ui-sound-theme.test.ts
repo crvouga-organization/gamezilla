@@ -1,10 +1,11 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { createRecordingHaptics } from '@platform/device-shared/haptics';
 import { isSoundId, sounds } from '@platform/sounds-shared/sounds.generated';
 import { UI_CUES as SOUND_UI_CUES } from '@platform/sounds-shared/ui-cues';
 import type { UiCue } from '@platform/ui-client/theme-context';
 import { UI_CUES } from '@platform/ui-client/theme-context';
+import { createEffect, createRoot, createSignal, flush } from 'solid-js';
 import {
   cuePlaybackVolume,
   OUTCOME_QUIET_MS,
@@ -231,6 +232,42 @@ describe('one gesture, one sound', () => {
     await settle();
     expect(heard).toEqual([]);
   });
+});
+
+// regression: ui-cue-theme-read-untracked
+test('cues sent by an effect read the chosen theme without a warning', async () => {
+  const { clock } = createHarnessClock();
+  const heard: string[] = [];
+  const [theme, setTheme] = createSignal<'light' | 'dark'>('light');
+  const [arrivals, arrive] = createSignal(0);
+  const play = (sound: string) => heard.push(sound);
+  const cue = createPolicedCuePort(play, clock, undefined, theme);
+  const announce = () => {
+    cue('tab');
+    cue('press');
+  };
+  const warned = spyOn(console, 'warn');
+  const dispose = createRoot((dispose) => {
+    createEffect(arrivals, announce);
+    return dispose;
+  });
+  try {
+    flush();
+    await Promise.resolve();
+    setTheme('dark');
+    flush();
+    await Promise.resolve();
+    expect(heard).toEqual(['ui.switch.detent']);
+    clock.advance(OUTCOME_QUIET_MS);
+    arrive(1);
+    flush();
+    await Promise.resolve();
+    expect(heard).toEqual(['ui.switch.detent', 'ui.switch.soft']);
+    expect(warned.mock.calls.flat().map(String)).toEqual([]);
+  } finally {
+    warned.mockRestore();
+    dispose();
+  }
 });
 
 const SILENT_CHROME: readonly UiCue[] = [
