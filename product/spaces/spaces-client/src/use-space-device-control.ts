@@ -9,13 +9,13 @@ import {
 } from '@product/spaces-shared/space-device-control';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { createMemo } from 'solid-js';
+import { useConfirmedAbsences } from './ids-through-drops';
 import { useSpaceOpenRoomEntry } from './space-open-rooms-store';
 import {
   useSpaceInControl,
   useSpaceRoomClientId,
   useSpaceRoomSessionId,
 } from './space-room-context';
-import { useConfirmedAbsences } from './use-confirmed-host-absence';
 import { useSpaceDeviceTakeover } from './use-space-device-takeover';
 import { useSpacePeople } from './use-space-people';
 import {

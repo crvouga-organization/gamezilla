@@ -1,7 +1,17 @@
+import { useTimers } from '@platform/clock-client/solid';
 import type { RoomActor } from '@platform/room-shared/types';
 import type { SpaceSeatsMap } from '@product/spaces-shared/space-members-messages';
-import { type Accessor, createMemo } from 'solid-js';
-import { useConfirmedAbsences } from './use-confirmed-host-absence';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  mapArray,
+  untrack,
+} from 'solid-js';
+
+const HOST_MISSED_AFTER_MS = 2_000;
+const GUEST_MISSED_AFTER_MS = 5_000;
 
 export function idsThroughDrops(
   ids: Accessor<readonly string[]>,
@@ -10,6 +20,27 @@ export function idsThroughDrops(
   return createMemo<readonly string[]>((known) =>
     live() ? ids() : (known ?? [])
   );
+}
+
+export function useConfirmedAbsences(
+  absent: Accessor<readonly string[]>,
+  hostId: Accessor<string | null>
+): Accessor<readonly string[]> {
+  const timers = useTimers();
+  const waiting = mapArray(absent, (id) => {
+    const [missed, setMissed] = createSignal(false);
+    const afterMs =
+      id === untrack(hostId) ? HOST_MISSED_AFTER_MS : GUEST_MISSED_AFTER_MS;
+    createEffect(
+      () => afterMs,
+      (ms) => {
+        const timer = timers.setTimeout(() => setMissed(true), ms);
+        return () => timers.clearTimeout(timer);
+      }
+    );
+    return () => (missed() ? [id] : []);
+  });
+  return createMemo(() => waiting().flatMap((missed) => missed()));
 }
 
 export function useRosterThroughDrops(input: {
