@@ -2,18 +2,20 @@ import { useOptionalTimers } from '@platform/clock-client/solid';
 import { CloseIconButton } from '@platform/ui-client/close-icon-button';
 import { ChevronDownIcon } from '@platform/ui-client/icons';
 import { VictoryArt } from '@platform/ui-client/illustration';
+import { settleBeforePaint } from '@platform/ui-client/observe-element-resize';
 import {
   type SwipeDismissHandle,
   useSwipeDismiss,
 } from '@platform/ui-client/presence';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { useUiCue } from '@platform/ui-client/theme-context';
+import { whenInPage } from '@platform/ui-client/when-in-page';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { swipeBackdropOpacity } from '@platform/ui-shared/escape-dismiss-stack';
 import type { JSX } from '@solidjs/web';
 import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createEffect, createSignal, For, onSettled, Show } from 'solid-js';
+import { createEffect, createSignal, For, Show } from 'solid-js';
 import styles from './game-stage-overlay.module.css';
 import card from './result-card.module.css';
 
@@ -266,10 +268,12 @@ export function GameResultOverlay(props: GameResultOverlayProps): JSX.Element {
   );
 }
 
-function boardCornerUnder(overlay: HTMLElement): string | undefined {
+function boardCornerUnder(
+  overlay: HTMLElement,
+  view: Window
+): string | undefined {
   const board = overlay.previousElementSibling;
-  const view = overlay.ownerDocument.defaultView;
-  if (board === null || !view) return undefined;
+  if (board === null) return undefined;
   const corner = view.getComputedStyle(board).borderRadius;
   return corner === '' || Number.parseFloat(corner) === 0 ? undefined : corner;
 }
@@ -283,13 +287,23 @@ export function GameStageOverlayFrame(props: {
   children: JSX.Element;
 }): JSX.Element {
   const [corner, setCorner] = createSignal<string>();
-  let frame: HTMLDivElement | undefined;
-  onSettled(() => {
-    if (frame !== undefined) setCorner(boardCornerUnder(frame));
+  const [frame, setFrame] = createSignal<HTMLDivElement>();
+  createEffect(frame, (overlay) => {
+    if (overlay === undefined) return undefined;
+    return whenInPage(overlay, (view) =>
+      settleBeforePaint(
+        view,
+        () => {
+          setCorner(boardCornerUnder(overlay, view));
+          return 0;
+        },
+        { passes: 1 }
+      )
+    );
   });
   return (
     <div
-      ref={frame}
+      ref={setFrame}
       class={styles['overlay']}
       style={{ '--game-board-corner': corner() }}
       {...dataAttrs({ component: 'GameStageOverlay' })}

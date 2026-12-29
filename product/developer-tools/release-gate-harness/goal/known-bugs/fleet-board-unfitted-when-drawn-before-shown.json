@@ -1,0 +1,4 @@
+{
+  "summary": "A Battleship board whose page was drawn before it was shown never measured the room its stage gives it.",
+  "regressionTest": "product/play/game-board-ui-client/tests/fleet-board-before-shown.test.ts"
+}

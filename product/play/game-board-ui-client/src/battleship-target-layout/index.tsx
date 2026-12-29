@@ -5,6 +5,7 @@ import {
 } from '@platform/ui-client/observe-element-resize';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { type UiCuePort, useUiCue } from '@platform/ui-client/theme-context';
+import { whenInPage } from '@platform/ui-client/when-in-page';
 import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
@@ -267,11 +268,11 @@ export function createWholeBoardFit(
   });
   createEffect(
     () => board(),
-    (whole) => {
-      const view = whole?.ownerDocument.defaultView;
-      if (!whole || !view) return undefined;
-      return watchWholeBoard(whole, view, setFit, setPairFit);
-    }
+    (whole) =>
+      whole &&
+      whenInPage(whole, (view) =>
+        watchWholeBoard(whole, view, setFit, setPairFit)
+      )
   );
   return fit;
 }

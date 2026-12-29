@@ -1,0 +1,4 @@
+{
+  "summary": "When a game started, what lies over its board read the board's corner on its own, before the board and the stage measured themselves. The browser laid out the whole new page once more for that single value, which took 40 ms of a 250 ms start on a slow phone.",
+  "regressionTest": "product/play/game-ui-client/tests/stage-overlay-corner.test.tsx"
+}
