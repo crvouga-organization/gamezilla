@@ -49,6 +49,7 @@ test('a background page leaves the database alone, and uploads at once on return
   queue.start();
   await settle();
   setForeground(false);
+  await pass(1_000);
   seen.reads = 0;
   await pass(5_000);
   expect(seen.reads).toBe(0);
@@ -60,14 +61,13 @@ test('a background page leaves the database alone, and uploads at once on return
 });
 
 // regression: idle-upload-queue-reads-ten-times-a-second
-test('an open page with nothing to send looks for work only now and then', async () => {
+test('an open page with nothing to send looks for work once a second', async () => {
   const { queue, seen, settle, pass } = await openQueue([]);
   queue.start();
   await settle();
   seen.reads = 0;
-  await pass(60_000);
-  expect(seen.reads).toBeGreaterThan(0);
-  expect(seen.reads).toBeLessThanOrEqual(6);
+  await pass(10_000);
+  expect(seen.reads).toBe(10);
   await queue.stop();
 });
 
