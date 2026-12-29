@@ -50,11 +50,17 @@ runs:
       run: |
         knob=/proc/sys/kernel/apparmor_restrict_unprivileged_userns
         if [ -e "$knob" ]; then echo 0 | sudo tee "$knob" > /dev/null; fi
+    - name: Let the pinned Chrome put the page it draws first
+      shell: bash
+      # Chrome raises its own drawing threads wherever the system lets it. The
+      # runner process hands its limit to every later step.
+      run: sudo prlimit --nice=40 --pid "$PPID"
     - name: Start the renderer once
       shell: bash
       env:
         CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
       run: |
+        if [ "$(ulimit -e)" != 40 ]; then echo "::warning::The pinned Chrome cannot put its pages before the other work of this machine"; fi
         bun -e '
           const view = new Bun.WebView({
             backend: { type: "chrome", url: false, path: process.env.CHROME_PATH, argv: ["--headless=new"], stderr: "inherit" },

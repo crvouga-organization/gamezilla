@@ -1,0 +1,4 @@
+{
+  "summary": "Chrome raises the threads that draw a page above other work, but the machines on GitHub did not allow it. In browser scenarios the page under test waited for one of four processor cores behind servers, helpers and the other devices for 27 to 43 percent of its slow frames, so frames whose own work took 20 to 60 ms lasted more than 100 and scenarios failed as frozen.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/visual-renderer-priority.test.ts"
+}
