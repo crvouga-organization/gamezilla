@@ -1,11 +1,13 @@
-import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
 import { reloadApp } from '@product/app-root-shared/reload-app';
 import { onCleanup } from 'solid-js';
 
-export function useStartOverAfterSleep(isStarting: () => boolean): {
+export function useStartOverAfterSleep(
+  page: PageLifecycle,
+  isStarting: () => boolean
+): {
   readonly wasPutToSleep: () => boolean;
 } {
-  const page = webPageLifecycle();
   const life = new AbortController();
   const { signal } = life;
   let wasPutToSleep = false;

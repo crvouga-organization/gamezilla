@@ -1,3 +1,5 @@
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
 import { useTimers } from '@platform/clock-client/solid';
 import { useLogger } from '@platform/logger-client/solid';
 import type { SyncClientAuth } from '@platform/sync-engine-client/sync-http-client';
@@ -125,10 +127,15 @@ export type SyncEngineBootViews = {
   readonly stuckError: Accessor<Error | null>;
 };
 
-export function useSyncEngineBootViews(args: {
+type SyncEngineBootViewsArgs = {
   readonly userId: Accessor<string>;
   readonly enabled?: Accessor<boolean> | undefined;
-}): SyncEngineBootViews {
+  readonly page?: PageLifecycle | undefined;
+};
+
+export function useSyncEngineBootViews(
+  args: SyncEngineBootViewsArgs
+): SyncEngineBootViews {
   const timers = useTimers();
   const host = useAppHost();
   const log = useLogger('sync-engine-boot');
@@ -136,6 +143,7 @@ export function useSyncEngineBootViews(args: {
   const attempt = useSyncBootAttempt({ userId: args.userId, enabled });
 
   const { wasPutToSleep } = useStartOverAfterSleep(
+    args.page ?? webPageLifecycle(),
     () => untrack(boot).phase === 'loading'
   );
   const boot = createSyncEngineBootState({
