@@ -1,4 +1,9 @@
 import type { Topic } from '@platform/pubsub-shared/topic';
+import { BEHIND_BOOKMARKS } from '@platform/sync-engine-shared/bookmark';
+import {
+  changesTo,
+  type TopicChanges,
+} from '@platform/sync-engine-shared/owner-changes';
 import { partitionFanoutRowsByTopic } from '@platform/sync-engine-shared/partition-fanout-rows';
 import { filterPublishableImages } from '@platform/sync-engine-shared/row-image-guard';
 import { fanoutRowsWithinCap } from '@platform/sync-engine-shared/select-fanout-rows';
@@ -8,7 +13,7 @@ import { outboxNotificationTopics } from './outbox-notification-topics';
 
 type NotificationArgs = Parameters<typeof outboxNotificationTopics>[0];
 type NotificationPlan = {
-  readonly topics: readonly Topic[];
+  readonly changes: TopicChanges;
   readonly rowsByTopic?: ReadonlyMap<Topic, Record<string, QueryRow[]>>;
 };
 
@@ -47,12 +52,43 @@ function filterPublishableTopics(
   return publishable;
 }
 
+function reachesBehindBookmarks(
+  args: Pick<NotificationArgs, 'topicMap'>,
+  rows: Readonly<Record<string, readonly QueryRow[]>>
+): boolean {
+  return Object.entries(rows).some(([table, images]) =>
+    images.some(
+      (row) => args.topicMap?.[table]?.reachesBehindBookmarks?.(row) === true
+    )
+  );
+}
+
+function mayReachBehindBookmarks(args: NotificationArgs): boolean {
+  return [...capturedTables(args)].some(
+    (table) => args.topicMap?.[table]?.reachesBehindBookmarks !== undefined
+  );
+}
+
+function capturedTables(args: NotificationArgs): ReadonlySet<string> {
+  return new Set(
+    args.captures
+      .flatMap(({ tables }) => tables)
+      .filter((table) => args.topicMap?.[table] !== undefined)
+  );
+}
+
 export async function outboxNotificationPlan(
   args: NotificationArgs
 ): Promise<NotificationPlan> {
+  const captured = capturedTables(args);
   const rows = capturedTopicRows(args);
   if (rows === undefined || args.topicMap === undefined)
-    return { topics: await outboxNotificationTopics(args) };
+    return {
+      changes: changesTo(await outboxNotificationTopics(args), [
+        ...captured,
+        ...(mayReachBehindBookmarks(args) ? [BEHIND_BOOKMARKS] : []),
+      ]),
+    };
   const partitioned = await partitionFanoutRowsByTopic({
     topicMap: args.topicMap,
     ctx: args.ctx,
@@ -60,12 +96,16 @@ export async function outboxNotificationPlan(
     db: args.db,
   });
   const rowsByTopic = filterPublishableTopics(partitioned, args);
-  const topics = new Set<Topic>(
-    args.notifyUserIds.filter((id) => id.length > 0).map(userTopic)
-  );
-  for (const topic of partitioned.keys()) topics.add(topic);
+  const changes = new Map<Topic, ReadonlySet<string>>();
+  for (const [topic, topicRows] of partitioned) {
+    const changed = captured.intersection(new Set(Object.keys(topicRows)));
+    if (reachesBehindBookmarks(args, topicRows)) changed.add(BEHIND_BOOKMARKS);
+    changes.set(topic, changed);
+  }
+  for (const id of args.notifyUserIds)
+    if (id.length > 0) changes.set(userTopic(id), captured);
   return {
-    topics: [...topics].sort(),
+    changes,
     ...(rowsByTopic.size > 0 ? { rowsByTopic } : {}),
   };
 }

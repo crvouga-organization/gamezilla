@@ -13,31 +13,24 @@ function formatAmount(value: number): string {
   return value.toLocaleString('en-US', { maximumFractionDigits: 2 });
 }
 
-function SloSection({ slos }: { readonly slos: typeof report.slos }) {
-  const passing = slos.filter((s) => s.passed).length;
+function LimitSection({ limits }: { readonly limits: typeof report.limits }) {
+  const passing = limits.filter((limit) => limit.passed).length;
   return (
     <Card>
       <Card.Header>
         <Card.Title>
-          Cost-efficiency SLOs &amp; ratchet ({passing}/{slos.length} passing)
+          Cost limits ({passing}/{limits.length} kept)
         </Card.Title>
       </Card.Header>
       <Card.Content>
         <section className="table">
-          {slos.map((slo) => (
-            <article key={slo.id}>
-              <Badge value={slo.passed ? 'verified' : 'failed'} />
-              <strong>{slo.name}</strong>
+          {limits.map((limit) => (
+            <article key={limit.id}>
+              <Badge value={limit.passed ? 'verified' : 'failed'} />
+              <strong>{limit.name}</strong>
               <span>
-                Actual:{' '}
-                {slo.unit.startsWith('USD')
-                  ? formatUsd(slo.actual)
-                  : slo.actual}{' '}
-                {slo.unit} · Target &le;{' '}
-                {slo.unit.startsWith('USD')
-                  ? formatUsd(slo.target)
-                  : slo.target}{' '}
-                {slo.unit}
+                {formatUsd(limit.actual)} of at most {formatUsd(limit.limit)} ·{' '}
+                {limit.unit}
               </span>
             </article>
           ))}
@@ -47,61 +40,28 @@ function SloSection({ slos }: { readonly slos: typeof report.slos }) {
   );
 }
 
-function WaterfallSection({
-  waterfall,
+function ActionSection({
+  actions,
 }: {
-  readonly waterfall: typeof report.waterfall;
+  readonly actions: typeof report.actions;
 }) {
   return (
     <Card>
       <Card.Header>
-        <Card.Title>
-          Cost attribution waterfall (
-          {waterfall.resourceReductionSharePct.toFixed(2)}% resource cuts vs{' '}
-          {waterfall.pricingCorrectionSharePct.toFixed(2)}% pricing correction)
-        </Card.Title>
+        <Card.Title>What a million of each action costs</Card.Title>
       </Card.Header>
       <Card.Content>
+        <p>
+          Measured in the test world, before and after the local-first work of
+          December 2026, with a year of storage and nothing included for free.
+        </p>
         <section className="table">
-          {waterfall.steps.map((step) => (
-            <article key={step.id}>
-              <Badge
-                value={
-                  step.category === 'resource-reduction' ? 'verified' : 'stale'
-                }
-              />
-              <strong>{step.label}</strong>
+          {actions.map((action) => (
+            <article key={action.id}>
+              <strong>{action.name}</strong>
               <span>
-                {formatUsd(step.beforeUsdPerMau)} &rarr;{' '}
-                {formatUsd(step.afterUsdPerMau)} (
-                {step.shareOfTotalSavingsPct.toFixed(2)}% of total savings)
+                {formatUsd(action.beforeUsd)} &rarr; {formatUsd(action.nowUsd)}
               </span>
-            </article>
-          ))}
-        </section>
-      </Card.Content>
-    </Card>
-  );
-}
-
-function FloorSection({ floor }: { readonly floor: typeof report.floor }) {
-  return (
-    <Card>
-      <Card.Header>
-        <Card.Title>
-          Irreducible cost floor vs current implementation
-        </Card.Title>
-      </Card.Header>
-      <Card.Content>
-        <section className="table">
-          {floor.map((row) => (
-            <article key={row.id}>
-              <strong>{row.operation}</strong>
-              <span>
-                Floor: {formatUsd(row.floorUsd)} · Current:{' '}
-                {formatUsd(row.currentUsd)}
-              </span>
-              <p>{row.limitingFactor}</p>
             </article>
           ))}
         </section>
@@ -118,7 +78,7 @@ function ProjectionSection({
   return (
     <Card>
       <Card.Header>
-        <Card.Title>Projected monthly cost (1k &rarr; 10M people)</Card.Title>
+        <Card.Title>Projected monthly cost</Card.Title>
       </Card.Header>
       <Card.Content>
         <p>
@@ -130,13 +90,15 @@ function ProjectionSection({
             <article key={range.mau}>
               <strong>
                 {range.mau.toLocaleString('en-US')} people:{' '}
-                {formatUsd(range.middleUsd)}
+                {formatUsd(range.plannedUsd)}
               </strong>
               <span>
                 Likely {formatUsd(range.likelyLowUsd)} to{' '}
                 {formatUsd(range.likelyHighUsd)} · Every guess at its best{' '}
                 {formatUsd(range.bestUsd)}, at its worst{' '}
                 {formatUsd(range.worstUsd)}
+                {' · '}Three database machines instead of one{' '}
+                {formatUsd(range.threeNodesExtraUsd)} more
                 {range.databaseFits
                   ? null
                   : ' · Too low: needs a larger database than any plan priced here'}
@@ -200,19 +162,13 @@ export function CostReport() {
           <div className="eyebrow">
             Infrastructure economics &nbsp; / &nbsp; Model {report.version}
           </div>
-          <h1>Cost efficiency &amp; SLOs</h1>
+          <h1>Cost and its limits</h1>
         </div>
-        <span>
-          Variable cost of play per person:{' '}
-          {formatUsd(report.waterfall.baselineUsdPerMau)} &rarr;{' '}
-          {formatUsd(report.waterfall.finalUsdPerMau)}
-        </span>
       </div>
       <ProjectionSection ranges={report.ranges} />
       <AssumptionSection />
-      <SloSection slos={report.slos} />
-      <WaterfallSection waterfall={report.waterfall} />
-      <FloorSection floor={report.floor} />
+      <LimitSection limits={report.limits} />
+      <ActionSection actions={report.actions} />
     </>
   );
 }

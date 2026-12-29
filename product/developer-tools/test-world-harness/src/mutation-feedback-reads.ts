@@ -1,4 +1,4 @@
-import type { MutationFeedbackScope } from '@platform/sync-engine-client/mutation-status';
+import type { MutationFeedbackScope } from '@platform/sync-engine-snapshots-client/mutation-status';
 import type { ProductHarness } from './harness';
 import { deviceMemberIdOf } from './identity';
 

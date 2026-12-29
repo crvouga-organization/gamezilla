@@ -15,6 +15,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-state';
 import { quickPlayKind } from '@product/quick-play-client/quick-play-kind';
 import { useTellStillPlaying } from '@product/quick-play-client/quick-start-context';
+import { useDoorbellWhenCompanyAwaited } from '@product/space-doorbell-client/space-doorbell-context';
 import { SpaceHomeDeck } from '@product/space-ui-client/visit';
 import type { GameClientDefinition } from '@product/spaces-shared/game';
 import type { SelectedGameId } from '@product/spaces-shared/games';
@@ -402,10 +403,12 @@ export function GamesMainMenu(props: {
     onBackToGames,
   } = useGameMenu(props.browse);
   const { chooseMode, takeArena } = arenaSelection(chooseGame);
+  const showingHome = () => selectedMenu() === null && !early.openingGame();
+  useDoorbellWhenCompanyAwaited(showingHome);
   return (
     <PlayLockContext value={lock}>
       <SpaceHomeDeck
-        showingHome={() => selectedMenu() === null && !early.openingGame()}
+        showingHome={showingHome}
         home={() => (
           <SpaceHomeScreenView
             games={early.homeGames()}

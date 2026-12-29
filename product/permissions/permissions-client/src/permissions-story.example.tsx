@@ -7,7 +7,7 @@ import type { MutationClient } from '@platform/sync-engine-client/create-mutatio
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Heading, Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Section, Task } from '@platform/ui-semantic-client/semantic-section';
@@ -93,7 +93,6 @@ const EMPTY_ENGINE: SyncEngine = {
   unheardRefusals: unused,
   pendingMutationCount: unused,
   wakeUploads: () => undefined,
-  notifyLocalMutation: () => undefined,
   ensurePush: () => undefined,
   openOperation: unused,
   blobs: { put: unused },

@@ -251,7 +251,6 @@ export async function openObservatoryEngine(options: {
   const live = new UserObservatory(db, {
     clock: time.clock,
     createId: ports.createId,
-    presenceChanged: async () => undefined,
     askForPlace: async (accountId) => {
       askedForPlace.push(accountId);
     },

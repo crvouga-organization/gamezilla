@@ -5,6 +5,7 @@ import {
   PubSubHub,
 } from '@platform/pubsub-websocket-server/hub';
 import { createMemoryHubStore } from '@platform/pubsub-websocket-server/memory-hub-store';
+import type { PositionsSource } from '@platform/pubsub-websocket-server/shared-reading';
 import type {
   OpenSocket,
   SocketHandlers,
@@ -20,6 +21,7 @@ type Peer = {
   readonly handlers: SocketHandlers;
   readonly server: HubSocket;
   open: boolean;
+  silent: boolean;
 };
 
 function grantsOf(url: URL): readonly Topic[] | null {
@@ -37,10 +39,11 @@ function createPeer(
     url: new URL(url),
     handlers,
     open: true,
+    silent: false,
     server: {
       send: (raw) =>
         queueMicrotask(() => {
-          if (peer.open) handlers.onMessage(raw);
+          if (peer.open && !peer.silent) handlers.onMessage(raw);
         }),
       close: () => {
         drop(connId, peer);
@@ -76,15 +79,18 @@ function clientSocket(
   };
 }
 
-export function loopbackHub(
-  logger: Logger,
-  options: { readonly answerPings?: boolean } = {}
-) {
+type Options = {
+  readonly answerPings?: boolean;
+  readonly positions?: PositionsSource;
+};
+
+export function loopbackHub(logger: Logger, options: Options = {}) {
   const peers = new Map<string, Peer>();
   const hub = new PubSubHub({
     store: createMemoryHubStore(),
     socket: (connId) => peers.get(connId)?.server ?? null,
     logger,
+    positions: options.positions,
   });
   const urls: string[] = [];
   let next = 0;
@@ -116,6 +122,9 @@ export function loopbackHub(
     openSocket,
     urls,
     connections: () => peers.size,
+    goSilent: () => {
+      for (const peer of peers.values()) peer.silent = true;
+    },
     disconnectAll: () => {
       for (const peer of [...peers.values()]) peer.server.close(1006, 'drop');
     },

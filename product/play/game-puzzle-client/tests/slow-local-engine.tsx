@@ -5,7 +5,7 @@ import type {
   SyncEngine,
   WatchSubscription,
 } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import type { JSX } from '@solidjs/web';
 import { flush } from 'solid-js';
 import { PUZZLE_NAMESPACE } from './puzzle-turn-games';

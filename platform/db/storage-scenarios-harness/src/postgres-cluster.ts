@@ -22,7 +22,6 @@ import { openWireServer } from 'emulates/postgres/transport';
 
 const DIRECT_URL = 'postgres://postgres@database.memory/postgres';
 const POOLER_URL = 'postgres://postgres@database-pooler.memory/postgres';
-const SCOPE = new PostgresDbScope('public');
 const TERMINATE = Buffer.from('X\x00\x00\x00\x04');
 
 type LinkState = {
@@ -149,7 +148,13 @@ type HowToConnect = {
 };
 
 function connectOver(
-  newLink: (how: HowToConnect) => PostgresLink,
+  {
+    newLink,
+    scope,
+  }: {
+    readonly newLink: (how: HowToConnect) => PostgresLink;
+    readonly scope: PostgresDbScope;
+  },
   how: HowToConnect
 ): PostgresConnection {
   const { name, pooled, connections, connectionOf } = how;
@@ -165,7 +170,7 @@ function connectOver(
   };
   const opened = openPgClientWithReadLanes({
     connectionString: pooled ? POOLER_URL : DIRECT_URL,
-    dbScope: SCOPE,
+    dbScope: scope,
     skipDefaultPublicPin: !pooled,
     clientOptions,
     connections,
@@ -294,6 +299,7 @@ export function createPostgresCluster(
   observeBuild?: (interrupted: boolean) => void
 ): PostgresCluster {
   const options = buildObservation(observeBuild);
+  const scope = new PostgresDbScope('public');
   const live = {
     server: openWireServer({ auth: 'trust', database, ...options }),
   };
@@ -319,7 +325,7 @@ export function createPostgresCluster(
   const committed: PostgresCluster['committed'] = (query) =>
     live.server.database.query(query.sql);
   return {
-    connect: (how) => connectOver(newLink, how),
+    connect: (how) => connectOver({ newLink, scope }, how),
     committed,
     indexes: () => committed(POSTGRES_INDEXES),
     ...clusterRules(live),

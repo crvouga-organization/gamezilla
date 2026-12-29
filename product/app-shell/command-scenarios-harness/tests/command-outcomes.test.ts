@@ -7,9 +7,13 @@ import {
 } from '@platform/storage-scenarios-harness/postgres-cluster';
 import { waitQuiescence } from '@platform/test-runtime-shared/idle';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
-import { connectionTo, contentsOf, NO_TROUBLE, rowsOf } from '../src/database';
 import {
-  type Answer,
+  connectionTo,
+  NO_TROUBLE,
+} from '@product/command-contents-harness/connection';
+import { contentsOf, rowsOf } from '@product/command-contents-harness/database';
+import type { Answer } from '@product/command-contents-harness/phones';
+import {
   type Envelope,
   inVirtualTime,
   saving,

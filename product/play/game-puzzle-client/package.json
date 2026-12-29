@@ -35,6 +35,7 @@
     "@platform/solid-context-client": "workspace:*",
     "@platform/sql-shared": "workspace:*",
     "@platform/sync-engine-client": "workspace:*",
+    "@platform/sync-engine-snapshots-client": "workspace:*",
     "@platform/turn-game-shared": "workspace:*",
     "@platform/ui-semantic-client": "workspace:*",
     "@platform/uuid-client": "workspace:*",

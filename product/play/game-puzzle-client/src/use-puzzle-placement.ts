@@ -1,5 +1,6 @@
 import type { Decision } from '@platform/policy-shared/decision';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
 import {
   usePathname,
   useRouter,
@@ -443,7 +444,7 @@ export function useDriverPlacement(
     roomReady: () =>
       roomSynced() ||
       roomStatus() !== PUZZLE_PLAY_STATUS.idle ||
-      !syncStatus().online,
+      !reachesServer(syncStatus()),
     poolReady,
     canPick,
     gate,

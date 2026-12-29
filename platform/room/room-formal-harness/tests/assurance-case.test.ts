@@ -42,7 +42,9 @@ const context: Context = {
     .filter((name) => name.endsWith('.lean'))
     .map((name) => readFileSync(join(proofDir, name), 'utf8'))
     .join('\n'),
-  tlaSource: readFileSync(join(tlaDir, 'room.tla'), 'utf8'),
+  tlaSource: ['room.tla', 'unsaved.tla']
+    .map((module) => readFileSync(join(tlaDir, module), 'utf8'))
+    .join('\n'),
   tlaChecks: new Map(
     [...tlaManifest.checks, ...tlaManifest.nightly].map((check) => [
       check.id,

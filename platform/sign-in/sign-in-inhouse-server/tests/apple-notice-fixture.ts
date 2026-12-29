@@ -67,8 +67,14 @@ async function openApple(deps: CreateAuthAppDeps) {
   };
 }
 
-export async function danaAtApple(fabric: Fabric) {
-  const { clock, db, deps } = await emailLinkFixture({ fabric });
+export async function danaAtApple(
+  fabric: Fabric,
+  onUserChanged: CreateAuthAppDeps['onUserChanged'] = undefined
+) {
+  const { clock, db, deps } = await emailLinkFixture({
+    fabric,
+    ...(onUserChanged === undefined ? {} : { onUserChanged }),
+  });
   const tell = await openApple(deps);
   await danaSignsIn(deps);
   const identities = new IdentityRepository(db, deps.clock, deps.createId);

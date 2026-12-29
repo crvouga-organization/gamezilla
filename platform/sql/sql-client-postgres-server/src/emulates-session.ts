@@ -61,3 +61,27 @@ export function emulatesSession(db: Database): Session {
   sessions.set(db, session);
   return session;
 }
+
+const TIME_TYPES: ReadonlySet<string | undefined> = new Set([
+  'timestamptz',
+  'timestamp',
+]);
+
+export function deliverTimes(
+  rows: readonly Record<string, unknown>[],
+  found: {
+    readonly columns: readonly string[];
+    readonly columnTypes: readonly (string | undefined)[];
+  }
+): void {
+  const times = found.columns.filter((_, at) =>
+    TIME_TYPES.has(found.columnTypes[at])
+  );
+  for (const row of rows)
+    for (const column of times) {
+      const text = row[column];
+      if (typeof text !== 'string') continue;
+      const at = new Date(text);
+      if (!Number.isNaN(at.getTime())) row[column] = at;
+    }
+}

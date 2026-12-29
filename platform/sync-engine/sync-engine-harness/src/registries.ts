@@ -1,6 +1,12 @@
 import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
-import { appendNoteToken } from './append-note-mutation';
+import { appendNoteToken, jotNote } from './append-note-mutation';
+import {
+  amendErrand,
+  errandsQuery,
+  finishErrand,
+  startErrand,
+} from './errands';
 import { befriend } from './friendship-mutations';
 import {
   notesAllV2Query,
@@ -79,6 +85,10 @@ export const exampleMutationRegistry = mutationRegistry([
   setNoteStrictExists,
   retouchNotes,
   appendNoteToken,
+  jotNote,
+  startErrand,
+  finishErrand,
+  amendErrand,
 ]);
 
 export const exampleQueryRegistry = queryRegistry([
@@ -96,5 +106,6 @@ export const exampleQueryRegistry = queryRegistry([
   spaceMembershipQuery,
   openSpaceSessionsQuery,
   folderNotes,
+  errandsQuery,
   ...exampleResultQueries,
 ]);

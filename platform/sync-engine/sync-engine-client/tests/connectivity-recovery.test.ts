@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import { createLocalSyncStatusStore } from '@platform/sync-engine-snapshots-client/local-sync-status';
 import { bindSyncConnectivity } from '../src/local-sync-engine-services';
-import { createLocalSyncStatusStore } from '../src/local-sync-status';
 
 test('backgrounding the app tells recovery observation to drop its in-flight timing', () => {
   const control = createControllableLifecycle();

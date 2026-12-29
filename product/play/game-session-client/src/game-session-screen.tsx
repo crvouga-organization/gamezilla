@@ -140,7 +140,8 @@ function useStageStatus(
 
 function useShownConnection(model: GameSessionScreenModel) {
   const lost = createLossAfterFirstConnection(
-    () => frameConnection(model) !== 'online'
+    () => frameConnection(model) !== 'online',
+    model.arriving
   );
   return (): FrameConnection => (lost() ? frameConnection(model) : 'online');
 }

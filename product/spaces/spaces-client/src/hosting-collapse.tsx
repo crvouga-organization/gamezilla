@@ -5,6 +5,7 @@ import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useUnheardRefusals } from '@platform/sync-engine-client/use-unheard-refusals';
+import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
 import {
   useLocalSearchParams,
   usePathname,
@@ -44,7 +45,11 @@ export function isActiveGameRoute(
   return false;
 }
 
-type HostedRow = { readonly id: string; readonly host_id: string | null };
+type HostedRow = {
+  readonly id: string;
+  readonly host_id: string | null;
+  readonly awaits_server: number | boolean;
+};
 
 function spacesFromAnotherDevice(
   rows: readonly HostedRow[]
@@ -59,23 +64,30 @@ function spacesFromAnotherDevice(
 function useHostedSpaceIds(): {
   readonly ids: Accessor<readonly string[]>;
   readonly rows: Accessor<readonly HostedRow[]>;
-  readonly isLoading: Accessor<boolean>;
+  readonly isUndecided: Accessor<boolean>;
 } {
   const myId = useMyId();
   const query = createQuery(
     () =>
       sql<HostedRow>`
-      SELECT id, host_id FROM spaces
-      WHERE (stopped_at IS NULL AND ended_at IS NULL)
-        AND deleted_at IS NULL
-        AND (host_member_id = ${myId()} OR host_account_id = ${myId()})
-      ORDER BY created_at ASC
+      SELECT s.id, s.host_id, unproven.id IS NOT NULL AS awaits_server
+      FROM spaces AS s
+      LEFT JOIN sync_engine_optimistic_peer_rows AS unproven
+        ON unproven.table_name = ${'spaces'}
+        AND unproven.row_id = s.id
+        AND unproven.deleted_at IS NULL
+      WHERE (s.stopped_at IS NULL AND s.ended_at IS NULL)
+        AND s.deleted_at IS NULL
+        AND (s.host_member_id = ${myId()} OR s.host_account_id = ${myId()})
+      ORDER BY s.created_at ASC
     `
   );
   return {
     ids: () => query.rows().map((row) => row.id),
     rows: query.rows,
-    isLoading: query.isLoading,
+    isUndecided: () =>
+      query.isLoading() ||
+      query.rows().some((row) => Boolean(row.awaits_server)),
   };
 }
 
@@ -153,9 +165,9 @@ export function HostingCollapse(props: {
       const ids = spaces.ids();
       if (
         inActiveGame() ||
-        !engine.status().online ||
+        !reachesServer(engine.status()) ||
         hosted.isLoading() ||
-        spaces.isLoading() ||
+        spaces.isUndecided() ||
         limit.isLoading()
       )
         return null;

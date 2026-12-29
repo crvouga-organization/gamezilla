@@ -104,6 +104,20 @@ test('a release uploads one version and sends it all traffic', async () => {
   expect(calls[3]).toContain('--yes');
 });
 
+test('a release leaves busy rooms and connections alone for a day, a rollback does not', async () => {
+  const { calls, ports } = world({
+    live: PREVIOUS,
+    healthy: (url) => !url.includes('api.app'),
+  });
+  await expect(releaseWorker(ports, REQUEST)).rejects.toThrow('rollback');
+  const flag = '--durable-objects-code-update-mode';
+  const [release = [], rollback = []] = calls.filter(
+    (args) => args[0] === 'versions' && args[1] === 'deploy'
+  );
+  expect(release[release.indexOf(flag) + 1]).toBe('deferred 86400s');
+  expect(rollback).not.toContain(flag);
+});
+
 test('a failed smoke check redeploys the previous version and fails', async () => {
   const { calls, ports } = world({
     live: PREVIOUS,

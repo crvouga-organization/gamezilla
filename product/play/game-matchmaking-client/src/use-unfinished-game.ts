@@ -11,23 +11,18 @@ import {
 } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { isDailyTimeControl } from '@product/game-matchmaking-shared/time-control';
 import {
-  type GameSessions,
   GameSessionsAttr,
   gameSessionActiveParticipant,
 } from '@product/game-session-shared/game-session-state';
 import { useEnsureGamesLoaded } from '@product/spaces-client/game-registry-source';
-import { useSpaceOpenRoomEntries } from '@product/spaces-client/space-open-rooms-store';
+import { useOpenSpaceWhere } from '@product/spaces-client/space-open-rooms-store';
 import { spaceDetailHref } from '@product/spaces-client/space-routes';
+import { useOpenSpaceSessionIds } from '@product/spaces-client/use-open-space-session-ids';
 import {
   useGamePresentation,
   useTurnGames,
 } from '@product/turn-game-client/turn-games-context';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { type Accessor, createEffect, createMemo } from 'solid-js';
 import { timeControlText } from './time-control-name';
 
 export type DailyMatchPreview = {
@@ -64,18 +59,8 @@ export function holdsBack(game: UnfinishedGame | null): boolean {
   return game !== null && !(game.kind === 'matched' && game.seatLeft === true);
 }
 
-type SeatRow = { readonly space_id: string; readonly game_session_id: string };
+type SeatRow = { readonly space_id: string };
 
-export function canResumeSession(
-  games: GameSessions,
-  sessionId: string,
-  person: string
-): boolean {
-  return (
-    games.current?.id === sessionId &&
-    gameSessionActiveParticipant(games, person)
-  );
-}
 type MatchedRow = Pick<
   MultiplayerGame,
   | 'fen'
@@ -145,7 +130,7 @@ function dailyPreview(
 
 export function seatedGameSql(myId: string) {
   return sql<SeatRow>`
-      SELECT c.space_id, c.game_session_id FROM chess_game_session_seats AS c
+      SELECT c.space_id FROM chess_game_session_seats AS c
       JOIN spaces AS s ON s.id = c.space_id
       WHERE c.owner_id = ${myId} AND c.under_way = ${true}
         AND c.deleted_at IS NULL
@@ -162,42 +147,23 @@ export function seatedGameSql(myId: string) {
       ORDER BY c.updated_at DESC, c.id ASC, s.id ASC`;
 }
 
-function useSeatRows(myId: Accessor<string>) {
-  const seats = createQuery(() => seatedGameSql(myId()));
-  const entries = useSpaceOpenRoomEntries();
-  const candidates = createMemo(() =>
-    seats.rows().flatMap((seat) => {
-      const entry = entries().get(seat.space_id);
-      return entry?.admitted ? [{ seat, room: entry.room }] : [];
-    })
+function useSpaceUnderWay(myId: Accessor<string>) {
+  const noted = createQuery(() => seatedGameSql(myId()));
+  const here = useOpenSpaceSessionIds();
+  const openGame = useOpenSpaceWhere((state) =>
+    gameSessionActiveParticipant(GameSessionsAttr.from(state), myId())
   );
-  const [revision, setRevision] = createSignal(0);
-  const refresh = () => {
-    setRevision((n) => n + 1);
+  const isLoading = () =>
+    noted.isLoading() || (noted.rows().length > 0 && here.isLoading());
+  const elsewhere = () => {
+    if (isLoading()) return undefined;
+    const open = here.spaceIds();
+    return noted.rows().find((seat) => !open.includes(seat.space_id));
   };
-  createEffect(candidates, (rooms) => {
-    const stops = rooms.flatMap(({ room }) => [
-      room.state.watch(refresh),
-      room.status.watch(refresh),
-    ]);
-    refresh();
-    return () => {
-      for (const stop of stops) stop();
-    };
-  });
-  const resumable = createMemo(() => {
-    revision();
-    return candidates().find(
-      ({ seat, room }) =>
-        room.status.read().isConnected &&
-        canResumeSession(
-          GameSessionsAttr.from(room.state.read()),
-          seat.game_session_id,
-          myId()
-        )
-    )?.seat;
-  });
-  return { isLoading: seats.isLoading, resumable };
+  return {
+    isLoading,
+    spaceId: createMemo(() => openGame() ?? elsewhere()?.space_id ?? null),
+  };
 }
 
 function useMatchedRows(myId: Accessor<string>) {
@@ -250,14 +216,14 @@ export function useUnfinishedGame(options?: {
   const rules = useTurnGames();
   const presentation = useGamePresentation();
   const ensureGamesLoaded = useEnsureGamesLoaded();
-  const seats = useSeatRows(myId);
+  const space = useSpaceUnderWay(myId);
   const matched = useMatchedRows(myId);
   const needsRules = createMemo(
     () =>
       myId().length > 0 &&
-      !seats.isLoading() &&
+      !space.isLoading() &&
       !matched.isLoading() &&
-      seats.resumable() === undefined &&
+      space.spaceId() === null &&
       matched.rows()[0] !== undefined &&
       rules.games.length === 0
   );
@@ -267,17 +233,13 @@ export function useUnfinishedGame(options?: {
   const isLoading = createMemo(
     () =>
       myId().length > 0 &&
-      (seats.isLoading() || matched.isLoading() || needsRules())
+      (space.isLoading() || matched.isLoading() || needsRules())
   );
   const game = createMemo((): UnfinishedGame | null => {
     if (myId().length === 0 || isLoading()) return null;
-    const seat = seats.resumable();
-    if (seat !== undefined)
-      return {
-        kind: 'custom',
-        spaceId: seat.space_id,
-        href: spaceDetailHref(seat.space_id),
-      };
+    const spaceId = space.spaceId();
+    if (spaceId !== null)
+      return { kind: 'custom', spaceId, href: spaceDetailHref(spaceId) };
     const row = matched.rows()[0];
     if (row === undefined) return null;
     if (!rules.games.some((entry) => entry.rules.recognizes(row.fen))) {

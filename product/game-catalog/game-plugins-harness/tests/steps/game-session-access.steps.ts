@@ -14,7 +14,7 @@ import { joinGameSessionsAsGuest } from '@product/game-session-harness/game-sess
 import { readGameSessionProbe } from '@product/game-session-harness/game-session-probe';
 import { readGameSessionRefusal } from '@product/game-session-harness/game-session-screen';
 import { openSpaceLink } from '@product/spaces-harness/space-actions';
-import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { shownSpaceLink } from '@product/spaces-harness/take-space-link';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { Given, Then, When } from '@product/test-world-harness/define';
@@ -62,7 +62,7 @@ Given("{actor} is a Plus member in Alice's space", async (w, person: Actor) => {
 });
 Given("{actor}'s paid access has ended", async (w, person: Actor) => {
   const settingUp = w.memo.get('game-session-before') !== undefined;
-  const ownSpace = settingUp ? null : await w.s.read(readSpaceLink, person);
+  const ownSpace = settingUp ? null : await w.s.read(shownSpaceLink, person);
   await w.s.apply(openBilling, person);
   await w.s.apply(subscribeToPlus, person);
   await w.s.apply(observeMembership, person, 'cancel_now');

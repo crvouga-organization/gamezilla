@@ -148,6 +148,13 @@ Then('{actor} is not offered to seek an opponent', async (w, actor: string) => {
 Then(
   '{actor} is not offered to seek an opponent on her/his other device',
   async (w, actor: string) => {
-    expect(await seekShown(w, otherDevice(actor))).toBe(false);
+    const device = otherDevice(actor);
+    await w.s.apply(focusActor, device);
+    expect(
+      await w.s.until((s) => seekOpponentOffered(s, device), {
+        maxMs: OFFER_SETTLES_MS,
+        pred: (shown) => !shown,
+      })
+    ).toBe(false);
   }
 );

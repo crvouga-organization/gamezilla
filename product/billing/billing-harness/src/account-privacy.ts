@@ -45,16 +45,20 @@ export const pauseCancellation = scenarioAction({
 });
 
 export async function minimumPayments(s: ProductHarness, accountId: string) {
-  return s.harness.serverSql.sqlClient.query(
+  const payments = await s.harness.serverSql.sqlClient.query(
     sql<{
       provider: string;
       payment_id: string;
-      paid_at: string;
+      paid_at: string | Date;
       amount_minor: number;
       currency: string;
       refunded_minor: number;
     }>`SELECT provider, payment_id, paid_at, amount_minor, currency, refunded_minor FROM billing_payment_evidence WHERE account_id = ${accountId} AND deleted_at IS NULL`
   );
+  return payments.map((payment) => ({
+    ...payment,
+    paid_at: new Date(payment.paid_at).toISOString(),
+  }));
 }
 
 export const paymentAfterDeletion = scenarioAction({

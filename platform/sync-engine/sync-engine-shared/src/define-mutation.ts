@@ -238,6 +238,16 @@ function withModeratedText(m: Mutation<unknown>): Mutation<unknown> {
   };
 }
 
+function assertMayBeSharedLater(m: ReplicatedMutationInput<unknown>): void {
+  if (m.sharedLater === undefined) return;
+  assert.ok(
+    m.concerns === 'owner' &&
+      m.requiresOnline !== true &&
+      m.pendingUx !== 'pending',
+    `Mutation ${m.name}: only a change that concerns its owner alone, works offline and asks for no answer may be shared later`
+  );
+}
+
 export function defineMutation<const N extends string, A, R>(
   m: ServerMutationInput<N, A, R>
 ): ServerMutation<N, A, R>;
@@ -245,7 +255,9 @@ export function defineMutation<A>(m: ReplicatedMutationInput<A>): Mutation<A>;
 export function defineMutation(
   m: AnyServerMutationInput | ReplicatedMutationInput<unknown>
 ): Mutation<unknown> {
-  return m.execution === 'server' ? toServerMutation(m) : withModeratedText(m);
+  if (m.execution === 'server') return toServerMutation(m);
+  assertMayBeSharedLater(m);
+  return withModeratedText(m);
 }
 
 const READS = new WeakMap<object, Map<string, Promise<unknown>>>();

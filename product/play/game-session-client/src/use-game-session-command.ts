@@ -92,6 +92,12 @@ function useMayRunLocally(
       : canRunLocal();
 }
 
+function useFirstConnectionArriving(): () => boolean {
+  const engine = useSyncEngine();
+  const metRoom = useSpaceRoomStatusField('hasSyncedState');
+  return () => engine.status().online && !metRoom();
+}
+
 export function useGameSessionCommand(
   chooseLocal?: (choice: GameSessionChoice) => Promise<void> | null
 ) {
@@ -108,6 +114,7 @@ export function useGameSessionCommand(
   const [settled, setSettled] = createSignal(0);
   const [submitting, setSubmitting] = createSignal(false);
   const [waiting, setWaiting] = createSignal(false);
+  const arriving = useFirstConnectionArriving();
   const pending = new Set<() => void>();
   onCleanup(() => {
     for (const cancel of pending) cancel();
@@ -134,6 +141,7 @@ export function useGameSessionCommand(
           prepare: (state, payload) => prepare(state, payload, clock.now()),
           ...(chooseLocal === undefined ? {} : { chooseLocal }),
           onWaiting: () => setWaiting(true),
+          arriving,
         },
         choice
       );
@@ -147,5 +155,5 @@ export function useGameSessionCommand(
     }
   };
   const current = () => currentGameSession(rooms, spaceId());
-  return { send, current, error, settled, submitting, waiting };
+  return { send, current, error, settled, submitting, waiting, arriving };
 }

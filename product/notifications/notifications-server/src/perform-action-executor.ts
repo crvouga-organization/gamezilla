@@ -17,6 +17,7 @@ import { findNotificationById } from './publish';
 
 const performedSchema = z.object({
   notifyUserIds: z.array(z.string()),
+  numbers: z.record(z.string(), z.string()),
   tables: z.array(z.string()),
   rows: z
     .record(z.string(), z.array(z.record(z.string(), z.unknown())))
@@ -87,6 +88,7 @@ async function performOffered(
     });
     return {
       notifyUserIds: [...effects.notifyUserIds],
+      numbers: Object.fromEntries(effects.numbers),
       tables: [...(effects.tables ?? [])],
       ...(effects.rows === undefined
         ? {}
@@ -127,6 +129,7 @@ export function performActionExecutor() {
         {
           sql: ctx.sql,
           now: () => ctx.env.now().getTime(),
+          numbers: new Map(Object.entries(performed.numbers)),
           ...(performed.tables.length === 0
             ? {}
             : { tables: performed.tables }),

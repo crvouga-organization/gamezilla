@@ -3,21 +3,20 @@ import type { RoomAdmittedCtx } from '@product/app-module-shared/server';
 import { takesPartInSpace } from '@product/permissions-shared/space-roles';
 import { spaceRoomTopic } from '@product/spaces-shared/space-room-topic';
 import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
+import { readSpaceMembership } from '@product/spaces-shared/stored-space-presence';
 import { spaceIdOf } from './space-room-grants';
-import { membershipNow } from './space-seat-revision';
+import { memberSeatRevision } from './space-seat-revision';
 
 export function tellRoomOfAdmittedSeat(
-  rooms: RoomServicePort
+  rooms: Pick<RoomServicePort, 'send'>
 ): (ctx: RoomAdmittedCtx) => Promise<void> {
   return async ({ db, topic, actor, grants }) => {
     const spaceId = spaceIdOf(topic);
     if (spaceId === null || !takesPartInSpace(grants)) return;
     const { memberId } = actor;
-    const { isMember, revision } = await membershipNow(db, {
-      spaceId,
-      memberId,
-    });
-    if (!isMember) return;
+    const seat = await readSpaceMembership(db, spaceId, actor);
+    if (seat === undefined || seat.joined_id === null) return;
+    const revision = memberSeatRevision(seat.departures ?? 0);
     await rooms.send(
       spaceRoomTopic(spaceId),
       `space-seat-seen:${memberId}:${String(revision)}`,

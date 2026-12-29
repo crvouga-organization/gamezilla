@@ -5,6 +5,7 @@
     "src": {
       "dependsOn": [
         "@platform/assert-shared#src",
+        "@platform/matchmaking-sql-shared#src",
         "@platform/outbox-shared#src",
         "@platform/room-shared#src",
         "@platform/sql-client-shared#src",

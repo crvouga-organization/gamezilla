@@ -1,12 +1,18 @@
 import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import type { JSX } from '@solidjs/web';
-import { createContext, useContext } from 'solid-js';
+import {
+  type Accessor,
+  createContext,
+  createEffect,
+  useContext,
+} from 'solid-js';
 
 export type SignInCapabilities = {
   readonly google: boolean;
   readonly apple: boolean;
   readonly email: boolean;
   readonly ready: boolean;
+  readonly askServer?: (() => void) | undefined;
 };
 
 const DEFAULT_SIGN_IN_CAPABILITIES: SignInCapabilities = {
@@ -40,12 +46,23 @@ export function SignInCapabilitiesProvider(props: {
     get ready() {
       return props.value.ready;
     },
+    askServer: () => props.value.askServer?.(),
   };
   return <Ctx value={value}>{props.children}</Ctx>;
 }
 
 export function useSignInCapabilities(): SignInCapabilities {
   return useContext(Ctx);
+}
+
+export function useServerSignInMethods(shown: Accessor<boolean>): void {
+  const capabilities = useSignInCapabilities();
+  createEffect(
+    () => shown(),
+    (isShown) => {
+      if (isShown) capabilities.askServer?.();
+    }
+  );
 }
 
 export function useEmailSignIn(start: () => void) {

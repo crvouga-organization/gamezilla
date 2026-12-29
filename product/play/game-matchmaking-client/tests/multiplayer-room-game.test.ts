@@ -2,7 +2,9 @@ import { expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   awaitsMatchRoom,
+  lastShownInRoom,
   matchingMultiplayerRoomGame,
+  matchRoomToOpen,
   withRoom,
 } from '@product/game-matchmaking-client/multiplayer-room-game';
 import type { MatchRoomGame } from '@product/game-matchmaking-shared/match-room';
@@ -200,6 +202,38 @@ test('a room at the same move preserves synchronized pauses and resumed clock ti
   const next = { ...playing, revision: row.revision + 1, clock_at_ms: 600 };
   expect(withRoom(row, next).paused_at_ms).toBeNull();
   expect(withRoom(row, next).clock_at_ms).toBe(600);
+});
+
+test('a phone opens the room of a match only while the match runs', () => {
+  expect(matchRoomToOpen(null)).toBeUndefined();
+  expect(matchRoomToOpen({ ...MATCH, outcome: 'ongoing' })).toBe(MATCH.id);
+  for (const outcome of ['white', 'black', 'draw', 'aborted'] as const)
+    expect(matchRoomToOpen({ ...MATCH, outcome })).toBeUndefined();
+});
+
+test('a saved result stands as it was saved, whatever its room still shows', () => {
+  const saved = { ...MATCH, outcome: 'white' as const, reason: 'time' };
+  const room = {
+    ...liveRoom(saved.id, saved.revision + 1),
+    outcome: 'draw' as const,
+    reason: 'agreement',
+  };
+  expect(withRoom(saved, room)).toBe(saved);
+  expect(withRoom({ ...saved, outcome: 'ongoing' }, room)).toMatchObject({
+    outcome: 'draw',
+    reason: 'agreement',
+  });
+});
+
+test('the board keeps its last position when the room of its match falls silent', () => {
+  const room = liveRoom('match', 12);
+  const shown = lastShownInRoom(room, null, 'match');
+  expect(shown).toBe(room);
+  expect(lastShownInRoom(null, shown, 'match')).toBe(room);
+  expect(lastShownInRoom(null, shown, 'rematch')).toBeNull();
+  expect(lastShownInRoom(null, shown, undefined)).toBeNull();
+  const next = liveRoom('match', 13);
+  expect(lastShownInRoom(next, shown, 'match')).toBe(next);
 });
 
 test('late room snapshots cannot reopen a settled result at the same move number', () => {

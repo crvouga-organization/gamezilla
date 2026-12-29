@@ -6,9 +6,9 @@ import {
 } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { createSqlWatchRegistry } from '@platform/sync-engine-client/shared-watch-registry';
-import { withWatchProgram } from '@platform/sync-engine-client/sql-watch';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
-import { WatchRows } from '../src/sql-watch-rows';
+import { withWatchProgram } from '@platform/sync-engine-snapshots-client/sql-watch';
+import { WatchRows } from '@platform/sync-engine-snapshots-client/sql-watch-rows';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { fakeSqlClient } from './fake-sql-client';
 
 type Row = { id: number; label: string };

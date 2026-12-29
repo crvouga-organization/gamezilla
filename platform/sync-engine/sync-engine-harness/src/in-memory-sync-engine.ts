@@ -7,16 +7,10 @@ import { assertSqlIdentifier } from '@platform/sql-shared/assert-sql-identifier'
 import type { Sql } from '@platform/sql-shared/sql';
 import sql, { raw } from '@platform/sql-shared/sql';
 import type { LocalDomainSchema } from '@platform/sync-engine-client/local-schema-migrate';
-import type { MutationFeedback } from '@platform/sync-engine-client/mutation-status';
 import type { WatchSqlHandle } from '@platform/sync-engine-client/shared-watch-registry';
 import { createSharedWatchRegistry } from '@platform/sync-engine-client/shared-watch-registry';
 import { createSubscribeQueries } from '@platform/sync-engine-client/subscribe-queries';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
-import type {
-  SyncEngineStatus,
-  SyncStatusSubscription,
-} from '@platform/sync-engine-client/sync-status';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
 import type { WriteRefusal } from '@platform/sync-engine-client/write-outcome-reads';
 import type {
   ObservableQuery,
@@ -24,10 +18,16 @@ import type {
   QueryValue,
 } from '@platform/sync-engine-shared/queries-types';
 import { describeQuery } from '@platform/sync-engine-snapshots-client/describe-query';
+import type { MutationFeedback } from '@platform/sync-engine-snapshots-client/mutation-status';
 import type {
   QueryState,
   QueryWatch,
 } from '@platform/sync-engine-snapshots-client/query-state';
+import type {
+  SyncEngineStatus,
+  SyncStatusSubscription,
+} from '@platform/sync-engine-snapshots-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { createMemoryBlobs } from './memory-blobs';
 
 function createStatusStore(): {
@@ -249,7 +249,6 @@ function inertMutationMembers(): Pick<
   | 'pendingMutationCount'
   | 'cancelUnacceptedMutation'
   | 'wakeUploads'
-  | 'notifyLocalMutation'
   | 'registerMutationDrain'
   | 'ensurePush'
 > {
@@ -259,7 +258,6 @@ function inertMutationMembers(): Pick<
     pendingMutationCount: async () => 0,
     cancelUnacceptedMutation: async () => 'not_cancellable',
     wakeUploads: () => undefined,
-    notifyLocalMutation: () => undefined,
     registerMutationDrain: () => () => undefined,
     ensurePush: () => undefined,
   };

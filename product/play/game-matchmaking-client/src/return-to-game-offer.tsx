@@ -1,6 +1,6 @@
-import { LiveQueryScope } from '@platform/sync-engine-client/screen-query-opening';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
+import { LiveQueryScope } from '@platform/sync-engine-snapshots-client/screen-query-opening';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { useMyId } from '@product/auth-client/use-current-user';

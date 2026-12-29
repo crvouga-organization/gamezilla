@@ -161,8 +161,8 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     id: 'rooms/keeps-a-closed-connection',
     kind: 'missing cleanup',
     file: 'platform/room/room-server/src/room-server.ts',
-    find: 'if (!this.connections.delete(id)) return;',
-    replace: 'if (!this.connections.has(id)) return;',
+    find: 'if (this.connections.delete(id)) this.broadcastRoster();',
+    replace: 'if (this.connections.has(id)) this.broadcastRoster();',
     breaks:
       'platform/room/specs/presence.feature: only people who are online are shown present',
   },
@@ -237,7 +237,7 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     find: 'await storage.loadEventsAfter(topic, 0);',
     replace: 'await storage.loadEventsAfter(topic, 1);',
     breaks:
-      'platform/room/room-shared/src/tiger-invariants.ts: the live room equals its log',
+      'platform/room/room-harness/src/tiger-invariants.ts: the live room equals its log',
   },
   {
     id: 'live-games/a-restart-drops-the-saved-race',
@@ -310,7 +310,7 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     find: 'const run = this.chain.then(() => this.runSerial(work));',
     replace: 'const run = this.runSerial(work);',
     breaks:
-      'platform/room/room-shared/src/tiger-invariants.ts: events are numbered without a gap or repeat',
+      'platform/room/room-harness/src/tiger-invariants.ts: events are numbered without a gap or repeat',
   },
   {
     id: 'spaces/an-old-claim-takes-control',

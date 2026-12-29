@@ -40,6 +40,18 @@ export async function notFoundWayBackOffered(
   return visible(s, actorId, [Handles.routeNotFoundAction]);
 }
 
+export const lookForPeople = scenarioAction({
+  name: 'lookForPeople',
+  act: async (s, actorId: string) => {
+    const ui = await actorUi(s, actorId);
+    await ui.get(Handles.tabSearch).tap({ timeoutMs: WAIT_MS });
+    const name = ui.get(Handles.searchInput);
+    await name.expect.visible({ timeoutMs: WAIT_MS });
+    await name.input('bob');
+    await s.session.waitForIdle();
+  },
+});
+
 export const leaveAppOutdated = scenarioAction({
   name: 'leaveAppOutdated',
   act: async (s, actorId: string) => {

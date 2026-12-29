@@ -20,7 +20,7 @@ import { Observation } from '@platform/ui-evidence-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
 import {
   AuthBridge,
-  SESSION_REVALIDATE_MS,
+  DUE_CHECK_EVERY_MS,
 } from '@product/auth-client/auth-bridge';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
 import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
@@ -124,7 +124,7 @@ test('a saved session with no account recovers after its first refresh fails', a
   expect(boot.attempts()).toBe(1);
   expect(boot.store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY)).toBeNull();
   boot.reconnect();
-  boot.time.clock.advance(SESSION_REVALIDATE_MS);
+  boot.time.clock.advance(DUE_CHECK_EVERY_MS);
   for (
     let turn = 0;
     turn < 100 && boot.store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY) === null;
@@ -140,7 +140,7 @@ test('a saved session with no account recovers after its first refresh fails', a
 });
 
 // regression: privacy-proof-unknown-after-reopen
-test('a reopened app asks the server about its saved session at once', async () => {
+test('a reopened app that never checked its saved session asks the server about it at once', async () => {
   let sessionChecks = 0;
   const boot = await recovery(() => {
     sessionChecks += 1;

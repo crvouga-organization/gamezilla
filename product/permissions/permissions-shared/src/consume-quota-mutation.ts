@@ -16,7 +16,7 @@ import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
 import * as z from 'zod';
 import { evaluateQuota, readQuotaLedgerRows } from './evaluate-quota';
-import { ledgerTimeMs } from './ledger-time';
+import { ledgerTimeMs, USED_ALLOWANCE_KEPT_MS } from './ledger-time';
 import { ACTION, LEDGER_QUOTA_ACTIONS } from './permission-catalog';
 import type { AccessIdentity } from './read-access';
 
@@ -158,7 +158,12 @@ async function chargeTime(
   clock: ConsumeClock
 ): Promise<number> {
   const todayMs = Math.floor(clock.nowMs / DAY_MS) * DAY_MS;
-  if (clock.clientAtMs >= todayMs || !OFFLINE_QUOTAS.has(quota)) {
+  const isForgotten = clock.clientAtMs <= clock.nowMs - USED_ALLOWANCE_KEPT_MS;
+  if (
+    clock.clientAtMs >= todayMs ||
+    isForgotten ||
+    !OFFLINE_QUOTAS.has(quota)
+  ) {
     return clock.nowMs;
   }
   const rows = await readQuotaLedgerRows(tx, { ownerId, quota });
@@ -252,9 +257,16 @@ function readConsumeQuotaAhead(
   });
 }
 
+const PUZZLE_CHARGE_SHARED_WITHIN_MS = 300_000;
+
 export const consumeQuotaMutation = defineMutation({
   name: 'consumeQuota',
+  concerns: 'owner',
   sealsAtWrite: true,
+  sharedLater: {
+    waitsMs: ({ quota }: ConsumeQuotaArgs) =>
+      quota === ACTION.puzzleRatedSolve ? PUZZLE_CHARGE_SHARED_WITHIN_MS : 0,
+  },
   args: consumeQuotaArgs,
   constraintErrors: REUSED_CHARGE_IDS,
   readAhead: readConsumeQuotaAhead,

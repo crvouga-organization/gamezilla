@@ -6,8 +6,10 @@ import {
   createRequestSqlOpener,
   createWorkerRoomService,
 } from './boot-dependencies';
+import { hubPublisher } from './live-updates-publisher';
 import { mountProductApp } from './product-server-mount';
 import { recordTopLevelServerCrash } from './top-level-crash-metrics';
+import { workerEdgeCache } from './worker-edge-cache';
 import { toHonoExecutionContext } from './worker-execution-context';
 import { runWorkerHttp } from './worker-http';
 import {
@@ -51,7 +53,6 @@ import {
   subscriptionSecretReader,
 } from '@platform/payments-providers-server/billing-providers';
 import type { SubscriptionProviders } from '@platform/payments-shared/providers';
-import { createHubPublisher } from '@platform/pubsub-websocket-server/hub-publisher';
 import { isSecretStoreError } from '@platform/secret-store-shared/is-secret-store-error';
 import { AuthProviderConfigError } from '@platform/sign-in-shared/auth-provider-module';
 import {
@@ -85,6 +86,7 @@ import type {
   ScheduledController,
 } from '@product/app-root-shared/worker-handler';
 import { APP_AUTH_PROVIDER } from '@product/app-shell-server/app-auth-provider';
+import { PUBLIC_QUESTIONS } from '@product/app-shell-shared/public-questions';
 import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
 import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
@@ -211,9 +213,9 @@ function buildServerEnv(args: {
       timers: wallTimers,
       now: wallClock.now,
     }),
-    events:
-      env.PUBSUB_HUB === undefined ? null : createHubPublisher(env.PUBSUB_HUB),
+    events: hubPublisher(env.PUBSUB_HUB, wallTimers),
     kv: null,
+    edgeCache: workerEdgeCache(),
     blob: objectStore,
     billing,
     secrets: secretStore,
@@ -287,6 +289,7 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
     hosts,
     app: mounted.app,
     servers: mounted.servers,
+    publicQuestions: PUBLIC_QUESTIONS,
   });
   return { app, hosts };
 }
@@ -485,10 +488,7 @@ const workerImplementation = {
               );
             return drainOutboxOnCron(env, {
               hosts: booted.hosts,
-              pubsub:
-                env.PUBSUB_HUB === undefined
-                  ? null
-                  : createHubPublisher(env.PUBSUB_HUB),
+              pubsub: hubPublisher(env.PUBSUB_HUB, wallTimers),
               http: workerHttp,
               clock: wallClock,
               createId: () => crypto.randomUUID(),

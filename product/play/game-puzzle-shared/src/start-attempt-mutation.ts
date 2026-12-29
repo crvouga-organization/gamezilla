@@ -16,6 +16,7 @@ import {
   PERMISSION,
 } from '@product/permissions-shared/permission-catalog';
 import { readContentAttempt } from './attempt-store';
+import { STEP_SHARED_WITHIN_MS } from './attempt-types';
 import type { ContentMutationCtx, EditionWithStatus } from './content-store';
 import {
   readEditionWithStatus,
@@ -81,12 +82,21 @@ async function startNewAttemptWithQuota(
   });
 }
 
+function unavailable(): MutationError {
+  return new MutationError(
+    'PUZZLE_UNAVAILABLE',
+    'This puzzle is not available. Choose an available puzzle.'
+  );
+}
+
 export const startPuzzleAttemptMutation = (
   puzzlePacksCatalog: PuzzlePacksCatalog
 ) =>
   defineMutation({
     name: 'startPuzzleAttempt',
+    concerns: 'owner',
     sealsAtWrite: true,
+    sharedLater: { waitsMs: () => STEP_SHARED_WITHIN_MS },
     retainRowsOnRejection: true,
     args: attemptStartSchema
       .extend({ revisionId: contentId, packRevisionId: contentId.nullable() })
@@ -112,17 +122,9 @@ export const startPuzzleAttemptMutation = (
         readContentAttempt(ctx.tx, args.attemptId),
       ]);
       requireInMutationSnapshot(permissions, PERMISSION.puzzlesPlay);
-      if (revision?.kind !== 'puzzle')
-        throw new MutationError(
-          'PUZZLE_UNAVAILABLE',
-          'This puzzle is not available. Choose an available puzzle.'
-        );
+      if (revision?.kind !== 'puzzle') throw unavailable();
       if (args.packRevisionId !== null) requirePackChoice(pack, revision);
-      else if (revision.document_status !== 'published')
-        throw new MutationError(
-          'PUZZLE_UNAVAILABLE',
-          'This puzzle is not available. Choose an available puzzle.'
-        );
+      else if (revision.document_status !== 'published') throw unavailable();
       const source = {
         puzzleId: revision.document_id,
         sourceId: revision.id,

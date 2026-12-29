@@ -1,6 +1,7 @@
 import { present } from '@platform/assert-shared/present';
 import type { Message } from '@platform/message-shared/message';
 import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import type { GroupedSaves } from '@product/spaces-shared/game';
 import {
   GameSessionProgressed,
   type GameSessionProgressedPayload,
@@ -79,3 +80,14 @@ export function progressedGameSessions(
     current: { ...progress.game, moves: [...before.moves, ...progress.moves] },
   };
 }
+
+export const gameSessionGroupedSaves: GroupedSaves = {
+  mayWait: () => false,
+  keepers(state) {
+    const game = GameSessionsAttr.from(state).current;
+    if (game === null) return [];
+    return game.sides.flatMap((side) =>
+      game[side].kind === 'person' ? [game[side].person] : []
+    );
+  },
+};

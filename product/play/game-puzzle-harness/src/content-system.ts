@@ -30,7 +30,7 @@ import {
   loadEarlierAttemptsThroughScreen,
   seedEqualTimeAttempts,
 } from './attempt-page-actions';
-import { playTwoMovesAtOnce } from './attempt-queue-actions';
+import { playOnAlone, playTwoMovesAtOnce } from './attempt-queue-actions';
 import { ATTEMPT_REOPEN_ACTIONS } from './attempt-reopen-actions';
 import { playTwoStepsThroughScreen } from './attempt-screen-actions';
 import type { BuilderSession } from './builder-session';
@@ -255,6 +255,7 @@ export const CONTENT = contentDefinition(
     saveMetadataThroughScreen,
     startPublishedThroughScreen,
     observeAttemptAdoption,
+    playOnAlone,
     playTwoMovesAtOnce,
     seedEqualTimeAttempts,
     loadEarlierAttemptsThroughScreen,
@@ -347,7 +348,6 @@ async function createContentWorld(
     clientCount: 0,
     rowImageFanout: false,
     liveResendOnReconnect: false,
-    bufferOutboundLive: false,
   });
   await seedPuzzlePacks(session, sync, game, content);
   for (const id of ['alice:phone', 'alice:tablet', 'bob:phone', 'bob:tablet'])

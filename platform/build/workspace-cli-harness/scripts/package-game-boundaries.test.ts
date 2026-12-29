@@ -297,7 +297,7 @@ describe('game domain reads', () => {
   test('a game reads no domain of its own, while the engine hook stays open', () => {
     for (const module of [
       '@platform/sync-engine-client/create-query',
-      '@platform/sync-engine-client/sql-watch',
+      '@platform/sync-engine-snapshots-client/sql-watch',
     ])
       expect(scanDomain(`import { createQuery } from '${module}';`)).toEqual([
         `src/race.ts: imports ${module}, which creates a client read path: a game owns no domain. Games supply contracts (defineGame, defineGameClient, capabilities); the domain belongs in the framework packages (game-session, game-matchmaking, game-puzzle), parameterized by the game`,

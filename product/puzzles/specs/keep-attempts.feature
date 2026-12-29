@@ -35,6 +35,18 @@ Feature: Keep personal puzzle attempts
       Then Alice is told that puzzle attempt is private
       And Alice cannot read Bob's puzzle position
 
+  Rule: Unfinished play reaches the person's other devices within 5 minutes, a finished puzzle at once
+
+    Scenario: Another device shows unfinished play within 5 minutes
+      Given Bob's phone and tablet had the same unfinished puzzle attempt
+      When Bob plays on without finishing on his phone
+      Then Bob can choose the position from his phone on his tablet within 5 minutes
+
+    Scenario: Another device shows a finished puzzle within 5 seconds
+      Given Bob's phone and tablet had the same unfinished puzzle attempt
+      When Bob finishes the puzzle on his phone
+      Then "River" is completed in Bob's progress on his tablet within 5 seconds
+
   Rule: History controls follow the game's supported history
 
     Scenario: Undo returns to the preceding kept position
