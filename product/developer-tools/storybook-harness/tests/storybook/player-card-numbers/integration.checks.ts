@@ -41,6 +41,19 @@ function shownInCards(page: Page, part: string): Promise<Shown[]> {
     );
 }
 
+function wordsCutInCards(page: Page): Promise<string[]> {
+  return page
+    .locator(
+      '[data-component="GamePlayerChip"] [data-component="GameSeatStat"] > :first-child'
+    )
+    .evaluateAll((words) =>
+      words
+        .filter((word) => getComputedStyle(word).opacity !== '0')
+        .filter((word) => word.scrollWidth > word.clientWidth + 1)
+        .map((word) => word.textContent)
+    );
+}
+
 // regression: player-card-score-cut-off-beside-a-clock
 test('storybook integration: a player card keeps every digit of a score beside a clock on a phone', async ({
   page,
@@ -56,6 +69,7 @@ test('storybook integration: a player card keeps every digit of a score beside a
       { text: '245', cut: 0 },
       { text: '238', cut: 0 },
     ]);
+    await expect.poll(() => wordsCutInCards(page)).toEqual([]);
   }
 });
 

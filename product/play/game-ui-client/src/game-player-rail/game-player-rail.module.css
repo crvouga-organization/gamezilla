@@ -99,14 +99,7 @@
   align-items: center;
   column-gap: 0.26em;
   & > :first-child {
-    display: flex;
-    flex-wrap: wrap;
-    block-size: 1lh;
     overflow: hidden;
-    &::before {
-      content: "";
-      block-size: 1lh;
-    }
   }
 }
 .chipAction {
