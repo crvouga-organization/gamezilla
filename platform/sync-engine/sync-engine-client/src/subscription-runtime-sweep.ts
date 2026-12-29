@@ -118,10 +118,7 @@ function canKeepScopeClean(
   );
 }
 
-function isStayedClean(
-  args: Parameters<typeof applySweepResponses>[0],
-  entry: SweepEntry
-): boolean {
+function isStayedClean(args: SweepResponses, entry: SweepEntry): boolean {
   const clean =
     ((args.cleanBeforeSweep?.has(entry.scope) ?? false) &&
       args.ctx.cleanScopes.has(entry.scope)) ||
@@ -263,7 +260,7 @@ function recordClean(
 }
 
 async function applyEntryResponse(input: {
-  readonly args: Parameters<typeof applySweepResponses>[0];
+  readonly args: SweepResponses;
   readonly entry: SweepEntry;
   readonly response: SyncQueryResponse;
   readonly deferred: DeferredNotModified[];
@@ -310,7 +307,7 @@ async function applyEntryResponse(input: {
   await settleRefusal(args.ctx, entry, response, settlement);
 }
 
-export async function applySweepResponses(args: {
+type SweepResponses = {
   readonly ctx: SubscriptionSweepContext;
   readonly active: readonly SweepEntry[];
   readonly gens: Map<string, number>;
@@ -320,19 +317,19 @@ export async function applySweepResponses(args: {
   readonly startScopeVersions?: ReadonlyMap<string, number>;
   readonly startDataVersion?: number;
   readonly held?: ReadonlyMap<string, Held>;
-}): Promise<void> {
-  if (args.responses.length !== args.active.length) {
-    throw new Error(
-      `query batch length mismatch: ${args.responses.length} responses for ${args.active.length} requests`
-    );
-  }
-  const newlyClean: CleanCandidate[] = [];
+};
+
+async function applyResponsesOf(
+  args: SweepResponses,
+  isMeant: (entry: SweepEntry) => boolean,
+  newlyClean: CleanCandidate[]
+): Promise<void> {
   const deferred: DeferredNotModified[] = [];
   const answers = createAnswerBatch(args.ctx);
   try {
     for (const [i, entry] of args.active.entries()) {
       const response = args.responses[i];
-      if (response !== undefined)
+      if (response !== undefined && isMeant(entry))
         await applyEntryResponse({
           args,
           entry,
@@ -349,11 +346,23 @@ export async function applySweepResponses(args: {
     startScopeVersions: args.startScopeVersions,
     startDataVersion: args.startDataVersion,
   });
+}
+
+export async function applySweepResponses(args: SweepResponses): Promise<void> {
+  if (args.responses.length !== args.active.length) {
+    throw new Error(
+      `query batch length mismatch: ${args.responses.length} responses for ${args.active.length} requests`
+    );
+  }
+  const newlyClean: CleanCandidate[] = [];
+  const known = new Set(args.active.filter((entry) => entry.firstDone));
+  await applyResponsesOf(args, (entry) => !known.has(entry), newlyClean);
+  await applyResponsesOf(args, (entry) => known.has(entry), newlyClean);
   commitCleanScopes(args.ctx, newlyClean);
 }
 
 async function collectNotModified(input: {
-  readonly args: Parameters<typeof applySweepResponses>[0];
+  readonly args: SweepResponses;
   readonly entry: SweepEntry;
   readonly settlement: Settlement;
   readonly stamp: string | undefined;
