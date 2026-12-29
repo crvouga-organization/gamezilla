@@ -1,0 +1,4 @@
+{
+  "summary": "Chrome builds the fonts of a page anew when a stylesheet with layers comes or goes between the others. That happened on the start page when the app's stylesheets took over from the printed ones: both fonts were requested again, and until they had arrived every word stood in the fallback font. “New space” went from 115 to 137 px and back within the first 0.4 s. The start page now makes its two fonts by script, and Chrome leaves those alone.",
+  "regressionTest": "product/app-shell/app-shell-vite-server/tests/fresh-landing.test.ts"
+}
