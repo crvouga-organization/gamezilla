@@ -1,3 +1,4 @@
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
 import {
@@ -19,6 +20,22 @@ export type SpacesLobbyRead = {
   readonly hostedCount: Accessor<number>;
   readonly spaces: Accessor<readonly SpaceCardData[]>;
 };
+
+type LobbyNow = {
+  readonly status: SpacesLobbyStatus;
+  readonly hostedCount: number;
+  readonly spaces: readonly SpaceCardData[];
+};
+
+function stillWhileLeft(
+  opening: Accessor<boolean>,
+  live: Accessor<LobbyNow>
+): Accessor<LobbyNow> {
+  const active = useScreenActive();
+  return createMemo<LobbyNow>((shown) =>
+    shown !== undefined && (opening() || !active()) ? shown : live()
+  );
+}
 
 function sortCurrentSpacesFirst(
   spaceIds: readonly string[],
@@ -74,7 +91,9 @@ function visibleLobbySpaces(
     });
 }
 
-export function useSpacesLobby(): SpacesLobbyRead {
+export function useSpacesLobby(
+  opening: Accessor<boolean> = () => false
+): SpacesLobbyRead {
   const memberId = useMyId();
   const hosted = useHostedSpaceCount();
   const joinable = useJoinableLiveSpaceIds();
@@ -104,14 +123,20 @@ export function useSpacesLobby(): SpacesLobbyRead {
       if (ready && member.length > 0) setSettledMember(member);
     }
   );
-  return {
-    status: () =>
+  const spaces = createMemo(() =>
+    visibleLobbySpaces(cards(), joinable.hostedIds(), online.onlineIds())
+  );
+  const shown = stillWhileLeft(opening, () => ({
+    status:
       readyNow() || (baseReady() && settledMember() === memberId())
         ? 'ready'
         : 'loading',
-    hostedCount: hosted.count,
-    spaces: createMemo(() =>
-      visibleLobbySpaces(cards(), joinable.hostedIds(), online.onlineIds())
-    ),
+    hostedCount: hosted.count(),
+    spaces: spaces(),
+  }));
+  return {
+    status: () => shown().status,
+    hostedCount: () => shown().hostedCount,
+    spaces: () => shown().spaces,
   };
 }

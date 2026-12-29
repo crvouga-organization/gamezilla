@@ -37,17 +37,31 @@ const LobbyRefusedChangeNotice = deferredComponent(
   { fallback: () => null }
 );
 
-function useOpenNewSpace(): Creation['operation'] {
+function useOpenNewSpace() {
   const router = useRouter();
   const startSpace = useStartSpace();
   const waitForPaint = useWaitForPaint();
-  return async () => {
+  const [opening, setOpening] = createSignal(false);
+  const open = (spaceId: string): void => {
+    openSpaceDetail(router, spaceId);
+    void waitForPaint().then(() => setOpening(false));
+  };
+  const start: Creation['operation'] = async () => {
     if (!(await waitForPaint())) return 'declined';
     void preloadSpaceEntry();
-    const result = await startSpace();
-    if (result.kind === 'limited') return 'declined';
-    return () => openSpaceDetail(router, result.spaceId);
+    setOpening(true);
+    let started: string | undefined;
+    try {
+      const result = await startSpace();
+      if (result.kind === 'created') started = result.spaceId;
+    } finally {
+      if (started === undefined) setOpening(false);
+    }
+    if (started === undefined) return 'declined';
+    const spaceId = started;
+    return () => open(spaceId);
   };
+  return { start, opening };
 }
 
 function spaceShareUrl(origin: string | undefined, spaceId: string): string {
@@ -116,9 +130,9 @@ function LobbyNotice(): JSX.Element {
 /** `/`: wires `SpacesScreenView` to local data, creation and navigation. */
 export function SpacesScreen(): JSX.Element {
   const router = useRouter();
-  const startSpace = useOpenNewSpace();
+  const newSpace = useOpenNewSpace();
   const listReady = useSpacesListReady();
-  const lobby = useSpacesLobby();
+  const lobby = useSpacesLobby(newSpace.opening);
   const { cardActions, renamingSpaceId, lastRenamingSpaceId, clearRenaming } =
     useSpacesCardActions();
   const [filter, setFilter] = createSignal<SpacesFilter>('active');
@@ -150,7 +164,7 @@ export function SpacesScreen(): JSX.Element {
             <DiscoverTabContent joinSpace={openSpace} />
           ) : undefined
         }
-        onStartSpace={startSpace}
+        onStartSpace={newSpace.start}
         onOpenSpace={openSpace}
         cardActions={cardActions}
         wrapLobby={(renderLobby) => (

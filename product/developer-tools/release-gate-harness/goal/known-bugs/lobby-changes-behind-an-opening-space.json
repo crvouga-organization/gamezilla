@@ -1,0 +1,4 @@
+{
+  "summary": "After New space was pressed, the new space's card appeared in the list behind it and grew a line when its game became known, so everything below moved 24 px while the space was still opening. The list now stays as it was until it is shown again.",
+  "regressionTest": "product/spaces/spaces-client/tests/spaces-hosting-readiness.test.tsx"
+}

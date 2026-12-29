@@ -9,6 +9,7 @@ import {
 import { HostingAccount } from '@product/spaces-client/hosting-invite';
 import { LeaveSpaceModalProvider } from '@product/spaces-client/leave-space-modal-provider';
 import { SpacesScreen } from '@product/spaces-client/spaces-screen';
+import { preloadSpacesList } from '@product/spaces-client/spaces-screen-view';
 import { StopSpaceModalProvider } from '@product/spaces-client/stop-space-modal-provider';
 import '@product/spaces-shared/start-space-mutation';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
@@ -26,10 +27,15 @@ import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-con
 import { Journey } from '@platform/ui-semantic-client/semantic-page';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
+import { preloadSpaceCards } from '@product/collab-ui-client/testing';
+import { ModerationProvider } from '@product/moderation-client/moderation-context';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { SpaceOpenRoomsStoreProvider } from '@product/spaces-client/space-open-rooms-store';
 import { Handles } from '@product/test-ids-shared/handles';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
+import { type LobbyReads, lobbyReads } from './lobby-reads';
 import {
   answeredEmpty,
   settledQuerySubscription,
@@ -89,17 +95,25 @@ function fakeAuthPort(): AuthClientPort {
   };
 }
 
-function createLobbyEnvironment(mutations: string[]) {
+type LobbyOptions = {
+  readonly synchronized?: boolean;
+  readonly reads?: LobbyReads;
+  readonly whileStarting?: () => void;
+};
+
+function createLobbyEnvironment(mutations: string[], options: LobbyOptions) {
   const mutationClient: MutationClient = {
     query: async () => [],
     drain: async () => undefined,
     mutate: async (mutation) => {
       mutations.push(mutation.name);
+      options.whileStarting?.();
       return { ok: true, mutationId: 'mut-1' };
     },
   };
   const engine = syncEngineDouble({
-    watch: () => answeredEmpty(),
+    watch: options.reads?.watch ?? (() => answeredEmpty()),
+    mutationFeedback: () => answeredEmpty(),
     subscribeQuery: () => settledQuerySubscription(),
     subscribeQueries: () => ({
       ready: Promise.resolve(true),
@@ -126,11 +140,11 @@ function createLobbyEnvironment(mutations: string[]) {
   return { mutationClient, engine, storage, Router };
 }
 
-function mountSpacesScreen(options: { readonly synchronized?: boolean } = {}) {
+function mountSpacesScreen(options: LobbyOptions = {}) {
   const { clock, timers } = createHarnessClock();
   const painted = paintedScreen();
   const mutations: string[] = [];
-  const env = createLobbyEnvironment(mutations);
+  const env = createLobbyEnvironment(mutations, options);
   const frame = options.synchronized === false ? undefined : painted.port;
   const view = renderWithI18n(() => (
     <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
@@ -149,13 +163,19 @@ function mountSpacesScreen(options: { readonly synchronized?: boolean } = {}) {
                         <env.Router>
                           {(page) => (
                             <Journey history="local">
-                              <HostingAccount>
-                                <StopSpaceModalProvider>
-                                  <LeaveSpaceModalProvider>
-                                    {page.children}
-                                  </LeaveSpaceModalProvider>
-                                </StopSpaceModalProvider>
-                              </HostingAccount>
+                              <ModerationProvider
+                                rules={shippedModerationRules()}
+                              >
+                                <SpaceOpenRoomsStoreProvider>
+                                  <HostingAccount>
+                                    <StopSpaceModalProvider>
+                                      <LeaveSpaceModalProvider>
+                                        {page.children}
+                                      </LeaveSpaceModalProvider>
+                                    </StopSpaceModalProvider>
+                                  </HostingAccount>
+                                </SpaceOpenRoomsStoreProvider>
+                              </ModerationProvider>
                             </Journey>
                           )}
                         </env.Router>
@@ -222,6 +242,32 @@ test('New space starts at once where no frame port is synchronized with paint', 
   await flushAsync();
 
   expect(rig.mutations).toEqual(['startSpace']);
+});
+
+test('the list does not show a new space while that space is still opening', async () => {
+  await Promise.all([preloadSpaceCards(), preloadSpacesList()]);
+  const reads = lobbyReads();
+  const emptyShown = () => screen.queryByText('No spaces yet') !== null;
+  const seen: boolean[] = [];
+  mountSpacesScreen({
+    synchronized: false,
+    reads,
+    whileStarting: () => {
+      reads.answerHosted(1);
+      reads.answerHostedCard();
+      seen.push(emptyShown());
+    },
+  });
+  await flushAsync();
+  reads.answerHosted(0);
+  reads.answerListEmpty();
+  expect(emptyShown()).toBe(true);
+
+  fireEvent.click(screen.getByTestId(Handles.spaceStart));
+  flush();
+  await flushAsync();
+
+  expect(seen).toEqual([true]);
 });
 
 test('SpacesScreen paints the directory header and action before mounting the lobby list', async () => {

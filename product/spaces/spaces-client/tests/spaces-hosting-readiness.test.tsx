@@ -6,7 +6,7 @@ import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
 import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
-import type { Sql } from '@platform/sql-shared/sql';
+import { ScreenActivityContext } from '@platform/solid-context-client/screen-activity';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
@@ -24,29 +24,21 @@ import { useSpacesLobby } from '@product/spaces-client/use-spaces-lobby';
 import { Handles } from '@product/test-ids-shared/handles';
 import { render, screen } from '@solidjs/testing-library';
 import fc from 'fast-check';
-import { flush } from 'solid-js';
+import { type Accessor, createSignal, flush } from 'solid-js';
+import { type LobbyReads, lobbyReads } from './lobby-reads';
 import {
   answeredEmpty,
   settledQuerySubscription,
   syncEngineDouble,
-  watchRows,
 } from './sync-engine-double';
 
-type LobbyRead = 'hosted' | 'list' | 'other';
-
-function lobbyRead(query: Sql<unknown>): LobbyRead {
-  if (/AS hosted\b/.test(query.sql)) return 'hosted';
-  if (query.sql.includes('AS hosted_by_viewer')) return 'list';
-  return 'other';
-}
-
-type ReadState = {
-  rows: readonly Record<string, unknown>[];
-  hydrated: boolean;
+type Leaving = {
+  readonly opening?: Accessor<boolean>;
+  readonly active?: Accessor<boolean>;
 };
 
-function Lobby() {
-  const lobby = useSpacesLobby();
+function Lobby(props: { readonly opening: Accessor<boolean> }) {
+  const lobby = useSpacesLobby(() => props.opening());
   return (
     <SpacesLobbyView
       status={lobby.status()}
@@ -57,24 +49,9 @@ function Lobby() {
   );
 }
 
-type LobbyReads = Record<LobbyRead, ReadState>;
-
-function lobbyEngine(
-  reads: LobbyReads,
-  listeners: Set<() => void>
-): SyncEngine {
+function lobbyEngine(reads: LobbyReads): SyncEngine {
   return syncEngineDouble({
-    watch: watchRows((query) => {
-      const read = lobbyRead(query);
-      return {
-        rows: () => reads[read].rows,
-        hydrated: () => reads[read].hydrated,
-        subscribe: (listener) => {
-          listeners.add(listener);
-          return () => listeners.delete(listener);
-        },
-      };
-    }),
+    watch: reads.watch,
     mutationFeedback: () => answeredEmpty(),
     subscribeQuery: settledQuerySubscription,
     status: {
@@ -88,14 +65,9 @@ function lobbyEngine(
   });
 }
 
-function mountLobby() {
-  const reads: LobbyReads = {
-    hosted: { rows: [], hydrated: false },
-    list: { rows: [], hydrated: false },
-    other: { rows: [], hydrated: true },
-  };
-  const listeners = new Set<() => void>();
-  const engine = lobbyEngine(reads, listeners);
+function mountLobby(leaving: Leaving = {}) {
+  const reads = lobbyReads();
+  const engine = lobbyEngine(reads);
   const store = new SecureStorageStore({
     getItem: () => Promise.resolve('3fc88d81-b940-4129-a060-8c92b90421b2'),
     setItem: () => Promise.resolve(),
@@ -114,7 +86,11 @@ function mountLobby() {
               <ModerationProvider rules={shippedModerationRules()}>
                 <ClockProvider clock={time.clock} timers={time.timers}>
                   <SpaceOpenRoomsStoreProvider>
-                    <Lobby />
+                    <ScreenActivityContext
+                      value={{ active: leaving.active ?? (() => true) }}
+                    >
+                      <Lobby opening={leaving.opening ?? (() => false)} />
+                    </ScreenActivityContext>
                   </SpaceOpenRoomsStoreProvider>
                 </ClockProvider>
               </ModerationProvider>
@@ -124,21 +100,7 @@ function mountLobby() {
       </TaskContext>
     </I18nProvider>
   ));
-  const answer = (
-    read: LobbyRead,
-    rows: readonly Record<string, unknown>[]
-  ): void => {
-    reads[read] = { rows, hydrated: true };
-    for (const listener of listeners) listener();
-    flush();
-  };
-  return {
-    dispose: () => view.unmount(),
-    answerHosted: (count: number) => answer('hosted', [{ hosted: count }]),
-    answerHostedCard: () =>
-      answer('list', [{ id: 'space-host-1', hosted_by_viewer: 1 }]),
-    answerListEmpty: () => answer('list', []),
-  };
+  return { ...reads, dispose: () => view.unmount() };
 }
 
 function hostingCountText(count: number): string | null {
@@ -203,6 +165,34 @@ test('an answered lobby reflects every hosting count, including zero', async () 
       }
     })
   );
+});
+
+// regression: lobby-changes-behind-an-opening-space
+test('the lobby stays as it was from the press on New space until it is shown again', async () => {
+  const [opening, setOpening] = createSignal(false);
+  const [active, setActive] = createSignal(true);
+  const lobby = mountLobby({ opening, active });
+  try {
+    await identityResolved();
+    lobby.answerHosted(0);
+    lobby.answerListEmpty();
+    expect(emptyLobbyShown()).toBe(true);
+    setOpening(true);
+    flush();
+    lobby.answerHosted(1);
+    lobby.answerHostedCard();
+    expect(emptyLobbyShown()).toBe(true);
+    setActive(false);
+    setOpening(false);
+    flush();
+    expect(emptyLobbyShown()).toBe(true);
+    setActive(true);
+    flush();
+    expect(emptyLobbyShown()).toBe(false);
+    expect(screen.getByText('Open')).toBeVisible();
+  } finally {
+    lobby.dispose();
+  }
 });
 
 // regression: hosted-space-moves-at-boot
