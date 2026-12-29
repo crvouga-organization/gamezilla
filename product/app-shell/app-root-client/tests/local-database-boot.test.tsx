@@ -1,5 +1,6 @@
 // @io-wall-ok timers
-import { afterEach, describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, spyOn, test } from 'bun:test';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { LoggerProvider } from '@platform/logger-client/solid';
 import { createNoopLogger } from '@platform/logger-shared/logger';
@@ -396,6 +397,60 @@ describe('booting with background sync', () => {
     b.clock.clock.advance(30_000);
     expect(b.state()).toBe('ready');
     b.unmount();
+  });
+});
+
+function tellDocument(name: string): void {
+  document.dispatchEvent(new Event(name));
+}
+
+function tellWindow(name: string): void {
+  const PageEvent = eventConstructor(window);
+  window.dispatchEvent(new PageEvent(name));
+}
+
+describe('a page that the browser puts to sleep while it starts', () => {
+  // regression: tab-frozen-while-starting-reports-a-crash
+  test.each([
+    { sleep: 'freeze', wake: 'resume', tell: tellDocument },
+    { sleep: 'pagehide', wake: 'pageshow', tell: tellWindow },
+  ])('starts over when it wakes ($sleep)', async ({ sleep, wake, tell }) => {
+    const reload = spyOn(globalThis.location, 'reload').mockReturnValue(
+      undefined
+    );
+    const opening = Promise.withResolvers<SqlClient>();
+    const b = await boot({ openSqlClient: () => opening.promise });
+    try {
+      tell(sleep);
+      opening.reject(new Error('SQLite page released'));
+      await until(() => b.state() !== 'loading');
+      b.clock.clock.advance(30_000);
+      await until(() => b.state() !== 'loading');
+      expect(b.state()).toBe('loading');
+      expect(reload).not.toHaveBeenCalled();
+      tell(wake);
+      expect(reload).toHaveBeenCalledTimes(1);
+    } finally {
+      b.unmount();
+      reload.mockRestore();
+    }
+  });
+
+  test('leaves a page alone that slept after it had started', async () => {
+    const reload = spyOn(globalThis.location, 'reload').mockReturnValue(
+      undefined
+    );
+    const b = await boot({ openSqlClient: openEmulates });
+    try {
+      await until(() => b.state() === 'ready');
+      tellDocument('freeze');
+      tellDocument('resume');
+      expect(b.state()).toBe('ready');
+      expect(reload).not.toHaveBeenCalled();
+    } finally {
+      b.unmount();
+      reload.mockRestore();
+    }
   });
 });
 

@@ -117,8 +117,13 @@ export type DailyBugReports = {
   readonly total: number;
 };
 
+export type BugReportReservation = {
+  release(): Promise<void>;
+};
+
 export type BugReportRecords = {
   readForSubmission?(): Pick<BugReportRecords, 'find' | 'countOnDay'>;
+  reserve?(id: string): Promise<BugReportReservation | null>;
   find(id: string): Promise<ReceivedBugReport | null>;
   countOnDay(day: string, reporterId: string): Promise<DailyBugReports>;
   record(report: BugReport): Promise<CreatedIssue>;
