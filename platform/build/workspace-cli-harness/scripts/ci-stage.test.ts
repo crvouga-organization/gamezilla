@@ -124,6 +124,7 @@ test('a pull request runs only the tasks that cannot wait for Release', () => {
     'test:unit:4',
     'test:unit:5',
     'test:unit:6',
+    'test:unit:7',
     '@apps/stack#verify:worker-retirement',
     '@apps/stack#verify:bundle-budget',
     '@apps/stack#verify:worker-bundle',

@@ -317,6 +317,7 @@ test('a pull request runs every exploratory and regression suite', () => {
     'test:unit:4',
     'test:unit:5',
     'test:unit:6',
+    'test:unit:7',
   ]);
   const shards = inPullRequests.map(
     (name, i) =>

@@ -8,4 +8,5 @@ export const UNIT_PART_TASKS = [
   'test:unit:4',
   'test:unit:5',
   'test:unit:6',
+  'test:unit:7',
 ] as const;

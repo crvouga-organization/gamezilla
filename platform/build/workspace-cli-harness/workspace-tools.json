@@ -19,6 +19,8 @@
     "platform/sync-engine/sync-engine-server"
   ],
   "taskCostFloors": {
+    "@product/game-scenarios-harness#test:unit:1": 85,
+    "@product/game-scenarios-harness#test:unit:2": 40,
     "@product/journey-scenarios-harness#test": 65,
     "@product/journey-scenarios-harness#test:unit:1": 90,
     "@product/command-scenarios-harness#test:unit:2": 35,
@@ -30,6 +32,7 @@
     "@product/arcade-scenarios-harness#test:unit:1": 40,
     "@product/arcade-scenarios-harness#test:unit:2": 31,
     "@product/journey-scenarios-harness#test:unit:6": 55,
+    "@product/journey-scenarios-harness#test:unit:7": 90,
     "@product/command-scenarios-harness#test": 80,
     "@platform/workspace-cli-harness#test": 105,
     "@product/match-scenarios-harness#test": 77,
