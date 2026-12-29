@@ -9,7 +9,6 @@ export const OpeningHandles = {
   spacesListReady: 'spaces-list-ready',
   spacesActiveTab: 'spaces-active-tab',
   spacesDiscoverTab: 'spaces-discover-tab',
-  spacesStoppedTab: 'spaces-stopped-tab',
   bootLoading: 'boot-loading',
   statusWorkOffline: 'status-work-offline',
   statusConnectionMissing: 'status-connection-missing',

@@ -4,12 +4,11 @@ import { SpaceCardTestIds } from '@product/collab-ui-client/testing/examples';
 import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
 import { Handles } from '@product/test-ids-shared/handles';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { RecommendedSpacesView } from './recommended-spaces-section';
 import { SpacesScreenView } from './spaces-screen-view';
 import {
-  ARCHIVED_SPACES,
   FRIEND_SPACE,
   HOSTED_SPACE,
   JOINED_SPACE,
@@ -17,9 +16,7 @@ import {
   LONG_SPACE,
   RECOMMENDED_SPACES,
   SECOND_HOSTED_SPACE,
-  STOPPED_SPACES,
 } from './spaces-story.example';
-import { StoppedSpacesView } from './stopped-spaces-section';
 
 const STORY_NOW_MS = 1_700_000_000_000;
 const minutesAgo = (minutes: number): string =>
@@ -144,98 +141,6 @@ export const HostingSeveral: Story = {
 };
 
 /**
- * Stopped spaces are never deleted: the host switches to the "Stopped" tab
- * to review them on demand.
- */
-export const WithStoppedSpaces: Story = {
-  render: (args) => (
-    <SpacesScreenView
-      status={args.status}
-      hostedCount={args.hostedCount}
-      spaces={args.spaces}
-      notice={args.notice}
-      recommended={args.recommended}
-      onStartSpace={args.onStartSpace}
-      onOpenSpace={args.onOpenSpace}
-      cardActions={args.cardActions}
-      stoppedCount={STOPPED_SPACES.length}
-      stopped={<StoppedSpacesView spaces={STOPPED_SPACES} onOpenSpace={fn()} />}
-    />
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const tab = await canvas.findByRole('tab', {
-      name: /Stopped/,
-    });
-    await expect(tab).toHaveAttribute('aria-selected', 'false');
-    await userEvent.click(tab);
-    await expect(tab).toHaveAttribute('aria-selected', 'true');
-    await expect(await canvas.findByText('Chess with Robin')).toBeVisible();
-  },
-};
-
-/** The archive scrolls between the filters and the creation action. */
-export const LongArchive: Story = {
-  args: {
-    spaces: [],
-    hostedCount: 0,
-    stoppedCount: ARCHIVED_SPACES.length,
-  },
-  render: (args) => (
-    <SpacesScreenView
-      status={args.status}
-      hostedCount={args.hostedCount}
-      spaces={args.spaces}
-      notice={args.notice}
-      onStartSpace={args.onStartSpace}
-      onOpenSpace={args.onOpenSpace}
-      cardActions={args.cardActions}
-      stoppedCount={args.stoppedCount}
-      recommended={<RecommendedSpacesView spaces={[]} onJoinSpace={fn()} />}
-      stopped={
-        <StoppedSpacesView
-          spaces={ARCHIVED_SPACES}
-          onOpenSpace={args.onOpenSpace}
-        />
-      }
-    />
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const start = await canvas.findByTestId(Handles.spaceStart);
-    await userEvent.click(await canvas.findByRole('tab', { name: /Discover/ }));
-    await expect(
-      await canvas.findByText('Nothing to discover yet')
-    ).toBeVisible();
-    await userEvent.click(canvas.getByRole('tab', { name: /Stopped/ }));
-    const archiveEnd = ARCHIVED_SPACES.at(-1);
-    if (!archiveEnd) throw new Error('Expected an archive');
-    const last = await canvas.findByTestId(
-      Handles.spaceLobbyCard(archiveEnd.spaceId)
-    );
-    const scroller = last.closest('[data-component="ScreenBodyScrollView"]');
-    if (!scroller) throw new Error('Missing archive scroller');
-    await expect(canvas.getByTestId(Handles.spaceStart)).toBe(start);
-    const tabs = canvas.getByRole('tablist');
-    await waitFor(async () => {
-      scroller.scrollTop = scroller.scrollHeight;
-      const bounds = scroller.getBoundingClientRect();
-      await expect(bounds.top).toBeGreaterThan(
-        tabs.getBoundingClientRect().bottom
-      );
-      await expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-        bounds.bottom + 1
-      );
-      if (start.closest('[data-mode="compact"]')) {
-        await expect(bounds.bottom).toBeLessThanOrEqual(
-          start.getBoundingClientRect().top
-        );
-      }
-    });
-  },
-};
-
-/**
  * A long name gets two lines; a long host name ends in an ellipsis, and the
  * line of faces under it keeps its place.
  */
@@ -253,7 +158,6 @@ export const WithRefusedChange: Story = {
       status={args.status}
       hostedCount={args.hostedCount}
       spaces={args.spaces}
-      stopped={args.stopped}
       recommended={args.recommended}
       onStartSpace={args.onStartSpace}
       onOpenSpace={args.onOpenSpace}
@@ -281,27 +185,6 @@ export const OpenAndCreate: Story = {
 };
 
 /**
- * Every space has stopped: "No spaces yet" still offers New space, and the
- * stopped ones stay folded away under it.
- */
-export const EmptyWithStoppedSpaces: Story = {
-  args: { hostedCount: 0, spaces: [] },
-  render: (args) => (
-    <SpacesScreenView
-      status={args.status}
-      hostedCount={args.hostedCount}
-      spaces={args.spaces}
-      notice={args.notice}
-      recommended={args.recommended}
-      onStartSpace={args.onStartSpace}
-      onOpenSpace={args.onOpenSpace}
-      cardActions={args.cardActions}
-      stopped={<StoppedSpacesView spaces={STOPPED_SPACES} onOpenSpace={fn()} />}
-    />
-  ),
-};
-
-/**
  * Spaces worth joining below the viewer's own: each says why it is
  * recommended (friends inside, a friend hosts, nearby, shared games,
  * active now) with its own Join.
@@ -316,7 +199,6 @@ export const WithRecommendedSpaces: Story = {
       status={args.status}
       hostedCount={args.hostedCount}
       spaces={args.spaces}
-      stopped={args.stopped}
       notice={args.notice}
       onStartSpace={args.onStartSpace}
       onOpenSpace={args.onOpenSpace}
@@ -336,7 +218,6 @@ export const EmptyWithRecommendedSpaces: Story = {
       status={args.status}
       hostedCount={args.hostedCount}
       spaces={args.spaces}
-      stopped={args.stopped}
       notice={args.notice}
       onStartSpace={args.onStartSpace}
       onOpenSpace={args.onOpenSpace}
@@ -406,7 +287,6 @@ export const CreatingSpace: Story = {
         status={args.status}
         hostedCount={args.hostedCount}
         spaces={args.spaces}
-        stopped={args.stopped}
         notice={args.notice}
         recommended={args.recommended}
         cardActions={args.cardActions}

@@ -31,12 +31,6 @@ const RecommendedSpacesSection = deferredComponent(
   { fallback: () => <Loading scope="page" /> }
 );
 
-const StoppedSpacesSection = deferredComponent(
-  () => import('./stopped-spaces-section'),
-  'StoppedSpacesSection',
-  { fallback: () => <Loading scope="page" /> }
-);
-
 const LobbyRefusedChangeNotice = deferredComponent(
   () => import('./space-refused-change-notice'),
   'LobbyRefusedChangeNotice',
@@ -88,12 +82,6 @@ function useSpacesCardActions() {
     lastRenamingSpaceId,
     clearRenaming: () => setRenamingSpaceId(null),
   };
-}
-
-function StoppedTabContent(props: {
-  readonly openSpace: (spaceId: string) => void;
-}): JSX.Element {
-  return <StoppedSpacesSection onOpenSpace={props.openSpace} />;
 }
 
 function DiscoverTabContent(props: {
@@ -156,12 +144,6 @@ export function SpacesScreen(): JSX.Element {
           ) : undefined
         }
         showDiscover
-        showStopped
-        stopped={
-          filter() === 'stopped' ? (
-            <StoppedTabContent openSpace={openSpace} />
-          ) : undefined
-        }
         notice={<LobbyNotice />}
         recommended={
           filter() === 'discover' ? (

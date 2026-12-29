@@ -133,25 +133,6 @@ export const ReportSpace: Story = {
   },
 };
 
-/** Stopped lists the spaces the person can start again. */
-export const Stopped: Story = {
-  render: () =>
-    spacesApp({
-      synced: [seedPeople, seedSpace({ ...MY_SPACE, stopped: true })],
-    })(),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const target = await canvas.findByText('Stopped', undefined, LOADED);
-    await userEvent.click(target);
-    const shown = await canvas.findByText(
-      'Chess with friends',
-      undefined,
-      LOADED
-    );
-    await expect(shown).toBeVisible();
-  },
-};
-
 /** Hosting one space already, New space explains the limit and the plans. */
 export const HostingLimitReached: Story = {
   render: () => spacesApp({ synced: [seedPeople, seedSpace(MY_SPACE)] })(),
