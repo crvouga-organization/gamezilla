@@ -83,6 +83,8 @@ test.each([false, true])(
       transport,
       logger: createNoopLogger(),
       letGo: new AbortController().signal,
+      letNextStart: () => undefined,
+      awaitNextOwner: () => Promise.resolve(),
       fn: async () => {
         if (released) transport.leaveOnUnload();
         throw failure;

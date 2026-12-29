@@ -457,6 +457,7 @@ export function EvidenceSubmission(props: Submission): JSX.Element {
   );
 }
 
+/** Show the actions of a chosen subject in a menu beside it. */
 export function SubjectTasks(props: { readonly actions: SubjectActions }) {
   const session = createMemo(() => {
     const control = present(
