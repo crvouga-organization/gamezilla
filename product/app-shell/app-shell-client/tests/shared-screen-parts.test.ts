@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import {
   CLIENT_STAGES,
   DEFERRED_SCREEN_ENTRIES,
-  NAVIGATION_STAGE,
 } from '@product/app-shell-client/game-chunks';
+import { NAVIGATION_STAGE } from '@product/app-shell-client/start-stages';
 
 const REPO = new URL('../../../../', import.meta.url);
 const UI_PACKAGES = new URL('platform/ui/ui-client/node_modules', REPO);

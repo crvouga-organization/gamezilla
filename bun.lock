@@ -4027,6 +4027,18 @@
         "typescript": "catalog:",
       },
     },
+    "platform/ui/page-styles-server": {
+      "name": "@platform/page-styles-server",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/vite-exports-server": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "platform/ui/solid-context-client": {
       "name": "@platform/solid-context-client",
       "version": "0.0.0",
@@ -4924,6 +4936,7 @@
         "@lingui/babel-plugin-lingui-macro": "catalog:",
         "@lingui/conf": "catalog:",
         "@platform/fs-server": "workspace:*",
+        "@platform/page-styles-server": "workspace:*",
         "@platform/tailwind-shared": "workspace:*",
         "@platform/ui-shared": "workspace:*",
         "@platform/vite-exports-server": "workspace:*",
@@ -11455,6 +11468,8 @@
     "@platform/outbox-harness": ["@platform/outbox-harness@workspace:platform/outbox/outbox-harness"],
 
     "@platform/outbox-shared": ["@platform/outbox-shared@workspace:platform/outbox/outbox-shared"],
+
+    "@platform/page-styles-server": ["@platform/page-styles-server@workspace:platform/ui/page-styles-server"],
 
     "@platform/payments-app-stores-server": ["@platform/payments-app-stores-server@workspace:platform/payments/payments-app-stores-server"],
 

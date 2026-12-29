@@ -4,13 +4,13 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
-import { compileOpening } from '@platform/ui-shared/document-build';
-import type { HtmlTagDescriptor, Plugin } from 'vite';
 import {
   type PrintedPageStyles,
   printedPageStyles,
   takeFontFaces,
-} from './printed-page-styles.ts';
+} from '@platform/page-styles-server/printed-page-styles';
+import { compileOpening } from '@platform/ui-shared/document-build';
+import type { HtmlTagDescriptor, Plugin } from 'vite';
 
 const FRESH_LANDING_STYLE =
   'html[data-app-shell] [data-fresh-landing-shell]{display:flex;flex-direction:column;height:100%;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}' +
