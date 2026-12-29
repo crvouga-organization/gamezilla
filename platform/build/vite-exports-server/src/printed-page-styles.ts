@@ -182,6 +182,7 @@ function hasCharacterIn(range: string, text: string): boolean {
 
 export type PrintedPageFonts = {
   readonly faces: readonly string[];
+  readonly others: readonly string[];
   readonly without: string;
 };
 
@@ -207,22 +208,19 @@ function readFontFace({ declarations }: CssRule): FontFaceRule {
 }
 
 function facesInUse(
-  rules: readonly CssRule[],
+  faces: readonly FontFaceRule[],
   declarations: readonly Declaration[],
   words: string
 ): readonly FontFaceRule[] {
   const text =
     readMarkupText(words) +
     declarations.map(({ css }) => /^content:.*/.exec(css)?.[0] ?? '').join('');
-  return rules
-    .filter((rule) => rule.prelude === '@font-face')
-    .map(readFontFace)
-    .filter(
-      ({ family, unicodeRange }) =>
-        declarations.some(({ css }) => css.includes(family)) &&
-        (unicodeRange === undefined ||
-          unicodeRange.split(',').some((range) => hasCharacterIn(range, text)))
-    );
+  return faces.filter(
+    ({ family, unicodeRange }) =>
+      declarations.some(({ css }) => css.includes(family)) &&
+      (unicodeRange === undefined ||
+        unicodeRange.split(',').some((range) => hasCharacterIn(range, text)))
+  );
 }
 
 function familyListsWithout(
@@ -278,12 +276,16 @@ export function printedPageStyles(args: {
   );
   const kept = rulesInUse(matching, styleDeclarations(matching), args.markup);
   const declarations = styleDeclarations(kept);
-  const faces = facesInUse(rules, declarations, page.text);
+  const all = rules
+    .filter((rule) => rule.prelude === '@font-face')
+    .map(readFontFace);
+  const faces = facesInUse(all, declarations, page.text);
   const lists = familyListsWithout(faces, declarations);
   return {
     rules: writeCss({ rules: kept, layers }),
     fonts: {
       faces: faces.map(({ css }) => css),
+      others: all.filter((face) => !faces.includes(face)).map(({ css }) => css),
       without:
         lists.length === 0 ? '' : `${args.withoutFonts}{${lists.join(';')}}`,
     },
