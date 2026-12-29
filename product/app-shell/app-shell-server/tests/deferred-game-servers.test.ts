@@ -22,6 +22,7 @@ import { offeredMatchChoices } from '@product/game-matchmaking-shared/match-choi
 import { MultiplayerGameChanged } from '@product/game-matchmaking-shared/match-room';
 import { OpponentRequested } from '@product/game-matchmaking-shared/opponent-requested';
 import { matchSpeedOf } from '@product/game-matchmaking-shared/profile-match-standings';
+import { GAME_SESSION_PRIVACY_NAME } from '@product/game-session-app-module-shared/account-privacy';
 import { createMatchControlCatalog } from '@product/game-session-server/match-control-catalog';
 import {
   spaceRoomJoined,
@@ -121,10 +122,15 @@ test('deferred pubsub topics cover the game topics core servers omit', async () 
 });
 
 test('server account privacy matches the full app contributions', () => {
-  expect(APP_ACCOUNT_PRIVACY).toHaveLength(APP.accountPrivacy.length);
-  for (const [index, contribution] of APP.accountPrivacy.entries()) {
-    expect(APP_ACCOUNT_PRIVACY[index]).toBe(contribution);
-  }
+  expect(APP_ACCOUNT_PRIVACY.map(({ name }) => name)).toEqual(
+    APP.accountPrivacy.map(({ name }) => name)
+  );
+  const shared = new Set(APP.accountPrivacy);
+  expect(
+    APP_ACCOUNT_PRIVACY.filter((contribution) => !shared.has(contribution)).map(
+      ({ name }) => name
+    )
+  ).toEqual([GAME_SESSION_PRIVACY_NAME]);
 });
 
 test('cold outbox registry and telemetry cover every game consumer lazily without loading app-sub-servers on scheduled rounds', async () => {

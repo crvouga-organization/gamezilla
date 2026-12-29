@@ -1,7 +1,8 @@
 import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
-import type {
-  RegisteredGame,
-  TurnGames,
+import {
+  createTurnGames,
+  type RegisteredGame,
+  type TurnGames,
 } from '@platform/turn-game-shared/game-rules';
 import { defineSub } from '@product/app-module-shared/manifest';
 import { MULTIPLAYER_MUTATIONS } from '@product/game-matchmaking-shared/multiplayer-mutations';
@@ -16,7 +17,7 @@ import {
   MULTIPLAYER_FOREIGN_TOPICS,
   MULTIPLAYER_TOPIC_MAP,
 } from '@product/game-matchmaking-shared/topic-map';
-import { GAME_SESSION_PRIVACY } from './account-privacy';
+import { gameSessionPrivacy } from './account-privacy';
 import {
   FINISHED_SESSIONS_TOPIC_MAP,
   finishedSessionsQuery,
@@ -51,7 +52,6 @@ const GAME_SESSION_PARTS = {
     game_lesson_completions: lessonCompletionTopic,
   },
   foreignTopics: MULTIPLAYER_FOREIGN_TOPICS,
-  accountPrivacy: GAME_SESSION_PRIVACY,
   queries: [
     multiplayerSessionQuery,
     multiplayerSpaceQuery,
@@ -72,6 +72,7 @@ export function createGameSessionSub(games: readonly RegisteredGame[]) {
   return defineSub({
     ...GAME_SESSION_PARTS,
     turnGames: games,
+    accountPrivacy: gameSessionPrivacy(async () => createTurnGames(games)),
     mutations: async () => [
       ...MULTIPLAYER_MUTATIONS,
       noteGameSessionSeatsMutation,
@@ -120,6 +121,7 @@ export function createDeferredGameSessionSub(
 ) {
   return defineSub({
     ...GAME_SESSION_PARTS,
+    accountPrivacy: gameSessionPrivacy(loadTurnGames),
     mutations: async () => {
       const multiplayerMutations: readonly Mutation<unknown>[] =
         MULTIPLAYER_MUTATIONS;
