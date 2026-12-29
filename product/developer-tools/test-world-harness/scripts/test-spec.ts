@@ -343,7 +343,6 @@ const result = spawnSync(
     '--no-isolate',
     '--reporter=junit',
     `--reporter-outfile=${JUNIT_PATH}`,
-    '--bail=1',
     ...cli.bunArgs,
     ...scope,
   ],

@@ -16,6 +16,47 @@ type FrameSummary = {
   readonly worstUrl: string | null;
 };
 
+import { readdirSync, readFileSync } from 'node:fs';
+type Run = { t: number; cpu: number; wait: number };
+const runs = new Map<number, Run[]>();
+const names = new Map<number, string>();
+const uses: { t: number; ticks: Map<number, number> }[] = [];
+const read = (path: string): string | null => { try { return readFileSync(path, 'utf8'); } catch { return null; } };
+const wallNow = () => performance.timeOrigin + performance.now();
+function lookAtAll(): void {
+  const ticks = new Map<number, number>(); const t = wallNow();
+  for (const entry of readdirSync('/proc')) {
+    const pid = Number(entry); if (!(pid > 0)) continue;
+    const stat = read(`/proc/${pid}/stat`); if (stat === null) continue;
+    const rest = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+    ticks.set(pid, Number(rest[11]) + Number(rest[12]));
+    if (!names.has(pid)) {
+      const line = (read(`/proc/${pid}/cmdline`) ?? '').split('\0').join(' ');
+      const kind = /--type=([\w-]+)/.exec(line)?.[1]; const util = /--utility-sub-type=([\w.]+)/.exec(line)?.[1];
+      names.set(pid, kind ? `chrome:${kind}${util ? ':' + util.split('.').at(-1) : ''}` : /chrome/.test(line) ? 'chrome' : line.length === 0 ? `[${stat.slice(stat.indexOf('(') + 1, stat.lastIndexOf(')'))}]` : line.replace(/\/\S*\//g, '').slice(0, 60).trim());
+      if (kind === 'renderer') runs.set(pid, []);
+    }
+  }
+  uses.push({ t, ticks }); if (uses.length > 80) uses.shift();
+}
+function lookAtPages(): void {
+  for (const [pid, list] of runs) {
+    const line = read(`/proc/${pid}/schedstat`); if (line === null) { runs.delete(pid); continue; }
+    const [cpu, wait] = line.split(' ').map(Number); list.push({ t: wallNow(), cpu: cpu! / 1e6, wait: wait! / 1e6 }); if (list.length > 700) list.shift();
+  }
+}
+lookAtAll(); setInterval(lookAtAll, 100).unref(); setInterval(lookAtPages, 10).unref();
+function tellFrame(frame: LongFrame & { absoluteMs?: number }): void {
+  const from = frame.absoluteMs ?? 0, to = from + frame.durationMs;
+  setTimeout(() => {
+    const pages = [...runs].map(([pid, list]) => { const a = list.findLast((r) => r.t <= from), b = list.find((r) => r.t >= to); return a && b ? { pid, wall: b.t - a.t, cpu: b.cpu - a.cpu, wait: b.wait - a.wait } : null; }).filter((p) => p !== null).sort((x, y) => y.cpu + y.wait - x.cpu - x.wait);
+    const a = uses.findLast((u) => u.t <= from), b = uses.find((u) => u.t >= to); const others: string[] = []; let all = 0;
+    if (a && b) { const byName = new Map<string, number>(); for (const [pid, ticks] of b.ticks) { const ms = (ticks - (a.ticks.get(pid) ?? (names.get(pid) ? ticks : 0))) * 10; if (ms > 0) { all += ms; const name = pid === pages[0]?.pid ? 'this page' : names.get(pid) ?? '?'; byName.set(name, (byName.get(name) ?? 0) + ms); } } for (const [name, ms] of [...byName].sort((x, y) => y[1] - x[1]).slice(0, 9)) others.push(`${name} ${ms}`); }
+    const p = pages[0];
+    console.log(`[cpu] ${Math.round(frame.durationMs)} ms at ${frame.atMs} blocking ${frame.blockingMs} render ${frame.renderMs} ${URL.parse(frame.url)?.pathname.slice(0, 12)} | main thread of ${p ? `${p.wall.toFixed(0)} ms: ran ${p.cpu.toFixed(0)}, waited for a core ${p.wait.toFixed(0)}, slept ${(p.wall - p.cpu - p.wait).toFixed(0)}` : 'unknown'} | all in ${a && b ? (b.t - a.t).toFixed(0) : '?'} ms: ${all} ms: ${others.join(', ')}`);
+  }, 260).unref();
+}
+
 export type FrameWatch = {
   readonly problems: () => readonly string[];
   readonly summary: () => FrameSummary;
@@ -91,6 +132,7 @@ function createFrameTally(appOrigin: string) {
       }
       if (originOf(frame.url) !== appOrigin) return;
       if (frame.durationMs < LAGGING_FRAME_MS) return;
+      if (frame.durationMs >= 70) tellFrame(frame);
       lagging++;
       if (worst === null || frame.durationMs > worst.durationMs) worst = frame;
       if (frame.durationMs < FROZEN_FRAME_MS) return;
