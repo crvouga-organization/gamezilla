@@ -117,9 +117,10 @@ export function wallWebAudioPort(
     afterLoad: () => afterNextPaint(wallTimers, frame),
     loadPort: () =>
       WEB_AUDIO_PLAYBACK_PORT.load().then((mod) =>
-        mod.createWebAudioPlaybackPort({
+        mod.openWebAudioPlaybackPort({
           fetch,
           now: wallClock.now,
+          timers: wallTimers,
           maxEffectVoices: 6,
           shown: () => !webPageLifecycle().isHidden(),
         })

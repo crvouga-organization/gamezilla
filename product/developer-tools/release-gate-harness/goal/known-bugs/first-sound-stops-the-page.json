@@ -1,0 +1,4 @@
+{
+  "summary": "The first press started the computer's sound system, and Chrome let the whole page stand still until it ran: 53 to 131 ms on GitHub's machines, on the page a person had just opened. The sound system is now started in the background first, and only then the page's audio context is created.",
+  "regressionTest": "platform/sounds/sounds-shared/tests/sound-system-start.test.ts"
+}

@@ -41,6 +41,7 @@
   "category": "shared",
   "language": "typescript",
   "wallModules": {
+    "src/page-audio-context.ts": "Creates the page's AudioContext and starts the sound system behind it before the page would have to wait for it.",
     "src/web-audio-playback-port.ts": "Adapts browser HTMLAudioElement and AudioContext APIs behind AudioPlaybackPort."
   }
 }

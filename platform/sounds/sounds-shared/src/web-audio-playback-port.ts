@@ -1,6 +1,11 @@
 // @io-wall-ok platform
 
 import { createContextUnlockLifecycle } from './context-unlock-lifecycle';
+import {
+  createPageContext,
+  type StartTimers,
+  startSoundSystem,
+} from './page-audio-context';
 import type {
   AudioPlaybackPort,
   AudioPlayerHandle,
@@ -307,40 +312,6 @@ function createWebPlayer(
   };
 }
 
-const AUDIO_CONTEXT_METHODS = [
-  'resume',
-  'createBufferSource',
-  'createGain',
-  'decodeAudioData',
-] as const;
-
-function hasMethods(value: object, names: readonly string[]): boolean {
-  return names.every(
-    (name) => name in value && typeof Reflect.get(value, name) === 'function'
-  );
-}
-
-function isAudioContextLike(value: unknown): value is AudioContextLike {
-  if (typeof value !== 'object' || value === null) return false;
-  return (
-    'state' in value &&
-    'currentTime' in value &&
-    'destination' in value &&
-    hasMethods(value, AUDIO_CONTEXT_METHODS)
-  );
-}
-
-function createPageContext(): AudioContextLike | null {
-  const scope: {
-    readonly AudioContext?: unknown;
-    readonly webkitAudioContext?: unknown;
-  } = globalThis;
-  const Ctor = scope.AudioContext ?? scope.webkitAudioContext;
-  if (typeof Ctor !== 'function') return null;
-  const instance: unknown = Reflect.construct(Ctor, []);
-  return isAudioContextLike(instance) ? instance : null;
-}
-
 export type WebAudioPlaybackOptions = {
   readonly fetch: (url: string) => Promise<Response>;
   readonly now: () => number;
@@ -489,4 +460,11 @@ export function createWebAudioPlaybackPort(
       };
     },
   };
+}
+
+export async function openWebAudioPlaybackPort(
+  options: WebAudioPlaybackOptions & { readonly timers: StartTimers }
+): Promise<ReturnType<typeof createWebAudioPlaybackPort>> {
+  await startSoundSystem(options.timers);
+  return createWebAudioPlaybackPort(options);
 }
