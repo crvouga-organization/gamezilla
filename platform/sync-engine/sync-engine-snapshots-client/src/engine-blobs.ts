@@ -79,7 +79,9 @@ export function createEngineBlobs(
       else if (isWanted) start();
     },
     release: async (mutationIds) => (await open()).release(mutationIds),
-    markInterrupted: async (mutationIds) =>
-      (await open()).markInterrupted(mutationIds),
+    markInterrupted: async (mutationIds) => {
+      const opened = await open().catch(deps.onError);
+      await opened?.markInterrupted(mutationIds);
+    },
   };
 }

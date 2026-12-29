@@ -96,3 +96,11 @@ test('uploads whose code could not be downloaded try again when they are woken',
   await settle();
   expect(happened).toEqual(['Error: offline', 'started']);
 });
+
+test('an upload cut off before its code could be downloaded reports why and lets the caller go on', async () => {
+  const { uploads, happened } = openUploads([new Error('offline')]);
+  await uploads.markInterrupted(['a']);
+  expect(happened).toEqual(['Error: offline']);
+  await uploads.markInterrupted(['a']);
+  expect(happened).toEqual(['Error: offline', 'interrupted a']);
+});
