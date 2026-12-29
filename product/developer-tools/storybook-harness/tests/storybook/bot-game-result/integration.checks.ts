@@ -16,14 +16,22 @@ const UPRIGHT = [
   { width: 768, height: 1024 },
 ];
 
-async function openFinishedBotGame(page: Page): Promise<void> {
-  await page.goto(
-    '/iframe.html?id=screens-game-sessions-result--bot-opponent&viewMode=story'
-  );
+const SHORT = [
+  { width: 430, height: 480 },
+  { width: 390, height: 480 },
+  { width: 360, height: 480 },
+];
+const NARROWEST = { width: 320, height: 480 };
+
+async function openStory(page: Page, id: string): Promise<void> {
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
   const root = page.locator('#storybook-root');
   await expect(root).toHaveAttribute('data-story-ready', 'true');
   await expect(root).not.toHaveAttribute('data-story-status', 'error');
 }
+
+const openFinishedBotGame = (page: Page): Promise<void> =>
+  openStory(page, 'screens-game-sessions-result--bot-opponent');
 
 function shownInRow(page: Page, slot: string, parts: string): Promise<Shown[]> {
   return page
@@ -72,5 +80,77 @@ test('storybook integration: every button after a game against the computer is w
       buttons.filter(({ cut }) => cut > 0),
       `${size.width}x${size.height}`
     ).toEqual([]);
+  }
+});
+
+// regression: battleship-play-again-below-the-edge
+test('storybook integration: after Battleship against the computer the buttons and the whole sea are on the screen of a phone', async ({
+  page,
+}) => {
+  for (const size of [...SHORT, ...UPRIGHT]) {
+    const phone = `${size.width}x${size.height}`;
+    await page.setViewportSize(size);
+    await openStory(page, 'screens-games-battleship-board--won-against-a-bot');
+    const buttons = await shownInRow(page, 'controls', 'button');
+    expect(buttons.map(({ text }) => text)).toContain('Done');
+    expect(
+      buttons.filter(({ cut }) => cut > 1),
+      phone
+    ).toEqual([]);
+    const sea = page.locator('[data-board-theme="battleship"]:visible').first();
+    expect(
+      await sea.evaluate((board) => {
+        const room = board.closest('[data-game-board]');
+        if (room === null) throw new Error('The sea lies outside the stage');
+        return Math.round(
+          board.getBoundingClientRect().right -
+            room.getBoundingClientRect().right
+        );
+      }),
+      phone
+    ).toBeLessThanOrEqual(0);
+  }
+});
+
+function wallsInCards(page: Page): Promise<Shown[]> {
+  return page
+    .locator('[data-game-players] [data-chip-frame]')
+    .evaluateAll((cards) =>
+      cards.map((card) => {
+        const walls = card.querySelector('[data-component="GameSeatStat"]');
+        if (walls === null) throw new Error('The card has no number of walls');
+        const edge = card.getBoundingClientRect();
+        const box = walls.getBoundingClientRect();
+        return {
+          text: walls.textContent.trim(),
+          cut: Math.max(
+            0,
+            Math.round(box.right - edge.right),
+            Math.round(box.bottom - edge.bottom)
+          ),
+        };
+      })
+    );
+}
+
+// regression: quoridor-walls-out-of-the-card-on-short-phones
+test('storybook integration: a short phone shows in each card how many walls are left in Quoridor against the computer', async ({
+  page,
+}) => {
+  const [widest, ...narrower] = SHORT;
+  if (widest === undefined) throw new Error('No phone to look at');
+  await page.setViewportSize(widest);
+  await openStory(page, 'screens-games-quoridor-four--classic-against-a-bot');
+  for (const size of [widest, ...narrower, NARROWEST]) {
+    await page.setViewportSize(size);
+    await expect
+      .poll(() => wallsInCards(page), {
+        message: `${size.width}x${size.height}`,
+        timeout: 2000,
+      })
+      .toEqual([
+        { text: 'Walls 10', cut: 0 },
+        { text: 'Walls 10', cut: 0 },
+      ]);
   }
 });

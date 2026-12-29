@@ -13,6 +13,7 @@ import {
   newQuoridor,
   replayQuoridor,
 } from '@product/quoridor-shared/quoridor';
+import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { QuoridorBoard } from './quoridor-board';
 import {
@@ -152,6 +153,31 @@ export const QuickClassic7x7: Story = {
     table: {
       turn: 'white',
       moves: ['d2', 'd6', 'd3', 'c5h'],
+    } satisfies GameTableStory,
+  },
+};
+
+/**
+ * A classic game against a bot, with the companion above the board. On a
+ * short phone the players stand beside the board, and each card still says
+ * how many walls are left.
+ */
+export const ClassicAgainstABot: Story = {
+  ...QuickClassic7x7,
+  args: { position: encodeQuoridor(newQuoridor('classic')) },
+  parameters: {
+    table: {
+      turn: 'white',
+      mode: 'vs-bot',
+      companion: {
+        line: {
+          message:
+            'Compare the shortest routes before placing a wall. A jump can change the race.',
+          mood: 'calm',
+        },
+        canHint: true,
+        onHint: fn(),
+      },
     } satisfies GameTableStory,
   },
 };

@@ -254,6 +254,16 @@
   border-radius: var(--ui-radius-sm);
 }
 
+@container game-column (width < 550px) and (height < 440px) {
+  [data-bot-result] .board[data-board-theme="battleship"][data-fill="true"] {
+    min-width: 0;
+  }
+}
+@container arena-room (height < 430px) {
+  [data-game-replay] .board[data-board-theme="battleship"][data-fill="true"] {
+    min-width: 0;
+  }
+}
 @container arena-room (height < 33rem) {
   [data-finished="true"]
     .board[data-board-theme="battleship"][data-fill="true"] {
@@ -280,14 +290,16 @@
     );
     grid-template-rows: repeat(var(--cell-grid-columns), minmax(0, 1fr));
     @container arena-room (height < 380px) {
-      padding-block-start: 0;
-      & .oceanField {
-        inset-block-start: 0;
-      }
-      & .coordinate[data-corner="column"] {
-        inset: 0 0 auto auto;
-        height: auto;
-        font-size: 0.75em;
+      &:where(:not([data-game-replay] *)) {
+        padding-block-start: 0;
+        & .oceanField {
+          inset-block-start: 0;
+        }
+        & .coordinate[data-corner="column"] {
+          inset: 0 0 auto auto;
+          height: auto;
+          font-size: 0.75em;
+        }
       }
     }
     & .cell {
@@ -299,7 +311,9 @@
 @container arena-room (width < 332px) {
   [data-paired-panels]
     [data-finished="false"]
-    .board[data-board-theme="battleship"][data-fill="true"] {
+    .board[data-board-theme="battleship"][data-fill="true"]:where(
+      :not([data-game-replay] *)
+    ) {
     padding-inline: 0;
     & .oceanField {
       inset-inline-start: 0;

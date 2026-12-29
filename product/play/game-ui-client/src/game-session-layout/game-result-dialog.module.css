@@ -194,6 +194,14 @@
       grid-column: 1 / -1;
     }
   }
+  [data-bot-result] [data-component="GameShowResult"] {
+    & button {
+      padding-inline: 0;
+    }
+    & p {
+      line-height: 1.15;
+    }
+  }
 }
 
 @container game-column (width >= 550px) and (height < 440px) {

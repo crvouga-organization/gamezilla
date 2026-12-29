@@ -205,3 +205,13 @@
     }
   }
 }
+
+@container arena-room (width < 16rem) {
+  [data-game-replay]
+    [data-paired-panels]
+    [data-companion-target="review"]
+    [data-button-label] {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}

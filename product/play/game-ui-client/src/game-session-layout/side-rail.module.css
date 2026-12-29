@@ -375,7 +375,9 @@
 @container game-column (width < 550px) and (height < 440px) {
   .railed[data-game-fixed]:has([data-game-players]):is(
     [data-bot-result]:not(:has([data-word-tile-workspace])),
-    [data-component="PlayBotsContent"]:has([data-component="CompanionLine"]),
+    [data-component="PlayBotsContent"]:has(
+      [data-component="CompanionLine"]
+    ):where(:not(:has([data-paired-panels]))),
     [data-game-replay]:has([data-companion-figures])
   ) {
     grid-template-columns: minmax(12.5rem, 58%) minmax(0, 1fr);
@@ -399,6 +401,10 @@
       align-self: center;
       & [data-component="GamePlayerRail"] > [data-seat-item] {
         flex-basis: 100%;
+      }
+      & [data-chip-frame] {
+        flex-wrap: wrap;
+        row-gap: 0;
       }
     }
     & [data-game-information] {
