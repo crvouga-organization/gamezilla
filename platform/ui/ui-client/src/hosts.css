@@ -162,6 +162,7 @@
   }
 
   .textRowTitle {
+    min-block-size: 1lh;
     font-weight: var(--ui-font-weight-semibold);
   }
 

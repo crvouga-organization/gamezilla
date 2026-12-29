@@ -175,6 +175,7 @@
   white-space: nowrap;
 }
 .seatIdentity {
+  min-block-size: 1lh;
   margin-block-end: var(--ui-space-1);
 }
 .seatIdentity > *,

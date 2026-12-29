@@ -1,0 +1,4 @@
+{
+  "summary": "A player's name is drawn as empty text until their profile has reached the device, and an empty title took no line. When someone claimed a seat, the row lost 12 px for a frame and every setting below it jumped up and down again. The title of a row now always holds one line.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/one-list-row/integration.checks.ts"
+}

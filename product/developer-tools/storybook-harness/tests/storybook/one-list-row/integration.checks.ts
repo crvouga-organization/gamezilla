@@ -328,3 +328,39 @@ test('storybook integration: every settings-style page labels its groups in the 
     expect([story, aside >= 2]).toEqual([story, true]);
   }
 });
+
+/** The height of every row that names someone, with its name and before the name has arrived. */
+function heightsWithoutNames(
+  rows: Element[]
+): { full: number; bare: number }[] {
+  return rows.flatMap((row) => {
+    const title = row.querySelector('.textRowTitle');
+    if (!title?.textContent) return [];
+    const full = row.getBoundingClientRect().height;
+    const words = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+    const texts: Node[] = [];
+    while (words.nextNode() && texts.length < 32) texts.push(words.currentNode);
+    for (const text of texts) text.nodeValue = '';
+    return [{ full, bare: row.getBoundingClientRect().height }];
+  });
+}
+
+// regression: rows-shrink-until-a-name-arrives
+test('storybook integration: a row keeps its height while the name in it is on its way', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 757 });
+  for (const story of [
+    'screens-game-sessions-setup--guest-seated',
+    'screens-friends-list--populated',
+    'screens-search-people--results',
+  ]) {
+    await open(page, story);
+    const heights = await page
+      .locator('[data-component="MenuRow"]:has([data-component="Avatar"])')
+      .evaluateAll(heightsWithoutNames);
+    expect([story, heights.length > 0]).toEqual([story, true]);
+    for (const row of heights)
+      expect([story, row.bare]).toEqual([story, row.full]);
+  }
+});
