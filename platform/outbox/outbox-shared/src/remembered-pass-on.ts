@@ -151,7 +151,7 @@ function startRememberedPassOn(
       return { ok: true, event, runBound };
     } catch (error) {
       if (!started) return undefined;
-      finish(false);
+      if (!isTransientConflict(error)) finish(false);
       return { ok: false, error };
     }
   })();
