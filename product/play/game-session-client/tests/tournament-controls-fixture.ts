@@ -1,5 +1,5 @@
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import {
   boardOnly,
   fixedPlayers,
@@ -45,7 +45,6 @@ export const syncEngine: SyncEngine = {
   unheardRefusals: unusedMember,
   pendingMutationCount: unusedMember,
   wakeUploads: () => undefined,
-  notifyLocalMutation: () => undefined,
   ensurePush: () => undefined,
   openOperation: unusedMember,
   blobs: { put: unusedMember },

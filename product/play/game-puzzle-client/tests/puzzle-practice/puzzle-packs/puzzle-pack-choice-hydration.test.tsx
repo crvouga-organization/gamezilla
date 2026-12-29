@@ -4,7 +4,7 @@ import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import type { Sql } from '@platform/sql-shared/sql';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { usePuzzlePackChoiceReady } from '@product/game-puzzle-client/use-puzzle-pack-choice-ready';
 import { type Accessor, createSignal, flush } from 'solid-js';
 
@@ -57,7 +57,6 @@ function cacheOnlyEngine(db: Database, listeners: Set<() => void>): SyncEngine {
     unheardRefusals: unused,
     pendingMutationCount: unused,
     wakeUploads: unused,
-    notifyLocalMutation: unused,
     ensurePush: unused,
     openOperation: unused,
     blobs: { put: unused },

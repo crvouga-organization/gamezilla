@@ -2,26 +2,32 @@ import type { Timers } from '@platform/clock-shared/types';
 import type { RunResult } from '@platform/sql-client-shared/interface';
 import { isLeaderLostError } from '@platform/sql-client-sqlite-web-shared/rpc';
 
-export const READ_ATTEMPTS = 8;
-const READ_PAUSE_MS = 25;
+export const OWNER_ATTEMPTS = 8;
+const OWNER_PAUSE_MS = 25;
 
 export type AskOwner = <T>(read: () => Promise<T>) => Promise<T>;
+export type AwaitNextOwner = (failures: number) => Promise<void>;
 
-export function createOwnerReader(
+export function createOwnerPause(
   timers: Pick<Timers, 'setTimeout'>
-): AskOwner {
-  const pause = (failures: number) =>
-    new Promise<void>((resolve) => {
-      timers.setTimeout(resolve, READ_PAUSE_MS * failures);
+): AwaitNextOwner {
+  return async (failures) => {
+    if (failures === 1) return;
+    await new Promise<void>((resolve) => {
+      timers.setTimeout(resolve, OWNER_PAUSE_MS * failures);
     });
+  };
+}
+
+export function createOwnerReader(awaitNextOwner: AwaitNextOwner): AskOwner {
   return async (read) => {
-    for (let failures = 1; failures < READ_ATTEMPTS; failures += 1) {
+    for (let failures = 1; failures < OWNER_ATTEMPTS; failures += 1) {
       try {
         return await read();
       } catch (error: unknown) {
         if (!isLeaderLostError(error)) throw error;
       }
-      if (failures > 1) await pause(failures);
+      await awaitNextOwner(failures);
     }
     return read();
   };

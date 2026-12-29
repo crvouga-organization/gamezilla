@@ -7,6 +7,7 @@ import {
 import type {
   ClientRoomStorage,
   QueuedCommand,
+  StoredLog,
 } from '@platform/room-shared/core-storage';
 import {
   parseRoomLiveState,
@@ -20,6 +21,7 @@ import type {
 } from '@platform/room-shared/segmented-committed-log';
 import { createSegmentedCommittedLog } from '@platform/room-shared/segmented-committed-log';
 import type { LogEntry } from '@platform/room-shared/types';
+import { parseUnsaved, type Unsaved } from '@platform/room-shared/unsaved';
 
 const crash: Assert = Assert.crash();
 
@@ -43,7 +45,8 @@ function parseManifest(raw: unknown): CommittedLogManifest | null {
   const lastSeq = raw['lastSeq'];
   const segments = raw['segments'];
   if (!isNonNegativeInt(lastSeq) || !isNonNegativeInt(segments)) return null;
-  return { lastSeq, segments };
+  const unsaved = parseUnsaved(raw['unsaved']);
+  return { lastSeq, segments, ...(unsaved === null ? {} : { unsaved }) };
 }
 
 function isStoredLogEntry(item: unknown): item is LogEntry {
@@ -112,12 +115,15 @@ export class WebClientStorage implements ClientRoomStorage {
     this.queueKey = `${prefix}:queue`;
   }
 
-  loadCommitted(): Promise<{ lastSeq: number; entries: LogEntry[] }> {
+  loadCommitted(): Promise<StoredLog> {
     return this.log.loadCommitted();
   }
 
-  appendCommitted(entries: readonly LogEntry[]): Promise<void> {
-    return this.log.appendCommitted(entries);
+  appendCommitted(
+    entries: readonly LogEntry[],
+    unsaved: Unsaved | null = null
+  ): Promise<void> {
+    return this.log.appendCommitted(entries, unsaved);
   }
 
   async resetCommitted(): Promise<void> {

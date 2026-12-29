@@ -5,6 +5,7 @@ import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { AuthApiRoutes } from '@product/auth-server/auth-routes';
 import { AnonUserService } from '@product/auth-shared/anon-user-service';
@@ -43,6 +44,7 @@ async function withApi(
   await db.connect();
   try {
     await reconcileSqliteSchema(db, registerTables(AUTH_TABLES));
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
     const ports = createHarnessAdapters({ seed: 1 });
     const app = new Hono<ApiHonoEnv>()
       .use('*', async (c, next) => {

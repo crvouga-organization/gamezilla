@@ -14,6 +14,7 @@ import {
   SearchArt,
 } from '@platform/ui-client/illustration-nav';
 import {
+  type DrawOpeningPart,
   OpeningDirectory,
   type OpeningTopic,
 } from '@platform/ui-client/opening-directory';
@@ -84,6 +85,25 @@ function createShellReveal(
   };
 }
 
+function requestAfterFonts(
+  root: HTMLElement,
+  timers: Timers,
+  request: () => void
+): () => void {
+  let stop: (() => void) | undefined;
+  const check = timers.setTimeout(() => {
+    stop = finishOpeningAfterFonts({
+      fonts: root.ownerDocument.fonts,
+      timers,
+      finish: request,
+    });
+  }, 0);
+  return () => {
+    timers.clearTimeout(check);
+    stop?.();
+  };
+}
+
 /** Coordinate application readiness with the browser's startup document and clock. */
 export function BrowserOpening(props: {
   readonly root: HTMLElement;
@@ -116,15 +136,7 @@ export function BrowserOpening(props: {
       value={{
         queryTimers: () => (isOpen() ? timers : null),
         ready: () =>
-          isOpen()
-            ? finishOpeningAfterFonts({
-                fonts: root.ownerDocument.fonts,
-                timers,
-                finish: () => {
-                  timers.setTimeout(gate.request, 0);
-                },
-              })
-            : undefined,
+          isOpen() ? requestAfterFonts(root, timers, gate.request) : undefined,
         quietActivity,
         afterReveal,
         stage: gate.stage,
@@ -358,12 +370,7 @@ export type OpeningWorkspaceProps<T extends OpeningRoute = OpeningRoute> = {
   readonly currentRoute: (route: T) => boolean;
   readonly onSelectRoute: (route: T) => void;
   readonly account?: JSX.Element | undefined;
-  readonly wrapBody?:
-    | ((renderBody: () => JSX.Element) => JSX.Element)
-    | undefined;
-  readonly wrapNavigation?:
-    | ((renderNav: () => JSX.Element) => JSX.Element)
-    | undefined;
+  readonly drawPart?: DrawOpeningPart | undefined;
 };
 
 function openingNavArt(place: OpeningDestination): IconComponent {
@@ -454,8 +461,7 @@ export function OpeningWorkspace<T extends OpeningRoute>(
       navItems={navItems()}
       tabItems={tabItems()}
       account={props.account}
-      wrapBody={props.wrapBody}
-      wrapNavigation={props.wrapNavigation}
+      drawPart={props.drawPart}
     />
   );
 }

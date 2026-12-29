@@ -152,7 +152,7 @@ export function headingPolicy(
   if (purpose === 'identity')
     return {
       outline: 'part',
-      size: nameLength > 16 ? 'heading' : 'title',
+      size: nameLength > 12 ? 'heading' : 'title',
       align: 'start',
     };
   return outline[purpose];

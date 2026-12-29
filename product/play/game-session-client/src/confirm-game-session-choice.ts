@@ -35,6 +35,7 @@ type ConfirmationArgs = {
   actor: string;
   chooseLocal?: (choice: GameSessionChoice) => Promise<void> | null;
   onWaiting?: () => void;
+  arriving?: () => boolean;
   prepare?: (
     state: RoomState,
     payload: RoomCommandPayload
@@ -99,6 +100,23 @@ function waitsForConnection(
   );
 }
 
+const FIRST_CONNECTION_MS = 15_000;
+
+async function firstConnection(
+  args: ConfirmationArgs,
+  room: GameSessionRoom
+): Promise<void> {
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  args.pending.add(cancel);
+  await room
+    .whenReady({ timeoutMs: FIRST_CONNECTION_MS, signal: controller.signal })
+    .catch((cause: unknown) => {
+      throw new Error('connection needed', { cause });
+    })
+    .finally(() => args.pending.delete(cancel));
+}
+
 async function confirmRemote(
   args: ConfirmationArgs,
   room: GameSessionRoom,
@@ -150,10 +168,12 @@ export function confirmGameSessionChoice(
   const local = confirmLocalChoice(args, choice);
   if (local !== null) return local;
   if (room === undefined) return Promise.reject(new Error('connection needed'));
-  if (!roomOnline(room)) {
-    if (!waitsForConnection(room, choice, args))
-      return Promise.reject(new Error('connection needed'));
+  if (roomOnline(room)) return confirmRemote(args, room, choice);
+  if (waitsForConnection(room, choice, args)) {
     args.onWaiting?.();
+    return confirmRemote(args, room, choice);
   }
-  return confirmRemote(args, room, choice);
+  return args.arriving?.() === true
+    ? firstConnection(args, room).then(() => confirmRemote(args, room, choice))
+    : Promise.reject(new Error('connection needed'));
 }

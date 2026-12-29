@@ -127,7 +127,7 @@ function useJoinRecoveryCopy(): (status: SpaceJoinStatus) => JoinRecoveryCopy {
     if (status === 'missing')
       return {
         title: t`This space can't be found`,
-        body: t`The link may be wrong, or the space may never have existed.`,
+        body: t`If the link is right, ask its host to open the space. This page keeps looking for it.`,
         testId: Handles.spaceNotFound,
       };
     return {

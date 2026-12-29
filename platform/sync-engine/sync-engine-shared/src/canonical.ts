@@ -5,7 +5,7 @@ import {
   activeSpan,
   observeSyncNow,
 } from '@platform/observability-shared/span';
-import { sqliteWireValue } from './sqlite-wire-value';
+import type { Value } from '@platform/sql-shared/sql';
 
 export function canonicalJson(value: unknown): string {
   return JSON.stringify(sortValue(value));
@@ -471,4 +471,14 @@ export function hashQueryTables(
     ),
     [ATTR.APP_SYNC_TABLES]: Object.keys(tables).length,
   });
+}
+
+export function sqliteWireValue(value: unknown): Value {
+  if (value === null || value === undefined) return null;
+  if (typeof value === 'string' || typeof value === 'number') return value;
+  if (typeof value === 'boolean') return value ? 1 : 0;
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === 'bigint') return value.toString();
+  if (typeof value === 'object') return JSON.stringify(value);
+  return String(value);
 }

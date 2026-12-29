@@ -1,3 +1,5 @@
+import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 import {
   changeAvailabilities,
   lockOwners,
@@ -6,6 +8,7 @@ import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { idents, join } from '@platform/sql-shared/sql';
 import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { sqlWindowStartIso } from '@product/permissions-shared/ledger-time';
 import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import type { MultiplayerGame } from './game-state';
 import { MULTIPLAYER_GAME_COLUMNS } from './game-state';
@@ -116,11 +119,18 @@ function updateGameRow(
       setup_ready = ${game.setup_ready}, updated_at = ${new Date(nowMs).toISOString()} WHERE id = ${game.id}`;
 }
 
-function pairColourBalance(
-  row: Pick<MultiplayerGame, 'white_id' | 'black_id'>,
-  ownerId: string
-): number {
-  return row.white_id === ownerId ? 1 : row.black_id === ownerId ? -1 : 0;
+function holdsSeat(row: SeatedGame, ownerId: string): boolean {
+  return [row.white_id, row.black_id, row.red_id, row.blue_id].includes(
+    ownerId
+  );
+}
+
+function wholeNumber(value: unknown): number {
+  const counted = Number(value);
+  assert.ok(Number.isSafeInteger(counted), 'a colour balance counts games', {
+    value,
+  });
+  return counted;
 }
 
 export class MultiplayerGameRepository {
@@ -133,8 +143,14 @@ export class MultiplayerGameRepository {
     return rows.filter((row) => !computerPlays(row, ownerId)).length;
   }
 
-  async searchLimits(ownerId: string) {
-    const rows = await this.tx.query(begunGamesSql(ownerId));
+  async searchLimits(ownerId: string, sinceMs: number) {
+    const rows = await this.tx.query(sql<
+      SeatedGame & { readonly created_at: unknown; readonly outcome: string }
+    >`
+      SELECT created_at, outcome, white_id, black_id, red_id, blue_id, stand_ins FROM chess_multiplayer_games
+      WHERE (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId})
+        AND outcome <> 'aborted' AND deleted_at IS NULL
+        AND (outcome = 'ongoing' OR created_at >= ${sqlWindowStartIso(sinceMs)})`);
     return {
       unfinished: rows.filter(
         (row) => row.outcome === 'ongoing' && !computerPlays(row, ownerId)
@@ -143,8 +159,10 @@ export class MultiplayerGameRepository {
     };
   }
 
-  async begunAt(ownerId: string): Promise<readonly unknown[]> {
-    const rows = await this.tx.query(begunGamesSql(ownerId));
+  async begunAt(ownerId: string, sinceMs: number): Promise<readonly unknown[]> {
+    const rows = await this.tx.query(
+      begunGamesSql(ownerId, sqlWindowStartIso(sinceMs))
+    );
     return rows.map((row) => row.created_at);
   }
 
@@ -156,28 +174,31 @@ export class MultiplayerGameRepository {
     );
     if (facts.size === 0) return facts;
     const owners: readonly string[] = [...facts.keys()];
-    const rows = await this.tx.query(sql<
-      SeatedGame & { readonly outcome: string }
-    >`
-      SELECT white_id, black_id, red_id, blue_id, stand_ins, outcome FROM chess_multiplayer_games
+    const [running, colours] = await Promise.all([
+      this.tx.query(sql<SeatedGame>`
+      SELECT white_id, black_id, red_id, blue_id, stand_ins FROM chess_multiplayer_games
       WHERE (white_id IN (${join(owners)}) OR black_id IN (${join(owners)})
-        OR red_id IN (${join(owners)}) OR blue_id IN (${join(owners)})) AND deleted_at IS NULL
-      ORDER BY updated_at DESC, id DESC
-      LIMIT 500`);
-    for (const row of rows) {
-      for (const [ownerId, fact] of facts) {
-        if (
-          ![row.white_id, row.black_id, row.red_id, row.blue_id].includes(
-            ownerId
-          )
-        )
-          continue;
-        if (row.outcome === 'ongoing' && !computerPlays(row, ownerId))
-          fact.unfinished += 1;
-        if (!['ongoing', 'aborted'].includes(row.outcome))
-          fact.colourBalance += pairColourBalance(row, ownerId);
-      }
-    }
+        OR red_id IN (${join(owners)}) OR blue_id IN (${join(owners)})) AND outcome = 'ongoing' AND deleted_at IS NULL`),
+      this.tx.query(sql<{
+        readonly owner_id: string;
+        readonly balance: unknown;
+      }>`
+      WITH played AS (
+        SELECT white_id AS owner_id, 1 AS step FROM chess_multiplayer_games
+        WHERE white_id IN (${join(owners)}) AND outcome NOT IN ('ongoing', 'aborted') AND deleted_at IS NULL
+        UNION ALL
+        SELECT black_id AS owner_id, -1 AS step FROM chess_multiplayer_games
+        WHERE black_id IN (${join(owners)}) AND outcome NOT IN ('ongoing', 'aborted') AND deleted_at IS NULL
+      )
+      SELECT played.owner_id, SUM(played.step) AS balance FROM played GROUP BY played.owner_id`),
+    ]);
+    for (const [ownerId, fact] of facts)
+      fact.unfinished = running.filter(
+        (row) => holdsSeat(row, ownerId) && !computerPlays(row, ownerId)
+      ).length;
+    for (const { owner_id, balance } of colours)
+      present(facts.get(owner_id), 'facts.get(owner_id)').colourBalance =
+        wholeNumber(balance);
     return facts;
   }
 

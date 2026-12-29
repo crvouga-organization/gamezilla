@@ -5,7 +5,12 @@ import type { SubscriptionChange } from '@platform/payments-shared/subscription'
 import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { scheduleMembershipRecheck } from '@product/billing-shared/membership-recheck';
-
+import {
+  membershipChange,
+  NO_CHANGE,
+  type Transact,
+  transactWith,
+} from './billing-changes';
 import { BillingSubscriptionRepository } from './billing-subscription-repository';
 import { scheduleMembershipShown } from './membership-shown';
 import { isAlreadyShown } from './webhook-timeliness';
@@ -91,16 +96,6 @@ export async function projectMembershipChange(args: {
   return applied;
 }
 
-export type Transact = <T>(work: (tx: SqlTx) => Promise<T>) => Promise<T>;
-
-export function transactWith(sqlClient: SqlClient): Transact {
-  return (work) => sqlClient.transaction(work);
-}
-
-export function transactWithin(tx: SqlTx): Transact {
-  return (work) => work(tx);
-}
-
 export async function applyMembershipChange(args: {
   readonly sql: SqlClient;
   readonly clock: Clock;
@@ -108,7 +103,10 @@ export async function applyMembershipChange(args: {
   readonly change: SubscriptionChange;
   readonly readAtMs: number;
 }): Promise<boolean> {
-  return args.sql.transaction((tx) => projectMembershipChange({ ...args, tx }));
+  return transactWith(args.sql, () => args.clock.now())(
+    (tx) => projectMembershipChange({ ...args, tx }),
+    (applied) => (applied ? membershipChange(args.accountId) : NO_CHANGE)
+  );
 }
 
 function sameNullable<T>(
@@ -160,14 +158,17 @@ export async function applyCurrentMembership(args: {
     const written = change;
     const writtenReadAtMs = readAtMs;
     applied =
-      (await args.transact((tx) =>
-        projectMembershipChange({
-          tx,
-          clock: args.clock,
-          accountId: args.accountId,
-          change: written,
-          readAtMs: writtenReadAtMs,
-        })
+      (await args.transact(
+        (tx) =>
+          projectMembershipChange({
+            tx,
+            clock: args.clock,
+            accountId: args.accountId,
+            change: written,
+            readAtMs: writtenReadAtMs,
+          }),
+        (projected) =>
+          projected ? membershipChange(args.accountId) : NO_CHANGE
       )) || applied;
     readAtMs = args.clock.now();
     const current = await args.read();

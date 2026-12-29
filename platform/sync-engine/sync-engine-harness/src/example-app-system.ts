@@ -61,7 +61,6 @@ export function syncSystem(name: string, parts: SyncParts, kernelOnly = false) {
     args: {
       rowImageFanout: true,
       liveResendOnReconnect: false,
-      bufferOutboundLive: false,
       clientCount: 2,
       atAppPace: !kernelOnly,
       alsoOpenFolders: !kernelOnly,

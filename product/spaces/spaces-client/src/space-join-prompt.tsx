@@ -3,9 +3,12 @@ import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context'
 import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
 import { explained } from '@platform/ui-semantic-client/semantic-content';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
+import { spaceDoor } from '@product/space-doorbell-client/space-doorbell';
+import { useLookAgain } from '@product/space-doorbell-client/use-look-again';
 import type { SpaceJoinSnapshot } from '@product/spaces-shared/resolve-space-join-snapshot';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
@@ -28,6 +31,7 @@ export type SpaceJoinPromptProps = {
   spaceId: string;
   /** The server has answered for this link (see `useSpaceByLink`). */
   linkAnswered: boolean;
+  askLinkAgain: () => void;
 };
 
 function useJoinAction(spaceId: () => string, onOffline: () => void) {
@@ -98,6 +102,13 @@ export function SpaceJoinPrompt(props: SpaceJoinPromptProps): JSX.Element {
     () => props.spaceId,
     () => props.linkAnswered
   );
+  const doorbells = useOptionalClientEnv()?.doorbells;
+  useLookAgain(() => snapshot().status === 'missing', {
+    ring: () => {
+      void doorbells?.ring(spaceDoor(props.spaceId)).catch(() => undefined);
+    },
+    look: () => props.askLinkAgain(),
+  });
   const [joinOffline, setJoinOffline] = createSignal(false);
   const connection = useSpaceHostConnection();
   const invitation = useSpaceInvitation(() => props.spaceId, connection);

@@ -111,3 +111,16 @@ test('bot space scores match full distance maps as trails, gates, layouts and di
     for (const rider of state.riders) checkScores(search, state, rider);
   }
 });
+
+test('a search first used during a storm tracks shrinking edges and rollback', () => {
+  const search = createSpaceSearch();
+  const start = initialLightCyclesState(
+    lightCyclesConfig({ width: 28, height: 20 }),
+    LIGHT_CYCLES_SEATS[2]
+  );
+  const arena = { ...start, arena: 'storm', torus: true } as const;
+  for (const storm of [3, 4, 7, 10, 2, 0, 1]) {
+    const state = { ...arena, storm };
+    for (const rider of state.riders) checkScores(search, state, rider);
+  }
+});

@@ -4,7 +4,7 @@ import {
   runTlc,
   type TlcOutcome,
 } from '@platform/db-schema-harness/tla-models';
-import { resolveToolchain } from '@platform/db-schema-harness/toolchain';
+import { resolveModelChecker } from '@platform/db-schema-harness/toolchain';
 
 export const NIGHTLY_CONFIGS = [
   'safe-wide',
@@ -23,7 +23,7 @@ function report(config: string, outcome: TlcOutcome): boolean {
 }
 
 if (import.meta.main) {
-  const toolchain = resolveToolchain();
+  const toolchain = resolveModelChecker();
   const outcomes = NIGHTLY_CONFIGS.map((config) =>
     report(config, runTlc(toolchain, config, NIGHTLY_TLC_TIMEOUT_MS))
   );

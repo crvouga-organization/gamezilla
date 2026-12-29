@@ -2,20 +2,49 @@ import { createHash } from 'node:crypto';
 import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import sql from '@platform/sql-shared/sql';
+import type { JsonValue } from '@platform/test-runtime-shared/json';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
-import type { Contents, Database, Image } from './database';
+import { migrateHarnessPostgres } from '@product/app-shell-server/migrate-harness-postgres';
+import {
+  connectionTo,
+  write,
+} from '@product/command-contents-harness/connection';
+import type {
+  Contents,
+  Database,
+  Image,
+} from '@product/command-contents-harness/database';
 import {
   columnsOf,
-  connectionTo,
   contentsOf,
-  emptyProductDatabase,
+  emptyDatabase,
   rowsOf,
-  write,
-} from './database';
-import type { Device } from './people';
-import { GUESTS, MEMBERS, MODERATOR, NOBODY, SECOND_DEVICE } from './people';
-import type { Answer, Service, Storage } from './product-server';
+} from '@product/command-contents-harness/database';
+import {
+  hearLists,
+  numbersIn,
+} from '@product/command-contents-harness/numbered-lists';
+import type { Device } from '@product/command-contents-harness/people';
+import {
+  GUESTS,
+  MEMBERS,
+  MODERATOR,
+  NOBODY,
+  READERS,
+  SECOND_DEVICE,
+} from '@product/command-contents-harness/people';
+import type {
+  Answer,
+  PhoneImage,
+} from '@product/command-contents-harness/phones';
+import {
+  catchUp,
+  imageOfPhone,
+  openPhone,
+  putAway,
+} from '@product/command-contents-harness/phones';
+import type { Service, Storage } from './product-server';
 import {
   AUTH_SECRET,
   inVirtualTime,
@@ -34,7 +63,7 @@ import {
   PREPARED_BEFORE_MS,
 } from './starting-content';
 import type { Files, Payments, RoomImage } from './surroundings';
-import { openRooms, paymentsWithOneMembership } from './surroundings';
+import { openRooms, paymentsWithOneMembership, THIS_APP } from './surroundings';
 
 export const START_MS = 1_700_000_000_000;
 export const FIRST_SIGN_IN_MS = START_MS - PREPARED_BEFORE_MS;
@@ -55,6 +84,7 @@ export type StartingPoint = {
   readonly devices: readonly Device[];
   readonly moderators: readonly string[];
   readonly typed: ReadonlyMap<string, readonly string[]>;
+  readonly phones: ReadonlyMap<string, PhoneImage>;
 };
 
 const DEVICE_DETAILS = {
@@ -277,12 +307,41 @@ const FINISHED_BUSINESS = [
     AND e.id NOT IN (SELECT d.event_id FROM outbox_deliveries AS d)`,
 ] as const;
 
+async function phonesIn(
+  office: StaffedOffice
+): Promise<ReadonlyMap<string, PhoneImage>> {
+  const { session, database, devices } = office;
+  const images = new Map<string, PhoneImage>();
+  for (const name of READERS) {
+    const device = deviceNamed(devices, name);
+    const phone = await openPhone(THIS_APP);
+    const ask = (queries: JsonValue) =>
+      askIn(office, post('/query', senderOf(device), queries));
+    const { status, text } = await catchUp(phone, device, {
+      now: () => session.ports.clock.now(),
+      ask,
+    });
+    assert.ok(status === 200, `the lists of ${name} are not read: ${text}`);
+    const { heard } = await hearLists({
+      app: THIS_APP,
+      db: phone.inFull.db,
+      actorId: device.member,
+      heard: phone.heard,
+      ask,
+      numberOf: numbersIn(database),
+    });
+    images.set(name, imageOfPhone({ ...phone, heard }));
+    await putAway(phone);
+  }
+  return images;
+}
+
 async function prepareStartingPoint(): Promise<StartingPoint> {
   const session = await virtualTimeRuntime({
     startTime: FIRST_SIGN_IN_MS,
   }).open('starting-point');
   const now = () => session.ports.clock.now();
-  const database = await emptyProductDatabase(now);
+  const database = await emptyDatabase(migrateHarnessPostgres, now);
   const rooms = openRooms(session, new Map());
   const files: Files = new Map();
   const storage: Storage = {
@@ -305,6 +364,7 @@ async function prepareStartingPoint(): Promise<StartingPoint> {
   );
   for (const statement of FINISHED_BUSINESS) await write(database, statement);
   const columns = columnsOf(database);
+  const phones = await phonesIn({ session, database, service, devices, typed });
   const point = {
     image: database.snapshot(),
     rooms: rooms.image(),
@@ -314,6 +374,7 @@ async function prepareStartingPoint(): Promise<StartingPoint> {
     devices: devices.filter(({ person }) => person !== FORMER),
     moderators,
     typed,
+    phones,
   };
   rooms.close();
   await session.dispose();

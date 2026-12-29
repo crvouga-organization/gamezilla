@@ -1,7 +1,7 @@
 import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
+import { MAX_CLIENT_FRAME_BYTES } from '@platform/room-shared/bounds';
 import { cacheWasInvalidated } from '@platform/room-shared/cache-invalidation';
-import type { QueuedCommand } from '@platform/room-shared/core-storage';
 import type { ClientTransport } from '@platform/room-shared/transport';
 import type {
   LogEntry,
@@ -11,16 +11,19 @@ import type {
   RoomState,
 } from '@platform/room-shared/types';
 import { isSessionExpired } from '@platform/room-shared/types';
+import { returnedEntries } from '@platform/room-shared/unsaved';
 import {
   type ClientToServerWire,
   ROOM_WIRE_KIND,
   type ServerToClientWire,
   WIRE_VERSION,
+  type WireCommand,
 } from '@platform/room-shared/wire';
 import type { ClientCore } from './room-client-core';
 import {
   appendCommitted,
   dropQueued,
+  noteUnsaved,
   rebase,
   resetCommitted,
   tryFastAck,
@@ -84,6 +87,7 @@ function resetToEmpty(env: StateEnv): void {
 function invalidateCache(env: StateEnv): void {
   env.receipts.end('invalidated');
   env.core.queue = [];
+  env.core.playedUnsaved = [];
   env.persist.queueChanged();
   resetToEmpty(env);
   env.sendSync();
@@ -147,6 +151,17 @@ function applyBehindWelcome(env: StateEnv, msg: Welcome): void {
   env.sendSync();
 }
 
+export function keepEntries(
+  { core, persist }: Pick<StateEnv, 'core' | 'persist'>,
+  frame: Welcome | Committed,
+  entries: readonly LogEntry[]
+): void {
+  if (entries.length === 0) return;
+  if (noteUnsaved(core, frame.unsaved ?? null).isAnySavedNow)
+    persist.queueChanged();
+  persist.appendCommitted(entries, core.unsaved);
+}
+
 function appendWelcome(
   env: StateEnv,
   msg: Welcome,
@@ -154,7 +169,7 @@ function appendWelcome(
 ): void {
   const core = env.core;
   appendCommitted(core, suffix);
-  env.persist.appendCommitted(suffix);
+  keepEntries(env, msg, suffix);
   reconcile(env);
   if (msg.lastSeq !== core.lastSeq) {
     env.notify();
@@ -191,41 +206,57 @@ export function ackQueued(env: StateEnv, commandId: string): void {
   env.persist.queueChanged();
 }
 
-function appendBatch(
+type Answer = {
+  readonly id: string;
+  readonly entries: readonly LogEntry[];
+};
+
+export function answersIn(frame: Committed): readonly Answer[] {
+  const { commandId, commands, entries } = frame;
+  if (commandId !== undefined) return [{ id: commandId, entries }];
+  let from = 0;
+  return (commands ?? []).map(({ id, events }) => {
+    const answered = entries.slice(from, from + events);
+    from += events;
+    return { id, entries: answered };
+  });
+}
+
+function acknowledge(
   env: StateEnv,
-  { commandId, entries }: Committed,
-  suffix: readonly LogEntry[]
-) {
-  const core = env.core;
-  appendCommitted(core, suffix);
-  env.persist.appendCommitted(suffix);
-  if (
-    commandId !== undefined &&
-    suffix === entries &&
-    tryFastAck(core, commandId, entries)
-  ) {
-    env.persist.queueChanged();
-  } else {
-    if (commandId !== undefined) dropQueued(core, commandId);
+  answers: readonly Answer[],
+  asPredicted: boolean
+): void {
+  const { core } = env;
+  const surprising = asPredicted
+    ? answers.findIndex(({ id, entries }) => !tryFastAck(core, id, entries))
+    : 0;
+  if (surprising !== -1 || answers.length === 0) {
+    for (const { id } of answers.slice(surprising)) dropQueued(core, id);
     reconcile(env);
-    if (commandId !== undefined) env.persist.queueChanged();
   }
+  if (answers.length > 0) env.persist.queueChanged();
+}
+
+function commitReceipts(env: StateEnv, answers: readonly Answer[]): void {
+  for (const { id, entries } of answers)
+    env.receipts.commit(id, entries, env.core.lastSeq);
 }
 
 export function applyCommitted(env: StateEnv, msg: Committed): void {
   if (cacheWasInvalidated(msg.entries)) return invalidateCache(env);
   const core = env.core;
-  const { commandId, entries } = msg;
+  const { entries } = msg;
+  const answers = answersIn(msg);
   const suffix =
     entries[0] !== undefined && entries[0].seq <= core.lastSeq
       ? unseenEntries(entries, core.lastSeq)
       : entries;
   if (suffix.length === 0) {
-    if (commandId !== undefined) {
-      ackQueued(env, commandId);
-      env.receipts.commit(commandId, entries, core.lastSeq);
-      env.notify();
-    }
+    if (answers.length === 0) return;
+    for (const { id } of answers) ackQueued(env, id);
+    commitReceipts(env, answers);
+    env.notify();
     return;
   }
   if (!contiguous(suffix, core.lastSeq)) {
@@ -234,8 +265,10 @@ export function applyCommitted(env: StateEnv, msg: Committed): void {
     env.notify();
     return;
   }
-  appendBatch(env, msg, suffix);
-  env.receipts.commit(commandId, entries, core.lastSeq);
+  appendCommitted(core, suffix);
+  keepEntries(env, msg, suffix);
+  acknowledge(env, answers, suffix === entries);
+  commitReceipts(env, answers);
   env.notify();
 }
 
@@ -251,14 +284,63 @@ export function connectTransport(
   });
 }
 
-export function commandFrame(cmd: QueuedCommand): ClientToServerWire {
+export function syncFrame({
+  entries,
+  lastSeq,
+  unsaved,
+}: Pick<
+  StateEnv['core'],
+  'entries' | 'lastSeq' | 'unsaved'
+>): ClientToServerWire {
+  const returns = returnedEntries(unsaved, entries);
   return {
     v: WIRE_VERSION,
-    kind: ROOM_WIRE_KIND.command,
-    id: cmd.id,
-    ts: cmd.ts,
-    payload: cmd.payload,
+    kind: ROOM_WIRE_KIND.sync,
+    fromSeq: lastSeq,
+    keepsEntries: true,
+    ...(returns === null ? {} : { returns }),
   };
+}
+
+export function commandFrame(cmd: WireCommand): ClientToServerWire {
+  return { v: WIRE_VERSION, kind: ROOM_WIRE_KIND.command, ...cmd };
+}
+
+const WAIT_WORTH_TELLING_MS = 1_000;
+
+function withWait(command: WireCommand, now: number): WireCommand {
+  const waitedMs = Math.round(now - command.ts);
+  return waitedMs >= WAIT_WORTH_TELLING_MS ? { ...command, waitedMs } : command;
+}
+
+const MAX_FRAME_CHARACTERS = MAX_CLIENT_FRAME_BYTES / 4;
+
+export function commandFrames(
+  queue: readonly WireCommand[],
+  perFrame: number,
+  now: number
+): readonly ClientToServerWire[] {
+  const commands = queue.map((command) => withWait(command, now));
+  if (perFrame <= 1) return commands.map(commandFrame);
+  const groups: WireCommand[][] = [];
+  let room = 0;
+  for (const command of commands) {
+    const size = JSON.stringify(command).length;
+    const group = groups.at(-1);
+    if (group === undefined || group.length >= perFrame || size > room) {
+      groups.push([command]);
+      room = MAX_FRAME_CHARACTERS - size;
+    } else {
+      group.push(command);
+      room -= size;
+    }
+  }
+  return groups.map((group) => {
+    const [only] = group;
+    return group.length === 1 && only !== undefined
+      ? commandFrame(only)
+      : { v: WIRE_VERSION, kind: ROOM_WIRE_KIND.commands, commands: group };
+  });
 }
 
 export function applyRejected(env: AnyWireEnv, msg: Rejected): boolean {

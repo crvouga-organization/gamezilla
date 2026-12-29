@@ -1,4 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  MAX_COMMAND_WAIT_MS,
+  MAX_COMMANDS_PER_FRAME,
+} from '@platform/room-shared/bounds';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import {
   parseClientToServerWire,
@@ -57,6 +61,107 @@ describe('client → server wire parsing', () => {
     expect(
       parseClientToServerWire({ v: WIRE_VERSION, kind: 'other' })
     ).toBeNull();
+  });
+});
+
+describe('a command that waited on its device', () => {
+  const alone = {
+    v: WIRE_VERSION,
+    kind: 'command',
+    id: 'c',
+    ts: 1,
+    payload: 1,
+  };
+  const told = (waitedMs: unknown) =>
+    parseClientToServerWire({ ...alone, waitedMs });
+  const wait = (raw: unknown) => {
+    const frame = parseClientToServerWire(raw);
+    return frame?.kind === 'commands'
+      ? frame.commands.map((command) => command.waitedMs)
+      : null;
+  };
+
+  test('says for how long, alone and among others', () => {
+    expect<unknown>(told(90_000)).toEqual({ ...alone, waitedMs: 90_000 });
+    const { v, kind: _kind, ...command } = alone;
+    expect(
+      wait({
+        v,
+        kind: 'commands',
+        commands: [
+          { ...command, waitedMs: 5 },
+          { ...command, id: 'd' },
+        ],
+      })
+    ).toEqual([5, undefined]);
+  });
+
+  test.each([0, -1, 0.5, Number.NaN, '90000', null])(
+    'is taken as fresh when it says %p',
+    (waitedMs) => {
+      expect<unknown>(told(waitedMs)).toEqual(alone);
+    }
+  );
+
+  test('is believed for a month at most', () => {
+    expect<unknown>(told(Number.MAX_SAFE_INTEGER)).toEqual({
+      ...alone,
+      waitedMs: MAX_COMMAND_WAIT_MS,
+    });
+  });
+});
+
+describe('several commands in one frame', () => {
+  const command = (id: string) => ({ id, ts: 1, payload: 'anything' });
+  const frame = (commands: unknown) => ({
+    v: WIRE_VERSION,
+    kind: 'commands',
+    commands,
+  });
+
+  test('round-trip in their order, up to the most a frame may hold', () => {
+    const most = Array.from({ length: MAX_COMMANDS_PER_FRAME }, (_, index) =>
+      command(`c${String(index)}`)
+    );
+    for (const commands of [[command('c')], most])
+      expect<unknown>(parseClientToServerWire(frame(commands))).toEqual(
+        frame(commands)
+      );
+    expect(
+      parseClientToServerWire(frame([...most, command('one-more')]))
+    ).toBeNull();
+  });
+
+  test.each([
+    ['nothing', []],
+    ['no list', 'c'],
+    ['a command twice', [command('c'), command('c')]],
+    ['an id the room mints itself', [command('c'), command('presence:1:1')]],
+    ['a command without a time', [command('c'), { id: 'd', payload: 1 }]],
+    ['something that is no command', [command('c'), null]],
+  ])('are ignored as a whole when they hold %s', (_what, commands) => {
+    expect(parseClientToServerWire(frame(commands))).toBeNull();
+  });
+
+  test('are answered in one frame that says which events belong to which command', () => {
+    const answer = {
+      v: WIRE_VERSION,
+      kind: 'committed',
+      commands: [
+        { id: 'c', events: 1 },
+        { id: 'd', events: 0 },
+      ],
+      entries: [entry],
+    };
+    expect<unknown>(parseServerToClientWire(answer)).toEqual(answer);
+    for (const commands of [
+      [{ id: 'c', events: 2 }],
+      [{ id: 'c', events: -1 }],
+      [{ id: 'c', events: 0.5 }],
+      [{ id: '', events: 1 }],
+      'c',
+    ])
+      expect(parseServerToClientWire({ ...answer, commands })).toBeNull();
   });
 });
 
@@ -127,5 +232,22 @@ describe('server → client roster and welcome wire parsing', () => {
         entries: [entry],
       })
     ).not.toBeNull();
+  });
+
+  test('a welcome says how many commands the room takes at once, and an offer that makes no sense counts as none', () => {
+    const welcome = {
+      v: WIRE_VERSION,
+      kind: 'welcome',
+      fromSeq: 0,
+      lastSeq: 1,
+      entries: [entry],
+    };
+    expect<unknown>(
+      parseServerToClientWire({ ...welcome, commandsPerFrame: 128 })
+    ).toEqual({ ...welcome, commandsPerFrame: 128 });
+    for (const commandsPerFrame of [0, -1, 1.5, '128', null])
+      expect<unknown>(
+        parseServerToClientWire({ ...welcome, commandsPerFrame })
+      ).toEqual(welcome);
   });
 });

@@ -68,6 +68,7 @@ function stepPrediction(
     readonly curve: number;
     readonly arenaTick: number;
     readonly warpCooldown: number;
+    readonly contacts: number;
   },
   state: PongState,
   effective: PongConfig,
@@ -85,6 +86,7 @@ function stepPrediction(
       arena: state.variant?.arena,
       arenaTick: probe.arenaTick,
       warpCooldown: probe.warpCooldown,
+      contacts: probe.contacts,
     },
     1 / effective.tickRate
   );
@@ -96,6 +98,7 @@ function initialProbe(state: PongState) {
     curve: state.variant?.curve ?? 0,
     warpCooldown: state.variant?.warpCooldown ?? 0,
     arenaTick: state.variant?.arenaTick ?? 0,
+    contacts: state.variant?.obstacles ?? 0,
   };
 }
 
@@ -132,6 +135,7 @@ function predictImpactY(
       curve: next.curve,
       arenaTick: stepped.arenaTick,
       warpCooldown: next.warpCooldown,
+      contacts: probe.contacts + next.obstacles,
     };
   }
   return null;

@@ -13,6 +13,7 @@ import styles from '../screen-layouts.module.css';
 import { createScrollTarget } from '../scroll';
 import { StackVertical } from '../stack/index';
 import { useOptionalBreakpoint } from '../theme-context/index';
+import { useLayoutMode } from '../use-layout-mode';
 
 export type FormScreenProps = Pick<
   ScreenBaseProps,
@@ -29,7 +30,9 @@ export type FormScreenProps = Pick<
 /** Scrollable editor with Save / Cancel in the canonical screen footer. */
 export function FormScreen(props: FormScreenProps): JSX.Element {
   const formId = createUniqueId();
+  const mode = useLayoutMode();
   const mutation = useFormActions(props);
+  const grows = (): boolean => props.reading === true && mode() === 'wide';
   const submit: JSX.EventHandler<HTMLFormElement, SubmitEvent> = (event) => {
     event.preventDefault();
     if (mutation.buttonProps.disabled || mutation.phase() === 'loading') {
@@ -42,7 +45,10 @@ export function FormScreen(props: FormScreenProps): JSX.Element {
       id={formId}
       class={styles['form']}
       onSubmit={submit}
-      {...dataAttrs({ component: 'ScreenForm' })}
+      {...dataAttrs({
+        component: 'ScreenForm',
+        grows: grows() ? 'true' : 'false',
+      })}
     >
       <ContentScreen
         screenId={props.screenId}
@@ -55,7 +61,6 @@ export function FormScreen(props: FormScreenProps): JSX.Element {
             cancel={props.cancel}
             mutation={mutation}
             submitMode="form"
-            withheld={props.reading}
           />
         }
       >

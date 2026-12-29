@@ -46,6 +46,7 @@
     "@platform/sync-engine-client": "workspace:*",
     "@platform/sync-engine-results-shared": "workspace:*",
     "@platform/sync-engine-shared": "workspace:*",
+    "@platform/sync-engine-snapshots-client": "workspace:*",
     "@platform/ui-semantic-client": "workspace:*",
     "@platform/uuid-client": "workspace:*",
     "@platform/uuid-shared": "workspace:*",

@@ -40,6 +40,7 @@ test('answers and server failures from the app count; others do not', async () =
   await measureApiRequests(answering(403), online)('/api/mutations');
   await measureApiRequests(answering(502), online)(`${API}/api/query`);
   await measureApiRequests(answering(500), online)('https://cdn.other/a.mp3');
+  await measureApiRequests(answering(500), online)(`${API}/voice/a.mp3`);
   await measureApiRequests(
     answering(500),
     online

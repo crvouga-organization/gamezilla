@@ -145,7 +145,6 @@
   "platform/db/db-indexes-shared/tests/evals.ts files",
   "platform/db/db-schema-harness/scripts/regenerate-vectors.ts files",
   "platform/device/device-client/src/solid.tsx exports useHaptics",
-  "platform/i18n/intl-format-client/src/intl-format.ts exports listFormat",
   "platform/i18n/intl-format-client/src/intl-format.ts exports relativeTimeFormat",
   "platform/i18n/lingui-solid-client/src/macro.ts exports Select",
   "platform/i18n/lingui-solid-client/src/macro.ts exports SelectOrdinal",

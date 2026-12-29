@@ -1,4 +1,4 @@
-import type { MutationFeedback } from '@platform/sync-engine-client/mutation-status';
+import type { MutationFeedback } from '@platform/sync-engine-snapshots-client/mutation-status';
 import type {
   ContentDocument,
   ContentRevision,

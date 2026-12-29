@@ -51,6 +51,24 @@ test('an object that never sleeps fails even while its duration is still free', 
   ]);
 });
 
+test('a growing audience may cost more, but not more per request', () => {
+  const busy = { ...quiet, workerRequests: 4_000_000 };
+  const growing = {
+    ...busy,
+    workerCpuMs: 60_000_000,
+    objectRequests: 6_000_000,
+  };
+  const { overageUsd, passed } = judgeMeasuredCost(growing);
+  expect(overageUsd).toBeGreaterThan(5);
+  expect(passed).toBe(true);
+  expect(failing({ ...growing, objectRequests: 60_000_000 })).toEqual([
+    'projected monthly overage (USD)',
+  ]);
+  expect(failing({ ...growing, workerRequests: 700_000 })).toEqual([
+    'projected monthly overage (USD)',
+  ]);
+});
+
 test('CPU use that would be billed next month fails', () => {
   expect(failing({ ...quiet, workerCpuMs: 4_000_000 * 7 })).toEqual([
     'projected monthly overage (USD)',

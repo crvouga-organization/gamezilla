@@ -1,5 +1,5 @@
 import { createQuery } from '@platform/sync-engine-client/create-query';
-import { queryRegion } from '@platform/sync-engine-client/query-region';
+import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
 import { headToHead } from '@product/game-matchmaking-shared/profile-match-queries';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';

@@ -18,8 +18,7 @@ import {
   untrack,
 } from 'solid-js';
 import { usePuzzleInteractions } from './puzzle-feed-play-queries';
-
-const PUZZLE_BY_ID_QUERY_NAME = 'chessPuzzleById';
+import { type LinkHold, waitForLinkedPuzzle } from './puzzle-link-answer';
 
 export type PuzzleLinkOpening =
   | { readonly kind: 'opening' }
@@ -43,21 +42,19 @@ function linkedSpaceHref(
   });
 }
 
-function usePuzzleLinkRefusal(): (
+type LinkRefusal = (
   id: string,
-  hold: (handle: { unsubscribe: () => void }) => void
-) => Promise<PuzzleLinkOpening | null> {
+  hold: LinkHold,
+  showConnection: (online: boolean) => void
+) => Promise<PuzzleLinkOpening | null>;
+
+function usePuzzleLinkRefusal(): LinkRefusal {
   const engine = useSyncEngineInstance();
   const checkConnection = useCheckConnection();
-  return async (id, hold) => {
+  return async (id, hold, showConnection) => {
     if (!(await checkConnection())) return { kind: 'offline' };
-    const handle = engine.subscribeQueries([
-      { name: PUZZLE_BY_ID_QUERY_NAME, params: { id } },
-    ]);
-    hold(handle);
-    const ready = await handle.ready;
-    await engine.waitForFirstSync();
-    if (!ready) return { kind: 'offline' };
+    if (!(await waitForLinkedPuzzle({ engine, id, hold, showConnection })))
+      return { kind: 'offline' };
     const [row] = await engine.db.query(sql<PuzzleRow>`
       SELECT id, deleted_at FROM chess_puzzles WHERE id = ${id}
     `);
@@ -67,15 +64,13 @@ function usePuzzleLinkRefusal(): (
   };
 }
 
-type LinkHold = (handle: { unsubscribe: () => void }) => void;
-
 type LinkOpenPorts = {
   readonly gameId: string;
   readonly dailyNumber: number | undefined;
   readonly router: ReturnType<typeof useRouter>;
   readonly hosted: ReturnType<typeof useHostedSpaceId>;
   readonly attempts: ReturnType<typeof usePuzzleInteractions>;
-  readonly refusal: ReturnType<typeof usePuzzleLinkRefusal>;
+  readonly refusal: LinkRefusal;
   readonly ownSpace: () => Promise<string | PuzzleLinkOpening>;
   readonly setOpening: (opening: PuzzleLinkOpening) => void;
 };
@@ -93,7 +88,9 @@ async function openPuzzleLink(
     router.replace(linkedSpaceHref(spaceOnBoard, ports, id));
     return;
   }
-  const refused = await ports.refusal(id, hold);
+  const refused = await ports.refusal(id, hold, (online) => {
+    if (live()) setOpening({ kind: online ? 'opening' : 'offline' });
+  });
   if (!live()) return;
   if (refused !== null) {
     setOpening(refused);

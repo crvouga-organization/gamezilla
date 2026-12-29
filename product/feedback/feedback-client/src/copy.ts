@@ -79,8 +79,6 @@ export function descriptionFullText(locale?: string): string {
   return `Your description is full at ${numberFormat(locale).format(MAX_DESCRIPTION_LENGTH)} characters.`;
 }
 
-export const DESCRIPTION_FULL = descriptionFullText();
-
 export function screenshotsText(count: number): string {
   return count === 1
     ? 'Your feedback has 1 screenshot.'

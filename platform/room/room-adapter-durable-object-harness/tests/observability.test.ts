@@ -10,8 +10,8 @@ import { observeRoomLiveError } from '@platform/room-adapter-durable-object-serv
 import { roomDoKeyNs } from '@platform/room-adapter-durable-object-shared/storage-keys';
 import type { DurableObjectInstanceState } from '@platform/room-adapter-durable-object-shared/types';
 import { gameRoomModule } from '@platform/room-harness/game-room';
+import { AlarmKv } from './alarm-kv';
 import { fakeHibernatableSocket, type SocketClose } from './fake-socket';
-import { MemoryKv } from './memory-kv';
 
 const CONNECTION_TRACE_ID = '11111111111111111111111111111111';
 const UPGRADE_TRACE_ID = '22222222222222222222222222222222';
@@ -29,7 +29,7 @@ function createTestState(sockets: WebSocket[]): {
   const scheduled: Promise<unknown>[] = [];
   return {
     state: {
-      storage: new MemoryKv(),
+      storage: new AlarmKv(),
       acceptWebSocket: () => undefined,
       getWebSockets: () => sockets,
       blockConcurrencyWhile: (fn) => fn(),
@@ -101,7 +101,8 @@ async function alarmRestorationFailure(
     telemetry: () => telemetry,
   });
   const room = new RoomObject(testState.state, {});
-  await expect(room.alarm?.()).rejects.toThrow('literal alarm storage failure');
+  await room.alarm?.();
+  expect(await testState.state.storage.getAlarm?.()).toBe(60_001);
   await testState.drain();
   const alarm = exporter
     .getFinishedSpans()
@@ -172,7 +173,7 @@ describe('room Durable Object observability', () => {
     liveAuthorityFailure(scope.start()));
 
   // regression: room-alarm-failure-not-observed
-  test('alarm restoration failures retain the exception and flush before returning', async () => {
+  test('alarm restoration failures retain the exception, flush before returning and ring again a minute later', async () => {
     const started = scope.start();
     const testState = createTestState([]);
     await testState.state.storage.put(

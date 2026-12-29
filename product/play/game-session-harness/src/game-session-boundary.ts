@@ -4,6 +4,7 @@ import {
   DEVICE_ID_KEY,
   SESSION_TOKEN_KEY,
 } from '@product/auth-shared/auth-storage-keys';
+import { ensureAnonAuth } from '@product/auth-shared/ensure-anon-auth-fetch';
 import { confirmGameSessionChoice } from '@product/game-session-client/confirm-game-session-choice';
 import type { GameSessionChoice } from '@product/game-session-shared/game-session-choice';
 import { ChangeGameSession } from '@product/game-session-shared/game-session-commands';
@@ -90,6 +91,17 @@ async function modifiedInstallId(
   if (installId === null)
     throw new Error('modified device has no install identity');
   return installId;
+}
+
+async function introduceGuest(attempt: BoundaryAttempt): Promise<void> {
+  const { env, identity, installId, sessionToken } = attempt;
+  if (sessionToken !== null) return;
+  await ensureAnonAuth({
+    apiUrl: env.serverUrl,
+    deviceId: installId,
+    fetchFn: env.server,
+    userId: identity,
+  }).catch(() => undefined);
 }
 
 async function sendBoundaryChoice(
@@ -191,6 +203,7 @@ export const attemptGameSessionBoundary = scenarioAction({
       installId,
       sessionToken,
     };
+    await introduceGuest(attempt);
     try {
       if (args.choice !== undefined) {
         await sendBoundaryChoice(attempt, args.choice);

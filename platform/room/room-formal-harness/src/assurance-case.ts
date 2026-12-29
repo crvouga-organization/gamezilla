@@ -314,7 +314,7 @@ function checkTlaProperty(
   if (!check.properties?.includes(item.name))
     problems.push(`${id}: check ${item.check} does not verify ${item.name}`);
   if (!new RegExp(`^${item.name}\\b`, 'm').test(context.tlaSource))
-    problems.push(`${id}: room.tla does not define ${item.name}`);
+    problems.push(`${id}: no TLA+ module defines ${item.name}`);
   return problems;
 }
 

@@ -8,6 +8,7 @@ import { readAttemptLibrary } from '@product/game-puzzle-shared/attempt-library'
 import {
   BUNDLED_OWNER_ID,
   builtInEditions,
+  bundledGameId,
   isBundledContent,
 } from '@product/game-puzzle-shared/bundled-content';
 import { changePuzzleAttemptMutation } from '@product/game-puzzle-shared/change-attempt-mutation';
@@ -290,4 +291,9 @@ test('replaying improves pack stars without duplicating or downgrading completio
     expect(await solve('perfect', false)).toBe(3);
     expect(await solve('repeat', true)).toBe(3);
   });
+});
+
+test('only a built-in puzzle names its game', () => {
+  expect(bundledGameId('bundled:pile:starter-1')).toBe('pile');
+  expect(bundledGameId('river')).toBeNull();
 });

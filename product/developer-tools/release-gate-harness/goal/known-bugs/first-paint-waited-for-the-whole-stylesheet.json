@@ -1,0 +1,4 @@
+{
+  "summary": "The website printed its landing page in the HTML, but nothing could be drawn until a 219 KB stylesheet for the whole app had arrived. On a slow phone the first paint waited about a second for rules the landing never used. The landing now carries the rules it needs, in their original order, and the full stylesheets load behind it and take over in one step.",
+  "regressionTest": "product/app-shell/app-shell-vite-server/tests/fresh-landing.test.ts"
+}

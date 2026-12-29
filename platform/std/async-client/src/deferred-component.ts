@@ -1,5 +1,6 @@
 import {
   deferredModule,
+  downloadDeferred,
   isDeferredDownloadError,
   registerDeferred,
 } from '@platform/async-shared/deferred';
@@ -75,7 +76,7 @@ function createModuleCache(
     if (resolved !== undefined) {
       return Promise.resolve({ [key]: resolved });
     }
-    pending ??= load().then(
+    pending ??= downloadDeferred(load).then(
       async (mod) => {
         const loaded = mod[key];
         if (!isComponent(loaded)) {

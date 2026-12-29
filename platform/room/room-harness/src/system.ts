@@ -66,7 +66,7 @@ const INVARIANTS: readonly SystemInvariant<RoomHarness>[] = [
     scope: 'the durable event log of one room',
     severity: 'critical',
     evidence: 'the sequence number that was expected and the one found',
-    basis: 'platform/room/room-shared/src/tiger-invariants.ts',
+    basis: 'platform/room/room-harness/src/tiger-invariants.ts',
   },
   {
     ...STEP,
@@ -80,7 +80,7 @@ const INVARIANTS: readonly SystemInvariant<RoomHarness>[] = [
     scope: 'the deduplication table and the event log of one room',
     severity: 'critical',
     evidence: 'the command id and the log entry that differs',
-    basis: 'platform/room/room-shared/src/tiger-invariants.ts',
+    basis: 'platform/room/room-harness/src/tiger-invariants.ts',
   },
   {
     ...STEP,
@@ -120,7 +120,7 @@ const INVARIANTS: readonly SystemInvariant<RoomHarness>[] = [
     scope: 'the memory and storage of each running client',
     severity: 'high',
     evidence: 'the ids queued in storage and in memory',
-    basis: 'platform/room/room-shared/src/tiger-invariants.ts',
+    basis: 'platform/room/room-harness/src/tiger-invariants.ts',
   },
   {
     ...STEP,
@@ -132,7 +132,7 @@ const INVARIANTS: readonly SystemInvariant<RoomHarness>[] = [
     scope: 'the server state and the event log of one room',
     severity: 'critical',
     evidence: 'the hash of the live state and of the rebuilt state',
-    basis: 'platform/room/room-shared/src/tiger-invariants.ts',
+    basis: 'platform/room/room-harness/src/tiger-invariants.ts',
   },
   {
     ...STEP,

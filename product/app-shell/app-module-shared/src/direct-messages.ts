@@ -41,6 +41,7 @@ export function createDirectMessages(): DirectMessages {
           }),
         status: () => live.status(),
         connection: () => live.connection?.() ?? null,
+        look: async (how) => (await live.look?.(how)) ?? false,
         onStatus: (listener) => live.onStatus(listener),
         close: () => live.close(),
       };

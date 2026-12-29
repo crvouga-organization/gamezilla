@@ -11,7 +11,7 @@ import {
   type PendingCheckout,
   recordPendingCheckout,
 } from '@product/billing-shared/checkout-settlement';
-import { transactWithin } from './apply-membership-change';
+import { transactWithin } from './billing-changes';
 import {
   reconciledAccounts,
   reconcileMembershipChange,

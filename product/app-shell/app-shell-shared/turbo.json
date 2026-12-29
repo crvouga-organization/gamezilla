@@ -6,6 +6,7 @@
       "dependsOn": [
         "@platform/db-schema-shared#src",
         "@platform/observability-shared#src",
+        "@platform/sync-engine-results-shared#src",
         "@platform/sync-engine-shared#src",
         "@product/account-privacy-shared#src",
         "@product/app-config-shared#src",

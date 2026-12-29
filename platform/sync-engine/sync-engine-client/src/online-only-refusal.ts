@@ -1,11 +1,14 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import {
+  markMutationsDeleted,
+  storeRejection,
+} from '@platform/sync-engine-snapshots-client/mutation-status';
+import type { TableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
+import {
   type MutationRegistrySource,
   resolveMutationRegistry,
 } from './framework-options';
-import { markMutationsDeleted, storeRejection } from './mutation-status';
-import type { TableChangeBus } from './table-change-bus';
 
 export const OFFLINE_REFUSAL = {
   code: 'OFFLINE',

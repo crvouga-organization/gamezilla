@@ -6,12 +6,13 @@ import { createClient } from '@product/app-root-client/create-client';
 import { createOfflineNetworkController } from '@product/app-root-client/offline-network-controller';
 import type { HarnessBrowser } from './browser';
 import { browserLookup } from './browser';
-import { makeHarnessClientEnv } from './client-env';
+import { type HarnessWindow, makeHarnessClientEnv } from './client-env';
 import { createHarnessClientNamespaces } from './client-namespace';
 import { clearHarnessClientSql } from './client-sql';
 import type { Harness, HarnessKernel } from './create-harness';
 import { serverHandles } from './harness-server-handles';
 import { addHarnessIdpAccounts } from './idp';
+import { answersForAnyone } from './release';
 import type { HarnessSql } from './sql-types';
 
 async function disposeHarness(args: {
@@ -41,11 +42,10 @@ function createClientEnvs(args: {
   readonly kernel: HarnessKernel;
   readonly clientSql: Map<string, HarnessSql>;
   readonly browsers: Map<string, HarnessBrowser>;
-  readonly foregroundSetters: Map<string, (foreground: boolean) => void>;
+  readonly windows: Map<string, HarnessWindow>;
   readonly clientNamespace: (id: string) => string;
 }): (id: string) => Promise<ClientEnv> {
-  const { kernel, clientSql, browsers, foregroundSetters, clientNamespace } =
-    args;
+  const { kernel, clientSql, browsers, windows, clientNamespace } = args;
   const clientEnvs = new Map<string, ClientEnv>();
   return (id) => {
     const namespace = clientNamespace(id);
@@ -57,7 +57,7 @@ function createClientEnvs(args: {
       { id, clientSql, namespace }
     );
     browsers.set(id, built.browser);
-    foregroundSetters.set(id, built.setForeground);
+    windows.set(id, built.window);
     clientEnvs.set(namespace, built.env);
     return Promise.resolve(built.env);
   };
@@ -89,6 +89,8 @@ function liveClientMethods(
       const live = createClient(resolvedEnv, {
         subs: kernel.composition.clients,
         loadApp: () => Promise.resolve(kernel.composition.app),
+        releasedAnswers: (site) =>
+          answersForAnyone(kernel.composition, kernel.released.current, site),
         offlineController,
       });
       liveClients.set(id, live);
@@ -130,7 +132,7 @@ function deviceHooks(kernel: HarnessKernel) {
 function clientControlMethods(args: {
   readonly kernel: HarnessKernel;
   readonly clientSql: Map<string, HarnessSql>;
-  readonly foregroundSetters: Map<string, (foreground: boolean) => void>;
+  readonly windows: Map<string, HarnessWindow>;
   readonly namespaces: ReturnType<typeof createHarnessClientNamespaces>;
   readonly dropClient: (id: string) => Promise<void>;
 }) {
@@ -141,11 +143,14 @@ function clientControlMethods(args: {
       await clearHarnessClientSql(args.clientSql, id);
       args.kernel.unusableDeviceData.delete(id);
       args.kernel.deviceDataDelays.set(id, 0);
-      args.foregroundSetters.delete(id);
+      args.windows.delete(id);
       args.namespaces.bump(id);
     },
     setClientForeground(id: string, foreground: boolean): void {
-      args.foregroundSetters.get(id)?.(foreground);
+      args.windows.get(id)?.setForeground(foreground);
+    },
+    setClientWindowFocused(id: string, focused: boolean): void {
+      args.windows.get(id)?.setFocused(focused);
     },
   };
 }
@@ -155,21 +160,21 @@ export function createHarnessHandle(kernel: HarnessKernel): Harness {
     kernel;
   const clientSql = new Map<string, HarnessSql>();
   const browsers = new Map<string, HarnessBrowser>();
-  const foregroundSetters = new Map<string, (foreground: boolean) => void>();
+  const windows = new Map<string, HarnessWindow>();
   const liveClients = new Map<string, Client>();
   const namespaces = createHarnessClientNamespaces();
   const client = createClientEnvs({
     kernel,
     clientSql,
     browsers,
-    foregroundSetters,
+    windows,
     clientNamespace: namespaces.namespace,
   });
   const liveMethods = liveClientMethods(session, kernel, client, liveClients);
   const controls = clientControlMethods({
     kernel,
     clientSql,
-    foregroundSetters,
+    windows,
     namespaces,
     dropClient: liveMethods.dropClient,
   });
@@ -194,6 +199,9 @@ export function createHarnessHandle(kernel: HarnessKernel): Harness {
     ...liveMethods,
     ...controls,
     appBuilds: kernel.appBuilds,
+    setRelease: (released) => {
+      kernel.released.current = released;
+    },
     ...deviceHooks(kernel),
     crash: (id) => net.crash(id),
     restart: (id) => net.restart(id),

@@ -1,5 +1,5 @@
 import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
-import type { SyncEngineStatus } from '@platform/sync-engine-client/sync-status';
+import type { SyncEngineStatus } from '@platform/sync-engine-snapshots-client/sync-status';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
@@ -46,7 +46,8 @@ function summaryOf(status: SyncEngineStatus): SyncSummary {
   if (!status.online) return 'deviceOffline';
   if (status.connection === 'disconnected')
     return status.hasEverSynced ? 'notSyncing' : 'neverSynced';
-  if (status.connection === 'connecting') return 'connecting';
+  if (status.connection === 'connecting' || status.connection === 'idle')
+    return 'connecting';
   return status.connection === 'connected' && status.hasSynced
     ? 'connected'
     : 'syncing';
@@ -153,7 +154,8 @@ function useConnectionLabel(): (
   const { t } = useLingui();
   return (connection) => {
     if (connection === 'disconnected') return t`Disconnected`;
-    if (connection === 'connecting') return t`Connecting`;
+    if (connection === 'connecting' || connection === 'idle')
+      return t`Connecting`;
     if (connection === 'syncing') return t`Syncing`;
     return t`Connected`;
   };

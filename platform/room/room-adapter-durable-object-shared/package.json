@@ -5,11 +5,14 @@
   "exports": {
     "./adapter-base-types": "./src/adapter-base-types.ts",
     "./do-schedule": "./src/do-schedule.ts",
-    "./move-receipt": "./src/move-receipt.ts",
+    "./packed-rows": "./src/packed-rows.ts",
+    "./packed-storage": "./src/packed-storage.ts",
+    "./seal": "./src/seal.ts",
     "./socket-attachment": "./src/socket-attachment.ts",
     "./storage": "./src/storage.ts",
     "./storage-keys": "./src/storage-keys.ts",
-    "./types": "./src/types.ts"
+    "./types": "./src/types.ts",
+    "./unsaved-tail": "./src/unsaved-tail.ts"
   },
   "scripts": {
     "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",

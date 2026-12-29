@@ -9,6 +9,7 @@ import { decodePackDefinition } from '@product/game-puzzle-shared/puzzle-pack';
 import type { PuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 import type { ContentSubject } from '@product/puzzle-draft-client/content-places';
 import type { ContentPages } from '@product/puzzle-draft-client/use-content-pages';
+import { publishedContentQuestion } from '@product/puzzle-import-shared/puzzle-questions';
 
 type Plan = SyncEngineQuerySubscriptionSpec[];
 type Selection = {
@@ -86,10 +87,9 @@ function sharedRequests(selection: Selection): Plan {
   const { gameId, pages } = selection;
   return [
     { name: 'puzzleContentPlatformPacks', params: { gameId } },
-    ...pages.published.cursors().map((cursor) => ({
-      name: 'puzzleContentPublished',
-      params: { gameId, ...cursor },
-    })),
+    ...pages.published
+      .cursors()
+      .map((cursor) => publishedContentQuestion(gameId, cursor)),
     ...pages.owned.afterIds().map((afterId) => ({
       name: 'puzzleContentOwned',
       params: { gameId, afterId },

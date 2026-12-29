@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
 import sql from '@platform/sql-shared/sql';
+import { topicRowId } from '@platform/sync-engine-shared/owner-changes';
 import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
-import { topicRowId } from '@platform/sync-engine-shared/tables';
 import { APP } from '@product/app-shell-shared/app-subs';
 
 export type QueryMetrics = {

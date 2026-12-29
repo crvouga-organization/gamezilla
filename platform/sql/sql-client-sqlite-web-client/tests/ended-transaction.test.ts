@@ -20,6 +20,7 @@ async function reportsAfter(failure: Error): Promise<readonly string[]> {
     },
   };
   const transport: WebSqlTransport = {
+    pageReleased: false,
     connect: () => Promise.resolve({ role: 'proxy' }),
     disconnect: () => Promise.resolve(),
     leaveOnUnload: () => undefined,
@@ -44,6 +45,8 @@ async function reportsAfter(failure: Error): Promise<readonly string[]> {
     logger,
     fn: (tx) => tx.query(sql<Record<string, unknown>>`SELECT 1`),
     letGo: new AbortController().signal,
+    letNextStart: () => undefined,
+    awaitNextOwner: () => Promise.resolve(),
   });
   await expect(lost).rejects.toBe(failure);
   return reports;

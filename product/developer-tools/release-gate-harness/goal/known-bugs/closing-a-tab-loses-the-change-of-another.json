@@ -1,0 +1,4 @@
+{
+  "summary": "Tabs share one database that one of them owns. When that tab closed while another was saving, the save failed with \"Transaction … is not active\" or \"Database owner disconnected\". The change was lost, and a tab that was just starting ended on the crash screen. A transaction whose owner goes away before its commit was sent now runs again with the next owner. What the person does meanwhile waits for it, so changes keep their order.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/transactions-outlive-their-owner.test.ts"
+}

@@ -1,0 +1,73 @@
+import { describe, expect, test } from 'bun:test';
+import {
+  CancelScheduleEffect,
+  ScheduleEffect,
+} from '@platform/room-shared/builtin';
+import type { HandleResult } from '@platform/room-shared/types';
+import { fourSeatRoom, PEOPLE } from './four-seat-room';
+
+const ADVANCE = { operation: 'move', uci: 'advance' } as const;
+
+function agreed(result: HandleResult) {
+  if (!result.ok) throw new Error(JSON.stringify(result.error));
+  const { events, effects = [] } = result;
+  return { events, effects };
+}
+
+function started(clock?: { readonly minutes: number }) {
+  const room = fourSeatRoom();
+  room.fill();
+  if (clock !== undefined) {
+    room.send('alice', { operation: 'clock', increment: 0, ...clock });
+    for (const person of PEOPLE) room.send(person, { operation: 'ready' });
+  }
+  const start = agreed(room.send('alice', { operation: 'start' }));
+  const play = () => {
+    const { turn, moves, ...game } = room.current();
+    const move = { ...ADVANCE, ply: moves.length };
+    return agreed(room.send(game[turn].person, move));
+  };
+  return { room, start, play };
+}
+
+describe('a space saves every move of a game at once', () => {
+  test('while a game without a clock goes on', () => {
+    const { room, play } = started();
+    const { mayWait } = room.groupedSaves;
+    for (let move = 1; move <= 4; move += 1) {
+      const { events, effects } = play();
+      expect(events.map(mayWait)).toEqual([false]);
+      expect(effects.every((effect) => CancelScheduleEffect.is(effect))).toBe(
+        true
+      );
+    }
+    expect(room.current().status).toBe('active');
+  });
+
+  test('and so are the start and the move that ends it', () => {
+    const { room, start, play } = started();
+    const { mayWait } = room.groupedSaves;
+    expect(start.events.map(mayWait)).toEqual([false]);
+    for (let move = 1; move <= 4; move += 1) play();
+    expect(play().events.map(mayWait)).toEqual([false]);
+    expect(room.current().status).toBe('completed');
+  });
+
+  test('and every move against a clock sets a timer', () => {
+    const { play } = started({ minutes: 1 });
+    const { effects } = play();
+    expect(effects.some((effect) => ScheduleEffect.is(effect))).toBe(true);
+  });
+});
+
+describe('the moves of a game are kept', () => {
+  test('by everybody who has a seat', () => {
+    const { room } = started();
+    expect(room.groupedSaves.keepers(room.state())).toEqual([...PEOPLE]);
+  });
+
+  test('by nobody before there is a game', () => {
+    const room = fourSeatRoom();
+    expect(room.groupedSaves.keepers(room.state())).toEqual([]);
+  });
+});

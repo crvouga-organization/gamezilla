@@ -1,6 +1,9 @@
 import type { PubSub } from '@platform/pubsub-shared/interface';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
+import {
+  type NotifyChannelsOptions,
+  notifyChannels,
+} from '@platform/sync-engine-server/notify-channels';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import { userTopic } from '@product/app-module-shared/sync';
 import { serverPubSub } from '@product/app-pubsub-server/server-pubsub';
@@ -14,6 +17,7 @@ export type NotifyUserChannelsOptions = {
   readonly sql?: SqlClient;
   readonly now?: () => number;
   readonly pubsub?: PubSub | undefined;
+  readonly numbers?: NotifyChannelsOptions['numbers'];
 };
 
 function resolveNotifyContext(options: NotifyUserChannelsOptions) {
@@ -61,6 +65,7 @@ export async function notifyUserChannels(
     sql: ctx.sql,
     topics,
     ...optionalFanout(options, ctx.now),
+    ...(options.numbers === undefined ? {} : { numbers: options.numbers }),
     label,
     now: ctx.now,
   });

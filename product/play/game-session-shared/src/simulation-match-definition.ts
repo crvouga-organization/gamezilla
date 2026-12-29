@@ -27,6 +27,7 @@ import {
   decideMatchIntent,
   encodePgnDelta,
   isDoAuthoritativeTurnGame,
+  MATCH_NOT_IN_ROOM,
   multiplayerGameFromRoom,
 } from '@product/game-matchmaking-shared/match-intent';
 import {
@@ -133,10 +134,7 @@ function submitDoTurnMove(
   const current = matchRoomGame(state);
   const { gameId, revision, uci } = command.payload.payload;
   if (current === null || current.id !== gameId)
-    return refuseMatchSimulation(
-      'this game is unavailable',
-      'CHESS_GAME_UNAVAILABLE'
-    );
+    return refuseMatchSimulation('this game is unavailable', MATCH_NOT_IN_ROOM);
   if (current.outcome !== 'ongoing')
     return refuseMatchSimulation(
       'The multiplayer game is over.',
@@ -272,7 +270,7 @@ function decideLiveMatch(
 ): HandleResult {
   const current = matchRoomGame(state);
   if (current === null)
-    return refuseMatchSimulation('this game is unavailable');
+    return refuseMatchSimulation('this game is unavailable', MATCH_NOT_IN_ROOM);
   const simulation = rules.simulation(rules.forPosition(current.fen).id);
   if (simulation === undefined) {
     if (isDoAuthoritativeTurnGame(current, rules))

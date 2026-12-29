@@ -2,11 +2,10 @@ import { assert } from '@platform/assert-shared/singleton';
 
 export type WriteKind = 'transaction' | 'urgent' | 'save' | 'bookkeeping';
 
+type Work<T> = (letGo: AbortSignal, letNextStart: () => void) => Promise<T>;
+
 export type WriteOrder = {
-  readonly inOrder: <T>(
-    kind: WriteKind,
-    run: (letGo: AbortSignal) => Promise<T>
-  ) => Promise<T>;
+  readonly inOrder: <T>(kind: WriteKind, work: Work<T>) => Promise<T>;
   readonly letGo: (reason: Error) => void;
 };
 
@@ -16,56 +15,67 @@ type Waiting = {
   readonly refuse: (reason: Error) => void;
 };
 
+function nextToStart(
+  waiting: readonly Waiting[],
+  running: ReadonlySet<WriteKind>
+): Waiting | undefined {
+  if (running.has('urgent')) return undefined;
+  const save = waiting.findIndex(({ kind }) => kind === 'save');
+  const aheadOfSaves = save === -1 ? waiting : waiting.slice(0, save);
+  const urgent = aheadOfSaves.find(({ kind }) => kind === 'urgent');
+  return urgent ?? (running.has('transaction') ? undefined : waiting[0]);
+}
+
 export function createWriteOrder(): WriteOrder {
   const waiting: Waiting[] = [];
-  let isTransactionRunning = false;
+  const running = new Set<WriteKind>();
   let visit = new AbortController();
-
-  const nextToStart = (): Waiting | undefined => {
-    const save = waiting.findIndex(({ kind }) => kind === 'save');
-    const aheadOfSaves = save === -1 ? waiting : waiting.slice(0, save);
-    const urgent = aheadOfSaves.find(({ kind }) => kind === 'urgent');
-    return urgent ?? (isTransactionRunning ? undefined : waiting[0]);
-  };
 
   const startWaiting = (): void => {
     for (let left = waiting.length; left > 0; left -= 1) {
-      const next = nextToStart();
+      const next = nextToStart(waiting, running);
       if (next === undefined) return;
       waiting.splice(waiting.indexOf(next), 1);
       next.start();
     }
   };
 
-  const runTransaction = <T>(run: () => Promise<T>): Promise<T> => {
+  const runTransaction = <T>(
+    kind: 'transaction' | 'urgent',
+    run: (letNextStart: () => void) => Promise<T>
+  ): Promise<T> => {
+    const isTransactionRunning = running.has(kind);
     assert.ok(
       !isTransactionRunning,
-      'background transactions of one client run one at a time'
+      'transactions of one kind run one at a time within a client'
     );
-    isTransactionRunning = true;
-    const work = run();
-    const end = (): void => {
-      isTransactionRunning = false;
+    running.add(kind);
+    let isRunning = true;
+    const letNextStart = (): void => {
+      if (!isRunning) return;
+      isRunning = false;
+      running.delete(kind);
       startWaiting();
     };
-    work.then(end, end);
+    const work = run(letNextStart);
+    work.then(letNextStart, letNextStart);
     return work;
   };
 
+  const begin = <T>(kind: WriteKind, work: Work<T>, letGo: AbortSignal) => {
+    if (kind === 'urgent')
+      return runTransaction(kind, (letNextStart) => work(letGo, letNextStart));
+    const run = () => work(letGo, () => undefined);
+    return kind === 'transaction' ? runTransaction(kind, run) : run();
+  };
+
   return {
-    inOrder: <T>(
-      kind: WriteKind,
-      run: (letGo: AbortSignal) => Promise<T>
-    ): Promise<T> => {
+    inOrder: <T>(kind: WriteKind, work: Work<T>): Promise<T> => {
       const { signal } = visit;
       const asked = Promise.withResolvers<T>();
-      const start = (): Promise<T> => run(signal);
       waiting.push({
         kind,
-        start: () =>
-          asked.resolve(
-            kind === 'transaction' ? runTransaction(start) : start()
-          ),
+        start: () => asked.resolve(begin(kind, work, signal)),
         refuse: asked.reject,
       });
       startWaiting();

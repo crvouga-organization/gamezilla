@@ -1,39 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync } from 'node:fs';
-import {
-  field,
-  items,
-  readFormalManifest,
-  text,
-  texts,
-} from '@platform/matchmaking-formal-harness/formal-json';
+import { field, texts } from '@platform/matchmaking-formal-harness/formal-json';
 import { TLA_DIR } from '@platform/matchmaking-formal-harness/paths';
-import { runTlc } from '@platform/matchmaking-formal-harness/tlc';
-
-const manifestJson = readFormalManifest('tla');
-
-const checks = items(field(manifestJson, 'checks'), 'checks').map((entry) => {
-  const expectation = text(field(entry, 'expect'), 'expect');
-  return {
-    id: text(field(entry, 'id'), 'id'),
-    module: text(field(entry, 'module'), 'module'),
-    config: text(field(entry, 'config'), 'config'),
-    kind: text(field(entry, 'kind'), 'kind'),
-    expectation,
-    properties:
-      expectation === 'pass'
-        ? texts(field(entry, 'properties'), 'properties')
-        : [],
-    violates:
-      expectation === 'violation'
-        ? text(field(entry, 'violates'), 'violates')
-        : '',
-    violationMessage:
-      expectation === 'violation'
-        ? text(field(entry, 'violationMessage'), 'violationMessage')
-        : '',
-  };
-});
+import { checks, manifestJson, runModelChecks } from './model-checks';
 
 const SAFETY = [
   'TypeOK',
@@ -113,21 +82,5 @@ describe('TLA+ model of concurrent matchmaking', () => {
     expectCoverage();
   });
 
-  for (const check of checks) {
-    test(`${check.id} ${check.config} ${check.expectation === 'pass' ? 'passes' : `violates ${check.violates}`}`, () => {
-      const result = runTlc(check.module, check.config);
-      if ('error' in result) throw new Error(result.error);
-      const tail = result.output.slice(-2000);
-      if (check.expectation === 'pass') {
-        expect(result.status, tail).toBe(0);
-        expect(result.output, tail).toContain(
-          'Model checking completed. No error has been found.'
-        );
-        expect(result.distinctStates ?? 0, tail).toBeGreaterThan(1000);
-        return;
-      }
-      expect(result.status, tail).not.toBe(0);
-      expect(result.output, tail).toContain(check.violationMessage);
-    }, 300_000);
-  }
+  runModelChecks('one counterexample');
 });

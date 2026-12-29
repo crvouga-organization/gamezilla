@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
+    "@platform/matchmaking-sql-shared": "workspace:*",
     "@platform/outbox-shared": "workspace:*",
     "@platform/room-shared": "workspace:*",
     "@platform/sql-client-shared": "workspace:*",
@@ -38,7 +39,6 @@
     "@product/spaces-shared": "workspace:*"
   },
   "devDependencies": {
-    "@platform/matchmaking-sql-shared": "workspace:*",
     "@product/billing-shared": "workspace:*",
     "@product/friends-shared": "workspace:*",
     "@product/game-matchmaking-search-shared": "workspace:*",

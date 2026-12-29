@@ -14,6 +14,7 @@ export type RoomDispatch<S extends RoomState, Identity> = Pick<
   | 'decide'
   | 'reduce'
   | 'audience'
+  | 'groupedSaves'
   | 'connections'
   | 'effects'
   | 'live'

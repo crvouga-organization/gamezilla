@@ -11,7 +11,7 @@ import {
   observeQueryRead,
   resolveScreenQueryOpening,
   ScreenQueryOpening,
-} from '@platform/sync-engine-client/screen-query-opening';
+} from '@platform/sync-engine-snapshots-client/screen-query-opening';
 import {
   Observation,
   SampleAction,

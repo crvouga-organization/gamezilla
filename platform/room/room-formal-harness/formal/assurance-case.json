@@ -72,7 +72,7 @@
         },
         {
           "kind": "runtime",
-          "file": "platform/room/room-server/src/room-server-connections.ts",
+          "file": "platform/room/room-server/src/attached-connection.ts",
           "symbol": "addRoomConnection",
           "classification": "runtime-enforced"
         },
@@ -87,6 +87,19 @@
           "file": "platform/room/room-shared/src/service-identity.ts",
           "symbol": "withoutServiceGrant",
           "classification": "runtime-enforced"
+        },
+        {
+          "kind": "runtime",
+          "file": "platform/room/room-adapter-durable-object-shared/src/seal.ts",
+          "symbol": "isSealOf",
+          "classification": "runtime-enforced"
+        },
+        {
+          "kind": "test",
+          "role": "negative",
+          "file": "platform/room/room-adapter-durable-object-harness/tests/grouped-saves.test.ts",
+          "name": "cannot add a move the room never sealed",
+          "classification": "empirical"
         },
         {
           "kind": "test",
@@ -793,7 +806,7 @@
     {
       "id": "PERSISTENCE-DURABILITY",
       "area": "state",
-      "statement": "Everything a completed call acknowledged survives a restart, and a retry after a restart replays the first outcome.",
+      "statement": "Everything a completed call acknowledged survives a restart, and a retry after a restart replays the first outcome. A room that saves in groups may confirm up to twenty moves before it saves them, only while every player is connected and keeps them: after a crash the players bring them back.",
       "claim": "machine-checked-proof",
       "evidence": [
         {
@@ -853,6 +866,79 @@
           "classification": "empirical"
         },
         {
+          "kind": "tla-property",
+          "check": "unsaved-safety-crash",
+          "name": "ConfirmedMoveStaysWithItsPlayer",
+          "classification": "bounded-model-checking"
+        },
+        {
+          "kind": "tla-property",
+          "check": "unsaved-safety-crash",
+          "name": "NothingToldIsLostWhenAllReturnInTime",
+          "classification": "bounded-model-checking"
+        },
+        {
+          "kind": "tla-property",
+          "check": "unsaved-safety-crash",
+          "name": "WaitingMovesAreKeptByEverybody",
+          "classification": "bounded-model-checking"
+        },
+        {
+          "kind": "tla-mutant",
+          "check": "unsaved-mutant-forgets-own-moves",
+          "classification": "bounded-model-checking"
+        },
+        {
+          "kind": "tla-mutant",
+          "check": "unsaved-mutant-one-is-enough",
+          "classification": "bounded-model-checking"
+        },
+        {
+          "kind": "tla-mutant",
+          "check": "unsaved-mutant-leaves-moves-behind",
+          "classification": "bounded-model-checking"
+        },
+        {
+          "kind": "runtime",
+          "file": "platform/room/room-server/src/room-server-unsaved.ts",
+          "symbol": "mayWaitToBeSaved",
+          "classification": "runtime-enforced"
+        },
+        {
+          "kind": "runtime",
+          "file": "platform/room/room-server/src/missing-entries.ts",
+          "symbol": "MissingEntries",
+          "classification": "runtime-enforced"
+        },
+        {
+          "kind": "test",
+          "role": "property",
+          "file": "platform/room/room-adapter-durable-object-harness/tests/told-moves.property.test.ts",
+          "name": "no move a player was told about is lost while both come back within ten seconds",
+          "classification": "empirical"
+        },
+        {
+          "kind": "test",
+          "role": "property",
+          "file": "platform/room/room-adapter-durable-object-harness/tests/told-moves.property.test.ts",
+          "name": "no move of a game played in turn is lost to anybody, however late they come back",
+          "classification": "empirical"
+        },
+        {
+          "kind": "test",
+          "role": "integration",
+          "file": "platform/room/room-adapter-durable-object-harness/tests/grouped-saves.test.ts",
+          "name": "that its player brings back, however late",
+          "classification": "empirical"
+        },
+        {
+          "kind": "test",
+          "role": "mutation",
+          "file": "platform/room/room-adapter-durable-object-harness/tests/mutation.test.ts",
+          "name": "the tests notice every way to lose a move, or to keep a room that is over",
+          "classification": "empirical"
+        },
+        {
           "kind": "assumption",
           "id": "A-DO-ATOMIC",
           "classification": "external-assumption"
@@ -869,6 +955,7 @@
         }
       ],
       "limitations": [
+        "In a room that saves in groups, up to twenty confirmed moves are not saved. If it crashes, it waits ten seconds for the second player once the first is back, and ten minutes when nobody comes back; then it goes on with what is saved and what came back. A player's own move is played again by their phone, a move only somebody else had heard of is lost.",
         "No test runs against real Cloudflare Durable Objects (workerd); the adapter is verified against a transactional key-value fake.",
         "Durable Object hibernation restore and output gates are assumptions (A-DO-PLATFORM).",
         "The production code corresponds to the Lean and TLA+ models by tests (differential and deterministic simulation over the real RoomServer), not by a machine-checked refinement."
@@ -972,6 +1059,18 @@
           "kind": "tla-property",
           "check": "safety-system-crash",
           "name": "MemoryNeverAheadOfStorage",
+          "classification": "bounded-model-checking"
+        },
+        {
+          "kind": "tla-property",
+          "check": "unsaved-safety-crash",
+          "name": "OneStory",
+          "classification": "bounded-model-checking"
+        },
+        {
+          "kind": "tla-property",
+          "check": "unsaved-liveness",
+          "name": "EventuallyEveryMoveIsPlayed",
           "classification": "bounded-model-checking"
         },
         {
@@ -1090,7 +1189,7 @@
       "evidence": [
         {
           "kind": "runtime",
-          "file": "platform/room/room-server/src/room-server-connections.ts",
+          "file": "platform/room/room-server/src/attached-connection.ts",
           "symbol": "addRoomConnection",
           "classification": "runtime-enforced"
         },
@@ -1465,6 +1564,13 @@
       "control": "prevented",
       "invariants": ["GAME-RULE-VALIDITY", "MATCH-SERVER-AUTHORITY"],
       "note": "The module rejects it and the refusal is stored; rule correctness is per game."
+    },
+    {
+      "id": "T-FORGED-RETURN",
+      "threat": "After a crash a phone brings back a move the room never confirmed.",
+      "control": "prevented",
+      "invariants": ["AUTHORITY-INTEGRITY", "PERSISTENCE-DURABILITY"],
+      "note": "The room seals what it confirms with a key only it knows and takes nothing back without that seal."
     },
     {
       "id": "T-OVERSIZE-FRAME",
