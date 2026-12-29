@@ -17,6 +17,7 @@ export const TURN_WINDOW_MS = 60 * MINUTE;
 export const STALL_MS = 20 * MINUTE;
 export const MAX_IN_FLIGHT = 2;
 const HELD_LABEL = 'do-not-merge';
+const FACTORY_BRANCH = 'factory/issue-';
 const FAILED = new Set([
   'ACTION_REQUIRED',
   'CANCELLED',
@@ -236,6 +237,7 @@ function armBehind(
   const refused = new Set<number>();
   for (const pull of pulls) {
     if (plan.states.get(pull.number) !== 'behind' || pull.armed) continue;
+    if (pull.branch.startsWith(FACTORY_BRANCH)) continue;
     if (
       !act(pull, [
         'api',
