@@ -1,3 +1,4 @@
+import { InTurn } from '@platform/clock-client/in-turn';
 import { TEST_HOOKS_ENABLED } from '@product/app-config-shared/test-hooks';
 import { gameSessionChoiceSchema } from '@product/game-session-shared/game-session-choice';
 import { SessionConformance } from '@product/game-ui-client/game-command';
@@ -95,12 +96,14 @@ export function GameSessionTest(props: TestProps): JSX.Element {
   );
   return (
     <Show when={TEST_HOOKS_ENABLED}>
-      <SessionConformance
-        request={request()}
-        change={setRequest}
-        send={attempt}
-        observation={testReadout(props, receipt())}
-      />
+      <InTurn>
+        <SessionConformance
+          request={request()}
+          change={setRequest}
+          send={attempt}
+          observation={testReadout(props, receipt())}
+        />
+      </InTurn>
     </Show>
   );
 }

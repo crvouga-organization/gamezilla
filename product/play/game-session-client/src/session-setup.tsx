@@ -1,3 +1,4 @@
+import { InTurn } from '@platform/clock-client/in-turn';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { PlayConditions } from '@product/game-ui-client/game-subject';
 import { AfterOpening } from '@product/space-ui-client/visit';
@@ -159,7 +160,9 @@ function setupBody(
             <Show
               when={bots()}
               fallback={
-                <FriendTerms session={props.session} choices={friend} />
+                <InTurn>
+                  <FriendTerms session={props.session} choices={friend} />
+                </InTurn>
               }
             >
               {bot.difficulty()}
