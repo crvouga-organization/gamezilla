@@ -286,17 +286,18 @@ type Membership = NonNullable<
   Awaited<ReturnType<Provider['readLiveSubscription']>>
 >;
 
-export const PROVIDER = 'stripe';
+export const LEAVING_MEMBER = {
+  provider: 'stripe',
+  customerId: 'customer-who-is-leaving',
+};
 const PRICE = 'subscription_monthly';
-export const LEAVING_CUSTOMER = 'customer-who-is-leaving';
 const LEAVING_MEMBERSHIP = 'membership-that-is-ending';
 const CHECKOUT_PAGE = 'https://pay.example.test/checkout';
 const PORTAL_PAGE = 'https://pay.example.test/portal';
 
 function membershipThatEnds(periodEndMs: number): Membership {
   return {
-    provider: PROVIDER,
-    customerId: LEAVING_CUSTOMER,
+    ...LEAVING_MEMBER,
     subscriptionId: LEAVING_MEMBERSHIP,
     offerPriceKey: PRICE,
     membership: { periodEndMs, endsAtPeriodEnd: true, status: 'active' },
@@ -307,7 +308,7 @@ export function paymentsWithOneMembership(periodEndMs: number): Payments {
   const ending = membershipThatEnds(periodEndMs);
   const { customerId, subscriptionId, membership } = ending;
   const provider: Provider = {
-    provider: PROVIDER,
+    provider: LEAVING_MEMBER.provider,
     cancelSubscription: () => Promise.resolve(),
     readPayments: () => Promise.resolve([]),
     refundPayment: () => Promise.resolve(),
@@ -338,5 +339,8 @@ export function paymentsWithOneMembership(periodEndMs: number): Payments {
       }),
     readPaidCheckout: () => Promise.resolve(null),
   };
-  return { checkout: provider, byId: new Map([[PROVIDER, provider]]) };
+  return {
+    checkout: provider,
+    byId: new Map([[LEAVING_MEMBER.provider, provider]]),
+  };
 }

@@ -181,7 +181,11 @@ function clientEvents(deps: HarnessClientEnvDeps, id: string) {
     liveEvents = openEvents();
     return liveEvents;
   };
-  return { current: () => liveEvents, openDoorbell, recreate };
+  const open = ({ url }: { readonly url: string }): PubSub | null => {
+    if (url.length === 0) return null;
+    return url.startsWith(DOORBELL_PATH) ? openDoorbell() : recreate();
+  };
+  return { current: () => liveEvents, open };
 }
 
 function clientSqlOpener(
@@ -425,12 +429,7 @@ export function makeHarnessClientEnv(
     seed,
     server: server.fetch,
     getEvents: events.current,
-    createPubSub: ({ url }) => {
-      if (url.length === 0) return null;
-      return url.startsWith(DOORBELL_PATH)
-        ? events.openDoorbell()
-        : events.recreate();
-    },
+    createPubSub: events.open,
     openSqlClient: clientSqlOpener(deps, id, clientSql, secureStorage),
     kv,
     secureStorage,

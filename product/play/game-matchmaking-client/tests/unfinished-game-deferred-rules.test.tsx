@@ -112,6 +112,13 @@ async function flushAsync(turns = 16): Promise<void> {
   }
 }
 
+function withoutOpenSpaces() {
+  return spyOn(openSessions, 'useOpenSpaceSessionIds').mockReturnValue({
+    spaceIds: () => [],
+    isLoading: () => false,
+  });
+}
+
 test('useUnfinishedGame waits for deferred game rules instead of crashing on an ongoing match', async () => {
   const deferred = Promise.withResolvers<GameRegistry>();
   let loadCalls = 0;
@@ -120,10 +127,7 @@ test('useUnfinishedGame waits for deferred game rules instead of crashing on an 
     return deferred.promise;
   });
 
-  using _noSpaceOpen = spyOn(
-    openSessions,
-    'useOpenSpaceSessionIds'
-  ).mockReturnValue({ spaceIds: () => [], isLoading: () => false });
+  using _noSpaceOpen = withoutOpenSpaces();
   const errors: unknown[] = [];
   let latestGame: ReturnType<ReturnType<typeof useUnfinishedGame>['game']> =
     null;

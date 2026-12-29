@@ -6,7 +6,7 @@ import { loadBootGamePlugins } from '@product/app-shell-shared/boot-game-plugins
 import type { Row } from '@product/command-contents-harness/database';
 import { markOf } from './recipes';
 import { LEAVING } from './rights';
-import { LEAVING_CUSTOMER, PROVIDER } from './surroundings';
+import { LEAVING_MEMBER } from './surroundings';
 
 export type Desk = {
   readonly send: (
@@ -398,7 +398,7 @@ async function subscribe(desk: Desk): Promise<void> {
     INSERT INTO auth_external_accounts
       (id, created_at, updated_at, user_id, provider, external_id)
     VALUES (${id()}, ${isoIn(0)}, ${isoIn(0)}, ${memberOf('ben')},
-      ${`billing:${PROVIDER}`}, ${LEAVING_CUSTOMER})`);
+      ${`billing:${LEAVING_MEMBER.provider}`}, ${LEAVING_MEMBER.customerId})`);
   await send('ben', 'refreshMembership', {});
   await background();
 }

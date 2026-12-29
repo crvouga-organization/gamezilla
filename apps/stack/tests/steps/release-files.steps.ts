@@ -59,7 +59,7 @@ async function expectReleasedVoice(w: LiveWorld): Promise<void> {
 }
 
 Then(
-  "the website itself hands out the app's settings, chess puzzles and voice recordings",
+  'the app itself hands out its settings, chess puzzles and voice recordings',
   async (w) => {
     await expectReleasedAnswers(w);
     await expectReleasedVoice(w);

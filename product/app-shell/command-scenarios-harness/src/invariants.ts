@@ -12,7 +12,7 @@ import {
   REFUSAL_NOTICES,
   receiptProblem,
 } from './cases';
-import { ANNOUNCED_CHANGES, KEPT_LISTS } from './kept-lists';
+import { KEPT_LIST_INVARIANTS } from './kept-lists';
 import type { Moment } from './moments';
 import { isAlone, isRefusedFor, isUpToSomebodyElse } from './moments';
 import { leftBehind, lostFromTheCopy } from './personal-data';
@@ -254,8 +254,7 @@ const isRefused = ({ isApplied, isLeaving, answer }: Case): boolean =>
 
 function traceOfARefusal(moment: Moment): Breach {
   const cases = moment.kind === 'background' ? [] : casesIn(moment);
-  const areRefused = cases.length > 0 && cases.every(isRefused);
-  if (!areRefused) return null;
+  if (cases.length === 0 || !cases.every(isRefused)) return null;
   const answers = cases.map(
     ({ envelope, told }) => `${envelope.name}: ${told}`
   );
@@ -528,7 +527,6 @@ export const COMMAND_INVARIANTS: readonly CommandInvariant[] = [
   ...SAVES,
   ...COURSE,
   ...END,
-  KEPT_LISTS,
-  ANNOUNCED_CHANGES,
+  ...KEPT_LIST_INVARIANTS,
   ...PUZZLE_INVARIANTS,
 ];

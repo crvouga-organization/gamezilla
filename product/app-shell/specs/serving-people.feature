@@ -24,12 +24,12 @@ Feature: Serving people
       payments are offered. A live membership cannot be bought twice.
       Then the app receives every required setting and the current version of the permission rules
 
-  Rule: What is the same for everyone comes from the website itself
+  Rule: What is the same for everyone comes with the app itself
     However many guests play alone, none of them has to ask the server for it.
     No counter-example: the team checks this from outside, and nothing a person does is refused.
 
     Scenario: Settings, chess puzzles and voice recordings are ready for anyone
-      Then the website itself hands out the app's settings, chess puzzles and voice recordings
+      Then the app itself hands out its settings, chess puzzles and voice recordings
 
   Rule: The app brings up what people saved without keeping them waiting
     No counter-example: the team checks this from outside, and nothing a person does is refused.

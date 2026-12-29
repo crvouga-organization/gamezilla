@@ -40,23 +40,23 @@ Feature: What a space's link leads to
 
   Rule: A guest's space is on their device until someone follows its link
     A guest's space starts on the device alone. Following its link rings at
-    that device, which then lets the visitor in.
+    that device, which then lets that person in.
 
-    Scenario: A visitor gets in while the host waits at their space
+    Scenario: A person gets in while the host waits at their space
       Given Alice is a guest
       And Alice has started a space without sharing it
       And Alice has waited at her space for 25 seconds
       When Bob opens the address of Alice's space
       Then Bob is offered to join
 
-    Scenario: A visitor who was too early gets in once the host takes the link
+    Scenario: A person who was too early gets in once the host takes the link
       Given Alice is a guest
       And Alice has started a space without sharing it
       And Bob has opened the address of Alice's space and found nothing
       When Alice takes the link to the space
       Then Bob is offered to join
 
-    Scenario: A visitor who came while the host was away gets in when they return
+    Scenario: A person who came while the host was away gets in when they return
       Given Alice is a guest
       And Alice has started a space without sharing it
       And Alice has waited at her space for 25 seconds

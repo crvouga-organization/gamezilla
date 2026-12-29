@@ -15,7 +15,10 @@ import { shareSpaceLink } from './spaces.steps';
 
 const SECOND_MS = 1_000;
 const NOT_FOUND_WITHIN_MS = 20 * SECOND_MS;
-const UNSHARED_ADDRESS = 'unsharedAddress';
+
+function addressOf(host: Actor): string {
+  return `unsharedAddress:${host}`;
+}
 
 Given(
   '{actor} has started a space without sharing it',
@@ -24,22 +27,22 @@ Given(
     await w.s.apply(startSpace, host);
     const address = await w.s.read(shownSpaceLink, host);
     if (address === null) throw new Error(`${host} is not in a space`);
-    remember(w, UNSHARED_ADDRESS, address);
+    remember(w, addressOf(host), address);
   }
 );
 
 When(
   "{actor} opens the address of {actor}'s space",
-  async (w, visitor: Actor, _host: Actor) => {
-    await w.s.apply(openSpaceLink, visitor, recalledText(w, UNSHARED_ADDRESS));
+  async (w, person: Actor, host: Actor) => {
+    await w.s.apply(openSpaceLink, person, recalledText(w, addressOf(host)));
   }
 );
 
 Given(
   "{actor} has opened the address of {actor}'s space and found nothing",
-  async (w, visitor: Actor, _host: Actor) => {
-    await w.s.apply(openSpaceLink, visitor, recalledText(w, UNSHARED_ADDRESS));
-    await w.s.until((s) => spaceNotFoundShown(s, visitor), {
+  async (w, person: Actor, host: Actor) => {
+    await w.s.apply(openSpaceLink, person, recalledText(w, addressOf(host)));
+    await w.s.until((s) => spaceNotFoundShown(s, person), {
       maxMs: NOT_FOUND_WITHIN_MS,
     });
   }
@@ -47,7 +50,8 @@ Given(
 
 Given(
   '{actor} has waited at her space for {int} seconds',
-  async (w, _host: Actor, seconds: number) => {
+  async (w, host: Actor, seconds: number) => {
+    await w.s.apply(focusActor, host);
     await w.s.apply(letTimePass, seconds * SECOND_MS);
   }
 );

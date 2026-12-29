@@ -184,7 +184,7 @@ export async function unlikeListsReadInFull(
   return found;
 }
 
-export const KEPT_LISTS: CommandInvariant = {
+const KEPT_LISTS: CommandInvariant = {
   id: 'commands.bookmarks-miss-nothing',
   domain: 'persistence',
   timing: 'settled',
@@ -210,7 +210,7 @@ export const KEPT_LISTS: CommandInvariant = {
   }),
 };
 
-export const ANNOUNCED_CHANGES: CommandInvariant = {
+const ANNOUNCED_CHANGES: CommandInvariant = {
   id: 'commands.every-change-moves-a-number',
   domain: 'persistence',
   timing: 'settled',
@@ -228,3 +228,5 @@ export const ANNOUNCED_CHANGES: CommandInvariant = {
     firstOf(unannounced)
   ),
 };
+
+export const KEPT_LIST_INVARIANTS = [KEPT_LISTS, ANNOUNCED_CHANGES];

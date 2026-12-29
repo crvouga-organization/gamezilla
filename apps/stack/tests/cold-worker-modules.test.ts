@@ -309,6 +309,10 @@ function assertColdApiGraph(
   const inputs = inputPaths(outputs, cold);
   expect(cold.size).toBeLessThanOrEqual(COLD_API_MODULE_CEILING);
   expect(byteLength(cold)).toBeLessThan(COLD_API_BYTE_CEILING);
+  for (const name of cold)
+    expect(readFileSync(join(OUT_DIR, name), 'utf8')).not.toContain(
+      'json-schema.org'
+    );
   for (const name of FIRST_USE_PACKAGES)
     expect(inputs).toContain(`package-loaded-on-first-use:${name}`);
 }

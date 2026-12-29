@@ -102,6 +102,40 @@ function envOf(
   };
 }
 
+type Db = Awaited<ReturnType<typeof openConformanceDb>>;
+
+async function seatOf(db: Db, person: string): Promise<SeatsTold | null> {
+  const [row] = await db.query(sql<{
+    readonly game_session_id: string;
+    readonly under_way: unknown;
+    readonly updated_at: string;
+  }>`SELECT game_session_id, under_way, updated_at FROM chess_game_session_seats
+    WHERE owner_id = ${person}`);
+  return row === undefined
+    ? null
+    : {
+        gameSessionId: row.game_session_id,
+        underWay: Boolean(row.under_way),
+        toldAt: Date.parse(row.updated_at),
+      };
+}
+
+async function playingIn(db: Db): Promise<readonly string[]> {
+  const rows = await db.query(sql<{
+    owner_id: string;
+    game_session_id: string;
+  }>`SELECT owner_id, game_session_id FROM chess_game_session_seats
+    WHERE under_way = ${true} ORDER BY owner_id`);
+  return rows.map((row) => `${row.owner_id}:${row.game_session_id}`);
+}
+
+async function keptIn(db: Db): Promise<readonly string[]> {
+  const rows = await db.query(
+    sql<{ id: string }>`SELECT id FROM game_finished_sessions ORDER BY id`
+  );
+  return rows.map((row) => row.id);
+}
+
 async function openSpace(first: GameSessions) {
   const db = await openConformanceDb([
     ...GAME_SESSION_SEATS_TABLES,
@@ -126,50 +160,22 @@ async function openSpace(first: GameSessions) {
       );
     });
   };
-  const seatOf = async (person: string): Promise<SeatsTold | null> => {
-    const [row] = await db.query(sql<{
-      readonly game_session_id: string;
-      readonly under_way: unknown;
-      readonly updated_at: string;
-    }>`SELECT game_session_id, under_way, updated_at FROM chess_game_session_seats
-      WHERE owner_id = ${person}`);
-    return row === undefined
-      ? null
-      : {
-          gameSessionId: row.game_session_id,
-          underWay: Boolean(row.under_way),
-          toldAt: Date.parse(row.updated_at),
-        };
-  };
   return {
     db,
     tell,
-    seatOf,
     become: (next: GameSessions, atMs = NOW): void => {
       room = next;
       nowMs = atMs;
     },
-    playing: async (): Promise<readonly string[]> =>
-      (
-        await db.query(sql<{ owner_id: string; game_session_id: string }>`
-        SELECT owner_id, game_session_id FROM chess_game_session_seats
-        WHERE under_way = ${true} ORDER BY owner_id`)
-      ).map((row) => `${row.owner_id}:${row.game_session_id}`),
-    kept: async (): Promise<readonly string[]> =>
-      (
-        await db.query(
-          sql<{
-            id: string;
-          }>`SELECT id FROM game_finished_sessions ORDER BY id`
-        )
-      ).map((row) => row.id),
+    playing: () => playingIn(db),
+    kept: () => keptIn(db),
     roomReads: () => roomReads,
     dueFor: async (me: string) => {
       const due = dueSeatsNote({
         spaceId: 'space',
         games: room,
         me,
-        told: await seatOf(me),
+        told: await seatOf(db, me),
         watched: null,
         now: nowMs,
       });

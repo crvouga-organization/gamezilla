@@ -61,7 +61,7 @@ test('the browser build checks values without the code that describes them as JS
     });
     expect(player.shape.name.minLength).toBe(2);
     expect(() => player.toJSONSchema()).toThrow(
-      'The browser build makes no JSON schemas'
+      'This build makes no JSON schemas'
     );
   } finally {
     removeTree(folder, { whenLocked: 'leave' });
