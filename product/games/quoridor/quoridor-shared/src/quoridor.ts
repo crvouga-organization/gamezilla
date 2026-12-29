@@ -258,7 +258,31 @@ export function quoridorSetup(position: string): QuoridorSetupOptions {
   return readQuoridorText(position).setup;
 }
 
+const DECODE_CACHE_LIMIT = 8192;
+const decodeCache = new Map<string, Quoridor>();
+
+function prefixPosition(position: string): string {
+  const comma = position.lastIndexOf(',');
+  if (comma !== -1) return position.slice(0, comma);
+  return position.slice(0, position.lastIndexOf(':') + 1);
+}
+
 export function decodeQuoridor(position: string): Quoridor {
+  const cached = decodeCache.get(position);
+  if (cached !== undefined) return cached;
   const { mode, setup, actions } = readQuoridorText(position);
-  return replayQuoridor(mode, actions, undefined, setup);
+  const last = actions.at(-1);
+  const base =
+    last === undefined ? undefined : decodeCache.get(prefixPosition(position));
+  let game: Quoridor;
+  if (base === undefined || last === undefined) {
+    game = replayQuoridor(mode, actions, undefined, setup);
+  } else {
+    const next = playQuoridor(base, last);
+    if (next === null) throw new Error('Invalid Quoridor action history');
+    game = next;
+  }
+  if (decodeCache.size >= DECODE_CACHE_LIMIT) decodeCache.clear();
+  decodeCache.set(position, game);
+  return game;
 }
