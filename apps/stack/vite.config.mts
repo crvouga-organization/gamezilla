@@ -260,6 +260,7 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     target: 'es2022',
+    minify: false,
     outDir: resolve(consoleDir, 'dist'),
     emptyOutDir: true,
     sourcemap: false,

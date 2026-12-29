@@ -35,6 +35,7 @@ async function runStackTests(argv: readonly string[]): Promise<number> {
       ...process.env,
       HARNESS_MODE: 'stack',
       HARNESS_WITH_DOM: '0',
+      HARNESS_PAGE_PROBLEMS: 'reported',
       LOCALHOST_STACK_MANIFEST: stack.manifestPath,
     };
     return planned === null
