@@ -1,6 +1,6 @@
 import type { Message } from './factory-inference';
 
-const HISTORY = 80_000;
+const HISTORY = 70_000;
 const DROPPED = 'Dropped to save room. Ask again if you need it.';
 
 export class Mistake extends Error {}
@@ -14,6 +14,8 @@ export function plain(text: unknown): string {
 }
 
 export function parseAnswer(answer: string): Readonly<Record<string, unknown>> {
+  if (!answer.trim())
+    throw new Mistake('Your answer was empty. Think less and send one action.');
   const text = answer.slice(answer.lastIndexOf('</think>') + 1);
   const start = text.indexOf('{');
   const end = text.lastIndexOf('}');

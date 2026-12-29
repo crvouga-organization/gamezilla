@@ -362,7 +362,7 @@ for (const protocol of ['chat-completions', 'ollama']) {
       expect(body.messages[0].role).toBe('system');
       expect(
         protocol === 'ollama' ? body.options.num_predict : body.max_tokens
-      ).toBe(4096);
+      ).toBe(8192);
       const message = { content };
       return Response.json(
         protocol === 'ollama' ? { message } : { choices: [{ message }] }
