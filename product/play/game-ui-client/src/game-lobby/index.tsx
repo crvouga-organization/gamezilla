@@ -285,7 +285,9 @@ export function PreparationStep(
 ): JSX.Element {
   return (
     <GameLobbyDock
-      statusLines={props.task === 'start' ? 2 : undefined}
+      statusLines={
+        props.task === 'start' || props.task === 'opening' ? 2 : undefined
+      }
       status={'progress' in props ? props.progress : undefined}
       reserveStart={props.task === 'start' && props.reserveStart}
     >

@@ -4782,6 +4782,8 @@
         "@platform/db-schema-shared": "workspace:*",
         "@platform/fs-server": "workspace:*",
         "@platform/logger-shared": "workspace:*",
+        "@platform/sync-engine-server": "workspace:*",
+        "@platform/sync-engine-shared": "workspace:*",
         "@platform/test-runtime-shared": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -7699,7 +7701,6 @@
       "version": "0.0.0",
       "dependencies": {
         "@lingui/core": "catalog:",
-        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
         "@platform/async-client": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
@@ -7773,6 +7774,7 @@
       "name": "@product/sokoban-shared",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
         "@platform/attribute-shared": "workspace:*",
         "@platform/http-client-shared": "workspace:*",
@@ -8719,6 +8721,7 @@
         "@platform/sql-client-sqlite-server": "workspace:*",
         "@platform/sync-engine-results-shared": "workspace:*",
         "@platform/ui-evidence-client": "workspace:*",
+        "@product/space-ui-client": "workspace:*",
         "@solidjs/testing-library": "catalog:",
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",

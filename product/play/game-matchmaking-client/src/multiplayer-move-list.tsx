@@ -1,7 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
-import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { GameInformation } from '@product/game-ui-client/game-activity';
 import {
   MoveRecord,
@@ -76,17 +75,14 @@ export function MatchMoveMenu(props: {
     boardPending?: boolean | undefined;
   };
 }): JSX.Element {
-  const device = useSpaceSessionStatus();
   return (
-    <Show when={!device?.readOnly && props.match.game.moves}>
+    <Show when={props.match.game.moves}>
       {(moves) => (
         <GameInformation
           topic="move-history"
           count={moves().moves.length}
           latest={moves().moves.at(-1)?.name}
-          review={
-            moves().moves.length > 0 ? () => props.match.onMoves() : undefined
-          }
+          review={() => props.match.onMoves()}
           testId="multiplayer-all-moves"
         >
           <GameInformation topic="match-moves">

@@ -7,7 +7,6 @@ import type { TableColumn } from '@platform/ui-client/table';
 import { P } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
-import { ExampleRoot } from '../../storybook/fixtures/example-root';
 
 export type Player = {
   readonly id: string;
@@ -37,7 +36,7 @@ export const PLAYERS: readonly Player[] = [
   { id: 'p5', name: 'Lucia_m', status: 'away', game: 'Chess', rating: 1777 },
 ];
 
-export const PLAYER_COLUMNS: readonly TableColumn<Player>[] = [
+const PLAYER_COLUMNS: readonly TableColumn<Player>[] = [
   {
     key: 'name',
     header: 'Player',
@@ -76,7 +75,7 @@ export const PLAYER_COLUMNS: readonly TableColumn<Player>[] = [
   },
 ];
 
-export function PlayerBrief(props: { player: Player }): JSX.Element {
+function PlayerBrief(props: { player: Player }): JSX.Element {
   return (
     <>
       <P variant="rowTitle">{props.player.name}</P>
@@ -170,13 +169,5 @@ export function LivePlayerTable(props: Partial<PlayerTableProps>): JSX.Element {
       />
       <P variant="caption">{`Opened: ${opened()}`}</P>
     </>
-  );
-}
-
-export default function DataTableExample(): JSX.Element {
-  return (
-    <ExampleRoot>
-      <LivePlayerTable />
-    </ExampleRoot>
   );
 }

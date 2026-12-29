@@ -4,7 +4,7 @@ import type { GameSession } from '@product/game-session-shared/game-session-stat
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal } from 'solid-js';
 
-export function gameSessionHasOthers(game: GameSession, me: string): boolean {
+function gameSessionHasOthers(game: GameSession, me: string): boolean {
   return game.sides.some((side) => {
     const { kind, person } = game[side];
     return (kind === 'person' || kind === 'invitation') && person !== me;

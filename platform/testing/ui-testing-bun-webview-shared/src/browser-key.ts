@@ -90,27 +90,21 @@ function keyTraits(target: HTMLElement): KeyTraits {
 }
 
 function activateOnEnter(target: HTMLElement): void {
-  if (
-    target.matches(
-      'button, input[type="button"], input[type="submit"], input[type="reset"], a[href]'
-    )
-  )
-    target.click();
+  if (target.matches('a[href]')) target.click();
   else if (target instanceof HTMLInputElement && target.form !== null)
     target.form.requestSubmit();
 }
 
-function editsText(
+function needsRealPress(
   key: string,
   target: HTMLElement,
   traits: KeyTraits
 ): boolean {
   if (key === 'Tab') return true;
   if (key === 'Control+k' || key === 'Escape') return false;
+  if (traits.button) return key === 'Enter';
   return (
-    traits.field &&
-    !traits.button &&
-    (key !== 'Enter' || target instanceof HTMLTextAreaElement)
+    traits.field && (key !== 'Enter' || target instanceof HTMLTextAreaElement)
   );
 }
 
@@ -127,7 +121,7 @@ function dispatchBrowserKey(
     return false;
   }
   const traits = keyTraits(target);
-  if (editsText(key, target, traits)) return true;
+  if (needsRealPress(key, target, traits)) return true;
   const accepted = target.dispatchEvent(new KeyboardEvent('keydown', init));
   if (accepted && key === 'Enter') activateOnEnter(target);
   const released = target.dispatchEvent(new KeyboardEvent('keyup', init));
@@ -144,7 +138,7 @@ const PAGE_KEY_HELPERS = [
   keyTargetFor,
   keyTraits,
   activateOnEnter,
-  editsText,
+  needsRealPress,
   dispatchBrowserKey,
 ]
   .map((helper) => helper.toString())
@@ -156,11 +150,11 @@ export async function pressBrowserKey(
   selector: string | null = null,
   phase?: KeyPhase
 ): Promise<void> {
-  const edit = await view.evaluate(
+  const real = await view.evaluate(
     `(function(){
 ${PAGE_KEY_HELPERS}
 return dispatchBrowserKey(${JSON.stringify(selector)}, ${JSON.stringify(key)}, (${browserKeyInit.toString()})(${JSON.stringify(key)}), ${JSON.stringify(phase ?? null)});
 })()`
   );
-  if (edit === true) await view.press(key);
+  if (real === true) await view.press(key);
 }

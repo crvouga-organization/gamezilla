@@ -94,6 +94,23 @@ export const Offline: Story = { args: { online: false } };
 /** Someone else's match, watched: both names, no commands. */
 export const Watching: Story = { args: { me: CASEY.id } };
 
+/** The host dropped off and the board is locked: the space's bar still opens the moves. */
+export const WatchingHostOffline: Story = {
+  args: { me: CASEY.id },
+  globals: { spaceViewpoint: 'guestHostOffline' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('space-board-moves'));
+    await userEvent.click(await canvas.findByTestId('multiplayer-move-2'));
+    await expect(await canvas.findByTestId('multiplayer-game')).toHaveAttribute(
+      'data-shown-position',
+      matchAfter(MID_GAME.slice(0, 2)).fen
+    );
+    await userEvent.click(canvas.getByTestId('multiplayer-moves-close'));
+    await expect(await canvas.findByTestId('space-board-moves')).toBeEnabled();
+  },
+};
+
 /** The board turned around: the opponent's seat comes first. */
 export const BoardFlipped: Story = {
   play: async ({ canvasElement }) => {
