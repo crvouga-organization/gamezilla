@@ -1,9 +1,13 @@
 import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   isNoStorageError,
   noStorageError,
 } from '@platform/sql-client-sqlite-web-client/no-storage-error';
-import { OpfsSahPoolBackend } from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
+import {
+  explainPoolFailure,
+  OpfsSahPoolBackend,
+} from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
 import { isLikelyOpfsLockError } from '@platform/sql-client-sqlite-web-shared/open-retry';
 import {
   rehydrateError,
@@ -26,17 +30,8 @@ const REFUSED = {
   ),
 } as const;
 
-async function failureOf(
-  refusal: Error,
-  keepsFiles: boolean
-): Promise<unknown> {
-  const backend = new OpfsSahPoolBackend(
-    await sqlite3InitModule(),
-    () => Promise.reject(refusal),
-    null,
-    () => Promise.resolve(keepsFiles)
-  );
-  return backend.open('app').then(
+function errorOf(work: Promise<unknown>): Promise<unknown> {
+  return work.then(
     () => null,
     (error: unknown) => error
   );
@@ -45,15 +40,26 @@ async function failureOf(
 test.each(['firefox', 'safari'] as const)(
   'a private window that keeps no files says so (%s)',
   async (browser) => {
-    expect(isNoStorageError(await failureOf(REFUSED[browser], false))).toBe(
-      true
+    const backend = new OpfsSahPoolBackend(
+      await sqlite3InitModule(),
+      createHarnessClock().timers,
+      () => Promise.reject(REFUSED[browser]),
+      null
     );
+    const failure = await errorOf(backend.open('app'));
+    expect(isNoStorageError(failure)).toBe(true);
+    expect(failure).toHaveProperty('cause', REFUSED[browser]);
   }
 );
 
 test('a failure in a browser that keeps files stays what it is', async () => {
-  expect(await failureOf(REFUSED.safari, true)).toBe(REFUSED.safari);
-  expect(await failureOf(REFUSED.locked, false)).toBe(REFUSED.locked);
+  const keeps = (files: boolean) => () => Promise.resolve(files);
+  expect(await errorOf(explainPoolFailure(REFUSED.safari, keeps(true)))).toBe(
+    REFUSED.safari
+  );
+  expect(await errorOf(explainPoolFailure(REFUSED.locked, keeps(false)))).toBe(
+    REFUSED.locked
+  );
 });
 
 test('missing storage is recognised on the page and is not waited for', () => {

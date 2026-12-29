@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -29,7 +30,8 @@ function openForm(width: number) {
   ));
   flush();
   return {
-    offered: () => view.getByText('Save').closest('.invisible') === null,
+    offered: () =>
+      view.getByText('Save').closest('form')?.dataset['grows'] === 'false',
     arrive() {
       setReading(false);
       flush();
@@ -54,3 +56,13 @@ test.each([
     }
   }
 );
+
+test('the whole bar of a form that still grows is hidden, not only its buttons', () => {
+  const css = readFileSync(
+    new URL('../src/screen-layouts.module.css', import.meta.url),
+    'utf8'
+  );
+  expect(css).toMatch(
+    /\.form\[data-grows="true"\] \[data-component="ScreenFooter"\] \{\s*visibility: hidden;/
+  );
+});

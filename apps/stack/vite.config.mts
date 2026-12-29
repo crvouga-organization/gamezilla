@@ -20,9 +20,12 @@ import {
   CLIENT_STAGES,
   clientOpeningGroups,
   DEFERRED_SCREEN_ENTRIES,
+  FULL_APP_PARTS,
+  START_ENTRIES,
 } from '@product/app-shell-client/game-chunks';
 import { artifactProtection } from '@product/app-shell-vite-server/artifact-protection';
 import { compactDesignTokens } from '@product/app-shell-vite-server/compact-design-tokens';
+import { compileWhileDownloading } from '@product/app-shell-vite-server/compile-while-downloading';
 import {
   compileDesignSystem,
   designSystemViteSetup,
@@ -32,6 +35,7 @@ import { freshLandingHtml } from '@product/app-shell-vite-server/fresh-landing';
 import { linguiMacro } from '@product/app-shell-vite-server/lingui-macro';
 import { offlinePlay } from '@product/app-shell-vite-server/offline-play';
 import { openingChunks } from '@product/app-shell-vite-server/opening-chunks';
+import { runFilesInTurns } from '@product/app-shell-vite-server/run-files-in-turns';
 import { skipLoadedPreloads } from '@product/app-shell-vite-server/skip-loaded-preloads';
 import { splitIllustrations } from '@product/app-shell-vite-server/split-illustrations';
 import { stageDynamicEntry } from '@product/app-shell-vite-server/stage-dynamic-entry';
@@ -123,6 +127,33 @@ function publicDocumentsDev(): Plugin {
   };
 }
 
+const START_FILES = [
+  '/apps/stack/src/main.tsx',
+  '/apps/stack/src/boot.ts',
+  '/apps/stack/src/full-browser-runtime.tsx',
+  ...START_ENTRIES,
+];
+
+const OPENING_FILES = [
+  ...BOOT_LEAF_ENTRIES,
+  '/ui-semantic-client/src/semantic-page.tsx',
+  '/app-root-client/src/wall-client-env.ts',
+  ...FULL_APP_PARTS,
+  '/app-shell-client/src/app-sub-clients.ts',
+  '/src/full-browser-runtime.tsx',
+  ...CLIENT_BOOT_ENTRIES,
+];
+
+const WEB_STAGES = {
+  ...CLIENT_STAGES,
+  landing: [
+    '/apps/stack/src/boot.ts',
+    '/apps/stack/src/main.tsx',
+    '/apps/stack/src/full-browser-runtime.tsx',
+    ...CLIENT_BOOT_ENTRIES,
+  ],
+};
+
 function devPlugins(): PluginOption[] {
   return [
     compactDesignTokens(),
@@ -130,22 +161,17 @@ function devPlugins(): PluginOption[] {
     ...designSystem.plugins,
     brandHtmlPlugin(),
     publicDocumentsDev(),
+    compileWhileDownloading(START_FILES),
     artifactProtection(),
     offlinePlay(publicDir),
     feedbackDevPlugin({ repoRoot }),
     devFastReload({ preloadEntry: '/src/main.tsx' }),
     workspaceExportsResolver({ repoRoot }),
     skipLoadedPreloads(),
-    stageDynamicEntry('/src/main.tsx', [], CLIENT_STAGES),
+    runFilesInTurns(),
+    stageDynamicEntry('/src/main.tsx', [], WEB_STAGES),
     openingChunks({
-      bootEntries: [
-        ...BOOT_LEAF_ENTRIES,
-        '/ui-semantic-client/src/semantic-page.tsx',
-        '/app-root-client/src/wall-client-env.ts',
-        '/app-shell-client/src/app-sub-clients.ts',
-        '/src/full-browser-runtime.tsx',
-        ...CLIENT_BOOT_ENTRIES,
-      ],
+      bootEntries: OPENING_FILES,
       deferredEntries: DEFERRED_ENTRIES,
       startup: '/src/root.ts',
       opening: '/src/main.tsx',

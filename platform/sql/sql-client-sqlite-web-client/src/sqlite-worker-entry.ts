@@ -5,10 +5,8 @@ import type {
   TransactionProgram,
 } from '@platform/sql-client-shared/interface';
 import { noStorageError } from '@platform/sql-client-sqlite-web-client/no-storage-error';
-import {
-  isOpfsSahPoolSupported,
-  OpfsSahPoolBackend,
-} from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
+import { isOpfsSahPoolSupported } from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
+import { wallOpfsSahPoolBackend } from '@platform/sql-client-sqlite-web-client/wall';
 import type { Sqlite3Static } from '@platform/sql-client-sqlite-web-shared/oo1-sql-client';
 import type { SqliteWorkerPort } from '@platform/sql-client-sqlite-web-shared/protocol';
 import type { LoadWatchProgram } from '@platform/sql-client-sqlite-web-shared/query-projection';
@@ -23,7 +21,7 @@ import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 
 function pickBackend(sqlite3: Sqlite3Static): SqliteWorkerBackend {
   if (isOpfsSahPoolSupported()) {
-    return new OpfsSahPoolBackend(sqlite3);
+    return wallOpfsSahPoolBackend(sqlite3);
   }
   throw noStorageError();
 }

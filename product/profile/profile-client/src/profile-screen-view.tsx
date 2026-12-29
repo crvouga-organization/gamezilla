@@ -89,7 +89,7 @@ function ProfileName(
   props: Pick<ProfileScreenViewProps, 'status' | 'identity'>
 ): JSX.Element {
   return (
-    <Section purpose="resultNotice">
+    <Section purpose="profileName">
       <Show
         when={props.status !== 'loading'}
         fallback={<Loading scope="identity" />}

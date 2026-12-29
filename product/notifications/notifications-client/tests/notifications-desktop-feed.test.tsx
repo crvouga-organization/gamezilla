@@ -6,7 +6,12 @@ import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { moderationAlias } from '@product/moderation-shared/alias';
-import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import {
+  moderationRulesOver,
+  shippedModerationRules,
+} from '@product/moderation-shared/moderation-rules';
+import type { TeamRule } from '@product/moderation-shared/policy';
+import { useInboxCards } from '@product/notifications-client/inbox-card-display';
 import { NotificationCardDefault } from '@product/notifications-client/notification-card-default';
 import { NotificationsScreenView } from '@product/notifications-client/notifications-screen-view';
 import type { Notification } from '@product/notifications-shared/notification';
@@ -14,6 +19,7 @@ import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
+import { createSignal, flush } from 'solid-js';
 
 beforeAll(prefetchDeferred);
 
@@ -100,6 +106,89 @@ function wordsColumn(): Element | null {
       .parentElement?.closest('[data-component="StackVertical"]') ?? null
   );
 }
+
+test('a nearby update reuses a moderated card until its rules change', () => {
+  const item = {
+    ...REQUEST,
+    title: 'Your turn against @chess_cheater',
+    payload: { fromUsername: 'chess_cheater', fromUserId: 'sender' },
+  };
+  let rules: readonly TeamRule[] = [
+    { kind: 'username', name: 'chess_cheater', sinceMs: 0 },
+  ];
+  const listeners = new Set<() => void>();
+  const moderation = moderationRulesOver({
+    rules: () => rules,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  });
+  const [other, update] = createSignal({ ...REQUEST, id: 'other' });
+  let read: () => Notification | undefined = () => undefined;
+  function Probe() {
+    const cards = useInboxCards(() => [
+      { key: 'today', title: 'Today', items: [item, other()] },
+    ]);
+    read = () => cards().cards.get(item.id)?.shown;
+    return null;
+  }
+  renderWithI18n(() => (
+    <ModerationProvider rules={moderation}>
+      <Probe />
+    </ModerationProvider>
+  ));
+  const first = read();
+  expect(first?.title).toBe(`Your turn against ${moderationAlias('sender')}`);
+  update((row) => ({ ...row, title: 'Changed' }));
+  flush();
+  expect(read()).toBe(first);
+  rules = [];
+  for (const listener of listeners) listener();
+  flush();
+  expect(read()?.title).toBe(item.title);
+});
+
+test('a nearby inbox update preserves focus on an unchanged card', () => {
+  const [incoming, setIncoming] = createSignal(false);
+  const [other, setOther] = createSignal({
+    ...REQUEST,
+    id: 'other',
+    title: 'New',
+  });
+  const container = mount(PHONE, () => (
+    <NotificationsScreenView
+      sections={[
+        {
+          key: 'today',
+          title: 'Today',
+          items: incoming()
+            ? [{ ...REQUEST, id: 'latest', title: 'Latest' }, REQUEST, other()]
+            : [REQUEST, other()],
+        },
+      ]}
+      isLoading={false}
+      filter="all"
+      failure={null}
+      markingAllRead={false}
+      renderCard={(item) => (item === REQUEST ? card() : item.title)}
+      onFilterChange={() => undefined}
+      onMarkAllRead={() => undefined}
+    />
+  ));
+  const accept = screen.getByTestId(`${CARD}-accept`);
+  accept.focus();
+  flush();
+  expect(document.activeElement === accept).toBe(true);
+  setOther((row) => ({ ...row, title: 'Updated' }));
+  flush();
+  expect(container.textContent).toContain('Updated');
+  expect(document.activeElement === accept).toBe(true);
+  setIncoming(true);
+  flush();
+  expect(container.textContent).toContain('Latest');
+  expect(document.activeElement === accept).toBe(true);
+});
 
 function mountFeed(first: Notification, second: Notification) {
   const opened = mock((_id: string) => undefined);

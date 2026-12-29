@@ -6,6 +6,7 @@ import type { TabLockOptions } from '@platform/browser-shared/tab-locks';
 import type { Timers } from '@platform/clock-shared/types';
 import {
   isDbChanged,
+  isOwnerChanged,
   isRpcRequest,
   isRpcResponse,
 } from '@platform/sql-client-sqlite-web-shared/broker-message-guards';
@@ -23,15 +24,18 @@ import {
   leaderLostError,
   responseTxId,
   settleRpcResponse,
-  unwrapRpcResponse,
 } from '@platform/sql-client-sqlite-web-shared/rpc';
 import type {
   OwnerRuntime,
   TransportOwnerRuntimeFactory,
 } from './owner-runtime';
-import type { WebSqlTransport } from './shared-worker-transport';
+import {
+  unwrapOwnerResponse,
+  type WebSqlTransport,
+} from './shared-worker-transport';
 
 const VALID_GENERATION = 'leader generation must be a non-negative integer';
+const OWNER_GONE = 'Database owner disconnected';
 
 type LeaderTransportArgs = {
   readonly dbName: string;
@@ -43,7 +47,7 @@ type LeaderTransportArgs = {
 
 class LeaderTransportImpl implements WebSqlTransport {
   private generation = 0;
-  private pageReleased = false;
+  pageReleased = false;
   private readonly nextId: () => string;
   private readonly pending = new Map<string, PendingRpc>();
   private readonly changeListeners = new Set<
@@ -120,7 +124,9 @@ class LeaderTransportImpl implements WebSqlTransport {
     try {
       await this.holdLock({ signal: inLine.signal });
       this.mustBeCurrent(generation);
-      this.rejectPending('Database owner disconnected');
+      this.rejectPending(OWNER_GONE);
+      const { dbName } = this.args;
+      this.rpcChannel?.post({ type: 'owner-changed', dbName });
       await this.becomeOwner();
       this.announce({ type: 'db-changed', dbName: this.args.dbName });
     } catch (error: unknown) {
@@ -152,6 +158,10 @@ class LeaderTransportImpl implements WebSqlTransport {
   }
 
   private async onRpcMessage(message: BrokerToTabMessage): Promise<void> {
+    if (isOwnerChanged(message)) {
+      this.rejectPending(OWNER_GONE);
+      return;
+    }
     if (isRpcResponse(message)) {
       if (
         !settleRpcResponse(this.pending, message, this.args.timers) &&
@@ -227,8 +237,10 @@ class LeaderTransportImpl implements WebSqlTransport {
     const { dbName, tabId, timers } = this.args;
     const id = this.nextId();
     const message = { id, dbName, op, payload, origin: tabId };
-    if (this.ownerRuntime !== null)
-      return unwrapRpcResponse(await this.ownerRuntime.handleRequest(message));
+    if (this.ownerRuntime !== null) {
+      const response = await this.ownerRuntime.handleRequest(message);
+      return unwrapOwnerResponse(this, op, response);
+    }
     return awaitRpcResponse({
       id,
       op,

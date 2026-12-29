@@ -13,6 +13,7 @@ import { createSyncEnginePool } from '@platform/sync-engine-client/sync-engine-p
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import type { CreateAppLocalSyncEngineArgs } from '@product/app-env-client/create-local-sync-engine';
 import { createAppLocalSyncEngine } from '@product/app-env-client/create-local-sync-engine';
+import { MAX_OWNER_HANDOFFS } from '@product/app-env-client/initialize-with-owner-handoff';
 import { composeSubs } from '@product/app-module-shared/compose';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { STORAGE_FAULT_NAMES } from './storage-fault-names';
@@ -106,6 +107,21 @@ async function boot(w: World): Promise<SyncEngine> {
   engines.push(engine);
   await engine.connect();
   return engine;
+}
+
+async function bootWhileOwnersLeave(w: World): Promise<SyncEngine> {
+  const outcome = Promise.allSettled([boot(w)]);
+  let isOver = false;
+  void outcome.then(() => {
+    isOver = true;
+  });
+  for (let turn = 0; turn < 400 && !isOver; turn += 1) {
+    await Bun.sleep(0);
+    w.clock.clock.advance(100);
+  }
+  const [started] = await outcome;
+  if (started.status === 'rejected') throw started.reason;
+  return started.value;
 }
 
 async function expectUsable(engine: SyncEngine): Promise<void> {
@@ -324,8 +340,9 @@ test('switching accounts after losing the SQLite owner retires the previous engi
 });
 
 // regression: sqlite-owner-handoff-blocks-boot
+// regression: starting-tab-hands-the-database-back
 test.each(['direct', 'migration'] as const)(
-  'owner loss during startup reconnects to saved data without replacing it (%s)',
+  'owner loss during startup goes on with the saved data and keeps the connection (%s)',
   async (stage) => {
     const db = await openEmulates();
     const first = await boot(world(() => Promise.resolve(db)));
@@ -348,27 +365,60 @@ test.each(['direct', 'migration'] as const)(
         ? loss
         : new Error('migrateLocalSchema failed', { cause: loss })
     );
-    const next = await boot(world(() => Promise.resolve(faulty.client)));
+    const next = await bootWhileOwnersLeave(
+      world(() => Promise.resolve(faulty.client))
+    );
     expect(await next.db.query(READ_ITEMS)).toEqual([
       { id: 'old', label: 'cached' },
     ]);
-    expect(faulty.disconnects()).toBe(1);
+    expect(faulty.disconnects()).toBe(0);
   }
 );
 
-// regression: sqlite-owner-handoff-blocks-boot
-test('a second owner loss reaches recovery without looping or resetting saved data', async () => {
+// regression: closing-other-tabs-crashes-the-new-one
+test('a tab that starts while three others close one after another still shows the saved data', async () => {
   const db = await openEmulates();
   const first = await boot(world(() => Promise.resolve(db)));
   await seedItem(first.db);
   await first.disconnect();
-  let connects = 0;
+  let closing = 3;
+  const next = await bootWhileOwnersLeave(
+    world(() =>
+      Promise.resolve({
+        connect: () => db.connect(),
+        disconnect: () => Promise.resolve(),
+        query: (query) => {
+          if (closing === 0) return db.query(query);
+          closing -= 1;
+          return Promise.reject(
+            Object.assign(new Error('Database owner disconnected'), {
+              name: 'LeaderLostError',
+              code: 'E_LEADER_LOST',
+            })
+          );
+        },
+        run: (query) => db.run(query),
+        prepare: (query) => db.prepare(query),
+        transaction: (body) => db.transaction(body),
+      })
+    )
+  );
+  expect(closing).toBe(0);
+  expect(await next.db.query(READ_ITEMS)).toEqual([
+    { id: 'old', label: 'cached' },
+  ]);
+});
+
+// regression: sqlite-owner-handoff-blocks-boot
+test('losing one owner after another without end reaches recovery without looping or resetting saved data', async () => {
+  const db = await openEmulates();
+  const first = await boot(world(() => Promise.resolve(db)));
+  await seedItem(first.db);
+  await first.disconnect();
   let failedReads = 0;
   const w = world(() =>
     Promise.resolve({
-      connect: async () => {
-        connects += 1;
-      },
+      connect: () => db.connect(),
       disconnect: () => Promise.resolve(),
       query: async () => {
         failedReads += 1;
@@ -382,8 +432,9 @@ test('a second owner loss reaches recovery without looping or resetting saved da
       transaction: (body) => db.transaction(body),
     })
   );
-  await expect(boot(w)).rejects.toThrow('Database owner disconnected');
-  expect(connects).toBe(1);
-  expect(failedReads).toBe(2);
+  await expect(bootWhileOwnersLeave(w)).rejects.toThrow(
+    'Database owner disconnected'
+  );
+  expect(failedReads).toBe(MAX_OWNER_HANDOFFS + 1);
   expect(await db.query(READ_ITEMS)).toEqual([{ id: 'old', label: 'cached' }]);
 });

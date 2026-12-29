@@ -84,7 +84,7 @@ const PANEL_BORDER_PX = 2;
 export type VirtualRowsProps<ItemT> = {
   virtualizer: ListVirtualizer;
   items: readonly ItemT[];
-  renderItem: (item: ItemT, index: number) => JSX.Element;
+  renderItem: (item: ItemT, index: Accessor<number>) => JSX.Element;
   panel: boolean;
   panelGroups:
     | ((item: ItemT, index: number) => VirtualListPanelPlace)
@@ -116,22 +116,22 @@ function VirtualRow<ItemT>(props: {
   rows: VirtualRowsProps<ItemT>;
   item: VirtualItem;
 }): JSX.Element {
-  const index = untrack(() => props.item.index);
-  const data = createMemo(() => props.rows.items[index]);
+  const index = createMemo(() => props.item.index);
+  const data = createMemo(() => props.rows.items[index()]);
   return (
     <Show when={data()} keyed>
       {(row) => {
-        const panel = createMemo(() => rowPanel(props.rows, row, index));
+        const panel = createMemo(() => rowPanel(props.rows, row, index()));
         return (
           <div
             role="listitem"
-            aria-posinset={index + 1}
+            aria-posinset={index() + 1}
             aria-setsize={props.rows.items.length}
-            onFocusIn={() => props.rows.virtualizer.focus(index)}
+            onFocusIn={() => props.rows.virtualizer.focus(index())}
             onFocusOut={() => props.rows.virtualizer.focus(null)}
             class={panel().class}
             data-panel-place={panel().place}
-            data-index={index}
+            data-index={index()}
             ref={(el) =>
               queueMicrotask(() => props.rows.virtualizer.measureElement(el))
             }
@@ -167,7 +167,7 @@ export function VirtualRows<ItemT>(
         width: '100%',
       }}
     >
-      <For each={props.virtualizer.items()} keyed={(item) => item.index}>
+      <For each={props.virtualizer.items()} keyed={(item) => item.key}>
         {(item) => <VirtualRow rows={props} item={item()} />}
       </For>
     </div>
@@ -266,7 +266,7 @@ function VirtualListContent<ItemT>(props: {
         <VirtualRows
           virtualizer={props.virtualizer}
           items={props.list.items}
-          renderItem={props.list.renderItem}
+          renderItem={(row, index) => props.list.renderItem(row, index())}
           panel={props.list.panel === true}
           panelGroups={props.list.panelGroups}
         />

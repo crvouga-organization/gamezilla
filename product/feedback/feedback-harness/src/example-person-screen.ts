@@ -10,7 +10,7 @@ import {
   attachmentsText,
   type BugReportNotice,
   DEBUG_INFO_NOTE,
-  DESCRIPTION_FULL,
+  descriptionFullText,
   noticeText,
   screenshotsText,
   waitingText,
@@ -128,7 +128,7 @@ export const screen = {
   },
   toldDescriptionIsFull: (): boolean =>
     find('bug-report-description-full')?.textContent.trim() ===
-    DESCRIPTION_FULL,
+    descriptionFullText(),
   keyboardInBugReport: (): boolean =>
     find('bug-report')?.closest('[role="dialog"]')?.contains(keyboardOn()) ===
     true,

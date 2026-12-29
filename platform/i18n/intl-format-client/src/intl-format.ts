@@ -56,6 +56,10 @@ export const listFormat = formatterCache<
   Intl.ListFormat
 >((locale, options) => new Intl.ListFormat(locale, options));
 
+export const segmenter = formatterCache<Intl.SegmenterOptions, Intl.Segmenter>(
+  (locale, options) => new Intl.Segmenter(locale, options)
+);
+
 const FALLBACK_LOCALE = 'en';
 
 type OrdinalSuffixes = Readonly<Partial<Record<Intl.LDMLPluralRule, string>>>;

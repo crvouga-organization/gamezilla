@@ -14,6 +14,12 @@ test('the control covers half the court without capturing pointer events', () =>
     /position:\s*absolute;[\s\S]*width:\s*50%;[\s\S]*pointer-events:\s*none;/
   );
 });
+// regression: pong-steering-lays-out-the-whole-screen
+test('a steering slider sized by its half of the court moves its thumb without laying out the screen around it', () => {
+  const half = rule('paddle-court/paddle-court.module.css', '.half');
+  expect(half).toMatch(/top:\s*0;\s*bottom:\s*0;\s*width:\s*50%;/);
+  expect(half).toMatch(/contain:\s*(?:size layout|strict);/);
+});
 test('the short landscape scoreboard is hidden by default', () => {
   expect(
     rule(

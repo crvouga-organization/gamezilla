@@ -39,7 +39,15 @@ import {
   yieldWhileHidden,
 } from './connection-gate';
 import { createLeaderTransport } from './db-host-leader';
-import { parseRows, parseRunResult, recordOf } from './owner-answers';
+import {
+  type AskOwner,
+  type AwaitNextOwner,
+  createOwnerPause,
+  createOwnerReader,
+  parseRows,
+  parseRunResult,
+  recordOf,
+} from './owner-answers';
 import {
   canUseSharedWorker,
   DEFAULT_DB_HOST_SHARED_WORKER_URL,
@@ -318,14 +326,15 @@ function createChangeFeed(dbName: string, transport: WebSqlTransport) {
 function attachWebProjections(
   client: WebSqlClient,
   transport: WebSqlTransport,
-  gate: ConnectionGate
+  gate: ConnectionGate,
+  askOwner: AskOwner
 ): void {
   attachQueryProjector(client, {
     version: () => crypto.randomUUID(),
     read: (query) =>
       query.projection.kind === 'forget'
         ? transport.request('query', query)
-        : gate.use(() => transport.request('query', query)),
+        : askOwner(() => transport.request('query', query)),
   });
   transactionProgramPreparers.set(client, async (program) => {
     await gate.use(() => transport.request('prepareProgram', { program }));
@@ -349,6 +358,9 @@ export function createWebSqlClient(
     onReturned: changes.notifyReturned,
   });
   const nextPreparedKey = createRpcIdFactory('prep');
+  const awaitNextOwner = createOwnerPause(options.timers);
+  const readAgain = createOwnerReader(awaitNextOwner);
+  const askOwner: AskOwner = (read) => readAgain(() => gate.use(read));
   const order = createWriteOrder();
   const client: WebSqlClient = {
     dbName,
@@ -360,11 +372,13 @@ export function createWebSqlClient(
       transport,
       prepared,
       nextPreparedKey,
+      askOwner,
+      awaitNextOwner,
       inOrder: order.inOrder,
       logger: options.logger,
     }),
   };
-  attachWebProjections(client, transport, gate);
+  attachWebProjections(client, transport, gate, askOwner);
   attachLifecycle(client, transport, options, gate);
   return client;
 }
@@ -374,17 +388,20 @@ function createSqlClientOps(args: {
   readonly transport: WebSqlTransport;
   readonly prepared: PreparedCache;
   readonly nextPreparedKey: () => string;
+  readonly askOwner: AskOwner;
+  readonly awaitNextOwner: AwaitNextOwner;
   readonly inOrder: WriteOrder['inOrder'];
   readonly logger: Logger;
 }): Pick<
   WebSqlClient,
   'connect' | 'query' | 'run' | 'prepare' | 'transaction'
 > {
-  const { gate, transport, prepared, nextPreparedKey, inOrder } = args;
+  const { gate, transport, prepared, nextPreparedKey, askOwner, inOrder } =
+    args;
   return {
     connect: () => gate.use(() => Promise.resolve()),
     query: <T extends Record<string, unknown>>(query: Sql<T>) =>
-      gate.use(async () =>
+      askOwner(async () =>
         parseRows<T>(
           await transport.request('query', serializeSql(query)),
           'query'
@@ -414,15 +431,8 @@ function createSqlClientOps(args: {
     ) =>
       inOrder(
         mode === 'foreground-local-write' ? 'urgent' : 'transaction',
-        (letGo) =>
-          runWebSqlTransaction({
-            gate,
-            transport,
-            logger: args.logger,
-            fn,
-            mode,
-            letGo,
-          })
+        (letGo, letNextStart) =>
+          runWebSqlTransaction({ ...args, fn, mode, letGo, letNextStart })
       ),
   };
 }

@@ -8,7 +8,7 @@ import {
   ONLINE_SPACE_HOSTS_LIMIT,
   type OnlineSpaceHostsResult,
   onlineSpaceHosts,
-} from '@product/spaces-shared/queries';
+} from '@product/spaces-shared/open-space-sessions-query';
 import {
   type Accessor,
   createEffect,

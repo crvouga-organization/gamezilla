@@ -388,7 +388,7 @@ async function buildOnUsableDb(
     const db = result.value;
     const engine = await traceBrowserStartup('db.migrate', () =>
       initializeWithOwnerHandoff(
-        db,
+        args.timers,
         () =>
           buildEngine({
             args,
@@ -399,8 +399,8 @@ async function buildOnUsableDb(
             lifecycle,
           }),
         () =>
-          createLogger({ name: 'local-database', now: args.clock.now }).warn(
-            'database owner exited during startup: reconnecting saved data'
+          createLogger({ name: 'local-database', now: args.clock.now }).info(
+            'database owner exited during startup: asking the next one'
           )
       )
     );

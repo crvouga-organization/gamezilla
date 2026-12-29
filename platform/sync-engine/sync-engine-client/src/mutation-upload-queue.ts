@@ -45,7 +45,7 @@ import type { TableChangeBus } from './table-change-bus';
 export { storeRejection } from './mutation-status';
 
 const BATCH_LIMIT = Math.min(2, MAX_MUTATIONS_BATCH);
-const IDLE_DELAY_MS = 100;
+const IDLE_DELAY_MS = 1_000;
 const BACKGROUND_IDLE_DELAY_MS = 10_000;
 const QUEUE_LOOP_TURNS = Number.MAX_SAFE_INTEGER;
 
@@ -370,6 +370,7 @@ export class MutationUploadQueue {
     this.heldBack.add(mutationId);
     return () => {
       this.heldBack.delete(mutationId);
+      this.wake();
     };
   }
 

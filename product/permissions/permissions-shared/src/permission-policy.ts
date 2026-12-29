@@ -18,12 +18,11 @@ import {
   DEFAULT_USAGE_LIMITS,
   LIMIT,
   PERMISSION,
-  parseUsageLimitsConfig,
   ROLE,
 } from './permission-catalog';
 import { PROFILE_SECTIONS, type ProfileSection } from './resource-roles';
 
-export { DEFAULT_USAGE_LIMITS, parseUsageLimitsConfig, type UsageLimitsConfig };
+export { DEFAULT_USAGE_LIMITS, type UsageLimitsConfig };
 
 export const PERMISSION_POLICY_VERSION = '2026-12-28.1';
 

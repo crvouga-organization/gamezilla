@@ -1,4 +1,10 @@
-import type { DbChangedNotify, RpcOp, RpcRequest, RpcResponse } from './rpc';
+import type {
+  DbChangedNotify,
+  OwnerChangedNotify,
+  RpcOp,
+  RpcRequest,
+  RpcResponse,
+} from './rpc';
 
 export function isRpcRequest(message: unknown): message is RpcRequest {
   if (typeof message !== 'object' || message === null) return false;
@@ -19,6 +25,17 @@ export function isDbChanged(message: unknown): message is DbChangedNotify {
     message.type === 'db-changed' &&
     'dbName' in message &&
     typeof message.dbName === 'string'
+  );
+}
+
+export function isOwnerChanged(
+  message: unknown
+): message is OwnerChangedNotify {
+  return (
+    typeof message === 'object' &&
+    message !== null &&
+    'type' in message &&
+    message.type === 'owner-changed'
   );
 }
 

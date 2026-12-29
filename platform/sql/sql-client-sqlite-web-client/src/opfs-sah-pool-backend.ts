@@ -1,9 +1,11 @@
+import { assert } from '@platform/assert-shared/singleton';
 import {
   hasExclusiveFileHandles,
   keepsPrivateFiles,
 } from '@platform/browser-client/web-private-files';
 import { webTabLocks } from '@platform/browser-client/web-tab-locks';
 import type { TabLocks } from '@platform/browser-shared/tab-locks';
+import type { Timers } from '@platform/clock-shared/types';
 import type {
   Sqlite3Static,
   WasmDatabase,
@@ -14,6 +16,10 @@ import type {
   SqliteWorkerBackend,
   SqliteWorkerOpenedDatabase,
 } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-host';
+import {
+  createWalFolding,
+  type WalFolding,
+} from '@platform/sql-client-sqlite-web-shared/wal-folding';
 import { assertDatabaseName } from '@platform/sql-shared/assert-database-name';
 import { noStorageError } from './no-storage-error';
 
@@ -49,6 +55,8 @@ export const OPFS_SAH_POOL_ROOT = '/sqlite-web';
 
 const INITIAL_POOL_CAPACITY = 6;
 
+export const EARLIER_OWNER_WAIT_MS = 1_000;
+
 function opfsSahPoolDirectory(dbName: string): string {
   assertDatabaseName(dbName);
   return `${OPFS_SAH_POOL_ROOT}/${dbName}`;
@@ -68,36 +76,59 @@ function poolDbFilename(dbName: string): string {
   return `/${dbName}.sqlite3`;
 }
 
+function poolBusyError(dbName: string): DOMException {
+  return new DOMException(
+    `NoModificationAllowedError: OPFS pool for "${dbName}" is busy in another worker`,
+    'NoModificationAllowedError'
+  );
+}
+
+function waitForEarlierOwner(
+  locks: TabLocks | null,
+  timers: Timers,
+  dbName: string
+): Promise<() => void> {
+  if (locks === null) return Promise.resolve(() => undefined);
+  const taken = Promise.withResolvers<() => void>();
+  const patience = new AbortController();
+  const timer = timers.setTimeout(
+    () => patience.abort(poolBusyError(dbName)),
+    EARLIER_OWNER_WAIT_MS
+  );
+  locks
+    .hold(opfsSahPoolLockName(dbName), { signal: patience.signal }, () => {
+      timers.clearTimeout(timer);
+      return new Promise<void>(taken.resolve);
+    })
+    .catch(taken.reject);
+  return taken.promise;
+}
+
+export async function explainPoolFailure(
+  error: unknown,
+  keepsFiles: () => Promise<boolean> = keepsPrivateFiles
+): Promise<never> {
+  if (isLikelyOpfsLockError(error) || (await keepsFiles())) throw error;
+  throw noStorageError(error);
+}
+
 export class OpfsSahPoolBackend implements SqliteWorkerBackend {
   private pools = new Map<string, OpfsSahPool>();
+  private readonly held = new Map<string, () => void>();
+  readonly walFolding: WalFolding;
 
   constructor(
     private readonly sqlite3: Sqlite3Static,
+    private readonly timers: Timers,
     private readonly installPool: InstallOpfsSahPool = async (opts) => {
       const util = await sqlite3.installOpfsSAHPoolVfs(opts);
       await util.reserveMinimumCapacity(INITIAL_POOL_CAPACITY);
       return poolFromSahUtil(util);
     },
-    private readonly locks?: TabLocks | null,
-    private readonly keepsFiles: () => Promise<boolean> = keepsPrivateFiles
-  ) {}
-
-  private async withPoolLock<T>(
-    dbName: string,
-    run: () => Promise<T>
-  ): Promise<T> {
-    const lockName = opfsSahPoolLockName(dbName);
-    const locks = this.locks === undefined ? webTabLocks() : this.locks;
-    if (locks === null) return run();
-    return locks.hold(lockName, { ifAvailable: true }, (isMine) => {
-      if (!isMine) {
-        throw new DOMException(
-          `NoModificationAllowedError: OPFS pool for "${dbName}" is busy in another worker`,
-          'NoModificationAllowedError'
-        );
-      }
-      return run();
-    });
+    private readonly locks: TabLocks | null = webTabLocks()
+  ) {
+    assert.defined(timers, 'the pool waits and folds its log on timers');
+    this.walFolding = createWalFolding(timers);
   }
 
   private async acquirePool(dbName: string): Promise<OpfsSahPool> {
@@ -112,57 +143,81 @@ export class OpfsSahPoolBackend implements SqliteWorkerBackend {
       initialCapacity: INITIAL_POOL_CAPACITY,
       clearOnInit: false,
       preserveOnInitFailure: true,
-    }).catch((error: unknown) => this.explainFailure(error));
+    }).catch((error: unknown) => explainPoolFailure(error));
     this.pools.set(dbName, util);
     return util;
   }
 
-  private async explainFailure(error: unknown): Promise<never> {
-    if (isLikelyOpfsLockError(error) || (await this.keepsFiles())) throw error;
-    throw noStorageError(error);
+  private async holdPool(dbName: string): Promise<void> {
+    if (this.held.has(dbName)) return;
+    this.held.set(
+      dbName,
+      await waitForEarlierOwner(this.locks, this.timers, dbName)
+    );
+  }
+
+  private letGo(dbName: string): void {
+    const release = this.held.get(dbName);
+    this.held.delete(dbName);
+    release?.();
   }
 
   async open(dbName: string): Promise<SqliteWorkerOpenedDatabase> {
-    return this.withPoolLock(dbName, async () => {
-      const util = await this.acquirePool(dbName);
-      const filename = poolDbFilename(dbName);
-      const openDb = (): WasmDatabase => {
-        const handle = util.openDb(filename);
+    await this.holdPool(dbName);
+    try {
+      return await this.openPool(dbName);
+    } catch (error: unknown) {
+      this.letGo(dbName);
+      throw error;
+    }
+  }
+
+  private async openPool(dbName: string): Promise<SqliteWorkerOpenedDatabase> {
+    const util = await this.acquirePool(dbName);
+    const filename = poolDbFilename(dbName);
+    const openDb = (): WasmDatabase => {
+      const handle = util.openDb(filename);
+      try {
+        handle.exec(
+          'PRAGMA locking_mode=EXCLUSIVE; PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-16384'
+        );
+        return handle;
+      } catch (error) {
+        handle.close();
+        util.pauseVfs();
+        throw error;
+      }
+    };
+    const db = new Oo1SqlClient({
+      sqlite3: this.sqlite3,
+      db: openDb(),
+      onDisconnect: () => {
         try {
-          handle.exec(
-            'PRAGMA locking_mode=EXCLUSIVE; PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-16384'
-          );
-          return handle;
-        } catch (error) {
-          handle.close();
           util.pauseVfs();
-          throw error;
+        } finally {
+          this.letGo(dbName);
         }
-      };
-      const db = new Oo1SqlClient({
-        sqlite3: this.sqlite3,
-        db: openDb(),
-        onDisconnect: () => {
-          util.pauseVfs();
-        },
-        reopenFromBytes: async (bytes) => {
-          await util.importDb(filename, bytes);
-          return openDb();
-        },
-      });
-      return { db, persistent: true, vfs: opfsSahPoolVfsName(dbName) };
+      },
+      reopenFromBytes: async (bytes) => {
+        await util.importDb(filename, bytes);
+        return openDb();
+      },
     });
+    return { db, persistent: true, vfs: opfsSahPoolVfsName(dbName) };
   }
 
   async wipe(dbName: string): Promise<void> {
-    await this.withPoolLock(dbName, async () => {
+    await this.holdPool(dbName);
+    try {
       const util = await this.acquirePool(dbName);
       try {
         await util.wipeFiles();
       } finally {
         util.pauseVfs();
       }
-    });
+    } finally {
+      this.letGo(dbName);
+    }
   }
 }
 

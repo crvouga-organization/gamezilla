@@ -1,0 +1,4 @@
+{
+  "summary": "Leaving a space told the app that its live connection was lost although the player had closed it on purpose. Every leave therefore read all the lists on the page again, and on a slow phone the next action waited for that.",
+  "regressionTest": "product/app-shell/app-root-client/tests/offline-room-failed-connect.test.ts"
+}

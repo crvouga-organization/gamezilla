@@ -154,6 +154,30 @@ async function settle(): Promise<void> {
   for (let turn = 0; turn < 3; turn += 1) await Bun.sleep(1);
 }
 
+test('idle warmup starts only the current group, and a real navigation can overtake it', async () => {
+  const page = documentNaming('/one.js,/one.css /two.js /three.js');
+  const first = Promise.withResolvers<void>();
+  const resume = Promise.withResolvers<void>();
+  const links = () =>
+    [...page.head.querySelectorAll('link')].map((link) =>
+      link.getAttribute('href')
+    );
+  const done = evaluateStagesWhenQuiet(page, 'opening-stages', async (url) => {
+    if (url !== '/one.js') return;
+    first.resolve();
+    await resume.promise;
+  });
+  await first.promise;
+  const early = links();
+  preloadOpening(page);
+  const onDemand = links();
+  resume.resolve();
+  await done;
+  expect(early).toEqual(['/one.js', '/one.css']);
+  expect(onDemand).toEqual(['/one.js', '/one.css', '/two.js', '/three.js']);
+  expect(links()).toEqual(onDemand);
+});
+
 test('code warmed for later waits while someone is using the app, and stops again when they return', async () => {
   const page = documentNaming('/chess.js /pong.js /hearts.js');
   const { clock, timers } = createHarnessClock();

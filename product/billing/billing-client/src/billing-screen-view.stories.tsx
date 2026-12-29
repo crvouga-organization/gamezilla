@@ -1,3 +1,4 @@
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import type { MembershipRow } from '@product/billing-shared/membership-row';
 import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -53,7 +54,7 @@ function member(
   });
 }
 
-const DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
+const DATE_FORMAT = dateTimeFormat('en-US', {
   year: 'numeric',
   month: 'short',
   day: 'numeric',

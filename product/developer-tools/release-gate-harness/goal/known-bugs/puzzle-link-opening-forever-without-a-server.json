@@ -1,0 +1,4 @@
+{
+  "summary": "A puzzle link opened while the server could not be reached stayed on \"Opening puzzle…\" for good. The connection check gives up after three seconds and then trusts the connection state, which still held its hopeful starting value when the screen opened early; the link then waited for an answer that never came and did not notice when the app found out it was offline. Fixed in waitForLinkedPuzzle: while the link waits it follows the connection, says that it needs one, and opens by itself when the answer arrives.",
+  "regressionTest": "product/play/game-puzzle-client/tests/puzzle-link-answer.test.ts"
+}

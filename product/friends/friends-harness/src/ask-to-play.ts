@@ -45,8 +45,9 @@ export const askToPlay = scenarioAction({
   name: 'askToPlay',
   act: async (s, actorId: string, username: string) => {
     await expectPersonScreen(s, actorId, username);
-    const ui = await actorUi(s, actorId);
-    await ui.get(Handles.friendPlay).tap({ timeoutMs: WAIT_MS });
+    const play = (await actorUi(s, actorId)).get(Handles.friendPlay);
+    await play.wait('enabled', { timeoutMs: WAIT_MS });
+    await play.tap();
     await waitActiveSpace(s, actorId);
   },
 });

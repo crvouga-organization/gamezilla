@@ -362,7 +362,10 @@ describe('booting with a damaged database', () => {
           return faulty.client;
         },
       });
-      await until(() => b.state() === 'error');
+      await until(() => {
+        b.clock.clock.advance(50);
+        return b.state() === 'error';
+      });
       expect(b.state()).toBe('error');
       b.unmount();
     }

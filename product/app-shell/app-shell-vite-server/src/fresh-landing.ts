@@ -4,6 +4,12 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { compileOpening } from '@platform/ui-shared/document-build';
+import {
+  type PrintedPageStyles,
+  printedPageStyles,
+  takeFontFaces,
+} from '@platform/vite-exports-server/printed-page-styles';
 import type { HtmlTagDescriptor, Plugin } from 'vite';
 
 const FRESH_LANDING_STYLE =
@@ -14,6 +20,24 @@ const FRESH_LANDING_STYLE =
 export const RETURNING_STAGE = 'returning';
 
 const MODULE_PRELOAD_PATTERN = /\s*<link\s+rel="modulepreload"[^>]*>\n?/g;
+const STYLE_PRELOAD_PATTERN = /\s*<link\s+rel="preload"\s+as="style"[^>]*>\n?/g;
+const LATE_FONTS = 'data-late-fonts';
+const DOCUMENT_FONTS = 'data-document-fonts';
+const AROUND_PRINTED_PAGE = [
+  'html',
+  'body',
+  'div',
+  'aside',
+  '#root',
+  '[lang]',
+  '[data-app-shell]',
+  ...compileOpening('site').themeSelectors,
+  '[data-fresh-landing-shell]',
+  '[data-fresh-landing-shell=compact]',
+  '[data-fresh-landing-shell=wide]',
+  '[data-feedback-root]',
+  '[data-component=BugReportHost]',
+];
 const RETURNING_STAGE_PATTERN = new RegExp(
   `<meta name="staged:${RETURNING_STAGE}" content="([^"]*)"`
 );
@@ -39,18 +63,34 @@ function scriptPreloadingAppUnlessFreshLanding(
   ].join('');
 }
 
+const LANDING_FONT_WAIT_MS = 1_000;
+
 const FRESH_LANDING_BOOT_SCRIPT = [
   '(function(){',
   'var k="lastLocalAccountId",ok=location.pathname==="/";',
   'if(ok){try{ok=!localStorage.getItem(k)&&!sessionStorage.getItem(k);}catch(_){}}',
-  'var tc=document.getElementById("fresh-landing-compact"),tw=document.getElementById("fresh-landing-wide");',
+  'var tc=document.getElementById("fresh-landing-compact"),tw=document.getElementById("fresh-landing-wide"),ts=document.getElementById("fresh-landing-styles");',
   'if(ok&&tc&&tw){',
   'var w=window.matchMedia("(min-width: 1024px)").matches,t=w?tw:tc,s=document.createElement("div");',
   's.setAttribute("data-fresh-landing-shell",w?"wide":"compact");',
   's.appendChild(t.content.cloneNode(true));',
+  's.setAttribute("style","visibility:hidden");',
+  'if(ts)document.head.appendChild(ts.content.cloneNode(true));',
   'var r=document.getElementById("root"),sh=document.querySelector("[data-startup-shell]");',
   'if(r&&r.parentNode)r.parentNode.insertBefore(s,r);',
   'if(sh)sh.remove();',
+  'var hidden=true,loading=[],show=function(ready){',
+  'if(!hidden)return;hidden=false;replaced.disconnect();',
+  `if(ready!==true)document.documentElement.setAttribute("${LATE_FONTS}","");`,
+  's.removeAttribute("style");',
+  '};',
+  'var replaced=new MutationObserver(function(){if(!s.isConnected)show();});',
+  'if(s.parentNode)replaced.observe(s.parentNode,{childList:true});',
+  `setTimeout(show,${LANDING_FONT_WAIT_MS});`,
+  `try{var fs=document.querySelector("style[${DOCUMENT_FONTS}]");`,
+  'if(fs)fs.textContent=fs.textContent.replace(/font-display:\\s*optional/g,"font-display:block");',
+  'document.fonts.forEach(function(f){loading.push(f.load());});',
+  'Promise.all(loading).then(function(){show(true);},show);}catch(_){show();}',
   'var q=window.__freshLandingClicks=[];',
   's.addEventListener("click",function(e){',
   'var n=e.target&&e.target.closest?e.target.closest("button,a,[role=\\"button\\"],[role=\\"tab\\"],[role=\\"menuitem\\"]"):null;',
@@ -59,6 +99,7 @@ const FRESH_LANDING_BOOT_SCRIPT = [
   '}',
   'if(tc)tc.remove();',
   'if(tw)tw.remove();',
+  'if(ts)ts.remove();',
   '})();',
 ].join('');
 
@@ -109,28 +150,14 @@ export function rewriteSwapFontDisplay(css: string): string {
   return css.replace(/font-display\s*:\s*swap\b/g, 'font-display:optional');
 }
 
-function extractFontPreloadHrefs(html: string): {
-  readonly html: string;
-  readonly hrefs: readonly string[];
-} {
-  const hrefs: string[] = [];
-  const stripped = html.replace(
-    /\s*<link\s+rel="preload"\s+as="font"[^>]*>\n?/g,
-    (tag) => {
-      const href = /href="([^"]+)"/.exec(tag)?.[1];
-      if (href !== undefined) hrefs.push(href);
-      return '\n';
-    }
-  );
-  return { html: stripped, hrefs };
-}
+const FONT_PRELOAD_PATTERN = /\s*<link\s+rel="preload"\s+as="font"[^>]*>\n?/g;
 
 export type FreshLandingMarkup = {
   readonly compact: string;
   readonly wide: string;
 };
 
-function appPreloadTagsAfterStylesheets(
+function appPreloadTags(
   html: string,
   modulePreloads: readonly string[]
 ): HtmlTagDescriptor[] {
@@ -143,15 +170,28 @@ function appPreloadTagsAfterStylesheets(
     {
       tag: 'script',
       children: scriptPreloadingAppUnlessFreshLanding(hrefs),
-      injectTo: 'body',
+      injectTo: 'head-prepend',
     },
   ];
 }
 
 function freshLandingBodyTags(
-  rendered: FreshLandingMarkup
+  rendered: FreshLandingMarkup,
+  styles: PrintedPageStyles
 ): HtmlTagDescriptor[] {
   return [
+    {
+      tag: 'template',
+      attrs: { id: 'fresh-landing-styles' },
+      children: [
+        {
+          tag: 'style',
+          attrs: { 'data-printed-styles': true },
+          children: styles.rules,
+        },
+      ],
+      injectTo: 'body',
+    },
     {
       tag: 'template',
       attrs: { id: 'fresh-landing-compact' },
@@ -172,32 +212,62 @@ function freshLandingBodyTags(
   ];
 }
 
+function takeLinks(
+  html: string,
+  pattern: RegExp
+): { readonly html: string; readonly hrefs: readonly string[] } {
+  const hrefs: string[] = [];
+  const stripped = html.replace(pattern, (tag) => {
+    const href = /href="([^"]+)"/.exec(tag)?.[1];
+    if (href !== undefined) hrefs.push(href);
+    return '\n';
+  });
+  return { html: stripped, hrefs };
+}
+
+function landingStyles(
+  rendered: FreshLandingMarkup,
+  stylesheets: readonly string[]
+): PrintedPageStyles {
+  const styles = printedPageStyles({
+    stylesheets,
+    markup: rendered.compact + rendered.wide,
+    around: AROUND_PRINTED_PAGE,
+    withoutFonts: `html[${LATE_FONTS}]`,
+  });
+  if (/<\//.test(JSON.stringify(styles)))
+    throw new Error('Landing styles would close their own element');
+  return styles;
+}
+
 export function transformFreshLandingDocument(
   html: string,
   rendered: FreshLandingMarkup,
-  extraFontPreloads: readonly string[] = []
-): { readonly html: string; readonly tags: HtmlTagDescriptor[] } {
-  const withStylesheets = html.replace(
-    /<link\s+rel="preload"\s+as="style"([^>]*)>/g,
-    '<link rel="stylesheet"$1>'
-  );
-  const appPreloads: string[] = [];
-  const withoutPreloads = withStylesheets.replace(
-    MODULE_PRELOAD_PATTERN,
-    (tag) => {
-      const href = /href="([^"]+)"/.exec(tag)?.[1];
-      if (href !== undefined) appPreloads.push(href);
-      return '\n';
-    }
-  );
-  const extracted = extractFontPreloadHrefs(withoutPreloads);
-  const fontHrefs = [...new Set([...extracted.hrefs, ...extraFontPreloads])];
+  extraFontPreloads: readonly string[] = [],
+  readStylesheet: (href: string) => string = () => ''
+): {
+  readonly html: string;
+  readonly tags: HtmlTagDescriptor[];
+  readonly fontFaces: readonly string[];
+} {
+  const styles = takeLinks(html, STYLE_PRELOAD_PATTERN);
+  const modules = takeLinks(styles.html, MODULE_PRELOAD_PATTERN);
+  const fonts = takeLinks(modules.html, FONT_PRELOAD_PATTERN);
+  const printed = landingStyles(rendered, styles.hrefs.map(readStylesheet));
   const styleTag: HtmlTagDescriptor = {
     tag: 'style',
-    children: FRESH_LANDING_STYLE,
+    children: FRESH_LANDING_STYLE + printed.fonts.without,
     injectTo: 'head',
   };
-  const fontTags: HtmlTagDescriptor[] = fontHrefs.map((href) => ({
+  const fontFaceTag: HtmlTagDescriptor = {
+    tag: 'style',
+    attrs: { [DOCUMENT_FONTS]: true },
+    children: rewriteSwapFontDisplay(printed.fonts.faces.join('')),
+    injectTo: 'head',
+  };
+  const fontTags: HtmlTagDescriptor[] = [
+    ...new Set([...fonts.hrefs, ...extraFontPreloads]),
+  ].map((href) => ({
     tag: 'link',
     attrs: {
       rel: 'preload',
@@ -209,13 +279,16 @@ export function transformFreshLandingDocument(
     injectTo: 'head',
   }));
   return {
-    html: extracted.html,
+    html: fonts.html.replace(/<meta charset="utf-8"\s*\/?>/i, ''),
     tags: [
+      { tag: 'meta', attrs: { charset: 'UTF-8' }, injectTo: 'head-prepend' },
       styleTag,
+      fontFaceTag,
       ...fontTags,
-      ...freshLandingBodyTags(rendered),
-      ...appPreloadTagsAfterStylesheets(extracted.html, appPreloads),
+      ...freshLandingBodyTags(rendered, printed),
+      ...appPreloadTags(fonts.html, [...styles.hrefs, ...modules.hrefs]),
     ],
+    fontFaces: printed.fonts.faces,
   };
 }
 
@@ -306,6 +379,58 @@ function renderFreshLandingMarkup(args: {
   }
 }
 
+type BuiltFile =
+  | { readonly type: 'chunk' }
+  | {
+      readonly type: 'asset';
+      readonly fileName: string;
+      source: string | Uint8Array;
+    };
+
+function moveFontFacesToDocument(
+  files: readonly BuiltFile[],
+  fontFaces: readonly string[]
+): void {
+  const faces = new Set(fontFaces);
+  const moved = new Set<string>();
+  for (const file of files) {
+    if (file.type !== 'asset' || !file.fileName.endsWith('.css')) continue;
+    const { css, taken } = takeFontFaces(String(file.source), faces);
+    if (taken.length > 0) file.source = css;
+    for (const face of taken) moved.add(face);
+  }
+  if (moved.size < faces.size)
+    throw new Error('The document repeats a font face of its stylesheets');
+}
+
+export function transformBuiltDocument(
+  html: string,
+  args: {
+    readonly rendered: FreshLandingMarkup;
+    readonly bundle: Readonly<Record<string, BuiltFile>>;
+    readonly base: string;
+  }
+) {
+  const files = Object.values(args.bundle);
+  const extraFonts = files.flatMap((item) =>
+    item.type === 'asset' && BODY_FONT_PRELOAD_PATTERN.test(item.fileName)
+      ? [`${args.base}${item.fileName}`]
+      : []
+  );
+  const { fontFaces, ...page } = transformFreshLandingDocument(
+    html,
+    args.rendered,
+    extraFonts,
+    (href) => {
+      const file = args.bundle[href.slice(args.base.length)];
+      if (file?.type !== 'asset') throw new Error(`Missing stylesheet ${href}`);
+      return String(file.source);
+    }
+  );
+  moveFontFacesToDocument(files, fontFaces);
+  return page;
+}
+
 export function freshLandingHtml(options: {
   readonly repoRoot: string;
   readonly preload: string;
@@ -350,16 +475,12 @@ export function freshLandingHtml(options: {
     },
     transformIndexHtml: {
       order: 'post',
-      handler(html, ctx) {
-        const extraFonts = Object.values(ctx.bundle ?? {})
-          .filter(
-            (item) =>
-              item.type === 'asset' &&
-              BODY_FONT_PRELOAD_PATTERN.test(item.fileName)
-          )
-          .map((item) => `${base}${item.fileName}`);
-        return transformFreshLandingDocument(html, rendered, extraFonts);
-      },
+      handler: (html, ctx) =>
+        transformBuiltDocument(html, {
+          rendered,
+          bundle: ctx.bundle ?? {},
+          base,
+        }),
     },
   };
 }
