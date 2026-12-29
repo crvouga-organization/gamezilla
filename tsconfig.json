@@ -227,9 +227,6 @@
         "./platform/outbox/outbox-formal-harness/src/*"
       ],
       "@platform/outbox-shared/*": ["./platform/outbox/outbox-shared/src/*"],
-      "@platform/page-styles-server/*": [
-        "./platform/ui/page-styles-server/src/*"
-      ],
       "@platform/payments-app-stores-server/*": [
         "./platform/payments/payments-app-stores-server/src/*"
       ],

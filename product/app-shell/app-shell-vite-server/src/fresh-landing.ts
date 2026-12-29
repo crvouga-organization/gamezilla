@@ -4,12 +4,12 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { compileOpening } from '@platform/ui-shared/document-build';
 import {
   type PrintedPageStyles,
   printedPageStyles,
   takeFontFaces,
-} from '@platform/page-styles-server/printed-page-styles';
-import { compileOpening } from '@platform/ui-shared/document-build';
+} from '@platform/vite-exports-server/printed-page-styles';
 import type { HtmlTagDescriptor, Plugin } from 'vite';
 
 const FRESH_LANDING_STYLE =

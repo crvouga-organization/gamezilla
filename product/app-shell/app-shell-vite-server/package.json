@@ -20,7 +20,6 @@
     "@lingui/babel-plugin-lingui-macro": "catalog:",
     "@lingui/conf": "catalog:",
     "@platform/fs-server": "workspace:*",
-    "@platform/page-styles-server": "workspace:*",
     "@platform/tailwind-shared": "workspace:*",
     "@platform/ui-shared": "workspace:*",
     "@platform/vite-exports-server": "workspace:*",

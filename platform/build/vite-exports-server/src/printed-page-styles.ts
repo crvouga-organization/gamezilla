@@ -1,4 +1,3 @@
-import { walkDepthFirst } from '@platform/vite-exports-server/depth-first';
 import {
   type CssRule,
   type CssRules,
@@ -6,6 +5,7 @@ import {
   splitCss,
   writeCss,
 } from './css-rules.ts';
+import { walkDepthFirst } from './depth-first.ts';
 
 const CUSTOM_PROPERTY = /--(?:[\w-]|\\.)+/g;
 const CHOICE = /:(is|where|has)\(([^()]*)\)|:[\w-]+\([^()]*\)/g;
