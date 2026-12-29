@@ -386,17 +386,22 @@ test('the last shared life is not spoken of like several', () => {
   const serving: PongState = {
     ...start,
     targetScore: 3,
+    countdown: 1,
     score: { left: 1, right: 1 },
     feedback: { ...start.feedback, points: 2, serves: 2 },
-    variant: { scoring: 'survival', spin: false, curve: 0, rally: 0, best: 6 },
+    variant: { scoring: 'survival', spin: false, curve: 0, rally: 0, best: 0 },
   };
   const view = mount({ state: serving, sides: [] });
-  expect(view.getByRole('status').textContent).toStartWith(
-    '1 shared life · Serve in'
+  expect(view.getByRole('status').textContent).toBe(
+    '1 shared life · Serve in 1'
   );
-  view.setPosition(
-    pongPositionCodec.encode({ ...serving, phase: 'playing', countdown: 0 })
-  );
+  const playing = createPongStep(pongConfig())(serving, [], {
+    tick: 1,
+    deltaMs: 1000 / 60,
+    elapsedMs: 0,
+    random: () => 0,
+  });
+  view.setPosition(pongPositionCodec.encode(playing));
   flush();
   expect(view.container.textContent).toContain('1 life · Rally 0');
 });
