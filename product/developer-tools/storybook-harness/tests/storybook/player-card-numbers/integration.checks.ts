@@ -53,8 +53,8 @@ test('storybook integration: a player card keeps every digit of a score beside a
       await shownInCards(page, scores),
       `${phone.width}x${phone.height}`
     ).toEqual([
-      { text: '238', cut: 0 },
       { text: '245', cut: 0 },
+      { text: '238', cut: 0 },
     ]);
   }
 });
