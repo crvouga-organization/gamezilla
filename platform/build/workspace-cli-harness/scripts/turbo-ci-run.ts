@@ -111,7 +111,8 @@ function resolveConcurrency(): string {
 }
 
 export function turboChildEnv(
-  source: NodeJS.ProcessEnv = process.env
+  source: NodeJS.ProcessEnv = process.env,
+  args: readonly string[] = []
 ): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     TURBO_TELEMETRY_DISABLED: '1',
@@ -125,7 +126,7 @@ export function turboChildEnv(
   };
   if ((env[REPLAY_BUDGET_ENV]?.trim() ?? '') === '')
     delete env[REPLAY_BUDGET_ENV];
-  applyProfileEnv(env);
+  applyProfileEnv(env, args);
   if (
     env['GITHUB_EVENT_NAME'] === 'pull_request' ||
     env['VERIFY_CI_STAGE'] === 'pr'
@@ -379,8 +380,9 @@ function checkPrSelection(env: NodeJS.ProcessEnv, hosted: boolean): void {
 }
 
 async function main(started: bigint): Promise<void> {
-  assertPrRun(process.env, process.argv.slice(2));
-  const env = turboChildEnv();
+  const args = process.argv.slice(2);
+  assertPrRun(process.env, args);
+  const env = turboChildEnv(process.env, args);
   writePlatformCacheKey(
     REPO_ROOT,
     process.env['VERIFY_CI_STAGE'] === 'pr' ? 'pr' : 'runtime'

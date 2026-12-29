@@ -45,14 +45,29 @@ export const TASK_TOOLCHAINS: readonly TaskToolchain[] = [
     tools: ['http:lean', 'http:apalache', 'java'],
   },
   {
+    taskId: '@product/game-session-formal-harness#test:contract',
+    directory: 'product/play/game-session-formal-harness',
+    tools: ['http:apalache', 'java'],
+  },
+  {
     taskId: '@platform/matchmaking-formal-harness#test',
     directory: 'platform/matchmaking/matchmaking-formal-harness',
     tools: ['http:lean', 'http:apalache', 'java'],
   },
   {
+    taskId: '@platform/matchmaking-formal-harness#test:contract',
+    directory: 'platform/matchmaking/matchmaking-formal-harness',
+    tools: ['http:apalache', 'java'],
+  },
+  {
     taskId: '@platform/outbox-formal-harness#test',
     directory: 'platform/outbox/outbox-formal-harness',
     tools: ['http:lean', 'http:apalache', 'java'],
+  },
+  {
+    taskId: '@platform/outbox-formal-harness#test:contract',
+    directory: 'platform/outbox/outbox-formal-harness',
+    tools: ['http:apalache', 'java'],
   },
   {
     taskId: '@platform/room-formal-harness#test',

@@ -1,4 +1,5 @@
-import { expect, test } from 'bun:test';
+import { beforeAll, expect, test } from 'bun:test';
+import { prefetchDeferred } from '@platform/async-shared/deferred';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
 import type { GameCue } from '@platform/turn-game-shared/game-cue';
@@ -10,6 +11,8 @@ import { practiceControls, previewWallWithKeyboard } from './lesson-controls';
 import { mountMenu } from './lesson-menu';
 import { memoryProgress } from './lesson-progress-fixture';
 import { present } from './present-value';
+
+beforeAll(prefetchDeferred);
 
 // regression: quoridor-how-to-play-only-text
 test.each(GAME_CLIENT_DEFINITIONS.map((game) => [game.id, game] as const))(

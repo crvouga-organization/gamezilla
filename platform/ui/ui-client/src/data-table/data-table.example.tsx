@@ -7,6 +7,7 @@ import type { TableColumn } from '@platform/ui-client/table';
 import { P } from '@platform/ui-client/text';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
+import { ExampleRoot } from '../../storybook/fixtures/example-root';
 
 export type Player = {
   readonly id: string;
@@ -131,7 +132,7 @@ export const PLAYER_TABLE: PlayerTableProps = {
   testId: 'players',
 };
 
-export function LivePlayerTable(props: Partial<PlayerTableProps>): JSX.Element {
+function LivePlayerTable(): JSX.Element {
   const [query, setQuery] = createSignal('');
   const [shown, setShown] = createSignal<'everyone' | 'online'>('everyone');
   const [opened, setOpened] = createSignal('none');
@@ -147,7 +148,6 @@ export function LivePlayerTable(props: Partial<PlayerTableProps>): JSX.Element {
     <>
       <DataTable
         {...PLAYER_TABLE}
-        {...props}
         rows={rows()}
         count={`${rows().length} players`}
         onRowPress={(player) => setOpened(player.name)}
@@ -169,5 +169,13 @@ export function LivePlayerTable(props: Partial<PlayerTableProps>): JSX.Element {
       />
       <P variant="caption">{`Opened: ${opened()}`}</P>
     </>
+  );
+}
+
+export default function DataTableExample(): JSX.Element {
+  return (
+    <ExampleRoot>
+      <LivePlayerTable />
+    </ExampleRoot>
   );
 }

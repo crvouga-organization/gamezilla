@@ -14,7 +14,7 @@ import { createMemo, Show } from 'solid-js';
 import { HeadToHeadPending } from './profile-match-fallbacks';
 import { SavedResultsCaption } from './saved-results-caption';
 
-export type SharedGameScore = HeadToHeadScore & { readonly game: string };
+type SharedGameScore = HeadToHeadScore & { readonly game: string };
 export type HeadToHeadState = QueryRegion<readonly SharedGameScore[]>;
 
 const UNKNOWN = '—';
