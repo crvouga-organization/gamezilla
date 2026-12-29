@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import { deferredModule } from '@platform/async-shared/deferred';
 import type {
   BundledPuzzlePack,
@@ -32,9 +33,11 @@ function shippedWith(
   game: { readonly id: string; readonly puzzlePacks?: PuzzlePacks },
   packs: readonly BundledPuzzlePack[]
 ): BuiltInPacks {
-  if (game.puzzlePacks === undefined)
-    throw new Error(`the packs of ${game.id} need its puzzle rules`);
-  return { rulesVersion: game.puzzlePacks.rulesVersion, packs };
+  const { rulesVersion } = present(
+    game.puzzlePacks,
+    `puzzle packs of ${game.id}`
+  );
+  return { rulesVersion, packs };
 }
 
 async function numberlinkPacks(): Promise<BuiltInPacks> {

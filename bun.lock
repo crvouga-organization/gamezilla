@@ -6549,6 +6549,7 @@
       "name": "@product/game-plugins-shared",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/assert-shared": "workspace:*",
         "@platform/async-shared": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
         "@product/battleship-shared": "workspace:*",
@@ -6568,7 +6569,6 @@
       "devDependencies": {
         "@platform/clock-shared": "workspace:*",
         "@platform/fs-server": "workspace:*",
-        "@platform/message-shared": "workspace:*",
         "@product/game-simulation-shared": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
