@@ -5,7 +5,7 @@ import Example from './push-switch-row.example';
 
 const meta = {
   id: 'push-switch-row',
-  title: 'Organisms/Notifications/PushSwitchRow',
+  title: 'Screens/Notifications/Device switch',
   component: PushSwitchRow,
   tags: ['autodocs'],
 } satisfies Meta;
