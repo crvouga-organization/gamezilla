@@ -17910,7 +17910,7 @@
         {
           "actor": "host",
           "action": "Choose Connect Four, then Tournaments.",
-          "result": "A setup page has working defaults for format, rules, start and clock.",
+          "result": "A page offers three formats above one Create tournament button, and says that two to six can play.",
           "evidence": [
             "ours.space-tournament-desktop.create"
           ]
@@ -17934,14 +17934,14 @@
         {
           "actor": "host",
           "action": "Press Start tournament.",
-          "result": "Standings at zero points and the pairing still to play appear.",
+          "result": "Standings at zero points appear, with one large button that invites the two players of the next pairing.",
           "evidence": [
             "ours.space-tournament-desktop.standings"
           ]
         },
         {
           "actor": "host",
-          "action": "Open the pairing.",
+          "action": "Press the pairing.",
           "result": "An ordinary private game setup opens. The friend must accept and both must report ready.",
           "evidence": [
             "ours.space-tournament-desktop.pairing"
@@ -17950,7 +17950,7 @@
         {
           "actor": "host",
           "action": "Win the game with four in a column.",
-          "result": "The ordinary result dialog appears without points or standings.",
+          "result": "The result dialog names three points earned and first place, and leads to the standings.",
           "evidence": [
             "ours.space-tournament-desktop.game-result"
           ]
@@ -17958,27 +17958,30 @@
         {
           "actor": "host",
           "action": "Press History, then Tournaments.",
-          "result": "The final standings give three points for the win, and the tournament can be archived.",
+          "result": "The same tournament can be found again there, with its final standings, the list of results and a button to archive it.",
           "evidence": [
             "ours.space-tournament-desktop.final-standings"
           ]
         }
       ],
       "branches": [
-        "Arena and Swiss are offered beside round robin, and the start can be delayed."
+        "Arena and Swiss are offered beside round robin.",
+        "Clock, game rules and start time are folded into one row."
       ],
       "completion": "A two-player tournament was created, entered, played and finished by guests without an account.",
       "recovery": [
-        "The host can cancel registration or end the tournament early."
+        "The host can end the tournament early, and a finished one can be archived."
       ],
       "strengths": [
         "Defaults make a tournament one press away once the page is open.",
-        "Everyone in the space is brought to the registration page automatically."
+        "Everyone in the space is brought to the registration page automatically.",
+        "The result of a tournament game names the points earned and the new place, and Standings is its main button."
       ],
       "friction": [
-        "Each tournament game repeats the invitation and ready steps of a normal game.",
-        "The result dialog of a tournament game has no way back to the standings. They are found through the history.",
-        "Only the host can open a pairing.",
+        "Each tournament game repeats the invitation and ready steps of a normal game, and its setup page does not mention the tournament.",
+        "Only the host can open a pairing, so a round waits for one person.",
+        "The folded row on the setup page does not say which clock and rules are chosen.",
+        "A wide red button to end the tournament early stands right under the standings.",
         "No public tournament exists for a player without friends present."
       ],
       "verification": "verified",
@@ -17990,7 +17993,7 @@
         "ours.space-tournament-desktop.game-result",
         "ours.space-tournament-desktop.final-standings"
       ],
-      "observedAt": "2026-12-21",
+      "observedAt": "2026-12-29",
       "limitations": [
         "Only a round robin with two entrants was played."
       ]
@@ -18012,9 +18015,42 @@
         "A fresh browser profile that has never opened the product, not signed in."
       ],
       "entryPoints": [
-        "The Sokoban shortcut in a space, or Solve puzzles in its menu."
+        "The Sokoban shortcut in a space, or the puzzle packs in its menu."
       ],
       "steps": [
+        {
+          "actor": "player",
+          "action": "Press the Sokoban tile, then the puzzle packs.",
+          "result": "A pack of four teaching puzzles is recommended first, and the other packs follow in a grid.",
+          "evidence": [
+            "ours.sokoban-puzzle-desktop.game-menu",
+            "ours.sokoban-puzzle-desktop.packs"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Open the teaching pack and its first puzzle.",
+          "result": "A one-row warehouse appears that needs two steps. The panel counts moves and pushes.",
+          "evidence": [
+            "ours.sokoban-puzzle-desktop.first-puzzle"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Press Hint.",
+          "result": "The worker makes one step by itself and the crate to push is outlined.",
+          "evidence": [
+            "ours.sokoban-puzzle-desktop.hint"
+          ]
+        },
+        {
+          "actor": "player",
+          "action": "Press the right arrow twice.",
+          "result": "Two of three stars appear with the advice to solve without hints for the third, and Next puzzle is the main button.",
+          "evidence": [
+            "ours.sokoban-puzzle-desktop.solved"
+          ]
+        },
         {
           "actor": "player",
           "action": "Repeat on a phone.",
@@ -18026,27 +18062,38 @@
         }
       ],
       "branches": [
-        "The recommended pack is the two-mover variant. Starting it leads to a different kind of puzzle."
+        "The daily puzzle stands beside the packs in the menu.",
+        "Any other pack can be opened from the grid below the recommended one."
       ],
       "completion": "The first puzzle was solved as a guest after one hint and two arrow keys, with Next puzzle as the main button.",
       "recovery": [
         "Undo, redo and restart stay visible, on a phone in the bottom bar."
       ],
       "strengths": [
-        "Reachable squares are marked, and the goal is stated in one sentence.",
-        "The result explains why a star was lost."
+        "The recommended first pack is now the one that teaches the basics, with a Start button.",
+        "A dot marks a square the worker can reach, so the first press needs no explanation.",
+        "A hint performs a move and outlines the crate to push next.",
+        "The result explains how to earn the third star."
       ],
       "friction": [
-        "A newcomer is steered to the two-mover variant instead of the pack that teaches the rules.",
-        "Many pack pictures are identical placeholders."
+        "The first puzzle never states its goal, which is to push every crate onto a target.",
+        "Many pack pictures are identical placeholders.",
+        "A hint moves the worker for the player instead of only pointing."
       ],
       "verification": "verified",
       "evidence": [
+        "ours.sokoban-puzzle-desktop.game-menu",
+        "ours.sokoban-puzzle-desktop.packs",
+        "ours.sokoban-puzzle-desktop.first-puzzle",
+        "ours.sokoban-puzzle-desktop.hint",
+        "ours.sokoban-puzzle-desktop.solved",
         "ours.sokoban-phone.packs",
         "ours.sokoban-phone.puzzle"
       ],
-      "observedAt": "2026-12-21",
-      "limitations": []
+      "observedAt": "2026-12-29",
+      "limitations": [
+        "Only the first puzzle of the teaching pack was solved."
+      ]
     },
     {
       "id": "ours.flow.look-back",
