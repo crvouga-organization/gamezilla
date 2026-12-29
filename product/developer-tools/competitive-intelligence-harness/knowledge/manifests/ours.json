@@ -4,7 +4,7 @@
     "[data-component=\"AppLogo\"]",
     "text=/ servers$/",
     ":text-matches(\"[A-Z][a-z]+[A-Z][a-z]+[0-9]+\"):not(.sr-only):not(:has(*)):not([data-component=\"Tooltip\"] *)",
-    ":text-matches(\"^[A-Z][a-z]+[A-Z][a-z]+[0-9]+ to move\"):not(.sr-only)",
+    ":text-matches(\"[A-Z][a-z]+[A-Z][a-z]+[0-9]+ to move\"):not(.sr-only)",
     "[data-component=\"Tooltip\"]:not([aria-hidden]) :text-matches(\"[A-Z][a-z]+[A-Z][a-z]+[0-9]+\")"
   ],
   "journeys": [
@@ -1796,10 +1796,25 @@
         },
         {
           "do": "capture",
+          "id": "piece-shown",
+          "title": "Puzzle after two hints",
+          "screen": "puzzle",
+          "describes": "The second hint frames the piece to move, says so in words and changes the button to Reveal move."
+        },
+        {
+          "do": "click",
+          "selector": "[data-testid=\"puzzle-feed-action-hint\"]"
+        },
+        {
+          "do": "wait",
+          "ms": 3500
+        },
+        {
+          "do": "capture",
           "id": "after-reveal",
           "title": "Puzzle after the move is revealed",
           "screen": "puzzle",
-          "describes": "The second hint draws an arrow for the move, and the button changes again to Reveal and end attempt."
+          "describes": "The third hint draws an arrow for the move, and the button changes to Reveal and end attempt."
         },
         {
           "do": "click",
@@ -1814,7 +1829,7 @@
           "id": "ended",
           "title": "Puzzle after ending the attempt",
           "screen": "puzzle-result",
-          "describes": "Ending the attempt plays out the solution, names the themes and lowers a brand-new guest rating by 169 points on the first puzzle, without having warned that help costs rating."
+          "describes": "Ending the attempt plays out the solution, names the difficulty and the themes and takes 172 points from a brand-new guest rating on the first puzzle. The first hint had said that the next one costs rating, but not how much. Next puzzle is the main button."
         }
       ]
     },
@@ -2262,14 +2277,14 @@
         },
         {
           "do": "wait",
-          "ms": 2500
+          "ms": 6000
         },
         {
           "do": "capture",
           "id": "cancelled",
           "title": "After stopping the search",
           "screen": "matchmaking",
-          "describes": "Stopping the search returns to the same page with the chosen clock still selected."
+          "describes": "Cancel leads back to the menu of the game. The line under Find a match keeps saying that it is searching for an opponent, although the search has ended, until the page is loaded again."
         }
       ]
     },
@@ -4880,7 +4895,7 @@
           "id": "result",
           "title": "Quoridor result after resigning",
           "screen": "result",
-          "describes": "Resigning after one step each shows the loss, the winning piece by colour and side, the score and Rematch, New game, Review and History."
+          "describes": "Resigning after one step each shows the loss, the winning piece by side and colour and the walls left to both. Play again is the main button beside Done, Game settings and Review, and the board stays in full view."
         }
       ]
     },
@@ -4960,7 +4975,7 @@
           "id": "result",
           "title": "Word Tiles result after resigning",
           "screen": "result",
-          "describes": "Resigning before the first word reads You lost beside a score of nil to nil, because this game shows points instead of games won. No Review button appears without a move."
+          "describes": "Resigning before the first word reads You lost beside a score of nil points each. Play again is the main button beside Done and Game settings, and no Review button appears without a move."
         }
       ]
     },
@@ -5084,7 +5099,7 @@
           "id": "result",
           "title": "Hearts result after resigning",
           "screen": "result",
-          "describes": "Resigning during the first trick is reported as The game was drawn because a player left. All four seats are listed as tied, and the companion calls it a fair draw."
+          "describes": "Resigning during the first trick says You resigned and that the game ended early. The panel names no winner and no standing. Play again is the main button beside Done, Game settings and Review, and Show result opens the full result."
         }
       ]
     },
@@ -5432,7 +5447,7 @@
           "id": "result",
           "title": "Result on a phone",
           "screen": "result",
-          "describes": "The result dialog fills most of the phone screen with the reason, the score and four buttons, while the same four actions are repeated in the bottom bar behind it."
+          "describes": "Resigning shows the loss and its reason above the board instead of in a dialog. The bottom bar changes to Play again as the main button beside Done, Game settings and Review, and Show result opens the full result."
         }
       ]
     },
