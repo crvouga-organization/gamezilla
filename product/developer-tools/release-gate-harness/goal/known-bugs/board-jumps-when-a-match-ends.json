@@ -1,0 +1,4 @@
+{
+  "summary": "When a matched game ended, the row with the status above the board disappeared and the board jumped up by 40 pixels, just as people looked at the final position.",
+  "regressionTest": "product/play/game-ui-client/tests/game-board-template.test.tsx"
+}

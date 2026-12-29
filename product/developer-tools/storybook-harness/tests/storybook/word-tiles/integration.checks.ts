@@ -6,6 +6,7 @@ import {
   openStory,
   recordEvidence,
 } from './evidence';
+import { readMoveList } from '../move-list';
 import { playWord } from './native-input';
 import { retainEvidence } from './retained-evidence';
 
@@ -129,14 +130,15 @@ test('storybook integration: word-tiles an accepted word appears in the move rec
   page,
 }) => {
   await openStory(page, 'two-player-match');
-  await expect(page.getByTestId('game-session-record')).toContainText(
-    'No moves yet.'
+  await readMoveList(page, (record) =>
+    expect(record).toContainText('No moves yet.')
   );
   await playWord(page, 'mouse');
-  const strip = page.getByTestId('game-session-record');
-  await expect(strip).toContainText('CAT');
-  await expect(strip).toContainText('10');
-  await expect(strip).not.toContainText('No moves yet.');
+  await readMoveList(page, async (record) => {
+    await expect(record).toContainText('CAT');
+    await expect(record).toContainText('10');
+    await expect(record).not.toContainText('No moves yet.');
+  });
 });
 
 // regression: word-tiles-preview-moves-board
@@ -217,11 +219,9 @@ test('storybook integration: word-tiles desktop keeps the rack directly below th
   expect(rack.top - board.bottom).toBeLessThanOrEqual(64);
   expect(seat.left).toBeGreaterThanOrEqual(board.right);
   expect(seat.bottom).toBeLessThanOrEqual(900);
-  const history = await page
-    .locator('[data-game-slot="history"]')
-    .boundingBox();
-  if (!history) throw new Error('Missing the move history');
-  expect(history.x).toBeGreaterThanOrEqual(board.right);
+  const moves = await readMoveList(page, (record) => record.boundingBox());
+  if (!moves) throw new Error('Missing the move history');
+  expect(moves.x).toBeGreaterThanOrEqual(board.right);
 });
 
 // regression: word-tiles-desktop-tab-order-skips-around
@@ -343,12 +343,12 @@ test('storybook integration: word-tiles the board stays put within its workspace
     });
   const before = await offset();
   await playWord(page, 'mouse');
-  await expect(page.getByTestId('game-session-record')).toContainText('CAT');
   await expect(page.getByTestId('game-session-board-status')).toHaveText(
     'Plan your next word while you wait.'
   );
   expect(before).not.toBeNull();
   expect(await offset()).toBe(before);
+  await readMoveList(page, (record) => expect(record).toContainText('CAT'));
 });
 
 // regression: word-tiles-status-line-wraps-moves-board

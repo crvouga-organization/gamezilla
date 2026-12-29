@@ -47,7 +47,9 @@ test('compact player-only stages reserve a fixed status row height so multi-line
   );
   expect(start).toBeGreaterThan(-1);
   const block = layoutCss.slice(start, layoutCss.indexOf('\n    }', start));
-  expect(block).toContain('&:has([data-has-status], [data-has-history]) {');
+  expect(block).toContain(
+    '&:has([data-has-status], [data-has-history], [data-keeps-status]) {'
+  );
   expect(block).toContain('--status-room: var(--ui-space-10);');
   expect(block).toContain('--status-room: var(--ui-space-6);');
   expect(block.replace(/\s+/g, ' ')).toContain(

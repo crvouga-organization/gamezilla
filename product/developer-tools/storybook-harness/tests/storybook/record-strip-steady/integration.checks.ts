@@ -18,7 +18,7 @@ test('storybook integration: the phone record strip never moves the board betwee
       'data-story-ready',
       'true'
     );
-    await expect(page.getByTestId('game-session-record')).toBeVisible();
+    await expect(page.getByTestId('board-moves')).toBeVisible();
     const board = page.getByTestId('game-session-board');
     const top = async () => (await board.boundingBox())?.y ?? -1;
     const tops = [await top()];

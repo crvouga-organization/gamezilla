@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { GuidedPlay } from '@product/game-ui-client/game-activity';
@@ -82,4 +83,32 @@ test('a spectator can return to lesson details after the completion dialog close
   expect(screen.getByRole('button', { name: 'How it works' })).toBe(details);
   details.focus();
   expect(document.activeElement).toBe(details);
+});
+
+// regression: board-jumps-when-a-match-ends
+test('a match keeps the row above its board when it ends and nothing is left to say', () => {
+  const [playing, setPlaying] = createSignal(true);
+  renderWithI18n(() => (
+    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+      <GameBoardTemplate
+        activity="match"
+        seatCount={2}
+        status={playing() ? 'Your turn' : null}
+      >
+        <GameBoardSurface players={<span role="timer">3:00</span>}>
+          Board
+        </GameBoardSurface>
+      </GameBoardTemplate>
+    </ThemeProvider>
+  ));
+  const row = present(
+    screen.getByText('Your turn').closest('[data-game-information]'),
+    'the row above the board'
+  );
+  expect(row.hasAttribute('data-has-status')).toBe(true);
+  setPlaying(false);
+  flush();
+  expect(row.isConnected).toBe(true);
+  expect(row.hasAttribute('data-has-status')).toBe(false);
+  expect(row.hasAttribute('data-keeps-status')).toBe(true);
 });

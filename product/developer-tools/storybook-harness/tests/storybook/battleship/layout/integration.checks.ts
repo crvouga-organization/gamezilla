@@ -7,6 +7,7 @@ import {
   outlastLockOn,
   settleMotion,
 } from '../evidence';
+import { readMoveList } from '../../move-list';
 
 test.use({
   viewport: { width: 390, height: 844 },
@@ -60,8 +61,7 @@ test('storybook integration: battleship shot history keeps the own seat on a pho
     expect(
       await page.evaluate(() => document.scrollingElement?.scrollTop ?? 0)
     ).toBe(0);
-    await page.getByTestId('board-moves').click();
-    await expect(page.getByTestId('game-session-record')).toBeVisible();
+    await readMoveList(page, (record) => expect(record).toBeVisible());
   } finally {
     await captureBattleEvidence(page, info);
   }
