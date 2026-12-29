@@ -125,7 +125,7 @@ export function intlFormattersOk(
 ): boolean {
   return clean(
     pkg,
-    'Intl formatters are built once and reused — never inside a function (platform/build/workspace-cli-harness/scripts/intl-formatters.ts)',
+    'Intl formatters are built at first use and reused (platform/build/workspace-cli-harness/scripts/intl-formatters.ts)',
     intlFormatterViolations(
       sources.map((s) => ({ path: `${pkg}/${s.path}`, text: s.text }))
     )

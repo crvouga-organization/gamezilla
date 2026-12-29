@@ -11,7 +11,10 @@ import {
   createClient,
   deferredModule,
 } from '@product/app-root-client/create-client';
-import { stageFullRuntime } from '@product/app-root-client/turn-gap';
+import {
+  stageFullRuntime,
+  yieldMacrotask,
+} from '@product/app-root-client/turn-gap';
 import { wallClientEnv } from '@product/app-root-client/wall-client-env';
 import { wallOfflineNetworkController } from '@product/app-root-client/wall-offline-network';
 import { prepareOfflinePlay } from '@product/app-root-client/wall-offline-play';
@@ -52,8 +55,9 @@ const appSubs = deferredModule(() =>
   })
 );
 
-export function loadAppAhead(): Promise<void> {
-  return appSubs.load().then(() => undefined);
+export async function loadAppAhead(): Promise<void> {
+  await appSubs.load();
+  await yieldMacrotask();
 }
 
 onAppGamePluginsLoaded(() => {
