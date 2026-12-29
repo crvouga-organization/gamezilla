@@ -71,6 +71,7 @@ export type BoardViewProps = Pick<
   | 'training'
   | 'testId'
   | 'completedReplay'
+  | 'finalPosition'
   | 'viewer'
 > & { readonly state: BoardState };
 
@@ -108,7 +109,7 @@ function boardMessage(
   confirmWalls: boolean
 ): string {
   const game = props.state.game();
-  if (game.winner !== null)
+  if (props.finalPosition !== undefined || game.winner !== null)
     return t`Game finished. Choose a move in the moves list to see the board at that point.`;
   if (!props.interactive)
     return t`Waiting for ${quoridorPlayerName(game, game.turn)} to move. This board is read-only.`;

@@ -109,6 +109,11 @@ function useCourtStatus(props: PongSceneProps): () => string | undefined {
     (): StatusInput | undefined => {
       const controls = props.board.simulation;
       if (
+        props.board.finalPosition !== undefined &&
+        props.state.phase !== 'completed'
+      )
+        return undefined;
+      if (
         props.state.phase === 'playing' &&
         !controls?.paused &&
         !controls?.stale
