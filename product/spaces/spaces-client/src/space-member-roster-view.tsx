@@ -64,6 +64,25 @@ export type SpaceMemberRosterViewProps = {
   readonly onRemove?: ((person: SpacePerson) => void) | undefined;
 };
 
+function InviteMember(props: {
+  readonly name: string;
+  readonly disabled: boolean | undefined;
+  readonly onInvite: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Action
+      scope="item"
+      purpose="alternative"
+      label={<Trans>Invite</Trans>}
+      name={t`Invite ${props.name} to play`}
+      disabled={props.disabled}
+      run={props.onInvite}
+      dataSet={{ testid: 'play-friend-challenge' }}
+    />
+  );
+}
+
 function RemoveMember(props: {
   readonly member: SpaceMemberRow;
   readonly onRemove?: ((person: SpacePerson) => void) | undefined;
@@ -280,7 +299,6 @@ function rosterRow({
   onRemove,
   invites,
 }: RosterRowArgs): PresenceEntry {
-  const { t } = useLingui();
   return {
     get client() {
       return member().actor;
@@ -321,14 +339,10 @@ function rosterRow({
     details: (
       <Section purpose="sequence">
         <Show when={!member().isYou && invites.players().has(id)}>
-          <Action
-            scope="item"
-            purpose="alternative"
-            label={<Trans>Invite</Trans>}
-            name={t`Invite ${member().person?.name || unnamed()} to play`}
+          <InviteMember
+            name={member().person?.name || unnamed()}
             disabled={invites.disabled() || invites.players().get(id)?.disabled}
-            run={() => invites.invite(id)}
-            dataSet={{ testid: 'play-friend-challenge' }}
+            onInvite={() => invites.invite(id)}
           />
         </Show>
         <RemoveMember member={member()} onRemove={onRemove()} />
