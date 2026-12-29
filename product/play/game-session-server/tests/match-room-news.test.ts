@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import type { RoomServiceReceipt } from '@platform/room-shared/room-service';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import { MultiplayerGameChanged } from '@product/game-matchmaking-shared/match-room';
 import { registerMatchRoomConsumers } from '@product/game-session-server/multiplayer-room-server';
 import {
@@ -44,6 +46,38 @@ test('only news from before the first move may begin a match room, and only a fi
     { isLast: true, mayBegin: false },
     { isLast: true, mayBegin: false },
   ]);
+});
+
+test('news without an identity and news a room refuses are told again later', async () => {
+  const accepted: RoomServiceReceipt = { ok: true, state: {} };
+  const refused: RoomServiceReceipt = {
+    ok: false,
+    error: { type: ROOM_ERROR_TYPE.rateLimited },
+  };
+  const pass = async (
+    eventId: string | undefined,
+    receipt: RoomServiceReceipt
+  ) => {
+    const registry = new OutboxConsumerRegistry();
+    registerMatchRoomConsumers(registry, {
+      ...testRooms([]),
+      send: async () => receipt,
+    });
+    await registry.get('chess.match-room-state')?.prepareAndBind?.(
+      {
+        db: unreadSqlClient(),
+        clock: { now: () => 0 },
+        createId: () => 'unused',
+        ...(eventId === undefined ? {} : { eventId }),
+      },
+      DAILY_GAME_ROW
+    );
+  };
+  await expect(pass(undefined, accepted)).rejects.toThrow(
+    'Missing match publication identity'
+  );
+  await expect(pass('event', refused)).rejects.toThrow('matched room refused');
+  await pass('event', accepted);
 });
 
 async function tellEmptyRoom(savedOutcome: string) {

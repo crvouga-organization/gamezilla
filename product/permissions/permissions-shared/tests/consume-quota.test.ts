@@ -445,3 +445,17 @@ test('a malformed synchronized charge cannot create spare units', async () => {
     await db.disconnect();
   }
 });
+
+test('a charge for a rated puzzle may be shared later, any other at once', () => {
+  const waitsFor = (
+    quota: typeof ACTION.puzzleRatedSolve | typeof ACTION.puzzleHintUse
+  ) =>
+    consumeQuota.sharedLater?.waitsMs({
+      id: 'charge',
+      quota,
+      idempotencyKey: 'charge',
+      amount: 1,
+    });
+  expect(waitsFor(ACTION.puzzleRatedSolve)).toBe(300_000);
+  expect(waitsFor(ACTION.puzzleHintUse)).toBe(0);
+});

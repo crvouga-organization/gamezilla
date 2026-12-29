@@ -89,3 +89,22 @@ test('streaming hashQueryTables matches reference for arbitrary table payloads',
     })
   );
 });
+
+test('every value reaches the device in a form its database keeps', () => {
+  const at = new Date('2026-01-02T03:04:05.678Z');
+  expect(
+    [null, undefined, 'x', 7, true, false, at, 9_007_199_254_740_993n].map(
+      sqliteWireValue
+    )
+  ).toEqual([
+    null,
+    null,
+    'x',
+    7,
+    1,
+    0,
+    '2026-01-02T03:04:05.678Z',
+    '9007199254740993',
+  ]);
+  expect(sqliteWireValue({ a: [1] })).toBe('{"a":[1]}');
+});
