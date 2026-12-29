@@ -107,23 +107,48 @@ export const signInWithGoogle = scenarioAction({
   },
 });
 
+const PROFILE_PRESSES = 4;
+const PROFILE_OPENS_MS = 3_000;
+const OWN_PROFILE = [Handles.profileEdit, Handles.profileEditUsername];
+
+async function firstShown(
+  ui: Pick<Driver, 'get'>,
+  ids: readonly string[]
+): Promise<string | null> {
+  for (const id of ids) {
+    if (await ui.get(id).isVisible()) return id;
+  }
+  return null;
+}
+
+async function openOwnProfile(s: ActorHarness, actorId: string): Promise<void> {
+  const ui = await actorUi(s, actorId);
+  for (let press = 0; press < PROFILE_PRESSES; press += 1) {
+    if ((await firstShown(ui, OWN_PROFILE)) !== null) return;
+    const way = await firstShown(ui, [Handles.tabProfile, Handles.navBack]);
+    if (way === null) return;
+    await ui
+      .get(way)
+      .tap({ timeoutMs: PROFILE_OPENS_MS })
+      .catch(() => undefined);
+    const next =
+      way === Handles.navBack
+        ? [...OWN_PROFILE, Handles.tabProfile]
+        : OWN_PROFILE;
+    await pollUntil(s, () => firstShown(ui, next), {
+      maxMs: PROFILE_OPENS_MS,
+      description: 'the own profile',
+      actor: actorId,
+    }).catch(() => null);
+  }
+}
+
 export const claimActorUsername = scenarioAction({
   name: 'claimActorUsername',
   act: async (s, actorId: string) => {
     const ui = await actorUi(s, actorId);
     await expectShellShown(ui, WAIT_MS);
-    for (let step = 0; step < 4; step += 1) {
-      if (await ui.get(Handles.profileEdit).isVisible()) break;
-      if (await ui.get(Handles.tabProfile).isVisible()) {
-        await ui.get(Handles.tabProfile).tap({ timeoutMs: WAIT_MS });
-        continue;
-      }
-      if (await ui.get(Handles.navBack).isVisible()) {
-        await ui.get(Handles.navBack).tap({ timeoutMs: WAIT_MS });
-        continue;
-      }
-      break;
-    }
+    await openOwnProfile(s, actorId);
     const name = actorUsername(s, actorId);
     const username = ui.get(Handles.profileDisplayUsername);
     if (

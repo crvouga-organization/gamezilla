@@ -5,15 +5,23 @@ import { claimActorUsername } from '@product/test-world-harness/auth-actions';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { unwiredDriver, unwiredDriverNode } from './unwired-driver';
 
-type Screen = 'profile' | 'edit' | 'handle' | 'leaving';
+type Screen = 'account' | 'opening' | 'profile' | 'edit' | 'handle' | 'leaving';
 
 type ClaimState = {
   screen: Screen;
   name: string;
+  opensInMs?: number;
+  backPresses?: number;
 };
 
 const SCREEN_IDS: Readonly<Record<string, readonly Screen[]>> = {
-  [Handles.statusCurrentUser]: ['profile', 'edit', 'leaving'],
+  [Handles.statusCurrentUser]: [
+    'account',
+    'opening',
+    'profile',
+    'edit',
+    'leaving',
+  ],
   [Handles.tabProfile]: ['profile'],
   [Handles.profileEdit]: ['profile'],
   [Handles.profileDisplayUsername]: ['profile'],
@@ -22,7 +30,7 @@ const SCREEN_IDS: Readonly<Record<string, readonly Screen[]>> = {
   [Handles.profileUsernameSave]: ['handle'],
   [Handles.profileUsernameSaved]: ['handle'],
   [Handles.profileUsernameCancel]: ['handle', 'leaving'],
-  [Handles.navBack]: ['edit', 'handle'],
+  [Handles.navBack]: ['account', 'opening', 'edit', 'handle'],
 };
 
 function visibleOn(screen: Screen, id: string): boolean {
@@ -45,7 +53,20 @@ function settleLeaving(state: ClaimState, id: string): void {
     state.screen = 'edit';
 }
 
+function pressBack(state: ClaimState): void {
+  state.backPresses = (state.backPresses ?? 0) + 1;
+  if (state.screen !== 'account') throw new Error('a page that is leaving');
+  state.screen = 'opening';
+}
+
+function letTimePass(state: ClaimState, ms: number): void {
+  if (state.screen !== 'opening') return;
+  state.opensInMs = (state.opensInMs ?? 0) - ms;
+  if (state.opensInMs <= 0) state.screen = 'profile';
+}
+
 function tapClaim(state: ClaimState, id: string): void {
+  if (id === Handles.navBack) return pressBack(state);
   if (id === Handles.profileEdit) {
     state.screen = 'edit';
     return;
@@ -116,7 +137,7 @@ function isProductHarness(value: unknown): value is ProductHarness {
   );
 }
 
-function harnessWith(ui: Driver): ProductHarness {
+function harnessWith(ui: Driver, state: ClaimState): ProductHarness {
   const candidate: unknown = {
     actors: new Map([
       ['carol', { id: 'carol', ui, currentPath: async () => '/profile' }],
@@ -127,6 +148,13 @@ function harnessWith(ui: Driver): ProductHarness {
     harness: {},
     probes: { snapshot: null },
     session: {
+      scheduler: {
+        virtual: true,
+        clock: { now: () => 0 },
+        starvedAdvances: () => 0,
+      },
+      advanceTime: async (ms: number) => letTimePass(state, ms),
+      waitForIdle: async () => undefined,
       ports: {
         sql: {},
         ui: { kind: 'bun-webview', webOrigin: 'http://app.test' },
@@ -143,8 +171,21 @@ function harnessWith(ui: Driver): ProductHarness {
 test('claiming a username waits until Edit profile is back after Cancel', async () => {
   const state: ClaimState = { screen: 'profile', name: '' };
   const ui = claimUi(state);
-  await Promise.resolve(claimActorUsername.act(harnessWith(ui), 'carol'));
+  await Promise.resolve(
+    claimActorUsername.act(harnessWith(ui, state), 'carol')
+  );
   expect(state.screen).toBe('edit');
   expect(state.name).toBe('carol');
   expect(await ui.get(Handles.profileEditUsername).isVisible()).toBe(true);
+});
+
+// regression: username-claimed-before-the-profile-opened
+test('claiming a username goes back once and waits for the profile to open', async () => {
+  const state: ClaimState = { screen: 'account', name: '', opensInMs: 900 };
+  const ui = claimUi(state);
+  await Promise.resolve(
+    claimActorUsername.act(harnessWith(ui, state), 'carol')
+  );
+  expect(state).toMatchObject({ screen: 'edit', name: 'carol' });
+  expect(state.backPresses).toBe(1);
 });
