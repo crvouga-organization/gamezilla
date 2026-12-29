@@ -1,6 +1,9 @@
 import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
-import { ClockProvider } from '@platform/clock-client/solid';
+import {
+  type ClockContextValue,
+  ClockProvider,
+} from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { LoggerProvider } from '@platform/logger-client/solid';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
@@ -153,15 +156,22 @@ function Probe() {
   );
 }
 
-function mount(engine: SyncEngine, Content: Component = Probe) {
-  const time = createHarnessClock();
+function mount(
+  engine: SyncEngine,
+  Content: Component = Probe,
+  time: ClockContextValue = createHarnessClock()
+) {
   const storage = new SecureStorageStore({
     getItem: async () => null,
     setItem: async () => undefined,
     deleteItem: async () => undefined,
   });
   renderWithI18n(() => (
-    <ClockProvider clock={time.clock} timers={time.timers}>
+    <ClockProvider
+      clock={time.clock}
+      timers={time.timers}
+      visibility={time.visibility}
+    >
       <SecureStorageStoreProvider value={storage}>
         <AuthClientProvider port={fakeAuthPort()}>
           <IdProvider createId={() => 'id-1'} random={() => 0.5}>
@@ -264,6 +274,43 @@ test('a matched game limit offers guests sign-in and signed-in players their usa
   );
   fireEvent.click(screen.getByRole('button', { name: 'View usage' }));
   expect(push).toHaveBeenCalledWith('/more/usage');
+});
+
+test('a device that slept through midnight UTC offers the new day of matched games when it wakes up', async () => {
+  const device = slowLocalDatabase();
+  const { clock: awake, timers } = createHarnessClock({ startMs: 0 });
+  let sleptMs = 0;
+  let wakeUp = (): void => undefined;
+  function MatchedGames() {
+    const allowance = useMatchedGameAllowance(() =>
+      Array.from({ length: 15 }, () => 0)
+    );
+    return (
+      <Observation testId="online-game">
+        {allowance.decision().allowed ? 'offered' : 'used up'}
+      </Observation>
+    );
+  }
+  mount(device.engine, MatchedGames, {
+    clock: { now: () => awake.now() + sleptMs },
+    timers,
+    visibility: {
+      isVisible: () => true,
+      subscribe: (onChange) => {
+        wakeUp = onChange;
+        return () => undefined;
+      },
+    },
+  });
+  device.answer();
+  await waitFor(() =>
+    expect(screen.getByTestId('online-game').textContent).toBe('used up')
+  );
+  sleptMs = 24 * 60 * 60 * 1000;
+  wakeUp();
+  awake.advance(0);
+  flush();
+  expect(screen.getByTestId('online-game').textContent).toBe('offered');
 });
 
 test('a privacy decision expires while the same screen stays open', () => {

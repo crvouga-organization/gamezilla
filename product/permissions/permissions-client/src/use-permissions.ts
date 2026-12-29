@@ -1,4 +1,4 @@
-import { useClock } from '@platform/clock-client/solid';
+import { createTimedValue, useClock } from '@platform/clock-client/solid';
 import type { Decision } from '@platform/policy-shared/decision';
 import {
   decide,
@@ -26,6 +26,7 @@ import type {
 import {
   isQuotaAction,
   PERMISSION,
+  QUOTA_ACTIONS,
 } from '@product/permissions-shared/permission-catalog';
 import type { Accessor } from 'solid-js';
 import { createUnlockResolver } from './use-permission-policy';
@@ -82,11 +83,33 @@ function useQuotaLedger(myId: Accessor<string>): {
 
 type QuotaLedger = ReturnType<typeof useQuotaLedger>;
 
+function useQuotaClock(
+  inputs: Pick<PermissionDeps, 'policy' | 'subject'>
+): Accessor<number> {
+  const clock = useClock();
+  const windowsRead = createTimedValue(
+    (nowMs) => nowMs,
+    (_, nowMs) => {
+      const resets = QUOTA_ACTIONS.flatMap(
+        (quota) =>
+          quotaWindowOf(inputs.policy(), inputs.subject(), quota, { nowMs })
+            ?.resetsAtMs ?? []
+      );
+      return resets.length === 0 ? null : Math.min(...resets);
+    }
+  );
+  return () => {
+    windowsRead();
+    return clock.now();
+  };
+}
+
 type PermissionDeps = {
   readonly policy: ReturnType<typeof usePermissionInputs>['policy'];
   readonly subject: ReturnType<typeof usePermissionInputs>['subject'];
   readonly privacyDecision: ReturnType<typeof usePrivacyDecision>;
   readonly clock: ReturnType<typeof useClock>;
+  readonly quotaNow: Accessor<number>;
   readonly myId: ReturnType<typeof useMyId>;
   readonly signedIn: ReturnType<typeof useIsSignedIn>;
   readonly createId: ReturnType<typeof useCreateId>;
@@ -99,7 +122,7 @@ type QuotaDecisionOf = (quota: AppQuota, amount: number) => Decision;
 
 function quotaDecisionOf(deps: PermissionDeps): QuotaDecisionOf {
   return (quota, amount) => {
-    const nowMs = deps.clock.now();
+    const nowMs = deps.quotaNow();
     const window = quotaWindowOf(deps.policy(), deps.subject(), quota, {
       nowMs,
     });
@@ -183,6 +206,7 @@ export function usePermissions(): Permissions {
     subject,
     privacyDecision,
     clock,
+    quotaNow: useQuotaClock({ policy, subject }),
     myId,
     signedIn,
     createId,
