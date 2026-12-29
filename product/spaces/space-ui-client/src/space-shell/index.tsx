@@ -199,7 +199,10 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
   );
   const atHead = () =>
     !session?.transientNotice && (initialNotice() || session?.paused === true);
-  const slide = createSlideBelow('[data-space-row="actions"] > *');
+  const slide = createSlideBelow(
+    '[data-space-row="actions"] > *',
+    '[data-foot], [data-component="ScreenFooter"]'
+  );
   return (
     <div
       ref={slide.column}

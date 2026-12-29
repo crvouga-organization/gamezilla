@@ -221,8 +221,10 @@ export function GameLobbyScreen(props: GameLobbyScreenProps): JSX.Element {
         {props.aside}
       </ScrollView>
       <Show when={dock.present()}>
-        <footer class={styles['dock']} data-inset={String(mode() !== 'wide')}>
-          {dock.content()}
+        <footer class={styles['foot']} data-foot>
+          <div class={styles['dock']} data-inset={String(mode() !== 'wide')}>
+            {dock.content()}
+          </div>
         </footer>
       </Show>
     </div>

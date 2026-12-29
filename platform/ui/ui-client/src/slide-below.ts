@@ -4,6 +4,7 @@ import { observeElementResize } from './observe-element-resize';
 import { useOptionalReducedMotion } from './theme-context/index';
 
 const SEEN_PX = 1;
+const FOOT_GAP_PX = 16;
 const HEAD_CHANGES: MutationObserverInit = {
   attributeFilter: ['style'],
   characterData: true,
@@ -25,9 +26,16 @@ function slideFrom(part: HTMLElement, from: number): Slide {
   };
 }
 
+function standsAtFoot(part: HTMLElement, body: HTMLElement): boolean {
+  const gap =
+    body.getBoundingClientRect().bottom - part.getBoundingClientRect().bottom;
+  return Math.abs(gap) < FOOT_GAP_PX;
+}
+
 function createSlides(
   below: HTMLElement,
   parts: () => readonly HTMLElement[],
+  feet: () => readonly HTMLElement[],
   still: () => boolean
 ) {
   const running = new WeakMap<HTMLElement, Slide>();
@@ -44,13 +52,19 @@ function createSlides(
       const place = tops.get(below) ?? 0;
       const moved = (before.get(below) ?? place) - place;
       if (Math.abs(moved) < SEEN_PX || still()) return;
-      for (const [part, top] of tops) {
-        const slide = running.get(part);
-        const from = (before.get(part) ?? top + moved) - top;
-        const visible = from + (slide?.left() ?? 0);
-        slide?.stop();
-        running.set(part, slideFrom(part, visible));
-      }
+      const seen = new Map(
+        [...tops].map(([part, top]) => [
+          part,
+          (before.get(part) ?? top + moved) -
+            top +
+            (running.get(part)?.left() ?? 0),
+        ])
+      );
+      const held = feet();
+      for (const part of [...tops.keys(), ...held]) running.get(part)?.stop();
+      for (const foot of held)
+        if (standsAtFoot(foot, below)) seen.set(foot, -(seen.get(below) ?? 0));
+      for (const [part, from] of seen) running.set(part, slideFrom(part, from));
     },
   };
 }
@@ -60,7 +74,7 @@ export type SlideBelow = {
   readonly below: (element: HTMLElement) => void;
 };
 
-export function createSlideBelow(head: string): SlideBelow {
+export function createSlideBelow(head: string, foot: string): SlideBelow {
   const reduced = useOptionalReducedMotion();
   const [column, setColumn] = createSignal<HTMLElement>();
   const [below, setBelow] = createSignal<HTMLElement>();
@@ -72,6 +86,7 @@ export function createSlideBelow(head: string): SlideBelow {
       const slides = createSlides(
         body,
         () => [...host.querySelectorAll<HTMLElement>(head)],
+        () => [...body.querySelectorAll<HTMLElement>(foot)],
         () => reduced?.() === true
       );
       const watch = (observer: MutationObserver): void => {

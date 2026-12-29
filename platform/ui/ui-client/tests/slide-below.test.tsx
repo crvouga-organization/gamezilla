@@ -12,8 +12,10 @@ afterAll(() => observers.restore());
 
 const BAR_PX = 57;
 const BANNER_PX = 50;
+const PAGE_PX = 757;
+const BOTTOMS = { dock: PAGE_PX, card: 400 };
 
-type Part = 'banner' | 'title' | 'stage';
+type Part = 'banner' | 'title' | 'stage' | 'dock' | 'card';
 type Slid = { readonly part: Part; readonly from: unknown };
 
 function createLayout() {
@@ -23,6 +25,7 @@ function createLayout() {
   const top = (part: Part): number => {
     const pushed = banner() ? BANNER_PX : 0;
     if (part === 'stage') return BAR_PX + pushed;
+    if (part === 'card') return BAR_PX + pushed;
     return part === 'title' ? pushed : 0;
   };
   return {
@@ -35,6 +38,12 @@ function createLayout() {
     measured: (part: Part) => (element: HTMLElement) => {
       Object.defineProperties(element, {
         offsetTop: { get: () => top(part) },
+        getBoundingClientRect: {
+          value: () => {
+            const bottom = part === 'card' ? BOTTOMS.card : BOTTOMS.dock;
+            return new DOMRect(0, top(part), 390, bottom - top(part));
+          },
+        },
         animate: {
           value: (frames: Keyframe[]) => {
             slid.push({ part, from: frames[0]?.['transform'] });
@@ -49,10 +58,10 @@ function createLayout() {
   };
 }
 
-function headWithStage(reducedMotion = false) {
+function headWithStage(reducedMotion = false, docked = false) {
   const { banner, setBanner, slid, halfway, measured } = createLayout();
   function Page() {
-    const slide = createSlideBelow('header > *');
+    const slide = createSlideBelow('header > *', '[data-foot]');
     const stage = measured('stage');
     return (
       <div ref={slide.column}>
@@ -67,7 +76,12 @@ function headWithStage(reducedMotion = false) {
             stage(element);
             slide.below(element);
           }}
-        />
+        >
+          <Show when={docked}>
+            <div ref={measured('card')} data-foot />
+            <div ref={measured('dock')} data-foot />
+          </Show>
+        </main>
       </div>
     );
   }
@@ -121,4 +135,22 @@ test('with reduced motion everything takes its new place at once', async () => {
   await page.show(true);
   await page.show(false);
   expect(page.slid()).toEqual([]);
+});
+
+test('what stands at the foot of the stage stays while the rest slides', async () => {
+  const page = headWithStage(false, true);
+  await page.show(true);
+  expect(page.slid()).toEqual([
+    { part: 'banner', from: 'translateY(-50px)' },
+    { part: 'title', from: 'translateY(-50px)' },
+    { part: 'stage', from: 'translateY(-50px)' },
+    { part: 'dock', from: 'translateY(50px)' },
+  ]);
+  page.halfway();
+  await page.show(false);
+  expect(page.slid()).toEqual([
+    { part: 'title', from: 'translateY(25px)' },
+    { part: 'stage', from: 'translateY(25px)' },
+    { part: 'dock', from: 'translateY(-25px)' },
+  ]);
 });

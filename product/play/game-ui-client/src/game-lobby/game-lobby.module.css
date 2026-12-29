@@ -83,6 +83,13 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+.foot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-block-size: 0;
+  max-block-size: 60%;
+}
 .dock {
   display: flex;
   flex: none;
@@ -91,12 +98,13 @@
   padding-block: var(--ui-space-3)
     calc(var(--ui-space-3) + env(safe-area-inset-bottom, 0px));
 }
-.screen > .dock {
-  max-block-size: 60%;
+.foot > .dock {
+  flex: 0 1 auto;
+  min-block-size: 0;
   overflow-y: auto;
 }
 @media (pointer: fine), (pointer: none) {
-  .screen > .dock {
+  .foot > .dock {
     scrollbar-gutter: stable;
   }
 }
