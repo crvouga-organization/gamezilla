@@ -17759,7 +17759,7 @@
         {
           "actor": "player",
           "action": "Press Minimize after the first moves.",
-          "result": "The front page names chess on the space card and shows a bar with Return to your game.",
+          "result": "The front page shows the space with the picture and name of chess, and a bar at the bottom with Return to your game.",
           "evidence": [
             "ours.resume-game-desktop.home-with-game"
           ]
@@ -17775,14 +17775,14 @@
         {
           "actor": "player",
           "action": "Reload the front page and press the space card.",
-          "result": "The board returns with the same position, moves and turn.",
+          "result": "The board returns with the same position and turn, and the last move is still marked.",
           "evidence": [
             "ours.resume-game-desktop.resumed"
           ]
         }
       ],
       "branches": [
-        "A reload on the game page itself also restores the position."
+        "The card of the space, the bar at the bottom and a shortcut in the top bar all lead back."
       ],
       "completion": "The unfinished game was reopened with one press from the front page, after a full page load.",
       "recovery": [
@@ -17790,11 +17790,13 @@
       ],
       "strengths": [
         "The way back follows the guest across pages and needs no account.",
-        "Nothing is asked on return."
+        "The card on the front page shows the picture and name of the game.",
+        "Nothing is asked on return, and the companion goes on with advice for the position."
       ],
       "friction": [
-        "The bar does not say which game, against whom or whose turn it is.",
-        "Three controls lead back to the same game: the card, the bar and the shortcut in the top bar."
+        "The bar says only that a game is under way. It does not say which game, against whom or whose turn it is.",
+        "On the front page the card and the bar offer the same thing twice, and on the profile the bar and the shortcut do.",
+        "The shortcut in the top bar cuts off its own text."
       ],
       "verification": "verified",
       "evidence": [
@@ -17802,7 +17804,7 @@
         "ours.resume-game-desktop.return-button",
         "ours.resume-game-desktop.resumed"
       ],
-      "observedAt": "2026-12-21",
+      "observedAt": "2026-12-28",
       "limitations": [
         "Leaving for a longer time and changing the device were not tried."
       ]
@@ -17827,7 +17829,7 @@
         {
           "actor": "player",
           "action": "Look at the front page after opening a space.",
-          "result": "A wide row offers to sign in to save progress.",
+          "result": "A wide row offers to sign in to save progress, add friends and play across devices.",
           "evidence": [
             "ours.returning-guest-desktop.home"
           ]
@@ -17835,7 +17837,7 @@
         {
           "actor": "player",
           "action": "Press the face in the corner.",
-          "result": "The first entry of the menu is Sign in.",
+          "result": "The menu says that this is a guest on this device, and its first entry is Sign in.",
           "evidence": [
             "ours.returning-guest-desktop.account-menu"
           ]
@@ -17851,7 +17853,7 @@
         {
           "actor": "player",
           "action": "Press Sign in on the account page.",
-          "result": "A dialog offers Google as the only method and promises that guest progress is kept.",
+          "result": "A dialog offers Google as the only method and promises that guest progress is kept the first time.",
           "evidence": [
             "ours.returning-guest-desktop.sign-in"
           ]
@@ -17865,12 +17867,15 @@
         "The dialog can be dismissed, and guest play goes on."
       ],
       "strengths": [
-        "The dialog says what an account adds and that nothing is lost.",
+        "The dialog says what an account adds and that guest progress is kept.",
+        "The menu behind the face names the state plainly, as a guest on this device.",
         "No form, name or password is asked before the provider."
       ],
       "friction": [
-        "A visitor without a Google account cannot sign in on the live site.",
-        "Notifications and friends show nothing useful to a guest."
+        "Google is the only method, so a visitor without such an account cannot sign in.",
+        "The wide row on the front page looks like a note. Neither an arrow nor a button shows that it can be pressed.",
+        "The Friends page shows a guest nothing but the invitation to sign in.",
+        "Billing and Usage carry the same plus sign as icon in the face menu, which says nothing about either."
       ],
       "verification": "verified",
       "evidence": [
@@ -17879,7 +17884,7 @@
         "ours.returning-guest-desktop.friends",
         "ours.returning-guest-desktop.sign-in"
       ],
-      "observedAt": "2026-12-21",
+      "observedAt": "2026-12-29",
       "limitations": [
         "Steps after the provider button were not visited, because creating accounts is not allowed in this research."
       ]
