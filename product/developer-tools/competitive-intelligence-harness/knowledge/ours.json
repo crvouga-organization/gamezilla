@@ -17392,8 +17392,8 @@
       "steps": [
         {
           "actor": "player",
-          "action": "Connect Four: press Hint, then drop three discs.",
-          "result": "Hint on an empty board gives a nudge with no column. Later comments explain real positions.",
+          "action": "Connect Four: press Hint on the empty board, then drop three discs.",
+          "result": "The hint outlines the three middle columns and names them in words. A later comment points out a direct threat.",
           "evidence": [
             "ours.connect-four-computer-desktop.setup",
             "ours.connect-four-computer-desktop.hint-empty-board",
@@ -17402,8 +17402,8 @@
         },
         {
           "actor": "player",
-          "action": "Battleship: place the fleet at random and fire three times.",
-          "result": "Two separate presses place and commit the fleet. Shots, misses and hits are clear on both grids.",
+          "action": "Battleship: shuffle the fleet, commit it and fire three times.",
+          "result": "One press places all five ships and Ready becomes the main button. Then both grids stand side by side, the last shots are framed and a comment suggests where to follow up a hit.",
           "evidence": [
             "ours.battleship-computer-desktop.placement-empty",
             "ours.battleship-computer-desktop.placement-random",
@@ -17413,7 +17413,7 @@
         {
           "actor": "player",
           "action": "Quoridor: step forward, preview a wall and commit it.",
-          "result": "The wall is previewed, can be rotated or cancelled, and is judged after it is placed.",
+          "result": "The wall is only a preview until it is confirmed, and can be rotated or cancelled. After that it is judged as an inaccuracy with a short reason.",
           "evidence": [
             "ours.quoridor-computer-desktop.wall-preview",
             "ours.quoridor-computer-desktop.wall-placed"
@@ -17422,15 +17422,15 @@
         {
           "actor": "player",
           "action": "Open How to play in the Quoridor menu.",
-          "result": "A course with progress and search opens.",
+          "result": "A course of thirteen lessons opens, with a search for a single topic and one button to start.",
           "evidence": [
             "ours.learn-rules-desktop.rules"
           ]
         },
         {
           "actor": "player",
-          "action": "Word Tiles: press Hint, wait twelve seconds, then try two letters.",
-          "result": "Hint does nothing at all. The tried letters are checked at once against the word list.",
+          "action": "Word Tiles: press Hint, then try two letters.",
+          "result": "The hint outlines an area of the board and says that the first word has to cross the centre. The two tried letters are checked at once and named as not in the word list.",
           "evidence": [
             "ours.word-tiles-computer-desktop.before-hint",
             "ours.word-tiles-computer-desktop.hint",
@@ -17440,7 +17440,7 @@
         {
           "actor": "player",
           "action": "Hearts: pass three cards and play one trick.",
-          "result": "Illegal cards are dimmed with the rule stated. All three opponents have the same name.",
+          "result": "The chosen cards appear in the middle of the table with the name and side of the player who gets them. Cards that may not be played are dimmed and the rule is stated.",
           "evidence": [
             "ours.hearts-computer-desktop.passing",
             "ours.hearts-computer-desktop.first-trick",
@@ -17450,7 +17450,7 @@
         {
           "actor": "player",
           "action": "Pong and Light Cycles: start and use the keyboard.",
-          "result": "A countdown and printed keys introduce both. Points and rounds follow without a stop.",
+          "result": "A countdown runs and the keys are printed beside the paddle or below the arena. Points and rounds follow each other without a stop.",
           "evidence": [
             "ours.pong-computer-desktop.kick-off",
             "ours.pong-computer-desktop.mid-game",
@@ -17461,7 +17461,7 @@
         {
           "actor": "player",
           "action": "Repeat Battleship and Hearts on a phone.",
-          "result": "Boards span the width, cards wrap into two rows and actions move to a bottom bar.",
+          "result": "Boards span the width, a switch changes between the own fleet and the target grid, the hand wraps into two rows and the actions move to a bottom bar.",
           "evidence": [
             "ours.battleship-phone.placement",
             "ours.battleship-phone.firing",
@@ -17471,25 +17471,29 @@
         }
       ],
       "branches": [
-        "Variants sit on the setup page: pop-out rules, custom fleets, smaller Quoridor boards, larger word boards, shorter Hearts, five Pong courts and seven Light Cycles arenas."
+        "Side, clock, rules, board size and series length are folded into one settings row on every setup page.",
+        "Word Tiles can also be set up for three or four players, Quoridor in three modes, and Hearts gives each opponent a strength of its own."
       ],
       "completion": "Every game reached real play against the computer as a guest, with the same menu, setup and board layout.",
       "recovery": [
-        "Undo is offered in the turn-based games seen, and a fleet can be cleared before it is committed."
+        "The panel offers Undo in the turn-based games.",
+        "A fleet can be cleared before it is committed, and a wall can be cancelled while it is only a preview."
       ],
       "strengths": [
         "One learned layout covers every game, so the second game needs no new orientation.",
-        "How to play is a proper course: four guided Quoridor lessons and nine skill checks.",
-        "Rules are enforced by explanation: dimmed cards, dots, wall preview and live word checks each say why.",
-        "On a phone, Hearts wraps the hand into two rows of whole cards, and Battleship shows one grid at a time."
+        "Hint now answers with a place to look at: columns in Connect Four and an area of the board in Word Tiles.",
+        "Rules are enforced by explanation: dimmed cards, a wall preview and word checks on the tried tiles each say why.",
+        "How to play is a real course, with four guided Quoridor lessons and nine skill checks.",
+        "On a phone, Hearts wraps the hand into two rows of whole cards, and Battleship shows one grid across the full width."
       ],
       "friction": [
-        "The Hint button in Word Tiles is enabled and does nothing, with no message.",
-        "Hearts advice told a hand without clubs to play a card safely below the eight of clubs.",
-        "Three opponents all called Bot (medium) make the passing direction and the move list hard to follow.",
-        "System wording leaks into play: private setup is incomplete, secret choices three of four made, ENABLE2K.",
-        "Hearts repeats a full strength card per opponent and cannot set all three at once.",
-        "Pong has no pause button, and the computer had five points within the first few exchanges."
+        "Hints and comments are cut off after one or two lines in several games, so the advice ends before its point.",
+        "All three Hearts opponents have the same name, which makes the passing direction and the move list hard to follow.",
+        "On a phone, the buttons to rotate, undo and clear a ship are half hidden behind the bottom bar, while a band above the board stays empty.",
+        "Cancel game breaks over two lines in the desktop placement panel.",
+        "The settings row in Hearts lists twelve values, two of them a bare Off, and Word Tiles names its word list by a technical name.",
+        "Hearts has no Hint button, although the companion comments on play.",
+        "The course shows a filled segment of its progress bar although no lesson is complete."
       ],
       "verification": "verified",
       "evidence": [
@@ -17517,10 +17521,10 @@
         "ours.hearts-phone.setup",
         "ours.hearts-phone.passing"
       ],
-      "observedAt": "2026-12-21",
+      "observedAt": "2026-12-29",
       "limitations": [
-        "Each game was played for a few moves only, at medium strength.",
-        "The Hearts second trick and the Pong score were read from single images, not from a full game."
+        "Each game was played for a few moves only, at easy strength.",
+        "The second trick in Hearts and the score in Pong were read from single pictures, not from a full game."
       ]
     },
     {
