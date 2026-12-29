@@ -63,7 +63,7 @@ test('the model searches code, reads it and hears exactly what was wrong', async
   ]);
   expect(await result).toEqual([{ path, content: 'world!' }]);
   expect(heard[1]).toContain(`${path}:1:hello`);
-  expect(heard[1]).not.toContain('platform/build');
+  expect(heard[1]).toEndWith('platform/build/b.ts:1:no');
   expect(heard[2]).toContain(`Read ${path} before you edit it.`);
   expect(heard[3]).toContain('hello!');
   expect(heard[4]).toContain('before matches 0 places');
@@ -71,6 +71,36 @@ test('the model searches code, reads it and hears exactly what was wrong', async
   expect(heard[6]).toContain('nowhere.ts is not a file you may read');
   expect(notes).toContain('Turn 1: search hello');
   expect(notes.at(-1)).toBe('Turn 7: sent 1 edits');
+});
+
+test('the worker reads configuration it may not edit, and nothing outside the product', async () => {
+  const policy = 'product/infrastructure/server/alerts.openslo.yaml';
+  const asked: string[] = [];
+  const answers = [
+    '{"find":"alerts"}',
+    JSON.stringify({ read: policy }),
+    '{"read":".github/alerts.yml"}',
+    JSON.stringify({ edits: [{ ...edit, path: policy }] }),
+    '{"skip":"done"}',
+  ];
+  const result = propose(
+    issue,
+    {
+      files: new Set([policy, '.github/alerts.yml', 'apps/alerts.mp3']),
+      read: () => 'hello',
+      search: () => [],
+      note: () => undefined,
+    },
+    async (messages) => {
+      asked.push(messages.at(-1)?.content ?? '');
+      return answers.shift() ?? '';
+    }
+  );
+  await expect(result).rejects.toThrow('Skipped: done');
+  expect(asked[1]).toEndWith(`turns left.\n${policy}`);
+  expect(asked[2]).toContain('hello');
+  expect(asked[3]).toContain('is not a file you may read');
+  expect(asked[4]).toContain(`You may not edit ${policy}.`);
 });
 
 test('an empty answer costs one turn, not the issue', async () => {
