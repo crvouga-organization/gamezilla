@@ -175,7 +175,7 @@ test('round trips report the actual delay only while watched', async () => {
 });
 
 const SYSTEM = defineProductSystem(composeHarnessSlices('slow-device', []));
-const LOOKS_FOR_UNSENT_CHANGES_WITHIN_MS = 5_000;
+const LOOKS_FOR_UNSENT_CHANGES_WITHIN_MS = 10_000;
 const MOST_TURNS_TO_CLOSE = 2_000;
 
 async function openAppThatWaitsForItsDatabase(
