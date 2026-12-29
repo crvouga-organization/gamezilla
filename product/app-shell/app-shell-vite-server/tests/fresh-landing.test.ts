@@ -170,7 +170,8 @@ function documentFonts(
   tags: ReturnType<typeof transformFreshLandingDocument>['tags']
 ): string {
   return String(
-    tags.find((tag) => tag.attrs?.['data-document-fonts'] === true)?.children
+    tags.find((tag) => tag.attrs?.['data-document-fonts'] !== undefined)
+      ?.children
   );
 }
 
@@ -215,9 +216,9 @@ test.each([
     });
     const filesIn = (css: string) =>
       [...css.matchAll(/src:url\(([^)]*)\)/g)].map(([, file]) => file);
-    expect(filesIn(documentFonts(tags))).toEqual(['/f.woff2']);
-    expect(documentFonts(tags)).toContain('font-display:optional');
-    expect(filesIn(sheet.source)).toEqual(['/ext.woff2']);
+    expect(filesIn(documentFonts(tags))).toEqual(['/f.woff2', '/ext.woff2']);
+    expect(documentFonts(tags)).not.toContain('font-display:swap');
+    expect(filesIn(sheet.source)).toEqual([]);
     expect(sheet.source).toContain('.board');
   }
 );
@@ -265,7 +266,11 @@ function fontStyle(css: string, removed: () => void) {
       };
     }
   );
-  return { sheet: { cssRules }, remove: removed };
+  return {
+    sheet: { cssRules },
+    getAttribute: () => '1',
+    remove: removed,
+  };
 }
 
 type Descriptors = Readonly<Record<string, string>>;
@@ -276,8 +281,9 @@ function scriptFonts(changes: string[]) {
     changes.push(`load ${made.at(-1)?.as['display'] ?? ''}`);
   });
   function ScriptFont(family: string, source: string, as: Descriptors) {
-    made.push({ family, source, as });
-    return { load: face.load };
+    const font = { family, source, as };
+    made.push(font);
+    return { ...font, load: face.load };
   }
   return { made, added: new Set<object>(), face, ScriptFont };
 }
@@ -285,7 +291,7 @@ function scriptFonts(changes: string[]) {
 function landingFonts() {
   const changes: string[] = [];
   const shell = landingShell(changes);
-  const out = landingWith(LANDING_FACE + LANDING_CSS);
+  const out = landingWith(LANDING_FACE + OTHER_FACE + LANDING_CSS);
   const style = { onPage: true };
   const fonts = fontStyle(documentFonts(out.tags), () => {
     style.onPage = false;
@@ -352,8 +358,19 @@ test('the landing makes its fonts itself, so no arriving stylesheet can reset th
         display: 'block',
       },
     },
+    {
+      family: 'Fredoka Variable',
+      source: 'url(/ext.woff2)',
+      as: {
+        style: 'normal',
+        weight: 'normal',
+        unicodeRange: 'U+100-2BA',
+        display: 'optional',
+      },
+    },
   ]);
-  expect(landing.added.size).toBe(1);
+  expect(landing.added.size).toBe(2);
+  expect(landing.changes).toEqual(['hide', 'load block']);
   expect(landing.style.onPage).toBe(false);
 });
 

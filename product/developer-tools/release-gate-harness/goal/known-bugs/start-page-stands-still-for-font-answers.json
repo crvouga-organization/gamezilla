@@ -1,0 +1,4 @@
+{
+  "summary": "Right after the start page was drawn, the app's stylesheets took over from its printed ones. They brought more font rules for the same families, so Chrome threw its prepared fonts away and asked the browser about each of them again, one after the other, while some 45 downloads were starting. On a GitHub runner that frame lasted 197 to 246 ms, of which the page itself worked about 50. All font rules now stand in the document from the start, and the stylesheets take over when the app is about to draw itself.",
+  "regressionTest": "apps/stack/tests/startup-shell.test.ts"
+}

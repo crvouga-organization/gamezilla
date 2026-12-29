@@ -98,11 +98,19 @@ test('picks the font faces its text needs, also behind other properties', () => 
   expect(fonts.faces).toEqual([
     '@font-face{font-family:Round;font-display:optional;src:url(/a.woff2);unicode-range:U+??}',
   ]);
+  expect(fonts.others).toEqual([
+    '@font-face{font-family:Round;font-display:optional;src:url(/b.woff2);unicode-range:U+100-2BA,U+400}',
+    '@font-face{font-family:"Other";src:url(/c.woff2)}',
+  ]);
   expect(fonts.without).toBe('[data-late]{--display:serif}');
 });
 
 test('a page without fonts of its own changes nothing', () => {
-  expect(printed('.btn{top:0}').fonts).toEqual({ faces: [], without: '' });
+  expect(printed('.btn{top:0}').fonts).toEqual({
+    faces: [],
+    others: [],
+    without: '',
+  });
 });
 
 test('takes only the asked font faces out of a stylesheet', () => {

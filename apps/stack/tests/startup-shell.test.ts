@@ -397,6 +397,17 @@ test('a first visit asks for the opening files as soon as the landing is drawn',
   );
 });
 
+// regression: start-page-stands-still-for-font-answers
+test('a first visit fetches the full stylesheets ahead and leaves taking over to the app', async () => {
+  const root = await Bun.file(join(import.meta.dir, '../src/root.ts')).text();
+  const download = root.slice(
+    root.indexOf('function downloadApp'),
+    root.indexOf('function startWithFreshLanding')
+  );
+  expect(download).toContain("preloadOpening(document, 'opening-styles');");
+  expect(download).not.toContain('evaluate');
+});
+
 describe('the full stylesheets and the start of the app', () => {
   const opened = async (args: {
     readonly sheet: Promise<unknown>;

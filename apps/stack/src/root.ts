@@ -54,8 +54,7 @@ function captureClickTarget(event: Event): FreshLandingClick | null {
 }
 
 function downloadApp(): void {
-  for (const sheet of preloadOpening(document, 'opening-styles').flat())
-    void sheet.evaluate().catch(() => undefined);
+  preloadOpening(document, 'opening-styles');
   preloadOpening(document);
   preloadOpening(document, 'staged:landing');
 }
