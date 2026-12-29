@@ -103,8 +103,7 @@ export class SubscriptionRuntime {
   private lastSyncedAtMs: number | null = null;
   private running = false;
   private foregrounded = true;
-  private disposeLifecycle: (() => void) | null = null;
-  private disposeDemand: (() => void) | null = null;
+  private readonly disposers: (() => void)[] = [];
   private pending: PendingSweep | null = null;
   private inFlight = false;
   private requestAbort = new AbortController();
@@ -240,10 +239,10 @@ export class SubscriptionRuntime {
     this.running = true;
     this.requestAbort = new AbortController();
     this.foregrounded = this.lifecycle.isForeground();
-    this.disposeLifecycle = this.lifecycle.subscribe((event) =>
-      this.onLifecycle(event)
+    this.disposers.push(
+      this.lifecycle.subscribe((event) => this.onLifecycle(event)),
+      this.demand.onNeeded(() => this.checks.check('all'))
     );
-    this.disposeDemand = this.demand.onNeeded(() => this.checks.check('all'));
     this.tables.watch();
     this.reconcileTick.start();
     this.checks.check('all');
@@ -264,10 +263,7 @@ export class SubscriptionRuntime {
     this.checks.stop();
     this.pending = null;
     this.tables.stop();
-    this.disposeLifecycle?.();
-    this.disposeLifecycle = null;
-    this.disposeDemand?.();
-    this.disposeDemand = null;
+    for (const dispose of this.disposers.splice(0)) dispose();
     for (const entry of this.entries.values()) entry.generation += 1;
     this.waiters.nothingToSweep();
     assert.ok(!this.running && this.pending === null, 'runtime stopped');
@@ -305,6 +301,11 @@ export class SubscriptionRuntime {
     if (!this.checks.canLook()) return this.wakeAllAndDrain();
     await this.checks.catchUp();
     await this.waiters.untilSwept();
+  }
+
+  async wakeAfterRefusal(): Promise<void> {
+    if (this.foregrounded) return this.wakeChangedAndDrain();
+    this.enqueue('all');
   }
 
   wakeScopes(scopes: readonly string[]): void {

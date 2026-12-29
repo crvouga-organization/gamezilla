@@ -398,10 +398,15 @@ async function collectNotModified(input: {
   }
 }
 
+function listsOf(active: readonly SweepEntry[]) {
+  return active.map(({ scope, spec: { name } }) => ({ scope, name }));
+}
+
 export async function runSubscriptionSweep(
   ctx: SubscriptionSweepContext,
   active: readonly SweepEntry[]
 ): Promise<void> {
+  ctx.positions?.asking(listsOf(active));
   const unanswered = active.filter((entry) => !entry.firstDone);
   const known = active
     .filter((entry) => entry.firstDone)
@@ -421,7 +426,7 @@ async function sweepTogether(
   if (active.length === 0) return;
   for (const entry of active) entry.generation += 1;
   const gens = new Map(active.map((e) => [e.scope, e.generation]));
-  const lists = active.map(({ scope, spec: { name } }) => ({ scope, name }));
+  const lists = listsOf(active);
   ctx.positions?.asking(lists);
   try {
     const startDataVersion = ctx.dataVersion?.() ?? 0;

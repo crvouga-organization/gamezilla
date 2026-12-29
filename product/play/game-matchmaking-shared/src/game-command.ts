@@ -164,10 +164,9 @@ function recordedGame(decision: CommandDecision): MultiplayerGame {
 }
 
 function announcedGame(decision: CommandDecision): MultiplayerGame | undefined {
-  const { game, recorded } = decision;
-  return recorded?.outcome === 'ongoing' && game.outcome === 'ongoing'
-    ? game
-    : undefined;
+  if (decision.recorded === undefined || decision.game.outcome !== 'ongoing')
+    return undefined;
+  return decision.game;
 }
 
 function unchangedSave(

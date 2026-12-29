@@ -139,7 +139,7 @@ function createUploadQueue(
       fenceSave(readState(stateRef), mutationIds, change),
     serverDemand: options.serverDemand,
     ...mutationTraits(options.mutationRegistry),
-    onRejected: () => readState(stateRef).runtime.wakeChangedAndDrain(),
+    onRejected: () => readState(stateRef).runtime.wakeAfterRefusal(),
     onAnswered: () => readState(stateRef).reachability.answered(),
     onCommitted: (ids, requiresRepair) => {
       const state = readState(stateRef);

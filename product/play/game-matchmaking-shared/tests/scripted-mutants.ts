@@ -138,11 +138,12 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'publish-an-offer-instead-of-the-end',
-    file: 'product/play/game-matchmaking-shared/src/game-command.ts',
+    file: 'product/play/game-matchmaking-shared/src/game-repository.ts',
     test: 'tests/offer-publishes-after-room-decline.test.ts',
-    evidence: /\(fail\) an offer that is saved together with the end/,
-    find: "recorded?.outcome === 'ongoing' && game.outcome === 'ongoing'",
-    replace: "recorded !== undefined && game.outcome === 'ongoing'",
+    evidence:
+      /\(fail\) a prepared offer publishes the offer and the rated result/,
+    find: 'return ended ? [announce, game] : [announce];',
+    replace: 'return [announce];',
   },
   {
     id: 'refuse-a-wish-that-came-true',

@@ -140,7 +140,7 @@ test('lists the device already holds are answered without asking the server', as
   await app.runtime.stopAndDrain();
 });
 
-test('opening something only the server knows asks for everything at once', async () => {
+test('opening something only the server knows asks for it first and for everything else right after', async () => {
   const app = newOwner();
   app.always('myNotes');
   const always = app.always('news');
@@ -156,7 +156,7 @@ test('opening something only the server knows asks for everything at once', asyn
 
   expect(early).toBe(false);
   expect(app.reasons).toEqual(['query:news']);
-  expect(app.asked).toEqual([['myNotes', 'news']]);
+  expect(app.asked).toEqual([['news'], ['myNotes']]);
   expect(await app.answered(opened)).toBe(true);
   await app.runtime.stopAndDrain();
 });
