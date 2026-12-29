@@ -414,7 +414,13 @@ test('pause evidence is required on discovery and every pre-write refresh', asyn
 });
 
 test('a pause or a GitHub outage waits for the next sweep, and bad credentials fail', () => {
-  for (const text of ['gh: HTTP 502', 'spawnSync gh ETIMEDOUT', 'HTTP 429'])
+  for (const text of [
+    'gh: HTTP 502',
+    'spawnSync gh ETIMEDOUT',
+    'HTTP 429',
+    "Cannot read pull requests: invalid character '<' looking for beginning of value",
+    'unexpected end of JSON input',
+  ])
     expect(waitsForGitHub(new Error(text))).toBeTrue();
   expect(waitsForGitHub(new FactoryPauseError('paused'))).toBeTrue();
   for (const text of ['gh: Bad credentials (HTTP 401)', 'unknown shape'])
