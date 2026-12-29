@@ -9,6 +9,8 @@ import {
   withCluster,
 } from './native-postgres-cluster';
 
+const REFUSES_TO_START_OR_CONNECT = /pg_ctl|psql/;
+
 function query(cmd: Commands, statement: string) {
   return cmd(
     'psql',
@@ -84,9 +86,13 @@ async function verifyMissingWal(root: string, segment: string) {
   });
   expect(existsSync(join(root, 'base', 'pg_wal', segment))).toBe(false);
   expect(existsSync(join(incomplete, segment))).toBe(false);
+  let opened = false;
   await expect(
-    withCluster(root, 'missing-wal', async () => undefined)
-  ).rejects.toThrow(/pg_ctl/);
+    withCluster(root, 'missing-wal', async () => {
+      opened = true;
+    })
+  ).rejects.toThrow(REFUSES_TO_START_OR_CONNECT);
+  expect(opened).toBe(false);
   const log = readFileSync(join(root, 'missing-wal.log'), 'utf8');
   expect(log).toContain(
     'recovery ended before configured recovery target was reached'
