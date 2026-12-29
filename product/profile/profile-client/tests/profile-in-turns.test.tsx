@@ -38,6 +38,8 @@ function openProfile() {
           <ProfileScreenView
             status="ready"
             identity={STORY_IDENTITY}
+            standInName={null}
+            usernameChange={null}
             tabsContent={() => <Observation testId="tabs">Stats</Observation>}
             onChangeAvatar={() => undefined}
             onEditProfile={() => undefined}

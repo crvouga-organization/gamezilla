@@ -329,8 +329,7 @@ test('storybook integration: every settings-style page labels its groups in the 
   }
 });
 
-/** The height of every row that names someone, with its name and before the name has arrived. */
-function heightsWithoutNames(
+function heightsWithAndWithoutNames(
   rows: Element[]
 ): { full: number; bare: number }[] {
   return rows.flatMap((row) => {
@@ -339,7 +338,8 @@ function heightsWithoutNames(
     const full = row.getBoundingClientRect().height;
     const words = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
     const texts: Node[] = [];
-    while (words.nextNode() && texts.length < 32) texts.push(words.currentNode);
+    for (let count = 0; count < 32 && words.nextNode(); count++)
+      texts.push(words.currentNode);
     for (const text of texts) text.nodeValue = '';
     return [{ full, bare: row.getBoundingClientRect().height }];
   });
@@ -358,7 +358,7 @@ test('storybook integration: a row keeps its height while the name in it is on i
     await open(page, story);
     const heights = await page
       .locator('[data-component="MenuRow"]:has([data-component="Avatar"])')
-      .evaluateAll(heightsWithoutNames);
+      .evaluateAll(heightsWithAndWithoutNames);
     expect([story, heights.length > 0]).toEqual([story, true]);
     for (const row of heights)
       expect([story, row.bare]).toEqual([story, row.full]);
