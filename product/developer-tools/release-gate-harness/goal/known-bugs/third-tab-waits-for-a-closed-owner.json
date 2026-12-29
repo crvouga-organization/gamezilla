@@ -1,0 +1,4 @@
+{
+  "summary": "In a browser without shared workers, only the tab next in line learned that the tab owning the database had closed. Every other tab kept waiting for answers from the closed one, for up to 30 seconds. The tab that takes over now tells all of them, and they ask again at once.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/requests-while-the-owner-changes.test.ts"
+}

@@ -421,7 +421,7 @@ async function buildOnUsableDb(
             lifecycle,
           }),
         () =>
-          createLogger({ name: 'local-database', now: args.clock.now }).warn(
+          createLogger({ name: 'local-database', now: args.clock.now }).info(
             'database owner exited during startup: reconnecting saved data'
           )
       )
