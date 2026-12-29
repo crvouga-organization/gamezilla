@@ -50,6 +50,7 @@ export type TopicMapEntry = {
     held: HeldRows
   ) => readonly Topic[];
   readonly fallbackTopics?: (ctx: TopicMapCtx) => readonly Topic[];
+  readonly reachesBehindBookmarks?: (row: QueryRow) => boolean;
   readonly rowImage?: TopicMapRowImageGuard;
 };
 

@@ -1,41 +1,32 @@
 import type { Timers } from '@platform/clock-shared/types';
 import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
-import type { HttpFetch } from '@platform/http-client-shared/types';
 import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { writeSecureStorageItem } from '@platform/secure-storage-shared/secure-storage-store';
-import type { CreateId } from '@platform/uuid-shared/create-id';
+import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_REFRESHED_AT_KEY,
 } from '@product/auth-shared/auth-storage-keys';
-import { ensureAnonAuth } from '@product/auth-shared/ensure-anon-auth-fetch';
+import { finishGuestIntroduction } from '@product/auth-shared/guest-introduction';
 import {
   isUnauthorizedRefreshError,
   refreshAuth,
 } from '@product/auth-shared/refresh-auth-fetch';
-import { shouldBindAnonUserAfterEnsure } from '@product/auth-shared/resolve-client-identity';
 import { SessionCapabilityStore } from '@product/auth-shared/session-capability';
 import {
   clearSignedOutNotice,
   recordSignedOutNotice,
 } from '@product/auth-shared/signed-out-notice';
 import { collectDeviceSnapshot } from './collect-device-snapshot';
+import {
+  GuestAccount,
+  type GuestAccountDeps,
+  readStoredAccountId,
+} from './guest-account';
 import { triggerImmediateSessionRevalidation } from './session-invalidation';
 
-type AuthBridgeLogger = {
-  info: (msg: string, meta?: Record<string, unknown>) => void;
-  warn: (msg: string, meta?: Record<string, unknown>) => void;
-  error: (msg: string, meta?: Record<string, unknown>) => void;
-};
-
-export type AuthBridgeRefreshDeps = {
-  apiUrl: string;
-  deviceId: string;
-  fetchFn: HttpFetch;
-  store: SecureStorageStore;
-  log: AuthBridgeLogger;
+export type AuthBridgeRefreshDeps = GuestAccountDeps & {
   timers: Timers;
-  createId: CreateId;
   lastSyncedTokenRef: { current: string | null };
   lastSyncedAtRef?: { current: number | null };
   now?: () => number;
@@ -45,7 +36,6 @@ export type AuthBridgeRefreshDeps = {
   signOutIntentRef: { current: boolean };
   countUnshared?: ((accountId: string) => Promise<number | null>) | undefined;
   forgetUnshared?: ((accountId: string) => Promise<void>) | undefined;
-  waitUntilAvailable?: (signal?: AbortSignal | null) => Promise<void>;
 };
 
 export type AuthBridgeRefs = Pick<
@@ -80,20 +70,17 @@ type RefreshRequest = {
 const MAX_REFRESH_PASSES = Number.MAX_SAFE_INTEGER;
 const MAX_RETRY_ATTEMPTS = Number.MAX_SAFE_INTEGER;
 
-export const WARM_BOOT_REFRESH_TTL_MS = 30 * 60 * 1000;
-export const FOREGROUND_REFRESH_THROTTLE_MS = 30 * 60 * 1000;
+export const SIGN_IN_TRUSTED_FOR_MS = 7 * 24 * 60 * 60 * 1000;
 
+const SIGN_IN_PROOF_LASTS_MS = 10 * 60 * 1000;
 const TOKEN_EXPIRY_BUFFER_MS = 60_000;
+const SHARING_LOOKS = 10;
+const SHARING_LOOK_EVERY_MS = 150;
 
 const pendingRequests = new WeakMap<
   AuthBridgeRefreshDeps['pendingTokenRef'],
   Omit<RefreshRequest, 'force'>
 >();
-
-function readStoredAccountId(store: SecureStorageStore): string | null {
-  const value = store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY);
-  return typeof value === 'string' && value.length > 0 ? value : null;
-}
 
 function readStoredRefreshedAt(store: SecureStorageStore): number | null {
   const raw = store.getValue(SESSION_REFRESHED_AT_KEY);
@@ -112,36 +99,53 @@ function isTokenExpiredOrNearExpiry(
   return parsed - nowMs <= TOKEN_EXPIRY_BUFFER_MS;
 }
 
+function isSignInTrusted(args: {
+  readonly refreshedAt: number;
+  readonly expiresAt: string | null;
+  readonly nowMs: number;
+}): boolean {
+  const { refreshedAt, expiresAt, nowMs } = args;
+  return (
+    nowMs >= refreshedAt &&
+    nowMs - refreshedAt < SIGN_IN_TRUSTED_FOR_MS &&
+    !isTokenExpiredOrNearExpiry(expiresAt, nowMs)
+  );
+}
+
 export function resolveWarmBootRefreshedAt(args: {
   readonly deps: AuthBridgeRefreshDeps;
   readonly expiresAt: string | null;
 }): number | null {
-  if (args.deps.now === undefined) return null;
-  if (readStoredAccountId(args.deps.store) === null) return null;
-  const refreshedAt = readStoredRefreshedAt(args.deps.store);
+  const { deps, expiresAt } = args;
+  if (deps.now === undefined) return null;
+  if (readStoredAccountId(deps.store) === null) return null;
+  const refreshedAt = readStoredRefreshedAt(deps.store);
   if (refreshedAt === null) return null;
-  const nowMs = args.deps.now();
-  const fresh =
-    nowMs >= refreshedAt && nowMs - refreshedAt < WARM_BOOT_REFRESH_TTL_MS;
-  if (!fresh || isTokenExpiredOrNearExpiry(args.expiresAt, nowMs)) return null;
-  return refreshedAt;
+  return isSignInTrusted({ refreshedAt, expiresAt, nowMs: deps.now() })
+    ? refreshedAt
+    : null;
 }
 
-export function shouldSkipForegroundRefresh(args: {
+export function isRefreshDue(args: {
   readonly deps: AuthBridgeRefreshDeps;
   readonly expiresAt: string | null;
 }): boolean {
-  if (args.deps.now === undefined) return false;
-  const nowMs = args.deps.now();
-  const lastSyncedAt = args.deps.lastSyncedAtRef?.current ?? null;
-  const recentlyRefreshed =
-    args.deps.lastSyncedTokenRef.current !== null &&
-    lastSyncedAt !== null &&
-    nowMs >= lastSyncedAt &&
-    nowMs - lastSyncedAt < FOREGROUND_REFRESH_THROTTLE_MS;
-  return (
-    recentlyRefreshed && !isTokenExpiredOrNearExpiry(args.expiresAt, nowMs)
-  );
+  const { deps, expiresAt } = args;
+  const refreshedAt = deps.lastSyncedAtRef?.current ?? null;
+  if (deps.now === undefined || refreshedAt === null) return true;
+  if (deps.lastSyncedTokenRef.current === null) return true;
+  return !isSignInTrusted({ refreshedAt, expiresAt, nowMs: deps.now() });
+}
+
+export async function mustReadSessionAtBoot(
+  deps: AuthBridgeRefreshDeps,
+  port: Pick<AuthClientPort, 'getFreshToken'>
+): Promise<boolean> {
+  const refreshedAt = readStoredRefreshedAt(deps.store);
+  if (deps.now === undefined || refreshedAt === null) return true;
+  if (deps.now() - refreshedAt < SIGN_IN_PROOF_LASTS_MS) return true;
+  const stored = new SessionCapabilityStore(deps.store).readToken();
+  return (await port.getFreshToken()) !== stored;
 }
 
 function errorMessage(error: unknown): string {
@@ -153,6 +157,13 @@ export class AuthBridgeRefresh {
 
   private session(): SessionCapabilityStore {
     return new SessionCapabilityStore(this.deps.store);
+  }
+
+  private guest(): GuestAccount {
+    return new GuestAccount({
+      ...this.deps,
+      wantedToken: () => this.wantedToken(),
+    });
   }
 
   async applyRefreshSuccess(args: {
@@ -194,7 +205,10 @@ export class AuthBridgeRefresh {
       );
     }
     this.deps.signOutIntentRef.current = false;
-    await clearSignedOutNotice(this.deps.store);
+    await Promise.all([
+      clearSignedOutNotice(this.deps.store),
+      finishGuestIntroduction(this.deps.store),
+    ]);
   }
 
   async runRefresh(args: {
@@ -220,21 +234,8 @@ export class AuthBridgeRefresh {
     await this.drainRefreshes(args);
   }
 
-  async bindLocalAccountThenEnsure(): Promise<void> {
-    if (this.session().readToken() !== null) return;
-    const previous = readStoredAccountId(this.deps.store);
-    const localId = previous ?? this.deps.createId();
-    if (previous === null) {
-      await writeSecureStorageItem(
-        this.deps.store,
-        LAST_LOCAL_ACCOUNT_ID_KEY,
-        localId
-      );
-    }
-    await this.ensureAndMaybeAdopt({
-      localId,
-      adoptDifferentRemote: previous === null,
-    });
+  bindLocalAccountThenEnsure(): Promise<void> {
+    return this.guest().bindThenIntroduce();
   }
 
   async handleSignedOut(args?: {
@@ -263,22 +264,24 @@ export class AuthBridgeRefresh {
       });
     }
     if (args?.rotateAccount === true) {
-      const localId = this.deps.createId();
-      await writeSecureStorageItem(
-        this.deps.store,
-        LAST_LOCAL_ACCOUNT_ID_KEY,
-        localId
-      );
-      await this.ensureAndMaybeAdopt({
-        localId,
-        adoptDifferentRemote: true,
-      });
+      await this.guest().replace();
       return;
     }
     await this.bindLocalAccountThenEnsure();
   }
 
   async countUnshared(): Promise<number> {
+    let unshared = await this.unsharedNow();
+    for (let look = 0; look < SHARING_LOOKS && unshared > 0; look++) {
+      await new Promise<void>((resolve) => {
+        this.deps.timers.setTimeout(resolve, SHARING_LOOK_EVERY_MS);
+      });
+      unshared = await this.unsharedNow();
+    }
+    return unshared;
+  }
+
+  private async unsharedNow(): Promise<number> {
     const accountId = readStoredAccountId(this.deps.store);
     if (accountId === null || this.deps.countUnshared === undefined) return 0;
     const unshared = await this.deps.countUnshared(accountId).catch(() => null);
@@ -383,7 +386,7 @@ export class AuthBridgeRefresh {
   }
 
   private async noteSignedOutElsewhere(): Promise<void> {
-    const unshared = await this.countUnshared();
+    const unshared = await this.unsharedNow();
     await recordSignedOutNotice(this.deps.store, { unshared });
     if (unshared > 0) await this.dropUnshared();
   }
@@ -396,37 +399,6 @@ export class AuthBridgeRefresh {
     } catch (error) {
       this.deps.log.warn('forgetting unshared changes failed', {
         error: errorMessage(error),
-      });
-    }
-  }
-
-  private async ensureAndMaybeAdopt(args: {
-    readonly localId: string;
-    readonly adoptDifferentRemote: boolean;
-  }): Promise<void> {
-    try {
-      const userId = await this.ensureAnonUserWithRetries(args.localId);
-      if (!shouldBindAnonUserAfterEnsure(this.wantedToken())) {
-        this.deps.log.info('anon ensure discarded; session token present');
-        return;
-      }
-      if (userId === args.localId) return;
-      if (!args.adoptDifferentRemote) {
-        this.deps.log.info('anon ensure kept local account id', {
-          localId: args.localId,
-          userId,
-        });
-        return;
-      }
-      await writeSecureStorageItem(
-        this.deps.store,
-        LAST_LOCAL_ACCOUNT_ID_KEY,
-        userId
-      );
-    } catch (e) {
-      if (e instanceof HttpNetworkError) return;
-      this.deps.log.error('auth/anon/ensure failed', {
-        error: errorMessage(e),
       });
     }
   }
@@ -482,26 +454,5 @@ export class AuthBridgeRefresh {
       }
       this.deps.pendingTokenRef.current = currentToken;
     }
-  }
-
-  private async ensureAnonUserWithRetries(userId: string): Promise<string> {
-    await this.deps.waitUntilAvailable?.();
-    for (let attempt = 0; attempt < MAX_RETRY_ATTEMPTS; attempt++) {
-      try {
-        const result = await ensureAnonAuth({
-          apiUrl: this.deps.apiUrl,
-          deviceId: this.deps.deviceId,
-          fetchFn: this.deps.fetchFn,
-          forceNew: false,
-          userId,
-        });
-        return result.userId;
-      } catch (e) {
-        if (!(e instanceof HttpNetworkError)) throw e;
-        if (this.deps.waitUntilAvailable === undefined) throw e;
-        await this.deps.waitUntilAvailable();
-      }
-    }
-    throw new Error('auth/anon/ensure exhausted its retry budget');
   }
 }

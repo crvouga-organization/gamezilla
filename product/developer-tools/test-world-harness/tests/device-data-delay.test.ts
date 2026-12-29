@@ -182,6 +182,8 @@ async function openAppThatWaitsForItsDatabase(
   s: ProductHarness
 ): Promise<void> {
   await ensureActor(s, 'alice');
+  const { env } = await s.harness.spawnClient('alice');
+  env.serverDemand?.need('unsent-changes');
   s.harness.setDeviceDataDelay('alice', LONGER_THAN_ANY_TEST_MS);
   await s.session.advanceTime(LOOKS_FOR_UNSENT_CHANGES_WITHIN_MS);
 }

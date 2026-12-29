@@ -24,7 +24,9 @@
     "@platform/turn-game-shared": "workspace:*",
     "@product/app-module-shared": "workspace:*",
     "@product/game-matchmaking-shared": "workspace:*",
+    "@product/game-puzzle-shared": "workspace:*",
     "@product/permissions-shared": "workspace:*",
+    "@product/spaces-shared": "workspace:*",
     "fzstd": "catalog:",
     "zod": "catalog:"
   },

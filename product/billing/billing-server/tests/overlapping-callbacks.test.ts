@@ -10,7 +10,10 @@ import type {
 } from '@platform/payments-shared/subscription';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
-import { syncEngineExternalEvents } from '@platform/sync-engine-shared/tables';
+import {
+  syncEngineExternalEvents,
+  syncEngineServerSchema,
+} from '@platform/sync-engine-shared/tables';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { BillingApp } from '@product/billing-server/billing-app';
@@ -75,6 +78,7 @@ test('a callback read before a newer one committed never overwrites it', async (
         syncEngineExternalEvents,
       ])
     );
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
     const ports = createHarnessAdapters({ seed: 7 });
     const account = '11111111-1111-4111-8111-111111111107';
     await db.run(

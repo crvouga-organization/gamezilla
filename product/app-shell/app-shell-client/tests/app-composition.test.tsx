@@ -120,7 +120,7 @@ async function bootsThroughPaintGate(app: ComposedApp): Promise<void> {
   history.set({ value: '/admin/observatory' });
   await waitForScreen('observatory-permission');
 
-  expect(harness.requests).toContain('/api/identity/anon/ensure');
+  expect(harness.requests).toEqual([]);
 }
 
 async function paintsWideHeaderIsland(app: ComposedApp): Promise<void> {

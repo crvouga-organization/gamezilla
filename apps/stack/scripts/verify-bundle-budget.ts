@@ -13,6 +13,11 @@ import {
   dynamicChunkPreloads,
   staticChunkImports,
 } from './bundle-budget';
+import {
+  builtChunkNames,
+  missingChunks,
+  withBuiltNames,
+} from './bundle-closure';
 import { gameRuleViolations } from './game-rule-chunks';
 import {
   droppedRuleViolations,
@@ -20,6 +25,8 @@ import {
 } from './stylesheet-budget';
 
 const dist = join(import.meta.dirname, '..', 'dist');
+const html = readFileSync(join(dist, 'index.html'), 'utf8');
+const chunkNames = builtChunkNames(html);
 const files = readdirSync(dist, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile())
   .map((entry) => {
@@ -29,13 +36,16 @@ const files = readdirSync(dist, { recursive: true, withFileTypes: true })
       return { path, bytes: statSync(absolute).size };
     }
     const source = readFileSync(absolute, 'utf8');
-    return {
-      path,
-      bytes: statSync(absolute).size,
-      imports: staticChunkImports(source),
-      actorBoot: actorBootReference(source),
-      preloads: dynamicChunkPreloads(source),
-    };
+    return withBuiltNames(
+      {
+        path,
+        bytes: statSync(absolute).size,
+        imports: path.startsWith('assets/') ? staticChunkImports(source) : [],
+        actorBoot: actorBootReference(source),
+        preloads: dynamicChunkPreloads(source),
+      },
+      chunkNames
+    );
   });
 const stylesheets = files
   .filter((file) => file.path.endsWith('.css'))
@@ -46,8 +56,8 @@ const stylesheets = files
 const budgets = process.argv.includes('--release')
   ? BUNDLE_BUDGETS
   : budgetsWithoutReleaseConfiguration();
-const html = readFileSync(join(dist, 'index.html'), 'utf8');
 const violations = [
+  ...missingChunks(files),
   ...bundleBudgetViolations(files, html, budgets),
   ...actorBundleViolations(files, html),
   ...chunkImportCycles(files),

@@ -11,12 +11,29 @@ const clock: Clock = {
   now: () => Date.UTC(2026, 11, 21, 12),
 };
 
+function isRowOf<T extends Record<string, unknown>>(
+  value: unknown
+): value is T {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+async function answer<T extends Record<string, unknown>>(
+  query: Sql<T>
+): Promise<T[]> {
+  const rows: readonly unknown[] = query.sql.includes(
+    'INSERT INTO sync_engine_topic_seq'
+  )
+    ? [{ topic: 'system:client_config', n: 1 }]
+    : [];
+  return rows.filter(isRowOf<T>);
+}
+
 function createFakeDb() {
   const writes: Sql<unknown>[] = [];
   const db: SqlClient = {
     connect: () => Promise.resolve(),
     disconnect: () => Promise.resolve(),
-    query: () => Promise.resolve([]),
+    query: answer,
     run: (statement) => {
       writes.push(statement);
       return Promise.resolve({ changes: 1, lastInsertRowid: 0 });

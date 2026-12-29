@@ -1,37 +1,8 @@
-import { Assert } from '@platform/assert-shared/assert';
-import { MAX_ROSTER_SIZE } from '@platform/room-shared/bounds';
 import {
   type RoomConnection,
   rejectedFrame,
 } from '@platform/room-shared/room-server-types';
-import { isReservedRoomIdentity } from '@platform/room-shared/service-identity';
 import { ROOM_ERROR_TYPE, type RoomActor } from '@platform/room-shared/types';
-
-const crash: Assert = Assert.crash();
-
-export function addRoomConnection<T extends RoomConnection>(
-  connections: Map<string, T>,
-  connection: T
-): void {
-  const actor = connection.actor;
-  crash.ok(!connections.has(connection.id), 'duplicate connection id', {
-    id: connection.id,
-  });
-  crash.ok(actor.id.length > 0, 'RoomActor.id must be non-empty', { actor });
-  crash.ok(
-    !isReservedRoomIdentity(actor.id),
-    'RoomActor.id is reserved for the room itself and cannot be a connection',
-    { actor }
-  );
-  crash.ok(actor.clientId.length > 0, 'RoomActor.clientId must be non-empty', {
-    actor,
-  });
-  if (connections.size >= MAX_ROSTER_SIZE)
-    throw new Error(
-      `Tiger: roster full (MAX_ROSTER_SIZE=${String(MAX_ROSTER_SIZE)})`
-    );
-  connections.set(connection.id, connection);
-}
 
 export function hasAuthority(
   connections: ReadonlyMap<string, RoomConnection>

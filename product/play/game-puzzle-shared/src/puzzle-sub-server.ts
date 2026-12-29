@@ -2,6 +2,7 @@ import type { SubServer } from '@product/app-module-shared/server';
 import { defineSubServer } from '@product/app-module-shared/server';
 import { syntheticPublicationExpiryConsumer } from './content-publication';
 import {
+  puzzleAuthorsLeftTopic,
   puzzleBuiltInContentTopic,
   puzzleContentTopic,
 } from './content-topic-map';
@@ -16,6 +17,7 @@ export const GAME_PUZZLE_SERVER = defineSubServer({
     puzzleCatalogueTopic(),
     puzzleContentTopic,
     puzzleBuiltInContentTopic,
+    puzzleAuthorsLeftTopic,
   ],
   registerOutbox: (registry) => {
     registry.register(syntheticPublicationExpiryConsumer);

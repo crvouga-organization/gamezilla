@@ -64,6 +64,8 @@ export const MULTIPLAYER_TOPIC_MAP = {
   chess_multiplayer_games: {
     topics: (row, _ctx, db) => gameTopics(row, db),
     topicsByRow: (rows, _ctx, db) => gameTopicsByRow(rows, db),
+    reachesBehindBookmarks: (row) =>
+      rowOwners(row).some((id) => id.startsWith('deleted:')),
   },
   chess_multiplayer_players: ownedRows,
   chess_opponent_searches: ownedRows,

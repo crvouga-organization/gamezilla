@@ -19,6 +19,7 @@ const DEVICE_LAST_SEEN_REFRESH_MS = 5 * 60_000;
 
 export const ensureDeviceMutation = defineMutation({
   name: 'ensureDevice',
+  concerns: 'owner',
   startedByApp: true,
   sealsAtWrite: true,
   args: deviceSnapshot,

@@ -7,6 +7,7 @@ import type {
   RoomEvent,
   RoomState,
 } from '@platform/room-shared/types';
+import { RoomMissesEntriesError } from './room-misses-entries-error';
 import type { RoomServer } from './room-server';
 
 type ServiceControl<Identity> = {
@@ -18,6 +19,7 @@ type ServiceBody = Record<string, unknown>;
 
 const NO_CONTENT = (): Response => new Response(null, { status: 204 });
 const BAD_REQUEST = (): Response => new Response(null, { status: 400 });
+const NOT_YET = (): Response => new Response(null, { status: 503 });
 
 export type ParsedRoomServiceRequest =
   | { readonly ok: true; readonly body: ServiceBody }
@@ -60,8 +62,13 @@ export async function handleRoomServiceBody<
   server: RoomServer<S, C, E, Identity>,
   control: ServiceControl<Identity>
 ): Promise<Response> {
-  const answer = await dispatchServiceOperation(body, server, control);
-  return answer ?? BAD_REQUEST();
+  try {
+    const answer = await dispatchServiceOperation(body, server, control);
+    return answer ?? BAD_REQUEST();
+  } catch (error) {
+    if (error instanceof RoomMissesEntriesError) return NOT_YET();
+    throw error;
+  }
 }
 
 async function dispatchServiceOperation<
@@ -128,6 +135,8 @@ async function sendOperation<
     id: commandId,
     payload,
     identity: control.identity,
+    isLast: input['isLast'] === true,
+    mayBegin: input['mayBegin'] !== false,
   });
   if (leaving === undefined) return Response.json(receipt);
   server.disconnectActor(leaving);

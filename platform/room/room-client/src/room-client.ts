@@ -1,4 +1,3 @@
-import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import { isMessageEnvelope } from '@platform/message-shared/message';
@@ -23,7 +22,11 @@ import {
 } from '@platform/room-shared/wire';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { ClientCore } from './room-client-core';
-import { applyDispatch, createClientCore } from './room-client-core';
+import {
+  applyDispatch,
+  commandsAtRisk,
+  createClientCore,
+} from './room-client-core';
 import type { RoomClientPersist } from './room-client-persist';
 import { createRoomClientPersist } from './room-client-persist';
 import type { RoomClientConfig, RoomStateActor } from './room-client-protocol';
@@ -53,7 +56,9 @@ import {
   applyRejected,
   applyWelcome,
   commandFrame,
+  commandFrames,
   connectTransport,
+  syncFrame,
 } from './room-client-wire';
 import { RoomInbox } from './room-inbox';
 import { OptimisticEffectSession } from './room-optimistic-effects';
@@ -119,7 +124,7 @@ export class RoomClient<
   private currentStatus: RoomStatus = OFFLINE_STATUS;
   private readonly subscribers = new Set<() => void>();
   private readonly signals = new RoomSignalSubscriptions();
-  private readonly receipts = new Receipts();
+  private readonly receipts = new Receipts(() => this.sendWaiting());
   private actors: readonly RoomActor[] = EMPTY_ROSTER;
   private readonly listen = (fn: () => void) => {
     if (!this.destroyed) this.subscribers.add(fn);
@@ -131,6 +136,7 @@ export class RoomClient<
   readonly confirmed = readable(() => this.core.committed, this.listen);
   readonly roster = readable(() => this.actors, this.listen);
   readonly status = readable(() => this.currentStatus, this.listen);
+  readonly unconfirmed = readable(() => [...this.core.queue], this.listen);
   readonly history = readable(() => {
     const core = this.core;
     if (core.logView === null) core.logView = core.entries.slice();
@@ -148,6 +154,7 @@ export class RoomClient<
   readonly live = this.signals.channel((payload) => this.sendLive(payload));
 
   private hasRoster = false;
+  private commandsPerFrame = 1;
   private lastError: RoomError | Error | null = null;
   private readonly onClose: (() => void) | undefined;
   private destroyed = false;
@@ -192,7 +199,7 @@ export class RoomClient<
     });
     this.persist = createRoomClientPersist({
       storage: config.storage,
-      readQueue: () => this.core.queue,
+      readQueue: () => commandsAtRisk(this.core),
       onError: (err) => {
         this.reportError(err);
         this.notify();
@@ -357,20 +364,23 @@ export class RoomClient<
   }
 
   private sendSync(): void {
-    this.transport.sendJson({
-      v: WIRE_VERSION,
-      kind: ROOM_WIRE_KIND.sync,
-      fromSeq: this.core.lastSeq,
-    });
+    this.transport.sendJson(syncFrame(this.core));
     this.syncRetry.arm();
   }
 
   private flushOutbound(): void {
     if (!this.transport.isConnected || !this.core.synced) return;
-    const queue = this.core.queue;
-    for (let i = 0; i < queue.length; i++) {
-      this.transport.sendJson(commandFrame(present(queue[i], 'queue[i]')));
-    }
+    for (const frame of commandFrames(
+      this.core.queue,
+      this.commandsPerFrame,
+      this.clock.now()
+    ))
+      this.transport.sendJson(frame);
+    if (this.receipts.areAwaited()) this.sendWaiting();
+  }
+
+  sendWaiting(): void {
+    this.transport.sendWaiting?.();
   }
 
   private onWire(raw: unknown): void {
@@ -378,6 +388,8 @@ export class RoomClient<
     if (this.destroyed) return;
     const msg = parseServerToClientWire(raw);
     if (msg === null) return;
+    if (msg.kind === ROOM_WIRE_KIND.welcome)
+      this.commandsPerFrame = msg.commandsPerFrame ?? 1;
     if (this.inbox) this.inbox.receive(msg);
     else this.applyWire(msg);
   }

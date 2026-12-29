@@ -1,6 +1,11 @@
 import { expect, test } from 'bun:test';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import {
+  propagateRequestMeta,
+  withScopedRequestCache,
+} from '@platform/sql-client-shared/statement-cache';
 import sql from '@platform/sql-shared/sql';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { matchRoomTopic } from '@product/game-matchmaking-shared/match-room';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { multiplayerRoomGrants } from '@product/game-session-server/multiplayer-room-server';
@@ -71,5 +76,46 @@ test('multiplayerRoomGrants authorizes active space hosts and joined guests whil
     expect(await grantsFor('outsider-1')).toEqual([]);
   } finally {
     await db.disconnect();
+  }
+});
+
+test('everything that decides who may enter a match room is asked for at once', async () => {
+  const stored = await openConformanceDb([
+    ...SPACES_TABLES,
+    ...MULTIPLAYER_TABLES,
+    ...BILLING_TABLES,
+  ]);
+  try {
+    await seedActiveSpaceMatch(stored);
+    const scoped = withScopedRequestCache(stored);
+    let waves = 0;
+    let inFlight = 0;
+    const db = propagateRequestMeta<SqlClient>(scoped, {
+      ...scoped,
+      query: async (statement) => {
+        if (inFlight === 0) waves += 1;
+        inFlight += 1;
+        await new Promise((resolve) => setImmediate(resolve));
+        try {
+          return await scoped.query(statement);
+        } finally {
+          inFlight -= 1;
+        }
+      },
+    });
+    const grants = await multiplayerRoomGrants({
+      db,
+      topic: matchRoomTopic('game-1'),
+      actor: {
+        memberId: 'guest-1',
+        deviceId: 'tablet',
+        accountId: 'guest-1',
+      },
+      nowMs: NOW_MS,
+    });
+    expect(grants).toContain(PERMISSION.gameMultiplayerWatch);
+    expect(waves).toBe(1);
+  } finally {
+    await stored.disconnect();
   }
 });

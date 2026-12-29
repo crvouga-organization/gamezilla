@@ -22,10 +22,10 @@
     "./server-core-storage": "./src/server-core-storage.ts",
     "./service-identity": "./src/service-identity.ts",
     "./signals": "./src/signals.ts",
-    "./tiger-invariants": "./src/tiger-invariants.ts",
     "./timer-schedule-stack": "./src/timer-schedule-stack.ts",
     "./transport": "./src/transport.ts",
     "./types": "./src/types.ts",
+    "./unsaved": "./src/unsaved.ts",
     "./wire": "./src/wire.ts"
   },
   "scripts": {

@@ -71,12 +71,42 @@ function defineResultQuery(
   return def;
 }
 
+function answersEveryRequest(
+  q: QueryDefInput<unknown>,
+  checkTableKeys: (tables: QueryTables) => void
+): Pick<QueryDef<unknown>, 'runMany'> {
+  const { runMany } = q;
+  if (runMany === undefined) return {};
+  return {
+    async runMany(ctx: QueryCtx, params: readonly unknown[]) {
+      const results = await runMany(ctx, params);
+      assert.ok(
+        results.length === params.length,
+        `Query ${q.name}: runMany must answer every request`
+      );
+      results.forEach(checkTableKeys);
+      return results;
+    },
+  };
+}
+
 function defineEntityQuery(q: QueryDefInput<unknown>): QueryDef<unknown> {
   const limitIsDefault = q.limit === undefined;
   const limit = q.limit ?? DEFAULT_QUERY_LIMIT;
   assert.ok(
     Number.isFinite(limit) && limit > 0,
     `Query ${q.name}: hard limit must be a positive number`
+  );
+  assert.ok(
+    q.bookmark === undefined ||
+      (q.runMany === undefined &&
+        q.sharedCacheTopic === undefined &&
+        q.sharedCacheTopicFor === undefined),
+    `Query ${q.name}: a list with a bookmark is answered for one person alone`
+  );
+  assert.ok(
+    q.changesAlsoWith === undefined || q.changesWith === 'owner',
+    `Query ${q.name}: only a list of the owner names what else changes it`
   );
   let resolvedHydrates: string[] | null = null;
 
@@ -96,23 +126,10 @@ function defineEntityQuery(q: QueryDefInput<unknown>): QueryDef<unknown> {
       );
     }
   };
-  const { runMany } = q;
 
   const def: QueryDef<unknown> = {
     ...q,
-    ...(runMany === undefined
-      ? {}
-      : {
-          async runMany(ctx: QueryCtx, params: readonly unknown[]) {
-            const results = await runMany(ctx, params);
-            assert.ok(
-              results.length === params.length,
-              `Query ${q.name}: runMany must answer every request`
-            );
-            results.forEach(checkTableKeys);
-            return results;
-          },
-        }),
+    ...answersEveryRequest(q, checkTableKeys),
     storage: 'entities',
     authority: 'server',
     limit,
@@ -130,17 +147,19 @@ function defineEntityQuery(q: QueryDefInput<unknown>): QueryDef<unknown> {
   return def;
 }
 
+export const STUB_QUERY_ENV: QueryCtx['env'] = {
+  actorId: 'actor_resolve',
+  deviceId: 'device_resolve',
+  accountId: null,
+  isAnon: false,
+  now: () => new Date(0),
+};
+
 const resolveStubCtx: QueryCtx = {
   db: {
     query: async () => [],
   },
-  env: {
-    actorId: 'actor_resolve',
-    deviceId: 'device_resolve',
-    accountId: null,
-    isAnon: false,
-    now: () => new Date(0),
-  },
+  env: STUB_QUERY_ENV,
 };
 
 export async function resolveQueryStubParams(

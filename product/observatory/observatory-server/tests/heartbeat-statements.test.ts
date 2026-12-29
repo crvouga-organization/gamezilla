@@ -49,10 +49,10 @@ test('a heartbeat is one read and one write, plus one count on arriving, with no
     f.clock.advance(LIVE_HEARTBEAT_MS / 2);
     expect(await live.heartbeat(device, BROWSING)).toEqual({ watched: false });
     expect(recorded.take()).toEqual(['SELECT', 'INSERT']);
-    expect(f.notices()).toEqual(['presence']);
-
     await live.heartbeat(device, { ...BROWSING, activity: 'playing' });
-    expect(f.notices()).toEqual(['presence', 'presence']);
+    expect(recorded.take()).toEqual(['SELECT', 'INSERT']);
+    await live.end(device);
+    expect(recorded.take()).toEqual(['UPDATE']);
   } finally {
     await f.db.disconnect();
   }

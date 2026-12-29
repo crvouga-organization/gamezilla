@@ -7,7 +7,7 @@ import type { SpaceScreen } from '@product/spaces-harness/space-screen-read';
 import { spaceScreenOf } from '@product/spaces-harness/space-screen-read';
 import { stopOffered } from '@product/spaces-harness/space-stopping-ui-reads';
 import { SPACE_WAIT_MS } from '@product/spaces-harness/space-ui';
-import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { shownSpaceLink } from '@product/spaces-harness/take-space-link';
 import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi, pollUntil } from '@product/test-world-harness/actor-ui';
 import { leaveStoppedSpace } from '@product/test-world-harness/driver-gestures';
@@ -173,7 +173,7 @@ async function readSpace(
   s: ProductHarness,
   device: Device
 ): Promise<SpaceView | null> {
-  const link = await readSpaceLink(s, device);
+  const link = await shownSpaceLink(s, device);
   if (link === null) return null;
   return {
     link,

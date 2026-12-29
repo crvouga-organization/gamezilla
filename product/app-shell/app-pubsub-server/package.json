@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@platform/pubsub-shared": "workspace:*",
+    "@platform/pubsub-websocket-server": "workspace:*",
     "@product/app-config-shared": "workspace:*",
     "@product/app-module-shared": "workspace:*"
   },

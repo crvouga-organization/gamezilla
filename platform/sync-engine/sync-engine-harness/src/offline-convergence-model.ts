@@ -18,7 +18,9 @@ const MODEL_DEVICES = [
   { id: 'tablet', actorId: 'alice' },
 ] as const;
 
-export type ModelWrite = WorkloadStep & { readonly kind: 'append' | 'refused' };
+export type ModelWrite = WorkloadStep & {
+  readonly kind: 'append' | 'jot' | 'refused';
+};
 
 type ConvergenceModel = {
   readonly devices: readonly string[];
@@ -130,8 +132,12 @@ export function arbConvergenceCommands(
   return fc.commands(
     [
       fc
-        .record({ device, note: fc.nat(WORKLOAD_NOTES - 1) })
-        .map((w) => writeCmd({ kind: 'append', ...w })),
+        .record({
+          kind: fc.constantFrom('append' as const, 'jot' as const),
+          device,
+          note: fc.nat(WORKLOAD_NOTES - 1),
+        })
+        .map((write) => writeCmd(write)),
       device.map((d) => writeCmd({ kind: 'refused', device: d })),
       fc
         .tuple(device, fc.constantFrom('signal' as const, 'silent' as const))

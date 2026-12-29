@@ -8,6 +8,10 @@ interface ResponseInit {
   webSocket?: WebSocket;
 }
 
+interface CacheStorage {
+  readonly default: Cache;
+}
+
 declare class WebSocketPair {
   constructor();
   readonly 0: WebSocket;

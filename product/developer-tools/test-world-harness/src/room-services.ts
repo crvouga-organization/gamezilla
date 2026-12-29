@@ -45,13 +45,13 @@ export function createHarnessRooms(args: {
       roomNode.services.setAvailability(topic, available),
     read: (topic) => roomNode.services.read(topic),
     hasAuthority: (topic) => roomNode.services.hasAuthority(topic),
-    send: (topic, id, payload) => roomNode.services.send(topic, id, payload),
+    send: (...message) => roomNode.services.send(...message),
     eraseIdentity: (topic, identity, replacement) =>
       roomNode.services.eraseIdentity(topic, identity, replacement),
     disconnect: (topic, identity) =>
       roomNode.services.disconnect(topic, identity),
-    sendAndDisconnect: (topic, id, payload, identity) =>
-      roomNode.services.sendAndDisconnect(topic, id, payload, identity),
+    sendAndDisconnect: (...message) =>
+      roomNode.services.sendAndDisconnect(...message),
   };
   const roomNode: HarnessRoomNode =
     composition.roomNode?.(

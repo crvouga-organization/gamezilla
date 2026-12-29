@@ -9,6 +9,7 @@ import {
   bringToFront,
 } from '@product/test-world-harness/observations';
 import { otherDevice } from '@product/test-world-harness/other-device';
+import { shownSpaceLink, takeSpaceLink } from './take-space-link';
 
 async function frontUi(s: ProductHarness, actorId: string) {
   await bringToFront(s, actorId);
@@ -101,10 +102,8 @@ export async function readSpaceLink(
   s: ProductHarness,
   actorId: string
 ): Promise<string | null> {
-  const actor = s.actors.get(actorId);
-  if (actor === undefined) return null;
-  const path = await actor.currentPath();
-  return /^\/space\/[^/?#]+/.exec(path)?.[0] ?? null;
+  const link = await shownSpaceLink(s, actorId);
+  return link === null ? null : takeSpaceLink(s, actorId, link);
 }
 
 export async function readSpacePresenceCount(
@@ -190,8 +189,8 @@ export async function otherDeviceInSameSpace(
   s: ProductHarness,
   actorId: string
 ): Promise<boolean> {
-  const here = await readSpaceLink(s, actorId);
-  const there = await readSpaceLink(s, otherDevice(actorId));
+  const here = await shownSpaceLink(s, actorId);
+  const there = await shownSpaceLink(s, otherDevice(actorId));
   return here !== null && here === there;
 }
 

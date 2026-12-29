@@ -28,6 +28,7 @@ import {
   SpaceSeatLeft,
   spaceAwayChanges,
   spaceRestrictionPairs,
+  spaceSeatMemberIds,
 } from './space-members-messages';
 
 export const spaceServiceCmdNs = createMessageNamespace('space-service-cmd');
@@ -87,6 +88,8 @@ export function spacePresenceCommand(
   roster?: readonly RoomActor[],
   authorities: readonly string[] = []
 ): ReturnType<typeof ObserveSpacePresence> | null {
+  if (present.length === 0 && spaceSeatMemberIds(state).length <= 1)
+    return null;
   const hostMemberId = authorities[0];
   return (hostMemberId !== undefined &&
     SpaceMembersRoomAttr.hostMemberId.from(state) !== hostMemberId) ||
@@ -100,10 +103,20 @@ export function spacePresenceCommand(
     : null;
 }
 
-function isOvertaken(
+type MembershipChange = ReturnType<typeof ApplySpaceMembership>['payload'];
+
+function isKnownSeat(
   state: RoomState,
-  change: ReturnType<typeof ApplySpaceMembership>['payload']
+  { memberId, revision }: MembershipChange
 ): boolean {
+  return (
+    revision !== undefined &&
+    SpaceMembersRoomAttr.revisions.from(state)[memberId] === revision &&
+    spaceSeatMemberIds(state).includes(memberId)
+  );
+}
+
+function isOvertaken(state: RoomState, change: MembershipChange): boolean {
   if (change.change === 'joined' && SpaceMembersRoomAttr.stopped.from(state))
     return true;
   const known = SpaceMembersRoomAttr.revisions.from(state)[change.memberId];
@@ -133,7 +146,12 @@ export const spaceServiceCommandRouter = createMessageRouter<
       };
     const seat = revision === undefined ? { memberId } : { memberId, revision };
     if (change === 'joined')
-      return { ok: true, events: [SpaceSeatJoined(seat)] };
+      return {
+        ok: true,
+        events: isKnownSeat(state, command.payload)
+          ? []
+          : [SpaceSeatJoined(seat)],
+      };
     const remover = by === undefined ? {} : { by };
     return {
       ok: true,

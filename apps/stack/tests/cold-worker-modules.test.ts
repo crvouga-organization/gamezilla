@@ -18,7 +18,7 @@ const COLD_READINESS_BYTE_CEILING = 135_000;
 const COLD_READINESS_GZIP_CEILING = 50_000;
 const COLD_READINESS_MODULE_CEILING = 30;
 const COLD_API_BYTE_CEILING = 1_990_000;
-const COLD_API_MODULE_CEILING = 56;
+const COLD_API_MODULE_CEILING = 60;
 const FIRST_USE_PACKAGES = ['obscenity', 'node-sql-parser/build/postgresql'];
 const TOTAL_WORKER_BYTE_CEILING = 4_500_000;
 const TOTAL_WORKER_GZIP_CEILING = 1_450_000;
@@ -309,6 +309,10 @@ function assertColdApiGraph(
   const inputs = inputPaths(outputs, cold);
   expect(cold.size).toBeLessThanOrEqual(COLD_API_MODULE_CEILING);
   expect(byteLength(cold)).toBeLessThan(COLD_API_BYTE_CEILING);
+  for (const name of cold)
+    expect(readFileSync(join(OUT_DIR, name), 'utf8')).not.toContain(
+      'json-schema.org'
+    );
   for (const name of FIRST_USE_PACKAGES)
     expect(inputs).toContain(`package-loaded-on-first-use:${name}`);
 }

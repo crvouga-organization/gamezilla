@@ -9,6 +9,7 @@ import { requireSpacePermission } from './space-permission';
 
 export const renameSpaceMutation = defineMutation({
   name: 'renameSpace',
+  concerns: 'owner',
   args: spaceIdArgs.extend({ title: userTextArg('spaceTitle') }),
   async run({ tx, env }, { spaceId, title }) {
     await requireSpacePermission(tx, env, {

@@ -3,7 +3,7 @@ import { present } from '@platform/assert-shared/present';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { SubscriptionRuntime } from '@platform/sync-engine-client/subscription-runtime';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
-import { emptySql, mergeDepsDouble } from './engine-doubles';
+import { emptySql, mergeDepsDouble, openLink } from './engine-doubles';
 
 type WhileHidden = (runtime: SubscriptionRuntime, scope: string) => void;
 
@@ -38,7 +38,7 @@ function openApp() {
     coalesceMs: 0,
     reconcileIntervalMs: 0,
   });
-  runtime.setPushCovers(() => true);
+  runtime.checks.setLink(openLink());
   return { clock, control, batches, runtime };
 }
 
@@ -77,7 +77,7 @@ test('returning reads what was announced while the app was hidden', async () => 
 
 test('returning reads once however often a change was announced', async () => {
   const announceTwice: WhileHidden = (runtime, scope) => {
-    runtime.wakeScope(scope);
+    runtime.wakeScopes([scope]);
     runtime.wakeScopes([scope]);
   };
   expect(await readsOnReturn(announceTwice)).toBe(1);

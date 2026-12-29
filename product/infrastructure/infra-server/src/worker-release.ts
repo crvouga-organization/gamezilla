@@ -1,3 +1,4 @@
+import { OBJECT_CODE_UPDATE_ARGS } from '@product/infra-shared/worker-lifecycle';
 import { smokeCheck } from './release-health';
 import {
   type Guard,
@@ -134,6 +135,7 @@ export async function deployVersion(
     readonly versionId: string;
     readonly message: string;
     readonly previous: string | undefined;
+    readonly updates?: readonly string[];
   }
 ): Promise<void> {
   if (!VERSION_ID.test(deployment.versionId)) {
@@ -147,6 +149,7 @@ export async function deployVersion(
     deployment.workerName,
     '--message',
     deployment.message,
+    ...(deployment.updates ?? []),
     '--yes',
   ];
   for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -232,6 +235,7 @@ async function ship(
       versionId: upload.versionId,
       message: request.message,
       previous,
+      updates: OBJECT_CODE_UPDATE_ARGS,
     });
     await wranglerOk(ports, 'triggers deploy', [
       'triggers',

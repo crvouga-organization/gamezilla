@@ -1,6 +1,10 @@
 import { assert } from '@platform/assert-shared/singleton';
 
-export const MAX_PENDING_OUTBOUND_COMMANDS = 256;
+export const MAX_PENDING_OUTBOUND_COMMANDS = 1_024;
+
+export const MAX_COMMANDS_PER_FRAME = 128;
+
+export const MAX_COMMAND_WAIT_MS = 30 * 24 * 60 * 60 * 1_000;
 
 export const MAX_WELCOME_ENTRIES_PER_FRAME = 512;
 
@@ -19,6 +23,11 @@ export function exceedsClientFrameLimit(text: string): boolean {
 assert.ok(
   MAX_PENDING_OUTBOUND_COMMANDS > 0,
   'Tiger: MAX_PENDING_OUTBOUND_COMMANDS'
+);
+assert.ok(MAX_COMMANDS_PER_FRAME > 1, 'Tiger: MAX_COMMANDS_PER_FRAME');
+assert.ok(
+  MAX_COMMANDS_PER_FRAME <= MAX_PENDING_OUTBOUND_COMMANDS,
+  'Tiger: commands per frame upper bound'
 );
 assert.ok(
   MAX_WELCOME_ENTRIES_PER_FRAME > 0,

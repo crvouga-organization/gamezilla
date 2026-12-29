@@ -1,5 +1,6 @@
 import type { Pool } from '@platform/sql-client-postgres-shared/pg-types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
 import { createCounter } from './process-state';
 
 export type HarnessSql = {
@@ -20,14 +21,14 @@ export function nextHarnessSqlDatabaseName(logicalName: string): string {
 }
 
 export function sharedSqlClient(sqlClient: SqlClient): SqlClient {
-  return {
+  return propagateRequestMeta(sqlClient, {
     connect: () => Promise.resolve(),
     disconnect: () => Promise.resolve(),
     query: (query) => sqlClient.query(query),
     run: (query) => sqlClient.run(query),
     prepare: (query) => sqlClient.prepare(query),
     transaction: (fn, mode) => sqlClient.transaction(fn, mode),
-  };
+  });
 }
 
 export function handleBoundSqlClient(handle: HarnessSql): SqlClient {

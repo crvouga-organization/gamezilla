@@ -29,7 +29,7 @@ const CREATE_MUTATION_CLIENT = deferredModule(
   () => import('@platform/sync-engine-client/create-mutation-client')
 );
 const MUTATION_STATUS = deferredModule(
-  () => import('@platform/sync-engine-client/mutation-status')
+  () => import('@platform/sync-engine-snapshots-client/mutation-status')
 );
 const WITH_FRAMEWORK_MUTATIONS = deferredModule(
   () => import('@platform/sync-engine-shared/with-framework-mutations')
@@ -64,10 +64,7 @@ function createDeferredMutationClient(
           },
           awaitVerdict: (mutationId, retryWhile) =>
             awaitMutationVerdict(engine, mutationId, retryWhile),
-          onQueued: ({ mutation, args, capture }) => {
-            engine.wakeUploads();
-            engine.notifyLocalMutation(mutation, args, capture);
-          },
+          onQueued: () => engine.wakeUploads(),
         })
     );
     return pending;

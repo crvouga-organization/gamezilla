@@ -39,7 +39,6 @@ import {
   isEmptyFeedForNoFailedAttempts,
   isEmptyFeedShown,
 } from '@product/game-session-harness/puzzle-screen-observations';
-import { controlHere } from '@product/spaces-harness/space-device-control-ui';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
 import { cutConnection } from '@product/test-world-harness/platform';
@@ -52,13 +51,13 @@ import {
   feedTheme,
   focusPuzzle,
   openPuzzles,
-  otherDevicePuzzles,
   puzzleGameId,
   rememberThemed,
   required,
   SECOND_MS,
   SETTLE_MS,
   servedPuzzle,
+  takeOverPuzzles,
   themedPuzzles,
   themesWith,
   trackPuzzle,
@@ -505,8 +504,7 @@ Then(
 Then(
   "{actor}'s other device's feed targets a custom {int} within {int} seconds",
   async (w, actor: Actor, rating: number, seconds: number) => {
-    const device = await otherDevicePuzzles(w, actor);
-    await w.s.apply(controlHere, device);
+    const device = await takeOverPuzzles(w, actor);
     await untilFeedTarget(
       w,
       device,
@@ -519,8 +517,7 @@ Then(
 Then(
   "{actor}'s other device's feed still targets {int} automatically",
   async (w, actor: Actor, rating: number) => {
-    const device = await otherDevicePuzzles(w, actor);
-    await w.s.apply(controlHere, device);
+    const device = await takeOverPuzzles(w, actor);
     await untilFeedTarget(w, device, { mode: 'auto', rating });
   }
 );
@@ -528,8 +525,7 @@ Then(
 Then(
   "{actor}'s other device's feed is limited to that theme within {int} seconds",
   async (w, actor: Actor, seconds: number) => {
-    const device = await otherDevicePuzzles(w, actor);
-    await w.s.apply(controlHere, device);
+    const device = await takeOverPuzzles(w, actor);
     await focusPuzzle(w, device);
     await w.s.apply(openPuzzleFeedSettings, device);
     await w.s.until(

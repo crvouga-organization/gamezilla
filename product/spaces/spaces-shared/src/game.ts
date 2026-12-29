@@ -79,10 +79,17 @@ function mergedRouter<TCtx, TReturn>(
 export type GameCommandContext = {
   readonly identity: string;
   readonly ts: number;
+  readonly madeAt?: number;
   readonly commandId: string;
   readonly random: Random;
   readonly authority: boolean;
 };
+
+export function commandMadeAt(
+  ctx: Pick<GameCommandContext, 'madeAt' | 'ts'>
+): number {
+  return ctx.madeAt ?? ctx.ts;
+}
 
 export type SharedGameModule = {
   readonly id: string;
@@ -97,6 +104,10 @@ export type GameOwnRoom = {
   readonly eventRouters: readonly GameRouterEntry<void, RoomState>[];
   readonly initialState?: () => RoomState;
 };
+
+export type GroupedSaves = NonNullable<
+  RoomModule<RoomState, Message, Message, string>['groupedSaves']
+>;
 
 export type GameDefinition = GameOwnRoom & {
   readonly id: string;
@@ -131,6 +142,7 @@ export type GameDefinition = GameOwnRoom & {
     random: Random
   ) => Message;
   readonly audience?: (event: Message) => readonly string[] | null;
+  readonly groupedSaves?: GroupedSaves;
   readonly recoverEffects: (state: RoomState) => readonly RoomEffect[];
   readonly availabilityChange?: RoomModule<
     RoomState,

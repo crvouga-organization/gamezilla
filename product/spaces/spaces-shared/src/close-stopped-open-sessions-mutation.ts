@@ -5,6 +5,7 @@ import * as z from 'zod';
 
 export const closeStoppedOpenSessionsMutation = defineMutation({
   name: 'closeStoppedOpenSessions',
+  concerns: 'owner',
   startedByApp: true,
   sealsAtWrite: true,
   args: z.object({}),
@@ -58,6 +59,7 @@ export const closeStoppedOpenSessionsMutation = defineMutation({
 
 export const closeEndedOpenSessionsMutation = defineMutation({
   name: 'closeEndedOpenSessions',
+  concerns: 'owner',
   startedByApp: true,
   sealsAtWrite: true,
   args: closeStoppedOpenSessionsMutation.args,

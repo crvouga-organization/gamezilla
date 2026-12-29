@@ -29,6 +29,7 @@ const UPLOAD = {
 
 const SYNC_TABLE_NAMES = [
   'sync_engine_mutations_applied',
+  'sync_engine_known_mutations',
   'sync_engine_write_rejections',
   'sync_engine_topic_seq',
   'sync_engine_observability_events',

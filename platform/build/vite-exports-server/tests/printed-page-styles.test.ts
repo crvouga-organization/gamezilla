@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { printedPageStyles } from '../src/printed-page-styles';
+import { printedPageStyles, takeFontFaces } from '../src/printed-page-styles';
 
 const MARKUP =
   '<div data-page><button class="btn md:p-2" data-face="primary" style="color:var(--ink)">Play &amp; win</button></div>';
@@ -98,9 +98,76 @@ test('picks the font faces its text needs, also behind other properties', () => 
   expect(fonts.faces).toEqual([
     '@font-face{font-family:Round;font-display:optional;src:url(/a.woff2);unicode-range:U+??}',
   ]);
+  expect(fonts.others).toEqual([
+    '@font-face{font-family:Round;font-display:optional;src:url(/b.woff2);unicode-range:U+100-2BA,U+400}',
+    '@font-face{font-family:"Other";src:url(/c.woff2)}',
+  ]);
   expect(fonts.without).toBe('[data-late]{--display:serif}');
 });
 
 test('a page without fonts of its own changes nothing', () => {
-  expect(printed('.btn{top:0}').fonts).toEqual({ faces: [], without: '' });
+  expect(printed('.btn{top:0}').fonts).toEqual({
+    faces: [],
+    others: [],
+    without: '',
+  });
+});
+
+test('takes only the asked font faces out of a stylesheet', () => {
+  const face = '@font-face{font-family:"a}b";src:url(/a.woff2)}';
+  const css = `.btn{top:0}/* @font-face{} */${face}.btn{top:1px}@font-face {/* } */src:url(/b.woff2)}`;
+  expect(takeFontFaces(css, new Set([face]))).toEqual({
+    css: css.replace(face, ''),
+    taken: [face],
+  });
+});
+
+test.each([
+  ['.btn{background:url( "a)b" )}', 'a quoted address'],
+  ['.btn{background:url(a\\);b)}', 'an escaped bracket in an address'],
+  ['.btn{content:"\\"}"}', 'an escaped quote'],
+  ['.btn{content:"/*"}', 'a comment mark in quotes'],
+])('reads a rule to its real end: %s', (rule) => {
+  expect(printed(`${rule}.absent{top:0}`).rules).toBe(rule);
+});
+
+test('reads the tags and the words of a page apart', () => {
+  const { rules, fonts } = printed(
+    [
+      '.a{top:0}.b{top:0}.c{top:0}.d{top:0}[data-note="x>y"]{top:0}',
+      '@font-face{font-family:Round;src:url(/z.woff2);unicode-range:U+7A}',
+      '@font-face{font-family:Round;src:url(/q.woff2);unicode-range:U+71}',
+      '.b{font-family:"Round"}',
+    ].join(''),
+    '<!-- "<i class="a"> z --><p class="b" data-note="x>y">1 < 2 q</p><br/><P CLASS="c">'
+  );
+  expect(rules).toBe(
+    '.b{top:0}[data-note="x>y"]{top:0}.b{font-family:"Round"}'
+  );
+  expect(fonts.faces).toEqual([
+    '@font-face{font-family:Round;src:url(/q.woff2);unicode-range:U+71}',
+  ]);
+});
+
+const MANY = 300_000;
+
+// regression: build-hangs-on-an-unclosed-comment
+test.each([
+  ['comments', `/*${'a/*'.repeat(MANY)}`],
+  ['double quotes', `"${'\\"'.repeat(MANY)}`],
+  ['single quotes', `'${"\\'".repeat(MANY)}`],
+  ['addresses', 'url('.repeat(MANY)],
+  ['font faces', `@font-face{${'/**/'.repeat(MANY)}`],
+  ['comments in a font face', `@font-face{/*${'*//*'.repeat(MANY)}`],
+])('reads a stylesheet with unclosed %s once', (_, css) => {
+  expect(printed(css).rules).toBe('');
+  expect(takeFontFaces(css, new Set())).toEqual({ css, taken: [] });
+});
+
+test.each([
+  ['name', `<a${'-'.repeat(MANY)}`],
+  ['quote', `<a"${'"<a"'.repeat(MANY)}`],
+  ['tag', '<'.repeat(MANY)],
+])('reads a page with an unclosed %s once', (_, markup) => {
+  expect(printed('.absent{top:0}', markup).rules).toBe('');
 });

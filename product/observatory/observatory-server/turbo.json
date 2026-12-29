@@ -5,7 +5,6 @@
     "src": {
       "dependsOn": [
         "@platform/clock-shared#src",
-        "@platform/pubsub-shared#src",
         "@platform/sql-client-shared#src",
         "@platform/sql-shared#src",
         "@platform/sync-engine-server#src",

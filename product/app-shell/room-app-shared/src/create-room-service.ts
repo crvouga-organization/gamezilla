@@ -32,7 +32,12 @@ function requireRoomState(value: unknown): RoomState {
 function requireRoomServiceReceipt(value: unknown): RoomServiceReceipt {
   if (!isPlainRecord(value) || typeof value['ok'] !== 'boolean')
     throw new TypeError('room service receipt is malformed');
-  if (value['ok']) return { ok: true, state: requireRoomState(value['state']) };
+  if (value['ok'])
+    return {
+      ok: true,
+      state: requireRoomState(value['state']),
+      ...(value['isFirst'] === true ? { isFirst: true } : {}),
+    };
   if (!isRoomErrorValue(value['error']))
     throw new TypeError('room service refusal has no known error type');
   return { ok: false, error: value['error'] };
@@ -101,12 +106,13 @@ function sendAndDisconnectWith(
   call: RoomCall
 ): RoomServicePort['sendAndDisconnect'] {
   const disconnect = disconnectWith(call);
-  return async (topic, commandId, payload, identity) => {
+  return async (topic, commandId, payload, ...[identity, options]) => {
     const response = await call(topic, {
       operation: 'send',
       commandId,
       payload,
       disconnect: identity,
+      ...options,
     });
     const body: unknown = await response.json();
     const receipt = requireRoomServiceReceipt(body);
@@ -306,11 +312,12 @@ export function roomServiceClient(
       );
     },
     hasAuthority: authorityChecker(deliver, call, options),
-    async send(topic, commandId, payload: Message) {
+    async send(topic, commandId, payload: Message, options) {
       const response = await call(topic, {
         operation: 'send',
         commandId,
         payload,
+        ...options,
       });
       return requireRoomServiceReceipt(await response.json());
     },

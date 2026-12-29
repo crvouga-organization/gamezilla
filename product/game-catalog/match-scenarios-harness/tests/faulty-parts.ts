@@ -214,8 +214,8 @@ export function roomsWithoutAnswer(
 ): MatchParts {
   return inRooms(({ decide }) => (state, command, identity) => {
     const game = matchRoomGame(state);
-    return game !== null && isUnanswered(command, game)
-      ? { ok: true, events: [] }
-      : decide(state, command, identity);
+    if (game !== null && isUnanswered(command, game))
+      throw new Error('this room has no answer');
+    return decide(state, command, identity);
   });
 }

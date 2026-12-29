@@ -3,7 +3,6 @@ import type { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/r
 import type { RoomClient } from '@platform/room-client/room-client';
 import type { RoomServer } from '@platform/room-server/room-server';
 import { canonicalRoomJson } from '@platform/room-shared/hash-room-state';
-import type { TigerInvariant } from '@platform/room-shared/tiger-invariants';
 import type {
   LogEntry,
   RoomCommandPayload,
@@ -11,6 +10,7 @@ import type {
   RoomModule,
   RoomState,
 } from '@platform/room-shared/types';
+import type { TigerInvariant } from './tiger-invariants';
 import { foldLog } from './wait-for-idle';
 
 export type RoomInvariantViolation = {
