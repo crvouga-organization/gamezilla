@@ -360,7 +360,7 @@ export function laneSummary(report: LaneOutcome): string {
 export function waitsForGitHub(error: unknown): boolean {
   return (
     error instanceof FactoryPauseError ||
-    /HTTP (?:408|429|5\d\d)|rate limit|timed out|ETIMEDOUT|ECONNRESET|connect/i.test(
+    /HTTP (?:408|429|5\d\d)|rate limit|timed out|ETIMEDOUT|ECONNRESET|connect|invalid character '<'|unexpected (?:EOF|end of JSON)/i.test(
       String(error)
     )
   );

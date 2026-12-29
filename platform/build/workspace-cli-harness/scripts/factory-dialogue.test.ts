@@ -73,6 +73,16 @@ test('the model searches code, reads it and hears exactly what was wrong', async
   expect(notes.at(-1)).toBe('Turn 7: sent 1 edits');
 });
 
+test('an empty answer costs one turn, not the issue', async () => {
+  const { result, heard } = talk([
+    '',
+    JSON.stringify({ read: path }),
+    JSON.stringify({ edits: [edit] }),
+  ]);
+  expect(await result).toHaveLength(1);
+  expect(heard[1]).toContain('Your answer was empty.');
+});
+
 test('a long file is read in sections and edited as a whole', async () => {
   const content = `${'x'.repeat(99)}\n`.repeat(400);
   const long = `${content}hello`;

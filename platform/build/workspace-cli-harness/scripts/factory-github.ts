@@ -244,7 +244,6 @@ export function github(command: Command, repository: string) {
     reviews: pullReviews(hub, command, repository),
     storage: (allow: (path: string) => boolean, stop: () => Promise<boolean>) =>
       branches(hub, allow, stop),
-    current: () => hub.api<{ sha: string }>('commits/main').sha,
     paused: () =>
       hub
         .list<Issue>('issues?state=open&labels=factory-paused')
