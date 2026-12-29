@@ -1,0 +1,4 @@
+{
+  "summary": "In the replay of a game with clocks the companion's words were pushed out of sight on small phones, because the rule that gives them room no longer matched the page.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/replay-phones/integration.checks.ts"
+}

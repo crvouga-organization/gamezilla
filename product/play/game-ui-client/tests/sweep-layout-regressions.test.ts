@@ -41,8 +41,8 @@ test('companion column centers safely and lets timed replay clocks take their he
   expect(fixedStage).toMatch(
     /\.companion\s*\{[\s\S]*?justify-content: safe center;/
   );
-  expect(sessionLayout).toMatch(
-    /\[data-game-replay\]:has\(\[data-game-players\]\)\s*>\s*\[data-game-slot="companion"\]:has\(> p\)\s*\{\s*block-size: auto;\s*\}/
+  expect(commandBar).toMatch(
+    /\[data-game-replay\]:has\(\[data-game-players\]\)\s*>\s*\.compact:has\(> p, > fieldset > p\)\s*\{\s*min-block-size: 4\.75rem;/
   );
 });
 
