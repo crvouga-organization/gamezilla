@@ -181,7 +181,7 @@
   border: 1px dashed var(--ui-color-outline);
 }
 .trick[data-trick="false"] {
-  display: none;
+  visibility: hidden;
 }
 .center {
   grid-area: center;
@@ -222,7 +222,8 @@
   height: auto;
   grid-template-rows: auto minmax(min-content, 1fr) auto auto;
 }
-.table > .pass {
+.table > .pass,
+.table:has(> .pass) > .trick {
   grid-area: pass;
 }
 .card {

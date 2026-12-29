@@ -1,5 +1,5 @@
 @container arena-room (height < 26rem) {
-  [data-game-fixed="true"] [data-hearts-table]:has([data-trick="true"]) {
+  [data-game-fixed="true"] [data-hearts-table] {
     & section:is([data-position="top"], [data-position="bottom"]) {
       min-block-size: 0;
       & > [data-seat-facts] {
@@ -19,12 +19,11 @@
   }
 }
 @container arena-room (width < 31.5rem) and (height < 26rem) {
-  [data-game-fixed="true"] [data-hearts-table]:has([data-trick="true"]) {
+  [data-game-fixed="true"] [data-hearts-table] {
     gap: var(--ui-space-1);
     padding-block: 0;
     & > :nth-child(2) {
       --guide-h: 1.25rem;
-      min-height: 0;
     }
     & [role="toolbar"] {
       --hand-row-gap: var(--ui-space-2);

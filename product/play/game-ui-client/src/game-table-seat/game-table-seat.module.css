@@ -141,6 +141,24 @@
   }
 }
 
+@container arena-room (height < 26rem) {
+  @container (min-width: 11rem) {
+    .text {
+      flex-flow: row nowrap;
+      align-items: center;
+      justify-content: center;
+    }
+    .text > * {
+      inset-inline-start: 0;
+      translate: none;
+    }
+    .tags {
+      flex: none;
+      flex-wrap: nowrap;
+    }
+  }
+}
+
 @container (max-width: 8rem) {
   .tags > [data-seat-event] {
     position: absolute;
