@@ -153,11 +153,6 @@
           "ms": 1500
         },
         {
-          "do": "click",
-          "role": "button",
-          "name": "Start game"
-        },
-        {
           "do": "wait",
           "ms": 4000
         },
@@ -327,11 +322,11 @@
         {
           "do": "click",
           "role": "button",
-          "name": "Done"
+          "name": "Show result"
         },
         {
           "do": "wait",
-          "ms": 3000
+          "ms": 1500
         },
         {
           "do": "capture",
@@ -342,7 +337,16 @@
         },
         {
           "do": "click",
-          "selector": "[role=\"dialog\"] button:has-text(\"Review\")"
+          "selector": "[data-testid=\"game-result-close\"]"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Review"
         },
         {
           "do": "wait",
@@ -438,7 +442,7 @@
         {
           "do": "click",
           "role": "button",
-          "name": "Rematch"
+          "name": "Play again"
         },
         {
           "do": "wait",
@@ -485,7 +489,15 @@
         },
         {
           "do": "click",
-          "selector": "button:has-text(\"Vs bots\") >> nth=1"
+          "selector": "[data-testid=\"game-menu-connect-four\"]"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "selector": "[data-testid=\"game-choice-vs-bot\"]"
         },
         {
           "do": "wait",
@@ -662,8 +674,7 @@
         },
         {
           "do": "click",
-          "role": "button",
-          "name": "Random setup"
+          "selector": "[data-testid=\"game-session-setup-random\"]"
         },
         {
           "do": "wait",
@@ -678,8 +689,7 @@
         },
         {
           "do": "click",
-          "role": "button",
-          "name": "Choose this setup"
+          "selector": "[data-testid=\"game-session-setup-choose\"]"
         },
         {
           "do": "wait",
@@ -1494,7 +1504,15 @@
         },
         {
           "do": "click",
-          "selector": "[data-testid=\"play-friend-challenge\"]"
+          "selector": "[data-testid=\"game-session-invite\"]"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
+        },
+        {
+          "do": "click",
+          "selector": "[data-testid=\"game-session-black-invitable\"]"
         },
         {
           "do": "wait",
@@ -1525,26 +1543,6 @@
           "title": "Both players must confirm they are ready",
           "screen": "game-setup",
           "describes": "After acceptance both players are still marked not ready and each must press a ready button before the host can start."
-        },
-        {
-          "do": "click",
-          "role": "button",
-          "name": "I'm ready",
-          "actor": "friend"
-        },
-        {
-          "do": "wait",
-          "ms": 1500,
-          "actor": "friend"
-        },
-        {
-          "do": "click",
-          "role": "button",
-          "name": "I'm ready"
-        },
-        {
-          "do": "wait",
-          "ms": 1500
         },
         {
           "do": "click",
@@ -1680,7 +1678,15 @@
         },
         {
           "do": "click",
-          "selector": "[role=\"dialog\"] button:has-text(\"Rematch\")"
+          "selector": "[data-testid=\"game-result-close\"]"
+        },
+        {
+          "do": "wait",
+          "ms": 1000
+        },
+        {
+          "do": "click",
+          "selector": "[data-testid=\"game-session-rematch\"]"
         },
         {
           "do": "wait",
@@ -1736,8 +1742,7 @@
         },
         {
           "do": "click",
-          "role": "button",
-          "name": "Solve rated puzzles"
+          "selector": "[data-testid=\"game-choice-puzzle\"]"
         },
         {
           "do": "wait",
@@ -1752,8 +1757,7 @@
         },
         {
           "do": "click",
-          "role": "button",
-          "name": "Solve puzzles"
+          "selector": "[data-testid=\"puzzle-feed-start\"]"
         },
         {
           "do": "wait",
@@ -1768,8 +1772,7 @@
         },
         {
           "do": "click",
-          "role": "button",
-          "name": "Hint"
+          "selector": "[data-testid=\"puzzle-feed-action-hint\"]"
         },
         {
           "do": "wait",
@@ -1784,8 +1787,7 @@
         },
         {
           "do": "click",
-          "role": "button",
-          "name": "Reveal move"
+          "selector": "[data-testid=\"puzzle-feed-action-hint\"]"
         },
         {
           "do": "wait",
@@ -1800,8 +1802,7 @@
         },
         {
           "do": "click",
-          "role": "button",
-          "name": "Reveal and end attempt"
+          "selector": "[data-testid=\"puzzle-feed-action-hint\"]"
         },
         {
           "do": "wait",
@@ -2092,9 +2093,7 @@
         },
         {
           "do": "click",
-          "role": "button",
-          "name": "Solve puzzles",
-          "optional": true
+          "selector": "[data-testid=\"game-choice-puzzle-library\"]"
         },
         {
           "do": "wait",
@@ -2212,8 +2211,7 @@
         },
         {
           "do": "click",
-          "role": "button",
-          "name": "Find rated match"
+          "selector": "[data-testid=\"game-choice-multiplayer\"]"
         },
         {
           "do": "wait",
@@ -2228,8 +2226,15 @@
         },
         {
           "do": "click",
-          "role": "button",
-          "name": "30+20"
+          "selector": "[data-testid=\"multiplayer-clock-select\"]"
+        },
+        {
+          "do": "wait",
+          "ms": 900
+        },
+        {
+          "do": "click",
+          "selector": "[data-testid=\"multiplayer-time-control-30-20\"]"
         },
         {
           "do": "wait",
@@ -2237,8 +2242,7 @@
         },
         {
           "do": "click",
-          "role": "button",
-          "name": "Find an opponent"
+          "selector": "[data-testid=\"multiplayer-find\"]"
         },
         {
           "do": "wait",
@@ -2253,8 +2257,7 @@
         },
         {
           "do": "click",
-          "role": "button",
-          "name": "Stop searching"
+          "selector": "[data-testid=\"multiplayer-cancel-search\"]"
         },
         {
           "do": "wait",
@@ -2642,7 +2645,15 @@
         },
         {
           "do": "click",
-          "selector": "button:has-text(\"Vs bots\") >> nth=0"
+          "selector": "[data-testid=\"game-menu-chess\"]"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "selector": "[data-testid=\"game-choice-vs-bot\"]"
         },
         {
           "do": "wait",
@@ -2773,8 +2784,7 @@
         },
         {
           "do": "click",
-          "role": "button",
-          "name": "Random setup"
+          "selector": "[data-testid=\"game-session-setup-random\"]"
         },
         {
           "do": "wait",
@@ -2782,8 +2792,7 @@
         },
         {
           "do": "click",
-          "role": "button",
-          "name": "Choose this setup"
+          "selector": "[data-testid=\"game-session-setup-choose\"]"
         },
         {
           "do": "wait",
@@ -3129,12 +3138,6 @@
           "ms": 1500
         },
         {
-          "do": "click",
-          "role": "button",
-          "name": "Done",
-          "optional": true
-        },
-        {
           "do": "wait",
           "ms": 2500
         },
@@ -3147,7 +3150,16 @@
         },
         {
           "do": "click",
-          "selector": "[role=\"dialog\"] button:has-text(\"History\")"
+          "role": "button",
+          "name": "Done"
+        },
+        {
+          "do": "wait",
+          "ms": 1500
+        },
+        {
+          "do": "click",
+          "selector": "[data-testid=\"game-choice-history\"]"
         },
         {
           "do": "wait",
@@ -3170,25 +3182,41 @@
         },
         {
           "do": "capture",
+          "id": "replay",
+          "title": "Finished game opened from history",
+          "screen": "review",
+          "describes": "After closing the summary the finished game can be stepped with start, back, play, next, end and speed controls. A comment judges the current move, and the move list shares a short column with the statistics."
+        },
+        {
+          "do": "click",
+          "selector": "[data-testid=\"companion-review-open\"]"
+        },
+        {
+          "do": "wait",
+          "ms": 2500
+        },
+        {
+          "do": "capture",
           "id": "review-summary",
           "title": "Review summary shown when a finished game is opened",
           "screen": "review",
           "describes": "Opening a finished game first shows a review summary with an advantage chart, an estimated accuracy for both sides, counts of good moves and a Start review button. The page behind repeats the same figures."
         },
         {
-          "do": "click",
-          "selector": "[role=\"dialog\"] button[aria-label^=\"Close\"]"
+          "do": "press",
+          "key": "Escape"
         },
         {
           "do": "wait",
-          "ms": 1500
+          "ms": 1000
         },
         {
-          "do": "capture",
-          "id": "replay",
-          "title": "Finished game opened from history",
-          "screen": "review",
-          "describes": "After closing the summary the finished game can be stepped with start, back, play, next, end and speed controls. A comment judges the current move, and the move list shares a short column with the statistics."
+          "do": "click",
+          "selector": "[data-testid=\"space-members-button\"]"
+        },
+        {
+          "do": "wait",
+          "ms": 1200
         },
         {
           "do": "click",
@@ -3310,7 +3338,17 @@
         },
         {
           "do": "click",
-          "selector": "[data-testid=\"play-friend-challenge\"]",
+          "selector": "[data-testid=\"game-session-invite\"]",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1200,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "selector": "[data-testid=\"game-session-black-invitable\"]",
           "actor": "host"
         },
         {
@@ -3328,28 +3366,6 @@
           "do": "wait",
           "ms": 2500,
           "actor": "friend"
-        },
-        {
-          "do": "click",
-          "role": "button",
-          "name": "I'm ready",
-          "actor": "friend"
-        },
-        {
-          "do": "wait",
-          "ms": 1200,
-          "actor": "friend"
-        },
-        {
-          "do": "click",
-          "role": "button",
-          "name": "I'm ready",
-          "actor": "host"
-        },
-        {
-          "do": "wait",
-          "ms": 1500,
-          "actor": "host"
         },
         {
           "do": "click",
@@ -3669,19 +3685,7 @@
         },
         {
           "do": "click",
-          "role": "button",
-          "name": "I'm ready",
-          "actor": "friend"
-        },
-        {
-          "do": "wait",
-          "ms": 1200,
-          "actor": "friend"
-        },
-        {
-          "do": "click",
-          "role": "button",
-          "name": "I'm ready",
+          "selector": "[data-testid=\"game-session-ready\"]",
           "actor": "host"
         },
         {
@@ -3819,6 +3823,16 @@
         {
           "do": "wait",
           "ms": 2500,
+          "actor": "host"
+        },
+        {
+          "do": "click",
+          "selector": "[data-testid=\"history-menu\"]",
+          "actor": "host"
+        },
+        {
+          "do": "wait",
+          "ms": 1000,
           "actor": "host"
         },
         {
@@ -4721,8 +4735,7 @@
         },
         {
           "do": "click",
-          "role": "button",
-          "name": "Random setup"
+          "selector": "[data-testid=\"game-session-setup-random\"]"
         },
         {
           "do": "wait",
@@ -4730,8 +4743,7 @@
         },
         {
           "do": "click",
-          "role": "button",
-          "name": "Choose this setup"
+          "selector": "[data-testid=\"game-session-setup-choose\"]"
         },
         {
           "do": "wait",
@@ -4765,12 +4777,6 @@
         {
           "do": "wait",
           "ms": 1500
-        },
-        {
-          "do": "click",
-          "role": "button",
-          "name": "Done",
-          "optional": true
         },
         {
           "do": "wait",
@@ -5155,7 +5161,11 @@
         },
         {
           "do": "wait-for",
-          "selector": "[data-testid=\"game-session-result-headline\"]"
+          "selector": "[data-testid=\"game-show-result\"]"
+        },
+        {
+          "do": "click",
+          "selector": "[data-testid=\"game-show-result\"]"
         },
         {
           "do": "wait",
@@ -5221,8 +5231,16 @@
           "ms": 20000
         },
         {
+          "do": "wait",
+          "ms": 20000
+        },
+        {
           "do": "wait-for",
-          "selector": "[data-testid=\"game-session-result-headline\"]"
+          "selector": "[data-testid=\"game-show-result\"]"
+        },
+        {
+          "do": "click",
+          "selector": "[data-testid=\"game-show-result\"]"
         },
         {
           "do": "wait",
@@ -5815,8 +5833,7 @@
         },
         {
           "do": "click",
-          "role": "button",
-          "name": "Solve puzzles"
+          "selector": "[data-testid=\"puzzle-feed-start\"]"
         },
         {
           "do": "wait",

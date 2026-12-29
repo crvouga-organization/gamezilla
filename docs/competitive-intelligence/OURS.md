@@ -3990,7 +3990,7 @@ Understand the result and start the next game.
 
 **Unknown address**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:54:19Z · `ours:/not/a/page`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:29:10Z · `ours:/not/a/page`
 
 An unknown address keeps the main navigation, says the link may be old or mistyped, reassures that spaces are kept and offers one way back.
 
@@ -4000,7 +4000,7 @@ An unknown address keeps the main navigation, says the link may be old or mistyp
 
 **Invite link to a space that does not exist**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:08:54Z · `ours:/space/00000000-0000-4000-8000-000000000000`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:29:14Z · `ours:/space/00000000-0000-4000-8000-000000000000`
 
 An invite link to a space that does not exist says so in plain words and offers one button back to the list of spaces.
 
@@ -4120,7 +4120,7 @@ Rematch against the computer returns to the setup page with sides swapped and ne
 
 **Resign confirmation**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:56:33Z · `ours:/space/4b50f16d-afde-4e49-a0e8-0838c27de1b3`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:08:33Z · `ours:/space/4b50f16d-afde-4e49-a0e8-0838c27de1b3`
 
 Resigning asks for confirmation, states that the game will be lost and offers Keep playing beside a red button.
 
@@ -4220,7 +4220,7 @@ Ending the attempt plays out the solution, names the themes and lowers a brand-n
 
 **Puzzle after one hint**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:57:39Z · `ours:/space/69bb8bbd-b397-4a85-8b0c-0cb94d74eb12`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:09:41Z · `ours:/space/69bb8bbd-b397-4a85-8b0c-0cb94d74eb12`
 
 The first hint highlights the piece to move and the button changes to Reveal move.
 
@@ -4230,7 +4230,7 @@ The first hint highlights the piece to move and the button changes to Reveal mov
 
 **First chess puzzle**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:57:35Z · `ours:/space/69bb8bbd-b397-4a85-8b0c-0cb94d74eb12`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:09:37Z · `ours:/space/69bb8bbd-b397-4a85-8b0c-0cb94d74eb12`
 
 The first puzzle opens with a running clock, the last opposing move, hint, skip and share, and a count of rated puzzles left today.
 
@@ -4270,7 +4270,7 @@ The phone puzzle page puts sprint, survival, a Sign in to continue notice and th
 
 **Hint pressed on an empty board**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:58:10Z · `ours:/space/a7e344d5-6dfb-48d2-93e9-ce787d41782d`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:10:37Z · `ours:/space/a7e344d5-6dfb-48d2-93e9-ce787d41782d`
 
 Hint on an empty board answers that this is a nudge in the right direction, but no column is marked and no direction is given.
 
@@ -4350,7 +4350,7 @@ Rated play lists four presets and fourteen clocks in five groups, each showing a
 
 **Searching for an opponent**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:58:50Z · `ours:/space/c859a873-7e51-4b72-948d-a006a83c8979`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:11:19Z · `ours:/space/c859a873-7e51-4b72-948d-a006a83c8979`
 
 The search shows seconds waited, a widening rating range, people online, people searching and a typical wait, and says plainly that a bot may be matched and will be labelled.
 
@@ -4370,7 +4370,7 @@ History and stats for this game: links to tournaments, weekly standings and save
 
 **Match list on the profile**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:44:49Z · `ours:/profile`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:12:37Z · `ours:/profile`
 
 The Matches tab of the profile stays empty although a game against the computer has just been finished in the space.
 
@@ -4380,7 +4380,7 @@ The Matches tab of the profile stays empty although a game against the computer 
 
 **Finished game opened from history**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:44:37Z · `ours:/space/89df621b-8129-4575-a78a-f9c9df7a95ec`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:12:16Z · `ours:/space/89df621b-8129-4575-a78a-f9c9df7a95ec`
 
 After closing the summary the finished game can be stepped with start, back, play, next, end and speed controls. A comment judges the current move, and the move list shares a short column with the statistics.
 
@@ -4400,7 +4400,7 @@ Resigning after two moves each shows the loss, the reason, a score of nil to one
 
 **Review summary shown when a finished game is opened**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:44:33Z · `ours:/space/89df621b-8129-4575-a78a-f9c9df7a95ec`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:12:20Z · `ours:/space/89df621b-8129-4575-a78a-f9c9df7a95ec`
 
 Opening a finished game first shows a review summary with an advantage chart, an estimated accuracy for both sides, counts of good moves and a Start review button. The page behind repeats the same figures.
 
@@ -4410,7 +4410,7 @@ Opening a finished game first shows a review summary with an advantage chart, an
 
 **Log of what happened in the space**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:44:41Z · `ours:/space/89df621b-8129-4575-a78a-f9c9df7a95ec`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:12:28Z · `ours:/space/89df621b-8129-4575-a78a-f9c9df7a95ec`
 
 The space keeps a timed log of joining, choosing a game, every single move and the end, with tabs for people and games. One entry reads You is ready.
 
@@ -4510,7 +4510,7 @@ Phone setup keeps the strength choice and settings on one screen, with Start gam
 
 **What the friend sees on opening the link**
 
-web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T01:00:07Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-29T00:13:28Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
 
 The friend lands on a page naming the space and its host with one Join space button. It does not name a game, and no account is requested.
 
@@ -4550,7 +4550,7 @@ While the host decides, the friend sees only the game title and a line saying to
 
 **Winner sees the result**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T01:01:10Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-29T00:14:28Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
 
 The winner sees the reason, the score and Rematch as the main button.
 
@@ -4580,7 +4580,7 @@ The host picks device, clock and rules, then must invite the person who has alre
 
 **Invite panel**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T00:59:53Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-29T00:13:17Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
 
 The invite panel has one large Copy link button and explains that anyone with the link can join while the host is online. The address itself, a code and a scannable picture are not shown.
 
@@ -4590,7 +4590,7 @@ The invite panel has one large Copy link button and explains that anyone with th
 
 **Friends game under way**
 
-web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T01:01:03Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-29T00:14:20Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
 
 The friend sees the same board, whose turn it is, and options to request a takeback, offer a draw or resign.
 
@@ -4630,7 +4630,7 @@ A guest has daily allowances for matched games, online games, puzzles, rated puz
 
 **Plans page**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:01:40Z · `ours:/more/billing`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:47:55Z · `ours:/more/billing`
 
 The plans page lists a monthly price of seven dollars and a yearly price of sixty, with a seven-day trial and four benefits. The first benefit is masked here because it contains our name.
 
@@ -4640,7 +4640,7 @@ The plans page lists a monthly price of seven dollars and a yearly price of sixt
 
 **Guest profile**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:01:26Z · `ours:/profile`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:47:41Z · `ours:/profile`
 
 A guest gets a generated name, a face and an activity list without signing in. The activity line reads joined 1 spaces.
 
@@ -4650,7 +4650,7 @@ A guest gets a generated name, a face and an activity list without signing in. T
 
 **Starting a second space**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:01:44Z · `ours:/`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:47:59Z · `ours:/`
 
 Pressing New space while one is open leads to an upgrade dialog instead of the space that is already open.
 
@@ -4660,7 +4660,7 @@ Pressing New space while one is open leads to an upgrade dialog instead of the s
 
 **Guest statistics**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:01:30Z · `ours:/profile`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:47:45Z · `ours:/profile`
 
 The statistics tab for a new guest is an empty leaderboard panel with a button to find a match.
 
@@ -4750,7 +4750,7 @@ The first of seven lessons starts with both fleets already in place and asks for
 
 **First chess lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:58:26Z · `ours:/space/45841443-8a9d-4d1b-ad66-9768d3b0efe3`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:50:10Z · `ours:/space/45841443-8a9d-4d1b-ad66-9768d3b0efe3`
 
 The first of ten lessons starts on the full starting position, draws an arrow for the pawn move and asks for exactly that move. How each piece moves is not introduced first.
 
@@ -4760,7 +4760,7 @@ The first of ten lessons starts on the full starting position, draws an arrow fo
 
 **First Connect Four lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:49:41Z · `ours:/space/640930c4-0d40-4f28-b583-e4a91217f23d`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:50:26Z · `ours:/space/640930c4-0d40-4f28-b583-e4a91217f23d`
 
 The first lesson asks for one disc in a named column on a full empty board. The task is written beside the board and the target column is not marked.
 
@@ -4770,7 +4770,7 @@ The first lesson asks for one disc in a named column on a full empty board. The 
 
 **Written rule behind a lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:49:44Z · `ours:/space/640930c4-0d40-4f28-b583-e4a91217f23d`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:50:29Z · `ours:/space/640930c4-0d40-4f28-b583-e4a91217f23d`
 
 How it works opens a side panel with one heading and two sentences about the rule behind this lesson. It covers this step only and does not give the rules of the whole game.
 
@@ -4790,7 +4790,7 @@ One correct drop ends the lesson with a trophy, a short comment and Next lesson 
 
 **First Hearts lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:00:11Z · `ours:/space/454451d6-a223-4c7a-983b-a5ea633ac25b`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:50:54Z · `ours:/space/454451d6-a223-4c7a-983b-a5ea633ac25b`
 
 The first of nine lessons starts after the pass with a full hand, outlines the two of clubs and dims every other card. The passing step is skipped.
 
@@ -4810,7 +4810,7 @@ The first of four lessons waits with both riders still and asks for one turn upw
 
 **First Numberlink lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:59:19Z · `ours:/space/c1eff52f-d8fd-4872-ae35-cf702377b268`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:51:28Z · `ours:/space/c1eff52f-d8fd-4872-ae35-cf702377b268`
 
 The first of nine lessons uses a three by two board with two pairs and asks for one line along the top row, by dragging or with the keyboard.
 
@@ -4820,7 +4820,7 @@ The first of nine lessons uses a three by two board with two pairs and asks for 
 
 **First Pong lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:00:29Z · `ours:/space/039ff4cc-df78-4d33-bf0e-8806e7a5d82a`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:51:44Z · `ours:/space/039ff4cc-df78-4d33-bf0e-8806e7a5d82a`
 
 The first of five lessons sends one ball towards the left paddle and explains steering by key or by dragging. The ball already moves while the text is being read.
 
@@ -4830,7 +4830,7 @@ The first of five lessons sends one ball towards the left paddle and explains st
 
 **First Quoridor lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:59:02Z · `ours:/space/bb61aca9-b78f-4dcd-a5f6-b22bc1a1c00d`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:52:01Z · `ours:/space/bb61aca9-b78f-4dcd-a5f6-b22bc1a1c00d`
 
 The first of thirteen lessons asks for one step forward and marks all three legal squares with dots. The wall control is already visible.
 
@@ -4840,7 +4840,7 @@ The first of thirteen lessons asks for one step forward and marks all three lega
 
 **How to play Quoridor**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:02:56Z · `ours:/space/523574b4-6bc2-4299-a7fe-08803570b2f1`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:52:15Z · `ours:/space/523574b4-6bc2-4299-a7fe-08803570b2f1`
 
 How to play opens a course of four guided lessons and nine skill checks with progress and search, rather than a short summary of the rules.
 
@@ -4850,7 +4850,7 @@ How to play opens a course of four guided lessons and nine skill checks with pro
 
 **First Sokoban lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:59:37Z · `ours:/space/ac3ec43d-8451-4904-9a26-afb4c5b2b277`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:52:32Z · `ours:/space/ac3ec43d-8451-4904-9a26-afb4c5b2b277`
 
 The first of five lessons shows a one-row warehouse with the worker, one crate and one goal. A dot marks the square to walk to.
 
@@ -4860,7 +4860,7 @@ The first of five lessons shows a one-row warehouse with the worker, one crate a
 
 **First Word Tiles lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:59:54Z · `ours:/space/b6ad39a3-87ef-4b17-a799-010c61042fd6`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:52:50Z · `ours:/space/b6ad39a3-87ef-4b17-a799-010c61042fd6`
 
 The first of seven lessons gives a rack that spells the answer and names the exact squares for a three-letter word across the centre star.
 
@@ -4870,7 +4870,7 @@ The first of seven lessons gives a rack that spells the answer and names the exa
 
 **Light Cycles later in the match**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:03:19Z · `ours:/space/5b558d7c-63b6-4e7b-b6c7-6515973eb47f`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:53:13Z · `ours:/space/5b558d7c-63b6-4e7b-b6c7-6515973eb47f`
 
 After a crash the next round begins by itself with starting sides swapped, and the speech bubble names the cause of the loss.
 
@@ -4880,7 +4880,7 @@ After a crash the next round begins by itself with starting sides swapped, and t
 
 **Light Cycles at the start of a round**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:03:11Z · `ours:/space/5b558d7c-63b6-4e7b-b6c7-6515973eb47f`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:53:05Z · `ours:/space/5b558d7c-63b6-4e7b-b6c7-6515973eb47f`
 
 Each round starts with a countdown, brackets around the riders, and the arrow and letter keys printed under the arena.
 
@@ -4930,7 +4930,7 @@ Three lost rounds end the match with the round score, Rematch, New game and Hist
 
 **Start opens the pack list instead of the puzzle**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:03:31Z · `ours:/space/7af48ee2-c99e-483f-a70a-e777db996306`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:56:07Z · `ours:/space/7af48ee2-c99e-483f-a70a-e777db996306`
 
 Pressing Start as soon as it appears opens a numbered list of 32 puzzles that asks for another press, whereas pressing it a few seconds later opens the first puzzle directly.
 
@@ -4940,7 +4940,7 @@ Pressing Start as soon as it appears opens a numbered list of 32 puzzles that as
 
 **Numberlink packs on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:53:15Z · `ours:/space/9768da83-b62f-49d6-b1da-34e16a2aae29`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T22:56:17Z · `ours:/space/9768da83-b62f-49d6-b1da-34e16a2aae29`
 
 The phone pack list recommends the starter pack with a preview and a Start button, then lists packs with a sentence and a puzzle count. Later packs show the same placeholder picture.
 
@@ -4960,7 +4960,7 @@ A phone puzzle after one hint: the board fills the width, thick paths carry dots
 
 **Numberlink after one hint**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:04:10Z · `ours:/space/e333def6-26aa-494f-a8cb-537eeb0e8f50`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:57:25Z · `ours:/space/e333def6-26aa-494f-a8cb-537eeb0e8f50`
 
 One press of Hint draws a complete path between a pair of numbers.
 
@@ -4990,7 +4990,7 @@ Finishing opens a dialog with two of three stars, the reason the third was lost,
 
 **Second path drawn by hand**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:04:13Z · `ours:/space/e333def6-26aa-494f-a8cb-537eeb0e8f50`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:57:28Z · `ours:/space/e333def6-26aa-494f-a8cb-537eeb0e8f50`
 
 A path drawn by dragging snaps to the grid, uses a dash pattern distinct from the first, and updates the count of pairs joined and share of cells filled.
 
@@ -5000,7 +5000,7 @@ A path drawn by dragging snaps to the grid, uses a dash pattern distinct from th
 
 **Discover tab while another guest hosts a space**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T07:04:04Z · `ours:/`
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-28T22:58:33Z · `ours:/`
 
 The Discover tab lists a space that another guest opened moments earlier without choosing any privacy setting, with its host, a count of members and a Join button. It names neither a game nor whether a seat is free.
 
@@ -5020,7 +5020,7 @@ A short serve countdown covers the middle of the court and the paddle keys are s
 
 **Pong a few seconds in**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:04:47Z · `ours:/space/2fc1c0f8-2221-4e5e-b89b-78855b306dd4`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:59:00Z · `ours:/space/2fc1c0f8-2221-4e5e-b89b-78855b306dd4`
 
 With only a few key taps the computer reached five points within seconds, and the court gives no pause button.
 
@@ -5080,7 +5080,7 @@ Setup offers three modes, three board sizes and three strengths before the start
 
 **After the wall is placed**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:05:19Z · `ours:/space/e6d7048e-fcce-4567-a41b-92ed7e376983`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:03:19Z · `ours:/space/e6d7048e-fcce-4567-a41b-92ed7e376983`
 
 The committed wall turns solid, the wall count drops to nine and the speech bubble judges it as a wall that did not lengthen the route. The verdict text is cut off.
 
@@ -5090,7 +5090,7 @@ The committed wall turns solid, the wall count drops to nine and the speech bubb
 
 **Wall preview before confirming**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:05:14Z · `ours:/space/e6d7048e-fcce-4567-a41b-92ed7e376983`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:03:13Z · `ours:/space/e6d7048e-fcce-4567-a41b-92ed7e376983`
 
 After choosing Place wall and pressing a gap, a dashed wall is previewed with Rotate, Cancel and a second Place wall button to commit it.
 
@@ -5140,7 +5140,7 @@ Resigning after one step each shows the loss, the winning piece by colour and si
 
 **Front page with an unfinished game**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:49:08Z · `ours:/`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:04:52Z · `ours:/`
 
 With a game open the front page names the game on the space card and adds a bar at the bottom that says the game is under way, with a Return to your game button.
 
@@ -5160,7 +5160,7 @@ Opening the space from the front page restores the chess position, move list and
 
 **Way back shown on another page**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:49:13Z · `ours:/profile`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:04:57Z · `ours:/profile`
 
 The same return bar appears on the profile page, beside a small shortcut to the space in the top bar, so two controls lead back to the same place.
 
@@ -5170,7 +5170,7 @@ The same return bar appears on the profile page, beside a small shortcut to the 
 
 **Menu behind the face**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:48:17Z · `ours:/`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:16:48Z · `ours:/`
 
 The round face opens a menu with sign in, settings, billing, usage, dark mode, mute, haptic feedback and connection status. It holds no game, history or help entry.
 
@@ -5180,7 +5180,7 @@ The round face opens a menu with sign in, settings, billing, usage, dark mode, m
 
 **Command palette**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:48:20Z · `ours:/`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:16:52Z · `ours:/`
 
 Control and K open a searchable command list. Working offline and a performance monitor come before the destinations, and no game or puzzle is among the entries.
 
@@ -5190,7 +5190,7 @@ Control and K open a searchable command list. Working offline and a performance 
 
 **Discover tab**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:48:14Z · `ours:/`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:16:45Z · `ours:/`
 
 The Discover tab with nobody else hosting: a magnifier, the words Nothing to discover yet and one sentence. It offers no other way to find people or a game.
 
@@ -5200,7 +5200,7 @@ The Discover tab with nobody else hosting: a magnifier, the words Nothing to dis
 
 **Search tab**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:48:25Z · `ours:/search`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:16:56Z · `ours:/search`
 
 The Search tab finds people only, by name, user number, location or play style, and explains this in a side card. A guest may type here without signing in. The running space stays reachable from the top bar.
 
@@ -5210,7 +5210,7 @@ The Search tab finds people only, by name, user number, location or play style, 
 
 **Friends page for a guest**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:48:29Z · `ours:/profile/friends`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:17:01Z · `ours:/profile/friends`
 
 For a guest the Friends page is one picture, one sentence and a Sign in button.
 
@@ -5220,7 +5220,7 @@ For a guest the Friends page is one picture, one sentence and a Sign in button.
 
 **Front page with one open space**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:48:10Z · `ours:/`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:16:41Z · `ours:/`
 
 Once a visitor has a space, the front page lists it as a small card with a letter, the number of people and how long ago it started. No game, puzzle or daily challenge is offered, and a wide row invites the guest to sign in. Most of the page stays empty.
 
@@ -5230,7 +5230,7 @@ Once a visitor has a space, the front page lists it as a small card with a lette
 
 **Sign-in dialog**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:48:39Z · `ours:/more/account`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:17:12Z · `ours:/more/account`
 
 Sign-in is a dialog over the account page with a single method, Sign in with Google, and a Not now button. It promises that guest progress is kept the first time. No email field and no second provider is shown.
 
@@ -5240,7 +5240,7 @@ Sign-in is a dialog over the account page with a single method, Sign in with Goo
 
 **Front page on a phone with one open space**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:50:15Z · `ours:/`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T23:06:29Z · `ours:/`
 
 On a phone the front page shows the open space as one card, the sign-in row, a New space button in thumb reach and a bar with four tabs. No game is offered on the page.
 
@@ -5250,7 +5250,7 @@ On a phone the front page shows the open space as one card, the sign-in row, a N
 
 **Profile on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:50:19Z · `ours:/profile`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T23:06:33Z · `ours:/profile`
 
 The phone profile stacks the face, edit and share buttons, an empty record notice, four tabs and the activity list. A strip above the tab bar leads back to the running space.
 
@@ -5260,7 +5260,7 @@ The phone profile stacks the face, edit and share buttons, an empty record notic
 
 **Settings on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:50:23Z · `ours:/more`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T23:06:37Z · `ours:/more`
 
 Settings on a phone is one long list in groups: account, appearance, haptics and sound come first. Rows are tall and labelled, and the tab bar is replaced by a back arrow.
 
@@ -5270,7 +5270,7 @@ Settings on a phone is one long list in groups: account, appearance, haptics and
 
 **Chess board settings**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:05:42Z · `ours:/space/44f0a72c-eaf1-42f3-8b21-4cbedb42178f`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:07:56Z · `ours:/space/44f0a72c-eaf1-42f3-8b21-4cbedb42178f`
 
 Chess settings offer four board themes, four piece styles, coordinate placement, last-move and legal-move marks as text choices with no picture of the board.
 
@@ -5280,7 +5280,7 @@ Chess settings offer four board themes, four piece styles, coordinate placement,
 
 **Dark appearance with sound categories open**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:05:30Z · `ours:/more`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:07:43Z · `ours:/more`
 
 Dark takes effect at once. Sound opens into separate switches for interface, play, voice and music.
 
@@ -5290,7 +5290,7 @@ Dark takes effect at once. Sound opens into separate switches for interface, pla
 
 **Settings before any change**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:05:24Z · `ours:/more`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:07:38Z · `ours:/more`
 
 Settings groups account, appearance, haptics and sound. On a first visit the Billing row is briefly greyed out as unavailable right now.
 
@@ -5340,7 +5340,7 @@ The Sokoban menu lists solving, creating, history, rules and settings.
 
 **Sokoban after one hint**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:06:14Z · `ours:/space/5e554f8a-be47-4b14-8523-aaddcc9756f8`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:17:43Z · `ours:/space/5e554f8a-be47-4b14-8523-aaddcc9756f8`
 
 Hint performs a move for the player and outlines the crate to push next.
 
@@ -5360,7 +5360,7 @@ The recommended first pack is a two-mover variant, while the four-puzzle pack th
 
 **First Sokoban puzzle solved**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:06:21Z · `ours:/space/5e554f8a-be47-4b14-8523-aaddcc9756f8`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:17:51Z · `ours:/space/5e554f8a-be47-4b14-8523-aaddcc9756f8`
 
 Solving shows two of three stars with the advice to solve without hints for the third, and Next puzzle as the main button.
 
@@ -5390,7 +5390,7 @@ Reached through History and then Tournaments, the finished tournament shows fina
 
 **Result of a tournament game**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T07:03:29Z · `ours:/space/774b10b9-4eaa-4020-a7fd-a27f1b6ef66b`
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-29T00:19:41Z · `ours:/space/774b10b9-4eaa-4020-a7fd-a27f1b6ef66b`
 
 The result of the tournament game is the ordinary result dialog with Rematch as the main button. It gives no points, no standings and no way back to the tournament.
 
@@ -5430,7 +5430,7 @@ After the start the page shows points and games per player and the pairings stil
 
 **People in the space during a game**
 
-web-desktop · 1280×800 · anonymous · watcher · browser-automation · 2026-12-22T06:46:14Z · `ours:/space/aafc7ff2-5709-4ffc-a614-99e416e3ed6a`
+web-desktop · 1280×800 · anonymous · watcher · browser-automation · 2026-12-29T00:21:06Z · `ours:/space/aafc7ff2-5709-4ffc-a614-99e416e3ed6a`
 
 The People panel lists everyone in the space with an online dot and marks the host. It repeats the copy link button and does not say who plays and who watches.
 
@@ -5440,7 +5440,7 @@ The People panel lists everyone in the space with an online dot and marks the ho
 
 **The end as the watcher sees it**
 
-web-desktop · 1280×800 · anonymous · watcher · browser-automation · 2026-12-22T06:46:23Z · `ours:/space/aafc7ff2-5709-4ffc-a614-99e416e3ed6a`
+web-desktop · 1280×800 · anonymous · watcher · browser-automation · 2026-12-29T00:21:15Z · `ours:/space/aafc7ff2-5709-4ffc-a614-99e416e3ed6a`
 
 The watcher receives the same result dialog as the players, with the winner, the reason and the score, and buttons for Done, Review and History. It says that the host starts the rematch.
 
@@ -5450,7 +5450,7 @@ The watcher receives the same result dialog as the players, with the winner, the
 
 **A third guest arrives during the game**
 
-web-desktop · 1280×800 · anonymous · watcher · browser-automation · 2026-12-22T06:46:04Z · `ours:/space/aafc7ff2-5709-4ffc-a614-99e416e3ed6a`
+web-desktop · 1280×800 · anonymous · watcher · browser-automation · 2026-12-29T00:20:56Z · `ours:/space/aafc7ff2-5709-4ffc-a614-99e416e3ed6a`
 
 A third guest who opens the space link during a game lands directly on the running board. The page shows both players, whose turn it is, walls left and the move list, and nothing states that the visitor is watching.
 
@@ -5460,7 +5460,7 @@ A third guest who opens the space link during a game lands directly on the runni
 
 **Word Tiles before pressing Hint**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:06:42Z · `ours:/space/cce96327-8d63-4d71-9be3-478518c01095`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:15:50Z · `ours:/space/cce96327-8d63-4d71-9be3-478518c01095`
 
 The opening position with a seven-tile rack, a greeting in the speech bubble and an enabled Hint button.
 
@@ -5470,7 +5470,7 @@ The opening position with a seven-tile rack, a greeting in the speech bubble and
 
 **Twelve seconds after pressing Hint**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:06:56Z · `ours:/space/cce96327-8d63-4d71-9be3-478518c01095`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:16:03Z · `ours:/space/cce96327-8d63-4d71-9be3-478518c01095`
 
 Twelve seconds after pressing Hint the screen is identical: no word, tile, square or message appears and the button still looks available.
 
@@ -5480,7 +5480,7 @@ Twelve seconds after pressing Hint the screen is identical: no word, tile, squar
 
 **Two tentative tiles checked before playing**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:07:02Z · `ours:/space/cce96327-8d63-4d71-9be3-478518c01095`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:16:10Z · `ours:/space/cce96327-8d63-4d71-9be3-478518c01095`
 
 Two tentative tiles are checked before the word is played. The line under the board says the letters are not in the word list, Play word stays disabled and the rack shows where the tiles came from.
 

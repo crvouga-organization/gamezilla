@@ -235,5 +235,6 @@ Dates follow the freshness policy. `bun run competitive status` lists what is du
 | 20261228221913-scrabble-go-389482 | captures for competitor scrabble-go | 9 | 0 | 0 |
 | 20261228222519-colonist-439581 | captures for competitor colonist | 5 | 0 | 0 |
 | 20261228222808-crazygames-455448 | captures for competitor crazygames | 16 | 0 | 0 |
+| 20261228222905-ours-463984 | captures for competitor ours | 53 | 0 | 0 |
 | 20261228223652-cardgames-io-515626 | captures for competitor cardgames-io | 16 | 1 | 0 |
 | 20261228224802-papergames-600740 | captures for competitor papergames | 15 | 0 | 0 |
