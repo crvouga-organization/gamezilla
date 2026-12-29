@@ -44,6 +44,7 @@ import { brandHtmlPlugin } from '@product/product-brand-shared/brand-html';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig, type Plugin, type PluginOption } from 'vite';
 import { cachedLinguiMacro } from './scripts/cached-lingui-macro.ts';
+import { uncompressedPreview } from './scripts/uncompressed-preview.ts';
 
 const consoleDir = import.meta.dirname;
 const repoRoot = findWorkspaceRoot(consoleDir);
@@ -143,6 +144,7 @@ function devPlugins(): PluginOption[] {
     ...designSystem.plugins,
     brandHtmlPlugin(),
     publicDocumentsDev(),
+    uncompressedPreview(),
     compileWhileDownloading(),
     artifactProtection(),
     offlinePlay(publicDir),

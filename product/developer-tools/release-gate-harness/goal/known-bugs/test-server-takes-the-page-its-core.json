@@ -1,0 +1,4 @@
+{
+  "summary": "The server that hands out the built app in browser scenarios compressed every file again for each new browser. On GitHub's four cores that took half a core in the first seconds of every scenario, while the page waited for a core in almost half of its slow frames, so frames that needed 50 ms lasted more than 100 and scenarios failed as frozen.",
+  "regressionTest": "apps/stack/tests/uncompressed-preview.test.ts"
+}
