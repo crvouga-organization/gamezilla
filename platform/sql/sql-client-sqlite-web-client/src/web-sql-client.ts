@@ -332,7 +332,7 @@ function attachWebProjections(
     read: (query) =>
       query.projection.kind === 'forget'
         ? transport.request('query', query)
-        : askOwner(() => gate.use(() => transport.request('query', query))),
+        : askOwner(() => transport.request('query', query)),
   });
   transactionProgramPreparers.set(client, async (program) => {
     await gate.use(() => transport.request('prepareProgram', { program }));
@@ -356,7 +356,8 @@ export function createWebSqlClient(
     onReturned: changes.notifyReturned,
   });
   const nextPreparedKey = createRpcIdFactory('prep');
-  const askOwner = createOwnerReader(options.timers);
+  const readAgain = createOwnerReader(options.timers);
+  const askOwner: AskOwner = (read) => readAgain(() => gate.use(read));
   const order = createWriteOrder();
   const client: WebSqlClient = {
     dbName,
@@ -395,12 +396,10 @@ function createSqlClientOps(args: {
   return {
     connect: () => gate.use(() => Promise.resolve()),
     query: <T extends Record<string, unknown>>(query: Sql<T>) =>
-      askOwner(() =>
-        gate.use(async () =>
-          parseRows<T>(
-            await transport.request('query', serializeSql(query)),
-            'query'
-          )
+      askOwner(async () =>
+        parseRows<T>(
+          await transport.request('query', serializeSql(query)),
+          'query'
         )
       ),
     run: (query: Sql<unknown>) =>
