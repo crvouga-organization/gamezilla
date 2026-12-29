@@ -304,9 +304,9 @@
     padding-block: 0;
   }
   [data-game-column]
-    > [data-game-fixed="true"][data-component]:has(
-      [data-board-workspace] [data-hearts-table]
-    ) {
+    > [data-game-fixed="true"][data-component]:where(
+      :not([data-bot-result])
+    ):has([data-board-workspace] [data-hearts-table]) {
     --status-room: var(--ui-space-12);
     --rail-min: calc(3.5rem + var(--status-room));
     --rail-limit: var(--rail-min);

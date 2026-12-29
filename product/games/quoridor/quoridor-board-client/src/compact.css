@@ -2,7 +2,9 @@
   [data-game-column] > [data-game-fixed="true"]:has([data-quoridor-mode]) {
     --controls-room: var(--ui-control-size-md);
     --status-room: 2.25rem;
-    --rail-min: 5.3125rem;
+    &:not([data-bot-result]) {
+      --rail-min: 5.3125rem;
+    }
     & [data-quoridor-mode] {
       --row-room: var(--ui-control-size-md);
       --quoridor-row-gap: 0px;
