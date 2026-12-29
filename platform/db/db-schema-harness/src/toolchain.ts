@@ -10,10 +10,13 @@ export const WORK_ROOT = join(PACKAGE_ROOT, '.cache', 'formal');
 
 export const LEAN_VERSION = '4.36.0';
 
-export type Toolchain = {
-  readonly leanHome: string;
+export type ModelChecker = {
   readonly java: string;
   readonly apalacheJar: string;
+};
+
+export type Toolchain = ModelChecker & {
+  readonly leanHome: string;
 };
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -42,8 +45,7 @@ function resolveHome(
   return home;
 }
 
-export function resolveToolchain(env: Env = process.env): Toolchain {
-  const leanHome = resolveHome(env, 'LEAN_HOME', 'http:lean', 'bin/lean');
+export function resolveModelChecker(env: Env = process.env): ModelChecker {
   const apalacheHome = resolveHome(
     env,
     'APALACHE_HOME',
@@ -52,8 +54,12 @@ export function resolveToolchain(env: Env = process.env): Toolchain {
   );
   const javaHome = resolveHome(env, 'JAVA_HOME', 'java', 'bin/java');
   return {
-    leanHome,
     java: join(javaHome, 'bin', 'java'),
     apalacheJar: join(apalacheHome, 'lib', 'apalache.jar'),
   };
+}
+
+export function resolveToolchain(env: Env = process.env): Toolchain {
+  const leanHome = resolveHome(env, 'LEAN_HOME', 'http:lean', 'bin/lean');
+  return { leanHome, ...resolveModelChecker(env) };
 }

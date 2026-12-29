@@ -4,9 +4,9 @@ import {
   TLC_TIMEOUT_MS,
   type TlcOutcome,
 } from '@platform/db-schema-harness/tla-models';
-import { resolveToolchain } from '@platform/db-schema-harness/toolchain';
+import { resolveModelChecker } from '@platform/db-schema-harness/toolchain';
 
-const toolchain = resolveToolchain();
+const toolchain = resolveModelChecker();
 export const TEST_TIMEOUT_MS = TLC_TIMEOUT_MS + 60_000;
 
 function verdict(outcome: TlcOutcome) {
