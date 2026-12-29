@@ -1,0 +1,4 @@
+{
+  "summary": "Somebody with a game under way on one device was no longer offered the way back on another one: the offer had come to need that space's room to be open on the same device, and on another device it never is. A seat in a running space counts again, and only a room that is open here, connected and up to date can say that the game is gone.",
+  "regressionTest": "product/play/game-matchmaking-client/tests/left-space-frees-opponent-search.test.ts"
+}

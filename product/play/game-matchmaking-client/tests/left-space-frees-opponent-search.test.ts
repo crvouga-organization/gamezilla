@@ -3,6 +3,7 @@ import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-
 import sql from '@platform/sql-shared/sql';
 import {
   canResumeSession,
+  roomDenies,
   seatedGameSql,
 } from '@product/game-matchmaking-client/use-unfinished-game';
 import { newGameSession } from '@product/game-session-shared/game-session-state';
@@ -86,4 +87,23 @@ test('only the current active game with the player seated can be resumed', () =>
       'alice'
     )
   ).toBe(false);
+});
+
+// regression: other-device-not-offered-to-return
+test('only a room that is connected and up to date can deny a saved seat', () => {
+  const game = newGameSession({
+    id: 'game',
+    creator: 'alice',
+    position: 'start',
+  });
+  const active = { ...game, status: 'active' as const };
+  const denies = (
+    room: { isConnected: boolean; isSynced: boolean },
+    current: typeof active | null
+  ) => roomDenies(room, { current, history: [] }, 'game', 'alice');
+  const live = { isConnected: true, isSynced: true };
+  expect(denies(live, active)).toBe(false);
+  expect(denies(live, null)).toBe(true);
+  expect(denies({ ...live, isSynced: false }, null)).toBe(false);
+  expect(denies({ ...live, isConnected: false }, null)).toBe(false);
 });

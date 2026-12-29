@@ -76,6 +76,20 @@ export function canResumeSession(
     gameSessionActiveParticipant(games, person)
   );
 }
+
+export function roomDenies(
+  room: { readonly isConnected: boolean; readonly isSynced: boolean },
+  games: GameSessions,
+  sessionId: string,
+  person: string
+): boolean {
+  return (
+    room.isConnected &&
+    room.isSynced &&
+    !canResumeSession(games, sessionId, person)
+  );
+}
+
 type MatchedRow = Pick<
   MultiplayerGame,
   | 'fen'
@@ -166,9 +180,9 @@ function useSeatRows(myId: Accessor<string>) {
   const seats = createQuery(() => seatedGameSql(myId()));
   const entries = useSpaceOpenRoomEntries();
   const candidates = createMemo(() =>
-    seats.rows().flatMap((seat) => {
+    seats.rows().map((seat) => {
       const entry = entries().get(seat.space_id);
-      return entry?.admitted ? [{ seat, room: entry.room }] : [];
+      return { seat, room: entry?.admitted ? entry.room : undefined };
     })
   );
   const [revision, setRevision] = createSignal(0);
@@ -176,10 +190,9 @@ function useSeatRows(myId: Accessor<string>) {
     setRevision((n) => n + 1);
   };
   createEffect(candidates, (rooms) => {
-    const stops = rooms.flatMap(({ room }) => [
-      room.state.watch(refresh),
-      room.status.watch(refresh),
-    ]);
+    const stops = rooms.flatMap(({ room }) =>
+      room ? [room.state.watch(refresh), room.status.watch(refresh)] : []
+    );
     refresh();
     return () => {
       for (const stop of stops) stop();
@@ -189,8 +202,9 @@ function useSeatRows(myId: Accessor<string>) {
     revision();
     return candidates().find(
       ({ seat, room }) =>
-        room.status.read().isConnected &&
-        canResumeSession(
+        room === undefined ||
+        !roomDenies(
+          room.status.read(),
           GameSessionsAttr.from(room.state.read()),
           seat.game_session_id,
           myId()
