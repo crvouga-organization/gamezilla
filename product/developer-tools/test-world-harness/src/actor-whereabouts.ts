@@ -23,8 +23,10 @@ function pageState(html: string | null): string {
     return 'local database boot error';
   if (html?.includes(`data-testid="${Handles.bootLoading}"`))
     return 'app boot loading';
-  if (screen === null && html?.includes('data-component="ErrorState"'))
+  if (screen === null && html?.includes('data-component="ErrorState"')) {
+    console.log(`[errorscreen] ${html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 1500)}`);
     return 'error screen';
+  }
   return `screen: ${screen ?? 'none'}`;
 }
 
