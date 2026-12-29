@@ -17,7 +17,6 @@ import {
   SpaceJoinInvitationArriving,
   SpaceJoinWhatNext,
 } from './space-join-invitation';
-import { SpacesNeedConnectionNotice } from './spaces-notices';
 
 export type SpaceJoinStatus =
   | 'loading'
@@ -56,6 +55,15 @@ export type SpaceJoinScreenViewProps = {
   /** Offline: asks the server again; rejects while still offline. */
   readonly onRetry: () => Promise<void>;
 };
+
+/** "Spaces need a connection" — said plainly, never a silent failure. */
+function SpacesNeedConnectionNotice(): JSX.Element {
+  return (
+    <Alert cause="offline" dataSet={{ testid: Handles.spacesNeedConnection }}>
+      <Trans>Connect to join someone else's space.</Trans>
+    </Alert>
+  );
+}
 
 function SpaceJoinLiveBody(props: {
   readonly title: string | null;
