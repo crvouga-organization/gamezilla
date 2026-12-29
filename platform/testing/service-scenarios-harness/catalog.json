@@ -1006,6 +1006,12 @@
     }
   ],
   "regressions": {
+    "a-recorded-loss-fell-on-the-recovery": {
+      "target": "services/room",
+      "invariant": "room.recovers-to-agreement",
+      "replays": "139c5f765068977a",
+      "minimumSteps": 0
+    },
     "ending-a-sign-in-left-one-tab-on-a-deleted-database": {
       "target": "services/sync",
       "invariant": "sync.saved-write-is-never-lost",

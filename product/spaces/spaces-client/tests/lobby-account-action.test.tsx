@@ -35,3 +35,50 @@ test('lobby waits for identity, offers sign-in and then username setup exactly u
   flush();
   expect(screen.queryByText('Complete your profile')).toBeNull();
 });
+
+// regression: health-4043-start-screen-moves-with-the-account-row
+test('an empty lobby keeps the same room for the account row whatever the answer is', () => {
+  const [canUseFriends, setCanUseFriends] = createSignal<boolean | null>(null);
+  const [needsName, setNeedsName] = createSignal(false);
+  const view = renderWithI18n(() => (
+    <TaskContext scope="content" viewport={{ width: 390, height: 757 }}>
+      <LobbyAccountActionView
+        canUseFriends={canUseFriends()}
+        needsName={needsName()}
+        keepsRoom
+        signIn={() => undefined}
+        chooseName={() => undefined}
+      />
+    </TaskContext>
+  ));
+  const room = view.container.querySelector('[data-component="MenuList"]');
+  const shown = (): string | null =>
+    screen.queryByRole('button', { name: /profile|sign in/i })?.dataset[
+      'testid'
+    ] ?? null;
+  const withheld = (): boolean =>
+    room?.classList.contains('invisible') === true;
+  const expectSameRoom = (): void => {
+    flush();
+    expect(view.container.querySelector('[data-component="MenuList"]')).toBe(
+      room
+    );
+  };
+
+  expect(room).not.toBeNull();
+  expect(withheld()).toBe(true);
+
+  setCanUseFriends(false);
+  expectSameRoom();
+  expect(withheld()).toBe(false);
+  expect(shown()).toBe('lobby-sign-in');
+
+  setCanUseFriends(true);
+  expectSameRoom();
+  expect(withheld()).toBe(true);
+
+  setNeedsName(true);
+  expectSameRoom();
+  expect(withheld()).toBe(false);
+  expect(shown()).toBe('lobby-complete-profile');
+});

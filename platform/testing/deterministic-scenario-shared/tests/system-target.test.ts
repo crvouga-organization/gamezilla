@@ -2,9 +2,15 @@ import { describe, expect, test } from 'bun:test';
 import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import { catalogProblems } from '@platform/deterministic-scenario-shared/target';
+import { RELIABLE_NETWORK } from '@platform/test-runtime-shared/network-state';
 import { createRng } from '@platform/test-runtime-shared/rng';
 import type { Mailbox, Trouble } from './mailbox-fixture';
-import { INVARIANTS, mailboxSystem, mailboxTarget } from './mailbox-fixture';
+import {
+  INVARIANTS,
+  mailboxDefinition,
+  mailboxSystem,
+  mailboxTarget,
+} from './mailbox-fixture';
 
 const SETUP = {
   fidelity: 'in-process',
@@ -83,6 +89,42 @@ test('a sound system passes and every contract was evaluated', async () => {
   expect(Object.values(checks).every((count) => count > 0)).toBe(true);
   expect(commands).toMatchObject({ applied: 3, skipped: 1 });
   expect(virtualMs).toBeGreaterThanOrEqual(1_100);
+});
+
+test('a loss recorded for one letter never falls on a letter of the recovery', async () => {
+  const lastLetter = (restore: boolean) =>
+    systemTarget<Mailbox>({
+      ...mailboxDefinition(null, () => Promise.resolve()),
+      settle: async ({ run, surface }) => {
+        const { network } = surface.session;
+        if (restore) network.restore(RELIABLE_NETWORK);
+        surface.posted += 1;
+        network.send('office', 'ann', 'ann:last');
+        await run.advanceTime(1_000);
+      },
+    });
+  const pinned = {
+    ...SETUP,
+    decisions: {
+      network: {
+        rest: 'reliable',
+        picks: [{ link: 'office>ann', nth: 1, deliveries: [] }],
+      },
+    },
+  } as const;
+  const play = (restore: boolean, letters: number) =>
+    lastLetter(restore).play(
+      pinned,
+      async (session) => {
+        for (let sent = 0; sent < letters; sent++)
+          await session.perform(LETTER);
+      },
+      null
+    );
+  const missing = { invariant: 'mailbox.everything-arrives' };
+  expect((await play(true, 1)).failure).toBeNull();
+  expect((await play(true, 2)).failure).toMatchObject(missing);
+  expect((await play(false, 1)).failure).toMatchObject(missing);
 });
 
 test('overlapping steps start together and are recorded as one step', async () => {

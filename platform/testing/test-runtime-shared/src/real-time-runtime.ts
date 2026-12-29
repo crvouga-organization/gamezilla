@@ -59,6 +59,9 @@ function noopNetwork(): Network {
     faults: () => RELIABLE_NETWORK,
     setFaults() {},
     clearFaults() {},
+    restore() {
+      throw new CapabilityError('partition');
+    },
     inFlight: () => 0,
     lostSinceRegistered: () => 0,
     partitions: () => [],
@@ -85,6 +88,10 @@ function wrapNetworkCaps(
     healAll() {
       guard();
       network.healAll();
+    },
+    restore(healthy) {
+      guard();
+      network.restore(healthy);
     },
   };
 }

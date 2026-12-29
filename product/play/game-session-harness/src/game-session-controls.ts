@@ -90,6 +90,7 @@ async function revealChoice(
   await openGameSessionPlace(s, actor, row, selector ?? target);
   if (
     selector !== null &&
+    !(await ui.get(target).isVisible()) &&
     (await controlUsable(s, actor, selector)) &&
     (await ui.get(selector).attribute('data-value')) !== input.operation
   ) {

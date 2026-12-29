@@ -230,6 +230,7 @@ export async function sleepThroughTime(
   ms: number
 ): Promise<void> {
   requireVirtualTime(s);
+  await s.session.waitForIdle();
   await s.session.scheduler.underlying.sleep(ms);
 }
 

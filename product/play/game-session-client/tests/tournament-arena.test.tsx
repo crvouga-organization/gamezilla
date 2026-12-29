@@ -37,16 +37,15 @@ test('the host can choose each Arena duration in minutes', () => {
       <ArenaDuration minutes={minutes()} change={change} />
     </TaskContext>
   ));
-  const trigger = screen.getByTestId('tournament-duration');
-  expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
+  const durations = screen.getByTestId('tournament-duration');
   for (const value of [5, 15, 30, 60]) {
-    fireEvent.click(trigger);
     const option = screen.getByTestId(`tournament-duration-${value}`);
     expect(option.textContent).toContain(`${value} min`);
     fireEvent.click(option);
     flush();
     expect(minutes()).toBe(value);
-    expect(trigger.textContent).toContain(`${value} min`);
+    expect(option).toHaveAttribute('aria-checked', 'true');
+    expect(durations).toHaveAttribute('data-value', String(value));
   }
 });
 

@@ -14,6 +14,7 @@ import {
   matchAfter,
   STORY_NOW,
 } from '@product/game-matchmaking-client/multiplayer-match.example';
+import { GameVisit, VisitSession } from '@product/space-ui-client/testing';
 import { AVERY, CASEY } from '@product/spaces-client/spaces-story.example';
 import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -87,6 +88,44 @@ for (const me of [AVERY, CASEY]) {
     expect(turn()).toBe(liveTurn);
   });
 }
+
+// regression: watchers-lose-the-moves-when-the-space-locks
+test('a guest whose space is locked reads the moves from the bar and returns to the live turn', () => {
+  const game = matchAfter(MID_GAME);
+  mountBoard(() => (
+    <VisitSession access="mirror">
+      <GameVisit back={() => undefined}>
+        <LiveMatch game={game} me={CASEY.id} online />
+      </GameVisit>
+    </VisitSession>
+  ));
+  const locked = () =>
+    screen.getByTestId('multiplayer-game').closest('fieldset:disabled');
+  expect(locked()).not.toBeNull();
+  expect(screen.queryByTestId('board-moves')).toBeNull();
+  const moves = screen.getByRole('button', { name: 'Moves' });
+  expect(moves).toBeEnabled();
+  fireEvent.click(moves);
+  flush();
+  expect(locked()).toBeNull();
+  expect(screen.queryByTestId('space-board-moves')).toBeNull();
+  press('multiplayer-move-2');
+  expect(screen.getByTestId('multiplayer-game')).toHaveAttribute(
+    'data-shown-position',
+    matchAfter(MID_GAME.slice(0, 2)).fen
+  );
+  expect(screen.getByTestId('multiplayer-game')).toHaveAttribute(
+    'data-can-move',
+    'false'
+  );
+  press('multiplayer-moves-close');
+  expect(screen.getByTestId('multiplayer-game')).toHaveAttribute(
+    'data-shown-position',
+    game.fen
+  );
+  expect(locked()).not.toBeNull();
+  expect(screen.getByRole('button', { name: 'Moves' })).toBeEnabled();
+});
 
 test('the stage example updates its board selection while reviewing moves', () => {
   const story = renderStory({ announcement: { title: 'Your turn.' } });

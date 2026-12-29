@@ -261,8 +261,9 @@ Then(
       { pred: (notices) => notices.some((notice) => notice !== null) }
     );
     if (searchNotice !== null) {
-      expect(searchNotice).toContain(
-        'Reconnect to see its progress or stop it'
+      const seat = 'multiplayer-search-opponent-seat';
+      expect(await w.s.read(multiplayerText, device, seat)).toContain(
+        'Waiting to reconnect'
       );
     } else {
       expect(homeNotice).toMatch(

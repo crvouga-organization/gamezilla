@@ -14,19 +14,18 @@ for (const [family, game, seats] of [
     await using s = await openConformanceHarness();
     const { alice: ui } = await hostTournament(s, family);
     const mode = (id: string) => ui.get('tournament-mode-' + id);
-    const trigger = ui.get('tournament-mode');
-    await trigger.tap();
+    const modes = ui.get('tournament-mode');
     await mode(family).expect.visible();
-    expect(await mode(family).attribute('aria-selected')).toBe('true');
+    expect(await mode(family).attribute('aria-checked')).toBe('true');
     await mode('chess').expect.hidden();
     await mode(game).tap();
-    expect(await trigger.attribute('data-value')).toBe(game);
-    await mode(family).expect.hidden();
+    expect(await modes.attribute('data-value')).toBe(game);
+    expect(await mode(family).attribute('aria-checked')).toBe('false');
 
     await ui.get('tournament-create').tap();
     await ui.get('tournament-registration').expect.visible();
     await ui.get('tournament-leave').expect.visible();
-    await trigger.expect.hidden();
+    await modes.expect.hidden();
     const saved = await savedTournaments(s);
     expect(saved).toHaveLength(1);
     expect(saved[0]).toMatchObject({ game, seats, first: null, limit: null });

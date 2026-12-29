@@ -1,0 +1,173 @@
+import { afterEach, expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { HttpClientProvider } from '@platform/http-context-client/solid';
+import { LoggerProvider } from '@platform/logger-client/solid';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
+import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { AUTH_SESSION_INITIAL } from '@platform/sign-in-shared/auth-session-state';
+import type { Sql } from '@platform/sql-shared/sql';
+import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { Observation } from '@platform/ui-evidence-client/testing';
+import { IdProvider } from '@platform/uuid-client/solid';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
+import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
+import { SignInCapabilitiesProvider } from '@product/auth-client/sign-in-capabilities-context';
+import { useSignInMethods } from '@product/auth-client/use-sign-in-methods';
+import {
+  LAST_LOCAL_ACCOUNT_ID_KEY,
+  SESSION_TOKEN_KEY,
+} from '@product/auth-shared/auth-storage-keys';
+import { cleanup, screen, waitFor } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
+import { flush } from 'solid-js';
+import { authClientPortDouble } from './auth-client-port-double';
+import { syncEngineDouble } from './sync-engine-double';
+
+afterEach(cleanup);
+
+type Row = Record<string, unknown>;
+
+type LocalData = {
+  readonly accounts: readonly Row[];
+  readonly lastError: string | null;
+};
+
+const ALICE = '5a59aace-737d-4a8b-a4c4-b5ff90ca743e';
+const JUST_CREATED = { provider: 'better-auth', metadata: {} };
+const PRIMARY = {
+  provider: 'better-auth',
+  metadata: { email: 'alice@example.test' },
+};
+const GOOGLE = {
+  provider: 'google',
+  metadata: { email: 'alice@example.test', emailVerified: true },
+};
+
+function localDevice() {
+  let data: LocalData = { accounts: [], lastError: null };
+  const listeners = new Set<() => void>();
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  };
+  const status = () => ({
+    ...INITIAL_SYNC_STATUS,
+    hasEverSynced: true,
+    lastError: data.lastError,
+  });
+  const engine = Object.assign(
+    syncEngineDouble({
+      status: {
+        getSnapshot: status,
+        subscribe: (listener) => subscribe(() => listener(status())),
+      },
+    }),
+    {
+      watch: (query: Sql<Row>) => ({
+        getSnapshot: () =>
+          query.sql.includes('auth_external_accounts') ? data.accounts : [],
+        getHydrated: () => true,
+        subscribe,
+      }),
+    }
+  );
+  return {
+    engine,
+    now: (next: Partial<LocalData>) => {
+      data = { ...data, ...next };
+      for (const listener of listeners) listener();
+      flush();
+    },
+  };
+}
+
+function Probe() {
+  const { view } = useSignInMethods(() => true);
+  const connected = () => view().identities.map((row) => row.provider);
+  return (
+    <Observation testId="methods">
+      {view().status === 'loading'
+        ? 'checking'
+        : `connected: ${connected().join() || 'none'}`}
+      {view().syncFailed ? ', may be missing' : ''}
+    </Observation>
+  );
+}
+
+function SignedInDevice(props: { readonly children: JSX.Element }) {
+  const keys = createInMemorySecureStorage();
+  void keys.setItem(SESSION_TOKEN_KEY, 'session');
+  void keys.setItem(LAST_LOCAL_ACCOUNT_ID_KEY, ALICE);
+  const port = authClientPortDouble({
+    provider: 'better-auth',
+    session: {
+      getSnapshot: () => AUTH_SESSION_INITIAL,
+      subscribe: () => () => undefined,
+      refresh: async () => undefined,
+    },
+  });
+  return (
+    <LoggerProvider value={createNoopLogger()}>
+      <IdProvider createId={() => 'device'} random={() => 0}>
+        <HttpClientProvider value={{ fetch }}>
+          <ConfigServiceProvider
+            value={{ getApiUrl: () => 'https://api.test' }}
+          >
+            <SecureStorageStoreProvider value={createSecureStorageStore(keys)}>
+              <AuthClientProvider port={port}>
+                {props.children}
+              </AuthClientProvider>
+            </SecureStorageStoreProvider>
+          </ConfigServiceProvider>
+        </HttpClientProvider>
+      </IdProvider>
+    </LoggerProvider>
+  );
+}
+
+function aliceHasJustSignedIn() {
+  const device = localDevice();
+  renderWithI18n(() => (
+    <SignedInDevice>
+      <SyncEngineProvider value={device.engine}>
+        <SignInCapabilitiesProvider
+          value={{ google: true, apple: true, email: false, ready: true }}
+        >
+          <Probe />
+        </SignInCapabilitiesProvider>
+      </SyncEngineProvider>
+    </SignedInDevice>
+  ));
+  return device;
+}
+
+const shown = () => screen.getByTestId('methods').textContent;
+
+// regression: account-says-the-method-you-signed-in-with-is-not-connected
+test('an account that has not arrived on this device yet is still being checked', async () => {
+  const device = aliceHasJustSignedIn();
+  await waitFor(() => expect(shown()).toBe('checking'));
+  device.now({ accounts: [JUST_CREATED] });
+  expect(shown()).toBe('checking');
+  device.now({ accounts: [PRIMARY, GOOGLE] });
+  expect(shown()).toBe('connected: google');
+});
+
+test('an account that arrives without a sign-in method says so', async () => {
+  const device = aliceHasJustSignedIn();
+  await waitFor(() => expect(shown()).toBe('checking'));
+  device.now({ accounts: [PRIMARY] });
+  expect(shown()).toBe('connected: none');
+});
+
+test('a device that cannot reach the server stops checking and says methods may be missing', async () => {
+  const device = aliceHasJustSignedIn();
+  await waitFor(() => expect(shown()).toBe('checking'));
+  device.now({ lastError: 'offline' });
+  expect(shown()).toBe('connected: none, may be missing');
+  device.now({ accounts: [PRIMARY, GOOGLE], lastError: null });
+  expect(shown()).toBe('connected: google');
+});

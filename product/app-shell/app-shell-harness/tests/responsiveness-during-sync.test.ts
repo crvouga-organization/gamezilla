@@ -3,6 +3,11 @@ import '@product/test-world-harness/preload';
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import sql, { bulk } from '@platform/sql-shared/sql';
+import { allocateTopicPushSeqs } from '@platform/sync-engine-server/allocate-topic-push-seq';
+import {
+  changesTo,
+  ownerTopic,
+} from '@platform/sync-engine-shared/owner-changes';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import {
   openGameChoice,
@@ -44,11 +49,17 @@ async function incomingRequests(s: OpenHarness) {
     id: harness.server.createId(),
     sender: harness.server.createId(),
   }));
-  await harness.serverSql.sqlClient.run(sql`
+  const { sqlClient } = harness.serverSql;
+  await sqlClient.run(sql`
     INSERT INTO friends_requests
       (id, from_user_id, to_user_id, status, created_at, updated_at)
     VALUES ${bulk(rows.map((row) => [row.id, row.sender, member, 'pending', created, created]))}
   `);
+  await allocateTopicPushSeqs(
+    sqlClient,
+    changesTo([ownerTopic(member)], ['friends_requests']),
+    () => harness.clock.now()
+  );
   const received = async () => {
     const [row] = await local.query(sql<{ total: number }>`
       SELECT COUNT(*) AS total FROM friends_requests

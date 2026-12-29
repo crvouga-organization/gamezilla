@@ -57,7 +57,7 @@ export type AppStageExampleProps = {
   readonly shown?: string | undefined;
 };
 
-export function AppStageDemo(props: AppStageExampleProps): JSX.Element {
+function AppStageDemo(props: AppStageExampleProps): JSX.Element {
   const [shown, setShown] = createSignal(untrack(() => props.shown) ?? 'alice');
   const at = () => VIEWS.findIndex((view) => view.id === shown());
   const next = () => VIEWS[(at() + 1) % VIEWS.length] ?? VIEWS[0];

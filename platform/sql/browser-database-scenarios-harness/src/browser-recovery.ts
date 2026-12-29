@@ -2,7 +2,7 @@ import { openApps } from '@platform/browser-model-harness/browser-tabs';
 import { openTab, showTab } from '@platform/browser-model-harness/tab-moves';
 import type { ScenarioProbe } from '@platform/deterministic-scenario-shared/system-definition';
 import { breakRule } from '@platform/storage-scenarios-harness/kept-contracts';
-import { startWork } from './app-page';
+import { startLeaving, startWork } from './app-page';
 import type { AppPage, World } from './browser-world';
 import { endLosses } from './work-ledger';
 
@@ -136,8 +136,7 @@ function leftBy(world: World, { id, page }: AppPage): readonly string[] {
 
 async function everybodyLeaves({ run, surface: world }: Probe): Promise<void> {
   const apps = openApps(world);
-  for (const { page } of apps)
-    page.thread.later(() => void page.app.client.disconnect());
+  for (const app of apps) startLeaving(world, app);
   await run.advanceTime(LEAVING_MS);
   const left = apps.flatMap((app) => leftBy(world, app));
   if (left.length > 0)

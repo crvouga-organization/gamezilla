@@ -166,7 +166,6 @@ test('an invitation from an open draft seat uses the selected time and side', ()
       },
     })
   );
-  fireEvent.click(screen.getByTestId('friend-time'));
   fireEvent.click(screen.getByTestId('friend-time-3+2'));
   click('black-choices');
   click('black-invitable');

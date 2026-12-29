@@ -84,7 +84,11 @@ test('a player-count family labels its selector Players while rule variants stay
       <GameSetupMode activity="vs-bot" />
     </GameSetupModeContext>
   ));
-  expect(screen.getByRole('button', { name: 'Mode Classic' })).toBeTruthy();
+  expect(screen.getByRole('radiogroup', { name: 'Mode' })).toBeVisible();
+  expect(screen.getByRole('radio', { name: 'Classic' })).toHaveAttribute(
+    'aria-checked',
+    'true'
+  );
 });
 
 test('matchmaking shows only supported player counts and respects host control', () => {

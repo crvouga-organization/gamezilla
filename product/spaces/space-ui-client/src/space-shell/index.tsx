@@ -40,6 +40,7 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { GameCommandBar } from '@product/game-ui-client/game-action-bar';
 import { ReplayHost } from '@product/game-ui-client/game-screen';
+import { OwnReview } from '@product/game-ui-client/game-watching';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, useContext } from 'solid-js';
 import {
@@ -48,18 +49,25 @@ import {
   createBoardView,
   createStageClaims,
   LiveBoards,
+  useBoardView,
 } from '../space-in-game-template/space-action-bar';
 import type { SpacePersonCapability } from '../space-person-actions';
 import { type SpaceUpdate, spaceDataSet } from '../space-types';
 import styles from './space-shell.module.css';
 
+function useOnlyWatching(session: SpaceSessionStatus | null) {
+  const view = useBoardView();
+  return () => session?.readOnly === true && !view?.reviewing();
+}
+
 function useStageBlocked(session: SpaceSessionStatus | null) {
   const live = useContext(LiveBoards);
   const replays = useContext(ReplayHost);
+  const watching = useOnlyWatching(session);
   return () =>
-    session?.readOnly === true &&
+    watching() &&
     !replays?.active() &&
-    !(session.liveReadOnly === false && live?.active());
+    !(session?.liveReadOnly === false && live?.active());
 }
 
 export function SpaceSessionStatusProvider(
@@ -72,7 +80,9 @@ export function SpaceSessionStatusProvider(
     <SessionState value={props}>
       <LiveBoards value={live}>
         <ReplayHost value={replays}>
-          <BoardView value={view}>{props.children}</BoardView>
+          <OwnReview value={view.review}>
+            <BoardView value={view}>{props.children}</BoardView>
+          </OwnReview>
         </ReplayHost>
       </LiveBoards>
     </SessionState>
@@ -176,6 +186,7 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
   const session = useSpaceSessionStatus();
   const nested = useWithinMain();
   const blocked = useStageBlocked(session);
+  const watching = useOnlyWatching(session);
   const initialNotice = createMemo(
     (held: boolean | undefined) =>
       held !== false && session?.transientNotice === false && !session.paused
@@ -207,10 +218,10 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
         blocked={blocked()}
         readOnly={session?.readOnly === true}
       />
-      <Show when={session?.readOnly && mode() !== 'wide'}>
+      <Show when={watching() && mode() !== 'wide'}>
         <div class={styles['viewActions']} data-view-actions>
           <GameCommandBar>
-            <BoardViewActions canFlip focus />
+            <BoardViewActions canFlip focus moves />
           </GameCommandBar>
         </div>
       </Show>
@@ -532,6 +543,7 @@ function SpaceBar(props: SpaceBarProps): JSX.Element {
   const globalStatus = useAppFrameGlobalStatus();
   const notifications = useAppFrameNotifications();
   const following = (): boolean => session?.following === true;
+  const watching = useOnlyWatching(session);
   return (
     <Bar
       as="header"
@@ -561,9 +573,9 @@ function SpaceBar(props: SpaceBarProps): JSX.Element {
         >
           {session?.toolbar}
         </span>
-        <Show when={session?.readOnly && mode() === 'wide'}>
+        <Show when={watching() && mode() === 'wide'}>
           <div class={styles['barViewActions']}>
-            <BoardViewActions canFlip focus size="sm" />
+            <BoardViewActions canFlip focus moves size="sm" />
           </div>
         </Show>
       </div>

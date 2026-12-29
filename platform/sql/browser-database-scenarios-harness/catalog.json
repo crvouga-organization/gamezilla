@@ -338,7 +338,7 @@
       "trust": "proven"
     },
     "browser-database.nothing-stays-behind": {
-      "contract": "Twelve seconds after a page let go of the database it has no timer, lock, channel or worker left.",
+      "contract": "Twelve seconds after a page let go of the database it has no timer, lock, channel or worker left, also when work still waited.",
       "domain": "persistence",
       "guarantee": "resource",
       "scope": "every page that let go",
@@ -585,6 +585,12 @@
     }
   ],
   "regressions": {
+    "a-rollback-waited-for-an-ended-worker": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.every-request-is-answered",
+      "replays": "2a8215bb7acf02e6",
+      "minimumSteps": 6
+    },
     "abandoned-transaction-silenced-its-tab": {
       "target": "browser-database/shared-worker",
       "invariant": "browser-database.every-request-is-answered",
@@ -608,12 +614,6 @@
       "invariant": "browser-database.saved-work-stays",
       "replays": "b782150d55512849",
       "minimumSteps": 4
-    },
-    "ending-a-transaction-twice-lost-the-next-one": {
-      "target": "browser-database/leader-election",
-      "invariant": "browser-database.every-request-is-answered",
-      "replays": "243ca0bd1bc1a633",
-      "minimumSteps": 6
     },
     "left-page-during-reset-reopened-database": {
       "target": "browser-database/leader-election",
@@ -686,6 +686,12 @@
       "invariant": "browser-database.saved-work-stays",
       "replays": "333489a539f19d2e",
       "minimumSteps": 6
+    },
+    "waiting-work-reopened-a-database-that-was-let-go": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.nothing-stays-behind",
+      "replays": "f06f1bd4e8abffaa",
+      "minimumSteps": 0
     }
   }
 }
