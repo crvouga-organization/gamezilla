@@ -176,6 +176,10 @@ function UsageSummarySection(props: {
   );
 }
 
+/**
+ * Shows remaining daily allowances and the number of spaces currently hosted.
+ * While the account data loads, hide the counts. A null limit means unlimited.
+ */
 export function UsageScreenView(props: UsageScreenViewProps): JSX.Element {
   return (
     <Page

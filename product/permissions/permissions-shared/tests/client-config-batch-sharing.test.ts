@@ -142,6 +142,23 @@ test('single-statement reads need the applicable membership rules before authori
   expect(hasCachedAccess(db, guest)).toBe(false);
 });
 
+test('failed configuration reads leave the request free to retry access checks', async () => {
+  const guest = { actorId: 'guest', accountId: null, isAnon: true };
+  let reads = 0;
+  const db = attachRequestReadScope({
+    query: async () => {
+      reads += 1;
+      if (reads === 1) throw new Error('Config read failed');
+      return ROWS;
+    },
+  });
+  await expect(readAccessConfig(db)).rejects.toThrow('Config read failed');
+  expect(hasCachedAccess(db, guest)).toBe(false);
+  await readAccess(db, guest, 1000);
+  expect(hasCachedAccess(db, guest)).toBe(true);
+  expect(reads).toBe(2);
+});
+
 test('hasCachedAccess tracks request-scoped config and signed-in subscription reads', async () => {
   const anon = { actorId: 'guest', accountId: null, isAnon: true };
   const signedIn = { actorId: 'alice', accountId: 'alice', isAnon: false };
