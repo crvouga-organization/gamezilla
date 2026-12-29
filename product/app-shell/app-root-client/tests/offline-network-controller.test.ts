@@ -6,6 +6,7 @@ import type {
   ClientTransport,
   ClientTransportHandlers,
 } from '@platform/room-shared/transport';
+import { alwaysOnLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import { createOfflineNetworkController } from '@product/app-root-client/offline-network-controller';
 import { createOfflineHttp } from '@product/app-root-client/offline-network-http';
 import {
@@ -192,7 +193,11 @@ describe('offline room transports', () => {
         destroys += 1;
       },
     });
-    const room = createOfflineRoomTransport(controller, open);
+    const room = createOfflineRoomTransport(
+      controller,
+      open,
+      alwaysOnLifecycle()
+    );
     await room.connect();
 
     controller.setOffline(true);
@@ -211,19 +216,23 @@ describe('offline room transports', () => {
     await controller.ready();
     const adapters: ClientTransportHandlers[] = [];
     let destroys = 0;
-    const room = createOfflineRoomTransport(controller, () => ({
-      isConnected: false,
-      connect: () => undefined,
-      sendJson: () => undefined,
-      subscribe: () => () => undefined,
-      onHandlers: (next) => {
-        adapters.push(next);
-        return () => undefined;
-      },
-      destroy: () => {
-        destroys += 1;
-      },
-    }));
+    const room = createOfflineRoomTransport(
+      controller,
+      () => ({
+        isConnected: false,
+        connect: () => undefined,
+        sendJson: () => undefined,
+        subscribe: () => () => undefined,
+        onHandlers: (next) => {
+          adapters.push(next);
+          return () => undefined;
+        },
+        destroy: () => {
+          destroys += 1;
+        },
+      }),
+      alwaysOnLifecycle()
+    );
     await room.connect();
     adapters[0]?.onClose?.();
 

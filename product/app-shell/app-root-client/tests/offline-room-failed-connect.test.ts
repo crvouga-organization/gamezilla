@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import type { ClientTransportHandlers } from '@platform/room-shared/transport';
+import { alwaysOnLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import { createOfflineNetworkController } from '@product/app-root-client/offline-network-controller';
 import { createOfflineRoomTransport } from '@product/app-root-client/offline-network-realtime';
 import { silentOfflineLogger } from './offline-test-logger';
@@ -15,19 +16,23 @@ test('a room whose first connection fails keeps the adapter that will reconnect 
   const adapters: ClientTransportHandlers[] = [];
   let destroys = 0;
   let opens = 0;
-  const room = createOfflineRoomTransport(controller, () => ({
-    isConnected: false,
-    connect: () => Promise.reject(new Error('server unreachable')),
-    sendJson: () => undefined,
-    subscribe: () => () => undefined,
-    onHandlers: (next) => {
-      adapters.push(next);
-      return () => undefined;
-    },
-    destroy: () => {
-      destroys += 1;
-    },
-  }));
+  const room = createOfflineRoomTransport(
+    controller,
+    () => ({
+      isConnected: false,
+      connect: () => Promise.reject(new Error('server unreachable')),
+      sendJson: () => undefined,
+      subscribe: () => () => undefined,
+      onHandlers: (next) => {
+        adapters.push(next);
+        return () => undefined;
+      },
+      destroy: () => {
+        destroys += 1;
+      },
+    }),
+    alwaysOnLifecycle()
+  );
   room.onHandlers({
     onOpen: () => {
       opens += 1;
@@ -48,10 +53,14 @@ test('a room left while it was still opening stays closed without reporting a fa
   );
   await controller.ready();
   let opens = 0;
-  const room = createOfflineRoomTransport(controller, () => {
-    opens += 1;
-    throw new Error('a room that was left must not open again');
-  });
+  const room = createOfflineRoomTransport(
+    controller,
+    () => {
+      opens += 1;
+      throw new Error('a room that was left must not open again');
+    },
+    alwaysOnLifecycle()
+  );
   room.destroy();
 
   await room.connect();
@@ -69,14 +78,18 @@ test('only a room that is lost says so, never one that its owner closed', async 
   await controller.ready();
   let closes = 0;
   const openRoom = async () => {
-    const room = createOfflineRoomTransport(controller, () => ({
-      isConnected: true,
-      connect: () => undefined,
-      sendJson: () => undefined,
-      subscribe: () => () => undefined,
-      onHandlers: () => () => undefined,
-      destroy: () => undefined,
-    }));
+    const room = createOfflineRoomTransport(
+      controller,
+      () => ({
+        isConnected: true,
+        connect: () => undefined,
+        sendJson: () => undefined,
+        subscribe: () => () => undefined,
+        onHandlers: () => () => undefined,
+        destroy: () => undefined,
+      }),
+      alwaysOnLifecycle()
+    );
     room.onHandlers({
       onClose: () => {
         closes += 1;

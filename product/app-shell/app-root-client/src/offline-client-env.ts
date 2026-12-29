@@ -15,6 +15,7 @@ import { createOfflineHttp, offlineNetworkError } from './offline-network-http';
 import {
   createOfflinePubSub,
   createOfflineRoomTransport,
+  type DeviceNetwork,
 } from './offline-network-realtime';
 import {
   createOfflineNetworkState,
@@ -64,9 +65,10 @@ export function createOfflineClientEnv(
     get events() {
       return (events ??= createOfflinePubSub(offline, () => source.events));
     },
-    createPubSub: (args) => configuredOfflinePubSub(source, offline, args),
+    createPubSub: (args) =>
+      configuredOfflinePubSub(source, offline, args, lifecycle),
     room: (args) =>
-      createOfflineRoomTransport(offline, () => source.room(args)),
+      createOfflineRoomTransport(offline, () => source.room(args), lifecycle),
     network,
     lifecycle,
     audio: createOfflineAudioPlayback(offline, source.audio),
@@ -92,14 +94,19 @@ export function createOfflineClientEnv(
 function configuredOfflinePubSub(
   source: ClientEnv,
   offline: OfflineNetworkController,
-  args: ClientPubSubArgs
+  args: ClientPubSubArgs,
+  device: DeviceNetwork
 ) {
   const open = () => source.createPubSub(args);
   if (offline.isOffline()) {
-    return args.url.length === 0 ? null : createOfflinePubSub(offline, open);
+    return args.url.length === 0
+      ? null
+      : createOfflinePubSub(offline, open, { device });
   }
   const initial = open();
-  return initial === null ? null : createOfflinePubSub(offline, open, initial);
+  return initial === null
+    ? null
+    : createOfflinePubSub(offline, open, { initial, device });
 }
 
 async function waitForServer(source: ClientEnv): Promise<void> {

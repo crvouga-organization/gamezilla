@@ -5,8 +5,23 @@ import type {
   ClientTransport,
   ClientTransportHandlers,
 } from '@platform/room-shared/transport';
+import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { offlineNetworkError } from './offline-network-http';
+
+export type DeviceNetwork = Pick<AppLifecycle, 'subscribe'>;
+
+function onDeviceNetwork(
+  offline: OfflineNetworkController,
+  device: DeviceNetwork,
+  heard: { readonly lost: () => void; readonly back: () => void }
+): () => void {
+  return device.subscribe((event) => {
+    if (offline.isOffline()) return;
+    if (event === 'offline') heard.lost();
+    else if (event === 'online') heard.back();
+  });
+}
 
 type Subscription = {
   readonly topic: Topic;
@@ -63,11 +78,31 @@ function connectPubSub(
   return live;
 }
 
+function followDevicePubSub(
+  state: OfflinePubSubState,
+  offline: OfflineNetworkController,
+  open: () => PubSub | null,
+  device: DeviceNetwork
+): () => void {
+  const openAfresh = (): void => {
+    if (state.inner === null) return;
+    disconnectPubSub(state);
+    connectPubSub(state, offline, open);
+  };
+  return onDeviceNetwork(offline, device, {
+    lost: openAfresh,
+    back: () => {
+      if (state.inner?.status() !== 'connected') openAfresh();
+    },
+  });
+}
+
 export function createOfflinePubSub(
   offline: OfflineNetworkController,
   open: () => PubSub | null,
-  initial?: PubSub
+  live?: { readonly initial?: PubSub; readonly device: DeviceNetwork }
 ): PubSub {
+  const initial = live?.initial;
   const state: OfflinePubSubState = {
     subscriptions: new Set<Subscription>(),
     statusListeners: new Set<(status: PubSubStatus) => void>(),
@@ -83,6 +118,10 @@ export function createOfflinePubSub(
     if (isOffline) disconnectPubSub(state);
     else connectPubSub(state, offline, open);
   });
+  const stopDevice =
+    live === undefined
+      ? null
+      : followDevicePubSub(state, offline, open, live.device);
   return {
     async publish(topic, data) {
       if (state.closed) throw new PubSubClosedError();
@@ -117,6 +156,7 @@ export function createOfflinePubSub(
       if (state.closed) return;
       state.closed = true;
       stopOffline();
+      stopDevice?.();
       disconnectPubSub(state);
       state.subscriptions.clear();
       state.statusListeners.clear();
@@ -189,7 +229,8 @@ async function connectRoom(
 
 export function createOfflineRoomTransport(
   offline: OfflineNetworkController,
-  open: () => ClientTransport
+  open: () => ClientTransport,
+  device: DeviceNetwork
 ): ClientTransport {
   const handlers = new Set<ClientTransportHandlers>();
   const state: OfflineRoomState = {
@@ -199,13 +240,22 @@ export function createOfflineRoomTransport(
     wanted: false,
     destroyed: false,
   };
+  const openAgain = (): void => {
+    if (!state.wanted || state.destroyed) return;
+    void connectRoom(state, offline, open).catch((error: unknown) =>
+      state.relay.onError?.(error)
+    );
+  };
   const stopOffline = offline.subscribe((isOffline) => {
     if (isOffline) disconnectRoom(state);
-    else if (state.wanted && !state.destroyed) {
-      void connectRoom(state, offline, open).catch((error: unknown) =>
-        state.relay.onError?.(error)
-      );
-    }
+    else openAgain();
+  });
+  const stopDevice = onDeviceNetwork(offline, device, {
+    lost: () => {
+      disconnectRoom(state);
+      openAgain();
+    },
+    back: () => state.inner?.probeLiveness?.(),
   });
   return {
     get isConnected() {
@@ -229,6 +279,7 @@ export function createOfflineRoomTransport(
       state.destroyed = true;
       state.wanted = false;
       stopOffline();
+      stopDevice();
       state.frames.clear();
       handlers.clear();
       disconnectRoom(state);

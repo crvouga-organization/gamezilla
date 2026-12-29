@@ -7,6 +7,7 @@ import { chromeDocumentLoad } from './chrome-document-load';
 import { chromeDocumentVisibility } from './chrome-document-visibility';
 import { watchChromeFrames } from './chrome-frame-watch';
 import { unmeasuredLayout, watchChromeLayout } from './chrome-layout-watch';
+import { chromeOffline } from './chrome-offline';
 import { crashAwareView } from './chrome-renderer-crash';
 import { chromeScreencast, createCdpQueue } from './chrome-screencast';
 import { chromeExposedControl } from './document-region';
@@ -67,26 +68,6 @@ function serializeOpenerCdp(opener: ReturnType<typeof crashAwareView>) {
   };
 }
 
-function offlineNetworkRules(appOrigin: string, offline: boolean) {
-  if (!offline) return [];
-  return [
-    {
-      urlPattern: `${appOrigin}/*`,
-      latency: 0,
-      downloadThroughput: -1,
-      uploadThroughput: -1,
-      offline: false,
-    },
-    {
-      urlPattern: '',
-      latency: 0,
-      downloadThroughput: 0,
-      uploadThroughput: 0,
-      offline: true,
-    },
-  ];
-}
-
 function createChromeControls(
   view: Bun.WebView,
   serializedOpener: ReturnType<typeof serializeOpenerCdp>,
@@ -100,24 +81,6 @@ function createChromeControls(
     diagnostics.watch(`opener.cdp(${method})`, () =>
       serializedOpener.cdp<T>(method, params)
     );
-  let networkEnabled = false;
-  const setOffline = async (offline: boolean): Promise<boolean> => {
-    if (!networkEnabled) {
-      await runCdp('Network.enable', {});
-      networkEnabled = true;
-    }
-    await runCdp('Network.overrideNetworkState', {
-      offline,
-      latency: 0,
-      downloadThroughput: offline ? 0 : -1,
-      uploadThroughput: offline ? 0 : -1,
-    });
-    await runCdp('Network.emulateNetworkConditionsByRule', {
-      offline: false,
-      matchedNetworkConditions: offlineNetworkRules(appOrigin, offline),
-    });
-    return true;
-  };
   const activateView = async () => {
     await runCdp('Page.bringToFront', {});
   };
@@ -128,7 +91,7 @@ function createChromeControls(
       dispatchEvent: view.dispatchEvent.bind(view),
       cdp: serializedOpener.cdp,
     }),
-    setOffline,
+    setOffline: chromeOffline(runCdp, appOrigin),
     activateView,
     readExposedControl: chromeExposedControl((method, params) =>
       runCdp(method, params)
