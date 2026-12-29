@@ -540,7 +540,7 @@ function Where(props: SpaceBarProps): JSX.Element {
 
 export function SpectatorBanner(props: {
   readonly pending: boolean;
-  readonly explain: boolean;
+  readonly notice: string;
   readonly onTakeControl: () => void;
 }): JSX.Element {
   const { t } = useLingui();
@@ -554,7 +554,18 @@ export function SpectatorBanner(props: {
         <EyeIcon size="sm" />
         {t`Spectating`}
       </span>
-      <Show when={props.explain}>
+      <Show
+        when={!props.notice}
+        fallback={
+          <span
+            class={styles['spectatorNotice']}
+            role="status"
+            data-testid="space-device-notice"
+          >
+            {props.notice}
+          </span>
+        }
+      >
         <span
           class={styles['spectatorReason']}
           data-testid="space-device-reason"

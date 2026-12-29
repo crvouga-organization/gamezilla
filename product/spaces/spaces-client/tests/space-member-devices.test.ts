@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test';
+import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
 import { memberDevices } from '@product/spaces-client/space-member-devices';
 import {
   sessionDeviceKind,
+  spacePresenceClientId,
   spaceSessionId,
 } from '@product/spaces-device-shared/space-presence-client-id';
 
@@ -66,8 +68,13 @@ test('only a known category travels with a new room session', () => {
     ['Version/18 Safari/605', 'safari'],
     ['Firefox/138', 'firefox'],
   ] as const) {
-    const id = spaceSessionId('session', agent);
-    expect(id).toBe('session.device-' + kind);
+    const session = '11111111-1111-4111-8111-111111111111';
+    const id = spaceSessionId(session, agent);
+    expect(id).toHaveLength(session.length + 2);
+    for (const place of ['viewing', 'hosting-from-lobby', 'lobby'] as const) {
+      const client = spacePresenceClientId(id, place);
+      expect(keyValueRoomClientKeywords(session, client).queue).toBeTruthy();
+    }
     expect(sessionDeviceKind(id)).toBe(kind);
     const devices = memberDevices(
       [{ id: 'me', clientId: id }],

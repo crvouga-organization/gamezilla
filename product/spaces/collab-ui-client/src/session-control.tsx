@@ -183,8 +183,10 @@ function DeviceNotice(props: ControlStatusProps): JSX.Element {
     !change()
       ? t`Another of your devices is in control.`
       : '';
+  const detail = () =>
+    props.device.following && !waiting(props.device) ? '' : copy.detail();
   const explained = (): boolean =>
-    !!(copy.detail() || change() || reason() || props.device.offlineGuests);
+    !!(detail() || change() || reason() || props.device.offlineGuests);
   const noticeBucket = (): 'waiting' | 'session' | 'update' | undefined =>
     relevant() && (statusHere() || explained())
       ? waiting(props.device)
@@ -206,7 +208,7 @@ function DeviceNotice(props: ControlStatusProps): JSX.Element {
         <Show when={explained()}>
           <DeviceNoticeDetail
             device={props.device}
-            detail={copy.detail}
+            detail={detail}
             change={change}
             reason={reason}
           />
@@ -303,6 +305,7 @@ function DeviceControlStatus(props: ControlStatusProps): JSX.Element {
 }
 
 function DeviceToolbar(props: ControlStatusProps) {
+  const copy = useControlCopy(() => props.device);
   return (
     <Show when={props.plan().status === 'toolbar'}>
       <Show
@@ -311,7 +314,7 @@ function DeviceToolbar(props: ControlStatusProps) {
       >
         <SpectatorBanner
           pending={props.device.pending === true}
-          explain={!props.device.failed && !props.device.controllerAbsent}
+          notice={copy.detail()}
           onTakeControl={props.device.onTakeControl}
         />
       </Show>

@@ -65,15 +65,23 @@ type SpaceStoryBarAction = {
 function spaceStoryBarActions(
   viewpoint: SpaceStoryViewpoint
 ): readonly SpaceStoryBarAction[] {
-  const host = viewpoint.seat === 'host';
-  const held = viewpoint.following;
+  const end = viewpoint.runsRoom
+    ? [{ name: 'Stop space', enabled: true }]
+    : viewpoint.seat === 'guest'
+      ? [
+          {
+            name: 'Leave space',
+            enabled: !viewpoint.following || viewpoint.paused,
+          },
+        ]
+      : [];
   return [
     { name: /^People(?:, \d+)? in this space/, enabled: true },
-    ...(host ? [{ name: /space settings$/i, enabled: true }] : []),
+    ...(viewpoint.runsRoom
+      ? [{ name: /space settings$/i, enabled: true }]
+      : []),
     { name: 'Minimize space', enabled: true },
-    host
-      ? { name: 'Stop space', enabled: !held }
-      : { name: 'Leave space', enabled: !held || viewpoint.paused },
+    ...end,
   ];
 }
 
@@ -89,6 +97,8 @@ export async function expectSpaceBarActions(
     if (enabled) await expect(button).toBeEnabled();
     else await expect(button).toBeDisabled();
   }
+  if (!viewpoint.runsRoom)
+    await expect(bar.queryByRole('button', { name: 'Stop space' })).toBeNull();
   const buttons = bar.getAllByRole('button');
   const names = actions.map((action) => action.name);
   const ending = names.slice(names.indexOf('Minimize space'));

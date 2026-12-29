@@ -65,6 +65,11 @@ test('a more specific explanation replaces the general one', () => {
   for (const [device, words] of specific) {
     renderDevice(device);
     expect(screen.getAllByText(words).length).toBeGreaterThan(0);
+    if (device.online !== false) {
+      expect(
+        screen.getByTestId('space-device-control-status')
+      ).toHaveTextContent(words);
+    }
     expect(screen.queryByTestId('space-device-reason')).toBeNull();
     cleanup();
   }

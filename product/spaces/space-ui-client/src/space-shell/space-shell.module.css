@@ -505,6 +505,15 @@
   justify-content: space-between;
   min-block-size: var(--ui-control-size-md);
   border-radius: 0;
+  &:has(.spectatorNotice) {
+    flex-wrap: wrap;
+    row-gap: var(--ui-space-none);
+    padding-block: var(--ui-space-1);
+  }
+  & .spectatorNotice {
+    order: 1;
+    flex-basis: 100%;
+  }
   & .spectatorReason {
     position: absolute;
     width: 1px;
