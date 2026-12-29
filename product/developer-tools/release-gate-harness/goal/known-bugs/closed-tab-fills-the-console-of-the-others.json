@@ -1,0 +1,4 @@
+{
+  "summary": "When the tab that owns the database closes, the live views of the other tabs read again a quarter of a second later. Each of them still reported the interrupted read as a failure: 4,886 warnings in one nightly page audit.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/sql-watch-distinct.test.ts"
+}
