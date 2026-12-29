@@ -1,0 +1,4 @@
+{
+  "summary": "The privacy page lost its export and deletion controls, and everything below them moved, behind the dialog in which a person was just confirming the deletion of the account.",
+  "regressionTest": "product/profile/account-privacy-client/tests/privacy-action-access.test.tsx"
+}

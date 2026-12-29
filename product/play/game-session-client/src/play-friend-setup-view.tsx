@@ -9,8 +9,6 @@ import {
   Narrative,
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
-import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import {
   SessionStatus,
   Status,
@@ -37,7 +35,11 @@ import {
   FramePersonName,
 } from './game-frame-people';
 import { FrameStartView } from './game-frame-start-line-view';
-import type { FrameSetup, FrameSetupSeat } from './game-frame-view-types';
+import type {
+  FrameDecline,
+  FrameSetup,
+  FrameSetupSeat,
+} from './game-frame-view-types';
 import type { FramePlaceProps } from './game-session-screen-view';
 import { FrameSeatSection, ViewerNotice } from './play-friend-seat-view';
 
@@ -222,34 +224,26 @@ function SeatRow(
   );
 }
 
-function OwnInvitation(
-  props: { readonly session: Pick<Props, 'people'> } & {
-    readonly seat: FrameSetupSeat;
-  }
-): JSX.Element {
-  const side = () => props.seat.side;
+function OwnInvitation(props: {
+  readonly people: Props['people'];
+  readonly side: GameSide;
+  readonly sideLabel: string;
+  readonly invitation: NonNullable<FrameSetupSeat['invitation']>;
+}): JSX.Element {
   return (
-    <Show when={props.seat.invitation?.mine ? props.seat.invitation : null}>
-      {(invitation) => (
-        <Alert severity="info">
-          <Section purpose="workflow">
-            <Narrative
-              purpose="body"
-              update="event"
-              testId={`game-session-${side()}-invitation`}
-            >
-              <FramePersonName
-                person={invitation().inviter}
-                plainName={invitation().inviterName}
-                people={props.session.people}
-                player
-              />{' '}
-              <Trans>invites you to play {props.seat.sideLabel}.</Trans>
-            </Narrative>
-          </Section>
-        </Alert>
-      )}
-    </Show>
+    <Narrative
+      purpose="body"
+      update="event"
+      testId={`game-session-${props.side}-invitation`}
+    >
+      <FramePersonName
+        person={props.invitation.inviter}
+        plainName={props.invitation.inviterName}
+        people={props.people}
+        player
+      />{' '}
+      <Trans>invites you to play {props.sideLabel}.</Trans>
+    </Narrative>
   );
 }
 
@@ -278,32 +272,20 @@ function InvitationAnswer(
   );
 }
 
-function DeclinedInvitations(props: {
-  readonly session: Props & { readonly setup: FrameSetup };
+function DeclinedInvitation(props: {
+  readonly people: Props['people'];
+  readonly declined: FrameDecline;
 }): JSX.Element {
   return (
-    <For
-      each={props.session.setup.declined ?? []}
-      keyed={(each) => each.person}
-    >
-      {(declined) => (
-        <Alert severity="info">
-          <Narrative
-            purpose="body"
-            update="event"
-            testId="game-session-declined"
-          >
-            <FramePersonName
-              person={declined().person}
-              plainName={declined().plainName}
-              people={props.session.people}
-              player
-            />{' '}
-            <Trans>declined your invitation. The seat is open again.</Trans>
-          </Narrative>
-        </Alert>
-      )}
-    </For>
+    <Narrative purpose="body" update="event" testId="game-session-declined">
+      <FramePersonName
+        person={props.declined.person}
+        plainName={props.declined.plainName}
+        people={props.people}
+        player
+      />{' '}
+      <Trans>declined your invitation. The seat is open again.</Trans>
+    </Narrative>
   );
 }
 
@@ -348,11 +330,37 @@ function FriendTakeSeat(props: {
   );
 }
 
+function invitedSeat(setup: FrameSetup) {
+  for (const { side, sideLabel, invitation } of setup.seats)
+    if (invitation?.mine) return { side, sideLabel, invitation };
+  return undefined;
+}
+
+function FriendNews(props: {
+  readonly session: FriendSetupProps;
+}): JSX.Element {
+  return (
+    <Switch fallback={<ViewerNotice setup={props.session.setup} />}>
+      <Match when={invitedSeat(props.session.setup)}>
+        {(seat) => <OwnInvitation people={props.session.people} {...seat()} />}
+      </Match>
+      <Match when={props.session.setup.declined?.at(-1)}>
+        {(declined) => (
+          <DeclinedInvitation
+            people={props.session.people}
+            declined={declined()}
+          />
+        )}
+      </Match>
+    </Switch>
+  );
+}
+
 export function FriendStartDock(props: {
   readonly session: FriendSetupProps;
 }): JSX.Element {
   const setup = () => props.session.setup;
-  const invited = () => setup().seats.find((seat) => seat.invitation?.mine);
+  const invited = () => invitedSeat(setup());
   const invite = () =>
     props.session.play.canCancel &&
     setup().start.reason?.kind === 'open-seats' &&
@@ -372,7 +380,12 @@ export function FriendStartDock(props: {
         setup().takeSeat === null &&
         !invited()
       }
-      invitedTo={invited()?.sideLabel}
+      news={<FriendNews session={props.session} />}
+      explained={
+        invited() !== undefined ||
+        setup().takeSeat !== null ||
+        (invite() !== undefined && (setup().declined?.length ?? 0) > 0)
+      }
       onChoose={props.session.onChoose}
       onReady={props.session.onReady}
       onStart={props.session.onStartTable}
@@ -459,15 +472,8 @@ export function PlayFriendSetupPlace(props: {
   readonly sheet: SeatSheet;
 }): JSX.Element {
   return (
-    <>
-      <Show when={props.session.setup.seats.length > 0}>
-        <FriendSeatsSection session={props.session} sheet={props.sheet} />
-      </Show>
-      <DeclinedInvitations session={props.session} />
-      <For each={props.session.setup.seats}>
-        {(seat) => <OwnInvitation session={props.session} seat={seat} />}
-      </For>
-      <ViewerNotice setup={props.session.setup} />
-    </>
+    <Show when={props.session.setup.seats.length > 0}>
+      <FriendSeatsSection session={props.session} sheet={props.sheet} />
+    </Show>
   );
 }

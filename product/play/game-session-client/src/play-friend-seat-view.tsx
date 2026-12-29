@@ -301,12 +301,8 @@ export function FrameSeatSection(
 }
 
 export function ViewerNotice(props: { setup: FrameSetup }): JSX.Element {
-  const text = () =>
-    props.setup.seats.some((seat) => seat.invitation?.mine === true)
-      ? null
-      : props.setup.viewerNotice;
   return (
-    <Show when={text()}>
+    <Show when={props.setup.viewerNotice}>
       {(notice) => (
         <Narrative purpose="explanation" testId="game-session-viewer">
           {notice()}

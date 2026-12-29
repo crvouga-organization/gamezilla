@@ -132,7 +132,7 @@ export type FrameStart = {
   readonly canStart: boolean;
 };
 
-type FrameDecline = {
+export type FrameDecline = {
   readonly person: string;
   readonly plainName: string;
 };

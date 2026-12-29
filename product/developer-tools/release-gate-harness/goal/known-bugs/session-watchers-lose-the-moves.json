@@ -1,0 +1,4 @@
+{
+  "summary": "A device that only watches a game in a space could not read its moves: the button was gone from the board, and the bar of the space offered it for matched games alone.",
+  "regressionTest": "product/play/game-session-client/tests/moves-end.test.tsx"
+}

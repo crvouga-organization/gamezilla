@@ -16,6 +16,7 @@ import {
   TurnUpdate,
 } from '@product/game-ui-client/game-command';
 import { ReviewMoves } from '@product/game-ui-client/game-subject';
+import { useOwnReview } from '@product/game-ui-client/game-watching';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
@@ -397,6 +398,7 @@ function MovesCompanion(props: {
 export function FrameMovesPlace(
   props: { readonly session: RecordProps } & { readonly onClose: () => void }
 ): JSX.Element {
+  useOwnReview();
   return (
     <GameActivity activity="record">
       <PlaySession

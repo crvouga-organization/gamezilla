@@ -128,14 +128,12 @@ function ActivePlaySession(
 
 export function SessionMoveMenu(props: {
   session: FramePlayProps;
-  active: boolean;
 }): JSX.Element {
   return (
     <Show
       when={
         !props.session.playSetup &&
-        (props.session.record?.turns || props.session.record?.history) &&
-        props.active
+        (props.session.record?.turns || props.session.record?.history)
       }
     >
       <GameInformation
@@ -173,7 +171,7 @@ export function GameSessionBoardLayout(props: SessionPlay): JSX.Element {
       mode={props.session.mode}
       name={props.session.title}
       facts={props.facts}
-      boardMenu={<SessionMoveMenu session={props.session} active={active()} />}
+      boardMenu={<SessionMoveMenu session={props.session} />}
     >
       <Show
         when={props.session.playSetup}

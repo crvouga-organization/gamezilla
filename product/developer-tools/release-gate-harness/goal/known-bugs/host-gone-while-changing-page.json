@@ -1,0 +1,4 @@
+{
+  "summary": "A host who opened another page of the app during a game was gone for everybody else until her device had connected again: the friends' moves were refused, the board was suspended, her seat said \"Away\" and the count of people disappeared.",
+  "regressionTest": "platform/room/room-harness/tests/connection-handover.contract.test.ts"
+}

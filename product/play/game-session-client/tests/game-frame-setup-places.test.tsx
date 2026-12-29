@@ -290,14 +290,12 @@ function theLobbyPart9(): void {
         }),
       })
     );
-    expect(
-      screen.getByTestId('game-session-black-invitation').textContent
-    ).toContain('avery invites you to play Second side.');
     const roster = screen.getByTestId('game-session-setup-seats');
-    expect(screen.getByTestId('game-session-startable').textContent).toBe(
-      'Accept to play Second side, or decline.'
-    );
     const invitation = screen.getByTestId('game-session-black-invitation');
+    expect(invitation.textContent).toBe(
+      'avery invites you to play Second side.'
+    );
+    expect(screen.queryByTestId('game-session-startable')).toBeNull();
     expect(
       roster.compareDocumentPosition(invitation) &
         Node.DOCUMENT_POSITION_FOLLOWING

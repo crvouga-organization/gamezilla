@@ -1,0 +1,4 @@
+{
+  "summary": "While a guest looked at a game that was being set up, an invitation, a refusal or a changed seat added or removed a card above the options, so all of them jumped.",
+  "regressionTest": "product/play/game-session-client/tests/friend-invitation-answers.test.tsx"
+}

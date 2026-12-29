@@ -19,7 +19,7 @@ import type {
 import type { GameSessionScreenViewProps } from '@product/game-session-client/game-session-screen-view';
 import { PlayBotsScreenView } from '@product/game-session-client/play-bots-screen-view';
 import { PlayFriendScreenView } from '@product/game-session-client/play-friend-screen-view';
-import { VisitSession } from '@product/space-ui-client/testing';
+import { GameVisit, VisitSession } from '@product/space-ui-client/testing';
 import { createMemo, Show } from 'solid-js';
 
 export function playSeat(
@@ -279,6 +279,7 @@ type FrameSpace =
       readonly access: 'active' | 'mirror';
       readonly paused?: () => boolean;
       readonly frame?: FramePort;
+      readonly bar?: boolean;
     };
 
 export function mountFrame(
@@ -296,6 +297,7 @@ export function mountFrame(
         : 'active';
   const paused = typeof inSpace === 'object' ? inSpace.paused : undefined;
   const frame = typeof inSpace === 'object' ? inSpace.frame : undefined;
+  const bar = typeof inSpace === 'object' && inSpace.bar === true;
 
   const view = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers} frame={frame}>
@@ -305,7 +307,14 @@ export function mountFrame(
           fallback={<FrameScenario session={props} mode={mode} />}
         >
           <VisitSession access={access} paused={paused?.() === true}>
-            <FrameScenario session={props} mode={mode} />
+            <Show
+              when={bar}
+              fallback={<FrameScenario session={props} mode={mode} />}
+            >
+              <GameVisit back={() => undefined}>
+                <FrameScenario session={props} mode={mode} />
+              </GameVisit>
+            </Show>
           </VisitSession>
         </Show>
       </TaskContext>

@@ -108,20 +108,18 @@ function StartButton(props: {
 }
 
 type StartFacts = StartProps & {
-  readonly invitedTo?: string | undefined;
+  readonly news?: JSX.Element | undefined;
+  readonly explained?: boolean | undefined;
   readonly watching?: boolean | undefined;
 };
 
 function startLine(session: StartFacts): string | null {
-  const { start, invitedTo } = session;
-  if (startsAtOnce(session)) return null;
-  if (mustGetReady(start) && start.readiness?.blocked === true)
-    return t`Finish your private setup to get ready.`;
-  const reason = start.reason;
-  if (reason?.kind === 'invitations' && invitedTo !== undefined)
-    return t`Accept to play ${invitedTo}, or decline.`;
-  if (mustGetReady(start)) return null;
-  return frameStartLine(reason);
+  const { start } = session;
+  if (session.explained === true || startsAtOnce(session)) return null;
+  if (!mustGetReady(start)) return frameStartLine(start.reason);
+  return start.readiness?.blocked === true
+    ? t`Finish your private setup to get ready.`
+    : null;
 }
 
 function StartStatus(props: {
@@ -133,9 +131,10 @@ function StartStatus(props: {
     (props.session.start.hostStarts && !mustGetReady(props.session.start));
   return (
     <>
-      <Show when={waiting()}>
+      {props.session.news}
+      <Show when={waiting() && startLine(props.session) === null}>
         <Narrative
-          purpose="instruction"
+          purpose={props.session.watching === true ? 'metadata' : 'instruction'}
           update="event"
           testId="game-session-host-starts"
         >
@@ -168,8 +167,14 @@ function StartStatus(props: {
 export function FrameStartView(
   props: StartProps & {
     readonly seat?: JSX.Element | undefined;
-    /** The side the viewer is invited to play, while they have not answered. */
-    readonly invitedTo?: string | undefined;
+    /**
+     * What the table tells the viewer first: an invitation, a refusal, or
+     * how they may take part. It stands over the command it is about, so
+     * nothing on the page above moves when it comes or goes.
+     */
+    readonly news?: JSX.Element | undefined;
+    /** The news already says what the game waits for. */
+    readonly explained?: boolean | undefined;
     /**
      * The viewer only watches: no seat, no invitation, no open seat to take.
      * They are told the host moves the game on.
