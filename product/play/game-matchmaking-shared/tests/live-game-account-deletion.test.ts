@@ -125,15 +125,17 @@ async function deleteAccountDuring({ moves, answers, ...live }: Live) {
       answers
     );
     await db.transaction((tx) =>
-      withdrawMultiplayer({
-        tx,
-        env: {
-          ...env,
-          serverNow: () => new Date(CASE_NOW_MS),
-          turnGames: GAMES,
-          rooms: room.rooms,
+      withdrawMultiplayer(
+        {
+          tx,
+          env: {
+            ...env,
+            serverNow: () => new Date(CASE_NOW_MS),
+            rooms: room.rooms,
+          },
         },
-      })
+        async () => GAMES
+      )
     );
     const rows = await db.query(
       sql<

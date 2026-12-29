@@ -9,6 +9,7 @@ import { accountPrivacyGuard } from '@product/account-privacy-shared/account-pri
 import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
 import type { ComposedSubs } from '@product/app-module-shared/compose';
 import type { SubServer } from '@product/app-module-shared/server';
+import { loadBootGamePlugins } from '@product/app-shell-shared/boot-game-plugins';
 import { AUTH_SERVER } from '@product/auth-server/sub-server';
 import { AUTH_PRIVACY } from '@product/auth-shared/account-privacy';
 import { createBillingServer } from '@product/billing-server/sub-server';
@@ -18,7 +19,7 @@ import { FRIENDS_PRIVACY } from '@product/friends-shared/account-privacy';
 import { FRIENDS_BLOCK_RELATION } from '@product/friends-shared/block-relation';
 import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
 import { PUZZLE_PRIVACY } from '@product/game-puzzle-shared/puzzle-account-privacy';
-import { GAME_SESSION_PRIVACY } from '@product/game-session-app-module-shared/account-privacy';
+import { gameSessionPrivacy } from '@product/game-session-app-module-shared/account-privacy';
 import { NOTIFICATIONS_SERVER } from '@product/notifications-server/sub-server';
 import { NOTIFICATIONS_PRIVACY } from '@product/notifications-shared/account-privacy';
 import { createObservatoryServer } from '@product/observatory-server/observatory-server';
@@ -51,7 +52,9 @@ export const APP_ACCOUNT_PRIVACY: readonly AccountPrivacyContribution[] = [
   FRIENDS_PRIVACY,
   NOTIFICATIONS_PRIVACY,
   PUZZLE_PRIVACY,
-  GAME_SESSION_PRIVACY,
+  gameSessionPrivacy(() =>
+    loadBootGamePlugins().then((loaded) => loaded.turnGames)
+  ),
   BILLING_PRIVACY,
   PERMISSIONS_PRIVACY,
   OBSERVATORY_PRIVACY,
