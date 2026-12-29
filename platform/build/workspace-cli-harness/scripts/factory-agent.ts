@@ -209,7 +209,7 @@ export async function propose(
   const seen = new Map<string, string>();
   for (let turn = 1; turn <= TURNS; turn++) {
     const answer = await ask(recent(messages));
-    messages.push({ role: 'assistant', content: answer });
+    messages.push({ role: 'assistant', content: answer || '(empty)' });
     let feedback: string;
     try {
       const action = parseAnswer(answer);

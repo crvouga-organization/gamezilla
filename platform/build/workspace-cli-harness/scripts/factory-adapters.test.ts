@@ -40,7 +40,7 @@ test('the endpoint needs HTTPS and carries no credentials', () => {
       'HTTPS'
     );
 });
-test('an outage keeps the issue queued, and only a refused or empty answer sends it to triage', async () => {
+test('an outage keeps the issue queued, a refusal sends it to triage and a strange reply fails the run', async () => {
   const ask = (reply: () => Response) =>
     inference(settings, async () => reply())([]);
   for (const status of [408, 429, 500, 503])
@@ -51,9 +51,10 @@ test('an outage keeps the issue queued, and only a refused or empty answer sends
     await expect(
       ask(() => new Response(null, { status }))
     ).rejects.toBeInstanceOf(InvalidProposal);
-  await expect(
-    ask(() => Response.json({ message: { content: '' } }))
-  ).rejects.toBeInstanceOf(InvalidProposal);
+  for (const content of ['', null])
+    expect(await ask(() => Response.json({ message: { content } }))).toBe('');
+  for (const reply of [{}, { message: null }, { message: { content: 1 } }])
+    await expect(ask(() => Response.json(reply))).rejects.toThrow('shape');
   await expect(ask(() => new Response(null, { status: 401 }))).rejects.toThrow(
     'HTTP 401'
   );

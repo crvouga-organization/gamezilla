@@ -15,8 +15,8 @@ export type InferenceSettings = {
 };
 export type Transport = (url: URL, init: RequestInit) => Promise<Response>;
 
-const MAX_TOKENS = 4096;
-const MAX_ANSWER = 32_000;
+const MAX_TOKENS = 8192;
+const MAX_ANSWER = 64_000;
 
 function checkStatus({ ok, status }: Response): void {
   if (status === 429) throw new Unavailable('Inference is busy');
@@ -53,10 +53,12 @@ function answerOf(protocol: string, data: unknown): string {
     protocol === 'ollama'
       ? field(data, 'message')
       : field(field(field(data, 'choices'), 0), 'message');
-  const answer = field(message, 'content');
-  if (typeof answer !== 'string' || !answer || answer.length > MAX_ANSWER)
-    throw new InvalidProposal('Empty or oversized inference answer');
-  return answer;
+  if (message === null || typeof message !== 'object')
+    throw new Error('Inference answered in an unknown shape');
+  const answer = field(message, 'content') ?? '';
+  if (typeof answer !== 'string')
+    throw new Error('Inference answered in an unknown shape');
+  return answer.slice(0, MAX_ANSWER);
 }
 
 export function inference(
