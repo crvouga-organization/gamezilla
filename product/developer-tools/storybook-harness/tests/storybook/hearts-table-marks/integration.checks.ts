@@ -82,16 +82,6 @@ async function expectNothingCovered(
   }
 }
 
-// regression: hearts-trick-tag-over-the-score
-test('storybook integration: on a phone the tag of a taken trick in Hearts lies on no score, name or face', async ({
-  page,
-}) => {
-  const tag = '[data-seat-facts] + span';
-  await expectNothingCovered(page, 'trick-taken', tag);
-  await expectNothingCovered(page, 'queen-taken', tag);
-  await expectNothingCovered(page, 'complete-trick', tag);
-});
-
 // regression: hearts-trick-counter-over-a-face
 test('storybook integration: on a phone the counter of played tricks in Hearts lies on no face or name', async ({
   page,

@@ -85,13 +85,13 @@
   [data-game-fixed="true"]
     [data-hearts-table]
     section[data-position]:is([data-position="left"], [data-position="right"]) {
-    --seat-pad: 0px;
+    padding-block: 0;
   }
   [data-game-fixed="true"]
     [data-hearts-table]
     section[data-position]:is([data-position="top"], [data-position="bottom"]) {
     min-block-size: calc(3 * var(--ui-leading-xs));
-    --seat-pad: 0px;
+    padding-block: 0;
   }
 }
 
@@ -242,9 +242,8 @@
 }
 [data-hearts-table]
   section[data-position]:is([data-position="left"], [data-position="right"]) {
-  --seat-pad: var(--ui-space-2);
   align-self: center;
-  padding: var(--seat-pad) 0;
+  padding: var(--ui-space-2) 0;
 }
 [data-hearts-table]
   section[data-position]:is([data-position="left"], [data-position="right"])
@@ -258,8 +257,7 @@
   width: min(100%, 17rem);
   min-block-size: calc(3 * var(--ui-leading-xs) + var(--ui-space-3));
   max-width: none;
-  --seat-pad: var(--ui-space-1);
-  padding: var(--seat-pad) var(--ui-space-3);
+  padding: var(--ui-space-1) var(--ui-space-3);
 }
 [data-hearts-table]
   section[data-position]:is([data-position="top"], [data-position="bottom"])
@@ -293,7 +291,7 @@
   }
   [data-hearts-table]
     section[data-position]:is([data-position="top"], [data-position="bottom"]) {
-    --seat-pad: 0px;
+    padding-block: 0;
   }
   [data-hearts-table]
     section[data-position]:is([data-position="top"], [data-position="bottom"])
@@ -308,7 +306,7 @@
   }
   [data-hearts-table]
     section[data-position]:is([data-position="left"], [data-position="right"]) {
-    --seat-pad: 0px;
+    padding-block: 0;
   }
   [data-game-column]:has(> [data-game-fixed="true"] [data-hearts-table])
     > [data-game-heading] {
@@ -336,7 +334,7 @@
   }
   [data-hearts-table]
     section[data-position]:is([data-position="top"], [data-position="bottom"]) {
-    --seat-pad: 0px;
+    padding-block: 0;
   }
   [data-hearts-table] div:has(> p[aria-live] + button) {
     flex-direction: row;
@@ -533,13 +531,5 @@
 [data-hearts-table] section[data-position="right"] > [data-seat-facts] + span {
   left: auto;
   right: 0;
-  translate: none;
-}
-[data-hearts-table]
-  section:is([data-position="top"], [data-position="bottom"])
-  > [data-seat-facts]
-  + span {
-  left: auto;
-  right: calc(50% + var(--card-w) / 2 + var(--ui-space-1));
   translate: none;
 }

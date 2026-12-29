@@ -81,7 +81,7 @@
         [data-position="left"],
         [data-position="right"]
       ) {
-      --seat-pad: 0px;
+      padding-block: 0;
     }
     & [data-table-felt][role="group"]:has([data-trick="true"]) {
       --card-w: 32px;

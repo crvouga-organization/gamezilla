@@ -101,7 +101,7 @@
 }
 .gain {
   position: absolute;
-  top: calc(100% - var(--seat-pad, var(--ui-space-2)));
+  top: calc(100% - var(--ui-space-2));
   left: 50%;
   translate: -50% 0;
   padding-inline: var(--ui-space-1);
@@ -115,7 +115,7 @@
 }
 .seat[data-position="bottom"] > .gain {
   top: auto;
-  bottom: calc(100% - var(--seat-pad, var(--ui-space-2)));
+  bottom: calc(100% - var(--ui-space-2));
 }
 .won {
   --won-gap: calc(
