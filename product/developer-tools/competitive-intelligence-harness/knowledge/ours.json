@@ -17289,7 +17289,7 @@
         {
           "actor": "player",
           "action": "Create a space, then open Profile.",
-          "result": "A generated name, a face and an activity list exist without an account.",
+          "result": "A generated name, a face, an empty record and a short activity list exist without an account.",
           "evidence": [
             "ours.guest-record-desktop.profile"
           ]
@@ -17297,7 +17297,7 @@
         {
           "actor": "player",
           "action": "Open Stats.",
-          "result": "An empty ranking panel with a button to find a match.",
+          "result": "An empty leaderboard says that a finished matched game starts the ranking, with a button to find a match.",
           "evidence": [
             "ours.guest-record-desktop.stats"
           ]
@@ -17305,7 +17305,7 @@
         {
           "actor": "player",
           "action": "Open Usage under Settings.",
-          "result": "Six allowances are listed, including ten matched games, twenty rated puzzles and five hints a day.",
+          "result": "Ten matched games, ten online games, twenty-five puzzles, twenty rated puzzles and five hints a day are listed with what is left, and one hosted space at a time.",
           "evidence": [
             "ours.guest-record-desktop.limits"
           ]
@@ -17313,7 +17313,7 @@
         {
           "actor": "player",
           "action": "Open Billing.",
-          "result": "Monthly and yearly prices, a trial and four benefits are shown before signing in.",
+          "result": "A monthly price of seven dollars, a yearly price of sixty, a trial of seven days and four benefits are shown before signing in.",
           "evidence": [
             "ours.guest-record-desktop.plans"
           ]
@@ -17329,7 +17329,7 @@
         {
           "actor": "player",
           "action": "Open the front page, profile and settings on a phone.",
-          "result": "Each fits one column, with tabs in thumb reach on the front page and profile.",
+          "result": "Each fits one column. The open space is one card on the front page and a strip above the tabs on the profile.",
           "evidence": [
             "ours.returning-guest-phone.home",
             "ours.returning-guest-phone.profile",
@@ -17344,13 +17344,13 @@
       ],
       "strengths": [
         "Limits and prices are stated openly and can be read before signing in.",
-        "A guest identity is created without asking for anything."
+        "A guest identity is created without asking for anything.",
+        "The upgrade dialog names the free way out, which is to stop the open space and start another."
       ],
       "friction": [
-        "The main button on the front page turns into a sales dialog on the second visit, because the first space is still open. The player probably wanted a game, not another space.",
+        "The main button on the front page leads to a sales dialog while the first space is still open. The player probably wanted a game, not another space.",
         "Daily limits are listed only three levels deep, under Profile, Settings and Usage.",
-        "The recharge card is half blank, which looks broken, and the activity list reads joined 1 spaces.",
-        "The profile offers no streak or next goal to a returning guest."
+        "The profile offers no streak or next goal to a returning guest, and the front page on a phone offers no game."
       ],
       "verification": "verified",
       "evidence": [
@@ -17363,7 +17363,7 @@
         "ours.returning-guest-phone.profile",
         "ours.returning-guest-phone.settings"
       ],
-      "observedAt": "2026-12-21",
+      "observedAt": "2026-12-29",
       "limitations": [
         "The profile was opened before any game was finished, so a filled history was not seen."
       ]
