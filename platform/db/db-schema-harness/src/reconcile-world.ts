@@ -219,7 +219,10 @@ const lostCommit = defineAction<World, [number, number?]>({
     attemptReconcile(s, version, { kind: 'ambiguous-commit', at }),
 });
 
-export function deployVersion(world: World, version: number): boolean {
+export function deployVersion(
+  world: Pick<World, 'reconciled' | 'deployed' | 'outcome'>,
+  version: number
+): boolean {
   if (!world.reconciled.has(version) || world.deployed.has(version)) {
     return false;
   }

@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 import { deployVersion } from '../src/reconcile-world';
-import type { World } from '../src/reconcile-world-model';
 
-function fakeWorld(reconciled: readonly number[]): World {
+function fakeWorld(reconciled: readonly number[]) {
   return {
     reconciled: new Set(reconciled),
     deployed: new Set<number>(),
     outcome: null,
-  } as unknown as World;
+  };
 }
 
 describe('deployVersion', () => {
