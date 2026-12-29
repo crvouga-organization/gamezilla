@@ -51,7 +51,7 @@ export function BadgedIcon(props: BadgedIconProps): JSX.Element {
       {props.children}
       <Show when={hasBadge()}>
         <span
-          class="box flex-row justify-center absolute -top-1 start-full -ms-3.5 w-max min-w-7"
+          class="box flex-row justify-center absolute -top-1 start-full -ms-4 w-max min-w-8"
           aria-hidden="true"
         >
           <Badge
