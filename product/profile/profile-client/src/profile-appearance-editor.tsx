@@ -77,24 +77,23 @@ function ThemeActions(
 ): JSX.Element {
   const { t } = useLingui();
   const saved = () => props.settings.saved.profileTheme;
+  const canApply = () =>
+    props.settings.canApplyTheme &&
+    props.preview !== 'default' &&
+    props.preview !== saved();
+  const restore = () => saved() !== 'default' && !canApply();
   return (
     <>
-      <Show
-        when={
-          props.settings.canApplyTheme &&
-          props.preview !== 'default' &&
-          props.preview !== saved()
-        }
-      >
+      <Show when={props.settings.canApplyTheme && !restore()}>
         <Action
           purpose="alternative"
           label={t`Apply theme`}
-          disabled={props.saving}
+          disabled={props.saving || !canApply()}
           run={() => props.apply({ profileTheme: props.preview })}
           dataSet={{ testid: 'profile-apply-theme' }}
         />
       </Show>
-      <Show when={saved() !== 'default'}>
+      <Show when={restore()}>
         <Action
           purpose="support"
           label={t`Restore default theme`}
@@ -116,7 +115,11 @@ function ThemePreview(props: {
   readonly showBadge: boolean;
 }): JSX.Element {
   return (
-    <ThemeBanner palette={props.selection} testId="profile-theme-preview">
+    <ThemeBanner
+      purpose="preview"
+      palette={props.selection}
+      testId="profile-theme-preview"
+    >
       <Section purpose="attribute">
         <UserUsernameView
           profileId={props.identity.profileId}

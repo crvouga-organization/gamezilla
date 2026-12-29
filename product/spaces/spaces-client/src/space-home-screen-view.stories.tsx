@@ -192,11 +192,11 @@ export const GuestWithHostTheme: Story = {
   globals: { spaceViewpoint: 'guest' },
   render: (args, context) => home(args, context, { spaceTheme: 'aurora' }),
   play: async ({ canvasElement }) => {
-    const banner = canvasElement.querySelector('[data-theme-banner="aurora"]');
-    await expect(banner).toHaveTextContent(STORY_SPACE_CHROME.spaceName);
+    const canvas = within(canvasElement);
     await expect(
-      within(canvasElement).getByRole('region', { name: 'Games' })
-    ).toBeVisible();
+      await canvas.findByTestId(Handles.spaceHomeTheme('aurora'))
+    ).toHaveTextContent(STORY_SPACE_CHROME.spaceName);
+    await expect(canvas.getByRole('region', { name: 'Games' })).toBeVisible();
   },
 };
 

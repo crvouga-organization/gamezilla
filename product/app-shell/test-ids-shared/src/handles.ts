@@ -99,6 +99,7 @@ export const Handles = {
   spaceUnreachableRetry: 'space-unreachable-retry',
   spaceUnreachableBack: 'space-unreachable-back',
   spaceTitle: 'space-title',
+  spaceHomeTheme: (theme: string) => `space-home-theme-${theme}`,
   spaceName: 'space-name',
   spaceRename: 'space-rename',
   spaceRenameInput: 'space-rename-input',

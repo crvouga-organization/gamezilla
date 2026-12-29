@@ -308,9 +308,7 @@ async function freeHosting(d: Director) {
       await a.page.getByRole('radio', { name: 'Twilight' }).click();
       await a.page.getByRole('button', { name: 'Apply to space' }).click();
       await a.hit(H.spaceMembersClose);
-      await expect(
-        a.page.locator('[data-theme-banner="twilight"]:visible')
-      ).toBeVisible();
+      await a.see(H.spaceHomeTheme('twilight'));
     }
   );
 }

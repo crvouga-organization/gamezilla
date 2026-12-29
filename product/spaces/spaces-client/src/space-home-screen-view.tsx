@@ -116,7 +116,10 @@ export function SpaceHomeScreenView(
         <>
           <Show when={model.chrome.theme !== 'default' && model.chrome.theme}>
             {(theme) => (
-              <ThemeBanner palette={theme()}>
+              <ThemeBanner
+                palette={theme()}
+                testId={Handles.spaceHomeTheme(theme())}
+              >
                 <Narrative purpose="body">{model.chrome.spaceName}</Narrative>
               </ThemeBanner>
             )}

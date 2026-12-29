@@ -1,3 +1,4 @@
+import { themeBannerPalette } from '@platform/ui-semantic-client/testing/examples';
 import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
 import { DEFAULT_PROFILE_APPEARANCE } from '@product/profile-shared/profile-appearance';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -94,10 +95,9 @@ export const PreviewOnly: Story = {
   play: async ({ args, canvasElement }) => {
     const page = within(canvasElement);
     await userEvent.click(await page.findByText('Aurora'));
-    await expect(page.getByTestId('profile-theme-preview')).toHaveAttribute(
-      'data-theme-banner',
-      'aurora'
-    );
+    await expect(
+      themeBannerPalette(page.getByTestId('profile-theme-preview'))
+    ).toBe('aurora');
     await expect(
       page.queryByRole('button', { name: 'Apply theme' })
     ).toBeNull();

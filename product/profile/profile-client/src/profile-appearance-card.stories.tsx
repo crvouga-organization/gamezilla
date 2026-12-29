@@ -1,3 +1,4 @@
+import { themeBannerPalette } from '@platform/ui-semantic-client/testing/examples';
 import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
 import { expect, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -28,9 +29,8 @@ export const SharedAppearance: Story = {
     await expect(
       await page.findByTestId('profile-membership-badge')
     ).toBeVisible();
-    await expect(page.getByTestId('profile-appearance')).toHaveAttribute(
-      'data-theme-banner',
-      'aurora'
-    );
+    await expect(
+      themeBannerPalette(page.getByTestId('profile-appearance'))
+    ).toBe('aurora');
   },
 };

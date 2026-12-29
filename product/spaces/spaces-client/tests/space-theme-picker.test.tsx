@@ -13,6 +13,7 @@ import { SpaceManagementView } from '@product/spaces-client/space-management-vie
 import { SpaceScreenChromeValueProvider } from '@product/spaces-client/space-screen-chrome';
 import { STORY_SPACE_CHROME } from '@product/spaces-client/space-screen-chrome-story.example';
 import { LAUNCHER_GAMES } from '@product/spaces-client/spaces-story.example';
+import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
@@ -125,12 +126,16 @@ test('a guest sees the host theme change and expire without replacing the game p
     </ClockProvider>
   ));
   const launcher = screen.getByRole('region', { name: 'Games' });
-  expect(
-    container.querySelector('[data-theme-banner="twilight"]')?.textContent
-  ).toBe(STORY_SPACE_CHROME.spaceName);
+  const banner = screen.getByTestId(Handles.spaceHomeTheme('twilight'));
+  expect(banner).toHaveAttribute('data-theme-banner', 'twilight');
+  expect(banner.textContent).toBe(STORY_SPACE_CHROME.spaceName);
   change('aurora');
   flush();
-  expect(container.querySelector('[data-theme-banner="aurora"]')).toBeTruthy();
+  expect(screen.queryByTestId(Handles.spaceHomeTheme('twilight'))).toBeNull();
+  expect(screen.getByTestId(Handles.spaceHomeTheme('aurora'))).toHaveAttribute(
+    'data-theme-banner',
+    'aurora'
+  );
   change('default');
   flush();
   expect(container.querySelector('[data-theme-banner]')).toBeNull();

@@ -353,10 +353,15 @@ export const topics = {
 export function ThemeBanner(props: {
   readonly children: JSX.Element;
   readonly testId?: string;
+  readonly purpose?: 'preview' | 'identity';
   readonly palette: 'default' | 'twilight' | 'aurora';
 }): JSX.Element {
   return (
-    <div data-theme-banner={props.palette} data-testid={props.testId}>
+    <div
+      data-theme-banner={props.palette}
+      data-banner-purpose={props.purpose}
+      data-testid={props.testId}
+    >
       {props.children}
     </div>
   );

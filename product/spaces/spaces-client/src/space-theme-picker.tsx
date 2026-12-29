@@ -72,7 +72,7 @@ export function SpaceThemePicker(props: PickerProps): JSX.Element {
         options={MEMBERSHIP_THEMES.map((key) => ({ key, label: names()[key] }))}
         change={choose}
       />
-      <ThemeBanner palette={preview()}>
+      <ThemeBanner purpose="preview" palette={preview()}>
         <Narrative purpose="body">{props.spaceName}</Narrative>
       </ThemeBanner>
       <Narrative purpose="metadata">

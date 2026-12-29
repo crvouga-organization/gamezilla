@@ -83,6 +83,30 @@ test('anyone can preview every preset and the badge without applying either', ()
   expect(save).not.toHaveBeenCalled();
 });
 
+test('a member keeps one theme action while previewing, applying and restoring', async () => {
+  const { saved, save } = editor(false, true);
+  const apply = screen.getByRole('button', { name: 'Apply theme' });
+  expect(apply).toBeDisabled();
+  previewTheme('aurora');
+  expect(apply).toBeEnabled();
+  expect(save).not.toHaveBeenCalled();
+  apply.click();
+  const restore = await screen.findByRole('button', {
+    name: 'Restore default theme',
+  });
+  await waitFor(() => expect(restore).toBeEnabled());
+  expect(saved().profileTheme).toBe('aurora');
+  expect(screen.queryByTestId('profile-apply-theme')).toBeNull();
+  previewTheme('twilight');
+  expect(screen.queryByTestId('profile-restore-theme')).toBeNull();
+  expect(screen.getByTestId('profile-apply-theme')).toBeEnabled();
+  previewTheme('default');
+  screen.getByTestId('profile-restore-theme').click();
+  await waitFor(() => expect(saved().profileTheme).toBe('default'));
+  expect(screen.getByTestId('profile-apply-theme')).toBeDisabled();
+  expect(save).toHaveBeenCalledTimes(2);
+});
+
 test('a theme-only grant can apply a preview and a failed save keeps the preview for retry', async () => {
   const { saved, save } = editor(false, true);
   save.mockRejectedValueOnce(new Error('refused'));
