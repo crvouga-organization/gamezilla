@@ -3,6 +3,7 @@ import {
   drawRegion,
   queryRegion,
 } from '@platform/sync-engine-snapshots-client/query-region';
+import { useServerIsNeeded } from '@product/app-env-client/server-need';
 import type { MembershipTheme } from '@product/permissions-shared/membership-themes';
 import { spaceTheme } from '@product/spaces-shared/space-queries';
 import { type Accessor, createMemo } from 'solid-js';
@@ -10,10 +11,17 @@ import { type Accessor, createMemo } from 'solid-js';
 export function useSpaceTheme(
   spaceId: Accessor<string>
 ): Accessor<MembershipTheme> {
-  const read = createQuery(spaceTheme, () => ({ spaceId: spaceId() }));
+  const serverIsNeeded = useServerIsNeeded();
+  const query = createMemo(() =>
+    serverIsNeeded()
+      ? createQuery(spaceTheme, () => ({ spaceId: spaceId() }))
+      : null
+  );
   const fallback = (): MembershipTheme => 'default';
-  return createMemo(() =>
-    drawRegion(
+  return createMemo(() => {
+    const read = query();
+    if (read === null) return fallback();
+    return drawRegion(
       queryRegion(read(), ({ theme }) => theme),
       {
         reading: fallback,
@@ -21,6 +29,6 @@ export function useSpaceTheme(
         denied: fallback,
         ready: ({ values, notice }) => (notice === null ? values : fallback()),
       }
-    )
-  );
+    );
+  });
 }
