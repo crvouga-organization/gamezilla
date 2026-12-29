@@ -78,6 +78,9 @@
         "./platform/db/db-schema-postgres-shared/src/*"
       ],
       "@platform/db-schema-shared/*": ["./platform/db/db-schema-shared/src/*"],
+      "@platform/db-schema-sqlite-harness/*": [
+        "./platform/db/db-schema-sqlite-harness/src/*"
+      ],
       "@platform/db-schema-sqlite-shared/*": [
         "./platform/db/db-schema-sqlite-shared/src/*"
       ],
@@ -600,6 +603,9 @@
       "@product/chess-study-client/*": [
         "./product/games/chess/chess-study-client/src/*"
       ],
+      "@product/command-contents-harness/*": [
+        "./product/app-shell/command-contents-harness/src/*"
+      ],
       "@product/command-scenarios-harness/*": [
         "./product/app-shell/command-scenarios-harness/src/*"
       ],
@@ -940,6 +946,9 @@
       ],
       "@product/sokoban-shared/*": [
         "./product/games/sokoban/sokoban-shared/src/*"
+      ],
+      "@product/space-doorbell-client/*": [
+        "./product/spaces/space-doorbell-client/src/*"
       ],
       "@product/space-realtime-scenarios-harness/*": [
         "./product/spaces/space-realtime-scenarios-harness/src/*"

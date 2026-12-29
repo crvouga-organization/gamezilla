@@ -7,6 +7,7 @@ import {
   transactionProgramPreparers,
   transactionPrograms,
 } from '@platform/sql-client-shared/statements';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import {
   isPackedTables,
   type MergeTables,
@@ -39,7 +40,6 @@ import {
   markWorkerTransactionDb,
   type ResultMergeInput,
 } from './result-merge';
-import { createTableChangeBus } from './table-change-bus';
 
 export type AnswerMerge =
   | { readonly kind: 'full'; readonly input: MergeFullInput }

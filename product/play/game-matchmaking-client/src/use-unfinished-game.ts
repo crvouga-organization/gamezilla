@@ -10,7 +10,12 @@ import {
   multiplayerSides,
 } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { isDailyTimeControl } from '@product/game-matchmaking-shared/time-control';
+import {
+  GameSessionsAttr,
+  gameSessionActiveParticipant,
+} from '@product/game-session-shared/game-session-state';
 import { useEnsureGamesLoaded } from '@product/spaces-client/game-registry-source';
+import { useOpenSpaceWhere } from '@product/spaces-client/space-open-rooms-store';
 import { spaceDetailHref } from '@product/spaces-client/space-routes';
 import {
   useGamePresentation,
@@ -197,13 +202,19 @@ export function useUnfinishedGame(options?: {
   const presentation = useGamePresentation();
   const ensureGamesLoaded = useEnsureGamesLoaded();
   const seats = useSeatRows(myId);
+  const openGame = useOpenSpaceWhere((state) =>
+    gameSessionActiveParticipant(GameSessionsAttr.from(state), myId())
+  );
+  const customSpace = createMemo(
+    () => openGame() ?? seats.rows()[0]?.space_id ?? null
+  );
   const matched = useMatchedRows(myId);
   const needsRules = createMemo(
     () =>
       myId().length > 0 &&
       !seats.isLoading() &&
       !matched.isLoading() &&
-      seats.rows()[0] === undefined &&
+      customSpace() === null &&
       matched.rows()[0] !== undefined &&
       rules.games.length === 0
   );
@@ -217,13 +228,9 @@ export function useUnfinishedGame(options?: {
   );
   const game = createMemo((): UnfinishedGame | null => {
     if (myId().length === 0 || isLoading()) return null;
-    const seat = seats.rows()[0];
-    if (seat !== undefined)
-      return {
-        kind: 'custom',
-        spaceId: seat.space_id,
-        href: spaceDetailHref(seat.space_id),
-      };
+    const spaceId = customSpace();
+    if (spaceId !== null)
+      return { kind: 'custom', spaceId, href: spaceDetailHref(spaceId) };
     const row = matched.rows()[0];
     if (row === undefined) return null;
     if (!rules.games.some((entry) => entry.rules.recognizes(row.fen))) {

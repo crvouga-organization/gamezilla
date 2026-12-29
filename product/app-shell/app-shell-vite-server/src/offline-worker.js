@@ -66,9 +66,21 @@ async function cacheAsset(cache, path) {
   if (response.ok) await cache.put(path, response);
 }
 
+function chunksOf(html) {
+  const names = /<script type="importmap"[^>]*>([^<]*)<\/script>/.exec(html);
+  return names ? Object.values(JSON.parse(names[1]).imports) : [];
+}
+
+function isPageOfRelease(html) {
+  return (
+    html.includes(release.entry) &&
+    chunksOf(html).every((path) => paths.has(path))
+  );
+}
+
 async function prepare() {
   const page = await fetch('/', { cache: 'no-store', credentials: 'omit' });
-  if (!page.ok || !(await page.clone().text()).includes(release.entry)) {
+  if (!page.ok || !isPageOfRelease(await page.clone().text())) {
     throw new Error('Release changed during download');
   }
   const cache = await caches.open(name);

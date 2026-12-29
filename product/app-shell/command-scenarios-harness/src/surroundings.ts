@@ -1,9 +1,73 @@
 import { present } from '@platform/assert-shared/present';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import {
+  canSubscribeToTopic,
+  defaultEntryChannel,
+} from '@product/app-module-shared/sync';
 import type { createServer } from '@product/app-root-server/create-server';
+import { APP } from '@product/app-shell-shared/app-subs';
 import { LOADED_GAME_PLUGINS } from '@product/app-shell-shared/game-plugins-loader';
+import { localSchema } from '@product/app-shell-shared/local-schema';
+import type { AppOnThePhone } from '@product/command-contents-harness/phones';
+import { mutationEnvFor } from '@product/permissions-shared/world';
 import type { RoomServerApp } from '@product/spaces-harness/in-process-room-node';
 import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
+
+const OF_A_GAME = { gameId: 'sokoban' };
+const FROM_THE_START = {
+  beforeAt: '9999-12-31T23:59:59.999Z',
+  beforeId: '',
+};
+
+const ALSO_ASKED: AppOnThePhone['alsoAsked'] = {
+  puzzleContentAttemptsOwned: {
+    ...OF_A_GAME,
+    ...FROM_THE_START,
+    beforeOrder: Number.MAX_SAFE_INTEGER,
+    unfinishedOnly: false,
+  },
+  puzzleContentOwned: { ...OF_A_GAME, afterId: '' },
+  puzzleContentPackProgress: OF_A_GAME,
+  puzzleContentPlatformPacks: OF_A_GAME,
+  puzzleContentPublished: { ...OF_A_GAME, ...FROM_THE_START },
+};
+
+const isDeleted = ({ deleted_at }: Readonly<Record<string, unknown>>) =>
+  deleted_at !== null;
+
+const HEARD_ANOTHER_WAY: AppOnThePhone['heardAnotherWay'] = [
+  {
+    list: 'chessMultiplayerSession',
+    table: 'profile',
+    reason:
+      'the new name of an earlier opponent is read when they meet or are looked up',
+    isIt: (row) => !isDeleted(row),
+  },
+  {
+    list: 'openSpaceSessions',
+    table: 'spaces_open_sessions',
+    reason:
+      'a device closes its own session as soon as it hears that the space stopped',
+    isIt: isDeleted,
+  },
+];
+
+export const THIS_APP: AppOnThePhone = {
+  queries: APP.queries,
+  topicMap: APP.topicMap,
+  ownChannel: defaultEntryChannel,
+  mayHear: canSubscribeToTopic,
+  alsoAsked: ALSO_ASKED,
+  heardAnotherWay: HEARD_ANOTHER_WAY,
+  schema: localSchema,
+  envOf: ({ id, member, hasAccount }, nowMs) => ({
+    ...mutationEnvFor(hasAccount ? 'free account' : 'guest', nowMs),
+    actorId: member,
+    accountId: hasAccount ? member : null,
+    deviceId: id,
+    createId: () => id,
+  }),
+};
 
 type ServerEnv = Parameters<typeof createServer>[0];
 export type FileStore = NonNullable<ServerEnv['blob']>;

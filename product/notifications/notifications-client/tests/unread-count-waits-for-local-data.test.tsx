@@ -5,7 +5,7 @@ import { SecureStorageStoreProvider } from '@platform/secure-storage-client/soli
 import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { NotificationsProviderRegistry } from '@product/notifications-client/notifications-provider-registry';
 import { useNotificationsUnreadCount } from '@product/notifications-client/use-notifications-unread-count';
@@ -52,7 +52,6 @@ function unusedEngine(): SyncEngine {
     unheardRefusals: unusedMember,
     pendingMutationCount: unusedMember,
     wakeUploads: () => undefined,
-    notifyLocalMutation: () => undefined,
     ensurePush: () => undefined,
     openOperation: unusedMember,
     blobs: { put: unusedMember },

@@ -62,15 +62,6 @@ export function fieldsIn(args: string): Fields {
   return typeof parsed === 'object' && parsed !== null ? fieldsOf(parsed) : {};
 }
 
-const UNFINISHED: ReadonlySet<unknown> = new Set([
-  'accepted',
-  'retrying',
-  'running',
-]);
-
-export const isUnfinished = ({ status }: Fields): boolean =>
-  UNFINISHED.has(status);
-
 export type Definition = { readonly kind: string; readonly fields: Fields };
 
 export function definitionOf(schema: unknown): Definition {

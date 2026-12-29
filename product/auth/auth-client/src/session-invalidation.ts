@@ -1,23 +1,16 @@
-import { useTimers } from '@platform/clock-client/solid';
 import { useAppLifecycle } from '@platform/device-client/solid';
 import type { useOptionalOriginAvailability } from '@platform/http-context-client/solid';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
-import type { SyncEngineStatus } from '@platform/sync-engine-client/sync-status';
 import {
   AUTH_REVOCATION_TOPIC,
   type AuthRevocationEvent,
   isAuthRevocationEvent,
 } from '@product/auth-shared/account-privacy';
 import { type Accessor, createEffect } from 'solid-js';
-import { originRevalidate } from './session-revalidate-on-origin';
-
-export const SESSION_REVALIDATE_MS = 60 * 60 * 1000;
 
 type SessionRevalidationReason =
   | 'revocation_push'
   | 'auth_error_401'
-  | 'offline_recovery'
-  | 'push_reconnect'
   | 'manual';
 
 export type SessionRevalidationTrigger = {
@@ -30,15 +23,6 @@ export type AuthRevocationSubscriber = {
     topic: string,
     handler: (data: unknown) => void
   ) => () => void;
-  readonly onStatus?: (
-    cb: (status: 'connected' | 'connecting' | 'down') => void
-  ) => () => void;
-  readonly status?: () => 'connected' | 'connecting' | 'down';
-};
-
-export type PushReconnectState = {
-  readonly hadConnected: boolean;
-  readonly sawDrop: boolean;
 };
 
 type SessionInvalidationListener = (
@@ -97,89 +81,26 @@ export function notifyAuthHttpStatus(
   return true;
 }
 
-export function initialPushReconnectState(
-  status: SyncEngineStatus
-): PushReconnectState {
-  const connected =
-    status.online &&
-    (status.connection === 'connected' || status.connection === 'syncing');
-  return {
-    hadConnected: connected,
-    sawDrop: !status.online,
-  };
-}
-
-export function nextPushReconnectState(
-  prev: PushReconnectState,
-  status: SyncEngineStatus
-): { readonly state: PushReconnectState; readonly revalidate: boolean } {
-  if (!status.online) {
-    return {
-      state: { hadConnected: prev.hadConnected, sawDrop: true },
-      revalidate: false,
-    };
-  }
-  if (status.connection === 'disconnected' && prev.hadConnected) {
-    return {
-      state: { hadConnected: true, sawDrop: true },
-      revalidate: false,
-    };
-  }
-  const live =
-    status.connection === 'connected' || status.connection === 'syncing';
-  if (live) {
-    return {
-      state: { hadConnected: true, sawDrop: false },
-      revalidate: prev.sawDrop,
-    };
-  }
-  return { state: prev, revalidate: false };
-}
-
 function subscribeAuthRevocationChannel(args: {
   readonly pubsub: AuthRevocationSubscriber;
   readonly accountId: string;
   readonly onRevoked?: ((event: AuthRevocationEvent) => void) | undefined;
-  readonly onReconnect?: (() => void) | undefined;
 }): () => void {
   const { pubsub, accountId } = args;
-  const unsubTopic = pubsub.subscribe(
-    AUTH_REVOCATION_TOPIC(accountId),
-    (data) => {
-      if (!isAuthRevocationEvent(data) || data.accountId !== accountId) return;
-      args.onRevoked?.(data);
-      triggerImmediateSessionRevalidation({
-        reason: 'revocation_push',
-        accountId: data.accountId,
-      });
-    }
-  );
-  let sawDown = pubsub.status?.() === 'down';
-  const unsubStatus = pubsub.onStatus?.((status) => {
-    if (status === 'down') {
-      sawDown = true;
-      return;
-    }
-    if (status === 'connected' && sawDown) {
-      sawDown = false;
-      args.onReconnect?.();
-      triggerImmediateSessionRevalidation({
-        reason: 'push_reconnect',
-        accountId,
-      });
-    }
+  return pubsub.subscribe(AUTH_REVOCATION_TOPIC(accountId), (data) => {
+    if (!isAuthRevocationEvent(data) || data.accountId !== accountId) return;
+    args.onRevoked?.(data);
+    triggerImmediateSessionRevalidation({
+      reason: 'revocation_push',
+      accountId: data.accountId,
+    });
   });
-  return () => {
-    unsubTopic();
-    unsubStatus?.();
-  };
 }
 
 export function useAuthRevocationChannel(args: {
   readonly pubsub: Accessor<AuthRevocationSubscriber | null | undefined>;
   readonly accountId: Accessor<string | null | undefined>;
   readonly onRevoked?: ((event: AuthRevocationEvent) => void) | undefined;
-  readonly onReconnect?: (() => void) | undefined;
 }): void {
   createEffect(
     () => ({ pubsub: args.pubsub(), accountId: args.accountId() }),
@@ -197,17 +118,19 @@ export function useAuthRevocationChannel(args: {
         pubsub,
         accountId,
         onRevoked: args.onRevoked,
-        onReconnect: args.onReconnect,
       });
     }
   );
 }
 
-async function hydrateSessionWhenReachable(
-  port: AuthClientPort,
-  origin: ReturnType<typeof useOptionalOriginAvailability>,
-  signal: AbortSignal
-): Promise<void> {
+async function readSessionWhenReachable(args: {
+  readonly port: AuthClientPort;
+  readonly origin: ReturnType<typeof useOptionalOriginAvailability>;
+  readonly mustRead: () => Promise<boolean>;
+  readonly signal: AbortSignal;
+}): Promise<void> {
+  const { port, origin, signal } = args;
+  if (!(await args.mustRead())) return;
   try {
     await origin?.waitUntilAvailable(signal);
   } catch {
@@ -262,72 +185,25 @@ function matchesAccount(
   return current === null || current === trigger.accountId;
 }
 
-function createIntervalController(
-  timers: ReturnType<typeof useTimers>,
-  lifecycle: ReturnType<typeof useAppLifecycle>,
-  onTick: () => void
-) {
-  let intervalId: unknown;
-  const start = (): void => {
-    if (
-      intervalId !== undefined ||
-      !lifecycle.isForeground() ||
-      !lifecycle.isOnline()
-    ) {
-      return;
-    }
-    intervalId = timers.setInterval(() => {
-      if (lifecycle.isForeground() && lifecycle.isOnline()) onTick();
-    }, SESSION_REVALIDATE_MS);
-  };
-  const stop = (): void => {
-    if (intervalId === undefined) return;
-    timers.clearInterval(intervalId);
-    intervalId = undefined;
-  };
-  return { start, stop };
-}
-
 function bindRevalidationListeners(args: {
   readonly lifecycle: ReturnType<typeof useAppLifecycle>;
-  readonly interval: ReturnType<typeof createIntervalController>;
   readonly coalescer: ReturnType<typeof createRefreshCoalescer>;
   readonly accountId: Accessor<string | null> | undefined;
   readonly onImmediateInvalidation: (() => void) | undefined;
 }): () => void {
-  const { lifecycle, interval, coalescer } = args;
-  let sawOffline = !lifecycle.isOnline();
-  let pendingRevalidate = false;
+  const { lifecycle, coalescer } = args;
+  let isOwed = false;
   const unsubLifecycle = lifecycle.subscribe((event) => {
-    if (event === 'background') {
-      interval.stop();
-    } else if (event === 'offline') {
-      sawOffline = true;
-      interval.stop();
-    } else if (event === 'online') {
-      if (sawOffline) {
-        sawOffline = false;
-        if (lifecycle.isForeground()) coalescer.trigger();
-        else pendingRevalidate = true;
-      }
-      interval.start();
-    } else if (event === 'foreground') {
-      interval.start();
-      if (pendingRevalidate && lifecycle.isOnline()) {
-        pendingRevalidate = false;
-        coalescer.trigger();
-      }
-    }
+    if (event !== 'online' && event !== 'foreground') return;
+    if (!isOwed || !lifecycle.isOnline() || !lifecycle.isForeground()) return;
+    isOwed = false;
+    coalescer.trigger();
   });
   const unsubInvalidation = subscribeSessionInvalidation((trigger) => {
     if (!matchesAccount(trigger, args.accountId)) return;
     args.onImmediateInvalidation?.();
-    if (!lifecycle.isOnline()) {
-      pendingRevalidate = true;
-      return;
-    }
-    pendingRevalidate = false;
-    coalescer.trigger();
+    isOwed = !lifecycle.isOnline();
+    if (!isOwed) coalescer.trigger();
   });
   return () => {
     unsubLifecycle();
@@ -339,10 +215,10 @@ export function useRevalidateSession(args: {
   readonly enabled: Accessor<boolean>;
   readonly port: AuthClientPort;
   readonly origin: ReturnType<typeof useOptionalOriginAvailability>;
+  readonly mustReadAtBoot: () => Promise<boolean>;
   readonly accountId?: Accessor<string | null>;
   readonly onImmediateInvalidation?: () => void;
 }): void {
-  const timers = useTimers();
   const lifecycle = useAppLifecycle();
   createEffect(
     () => args.enabled(),
@@ -350,16 +226,16 @@ export function useRevalidateSession(args: {
       if (!enabled) return;
       const boot = new AbortController();
       if (!args.port.session.getSnapshot().isHydrated) {
-        void hydrateSessionWhenReachable(args.port, args.origin, boot.signal);
+        void readSessionWhenReachable({
+          port: args.port,
+          origin: args.origin,
+          mustRead: args.mustReadAtBoot,
+          signal: boot.signal,
+        });
       }
       const coalescer = createRefreshCoalescer(args.port);
-      const interval = createIntervalController(timers, lifecycle, () =>
-        coalescer.trigger()
-      );
-      interval.start();
       const unbind = bindRevalidationListeners({
         lifecycle,
-        interval,
         coalescer,
         accountId: args.accountId,
         onImmediateInvalidation: args.onImmediateInvalidation,
@@ -367,35 +243,8 @@ export function useRevalidateSession(args: {
       return () => {
         boot.abort();
         coalescer.dispose();
-        interval.stop();
         unbind();
       };
-    }
-  );
-}
-
-export function useRevalidateSessionWhenOriginReturns(args: {
-  readonly enabled: Accessor<boolean>;
-  readonly port: AuthClientPort;
-  readonly origin: ReturnType<typeof useOptionalOriginAvailability>;
-}): void {
-  createEffect(
-    () => args.enabled(),
-    (enabled) => {
-      const origin = args.origin;
-      if (!enabled || origin === undefined || origin.kind !== 'health') {
-        return;
-      }
-      let sawUnavailable = false;
-      return origin.subscribe(() => {
-        const next = originRevalidate(
-          sawUnavailable,
-          origin.getSnapshot().phase
-        );
-        sawUnavailable = next.sawUnavailable;
-        if (!next.revalidate) return;
-        void args.port.session.refresh();
-      });
     }
   );
 }

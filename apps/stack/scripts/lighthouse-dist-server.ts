@@ -126,7 +126,7 @@ function staticDistRoute(path: string): Reply | null {
       type: JSON_TYPE,
     };
   }
-  if (path === '/api/tts/recordings') {
+  if (path === '/api/tts/audio/index.json') {
     return { status: 200, body: '[]', type: JSON_TYPE };
   }
   if (

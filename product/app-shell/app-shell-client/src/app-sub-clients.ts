@@ -1,4 +1,8 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import {
+  type ReleasedAnswers,
+  releasedAnswersOnceLoaded,
+} from '@platform/sync-engine-results-shared/released-answers';
 import { ACCOUNT_PRIVACY_CLIENT } from '@product/account-privacy-client/sub-client';
 import {
   defineSubClient,
@@ -39,6 +43,7 @@ import {
 } from './game-chunks';
 import { GAME_OUTLINES } from './game-outlines';
 import { QuickPlayGames } from './quick-play-games';
+import type { ReleaseSite } from './released-answer-sources';
 
 export function preloadNavigation(): void {
   preloadStagedModulesOnWall(NAVIGATION_STAGE);
@@ -140,3 +145,26 @@ export const APP_SUB_CLIENTS: readonly SubClient[] = [
   }),
   PUZZLE_CATALOGUE_CLIENT,
 ];
+
+const RELEASED_ANSWER_SOURCES = deferredModule(
+  () => import('./released-answer-sources')
+);
+
+const RELEASED_QUERY_NAMES: ReadonlySet<string> = new Set([
+  'chessPuzzleNearest',
+  'chessPuzzlePool',
+  'clientConfig',
+  'puzzleContentEditions',
+  'puzzleContentPackItems',
+  'puzzleContentPlatformPacks',
+  'puzzleContentPublished',
+]);
+
+export function appReleasedAnswers(site: ReleaseSite): ReleasedAnswers {
+  return releasedAnswersOnceLoaded(RELEASED_QUERY_NAMES, async () =>
+    (await RELEASED_ANSWER_SOURCES.load()).releasedAnswerSources(
+      site,
+      RELEASED_QUERY_NAMES
+    )
+  );
+}

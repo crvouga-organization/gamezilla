@@ -36,9 +36,7 @@ async function apply(
     if (identity === null) return { result: 'unknown_identity' };
     if (event.type === 'consent-revoked') {
       await users.deleteSessionsForUser(identity.userId);
-      return { result: 'applied', afterCommit: null };
-    }
-    if (event.type === 'account-delete') {
+    } else if (event.type === 'account-delete') {
       await identities.removeIdentity(IDP_PROVIDER_APPLE, event.sub);
       const left = await identities.listForUser(identity.userId);
       if (left.length === 0) await users.deleteSessionsForUser(identity.userId);

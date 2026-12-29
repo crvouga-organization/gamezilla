@@ -14,7 +14,10 @@ import {
 import { useAuthClientPort } from './auth-client-provider';
 import { explainingAuthFailure } from './auth-flow-messages';
 import type { SignInCapabilities } from './sign-in-capabilities-context';
-import { useSignInCapabilities } from './sign-in-capabilities-context';
+import {
+  useServerSignInMethods,
+  useSignInCapabilities,
+} from './sign-in-capabilities-context';
 import type { SignInMethodsView } from './sign-in-methods-section';
 import { useFirstSyncFailed } from './use-first-sync-failed';
 import { useIdentityRefresh } from './use-identity-refresh';
@@ -53,6 +56,7 @@ export type SignInMethods = {
 export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
   const { i18n } = useLingui();
   const capabilities = useSignInCapabilities();
+  useServerSignInMethods(() => true);
   const port = useAuthClientPort();
   const linked = useLinkedIdentities();
   const syncFailed = useFirstSyncFailed();

@@ -1,6 +1,6 @@
 import { createQuery } from '@platform/sync-engine-client/create-query';
-import { queryRegionPair } from '@platform/sync-engine-client/query-region';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { queryRegionPair } from '@platform/sync-engine-snapshots-client/query-region';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { GameReference } from '@product/collab-ui-client/space-directory';
 import {

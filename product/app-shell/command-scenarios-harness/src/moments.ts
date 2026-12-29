@@ -1,26 +1,32 @@
 import { present } from '@platform/assert-shared/present';
-import type { SqlClient } from '@platform/sql-client-shared/interface';
-import { copyPipelinedCommit } from '@platform/sql-client-shared/interface';
 import {
   createPostgresCluster,
   scheduleOn,
 } from '@platform/storage-scenarios-harness/postgres-cluster';
-import { isUnfinished } from './commands';
-import type { Change, Contents, Probe, Trace, Trouble } from './database';
-import { changesBetween, NO_TROUBLE } from './database';
-import { peopleInvolved, peopleLinkedWith, peopleNamedIn } from './people';
-import type { Answer, Verdict, Verdicts } from './product-server';
+import type {
+  Probe,
+  Trouble,
+} from '@product/command-contents-harness/connection';
+import { NO_TROUBLE } from '@product/command-contents-harness/connection';
+import type {
+  Change,
+  Contents,
+  Trace,
+} from '@product/command-contents-harness/database';
+import { changesBetween } from '@product/command-contents-harness/database';
+import {
+  isUnfinished,
+  peopleInvolved,
+  peopleLinkedWith,
+  peopleNamedIn,
+} from '@product/command-contents-harness/people-concerned';
+import type { Answer } from '@product/command-contents-harness/phones';
+import { trackingWrites } from '@product/command-contents-harness/written-tables';
+import type { Verdict, Verdicts } from './product-server';
 import { APPLIED, inVirtualTime, verdictsIn } from './product-server';
 import { LEAVING } from './rights';
 import type { Outcome, Snapshot } from './stage';
-import {
-  imageOf,
-  nowOn,
-  onStage,
-  recordWrites,
-  reread,
-  snapshotOf,
-} from './stage';
+import { imageOf, nowOn, onStage, reread, snapshotOf } from './stage';
 import type { Ran, Start } from './undisturbed';
 import {
   afterCatchingUp,
@@ -74,58 +80,6 @@ async function sendAlone(
   return onStage(world, { stage, trouble, probe }, (service) =>
     service.ask(requestFor(world, delivery))
   );
-}
-
-function trackingLeaf(inner: SqlClient, written: Set<string>): SqlClient {
-  const { runBatch } = inner;
-  const wrapped: SqlClient = {
-    connect: () => inner.connect(),
-    disconnect: () => inner.disconnect(),
-    prepare: (query) => {
-      recordWrites(query.strings.join('?'), written);
-      return inner.prepare(query);
-    },
-    run: (query) => {
-      recordWrites(query.strings.join('?'), written);
-      return inner.run(query);
-    },
-    ...(runBatch === undefined
-      ? {}
-      : {
-          runBatch: (statements) => {
-            for (const statement of statements)
-              recordWrites(statement.strings.join('?'), written);
-            return runBatch.call(inner, statements);
-          },
-        }),
-    query: (query) => {
-      recordWrites(query.strings.join('?'), written);
-      return inner.query(query);
-    },
-    transaction: (work, mode) => inner.transaction(work, mode),
-  };
-  copyPipelinedCommit(inner, wrapped);
-  return wrapped;
-}
-
-function trackingTx(inner: SqlClient, written: Set<string>): SqlClient {
-  const wrapped: SqlClient = {
-    ...trackingLeaf(inner, written),
-    transaction: (work, mode) =>
-      inner.transaction((tx) => work(trackingLeaf(tx, written)), mode),
-  };
-  copyPipelinedCommit(inner, wrapped);
-  return wrapped;
-}
-
-function trackingWrites(inner: SqlClient, written: Set<string>): SqlClient {
-  const wrapped: SqlClient = {
-    ...trackingLeaf(inner, written),
-    transaction: (work, mode) =>
-      inner.transaction((tx) => work(trackingTx(tx, written)), mode),
-  };
-  copyPipelinedCommit(inner, wrapped);
-  return wrapped;
 }
 
 async function sendAtOnce(

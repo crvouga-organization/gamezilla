@@ -110,23 +110,6 @@ function hintRows(hint: Hint) {
   };
 }
 
-async function applyHints(
-  host: PushHost,
-  receive: PushReceiver,
-  hints: readonly Hint[]
-): Promise<void> {
-  for (const hint of hints) {
-    receive({
-      pushSeq: '0',
-      optimistic: true,
-      tables: ['notes'],
-      rows: hintRows(hint),
-    });
-    await flushPush();
-    expect(await bodyOf(host)).toBe('bob 10');
-  }
-}
-
 async function exerciseHints(
   host: PushHost,
   hints: readonly Hint[]
@@ -138,41 +121,31 @@ async function exerciseHints(
     rows: { notes: [note('bob 10', 3300)] },
   });
   await flushPush();
-  const before = host.snapshots();
-  host.setSnapshot({
-    status: 'ok',
-    checkpoint: '10',
-    hash: 'accepted-10',
-    tables: { notes: [note('bob 10', 3300)] },
-  });
-  await applyHints(host, receive, hints);
-  host.setSnapshot({
-    status: 'ok',
+  const asked = host.snapshots();
+  for (const hint of hints) {
+    receive({
+      pushSeq: '0',
+      optimistic: true,
+      tables: ['notes'],
+      rows: hintRows(hint),
+    });
+    await flushPush();
+    expect(await bodyOf(host)).toBe('bob 10');
+  }
+  expect(host.snapshots()).toBe(asked);
+  receive({
+    pushSeq: '3',
     checkpoint: '11',
-    hash: 'accepted-11',
-    tables: { notes: [note('bob 11', 3300)] },
-  });
-  receive({
-    pushSeq: '0',
-    optimistic: true,
-    tables: ['notes'],
-    rows: { notes: [note('bob 11', 3300)] },
-  });
-  await flushPush();
-  expect(host.snapshots()).toBeGreaterThan(before);
-  expect(await bodyOf(host)).toBe('bob 11');
-  receive({
-    pushSeq: '0',
-    optimistic: true,
-    rows: { notes: [note('bob 4', 86_403_300)] },
+    rows: { notes: [note('bob 11', 3301)] },
   });
   await flushPush();
   expect(await bodyOf(host)).toBe('bob 11');
 }
 
-test('repeated and reordered hints fetch current accepted work without painting their unconfirmed rows', async () => {
+// regression: early-hint-asks-before-anything-is-saved
+test('hints of older apps neither show unsaved work nor make the device ask the server', async () => {
   await assertProperty(
-    'peer hints preserve confirmed content and wake authoritative progress',
+    'peer hints preserve confirmed content and cost no request',
     fc.asyncProperty(
       fc.array(hintArbitrary, { minLength: 1, maxLength: 8 }),
       async (hints) => {

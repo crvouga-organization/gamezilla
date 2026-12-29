@@ -4,7 +4,6 @@ import { HttpNetworkError } from '@platform/http-client-shared/http-network-erro
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
 import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
-import { mutationVerdict } from '@platform/sync-engine-client/mutation-status';
 import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
 import {
   requiresOnlineNote,
@@ -12,6 +11,7 @@ import {
 } from '@platform/sync-engine-harness/mutations';
 import { exampleMutationRegistry } from '@platform/sync-engine-harness/registries';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import { mutationVerdict } from '@platform/sync-engine-snapshots-client/mutation-status';
 import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
 
 async function settle(): Promise<void> {

@@ -5,6 +5,7 @@ import { useConfirmNavigation } from '@platform/ui-semantic-client/semantic-acti
 import { useNavigationState } from '@platform/ui-semantic-client/semantic-navigation';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
+import { useServerNeed } from '@product/app-env-client/server-need';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { ContentWatchAttr } from '@product/game-puzzle-shared/content-trail-selection';
 import { RoomPuzzleStage } from '@product/game-ui-client/game-activity';
@@ -445,6 +446,7 @@ function useRoomNavigation(
       : undefined
   );
   const { current, setVisiting } = useRoomVisit(room, subject);
+  useServerNeed('play-together', () => current() !== undefined);
   const openRoom = () => {
     const active = room();
     if (!active) return;

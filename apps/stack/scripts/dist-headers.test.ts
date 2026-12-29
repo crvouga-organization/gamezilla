@@ -1,6 +1,10 @@
 import { expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
 import {
+  brandHost,
+  brandOrigin,
+} from '@product/product-identity-shared/brand-hosts';
+import {
   contentSecurityPolicy,
   distHeadersFile,
   inlineScriptHashes,
@@ -75,6 +79,22 @@ test('documents stay out of the back/forward cache; hashed assets are immutable'
   expect(headers).toBe(expectedDistHeaders(expectedCsp));
 });
 
+test('the website may keep its live link on its own address', () => {
+  const connect = (apiOrigin: string) =>
+    contentSecurityPolicy({ apiOrigin })
+      .split('; ')
+      .find((rule) => rule.startsWith('connect-src'));
+  const api = brandOrigin('api');
+  const live = ['api', 'www', undefined].map(
+    (label) => `wss://${brandHost(label)}`
+  );
+
+  expect(connect(api)).toBe(`connect-src 'self' ${api} ${live.join(' ')}`);
+  expect(connect('http://127.0.0.1:5276')).toBe(
+    "connect-src 'self' http://127.0.0.1:5276 ws://127.0.0.1:5276"
+  );
+});
+
 // regression: sql-worker-files-downloaded-again-every-visit
 test('a document beside the SQLite engine leaves the engine revalidatable', () => {
   const headers = distHeadersFile([
@@ -108,6 +128,33 @@ test('the database broker is reused between returns without asking again', () =>
   expect(headers.split('/sql-workers/db-host-shared-worker.js\n')).toHaveLength(
     2
   );
+});
+
+test('installed apps can read the recordings and the shared answers, and nothing else, from the website', () => {
+  const hash = 'a'.repeat(32);
+  const headers = distHeadersFile([
+    'index.html',
+    'assets/index-DBZfr4vT.js',
+    `voice/${hash}.mp3`,
+    'voice/index.json',
+    `answers/${hash}.json`,
+    'answers/index.json',
+  ]);
+
+  for (const directory of ['voice', 'answers']) {
+    expect(headers).toContain(
+      [
+        `/${directory}/*`,
+        '\t! Cache-Control',
+        '\tAccess-Control-Allow-Origin: *',
+        '\tCross-Origin-Resource-Policy: cross-origin',
+        '',
+      ].join('\n')
+    );
+    expect(headers.split(`/${directory}/`)).toHaveLength(2);
+    expect(distHeadersFile(['index.html'])).not.toContain(`/${directory}/`);
+  }
+  expect(headers.split('Access-Control-Allow-Origin')).toHaveLength(3);
 });
 
 test('inlineScriptHashes handles spaced script end tags and skips external scripts', () => {

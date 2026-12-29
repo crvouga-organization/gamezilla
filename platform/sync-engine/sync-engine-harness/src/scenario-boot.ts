@@ -57,7 +57,6 @@ function clientOptsFor(
     domain: app.pack,
     rowImageFanout: args.rowImageFanout,
     liveResendOnReconnect: args.liveResendOnReconnect,
-    bufferOutboundLive: args.bufferOutboundLive,
     atAppPace: args.atAppPace === true,
     ...(sessionQuery !== undefined ? { sessionQuery } : {}),
     ...(overrides.localSchema !== undefined

@@ -1,0 +1,4 @@
+{
+  "summary": "A draw offer that was saved together with the end of its match stored the finished match but announced the match as still running, so nobody told its room that it was over for good. The announcement of an offer now gives way to the end of the match.",
+  "regressionTest": "product/play/game-matchmaking-shared/tests/offer-publishes-after-room-decline.test.ts"
+}

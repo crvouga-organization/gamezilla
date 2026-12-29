@@ -94,10 +94,10 @@ function isCracked(message: Message): boolean {
 const square = defineRoom<RoomState, Message, Message, string>({
   name: 'square',
   initial: () => ({ [BellHeard.type]: 0 }),
-  decide: (_state, { payload }) => ({
-    ok: true,
-    events: isCracked(payload) ? [] : [payload],
-  }),
+  decide(_state, { payload }) {
+    if (isCracked(payload)) throw new Error('the bell is cracked');
+    return { ok: true, events: [payload] };
+  },
   reduce: (heard, { type }) => ({ ...heard, [type]: Number(heard[type]) + 1 }),
 });
 

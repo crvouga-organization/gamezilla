@@ -4,8 +4,8 @@ import {
   MutationUploadQueue,
   type MutationUploadRow,
 } from '@platform/sync-engine-client/mutation-upload-queue';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { applied, queueWith } from './mutation-upload-fixture';
 
 test('a background page leaves the database alone, and uploads at once on return', async () => {

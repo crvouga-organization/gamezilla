@@ -18,7 +18,6 @@
       "seed": 1,
       "input": {
         "atAppPace": false,
-        "bufferOutboundLive": true,
         "clientCount": 2,
         "liveResendOnReconnect": false,
         "rowImageFanout": true

@@ -7,13 +7,20 @@ import {
   type AnyRoomClient,
   RoomClientsProvider,
 } from '@platform/room-client/room-clients-context';
+import type { Sql } from '@platform/sql-shared/sql';
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
+import {
+  type AccountDeviceView,
+  accountDeviceViewOf,
+} from '@product/auth-client/account-device-view';
+import * as accountDevices from '@product/auth-client/use-account-devices';
 import * as user from '@product/auth-client/use-current-user';
 import { GameSessionSeatsNote } from '@product/game-session-client/game-session-seats-note';
 import {
+  BOT_GAME_SESSION_SIDE,
   type GameSession,
   type GameSessions,
   GameSessionsAttr,
@@ -43,8 +50,43 @@ const UNDER_WAY = {
 
 const OVER = { ...UNDER_WAY, people: [], underWay: false };
 
+const AGAINST_BOT: GameSession = {
+  ...PLAYING,
+  black: BOT_GAME_SESSION_SIDE,
+};
+
+const ALONE = { ...UNDER_WAY, people: ['alice'] };
+
+const DEVICE = {
+  id: 'device',
+  created_at: null,
+  platform: null,
+  os_name: null,
+  os_version: null,
+  device_model_name: null,
+  device_brand: null,
+  device_name: null,
+  app_version: null,
+  app_build_number: null,
+  user_agent: null,
+  first_seen_at: null,
+  last_seen_at: null,
+};
+
+type SeatRow = {
+  readonly game_session_id: string;
+  readonly under_way: boolean;
+};
+
+const SEATED: SeatRow = { game_session_id: 'game', under_way: true };
+const FREE: SeatRow = { game_session_id: 'game', under_way: false };
+
 function moved(revision: number): GameSessions {
   return { current: { ...PLAYING, revision }, history: [] };
+}
+
+function over(game: GameSession): GameSessions {
+  return { current: null, history: [{ ...game, status: 'completed' }] };
 }
 
 function changing<T>(initial: T) {
@@ -93,26 +135,85 @@ function writesTo(sent: unknown[]): MutationClient {
   };
 }
 
-function openSpace(me: string) {
+type Scene = {
+  readonly games?: GameSessions;
+  readonly told?: SeatRow;
+  readonly devices?: number;
+};
+
+function signedInAs(me: string, devices: number) {
+  const device: AccountDeviceView = accountDeviceViewOf(DEVICE, {
+    currentDeviceId: 'device',
+    hasSession: true,
+    sessionExpiresAt: null,
+  });
+  const identity = spyOn(user, 'useMyId').mockReturnValue(() => me);
+  const owned = spyOn(accountDevices, 'useAccountDevices').mockReturnValue({
+    devices: () => Array.from({ length: devices }, () => device),
+    isLoading: () => false,
+  });
+  return {
+    [Symbol.dispose]: () => {
+      identity.mockRestore();
+      owned.mockRestore();
+    },
+  };
+}
+
+type Changing<T> = ReturnType<typeof changing<T>>;
+
+function deviceData(
+  rows: Changing<readonly SeatRow[]>,
+  online: Changing<typeof INITIAL_SYNC_STATUS>
+) {
+  return Object.assign(pendingSyncEngine(), {
+    watch: (query: Sql<unknown>) => ({
+      getSnapshot: () =>
+        query.sql.includes('chess_game_session_seats')
+          ? rows.source.read()
+          : [],
+      getHydrated: () => true,
+      subscribe: (listener: () => void) => rows.source.watch(listener),
+    }),
+    status: {
+      getSnapshot: () => online.source.read(),
+      subscribe: (listener: () => void) => online.source.watch(listener),
+    },
+  });
+}
+
+function screenThatHides() {
+  const visible = changing(true);
+  return {
+    visible,
+    visibility: {
+      isVisible: () => visible.source.read(),
+      subscribe: (listener: () => void) => visible.source.watch(listener),
+    },
+  };
+}
+
+function openSpace(
+  me: string,
+  { games: first = moved(0), told, devices = 1 }: Scene = {}
+) {
   const time = createHarnessClock();
   const sent: unknown[] = [];
-  const games = changing(GameSessionsAttr(moved(0)));
+  const games = changing(GameSessionsAttr(first));
+  const rows = changing<readonly SeatRow[]>(told === undefined ? [] : [told]);
   const rooms = new Map([[SPACE_ROOM_NAME, roomOf(games.source)]]);
   const [inSpace, setInSpace] = createSignal(true);
   const online = changing({ ...INITIAL_SYNC_STATUS, online: true });
-  const identity = spyOn(user, 'useMyId').mockReturnValue(() => me);
+  const { visible, visibility } = screenThatHides();
+  const identity = signedInAs(me, devices);
   const finish = observeSolidDiagnostics();
   render(() => (
-    <ClockProvider clock={time.clock} timers={time.timers}>
-      <SyncEngineProvider
-        value={{
-          ...pendingSyncEngine(),
-          status: {
-            getSnapshot: () => online.source.read(),
-            subscribe: (listener) => online.source.watch(listener),
-          },
-        }}
-      >
+    <ClockProvider
+      clock={time.clock}
+      timers={time.timers}
+      visibility={visibility}
+    >
+      <SyncEngineProvider value={deviceData(rows, online)}>
         <MutationClientContext value={writesTo(sent)}>
           <SpaceOpenRoomsStoreProvider>
             <SpaceRoomProvider spaceId="space">
@@ -135,6 +236,8 @@ function openSpace(me: string) {
       flush();
     },
     change: (next: GameSessions) => games.set(GameSessionsAttr(next)),
+    hear: (row: SeatRow) => rows.set([row]),
+    show: (shown: boolean) => visible.set(shown),
     connect: (connected: boolean) =>
       online.set({ ...INITIAL_SYNC_STATUS, online: connected }),
     leave: () => {
@@ -143,31 +246,38 @@ function openSpace(me: string) {
     },
     [Symbol.dispose]: () => {
       cleanup();
-      identity.mockRestore();
+      identity[Symbol.dispose]();
       finish();
     },
   };
 }
 
-test('the first seated person tells who is playing at once', () => {
+test('the first seated person tells once who is playing', () => {
   using space = openSpace('alice');
+  expect(space.sent).toEqual([]);
+  space.wait(1_000);
   expect(space.sent).toEqual([UNDER_WAY]);
-  space.wait(5_000);
+  space.change(moved(1));
+  space.wait(10_000);
   expect(space.sent).toHaveLength(1);
 });
 
-test('the second seated person tells it once after a pause, however often the game changes meanwhile', () => {
+test('the second seated person tells it only when nobody else has', () => {
   using space = openSpace('bob');
-  space.wait(600);
+  space.wait(3_000);
   space.change(moved(1));
-  space.wait(600);
-  space.change(moved(2));
+  space.wait(1_900);
   expect(space.sent).toEqual([]);
-  space.wait(300);
+  space.wait(100);
   expect(space.sent).toEqual([UNDER_WAY]);
-  space.change(moved(3));
-  space.wait(5_000);
-  expect(space.sent).toHaveLength(1);
+});
+
+test('the second seated person says nothing once the first one has told', () => {
+  using space = openSpace('bob');
+  space.wait(2_000);
+  space.hear(SEATED);
+  space.wait(60_000);
+  expect(space.sent).toEqual([]);
 });
 
 // regression: quickly-ended-game-lists-unsaved-changes
@@ -178,17 +288,92 @@ test('a game that ends during the pause is never told as still being played', ()
     current: null,
     history: [{ ...PLAYING, status: 'cancelled' }],
   });
-  space.wait(1_400);
+  space.wait(60_000);
+  expect(space.sent).toEqual([]);
+});
+
+test('a finished game frees everybody it was told to seat, and is told once', () => {
+  using space = openSpace('alice', { told: SEATED });
+  space.wait(10_000);
+  expect(space.sent).toEqual([]);
+  space.change(over(PLAYING));
+  space.wait(1_000);
+  expect(space.sent).toEqual([OVER]);
+  space.hear(FREE);
+  space.wait(60_000);
+  expect(space.sent).toHaveLength(1);
+});
+
+test('opening a space with a finished game tells nothing', () => {
+  using space = openSpace('alice', { games: over(PLAYING), told: FREE });
+  space.wait(60_000);
+  expect(space.sent).toEqual([]);
+});
+
+test('a game that ended while everybody was away is told by the first who returns', () => {
+  using space = openSpace('bob', { games: over(PLAYING), told: SEATED });
+  space.wait(4_900);
   expect(space.sent).toEqual([]);
   space.wait(100);
   expect(space.sent).toEqual([OVER]);
+});
+
+test('somebody watching tells that the game they saw is over', () => {
+  using space = openSpace('carol');
+  space.wait(60_000);
+  expect(space.sent).toEqual([]);
+  space.change(over(PLAYING));
+  space.wait(5_000);
+  expect(space.sent).toEqual([OVER]);
+});
+
+test('a game against the computer is told to nobody from beginning to end', () => {
+  using space = openSpace('alice', {
+    games: { current: AGAINST_BOT, history: [] },
+  });
+  space.wait(60_000);
+  space.show(false);
+  space.show(true);
+  space.change(over(AGAINST_BOT));
+  space.wait(60_000);
+  space.leave();
+  expect(space.sent).toEqual([]);
+});
+
+test('with a second device, putting the app away tells that device where the game is', () => {
+  using space = openSpace('alice', {
+    games: { current: AGAINST_BOT, history: [] },
+    devices: 2,
+  });
+  space.wait(60_000);
+  expect(space.sent).toEqual([]);
+  space.show(false);
+  expect(space.sent).toEqual([ALONE]);
+  space.hear(SEATED);
+  space.show(true);
+  space.show(false);
+  space.show(true);
+  expect(space.sent).toHaveLength(1);
+  space.change(over(AGAINST_BOT));
+  space.wait(1_000);
+  expect(space.sent).toEqual([ALONE, { ...ALONE, underWay: false }]);
+});
+
+test('with a second device, leaving the space tells that device where the game is', () => {
+  using space = openSpace('alice', {
+    games: { current: AGAINST_BOT, history: [] },
+    devices: 2,
+  });
+  space.wait(60_000);
+  space.leave();
+  expect(space.sent).toEqual([ALONE]);
 });
 
 test('leaving during the pause tells nothing any more', () => {
   using space = openSpace('bob');
   space.wait(500);
   space.leave();
-  space.wait(5_000);
+  space.wait(60_000);
   expect(space.sent).toEqual([]);
 });
 
@@ -196,9 +381,9 @@ test('losing the connection during the pause tells it after the connection is ba
   using space = openSpace('bob');
   space.wait(500);
   space.connect(false);
-  space.wait(5_000);
+  space.wait(60_000);
   expect(space.sent).toEqual([]);
   space.connect(true);
-  space.wait(1_500);
+  space.wait(5_000);
   expect(space.sent).toEqual([UNDER_WAY]);
 });

@@ -1,15 +1,15 @@
 import { deferredModule } from '@platform/async-shared/deferred';
 import { isSqliteClosedError } from '@platform/sync-engine-shared/is-pubsub-closed-error';
 import type { EngineBlobRuntime } from '@platform/sync-engine-snapshots-client/engine-blobs';
-import { withdrawPendingMutations } from './cancel-unaccepted-mutation';
-import type { ResolvedLocalSyncEngineOptions } from './framework-options';
 import {
   getLocalSchemaTargetVersion,
   SCHEMA_EPOCH,
-} from './local-schema-version';
+} from '@platform/sync-engine-snapshots-client/local-schema-version';
+import type { TableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
+import { withdrawPendingMutations } from './cancel-unaccepted-mutation';
+import type { ResolvedLocalSyncEngineOptions } from './framework-options';
 import { tryMergeProgram } from './merge-preparation';
 import type { ClearLocalDataReason } from './sync-engine-port';
-import type { TableChangeBus } from './table-change-bus';
 
 const LOCAL_MIGRATION = deferredModule(() => import('./local-schema-migrate'));
 

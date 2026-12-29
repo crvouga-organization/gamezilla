@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
 import { profilesByIds } from '@product/profile-shared/profiles-by-ids-query';
 import { render } from '@solidjs/testing-library';

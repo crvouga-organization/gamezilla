@@ -2,6 +2,7 @@ import { useTimers } from '@platform/clock-client/solid';
 import type { Timers } from '@platform/clock-shared/types';
 import { useLogger } from '@platform/logger-client/solid';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import {
@@ -145,7 +146,7 @@ export function useSpaceReach(spaceId: Accessor<string>): SpaceReach {
     (): 'synced' | 'offline' | 'waiting' => {
       attempt();
       if (synced()) return 'synced';
-      return engine.status().online ? 'waiting' : 'offline';
+      return reachesServer(engine.status()) ? 'waiting' : 'offline';
     },
     (state) => {
       if (state === 'synced') {

@@ -5,7 +5,6 @@ import { transactionPrograms } from '@platform/sql-client-shared/statements';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql, { unsafe } from '@platform/sql-shared/sql';
 import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
-import { SCHEMA_EPOCH } from '@platform/sync-engine-client/local-schema';
 import {
   getLocalSchemaTargetVersion,
   type MigrateLocalSchemaOptions,
@@ -22,6 +21,7 @@ import {
 import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
 import { setNote } from '@platform/sync-engine-harness/mutations';
 import { isWireRecord } from '@platform/sync-engine-harness/wire-record';
+import { SCHEMA_EPOCH } from '@platform/sync-engine-snapshots-client/local-schema';
 
 function openOffline(db: SqlClient, options: MigrateLocalSchemaOptions = {}) {
   const time = createHarnessClock({

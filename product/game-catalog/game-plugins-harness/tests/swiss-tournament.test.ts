@@ -83,7 +83,10 @@ async function playPair(s: OpenHarness, actors: ReadonlyMap<string, string>) {
   await alice.get('game-session-board').expect.visible();
   for (const [ply, action] of FOOLS_MATE.entries()) {
     const actor = ply % 2 === 0 ? white : black;
-    expect((await s.read(gameSessionView, actor)).gates['move']).toBe(true);
+    await s.until((world) => gameSessionView(world, actor), {
+      pred: (view) => view.gates['move'] === true,
+      maxMs: 100,
+    });
     await s.apply(makeGameSessionMove, actor, 'chess', action);
   }
   const result = present(

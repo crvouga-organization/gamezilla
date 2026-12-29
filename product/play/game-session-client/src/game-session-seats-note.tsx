@@ -1,12 +1,19 @@
-import { useOptionalTimers } from '@platform/clock-client/solid';
+import {
+  useOptionalTimers,
+  useOptionalVisibilityPort,
+} from '@platform/clock-client/solid';
+import sql from '@platform/sql-shared/sql';
+import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useAccountDevices } from '@product/auth-client/use-account-devices';
 import { useMyId } from '@product/auth-client/use-current-user';
 import {
+  type DueSeatsNote,
+  dueSeatsNote,
   gameSessionSeatedPeople,
-  gameSessionSeatsNote,
-  type NoteGameSessionSeats,
   noteGameSessionSeatsMutation,
+  type SeatsTold,
 } from '@product/game-session-app-module-shared/game-session-seats';
 import {
   type GameSessions,
@@ -15,64 +22,121 @@ import {
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import {
   useSpaceRoomSelector,
+  useSpaceRoomSendWaiting,
   useSpaceRoomStatusField,
 } from '@product/spaces-client/use-space-room-selector';
-import { createEffect, createMemo } from 'solid-js';
+import { type Accessor, createEffect, createMemo, onCleanup } from 'solid-js';
 
-type DueNote = {
-  readonly note: NoteGameSessionSeats;
-  readonly key: string;
-  readonly atOnce: boolean;
+const SOON_MS = 1_000;
+const PAUSE_MS = 5_000;
+
+type SeatRow = {
+  readonly game_session_id: string;
+  readonly under_way: boolean | number;
 };
 
-function tellsAtOnce(games: GameSessions, myId: string): boolean {
-  const game = games.current ?? games.history.at(-1);
-  const lead =
-    game === undefined ? undefined : gameSessionSeatedPeople(game)[0];
-  return lead === undefined || lead === myId;
+function useSeatsTold(
+  spaceId: Accessor<string | null>,
+  myId: Accessor<string>
+): Accessor<SeatsTold | null | undefined> {
+  const seats = createQuery(
+    () => sql<SeatRow>`
+      SELECT game_session_id, under_way FROM chess_game_session_seats
+      WHERE owner_id = ${myId()} AND space_id = ${spaceId() ?? ''}
+        AND deleted_at IS NULL
+      ORDER BY id LIMIT 1`
+  );
+  return createMemo(() => {
+    if (seats.isLoading()) return undefined;
+    const row = seats.rows()[0];
+    return row === undefined
+      ? null
+      : {
+          gameSessionId: row.game_session_id,
+          underWay: Boolean(row.under_way),
+        };
+  });
 }
 
-function useDueNote(): () => DueNote | null {
+function useWatchedGame(
+  games: Accessor<GameSessions>,
+  myId: Accessor<string>
+): Accessor<string | null> {
+  return createMemo<string | null>((seen) => {
+    const { current } = games();
+    if (current?.status !== 'active') return seen ?? null;
+    return gameSessionSeatedPeople(current).includes(myId())
+      ? null
+      : current.id;
+  });
+}
+
+function useDueNote(): Accessor<DueSeatsNote | null> {
   const games = useSpaceRoomSelector(GameSessionsAttr.from);
   const spaceId = useSpaceRoomSessionId();
   const synced = useSpaceRoomStatusField('isSynced');
   const sync = useSyncEngine();
   const myId = useMyId();
-  return createMemo<DueNote | null>(
+  const told = useSeatsTold(spaceId, myId);
+  const watched = useWatchedGame(games, myId);
+  return createMemo<DueSeatsNote | null>(
     () => {
       const id = spaceId();
-      if (!id || !synced() || !sync.status().online) return null;
-      const note = gameSessionSeatsNote(id, games());
-      if (note === null) return null;
-      return {
-        note,
-        key: JSON.stringify(note),
-        atOnce: tellsAtOnce(games(), myId()),
-      };
+      const known = told();
+      if (!id || known === undefined) return null;
+      if (!synced() || !sync.status().online) return null;
+      return dueSeatsNote({
+        spaceId: id,
+        games: games(),
+        me: myId(),
+        told: known,
+        watched: watched(),
+      });
     },
-    {
-      equals: (before, after) =>
-        before?.key === after?.key && before?.atOnce === after?.atOnce,
-    }
+    { equals: (before, after) => keyOf(before) === keyOf(after) }
   );
+}
+
+function keyOf(due: DueSeatsNote | null | undefined): string {
+  return JSON.stringify(due ?? null);
 }
 
 export function GameSessionSeatsNote(): null {
   const client = useMutationClient();
   const timers = useOptionalTimers();
+  const visibility = useOptionalVisibilityPort();
+  const sendWaiting = useSpaceRoomSendWaiting();
+  const { devices } = useAccountDevices(useMyId());
+  const due = useDueNote();
+  const playsElsewhere = createMemo(() => devices().length > 1);
   let noted = '';
-  createEffect(useDueNote(), (due) => {
-    if (due === null || due.key === noted) return;
-    const send = () => {
-      noted = due.key;
-      void client.mutate(noteGameSessionSeatsMutation, due.note);
-    };
-    if (timers === undefined || due.atOnce) {
-      send();
-      return;
+  let onLeaving: (() => void) | null = null;
+  const tell = (told: DueSeatsNote): void => {
+    noted = keyOf(told);
+    onLeaving = null;
+    void client.mutate(noteGameSessionSeatsMutation, told.note);
+  };
+  createEffect(
+    () => ({ next: due(), elsewhere: playsElsewhere() }),
+    ({ next, elsewhere }) => {
+      onLeaving = null;
+      if (next === null || keyOf(next) === noted) return;
+      if (next.when === 'when leaving') {
+        if (elsewhere) onLeaving = () => tell(next);
+        return;
+      }
+      sendWaiting();
+      const wait = next.when === 'soon' ? SOON_MS : PAUSE_MS;
+      const handle = timers?.setTimeout(() => tell(next), wait);
+      return () => timers?.clearTimeout(handle);
     }
-    const handle = timers.setTimeout(send, 1_500);
-    return () => timers.clearTimeout(handle);
-  });
+  );
+  if (visibility !== undefined)
+    onCleanup(
+      visibility.subscribe(() => {
+        if (!visibility.isVisible()) onLeaving?.();
+      })
+    );
+  onCleanup(() => onLeaving?.());
   return null;
 }

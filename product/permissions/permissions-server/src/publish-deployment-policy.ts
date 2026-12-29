@@ -58,6 +58,7 @@ export async function publishDeploymentPolicy(
       sql: db,
       now: () => clock.now(),
       topics: clientConfigChannels(),
+      numbers: result.numbers,
       label: 'deployment-permission-policy',
     });
 }

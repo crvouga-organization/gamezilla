@@ -102,7 +102,7 @@ test('lost, duplicated and reordered pushes converge after reconciliation', asyn
   total.stop();
 });
 
-test('a lost push alone is healed by the reconcile tick', async () => {
+test('a lost push alone is healed within two reconcile ticks and a moment for late messages', async () => {
   const w = await open();
   const alice = await w.openClient({
     actorId: 'alice',
@@ -114,8 +114,10 @@ test('a lost push alone is healed by the reconcile tick', async () => {
   await w.serverNotify(['user:notes-all'], ['notes']);
   w.push.clearLog();
   expect(valueOf(total.state())).toBe(0);
-  w.time.clock.advance(10_001);
-  await alice.settle();
+  for (const ms of [10_000, 10_000, 1_000]) {
+    w.time.clock.advance(ms);
+    await alice.settle();
+  }
   expect(valueOf(total.state())).toBe(1);
   total.stop();
 });

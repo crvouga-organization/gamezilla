@@ -35,7 +35,9 @@ import { openingChunks } from '@product/app-shell-vite-server/opening-chunks';
 import { skipLoadedPreloads } from '@product/app-shell-vite-server/skip-loaded-preloads';
 import { splitIllustrations } from '@product/app-shell-vite-server/split-illustrations';
 import { stageDynamicEntry } from '@product/app-shell-vite-server/stage-dynamic-entry';
+import { steadyChunkNames } from '@product/app-shell-vite-server/steady-chunk-names';
 import { workspaceWatchOptions } from '@product/app-shell-vite-server/workspace-watch';
+import { zodWithoutJsonSchemas } from '@product/app-shell-vite-server/zod-without-json-schemas';
 import { feedbackDevPlugin } from '@product/feedback-server/vite';
 import { brandHtmlPlugin } from '@product/product-brand-shared/brand-html';
 import solid from '@solidjs/vite-plugin';
@@ -123,6 +125,26 @@ function publicDocumentsDev(): Plugin {
   };
 }
 
+function sqlitePlugins(): PluginOption[] {
+  const sqlWorkersDir = resolve(publicDir, 'sql-workers');
+  return [
+    sqliteTransactionProgram({
+      repoRoot,
+      sqlWorkersDir,
+      entry: resolve(
+        repoRoot,
+        'product/app-shell/app-shell-client/src/sqlite-program.ts'
+      ),
+    }),
+    sqliteWebAssets({
+      repoRoot,
+      sqlWorkersDir,
+      sqliteWasmDir: resolve(publicDir, 'generated/sqlite-wasm'),
+    }),
+    hashedSqliteWorker({ repoRoot, sqlWorkersDir }),
+  ];
+}
+
 function devPlugins(): PluginOption[] {
   return [
     compactDesignTokens(),
@@ -130,6 +152,8 @@ function devPlugins(): PluginOption[] {
     ...designSystem.plugins,
     brandHtmlPlugin(),
     publicDocumentsDev(),
+    zodWithoutJsonSchemas(),
+    steadyChunkNames(),
     artifactProtection(),
     offlinePlay(publicDir),
     feedbackDevPlugin({ repoRoot }),
@@ -151,23 +175,7 @@ function devPlugins(): PluginOption[] {
       opening: '/src/main.tsx',
       openingGroups,
     }),
-    sqliteTransactionProgram({
-      repoRoot,
-      sqlWorkersDir: resolve(publicDir, 'sql-workers'),
-      entry: resolve(
-        repoRoot,
-        'product/app-shell/app-shell-client/src/sqlite-program.ts'
-      ),
-    }),
-    sqliteWebAssets({
-      repoRoot,
-      sqlWorkersDir: resolve(publicDir, 'sql-workers'),
-      sqliteWasmDir: resolve(publicDir, 'generated/sqlite-wasm'),
-    }),
-    hashedSqliteWorker({
-      repoRoot,
-      sqlWorkersDir: resolve(publicDir, 'sql-workers'),
-    }),
+    ...sqlitePlugins(),
     compileDesignSystem(),
     cachedLinguiMacro(
       linguiMacro({ descriptorFields: 'all', linguiConfig }),

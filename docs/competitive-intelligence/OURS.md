@@ -514,7 +514,7 @@ Matched games, puzzle history, ratings, friends and profile live in a synced loc
 
 **Limits.** History of games with friends and bots is read from the current space, so it does not follow the account everywhere.
 
-Proof: [source](../../platform/sync-engine/sync-engine-client/src/local-schema.ts), [source](../../platform/ui/design-system-client/src/preferences.tsx), [source](../../product/play/game-matchmaking-client/src/use-preferred-clock.ts), [source](../../product/play/game-menu-client/src/game-preferences.ts), [test](../../product/spaces/spaces-client/tests/space-device-takeover.test.ts), [spec](../../product/play/specs/game-session-devices.feature), [spec](../../product/spaces/specs/space-one-person-many-devices.feature)
+Proof: [source](../../platform/sync-engine/sync-engine-snapshots-client/src/local-schema.ts), [source](../../platform/ui/design-system-client/src/preferences.tsx), [source](../../product/play/game-matchmaking-client/src/use-preferred-clock.ts), [source](../../product/play/game-menu-client/src/game-preferences.ts), [test](../../product/spaces/spaces-client/tests/space-device-takeover.test.ts), [spec](../../product/play/specs/game-session-devices.feature), [spec](../../product/spaces/specs/space-one-person-many-devices.feature)
 
 #### ours.daily-puzzle.battleship
 

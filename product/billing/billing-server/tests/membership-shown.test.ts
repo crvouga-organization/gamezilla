@@ -10,6 +10,7 @@ import { createSubscriptionProviders } from '@platform/payments-shared/providers
 import type { SubscriptionChange } from '@platform/payments-shared/subscription';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { applyMembershipChange } from '@product/billing-server/apply-membership-change';
 import { registerMembershipRecheck } from '@product/billing-server/membership-recheck-consumer';
@@ -48,6 +49,7 @@ async function openWorld(current: () => SubscriptionChange | null) {
     db,
     registerTables([...AUTH_TABLES, ...BILLING_TABLES, ...OUTBOX_TABLES])
   );
+  await reconcileSqliteSchema(db, syncEngineServerSchema);
   await linkCustomer(db, 'stub', 'cus_ada');
   const time = { now: NOW };
   const clock = { now: () => time.now };

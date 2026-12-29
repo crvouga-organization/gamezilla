@@ -48,6 +48,10 @@ export class TransactionalKv implements DurableObjectKvStorage {
     return this.values.delete(key);
   }
 
+  async deleteAll(): Promise<void> {
+    this.values.clear();
+  }
+
   async list<T>(options?: {
     prefix?: string;
     startAfter?: string;

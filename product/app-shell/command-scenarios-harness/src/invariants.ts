@@ -1,3 +1,5 @@
+import type { Change } from '@product/command-contents-harness/database';
+import { peopleNamedIn } from '@product/command-contents-harness/people-concerned';
 import type { Breach, Case, CommandInvariant, Evidence } from './cases';
 import {
   atEveryMoment,
@@ -10,10 +12,9 @@ import {
   REFUSAL_NOTICES,
   receiptProblem,
 } from './cases';
-import type { Change } from './database';
+import { ANNOUNCED_CHANGES, KEPT_LISTS } from './kept-lists';
 import type { Moment } from './moments';
 import { isAlone, isRefusedFor, isUpToSomebodyElse } from './moments';
-import { peopleNamedIn } from './people';
 import { leftBehind, lostFromTheCopy } from './personal-data';
 import { toldAs } from './product-server';
 import { PUZZLE_INVARIANTS } from './puzzle-ratings';
@@ -247,11 +248,8 @@ function secondEffect(moment: Moment): Breach {
   );
 }
 
-const isRefused = ({
-  isApplied,
-  isLeaving,
-  answer: { status },
-}: Case): boolean => !isApplied && !isLeaving && status !== 0 && status < 500;
+const isRefused = ({ isApplied, isLeaving, answer }: Case): boolean =>
+  !(isApplied || isLeaving || answer.status === 0 || answer.status >= 500);
 
 function traceOfARefusal(moment: Moment): Breach {
   const cases = moment.kind === 'background' ? [] : casesIn(moment);
@@ -528,5 +526,7 @@ export const COMMAND_INVARIANTS: readonly CommandInvariant[] = [
   ...SAVES,
   ...COURSE,
   ...END,
+  KEPT_LISTS,
+  ANNOUNCED_CHANGES,
   ...PUZZLE_INVARIANTS,
 ];

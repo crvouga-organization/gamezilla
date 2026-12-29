@@ -4,6 +4,7 @@ import type { ClipboardPort } from '@platform/device-shared/clipboard';
 import type { HapticsPort } from '@platform/device-shared/haptics';
 import type { MotionPreferencePort } from '@platform/device-shared/motion-preference';
 import type { NetworkStatePort } from '@platform/device-shared/network-state';
+import type { WindowFocusPort } from '@platform/device-shared/window-focus';
 import type { Kv } from '@platform/kv-shared/interface';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
 import type { StoreBillingPort } from '@platform/payments-shared/store-billing-port';
@@ -14,10 +15,12 @@ import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
 import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import type { ServerDemand } from '@platform/sync-engine-snapshots-client/server-demand';
 import type { OpenExternalUrl } from '@platform/ui-semantic-client/semantic-navigation';
 import type { CreateId, Random } from '@platform/uuid-shared/create-id';
 import type { SessionIdentityPort } from '@platform/uuid-shared/session-identity';
 import type { DirectMessages } from '@product/app-module-shared/direct-messages';
+import type { Doorbells } from '@product/app-module-shared/doorbell';
 import type {
   ChannelsCtx,
   OpenSqlClient,
@@ -74,8 +77,10 @@ export type ClientEnv = {
   readonly random: Random;
   readonly seed: bigint;
   readonly server: ServerHttp;
+  readonly serverDemand?: ServerDemand;
   readonly events: PubSub;
   readonly directMessages: DirectMessages;
+  readonly doorbells?: Doorbells;
   readonly createPubSub: (args: ClientPubSubArgs) => PubSub | null;
   readonly canSubscribe?: (topic: Topic, ctx: ChannelsCtx) => boolean;
   readonly openSqlClient: OpenSqlClient;
@@ -87,6 +92,7 @@ export type ClientEnv = {
   readonly room: CreateRoomTransport;
   readonly network: NetworkStatePort;
   readonly lifecycle: AppLifecycle;
+  readonly windowFocus?: WindowFocusPort;
   readonly clipboard: ClipboardPort;
   readonly haptics: HapticsPort;
   readonly audio: AudioPlaybackPort;

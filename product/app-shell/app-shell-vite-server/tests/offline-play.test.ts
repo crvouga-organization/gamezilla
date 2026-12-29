@@ -56,7 +56,12 @@ test('a release with a hashed database worker saves only that copy for offline p
   }
 });
 
-function createWorkerHarness(mockFetch: () => Promise<Response>) {
+const FIRST_SCRIPT = '/assets/index-12345678.js';
+
+function createWorkerHarness(
+  mockFetch: () => Promise<Response>,
+  paths: readonly string[] = [FIRST_SCRIPT]
+) {
   const listeners = new Map<string, (event: unknown) => void>();
   const stored = new Map<string, Response>();
   const cacheHandle = {
@@ -81,13 +86,22 @@ function createWorkerHarness(mockFetch: () => Promise<Response>) {
       match: async (path: string) => stored.get(path),
     },
     fetch: mockFetch,
-    Request,
+    Request: class extends Request {
+      constructor(input: string | URL | Request, init?: RequestInit) {
+        super(
+          typeof input === 'string'
+            ? new URL(input, 'https://example.test')
+            : input,
+          init
+        );
+      }
+    },
     Response,
     URL,
     release: {
       version: 'v1',
-      entry: '/assets/index-12345678.js',
-      paths: ['/assets/index-12345678.js'],
+      entry: FIRST_SCRIPT,
+      paths,
     },
     setTimeout: (fn: () => void) => fn(),
   };
@@ -129,6 +143,42 @@ test('offline worker retries transient 503 asset fetches and caches the recovere
   expect(await response?.text()).toBe('export const ok = true;');
   expect(fetchCalls).toBe(3);
   expect(stored.has('/assets/retained-chunk-abcdef12.js')).toBe(true);
+});
+
+function pageLoading(chunk: string): Response {
+  const imports = { '/assets/board-steady12.js': chunk };
+  return new Response(
+    `<script type="importmap">${JSON.stringify({ imports })}</script><script type="module" src="${FIRST_SCRIPT}"></script>`
+  );
+}
+
+async function savedPage(page: Response) {
+  const worker = await Bun.file(
+    join(import.meta.dir, '../src/offline-worker.js')
+  ).text();
+  const { listeners, stored, sandbox } = createWorkerHarness(
+    async () => page,
+    [FIRST_SCRIPT, '/assets/board-aaaaaaaa.js']
+  );
+  runInNewContext(worker, sandbox);
+  let saving: Promise<unknown> | undefined;
+  listeners.get('install')?.({
+    waitUntil: (work: Promise<unknown>) => {
+      saving = work;
+    },
+  });
+  await saving;
+  return stored.get('/');
+}
+
+// regression: offline-copy-pairs-a-new-page-with-old-files
+test('an update is saved only together with a page whose files all belong to it', async () => {
+  expect(
+    await savedPage(pageLoading('/assets/board-aaaaaaaa.js'))
+  ).toBeInstanceOf(Response);
+  await expect(
+    savedPage(pageLoading('/assets/board-bbbbbbbb.js'))
+  ).rejects.toThrow('Release changed during download');
 });
 
 test('a public page never falls back to the cached account application', async () => {

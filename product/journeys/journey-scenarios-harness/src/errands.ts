@@ -1,4 +1,4 @@
-import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { shownSpaceLink } from '@product/spaces-harness/take-space-link';
 import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
@@ -101,7 +101,7 @@ export async function seeWhereItIs(
   { model }: JourneyWorld,
   device: Device
 ): Promise<void> {
-  const link = await readSpaceLink(s, device);
+  const link = await shownSpaceLink(s, device);
   const space = model.spaces.find((one) => one.link === link) ?? null;
   const member = memberHere(model, device);
   const inside =

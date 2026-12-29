@@ -27,7 +27,7 @@ test('only immutable generated companion MP3s are served', async () => {
 test('only local stacks list generated recording files', async () => {
   const store = new ObjectStoreImplInMemory();
   const file = 'b'.repeat(32) + '.mp3';
-  const path = '/tts/recordings';
+  const path = '/tts/audio/index.json';
   expect((await createCompanionAudioApp(store).request(path)).status).toBe(404);
   const app = createCompanionAudioApp(store, true);
   expect(await (await app.request(path)).json()).toEqual([]);

@@ -1,6 +1,7 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql, { join } from '@platform/sql-shared/sql';
 import { runSqlChunks } from '@platform/sql-shared/sql-batches';
+import { NO_BOOKMARK_YET } from '@platform/sync-engine-shared/bookmark';
 import type {
   QueryContract,
   QueryDef,
@@ -8,16 +9,17 @@ import type {
 } from '@platform/sync-engine-shared/queries-types';
 import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 import type { QueryRequestItem } from '@platform/sync-engine-shared/v2';
+import { computeLocalScopeHash } from '@platform/sync-engine-snapshots-client/local-scope-hash';
 import {
   ensureEntitySnapshot,
   parseStoredSources,
-  presentEntitySnapshotScopes,
+  presentSnapshotScopes,
   readSnapshotRow,
   SNAPSHOT_COLUMNS,
   type SnapshotRow,
   storedResultIsIntact,
 } from '@platform/sync-engine-snapshots-client/query-snapshots';
-import { computeLocalScopeHash } from './local-scope-hash';
+import { bookmarkInUse, bookmarkToSend } from './held-bookmarks';
 import type { MergeApplierDeps } from './merge';
 import type { PendingEntry } from './subscription-pending';
 
@@ -33,6 +35,7 @@ type ScopeBasis = {
   readonly last_checkpoint: string | null;
   readonly last_hash: string | null;
   readonly last_stamp: string | null;
+  readonly last_bookmark: string | null;
 };
 
 async function loadScopeBasis(
@@ -40,7 +43,7 @@ async function loadScopeBasis(
   scope: string
 ): Promise<ScopeBasis> {
   const rows = await db.query(sql<ScopeBasis>`
-    SELECT last_checkpoint, last_hash, last_stamp
+    SELECT last_checkpoint, last_hash, last_stamp, last_bookmark
     FROM sync_engine_scope_meta
     WHERE scope_hash = ${scope}
       AND deleted_at IS NULL
@@ -51,6 +54,7 @@ async function loadScopeBasis(
     last_checkpoint: meta?.last_checkpoint ?? null,
     last_hash: meta?.last_hash ?? null,
     last_stamp: meta?.last_stamp ?? null,
+    last_bookmark: meta?.last_bookmark ?? null,
   };
 }
 
@@ -102,7 +106,8 @@ export async function loadSweepBases(
   const results = new Map<string, ResultRequestBasis>();
   await runSqlChunks(entityScopes, SCOPE_METADATA_PER_READ, async (chunk) => {
     const rows = await db.query(sql<ScopeBasis & { scope_hash: string }>`
-      SELECT scope_hash, last_checkpoint, last_hash, last_stamp FROM sync_engine_scope_meta
+      SELECT scope_hash, last_checkpoint, last_hash, last_stamp, last_bookmark
+      FROM sync_engine_scope_meta
       WHERE scope_hash IN (${join(chunk)}) AND deleted_at IS NULL
     `);
     for (const row of rows) entities.set(row.scope_hash, row);
@@ -124,6 +129,7 @@ async function scopeHashStillHolds(args: {
   readonly getMergeDeps: () => MergeApplierDeps;
   readonly scopeClean: boolean;
   readonly lastHash: string;
+  readonly bookmark: string | undefined;
 }): Promise<boolean> {
   if (args.scopeClean) return true;
   const query = args.declared;
@@ -133,6 +139,7 @@ async function scopeHashStillHolds(args: {
     query,
     params: args.entry.spec.params,
     env: args.getMergeDeps().env,
+    bookmark: args.bookmark,
   });
   return localHash === args.lastHash;
 }
@@ -152,6 +159,7 @@ type CacheKeys = {
   readonly lastHash?: string;
   readonly stamp?: string;
   readonly checkpoint?: string;
+  readonly bookmark?: string;
 };
 
 function resultCacheKeys(
@@ -166,42 +174,70 @@ function resultCacheKeys(
 
 function heldKeys(
   { last_checkpoint: checkpoint, last_stamp: stamp }: ScopeBasis,
-  declared: QueryDef<unknown> | undefined
+  declared: QueryDef<unknown> | undefined,
+  bookmark: string | undefined
 ): CacheKeys {
   return {
     ...(checkpoint === null ? {} : { checkpoint }),
-    ...(declared?.changesWith === undefined ? {} : { stamp: stamp ?? '' }),
+    ...(declared?.changesWith === 'owner' ? { stamp: stamp ?? '' } : {}),
+    ...(declared?.bookmark === undefined
+      ? {}
+      : { bookmark: bookmark ?? NO_BOOKMARK_YET }),
   };
+}
+
+function bookmarkedList(
+  args: Pick<CacheKeyOptions, 'db' | 'entry' | 'getMergeDeps'>,
+  query: QueryContract | undefined
+) {
+  const { db, entry, getMergeDeps } = args;
+  return { db, query, params: entry.spec.params, env: getMergeDeps().env };
 }
 
 export async function requestCacheKeys(
   args: CacheKeyOptions
 ): Promise<CacheKeys> {
-  const declared = args.queryRegistry?.[args.entry.spec.name];
+  const { bases, db, entry } = args;
+  const declared = args.queryRegistry?.[entry.spec.name];
   if (declared !== undefined && isResultQuery(declared)) {
     const basis =
-      args.bases === undefined
-        ? await resultRequestBasis(args.db, args.entry.scope)
-        : args.bases.results.get(args.entry.scope);
+      bases === undefined
+        ? await resultRequestBasis(db, entry.scope)
+        : bases.results.get(entry.scope);
     return resultCacheKeys(args, basis);
   }
   const basis =
-    args.bases === undefined
-      ? await loadScopeBasis(args.db, args.entry.scope)
-      : args.bases.entities.get(args.entry.scope);
-  if (basis === undefined) return {};
-  const held = heldKeys(basis, declared);
-  if (basis.last_hash === null) return held;
+    bases === undefined
+      ? await loadScopeBasis(db, entry.scope)
+      : bases.entities.get(entry.scope);
+  if (basis !== undefined) return entityCacheKeys(args, declared, basis);
+  return declared?.bookmark === undefined ? {} : { bookmark: NO_BOOKMARK_YET };
+}
+
+async function entityCacheKeys(
+  args: CacheKeyOptions,
+  declared: QueryDef<unknown> | undefined,
+  basis: ScopeBasis
+): Promise<CacheKeys> {
+  const { last_bookmark: stored, last_hash: lastHash } = basis;
+  const bookmark =
+    stored === null
+      ? undefined
+      : await bookmarkToSend(bookmarkedList(args, declared), stored);
+  const held = heldKeys(basis, declared, bookmark);
+  if (lastHash === null || (stored !== null && bookmark === undefined))
+    return held;
   const holds = await scopeHashStillHolds({
     db: args.db,
     entry: args.entry,
     declared,
     getMergeDeps: args.getMergeDeps,
     scopeClean: args.scopeClean,
-    lastHash: basis.last_hash,
+    lastHash,
+    bookmark,
   });
   if (holds) args.onHashVerified?.(args.entry.scope);
-  return holds ? { lastHash: basis.last_hash, ...held } : held;
+  return holds ? { lastHash, ...held } : held;
 }
 
 const SYNC_METADATA_TABLES: ReadonlySet<string> = new Set([
@@ -255,7 +291,7 @@ export async function ensureMissingEntitySnapshots(
     (item) => item.contract !== undefined && !isResultQuery(item.contract)
   );
   if (entityItems.length === 0) return;
-  const present = await presentEntitySnapshotScopes(
+  const present = await presentSnapshotScopes(
     db,
     entityItems.map((item) => item.entry.scope)
   );
@@ -286,6 +322,10 @@ export async function isScopeDrifted(args: {
     query: args.contract,
     params: args.entry.spec.params,
     env: args.getMergeDeps().env,
+    bookmark: await bookmarkInUse(
+      bookmarkedList(args, args.contract),
+      basis.last_bookmark
+    ),
   });
   return localHash !== basis.last_hash;
 }

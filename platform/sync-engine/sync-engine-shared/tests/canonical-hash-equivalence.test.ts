@@ -2,8 +2,10 @@ import { expect, test } from 'bun:test';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
 import { assertProperty } from '@platform/property-shared/assert-property';
-import { hashQueryTables } from '@platform/sync-engine-shared/canonical';
-import { sqliteWireValue } from '@platform/sync-engine-shared/sqlite-wire-value';
+import {
+  hashQueryTables,
+  sqliteWireValue,
+} from '@platform/sync-engine-shared/canonical';
 import fc from 'fast-check';
 
 function referenceStoredRow(row: Readonly<Record<string, unknown>>): string {

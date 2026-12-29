@@ -120,6 +120,46 @@ const mutants: readonly Mutant[] = [
     find: 'if (winners.includes(side))',
     replace: 'if (winners.length === 1 && winners.includes(side))',
   },
+  {
+    id: 'note-an-unchanged-match-again',
+    file: 'product/play/game-matchmaking-shared/src/match-room.ts',
+    test: 'tests/match-room-protocol.test.ts',
+    evidence: /\(fail\) a match adds nothing to its log when it is told what/,
+    find: 'plainDeepEqual(current, published)',
+    replace: 'current === published',
+  },
+  {
+    id: 'name-people-of-an-unknown-match',
+    file: 'product/play/game-matchmaking-shared/src/match-room.ts',
+    test: 'tests/match-presence.test.ts',
+    evidence: /\(fail\).*knows its people only once it knows its game/,
+    find: 'knowsItsPeople: (state) => matchRoomGame(state) !== null,',
+    replace: 'knowsItsPeople: (state) => matchRoomGame(state) !== undefined,',
+  },
+  {
+    id: 'publish-an-offer-instead-of-the-end',
+    file: 'product/play/game-matchmaking-shared/src/game-command.ts',
+    test: 'tests/offer-publishes-after-room-decline.test.ts',
+    evidence: /\(fail\) an offer that is saved together with the end/,
+    find: "recorded?.outcome === 'ongoing' && game.outcome === 'ongoing'",
+    replace: "recorded !== undefined && game.outcome === 'ongoing'",
+  },
+  {
+    id: 'refuse-a-wish-that-came-true',
+    file: 'product/play/game-matchmaking-shared/src/game-command.ts',
+    test: 'tests/live-ended-command-replay.test.ts',
+    evidence: /\(fail\) a repeated draw acceptance is taken as done/,
+    find: 'if (hasComeTrue(args.kind, stored, ctx.env.actorId)) return stored;',
+    replace: '',
+  },
+  {
+    id: 'take-any-end-for-the-wished-one',
+    file: 'product/play/game-matchmaking-shared/src/game-decisions.ts',
+    test: 'tests/live-ended-command-replay.test.ts',
+    evidence: /\(fail\).*but not abort, by a game that ended in another way/,
+    find: 'game.outcome === asked.outcome &&\n    game.reason === asked.reason',
+    replace: 'game.outcome === asked.outcome',
+  },
 ];
 export const matchmakingCampaign = { entry: import.meta, mutants };
 runMutations(matchmakingCampaign);

@@ -2,21 +2,20 @@
   "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-locale-apis.grit": [
     "**/platform/sync-engine/sync-engine-server/src/map-constraint-error.ts",
     "**/platform/sync-engine/sync-engine-server/src/process-mutations-batch.ts",
-    "**/platform/sync-engine/sync-engine-server/src/prune-mutation-artifacts.ts",
+    "**/platform/sync-engine/sync-engine-server/src/known-mutations.ts",
     "**/platform/sync-engine/sync-engine-server/src/replay-mutation.ts",
     "**/platform/sync-engine/sync-engine-server/src/stored-replay-verdict.ts"
   ],
   "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-optional-io.grit": [
     "**/platform/sync-engine/sync-engine-server/src/map-constraint-error.ts",
     "**/platform/sync-engine/sync-engine-server/src/process-mutations-batch.ts",
-    "**/platform/sync-engine/sync-engine-server/src/prune-mutation-artifacts.ts",
+    "**/platform/sync-engine/sync-engine-server/src/known-mutations.ts",
     "**/platform/sync-engine/sync-engine-server/src/replay-mutation.ts",
     "**/platform/sync-engine/sync-engine-server/src/stored-replay-verdict.ts"
   ],
   "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-legacy-writes.grit": [
     "!**/platform/sync-engine/sync-engine-server/src/map-constraint-error.ts",
     "!**/platform/sync-engine/sync-engine-server/src/process-mutations-batch.ts",
-    "!**/platform/sync-engine/sync-engine-server/src/prune-mutation-artifacts.ts",
     "!**/platform/sync-engine/sync-engine-server/src/replay-mutation.ts",
     "!**/platform/sync-engine/sync-engine-server/src/stored-replay-verdict.ts"
   ],

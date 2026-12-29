@@ -1,5 +1,5 @@
 import type { Topic } from '@platform/pubsub-shared/topic';
-import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
 import {
   type TopicMap,
   type TopicMapCtx,
@@ -12,7 +12,7 @@ export async function outboxNotificationTopics(args: {
   topicMap: TopicMap | undefined;
   captures: readonly WriteCaptureSnapshot[];
   notifyUserIds: readonly string[];
-  db: SqlClient;
+  db: SqlTx;
   ctx: TopicMapCtx;
 }): Promise<Topic[]> {
   const topics = new Set<Topic>(

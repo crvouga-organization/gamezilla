@@ -9,6 +9,7 @@ import {
 import type { NetworkStatePort } from '@platform/device-shared/network-state';
 import { createWebAppLifecycle } from '@platform/device-shared/web-app-lifecycle';
 import { createWebNetworkStatePort } from '@platform/device-shared/web-network-state';
+import type { WindowFocusPort } from '@platform/device-shared/window-focus';
 import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 
 type BrowserGlobals = {
@@ -150,6 +151,25 @@ export function wallWebAppLifecycle(): AppLifecycle {
       addEventListener: win.addEventListener.bind(win),
     },
   });
+}
+
+export function wallWebWindowFocus(): WindowFocusPort {
+  const win = browser().window;
+  if (win === undefined) {
+    throw new Error('wallWebWindowFocus: window not available');
+  }
+  return {
+    subscribe(onChange) {
+      const left = (): void => onChange(false);
+      const returned = (): void => onChange(true);
+      win.addEventListener('blur', left);
+      win.addEventListener('focus', returned);
+      return () => {
+        win.removeEventListener('blur', left);
+        win.removeEventListener('focus', returned);
+      };
+    },
+  };
 }
 
 export function wallWebClipboard(): ClipboardPort {

@@ -7,7 +7,7 @@ import type { BillingRouteDeps } from '@product/billing-shared/billing-route-dep
 import { CustomerLinks } from '@product/billing-shared/customer-links';
 import { MembershipRepository } from '@product/billing-shared/membership-repository';
 import { readBillingGracePeriodMs } from '@product/permissions-shared/read-access';
-import { transactWith } from './apply-membership-change';
+import { MEMBERSHIP_TABLES, transactWith } from './billing-changes';
 import { reconcileMembershipChange } from './reconcile-membership-change';
 
 export type ReconcileAccountMembershipResult =
@@ -138,7 +138,7 @@ async function project(args: {
   const { deps, provider } = args;
   const { change, readAtMs } = args.reading;
   const reconciliation = await reconcileMembershipChange({
-    transact: transactWith(deps.getSqlClient()),
+    transact: transactWith(deps.getSqlClient(), () => deps.clock.now()),
     clock: deps.clock,
     createId: deps.createId,
     provider,
@@ -242,9 +242,7 @@ export async function reconcileAccountMembership(args: {
     applied = applied || outcome.applied;
   }
   if (applied) {
-    await deps.notifyUser(accountId, 'billing:membership', [
-      'billing_subscriptions',
-    ]);
+    await deps.notifyUser(accountId, 'billing:membership', MEMBERSHIP_TABLES);
   }
   if (live) return { kind: 'live' };
   return { kind: unavailable ? 'unavailable' : 'none' };

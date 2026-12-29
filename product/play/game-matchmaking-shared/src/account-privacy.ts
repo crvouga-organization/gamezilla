@@ -6,7 +6,7 @@ import { requireTurnGames } from '@platform/turn-game-shared/game-rules';
 import { withdrawFromGame } from './game-decisions';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
-import { tryRunLiveMatchCommand } from './live-match-command';
+import { runLiveMatchCommand } from './live-match-command';
 import { isDoAuthoritativeTurnGame } from './match-intent';
 import { settleMultiplayerClock } from './multiplayer-clock';
 import { publishMatchGame } from './publish-match-game';
@@ -26,8 +26,8 @@ async function withdrawnInRoom(
 ): Promise<MultiplayerGame | null> {
   const rooms = ctx.env.rooms;
   if (rooms === undefined || !playedInRoom(ctx, stored)) return null;
-  return tryRunLiveMatchCommand(
-    rooms,
+  return runLiveMatchCommand(
+    { rooms, games: new MultiplayerGameRepository(ctx.tx) },
     stored,
     { kind: 'withdraw', actorId: ctx.env.actorId },
     `account-deletion:${stored.id}`

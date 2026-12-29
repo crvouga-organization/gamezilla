@@ -19,6 +19,7 @@ import {
   profileDetailsByOwnerSql,
 } from '@product/profile-shared/social-row-sql';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import { PROFILE_TOPIC_MAP } from '@product/profile-shared/topic-map';
 
 test('a retained tombstone is absent from profile display reads', async () => {
   // regression: deleted-profile-display
@@ -147,4 +148,19 @@ test('ownProfileDetails and ownPrivacySettings sync tombstones while client read
   } finally {
     await db.disconnect();
   }
+});
+
+test('a profile reaches behind bookmarks once its account is deleted, not when it is renamed', () => {
+  const { reachesBehindBookmarks } = PROFILE_TOPIC_MAP.profile;
+  const profile = { id: 'alice', username: 'alice' };
+  expect(reachesBehindBookmarks(profile)).toBe(false);
+  expect(
+    reachesBehindBookmarks({ ...profile, username: 'eve', deleted_at: null })
+  ).toBe(false);
+  expect(
+    reachesBehindBookmarks({
+      ...profile,
+      deleted_at: '2026-10-19T00:00:00.000Z',
+    })
+  ).toBe(true);
 });

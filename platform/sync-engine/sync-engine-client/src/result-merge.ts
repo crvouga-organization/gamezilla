@@ -289,7 +289,7 @@ async function healMergeMarkers(args: {
   readonly changed: Set<string>;
   readonly hasMarkers: boolean;
 }): Promise<void> {
-  if (!args.hasMarkers) return;
+  if (!args.hasMarkers || args.input.askedFrom !== undefined) return;
   for (const table of await healOptimisticPeerOrphans(
     args.tx,
     args.input.tables,

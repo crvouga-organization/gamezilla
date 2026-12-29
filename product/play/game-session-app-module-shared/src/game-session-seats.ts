@@ -6,7 +6,6 @@ import type {
   GameSession,
   GameSessions,
 } from '@product/game-session-shared/game-session-state';
-import { gameSessionUnderWay } from '@product/game-session-shared/game-session-state';
 import * as z from 'zod';
 
 export { GAME_SESSION_SEATS_TABLES } from './tables';
@@ -38,54 +37,118 @@ export const noteGameSessionSeatsArgs = z.object({
 
 export type NoteGameSessionSeats = z.infer<typeof noteGameSessionSeatsArgs>;
 
-export function gameSessionSeatsNote(
-  spaceId: string,
-  games: GameSessions
-): NoteGameSessionSeats | null {
-  const game = games.current ?? games.history.at(-1) ?? null;
-  if (game === null) return null;
-  const underWay = gameSessionUnderWay(games);
-  return {
+export type SeatsTold = {
+  readonly gameSessionId: string;
+  readonly underWay: boolean;
+};
+
+export type DueSeatsNote = {
+  readonly note: NoteGameSessionSeats;
+  readonly when: 'soon' | 'after a pause' | 'when leaving';
+};
+
+type SeatsScene = {
+  readonly spaceId: string;
+  readonly games: GameSessions;
+  readonly me: string;
+  readonly told: SeatsTold | null;
+  readonly watched: string | null;
+};
+
+function activeGameSession({ current }: GameSessions): GameSession | null {
+  return current?.status === 'active' ? current : null;
+}
+
+function dueWhilePlaying(
+  { spaceId, me, told }: SeatsScene,
+  { id }: GameSession,
+  people: readonly string[]
+): DueSeatsNote | null {
+  if (told?.underWay === true && told.gameSessionId === id) return null;
+  const note = {
     spaceId,
-    gameSessionId: game.id,
-    people: underWay ? gameSessionSeatedPeople(game) : [],
-    underWay,
+    gameSessionId: id,
+    people: [...people],
+    underWay: true,
   };
+  if (people.length === 1) return { note, when: 'when leaving' };
+  return { note, when: people[0] === me ? 'soon' : 'after a pause' };
+}
+
+function dueOnceOver(
+  { spaceId, games, me }: SeatsScene,
+  gameSessionId: string
+): DueSeatsNote {
+  const over = games.history.findLast((game) => game.id === gameSessionId);
+  const people = over === undefined ? [] : gameSessionSeatedPeople(over);
+  const shared = people.some((person) => person !== me);
+  return {
+    note: {
+      spaceId,
+      gameSessionId,
+      people: shared ? [] : [me],
+      underWay: false,
+    },
+    when: shared && people[0] !== me ? 'after a pause' : 'soon',
+  };
+}
+
+export function dueSeatsNote(scene: SeatsScene): DueSeatsNote | null {
+  const { games, me, told, watched } = scene;
+  const active = activeGameSession(games);
+  const playing = active === null ? [] : gameSessionSeatedPeople(active);
+  if (active !== null && playing.includes(me))
+    return dueWhilePlaying(scene, active, playing);
+  if (told?.underWay === true) return dueOnceOver(scene, told.gameSessionId);
+  return watched === null || watched === active?.id
+    ? null
+    : dueOnceOver(scene, watched);
+}
+
+export function concernsOnlyActor(
+  { people }: Pick<NoteGameSessionSeats, 'people'>,
+  actorId: string
+): boolean {
+  return people.length === 1 && people[0] === actorId;
 }
 
 export function gameSessionSeatsNoteHolds(
   note: NoteGameSessionSeats,
   games: GameSessions
 ): boolean {
-  const current = games.current;
-  const playing =
-    current !== null &&
-    current.id === note.gameSessionId &&
-    current.status === 'active';
+  const active = activeGameSession(games);
+  const playing = active !== null && active.id === note.gameSessionId;
   if (!note.underWay) return !playing;
   return (
     playing &&
-    gameSessionSeatedPeople(current).join('\n') ===
+    gameSessionSeatedPeople(active).join('\n') ===
       [...new Set(note.people)].sort().join('\n')
   );
 }
 
 export const noteGameSessionSeatsMutation = defineMutation({
   name: 'noteGameSessionSeats',
+  concerns: 'owner',
   startedByApp: true,
   args: noteGameSessionSeatsArgs,
   async run(ctx, args) {
     const iso = ctx.env.now().toISOString();
-    if (!args.underWay) {
+    const { spaceId, gameSessionId, underWay } = args;
+    const people = [...new Set(args.people)].sort();
+    const alone = concernsOnlyActor({ people }, ctx.env.actorId);
+    if (!underWay) {
       await ctx.tx.run(
-        sql`UPDATE chess_game_session_seats SET under_way=${false},updated_at=${iso} WHERE space_id=${args.spaceId} AND game_session_id=${args.gameSessionId} AND under_way=${true}`
+        alone
+          ? sql`UPDATE chess_game_session_seats SET under_way=${false},updated_at=${iso} WHERE space_id=${spaceId} AND owner_id=${ctx.env.actorId} AND under_way=${true}`
+          : sql`UPDATE chess_game_session_seats SET under_way=${false},updated_at=${iso} WHERE space_id=${spaceId} AND game_session_id=${gameSessionId} AND under_way=${true}`
       );
       return;
     }
-    const clearOthers = ctx.tx.run(
-      sql`UPDATE chess_game_session_seats SET under_way=${false},updated_at=${iso} WHERE space_id=${args.spaceId} AND game_session_id<>${args.gameSessionId} AND under_way=${true}`
-    );
-    const people = [...new Set(args.people)].sort();
+    const clearOthers = alone
+      ? undefined
+      : ctx.tx.run(
+          sql`UPDATE chess_game_session_seats SET under_way=${false},updated_at=${iso} WHERE space_id=${spaceId} AND game_session_id<>${gameSessionId} AND under_way=${true}`
+        );
     if (people.length === 0) {
       await clearOthers;
       return;
@@ -94,7 +157,7 @@ export const noteGameSessionSeatsMutation = defineMutation({
       sql`INSERT INTO chess_game_session_seats(id,owner_id,space_id,game_session_id,under_way,created_at,updated_at,deleted_at)VALUES ${join(
         people.map(
           (person) =>
-            sql`(${`${person}:${args.spaceId}`},${person},${args.spaceId},${args.gameSessionId},${true},${iso},${iso},${null})`
+            sql`(${`${person}:${spaceId}`},${person},${spaceId},${gameSessionId},${true},${iso},${iso},${null})`
         )
       )} ON CONFLICT(id)DO UPDATE SET game_session_id=excluded.game_session_id,under_way=excluded.under_way,updated_at=excluded.updated_at,deleted_at=excluded.deleted_at`
     );

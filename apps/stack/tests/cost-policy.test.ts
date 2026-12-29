@@ -13,11 +13,12 @@ import { PAGE_REPORTS_PER_MINUTE } from '@platform/observability-shared/telemetr
 import { readDeploymentProtection } from '@product/app-root-shared/env';
 import { FORECAST_PAGE_REPORTS_PER_MINUTE } from '@product/infra-cost-shared/infra-cost-forecast';
 import {
+  CLOUDFLARE_PLAN_USD,
   PLANETSCALE_TIERS,
-  PROVIDER_PRICING,
 } from '@product/infra-cost-shared/infra-cost-model';
 import {
   MEASURED_COST_LIMITS,
+  PRODUCTION_DATABASE_CONNECTIONS,
   PRODUCTION_DATABASE_TIER,
 } from '@product/infra-cost-shared/infra-cost-usage';
 import { ENV_FILES } from '@product/infra-shared/envs';
@@ -163,7 +164,7 @@ test('the database stays on the plan the cost check prices', async () => {
   expect(sizes.map((match) => match[1])).toEqual([PRODUCTION_DATABASE_TIER]);
   expect(
     PLANETSCALE_TIERS[PRODUCTION_DATABASE_TIER].monthlyFixedUsd +
-      PROVIDER_PRICING.cloudflare.workersPaidFixedUsd +
+      CLOUDFLARE_PLAN_USD +
       MEASURED_COST_LIMITS.monthlyOverageUsd
   ).toBeLessThanOrEqual(11);
 });
@@ -172,7 +173,7 @@ test('growth is reported at half of what the database plan holds and serves', as
   const plan = PLANETSCALE_TIERS[PRODUCTION_DATABASE_TIER];
   expect(MAX_DATABASE_BYTES).toBe((plan.includedStorageGb * 1_000_000_000) / 2);
   expect(await text(`${TOFU}modules/database/main.tf`)).toContain(
-    `origin_connection_limit = ${String(plan.maxConnections)}`
+    `origin_connection_limit = ${String(PRODUCTION_DATABASE_CONNECTIONS)}`
   );
 });
 

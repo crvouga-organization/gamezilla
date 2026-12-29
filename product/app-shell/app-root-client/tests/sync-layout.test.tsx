@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { SyncScreenView } from '@product/app-root-client/sync-screen-view';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

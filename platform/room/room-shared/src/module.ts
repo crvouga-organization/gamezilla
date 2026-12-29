@@ -14,7 +14,7 @@ export type RoomDefinition<
   Identity = unknown,
 > = Pick<
   RoomModule<S, C, E, Identity>,
-  'initial' | 'decide' | 'reduce' | 'audience'
+  'initial' | 'decide' | 'reduce' | 'audience' | 'groupedSaves'
 > & {
   readonly name: string;
   readonly hash?: (state: S) => string;
@@ -31,6 +31,7 @@ export function defineRoom<
 >(
   definition: RoomDefinition<S, C, E, Identity>
 ): RoomModule<S, C, E, Identity> {
+  const { groupedSaves, connections = {} } = definition;
   return {
     name: assertRoomModuleName(definition.name),
     initial: definition.initial,
@@ -39,12 +40,13 @@ export function defineRoom<
     ...(definition.audience === undefined
       ? {}
       : { audience: definition.audience }),
+    ...(groupedSaves === undefined ? {} : { groupedSaves }),
     hash: definition.hash ?? hashRoomState,
     effects: {
       recover: definition.effects?.recover ?? (() => []),
       handlers: definition.effects?.handlers ?? [],
     },
-    connections: definition.connections ?? {},
+    connections,
     ...(definition.live === undefined ? {} : { live: definition.live }),
   };
 }

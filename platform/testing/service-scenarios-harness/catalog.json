@@ -468,7 +468,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the command id and the log entry that differs",
-      "basis": "platform/room/room-shared/src/tiger-invariants.ts",
+      "basis": "platform/room/room-harness/src/tiger-invariants.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -492,7 +492,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the sequence number that was expected and the one found",
-      "basis": "platform/room/room-shared/src/tiger-invariants.ts",
+      "basis": "platform/room/room-harness/src/tiger-invariants.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -540,7 +540,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the hash of the live state and of the rebuilt state",
-      "basis": "platform/room/room-shared/src/tiger-invariants.ts",
+      "basis": "platform/room/room-harness/src/tiger-invariants.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -552,7 +552,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the ids queued in storage and in memory",
-      "basis": "platform/room/room-shared/src/tiger-invariants.ts",
+      "basis": "platform/room/room-harness/src/tiger-invariants.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -1009,19 +1009,25 @@
     "ending-a-sign-in-left-one-tab-on-a-deleted-database": {
       "target": "services/sync",
       "invariant": "sync.saved-write-is-never-lost",
-      "replays": "ae1444f3d6ca5233",
+      "replays": "4ee7472b22cd6259",
       "minimumSteps": 11
     },
     "late-update-brought-an-older-note-back": {
       "target": "services/sync",
       "invariant": "sync.shown-text-never-goes-back",
-      "replays": "8edddb3d379d3267",
+      "replays": "f93a5d46b21644a8",
       "minimumSteps": 7
+    },
+    "refused-note-stayed-in-another-tab": {
+      "target": "services/sync",
+      "invariant": "sync.devices-recover-by-themselves",
+      "replays": "0fd7ac9bef6fdaba",
+      "minimumSteps": 9
     },
     "revoked-device-database-closed": {
       "target": "services/sync",
       "invariant": null,
-      "replays": "389fa1e66ab171ef",
+      "replays": "fbeb93bb9ecaa5b2",
       "minimumSteps": 6
     }
   }

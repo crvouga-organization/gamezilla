@@ -13,6 +13,7 @@ import type { AppGrantKey } from '@product/permissions-shared/permission-catalog
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { readSpaceMembership } from '@product/spaces-shared/stored-space-presence';
 import * as z from 'zod';
+import { hasComeTrue } from './game-decisions';
 import {
   MultiplayerGameRepository,
   readMultiplayerCommandReceipt,
@@ -98,6 +99,7 @@ async function decideInRecord(
   stored: MultiplayerGame,
   { nowMs, rules, decide }: Deciding
 ): Promise<MultiplayerGame> {
+  if (hasComeTrue(args.kind, stored, ctx.env.actorId)) return stored;
   const game = settleMultiplayerClock(stored, nowMs, rules);
   if (
     game !== stored &&
@@ -162,9 +164,10 @@ function recordedGame(decision: CommandDecision): MultiplayerGame {
 }
 
 function announcedGame(decision: CommandDecision): MultiplayerGame | undefined {
-  if (decision.recorded === undefined || decision.game.outcome !== 'ongoing')
-    return undefined;
-  return decision.game;
+  const { game, recorded } = decision;
+  return recorded?.outcome === 'ongoing' && game.outcome === 'ongoing'
+    ? game
+    : undefined;
 }
 
 function unchangedSave(

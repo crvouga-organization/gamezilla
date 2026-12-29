@@ -2,6 +2,7 @@ import type { Decision } from '@platform/policy-shared/decision';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import type { GameArrival } from '@platform/turn-game-shared/game-presentation';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { useServerNeed } from '@product/app-env-client/server-need';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { isFinished } from '@product/game-matchmaking-shared/game-state';
 import {
@@ -506,6 +507,7 @@ export default function MultiplayerScreen(props: {
   onBackFromBoard: (personal: boolean) => void;
   title: string;
 }): JSX.Element {
+  useServerNeed('multiplayer');
   const optimistic = createOptimisticMatchmaking();
   const data = useMultiplayerData(() => props.gameId, optimistic);
   const controls = useMultiplayerControls(data, optimistic);

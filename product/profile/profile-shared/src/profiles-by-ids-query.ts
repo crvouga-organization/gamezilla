@@ -9,6 +9,10 @@ const IS_NAMED = sql`
 
 export const profilesByIds = defineQuery({
   name: PROFILES_BY_IDS_QUERY_NAME,
+  changesWith: 'followed',
+  noticesLater: ['friends_blocks'],
+  heldByNewOwner: ({ env }, { ids }) =>
+    Promise.resolve(ids.every((id) => id === env.actorId)),
   params: z.object({
     ids: z.array(z.string().min(1)).min(1).max(200),
   }),

@@ -133,42 +133,44 @@ async function openOfferFixture() {
   return { db, env };
 }
 
-function roomsAfterDecline(actorId: string): RoomServicePort {
+function roomsAfterOffer(
+  actorId: string,
+  since: Partial<MatchRoomGame>
+): RoomServicePort {
   const offered = roomGame(actorId, { draw_offer_by: actorId });
-  const declined = roomGame(actorId, { draw_offer_by: '' });
+  const shown = roomGame(actorId, since);
   return makeRooms({
     send: async (_topic, _id, payload) => ({
       ok: true,
       state: {
-        [MATCH_GAME_KEY]: MultiplayerGameChanged.is(payload)
-          ? declined
-          : offered,
+        [MATCH_GAME_KEY]: MultiplayerGameChanged.is(payload) ? shown : offered,
       },
     }),
-    read: async () => ({ [MATCH_GAME_KEY]: declined }),
+    read: async () => ({ [MATCH_GAME_KEY]: shown }),
   });
 }
 
-async function publishedOffers(db: SqlClient): Promise<readonly string[]> {
+async function publishedGames(
+  db: SqlClient
+): Promise<readonly MatchRoomGame[]> {
   const published = await db.query(
     sql<{
       payload: string;
     }>`SELECT payload FROM outbox_events WHERE type = ${MultiplayerGameChanged.type}`
   );
-  return published.map(
-    ({ payload }) =>
-      matchRoomGameSchema.parse(JSON.parse(payload)).draw_offer_by ?? ''
+  return published.map(({ payload }) =>
+    matchRoomGameSchema.parse(JSON.parse(payload))
   );
 }
 
-test('a prepared offer still publishes the offer after the room has already declined it', async () => {
+async function offerWhileTheRoomGoesOn(since: Partial<MatchRoomGame>) {
   const { db, env } = await openOfferFixture();
   try {
-    const liveEnv = { ...env, rooms: roomsAfterDecline(env.actorId) };
+    const liveEnv = { ...env, rooms: roomsAfterOffer(env.actorId, since) };
     const args = {
       spaceId: 'space-1',
       gameId: 'game-1',
-      requestId: 'r-offer-then-decline',
+      requestId: 'r-offer-and-more',
     };
     const prepared = await offerMultiplayerDrawMutation.prepare?.(
       { tx: db, env: liveEnv },
@@ -178,14 +180,37 @@ test('a prepared offer still publishes the offer after the room has already decl
       { tx: db, env: liveEnv, prepared },
       args
     );
-    const [row] = await db.query(
+    const [saved] = await db.query(
       sql<{
         draw_offer_by: string | null;
-      }>`SELECT draw_offer_by FROM chess_multiplayer_games WHERE id = ${'game-1'}`
+        outcome: string;
+      }>`SELECT draw_offer_by, outcome FROM chess_multiplayer_games WHERE id = ${'game-1'}`
     );
-    expect(row?.draw_offer_by ?? '').toBe('');
-    expect(await publishedOffers(db)).toContain(env.actorId);
+    return {
+      offerer: env.actorId,
+      saved,
+      published: await publishedGames(db),
+    };
   } finally {
     await db.disconnect();
   }
+}
+
+test('a prepared offer still publishes the offer after the room has already declined it', async () => {
+  const { offerer, saved, published } = await offerWhileTheRoomGoesOn({
+    draw_offer_by: '',
+  });
+  expect(saved).toEqual({ draw_offer_by: '', outcome: 'ongoing' });
+  expect(published.map((game) => game.draw_offer_by)).toEqual([offerer]);
+});
+
+// regression: draw-offer-announced-instead-of-the-end
+test('an offer that is saved together with the end of its match publishes the end', async () => {
+  const { saved, published } = await offerWhileTheRoomGoesOn({
+    outcome: 'white',
+    reason: 'resignation',
+    turn: '',
+  });
+  expect(saved?.outcome).toBe('white');
+  expect(published.map((game) => game.outcome)).toEqual(['white']);
 });

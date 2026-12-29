@@ -11,6 +11,7 @@ import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import type { ComputedResult } from '@platform/sync-engine-shared/result-query';
 import { isComputedResult } from '@platform/sync-engine-shared/result-query';
+import { syncEngineTopicSeq } from '@platform/sync-engine-shared/tables';
 import {
   createTurnGames,
   type GameRules,
@@ -92,6 +93,7 @@ async function open() {
     ...MULTIPLAYER_TABLES,
     ...PROFILE_TABLES,
     ...BILLING_TABLES,
+    syncEngineTopicSeq,
   ]);
   await seed(db);
   const [record, activity, leaderboard] = profileMatchRunners(rules);
@@ -381,7 +383,8 @@ function countingUserGamesScans(db: SqlClient) {
     query: (statement) => {
       if (
         statement.sql.includes('chess_multiplayer_games') &&
-        !statement.sql.includes('participant_ids')
+        !statement.sql.includes('FROM profile AS p') &&
+        !statement.sql.includes('chess_multiplayer_setups')
       ) {
         scans += 1;
       }

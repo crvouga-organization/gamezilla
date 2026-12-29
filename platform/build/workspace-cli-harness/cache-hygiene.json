@@ -55,6 +55,7 @@
     "@product/puzzle-publication-client": 50,
     "@product/quick-play-client": 60,
     "@product/room-app-shared": 56,
+    "@product/space-doorbell-client": 59,
     "@product/spaces-client": 59,
     "@product/spaces-device-shared": 100,
     "@product/spaces-shared": 99,

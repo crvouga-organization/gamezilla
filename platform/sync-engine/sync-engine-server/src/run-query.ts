@@ -5,6 +5,7 @@ import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cach
 import type { Sql } from '@platform/sql-shared/sql';
 import type { ResultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
 import { applyHardLimit } from '@platform/sync-engine-shared/apply-hard-limit';
+import type { Bookmark } from '@platform/sync-engine-shared/bookmark';
 import { hashQueryTables } from '@platform/sync-engine-shared/canonical';
 import type {
   QueryCtx,
@@ -17,6 +18,7 @@ import {
 } from '@platform/sync-engine-shared/queries-types';
 import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
 import type { QueryResponse } from '@platform/sync-engine-shared/v2';
+import { answerWithBookmark, type ChangesBehind } from './bookmarked-query';
 import { toRowQuery } from './enforce-query-sql';
 import {
   runGroupedQueryWith,
@@ -55,6 +57,7 @@ export type RunQueryInput = {
   readonly name: string;
   readonly params: unknown;
   readonly lastHash?: string | undefined;
+  readonly bookmark?: string | undefined;
   readonly checkpoint?: string | undefined;
   readonly version?: number | undefined;
   readonly period?: string | undefined;
@@ -84,6 +87,7 @@ export type RunQueryDeps = {
   readonly sharedQueryCache?: SharedQueryCache;
   readonly batchTopicSeqs?: Map<Topic, string | null>;
   readonly batchTopicSeqPromises?: Map<Topic, Promise<string | null>>;
+  readonly changesBehindBookmarks?: ChangesBehind;
 };
 
 export type QueryTruncation = {
@@ -145,17 +149,17 @@ function authEnv(auth: RunQueryAuth): QueryCtx['env'] {
 async function isAuthorized(
   deps: RunQueryDeps,
   def: QueryDef<unknown>,
-  env: QueryCtx['env'],
+  asked: Pick<QueryCtx, 'env' | 'bookmark'>,
   params: unknown
 ): Promise<boolean> {
   if (def.authorize === undefined) {
     return def.allowAnon === true || deps.auth.actorId.length > 0;
   }
   const ctx: QueryCtx = {
+    ...asked,
     db: propagateRequestMeta(deps.db, {
       query: (query: Sql<unknown>) => deps.db.query(toRowQuery(query)),
     }),
-    env,
   };
   try {
     return await def.authorize(ctx, params);
@@ -260,7 +264,7 @@ export async function mayReadQuery(
   const params = await parseStandardSchema(paramsSchema, input);
   return (
     params.ok &&
-    (await isAuthorized(deps, def, authEnv(deps.auth), params.value))
+    (await isAuthorized(deps, def, { env: authEnv(deps.auth) }, params.value))
   );
 }
 
@@ -271,6 +275,7 @@ export type PreparedQuery = {
   readonly shared: SharedCacheContext | null;
   readonly lastHash: string | undefined;
   readonly checkpoint: string;
+  readonly bookmark?: Bookmark | undefined;
 };
 
 export type PreparedTablesResult = {
@@ -318,16 +323,19 @@ async function finishQuery(
 async function runPreparedWithSnapshot(
   deps: RunQueryDeps,
   def: QueryDef<unknown>,
-  prepared: Pick<PreparedQuery, 'env' | 'limit' | 'params'>
+  prepared: Pick<PreparedQuery, 'env' | 'limit' | 'params' | 'bookmark'>
 ): Promise<PreparedTablesResult> {
-  const { env, limit, params } = prepared;
+  const { bookmark, env, limit, params } = prepared;
   const { ctx, snapshotSeq } = snapshotEnforcedCtx(
     deps.db,
     env,
     limit,
     coldSnapshotTopic(deps, def, params)
   );
-  const tables = await def.run(ctx, params);
+  const tables = await def.run(
+    bookmark === undefined ? ctx : { ...ctx, bookmark },
+    params
+  );
   return { tables, snapshotSeq: snapshotSeq() };
 }
 
@@ -345,15 +353,13 @@ async function resolveDefinedTables(
   return outcome.value;
 }
 
+type ParsedQuery = Pick<PreparedQuery, 'params' | 'env' | 'limit' | 'bookmark'>;
+
 function runDirectDefinedQuery(
   deps: RunQueryDeps,
   def: QueryDef<unknown>,
   input: RunQueryInput,
-  parsed: {
-    readonly params: unknown;
-    readonly env: QueryCtx['env'];
-    readonly limit: number;
-  }
+  parsed: ParsedQuery
 ): Promise<QueryResponse> {
   if (!(def.allowAnon === true || deps.auth.actorId.length > 0)) {
     return Promise.resolve({ status: 'denied' });
@@ -379,21 +385,21 @@ async function runGatedDefinedQuery(
   deps: RunQueryDeps,
   def: QueryDef<unknown>,
   input: RunQueryInput,
-  parsed: {
-    readonly params: unknown;
-    readonly env: QueryCtx['env'];
-    readonly limit: number;
-    readonly warm: boolean;
-  }
+  parsed: ParsedQuery & { readonly warm: boolean }
 ): Promise<QueryResponse> {
   const { params, env, limit, warm } = parsed;
-  const authPromise = isAuthorized(deps, def, env, params);
+  const authPromise = isAuthorized(
+    deps,
+    def,
+    parsed.bookmark === undefined
+      ? { env }
+      : { env, bookmark: parsed.bookmark },
+    params
+  );
   const sharedPromise = resolveSharedCache(deps, def, params, warm);
   const speculative = warm
     ? undefined
-    : startSpeculativeRun(() =>
-        runPreparedWithSnapshot(deps, def, { params, env, limit })
-      );
+    : startSpeculativeRun(() => runPreparedWithSnapshot(deps, def, parsed));
   const [authorized, shared] = await Promise.all([authPromise, sharedPromise]);
   if (!authorized) {
     await speculative;
@@ -411,6 +417,7 @@ async function runGatedDefinedQuery(
     params,
     env,
     limit,
+    bookmark: parsed.bookmark,
     shared: shared?.write ?? null,
     lastHash: input.lastHash,
     checkpoint,
@@ -432,10 +439,26 @@ async function runDefinedQuery(
   const limit = def.limit ?? DEFAULT_QUERY_LIMIT;
   const env = authEnv(deps.auth);
   const warm = hasWarmSharedCacheEntry(deps, def, params);
-  if (def.authorize === undefined && !warm) {
-    return runDirectDefinedQuery(deps, def, input, { params, env, limit });
-  }
-  return runGatedDefinedQuery(deps, def, input, { params, env, limit, warm });
+  const answer = (bookmark?: Bookmark): Promise<QueryResponse> => {
+    const parsed = { params, env, limit, bookmark };
+    return def.authorize === undefined && !warm
+      ? runDirectDefinedQuery(deps, def, input, parsed)
+      : runGatedDefinedQuery(deps, def, input, { ...parsed, warm });
+  };
+  const { changesBehindBookmarks: changesBehind } = deps;
+  if (
+    def.bookmark === undefined ||
+    input.bookmark === undefined ||
+    changesBehind === undefined
+  )
+    return answer();
+  return answerWithBookmark({
+    changesBehind,
+    bookmark: def.bookmark,
+    limit,
+    held: input.bookmark,
+    answer,
+  });
 }
 
 const GROUPED_QUERY_HELPERS = {

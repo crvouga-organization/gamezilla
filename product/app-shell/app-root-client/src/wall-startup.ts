@@ -11,6 +11,7 @@ import { preloadOpening } from '@platform/ui-recovery-client/opening';
 import { evaluateOpeningStages } from './evaluate-opening-stages';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { createOfflineHttp } from './offline-network-http';
+import { personalApiPath } from './personal-request';
 import { refreshStartupModulesFromOrigin } from './refresh-startup-modules';
 import { wallStartupProgress } from './startup-progress';
 import { type StartupStallWatch, watchStartupStall } from './startup-stall';
@@ -76,7 +77,8 @@ function wallFetch(
   init?: RequestInit
 ) {
   const traceparent = pendingInteractionRequestTraceparent();
-  if (traceparent === undefined) return send(input, init);
+  if (traceparent === undefined || personalApiPath(input) === null)
+    return send(input, init);
   const headers = new Headers(
     input instanceof Request ? input.headers : undefined
   );

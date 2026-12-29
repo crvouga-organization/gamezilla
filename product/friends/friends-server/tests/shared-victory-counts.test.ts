@@ -9,6 +9,7 @@ import sql, { type Sql } from '@platform/sql-shared/sql';
 import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
 import { runQuery } from '@platform/sync-engine-server/run-query';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
+import { syncEngineTopicSeq } from '@platform/sync-engine-shared/tables';
 import {
   GAME_SIDES,
   type GameSide,
@@ -86,6 +87,7 @@ const TABLES = uniqueTables([
   ...PROFILE_TABLES,
   ...MULTIPLAYER_TABLES,
   ...OTHER_ACTIVITY_TABLES,
+  syncEngineTopicSeq,
 ]);
 
 const COUNTED = [

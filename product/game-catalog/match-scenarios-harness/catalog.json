@@ -85,6 +85,7 @@
         "serverStopsAfterSaving"
       ],
       "invariants": [
+        "match-room.keeps-nothing-of-a-game-that-is-over",
         "match-room.never-fails-by-itself",
         "match-room.rests-once-the-game-is-over",
         "matched-command.answer-says-what-happened",
@@ -197,6 +198,7 @@
         "serverStopsAfterSaving"
       ],
       "invariants": [
+        "match-room.keeps-nothing-of-a-game-that-is-over",
         "match-room.never-fails-by-itself",
         "match-room.rests-once-the-game-is-over",
         "matched-command.answer-says-what-happened",
@@ -295,6 +297,7 @@
         "serverStopsAfterSaving"
       ],
       "invariants": [
+        "match-room.keeps-nothing-of-a-game-that-is-over",
         "match-room.never-fails-by-itself",
         "match-room.rests-once-the-game-is-over",
         "matched-command.answer-says-what-happened",
@@ -322,6 +325,18 @@
     }
   },
   "invariants": {
+    "match-room.keeps-nothing-of-a-game-that-is-over": {
+      "contract": "Once the result of a matched game is saved, its room keeps nothing: what the app stores does not grow with the games that were played in the past.",
+      "domain": "resources",
+      "guarantee": "resource",
+      "scope": "the room of every matched game that is over",
+      "timing": "settled",
+      "severity": "medium",
+      "evidence": "the game, its ending and how many entries its room still keeps",
+      "basis": "product/app-shell/specs/cost-efficiency.openslo.yaml",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
     "match-room.never-fails-by-itself": {
       "contract": "The room of a matched game deals with everything it is sent, old news and scheduled work included: it decides, refuses or ignores, and never fails by itself.",
       "domain": "multiplayer",

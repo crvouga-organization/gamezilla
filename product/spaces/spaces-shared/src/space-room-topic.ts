@@ -1,7 +1,15 @@
 import type { Topic } from '@platform/pubsub-shared/topic';
 
+const ROOM_TOPIC_PREFIX = 'room:';
+
 export function roomTopic(spaceId: string): Topic {
-  return `room:${spaceId}`;
+  return `${ROOM_TOPIC_PREFIX}${spaceId}`;
+}
+
+export function spaceOfRoomTopic(topic: Topic): string | null {
+  return topic.startsWith(ROOM_TOPIC_PREFIX)
+    ? topic.slice(ROOM_TOPIC_PREFIX.length)
+    : null;
 }
 
 export function spaceRoomTopic(spaceId: string): string {

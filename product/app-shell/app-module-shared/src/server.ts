@@ -27,6 +27,13 @@ export type PubSubTopicCtx = {
   readonly nowMs: number;
 };
 
+export type TopicFollowersCtx = {
+  readonly db: SqlClient;
+  readonly topics: readonly Topic[];
+};
+
+export type TopicFollowers = ReadonlyMap<Topic, readonly string[]>;
+
 export type RoomGrantsCtx = {
   readonly db: SqlClient;
   readonly topic: string;
@@ -74,6 +81,7 @@ export type SubServer = {
   readonly routes?: (ctx: SubServerCtx) => SubRouter;
   readonly registerOutbox?: (registry: OutboxConsumerRegistry) => void;
   readonly pubsubTopics?: (ctx: PubSubTopicCtx) => Promise<readonly Topic[]>;
+  readonly topicFollowers?: (ctx: TopicFollowersCtx) => Promise<TopicFollowers>;
   readonly roomGrants?: (ctx: RoomGrantsCtx) => Promise<readonly string[]>;
   readonly roomAdmitted?: (ctx: RoomAdmittedCtx) => Promise<void>;
   readonly authorizeMutation?: MutationAuthorize;

@@ -9,6 +9,7 @@ import {
 import type { RoomIdentityErasure } from '@platform/room-shared/room-service';
 import { eraseRoomIdentity } from '@platform/room-shared/room-service';
 import type {
+  CommandCommit,
   CommandDedupOutcome,
   RoomStorage,
 } from '@platform/room-shared/server-core-storage';
@@ -135,6 +136,10 @@ export class InMemoryRoomStorage implements RoomStorage {
     this.topics.delete(topic);
   }
 
+  async forget(topic: string): Promise<void> {
+    this.clearTopic(topic);
+  }
+
   async loadLiveState(topic: string): Promise<RoomLiveState | null> {
     return parseRoomLiveState(this.topics.get(topic)?.liveState);
   }
@@ -194,6 +199,21 @@ export class InMemoryRoomStorage implements RoomStorage {
     }
     s.entries.push(...newEntries);
     s.dedup.set(commandId, { kind: 'committed', entries: [...newEntries] });
+  }
+
+  async commitCommands(
+    topic: string,
+    commits: readonly CommandCommit[]
+  ): Promise<void> {
+    const before = this.exportTopic(topic);
+    try {
+      for (const { commandId, entries } of commits)
+        await this.commitCommand(topic, commandId, entries);
+    } catch (error) {
+      if (before === null) this.clearTopic(topic);
+      else this.replaceTopic(topic, { ...before, dedup: before.dedup ?? {} });
+      throw error;
+    }
   }
 
   async getDedupOutcome(

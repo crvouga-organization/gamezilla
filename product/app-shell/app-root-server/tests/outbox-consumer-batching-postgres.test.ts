@@ -21,11 +21,12 @@ import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cach
 import sql from '@platform/sql-shared/sql';
 import { reconcileSyncEnginePostgres } from '@platform/sync-engine-shared/reconcile-sync-engine-postgres';
 import { defineTopicMap } from '@platform/sync-engine-shared/topic-map';
-import type { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { drainAndNotifyOutbox } from '@product/app-root-server/outbox-drain';
 import {
-  notifyCommittedPass,
+  type CapturedTransaction,
   orderedPublishes,
+  publishRaisedChanges,
+  raiseDeliveredChanges,
   wrapConsumerTxWith,
 } from '@product/app-root-server/outbox-drain-notify';
 
@@ -111,7 +112,7 @@ test('wrapConsumerTxWith coalesces concurrent reads and disjoint writes inside o
       })
     );
     const consumer = present(registry.get('test.consumer'), 'consumer');
-    const captures: ReturnType<typeof wrapMutationDb>[] = [];
+    const captures: CapturedTransaction[] = [];
     const wrapTx = wrapConsumerTxWith(
       { clock: { now: () => Date.UTC(2026, 11, 24) }, createId: () => 'id-1' },
       (wrapped) => {
@@ -186,7 +187,7 @@ function twoTableTopicMap() {
   });
 }
 
-async function seedNotifyCapture(raw: SqlClient) {
+async function seedNotifyTables(raw: SqlClient) {
   await reconcileSyncEnginePostgres(raw);
   await raw.run(
     sql`CREATE TABLE ob_t1 (id TEXT PRIMARY KEY, created_at TEXT, updated_at TEXT, deleted_at TEXT)`
@@ -204,56 +205,62 @@ async function seedNotifyCapture(raw: SqlClient) {
       handler: async () => undefined,
     })
   );
-  const consumer = present(registry.get('test.notify'), 'consumer');
-  const captures: ReturnType<typeof wrapMutationDb>[] = [];
-  const wrapTx = wrapConsumerTxWith(
-    { clock: { now: () => Date.UTC(2026, 11, 24) }, createId: () => 'id-1' },
-    (wrapped) => {
-      captures.push(wrapped);
-    }
-  );
-  await raw.transaction(async (tx) => {
-    const consumerTx = wrapTx(tx, consumer);
-    await Promise.all([
-      consumerTx.run(sql`INSERT INTO ob_t1 (id) VALUES (${'a2'})`),
-      consumerTx.run(sql`INSERT INTO ob_t2 (id) VALUES (${'b2'})`),
-    ]);
-  });
-  return { registry, captures };
+  return registry;
 }
 
-test('notifyCommittedPass coalesces parallel topic-map lookups into one read statement', async () => {
+test('a delivery raises the numbers of what it changed in one read and one write of its own transaction', async () => {
   const raw = SqlClientImplEmulatesPostgres.open();
   await raw.connect();
   try {
-    const { registry, captures } = await seedNotifyCapture(raw);
+    const registry = await seedNotifyTables(raw);
+    const consumer = present(registry.get('test.notify'), 'consumer');
     const rec = recordingPostgresClient(raw);
+    const time = {
+      clock: { now: () => Date.UTC(2026, 11, 24) },
+      createId: () => 'id-1',
+    };
+    let captured: CapturedTransaction | undefined;
+    const wrapTx = wrapConsumerTxWith(time, (transaction) => {
+      captured = transaction;
+    });
+    const raised = await rec.client.transaction(async (tx) => {
+      const consumerTx = wrapTx(tx, consumer);
+      await Promise.all([
+        consumerTx.run(sql`INSERT INTO ob_t1 (id) VALUES (${'a2'})`),
+        consumerTx.run(sql`INSERT INTO ob_t2 (id) VALUES (${'b2'})`),
+      ]);
+      const { transaction, getCapture } = present(captured, 'transaction');
+      return raiseDeliveredChanges(
+        { ...time, topicMap: twoTableTopicMap() },
+        registry,
+        { transaction, capture: getCapture(), notifyUserIds: [] }
+      );
+    });
+
+    expect(raised.numbers).toEqual(
+      new Map([
+        ['room:1', '1'],
+        ['room:2', '1'],
+      ])
+    );
+    const [writes, reads, numbers] = rec.sent;
+    expect(rec.sent).toHaveLength(3);
+    expect(writes).toContain('INSERT INTO ob_t1');
+    expect(reads).toStartWith('WITH _b0 AS MATERIALIZED');
+    expect(reads).toContain('FROM ob_t1');
+    expect(reads).toContain('FROM ob_t2');
+    expect(numbers).toContain('INSERT INTO sync_engine_topic_seq');
+
     const published: string[] = [];
     const publishes = orderedPublishes();
-    await notifyCommittedPass(
-      {
-        db: rec.client,
-        clock: { now: () => Date.UTC(2026, 11, 24) },
-        createId: () => 'id-2',
-        pubsub: recordingPubSub(published),
-        topicMap: twoTableTopicMap(),
-        nextCheckpoint: () => '1',
-      },
-      registry,
-      captures,
-      { notifyUserIds: [], publishLater: publishes.later }
+    publishRaisedChanges(
+      { pubsub: recordingPubSub(published), nextCheckpoint: () => '1' },
+      raised,
+      publishes.later
     );
     await publishes.sent();
-
     expect(published.sort()).toEqual(['room:1', 'room:2']);
-    expect(
-      rec.sent.some(
-        (stmt) =>
-          stmt.startsWith('WITH _b0 AS MATERIALIZED') &&
-          stmt.includes('FROM ob_t1') &&
-          stmt.includes('FROM ob_t2')
-      )
-    ).toBe(true);
+    expect(rec.sent).toHaveLength(3);
   } finally {
     await raw.disconnect();
   }
@@ -284,7 +291,7 @@ test('wrapConsumerTxWith coalesces concurrent Outbox.send calls alongside state 
     const clock = { now: () => Date.UTC(2026, 11, 24) };
     const consumer = await seedOutboxFanoutRegistry(raw, clock);
     const rec = recordingPostgresClient(raw);
-    const captures: ReturnType<typeof wrapMutationDb>[] = [];
+    const captures: CapturedTransaction[] = [];
     const wrapTx = wrapConsumerTxWith({ clock, createId: () => 'id-1' }, (w) =>
       captures.push(w)
     );

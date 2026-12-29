@@ -3,6 +3,8 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 
 export const openSpaceSessions = defineQuery({
   name: 'openSpaceSessions',
+  changesWith: 'owner',
+  heldByNewOwner: true,
   limit: 20,
   async run(ctx) {
     const rows = await ctx.db.query(sql`

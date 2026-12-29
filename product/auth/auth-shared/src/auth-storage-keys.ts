@@ -8,6 +8,8 @@ export const SESSION_EXTERNAL_USER_ID_KEY = 'sessionExternalUserId';
 
 export const LAST_LOCAL_ACCOUNT_ID_KEY = 'lastLocalAccountId';
 
+export const GUEST_INTRODUCTION_KEY = 'guestIntroduction';
+
 export const SIGN_IN_PENDING_KEY = 'signInPending';
 
 export const SIGNED_OUT_NOTICE_KEY = 'signedOutNotice';

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { PubSub } from '@platform/pubsub-shared/interface';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { userTopic } from '@product/app-module-shared/sync';
 import { setServerPubSub } from '@product/app-pubsub-server/server-pubsub';
 import type {
   NotificationActionContext,
@@ -32,6 +33,13 @@ type World = {
   behaviour: Behaviour;
 };
 
+function told(...userIds: readonly string[]): NotificationActionEffects {
+  return {
+    notifyUserIds: userIds,
+    numbers: new Map(userIds.map((id) => [userTopic(id), '1'])),
+  };
+}
+
 function recordingPubSub(topics: string[], events: PublishedEvent[]): PubSub {
   return {
     publish: async (topic, data) => {
@@ -54,7 +62,7 @@ async function withWorld<T>(body: (world: World) => Promise<T>): Promise<T> {
     published: [],
     events: [],
     calls: [],
-    behaviour: async () => ({ notifyUserIds: ['alice', 'bob'] }),
+    behaviour: async () => told('alice', 'bob'),
   };
   setServerPubSub(recordingPubSub(world.published, world.events));
   registerNotificationActionHandler('friends', async (ctx) => {
@@ -274,7 +282,7 @@ describe('performNotificationAction retries and ordering', () => {
       w.behaviour = async () => {
         attempts += 1;
         if (attempts === 1) throw new Error('connection reset');
-        return { notifyUserIds: ['alice'] };
+        return told('alice');
       };
       const submitted = await perform(w, {
         notificationId: ALICE_ITEM,
@@ -302,7 +310,7 @@ describe('performNotificationAction retries and ordering', () => {
       const order: string[] = [];
       w.behaviour = async (ctx) => {
         order.push(ctx.actionId);
-        return { notifyUserIds: [] };
+        return told();
       };
       await w.engine.submit(performNotificationAction, {
         notificationId: ALICE_ITEM,
@@ -333,7 +341,7 @@ test('performNotificationAction forwards handler row images and a checkpoint on 
       status: 'accepted',
     };
     w.behaviour = async () => ({
-      notifyUserIds: ['alice', 'bob'],
+      ...told('alice', 'bob'),
       tables: ['friends_requests'],
       rows: { friends_requests: [requestRow] },
     });

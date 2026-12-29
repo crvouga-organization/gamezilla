@@ -29,7 +29,8 @@
     "@types/babel__core": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "zod": "catalog:"
   },
   "category": "server",
   "language": "typescript"

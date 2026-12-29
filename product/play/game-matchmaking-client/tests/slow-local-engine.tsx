@@ -1,6 +1,6 @@
 import type { Sql } from '@platform/sql-shared/sql';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import type { JSX } from '@solidjs/web';
 import { flush } from 'solid-js';
 import { fakeSyncEngine } from './fake-sync-engine';

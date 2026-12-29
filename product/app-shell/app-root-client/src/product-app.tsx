@@ -3,7 +3,7 @@ import { deferredModule } from '@platform/async-shared/deferred';
 import { AppPreferences } from '@platform/design-system-client/application-host';
 import type { OriginAvailability } from '@platform/http-client-shared/origin-availability';
 import { OriginAvailabilityProvider } from '@platform/http-context-client/solid';
-import { ScreenQueryOpening } from '@platform/sync-engine-client/screen-query-opening';
+import { ScreenQueryOpening } from '@platform/sync-engine-snapshots-client/screen-query-opening';
 import {
   normalizePath,
   usePathname,

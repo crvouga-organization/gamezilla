@@ -1,3 +1,5 @@
+export const USED_ALLOWANCE_KEPT_MS = 100 * 86_400_000;
+
 export function sqlWindowStartIso(startMs: number): string {
   return new Date(startMs).toISOString().replace('T', ' ');
 }

@@ -34,6 +34,8 @@ export type RoomServerConfig<
   timers?: Timers;
   onError?: (error: unknown) => void;
   effectHandlers?: readonly RoomEffectHandler[];
+  onKeepsEntries?: (connectionId: string) => void;
+  onForgotten?: () => Promise<void>;
 };
 
 type Sender = (payload: unknown) => void;
@@ -44,6 +46,7 @@ export type RoomConnection = {
   readonly actor: RoomActor;
   readonly view: import('./types').RoomConnectionView;
   readonly grants: readonly string[];
+  readonly keepsEntries?: () => boolean;
 };
 
 export type RoomPeer = {
@@ -57,6 +60,7 @@ export type RoomAttachment<Identity = string> = {
   readonly send: RoomConnection['send'];
   readonly silent?: boolean;
   readonly grants?: readonly string[];
+  readonly keepsEntries?: boolean;
 };
 
 export const NO_GRANTS: readonly string[] = Object.freeze([]);
@@ -71,6 +75,7 @@ export type CommitArgs<E extends RoomEvent> = {
   readonly commandId: string;
   readonly events: E[];
   readonly effects: readonly RoomEffect[];
+  readonly madeAt?: number;
 };
 
 export const PONG_FRAME = Object.freeze({

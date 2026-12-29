@@ -1,6 +1,7 @@
 import { useTimers } from '@platform/clock-client/solid';
 import { useLogger } from '@platform/logger-client/solid';
 import type { SyncClientAuth } from '@platform/sync-engine-client/sync-http-client';
+import type { ReleasedAnswers } from '@platform/sync-engine-results-shared/released-answers';
 import { traceBrowserStartup } from '@product/app-env-client/browser-boundaries';
 import {
   useClientEnv,
@@ -16,7 +17,7 @@ import {
   createSignal,
   untrack,
 } from 'solid-js';
-import { useAppData } from './app-subs-context';
+import { useAppData, useReleasedAnswers } from './app-subs-context';
 import { BOOT_STUCK_MESSAGE } from './boot-error-message';
 import type {
   ReadySyncEngine,
@@ -32,6 +33,7 @@ const BOOT_STUCK_MS = 30_000;
 function buildSyncPoolOptions(args: {
   readonly env: ReturnType<typeof useClientEnv>;
   readonly loadApp: ReturnType<typeof useAppData>;
+  readonly releasedAnswers: ReleasedAnswers | undefined;
   readonly auth: SyncClientAuth;
   readonly getFreshAuthToken: ReturnType<typeof useGetFreshAuthToken>;
   readonly availability: ReturnType<typeof originAvailabilityFor>;
@@ -54,6 +56,8 @@ function buildSyncPoolOptions(args: {
       : {}),
     config: { getApiUrl: () => env.serverUrl },
     fetchFn: env.server satisfies SyncApiFetch,
+    serverDemand: env.serverDemand,
+    releasedAnswers: args.releasedAnswers,
     auth: args.auth,
     clock: env.clock,
     timers: env.timers,
@@ -80,6 +84,7 @@ function useSyncBootAttempt(args: {
 }): Accessor<SyncEngineBootAttempt | null> {
   const env = useClientEnv();
   const loadApp = useAppData();
+  const releasedAnswers = useReleasedAnswers();
   const pool = useSyncEnginePool();
   const identity = useLocalIdentity();
   const getFreshAuthToken = useGetFreshAuthToken();
@@ -99,6 +104,7 @@ function useSyncBootAttempt(args: {
       buildSyncPoolOptions({
         env,
         loadApp,
+        releasedAnswers,
         auth,
         getFreshAuthToken,
         availability,

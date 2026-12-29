@@ -36,16 +36,17 @@ import {
   needsCacheReplay,
   RETIRED_LOCAL_TABLES,
   stoppedRetrySchema,
-} from './local-schema';
+} from '@platform/sync-engine-snapshots-client/local-schema';
 import {
   getLocalSchemaTargetVersion,
   SCHEMA_EPOCH,
   VERSION_STRIDE,
-} from './local-schema-version';
+} from '@platform/sync-engine-snapshots-client/local-schema-version';
 import { invalidateTableColumnsCache } from './merge-upsert';
 import { invalidateOptimisticPeerCache } from './optimistic-peer-rows';
+import { forgetBookmarks } from './scope-progress';
 
-export { getLocalSchemaTargetVersion } from './local-schema-version';
+export { getLocalSchemaTargetVersion } from '@platform/sync-engine-snapshots-client/local-schema-version';
 
 function physicalTableNames(
   existing: ReadonlySet<string>
@@ -218,6 +219,11 @@ export type MigrateLocalSchemaOptions = {
   ) => void | Promise<void>;
 };
 
+function keepsBookmarks(catalog: IntrospectedCatalog): boolean {
+  const kept = catalog.tables.get('sync_engine_scope_meta')?.columns ?? [];
+  return kept.some(({ name }) => name === 'last_bookmark');
+}
+
 async function repairLocalCaches(args: {
   readonly db: SqlClient;
   readonly schema: LocalDomainSchema;
@@ -244,7 +250,8 @@ async function repairLocalCaches(args: {
   if (wiped) {
     await dropSqliteTables(db, allCacheTableNames(schema), tables);
     await onPhase?.('afterCacheWipe');
-  } else {
+  } else if (repair) {
+    if (keepsBookmarks(catalog)) await db.run(forgetBookmarks());
     await dropSqliteTables(db, unindexed, tables);
   }
   return repair;

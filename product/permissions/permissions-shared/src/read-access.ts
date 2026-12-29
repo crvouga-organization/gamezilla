@@ -12,6 +12,7 @@ import { DEFAULT_QUERY_LIMIT } from '@platform/sync-engine-shared/queries-types'
 import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
 import type { ClientConfigDbRow } from '@product/app-config-shared/parse-client-config';
 import { parseClientConfigRows } from '@product/app-config-shared/parse-client-config';
+import { readStoredClientConfig } from '@product/app-config-shared/stored-client-config';
 import type { SubscriptionRow } from './access-facts';
 import { governingSubscription, resolveAccessFacts } from './access-facts';
 import { parsePermissionPolicy } from './parse-permission-policy';
@@ -121,21 +122,14 @@ async function queryAccessConfig(
       db,
       ACCESS_CACHE_KEY,
       'client_config:all',
-      () =>
-        db.query(sql<Row>`
-          SELECT id, value, deleted_at FROM client_config ORDER BY id
-        `)
+      () => readStoredClientConfig(db)
     );
     if (rows.length <= DEFAULT_QUERY_LIMIT) {
       return accessConfigRowsFromAll(rows);
     }
   }
   return clientConfigRowsOf(
-    await db.query(sql<Row>`
-    SELECT id, value, deleted_at FROM client_config
-    WHERE id IN (${ACCESS_CONFIG_KEYS[0]}, ${ACCESS_CONFIG_KEYS[1]}, ${ACCESS_CONFIG_KEYS[2]})
-      AND deleted_at IS NULL
-  `)
+    await readStoredClientConfig(db, ACCESS_CONFIG_KEYS)
   );
 }
 

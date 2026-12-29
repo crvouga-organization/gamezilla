@@ -2,6 +2,7 @@ import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import { useServerNeed } from '@product/app-env-client/server-need';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
@@ -105,6 +106,8 @@ function SpacePeopleActions(props: {
 export function SpaceManagement(props: Props): JSX.Element {
   const session = useSpaceSessionStatus();
   const presenceOnly = () => session?.following === true;
+  const showsPeople = () => props.page.tab === 'people';
+  useServerNeed('space-people', () => props.visible !== false && showsPeople());
   const { entries, isLoading } = useSpaceUserEntries(() => props.spaceId);
   const accessPeople = useSpacePeople(() => entries().map((e) => e.userId));
   const listedIds = createMemo(() => new Set(entries().map((e) => e.userId)));
@@ -125,7 +128,7 @@ export function SpaceManagement(props: Props): JSX.Element {
           <SpaceMemberRoster
             onInvited={props.onClose}
             spaceId={props.spaceId}
-            visible={props.page.tab === 'people'}
+            visible={showsPeople()}
             accessPeople={accessPeople()}
             hostId={host()?.profileId ?? null}
             loading={

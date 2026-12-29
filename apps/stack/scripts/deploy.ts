@@ -8,6 +8,7 @@ import { wallClock } from '@platform/clock-shared/wall';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { COMMIT_HASH_HEX_REGEX } from '@platform/git-shared/git';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import { readCompanionRecordings } from '@product/companion-audio-server/read-companion-recordings';
 import { ok } from '@product/infra-secrets-server/fmt';
 import { REPO_ROOT } from '@product/infra-secrets-server/paths';
 import { runAsync, runCapture } from '@product/infra-secrets-server/subprocess';
@@ -40,11 +41,15 @@ import {
   prepareMobileUpdate,
 } from './mobile-update';
 import { assertPublicPages } from './public-pages';
+import { answersFromDatabase, installReleaseAnswers } from './release-answers';
+import type { ReleaseFile } from './release-files';
 import { writeDistHeaders } from './release-headers';
+import { installReleaseVoice } from './release-voice';
 import {
   RELEASE_STORE_ATTEMPTS,
   retainReleaseAssets,
 } from './retain-release-assets';
+import { requiredEnv, sharedDataStore } from './shared-data-store';
 
 const productDir = join(import.meta.dirname, '..');
 
@@ -63,9 +68,31 @@ function cleanupProductDist(): void {
   removeTree(join(productDir, 'dist'));
 }
 
-async function checkBuiltWeb(commitHash: string) {
+type FilesForEveryone = {
+  readonly recordings: readonly ReleaseFile[];
+  readonly answers: readonly ReleaseFile[];
+};
+
+async function readFilesForEveryone(): Promise<FilesForEveryone> {
+  const [recordings, answers] = await Promise.all([
+    readCompanionRecordings(
+      sharedDataStore(createGlobalHttpClient(), RELEASE_STORE_ATTEMPTS)
+    ),
+    answersFromDatabase(requiredEnv('DATABASE_URL')),
+  ]);
+  return { recordings, answers };
+}
+
+async function checkBuiltWeb(
+  commitHash: string,
+  { answers, recordings }: FilesForEveryone
+) {
   const apiUrl = `https://${activeEnvFile().hosts.api}`;
   const original = assertDistBuiltFor(join(productDir, 'dist'), commitHash);
+  const forEveryone = [
+    ...installReleaseVoice(recordings, join(productDir, 'dist')),
+    ...installReleaseAnswers(answers, join(productDir, 'dist')),
+  ];
   if (activeEnvFile().protection === 'production')
     assertPublicPages(join(productDir, 'dist'), PRODUCT.brand);
   const generated = writeDistHeaders(join(productDir, 'dist'), apiUrl, {
@@ -86,7 +113,7 @@ async function checkBuiltWeb(commitHash: string) {
       }
     ),
   ]);
-  return { original, generated };
+  return { original, generated: [...generated, ...forEveryone] };
 }
 
 const phase = process.argv[2];
@@ -205,7 +232,9 @@ async function buildReleaseArtifacts(buildWeb: boolean, apiUrl: string) {
         roomMigrations: roomMigrations(env, before),
       })
     );
-    const checkedWeb = webBuild.then(() => checkBuiltWeb(commitHash));
+    const checkedWeb = Promise.all([readFilesForEveryone(), webBuild]).then(
+      ([files]) => checkBuiltWeb(commitHash, files)
+    );
     return await Promise.all([
       checkedWeb,
       preparedMobile,

@@ -2,9 +2,20 @@ import { createHash } from 'node:crypto';
 import { present } from '@platform/assert-shared/present';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
-import { PRUNE_EVERY_MINUTES } from '@product/app-root-server/scheduled-outbox-round';
-import type { Change, Table, Trace } from './database';
-import { changesBetween, NO_TROUBLE, plain, write } from './database';
+import { PRUNE_EVERY_MINUTES } from '@product/app-root-server/history-pruning';
+import {
+  NO_TROUBLE,
+  write,
+} from '@product/command-contents-harness/connection';
+import type {
+  Change,
+  Table,
+  Trace,
+} from '@product/command-contents-harness/database';
+import {
+  changesBetween,
+  plain,
+} from '@product/command-contents-harness/database';
 import type { Verdict, Verdicts } from './product-server';
 import { verdictsIn } from './product-server';
 import type { PlaceImage, Snapshot, Stage } from './stage';

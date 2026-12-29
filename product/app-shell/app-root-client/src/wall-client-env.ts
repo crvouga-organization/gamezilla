@@ -14,8 +14,12 @@ import {
   wallWebHaptics,
   wallWebNetworkStatePort,
   wallWebShareLink,
+  wallWebWindowFocus,
 } from '@platform/device-client/wall-web-device';
-import { createHealthOriginAvailability } from '@platform/http-client-shared/origin-availability';
+import {
+  createHealthOriginAvailability,
+  type OriginAvailability,
+} from '@platform/http-client-shared/origin-availability';
 import { createOriginAwareFetch } from '@platform/http-client-shared/origin-aware-fetch';
 import type { HttpClient, HttpFetch } from '@platform/http-client-shared/types';
 import { KvImplWeb } from '@platform/kv-web-client/impl-kv-web';
@@ -67,6 +71,7 @@ import { wallSessionIdentity } from './wall-session-identity';
 import { createWallTracedHttp, wallCreateId } from './wall-startup';
 
 const OBJECT_STORE_BASE_DIR = 'object-store';
+const PROVEN_BY_USE_WITHIN_MS = 5_000;
 
 const BROWSER_OBJECT_STORE = deferredModule(
   () => import('@platform/object-store-opfs-client/wall-browser-fs')
@@ -252,10 +257,21 @@ function createWallPubSub(
       wsPubSub.createWebSocketPubSub({
         ...options,
         url: clientPubSub.pubsubSocketUrl(options.url, serverUrl),
-        openSocket: wsSocket.platformSocket(WebSocket),
+        openSocket: (url, handlers) =>
+          wsSocket.platformSocket(WebSocket)(url, handlers),
       })
     )
   );
+}
+
+function provingReach(
+  pubsub: PubSub | null,
+  availability: OriginAvailability
+): PubSub | null {
+  pubsub?.onStatus((status) => {
+    if (status === 'connected') availability.noteSuccess();
+  });
+  return pubsub;
 }
 
 function wallOpenAuthSession(args: WallClientEnvArgs) {
@@ -276,6 +292,7 @@ function wallPlatformSurface(args: WallClientEnvArgs) {
   return {
     ...(platform?.shareLink && { shareLink: platform.shareLink }),
     ...(platform?.storeBilling && { storeBilling: platform.storeBilling }),
+    ...(platform === undefined && { windowFocus: wallWebWindowFocus() }),
     hostedBillingAvailable: platform?.hostedBillingAvailable ?? true,
     secureStorage:
       platform?.secureStorage ??
@@ -390,6 +407,7 @@ function wallOriginAvailability(
     timers: wallTimers,
     clock: wallClock,
     onDeviceReturn: onDeviceReturn(lifecycle),
+    provenByUseWithinMs: PROVEN_BY_USE_WITHIN_MS,
     ...(args.serverAllowed === undefined
       ? {}
       : { startAfter: args.serverAllowed }),
@@ -430,7 +448,8 @@ export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
     seed: mintWallSeed(),
     server,
     events: createInMemoryPubSub({ logger: pubsubLogger }),
-    createPubSub: (options) => createWallPubSub(options, serverUrl),
+    createPubSub: (options) =>
+      provingReach(createWallPubSub(options, serverUrl), availability),
     openSqlClient: (openArgs) =>
       openWallSqlClient(args.platform, openArgs?.userId),
     syncLease: wallSyncLeasePort(),

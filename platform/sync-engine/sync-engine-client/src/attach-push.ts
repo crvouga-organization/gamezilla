@@ -1,10 +1,18 @@
-import type { PubSub, PubSubStatus } from '@platform/pubsub-shared/interface';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import { warnPush } from '@platform/sync-engine-shared/is-pubsub-closed-error';
 import { clearRemovedPushApplied } from '@platform/sync-engine-shared/push-applied';
-import { commitPendingPushSeqs, handlePush } from './attach-push-handle';
-import { planTopics, type TableTopics } from './attach-push-held-rows';
+import {
+  commitPendingPushSeqs,
+  handlePush,
+  settleEchoes,
+} from './attach-push-handle';
+import {
+  planTopics,
+  type TableTopics,
+  type TopicPlan,
+} from './attach-push-held-rows';
 import { refreshHeldTopics } from './held-topic-program';
+import { bindStatus, createPushLink, wakeForAddedTopics } from './push-link';
 import type {
   AttachPushOptions,
   PushSubscriptions,
@@ -30,10 +38,7 @@ function subscribeTopic(bag: PushSubscriptions, topic: Topic): void {
   bag.topicUnsubs.set(topic, unsub);
 }
 
-function remake(
-  bag: PushSubscriptions,
-  { desired, covered }: ReturnType<typeof planTopics>
-): void {
+function remake(bag: PushSubscriptions, { desired, covered }: TopicPlan): void {
   if (bag.disposed) return;
   clearTopicState(bag);
   bag.unbindStatus?.();
@@ -66,25 +71,10 @@ function clearRemovedTopics(bag: PushSubscriptions): void {
   });
 }
 
-function wakeForAddedTopics(
-  bag: PushSubscriptions,
-  addedScopes: ReadonlySet<string>,
-  liveBefore: ReadonlySet<string>
-): void {
-  if (addedScopes.size === 0) return;
-  if ([...addedScopes].some((scope) => liveBefore.has(scope))) {
-    bag.options.runtime.wakeAll();
-    return;
-  }
-  bag.options.runtime.wakeScopes([...addedScopes]);
-}
-
-function syncTopics(
-  bag: PushSubscriptions,
-  { desired, covered }: ReturnType<typeof planTopics>
-): void {
-  const addedScopes = new Set<string>();
-  const liveBefore = bag.coveredScopes;
+function syncTopics(bag: PushSubscriptions, plan: TopicPlan): void {
+  const { desired, covered, followed } = plan;
+  const { checks } = bag.options.runtime;
+  const added: Topic[] = [];
   let removed = false;
 
   for (const [topic, unsubscribe] of bag.topicUnsubs) {
@@ -99,49 +89,21 @@ function syncTopics(
     bag.topicToScopes.set(topic, scopes);
     if (bag.topicUnsubs.has(topic)) continue;
     subscribeTopic(bag, topic);
-    for (const scope of scopes) addedScopes.add(scope);
+    added.push(topic);
   }
 
   bag.coveredScopes = covered;
-  if (removed || addedScopes.size > 0) clearRemovedTopics(bag);
-  if (bag.pubsub.status() !== 'connected') {
-    for (const scope of addedScopes) bag.awaitingAck.add(scope);
-  }
-  wakeForAddedTopics(bag, addedScopes, liveBefore);
-}
-
-function onStatus(bag: PushSubscriptions, next: PubSubStatus): void {
-  if (bag.disposed) return;
-  const prev = bag.lastStatus;
-  bag.lastStatus = next;
-  if (next !== prev && (next === 'connected' || next === 'down')) {
-    rereadForStatus(bag, next);
-  }
-}
-
-function rereadForStatus(bag: PushSubscriptions, next: PubSubStatus): void {
-  const link =
-    next === 'connected' ? (bag.pubsub.connection?.() ?? null) : null;
-  const sameLink = link !== null && link === bag.connection;
-  bag.connection = link;
-  const awaited = sameLink ? [...bag.awaitingAck] : null;
-  bag.awaitingAck.clear();
-  if (awaited) bag.options.runtime.wakeScopes(awaited);
-  else bag.options.runtime.wakeAll();
-}
-
-function bindStatus(bag: PushSubscriptions, instance: PubSub): void {
-  bag.lastStatus = instance.status();
-  bag.connection =
-    bag.lastStatus === 'connected' ? (instance.connection?.() ?? null) : null;
-  bag.awaitingAck.clear();
-  bag.unbindStatus = instance.onStatus((next) => onStatus(bag, next));
+  checks.positions.follow(followed);
+  if (removed || added.length > 0) clearRemovedTopics(bag);
+  if (added.length > 0) wakeForAddedTopics(bag, added, plan);
+  bag.isPlanned = true;
+  checks.linkChanged();
 }
 
 function disposePushSubscriptions(bag: PushSubscriptions): void {
   if (bag.disposed) return;
   bag.disposed = true;
-  bag.options.runtime.setPushCovers(null);
+  bag.options.runtime.checks.setLink(null);
   bag.options.runtime.setAfterSweep(null);
   clearTopicState(bag);
   bag.unbindStatus?.();
@@ -221,18 +183,8 @@ export function attachPush(options: AttachPushOptions): () => void {
       warnPush('[push] commitPendingPushSeqs failed', error);
     });
   });
-  options.runtime.setPushCovers(
-    (scope) =>
-      bag.pubsub.status() === 'connected' && bag.coveredScopes.has(scope)
-  );
-  options.onBindTopicReread?.((topics) => {
-    if (bag.disposed) return;
-    const scopes = new Set<string>();
-    for (const topic of topics) {
-      for (const scope of bag.topicToScopes.get(topic) ?? []) scopes.add(scope);
-    }
-    options.runtime.wakeScopes([...scopes]);
-  });
+  options.runtime.checks.setLink(createPushLink(bag));
+  options.onBindEchoes?.((saved) => settleEchoes(bag, saved));
   remake(
     bag,
     planTopics(

@@ -42,7 +42,7 @@ test('disposing the client during a pending listing prevents further adoption or
   });
   const get = spyOn(store, 'get');
   const client = new TtsClient({
-    apiUrl: '',
+    recordingsUrl: '',
     objectStore: store,
     fetch: async () => new Response(),
   });

@@ -4,7 +4,7 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { Sql } from '@platform/sql-shared/sql';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import type { RegisteredTurnGame } from '@platform/turn-game-shared/game-rules';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { useUnfinishedGame } from '@product/game-matchmaking-client/use-unfinished-game';

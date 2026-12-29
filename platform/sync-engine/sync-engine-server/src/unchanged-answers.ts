@@ -1,22 +1,30 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
-import sql, { join } from '@platform/sql-shared/sql';
+import {
+  bookmarkSamples,
+  readBookmarkToken,
+} from '@platform/sync-engine-shared/bookmark';
 import {
   canonicalJson,
   sha256Hex,
 } from '@platform/sync-engine-shared/canonical';
 import { resolveQueryStubParams } from '@platform/sync-engine-shared/define-query';
-import { ownerChangeIdsRead } from '@platform/sync-engine-shared/owner-changes';
+import {
+  ownerChangeIdsRead,
+  topicRowId,
+} from '@platform/sync-engine-shared/owner-changes';
 import type {
   QueryDef,
   QueryRegistry,
 } from '@platform/sync-engine-shared/queries-types';
 import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 import type { QueryResponse } from '@platform/sync-engine-shared/v2';
+import { changesBehindId, changesBehindIn } from './bookmarked-query';
 import { enforceResultSql } from './enforce-query-sql';
 import type { QueryBatchItem } from './parse-batch-body';
 import type { SyncAppAuth } from './sync-app-auth';
+import { type ChangeNumbers, readChangeNumbers } from './topic-positions';
 
 export const STAMP_MAX_AGE_MS = 3 * 24 * 60 * 60_000;
 
@@ -32,13 +40,12 @@ type StampedItem = OwnerQuery & {
   readonly changeIds: readonly string[];
 };
 
-type ChangeNumbers = ReadonlyMap<string, string>;
-
 export type StampCheck = {
   readonly auth: SyncAppAuth;
   readonly nowMs: number;
   readonly items: readonly StampedItem[];
   readonly numbers: ChangeNumbers;
+  readonly changesBehindBookmarks: string | undefined;
 };
 
 type StampCheckArgs = {
@@ -69,7 +76,10 @@ async function describeOwnerQuery(def: QueryDef<unknown>): Promise<OwnerQuery> {
     isAnon: false,
     now: () => new Date(0),
   };
-  await def.run({ db, env }, await resolveQueryStubParams(def));
+  const params = await resolveQueryStubParams(def);
+  for (const held of bookmarkSamples(def))
+    await def.run({ db, env, ...held }, params);
+  for (const table of def.hydrates) tables.add(table);
   assert.ok(tables.size > 0, `Query ${def.name}: reads no table to watch`);
   return {
     def,
@@ -100,25 +110,24 @@ function ownerDefOf(
     : undefined;
 }
 
+function holdsBookmark(
+  registry: QueryRegistry,
+  { bookmark, name }: QueryBatchItem
+): boolean {
+  const def = registry[name];
+  return (
+    readBookmarkToken(bookmark) !== null &&
+    def !== undefined &&
+    !isResultQuery(def) &&
+    def.bookmark !== undefined
+  );
+}
+
 export function hasStamps(
   registry: QueryRegistry,
   items: readonly QueryBatchItem[]
 ): boolean {
   return items.some((item) => ownerDefOf(registry, item) !== undefined);
-}
-
-async function readChangeNumbers(
-  db: StampCheckArgs['db'],
-  ids: readonly string[]
-): Promise<ChangeNumbers> {
-  const rows = await db.query(sql<{
-    readonly id: string;
-    readonly n: number | string | bigint;
-  }>`
-    SELECT id, n FROM sync_engine_topic_seq
-    WHERE id IN (${join(ids.map((id) => sql`${id}`))}) AND deleted_at IS NULL
-  `);
-  return new Map(rows.map((row) => [row.id, String(row.n)]));
 }
 
 export async function startStampCheck(
@@ -135,19 +144,28 @@ export async function startStampCheck(
           ...query,
           index,
           item,
-          changeIds: ownerChangeIdsRead(auth.actorId, query.tables),
+          changeIds: [
+            ...ownerChangeIdsRead(auth.actorId, query.tables),
+            ...(def.changesAlsoWith ?? []).map(topicRowId),
+          ],
         })),
       ];
     })
   );
-  const ids = [...new Set(items.flatMap(({ changeIds }) => changeIds))].sort();
-  if (ids.length === 0) return null;
+  const countsBehind = args.items.some((item) => holdsBookmark(registry, item));
+  const ids = new Set(items.flatMap(({ changeIds }) => changeIds));
+  if (ids.size === 0) return null;
+  if (countsBehind) ids.add(changesBehindId(auth.actorId));
   try {
+    const numbers = await readChangeNumbers(args.db, [...ids].sort());
     return {
       auth,
       nowMs,
       items,
-      numbers: await readChangeNumbers(args.db, ids),
+      numbers,
+      changesBehindBookmarks: countsBehind
+        ? changesBehindIn(numbers, auth.actorId)
+        : undefined,
     };
   } catch {
     return null;
@@ -169,6 +187,7 @@ function stampOf(
       item.params,
       [actorId, deviceId, accountId, isAnon],
       changeIds.map((id) => check.numbers.get(id) ?? '0'),
+      ...(item.bookmark === undefined ? [] : [item.bookmark]),
     ])
   );
   return `${issuedAtMs}.${proof}`;

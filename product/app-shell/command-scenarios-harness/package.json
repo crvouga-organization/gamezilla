@@ -23,8 +23,6 @@
     "@platform/assert-shared": "workspace:*",
     "@platform/deterministic-scenario-shared": "workspace:*",
     "@platform/secret-store-shared": "workspace:*",
-    "@platform/sql-client-postgres-server": "workspace:*",
-    "@platform/sql-client-postgres-shared": "workspace:*",
     "@platform/sql-client-shared": "workspace:*",
     "@platform/sql-shared": "workspace:*",
     "@platform/storage-and-pubsub-scenarios-harness": "workspace:*",
@@ -34,6 +32,7 @@
     "@product/app-root-server": "workspace:*",
     "@product/app-shell-server": "workspace:*",
     "@product/app-shell-shared": "workspace:*",
+    "@product/command-contents-harness": "workspace:*",
     "@product/moderation-shared": "workspace:*",
     "@product/permissions-shared": "workspace:*",
     "@product/spaces-harness": "workspace:*"

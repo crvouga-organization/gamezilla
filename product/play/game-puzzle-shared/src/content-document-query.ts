@@ -168,6 +168,7 @@ const sources = [
 
 export const puzzleContentDocumentsById = defineQuery({
   name: 'puzzleContentDocumentsById',
+  changesWith: 'followed',
   params: contentEditionParams,
   sampleParams: { ids: ['document'] },
   limit: CONTENT_PAGE_SIZE * 4,

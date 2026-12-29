@@ -1,4 +1,10 @@
 import { createHash } from 'node:crypto';
+import { RELEASE_ANSWERS_DIRECTORY } from '@platform/sync-engine-results-shared/released-answer-files';
+import { RELEASE_RECORDINGS_DIRECTORY } from '@platform/tts-shared/recording-files';
+import {
+  apiHost,
+  websiteHosts,
+} from '@product/product-identity-shared/brand-hosts';
 import { SSO_CALLBACK_COOP, SSO_CALLBACK_PATH } from '../src/document-policy';
 
 export const SQLITE_WEB_COOP = 'same-origin';
@@ -20,6 +26,14 @@ const noStoreFiles = new Set([
   'offline-play.js',
 ]);
 const noStoreDirectories = new Set(['mobile-update']);
+const directoriesForInstalledApps = [
+  RELEASE_RECORDINGS_DIRECTORY,
+  RELEASE_ANSWERS_DIRECTORY,
+];
+const ownRuleDirectories = new Set([
+  HASHED_ASSET_DIRECTORY,
+  ...directoriesForInstalledApps,
+]);
 
 function isDocument(path: string): boolean {
   return path.endsWith('.html');
@@ -39,8 +53,7 @@ function revalidatedPaths(
     if (file === DB_HOST_WORKER) return [];
     const top = topDirectory(file);
     if (top === undefined) return [`/${file}`];
-    if (top === HASHED_ASSET_DIRECTORY || noStoreDirectories.has(top))
-      return [];
+    if (ownRuleDirectories.has(top) || noStoreDirectories.has(top)) return [];
     return [documentDirectories.has(top) ? `/${file}` : `/${top}/*`];
   });
   return [...new Set(paths)].sort();
@@ -126,15 +139,20 @@ export function inlineScriptHashes(html: string): readonly string[] {
   return [...seen];
 }
 
+function liveLinkOrigins(api: string): readonly string[] {
+  const website = new URL(api).hostname === apiHost() ? websiteHosts() : [];
+  return [
+    api.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:'),
+    ...website.map((host) => `wss://${host}`),
+  ];
+}
+
 export function contentSecurityPolicy(options?: {
   readonly html?: string | undefined;
   readonly apiOrigin?: string | undefined;
 }): string {
   const hashes = options?.html ? inlineScriptHashes(options.html) : [];
   const api = options?.apiOrigin ? new URL(options.apiOrigin).origin : null;
-  const ws = api
-    ? api.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:')
-    : null;
   return [
     "default-src 'self'",
     "base-uri 'none'",
@@ -148,7 +166,11 @@ export function contentSecurityPolicy(options?: {
     "worker-src 'self' blob:",
     "frame-src 'self'",
     "media-src 'self' blob: data:",
-    ['connect-src', "'self'", ...(api && ws ? [api, ws] : [])].join(' '),
+    [
+      'connect-src',
+      "'self'",
+      ...(api ? [api, ...liveLinkOrigins(api)] : []),
+    ].join(' '),
   ].join('; ');
 }
 
@@ -167,6 +189,20 @@ function collectDistPaths(files: readonly string[]): {
     hasHashedAssets,
     detached,
   };
+}
+
+function installedAppSections(files: readonly string[]): readonly string[] {
+  return directoriesForInstalledApps
+    .filter((directory) =>
+      files.some((file) => topDirectory(file) === directory)
+    )
+    .flatMap((directory) => [
+      `/${directory}/*`,
+      '\t! Cache-Control',
+      '\tAccess-Control-Allow-Origin: *',
+      '\tCross-Origin-Resource-Policy: cross-origin',
+      '',
+    ]);
 }
 
 function optionalSections(args: {
@@ -217,6 +253,7 @@ function optionalSections(args: {
           '',
         ]
       : []),
+    ...installedAppSections(args.files),
   ];
 }
 

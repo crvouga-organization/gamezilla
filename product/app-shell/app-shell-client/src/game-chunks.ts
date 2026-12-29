@@ -124,6 +124,7 @@ const PLAY_STATE = {
     '/platform/turn-game/turn-game-shared/src/daily-puzzles.ts',
     '/product/play/game-matchmaking-shared/src/match-room.ts',
     '/product/play/game-puzzle-shared/src/puzzle-sessions.ts',
+    '/product/play/game-session-shared/src/game-session-state.ts',
   ],
 } as const;
 const GAME_SESSION = {

@@ -11,7 +11,7 @@ import type {
 } from '@platform/sync-engine-shared/app-lifecycle';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import type { QueryResponse } from '@platform/sync-engine-shared/v2';
-import { emptySql, mergeDepsDouble } from './engine-doubles';
+import { emptySql, mergeDepsDouble, openLink } from './engine-doubles';
 
 const emptyDb = emptySql();
 
@@ -80,14 +80,14 @@ async function uploadAcknowledgementReplacesPushRefetch(): Promise<void> {
   runtime.start();
   const subscription = runtime.subscribe({ name: 'rows', params: {} });
   await subscription.waitForFirstSync();
-  runtime.wakeScope(
-    present(runtime.listActive()[0], 'active subscription').scope
-  );
+  runtime.wakeScopes([
+    present(runtime.listActive()[0], 'active subscription').scope,
+  ]);
   await started.promise;
-  runtime.fenceAcknowledged(null);
+  runtime.fenceAcknowledged({ tables: null, untouched: new Set() });
   response.resolve([{ status: 'not_modified' }]);
   for (let turn = 0; turn < 100; turn += 1) await Promise.resolve();
-  runtime.fenceAcknowledged(null);
+  runtime.fenceAcknowledged({ tables: null, untouched: new Set() });
   for (let turn = 0; turn < 100; turn += 1) await Promise.resolve();
   await runtime.stopAndDrain();
   expect(requests).toBe(3);
@@ -121,7 +121,7 @@ async function resolvesOnceItsSweepIsDone(): Promise<void> {
   runtime.start();
   runtime.subscribe({ name: 'rows', params: {} });
   const scope = present(runtime.listActive()[0], 'active subscription');
-  rewake = () => runtime.wakeScope(scope.scope);
+  rewake = () => runtime.wakeScopes([scope.scope]);
 
   const outcome = await Promise.race([
     runtime.wakeAllAndDrain().then(() => 'drained' as const),
@@ -232,7 +232,7 @@ test('foreground skips waking all scopes when push is connected and sync happene
     coalesceMs: 0,
     reconcileIntervalMs: 0,
   });
-  runtime.setPushCovers(() => pushConnected);
+  runtime.checks.setLink(openLink({ covers: () => pushConnected }));
   const sub = runtime.subscribe({ name: 'rows', params: {} });
   runtime.start();
   try {
@@ -289,12 +289,12 @@ test('targeted wakes skip detached scopes and preserve registration order across
   runtime.start();
   try {
     await runtime.waitForScopes([first, first, last, 'missing']);
-    runtime.wakeScope(last);
+    runtime.wakeScopes([last]);
     for (let i = 0; i < 100 && seen.length < 2; i++) await Promise.resolve();
     runtime.wakeScopes([last, first, last, 'missing']);
     for (let i = 0; i < 100 && seen.length < 3; i++) await Promise.resolve();
     present(subs[2], 'last subscription').unsubscribe();
-    runtime.wakeScope(last);
+    runtime.wakeScopes([last]);
     for (let i = 0; i < 100; i++) await Promise.resolve();
     expect(seen).toEqual([keys, [last], [first, last]]);
   } finally {

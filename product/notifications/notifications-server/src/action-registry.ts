@@ -1,5 +1,6 @@
 import type { Clock } from '@platform/clock-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { RaisedNumbers } from '@platform/sync-engine-server/numbered-transaction';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { Notification } from '@product/notifications-shared/notification';
@@ -17,6 +18,7 @@ export type NotificationActionContext = {
 
 export type NotificationActionEffects = {
   readonly notifyUserIds: readonly string[];
+  readonly numbers: RaisedNumbers;
   readonly tables?: readonly string[];
   readonly rows?: Readonly<Record<string, readonly QueryRow[]>>;
 };

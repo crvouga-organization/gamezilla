@@ -31,6 +31,10 @@ import {
 } from '@product/spaces-shared/space-members-messages';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createMemo } from 'solid-js';
+import {
+  useNeedForPlacedPieces,
+  useNeedUnlessPlayedAlone,
+} from './game-session-server-need';
 import { gameSessionChoiceWaits } from './game-session-waiting-move';
 import { useGameSessionCan } from './use-game-session-can';
 import { useGameSessionChoices } from './use-game-session-choices';
@@ -446,6 +450,8 @@ export function useGameSessionScreen(
   const following = () => session?.following === true;
   const scope = useGameSessionScope();
   const s = useSessionState({ mode, gameId, myId, scope, following });
+  useNeedForPlacedPieces(gameId);
+  useNeedUnlessPlayedAlone(s.selection.current);
   const { roomGames, visible, games, current, dismiss, aftermath } =
     s.selection;
   const { simulation, command, privateSetup, choices } = s.workflow;
@@ -469,6 +475,7 @@ export function useGameSessionScreen(
     settled: command.settled,
     submitting: command.submitting,
     waiting: command.waiting,
+    arriving: command.arriving,
     movesWait: useMovesWait(s.presence.connected, current, myId),
     watchDecision: useSpaceDecision(scope, PERMISSION.gameSessionWatch),
     ...s.permissions,

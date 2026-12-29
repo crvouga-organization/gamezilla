@@ -19,6 +19,7 @@ import {
   readSpaceLink,
   serverKnowsSpace,
 } from '@product/spaces-harness/spaces-ui-reads';
+import { shownSpaceLink } from '@product/spaces-harness/take-space-link';
 import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi, pollUntil } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
@@ -46,7 +47,7 @@ async function requireInside(
   await pollUntil(
     s,
     async () => {
-      if ((await readSpaceLink(s, device)) !== link) return null;
+      if ((await shownSpaceLink(s, device)) !== link) return null;
       const screen = await spaceScreenOf(s, device);
       return screen === 'space' || screen === 'viewingPresence' ? true : null;
     },

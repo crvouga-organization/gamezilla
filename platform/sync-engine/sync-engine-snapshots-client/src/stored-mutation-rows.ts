@@ -15,6 +15,7 @@ export type StoredMutation = {
   readonly origin_traceparent: string | null;
   readonly origin_session_id: string | null;
   readonly origin_build_sha: string | null;
+  readonly waits_until?: string | null;
 };
 
 export function toWireRow(row: StoredMutation): MutationRequestItem {
@@ -56,7 +57,7 @@ export async function readPending(
 ): Promise<readonly StoredMutation[]> {
   const rows = await db.query(sql<StoredMutation>`
     SELECT id, name, args, client_id, seq, created_at, origin_traceparent,
-      origin_session_id, origin_build_sha
+      origin_session_id, origin_build_sha, waits_until
     FROM sync_engine_mutations
     WHERE client_id = ${clientId}
       AND deleted_at IS NULL
@@ -75,4 +76,16 @@ export async function readPending(
   if (rows.length === 0) return rows;
   const queueId = await readQueueId(db, clientId);
   return rows.map((row) => ({ ...row, queue_id: queueId }));
+}
+
+export async function readPendingNames(
+  db: SqlClient,
+  clientId: string
+): Promise<readonly string[]> {
+  const rows = await db.query(sql<{ readonly name: string }>`
+    SELECT DISTINCT name FROM sync_engine_mutations
+    WHERE client_id = ${clientId} AND deleted_at IS NULL
+    ORDER BY name ASC
+  `);
+  return rows.map((row) => row.name);
 }

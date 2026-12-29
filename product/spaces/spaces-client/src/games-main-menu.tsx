@@ -1,5 +1,8 @@
 import { isDeferredDownloadError } from '@platform/async-client/deferred-component';
-import { createOriginAvailabilitySnapshot } from '@platform/http-context-client/solid';
+import {
+  createOriginAvailabilitySnapshot,
+  mayAnswer,
+} from '@platform/http-context-client/solid';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { createDisplaySubscription } from '@platform/solid-context-client/subscription-signal';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
@@ -17,6 +20,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-state';
 import { quickPlayKind } from '@product/quick-play-client/quick-play-kind';
 import { useTellStillPlaying } from '@product/quick-play-client/quick-start-context';
+import { useDoorbellWhenCompanyAwaited } from '@product/space-doorbell-client/space-doorbell-context';
 import { SpaceHomeDeck } from '@product/space-ui-client/visit';
 import type { GameClientDefinition } from '@product/spaces-shared/game';
 import type { SelectedGameId } from '@product/spaces-shared/games';
@@ -329,7 +333,7 @@ function useGameMenu(browse: StoredBrowse) {
   const viewerCan = useSpaceViewerCan(() => sessionUi.spaceId);
   const canSelectGame = () => viewerCan.chooseGame;
   const offline = (): boolean =>
-    !engine.status().online || origin().phase !== 'available';
+    !engine.status().online || !mayAnswer(origin());
   const { hostChooses, onBackToGames } = useBackToGames(
     shownGame,
     canSelectGame,
@@ -403,10 +407,12 @@ export function GamesMainMenu(props: {
     onBackToGames,
   } = useGameMenu(props.browse);
   const { chooseMode, takeArena } = arenaSelection(chooseGame);
+  const showingHome = () => selectedMenu() === null && !early.openingGame();
+  useDoorbellWhenCompanyAwaited(showingHome);
   return (
     <PlayLockContext value={lock}>
       <SpaceHomeDeck
-        showingHome={() => selectedMenu() === null && !early.openingGame()}
+        showingHome={showingHome}
         home={() => (
           <SpaceHomeScreenView
             games={early.homeGames()}

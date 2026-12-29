@@ -3,10 +3,10 @@ import { exploreFaults } from '@platform/deterministic-scenario-shared/fault-exp
 import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
 import { createRng } from '@platform/test-runtime-shared/rng';
+import { MEMBERS } from '@product/command-contents-harness/people';
 import { COMMAND_STEPS } from '../src/actions';
 import { oneOf, recipeFor } from '../src/arguments';
 import { COMMANDS } from '../src/commands';
-import { MEMBERS } from '../src/people';
 import { hasRight, LEAVING } from '../src/rights';
 import { EVERYBODY_TARGET, RIGHTS_TARGET } from '../src/targets';
 import { ask, type Commands, openCommands, signInAll } from './command-script';

@@ -6,6 +6,7 @@ import { createLogger } from '@platform/logger-shared/logger';
 import { currentCorrelation } from '@platform/observability-shared/correlation';
 import { activeSpan } from '@platform/observability-shared/span';
 import type { AuthProvider } from '@platform/sign-in-shared/auth-provider-module';
+import type { ReleasedQuestion } from '@platform/sync-engine-results-shared/released-answers';
 import { createMonotonicCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
 import { createCompanionAudioApp } from '@platform/tts-server/tts-routes';
 import type { DesiredClientConfig } from '@product/app-config-server/ensure-client-config-materialized';
@@ -13,6 +14,7 @@ import { DEFAULT_BILLING_GRACE_PERIOD_MS } from '@product/app-config-shared/clie
 import type { FeatureFlagOverrides } from '@product/app-config-shared/feature-flags';
 import type { ComposedSubs } from '@product/app-module-shared/compose';
 import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
+import { setTopicFollowers } from '@product/app-pubsub-server/hub-routes';
 import { setServerPubSub } from '@product/app-pubsub-server/server-pubsub';
 import {
   API_PATH_PREFIX,
@@ -44,9 +46,11 @@ import { buildAuthApiRoutes } from './auth-api-routes';
 import { mountBrowserTelemetryIngress } from './browser-telemetry-ingress';
 import { createBugReporterTrustApp } from './bug-reporter-trust-route';
 import { changedAuthUserOutbox } from './changed-auth-user-outbox';
+import { createDoorbellApp } from './doorbell-route';
 import { createExternalEventHost } from './external-event-host';
 import { createHealthApp } from './health-route';
 import { setOutboxConsumerRegistry } from './outbox-drain';
+import { createPublicAnswersApp } from './public-answers-route';
 import { createPubSubApp } from './pubsub-route';
 import { createRequestDbMiddleware } from './request-db-middleware';
 import {
@@ -305,11 +309,17 @@ function createServerRequestDbMiddleware(args: {
   });
 }
 
+function createServerCors({ protection, serverUrl }: ServerEnv) {
+  return createApiCors(allowedCorsOriginsForServer({ serverUrl, protection }));
+}
+
 function createServerRouter(args: {
   readonly env: ServerEnv;
   readonly auth: AuthProvider;
   readonly desiredClientConfig: DesiredClientConfig | null;
   readonly servers: ComposedSubServers;
+  readonly app: ComposedSubs;
+  readonly publicQuestions: readonly ReleasedQuestion[];
   readonly sync: Awaited<ReturnType<typeof createSyncApp>>;
   readonly log: ReturnType<typeof createAppLogger>;
   readonly nextCheckpoint: () => string;
@@ -317,28 +327,29 @@ function createServerRouter(args: {
 }) {
   const { env, auth, desiredClientConfig, servers, sync, log } = args;
   const { protection } = env;
+  const database = createServerRequestDbMiddleware({
+    env,
+    auth,
+    desiredClientConfig,
+    servers,
+  });
 
   const shell = new Hono<ApiHonoEnv<AuthContext>>()
     .use('*', createRequestTelemetryMiddleware(env.clock.now))
-    .use(
-      '*',
-      createApiCors(
-        allowedCorsOriginsForServer({
-          serverUrl: env.serverUrl,
-          protection,
-        })
-      )
-    )
+    .use('*', createServerCors(env))
     .route('/', createCompanionAudioApp(env.blob, protection !== 'production'))
-    .use(
-      '*',
-      createServerRequestDbMiddleware({
-        env,
-        auth,
-        desiredClientConfig,
-        servers,
+    .route(
+      '/',
+      createPublicAnswersApp({
+        questions: args.publicQuestions,
+        registry: args.app.queries,
+        now: env.clock.now,
+        edgeCache: env.edgeCache,
+        database,
       })
     )
+    .route('/', createDoorbellApp(env.events))
+    .use('*', database)
     .route(
       '/',
       createHealthApp({
@@ -366,6 +377,7 @@ export type CreateServerArgs = {
   readonly rooms?: import('@platform/room-shared/room-service').RoomServicePort;
   readonly app: ComposedSubs;
   readonly servers: ComposedSubServers;
+  readonly publicQuestions?: readonly ReleasedQuestion[];
 };
 
 function registerAuthConsumers(
@@ -385,6 +397,12 @@ function installServerHosts(
   args: CreateServerArgs
 ): ServerHosts {
   setServerPubSub(env.events ?? undefined);
+  setTopicFollowers(async (topics) => {
+    const db = apiRequestAsyncLocalStorage.getStore()?.sqlClient;
+    return db === undefined
+      ? new Map()
+      : await args.servers.topicFollowers({ db, topics });
+  });
   registerAuthRevocationPublisher(env.events ?? null);
   const hosts = args.hosts ?? createServerHosts();
   hosts.externalEvents.install(
@@ -488,6 +506,8 @@ export async function createServer(env: ServerEnv, args: CreateServerArgs) {
       auth,
       desiredClientConfig,
       servers: args.servers,
+      app: args.app,
+      publicQuestions: args.publicQuestions ?? [],
       sync,
       log,
       nextCheckpoint,

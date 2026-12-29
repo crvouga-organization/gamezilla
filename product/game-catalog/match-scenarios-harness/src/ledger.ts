@@ -4,6 +4,7 @@ import type { Reply } from '@product/command-server-harness/command-server';
 import type { RoomDecision } from '@product/command-server-harness/server-rooms';
 import type { Saver } from '@product/command-server-harness/server-saves';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { MATCH_NOT_IN_ROOM } from '@product/game-matchmaking-shared/match-intent';
 import type { Account } from './account';
 import { accountOf, isPlayedBy, sameAccount } from './account';
 import { choiceNamed, isOffered } from './choices';
@@ -273,6 +274,8 @@ export class MatchLedger {
   private judgePlay(ask: OpenAsk, life: Life, asking: Asking): void {
     const ruling = this.lives.rule(life, asking);
     for (const refusal of ruling.refusals) ask.reasons.add(refusal);
+    if (asking.deed.kind === 'move' && this.isOver(life))
+      ask.reasons.add(MATCH_NOT_IN_ROOM);
     if (changesNothing(ruling) || this.lives.isRepeated(life, asking))
       ask.harmless = true;
     if (isRematch(asking.deed) && this.isStillRecording(life))
