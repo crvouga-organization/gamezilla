@@ -23,6 +23,17 @@ const throwing = refusingLocks(() => {
   throw new TypeError('locks.request is not a function');
 });
 
+async function withoutPromiseTry(run: () => Promise<void>): Promise<void> {
+  const native = Object.getOwnPropertyDescriptor(Promise, 'try');
+  Reflect.deleteProperty(Promise, 'try');
+  try {
+    expect('try' in Promise).toBe(false);
+    await run();
+  } finally {
+    if (native) Object.defineProperty(Promise, 'try', native);
+  }
+}
+
 test('identity claims require actual exclusivity when locks are unavailable or fail', async () => {
   for (const locks of [null, rejecting, throwing])
     expect(
@@ -56,6 +67,18 @@ describe('the sync owner lease', () => {
   test('a browser whose lock request throws still boots, owning alone', async () => {
     expect((await tryAcquireSyncOwnerLease(throwing, 'db')).isOwner).toBe(true);
   });
+
+  // regression: app-needs-promise-try-to-open
+  test('a browser without Promise.try still boots, and one tab owns', () =>
+    withoutPromiseTry(async () => {
+      const locks = createInMemoryTabLocks();
+      const first = await tryAcquireSyncOwnerLease(locks, 'db');
+      const second = await tryAcquireSyncOwnerLease(locks, 'db');
+      const alone = await tryAcquireSyncOwnerLease(throwing, 'db');
+      expect(first.isOwner).toBe(true);
+      expect(second.isOwner).toBe(false);
+      expect(alone.isOwner).toBe(true);
+    }));
 
   test('in-memory SyncLeasePort grants exclusive ownership per dbName until released', async () => {
     const port = createInMemorySyncLeasePort();
@@ -152,7 +175,7 @@ describe('a page that waits for the sync lease', () => {
     expect(held).toEqual([LOCK]);
   });
 
-  test('a hidden page takes over without standing in line where freezing is not reported', async () => {
+  const hiddenPageTakesOver = async (): Promise<void> => {
     const { locks, open, advance } = openTabs();
     const waiting = createInMemoryPage({ announcesFreezing: false });
     const first = await open(createInMemoryPage());
@@ -164,7 +187,16 @@ describe('a page that waits for the sync lease', () => {
     await second.handedOver;
     const held = await heldLater(locks);
     expect(held).toEqual([]);
-  });
+  };
+
+  test(
+    'a hidden page takes over without standing in line where freezing is not reported',
+    hiddenPageTakesOver
+  );
+
+  // regression: app-needs-promise-try-to-open
+  test('a hidden page takes over in a browser without Promise.try', () =>
+    withoutPromiseTry(hiddenPageTakesOver));
 
   test('a page that gave up waiting never asks again', async () => {
     const { locks, open, advance } = openTabs();
