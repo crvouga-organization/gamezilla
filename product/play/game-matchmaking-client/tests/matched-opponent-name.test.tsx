@@ -57,6 +57,19 @@ test.each(['CrazyGalliform967', 'MarriedKrill967'])(
   }
 );
 
+// regression: opponent-rating-cut-off-behind-a-long-name
+test('the rating of an opponent stands beside the name, so only the name is shortened', () => {
+  const view = renderMatchFrame(frameFixture(), () => <OpponentSeat />, {
+    bob: 'CrazyGalliform967',
+  });
+  const seat = view.getByTestId('multiplayer-opponent');
+  expect([...seat.children].map((part) => part.textContent)).toEqual([
+    'CrazyGalliform967',
+    '(1500?)',
+  ]);
+  view.unmount();
+});
+
 test('a spectator sees the Bot label even on the orientation seat and never sees You', () => {
   const view = renderMatchFrame(
     frameFixture(),
