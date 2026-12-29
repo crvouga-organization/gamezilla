@@ -174,6 +174,21 @@ export function createSweepEntry(
   };
 }
 
+export function unansweredFirst<E extends PendingEntry>(
+  pending: PendingSweep,
+  active: readonly E[]
+): { readonly now: readonly E[]; readonly later: readonly string[] } {
+  const unanswered = active.filter((entry) => !entry.firstDone);
+  if (pending === 'all' || unanswered.length === 0)
+    return { now: active, later: [] };
+  return {
+    now: unanswered,
+    later: active
+      .filter((entry) => entry.firstDone)
+      .map((entry) => entry.scope),
+  };
+}
+
 export function resetSweepEntry(entry: PendingEntry): void {
   entry.stopped = false;
   if (!entry.firstDone) return;

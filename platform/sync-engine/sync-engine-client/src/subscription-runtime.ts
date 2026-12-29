@@ -38,6 +38,7 @@ import {
   type SubscriptionRuntimeOptions,
   scopeOfSpec,
   sumTableVersions,
+  unansweredFirst,
 } from './subscription-pending';
 import type {
   SubscriptionSweepContext,
@@ -435,7 +436,9 @@ export class SubscriptionRuntime {
     this.pending = null;
     const active = this.sweepTargets(pending);
     if (active.length === 0) return this.settleIdleFlush();
-    await this.runSweep(pending, active);
+    const { now, later } = unansweredFirst(pending, active);
+    if (later.length > 0) this.pending = mergePending(null, later);
+    await this.runSweep(pending, now);
   }
 
   private settleIdleFlush(): void {
