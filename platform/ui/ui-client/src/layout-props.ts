@@ -23,6 +23,7 @@ export type MinHeight =
   | 'row'
   | 'lead'
   | 'state'
+  | 'invitation'
   | 'screen';
 
 export type FlexItemProps = {

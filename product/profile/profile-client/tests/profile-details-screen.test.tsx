@@ -172,6 +172,19 @@ test('a partial draft cannot erase unseen values while the profile is loading', 
   );
 });
 
+// regression: profile-details-buttons-drop-when-read
+test('the buttons under the form wait until the saved details are in it', async () => {
+  const { publish } = await mountDetailsScreen(blank, false);
+  const waiting = () =>
+    screen.getByTestId('profile-details-save').closest('.invisible') !== null;
+  expect(waiting()).toBe(true);
+  publish({ ...blank, city: 'Eugene' });
+  await waitFor(() =>
+    expect(screen.getByTestId('profile-nearby-status')).toBeTruthy()
+  );
+  expect(waiting()).toBe(false);
+});
+
 test('an account change retires the previous draft before the next save', async () => {
   const { store, publish, calls } = await mountDetailsScreen(blank);
   const field = screen.getByTestId('profile-city-input');

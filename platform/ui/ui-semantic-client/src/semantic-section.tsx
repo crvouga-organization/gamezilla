@@ -89,7 +89,8 @@ function isContextual(props: SectionProps): props is Content & SectionContext {
     'first' in props ||
     'rated' in props ||
     'active' in props ||
-    'unavailable' in props
+    'unavailable' in props ||
+    'open' in props
   );
 }
 

@@ -14,7 +14,10 @@ import {
   staticChunkImports,
 } from './bundle-budget';
 import { gameRuleViolations } from './game-rule-chunks';
-import { stylesheetViolations } from './stylesheet-budget';
+import {
+  droppedRuleViolations,
+  stylesheetViolations,
+} from './stylesheet-budget';
 
 const dist = join(import.meta.dirname, '..', 'dist');
 const files = readdirSync(dist, { recursive: true, withFileTypes: true })
@@ -54,6 +57,7 @@ const violations = [
     GAME_RULE_ENTRIES.map((entry) => basename(entry, '.ts'))
   ),
   ...stylesheetViolations(stylesheets),
+  ...droppedRuleViolations(stylesheets),
 ];
 if (violations.length > 0) {
   process.stderr.write(`${violations.join('\n')}\n`);

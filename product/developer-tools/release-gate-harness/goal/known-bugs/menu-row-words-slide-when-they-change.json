@@ -1,0 +1,4 @@
+{
+  "summary": "The words at the right end of a settings row, such as the connection status or the time of the last connection, were rewritten in place. They end at the same edge, so with other words the text started up to 112 pixels further left or right. Browsers count that as a jump of the page, and the nightly page check failed for it on four settings pages. New words now replace the old ones.",
+  "regressionTest": "platform/ui/ui-client/tests/menu-slots.test.tsx"
+}

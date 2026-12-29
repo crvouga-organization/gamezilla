@@ -36,6 +36,8 @@ export type SpaceShellClaimFrameProps = {
    * read the content would be rebuilt whenever the content changed.
    */
   readonly shell: (Content: SpaceShellSlot) => JSX.Element;
+  /** Leave the shell out for now, as if a descendant had claimed it. */
+  readonly bare?: boolean | undefined;
   readonly children: JSX.Element;
 };
 
@@ -84,7 +86,7 @@ export function SpaceShellClaimFrame(
   const Content: SpaceShellSlot = () => <>{content()}</>;
   const bare = createMemo(() => {
     content();
-    return claims.claimed();
+    return claims.claimed() || props.bare === true;
   });
   return (
     <Show when={bare()} fallback={props.shell(Content)}>

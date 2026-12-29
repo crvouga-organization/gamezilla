@@ -1,0 +1,4 @@
+{
+  "summary": "Two interface sounds in one gesture are weighed against each other, and that weighing read the chosen sound theme straight from its signal. When an effect sent the sounds, such as two people arriving in a space at once, Solid reported an untracked read each time, which filled the console in development and failed the nightly run that opens, shares, renames and stops a space.",
+  "regressionTest": "platform/ui/design-system-client/tests/ui-sound-theme.test.ts"
+}

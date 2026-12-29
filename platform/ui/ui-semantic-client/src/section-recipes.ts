@@ -364,7 +364,7 @@ export const recipes = {
   biography: {
     direction: { base: 'vertical', md: 'horizontal' },
     wrap: true,
-    align: 'baseline',
+    align: { base: 'start', md: 'center' },
     gap: { base: 'xs', md: 'md' },
   },
   edit: { direction: 'vertical', kind: 'frame', padding: 'xs' },

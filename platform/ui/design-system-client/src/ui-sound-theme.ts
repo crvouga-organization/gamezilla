@@ -9,6 +9,7 @@ import {
   sounds,
 } from '@platform/sounds-shared/sounds.generated';
 import type { UiCue, UiCuePort } from '@platform/ui-client/theme-context';
+import { untrack } from 'solid-js';
 import { createUiCuePort } from './ui-cue-policy';
 
 export function uiSoundFor(cue: UiCue, theme?: SoundThemeId): SoundId | null {
@@ -142,11 +143,12 @@ export function createPolicedCuePort(
   haptics?: HapticsPort,
   theme?: () => SoundThemeId | undefined
 ): UiCuePort {
+  const currentTheme = () => untrack(() => theme?.());
   return createUiCuePort({
     now: () => clock.now(),
     play: (cue, options) => {
       const event: FeedbackEventId = `ui.${cue}`;
-      const sound = uiSoundFor(cue, theme?.());
+      const sound = uiSoundFor(cue, currentTheme());
       if (sound !== null) {
         play(sound, options, event);
       }
@@ -155,6 +157,6 @@ export function createPolicedCuePort(
         haptics[haptic]();
       }
     },
-    weight: (cue) => cueWeight(cue, theme?.()),
+    weight: (cue) => cueWeight(cue, currentTheme()),
   });
 }

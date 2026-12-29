@@ -1,0 +1,4 @@
+{
+  "summary": "On a desktop the app's bar vanished and an empty space bar showed for a moment before the invitation of a space the viewer is not in, so the whole page jumped up and down.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-screen-frame.test.tsx"
+}
