@@ -70,7 +70,9 @@ export async function captureMotion(
     reducedMotion: reduced ? 'reduce' : 'no-preference',
   });
   await openBoard(page, 'drop-a-disc', 'system');
-  await expect(page.locator('[data-reduced-motion]')).toHaveCount(0);
+  const reducedHosts = page.locator('[data-reduced-motion="true"]');
+  if (reduced) await expect(reducedHosts.first()).toBeAttached();
+  else await expect(reducedHosts).toHaveCount(0);
   await observeDrop(page);
   await page.getByTestId('game-session-board-column-2').click();
   const disc = page.getByTestId('game-session-board-cell-1').locator('span');

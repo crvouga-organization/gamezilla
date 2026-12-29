@@ -68,12 +68,8 @@ test('storybook integration: connect-four 390px gives the board the whole width 
   expect(meta.words.length).toBeGreaterThan(1);
   expect(meta.gutter.left).toBeGreaterThanOrEqual(12);
   expect(390 - meta.gutter.right).toBeGreaterThanOrEqual(12);
-  expect(
-    Math.abs(
-      (meta.left + meta.right) / 2 - (commands.left + commands.right) / 2
-    )
-  ).toBeLessThanOrEqual(1);
-  expect(meta.left).toBeGreaterThanOrEqual(meta.gutter.left);
+  expect(Math.abs(commands.left + commands.right - 390)).toBeLessThanOrEqual(2);
+  expect(Math.abs(meta.left - meta.gutter.left)).toBeLessThanOrEqual(1);
   expect(meta.right).toBeLessThanOrEqual(meta.gutter.right);
   expect(meta.clipped).toEqual([]);
   expect(meta.overflow).toBeLessThanOrEqual(0);
