@@ -1,7 +1,10 @@
 import { t } from '@lingui/core/macro';
 import type { GameFrameSeat } from '@platform/turn-game-shared/game-frame';
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
-import { requireTwoPlayerSide } from '@platform/turn-game-shared/game-rules';
+import {
+  type GameSide,
+  requireTwoPlayerSide,
+} from '@platform/turn-game-shared/game-rules';
 import {
   FleetEncounter,
   FleetPosition,
@@ -61,6 +64,7 @@ export { LOCK_ON_MS, TURN_TRANSITION_MS };
 
 export type BattleshipBoardProps = GameBoardProps & {
   readonly seats?: readonly GameFrameSeat[] | undefined;
+  readonly viewer?: GameSide | null | undefined;
 };
 
 function BattleshipPreviewWaters(props: {
@@ -266,10 +270,11 @@ function decorateAim(
   );
 }
 function isLiveSeatedBattle(
-  props: GameBoardProps,
+  props: BattleshipBoardProps,
   battle: PlayBattle
 ): boolean {
-  return !props.replay && props.setup !== null && battle.winner === null;
+  const seated = props.setup !== null || (props.viewer ?? null) !== null;
+  return !props.replay && seated && battle.winner === null;
 }
 type TurnState = {
   readonly interactive: () => boolean;
@@ -336,7 +341,10 @@ function createPlayGrids(
       ? (review.fleets()?.[side()] ?? null)
       : parseFleet(props.setup, boardFor(battle().mode))
   );
-  const viewer = () => (props.setup === null ? null : props.orientation);
+  const viewer = () =>
+    props.setup !== null || isLiveSeatedBattle(props, battle())
+      ? props.orientation
+      : null;
   const labels = createMemo(() =>
     panelLabels(viewer(), props.orientation, props.seats)
   );
@@ -348,9 +356,16 @@ function createPlayGrids(
   };
 }
 
-function createBattlePresentation(props: BattleshipBoardProps) {
+function createBattlePresentation(
+  props: BattleshipBoardProps,
+  battle: () => PlayBattle
+) {
   const seated = createMemo<boolean>(
-    (was) => was === true || props.setup !== null || props.interactive
+    (was) =>
+      was === true ||
+      props.setup !== null ||
+      props.interactive ||
+      isLiveSeatedBattle(props, battle())
   );
   return { seated, preferences: useBoardAids() };
 }
@@ -369,7 +384,9 @@ function useBoardTurnFocus(
     rivalTurn: () => battle().turn === rival(),
     won: () => battle().winner === props.orientation,
     finished: () => battle().winner !== null,
-    seatedLive: () => props.setup !== null && !props.replay,
+    seatedLive: () =>
+      (props.setup !== null && !props.replay) ||
+      isLiveSeatedBattle(props, battle()),
   });
 }
 
@@ -418,7 +435,7 @@ function renderEncounter(
 ): JSX.Element {
   const { battle, liveTurn, focus, interactive, targeting, review, grids } =
     state;
-  const { seated, preferences } = createBattlePresentation(props);
+  const { seated, preferences } = createBattlePresentation(props, battle);
   const showReview = () =>
     !liveTurn() &&
     !isLiveSeatedBattle(props, battle()) &&
@@ -438,7 +455,7 @@ function renderEncounter(
       won={battle().winner === props.orientation}
       view={focus.view()}
       onSelectView={focus.selectView}
-      liveFocus={props.setup !== null && !props.replay && !battle().winner}
+      liveFocus={isLiveSeatedBattle(props, battle())}
       anchor={targeting.patterns.anchor()}
       patterns={targeting.patterns.choices()}
       salvo={targeting.salvo.state()}

@@ -127,6 +127,43 @@ test('only the submitting player sees an accepted setup while the private row is
   expect(read.own()).toBeNull();
 });
 
+test('the setup a player sends is theirs from the moment the game begins', async () => {
+  const local = slowLocalEngine(() => []);
+  const [game, setGame] = createSignal({ ...MATCH, setup_ready: 'black' });
+  let read: ReturnType<typeof useMultiplayerPrivateSetup> | undefined;
+  const Probe = () => {
+    read = useMultiplayerPrivateSetup(game, () => 'alice');
+    return null;
+  };
+  renderWithI18n(() => (
+    <TurnGamesProvider rules={createTurnGames([])} presentations={[]}>
+      <IdProvider createId={() => 'id'} random={() => 0.5}>
+        <local.Provider>
+          <Probe />
+        </local.Provider>
+      </IdProvider>
+    </TurnGamesProvider>
+  ));
+  local.answer();
+  if (!read) throw new Error('Setup probe did not mount');
+  let answer = (): void => undefined;
+  const sending = read.choose(
+    'back-rank',
+    () =>
+      new Promise((resolve) => {
+        answer = resolve;
+      })
+  );
+  flush();
+  expect(read.own()).toBeNull();
+  setGame({ ...MATCH, setup_ready: 'white,black' });
+  flush();
+  expect(read.own()).toBe('back-rank');
+  answer();
+  await sending;
+  expect(read.own()).toBe('back-rank');
+});
+
 test('a missing private row settles and a later deal updates the live seat', () => {
   let rows: { hand: string }[] = [];
   const local = slowLocalEngine(() => rows);

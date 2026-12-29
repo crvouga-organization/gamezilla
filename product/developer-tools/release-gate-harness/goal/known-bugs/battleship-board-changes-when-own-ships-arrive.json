@@ -1,0 +1,4 @@
+{
+  "summary": "When a matched Battleship game began, the player's board was drawn as a watcher's until their own ships had come back from the server: both names on the tabs, Review shots beside them, no ships. A moment later the tabs turned into Your fleet and Targeting and moved under the finger",
+  "regressionTest": "product/games/battleship/battleship-client/tests/own-fleet-arrives.test.tsx"
+}
