@@ -302,10 +302,10 @@ export function FrameSeatSection(
 
 export function ViewerNotice(props: { setup: FrameSetup }): JSX.Element {
   return (
-    <Show when={props.setup.viewerNotice}>
+    <Show keyed when={props.setup.viewerNotice}>
       {(notice) => (
         <Narrative purpose="explanation" testId="game-session-viewer">
-          {notice()}
+          {notice}
         </Narrative>
       )}
     </Show>

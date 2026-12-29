@@ -1,0 +1,4 @@
+{
+  "summary": "On the page of a game that is being set up, the line that tells a watcher how they take part stood above the lines that say what the game waits for. Each of those that came or went pushed it 24 px up or down. It now stands right over the command, and the other lines come and go above it.",
+  "regressionTest": "product/play/game-session-client/tests/friend-invitation-answers.test.tsx"
+}

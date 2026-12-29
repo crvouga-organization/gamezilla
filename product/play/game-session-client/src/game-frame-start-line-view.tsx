@@ -131,7 +131,6 @@ function StartStatus(props: {
     (props.session.start.hostStarts && !mustGetReady(props.session.start));
   return (
     <>
-      {props.session.news}
       <Show when={waiting() && startLine(props.session) === null}>
         <Narrative
           purpose={props.session.watching === true ? 'metadata' : 'instruction'}
@@ -159,6 +158,7 @@ function StartStatus(props: {
           <Trans>The host starts the game once you're ready.</Trans>
         </Narrative>
       </Show>
+      {props.session.news}
     </>
   );
 }
@@ -168,9 +168,10 @@ export function FrameStartView(
   props: StartProps & {
     readonly seat?: JSX.Element | undefined;
     /**
-     * What the table tells the viewer first: an invitation, a refusal, or
-     * how they may take part. It stands over the command it is about, so
-     * nothing on the page above moves when it comes or goes.
+     * What the table tells the viewer: an invitation, a refusal, or how they
+     * may take part. It stands right over the command it is about, so it
+     * stays where it is while the lines above it come and go, and nothing on
+     * the page moves.
      */
     readonly news?: JSX.Element | undefined;
     /** The news already says what the game waits for. */

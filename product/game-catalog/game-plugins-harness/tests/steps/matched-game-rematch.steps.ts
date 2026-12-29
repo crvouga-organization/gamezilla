@@ -102,14 +102,17 @@ Then(
       game?.white_id === firstId &&
       game.black_id === secondId &&
       game.outcome === 'ongoing';
-    await w.s.until(
-      async (s) =>
-        fresh((await multiplayerView(s, first)).game) &&
-        fresh((await multiplayerView(s, second)).game)
+    const seen = await w.s.until(
+      async (s) => ({
+        first: (await multiplayerView(s, first)).game,
+        second: (await multiplayerView(s, second)).game,
+      }),
+      {
+        pred: (games) =>
+          fresh(games.first) && Bun.deepEquals(games.second, games.first, true),
+      }
     );
-    expect((await w.s.read(multiplayerView, second)).game).toEqual(
-      (await w.s.read(multiplayerView, first)).game
-    );
+    expect(seen.second).toEqual(seen.first);
   }
 );
 async function playedAt(w: HarnessWorld, clock: string) {

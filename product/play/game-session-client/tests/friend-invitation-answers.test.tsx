@@ -129,10 +129,40 @@ test('an invitation is told over its answer, so nothing on the page above it mov
   expect(table.page()).toEqual(page);
   table.become(WATCHED);
   expect(table.told()).toEqual([
-    "All seats are taken. You'll watch.",
     'Waiting for the host to start.',
+    "All seats are taken. You'll watch.",
   ]);
   expect(table.page()).toEqual(page);
+});
+
+// regression: watchers-line-climbs-while-seats-fill
+test('what a watcher is told stays right over the command while other lines come and go', () => {
+  const table = setupPage({
+    ...WATCHED,
+    start: { ...WATCHED.start, reason: { kind: 'arena-expired' } },
+  });
+  const notice = screen.getByTestId('game-session-viewer');
+  const isLast = () => notice.isConnected && notice.nextElementSibling === null;
+  expect(isLast()).toBe(true);
+  table.become(WATCHED);
+  expect(table.told()[0]).toBe('Waiting for the host to start.');
+  expect(isLast()).toBe(true);
+  table.become({
+    ...WATCHED,
+    start: { ...WATCHED.start, reason: { kind: 'unready', count: 1 } },
+  });
+  expect(table.told()[0]).toBe('Waiting for 1 person to be ready.');
+  expect(isLast()).toBe(true);
+});
+
+test('a watcher who is told something new gets a new line, so the old one never slides', () => {
+  const table = setupPage(OPEN);
+  const before = screen.getByTestId('game-session-viewer');
+  table.become(WATCHED);
+  expect(before.isConnected).toBe(false);
+  expect(screen.getByTestId('game-session-viewer').textContent).toBe(
+    "All seats are taken. You'll watch."
+  );
 });
 
 test('a table nobody declined says nothing about invitations', () => {
