@@ -1,4 +1,5 @@
 import type { PubSub } from '@platform/pubsub-shared/interface';
+import { PubSubNotGrantedError } from '@platform/pubsub-shared/pubsub-not-granted-error';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { warnPush } from '@platform/sync-engine-shared/is-pubsub-closed-error';
@@ -83,6 +84,7 @@ async function publishItems(
   await Promise.all(
     items.map((item) =>
       pubsub.publish(item.topic, item.payload).catch((error: unknown) => {
+        if (error instanceof PubSubNotGrantedError) return;
         warnPush(`[push] optimistic publish failed ${item.topic}`, error);
       })
     )

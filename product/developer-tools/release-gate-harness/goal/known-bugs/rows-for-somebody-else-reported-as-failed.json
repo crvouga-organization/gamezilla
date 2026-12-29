@@ -1,0 +1,4 @@
+{
+  "summary": "Every draw offer, resignation and rematch wrote a failed publish to the browser's console, because the device tried to send rows for the other player, which only the server may do",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/optimistic-fanout.test.ts"
+}

@@ -1,5 +1,11 @@
 import { expect, test } from 'bun:test';
-import { buildOptimisticFanout } from '@platform/sync-engine-client/optimistic-fanout';
+import type { PubSub } from '@platform/pubsub-shared/interface';
+import { PubSubNotGrantedError } from '@platform/pubsub-shared/pubsub-not-granted-error';
+import { PubSubPublishError } from '@platform/pubsub-shared/pubsub-publish-error';
+import {
+  buildOptimisticFanout,
+  createOutboundLiveBuffer,
+} from '@platform/sync-engine-client/optimistic-fanout';
 import { emptySql } from './engine-doubles';
 
 test('optimistic fanout skips system broadcast topics while keeping user topics', async () => {
@@ -36,4 +42,43 @@ test('optimistic fanout skips system broadcast topics while keeping user topics'
   });
   expect(calls).toBe(1);
   expect(items.map((item) => item.topic)).toEqual(['user:alice']);
+});
+
+async function reportedWhenRefused(refusal: Error): Promise<unknown[]> {
+  const reported: unknown[] = [];
+  const pubsub: PubSub = {
+    publish: () => Promise.reject(refusal),
+    subscribe: () => () => undefined,
+    status: () => 'connected',
+    onStatus: () => () => undefined,
+    close: () => undefined,
+  };
+  const outbound = createOutboundLiveBuffer();
+  outbound.enqueue([
+    {
+      topic: 'user:bob',
+      payload: { pushSeq: '0', optimistic: true, rows: { offers: [{}] } },
+    },
+  ]);
+  const warn = console.warn;
+  console.warn = (message: unknown) => reported.push(message);
+  try {
+    await outbound.flush(pubsub);
+  } finally {
+    console.warn = warn;
+  }
+  return reported;
+}
+
+// regression: rows-for-somebody-else-reported-as-failed
+test('rows for somebody else, which only the server may send, are not reported as failed', async () => {
+  expect(
+    await reportedWhenRefused(new PubSubNotGrantedError('user:bob'))
+  ).toEqual([]);
+});
+
+test('a publish that fails for another reason is still reported', async () => {
+  expect(
+    await reportedWhenRefused(new PubSubPublishError('not connected'))
+  ).toEqual(['[push] optimistic publish failed user:bob']);
 });

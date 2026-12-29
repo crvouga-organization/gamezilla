@@ -4,6 +4,7 @@ import type { Logger } from '@platform/logger-shared/logger';
 import type { PubSub, PubSubStatus } from '@platform/pubsub-shared/interface';
 import { encodePayload } from '@platform/pubsub-shared/payload';
 import { PubSubClosedError } from '@platform/pubsub-shared/pubsub-closed-error';
+import { PubSubNotGrantedError } from '@platform/pubsub-shared/pubsub-not-granted-error';
 import { PubSubPublishError } from '@platform/pubsub-shared/pubsub-publish-error';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import { assertValidTopic } from '@platform/pubsub-shared/topic';
@@ -109,9 +110,7 @@ class WebSocketPubSub implements PubSub {
     const payload = encodePayload(data);
     await this.waitUntilConnected();
     if (!this.grants.isGranted(topic)) {
-      throw new PubSubPublishError(
-        `Publish error: ${topic} is not granted to this connection`
-      );
+      throw new PubSubNotGrantedError(topic);
     }
     const live = this.live;
     if (live === null || !live.admitted) {
