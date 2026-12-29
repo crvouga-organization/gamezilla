@@ -70,7 +70,7 @@
 | Casual or rated choice | behind | [partial 2/5](../OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](../rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 1 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 1 |
 | Player-made tournaments | incomplete | [partial 3/5](../OURS.md#oursplayer-made-tournaments) | [board-game-arena.player-made-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenaplayer-made-tournaments) | 1 |
-| Game history | unknown | [partial 3/5](../OURS.md#oursgame-history) |  | 0 |
+| Game history | unknown | [present 4/5](../OURS.md#oursgame-history) |  | 0 |
 | Personal statistics | unrated | [present 4/5](../OURS.md#ourspersonal-statistics) | [board-game-arena.personal-statistics](../rivals/BOARD_GAME_ARENA.md#board-game-arenapersonal-statistics) | 1 |
 | Teaching the rules | unrated | [present 4/5](../OURS.md#oursrules-teachingquoridor) | [board-game-arena.rules-teaching](../rivals/BOARD_GAME_ARENA.md#board-game-arenarules-teaching) | 1 |
 | Lessons | level | [present 4/5](../OURS.md#oursstructured-lessonsquoridor) | [board-game-arena.structured-lessons](../rivals/BOARD_GAME_ARENA.md#board-game-arenastructured-lessons) 4/5 | 1 |

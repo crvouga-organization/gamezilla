@@ -44,9 +44,13 @@ import { puzzleFeedSettingsQuery } from '@product/game-puzzle-shared/puzzle-feed
 import { PUZZLE_TOPIC_MAP } from '@product/game-puzzle-shared/puzzle-topic-map';
 import { puzzleFeedRatingEventsQuery } from '@product/game-puzzle-shared/rating-events-query';
 import {
+  FINISHED_SESSIONS_TOPIC_MAP,
+  finishedSessionsQuery,
+} from '@product/game-session-app-module-shared/finished-sessions-query';
+import {
   GAME_SESSION_SEATS_TOPIC_MAP,
   gameSessionSeatsQuery,
-} from '@product/game-session-app-module-shared/game-session-seats';
+} from '@product/game-session-app-module-shared/game-session-seats-query';
 import {
   lessonCompletionTopic,
   myLessonCompletions,
@@ -113,7 +117,7 @@ export const SURFACED_MUTATION_NAMES: readonly string[] = [
 ];
 
 export const GAME_SERVER_MUTATIONS_BEFORE_ACCEPT: ReadonlySet<string> = new Set(
-  ['findChessOpponent', 'noteGameSessionSeats', 'performNotificationAction']
+  ['findChessOpponent', 'performNotificationAction']
 );
 
 const BOOT_SUBS: readonly SubManifest[] = [
@@ -220,6 +224,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
     topicMap: {
       ...MULTIPLAYER_TOPIC_MAP,
       ...GAME_SESSION_SEATS_TOPIC_MAP,
+      ...FINISHED_SESSIONS_TOPIC_MAP,
       game_lesson_completions: lessonCompletionTopic,
     },
     foreignTopics: MULTIPLAYER_FOREIGN_TOPICS,
@@ -227,6 +232,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
       multiplayerSessionQuery,
       multiplayerSpaceQuery,
       gameSessionSeatsQuery,
+      finishedSessionsQuery,
       myLessonCompletions,
       matchmakingStats,
       ...PROFILE_MATCH_QUERIES,

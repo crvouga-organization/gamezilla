@@ -231,6 +231,7 @@ export const Handles = {
     `friend-status-friends-${username}`,
   friendLiveSpace: (hostAccountId: string) =>
     `friend-live-space-${hostAccountId}`,
+  friendPlay: 'friend-play',
   friendsListRow: (username: string) => `friends-list-row-${username}`,
   notificationsFriendRequestCard: (fromUsername: string) =>
     `notifications-friend-request-card-${fromUsername}`,

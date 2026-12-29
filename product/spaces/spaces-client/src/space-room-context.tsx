@@ -1,5 +1,9 @@
 import type { AnyRoomClient } from '@platform/room-client/room-clients-context';
 import { RoomClientsProvider } from '@platform/room-client/room-clients-context';
+import { createRoomSnapshot } from '@platform/room-client/room-signals';
+import type { RoomState } from '@platform/room-shared/types';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { spaceDeviceCanControl } from '@product/spaces-device-shared/space-device-in-control';
 import { SPACE_ROOM_MODULE_NAME } from '@product/spaces-shared/space-room-topic';
 import type { JSX } from '@solidjs/web';
 import {
@@ -22,12 +26,22 @@ export type SpaceRoomProviderProps = {
 type SpaceRoomSession = {
   readonly spaceId: string;
   readonly clientId: string | null;
+  readonly state: Accessor<RoomState>;
 };
 
 const SpaceRoomSessionContext = createContext<SpaceRoomSession | null>(null);
 
 function resolveId(spaceId: string | Accessor<string>): string {
   return typeof spaceId === 'string' ? spaceId : spaceId();
+}
+
+export function useSpaceInControl(spaceId: string | Accessor<string>) {
+  const session = useContext(SpaceRoomSessionContext);
+  const memberId = useMyId();
+  return createMemo(() => {
+    if (session === null || session.spaceId !== resolveId(spaceId)) return true;
+    return spaceDeviceCanControl(session.state(), memberId(), session.clientId);
+  });
 }
 
 export function useSpaceRoomClientId(): Accessor<string | null> {
@@ -62,6 +76,7 @@ export function SpaceRoomProvider(props: SpaceRoomProviderProps): JSX.Element {
     return m;
   });
   const session: SpaceRoomSession = {
+    state: createRoomSnapshot(() => entry()?.room ?? null),
     get spaceId() {
       return spaceId();
     },

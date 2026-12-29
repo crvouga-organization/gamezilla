@@ -139,7 +139,7 @@ export const ControlMovedElsewhere: Story = {
       )
     ).toBeVisible();
     await waitFor(() =>
-      expect(canvas.getByRole('button', { name: 'Stop space' })).toBeDisabled()
+      expect(canvas.queryByRole('button', { name: 'Stop space' })).toBeNull()
     );
   },
 };
@@ -224,7 +224,6 @@ export const Viewpoint: Story = {
       name: 'Stop space',
     });
     if (!viewpoint.runsRoom) await expect(stop).toBeNull();
-    else if (viewpoint.following) await expect(stop).toBeDisabled();
     else await expect(stop).toBeEnabled();
   },
 };

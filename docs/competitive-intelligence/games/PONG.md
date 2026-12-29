@@ -69,7 +69,7 @@
 | Casual or rated choice | unrated | [partial 2/5](../OURS.md#oursunrated-choice) | [ping-pong-fury.unrated-choice.pong](../rivals/PING_PONG_FURY.md#ping-pong-furyunrated-choicepong) | 1 |
 | Scheduled tournaments | unknown | [absent 1/5](../OURS.md#oursscheduled-tournaments) |  | 3 |
 | Player-made tournaments | unmatched | [partial 3/5](../OURS.md#oursplayer-made-tournaments) |  | 2 |
-| Game history | unrated | [partial 3/5](../OURS.md#oursgame-history) | [crazygames.game-history](../rivals/CRAZYGAMES.md#crazygamesgame-history) | 1 |
+| Game history | unrated | [present 4/5](../OURS.md#oursgame-history) | [crazygames.game-history](../rivals/CRAZYGAMES.md#crazygamesgame-history) | 1 |
 | Personal statistics | unmatched | [present 4/5](../OURS.md#ourspersonal-statistics) |  | 1 |
 | Teaching the rules | unrated | [present 3/5](../OURS.md#oursrules-teachingpong) | [poki.rules-teaching](../rivals/POKI.md#pokirules-teaching) | 3 |
 | Lessons | unrated | [present 3/5](../OURS.md#oursstructured-lessonspong) | [ping-pong-fury.structured-lessons](../rivals/PING_PONG_FURY.md#ping-pong-furystructured-lessons) | 2 |

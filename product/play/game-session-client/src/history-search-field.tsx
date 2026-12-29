@@ -13,7 +13,11 @@ import type {
 } from './game-history-screen-view';
 
 function searchable(history: GameHistoryScreenViewProps): boolean {
-  return history.records.length > 0 || history.controls.query !== '';
+  return (
+    history.loading ||
+    history.records.length > 0 ||
+    history.controls.query !== ''
+  );
 }
 
 export function HistorySearch(props: {

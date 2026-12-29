@@ -81,8 +81,8 @@ export function spaceExampleChrome(
     onBack: spies.onBack,
     onMembers: spies.onMembers,
     onSettings: spies.onSettings,
-    onLeave: spies.onLeave,
-    onStop: spies.viewpoint.seat === 'host' ? spies.onStop : undefined,
+    onLeave: spies.viewpoint.seat === 'guest' ? spies.onLeave : undefined,
+    onStop: spies.viewpoint.runsRoom ? spies.onStop : undefined,
     onMinimize: spies.onMinimize,
     onPersonAction: spies.onPersonAction,
   };

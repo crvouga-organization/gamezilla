@@ -26,6 +26,7 @@ import type {
   GameSessionFrameModel,
   GameSessionScreenModel,
 } from './use-game-session-screen';
+import type { Rivalry } from './use-rivalry';
 
 export function gameSessionWinner(game: GameSession): GameWinner | null {
   if (game.status !== 'completed') return null;
@@ -96,6 +97,23 @@ function awardNote(award: TournamentAward | null, locale: string) {
   return t`You earned ${plural(points, { one: '# point', other: '# points' })}. You are ${place} with ${plural(total, { one: '# point', other: '# points' })}.`;
 }
 
+function rivalryNote(rivalry: Rivalry | null, nameOf: SeatName) {
+  if (rivalry === null) return null;
+  const { won, lost } = rivalry;
+  const name = nameOf(rivalry.side);
+  if (won > lost) return t`You lead ${name} ${won}–${lost} overall.`;
+  if (won < lost) return t`${name} leads you ${lost}–${won} overall.`;
+  return t`You and ${name} are tied ${won}–${lost} overall.`;
+}
+
+function resultNote(
+  { award, rivalry }: GameSessionScreenModel['aftermath'],
+  nameOf: SeatName,
+  locale: string
+) {
+  return awardNote(award(), locale) ?? rivalryNote(rivalry(), nameOf);
+}
+
 function endedEarly(
   early: GameSessionEarlyEnd,
   scoreLabel: string | null
@@ -148,7 +166,7 @@ export function useFrameResult(
       team: teamLabel !== undefined,
       stopped: early !== null,
       ...words,
-      note: awardNote(model.aftermath.award(), i18n().locale),
+      note: resultNote(model.aftermath, nameOf, i18n().locale),
       scoreLabel: result.scoreLabel,
       standings: frameStandingRows(result.standings, viewer, nameOf).map(
         (row) => ({

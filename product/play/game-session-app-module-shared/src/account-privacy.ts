@@ -6,8 +6,14 @@ import {
   eraseMultiplayer,
   withdrawMultiplayer,
 } from '@product/game-matchmaking-shared/account-privacy';
+import { eraseFinishedSessions } from './finished-sessions';
+import { seatedIn } from './finished-sessions-query';
 import { snapshotGameSessions } from './game-session-export';
 
+const SEATED_TABLES = [
+  'chess_multiplayer_games',
+  'game_finished_sessions',
+] as const;
 const PERSONAL_TABLES = [
   'chess_multiplayer_players',
   'chess_opponent_searches',
@@ -27,7 +33,8 @@ export function gameSessionPrivacy(
   return {
     name: GAME_SESSION_PRIVACY_NAME,
     snapshot: async (ctx, rooms) => {
-      const entries = await mapSqlPerTable(
+      const person = ctx.env.actorId;
+      const personal = await mapSqlPerTable(
         PERSONAL_TABLES,
         async (table) =>
           [
@@ -35,22 +42,31 @@ export function gameSessionPrivacy(
             await ctx.tx.query(
               sql<
                 Record<string, unknown>
-              >`SELECT * FROM ${ident(table)} WHERE owner_id = ${ctx.env.actorId}`
+              >`SELECT * FROM ${ident(table)} WHERE owner_id = ${person}`
             ),
           ] as const
       );
-      const rows: Record<string, unknown> = Object.fromEntries(entries);
-      rows['chess_multiplayer_games'] = await ctx.tx.query(
-        sql<
-          Record<string, unknown>
-        >`SELECT * FROM chess_multiplayer_games WHERE white_id = ${ctx.env.actorId} OR black_id = ${ctx.env.actorId} OR red_id = ${ctx.env.actorId} OR blue_id = ${ctx.env.actorId}`
+      const seated = await mapSqlPerTable(
+        SEATED_TABLES,
+        async (table) =>
+          [
+            table,
+            await ctx.tx.query(
+              sql<
+                Record<string, unknown>
+              >`SELECT * FROM ${ident(table)} WHERE ${seatedIn(person)}`
+            ),
+          ] as const
       );
-      rows['gameSessions'] = await snapshotGameSessions(ctx, rooms);
-      return rows;
+      return {
+        ...Object.fromEntries([...personal, ...seated]),
+        gameSessions: await snapshotGameSessions(ctx, rooms),
+      };
     },
     withdraw: (ctx) => withdrawMultiplayer(ctx, loadTurnGames),
     erase: async (ctx) => {
       await eraseMultiplayer(ctx);
+      await eraseFinishedSessions(ctx);
       await ctx.tx.run(
         sql`UPDATE game_lesson_completions SET deleted_at = ${ctx.env.now().toISOString()} WHERE owner_id = ${ctx.env.actorId} AND deleted_at IS NULL`
       );
