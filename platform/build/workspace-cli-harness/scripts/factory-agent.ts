@@ -186,7 +186,8 @@ Reply only with one JSON object per turn:
 {"read":"path"} shows a file. Add "from":120 to start at that line.
 {"edits":[{"path":"path","before":"exact text that occurs once","after":"replacement"}]} finishes the work. Send every edit together, at most 12, with a regression test. Use empty before only for new files.
 {"skip":"reason"} gives up when the fix needs running commands or files you may not edit.
-You may edit only ts, tsx, css and md under apps, product, platform and docs. No infrastructure, developer-tools, platform/build or secrets. You have ${TURNS} turns. Make the smallest correct change.`;
+You may edit only ts, tsx, css and md under apps, product, platform and docs. No infrastructure, developer-tools, platform/build or secrets. You have ${TURNS} turns. Make the smallest correct change.
+Lint rejects type assertions (as, !, any), code comments, functions over 60 lines and test files over 500 lines. In tests, build values that satisfy the real type or narrow the parameter type with Pick.`;
 
 export async function propose(
   issue: Task,
