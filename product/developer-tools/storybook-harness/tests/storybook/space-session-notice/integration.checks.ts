@@ -57,7 +57,7 @@ const MIRROR_STATES = [
 ];
 
 for (const [width, height] of [
-  [360, 740],
+  [375, 667],
   [390, 844],
   [667, 375],
   [1440, 900],
