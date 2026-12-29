@@ -78,7 +78,7 @@ jobs:
       vars.FACTORY_ENABLED == 'true' &&
       (github.event_name != 'issues' || github.event.label.name == 'agent-ready')
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     concurrency:
       group: factory-worker
       cancel-in-progress: false

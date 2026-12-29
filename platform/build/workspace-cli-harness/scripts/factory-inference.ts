@@ -19,7 +19,7 @@ const MAX_TOKENS = 4096;
 const MAX_ANSWER = 32_000;
 
 function checkStatus({ ok, status }: Response): void {
-  if (status === 429) throw new Unavailable('Inference throttled', true);
+  if (status === 429) throw new Unavailable('Inference is busy');
   if (status >= 500 || status === 408)
     throw new Unavailable('Inference unavailable');
   if ([400, 413, 422].includes(status))
