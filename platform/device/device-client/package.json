@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@platform/browser-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
     "@platform/device-shared": "workspace:*",
     "@platform/solid-context-client": "workspace:*",
     "@platform/sync-engine-shared": "workspace:*",

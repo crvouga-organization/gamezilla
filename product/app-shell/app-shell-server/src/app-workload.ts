@@ -11,6 +11,7 @@ import {
 import { flattenSubs } from '@product/app-module-shared/flatten';
 import { APP_QUERIES } from '@product/app-shell-shared/app-queries';
 import { appSubServers } from './app-sub-servers';
+import type { AppSubServerDeps } from './app-sub-servers-core';
 
 function unavailable(): never {
   throw new Error('External service called during SQL workload extraction');
@@ -31,9 +32,14 @@ const external: ExternalReads = {
   invalidate: unavailable,
 };
 
+const push: AppSubServerDeps['push'] = {
+  moderation: unavailable,
+  sender: { serverKey: () => Promise.resolve('workload'), send: unavailable },
+};
+
 function appWorkloadRunners(): WorkloadRunners {
   const servers = flattenSubs(
-    appSubServers({ rooms, billing: null }),
+    appSubServers({ rooms, billing: null, push }),
     'appWorkload'
   );
   const runners = resultRunnerRegistry(

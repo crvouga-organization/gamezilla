@@ -33,6 +33,8 @@ export type SettingsScreenViewProps = {
   readonly offline: boolean;
   readonly companion?: CompanionDownload | null | undefined;
   readonly repairCompanion?: (() => void) | undefined;
+  /** Notices for this device. They arrive late, so nothing stands below them. */
+  readonly notices?: JSX.Element;
   readonly canViewBilling: boolean;
   readonly version: string;
   readonly bugReportsWaiting: number;
@@ -295,7 +297,7 @@ function useStagedSettingsMount(): () => number {
   return stage;
 }
 
-/** Presentational Settings screen: account, device preferences, sound, connection, then help and about. */
+/** Presentational Settings screen: account, device preferences, sound, connection, help and about, then notices for this device. */
 export function SettingsScreenView(
   props: SettingsScreenViewProps
 ): JSX.Element {
@@ -316,6 +318,7 @@ export function SettingsScreenView(
       <Show when={stage() >= 2}>
         <ConnectionSection settings={props} />
         <HelpSection settings={props} />
+        {props.notices}
       </Show>
     </Page>
   );

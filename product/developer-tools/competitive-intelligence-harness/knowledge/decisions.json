@@ -795,10 +795,10 @@
     {
       "feature": "turn-notifications",
       "game": null,
-      "choice": "fix",
-      "reason": "The largest gap. People lose games on time because nothing reaches them once the app is closed. The notices will be built and tested, and sending to real people stays off until the owner turns it on.",
+      "choice": "fixed",
+      "reason": "The largest gap. People lose games on time because nothing reaches them once the app is closed. The notices are built and tested, and sending to real people stays off until the owner turns it on.",
       "revisit": null,
-      "pullRequests": [],
+      "pullRequests": [4119],
       "decidedAt": "2026-12-22"
     },
     {

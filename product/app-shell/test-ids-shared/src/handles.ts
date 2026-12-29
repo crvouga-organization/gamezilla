@@ -244,6 +244,8 @@ export const Handles = {
   notificationsConnectionMissing: 'notifications-connection-missing',
   notificationsChoiceRefused: 'notifications-choice-refused',
   notificationsChoiceFailed: 'notifications-choice-failed',
+  notifyDeviceInSettings: 'notify-device-in-settings',
+  notifyDeviceInInbox: 'notify-device-in-inbox',
   notificationsFriendRequestAccept: (fromUsername: string) =>
     `notifications-friend-request-accept-${fromUsername}`,
   notificationsFriendRequestDecline: (fromUsername: string) =>
