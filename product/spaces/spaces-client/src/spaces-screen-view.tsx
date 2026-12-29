@@ -21,14 +21,10 @@ export type SpacesScreenViewProps = {
   readonly hostedCount: number;
   /** Spaces to show, open-on-this-device first. */
   readonly spaces: readonly SpaceCardData[];
-  /** Selected filter chip (`Active`, `Discover`, `Stopped`). */
+  /** Selected filter chip (`Active`, `Discover`). */
   readonly filter?: SpacesFilter | undefined;
   readonly onFilterChange?: ((filter: SpacesFilter) => void) | undefined;
-  readonly stoppedCount?: number | undefined;
   readonly showDiscover?: boolean | undefined;
-  readonly showStopped?: boolean | undefined;
-  /** Spaces the viewer hosted that have stopped, shown under Stopped. */
-  readonly stopped?: JSX.Element | undefined;
   /** A refused start / stop / leave, floated over the lobby. */
   readonly notice?: JSX.Element;
   /** Sign-in or profile-completion prompt shown under the active lobby content. */
@@ -71,10 +67,7 @@ export function SpacesScreenView(props: SpacesScreenViewProps): JSX.Element {
       spaces={props.spaces}
       filter={props.filter}
       onFilterChange={props.onFilterChange}
-      stoppedCount={props.stoppedCount}
       showDiscover={props.showDiscover}
-      showStopped={props.showStopped}
-      stopped={props.stopped}
       recommended={props.recommended}
       accountAction={props.accountAction}
       onOpenSpace={props.onOpenSpace}

@@ -11,11 +11,7 @@ import {
   preloadSpacesList,
   SpacesScreenView,
 } from '@product/spaces-client/spaces-screen-view';
-import {
-  ARCHIVED_SPACES,
-  LOBBY_SPACES,
-} from '@product/spaces-client/spaces-story.example';
-import { StoppedSpacesView } from '@product/spaces-client/stopped-spaces-section';
+import { LOBBY_SPACES } from '@product/spaces-client/spaces-story.example';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
@@ -52,15 +48,6 @@ function mount(
               <RecommendedSpacesView
                 spaces={[]}
                 onJoinSpace={() => undefined}
-              />
-            ) : undefined
-          }
-          stoppedCount={filtered ? ARCHIVED_SPACES.length : 0}
-          stopped={
-            filtered ? (
-              <StoppedSpacesView
-                spaces={ARCHIVED_SPACES}
-                onOpenSpace={() => undefined}
               />
             ) : undefined
           }
@@ -116,9 +103,10 @@ test('on a phone New space stands under the list, never over its last card', () 
 
 test('each phone filter owns one scroll area above the same creation footer', () => {
   const container = mount({ width: 320, height: 568 }, true);
+  expect(screen.getAllByRole('tab')).toHaveLength(2);
   const start = screen.getByTestId(Handles.spaceStart);
   expect(start.closest('[data-component="ScreenFooter"]')).not.toBeNull();
-  for (const name of [/Active/, /Discover/, /Stopped/, /Active/]) {
+  for (const name of [/Active/, /Discover/, /Active/]) {
     fireEvent.click(screen.getByRole('tab', { name }));
     const panel = screen.getByRole('tabpanel');
     expect(panel.classList.contains('min-h-0')).toBe(true);
@@ -129,18 +117,10 @@ test('each phone filter owns one scroll area above the same creation footer', ()
     const list = present(lists[0], 'filter scroller');
     expect(panel.contains(list)).toBe(true);
     expect(screen.getByTestId(Handles.spaceStart)).toBe(start);
-    if (name.test('Stopped')) {
-      const last = present(ARCHIVED_SPACES.at(-1), 'last space');
-      expect(
-        list.contains(screen.getByTestId(Handles.spaceLobbyCard(last.spaceId)))
-      ).toBe(true);
-      expect(list.textContent).not.toContain('Hosted by you');
-    } else {
-      expect(
-        list
-          .querySelector('[data-component="EmptyState"]')
-          ?.getAttribute('data-variant')
-      ).toBe('fill');
-    }
+    expect(
+      list
+        .querySelector('[data-component="EmptyState"]')
+        ?.getAttribute('data-variant')
+    ).toBe('fill');
   }
 });
