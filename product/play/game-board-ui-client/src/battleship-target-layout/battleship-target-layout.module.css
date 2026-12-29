@@ -246,7 +246,7 @@
 }
 @container game-column (width < 550px) and (height < 650px) {
   [data-game-column]
-    > [data-game-fixed]:has(
+    > [data-game-fixed]:where(:not([data-bot-result])):has(
       [data-game-board-stage] [data-paired-panels] .whole
     ) {
     overflow-y: auto;
@@ -258,7 +258,7 @@
 }
 @container game-column (width < 550px) and (height < 480px) {
   [data-game-column]
-    > [data-game-fixed]:has(
+    > [data-game-fixed]:where(:not([data-bot-result])):has(
       [data-game-board-stage] [data-paired-panels] .whole
     ) {
     grid-template-rows: max-content minmax(370px, 1fr) max-content var(
@@ -315,6 +315,9 @@
           ),
           1fr
         ) max-content var(--controls-room);
+      &[data-bot-result] {
+        --fleet-field-min: 0px;
+      }
       & [data-game-players] {
         grid-row: 1;
         & > [data-paired] {
