@@ -1,6 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
-import { whenInPage } from '@platform/ui-client/when-in-page';
+import { whenInPage } from '@platform/ui-client/element-handle';
 import { onSettled } from 'solid-js';
 import './board.css';
 import './compact.css';

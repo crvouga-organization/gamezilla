@@ -52,8 +52,6 @@ runs:
         if [ -e "$knob" ]; then echo 0 | sudo tee "$knob" > /dev/null; fi
     - name: Let the pinned Chrome put the page it draws first
       shell: bash
-      # Chrome raises its own drawing threads wherever the system lets it. The
-      # runner process hands its limit to every later step.
       run: sudo prlimit --nice=40 --pid "$PPID"
     - name: Start the renderer once
       shell: bash

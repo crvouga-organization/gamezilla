@@ -205,7 +205,6 @@
     "./segmented-control": "./src/segmented-control/index.tsx",
     "./select": "./src/select/index.tsx",
     "./semantic-list": "./src/semantic-list/index.tsx",
-    "./slide-below": "./src/slide-below.ts",
     "./social-sign-in-button": "./src/social-sign-in-button/index.tsx",
     "./social-sign-in-button/google-font.css": "./src/social-sign-in-button/google-font.css",
     "./sound-indicator": "./src/sound-indicator/index.tsx",
@@ -235,6 +234,7 @@
     "./test-viewport": "./src/test-viewport/index.tsx",
     "./testing/actors": "./tests/simulated-actors.ts",
     "./testing/examples/conditions": "./tests/example-conditions.ts",
+    "./testing/resize-targets": "./tests/resize-targets.ts",
     "./text": "./src/text/index.tsx",
     "./text-classes": "./src/text-classes.ts",
     "./text-input": "./src/text-input/index.tsx",
@@ -261,8 +261,7 @@
     "./use-screen-title-scroll": "./src/use-screen-title-scroll.ts",
     "./use-slow-loading": "./src/use-slow-loading.ts",
     "./virtual-list": "./src/virtual-list/index.tsx",
-    "./visually-hidden": "./src/visually-hidden/index.tsx",
-    "./when-in-page": "./src/when-in-page.ts"
+    "./visually-hidden": "./src/visually-hidden/index.tsx"
   },
   "scripts": {
     "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts && bun run scripts/generate-tokens-css.ts --check",

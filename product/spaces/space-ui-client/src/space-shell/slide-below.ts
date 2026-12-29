@@ -1,7 +1,7 @@
+import { observeElementResize } from '@platform/ui-client/observe-element-resize';
+import { useOptionalReducedMotion } from '@platform/ui-client/theme-context';
 import { duration, easing } from '@platform/ui-shared/motion';
 import { createEffect, createSignal } from 'solid-js';
-import { observeElementResize } from './observe-element-resize';
-import { useOptionalReducedMotion } from './theme-context/index';
 
 const SEEN_PX = 1;
 const FOOT_GAP_PX = 16;

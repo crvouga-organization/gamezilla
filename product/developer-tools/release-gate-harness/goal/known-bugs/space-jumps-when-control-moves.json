@@ -1,4 +1,4 @@
 {
   "summary": "When control of a space moved to another device, the Spectating banner came or went above the bar and the whole page jumped by its height.",
-  "regressionTest": "platform/ui/ui-client/tests/slide-below.test.tsx"
+  "regressionTest": "product/spaces/space-ui-client/tests/slide-below.test.tsx"
 }

@@ -5,6 +5,7 @@ import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal } from 'solid-js';
 import type { ContentEdgePadding } from './content-edge-padding/index';
 import { resolveFlushEdgeStyles } from './content-edge-padding/index';
+import { whenInPage } from './element-handle';
 import {
   flexItemClass,
   type RegionKind,
@@ -14,7 +15,6 @@ import {
 import type { FlexItemProps } from './layout-props';
 import { createFrameResizeObserver } from './observe-element-resize';
 import type { ScreenRefreshHandler } from './pull-to-refresh/index';
-import { whenInPage } from './when-in-page';
 
 export type ScrollMaxHeight = 'sm' | 'md' | 'lg';
 

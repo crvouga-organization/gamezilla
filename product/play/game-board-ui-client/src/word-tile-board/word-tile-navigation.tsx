@@ -1,9 +1,9 @@
+import { whenInPage } from '@platform/ui-client/element-handle';
 import {
   cancelFrameBatch,
   scheduleFrameBatch,
 } from '@platform/ui-client/observe-element-resize';
 import { onInputInterrupted } from '@platform/ui-client/use-document-shortcuts';
-import { whenInPage } from '@platform/ui-client/when-in-page';
 
 export type Contact = { x: number; y: number };
 type Interaction = {

@@ -3,12 +3,12 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import { whenInPage } from '@platform/ui-client/element-handle';
 import {
   createFrameResizeObserver,
   settleBeforePaint,
 } from '@platform/ui-client/observe-element-resize';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
-import { whenInPage } from '@platform/ui-client/when-in-page';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {

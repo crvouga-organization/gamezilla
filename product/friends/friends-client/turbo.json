@@ -1,6 +1,8 @@
 {
   "$schema": "https://turborepo.com/schema.json",
-  "extends": ["//"],
+  "extends": [
+    "//"
+  ],
   "tasks": {
     "test:spec:0": {
       "inputs": [
@@ -454,6 +456,7 @@
       "dependsOn": [
         "@platform/assert-shared#src",
         "@platform/async-client#src",
+        "@platform/clock-client#src",
         "@platform/intl-format-client#src",
         "@platform/lingui-solid-client#src",
         "@platform/sql-shared#src",

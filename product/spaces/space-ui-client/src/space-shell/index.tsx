@@ -30,7 +30,6 @@ import {
   usePullToRefresh,
   useScreenRefresh,
 } from '@platform/ui-client/pull-to-refresh';
-import { createSlideBelow } from '@platform/ui-client/slide-below';
 import type { UiCueChoice } from '@platform/ui-client/theme-context';
 import { ToastStack } from '@platform/ui-client/toast-stack';
 import { Tooltip } from '@platform/ui-client/tooltip';
@@ -59,6 +58,7 @@ import {
 } from '../space-in-game-template/space-action-bar';
 import type { SpacePersonCapability } from '../space-person-actions';
 import { type SpaceUpdate, spaceDataSet } from '../space-types';
+import { createSlideBelow } from './slide-below';
 import styles from './space-shell.module.css';
 
 function useOnlyWatching(session: SpaceSessionStatus | null) {

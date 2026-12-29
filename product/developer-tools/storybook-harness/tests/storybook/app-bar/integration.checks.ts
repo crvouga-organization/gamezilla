@@ -236,16 +236,16 @@ async function bellPlaces(page: Page, story: string) {
 }
 
 // regression: bell-moves-when-its-count-appears
-for (const { bar, width, stories } of BELLS) {
-  test(`storybook integration: the bell of the ${bar} keeps its place with any count`, async ({
-    page,
-  }) => {
+test('storybook integration: the bell of every bar keeps its place with any count', async ({
+  page,
+}) => {
+  for (const { bar, width, stories } of BELLS) {
     await page.setViewportSize({ width, height: 844 });
     const places = [];
     for (const story of stories) places.push(await bellPlaces(page, story));
     for (const { still, free, whole } of places) {
-      expect(still).toEqual(places[0]?.still);
-      expect([free, whole]).toEqual([true, true]);
+      expect([bar, still]).toEqual([bar, places[0]?.still]);
+      expect([bar, free, whole]).toEqual([bar, true, true]);
     }
-  });
-}
+  }
+});

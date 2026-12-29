@@ -1,8 +1,7 @@
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import { type Accessor, createEffect, createSignal, flush } from 'solid-js';
 import type { ElementHandle } from './element-handle';
-import { createElementHandle } from './element-handle';
-import { whenInPage } from './when-in-page';
+import { createElementHandle, whenInPage } from './element-handle';
 
 type ResizeObserverHandle = Pick<
   ResizeObserver,

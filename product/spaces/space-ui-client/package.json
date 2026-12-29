@@ -37,7 +37,8 @@
   },
   "scripts": {
     "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
-    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
   },
   "dependencies": {
     "@platform/clock-client": "workspace:*",
@@ -52,7 +53,9 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
     "@product/game-board-ui-client": "workspace:*",
+    "@solidjs/testing-library": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "storybook": "catalog:",

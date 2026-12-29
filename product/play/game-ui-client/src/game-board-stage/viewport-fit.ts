@@ -1,3 +1,4 @@
+import { whenInPage } from '@platform/ui-client/element-handle';
 import {
   cancelFrameBatch,
   createFitObserver,
@@ -5,7 +6,6 @@ import {
   scheduleFrameBatch,
   settleBeforePaint,
 } from '@platform/ui-client/observe-element-resize';
-import { whenInPage } from '@platform/ui-client/when-in-page';
 import { BREAKPOINT_MIN_TABLET } from '@platform/ui-shared/breakpoints';
 import { spacing } from '@platform/ui-shared/scale';
 import { maxWidth } from '@platform/ui-shared/sizes';

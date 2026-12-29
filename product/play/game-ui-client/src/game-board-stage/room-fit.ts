@@ -5,12 +5,12 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import { whenInPage } from '@platform/ui-client/element-handle';
 import {
   createFitObserver,
   scheduleFitSettle,
   settleBeforePaint,
 } from '@platform/ui-client/observe-element-resize';
-import { whenInPage } from '@platform/ui-client/when-in-page';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 import {
   type BoardRoomStepResult,

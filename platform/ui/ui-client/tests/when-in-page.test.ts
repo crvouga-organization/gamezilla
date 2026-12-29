@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { createRoot, flush } from 'solid-js';
 import { createElementWidth } from '../src/create-keyed-widths';
-import { whenInPage } from '../src/when-in-page';
+import { whenInPage } from '../src/element-handle';
 
 afterEach(() => document.body.replaceChildren());
 

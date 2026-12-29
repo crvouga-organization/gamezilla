@@ -1,10 +1,10 @@
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { whenInPage } from './element-handle';
 import {
   createFrameResizeObserver,
   observeElementResize,
 } from './observe-element-resize';
-import { whenInPage } from './when-in-page';
 
 export type KeyedWidths = {
   track: (key: string) => (el: HTMLElement) => void;

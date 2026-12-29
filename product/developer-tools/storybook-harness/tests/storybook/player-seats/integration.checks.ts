@@ -25,10 +25,10 @@ async function open(
 }
 
 // regression: timed-seat-cuts-the-score
-for (const size of PHONES)
-  test(`storybook integration: a clock leaves the whole score and rack count in view at ${size.width}`, async ({
-    page,
-  }) => {
+test('storybook integration: a clock leaves the whole score and rack count in view', async ({
+  page,
+}) => {
+  for (const size of PHONES) {
     await open(page, 'screens-games-word-tiles-board-states--timed', size);
     const chips = page.locator(CHIP);
     for (const words of ['112', '120', '7 tiles'])
@@ -40,14 +40,18 @@ for (const size of PHONES)
     await chips.getByText('120', { exact: true }).evaluate((score) => {
       score.textContent = '9';
     });
-    expect(await badge.boundingBox()).toEqual(before);
-  });
+    expect([size.width, await badge.boundingBox()]).toEqual([
+      size.width,
+      before,
+    ]);
+  }
+});
 
 // regression: name-jumps-when-a-player-goes-away
-for (const size of SCREENS)
-  test(`storybook integration: a seat makes room for Away without a jump at ${size.width}`, async ({
-    page,
-  }) => {
+test('storybook integration: a seat makes room for Away without a jump', async ({
+  page,
+}) => {
+  for (const size of SCREENS) {
     await open(page, 'screens-game-sessions-stage--opponent-away', size);
     const jumps = await page.evaluate(async (chip) => {
       const frame = () =>
@@ -69,5 +73,6 @@ for (const size of SCREENS)
       await frame();
       return seen;
     }, CHIP);
-    expect(jumps).toEqual([]);
-  });
+    expect([size.width, jumps]).toEqual([size.width, []]);
+  }
+});

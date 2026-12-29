@@ -1,5 +1,6 @@
 import { useOptionalTimers } from '@platform/clock-client/solid';
 import { CloseIconButton } from '@platform/ui-client/close-icon-button';
+import { whenInPage } from '@platform/ui-client/element-handle';
 import { ChevronDownIcon } from '@platform/ui-client/icons';
 import { VictoryArt } from '@platform/ui-client/illustration';
 import { settleBeforePaint } from '@platform/ui-client/observe-element-resize';
@@ -9,7 +10,6 @@ import {
 } from '@platform/ui-client/presence';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { useUiCue } from '@platform/ui-client/theme-context';
-import { whenInPage } from '@platform/ui-client/when-in-page';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { swipeBackdropOpacity } from '@platform/ui-shared/escape-dismiss-stack';

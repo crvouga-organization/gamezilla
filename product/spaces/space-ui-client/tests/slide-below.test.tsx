@@ -1,10 +1,10 @@
 // @io-wall-ok timers
 import { afterAll, afterEach, expect, test } from 'bun:test';
-import { createSlideBelow } from '@platform/ui-client/slide-below';
+import { recordResizeTargets } from '@platform/ui-client/testing/resize-targets';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush, Show } from 'solid-js';
-import { recordResizeTargets } from './resize-targets';
+import { createSlideBelow } from '../src/space-shell/slide-below';
 
 const observers = recordResizeTargets();
 afterEach(cleanup);

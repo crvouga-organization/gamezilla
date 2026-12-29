@@ -10260,7 +10260,9 @@
         "solid-js": "catalog:",
       },
       "devDependencies": {
+        "@platform/bun-test-solid-client": "workspace:*",
         "@product/game-board-ui-client": "workspace:*",
+        "@solidjs/testing-library": "catalog:",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "storybook": "catalog:",
