@@ -17548,7 +17548,7 @@
         {
           "actor": "player",
           "action": "Presses 1 and 2: New space, then a game tile.",
-          "result": "The game menu opens. How to play is the seventh or eighth row.",
+          "result": "The game menu opens. How to play is the seventh of eight rows for Quoridor on a phone. In chess it comes after eight larger rows.",
           "evidence": [
             "ours.quoridor-phone.menu",
             "ours.first-visit-desktop.game-menu"
@@ -17565,7 +17565,7 @@
         {
           "actor": "player",
           "action": "Press 4: Start course.",
-          "result": "The first lesson opens on the real board with one written task.",
+          "result": "The first lesson opens on the real board, and the companion gives one task beside it.",
           "evidence": [
             "ours.learn-connect-four-desktop.first-lesson"
           ]
@@ -17573,7 +17573,7 @@
         {
           "actor": "player",
           "action": "Press How it works.",
-          "result": "A side panel gives two sentences about the rule behind this step.",
+          "result": "A side panel gives one heading and two sentences about the rule behind this step. It covers the task while it is open.",
           "evidence": [
             "ours.learn-connect-four-desktop.how-it-works"
           ]
@@ -17581,7 +17581,7 @@
         {
           "actor": "player",
           "action": "Close the panel and drop a disc in the named column.",
-          "result": "A dialog says the lesson is complete, with Next lesson as the main button.",
+          "result": "The companion says that the lesson is complete, and Next lesson appears as the main button below. No dialog covers the board.",
           "evidence": [
             "ours.learn-connect-four-desktop.lesson-complete"
           ]
@@ -17589,7 +17589,7 @@
         {
           "actor": "player",
           "action": "Open the first lesson of four other board, card and word games.",
-          "result": "Chess draws an arrow, Quoridor marks legal squares, Word Tiles names tiles and squares, Hearts dims every card but one.",
+          "result": "Chess draws an arrow, Quoridor marks the legal squares, Word Tiles names tiles and squares, and Hearts outlines one card and dims the rest.",
           "evidence": [
             "ours.learn-chess-desktop.first-lesson",
             "ours.learn-quoridor-desktop.first-lesson",
@@ -17600,7 +17600,7 @@
         {
           "actor": "player",
           "action": "Open the first lesson of the remaining games.",
-          "result": "Battleship starts after ship placement, both puzzle games start on tiny boards, and both arcade games ask for one steering input.",
+          "result": "Battleship asks for the last of five ships, both puzzle games start on tiny boards, and both arcade games ask for one steering input.",
           "evidence": [
             "ours.learn-battleship-desktop.first-lesson",
             "ours.learn-numberlink-desktop.first-lesson",
@@ -17611,21 +17611,26 @@
         }
       ],
       "branches": [
-        "A lesson can be restarted, and Syllabus returns to the list to pick another lesson."
+        "A lesson can be restarted, and All lessons returns to the list to pick another one.",
+        "How it works opens the rule behind the current step."
       ],
       "completion": "The first Connect Four lesson was finished after five presses from the front page, without an account.",
       "recovery": [
-        "Restart lesson stays visible during the lesson."
+        "Restart lesson stays visible during the lesson and becomes Try again after it."
       ],
       "strengths": [
-        "All ten games teach by doing on the real board, in the same layout.",
-        "Each step has one task and names both the touch and the keyboard input."
+        "All ten games teach by doing on the real board, in the same layout, with the companion giving the task.",
+        "Each step has one task and names both the touch and the keyboard input.",
+        "The task keeps the same place when the lesson is done, and only then does a main button appear.",
+        "Battleship now begins with placing a ship instead of starting after it."
       ],
       "friction": [
-        "No complete written rule summary was found: How it works explains only the current step.",
-        "Lessons differ in how they point at the target. Chess draws an arrow, while Connect Four and Battleship only name the square.",
-        "Chess begins with a pawn move on a full board before saying how pieces move, and Hearts and Battleship skip passing and placing.",
-        "A newcomer has to open a space and find a row near the end of the menu to get here."
+        "No complete written summary of the rules was found, because How it works explains only the current step.",
+        "Lessons differ in how they point at the target. Chess draws an arrow, Hearts outlines the card and Sokoban sets a dot, while Connect Four only names the column.",
+        "Chess begins with a pawn move on a full board before saying how pieces move, and Hearts skips the pass.",
+        "Pong sends the ball while the task is still being read.",
+        "On a computer, the row for lessons stands below eight larger rows in the chess menu and starts under the edge of the window.",
+        "Spelling changes between center and centre from one lesson to the next."
       ],
       "verification": "verified",
       "evidence": [
@@ -17645,7 +17650,7 @@
         "ours.learn-pong-desktop.first-lesson",
         "ours.learn-light-cycles-desktop.first-lesson"
       ],
-      "observedAt": "2026-12-21",
+      "observedAt": "2026-12-28",
       "limitations": [
         "Only the first lesson of each course was opened, and only the Connect Four lesson was completed."
       ]
@@ -17672,7 +17677,7 @@
         {
           "actor": "watcher",
           "action": "Open the space link and press Join space.",
-          "result": "The running board appears at once with players, turn, walls and moves.",
+          "result": "The running board appears at once with players, turn, walls left and the number of watchers.",
           "evidence": [
             "ours.watch-game-desktop.watching"
           ]
@@ -17680,7 +17685,7 @@
         {
           "actor": "watcher",
           "action": "Wait while both players move.",
-          "result": "New moves appear on the board and in the list without a reload.",
+          "result": "The new moves appear on the board without a reload, and the last one is outlined.",
           "evidence": [
             "ours.watch-game-desktop.people"
           ]
@@ -17688,7 +17693,7 @@
         {
           "actor": "watcher",
           "action": "Press People.",
-          "result": "A panel lists the three people with an online dot and marks the host.",
+          "result": "A panel lists the three people with an online dot and their devices, marks the host and offers the link again.",
           "evidence": [
             "ours.watch-game-desktop.people"
           ]
@@ -17696,26 +17701,30 @@
         {
           "actor": "watcher",
           "action": "Stay until one player resigns.",
-          "result": "The result dialog appears with the winner, the reason and the score, plus Review and History.",
+          "result": "The result dialog appears with the winner, the reason and the score, and offers Done, Review and History.",
           "evidence": [
             "ours.watch-game-desktop.watched-result"
           ]
         }
       ],
       "branches": [
-        "A person who arrives before the start while all seats are taken is told that they will watch."
+        "Focus board hides the panel and enlarges the board.",
+        "See activity in the People panel opens what has happened in the space."
       ],
       "completion": "The watcher followed the game from move two to the result with two presses.",
       "recovery": [
         "The link works for as long as the host stays online."
       ],
       "strengths": [
-        "Joining late needs no choice: the link leads straight to the board.",
+        "Joining late needs no choice, because the link leads straight to the board.",
+        "An eye with a number shows how many people watch, and the move list and rules stay one press away.",
         "The watcher may open the review of the finished game."
       ],
       "friction": [
-        "During the game no label says that the visitor is watching, and the People panel does not separate players from watchers.",
-        "Without a link from a friend there is no game to watch. No list of live or featured games was found."
+        "Only the eye tells the visitor that they are watching. No sentence says so, and the People panel does not separate players from watchers.",
+        "The visitor sees buttons for the space such as Settings and Minimize, but no way to react to a move or cheer.",
+        "Without a link from a friend there is no game to watch. No list of live or featured games was found.",
+        "The main button of the result dialog, Done, does not say where it leads."
       ],
       "verification": "verified",
       "evidence": [
@@ -17723,9 +17732,10 @@
         "ours.watch-game-desktop.people",
         "ours.watch-game-desktop.watched-result"
       ],
-      "observedAt": "2026-12-21",
+      "observedAt": "2026-12-29",
       "limitations": [
-        "Only a private game between three controlled guests was watched."
+        "Only a private game between three controlled guests was watched.",
+        "Focus board and See activity were seen but not pressed."
       ]
     },
     {
