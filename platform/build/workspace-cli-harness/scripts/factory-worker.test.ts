@@ -318,18 +318,26 @@ for (const failure of ['save', 'publish', 'label', 'done']) {
     });
   });
 }
-test('throttling waits for another sweep instead of retrying immediately', async () => {
-  let attempts = 0;
-  await expect(
+test('a busy model is waited for, and a long outage leaves the issue to the next sweep', async () => {
+  const waits: number[] = [];
+  let busy = 4;
+  const ask = inference(settings, async () =>
+    busy-- > 0
+      ? new Response(null, { status: 429 })
+      : Response.json({ message: { content: 'back' } })
+  );
+  const patient = () =>
     retryChat(
-      async () => {
-        attempts++;
-        throw new Unavailable('throttled', true);
-      },
-      async () => {}
-    )
-  ).rejects.toThrow('throttled');
-  expect(attempts).toBe(1);
+      () => ask([]),
+      async (delay) => {
+        waits.push(delay);
+      }
+    );
+  expect(await patient()).toBe('back');
+  expect(waits).toEqual([5000, 20_000, 60_000, 120_000]);
+  busy = Number.POSITIVE_INFINITY;
+  await expect(patient()).rejects.toBeInstanceOf(Unavailable);
+  expect(waits).toHaveLength(9);
 });
 
 const endpoint = 'https://example.test/chat';
