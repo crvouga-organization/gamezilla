@@ -9,6 +9,26 @@ const config = pongConfig();
 const initial = initialPongState(config, () => 0);
 const motion = { before: initial.paddles, after: initial.paddles };
 
+test('a paddle outside this step is not sampled until the ball reaches its face', () => {
+  let samples = 0;
+  const after = {
+    ...initial.paddles,
+    get left() {
+      samples++;
+      return initial.paddles.left;
+    },
+  };
+  const face = config.paddleInset + config.paddleWidth / 2 + config.ballRadius;
+  const ball = { x: face + 16, y: config.height / 2, vx: -480, vy: 0 };
+  const step = (x: number) =>
+    movePongBall({ ...ball, x }, config, { ...motion, after }, 1 / 60);
+  const approaching = step(ball.x);
+  expect(approaching.paddles).toBe(0);
+  expect(samples).toBe(0);
+  expect(step(approaching.ball.x).paddles).toBe(1);
+  expect(samples).toBeGreaterThan(0);
+});
+
 test('swept paddle intersections reflect a ball that crosses the whole contact plane within one tick', () => {
   const face = config.paddleInset + config.paddleWidth / 2 + config.ballRadius;
   const ball = {

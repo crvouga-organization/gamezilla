@@ -1,4 +1,6 @@
+import { present } from '@platform/assert-shared/present';
 import { Button } from '@platform/ui-client/button';
+import { ContextMenu } from '@platform/ui-client/context-menu';
 import { FileDropZone } from '@platform/ui-client/file-drop-zone';
 import { Form } from '@platform/ui-client/form';
 import {
@@ -19,11 +21,13 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import type { FeedbackCategory } from '@product/feedback-shared/types';
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
+import { CONTEXT_MENU, sessions } from './context-menu';
 import type { EvidenceDraft } from './evidence';
 import styles from './evidence-studio.module.css';
 import { pinName } from './feedback-subject';
 import { submissionShortcuts } from './private-content-host';
+import type { SubjectActions } from './subject';
 
 export {
   ElementPickerOverlay,
@@ -450,5 +454,29 @@ export function EvidenceSubmission(props: Submission): JSX.Element {
         )}
       </FileDropZone>
     </>
+  );
+}
+
+export function SubjectTasks(props: { readonly actions: SubjectActions }) {
+  const session = createMemo(() => {
+    const control = present(
+      sessions.get(props.actions),
+      'the current subject actions'
+    );
+    const [state, setState] = createSignal(control.state());
+    onCleanup(control.subscribe(() => setState(control.state())));
+    return { state, close: control.close };
+  });
+  const state = () => session().state();
+  return (
+    <ContextMenu
+      open={state().open}
+      at={state().at}
+      groups={state().groups}
+      notice={state().notice}
+      label={CONTEXT_MENU.label}
+      onClose={() => session().close()}
+      dataSet={{ testid: 'context-menu' }}
+    />
   );
 }

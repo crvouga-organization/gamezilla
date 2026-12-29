@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import {
   ClockProvider,
@@ -6,15 +7,20 @@ import {
   useShownChoice,
 } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { Observation } from '@platform/ui-evidence-client/testing';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   GameHomeScreenView,
   type GameMenuChoiceView,
   HOW_TO_PLAY_CHOICE,
 } from '@product/game-menu-client/game-home-screen-view';
-import type { GameMenuPlace } from '@product/game-menu-client/game-menu-places';
+import {
+  type GameMenuPlace,
+  useOpeningChoice,
+} from '@product/game-menu-client/game-menu-places';
 import type { GameLesson } from '@product/how-to-play-client/lesson';
-import { flush } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createSignal, flush, Loading, Show } from 'solid-js';
 
 const CHOICES: readonly GameMenuChoiceView[] = [
   { screen: 'vs-bot', title: 'Play a bot' },
@@ -177,5 +183,62 @@ test('How to play and Study mark busy and paint before opening', () => {
   paintThenRun();
   expect(places).toEqual([{ screen: 'how-to-play' }, { screen: 'study' }]);
   expect(busy('study')).toBeNull();
+  view.unmount();
+});
+
+test('a tapped choice stays on screen and busy until its screen is downloaded', async () => {
+  const { clock, timers } = createHarnessClock();
+  const painted = paintedScreen();
+  const download = Promise.withResolvers<{ Board: () => JSX.Element }>();
+  const Board = deferredComponent(() => download.promise, 'Board');
+  const room = { answer: (): void => undefined };
+  function Menu() {
+    const [screen, setScreen] = createSignal('home');
+    const shown = useOpeningChoice(screen);
+    return (
+      <Loading fallback={<Observation testId="blank" />}>
+        <Show when={screen() === 'home'} fallback={<Board />}>
+          <GameHomeScreenView
+            title="Discs"
+            gameId="fixture-game"
+            subtitle="Drop discs in a row"
+            choices={CHOICES}
+            onChoose={(choice) =>
+              shown.openAfterShowing(choice, () => {
+                room.answer = () => setScreen(choice);
+              })
+            }
+            opening={shown.opening()}
+            place={{ screen: 'home' }}
+            onOpen={() => undefined}
+          />
+        </Show>
+      </Loading>
+    );
+  }
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers} frame={painted.port}>
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+        <Menu />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const busy = (choice: string): string | null =>
+    view.getByTestId(`game-choice-${choice}`).getAttribute('aria-busy');
+  view.getByTestId('game-choice-vs-bot').click();
+  flush();
+  painted.paint();
+  clock.advance(0);
+  flush();
+  room.answer();
+  flush();
+
+  expect(busy('vs-bot')).toBe('true');
+  expect(busy('history')).toBeNull();
+  expect(view.queryByTestId('blank')).toBeNull();
+
+  download.resolve({ Board: () => <Observation testId="board" /> });
+  await view.findByTestId('board');
+  expect(view.queryByTestId('game-choice-vs-bot')).toBeNull();
   view.unmount();
 });

@@ -182,6 +182,37 @@ test('hidden panes release media listeners, document shortcuts and pending key p
   expect(clock.nextDueAt()).toBeNull();
 });
 
+test('relative labels skip unchanged ticks and reschedule when their timestamp changes', () => {
+  const day = 86_400_000;
+  const { clock, timers } = createHarnessClock({ startMs: day * 2 });
+  const [at, setAt] = createSignal(new Date(0).toISOString());
+  function Timestamp() {
+    const ago = useRelativeTimeLabel(at);
+    return <span data-testid="ago">{ago()}</span>;
+  }
+  const view = render(() => (
+    <I18nProvider i18n={setupI18n({ locale: 'en', messages: { en: {} } })}>
+      <ClockProvider clock={clock} timers={timers}>
+        <Timestamp />
+      </ClockProvider>
+    </I18nProvider>
+  ));
+  const label = view.getByTestId('ago');
+  expect(label).toHaveTextContent('2d ago');
+  expect(clock.nextDueAt()).toBe(day * 3);
+  clock.advance(day);
+  flush();
+  expect(label).toHaveTextContent('3d ago');
+  setAt(new Date(clock.now() - 3_600_000).toISOString());
+  flush();
+  expect(label).toHaveTextContent('1h ago');
+  expect(clock.nextDueAt()).toBe(clock.now() + 3_600_000);
+  setAt('');
+  flush();
+  expect(label).toHaveTextContent('just now');
+  expect(clock.nextDueAt()).toBeNull();
+});
+
 test('nested panes suspend relative timestamps and sample the clock immediately on return', () => {
   const { clock, timers } = createHarnessClock();
   const [outer, showOuter] = createSignal(true);

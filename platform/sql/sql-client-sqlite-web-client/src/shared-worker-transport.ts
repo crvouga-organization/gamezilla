@@ -16,6 +16,7 @@ import type {
   PendingRpc,
   RpcOp,
   RpcRequest,
+  RpcResponse,
 } from '@platform/sql-client-sqlite-web-shared/rpc';
 import {
   awaitRpcResponse,
@@ -23,6 +24,7 @@ import {
   CONNECT_HANDSHAKE_TIMEOUT_MS,
   createRpcIdFactory,
   HEARTBEAT_INTERVAL_MS,
+  isLeaderLostError,
   isRpcTimeoutError,
   leaderLostError,
   responseTxId,
@@ -47,6 +49,7 @@ import type {
 } from './owner-runtime';
 
 export type WebSqlTransport = {
+  readonly pageReleased: boolean;
   connect: () => Promise<ConnectResult>;
   disconnect: () => Promise<void>;
   leaveOnUnload: () => void;
@@ -61,6 +64,20 @@ export type WebSqlTransport = {
 const VALID_GENERATION = 'transport generation must be valid';
 const UNANSWERED_BEATS = 2;
 
+export function unwrapOwnerResponse(
+  transport: Pick<WebSqlTransport, 'pageReleased'>,
+  op: RpcOp,
+  response: RpcResponse
+): unknown {
+  try {
+    return unwrapRpcResponse(response);
+  } catch (error) {
+    if (transport.pageReleased && op === 'query' && isLeaderLostError(error))
+      throw new Error('SQLite page released', { cause: error });
+    throw error;
+  }
+}
+
 type SharedWorkerTransportArgs = {
   readonly dbName: string;
   readonly logger: Logger;
@@ -74,7 +91,7 @@ type SharedWorkerTransportArgs = {
 
 class SharedWorkerTransport implements WebSqlTransport {
   private generation = 0;
-  private pageReleased = false;
+  pageReleased = false;
   private readonly originId = crypto.randomUUID();
   private readonly protocolVersion: number;
   private readonly locks: TabLocks | null;
@@ -404,7 +421,7 @@ class SharedWorkerTransport implements WebSqlTransport {
     });
     this.ownWork -= 1;
     assert.nonNegativeInteger(this.ownWork, 'own work must be counted');
-    return unwrapRpcResponse(response);
+    return unwrapOwnerResponse(this, op, response);
   }
 
   onChanged(listener: (notify: DbChangedNotify) => void): () => void {

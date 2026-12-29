@@ -52,7 +52,7 @@ function neighbours(arena: Arena) {
     'light cycles arena width must be a positive integer'
   );
   const size = arena.width * arena.height;
-  const clear = { ...arena, trails: EMPTY_CELL.repeat(size) };
+  const clear = { ...arena, storm: 0, trails: EMPTY_CELL.repeat(size) };
   const edges = new Uint16Array(size * LIGHT_CYCLES_HEADINGS.length);
   let edge = 0;
   for (let index = 0; index < size; index++) {
@@ -67,6 +67,20 @@ function neighbours(arena: Arena) {
 
 const RIVAL = 1;
 const MINE = 2;
+const STORM = 3;
+
+function resetOwners(owners: Uint8Array, arena: Arena): void {
+  const inset = arena.storm ?? 0;
+  if (inset === 0) {
+    owners.fill(0);
+    return;
+  }
+  owners.fill(STORM);
+  for (let y = inset; y < arena.height - inset; y++) {
+    const row = y * arena.width;
+    owners.fill(0, row + inset, row + arena.width - inset);
+  }
+}
 
 function seedRivals(
   state: LightCyclesState,
@@ -136,7 +150,7 @@ function createSearch(arena: Arena) {
   ) => {
     const first = openCellIndex(state, target);
     if (first === null) return -1;
-    owners.fill(0);
+    resetOwners(owners, state);
     const rivals = rules.contest
       ? seedRivals(state, rider, owners, frontier)
       : 0;
@@ -153,7 +167,7 @@ export function createSpaceSearch(): SpaceSearch {
   const searches = new Map<string, SpaceSearch>();
   return (state, rider, target, rules) => {
     const layout = courseLayout(state)?.name;
-    const key = `${state.width}/${state.height}/${Boolean(state.gates)}/${Boolean(state.torus)}/${layout}/${state.storm ?? 0}`;
+    const key = `${state.width}/${state.height}/${Boolean(state.gates)}/${Boolean(state.torus)}/${layout}`;
     let search = searches.get(key);
     if (search === undefined) {
       search = createSearch(state);

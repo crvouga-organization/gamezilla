@@ -74,7 +74,7 @@ type ActiveDrag = {
   pointerId: number | null;
   startTarget: EventTarget | null;
   state: SwipeDismissState;
-  stopDocListeners: (() => void) | null;
+  stopDocListeners: ((scope: 'moves' | 'all') => void) | null;
   stopClickSuppress: (() => void) | null;
   stopSettleTimer: (() => void) | null;
 };
@@ -252,7 +252,7 @@ function clearSettleTimer(drag: ActiveDrag): void {
 }
 
 function detachDocListeners(drag: ActiveDrag): void {
-  drag.stopDocListeners?.();
+  drag.stopDocListeners?.('all');
   drag.stopDocListeners = null;
 }
 
@@ -319,6 +319,7 @@ function applyPointerMove(
     }
   );
   drag.state = next;
+  if (next.phase === 'rejected') drag.stopDocListeners?.('moves');
   if (next.phase !== 'dragging') return;
   if (prevPhase !== 'dragging') {
     capturePointerSafely(hostEl, event.pointerId);
@@ -355,9 +356,10 @@ function attachDocListeners(rt: SwipeRuntime, hostEl: HTMLElement): void {
   doc.addEventListener('touchmove', onTouchMove, { passive: false });
   doc.addEventListener('pointerup', onUp);
   doc.addEventListener('pointercancel', onCancel);
-  rt.drag.stopDocListeners = () => {
+  rt.drag.stopDocListeners = (scope) => {
     doc.removeEventListener('pointermove', onMove);
     doc.removeEventListener('touchmove', onTouchMove);
+    if (scope === 'moves') return;
     doc.removeEventListener('pointerup', onUp);
     doc.removeEventListener('pointercancel', onCancel);
   };

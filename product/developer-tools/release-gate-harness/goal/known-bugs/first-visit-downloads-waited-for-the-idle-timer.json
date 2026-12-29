@@ -1,0 +1,4 @@
+{
+  "summary": "A first visit to the website drew its landing page and then did nothing for half a second. Only when the idle timer started the app did the browser ask for the app's code, and it found that code in several round trips. The files are now requested as soon as the landing is drawn, so the wait is spent downloading them. The app still starts at the same moment.",
+  "regressionTest": "apps/stack/tests/startup-shell.test.ts"
+}

@@ -1,3 +1,4 @@
+import { preloadGameMenu } from '@product/game-menu-client/game-menu-downloads';
 import type { GameOutline } from '@product/spaces-client/game-registry-source';
 
 type Action = NonNullable<GameOutline['actions']>[number];
@@ -66,3 +67,7 @@ export const GAME_OUTLINES: readonly GameOutline[] = [
     table('light-cycles-4', 'Light Cycles Quad', 4),
   ].map((mode) => modeOf('light-cycles', 'Light Cycles', mode)),
 ];
+
+export const SPACE_GAME_OUTLINES: readonly GameOutline[] = GAME_OUTLINES.map(
+  (game) => ({ ...game, preloadMenu: () => preloadGameMenu(game) })
+);

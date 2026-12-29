@@ -34,10 +34,8 @@ import { registerAuthRevocationPublisher } from '@product/auth-shared/account-pr
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
 import type { AuthContext } from '@product/auth-shared/types';
 import { UnauthorizedError } from '@product/auth-shared/unauthorized-error';
-import {
-  parseUsageLimitsConfig,
-  permissionPolicyForAdmins,
-} from '@product/permissions-shared/permission-policy';
+import { parseUsageLimitsConfig } from '@product/permissions-server/publish-deployment-policy';
+import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { buildAuthApiRoutes } from './auth-api-routes';

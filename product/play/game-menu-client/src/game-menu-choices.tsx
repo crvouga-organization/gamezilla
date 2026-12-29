@@ -8,14 +8,7 @@ import {
 } from '@platform/turn-game-shared/puzzle-modes';
 import { FindOpponentOffer } from '@product/game-matchmaking-client/find-opponent-offer';
 import type { ContentSection } from '@product/game-puzzle-client/content-places';
-import { PuzzleChallengeScreen } from '@product/game-puzzle-client/puzzle-challenge-screen';
-import {
-  DailyPuzzlePlayScreen,
-  PuzzleFeedPlayScreen,
-} from '@product/game-puzzle-client/puzzle-feed-play-screen';
 import { dailyPuzzleGameOf } from '@product/game-puzzle-daily-shared/daily-puzzle-games';
-import { PlayBotsScreen } from '@product/game-session-client/play-bots-screen';
-import { PlayFriendScreen } from '@product/game-session-client/play-friend-screen';
 import type { QuickPlayKind } from '@product/quick-play-client/quick-play-kind';
 import { usePuzzleModeLabel } from '@product/spaces-client/mode-screens';
 import type {
@@ -26,7 +19,15 @@ import type { JSX } from '@solidjs/web';
 import { GameClassroomScreen } from './game-classroom-screen';
 import type { GameClient } from './game-client';
 import { GameHistoryHomeScreenView } from './game-history-home-screen-view';
-import { MultiplayerScreen, SHARED_GAME_SCREEN } from './shared-game-screens';
+import {
+  DailyPuzzlePlayScreen,
+  MultiplayerScreen,
+  PlayBotsScreen,
+  PlayFriendScreen,
+  PuzzleChallengeScreen,
+  PuzzleFeedPlayScreen,
+  SHARED_GAME_SCREEN,
+} from './shared-game-screens';
 
 const PuzzlePacksExperience = deferredComponent(
   () => import('@product/game-puzzle-client/puzzle-packs-experience'),

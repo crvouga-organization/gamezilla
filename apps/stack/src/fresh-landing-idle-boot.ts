@@ -16,3 +16,23 @@ export function armIdleBoot(args: {
   else args.whenLoaded(arm);
   return { cancel: () => cancelTimer?.() };
 }
+
+export function armOpeningDownload(args: {
+  readonly loaded: boolean;
+  readonly whenLoaded: (arm: () => void) => void;
+  readonly landingShown: () => Promise<unknown>;
+  readonly download: () => void;
+}): () => void {
+  let asked = false;
+  const download = (): void => {
+    if (asked) return;
+    asked = true;
+    args.download();
+  };
+  const arm = (): void => {
+    void args.landingShown().then(download);
+  };
+  if (args.loaded) arm();
+  else args.whenLoaded(arm);
+  return download;
+}

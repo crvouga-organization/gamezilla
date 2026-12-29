@@ -2,7 +2,7 @@
 
 import { useClock } from '@platform/clock-client/solid';
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { createQuery } from '@platform/sync-engine-client/create-query';
+import { createMappedQuery } from '@platform/sync-engine-client/create-query';
 import type {
   Notification,
   NotificationFilter,
@@ -48,11 +48,9 @@ export function useNotifications(options?: {
   const [filter, setFilter] = createSignal<NotificationFilter>(
     (chosen) => options?.filter ?? chosen ?? 'all'
   );
-  const { rows, isLoading } = createQuery(() =>
-    inboxListSql(shell.userId, filter())
-  );
-  const interactions = createMemo(() =>
-    rows().map((row) => clientRowToInteraction({ ...row }))
+  const { rows: interactions, isLoading } = createMappedQuery(
+    () => inboxListSql(shell.userId, filter()),
+    clientRowToInteraction
   );
   const sections = createMemo(() =>
     buildNotificationSections(
