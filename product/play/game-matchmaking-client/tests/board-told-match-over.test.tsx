@@ -7,7 +7,7 @@ import type { OwnBoard } from '@product/game-matchmaking-client/use-own-board';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createMemo, createSignal, flush } from 'solid-js';
 import { fixtureTurnGames } from './fixture-turn-games';
 import {
   frameFixture,
@@ -18,18 +18,20 @@ import {
 
 afterEach(cleanup);
 
-const VIEW: OwnBoard = {
-  flipped: () => false,
-  flip: () => undefined,
-  moves: () => [],
-  earlier: () => null,
-  shownPly: () => 0,
-  chooseMove: () => undefined,
-  stepBack: () => undefined,
-  stepForward: () => undefined,
-  goToStart: () => undefined,
-  returnToCurrent: () => undefined,
-};
+function ownView(): OwnBoard {
+  return {
+    flipped: () => false,
+    flip: () => undefined,
+    moves: createMemo(() => []),
+    earlier: () => null,
+    shownPly: () => 0,
+    chooseMove: () => undefined,
+    stepBack: () => undefined,
+    stepForward: () => undefined,
+    goToStart: () => undefined,
+    returnToCurrent: () => undefined,
+  };
+}
 
 test('an online match tells its board that the game is over when the rival resigns', () => {
   const [game, setGame] = createSignal<MultiplayerGame>(MATCH);
@@ -43,28 +45,31 @@ test('an online match tells its board that the game is over when the rival resig
   });
   renderMatchFrame(
     frame,
-    () => (
-      <TurnGamesProvider
-        rules={fixtureTurnGames()}
-        presentations={[presentationFixture(frame)]}
-      >
-        <ClockProvider clock={clock} timers={timers}>
-          <MultiplayerBoard
-            game={game()}
-            room={null}
-            myId="alice"
-            connected
-            moving={false}
-            syncKey={0}
-            arrival={null}
-            view={VIEW}
-            ownSetup={null}
-            ownHand={null}
-            onMove={async () => undefined}
-          />
-        </ClockProvider>
-      </TurnGamesProvider>
-    ),
+    () => {
+      const view = ownView();
+      return (
+        <TurnGamesProvider
+          rules={fixtureTurnGames()}
+          presentations={[presentationFixture(frame)]}
+        >
+          <ClockProvider clock={clock} timers={timers}>
+            <MultiplayerBoard
+              game={game()}
+              room={null}
+              myId="alice"
+              connected
+              moving={false}
+              syncKey={0}
+              arrival={null}
+              view={view}
+              ownSetup={null}
+              ownHand={null}
+              onMove={async () => undefined}
+            />
+          </ClockProvider>
+        </TurnGamesProvider>
+      );
+    },
     { alice: 'alice', bob: 'bob' }
   );
   expect(boards.at(-1)?.finalPosition).toBeUndefined();
