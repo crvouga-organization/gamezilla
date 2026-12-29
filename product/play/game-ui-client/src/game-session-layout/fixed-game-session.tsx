@@ -397,9 +397,10 @@ export function FixedGameSession(props: FixedGameSessionProps): JSX.Element {
   const paints = () =>
     frame?.synchronizedWithPaint ?? document.documentElement.clientWidth > 0;
   const width = () => stage.width() || (paints() ? layout().width : 0);
+  const height = () => stage.height() || (paints() ? layout().height : 0);
   return (
     <CommandSpace value={width}>
-      <CommandStageHeight value={stage.height}>
+      <CommandStageHeight value={height}>
         <SessionContent session={props} target={stage.target} />
       </CommandStageHeight>
     </CommandSpace>

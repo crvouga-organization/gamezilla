@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone held sideways a puzzle drew its command row four times while it opened: all seven commands, a cut row, three commands at one width and then at another. The row knew the screen's width in its first frame but not its height, which arrived two frames later. Both now start from the size of the page.",
+  "regressionTest": "product/play/game-companion-client/tests/puzzle-commands-first-frame.test.tsx"
+}
