@@ -6,13 +6,13 @@ import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lif
 import { knownDefectSuite } from '@platform/exploratory-testing-shared/exploratory-suite';
 import { DEFECT_SEARCH } from '@platform/exploratory-testing-shared/find-defect';
 import { createRng } from '@platform/test-runtime-shared/rng';
+import type { Device } from '@product/command-contents-harness/people';
+import { MODERATOR } from '@product/command-contents-harness/people';
 import { everyStanding } from '../src/actions';
 import { recipeFor } from '../src/arguments';
 import type { Command } from '../src/commands';
 import { COMMANDS, commandNamed, fieldsIn } from '../src/commands';
 import { RIGHTS_INVARIANTS } from '../src/invariants';
-import type { Device } from '../src/people';
-import { MODERATOR } from '../src/people';
 import { argumentsFrom } from '../src/recipes';
 import type { Decision } from '../src/rights';
 import { decisionOn, RIGHTS, rightFor } from '../src/rights';

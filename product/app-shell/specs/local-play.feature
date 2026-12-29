@@ -24,6 +24,23 @@ Feature: Play starts on the device
       When the connection comes back
       Then Alice sees the same solo shortcuts in the same order
 
+  Rule: What a guest does alone stays on the device
+    The server hears of a guest when something they do involves other people
+    or another device. Playing alone never does.
+
+    Scenario: Opening the app, starting a space and playing a bot sends nothing
+      Given Alice has started a space as a connected guest
+      When Alice starts Chess from the bot shortcut and plays e4
+      Then the bot answers e4 legally and gives Alice the turn
+      And nothing about Alice has left her device
+
+    Scenario: Coming back to a game sends nothing
+      Given Alice has started a space as a connected guest
+      And Alice has played e4 and received a legal bot reply
+      When Alice closes and reopens the app
+      Then Alice has exactly the same two moves and the turn
+      And nothing about Alice has left her device
+
   Rule: A guest can play before connecting for the first time
 
     Background:
@@ -60,9 +77,16 @@ Feature: Play starts on the device
       Then Alice can advance to the second puzzle
       And Alice's device is still disconnected
 
-    Scenario: The first connection shares the move already saved on the device
+    Scenario: Connecting alone sends nothing away from the device
       Given Alice has saved one step in Warehouse basics and reopened the app
       When the connection comes back
+      Then nothing about Alice has left her device
+      And Alice is on the same attempt with one move and no pushes
+
+    Scenario: Taking the link to the space shares the move already saved on the device
+      Given Alice has saved one step in Warehouse basics and reopened the app
+      And the connection has come back
+      When Alice takes the link to her space
       Then Alice's saved step is shared once
       And Alice is on the same attempt with one move and no pushes
 

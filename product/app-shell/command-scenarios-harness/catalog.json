@@ -98,6 +98,7 @@
         "offerMultiplayerDraw",
         "offerMultiplayerRematch",
         "openBillingPortal",
+        "opensTheApp",
         "patchAvatar",
         "performNotificationAction",
         "playMultiplayerMove",
@@ -157,9 +158,11 @@
         "commands.a-puzzle-moves-the-rating-once-and-fairly",
         "commands.a-puzzle-result-is-earned",
         "commands.accepted-work-finishes",
+        "commands.bookmarks-miss-nothing",
         "commands.bystanders-keep-their-data",
         "commands.bystanders-stay-untouched",
         "commands.deleted-person-leaves-nothing",
+        "commands.every-change-moves-a-number",
         "commands.every-save-gets-a-declared-answer",
         "commands.export-holds-what-was-written",
         "commands.follow-up-work-never-crashes",
@@ -341,6 +344,18 @@
       "needs": ["virtualTime"],
       "trust": "proven"
     },
+    "commands.bookmarks-miss-nothing": {
+      "contract": "A phone that asks only for what is new since its bookmark ends with the same matches and live spaces as a phone that asks for everything each time.",
+      "domain": "persistence",
+      "guarantee": "eventual",
+      "scope": "every match, every live space and everybody in them, except a new name of an earlier opponent",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the first entry that differs",
+      "basis": "platform/sync-engine/sync-engine-harness/tests/errands-bookmarks.model.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
     "commands.bystanders-keep-their-data": {
       "contract": "The personal data that a person can export stays the same as long as no command concerns this person.",
       "domain": "persistence",
@@ -374,6 +389,18 @@
       "severity": "critical",
       "evidence": "where the person is still named",
       "basis": "product/profile/specs/personal-data-retention.feature",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "commands.every-change-moves-a-number": {
+      "contract": "As long as the server calls a list of somebody unchanged, it holds nothing that this person has not heard before.",
+      "domain": "persistence",
+      "guarantee": "safety",
+      "scope": "every list that the app opens with and that is asked for only after its number moved, except a new name of an earlier opponent",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the entries that changed without a number",
+      "basis": "product/app-shell/app-shell-shared/tests/owner-queries.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },

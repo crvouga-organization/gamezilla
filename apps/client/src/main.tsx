@@ -15,6 +15,7 @@ import { wallOfflineNetworkController } from '@product/app-root-client/wall-offl
 import { prepareOfflinePlay } from '@product/app-root-client/wall-offline-play';
 import {
   APP_SUB_CLIENTS,
+  appReleasedAnswers,
   onAppGamePluginsLoaded,
   preloadNavigation,
 } from '@product/app-shell-client/app-sub-clients';
@@ -69,6 +70,7 @@ onAppGamePluginsLoaded(() => {
 const client = createClient(clientEnv, {
   subs: APP_SUB_CLIENTS,
   loadApp: () => appSubs.load().then((loaded) => loaded.APP),
+  releasedAnswers: appReleasedAnswers,
   poolGlobalKey: `__${technicalKey('sync_engine_pool', '_')}__`,
   offlineController: offline,
 });

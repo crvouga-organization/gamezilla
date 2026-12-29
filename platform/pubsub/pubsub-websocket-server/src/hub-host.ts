@@ -15,6 +15,7 @@ import {
 } from './hub-http';
 import type { HubNamespace } from './hub-publisher';
 import { createMemoryHubStore } from './memory-hub-store';
+import type { PositionsSource } from './shared-reading';
 
 export type HubSocketData = {
   readonly connId: string;
@@ -30,6 +31,7 @@ type HostArgs = {
   readonly createId: () => string;
   readonly logger: Logger;
   readonly upgradeHeader: string;
+  readonly positions?: PositionsSource | undefined;
   readonly publishVia?: (request: Request) => Promise<Response>;
 };
 
@@ -106,6 +108,7 @@ export function createHubHost(args: HostArgs) {
     store: createMemoryHubStore(),
     socket: (connId) => listenerSocketOf(sockets, connId),
     logger: args.logger,
+    positions: args.positions,
   });
   const publish = (request: Request) => publishTo(hub, request);
   const namespace = hubNamespace(

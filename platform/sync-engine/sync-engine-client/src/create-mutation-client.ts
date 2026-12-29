@@ -23,6 +23,7 @@ import {
 } from '@platform/sync-engine-shared/standard-schema';
 import { isStorageFullError } from '@platform/sync-engine-shared/storage-full-error';
 import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
+import type { MutationVerdict } from '@platform/sync-engine-snapshots-client/mutation-status';
 import { reobserveParsedPendingChoice } from '@platform/sync-engine-snapshots-client/reobserve-pending-choice';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import {
@@ -34,7 +35,6 @@ import {
 } from './apply-queued-mutation';
 import { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE } from './framework-options';
 import { bindTxToDb, trackForegroundWrite } from './merge-upsert';
-import type { MutationVerdict } from './mutation-status';
 import { OFFLINE_REFUSAL } from './online-only-refusal';
 
 export { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE };

@@ -56,6 +56,7 @@ export type RoomPlan = {
   readonly moduleFor: (topic: string) => ServerRoomModule;
   readonly authorize: RoomRules;
   readonly decided: (decision: RoomDecision) => void;
+  readonly emptied?: (topic: string) => void;
   readonly failed: (failure: RoomFailure) => void;
 };
 
@@ -67,6 +68,7 @@ type RoomArgs = RoomPlan & {
 export type ServerRooms = {
   readonly port: RoomServicePort;
   readonly stateOf: (topic: string) => RoomState | null;
+  readonly entriesOf: (topic: string) => number;
   readonly alarmAtMs: (topic: string) => number | null;
   readonly enter: (topic: string) => Promise<RunningRoom>;
   readonly restart: (topic: string) => Promise<void>;
@@ -102,10 +104,11 @@ function witnessed(
 }
 
 function openRoom(
-  { session, timers, moduleFor, authorize, decided, failed }: RoomArgs,
+  { session, timers, moduleFor, authorize, ...plan }: RoomArgs,
   topic: string,
   storage: InMemoryRoomStorage
 ): RoomProcess {
+  const { decided, emptied, failed } = plan;
   const { createId } = session.ports;
   const clock: Clock = session.ports.clock;
   const failsAt = (work: string) => (error: unknown) =>
@@ -127,6 +130,10 @@ function openRoom(
     clock,
     timers,
     effectHandlers: [schedule.handler],
+    onForgotten: () => {
+      emptied?.(topic);
+      return schedule.runtime.replaceAll([]);
+    },
     onError: failsAt('live play'),
   });
   schedule.bindInject((command) => server.injectCommand(command));
@@ -145,13 +152,14 @@ function servicePort(
   hasAuthority: RoomServicePort['hasAuthority'],
   failed: RoomPlan['failed']
 ): RoomServicePort {
-  const send: RoomServicePort['send'] = async (topic, id, payload) => {
+  const send: RoomServicePort['send'] = async (topic, id, payload, options) => {
     const server = await enter(topic);
     try {
       return await server.injectServiceCommand({
         id,
         payload,
         identity: ROOM_SERVICE_IDENTITY,
+        ...options,
       });
     } catch (error) {
       failed({ topic, work: `the message ${payload.type}`, error });
@@ -167,8 +175,8 @@ function servicePort(
       (await enter(topic)).setAvailability(available),
     send,
     disconnect,
-    sendAndDisconnect: async (topic, id, payload, identity) => {
-      const receipt = await send(topic, id, payload);
+    sendAndDisconnect: async (topic, id, payload, ...[identity, options]) => {
+      const receipt = await send(topic, id, payload, options);
       await disconnect(topic, identity);
       return receipt;
     },
@@ -201,6 +209,8 @@ export function createServerRooms(args: RoomArgs): ServerRooms {
     ),
     stateOf: (topic) =>
       rooms.get(topic)?.running.server.getCommittedState() ?? null,
+    entriesOf: (topic) =>
+      rooms.get(topic)?.storage.exportTopic(topic)?.entries.length ?? 0,
     alarmAtMs: (topic) => rooms.get(topic)?.running.alarmAtMs() ?? null,
     enter,
     restart: async (topic) => {

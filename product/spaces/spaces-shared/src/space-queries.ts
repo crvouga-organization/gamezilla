@@ -1,15 +1,25 @@
 import sql from '@platform/sql-shared/sql';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { ownerTopic } from '@platform/sync-engine-shared/owner-changes';
 import { ACCESS_SOURCES } from '@product/permissions-shared/access-facts';
 import { MEMBERSHIP_THEMES } from '@product/permissions-shared/membership-themes';
 import * as z from 'zod';
-import { actorVisibleSpacesPredicateSql } from './actor-visible-spaces-sql';
+import {
+  actorVisibleSpacesPredicateSql,
+  isOwnSpaceHere,
+} from './actor-visible-spaces-sql';
 import { roomTopic } from './space-room-topic';
 
 const spaceParams = z.object({ spaceId: z.string().min(1) });
 
 export const spaceByLink = defineQuery({
   name: 'spaceByLink',
+  changesWith: 'followed',
+  entryChannel: ({ spaceId }, { actorId }) => [
+    ownerTopic(actorId),
+    roomTopic(spaceId),
+  ],
+  heldByNewOwner: isOwnSpaceHere,
   params: spaceParams,
   sampleParams: { spaceId: 'space_x' },
   limit: 1,

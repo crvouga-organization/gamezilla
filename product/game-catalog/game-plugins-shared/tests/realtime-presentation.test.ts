@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import type { Message } from '@platform/message-shared/message';
 import { gameSides } from '@platform/turn-game-shared/game-rules';
 import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
 import { PLAYABLE_GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
@@ -66,7 +65,10 @@ function authoritySnapshots(game: Realtime) {
   const every = simulation.timing.tickRate / simulation.timing.snapshotRate;
   const ticks = Math.floor((SECONDS * 1000) / tickMs);
   const random = seeded(11);
-  const deliveries: { readonly at: number; readonly message: Message }[] = [];
+  const deliveries: {
+    readonly at: number;
+    readonly message: ReturnType<typeof SimulationStateChanged>;
+  }[] = [];
   let last = 0;
   for (let tick = 1; tick <= ticks; tick++) {
     authority.advanceTicks(1);

@@ -7,7 +7,6 @@ import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/
 import type { Sql } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
 import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
-import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import {
   applyFullMerge,
   applyResultSnapshot,
@@ -17,11 +16,12 @@ import {
 } from '@platform/sync-engine-client/merge';
 import { registerMergeProgram } from '@platform/sync-engine-client/merge-preparation';
 import { runMergeProgram } from '@platform/sync-engine-client/run-merge-program';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { createTableChangeSqlClient } from '@platform/sync-engine-client/table-change-sql-client';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { programDb } from './merge-program.fixture';
 
 const notes = defineTable({

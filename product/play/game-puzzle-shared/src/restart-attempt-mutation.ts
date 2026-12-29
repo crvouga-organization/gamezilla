@@ -25,6 +25,7 @@ export const restartPuzzleAttemptMutation = (
 ) =>
   defineMutation({
     name: 'restartPuzzleAttempt',
+    concerns: 'owner',
     sealsAtWrite: true,
     retainRowsOnRejection: true,
     args: attemptStartSchema.extend({ earlierAttemptId: contentId }).strict(),

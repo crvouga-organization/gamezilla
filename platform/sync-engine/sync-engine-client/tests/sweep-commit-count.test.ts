@@ -6,20 +6,20 @@ import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconci
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql, { raw } from '@platform/sql-shared/sql';
-import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import { registerMergeProgram } from '@platform/sync-engine-client/merge-preparation';
 import { runMergeProgram } from '@platform/sync-engine-client/run-merge-program';
-import { createSqlWatch } from '@platform/sync-engine-client/sql-watch';
 import {
   createSweepEntry,
   type PendingEntry,
 } from '@platform/sync-engine-client/subscription-pending';
 import { applySweepResponses } from '@platform/sync-engine-client/subscription-runtime-sweep';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import type { QueryResponse } from '@platform/sync-engine-shared/v2';
+import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
 import { DEFAULT_RETENTION_LIMITS } from '@platform/sync-engine-snapshots-client/result-retention';
 import { createScopeActivity } from '@platform/sync-engine-snapshots-client/scope-activity';
+import { createSqlWatch } from '@platform/sync-engine-snapshots-client/sql-watch';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { programDb } from './merge-program.fixture';
 
 const counters = defineTable({

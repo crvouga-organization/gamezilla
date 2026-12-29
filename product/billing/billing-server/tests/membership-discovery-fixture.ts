@@ -21,6 +21,7 @@ import type {
 import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { registerCheckoutSettlement } from '@product/billing-server/checkout-settlement-consumer';
@@ -289,6 +290,7 @@ async function openDiscoverySchema(): Promise<SqlClientImplBunSqlite> {
       clientConfigFixture,
     ])
   );
+  await reconcileSqliteSchema(db, syncEngineServerSchema);
   return db;
 }
 

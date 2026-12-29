@@ -30,6 +30,7 @@ function toSnapshotRow(
 ): SpaceMembershipSnapshotRow | null {
   const spaceId = row['space_id'];
   if (typeof spaceId !== 'string') return null;
+  const departures = row['departures'];
   return {
     space_id: spaceId,
     host_id: nullableString(row['host_id']),
@@ -38,6 +39,7 @@ function toSnapshotRow(
     visibility: nullableString(row['visibility']),
     listed_id: nullableString(row['listed_id']),
     joined_id: nullableString(row['joined_id']),
+    departures: typeof departures === 'number' ? departures : null,
   };
 }
 
@@ -68,6 +70,7 @@ function presenceRowFromSnapshot(
       visibility: first.visibility,
       listed_id: null,
       joined_id: null,
+      departures: null,
     }
   );
 }
@@ -120,7 +123,8 @@ export function prefetchSpaceMemberships(
   const pending = db
     .query(sql`
       SELECT s.id AS space_id, s.host_id, s.host_member_id, s.host_account_id, s.visibility,
-        su.id AS listed_id, CASE WHEN su.joined = ${true} THEN su.id END AS joined_id
+        su.id AS listed_id, CASE WHEN su.joined = ${true} THEN su.id END AS joined_id,
+        su.participation_revision AS departures
       FROM spaces AS s
       LEFT JOIN spaces_users AS su
         ON su.space_id = s.id

@@ -157,7 +157,7 @@ const DOMAIN_MODULES: ReadonlyMap<string, string> = new Map([
     'a client write path',
   ],
   ['@platform/sync-engine-client/create-query', 'a client read path'],
-  ['@platform/sync-engine-client/sql-watch', 'a client read path'],
+  ['@platform/sync-engine-snapshots-client/sql-watch', 'a client read path'],
 ]);
 
 function domainOperation(specifier: string) {

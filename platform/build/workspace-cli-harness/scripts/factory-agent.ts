@@ -7,7 +7,7 @@ import {
 import { Mistake, parseAnswer, plain, recent } from './factory-dialogue';
 import type { Inference, Message } from './factory-inference';
 
-const TURNS = 25;
+const TURNS = 35;
 const WINDOW = 16_000;
 
 export type Desk = {
@@ -39,6 +39,18 @@ export function allowed(path: string) {
       path
     )
   );
+}
+
+const READABLE =
+  /^(apps|product|platform|docs)\/.+\.(tsx?|jsx?|mjs|css|html|md|ya?ml|json|toml|sql|feature|sh|tf|swift)$/;
+
+function visible(paths: readonly string[], allow: typeof allowed): string[] {
+  const path = (line: string) => line.split(':', 1)[0] ?? '';
+  const editable = paths.filter((line) => allow(path(line)));
+  const others = paths.filter(
+    (line) => !allow(path(line)) && READABLE.test(path(line))
+  );
+  return [...editable, ...others];
 }
 
 export function inReach({ title }: Task, allow = allowed): boolean {
@@ -113,6 +125,11 @@ export function edits(
     result.some((c) => !c.content.trim() || c.content.length > 100000)
   )
     throw new Mistake('The edits change nothing, or a file is empty or huge.');
+  const isTest = ({ path }: Change) => /\.test\.tsx?$/.test(path);
+  if (result.some((c) => /\.tsx?$/.test(c.path)) && !result.some(isTest))
+    throw new Mistake(
+      'Send all edits again with a regression test in a .test.ts file that fails without your fix.'
+    );
   return result;
 }
 
@@ -151,19 +168,18 @@ async function look(
   const { find, search, read, from } = action;
   if (typeof find === 'string')
     return lines(
-      [...desk.files].filter((path) => allow(path) && path.includes(find)),
+      visible(
+        [...desk.files].filter((path) => path.includes(find)),
+        allow
+      ),
       60
     );
   if (typeof search === 'string') {
     if (search.trim().length < 3) throw new Mistake('Search for more text.');
-    const found = await desk.search(search);
-    return lines(
-      found.filter((line) => allow(line.slice(0, line.indexOf(':')))),
-      40
-    );
+    return lines(visible([...(await desk.search(search))], allow), 40);
   }
   if (typeof read !== 'string') return undefined;
-  if (!desk.files.has(read) || !allow(read))
+  if (!desk.files.has(read) || !visible([read], allow).length)
     throw new Mistake(`${plain(read)} is not a file you may read. Find it.`);
   const content = await desk.read(read);
   if (content.includes('\0')) throw new Mistake(`${read} is not text.`);
@@ -186,7 +202,7 @@ Reply only with one JSON object per turn:
 {"read":"path"} shows a file. Add "from":120 to start at that line.
 {"edits":[{"path":"path","before":"exact text that occurs once","after":"replacement"}]} finishes the work. Send every edit together, at most 12, with a regression test. Use empty before only for new files.
 {"skip":"reason"} gives up when the fix needs running commands or files you may not edit.
-You may edit only ts, tsx, css and md under apps, product, platform and docs. No infrastructure, developer-tools, platform/build or secrets. You have ${TURNS} turns. Make the smallest correct change.
+You may read source and configuration under apps, product, platform and docs. You may edit only ts, tsx, css and md there, and nothing in infrastructure, developer-tools, platform/build or secrets. You have ${TURNS} turns. Make the smallest correct change.
 Lint rejects type assertions (as, !, any), code comments, functions over 60 lines and test files over 500 lines. In tests, build values that satisfy the real type or narrow the parameter type with Pick.`;
 
 export async function propose(
@@ -226,7 +242,7 @@ export async function propose(
       feedback = error.message;
     }
     const left = TURNS - turn;
-    const hurry = left <= 5 ? ' Send your edits now.' : '';
+    const hurry = left <= 8 ? ' Send your edits and their test now.' : '';
     messages.push({
       role: 'user',
       content: `${left} turns left.${hurry}\n${feedback}`,

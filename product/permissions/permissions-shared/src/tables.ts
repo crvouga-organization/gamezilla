@@ -18,7 +18,7 @@ const permissionQuotaLedger = defineTable({
     policy_version: 'text',
   },
   uniqueIndexes: [['owner_id', 'idempotency_key']],
-  indexes: [['owner_id', 'quota', 'consumed_at']],
+  indexes: [['owner_id', 'quota', 'consumed_at'], 'consumed_at'],
 });
 
 const permissionRules = defineTable({

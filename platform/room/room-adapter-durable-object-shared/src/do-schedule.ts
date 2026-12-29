@@ -1,220 +1,144 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { Clock } from '@platform/clock-shared/types';
-import type { Message } from '@platform/message-shared/message';
-import {
-  isMessageEnvelope,
-  isPlainRecord,
-} from '@platform/message-shared/message';
-import {
-  CancelScheduleEffect,
-  ScheduleEffect,
-} from '@platform/room-shared/builtin';
-import type { RoomEffectHandler } from '@platform/room-shared/handler';
 import type {
-  PendingSchedule,
-  ScheduleWakePort,
-} from '@platform/room-shared/schedule-runtime';
+  RoomEffectContext,
+  RoomEffectHandler,
+} from '@platform/room-shared/handler';
 import {
   createScheduleEffectHandler,
   fireDueSchedules,
   ScheduleRuntime,
 } from '@platform/room-shared/schedule-runtime';
-import type { RoomEffect, RoomModuleName } from '@platform/room-shared/types';
+import type { RoomModuleName } from '@platform/room-shared/types';
 import type { CreateId } from '@platform/uuid-shared/create-id';
-import { roomDoKeyNs, scheduleKey } from './storage-keys';
+import { roomDoKeyNs } from './storage-keys';
 import type { DurableObjectKvStorage } from './types';
 
-function isPendingSchedule(v: unknown): v is PendingSchedule {
-  if (!isPlainRecord(v)) return false;
-  return (
-    typeof v['id'] === 'string' &&
-    typeof v['at'] === 'number' &&
-    Number.isInteger(v['at']) &&
-    isMessageEnvelope(v['payload'])
-  );
-}
+export const ALARM_RETRY_AT_LEAST_MS = 1_000;
+export const ALARM_RETRY_AT_MOST_MS = 60 * 60 * 1_000;
+const ALARM_RETRY_UNKNOWN_MS = 60_000;
 
 export class DoAlarmHub {
-  private alarmWrite: Promise<void> = Promise.resolve();
-  private readonly earliestByModule = new Map<string, number | null>();
+  private readonly neededByModule = new Map<string, number>();
+  private armedAt: number | null | undefined;
+  private ringing = false;
+  private writes: Promise<void> = Promise.resolve();
 
   constructor(
     private readonly storage: DurableObjectKvStorage,
-    private readonly moduleNames: readonly RoomModuleName[]
+    private readonly clock: Clock
   ) {}
 
-  setModuleEarliest(moduleName: string, at: number | null): Promise<void> {
+  async need(moduleName: string, at: number | null): Promise<void> {
     assert.nonEmptyString(
       moduleName,
       'DO alarm hub moduleName must be non-empty'
     );
-    if (at !== null) {
-      assert.integer(at, 'DO alarm timestamp must be an integer');
-    }
-    const update = () => {
-      this.earliestByModule.set(moduleName, at);
-      return this.rearm();
-    };
-    this.alarmWrite = this.alarmWrite.then(update, update);
-    return this.alarmWrite;
-  }
-
-  private async readUnloadedModules(): Promise<void> {
-    for (const moduleName of this.moduleNames) {
-      if (this.earliestByModule.has(String(moduleName))) continue;
-      const persisted = await loadPendingSchedules(this.storage, moduleName);
-      this.earliestByModule.set(
-        String(moduleName),
-        persisted.reduce<number | null>(
-          (earliest, entry) =>
-            earliest === null || entry.at < earliest ? entry.at : earliest,
-          null
-        )
-      );
-    }
-  }
-
-  private async rearm(): Promise<void> {
-    await this.readUnloadedModules();
-    let earliest: number | null = null;
-    for (const at of this.earliestByModule.values()) {
-      if (at === null) continue;
-      if (earliest === null || at < earliest) earliest = at;
-    }
-    if (earliest === null) {
-      await this.storage.deleteAlarm?.();
+    if (at === null) {
+      this.neededByModule.delete(moduleName);
       return;
     }
-    await this.storage.setAlarm?.(earliest);
+    assert.integer(at, 'DO alarm timestamp must be an integer');
+    this.neededByModule.set(moduleName, at);
+    if (!this.ringing) await this.arm(() => this.earliestNeeded());
+  }
+
+  forget(moduleName: string): void {
+    assert.nonEmptyString(moduleName, 'a room with a name is forgotten');
+    this.neededByModule.delete(moduleName);
+    this.armedAt = undefined;
+  }
+
+  async ring(work: () => Promise<void>): Promise<void> {
+    assert.ok(!this.ringing, 'a DO alarm rings once at a time');
+    this.armedAt = null;
+    this.ringing = true;
+    const failed = await work().then(
+      () => false,
+      () => true
+    );
+    this.ringing = false;
+    await this.arm(() => (failed ? this.retryAt() : this.earliestNeeded()));
+  }
+
+  private earliestNeeded(): number | null {
+    const needed = [...this.neededByModule.values()];
+    return needed.length === 0 ? null : Math.min(...needed);
+  }
+
+  private retryAt(): number {
+    const now = this.clock.now();
+    const due = this.earliestNeeded();
+    const late = due === null || due > now ? ALARM_RETRY_UNKNOWN_MS : now - due;
+    return Math.ceil(
+      now +
+        Math.min(
+          ALARM_RETRY_AT_MOST_MS,
+          Math.max(ALARM_RETRY_AT_LEAST_MS, late)
+        )
+    );
+  }
+
+  private arm(wanted: () => number | null): Promise<void> {
+    const write = this.writes.then(async () => {
+      const at = wanted();
+      if (at === null) return;
+      assert.integer(at, 'a DO alarm rings at a whole millisecond');
+      if (this.armedAt === undefined)
+        this.armedAt = (await this.storage.getAlarm?.()) ?? null;
+      if (this.armedAt !== null && this.armedAt <= at) return;
+      this.armedAt = undefined;
+      await this.storage.setAlarm?.(at);
+      this.armedAt = at;
+    });
+    this.writes = write.catch(() => undefined);
+    return write;
   }
 }
 
-function createDoScheduleWakePort(args: {
-  readonly hub: DoAlarmHub;
-  readonly moduleName: string;
-}): ScheduleWakePort {
-  return {
-    arm: (at) => args.hub.setModuleEarliest(args.moduleName, at),
-  };
-}
+export type DoModuleSchedule = {
+  readonly handler: RoomEffectHandler;
+  readonly fireDue: () => Promise<void>;
+  readonly forget: () => Promise<void>;
+};
 
-async function loadPendingSchedules(
-  storage: DurableObjectKvStorage,
-  moduleName: RoomModuleName
-): Promise<PendingSchedule[]> {
-  const ns = roomDoKeyNs(moduleName);
-  const listed = await storage.list<unknown>({ prefix: ns.schedulePrefix });
-  const out: PendingSchedule[] = [];
-  for (const [key, value] of listed) {
-    const id = key.slice(ns.schedulePrefix.length);
-    if (id.length === 0) continue;
-    if (!isPendingSchedule(value)) continue;
-    out.push({ id, at: value.at, payload: value.payload });
-  }
-  return out;
-}
-
-export async function persistScheduleUpsert(
-  storage: DurableObjectKvStorage,
-  moduleName: RoomModuleName,
-  entry: PendingSchedule
-): Promise<void> {
-  const ns = roomDoKeyNs(moduleName);
-  await storage.put(scheduleKey(ns, entry.id), {
-    id: entry.id,
-    at: entry.at,
-    payload: entry.payload,
-  });
-}
-
-async function persistScheduleCancel(
-  storage: DurableObjectKvStorage,
-  moduleName: RoomModuleName,
-  id: string
-): Promise<void> {
-  const ns = roomDoKeyNs(moduleName);
-  await storage.delete(scheduleKey(ns, id));
-}
-
-function createPersistingScheduleEffectHandler(args: {
-  readonly storage: DurableObjectKvStorage;
-  readonly moduleName: RoomModuleName;
-  readonly runtime: ScheduleRuntime;
-  readonly createId: CreateId;
-}): RoomEffectHandler {
-  const inner = createScheduleEffectHandler({
-    runtime: args.runtime,
-    createId: args.createId,
-  });
-  return {
-    apply: async (effect: RoomEffect, ctx) => {
-      if (ScheduleEffect.is(effect)) {
-        await persistScheduleUpsert(args.storage, args.moduleName, {
-          id: effect.payload.id,
-          at: effect.payload.at,
-          payload: effect.payload.payload,
-        });
-      } else if (CancelScheduleEffect.is(effect)) {
-        await persistScheduleCancel(
-          args.storage,
-          args.moduleName,
-          effect.payload.id
-        );
-      }
-      return inner.apply(effect, ctx);
-    },
-  };
-}
-
-export async function openDoModuleSchedule(args: {
-  readonly storage: DurableObjectKvStorage;
+export function openDoModuleSchedule(args: {
   readonly moduleName: RoomModuleName;
   readonly clock: Clock;
   readonly createId: CreateId;
   readonly hub: DoAlarmHub;
+  readonly storage: Pick<DurableObjectKvStorage, 'get' | 'put'>;
   readonly topic: string;
-  readonly injectCommand: (cmd: {
-    readonly id: string;
-    readonly payload: Message;
-    readonly identity: string;
-  }) => void | Promise<void>;
-}): Promise<{
-  readonly runtime: ScheduleRuntime;
-  readonly handler: RoomEffectHandler;
-  readonly fireDue: () => Promise<void>;
-}> {
-  const wake = createDoScheduleWakePort({
-    hub: args.hub,
-    moduleName: String(args.moduleName),
-  });
-  const runtime = new ScheduleRuntime(wake);
-  await runtime.replaceAll(
-    await loadPendingSchedules(args.storage, args.moduleName)
-  );
-  const handler = createPersistingScheduleEffectHandler({
-    storage: args.storage,
-    moduleName: args.moduleName,
-    runtime,
-    createId: args.createId,
-  });
-  const fireDue = async (): Promise<void> => {
-    await fireDueSchedules({
-      runtime,
-      createId: args.createId,
-      ctx: {
-        topic: args.topic,
-        clock: args.clock,
-        now: args.clock.now(),
-        injectCommand: args.injectCommand,
-      },
-    });
-    const ns = roomDoKeyNs(args.moduleName);
-    const listed = await args.storage.list({ prefix: ns.schedulePrefix });
-    const live = new Set(runtime.list().map((e) => e.id));
-    for (const key of listed.keys()) {
-      const id = key.slice(ns.schedulePrefix.length);
-      if (!live.has(id)) await args.storage.delete(key);
-    }
+  readonly injectCommand: RoomEffectContext['injectCommand'];
+}): DoModuleSchedule {
+  const { clock, createId, hub, injectCommand, storage, topic } = args;
+  const moduleName = String(args.moduleName);
+  const topicKey = roomDoKeyNs(args.moduleName).topic;
+  let isTopicNoted = false;
+  const noteTopic = async (): Promise<void> => {
+    if (isTopicNoted) return;
+    if ((await storage.get<string>(topicKey)) !== topic)
+      await storage.put(topicKey, topic);
+    isTopicNoted = true;
   };
-  return { runtime, handler, fireDue };
+  const runtime = new ScheduleRuntime({
+    arm: async (at) => {
+      if (at !== null) await noteTopic();
+      await hub.need(moduleName, at);
+    },
+  });
+  return {
+    forget: async () => {
+      isTopicNoted = false;
+      await runtime.replaceAll([]);
+      hub.forget(moduleName);
+    },
+    handler: createScheduleEffectHandler({ runtime, createId }),
+    fireDue: () =>
+      fireDueSchedules({
+        runtime,
+        createId,
+        ctx: { topic, clock, now: clock.now(), injectCommand },
+      }),
+  };
 }

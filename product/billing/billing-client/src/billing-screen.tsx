@@ -127,7 +127,7 @@ function useCheckoutReturnTracking(): CheckoutReturn {
       void confirmCheckoutReturn({
         params: query,
         confirm,
-        refresh: () => void engine.refreshQueries(),
+        refresh: () => void engine.refreshQueries('changed'),
       });
     }
   );

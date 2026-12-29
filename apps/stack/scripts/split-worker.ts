@@ -1,5 +1,5 @@
 // @io-wall-ok filesystem
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
@@ -8,6 +8,7 @@ import {
   hybridNodePlugin,
   nativeBigIntegerPlugin,
   packageResolvePlugin,
+  zodWithoutJsonSchemasPlugin,
 } from './worker-module-plugins';
 
 const fromHere = createRequire(import.meta.url);
@@ -143,6 +144,7 @@ function buildOptions(
     plugins: [
       firstUsePackagePlugin(),
       nativeBigIntegerPlugin(),
+      zodWithoutJsonSchemasPlugin((path) => readFileSync(path, 'utf8')),
       hybridNodePlugin(),
       packageResolvePlugin(),
     ],

@@ -3,12 +3,12 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { attachQueryProjector } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
-import { computeLocalScopeHash } from '@platform/sync-engine-client/local-scope-hash';
-import { createSqlWatch } from '@platform/sync-engine-client/sql-watch';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { createTableChangeSqlClient } from '@platform/sync-engine-client/table-change-sql-client';
 import { hashQueryTables } from '@platform/sync-engine-shared/canonical';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { computeLocalScopeHash } from '@platform/sync-engine-snapshots-client/local-scope-hash';
+import { createSqlWatch } from '@platform/sync-engine-snapshots-client/sql-watch';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 
 const env = {
   actorId: 'alice',

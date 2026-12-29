@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import type { QueryRegion } from '@platform/sync-engine-client/query-region';
+import type { QueryRegion } from '@platform/sync-engine-snapshots-client/query-region';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import type { MatchBoard } from '@product/game-matchmaking-shared/profile-match-queries';
 import { boardOf } from '@product/game-matchmaking-shared/profile-match-standings';

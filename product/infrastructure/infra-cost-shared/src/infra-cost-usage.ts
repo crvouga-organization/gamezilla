@@ -1,19 +1,22 @@
 import { assert } from '@platform/assert-shared/singleton';
 import {
-  estimateMonthlyInfrastructureCost,
-  PLANETSCALE_TIERS,
+  type MonthlyUsage,
+  monthlyBill,
+  NO_USAGE,
   type PlanetScaleTierId,
-  PROVIDER_PRICING,
 } from './infra-cost-model';
 
 const DAYS_PER_MONTH = 30;
 const BYTES_PER_GB = 1_000_000_000;
+const QUIET_MONTH_REQUESTS = 3_000_000;
 
 export const MEASURED_COST_DAYS = 7;
 export const PRODUCTION_DATABASE_TIER: PlanetScaleTierId = 'PS_DEV_AWS_ARM';
+export const PRODUCTION_DATABASE_CONNECTIONS = 10;
 
 export const MEASURED_COST_LIMITS = {
   monthlyOverageUsd: 1,
+  usdPerMillionFurtherRequests: 2.3,
   busiestObjectAwakeShare: 0.25,
   databaseBusyShare: 0.5,
 } as const;
@@ -88,15 +91,17 @@ function atMost(name: string, value: number, limit: number): MeasuredCostCheck {
   return { name, value, limit, passed: value <= limit };
 }
 
-function awakeMs(gbSeconds: number): number {
-  const memoryGb = PROVIDER_PRICING.cloudflare.doMemoryGbPerInstance;
-  assert.positive(memoryGb, 'Durable Object memory must be positive');
-  return (gbSeconds / memoryGb) * 1_000;
+export function overageAllowedUsd(monthlyRequests: number): number {
+  assert.ok(monthlyRequests >= 0, 'a month has no negative requests');
+  const further = Math.max(0, monthlyRequests - QUIET_MONTH_REQUESTS);
+  return (
+    MEASURED_COST_LIMITS.monthlyOverageUsd +
+    (further / 1_000_000) * MEASURED_COST_LIMITS.usdPerMillionFurtherRequests
+  );
 }
 
 function databaseBusyShare(busyMs: number): number {
-  const availableMs =
-    60_000 * PLANETSCALE_TIERS[PRODUCTION_DATABASE_TIER].maxConnections;
+  const availableMs = 60_000 * PRODUCTION_DATABASE_CONNECTIONS;
   assert.positive(availableMs, 'the database must accept connections');
   return busyMs / availableMs;
 }
@@ -121,6 +126,7 @@ function cpuChecks(
 
 function measuredChecks(
   usage: MeasuredUsage,
+  month: MonthlyUsage,
   overageUsd: number
 ): readonly MeasuredCostCheck[] {
   return [
@@ -133,7 +139,7 @@ function measuredChecks(
     atMost(
       'projected monthly overage (USD)',
       overageUsd,
-      MEASURED_COST_LIMITS.monthlyOverageUsd
+      overageAllowedUsd(month.workerRequests)
     ),
     atMost(
       'share of the last day the busiest Durable Object stayed awake',
@@ -159,42 +165,37 @@ function assertMeasured(readings: Readonly<Record<string, number>>): void {
     );
 }
 
+function monthlyUsage(usage: MeasuredUsage): MonthlyUsage {
+  const monthly = (total: number) =>
+    usage.days === 0 ? 0 : (total / usage.days) * DAYS_PER_MONTH;
+  return {
+    ...NO_USAGE,
+    workerRequests: monthly(usage.workerRequests),
+    workerCpuMs: monthly(usage.workerCpuMs),
+    objectRequests: monthly(usage.objectRequests),
+    objectGbSeconds: monthly(usage.objectGbSeconds),
+    objectRowsRead: monthly(usage.objectRowsRead),
+    objectRowsWritten: monthly(usage.objectRowsWritten),
+    objectStoredGb: usage.objectStoredBytes / BYTES_PER_GB,
+    fileWrites: monthly(usage.r2ClassAOps),
+    fileReads: monthly(usage.r2ClassBOps),
+    filesStoredGb: usage.r2StoredBytes / BYTES_PER_GB,
+  };
+}
+
 export function judgeMeasuredCost(usage: MeasuredUsage): MeasuredCost {
   const { cpu, ...totals } = usage;
   assertMeasured(totals);
   assertMeasured(cpu.player);
   assertMeasured(cpu.round);
   assertMeasured(cpu.cron);
-  const monthly = (total: number) =>
-    usage.days === 0 ? 0 : (total / usage.days) * DAYS_PER_MONTH;
-  const cost = estimateMonthlyInfrastructureCost({
-    planetScaleTier: PRODUCTION_DATABASE_TIER,
-    planetScaleStorageGb: 0,
-    doStorageGb: usage.objectStoredBytes / BYTES_PER_GB,
-    r2StorageGb: usage.r2StoredBytes / BYTES_PER_GB,
-    usage: {
-      workerInvocations: monthly(usage.workerRequests),
-      workerCpuMs: monthly(usage.workerCpuMs),
-      doRequests: monthly(usage.objectRequests),
-      doWebSocketMessages: 0,
-      doActiveMs: awakeMs(monthly(usage.objectGbSeconds)),
-      doKvReads: monthly(usage.objectRowsRead),
-      doKvWrites: monthly(usage.objectRowsWritten),
-      doKvDeletes: 0,
-      planetScaleQueries: 0,
-      planetScaleWrites: 0,
-      networkMessages: 0,
-      networkBytes: 0,
-      observabilityBytes: 0,
-      r2ClassAOps: monthly(usage.r2ClassAOps),
-      r2ClassBOps: monthly(usage.r2ClassBOps),
-    },
-  });
-  const checks = measuredChecks(usage, cost.variableOverageUsd);
+  const month = monthlyUsage(usage);
+  const bill = monthlyBill(month, PRODUCTION_DATABASE_TIER);
+  const checks = measuredChecks(usage, month, bill.meteredUsd);
   return {
     passed: checks.every((check) => check.passed),
-    fixedUsd: cost.fixedCostUsd,
-    overageUsd: cost.variableOverageUsd,
+    fixedUsd: bill.plansUsd,
+    overageUsd: bill.meteredUsd,
     checks,
   };
 }

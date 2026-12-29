@@ -7,7 +7,7 @@ import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import {
   INITIAL_SYNC_STATUS,
   type SyncStatusListener,
-} from '@platform/sync-engine-client/sync-status';
+} from '@platform/sync-engine-snapshots-client/sync-status';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
@@ -83,7 +83,6 @@ function createEngineStub(initial: typeof INITIAL_SYNC_STATUS) {
     unheardRefusals: unusedMember,
     pendingMutationCount: unusedMember,
     wakeUploads: unusedMember,
-    notifyLocalMutation: unusedMember,
     ensurePush: unusedMember,
     openOperation: unusedMember,
     blobs: { put: unusedMember },

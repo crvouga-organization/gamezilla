@@ -1,5 +1,5 @@
 import { DeferredFallback } from '@platform/async-client/deferred-component';
-import { ScreenQueryOpening } from '@platform/sync-engine-client/screen-query-opening';
+import { ScreenQueryOpening } from '@platform/sync-engine-snapshots-client/screen-query-opening';
 import {
   OpeningStage,
   useBrowserOpening,

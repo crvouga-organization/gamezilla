@@ -38,6 +38,7 @@ export class SimulationDevice {
     this.room = {
       state: readable(() => rig.state, watch),
       status: readable(() => rig.status, watch),
+      roster: readable(() => rig.roster, watch),
       live: {
         watch: (listener) => {
           rig.receivers.add(listener);

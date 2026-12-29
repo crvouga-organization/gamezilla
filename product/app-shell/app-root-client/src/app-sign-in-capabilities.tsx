@@ -1,3 +1,4 @@
+import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import { useClientConfig } from '@product/app-config-client/use-client-config';
 import { useClientEnv } from '@product/app-env-client/client-env-context';
 import { resolveSignInCapabilitiesReady } from '@product/app-root-shared/resolve-sign-in-capabilities-ready';
@@ -16,7 +17,12 @@ export function AppSignInCapabilities(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const clientConfig = useClientConfig();
-  const emailSignIn = useClientEnv().emailSignIn === true;
+  const env = useClientEnv();
+  const engine = useSyncEngineInstance();
+  const reachServer = (): void => {
+    env.serverDemand?.need('sign-in');
+    void engine.shareWaitingChanges?.();
+  };
   return (
     <SignInCapabilitiesProvider
       value={{
@@ -26,7 +32,7 @@ export function AppSignInCapabilities(props: {
         get apple() {
           return clientConfig.config().apple_enabled;
         },
-        email: emailSignIn,
+        email: env.emailSignIn === true,
         get ready() {
           return resolveSignInCapabilitiesReady({
             isLoading: clientConfig.isLoading(),
@@ -36,6 +42,7 @@ export function AppSignInCapabilities(props: {
             configRowCount: clientConfig.rows().length,
           });
         },
+        askServer: reachServer,
       }}
     >
       {props.children}

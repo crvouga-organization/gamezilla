@@ -16,6 +16,7 @@ import {
 } from '@platform/sql-client-shared/conflict-retry';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import { PUBLIC_ANSWERS_PATH } from '@platform/sync-engine-results-shared/public-answers-path';
 import { queryBatchSize } from '@platform/sync-engine-server/parse-batch-body';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { DesiredClientConfig } from '@product/app-config-server/ensure-client-config-materialized';
@@ -33,6 +34,7 @@ import { assertNonProdDatabaseUrl } from '@product/infra-storage-shared/database
 import type { MiddlewareHandler } from 'hono';
 import { BUG_REPORTER_TRUST_PATH } from './bug-reporter-trust-path';
 import { notifyClientConfigChannels } from './notify-client-config-channels';
+import { requestWaitUntil, type WaitUntil } from './outlive-request';
 
 const DB_URL_CACHE_TTL_MS = 60_000;
 const resolvedDbUrlCache = new WeakMap<
@@ -161,6 +163,7 @@ async function materializeClientConfigIfNeeded(
   if (result.updated) {
     await notifyClientConfigChannels(
       'client-config-materialize',
+      result.numbers,
       options.pubsub
     );
   }
@@ -260,6 +263,7 @@ function defersClientConfigMaterialization(
   return (
     pathname === MUTATIONS_PATH ||
     pathname === QUERY_PATH ||
+    pathname === PUBLIC_ANSWERS_PATH ||
     pathname === ROOM_PATH ||
     pathname === ROOM_TICKET_PATH ||
     isBlobsPath(pathname)
@@ -282,6 +286,7 @@ function skipsClientConfigMaterialization(
 const SINGLE_CONNECTION_PATHS: ReadonlySet<string> = new Set([
   READINESS_PATH,
   MUTATIONS_PATH,
+  PUBLIC_ANSWERS_PATH,
   ROOM_PATH,
   ROOM_TICKET_PATH,
   AUTH_SESSION_PATH,
@@ -331,19 +336,6 @@ async function requestConnections(
     expectedReads,
     hedgeOpenAfterMs: QUERY_DB_OPEN_HEDGE_AFTER_MS,
   };
-}
-
-type WaitUntil = (work: Promise<unknown>) => void;
-
-function requestWaitUntil(
-  c: AttachRequestDatabaseArgs['c']
-): WaitUntil | undefined {
-  try {
-    const background = c.executionCtx;
-    return (work) => background.waitUntil(work);
-  } catch {
-    return undefined;
-  }
 }
 
 function afterResponseWork() {

@@ -78,6 +78,19 @@ export function rewardRows(ownerId: string, dayStartIso?: string) {
   `;
 }
 
+export type StartsSince = (sinceMs: number) => Promise<readonly unknown[]>;
+
+function countedSince(
+  policy: PolicyVersion<AppPolicyKey, AppLimit>,
+  subject: Subject,
+  nowMs: number
+): number {
+  const window = quotaWindowOf(policy, subject, ACTION.matchedGameStart, {
+    nowMs,
+  });
+  return window === undefined ? nowMs : window.startMs;
+}
+
 type AllowanceUsage = {
   readonly startedAt: readonly unknown[];
   readonly nowMs: number;
@@ -238,7 +251,7 @@ async function allowanceOf(
   tx: AccessReader,
   identity: AccessIdentity,
   at: {
-    readonly startedAt: readonly unknown[];
+    readonly startsSince: StartsSince;
     readonly nowMs: number;
     readonly clientAtMs: number;
   }
@@ -246,14 +259,17 @@ async function allowanceOf(
   const access = await readAccess(tx, identity, at.nowMs);
   const policy = policyAt(access.policy, at.clientAtMs);
   const subject = resolveSubject(policy, access.facts, []);
+  const startedAt = await at.startsSince(
+    countedSince(policy, subject, at.nowMs)
+  );
   return decideMatchedGameAllowance(policy, subject, {
-    startedAt: at.startedAt,
+    startedAt,
     nowMs: at.nowMs,
     rewards: await rewardsFor(tx, {
       owner: identity.actorId,
       policy,
       subject,
-      starts: at.startedAt,
+      starts: startedAt,
       nowMs: at.nowMs,
     }),
   });
@@ -261,11 +277,11 @@ async function allowanceOf(
 
 export async function requireMatchedGameAllowanceInMutation(
   ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
-  startedAt: readonly unknown[]
+  startsSince: StartsSince
 ): Promise<void> {
   const nowMs = (ctx.env.serverNow ?? ctx.env.now)().getTime();
   const decision = await allowanceOf(ctx.tx, ctx.env, {
-    startedAt,
+    startsSince,
     nowMs,
     clientAtMs: Math.min(ctx.env.now().getTime(), nowMs),
   });
@@ -281,7 +297,7 @@ export async function otherPersonHasMatchedGameLeft(
   tx: MutationDb,
   person: {
     readonly id: string;
-    readonly startedAt: readonly unknown[];
+    readonly startsSince: StartsSince;
     readonly nowMs: number;
   }
 ): Promise<boolean> {
@@ -293,7 +309,7 @@ export async function otherPersonHasMatchedGameLeft(
   };
   return (
     await allowanceOf(tx, identity, {
-      startedAt: person.startedAt,
+      startsSince: person.startsSince,
       nowMs: person.nowMs,
       clientAtMs: person.nowMs,
     })
@@ -302,10 +318,10 @@ export async function otherPersonHasMatchedGameLeft(
 
 export async function requireMatchedGameLimitsInMutation(
   ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
-  held: {
+  heldSince: (sinceMs: number) => Promise<{
     readonly unfinished: number;
     readonly startedAt: readonly unknown[];
-  }
+  }>
 ): Promise<void> {
   const nowMs = (ctx.env.serverNow ?? ctx.env.now)().getTime();
   const access = await readAccess(ctx.tx, ctx.env, nowMs);
@@ -314,6 +330,7 @@ export async function requireMatchedGameLimitsInMutation(
     Math.min(ctx.env.now().getTime(), nowMs)
   );
   const subject = resolveSubject(policy, access.facts, []);
+  const held = await heldSince(countedSince(policy, subject, nowMs));
   const limit = decideLimit(
     policy,
     subject,

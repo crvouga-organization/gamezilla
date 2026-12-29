@@ -32,10 +32,9 @@ export type LiveHeartbeatAnswer = {
   readonly full?: true;
 };
 
-export const LIVE_SESSIONS_KEPT = 2_000;
+export const LIVE_SESSIONS_KEPT = 1_200;
 export const LIVE_FULL_RETRY_MS = 60 * 60_000;
-
-export const OBSERVATORY_TOPIC = 'observatory:live';
+export const LIVE_LONGEST_RETRY_MS = 16 * 24 * LIVE_FULL_RETRY_MS;
 
 interface RouteRule {
   readonly place: LivePlace;

@@ -8,7 +8,7 @@ import { createSecureStorageStore } from '@platform/secure-storage-shared/secure
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { PuzzlePackAttemptControls } from '@product/game-puzzle-client/puzzle-pack-attempt-controls';
 import {

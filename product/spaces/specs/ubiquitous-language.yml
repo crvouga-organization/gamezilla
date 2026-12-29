@@ -326,6 +326,8 @@ terms:
     from: chess
   - term: keyboard
     from: app-shell
+  - term: address
+    from: app-shell
   - term: avatar
     from: profile
   - term: guest

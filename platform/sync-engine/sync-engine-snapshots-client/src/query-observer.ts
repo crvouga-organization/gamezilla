@@ -57,7 +57,7 @@ export type ObservedStatus = {
 
 export type ObserverDeps = {
   readonly subscribeScope: (spec: ScopeSubscriptionSpec) => ScopeSubscription;
-  readonly wakeScope: (scope: string) => void;
+  readonly refreshStale: (scope: string) => void;
   readonly activity: ScopeActivityStore;
   readonly watch: <T extends Record<string, unknown>>(
     query: Sql<T>
@@ -126,7 +126,8 @@ function watchOf<D extends AnyDef>(
 }
 
 const PENDING_WRITES = sql<{ c: number | string }>`
-  SELECT COUNT(*) AS c FROM sync_engine_mutations WHERE deleted_at IS NULL
+  SELECT COUNT(*) AS c FROM sync_engine_mutations
+  WHERE deleted_at IS NULL AND waits_until IS NULL
 `;
 
 function snapshotQuery(scope: string): Sql<SnapshotRow> {
@@ -379,7 +380,7 @@ class ObservedQuery<D extends AnyDef> {
       this.detach();
       this.attach();
     } else {
-      this.deps.wakeScope(attached.scope);
+      this.deps.refreshStale(attached.scope);
     }
     this.recompute();
     this.schedule();
@@ -428,7 +429,7 @@ export function createEngineObservers(args: {
   readonly db: SqlClient;
   readonly runtime: {
     readonly subscribe: (spec: ScopeSubscriptionSpec) => ScopeSubscription;
-    readonly wakeScope: (scope: string) => void;
+    readonly refreshStale: (scope: string) => void;
     readonly activity: ScopeActivityStore;
   };
   readonly watch: ObserverDeps['watch'];
@@ -441,7 +442,7 @@ export function createEngineObservers(args: {
   const lastTouched = new Map<string, number>();
   return createQueryObservers({
     subscribeScope: (spec) => args.runtime.subscribe(spec),
-    wakeScope: (scope) => args.runtime.wakeScope(scope),
+    refreshStale: (scope) => args.runtime.refreshStale(scope),
     activity: args.runtime.activity,
     watch: args.watch,
     status: args.status,

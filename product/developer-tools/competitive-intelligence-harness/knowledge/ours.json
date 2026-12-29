@@ -1454,7 +1454,7 @@
       "proof": [
         {
           "kind": "source",
-          "path": "platform/sync-engine/sync-engine-client/src/local-schema.ts"
+          "path": "platform/sync-engine/sync-engine-snapshots-client/src/local-schema.ts"
         },
         {
           "kind": "source",

@@ -21,7 +21,6 @@ import {
   finishedSessionsQuery,
 } from '@product/game-session-app-module-shared/finished-sessions-query';
 import {
-  gameSessionSeatsNote,
   type NoteGameSessionSeats,
   noteGameSessionSeatsMutation,
 } from '@product/game-session-app-module-shared/game-session-seats';
@@ -33,6 +32,8 @@ import {
   type GameSession,
   type GameSessions,
   GameSessionsAttr,
+  gameSessionSeatedPeople,
+  gameSessionUnderWay,
   newGameSession,
 } from '@product/game-session-shared/game-session-state';
 import { openConformanceDb } from '@product/permissions-shared/world';
@@ -147,10 +148,21 @@ async function send(
   return getCapture().images['game_finished_sessions'] ?? [];
 }
 
+function noteOfAnOlderApp(room: GameSessions): NoteGameSessionSeats {
+  const game = room.current ?? room.history.at(-1);
+  if (game === undefined)
+    throw new Error('the room has no game session to note');
+  const underWay = gameSessionUnderWay(room);
+  return {
+    spaceId: SPACE,
+    gameSessionId: game.id,
+    people: underWay ? gameSessionSeatedPeople(game) : [],
+    underWay,
+  };
+}
+
 function note(db: SqlClient, room: GameSessions, actorId = 'alice') {
-  const args = gameSessionSeatsNote(SPACE, room);
-  if (args === null) throw new Error('the room has no game session to note');
-  return send(db, env(actorId, room), args);
+  return send(db, env(actorId, room), noteOfAnOlderApp(room));
 }
 
 const kept = (db: SqlClient) =>

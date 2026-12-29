@@ -14,6 +14,7 @@ import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   actorEmail,
+  playerIdOf,
   signedInAccountOf,
 } from '@product/test-world-harness/identity';
 import { bringToFront } from '@product/test-world-harness/observations';
@@ -34,7 +35,7 @@ async function liveSessionOf(
   const actor = actorOf(name);
   const deviceId = await s.actors.get(actor)?.deviceId();
   if (!deviceId) return null;
-  const accountId = await signedInAccountOf(s, actor);
+  const accountId = await playerIdOf(s, actor);
   if (accountId === null) return null;
   const rows = await s.harness.serverSql.sqlClient.query(sql<{ id: string }>`
     SELECT id FROM population_live_sessions
@@ -131,6 +132,21 @@ export async function onlineNowRow(
   if (session === undefined) return null;
   const row = (await actorUi(s, observer)).get(`online-now-row-${session}`);
   return (await row.isVisible()) ? ((await row.text()) ?? '') : null;
+}
+
+const ONLINE_ROW = /online-now-row-([\w-]+)/gu;
+
+export async function othersOnlineNow(
+  s: ProductHarness,
+  observer: string
+): Promise<readonly string[]> {
+  await bringToFront(s, observer);
+  const own = await liveSessionOf(s, observer);
+  const page = await (await actorUi(s, observer)).snapshotHtml();
+  const listed = [...(page ?? '').matchAll(ONLINE_ROW)].map(([, id]) => id);
+  if (own === null || !listed.includes(own))
+    throw new Error(`${observer} is not looking at the list of who is online`);
+  return listed.filter((id) => id !== undefined && id !== own).map(String);
 }
 
 export const watchLive = scenarioAction({

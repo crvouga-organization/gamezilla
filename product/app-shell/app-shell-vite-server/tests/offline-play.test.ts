@@ -56,8 +56,11 @@ test('a release with a hashed database worker saves only that copy for offline p
   }
 });
 
+const FIRST_SCRIPT = '/assets/index-12345678.js';
+
 function createWorkerHarness(
-  mockFetch: (input: Request | string) => Promise<Response>
+  mockFetch: (input: Request | string) => Promise<Response>,
+  paths: string[] = [FIRST_SCRIPT]
 ) {
   const listeners = new Map<string, (event: unknown) => void>();
   const stored = new Map<string, Response>();
@@ -87,16 +90,21 @@ function createWorkerHarness(
     },
     fetch: mockFetch,
     Request: class extends Request {
-      constructor(path: string, init: RequestInit) {
-        super(new URL(path, 'https://example.test'), init);
+      constructor(input: string | URL | Request, init?: RequestInit) {
+        super(
+          typeof input === 'string'
+            ? new URL(input, 'https://example.test')
+            : input,
+          init
+        );
       }
     },
     Response,
     URL,
     release: {
       version: 'v1',
-      entry: '/assets/index-12345678.js',
-      paths: ['/assets/index-12345678.js'],
+      entry: FIRST_SCRIPT,
+      paths,
     },
     setTimeout: (fn: () => void) => fn(),
   };
@@ -205,6 +213,41 @@ test('offline worker retries transient 503 asset fetches and caches the recovere
   expect(fetchCalls).toBe(3);
   await Promise.all(writes);
   expect(stored.has('/assets/retained-chunk-abcdef12.js')).toBe(true);
+});
+
+function pageLoading(chunk: string): Response {
+  const imports = { '/assets/board-steady12.js': chunk };
+  return new Response(
+    `<script type="importmap">${JSON.stringify({ imports })}</script><script type="module" src="${FIRST_SCRIPT}"></script>`
+  );
+}
+
+async function savedPage(page: Response) {
+  const worker = await Bun.file(
+    join(import.meta.dir, '../src/offline-worker.js')
+  ).text();
+  const { listeners, stored, sandbox } = createWorkerHarness(
+    async () => page,
+    [FIRST_SCRIPT, '/assets/board-aaaaaaaa.js']
+  );
+  runInNewContext(worker, sandbox);
+  let saving: Promise<unknown> | undefined;
+  listeners.get('install')?.({
+    waitUntil: (work: Promise<unknown>) => {
+      saving = work;
+    },
+  });
+  await saving;
+  return stored.get('/');
+}
+
+test('an update is saved only together with a page whose files all belong to it', async () => {
+  expect(
+    await savedPage(pageLoading('/assets/board-aaaaaaaa.js'))
+  ).toBeInstanceOf(Response);
+  await expect(
+    savedPage(pageLoading('/assets/board-bbbbbbbb.js'))
+  ).rejects.toThrow('Release changed during download');
 });
 
 test('a requested chunk reaches the page while its cache write is still pending', async () => {

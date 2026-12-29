@@ -1,6 +1,8 @@
+import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import { asKeyword } from '@platform/keyword-shared/keyword';
 import type {
+  CommandCommit,
   CommandDedupOutcome,
   RoomStorage,
 } from '@platform/room-shared/server-core-storage';
@@ -88,6 +90,46 @@ async function seqs(
 ): Promise<number[]> {
   const loaded = await storage.loadEventsAfter(TOPIC, after, limit);
   return loaded.map((item) => item.seq);
+}
+
+function commitTogether(
+  storage: RoomStorage,
+  commits: readonly CommandCommit[]
+): Promise<void> {
+  return present(
+    storage.commitCommands?.(TOPIC, commits),
+    'a storage that saves several commands at once'
+  );
+}
+
+const TOGETHER: readonly CommandCommit[] = [
+  { commandId: 'a', entries: entries(1, 2) },
+  { commandId: 'b', entries: entries(3, 1) },
+  { commandId: 'nothing', entries: [] },
+  { commandId: 'c', entries: entries(4, 3) },
+];
+
+async function holdsTogether(storage: RoomStorage): Promise<void> {
+  same(await seqs(storage), [1, 2, 3, 4, 5, 6], 'log');
+  same(await storage.getLastSeq(TOPIC), 6, 'tip');
+  for (const { commandId, entries: saved } of TOGETHER)
+    same(
+      await storage.getDedupOutcome(TOPIC, commandId),
+      { kind: 'committed', entries: saved },
+      `verdict of ${commandId}`
+    );
+}
+
+async function holdsNoneOf(
+  storage: RoomStorage,
+  commandIds: readonly string[]
+): Promise<void> {
+  for (const commandId of commandIds)
+    same(
+      await storage.getDedupOutcome(TOPIC, commandId),
+      null,
+      `verdict of ${commandId}`
+    );
 }
 
 export const STORAGE_CONFORMANCE_CASES: readonly StorageConformanceCase[] = [
@@ -279,6 +321,92 @@ export const STORAGE_CONFORMANCE_CASES: readonly StorageConformanceCase[] = [
       );
       await afterLostReply.commitCommand(TOPIC, 'b', entries(4, 1));
       same(await seqs(afterLostReply), [1, 2, 3, 4], 'retry is a no-op');
+    },
+  },
+  {
+    id: 'commands-saved-together-keep-their-own-verdicts',
+    requires: null,
+    guarantee:
+      'Several commands saved at once extend the log like the same commands saved one by one: each keeps its own verdict, also after a reopening and also when a read starts in the middle of them.',
+    run: async (make) => {
+      const { storage, reopen } = make();
+      await commitTogether(storage, TOGETHER);
+      await holdsTogether(storage);
+      await holdsTogether(reopen());
+      const paged = reopen();
+      same(await seqs(paged, 4, 1), [5], 'page inside a command');
+      await holdsTogether(paged);
+    },
+  },
+  {
+    id: 'saving-together-skips-what-is-saved',
+    requires: null,
+    guarantee:
+      'A command that already committed is left out when it comes again among others, which continue the log after it.',
+    run: async (make) => {
+      const { storage } = make();
+      await storage.commitCommand(TOPIC, 'a', entries(1, 2));
+      await commitTogether(storage, TOGETHER);
+      await commitTogether(storage, TOGETHER);
+      await holdsTogether(storage);
+    },
+  },
+  {
+    id: 'saving-together-is-refused-whole',
+    requires: null,
+    guarantee:
+      'A gap or an already refused id among several commands refuses them all: no entry and no verdict is stored.',
+    run: async (make) => {
+      const { storage, reopen } = make();
+      const attempts = [
+        [
+          { commandId: 'a', entries: entries(1, 1) },
+          { commandId: 'gap', entries: entries(3, 1) },
+        ],
+        [
+          { commandId: 'a', entries: entries(1, 1) },
+          { commandId: 'r', entries: entries(2, 1) },
+        ],
+      ];
+      await storage.putDedupOutcome(TOPIC, 'r', rejected(REFUSAL));
+      for (const attempt of attempts)
+        must(
+          await refuses(() => commitTogether(storage, attempt)),
+          'commands that cannot all be saved must be refused'
+        );
+      for (const room of [storage, reopen()]) {
+        same(await seqs(room), [], 'log');
+        await holdsNoneOf(room, ['a', 'gap']);
+      }
+    },
+  },
+  {
+    id: 'interrupted-saving-together-is-all-or-nothing',
+    requires: 'injectsStorageFaults',
+    guarantee:
+      'Several commands whose save fails before it is durable leave no entry and no verdict; a save whose reply is lost is durable for all of them and its retry is a no-op.',
+    run: async (make) => {
+      const fixture = make();
+      fixture.failNextCommit('before');
+      must(
+        await refuses(() => commitTogether(fixture.storage, TOGETHER)),
+        'the interrupted save must surface'
+      );
+      const afterFailure = fixture.reopen();
+      same(await seqs(afterFailure), [], 'log after failure');
+      await holdsNoneOf(
+        afterFailure,
+        TOGETHER.map(({ commandId }) => commandId)
+      );
+      fixture.failNextCommit('after');
+      must(
+        await refuses(() => commitTogether(afterFailure, TOGETHER)),
+        'a lost reply must surface'
+      );
+      const afterLostReply = fixture.reopen();
+      await holdsTogether(afterLostReply);
+      await commitTogether(afterLostReply, TOGETHER);
+      await holdsTogether(afterLostReply);
     },
   },
   {

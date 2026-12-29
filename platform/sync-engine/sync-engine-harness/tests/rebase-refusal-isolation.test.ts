@@ -5,18 +5,18 @@ import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
 import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
-import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import {
   applyFullMerge,
   applyRowImages,
   type MergeApplierDeps,
 } from '@platform/sync-engine-client/merge';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { setNote } from '@platform/sync-engine-harness/mutations';
 import { exampleAppSchema } from '@platform/sync-engine-harness/schema';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import * as z from 'zod';
 
 const editFiledNote = defineMutation({

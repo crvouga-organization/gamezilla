@@ -16,6 +16,7 @@
         "@product/billing-shared#src",
         "@product/friends-shared#src",
         "@product/permissions-shared#src",
+        "@product/space-doorbell-client#src",
         "@product/spaces-client#src",
         "@product/spaces-device-shared#src",
         "@product/spaces-server#src",

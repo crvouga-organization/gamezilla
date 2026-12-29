@@ -35,6 +35,7 @@ function registerFriendsInboxActions(): void {
     });
     return {
       notifyUserIds: result.userIds,
+      numbers: result.numbers,
       tables: result.tables,
       ...(result.rows === undefined ? {} : { rows: result.rows }),
     };

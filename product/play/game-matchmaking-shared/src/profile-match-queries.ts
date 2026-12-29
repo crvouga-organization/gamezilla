@@ -61,6 +61,8 @@ export const matchActivity = defineQuery({
   }),
 });
 
+const HEAD_TO_HEAD_STALE_MS = 60 * 60_000;
+
 const headToHeadGame = z.object({
   gameId: z.string().min(1).nullable(),
   played: count,
@@ -80,6 +82,7 @@ export const headToHead = defineQuery({
   sampleParams: { userId: 'player-sample' },
   sources: PLAYED_GAMES,
   entryChannel: (_params, ctx) => [`user:${ctx.actorId}`],
+  staleAfterMs: HEAD_TO_HEAD_STALE_MS,
   result: headToHeadResult,
 });
 

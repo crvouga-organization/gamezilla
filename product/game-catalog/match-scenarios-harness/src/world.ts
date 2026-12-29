@@ -217,6 +217,7 @@ export async function openMatchWorld(
       moduleFor: () => parts.roomModule(games),
       authorize: parts.authorize(games),
       decided: (decision) => ledger.decided(decision),
+      emptied: (topic) => ledger.lives.emptied(topic),
       failed: ({ topic, work, error }) =>
         ledger.doubts.raise({
           invariant: INVARIANT.rooms,

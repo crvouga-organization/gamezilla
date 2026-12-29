@@ -290,6 +290,7 @@ describe('wrangler.toml', () => {
             class_name: 'PubSubHub',
           },
         ],
+        code_update_strategy: { mode: 'deferred', max_delay: 86_400 },
       });
     }
   });

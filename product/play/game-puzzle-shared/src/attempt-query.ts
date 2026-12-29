@@ -11,6 +11,7 @@ import { queryRequires } from '@product/permissions-shared/query-permission';
 import * as z from 'zod';
 import { bundledIdPattern } from './bundled-content';
 import { CONTENT_PAGE_SIZE, contentIds } from './content-query-scope';
+import { puzzleAuthorsLeftTopic } from './content-topic-map';
 import { contentId } from './content-types';
 import { savedStars } from './puzzle-stars';
 
@@ -259,6 +260,9 @@ async function attemptsOwnedMany(
 
 export const puzzleContentAttemptsOwned = defineQuery({
   name: 'puzzleContentAttemptsOwned',
+  changesWith: 'owner',
+  changesAlsoWith: [puzzleAuthorsLeftTopic],
+  heldByNewOwner: true,
   params: contentAttemptParams,
   sampleParams: {
     gameId: 'game',
@@ -275,6 +279,8 @@ export const puzzleContentAttemptsOwned = defineQuery({
 
 export const puzzleContentPositionsOwned = defineQuery({
   name: 'puzzleContentPositionsOwned',
+  changesWith: 'owner',
+  heldByNewOwner: true,
   params: z
     .object({ attemptId: contentId, afterId: z.string().max(160).default('') })
     .strict(),
@@ -295,6 +301,8 @@ export const puzzleContentPositionsOwned = defineQuery({
 
 export const puzzleContentCompletionsOwned = defineQuery({
   name: 'puzzleContentCompletionsOwned',
+  changesWith: 'owner',
+  heldByNewOwner: true,
   params: z
     .object({ revisionIds: z.array(contentId).min(1).max(CONTENT_PAGE_SIZE) })
     .strict(),
@@ -314,6 +322,8 @@ export const PACK_PROGRESS_LIMIT = DEFAULT_QUERY_LIMIT * 2;
 
 export const puzzleContentPackProgress = defineQuery({
   name: 'puzzleContentPackProgress',
+  changesWith: 'owner',
+  heldByNewOwner: true,
   params: z.object({ gameId: contentId }).strict(),
   sampleParams: { gameId: 'game' },
   limit: PACK_PROGRESS_LIMIT,

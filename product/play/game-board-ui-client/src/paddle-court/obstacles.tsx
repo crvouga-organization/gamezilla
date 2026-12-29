@@ -3,6 +3,7 @@ import { For, Show } from 'solid-js';
 import styles from './paddle-court.module.css';
 
 export type CourtObstacles = {
+  readonly resting?: boolean | undefined;
   readonly bumpers: readonly {
     readonly id: number;
     readonly x: number;
@@ -189,7 +190,7 @@ function BarriersLayer(props: {
 /**
  * Draws the court's vortex, bumpers, portals and barriers in SVG court
  * coordinates. The court height sets the length of the barrier tracks.
- * Omit obstacles for a clear court.
+ * Resting obstacles are drawn faintly. Omit obstacles for a clear court.
  */
 export function CourtObstaclesLayer(props: {
   readonly obstacles?: CourtObstacles | undefined;
@@ -199,7 +200,10 @@ export function CourtObstaclesLayer(props: {
   return (
     <Show when={props.obstacles}>
       {(obstacles) => (
-        <>
+        <g
+          class={styles['obstacles']}
+          data-resting={obstacles().resting === true ? 'true' : undefined}
+        >
           <Show when={obstacles().vortex}>
             {(vortex) => (
               <VortexLayer vortex={vortex()} testId={props.testId} />
@@ -212,7 +216,7 @@ export function CourtObstaclesLayer(props: {
             height={props.height}
             testId={props.testId}
           />
-        </>
+        </g>
       )}
     </Show>
   );

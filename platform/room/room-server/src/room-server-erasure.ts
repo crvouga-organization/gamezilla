@@ -13,10 +13,12 @@ export async function eraseRoomIdentity(args: {
   readonly committed: (entry: LogEntry) => Promise<void>;
 }): Promise<void> {
   const commandId = `erasure:${args.erasure.replacement}`;
+  const tip = await args.tip();
+  if (tip === 0) return;
   if ((await args.storage.getDedupOutcome(args.topic, commandId)) !== null)
     return;
   const entry: LogEntry = {
-    seq: (await args.tip()) + 1,
+    seq: tip + 1,
     event: RoomCacheInvalidated({}),
     ts: args.now,
     actor: { id: ROOM_SERVICE_IDENTITY, clientId: 'service' },

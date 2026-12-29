@@ -17,6 +17,7 @@
   "dependencies": {
     "@opentelemetry/api": "catalog:",
     "@platform/assert-shared": "workspace:*",
+    "@platform/async-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/http-client-shared": "workspace:*",
     "@platform/kv-postgres-shared": "workspace:*",
@@ -60,6 +61,7 @@
   "devDependencies": {
     "@opentelemetry/sdk-metrics": "catalog:",
     "@opentelemetry/sdk-trace-base": "catalog:",
+    "@platform/db-schema-postgres-shared": "workspace:*",
     "@platform/db-schema-shared": "workspace:*",
     "@platform/db-schema-sqlite-shared": "workspace:*",
     "@platform/message-shared": "workspace:*",
@@ -69,7 +71,8 @@
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "zod": "catalog:"
   },
   "category": "server",
   "language": "typescript"

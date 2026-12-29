@@ -11,6 +11,7 @@ import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
 import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
+import { USED_ALLOWANCE_KEPT_MS } from '@product/permissions-shared/ledger-time';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
 import {
   buildPermissionPolicy,
@@ -209,6 +210,24 @@ describe('puzzle play that waited for a connection', () => {
     expect(await consume(db, waited(DAY0 - 72 * HOUR, DAY0), 'old')).toBe(
       'quota_exhausted'
     );
+  });
+
+  test('from before the time used allowances are kept counts today', async () => {
+    const db = await openDb();
+    const forgotten = waited(DAY0 - USED_ALLOWANCE_KEPT_MS, DAY0);
+    for (let i = 0; i < LIMIT; i += 1) {
+      expect(await consume(db, forgotten, `long-ago-${i}`)).toBe('allowed');
+    }
+    expect(await consume(db, today(DAY0), 'today')).toBe('quota_exhausted');
+  });
+
+  test('from the last day used allowances are kept leaves today whole', async () => {
+    const db = await openDb();
+    const kept = waited(DAY0 - USED_ALLOWANCE_KEPT_MS + HOUR, DAY0);
+    for (let i = 0; i < LIMIT; i += 1) {
+      expect(await consume(db, kept, `kept-${i}`)).toBe('allowed');
+    }
+    expect(await consume(db, today(DAY0), 'today')).toBe('allowed');
   });
 });
 
@@ -448,4 +467,18 @@ test('a malformed synchronized charge cannot create spare units', async () => {
   } finally {
     await db.disconnect();
   }
+});
+
+test('a charge for a rated puzzle may be shared later, any other at once', () => {
+  const waitsFor = (
+    quota: typeof ACTION.puzzleRatedSolve | typeof ACTION.puzzleHintUse
+  ) =>
+    consumeQuota.sharedLater?.waitsMs({
+      id: 'charge',
+      quota,
+      idempotencyKey: 'charge',
+      amount: 1,
+    });
+  expect(waitsFor(ACTION.puzzleRatedSolve)).toBe(300_000);
+  expect(waitsFor(ACTION.puzzleHintUse)).toBe(0);
 });

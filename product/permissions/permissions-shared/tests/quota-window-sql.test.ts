@@ -195,7 +195,7 @@ test('rewardsFor ignores prior-day starts and skips ledger query when today star
     const yesterdayStarts = Array.from({ length: 20 }, () => YESTERDAY_ISO);
     const allowed = await otherPersonHasMatchedGameLeft(tx, {
       id: 'alice',
-      startedAt: yesterdayStarts,
+      startsSince: async () => yesterdayStarts,
       nowMs: NOW_MS,
     });
     expect(allowed).toBe(true);
@@ -353,7 +353,7 @@ test('decideMatchedGameAllowance handles invalid counts and unlimited bonus prob
   expect(bonusWithUnlimited.allowed).toBe(true);
 });
 
-test('server matched-game reward lookup and empty-prefix charge guard', async () => {
+test('the server counts stored matched-game rewards until they are used', async () => {
   const db = await openDb(LIMITED);
   try {
     await db.run(sql`
@@ -381,7 +381,7 @@ test('server matched-game reward lookup and empty-prefix charge guard', async ()
     expect(
       await otherPersonHasMatchedGameLeft(tx, {
         id: 'alice',
-        startedAt: startsAtLimit,
+        startsSince: async () => startsAtLimit,
         nowMs: NOW_MS,
       })
     ).toBe(true);
@@ -389,11 +389,23 @@ test('server matched-game reward lookup and empty-prefix charge guard', async ()
     expect(
       await otherPersonHasMatchedGameLeft(tx, {
         id: 'alice',
-        startedAt: [...startsAtLimit, TODAY_ISO, TODAY_ISO, TODAY_ISO],
+        startsSince: async () => [
+          ...startsAtLimit,
+          TODAY_ISO,
+          TODAY_ISO,
+          TODAY_ISO,
+        ],
         nowMs: NOW_MS,
       })
     ).toBe(false);
+  } finally {
+    await db.disconnect();
+  }
+});
 
+test('an empty key prefix cannot prove that a guest was charged', async () => {
+  const db = await openDb(LIMITED);
+  try {
     const anonEnv = {
       actorId: 'anon-empty-prefix',
       deviceId: 'dev-2',
@@ -414,7 +426,7 @@ test('server matched-game reward lookup and empty-prefix charge guard', async ()
   }
 });
 
-test('eligibleRewardOwner, unfiltered SQL, and requireMatchedGameLimitsInMutation', async () => {
+test('eligibleRewardOwner and the unfiltered reads', async () => {
   expect(begunGamesSql('alice').sql).not.toContain('created_at >=');
   expect(rewardRows('alice').sql).not.toContain('consumed_at >=');
 
@@ -440,7 +452,14 @@ test('eligibleRewardOwner, unfiltered SQL, and requireMatchedGameLimitsInMutatio
         NOW_MS
       )
     ).toBeNull();
+  } finally {
+    await db.disconnect();
+  }
+});
 
+test('requireMatchedGameLimitsInMutation refuses too many games, unfinished or begun today', async () => {
+  const db = await openDb(LIMITED);
+  try {
     const env = {
       actorId: 'alice',
       deviceId: 'dev-1',
@@ -451,26 +470,28 @@ test('eligibleRewardOwner, unfiltered SQL, and requireMatchedGameLimitsInMutatio
     };
     const { tx } = wrapMutationDb(db, env);
     await expect(
-      requireMatchedGameLimitsInMutation(
-        { tx, env },
-        { unfinished: 0, startedAt: [] }
-      )
+      requireMatchedGameLimitsInMutation({ tx, env }, async () => ({
+        unfinished: 0,
+        startedAt: [],
+      }))
     ).resolves.toBeUndefined();
     await expect(
-      requireMatchedGameLimitsInMutation(
-        { tx, env },
-        { unfinished: 999, startedAt: [] }
-      )
+      requireMatchedGameLimitsInMutation({ tx, env }, async () => ({
+        unfinished: 999,
+        startedAt: [],
+      }))
     ).rejects.toThrow('Limit reached');
     const full = Array.from(
       { length: FREE_MATCHED_GAMES_PER_DAY },
       () => TODAY_ISO
     );
     await expect(
-      requireMatchedGameLimitsInMutation(
-        { tx, env },
-        { unfinished: 0, startedAt: full }
-      )
+      requireMatchedGameLimitsInMutation({ tx, env }, async (sinceMs) => {
+        expect(new Date(sinceMs).toISOString()).toBe(
+          DAY_START_ISO.replace(' ', 'T')
+        );
+        return { unfinished: 0, startedAt: full };
+      })
     ).rejects.toThrow('denied');
   } finally {
     await db.disconnect();

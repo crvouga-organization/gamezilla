@@ -2,7 +2,7 @@ import { createQuery } from '@platform/sync-engine-client/create-query';
 import {
   drawRegion,
   queryRegion,
-} from '@platform/sync-engine-client/query-region';
+} from '@platform/sync-engine-snapshots-client/query-region';
 import type { MembershipTheme } from '@product/permissions-shared/membership-themes';
 import { spaceTheme } from '@product/spaces-shared/space-queries';
 import { type Accessor, createMemo } from 'solid-js';

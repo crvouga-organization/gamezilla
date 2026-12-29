@@ -22,6 +22,7 @@
     "@platform/policy-shared": "workspace:*",
     "@platform/sql-shared": "workspace:*",
     "@platform/sync-engine-client": "workspace:*",
+    "@platform/sync-engine-snapshots-client": "workspace:*",
     "@platform/ui-semantic-client": "workspace:*",
     "@platform/uuid-client": "workspace:*",
     "@product/app-config-client": "workspace:*",

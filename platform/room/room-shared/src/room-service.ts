@@ -3,11 +3,20 @@ import type { RoomError, RoomState } from './types';
 import { buildValueTree, defineOwnMember, type ValueTask } from './value-tree';
 
 export type RoomServiceReceipt =
-  | { readonly ok: true; readonly state: RoomState }
+  | {
+      readonly ok: true;
+      readonly state: RoomState;
+      readonly isFirst?: boolean;
+    }
   | { readonly ok: false; readonly error: RoomError };
 
 export type RoomAuthorityQueryOptions = {
   readonly limit?: number;
+};
+
+export type RoomSendOptions = {
+  readonly isLast?: boolean;
+  readonly mayBegin?: boolean;
 };
 
 export type RoomServicePort = {
@@ -21,14 +30,16 @@ export type RoomServicePort = {
   send(
     topic: string,
     commandId: string,
-    payload: Message
+    payload: Message,
+    options?: RoomSendOptions
   ): Promise<RoomServiceReceipt>;
   disconnect(topic: string, identity: string | null): Promise<void>;
   sendAndDisconnect(
     topic: string,
     commandId: string,
     payload: Message,
-    identity: string | null
+    identity: string | null,
+    options?: RoomSendOptions
   ): Promise<RoomServiceReceipt>;
   eraseIdentity(
     topic: string,

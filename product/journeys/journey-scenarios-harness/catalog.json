@@ -793,6 +793,12 @@
       "replays": "6a468d1ef9490d1f",
       "minimumSteps": 3
     },
+    "take-over-under-a-result": {
+      "target": "journeys/spaces",
+      "invariant": "app.offered-actions-finish",
+      "replays": "11903958829eaa2b",
+      "minimumSteps": 74
+    },
     "unblock-after-failed-block-upload": {
       "target": "journeys/people",
       "invariant": "app.offered-actions-finish",

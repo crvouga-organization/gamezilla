@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test';
+import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
 import {
   createMessageNamespace,
   isPlainRecord,
@@ -15,9 +17,14 @@ import type {
 import sql, { bulk, type Sql } from '@platform/sql-shared/sql';
 import { reconcileSyncEnginePostgres } from '@platform/sync-engine-shared/reconcile-sync-engine-postgres';
 import { runScheduledOutboxRound } from '@product/app-root-server/scheduled-outbox-round';
+import { PERMISSIONS_TABLES } from '@product/permissions-shared/tables';
+
+type OutboxEnv = ConstructorParameters<typeof Outbox>[0]['env'];
 
 const DAY_MS = 86_400_000;
-const RETENTION_DAYS = 30;
+const TRAIL_DAYS = 30;
+const WORK_DAYS = 7;
+const ALLOWANCE_DAYS = 100;
 const START = Date.parse('2026-11-29T12:00:00.000Z');
 
 const Saved = createMessageNamespace('outbox', 'history-retention')(
@@ -26,14 +33,19 @@ const Saved = createMessageNamespace('outbox', 'history-retention')(
     isPlainRecord(value) && typeof value['day'] === 'number'
 );
 
-function countDeletes(client: SqlClient, deleted: number[]): SqlClient {
+function countDeletes(
+  client: SqlClient,
+  onDelete: (rows: number) => void,
+  refuses: (statement: string) => boolean
+): SqlClient {
   const counted = (target: SqlClient): SqlClient =>
     new Proxy(target, {
       get(inner, key) {
         if (key === 'query') {
           return async (query: Sql<Record<string, unknown>>) => {
+            if (refuses(query.sql)) throw new Error('the disk is full');
             const rows = await inner.query(query);
-            if (/^\s*DELETE\b/i.test(query.sql)) deleted.push(rows.length);
+            if (/^\s*DELETE\b/i.test(query.sql)) onDelete(rows.length);
             return rows;
           };
         }
@@ -50,30 +62,7 @@ function countDeletes(client: SqlClient, deleted: number[]): SqlClient {
   return counted(client);
 }
 
-async function openHistory() {
-  let now = START;
-  let ids = 0;
-  const createId = () => `id-${String(++ids)}`;
-  const env = { now: () => new Date(now), createId };
-  const db = SqlClientImplEmulatesPostgres.open({ seed: 7, now: env.now });
-  await db.connect();
-  const options = { dbScope: db.dbScope, alreadyInTransaction: false };
-  await reconcileOutboxPostgres(db, options);
-  await reconcileSyncEnginePostgres(db, options);
-  const registry = new OutboxConsumerRegistry();
-  registry.register({ id: 'work', on: Saved, handler: async () => {} });
-  const deletedPerStatement: number[] = [];
-  const counted = countDeletes(db, deletedPerStatement);
-  const round = () =>
-    runScheduledOutboxRound({
-      db: counted,
-      clock: { now: () => now },
-      createId,
-      consumerRegistry: registry,
-      objectStore: new ObjectStoreImplInMemory(),
-      pubsub: null,
-      pause: async () => {},
-    });
+function historyWriter(db: SqlClient, env: OutboxEnv) {
   const save = async (day: number) => {
     const at = env.now().toISOString();
     await new Outbox({ tx: db, env }).send({
@@ -83,6 +72,23 @@ async function openHistory() {
     await db.run(sql`
       INSERT INTO sync_engine_observability_events (id, event_name, mutation_id, created_at, updated_at, deleted_at)
       VALUES (${`trail-${String(day)}`}, ${'app.mutation.persisted'}, ${`mutation-${String(day)}`}, ${at}, ${at}, ${null})
+    `);
+  };
+  const saveTrail = (rows: number) => {
+    const at = new Date(START).toISOString();
+    const backlog = Array.from({ length: rows }, (_, row) => String(row));
+    return db.run(sql`
+      INSERT INTO sync_engine_observability_events (id, event_name, mutation_id, created_at, updated_at, deleted_at)
+      VALUES ${bulk(
+        backlog.map((row) => [
+          `backlog-${row}`,
+          'app.mutation.persisted',
+          `backlog-mutation-${row}`,
+          at,
+          at,
+          null,
+        ])
+      )}
     `);
   };
   const stored = async () => {
@@ -97,12 +103,80 @@ async function openHistory() {
     `);
     return [row?.events, row?.deliveries, row?.trail].map(Number);
   };
+  return { save, saveTrail, stored };
+}
+
+function deletionLog() {
+  const perStatement: number[] = [];
+  let takesMs = 0;
+  let refused: RegExp | null = null;
+  return {
+    perStatement,
+    takesMs: () => takesMs,
+    refuses: (statement: string) => refused?.test(statement) ?? false,
+    deletesTake: (ms: number) => {
+      takesMs = ms;
+    },
+    refuse: (statements: RegExp) => {
+      refused = statements;
+    },
+  };
+}
+
+function deliveryLog(onDelivery: () => number) {
+  const deliveredAt: number[] = [];
+  const registry = new OutboxConsumerRegistry();
+  registry.register({
+    id: 'work',
+    on: Saved,
+    handler: async () => {
+      deliveredAt.push(onDelivery());
+    },
+  });
+  return { deliveredAt, registry };
+}
+
+async function openHistory() {
+  let now = START;
+  let ids = 0;
+  const createId = () => `id-${String(++ids)}`;
+  const env = { now: () => new Date(now), createId };
+  const db = SqlClientImplEmulatesPostgres.open({ seed: 7, now: env.now });
+  await db.connect();
+  const options = { dbScope: db.dbScope, alreadyInTransaction: false };
+  await reconcileOutboxPostgres(db, options);
+  await reconcileSyncEnginePostgres(db, options);
+  const deliveries = deliveryLog(() => now - START);
+  const deletions = deletionLog();
+  const counted = countDeletes(
+    db,
+    (rows) => {
+      deletions.perStatement.push(rows);
+      now += deletions.takesMs();
+    },
+    deletions.refuses
+  );
+  const round = (shouldYield?: () => boolean) =>
+    runScheduledOutboxRound({
+      db: counted,
+      ...(shouldYield === undefined ? {} : { shouldYield }),
+      clock: { now: () => now },
+      createId,
+      consumerRegistry: deliveries.registry,
+      objectStore: new ObjectStoreImplInMemory(),
+      pubsub: null,
+      pause: async (ms) => {
+        now += deletions.takesMs() === 0 ? 0 : ms;
+      },
+    });
   return {
     db,
     round,
-    save,
-    deletedPerStatement,
-    stored,
+    ...historyWriter(db, env),
+    deletedPerStatement: deletions.perStatement,
+    deliveredAt: deliveries.deliveredAt,
+    deletesTake: deletions.deletesTake,
+    refuse: deletions.refuse,
     at: (ms: number) => {
       now = START + ms;
     },
@@ -110,19 +184,19 @@ async function openHistory() {
 }
 
 // regression: bookkeeping-tables-grew-forever
-test('steady use for two months stores one month of bookkeeping', async () => {
+test('steady use for two months stores a week of delivered work and a month of the trail', async () => {
   const h = await openHistory();
   try {
     await h.round();
     const stored: (readonly number[])[] = [];
-    for (let day = 0; day < 2 * RETENTION_DAYS; day++) {
+    for (let day = 0; day < 2 * TRAIL_DAYS; day++) {
       h.at(day * DAY_MS);
       await h.save(day);
       await h.round();
       stored.push(await h.stored());
     }
-    expect(stored[RETENTION_DAYS - 1]).toEqual([30, 30, 30]);
-    expect(stored.at(-1)).toEqual([30, 30, 30]);
+    expect(stored[TRAIL_DAYS - 1]).toEqual([WORK_DAYS, WORK_DAYS, TRAIL_DAYS]);
+    expect(stored.at(-1)).toEqual([WORK_DAYS, WORK_DAYS, TRAIL_DAYS]);
   } finally {
     await h.db.disconnect();
   }
@@ -132,24 +206,11 @@ test('expired bookkeeping waits for the ten-minute mark, and a backlog clears in
   const h = await openHistory();
   try {
     await h.round();
-    const at = new Date(START).toISOString();
-    await h.db.run(sql`
-      INSERT INTO sync_engine_observability_events (id, event_name, mutation_id, created_at, updated_at, deleted_at)
-      VALUES ${bulk(
-        Array.from({ length: 501 }, (_, row) => row).map((row) => [
-          `trail-${String(row)}`,
-          'app.mutation.persisted',
-          `mutation-${String(row)}`,
-          at,
-          at,
-          null,
-        ])
-      )}
-    `);
-    h.at((RETENTION_DAYS + 1) * DAY_MS + 60_000);
+    await h.saveTrail(501);
+    h.at((TRAIL_DAYS + 1) * DAY_MS + 60_000);
     await h.round();
     expect((await h.stored())[2]).toBe(501);
-    h.at((RETENTION_DAYS + 1) * DAY_MS + 10 * 60_000);
+    h.at((TRAIL_DAYS + 1) * DAY_MS + 10 * 60_000);
     await h.round();
     expect((await h.stored())[2]).toBe(0);
   } finally {
@@ -162,28 +223,137 @@ test('a backlog is deleted in statements small enough to answer within 15 ms', a
   const h = await openHistory();
   try {
     await h.round();
-    const at = new Date(START).toISOString();
     const rows = 600;
-    await h.db.run(sql`
-      INSERT INTO sync_engine_observability_events (id, event_name, mutation_id, created_at, updated_at, deleted_at)
-      VALUES ${bulk(
-        Array.from({ length: rows }, (_, row) => row).map((row) => [
-          `trail-${String(row)}`,
-          'app.mutation.persisted',
-          `mutation-${String(row)}`,
-          at,
-          at,
-          null,
-        ])
-      )}
-    `);
-    h.at((RETENTION_DAYS + 1) * DAY_MS + 10 * 60_000);
+    await h.saveTrail(rows);
+    h.at((TRAIL_DAYS + 1) * DAY_MS + 10 * 60_000);
     await h.round();
     expect((await h.stored())[2]).toBe(0);
     expect(h.deletedPerStatement.reduce((sum, count) => sum + count, 0)).toBe(
       rows
     );
     expect(Math.max(...h.deletedPerStatement)).toBeLessThanOrEqual(25);
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('a backlog that one round cannot clear goes on at the next mark', async () => {
+  const h = await openHistory();
+  try {
+    await h.round();
+    await h.saveTrail(100);
+    h.at((TRAIL_DAYS + 1) * DAY_MS);
+    await h.round(() => h.deletedPerStatement.length >= 6);
+    const left = (await h.stored())[2] ?? 0;
+    expect(left).toBeGreaterThan(0);
+    expect(left).toBeLessThan(100);
+    h.at((TRAIL_DAYS + 1) * DAY_MS + 10 * 60_000);
+    await h.round();
+    expect((await h.stored())[2]).toBe(0);
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('a backlog keeps no work waiting that falls due meanwhile', async () => {
+  const h = await openHistory();
+  try {
+    await h.round();
+    await h.saveTrail(1_000);
+    const start = (TRAIL_DAYS + 1) * DAY_MS;
+    h.at(start + 15_000);
+    await h.save(1);
+    h.at(start);
+    h.deletesTake(2_000);
+    await h.round();
+    expect(h.deliveredAt).toHaveLength(1);
+    expect((h.deliveredAt[0] ?? 0) - start).toBeLessThan(15_000 + 2 * 2_000);
+    expect((await h.stored())[2]).toBeGreaterThan(0);
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('a kind of record that cannot be deleted leaves the others their turn', async () => {
+  const h = await openHistory();
+  try {
+    await h.round();
+    await h.save(1);
+    h.refuse(/^\s*DELETE\s+FROM\s+outbox_/i);
+    await h.saveTrail(60);
+    h.at((TRAIL_DAYS + 1) * DAY_MS);
+    await h.round();
+    expect(await h.stored()).toEqual([1, 1, 0]);
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('receipts of saved changes are all kept, and no marks are made yet', async () => {
+  const h = await openHistory();
+  try {
+    await h.round();
+    const at = new Date(START).toISOString();
+    const receipts = [
+      ['one', 'phone', 'applied'],
+      ['two', 'phone', 'applied'],
+      ['three', 'tablet', 'applied'],
+      ['four', 'phone', 'rejected'],
+    ] as const;
+    await h.db.run(sql`
+      INSERT INTO sync_engine_mutations_applied (id, mutation_id, client_id, seq, status, created_at, updated_at, deleted_at)
+      VALUES ${bulk(receipts.map(([id, device, status], seq) => [id, id, device, seq, status, at, at, null]))}
+    `);
+    await h.db.run(sql`
+      INSERT INTO sync_engine_write_rejections (id, mutation_id, client_id, code, message, created_at, updated_at, deleted_at, acknowledged)
+      VALUES (${'refusal'}, ${'four'}, ${'phone'}, ${'not_granted'}, ${'No.'}, ${at}, ${at}, ${null}, ${0})
+    `);
+    h.at(WORK_DAYS * DAY_MS + 5 * 60_000);
+    await h.round();
+    const kept = await h.db.query(sql<{ rows: number }>`
+      SELECT (SELECT COUNT(*) FROM sync_engine_mutations_applied)
+           + (SELECT COUNT(*) FROM sync_engine_write_rejections) AS rows
+    `);
+    expect(Number(kept[0]?.rows)).toBe(5);
+    const marks = await h.db.query(sql<{ id: string; marks: number }>`
+      SELECT id, LENGTH(keys) / 12 AS marks
+        FROM sync_engine_known_mutations ORDER BY id
+    `);
+    expect(marks).toEqual([]);
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('used allowances are forgotten after a hundred days', async () => {
+  const h = await openHistory();
+  try {
+    await reconcilePostgresSchema(
+      h.db,
+      registerTables(PERMISSIONS_TABLES),
+      h.db.dbScope
+    );
+    await h.round();
+    const uses = Array.from({ length: 30 }, (_, day) => ({
+      id: `use-${String(day)}`,
+      at: new Date(START + day * DAY_MS).toISOString(),
+    }));
+    await h.db.run(sql`
+      INSERT INTO permissions_quota_ledger (id, owner_id, quota, idempotency_key, amount, consumed_at, policy_version, created_at, updated_at, deleted_at)
+      VALUES ${bulk(uses.map(({ id, at }) => [id, 'alice', 'puzzle.rated.solve', id, 1, at, 'seeded', at, at, null]))}
+    `);
+    const kept = async () => {
+      const rows = await h.db.query(sql<{ id: string }>`
+        SELECT id FROM permissions_quota_ledger ORDER BY consumed_at, id
+      `);
+      return rows.map((row) => row.id);
+    };
+    h.at(ALLOWANCE_DAYS * DAY_MS - 5 * 60_000);
+    await h.round();
+    expect(await kept()).toHaveLength(uses.length);
+    h.at((ALLOWANCE_DAYS + 27) * DAY_MS + 5 * 60_000);
+    await h.round();
+    expect(await kept()).toEqual(['use-28', 'use-29']);
   } finally {
     await h.db.disconnect();
   }

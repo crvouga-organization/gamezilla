@@ -33,6 +33,7 @@ export const PROFILE_TOPIC_MAP = {
         return usernameNonEmpty(row);
       },
     },
+    reachesBehindBookmarks: (row) => row['deleted_at'] != null,
   },
   profile_details: {
     topics(row, ctx) {

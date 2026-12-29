@@ -81,6 +81,7 @@
         "@platform/solid-context-client#src",
         "@platform/sync-engine-client#src",
         "@platform/sync-engine-shared#src",
+        "@platform/sync-engine-snapshots-client#src",
         "@platform/ui-semantic-client#src",
         "@platform/uuid-client#src",
         "@product/app-env-client#src",

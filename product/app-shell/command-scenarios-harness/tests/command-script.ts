@@ -1,9 +1,9 @@
 import { present } from '@platform/assert-shared/present';
 import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
 import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
+import { MEMBERS } from '@product/command-contents-harness/people';
 import { COMMAND_STEPS } from '../src/actions';
 import type { Reaction } from '../src/moments';
-import { MEMBERS } from '../src/people';
 import { EVERYBODY_TARGET } from '../src/targets';
 import type { Asked, World } from '../src/world';
 

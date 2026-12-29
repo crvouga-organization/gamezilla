@@ -4,6 +4,7 @@ import type {
   JourneyPeerDevice,
 } from '@product/app-shell-harness/journey-types';
 import { spaceLinkFromLocation } from '@product/app-shell-harness/journey-types';
+import { takeSpaceLink } from '@product/spaces-harness/take-space-link';
 import {
   closeApp,
   partition,
@@ -30,7 +31,11 @@ export function harnessJourneyPeerDevice(
         const actor = s.actors.get(peer.current());
         if (actor === undefined)
           throw new Error('The second person has not opened the app');
-        return spaceLinkFromLocation(await actor.currentPath());
+        return takeSpaceLink(
+          s,
+          actor.id,
+          spaceLinkFromLocation(await actor.currentPath())
+        );
       }),
     reopen: () => w.s.apply(restartApp, peer.current()),
     offline: async () => {

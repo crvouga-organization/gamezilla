@@ -7,6 +7,7 @@ import type {
   CatalogAction,
   CatalogProperty,
 } from '@platform/test-runtime-shared/effect';
+import { clientConfig } from '@product/app-config-shared/client-config-query';
 import { CLIENT_CONFIG_SUB } from '@product/app-config-shared/sub';
 import type { SubClient } from '@product/app-module-client/client';
 import { composeSubs } from '@product/app-module-shared/compose';
@@ -161,6 +162,7 @@ export function composeHarnessSlices(
   return {
     name,
     app,
+    release: { questions: [{ name: clientConfig.name, params: {} }] },
     clients: withHome(
       ordered.flatMap((s) => (s.client === undefined ? [] : [s.client]))
     ),

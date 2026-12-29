@@ -31,7 +31,7 @@ function conflicting(db: SqlClient, failures: number, code: string) {
 
 // regression: live-heartbeat-serialization-conflict
 test.each(['40001', '40P01'])(
-  'heartbeat recovers a %s conflict and publishes presence once',
+  'heartbeat recovers a %s conflict',
   async (code) => {
     const f = await observatoryFixture();
     try {
@@ -41,7 +41,6 @@ test.each(['40001', '40P01'])(
       expect(await live.heartbeat(device, VALUE)).toEqual({ watched: false });
       expect(race.attempts()).toBe(3);
       expect(await f.onlineNow()).toHaveLength(1);
-      expect(f.notices()).toEqual(['presence']);
     } finally {
       await f.db.disconnect();
     }
@@ -66,38 +65,13 @@ test.each([
       ).rejects.toThrow('concurrent update');
       expect(race.attempts()).toBe(attempts);
       expect(await f.onlineNow()).toEqual([]);
-      expect(f.notices()).toEqual([]);
     } finally {
       await f.db.disconnect();
     }
   }
 );
 
-test('a notification failure never replays a committed heartbeat', async () => {
-  const f = await observatoryFixture();
-  try {
-    const race = conflicting(f.db, 0, '40001');
-    const failure = Object.assign(new Error('notification failed'), {
-      code: '40001',
-    });
-    const live = new UserObservatory(race.client, {
-      ...f.ports,
-      askForPlace: async () => undefined,
-      presenceChanged: async () => {
-        throw failure;
-      },
-    });
-    await expect(
-      live.heartbeat({ accountId: f.createId(), deviceId: f.createId() }, VALUE)
-    ).rejects.toBe(failure);
-    expect(race.attempts()).toBe(1);
-    expect(await f.onlineNow()).toHaveLength(1);
-  } finally {
-    await f.db.disconnect();
-  }
-});
-
-test('refused heartbeats never leak presence notifications or duplicate sessions', async () => {
+test('refused heartbeats never leave a session or duplicate one', async () => {
   await assertProperty(
     'heartbeat conflict atomicity',
     fc.asyncProperty(
@@ -119,7 +93,6 @@ test('refused heartbeats never leak presence notifications or duplicate sessions
             await expect(request).resolves.toEqual({ watched: false });
           else await expect(request).rejects.toThrow('concurrent update');
           expect(await f.onlineNow()).toHaveLength(succeeds ? 1 : 0);
-          expect(f.notices()).toEqual(succeeds ? ['presence'] : []);
           expect(race.attempts()).toBe(
             code === 'XX000'
               ? 1

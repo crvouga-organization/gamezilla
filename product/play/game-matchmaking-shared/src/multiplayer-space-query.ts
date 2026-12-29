@@ -5,6 +5,7 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { scopedDeciderForActor } from '@product/permissions-shared/decide-for-actor';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { isOwnSpaceHere } from '@product/spaces-shared/actor-visible-spaces-sql';
 import { storedSpacePresence } from '@product/spaces-shared/stored-space-presence';
 import * as z from 'zod';
 
@@ -27,6 +28,8 @@ async function queryRecordRows<T extends Record<string, unknown>>(
 
 export const multiplayerSpaceQuery = defineQuery({
   name: 'chessMultiplayerSpace',
+  changesWith: 'followed',
+  heldByNewOwner: isOwnSpaceHere,
   params: z.object({ spaceId: z.string().min(1) }),
   entryChannel: (params) => [`room:${params.spaceId}`],
   sampleParams: { spaceId: 'friday-chess' },

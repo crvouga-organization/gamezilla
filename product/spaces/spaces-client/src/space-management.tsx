@@ -4,6 +4,7 @@ import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context'
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import { useServerNeed } from '@product/app-env-client/server-need';
 import type { MembershipTheme } from '@product/permissions-shared/membership-themes';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { setSpaceThemeMutation } from '@product/spaces-shared/space-settings-mutations';
@@ -129,6 +130,8 @@ function useThemeSettings(props: Props) {
 export function SpaceManagement(props: Props): JSX.Element {
   const session = useSpaceSessionStatus();
   const presenceOnly = () => session?.following === true;
+  const showsPeople = () => props.page.tab === 'people';
+  useServerNeed('space-people', () => props.visible !== false && showsPeople());
   const { entries, isLoading } = useSpaceUserEntries(() => props.spaceId);
   const accessPeople = useSpacePeople(() => entries().map((e) => e.userId));
   const listedIds = createMemo(() => new Set(entries().map((e) => e.userId)));
@@ -151,7 +154,7 @@ export function SpaceManagement(props: Props): JSX.Element {
           <SpaceMemberRoster
             onInvited={props.onClose}
             spaceId={props.spaceId}
-            visible={props.page.tab === 'people'}
+            visible={showsPeople()}
             accessPeople={accessPeople()}
             hostId={host()?.profileId ?? null}
             loading={
