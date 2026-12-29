@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { i18n } from '@lingui/core';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -236,6 +236,7 @@ function mountReadyEngineOpening() {
     timers: time.timers,
     server: async () => Response.json({}),
   });
+  const account = spyOn(env, 'createAuthClient');
   let sessionMounted = false;
   const [showReady, setShowReady] = createSignal(false);
   const view = render(
@@ -257,9 +258,12 @@ function mountReadyEngineOpening() {
   );
   return {
     shell,
-    root,
     frames,
-    sessionMounted: () => sessionMounted,
+    drawn: (): string[] => [
+      ...(account.mock.calls.length > 0 ? ['account'] : []),
+      ...(sessionMounted ? ['session'] : []),
+      ...(root.querySelector('[data-testid="routed-child"]') ? ['screen'] : []),
+    ],
     activate: () => setShowReady(true),
     settle: async (): Promise<void> => {
       for (let task = 0; task < 4; task++) {
@@ -277,7 +281,7 @@ function mountReadyEngineOpening() {
   };
 }
 
-test('after the cold shell reveals, ReadyEngineTree stages session providers and children on separate paints', async () => {
+test('after the cold shell reveals, the account, the session and its screen are drawn on separate paints', async () => {
   const harness = mountReadyEngineOpening();
   try {
     await harness.settle();
@@ -285,23 +289,18 @@ test('after the cold shell reveals, ReadyEngineTree stages session providers and
 
     harness.activate();
     await harness.settle();
-    expect(harness.sessionMounted()).toBe(false);
-    expect(
-      harness.root.querySelector('[data-testid="routed-child"]')
-    ).toBeNull();
-
-    harness.frames.paint();
-    await harness.settle();
-    expect(harness.sessionMounted()).toBe(true);
-    expect(
-      harness.root.querySelector('[data-testid="routed-child"]')
-    ).toBeNull();
-
-    harness.frames.paint();
-    await harness.settle();
-    expect(
-      harness.root.querySelector('[data-testid="routed-child"]')
-    ).toBeTruthy();
+    const steps = [harness.drawn()];
+    for (let paint = 0; paint < 3; paint += 1) {
+      harness.frames.paint();
+      await harness.settle();
+      steps.push(harness.drawn());
+    }
+    expect(steps).toEqual([
+      [],
+      ['account'],
+      ['account', 'session'],
+      ['account', 'session', 'screen'],
+    ]);
   } finally {
     harness.dispose();
   }

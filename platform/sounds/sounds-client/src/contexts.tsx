@@ -131,15 +131,27 @@ async function readAndMigrateSpeechMute(tx: Kv): Promise<boolean> {
   return muted || portraitMuted;
 }
 
+function savedSpeechMute(kv: Kv): boolean | undefined {
+  try {
+    if (kv.peek?.(LEGACY_AVATAR_MUTED_KEY) !== null) return undefined;
+    const saved = kv.peek(SPEECH_MUTED_ROW_KEY);
+    if (saved === undefined) return undefined;
+    return saved !== null && SOUNDS_MUTED_CODEC.decode(saved) === true;
+  } catch {
+    return undefined;
+  }
+}
+
 function createSpeechMute(hydrated: () => void) {
   const kv = useKvOptional();
-  const [speechMuted, setMuted] = createSignal(false);
+  const saved = kv && savedSpeechMute(kv);
+  const [speechMuted, setMuted] = createSignal(saved ?? false);
   let edited = false;
   let disposed = false;
   onCleanup(() => {
     disposed = true;
   });
-  if (kv) {
+  if (kv && saved === undefined) {
     void kv
       .tx(readAndMigrateSpeechMute)
       .catch((error: unknown) => {

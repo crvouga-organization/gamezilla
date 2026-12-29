@@ -46,6 +46,18 @@ export function runKvContractTests(factory: () => Kv | Promise<Kv>): void {
     expect(written).toContainEqual(present(found, 'a kept value'));
   });
 
+  test('peek answers what get answers, or that it cannot tell', async () => {
+    const kv = await Promise.resolve(factory());
+    if (kv.peek === undefined) return;
+    expect(kv.peek(K_MISSING)).toBeNull();
+    const put = kv.put(K_ITEM, ATTR_V1);
+    expect([undefined, ATTR_V1]).toContainEqual(kv.peek(K_ITEM));
+    await put;
+    expect(kv.peek(K_ITEM)).toEqual(ATTR_V1);
+    await kv.zap(K_ITEM);
+    expect(kv.peek(K_ITEM)).toBeNull();
+  });
+
   test('zap is idempotent', async () => {
     const kv = await Promise.resolve(factory());
     await kv.zap(K_GHOST);

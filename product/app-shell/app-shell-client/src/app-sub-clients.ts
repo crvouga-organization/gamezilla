@@ -32,13 +32,13 @@ import {
   DeferredLiveSessionReporter,
   prefetchLiveSessionReporter,
 } from './deferred-live-reporter';
+import { GAME_OUTLINES } from './game-outlines';
+import { QuickPlayGames } from './quick-play-games';
 import {
   GAME_PLUGIN_STAGE,
   GAME_RULES_STAGE,
   NAVIGATION_STAGE,
-} from './game-chunks';
-import { GAME_OUTLINES } from './game-outlines';
-import { QuickPlayGames } from './quick-play-games';
+} from './start-stages';
 
 export function preloadNavigation(): void {
   preloadStagedModulesOnWall(NAVIGATION_STAGE);

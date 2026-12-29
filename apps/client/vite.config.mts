@@ -19,9 +19,11 @@ import {
   CLIENT_STAGES,
   clientOpeningGroups,
   DEFERRED_SCREEN_ENTRIES,
+  START_ENTRIES,
 } from '@product/app-shell-client/game-chunks';
 import { artifactProtection } from '@product/app-shell-vite-server/artifact-protection';
 import { compactDesignTokens } from '@product/app-shell-vite-server/compact-design-tokens';
+import { compileWhileDownloading } from '@product/app-shell-vite-server/compile-while-downloading';
 import {
   compileDesignSystem,
   designSystemViteSetup,
@@ -30,6 +32,7 @@ import { devFastReload } from '@product/app-shell-vite-server/dev-fast-reload';
 import { linguiMacro } from '@product/app-shell-vite-server/lingui-macro';
 import { offlinePlay } from '@product/app-shell-vite-server/offline-play';
 import { openingChunks } from '@product/app-shell-vite-server/opening-chunks';
+import { runFilesInTurns } from '@product/app-shell-vite-server/run-files-in-turns';
 import { skipLoadedPreloads } from '@product/app-shell-vite-server/skip-loaded-preloads';
 import { splitIllustrations } from '@product/app-shell-vite-server/split-illustrations';
 import { stageDynamicEntry } from '@product/app-shell-vite-server/stage-dynamic-entry';
@@ -80,11 +83,13 @@ function productPlugins(
     splitIllustrations(),
     ...designSystem.plugins,
     brandHtmlPlugin(),
+    compileWhileDownloading(['/apps/client/src/main.tsx', ...START_ENTRIES]),
     artifactProtection(),
     feedbackDevPlugin({ repoRoot }),
     devFastReload({ preloadEntry: '/src/main.tsx' }),
     workspaceExportsResolver({ repoRoot }),
     skipLoadedPreloads(),
+    runFilesInTurns(),
     stageDynamicEntry('/src/main.tsx', bootEntries, CLIENT_STAGES),
     openingChunks({
       startup: '/src/root.ts',

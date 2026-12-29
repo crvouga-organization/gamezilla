@@ -2,10 +2,12 @@ import { expect, test } from 'bun:test';
 import { basename } from 'node:path';
 import {
   CLIENT_STAGES,
-  GAME_PLUGIN_STAGE,
   GAME_RULE_ENTRIES,
-  GAME_RULES_STAGE,
 } from '@product/app-shell-client/game-chunks';
+import {
+  GAME_PLUGIN_STAGE,
+  GAME_RULES_STAGE,
+} from '@product/app-shell-client/start-stages';
 
 const REPO = new URL('../../../../', import.meta.url);
 
