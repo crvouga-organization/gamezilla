@@ -1,0 +1,4 @@
+{
+  "summary": "Turning a tablet from upright to sideways during a chess game cut off the lower half of the player's own back row, with no way to scroll to it. The app switches to its wide layout one frame after the turn, and the watcher that fits the board ignored the first change after each fit.",
+  "regressionTest": "platform/ui/ui-client/tests/fit-after-room-change.test.ts"
+}

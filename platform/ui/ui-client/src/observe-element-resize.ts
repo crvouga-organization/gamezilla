@@ -355,13 +355,31 @@ export type FitObserver = {
   disconnect(): void;
 };
 
+const MOST_FOLLOW_UPS = 3;
+
+function rememberSizes(
+  sizes: WeakMap<Element, string>,
+  entries: readonly ResizeObserverEntry[]
+): boolean {
+  let isResized = false;
+  for (const { target, contentRect } of entries) {
+    const size = `${contentRect.width}x${contentRect.height}`;
+    const before = sizes.get(target);
+    sizes.set(target, size);
+    if (before !== undefined && before !== size) isResized = true;
+  }
+  return isResized;
+}
+
 function createPausedResizeObserver(
   view: FrameScheduler,
   shared: Fitting,
   read: FitReader,
   targets: ReadonlySet<Element>
 ) {
+  const sizes = new WeakMap<Element, string>();
   let fit: number | undefined;
+  let followUps = 0;
   let frame: number | null = null;
   let reobserving = false;
   const pause = (): void => {
@@ -373,14 +391,18 @@ function createPausedResizeObserver(
       for (const target of targets) observer.observe(target);
     });
   };
-  const observer = new ResizeObserver(() => {
-    if (reobserving) {
-      reobserving = false;
+  const observer = new ResizeObserver((entries) => {
+    const isResized = rememberSizes(sizes, entries);
+    const isFollowUp = reobserving && isResized && followUps < MOST_FOLLOW_UPS;
+    const isOwnEcho = reobserving && !isFollowUp;
+    reobserving = false;
+    followUps = isFollowUp ? followUps + 1 : 0;
+    if (isOwnEcho || frame !== null) return;
+    const next = settleOnceInTurn(view, shared).get(read);
+    if (next === fit) {
+      followUps = 0;
       return;
     }
-    if (frame !== null) return;
-    const next = settleOnceInTurn(view, shared).get(read);
-    if (next === fit) return;
     fit = next;
     pause();
   });
