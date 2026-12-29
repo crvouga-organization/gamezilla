@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { OpfsSahPool } from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
 import { OpfsSahPoolBackend } from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
 import { sql } from '@platform/sql-shared/sql';
@@ -18,7 +19,11 @@ async function openSaved(file: string, saved: string) {
     importDb: () => Promise.resolve(0),
     wipeFiles: () => Promise.resolve(),
   };
-  const backend = new OpfsSahPoolBackend(sqlite, () => Promise.resolve(pool));
+  const backend = new OpfsSahPoolBackend(
+    sqlite,
+    createHarnessClock().timers,
+    () => Promise.resolve(pool)
+  );
   return (await backend.open('user_740c685e6cc0')).db;
 }
 

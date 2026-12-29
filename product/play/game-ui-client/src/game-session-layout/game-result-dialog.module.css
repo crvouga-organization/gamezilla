@@ -152,7 +152,7 @@
     );
     max-block-size: calc(100% - var(--result-alert-room));
     top: calc((100% - var(--result-alert-room)) / 2);
-    & [data-component="ModalContent"] {
+    & :where(:global(.shadow-float))[data-component="ModalContent"] {
       flex-shrink: 1;
       min-height: 0;
     }

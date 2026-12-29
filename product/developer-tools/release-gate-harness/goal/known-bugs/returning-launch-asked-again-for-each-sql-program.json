@@ -1,0 +1,4 @@
+{
+  "summary": "The programs the database worker loads are named by their content, yet production told browsers to check each of them again on every visit. The checks ran one after another in three rounds, which took about 360 ms on a phone connection before the first screen. They are now kept like the other files named by their content.",
+  "regressionTest": "apps/stack/scripts/dist-headers.test.ts"
+}

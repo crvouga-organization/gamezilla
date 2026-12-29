@@ -179,11 +179,23 @@ test('phone puzzle attempt facts line does not depend on dev-only data-component
   const facts =
     layoutCss.split('& > [data-game-facts] {')[1]?.split('\n}')[0] ?? '';
   expect(facts).toContain('flex-wrap: nowrap;');
-  expect(facts).toMatch(
-    /& > span:global\(\.text\)\s*\{[^}]*min-width: 0;[^}]*white-space: nowrap;[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;/
+  expect(layoutCss).toMatch(
+    />\s*\[data-game-facts\]\s*>\s*span:global\(\.text\)\s*\{[^}]*min-width: 0;[^}]*white-space: nowrap;[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;/
   );
   const railCss = readPkgCss(
     '../../../play/game-ui-client/src/game-session-layout/side-rail.module.css'
   );
   expect(railCss).not.toContain('[data-component="P"]');
+});
+
+// regression: hearts-table-laid-out-twice-per-move
+test('on a phone the hearts table stands in a centred block, because a flex column lays its size containers out twice', () => {
+  const phone = readPkgCss(
+    '../../../games/hearts/hearts-board-client/src/board.css'
+  )
+    .split('@container arena-room (width < 31.5rem) {')[1]
+    ?.split('\n}')[0];
+  expect(phone).toMatch(
+    /\[data-game-board-content\]:has\(\[data-hearts-table\]\)\s*\{\s*display:\s*block;\s*align-content:\s*safe center;\s*\}/
+  );
 });

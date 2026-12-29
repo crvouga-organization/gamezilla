@@ -1,15 +1,19 @@
 import { afterEach, expect, test } from 'bun:test';
 import { SettingsScreenView } from '@product/app-root-client/settings-screen-view';
+import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { renderChrome } from './render-chrome';
 
 afterEach(cleanup);
 
-function mountSettings(offline: boolean): void {
+function mountSettings(
+  offline: boolean,
+  connectivity: () => 'online' | 'pending' = () => 'online'
+): void {
   renderChrome(() => (
     <SettingsScreenView
-      connectivity="online"
+      connectivity={connectivity()}
       offline={offline}
       canViewBilling={false}
       version="1.0.0"
@@ -20,6 +24,21 @@ function mountSettings(offline: boolean): void {
     />
   ));
 }
+
+test('connection changes keep the label space and expose only the current status', () => {
+  const [status, setStatus] = createSignal<'online' | 'pending'>('pending');
+  mountSettings(false, status);
+  const row = screen.getByTestId(Handles.settingsConnection);
+  const current = () =>
+    row.querySelector('[data-value-explanations] [aria-hidden="false"]');
+  expect(current()?.textContent).toBe('Syncing');
+  const widest = screen.getByText('Sync issue');
+  expect(widest.getAttribute('aria-hidden')).toBe('true');
+  setStatus('online');
+  flush();
+  expect(current()?.textContent).toBe('Online');
+  expect(row.contains(widest)).toBe(true);
+});
 
 // regression: work-offline-silent-on-multiplayer
 test('online, the row says turning it on pauses multiplayer', () => {
