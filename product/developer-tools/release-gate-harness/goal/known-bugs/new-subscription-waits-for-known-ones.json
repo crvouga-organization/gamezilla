@@ -1,0 +1,4 @@
+{
+  "summary": "Something the player had just opened or asked for was read together with every list that already had an answer, so its first answer took as long as reading the whole page again.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/subscription-runtime.test.ts"
+}

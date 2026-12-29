@@ -1,0 +1,4 @@
+{
+  "summary": "Answering a friend request on a very slow phone took longer than five seconds. As soon as the server had accepted the answer, the app treated every list it was showing as out of date and read all of them again before it read the answer's own result.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/ack-fence-scope.test.ts"
+}
