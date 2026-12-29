@@ -208,10 +208,10 @@ const mutants: readonly Mutant[] = [
   {
     id: 'long-rows-stay-long',
     file: `${stored}/packed-rows.ts`,
-    find: 'if (text.length < PACK_FROM_CHARACTERS) return row;',
+    find: 'if (text.length < packFrom) return row;',
     replace: 'if (text.length > 0) return row;',
     test: packed,
-    evidence: /\(fail\).*takes little room and is whole after the room slept/,
+    evidence: /\(fail\).*reads every row back as it was written/,
   },
   {
     id: 'rows-from-before-are-unreadable',
@@ -224,7 +224,7 @@ const mutants: readonly Mutant[] = [
   {
     id: 'a-transaction-is-handed-packed-rows',
     file: `${stored}/packed-storage.ts`,
-    find: 'body(new PackedRows(tx))',
+    find: 'body(new PackedRows(tx, this.packFrom))',
     replace: 'body(tx)',
     test: packed,
     evidence: /\(fail\).*reads every row back as it was written/,

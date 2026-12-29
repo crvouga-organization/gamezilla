@@ -6,15 +6,20 @@ import type {
 } from './types';
 
 export class PackedStorage extends PackedRows {
-  constructor(private readonly storage: DurableObjectKvStorage) {
-    super(storage);
+  constructor(
+    private readonly storage: DurableObjectKvStorage,
+    packFrom?: number
+  ) {
+    super(storage, packFrom);
     assert.defined(storage.transaction, 'packed rows are stored together');
   }
 
   transaction<T>(
     body: (tx: DurableObjectKvTransaction) => Promise<T>
   ): Promise<T> {
-    return this.storage.transaction((tx) => body(new PackedRows(tx)));
+    return this.storage.transaction((tx) =>
+      body(new PackedRows(tx, this.packFrom))
+    );
   }
 
   async deleteAllOf(prefix: string): Promise<void> {

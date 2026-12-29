@@ -24,9 +24,9 @@ function sentThrough(
   return new Response(new Blob([part]).stream().pipeThrough(codec));
 }
 
-async function pack(row: unknown): Promise<unknown> {
+async function pack(row: unknown, packFrom: number): Promise<unknown> {
   const text = JSON.stringify(row);
-  if (text.length < PACK_FROM_CHARACTERS) return row;
+  if (text.length < packFrom) return row;
   const bytes = await sentThrough(
     new CompressionStream('deflate-raw'),
     text
@@ -58,8 +58,12 @@ async function mapped(
 }
 
 export class PackedRows implements DurableObjectKvTransaction {
-  constructor(private readonly rows: DurableObjectKvTransaction) {
+  constructor(
+    private readonly rows: DurableObjectKvTransaction,
+    protected readonly packFrom = PACK_FROM_CHARACTERS
+  ) {
     assert.defined(rows, 'packed rows need a place to be stored');
+    assert.positive(packFrom, 'rows are packed from a length on');
   }
 
   async get<T>(key: string): Promise<T | undefined>;
@@ -78,8 +82,11 @@ export class PackedRows implements DurableObjectKvTransaction {
     key: string | Record<string, unknown>,
     value?: unknown
   ): Promise<void> {
-    if (typeof key === 'string') return this.rows.put(key, await pack(value));
-    const packed = await mapped(Object.entries(key), pack);
+    if (typeof key === 'string')
+      return this.rows.put(key, await pack(value, this.packFrom));
+    const packed = await mapped(Object.entries(key), (row) =>
+      pack(row, this.packFrom)
+    );
     return this.rows.put(Object.fromEntries(packed));
   }
 

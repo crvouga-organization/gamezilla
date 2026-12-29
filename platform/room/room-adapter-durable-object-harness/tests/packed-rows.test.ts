@@ -1,21 +1,22 @@
 import { describe, expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
-import { PACK_FROM_CHARACTERS } from '@platform/room-adapter-durable-object-shared/packed-rows';
 import { PackedStorage } from '@platform/room-adapter-durable-object-shared/packed-storage';
 import fc from 'fast-check';
 import { MemoryKv } from './memory-kv';
 import { confirmed, play, playInTurn, savedLog, twoPhones } from './turns';
 
+const PACK_FROM = 1_000;
+
 const opened = () => {
   const kv = new MemoryKv();
-  return { kv, rows: new PackedStorage(kv) };
+  return { kv, rows: new PackedStorage(kv, PACK_FROM) };
 };
 
 const isPacked = (row: unknown): boolean =>
   JSON.stringify(row)?.startsWith('{"_packed":') === true;
 
 const long = (text: string): string =>
-  text.repeat(Math.ceil(PACK_FROM_CHARACTERS / text.length));
+  text.repeat(Math.ceil(PACK_FROM / text.length));
 
 type Rows = Readonly<Record<string, unknown>>;
 
@@ -52,7 +53,7 @@ async function readsBackWhatWasWritten(rows: Rows, isTogether: boolean) {
   for (const [key, row] of told) {
     expect(await packed.get(key)).toEqual(row);
     expect(isPacked(kv.values.get(key))).toBe(
-      JSON.stringify(row).length >= PACK_FROM_CHARACTERS
+      JSON.stringify(row).length >= PACK_FROM
     );
   }
 }
