@@ -3,21 +3,21 @@
 # free account and paid access (see the context map in “Product behavior and evidence”).
 context: Billing
 purpose: >-
-  A signed-in person can pay for Plus, keeps exactly the paid access they paid
-  for (plus a short grace, online or offline), and manages their own
-  membership without ever asking the team.
+  Everyone can play for free without ads. A signed-in person can support the
+  product with a membership, keep their benefits through grace and manage
+  their own membership.
 
 terms:
   - term: game
     from: play
-  - term: ad reward
-    definition: >-
-      Three extra matched game starts shared across a free account's devices
-      and games until midnight UTC. Mobile rewards require a signed
-      confirmation. A web reward relies on the device and is limited
-      to the first offer each day. Each offer pays at most once.
-    forms: [ad rewards]
-    published: true
+  - term: profile
+    from: profile
+  - term: space
+    from: spaces
+  - term: host
+    from: spaces
+  - term: puzzle
+    from: puzzles
 
   - term: cancellation feedback
     definition: >-
@@ -48,8 +48,11 @@ terms:
 
   - term: Plus
     definition: >-
-      What a signed-in person pays for to lift the free account's limits.
-      Subscribing for the first time starts a monthly free trial.
+      The existing name in billing scenarios for the optional membership
+      shown as Supporter by default. It adds a profile badge, hidden until
+      enabled, and exclusive themes for personal use and spaces the member
+      hosts. Everyone in a space sees its theme for free.
+    forms: [Supporter]
     avoid: [premium, pro, subscription tier]
     published: true
 
@@ -64,7 +67,7 @@ terms:
   - term: free account
     definition: >-
       The account of a signed-in person without paid access. Everything a
-      guest may do, a free account may do; Plus lifts its limits.
+      guest may do, a free account may do. Playing and hosting are free.
     forms: [free accounts]
     published: true
 
@@ -94,6 +97,7 @@ terms:
       keeps what it last knew.
     forms: [memberships, membership's, Plus membership]
     avoid: [subscription, plan record]
+    published: true
 
   - term: membership status
     definition: >-
@@ -111,9 +115,9 @@ terms:
   - term: subscribe
     definition: >-
       A signed-in person with no live membership paying for Plus at checkout.
-      It starts a new membership on the monthly plan, on its free trial the
-      first time; a person whose membership ended may subscribe again, and is
-      charged from the start.
+      A person can choose monthly or yearly billing. The first membership
+      starts with a seven-day free trial. A returning member pays from the
+      first day.
     forms: [subscribes, subscribed, subscribing, subscribe again]
     avoid: [purchase, buy, sign up, upgrade]
 

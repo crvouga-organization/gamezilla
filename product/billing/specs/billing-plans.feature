@@ -1,10 +1,10 @@
 @domain:billing
 Feature: What the billing plans offer
   When a person looks at the billing plans, they want to be offered the next
-  sensible step, so they never pay twice or lose anything by looking: Plus to
-  someone without a live membership, managing it to a Plus member, never a
-  second membership on top of a live one. Leaving checkout without paying
-  changes nothing.
+  sensible step, so they never pay twice. Someone who can subscribe sees an
+  invitation to become a Supporter. Existing members can manage their
+  membership even when new sales are paused. Leaving checkout without
+  paying changes nothing.
 
   Rule: The billing plans offer subscribing or managing the membership according to paid access
 

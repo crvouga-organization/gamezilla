@@ -75,7 +75,7 @@ terms:
     from: chess
 
   # Borrowed from Billing.
-  - term: Plus
+  - term: membership
     from: billing
   - term: billing plans
     from: billing

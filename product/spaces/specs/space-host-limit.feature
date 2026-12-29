@@ -1,31 +1,34 @@
 @domain:spaces
 Feature: How many spaces a person can host
-  When a person already hosts as many spaces as their hosting limit allows and
-  wants another, they want to be invited to Plus rather than stopped by an
-  error, so hosting more is something worth paying for.
+  People can host several spaces at once. If a hosting limit is set, they
+  can stop a space before starting another.
 
-  Rule: Guests and free accounts host one space at a time
+  Rule: Guests and accounts can host multiple spaces by default
+    No counter-example: the number of open spaces alone never prevents hosting.
 
-    Scenario: A free account hosting a space is invited to Plus to host another
-      Given Alice is signed in
+    Scenario Outline: A person who <kind> can host a second space
+      Given Alice <kind>
       And Alice is hosting a space
       When Alice starts another space
-      Then Alice is told their hosting limit is reached and invited to get Plus
-      And Alice hosts 1 space
+      Then Alice is in the space
+      And Alice is not shown a hosting limit
+      And Alice hosts 2 spaces
 
-    Scenario: A guest hosting a space is invited to Plus to host another
-      Given Alice is a guest
-      And Alice is hosting a space
-      When Alice starts another space
-      Then Alice is told their hosting limit is reached and invited to get Plus
-      And Alice hosts 1 space
+      Examples:
+        | kind             |
+        | is a guest       |
+        | is signed in     |
+        | is a Plus member |
 
-    Scenario: After paid access ends, Alice is invited to Plus to host another space
-      Given Alice is a Plus member
-      And Alice is hosting a space
-      And Alice's paid access has ended
+  Rule: A configured hosting limit counts open spaces
+
+    Background:
+      Given Alice has a hosting limit of 1 space
+
+    Scenario: A host at the limit cannot start a second space
+      Given Alice is hosting a space
       When Alice starts another space
-      Then Alice is told their hosting limit is reached and invited to get Plus
+      Then Alice is told their hosting limit is reached
       And Alice hosts 1 space
 
     Scenario: Stopping a space frees the place for a new one
@@ -33,19 +36,11 @@ Feature: How many spaces a person can host
       And Alice has hosted a space and stopped it
       When Alice starts a space
       Then Alice is in the space
-      And Alice is not invited to get Plus
+      And Alice is not shown a hosting limit
+      And Alice hosts 1 space
 
-  Rule: Plus members never reach a hosting limit
-    No counter-example: paid access has no maximum number of hosted spaces.
-
-    Scenario: A Plus member hosts a second space at once
-      Given Alice is a Plus member
-      And Alice is hosting a space
-      When Alice starts another space
-      Then Alice is in the space
-      And Alice hosts 2 spaces
-
-  Rule: Paid access ending keeps existing spaces and applies the free hosting limit to new spaces
+  Rule: Paid access ending leaves existing spaces open and allows new ones
+    No counter-example: paid access is not required for hosting.
 
     Scenario: A host keeps two spaces when paid access ends
       Given Alice is a Plus member
@@ -55,13 +50,13 @@ Feature: How many spaces a person can host
       Then Alice is in the space
       And Alice hosts 2 spaces
 
-    Scenario: A host with two retained spaces cannot create a third without paid access
+    Scenario: A host can create a third space after paid access ends
       Given Alice is a Plus member
       And Alice is hosting 2 spaces
       And Alice's paid access has ended
       When Alice starts another space
-      Then Alice is told their hosting limit is reached and invited to get Plus
-      And Alice hosts 2 spaces
+      Then Alice is in the space
+      And Alice hosts 3 spaces
 
     Scenario: An offline host keeps using a space after paid access ends
       Given Alice is a Plus member

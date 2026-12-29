@@ -10,6 +10,9 @@ purpose: >-
   with Google or Apple, and never lose their way back into.
 
 terms:
+  - term: membership
+    from: billing
+
   - term: personal data
     definition: >-
       Information about an identifiable person that the app keeps: their

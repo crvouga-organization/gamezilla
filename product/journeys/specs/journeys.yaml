@@ -80,16 +80,16 @@ journeys:
     gherkin:
     - product/app-shell/specs/puzzle-return.feature
     - product/play/specs/puzzle-attempt-resume.feature
-  Plus credit pays before an expired card:
-    description: Unused yearly value becomes Plus credit on the monthly plan and a covered renewal remains active.
+  Membership credit pays before an expired card:
+    description: Unused yearly value becomes membership credit on the monthly plan and a covered renewal remains active.
     events:
     - SignedIn
     - PaidAccessStarted
     - Opens Settings
     - Opens billing plans
     - Current billing information shows an active membership
-    - Switches from yearly to monthly and keeps unused Plus credit
-    - Plus credit covers renewal despite an expired card
+    - Switches from yearly to monthly and keeps unused membership credit
+    - Membership credit covers renewal despite an expired card
     endsIn:
     - 'Billing: Active membership'
     - 'Access: Paid access'
@@ -191,7 +191,7 @@ journeys:
     description: Start a space, share its link, recover from a refused name, stop it, then return to Spaces.
     events:
     - Opens Spaces
-    - Creates below the hosting limit online
+    - Creates a space online
     - SpaceOpened
     - Shares the space link
     - Closes space sharing
@@ -239,13 +239,13 @@ journeys:
     description: The first puzzle is solved; moving on is a separate choice unless auto-advance is configured.
     events:
     - Opens Spaces
-    - Creates below the hosting limit online
+    - Creates a space online
     - SpaceOpened
     - Opens chess choices
     - Opens chess puzzles
     - The puzzle becomes ready
     - Solves the puzzle
-    - Moves to another puzzle within the allowance
+    - Moves to another puzzle
     - The puzzle becomes ready
     endsIn:
     - 'Puzzles: Solving'
@@ -258,7 +258,7 @@ journeys:
     description: A wrong move needs retry; hints and review stay attached to the same puzzle.
     events:
     - Opens Spaces
-    - Creates below the hosting limit online
+    - Creates a space online
     - SpaceOpened
     - Opens chess choices
     - Opens chess puzzles
@@ -278,32 +278,31 @@ journeys:
     - product/play/specs/puzzle-refusals.feature
     - product/play/specs/puzzle-review.feature
     tour: true
-  Signing in lifts the guest puzzle limit:
-    description: At the allowance, the published sign-in result both changes identity and enables a fresh start.
+  A guest keeps solving without signing in:
+    description: A guest can start a new rated puzzle after twenty starts today without signing in or buying a membership.
     events:
     - Opens Spaces
-    - Creates below the hosting limit online
+    - Creates a space online
     - SpaceOpened
     - Opens chess choices
     - Opens chess puzzles
     - The puzzle becomes ready
     - Solves the puzzle
-    - Requests another rated puzzle past the guest allowance
-    - SignedIn
+    - Moves to another puzzle
     - The puzzle becomes ready
     endsIn:
-    - 'Identity: Account signed in'
+    - 'Identity: Guest'
     - 'Puzzles: Solving'
     gherkin:
     - product/app-shell/specs/puzzle-return.feature
-    - product/play/specs/puzzle-quota.feature
-    - product/play/specs/puzzle-limit-upgrade.feature
+    - product/play/specs/puzzle-guest-play.feature
+    - product/play/specs/puzzle-limits-by-kind.feature
     tour: true
   A watched board catches up then its space stops:
     description: An offline watcher keeps their board, reconnects, then sees the space stop.
     events:
     - Opens Spaces
-    - Creates below the hosting limit online
+    - Creates a space online
     - SpaceOpened
     - Opens chess choices
     - Opens chess puzzles
@@ -329,7 +328,7 @@ journeys:
     - SignedIn
     - Returns to their profile after signing in
     - Opens Spaces
-    - Creates below the hosting limit online
+    - Creates a space online
     - SpaceOpened
     - Opens chess choices
     - Opens chess puzzles
@@ -352,7 +351,7 @@ journeys:
     description: An already played linked puzzle opens for practice and reaches that puzzle’s board.
     events:
     - Opens Spaces
-    - Creates below the hosting limit online
+    - Creates a space online
     - SpaceOpened
     - Opens chess choices
     - Opens a shared puzzle link
@@ -368,7 +367,7 @@ journeys:
     description: A finished puzzle leads to the owned history, a recorded attempt and its unchanged result.
     events:
     - Opens Spaces
-    - Creates below the hosting limit online
+    - Creates a space online
     - SpaceOpened
     - Opens chess choices
     - Opens chess puzzles
@@ -385,9 +384,8 @@ journeys:
     - product/play/specs/puzzle-stats.feature
     - product/play/specs/puzzle-review.feature
     tour: true
-  Plus unlocks another hosted space:
-    description: An account sees the hosting denial, completes checkout, then uses the current permission to create
-      another space.
+  Hosting stays free during an optional membership trial:
+    description: Alice hosts two spaces for free, starts a trial through Settings and returns to both spaces.
     events:
     - Starts signing in
     - Chooses Google online
@@ -395,25 +393,30 @@ journeys:
     - SignedIn
     - Returns to their profile after signing in
     - Opens Spaces
-    - Creates at the hosting limit
-    - Opens Plus from the hosting limit
-    - Chooses Plus with an account and an available provider
+    - Creates a space online
+    - SpaceOpened
+    - Opens Spaces
+    - Creates a space online
+    - SpaceOpened
+    - Opens Spaces
+    - Opens Settings
+    - Opens billing plans
+    - Chooses membership with an account and an available provider
     - Provider opens checkout
     - Provider confirms the seven-day trial
     - PaidAccessStarted
     - Opens Spaces
-    - Creates below the hosting limit online
-    - SpaceOpened
     endsIn:
     - 'Identity: Account signed in'
-    - 'Spaces: Hosting a space'
+    - 'Access: Paid access'
+    - 'Spaces: Lobby'
     gherkin:
     - product/app-shell/specs/membership-return.feature
     - product/spaces/specs/space-host-limit.feature
     - product/billing/specs/subscribe.feature
     tour: true
   Cancellation keeps access through the period and grace:
-    description: A trial becomes paid, cancellation is scheduled, the period and grace end, and free limits apply.
+    description: A trial becomes paid, cancellation is scheduled, the period and grace end, and the account returns to free access.
     events:
     - Starts signing in
     - Chooses Google online
@@ -422,7 +425,7 @@ journeys:
     - Returns to their profile after signing in
     - Opens Settings
     - Opens billing plans
-    - Chooses Plus with an account and an available provider
+    - Chooses membership with an account and an available provider
     - Provider opens checkout
     - Provider confirms the seven-day trial
     - Trial ends with successful payment
@@ -517,7 +520,7 @@ journeys:
     description: A guest finds an opponent without an account and is waiting for one.
     events:
     - Opens Spaces
-    - Creates below the hosting limit online
+    - Creates a space online
     - SpaceOpened
     - Opens chess choices
     - Opens multiplayer chess
@@ -539,7 +542,7 @@ journeys:
     - SignedIn
     - Returns to their profile after signing in
     - Opens Spaces
-    - Creates below the hosting limit online
+    - Creates a space online
     - SpaceOpened
     - Opens chess choices
     - Opens multiplayer chess
@@ -566,7 +569,7 @@ journeys:
     - SignedIn
     - Returns to their profile after signing in
     - Opens Spaces
-    - Creates below the hosting limit online
+    - Creates a space online
     - SpaceOpened
     - Opens chess choices
     - Opens multiplayer chess
@@ -587,7 +590,7 @@ journeys:
     description: A guest configures the sides, becomes ready, starts, plays and resigns.
     events:
     - Opens Spaces
-    - Creates below the hosting limit online
+    - Creates a space online
     - SpaceOpened
     - Opens chess choices
     - Opens a Game Session
@@ -612,7 +615,7 @@ journeys:
     description: An invited person accepts their reserved side; readiness permits the creator to start.
     events:
     - Opens Spaces
-    - Creates below the hosting limit online
+    - Creates a space online
     - SpaceOpened
     - Opens chess choices
     - Opens a Game Session
@@ -634,7 +637,7 @@ journeys:
     description: The active game survives an early claim, and a later permitted claim finishes it.
     events:
     - Opens Spaces
-    - Creates below the hosting limit online
+    - Creates a space online
     - SpaceOpened
     - Opens chess choices
     - Opens a Game Session
@@ -907,7 +910,7 @@ journeys:
     - Returns to account privacy
     - Opens Settings
     - Opens billing plans
-    - Chooses Plus with an account and an available provider
+    - Chooses membership with an account and an available provider
     - Provider opens checkout
     - Provider confirms the seven-day trial
     - PaidAccessStarted
@@ -920,7 +923,7 @@ journeys:
     - Opens an unread notice
     - Reads the notice
     - Opens Spaces
-    - Creates below the hosting limit online
+    - Creates a space online
     - SpaceOpened
     - Opens chess choices
     - Opens chess puzzles

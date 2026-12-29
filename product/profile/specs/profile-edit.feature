@@ -39,3 +39,19 @@ Feature: Edit a profile
       When Alice opens the avatar shortcut on their profile
       And Alice closes the avatar editor without a change
       Then Alice returns to Profile after closing the avatar editor
+
+  Rule: A preview stays private until the person chooses to share it
+
+    Scenario: A guest can preview the badge and a theme without changing their profile
+      Given Alice is a guest
+      When Alice previews the Aurora theme in Edit profile
+      Then Alice sees an Aurora preview and a sample badge
+      And Alice's profile still uses the default theme without a membership badge
+
+    Scenario: A member's saved choices follow them to another device
+      Given Alice is signed in
+      And Alice starts a membership to customize their profile
+      When Alice previews the Aurora theme in Edit profile
+      And Alice applies Aurora and turns on their membership badge
+      And Alice's account opens on another device
+      Then Alice's other device shows Aurora and their membership badge

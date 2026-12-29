@@ -1,12 +1,15 @@
 @domain:play
 Feature: The daily rated puzzle allowance
-  When a guest reaches the daily puzzle limit, they want to finish the puzzle
+  When a guest reaches a configured daily puzzle limit, they want to finish the puzzle
   on the board and know how to carry on, so the limit never costs them a
   puzzle they already started. The limit is one allowance for every game
   offering puzzles, so its rules about another game apply when at least two
   games offer puzzles.
 
-  Rule: A guest starts at most 20 rated puzzles a day
+  Background:
+    Given Alice plays with a daily puzzle limit of 20 rated puzzles for guests
+
+  Rule: A guest can reach a configured daily puzzle limit
 
     Scenario: A guest's twentieth puzzle of the day still starts
       Given Alice is a guest who has played 19 puzzles today
@@ -45,7 +48,7 @@ Feature: The daily rated puzzle allowance
       Then Alice's puzzle is solved
       And Alice is not shown the puzzle limit
 
-  Rule: Signing in lifts the daily puzzle limit
+  Rule: Signing in lifts a guest-only daily puzzle limit
     No counter-example: a guest who has not signed in is the first rule's refusal.
 
     Scenario: Signing in lifts the limit and a puzzle is ready again

@@ -1,13 +1,11 @@
 @domain:play
-Feature: The puzzle limit holds everywhere, and only for guests
-  When people play many puzzles in a day, they want the daily puzzle limit to
-  be the same wherever they play, so their allowance is predictable. Free
-  accounts and Plus members never meet it, and a guest's daily limit holds
-  exactly the same offline as online.
-  Puzzles played offline count, the answer does not change when the
-  connection does, and a new day brings a fresh allowance.
+Feature: Rated puzzles online and offline
+  Guests and account holders can keep playing without a daily limit by
+  default. If a daily allowance is set, players can rely on the same count
+  when their device loses its connection.
 
-  Rule: The daily puzzle limit counts a guest's puzzle starts online and offline and starts again each day
+  Rule: Everyone can keep playing rated puzzles by default
+    No counter-example: daily starts alone never block the next puzzle.
 
     Scenario Outline: Someone who <kind> and is past twenty puzzles in a day is never shown a limit
       Given Alice <kind>
@@ -18,8 +16,14 @@ Feature: The puzzle limit holds everywhere, and only for guests
 
       Examples:
         | kind                   |
+        | is a guest             |
         | is signed in           |
         | is a Plus member       |
+
+  Rule: The daily puzzle limit counts a guest's puzzle starts online and offline and starts again each day
+
+    Background:
+      Given Alice plays with a daily puzzle limit of 20 rated puzzles for guests
 
     Scenario: A guest at the limit still gets no new puzzle while offline
       Given Alice is a guest who has finished today's last allowed puzzle

@@ -1,6 +1,6 @@
 @domain:app-shell
 Feature: A member leaves with a copy of their data
-  A member needs a readable copy before permanent deletion and an honest answer while their subscription is being stopped.
+  A member needs a readable copy before permanent deletion and an honest answer while their membership is ending.
 
   Rule: Only the member requesting a copy receives the export and the deleted account cannot renew or reopen
 

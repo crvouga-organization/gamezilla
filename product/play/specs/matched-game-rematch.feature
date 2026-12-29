@@ -87,13 +87,16 @@ Feature: A rematch after a matched game
       When Alice accepts the rematch
       Then Alice is told the rematch offer has ended
 
-  Rule: A guest who has used today's matched game allowance gets no rematch
+  Rule: A configured matched game allowance also applies to rematches
 
-    Scenario: A guest who has used today's matched game allowance and offers a rematch is invited to sign in
+    Background:
+      Given Alice plays with a daily matched game allowance of 10 for guests and 15 for free accounts
+
+    Scenario: A guest with no starts left is offered usage details when asking for a rematch
       Given Alice is a guest who has started 9 matched games today
       And Alice's 5+0 matched game with Bob is finished
       When Alice offers a rematch
-      Then Alice is invited to sign in
+      Then Alice is offered their matched game usage
       And neither person is offered a rematch
 
     Scenario: A rematch offered to a guest who has used today's matched game allowance is unavailable
