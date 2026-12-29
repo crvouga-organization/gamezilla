@@ -22,7 +22,8 @@ export function gameSideOf(side: string): GameSide {
 export function renderBoard(
   ui: () => JSX.Element,
   layout = { width: 390, height: 844 },
-  kv?: Kv
+  kv?: Kv,
+  container?: HTMLElement
 ) {
   const { clock, timers } = createHarnessClock();
   const themed = () => (
@@ -30,15 +31,18 @@ export function renderBoard(
       {ui()}
     </TaskContext>
   );
-  return renderWithI18n(() => (
-    <ClockProvider clock={clock} timers={timers}>
-      {kv === undefined ? (
-        themed()
-      ) : (
-        <KvProvider value={kv}>{themed()}</KvProvider>
-      )}
-    </ClockProvider>
-  ));
+  return renderWithI18n(
+    () => (
+      <ClockProvider clock={clock} timers={timers}>
+        {kv === undefined ? (
+          themed()
+        ) : (
+          <KvProvider value={kv}>{themed()}</KvProvider>
+        )}
+      </ClockProvider>
+    ),
+    { container }
+  );
 }
 export function byTestId(testId: string): HTMLElement {
   const element = document.querySelector<HTMLElement>(

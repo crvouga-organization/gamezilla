@@ -1,0 +1,4 @@
+{
+  "summary": "A card table drawn before it was on the page found no window and never listened for the drag that plays a card.",
+  "regressionTest": "product/games/hearts/hearts-client/tests/card-gestures.test.tsx"
+}

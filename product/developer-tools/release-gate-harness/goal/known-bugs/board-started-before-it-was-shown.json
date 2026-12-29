@@ -1,0 +1,4 @@
+{
+  "summary": "In a matched game the stage is drawn first and the board's file is fetched after it. Until that file had arrived every other change of the same frame was held back with it, so the moves and the status stood still, and when anything had been updated meanwhile the board ran its start-up code before it was on the page: it could not measure itself or hear a touch.",
+  "regressionTest": "product/play/game-ui-client/tests/play-stage-turns.test.tsx"
+}

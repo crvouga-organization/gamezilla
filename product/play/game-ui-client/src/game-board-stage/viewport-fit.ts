@@ -5,6 +5,7 @@ import {
   scheduleFrameBatch,
   settleBeforePaint,
 } from '@platform/ui-client/observe-element-resize';
+import { whenInPage } from '@platform/ui-client/when-in-page';
 import { BREAKPOINT_MIN_TABLET } from '@platform/ui-shared/breakpoints';
 import { spacing } from '@platform/ui-shared/scale';
 import { maxWidth } from '@platform/ui-shared/sizes';
@@ -279,34 +280,36 @@ export function createCompositeFit(
   createEffect(
     () => [region(), board()] as const,
     ([box, content]) => {
-      const view = box?.ownerDocument.defaultView;
-      if (!view || !content || !box.closest('[data-game-fixed]'))
-        return undefined;
-      let scheduleFollowUp = (): void => undefined;
-      const { read, step, clear } = fitContents(box, content, roomLimit, () =>
-        scheduleFollowUp()
-      );
-      const stop = settleBeforePaint(view, read, { passes: 1, after: true });
-      const observer = createFitObserver(view, read, {
-        passes: 1,
-        after: true,
+      if (!box || !content) return undefined;
+      return whenInPage(box, (view) => {
+        if (!box.closest('[data-game-fixed]')) return undefined;
+        let scheduleFollowUp = (): void => undefined;
+        const { read, step, clear } = fitContents(box, content, roomLimit, () =>
+          scheduleFollowUp()
+        );
+        const stop = settleBeforePaint(view, read, { passes: 1, after: true });
+        const observer = createFitObserver(view, read, {
+          passes: 1,
+          after: true,
+        });
+        for (const element of [box, content, ...content.children])
+          observer?.observe(element, { mutations: false });
+        const changes = observeCompositeChanges(view, content, observer, step);
+        scheduleFollowUp = changes.scheduleFollowUp;
+        const onResize = (event: Event): void => {
+          if (event.isTrusted && observer !== undefined)
+            scheduleFitSettle(view);
+          else if (read() === undefined) read();
+        };
+        view.addEventListener('resize', onResize);
+        return () => {
+          stop();
+          changes.stop();
+          observer?.disconnect();
+          view.removeEventListener('resize', onResize);
+          clear();
+        };
       });
-      for (const element of [box, content, ...content.children])
-        observer?.observe(element, { mutations: false });
-      const changes = observeCompositeChanges(view, content, observer, step);
-      scheduleFollowUp = changes.scheduleFollowUp;
-      const onResize = (event: Event): void => {
-        if (event.isTrusted && observer !== undefined) scheduleFitSettle(view);
-        else if (read() === undefined) read();
-      };
-      view.addEventListener('resize', onResize);
-      return () => {
-        stop();
-        changes.stop();
-        observer?.disconnect();
-        view.removeEventListener('resize', onResize);
-        clear();
-      };
     }
   );
 }
@@ -439,34 +442,39 @@ export function createViewportSquareFit(
         setLimit(undefined);
         return undefined;
       }
-      const view = stage?.ownerDocument.defaultView;
-      if (!stage || !view || stage.closest('[data-game-fixed]') !== null) {
+      if (!stage) {
         setLimit(undefined);
         return undefined;
       }
-      const read = () => {
-        const rect =
-          view.innerWidth < BREAKPOINT_MIN_TABLET
-            ? null
-            : stage.getBoundingClientRect();
-        if (rect === null || rect.width <= 0) {
+      return whenInPage(stage, (view) => {
+        if (stage.closest('[data-game-fixed]') !== null) {
           setLimit(undefined);
           return undefined;
         }
-        const box = regionBox?.offsetHeight ?? 0;
-        const drawn = drawnBoard?.offsetHeight ?? 0;
-        const chrome = Math.max(0, rect.height - box + drawn - rect.width);
-        const height = view.visualViewport?.height ?? view.innerHeight;
-        const below = belowStage(stage, rect);
-        const available =
-          height - contentTop(stage, rect) - chrome - below - spacing[4];
-        const fit = Math.max(maxWidth.form, Math.floor(available));
-        setLimit(fit);
-        return fit;
-      };
-      return bindViewportSquareFit(view, stage, read, () =>
-        setLimit(undefined)
-      );
+        const read = () => {
+          const rect =
+            view.innerWidth < BREAKPOINT_MIN_TABLET
+              ? null
+              : stage.getBoundingClientRect();
+          if (rect === null || rect.width <= 0) {
+            setLimit(undefined);
+            return undefined;
+          }
+          const box = regionBox?.offsetHeight ?? 0;
+          const drawn = drawnBoard?.offsetHeight ?? 0;
+          const chrome = Math.max(0, rect.height - box + drawn - rect.width);
+          const height = view.visualViewport?.height ?? view.innerHeight;
+          const below = belowStage(stage, rect);
+          const available =
+            height - contentTop(stage, rect) - chrome - below - spacing[4];
+          const fit = Math.max(maxWidth.form, Math.floor(available));
+          setLimit(fit);
+          return fit;
+        };
+        return bindViewportSquareFit(view, stage, read, () =>
+          setLimit(undefined)
+        );
+      });
     }
   );
   return limit;

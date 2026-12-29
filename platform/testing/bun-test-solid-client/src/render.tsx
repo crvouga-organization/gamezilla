@@ -6,9 +6,15 @@ import { flush } from 'solid-js';
 
 export type RenderResult = ReturnType<typeof render>;
 
-export function renderWithI18n(ui: () => JSX.Element): RenderResult {
+export function renderWithI18n(
+  ui: () => JSX.Element,
+  options?: { readonly container?: HTMLElement | undefined }
+): RenderResult {
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
-  return render(() => <I18nProvider i18n={i18n}>{ui()}</I18nProvider>);
+  return render(
+    () => <I18nProvider i18n={i18n}>{ui()}</I18nProvider>,
+    options?.container === undefined ? {} : { container: options.container }
+  );
 }
 
 const MAX_SETTLE_STEPS = 40;

@@ -1,5 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import { whenInPage } from '@platform/ui-client/when-in-page';
 import { onSettled } from 'solid-js';
 import './board.css';
 import './compact.css';
@@ -116,9 +117,7 @@ class TableContacts {
   }
 }
 
-function tableInput(root: HTMLElement, signal: AbortSignal) {
-  const win = root.ownerDocument.defaultView;
-  if (!win) return;
+function tableInput(root: HTMLElement, win: Window, signal: AbortSignal) {
   const input = new TableContacts(root);
   signal.addEventListener('abort', () => input.cancel(), { once: true });
   listen({
@@ -184,9 +183,12 @@ export function createHeartsInput() {
   let root: HTMLElement | undefined;
   onSettled(() => {
     if (!root) return undefined;
-    const controller = new AbortController();
-    tableInput(root, controller.signal);
-    return () => controller.abort();
+    const table = root;
+    return whenInPage(table, (view) => {
+      const controller = new AbortController();
+      tableInput(table, view, controller.signal);
+      return () => controller.abort();
+    });
   });
   return {
     bind: (element: HTMLElement) => {

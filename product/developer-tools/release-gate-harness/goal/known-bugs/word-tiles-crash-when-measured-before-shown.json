@@ -1,0 +1,4 @@
+{
+  "summary": "A word board whose file arrived late asked its element for the page's root before it was on the page, found none and ended a matched Word Tiles game on the crash screen.",
+  "regressionTest": "product/play/game-board-ui-client/tests/letters-before-shown.test.tsx"
+}

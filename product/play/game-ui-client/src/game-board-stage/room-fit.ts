@@ -10,6 +10,7 @@ import {
   scheduleFitSettle,
   settleBeforePaint,
 } from '@platform/ui-client/observe-element-resize';
+import { whenInPage } from '@platform/ui-client/when-in-page';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 import {
   type BoardRoomStepResult,
@@ -106,12 +107,10 @@ function roomFitMutationAffectsStage(
   return true;
 }
 
-export type StageRoomFitCallbacks =
-  | ((narrowed: boolean) => void)
-  | {
-      readonly onNarrowed?: ((narrowed: boolean) => void) | undefined;
-      readonly onLimit?: ((limit: number | undefined) => void) | undefined;
-    };
+export type StageRoomFitCallbacks = {
+  readonly onNarrowed?: ((narrowed: boolean) => void) | undefined;
+  readonly onLimit?: ((limit: number | undefined) => void) | undefined;
+};
 
 export function createStageRoomFit(
   root: Accessor<HTMLElement | undefined>,
@@ -119,55 +118,55 @@ export function createStageRoomFit(
   board: Accessor<HTMLElement | undefined>,
   callbacks?: StageRoomFitCallbacks
 ): Accessor<number | undefined> {
-  const onNarrowed =
-    typeof callbacks === 'function' ? callbacks : callbacks?.onNarrowed;
-  const onLimit =
-    typeof callbacks === 'function' ? undefined : callbacks?.onLimit;
   const frame = useOptionalFramePort();
   const timers = useOptionalTimers();
   const [limit, setLimit] = createSignal<number>();
   createEffect(
     () => [root(), region(), board()] as const,
     ([stage, box, surface]) => {
-      const view = stage?.ownerDocument.defaultView;
-      if (!stage || !box || !surface || !view) {
-        onNarrowed?.(false);
-        onLimit?.(undefined);
+      if (!stage || !box || !surface) {
+        callbacks?.onNarrowed?.(false);
+        callbacks?.onLimit?.(undefined);
         setLimit(undefined);
         return undefined;
       }
-      const read = createRoomFitRead(
-        { stage, box, surface, view, frame, timers },
-        (fit, width) => {
-          onNarrowed?.(
-            fit !== undefined && width !== undefined && fit < width - 1
-          );
-          onLimit?.(fit);
-          setLimit(fit);
-        }
-      );
-      const cancelSettle = settleBeforePaint(view, read.measure, { passes: 1 });
-      const observer = createFitObserver(view, read.measure, {
-        passes: 1,
-        mutationsFilter: (record) => {
-          const affects = roomFitMutationAffectsStage(stage, surface, record);
-          if (affects) read.invalidate();
-          return affects;
-        },
+      return whenInPage(stage, (view) => {
+        const read = createRoomFitRead(
+          { stage, box, surface, view, frame, timers },
+          (fit, width) => {
+            callbacks?.onNarrowed?.(
+              fit !== undefined && width !== undefined && fit < width - 1
+            );
+            callbacks?.onLimit?.(fit);
+            setLimit(fit);
+          }
+        );
+        const cancelSettle = settleBeforePaint(view, read.measure, {
+          passes: 1,
+        });
+        const observer = createFitObserver(view, read.measure, {
+          passes: 1,
+          mutationsFilter: (record) => {
+            const affects = roomFitMutationAffectsStage(stage, surface, record);
+            if (affects) read.invalidate();
+            return affects;
+          },
+        });
+        for (const target of [stage.parentElement, stage, box, surface])
+          if (target !== null) observer?.observe(target);
+        const onResize = (event: Event): void => {
+          if (event.isTrusted && observer !== undefined)
+            scheduleFitSettle(view);
+          else read.measure();
+        };
+        view.addEventListener('resize', onResize);
+        return () => {
+          cancelSettle();
+          read.dispose();
+          observer?.disconnect();
+          view.removeEventListener('resize', onResize);
+        };
       });
-      for (const target of [stage.parentElement, stage, box, surface])
-        if (target !== null) observer?.observe(target);
-      const onResize = (event: Event): void => {
-        if (event.isTrusted && observer !== undefined) scheduleFitSettle(view);
-        else read.measure();
-      };
-      view.addEventListener('resize', onResize);
-      return () => {
-        cancelSettle();
-        read.dispose();
-        observer?.disconnect();
-        view.removeEventListener('resize', onResize);
-      };
     }
   );
   return limit;

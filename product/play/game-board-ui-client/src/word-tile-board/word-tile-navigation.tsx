@@ -1,4 +1,5 @@
 import { onInputInterrupted } from '@platform/ui-client/use-document-shortcuts';
+import { whenInPage } from '@platform/ui-client/when-in-page';
 
 export type Contact = { x: number; y: number };
 type Interaction = {
@@ -113,12 +114,11 @@ function wordContacts(
   };
 }
 
-export function bindWordPointers(
-  host: HTMLElement,
-  start: (event: PointerEvent) => Interaction | undefined
+function listenForContacts(
+  doc: Document,
+  contacts: ReturnType<typeof wordContacts>
 ): () => void {
-  const { down, move, end, interrupt, consumed } = wordContacts(host, start);
-  const doc = host.ownerDocument;
+  const { down, move, end, interrupt, consumed } = contacts;
   const abort = new AbortController();
   const options = { capture: true, signal: abort.signal };
   doc.addEventListener('pointerdown', down, options);
@@ -147,4 +147,13 @@ export function bindWordPointers(
     interrupt();
     abort.abort();
   };
+}
+
+export function bindWordPointers(
+  host: HTMLElement,
+  start: (event: PointerEvent) => Interaction | undefined
+): () => void {
+  return whenInPage(host, (view) =>
+    listenForContacts(view.document, wordContacts(host, start))
+  );
 }

@@ -1,0 +1,4 @@
+{
+  "summary": "Letter tiles drawn before they were on the page listened for touches on the document of their template, so a tile could neither be dragged nor tapped for the whole game.",
+  "regressionTest": "product/play/game-board-ui-client/tests/letters-before-shown.test.tsx"
+}

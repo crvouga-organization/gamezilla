@@ -4,8 +4,8 @@ import { heartsRules } from '@product/hearts-shared/hearts-rules';
 import { flush } from 'solid-js';
 import { renderBoard } from './render';
 
-function passing() {
-  const view = renderBoard(() => (
+function passing(container?: HTMLElement) {
+  const board = () => (
     <HeartsBoard
       position={heartsRules.initial()}
       orientation="white"
@@ -21,7 +21,8 @@ function passing() {
         throw new Error('Inspecting or choosing a card must not send the pass');
       }}
     />
-  ));
+  );
+  const view = renderBoard(board, undefined, undefined, container);
   flush();
   const felt = view.container.querySelector<HTMLElement>(
     '[data-hearts-viewport]'
@@ -124,4 +125,19 @@ test('a position change mid-press cannot activate the next position', () => {
   card.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
   flush();
   expect(card.getAttribute('aria-pressed')).toBe('false');
+});
+
+// regression: cards-dead-when-drawn-before-shown
+test('a card table drawn before it is on the page lets its cards be picked up once it is shown', async () => {
+  const container = document.implementation
+    .createHTMLDocument('')
+    .createElement('div');
+  const { card, view } = passing(container);
+  document.body.append(container);
+  await Promise.resolve();
+  contact(card, 'pointerdown', [30, 400]);
+  contact(card, 'pointermove', [40, 220]);
+  expect(card.style.transform).toBe('translate(10px, -180px)');
+  contact(card, 'pointerup', [40, 220]);
+  view.unmount();
 });

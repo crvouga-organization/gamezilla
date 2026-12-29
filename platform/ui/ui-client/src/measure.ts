@@ -2,6 +2,7 @@ import { useScreenActive } from '@platform/solid-context-client/screen-activity'
 import { type Accessor, createEffect, createSignal, flush } from 'solid-js';
 import type { ElementHandle } from './element-handle';
 import { createElementHandle } from './element-handle';
+import { whenInPage } from './when-in-page';
 
 type ResizeObserverHandle = Pick<
   ResizeObserver,
@@ -132,13 +133,13 @@ export function observeElementResize(
   element: Element,
   apply: (entry?: ResizeObserverEntry) => void
 ): () => void {
-  const view = element.ownerDocument.defaultView;
-  if (view === null) return () => undefined;
-  const observer = createFrameResizeObserver(view, (entries) =>
-    apply(entries[0])
-  );
-  observer?.observe(element);
-  return () => observer?.disconnect();
+  return whenInPage(element, (view) => {
+    const observer = createFrameResizeObserver(view, (entries) =>
+      apply(entries[0])
+    );
+    observer?.observe(element);
+    return () => observer?.disconnect();
+  });
 }
 
 export type MeasureTarget = ElementHandle<'measure'>;
@@ -186,10 +187,12 @@ export function createMeasure(
         setHeight(box.height);
       };
       const onLayout = (): void => apply();
-      if (initial === 'immediate' || typeof ResizeObserver === 'undefined')
-        apply();
       element.addEventListener(ELEMENT_LAYOUT_EVENT, onLayout);
-      const stop = observeElementResize(element, apply);
+      const stop = whenInPage(element, () => {
+        if (initial === 'immediate' || typeof ResizeObserver === 'undefined')
+          apply();
+        return observeElementResize(element, apply);
+      });
       return () => {
         element.removeEventListener(ELEMENT_LAYOUT_EVENT, onLayout);
         stop();

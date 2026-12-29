@@ -2,6 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setupI18n } from '@lingui/core';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
   ClockProvider,
   type ClockProviderProps,
@@ -11,7 +12,7 @@ import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { cleanup, render, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { flush, Show } from 'solid-js';
+import { createSignal, flush, Loading, onSettled, Show } from 'solid-js';
 import { GuidedPlay, Playfield } from '../src/game-activity';
 import {
   GameBoardTemplate,
@@ -153,4 +154,59 @@ test('a board fit reaches the stage, its region, content and players, and stops 
   expect(stage).toMatch(
     /\[data-game-board-stage\] > :not\(\.region, \.players\),\s*\.region > :not\(\.content\),\s*:is\(\.content, \.players\) > \* \{\s*--game-board-room: initial;\s*\}/
   );
+});
+
+// regression: board-started-before-it-was-shown
+test('a board whose file comes late starts on the page and holds nothing up until then', async () => {
+  const startedOnPage: boolean[] = [];
+  function Board(): JSX.Element {
+    let board: HTMLDivElement | undefined;
+    onSettled(() => {
+      startedOnPage.push(board?.isConnected === true);
+    });
+    return <div ref={board} data-testid="board" />;
+  }
+  let arrive = (): void => undefined;
+  const LateBoard = deferredComponent(
+    () =>
+      new Promise<{ readonly Board: typeof Board }>((resolve) => {
+        arrive = () => resolve({ Board });
+      }),
+    'Board'
+  );
+  const [move, setMove] = createSignal(0);
+  const [turn, setTurn] = createSignal('Your turn');
+  const stage = paintedStage(() => (
+    <Loading>
+      <GameBoardTemplate
+        activity="match"
+        status={
+          <span data-testid="status">{`Move ${move()} · ${turn()}`}</span>
+        }
+        actions={<button type="button" data-testid="resign" />}
+      >
+        <Playfield
+          source="match"
+          participants={2}
+          players={<span data-testid="players" />}
+        >
+          <LateBoard />
+        </Playfield>
+      </GameBoardTemplate>
+    </Loading>
+  ));
+  for (const played of [1, 2, 3]) {
+    setMove(played);
+    stage.paint();
+  }
+  expect(drawn()).toEqual(['players', 'resign']);
+  expect(screen.getByTestId('status').textContent).toBe('Move 3 · Your turn');
+  setTurn('Avery to play');
+  flush();
+  expect(screen.getByTestId('status').textContent).toBe(
+    'Move 3 · Avery to play'
+  );
+  arrive();
+  await screen.findByTestId('board');
+  expect(startedOnPage).toEqual([true]);
 });

@@ -14,6 +14,7 @@ import {
 import type { FlexItemProps } from './layout-props';
 import { createFrameResizeObserver } from './observe-element-resize';
 import type { ScreenRefreshHandler } from './pull-to-refresh/index';
+import { whenInPage } from './when-in-page';
 
 export type ScrollMaxHeight = 'sm' | 'md' | 'lg';
 
@@ -129,6 +130,26 @@ function overflowing(element: HTMLElement, view: Window) {
   );
 }
 
+function watchOverflow(
+  element: HTMLElement,
+  view: Window,
+  apply: (scrolls: boolean) => void,
+  onResize: (() => void) | undefined
+): (() => void) | undefined {
+  const observer = createFrameResizeObserver(view, (entries) => {
+    if (onResize && entries.some((entry) => entry.target === element))
+      onResize();
+    apply(overflowing(element, view));
+  });
+  if (!observer) {
+    apply(true);
+    return undefined;
+  }
+  observer.observe(element);
+  for (const item of element.children) observer.observe(item);
+  return () => observer.disconnect();
+}
+
 export function createScrollStop(
   onResize?: () => void,
   enabled?: () => boolean
@@ -140,23 +161,14 @@ export function createScrollStop(
     () => (active() && (enabled?.() ?? true) ? target() : undefined),
     (element) => {
       if (!element) return undefined;
-      const view = element.ownerDocument.defaultView;
-      if (!view) return undefined;
-      const measure = () => {
-        setTabIndex(overflowing(element, view) ? 0 : undefined);
-      };
-      const observer = createFrameResizeObserver(view, (entries) => {
-        if (onResize && entries.some((entry) => entry.target === element))
-          onResize();
-        measure();
-      });
-      if (!observer) {
-        setTabIndex(0);
-        return undefined;
-      }
-      observer.observe(element);
-      for (const item of element.children) observer.observe(item);
-      return () => observer.disconnect();
+      return whenInPage(element, (view) =>
+        watchOverflow(
+          element,
+          view,
+          (scrolls) => setTabIndex(scrolls ? 0 : undefined),
+          onResize
+        )
+      );
     }
   );
   return { ref, tabIndex };

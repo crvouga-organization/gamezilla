@@ -9525,6 +9525,7 @@
         "solid-js": "catalog:",
       },
       "devDependencies": {
+        "@platform/async-client": "workspace:*",
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/fs-server": "workspace:*",
         "@platform/property-shared": "workspace:*",

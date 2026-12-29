@@ -8,6 +8,7 @@ import {
   settleBeforePaint,
 } from '@platform/ui-client/observe-element-resize';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
+import { whenInPage } from '@platform/ui-client/when-in-page';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {
@@ -158,8 +159,9 @@ function workspaceResizeChanged(
 
 function observeWorkspaceLayout(
   element: HTMLElement,
+  view: Window & typeof globalThis,
   onMeasure: (wide: boolean, room: number | undefined) => void
-): (() => void) | undefined {
+): () => void {
   const region = element.closest<HTMLElement>('[data-game-board]');
   const content = element.closest<HTMLElement>('[data-game-board-content]');
   const parent = element.parentElement;
@@ -170,7 +172,7 @@ function observeWorkspaceLayout(
   const read = (): number | undefined => {
     const rem =
       Number.parseFloat(
-        getComputedStyle(element.ownerDocument.documentElement).fontSize
+        view.getComputedStyle(view.document.documentElement).fontSize
       ) || 16;
     const held = heldRoom(element);
     const width = element.getBoundingClientRect().width;
@@ -181,11 +183,6 @@ function observeWorkspaceLayout(
     onMeasure(width >= WIDE_REM * rem, held);
     return held;
   };
-  const view = element.ownerDocument.defaultView;
-  if (!view) {
-    read();
-    return undefined;
-  }
   const cancelSettle = settleBeforePaint(view, read, { passes: 1 });
   const observer = createFrameResizeObserver(view, (entries) => {
     if (!workspaceResizeChanged(entries, element, snapshot)) return;
@@ -215,10 +212,12 @@ function createWorkspaceMeasure(root: () => HTMLElement | undefined): {
   onSettled(() => {
     const element = root();
     if (!element) return undefined;
-    return observeWorkspaceLayout(element, (nextWide, nextRoom) => {
-      setWide(nextWide);
-      setRoom(nextRoom);
-    });
+    return whenInPage(element, (view) =>
+      observeWorkspaceLayout(element, view, (nextWide, nextRoom) => {
+        setWide(nextWide);
+        setRoom(nextRoom);
+      })
+    );
   });
   return { wide, room };
 }

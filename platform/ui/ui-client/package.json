@@ -261,7 +261,8 @@
     "./use-screen-title-scroll": "./src/use-screen-title-scroll.ts",
     "./use-slow-loading": "./src/use-slow-loading.ts",
     "./virtual-list": "./src/virtual-list/index.tsx",
-    "./visually-hidden": "./src/visually-hidden/index.tsx"
+    "./visually-hidden": "./src/visually-hidden/index.tsx",
+    "./when-in-page": "./src/when-in-page.ts"
   },
   "scripts": {
     "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts && bun run scripts/generate-tokens-css.ts --check",

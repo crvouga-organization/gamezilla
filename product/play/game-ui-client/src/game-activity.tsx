@@ -1,7 +1,7 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import type { JSX } from '@solidjs/web';
-import { Show, untrack, useContext } from 'solid-js';
+import { Loading, Show, untrack, useContext } from 'solid-js';
 import { MatchTerms } from './game-facts/index';
 import {
   BoardHelp,
@@ -373,14 +373,11 @@ export function Playfield(
   props: Arena & { children: JSX.Element }
 ): JSX.Element {
   const deferBoard = useDeferredBoard();
+  const afterStage = untrack(() => deferBoard || props.source === 'match');
   const preparation = createScreenSlot(() =>
     'preparation' in props ? props.preparation : undefined
   );
-  const ready = useStageReady(
-    untrack(() =>
-      deferBoard || props.source === 'match' ? 'after-controls' : 'immediate'
-    )
-  );
+  const ready = useStageReady(afterStage ? 'after-controls' : 'immediate');
   const plan = () => playfieldPlan(boardKind(props));
   return (
     <GameBoardSurface
@@ -401,7 +398,11 @@ export function Playfield(
     >
       <Show
         when={preparation.present()}
-        fallback={<Show when={ready()}>{props.children}</Show>}
+        fallback={
+          <Show when={ready()}>
+            {afterStage ? <Loading>{props.children}</Loading> : props.children}
+          </Show>
+        }
       >
         {preparation.content()}
       </Show>

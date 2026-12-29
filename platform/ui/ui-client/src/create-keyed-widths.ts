@@ -4,6 +4,7 @@ import {
   createFrameResizeObserver,
   observeElementResize,
 } from './observe-element-resize';
+import { whenInPage } from './when-in-page';
 
 export type KeyedWidths = {
   track: (key: string) => (el: HTMLElement) => void;
@@ -44,15 +45,16 @@ export function createKeyedWidths(): KeyedWidths {
         const el = tracked;
         if (!visible || el === undefined) return undefined;
         keys.set(el, key);
-        const view = el.ownerDocument.defaultView;
-        if (observer === undefined && view !== null) {
-          observer = createFrameResizeObserver(view, (entries) => {
+        const stop = whenInPage(el, (view) => {
+          observer ??= createFrameResizeObserver(view, (entries) => {
             for (const entry of entries) record(entry.target, entry);
           });
-        }
-        observer?.observe(el);
-        record(el);
+          observer?.observe(el);
+          record(el);
+          return undefined;
+        });
         return () => {
+          stop();
           keys.delete(el);
           if (keys.size > 0) observer?.unobserve(el);
           else {
@@ -81,8 +83,10 @@ export function createElementWidth(
       const apply = (entry?: ResizeObserverEntry): void => {
         setWidth(Math.floor(entryInlineWidth(node, entry)));
       };
-      apply();
-      return observeElementResize(node, apply);
+      return whenInPage(node, () => {
+        apply();
+        return observeElementResize(node, apply);
+      });
     }
   );
   return width;
