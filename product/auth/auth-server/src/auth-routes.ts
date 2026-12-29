@@ -1,6 +1,7 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { Clock } from '@platform/clock-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { numberedTransaction } from '@platform/sync-engine-server/numbered-transaction';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import { isUuid } from '@platform/uuid-shared/uuid';
 import {
@@ -22,7 +23,11 @@ import type { Context } from 'hono';
 import { Hono } from 'hono';
 import { EnsureAnonUserUseCase } from './ensure-anon-user-use-case';
 import {
-  type IdentityPushRowsReader,
+  IDENTITY_CHANGED_TABLES,
+  type IdentityChange,
+  identityChanges,
+} from './identity-changes';
+import {
   readAnonEnsurePushRows,
   readRefreshIdentityPushRows,
   readSyntheticDevicePushRows,
@@ -39,14 +44,6 @@ type AnonEnsureBody = {
   forceNew: boolean;
   userId?: string;
 };
-
-export const IDENTITY_CHANGED_TABLES: readonly string[] = [
-  'auth_account_devices',
-  'auth_devices',
-  'auth_external_accounts',
-  'auth_users',
-  'profile_deletion_receipts',
-];
 
 const DEVICE_SNAPSHOT_COLUMNS = new Set<string>(DEVICE_ATTRIBUTE_COLUMNS);
 
@@ -142,9 +139,7 @@ export class AuthApiRoutes {
     private readonly clock: Clock,
     private readonly createId: CreateId,
     private readonly onUserDomainWrite?: (
-      userIds: readonly string[],
-      tables: readonly string[],
-      readRows?: IdentityPushRowsReader
+      change: IdentityChange
     ) => void | Promise<void>,
     options?: AuthRevocationPublisher | null | AuthApiRoutesOptions
   ) {
@@ -170,10 +165,12 @@ export class AuthApiRoutes {
   }
 
   private async userDomainWritten(
-    userIds: readonly string[],
-    readRows?: IdentityPushRowsReader
+    change: Omit<IdentityChange, 'tables'>
   ): Promise<void> {
-    await this.onUserDomainWrite?.(userIds, IDENTITY_CHANGED_TABLES, readRows);
+    await this.onUserDomainWrite?.({
+      ...change,
+      tables: IDENTITY_CHANGED_TABLES,
+    });
   }
 
   private async revokeLeftAccounts(
@@ -211,12 +208,14 @@ export class AuthApiRoutes {
     }
 
     if (result.changed) {
-      await this.userDomainWritten(
-        [result.userId, ...result.leftAccountIds],
-        result.leftAccountIds.length === 0
-          ? () => readAnonEnsurePushRows(sql, result.userId, deviceId)
-          : undefined
-      );
+      await this.userDomainWritten({
+        userIds: [result.userId, ...result.leftAccountIds],
+        numbers: result.numbers,
+        readRows:
+          result.leftAccountIds.length === 0
+            ? () => readAnonEnsurePushRows(sql, result.userId, deviceId)
+            : undefined,
+      });
     }
 
     this.onAuthResolved?.(c.req.raw, {
@@ -259,7 +258,7 @@ export class AuthApiRoutes {
     const rawBody: unknown = await c.req.json().catch(() => null);
     const body = readRefreshBody(rawBody);
 
-    const leftAccountIds = await new AuthSnapshotRefresher(
+    const { leftAccountIds, numbers } = await new AuthSnapshotRefresher(
       sql,
       authServer
     ).refresh({
@@ -276,12 +275,14 @@ export class AuthApiRoutes {
       await this.revokeLeftAccounts(sql, leftAccountIds);
     }
 
-    await this.userDomainWritten(
-      [accountId, ...leftAccountIds],
-      leftAccountIds.length === 0
-        ? () => readRefreshIdentityPushRows(sql, accountId, deviceId)
-        : undefined
-    );
+    await this.userDomainWritten({
+      userIds: [accountId, ...leftAccountIds],
+      numbers,
+      readRows:
+        leftAccountIds.length === 0
+          ? () => readRefreshIdentityPushRows(sql, accountId, deviceId)
+          : undefined,
+    });
 
     this.notifyRefreshedAuth(c.req.raw, { accountId, deviceId, session });
     return c.json({ accountId, userId: accountId, isAnon: false }, 200);
@@ -320,14 +321,25 @@ export class AuthApiRoutes {
       return c.json({ error: 'unauthorized' }, 401);
     const deviceId = requireDeviceId(c.req.header(ANON_ID_HEADER));
     const sql = c.get('sqlClient');
-    const userId = await new AnonUserService(
+    const { now } = this.resolved.clock;
+    const { result: userId, numbers } = await numberedTransaction(
       sql,
-      this.resolved
-    ).markDeviceUserSynthetic(deviceId, this.resolved.clock.now);
-    if (userId === null) return c.json({ error: 'device_not_bound' }, 409);
-    await this.userDomainWritten([userId], () =>
-      readSyntheticDevicePushRows(sql, userId)
+      (tx) =>
+        new AnonUserService(tx, this.resolved).markDeviceUserSynthetic(
+          deviceId,
+          now
+        ),
+      {
+        now,
+        changed: (marked) => identityChanges(marked === null ? [] : [marked]),
+      }
     );
+    if (userId === null) return c.json({ error: 'device_not_bound' }, 409);
+    await this.userDomainWritten({
+      userIds: [userId],
+      numbers,
+      readRows: () => readSyntheticDevicePushRows(sql, userId),
+    });
     this.onAuthResolved?.(c.req.raw, {
       actorId: userId,
       accountId: userId,

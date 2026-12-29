@@ -1,6 +1,7 @@
 import { AUTH_SET_TOKEN_HEADER } from '@platform/sign-in-inhouse-shared/auth-constants';
 import type { Context } from 'hono';
 import type { AuthAppCtx, CreateAuthAppDeps } from './create-auth-app-types';
+import { endSessions } from './end-sessions';
 import { whileHoldingUser } from './held-user';
 import { IdentityRepository } from './identity-repository';
 import { IdpRepository } from './idp-repository';
@@ -145,6 +146,6 @@ export async function handleSignOutAll(
   if (userId === null) {
     return c.json({ error: 'unauthorized' }, 401);
   }
-  await repo(ctx.deps).deleteSessionsForUser(userId);
+  await endSessions(ctx.deps, userId);
   return c.json({ ok: true }, 200);
 }

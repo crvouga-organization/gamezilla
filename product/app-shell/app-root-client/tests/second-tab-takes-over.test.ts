@@ -47,8 +47,6 @@ function acceptUploads(
   uploaded: (id: string) => void
 ) {
   return (url: unknown, init?: RequestInit): Promise<Response> => {
-    if (init?.method === 'OPTIONS')
-      return Promise.resolve(new Response(null, { status: 204 }));
     if (!String(url).endsWith('/api/mutations'))
       return Promise.resolve(Response.json({ responses: [] }));
     const { mutations }: { mutations: readonly { id: string }[] } = JSON.parse(

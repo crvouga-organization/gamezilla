@@ -3,17 +3,17 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import sql from '@platform/sql-shared/sql';
 import { migrateLocalSchema } from '@platform/sync-engine-client/local-schema-migrate';
 import {
-  listUnackedWriteRejections,
-  mutationStatus,
-  readMutationSettlement,
-} from '@platform/sync-engine-client/mutation-status';
-import {
   MutationUploadQueue,
   type MutationUploadQueueOptions,
 } from '@platform/sync-engine-client/mutation-upload-queue';
 import { refuseQueuedOnlineOnly } from '@platform/sync-engine-client/online-only-refusal';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { syncEngineLocalSchema } from '@platform/sync-engine-shared/tables';
+import {
+  listUnackedWriteRejections,
+  mutationStatus,
+  readMutationSettlement,
+} from '@platform/sync-engine-snapshots-client/mutation-status';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { applied, drain, queueWith } from './mutation-upload-fixture';
 
 async function retryFixture(tab: 'owner' | 'follower' = 'owner') {

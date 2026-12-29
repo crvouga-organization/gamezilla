@@ -236,7 +236,12 @@ test('device-only presence updates do not mark membership away', () => {
   r.presence([a, b]);
   r.presence([b]);
   expect(SpaceMembersRoomAttr.away.from(r.state)).toEqual({});
-  r.presence([]);
+  r.post(
+    ApplySpaceMembership({ memberId: 'bob', change: 'joined' }),
+    ROOM_SERVICE_IDENTITY
+  );
+  r.presence([b, c]);
+  r.presence([c]);
   expect(SpaceMembersRoomAttr.away.from(r.state)).toEqual({ alice: 100 });
   expect(r.control()?.clientId).toBe('first');
   expect(
@@ -246,6 +251,51 @@ test('device-only presence updates do not mark membership away', () => {
       'second'
     ).ok
   ).toBe(false);
+});
+
+const joins = (memberId: string, revision: number) =>
+  ApplySpaceMembership({ memberId, change: 'joined', revision });
+
+test('the only member of a space comes and goes without a trace', () => {
+  const r = room();
+  r.post(joins('alice', 1), ROOM_SERVICE_IDENTITY);
+  r.presence([a]);
+  const before = r.state;
+  r.presence([]);
+  r.presence([a]);
+  expect(r.state).toBe(before);
+  r.presence([]);
+  r.presence([b]);
+  expect(SpaceDeviceControlAttr.roster.from(r.state)).toEqual([b]);
+  r.presence([]);
+  r.post(joins('bob', 1), ROOM_SERVICE_IDENTITY);
+  r.presence([c]);
+  expect(SpaceMembersRoomAttr.away.from(r.state)).toEqual({ alice: 100 });
+  r.presence([]);
+  expect(SpaceMembersRoomAttr.away.from(r.state)).toEqual({
+    alice: 100,
+    bob: 100,
+  });
+});
+
+test('a member who is known with this revision joins once', () => {
+  const r = room();
+  const join = (revision: number) => {
+    const joined = r.post(joins('alice', revision), ROOM_SERVICE_IDENTITY);
+    return joined.ok ? joined.events.length : 'refused';
+  };
+  expect([join(1), join(1), join(3), join(1), join(3)]).toEqual([
+    1,
+    0,
+    1,
+    'refused',
+    0,
+  ]);
+  r.post(
+    ApplySpaceMembership({ memberId: 'alice', change: 'left', revision: 3 }),
+    ROOM_SERVICE_IDENTITY
+  );
+  expect(join(3)).toBe(1);
 });
 
 test('device envelope cannot bypass host, membership, game, or service permission checks', async () => {

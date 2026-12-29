@@ -330,6 +330,7 @@ function optionalCounters(
 
 function resolveCounters(
   variant: PongVariant,
+  hits: number,
   extras: {
     readonly obstacles?: number | undefined;
     readonly arenaTick?: number | undefined;
@@ -339,7 +340,7 @@ function resolveCounters(
   const prevObs = variant.obstacles ?? 0;
   const prevTick = variant.arenaTick ?? 0;
   const prevCooldown = variant.warpCooldown ?? 0;
-  const obstacles = prevObs + (extras.obstacles ?? 0);
+  const obstacles = hits > 0 ? 0 : prevObs + (extras.obstacles ?? 0);
   const arenaTick = extras.arenaTick ?? prevTick;
   const warpCooldown = extras.warpCooldown ?? prevCooldown;
   return {
@@ -363,7 +364,7 @@ export function afterReturns(
     readonly warpCooldown?: number | undefined;
   } = {}
 ): PongVariant {
-  const counters = resolveCounters(variant, extras);
+  const counters = resolveCounters(variant, hits, extras);
   if (!hits && curve === variant.curve && !counters.changed) return variant;
   const rally = variant.rally + hits;
   const { arenaTick: _a, warpCooldown: _w, obstacles: _o, ...rest } = variant;

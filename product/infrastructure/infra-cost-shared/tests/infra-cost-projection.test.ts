@@ -6,8 +6,9 @@ import {
   scenarioValues,
 } from '../src/infra-cost-assumptions';
 import {
-  costLines,
+  buildForecast,
   FORECAST_MAU_TIERS,
+  FORECAST_NOW,
   forecastAt,
 } from '../src/infra-cost-forecast';
 import {
@@ -21,14 +22,6 @@ import {
 
 const MILLION = 1_000_000;
 
-test('a million people cost under $650 a month to plan for, and under $800 in nine of ten draws', () => {
-  const small = projectCost(100_000);
-  const large = projectCost(MILLION);
-  expect(small.middleUsd).toBeLessThanOrEqual(150);
-  expect(large.middleUsd).toBeLessThanOrEqual(650);
-  expect(large.likelyHighUsd).toBeLessThanOrEqual(800);
-});
-
 test('every range is ordered, repeatable, and holds the plan inside it', () => {
   const ranges = projectCosts();
   expect(ranges.map((range) => range.mau)).toEqual([...FORECAST_MAU_TIERS]);
@@ -38,23 +31,67 @@ test('every range is ordered, repeatable, and holds the plan inside it', () => {
     expect(range.likelyLowUsd).toBeLessThanOrEqual(range.middleUsd);
     expect(range.middleUsd).toBeLessThanOrEqual(range.likelyHighUsd);
     expect(range.likelyHighUsd).toBeLessThanOrEqual(range.worstUsd);
+    expect(range.likeliest.bill.totalUsd).toBeGreaterThanOrEqual(
+      range.likelyLowUsd
+    );
+    expect(range.likeliest.bill.totalUsd).toBeLessThanOrEqual(
+      range.likelyHighUsd
+    );
+  }
+});
+
+test('up to a thousand people the likely bill is the flat plans', () => {
+  for (const mau of [1, 10, 100, 1_000]) {
+    const { likelyHighUsd, middleUsd } = projectCost(mau);
+    expect(middleUsd).toBeLessThan(10.05);
+    expect(likelyHighUsd).toBeLessThan(10.25);
   }
 });
 
 test('the lines of the bill add up to its total', () => {
   for (const scenario of ['low', 'expected', 'high'] as const) {
-    const row = forecastAt(MILLION, scenarioValues(scenario));
-    const sum = costLines(row.breakdown).reduce((all, l) => all + l.usd, 0);
-    expect(sum).toBeCloseTo(row.totalMonthlyUsd, 6);
+    const { bill } = forecastAt(MILLION, scenarioValues(scenario));
+    const sum = bill.lines.reduce((all, line) => all + line.usd, 0);
+    expect(sum).toBeCloseTo(bill.totalUsd, 6);
+    expect(bill.plansUsd + bill.meteredUsd).toBeCloseTo(bill.totalUsd, 6);
   }
 });
 
-test('with almost nobody new, the forecast is the bill production has today', () => {
-  const today = forecastAt(1);
-  expect(today.fixedCostUsd).toBe(10);
-  expect(today.variableOverageUsd).toBeGreaterThan(0.3);
-  expect(today.variableOverageUsd).toBeLessThan(0.45);
+test('nobody new on the earlier version costs what production cost in the measured week', () => {
+  const { bill } = forecastAt(1, scenarioValues('expected'), {
+    ...FORECAST_NOW,
+    side: 'before',
+  });
+  expect(bill.plansUsd).toBe(10);
+  expect(bill.meteredUsd).toBeGreaterThan(0.3);
+  expect(bill.meteredUsd).toBeLessThan(0.45);
 });
+
+test('every size costs a fraction of what the earlier version would have cost', () => {
+  const before = buildForecast({ ...FORECAST_NOW, side: 'before' });
+  for (const [index, now] of buildForecast().entries()) {
+    const earlier = before[index]?.bill.totalUsd ?? 0;
+    expect(now.bill.totalUsd).toBeLessThan(earlier);
+    if (now.mau >= MILLION) expect(now.bill.totalUsd).toBeLessThan(earlier / 8);
+  }
+});
+
+test('one database machine carries a hundred million people, and says when it no longer does', () => {
+  for (const { database, mau } of buildForecast())
+    expect(database.fits).toBe(mau <= 100_000_000);
+});
+
+test('years of play make the bill grow, and never faster than the years', () => {
+  const after = (monthsOfPlay: number) =>
+    forecastAt(MILLION, scenarioValues('expected'), {
+      ...FORECAST_NOW,
+      monthsOfPlay,
+    }).bill.totalUsd;
+  expect(after(60)).toBeGreaterThan(after(12));
+  expect(after(60)).toBeLessThan(after(12) * 2);
+});
+
+const LONGER_VISITS_REPORT_LESS_OFTEN = new Set(['hours']);
 
 test('every assumption names its source and its high end never costs less', () => {
   for (const id of ASSUMPTION_IDS) {
@@ -65,27 +102,37 @@ test('every assumption names its source and its high end never costs less', () =
   }
   for (const mau of FORECAST_MAU_TIERS)
     for (const line of costSensitivity(mau))
-      expect(line.swingUsd).toBeGreaterThanOrEqual(0);
+      expect(line.swingUsd).toBeGreaterThanOrEqual(
+        LONGER_VISITS_REPORT_LESS_OFTEN.has(line.id) ? -5 : 0
+      );
 });
 
 test('a draw stays in its range and meets both ends, whichever way it runs', () => {
-  for (const id of ['cpuMsPerRequest', 'businessEventsPerWrite'] as const) {
+  for (const id of ['cpuMsPerRequest', 'statementsPerProcessor'] as const) {
     const assumption = COST_ASSUMPTIONS[id];
     expect(drawAssumption(assumption, 0)).toBeCloseTo(assumption.low, 9);
     expect(drawAssumption(assumption, 1)).toBeCloseTo(assumption.high, 9);
   }
 });
 
-test('the measured week agrees with the assumptions taken from it', () => {
-  const readings = readAssumptions(MEASURED_PRODUCTION_WEEK);
-  expect(readings).toHaveLength(6);
-  for (const reading of readings) {
-    expect(reading.withinRange).toBe(true);
-    expect(reading.measured).toBeCloseTo(reading.assumption.expected, 9);
-  }
-  expect(projectFromProduction(MEASURED_PRODUCTION_WEEK)).toEqual(
-    projectCosts()
+test('half as much and twice as much are drawn equally often', () => {
+  const even = { ...COST_ASSUMPTIONS.opens, low: 15, expected: 30, high: 60 };
+  expect(drawAssumption(even, 0.5)).toBeCloseTo(30, 9);
+  expect(drawAssumption(even, 0.2) * drawAssumption(even, 0.8)).toBeCloseTo(
+    900,
+    6
   );
+});
+
+test('the measured week agrees with what the plan says about it', () => {
+  const readings = readAssumptions(MEASURED_PRODUCTION_WEEK);
+  expect(readings.map((reading) => reading.id)).toEqual([
+    'cpuMsPerRequest',
+    'ownTraffic',
+    'ownFiles',
+  ]);
+  for (const reading of readings) expect(reading.withinRange).toBe(true);
+  expect(readings[0]?.measured).toBeCloseTo(18.7, 1);
 });
 
 test('a week with slower requests moves the projection and is called out', () => {
@@ -95,16 +142,25 @@ test('a week with slower requests moves the projection and is called out', () =>
   };
   const outside = readAssumptions(slower).filter((r) => !r.withinRange);
   expect(outside.map((reading) => reading.id)).toEqual(['cpuMsPerRequest']);
-  const at = (ranges: ReturnType<typeof projectCosts>) =>
-    ranges.find((range) => range.mau === MILLION)?.middleUsd ?? 0;
-  expect(at(projectFromProduction(slower))).toBeGreaterThan(at(projectCosts()));
+  const millionIn = (week: typeof slower) =>
+    projectFromProduction(week).find((range) => range.mau === MILLION)
+      ?.middleUsd ?? 0;
+  expect(millionIn(slower)).toBeGreaterThan(
+    millionIn(MEASURED_PRODUCTION_WEEK)
+  );
+});
+
+test('our own traffic growing again is called out', () => {
+  const busier = {
+    ...MEASURED_PRODUCTION_WEEK,
+    workerRequests: MEASURED_PRODUCTION_WEEK.workerRequests * 1.1,
+    workerCpuMs: MEASURED_PRODUCTION_WEEK.workerCpuMs * 1.1,
+  };
+  const outside = readAssumptions(busier).filter((r) => !r.withinRange);
+  expect(outside.map((reading) => reading.id)).toEqual(['ownTraffic']);
 });
 
 test('a week without traffic gives no readings instead of made-up ones', () => {
-  const silent = {
-    ...MEASURED_PRODUCTION_WEEK,
-    workerRequests: 0,
-    r2ClassAOps: 0,
-  };
+  const silent = { ...MEASURED_PRODUCTION_WEEK, workerRequests: 0 };
   expect(readAssumptions(silent)).toEqual([]);
 });

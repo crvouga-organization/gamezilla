@@ -3,11 +3,12 @@ import { joinGameSessionsAsGuest } from '@product/game-session-harness/game-sess
 import { Handles } from '@product/test-ids-shared/handles';
 import { fakeProductHarness } from './fake-product-harness';
 
-function wordTilesSpace(joined: boolean) {
-  const link = '/space/alice';
-  const opened: string[] = [];
-  const taps: string[] = [];
-  const ui = {
+function guestScreen(
+  joined: boolean,
+  opened: readonly string[],
+  taps: string[]
+) {
+  return {
     get: (handle: string) => ({
       isVisible: async () =>
         opened.length > 0 &&
@@ -30,6 +31,13 @@ function wordTilesSpace(joined: boolean) {
         ? '<main data-screen="game-sessions-home"></main>'
         : '<main data-screen="space-join"></main>',
   };
+}
+
+function wordTilesSpace(joined: boolean) {
+  const link = '/space/alice';
+  const opened: string[] = [];
+  const taps: string[] = [];
+  const ui = guestScreen(joined, opened, taps);
   const bob = {
     ui,
     openLink: async (path: string) => {
@@ -37,8 +45,14 @@ function wordTilesSpace(joined: boolean) {
     },
     browser: { currentUrl: async () => 'https://game.test/space/alice' },
   };
-  const alice = { currentPath: async () => link };
+  const alice = {
+    currentPath: async () => link,
+    network: { isOffline: () => false },
+  };
   const s = fakeProductHarness({
+    harness: {
+      serverSql: { sqlClient: { query: async () => [{ id: 'alice' }] } },
+    },
     actors: new Map<string, typeof alice | typeof bob>([
       ['alice', alice],
       ['bob', bob],

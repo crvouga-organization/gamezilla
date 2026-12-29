@@ -6,6 +6,7 @@ import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconci
 import { RecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
 import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
 import { multiplayerGames } from '@product/game-matchmaking-shared/multiplayer-tables';
@@ -70,6 +71,7 @@ test('the last game unlocks one ticket shared across devices and a grant is cred
       db,
       registerTables([...PERMISSIONS_TABLES, multiplayerGames])
     );
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
     const at = new Date(now).toISOString();
     const play = async (i: number) =>
       db.run(sql`INSERT INTO chess_multiplayer_games
@@ -136,6 +138,7 @@ test('only an exhausted free session gets an offer and signed callbacks credit t
         multiplayerGames,
       ])
     );
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
     const at = new Date(store.clock.now()).toISOString();
     const app = createRewardApp();
     const start = (platform = 'web') =>
@@ -193,6 +196,7 @@ test('a web report belongs to its free account and the first daily offer only', 
         multiplayerGames,
       ])
     );
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
     const time = store.clock.now();
     const at = new Date(time).toISOString();
     for (let i = 0; i < 15; i++)
@@ -323,6 +327,7 @@ test('web ad configuration falls back to ADS_ENABLED when ADSENSE_H5_ENABLED is 
         multiplayerGames,
       ])
     );
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
     const at = new Date(store.clock.now()).toISOString();
     for (let i = 0; i < 15; i++)
       await db.run(sql`INSERT INTO chess_multiplayer_games
@@ -381,6 +386,7 @@ test('reward ticket issuance and completion run inside sqlClient.transaction', a
         multiplayerGames,
       ])
     );
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
     const at = new Date(store.clock.now()).toISOString();
     for (let i = 0; i < 15; i++)
       await db.run(sql`INSERT INTO chess_multiplayer_games

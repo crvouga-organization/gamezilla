@@ -110,3 +110,43 @@ test('a tab that becomes the owner runs what it already sent before its next req
   await Promise.all(asked);
   expect(handled).toEqual(['run', 'query']);
 });
+
+// regression: letting-go-reported-as-a-failed-takeover
+test.each([
+  ['lets go of it meanwhile', true, []],
+  ['cannot open it', false, ['failed to take over the database']],
+])(
+  'a tab that takes over the database and %s reports only what went wrong',
+  async (_what, letsGo, expected) => {
+    using browser = installFakeBrowser();
+    const reports: string[] = [];
+    const opening = Promise.withResolvers<void>();
+    const openTab = (open: () => Promise<void>) =>
+      createSharedWorkerTransport({
+        dbName: 'app',
+        timers: browser.timers,
+        logger: {
+          ...createNoopLogger(),
+          warn: (message) => {
+            reports.push(message);
+          },
+        },
+        workerUrl: '/db-host-shared-worker.js',
+        createOwnerRuntimeFn: () =>
+          fakeOwnerRuntime({
+            open,
+            close: async () => opening.reject(new Error('SQLite owner closed')),
+          }),
+      });
+    const first = openTab(() => Promise.resolve());
+    const next = openTab(() => opening.promise);
+    await first.connect();
+    await next.connect();
+    first.leaveOnUnload();
+    await settle();
+    if (letsGo) await next.disconnect();
+    else opening.reject(new Error('disk I/O error'));
+    await settle();
+    expect(reports).toEqual(expected);
+  }
+);

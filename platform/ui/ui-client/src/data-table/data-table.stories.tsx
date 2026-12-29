@@ -1,7 +1,6 @@
 import { fn } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import {
-  LivePlayerTable,
+import DataTableExample, {
   PLAYER_TABLE,
   PLAYERS,
   type PlayerTableProps,
@@ -115,5 +114,5 @@ export const ReadOnly: Story = {
 
 /** A working table: type to search, choose a filter, press a row. */
 export const Interactive: Story = {
-  render: () => <LivePlayerTable />,
+  render: () => <DataTableExample />,
 };

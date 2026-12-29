@@ -23,7 +23,7 @@ import {
   isPuzzleScorePermille,
   readPuzzleRatingState,
 } from './rating';
-import { puzzleRatingEventId } from './rating-event';
+import { puzzleOutcomeId, puzzleRatingEventId } from './rating-event';
 import {
   type RecordedPlay,
   readRecordedMoveRows,
@@ -328,7 +328,7 @@ async function insertOutcomeInteraction(
   at: string
 ): Promise<boolean> {
   const { tx, env } = ctx;
-  const id = `${args.ownerId}|${args.attemptKey}`;
+  const id = puzzleOutcomeId(args.ownerId, args.attemptKey);
   const pending = tx.run(sql`
     INSERT INTO chess_puzzle_interactions (
       id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, "at", activity_order
@@ -512,7 +512,7 @@ async function recordOutcome(
 }
 
 async function orderAfterWinner(tx: MutationDb, args: RatePuzzleAttemptArgs) {
-  const id = args.ownerId + '|' + args.attemptKey;
+  const id = puzzleOutcomeId(args.ownerId, args.attemptKey);
   const [updated] = await tx.query(sql<{ id: string }>`
     UPDATE chess_puzzle_interactions
     SET activity_order = (
@@ -535,12 +535,13 @@ function readRateAttemptAhead(tx: MutationDb, args: RatePuzzleAttemptArgs) {
   void readCatalogueRows(tx, args.puzzleId);
   void readRatedEventRows(tx, eventId);
   void readRecordedMoveRows(tx, args.ownerId, args.puzzleId);
-  void readOutcomeRows(tx, `${args.ownerId}|${args.attemptKey}`);
+  void readOutcomeRows(tx, puzzleOutcomeId(args.ownerId, args.attemptKey));
   void readProfileRows(tx, profileId);
 }
 
 export const ratePuzzleAttemptMutation = defineMutation({
   name: 'ratePuzzleAttempt',
+  concerns: 'owner',
   sealsAtWrite: true,
   args: ratePuzzleAttemptArgs,
   readAhead: readRateAttemptAhead,
@@ -575,7 +576,7 @@ export const ratePuzzleAttemptMutation = defineMutation({
         readCatalogue(tx, args.puzzleId, env),
         alreadyRated(tx, eventId),
         recordedPlay(tx, args.ownerId, args.puzzleId),
-        readOutcomeRows(tx, `${args.ownerId}|${args.attemptKey}`),
+        readOutcomeRows(tx, puzzleOutcomeId(args.ownerId, args.attemptKey)),
         readProfile(tx, key),
       ]);
     if (!rated) {

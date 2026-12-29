@@ -19,8 +19,6 @@ export const MATCH_PRESENCE_KEY = asKeyword('chess-match/presence');
 
 export const MATCH_AWAY_CLAIM_MS = 60_000;
 
-const UNKNOWN_PEOPLE_LIMIT = 8;
-
 const connectionSchema = z.object({
   here: z.boolean(),
   since: z.number().int().nonnegative(),
@@ -38,19 +36,15 @@ export function notedPresence(
   before: MatchPresence,
   now: {
     readonly present: readonly string[];
-    readonly people: readonly string[] | null;
+    readonly people: readonly string[];
     readonly nowMs: number;
   }
 ): MatchPresence | null {
-  const people =
-    now.people ??
-    [...new Set([...Object.keys(before), ...now.present])].slice(
-      0,
-      UNKNOWN_PEOPLE_LIMIT
-    );
   const after: MatchPresence = {};
-  let changed = Object.keys(before).some((person) => !people.includes(person));
-  for (const person of people) {
+  let changed = Object.keys(before).some(
+    (person) => !now.people.includes(person)
+  );
+  for (const person of now.people) {
     const was = before[person];
     const here = now.present.includes(person);
     if (was === undefined && !here) continue;

@@ -28,6 +28,7 @@ export type QueryRequestItem = {
   readonly supportsRetryableErrors?: boolean;
   readonly lastHash?: string | undefined;
   readonly stamp?: string | undefined;
+  readonly bookmark?: string | undefined;
   readonly checkpoint?: string | undefined;
   readonly version?: number | undefined;
   readonly period?: string | undefined;
@@ -45,6 +46,7 @@ type EntitySnapshotResponse = {
   readonly checkpoint: string;
   readonly hash: string;
   readonly stamp?: string;
+  readonly bookmark?: string;
   readonly tables: Readonly<Record<string, readonly QueryRow[]>>;
 };
 
@@ -120,3 +122,5 @@ export type PushMessage = {
 };
 
 export const SYNC_PROTOCOL_HEADER = 'x-sync-protocol';
+
+export const SYNC_PROTOCOL_PARAM = 'syncProtocol';

@@ -16,6 +16,8 @@ import type {
   SubRouter,
   SubServer,
   SubServerCtx,
+  TopicFollowers,
+  TopicFollowersCtx,
 } from './server';
 
 export type ComposedSubServers = {
@@ -24,6 +26,7 @@ export type ComposedSubServers = {
   readonly routers: (ctx: SubServerCtx) => readonly SubRouter[];
   readonly outboxConsumers: OutboxConsumerRegistry;
   readonly pubsubTopics: (ctx: PubSubTopicCtx) => Promise<readonly Topic[]>;
+  readonly topicFollowers: (ctx: TopicFollowersCtx) => Promise<TopicFollowers>;
   readonly roomGrants: (ctx: RoomGrantsCtx) => Promise<readonly string[]>;
   readonly roomAdmitted: (ctx: RoomAdmittedCtx) => Promise<void>;
   readonly roomEnded: (ctx: RoomGrantsCtx) => Promise<boolean>;
@@ -81,7 +84,14 @@ export function composeSubServers(
       const granted = await Promise.all(
         subs.map(async (s) => (s.pubsubTopics ? await s.pubsubTopics(ctx) : []))
       );
-      return [...new Set(granted.flat())].sort();
+      const shortestFirst = granted.toSorted((a, b) => a.length - b.length);
+      return [...new Set(shortestFirst.flat())];
+    },
+    topicFollowers: async (ctx) => {
+      const found = await Promise.all(
+        subs.map(async (s) => [...((await s.topicFollowers?.(ctx)) ?? [])])
+      );
+      return new Map(found.flat());
     },
     roomGrants: composeRoomGrants(servers),
     roomAdmitted: composeRoomAdmitted(servers),

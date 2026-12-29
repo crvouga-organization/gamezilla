@@ -1,10 +1,16 @@
 import type { PubSub } from '@platform/pubsub-shared/interface';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { BEHIND_BOOKMARKS } from '@platform/sync-engine-shared/bookmark';
 import { warnPush } from '@platform/sync-engine-shared/is-pubsub-closed-error';
-import { changesTo } from '@platform/sync-engine-shared/owner-changes';
+import {
+  changesTo,
+  type TopicChanges,
+} from '@platform/sync-engine-shared/owner-changes';
 import type { PushMessage, QueryRow } from '@platform/sync-engine-shared/v2';
 import { allocateTopicPushSeqs } from './allocate-topic-push-seq';
+import type { RaisedNumbers } from './numbered-transaction';
+import { readRaisedNumbers } from './topic-positions';
 
 export type NotifyChannelsOptions = {
   readonly pubsub: PubSub | null;
@@ -18,20 +24,31 @@ export type NotifyChannelsOptions = {
   >;
   readonly label?: string;
   readonly now: () => number;
+  readonly numbers?: RaisedNumbers | 'stored';
   readonly checkpoint?: string;
   readonly publishLater?: (publish: () => Promise<void>) => void;
 };
+
+async function numbersOf(
+  options: NotifyChannelsOptions
+): Promise<RaisedNumbers> {
+  if (options.numbers === undefined)
+    return allocateTopicPushSeqs(
+      options.sql,
+      changesTo(options.topics, options.tables),
+      options.now
+    );
+  return options.numbers === 'stored'
+    ? readRaisedNumbers(options.sql, options.topics)
+    : options.numbers;
+}
 
 export async function notifyChannels(
   options: NotifyChannelsOptions
 ): Promise<void> {
   const label = options.label ?? 'notifyChannels';
   try {
-    const pushSeqs = await allocateTopicPushSeqs(
-      options.sql,
-      changesTo(options.topics, options.tables),
-      options.now
-    );
+    const pushSeqs = await numbersOf(options);
     const pubsub = options.pubsub;
     if (pubsub === null) return;
     const message = {
@@ -54,10 +71,24 @@ export async function notifyChannels(
   }
 }
 
+type Rows = Readonly<Record<string, readonly QueryRow[]>>;
+
+function namedTables(
+  topicRows: Rows | undefined,
+  changed: ReadonlySet<string> | undefined
+): readonly string[] | undefined {
+  const sent = Object.keys(topicRows ?? {});
+  if (sent.length === 0) return undefined;
+  const named = new Set([...sent, ...(changed ?? [])]);
+  named.delete(BEHIND_BOOKMARKS);
+  return [...named].sort();
+}
+
 export async function publishPushMessages(options: {
   readonly pubsub: PubSub;
   readonly pushSeqs: ReadonlyMap<Topic, string>;
   readonly tables?: readonly string[];
+  readonly tablesByTopic?: TopicChanges;
   readonly rows?: Readonly<Record<string, readonly QueryRow[]>>;
   readonly rowsByTopic?: ReadonlyMap<
     Topic,
@@ -69,10 +100,8 @@ export async function publishPushMessages(options: {
   const label = options.label ?? 'publishPushMessages';
   const messages = [...options.pushSeqs].map(([topic, pushSeq]) => {
     const topicRows = options.rowsByTopic?.get(topic) ?? options.rows;
-    const tables =
-      topicRows !== undefined && Object.keys(topicRows).length > 0
-        ? Object.keys(topicRows).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
-        : options.tables;
+    const changed = options.tablesByTopic?.get(topic);
+    const tables = namedTables(topicRows, changed) ?? options.tables;
     const payload: PushMessage = {
       pushSeq,
       ...(tables !== undefined && tables.length > 0 ? { tables } : {}),

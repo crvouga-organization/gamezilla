@@ -185,7 +185,11 @@ test('accepting a pair reads its histories once and inserts both player pointers
         query.includes('FROM chess_multiplayer_games') &&
         !query.includes('match_id =')
     );
-    expect(histories).toHaveLength(1);
+    expect(histories).toHaveLength(2);
+    expect(
+      histories.filter((query) => query.includes("outcome = 'ongoing'"))
+    ).toHaveLength(1);
+    expect(histories.filter((query) => query.includes('SUM('))).toHaveLength(1);
     expect(
       pass.statements.filter((query) =>
         query.includes('INSERT INTO chess_multiplayer_players')

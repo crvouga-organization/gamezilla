@@ -13,7 +13,7 @@ export function useRoomQueryRefresh(
     return current.onHandlers({
       onClose: () => {
         void engine
-          .refreshQueries()
+          .refreshQueries('changed')
           .catch((error) =>
             logger.error('Could not refresh a closed space', { error })
           );

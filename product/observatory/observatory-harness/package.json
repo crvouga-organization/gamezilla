@@ -25,6 +25,7 @@
     "@product/observatory-shared": "workspace:*",
     "@product/permissions-shared": "workspace:*",
     "@product/search-harness": "workspace:*",
+    "@product/spaces-harness": "workspace:*",
     "@product/test-world-harness": "workspace:*"
   },
   "devDependencies": {

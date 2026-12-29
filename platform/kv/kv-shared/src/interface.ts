@@ -6,6 +6,8 @@ export type KvRecord = AttributeState;
 export interface Kv {
   get(key: Keyword): Promise<KvRecord | null>;
 
+  peek?(key: Keyword): KvRecord | null | undefined;
+
   put(key: Keyword, value: KvRecord, mode?: 'coalesce'): Promise<void>;
 
   zap(key: Keyword): Promise<void>;

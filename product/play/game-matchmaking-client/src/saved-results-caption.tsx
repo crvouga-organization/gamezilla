@@ -1,6 +1,6 @@
 import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
-import type { SavedResultsNotice } from '@platform/sync-engine-client/query-region';
+import type { SavedResultsNotice } from '@platform/sync-engine-snapshots-client/query-region';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 
 import type { JSX } from '@solidjs/web';

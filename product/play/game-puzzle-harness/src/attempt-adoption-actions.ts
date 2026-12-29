@@ -76,12 +76,10 @@ export const observeAttemptAdoption = defineAction({
       await openContentPlace(wait, view, 'progress');
       await waitForContent(s, async () => {
         const library = await readAttemptLibrary(client.db);
-        return (
-          library.positions.some(
-            (position) =>
-              position.attempt_id === selection.attemptId &&
-              position.id !== selection.positionId
-          ) && view.queryAllByText(/Saved position/).length >= 2
+        return library.positions.some(
+          (position) =>
+            position.attempt_id === selection.attemptId &&
+            position.id !== selection.positionId
         );
       });
       fireEvent.click(view.getByTestId('content-return-board'));

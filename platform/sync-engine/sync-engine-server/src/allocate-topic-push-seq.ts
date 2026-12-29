@@ -7,8 +7,8 @@ import { managedUpdatedAtIso } from '@platform/sync-engine-shared/managed-column
 import {
   ownerChangeIds,
   type TopicChanges,
+  topicRowId,
 } from '@platform/sync-engine-shared/owner-changes';
-import { topicRowId } from '@platform/sync-engine-shared/tables';
 
 function numberedIds(changes: TopicChanges): string[] {
   const ids = new Set<string>();
@@ -19,19 +19,14 @@ function numberedIds(changes: TopicChanges): string[] {
   return [...ids].sort();
 }
 
-export async function allocateTopicPushSeqs(
-  db: SqlClient,
-  changes: TopicChanges,
-  now: () => number,
-  onFinalQuerySent?: () => void
-): Promise<ReadonlyMap<Topic, string>> {
-  const ids = numberedIds(changes);
-  if (ids.length === 0) {
-    onFinalQuerySent?.();
-    return new Map();
-  }
-  const ts = managedUpdatedAtIso(now);
-  const pending = db.query(sql<{
+const IDS_PER_STATEMENT = 5_000;
+
+function raiseNumbers(
+  db: Pick<SqlClient, 'query'>,
+  ids: readonly string[],
+  ts: string
+): Promise<readonly { topic: string; n: number | string | bigint }[]> {
+  return db.query(sql<{
     topic: string;
     n: number | string | bigint;
   }>`
@@ -45,9 +40,27 @@ export async function allocateTopicPushSeqs(
           deleted_at = NULL
     RETURNING topic, n
   `);
+}
+
+export async function allocateTopicPushSeqs(
+  db: Pick<SqlClient, 'query'>,
+  changes: TopicChanges,
+  now: () => number,
+  onFinalQuerySent?: () => void
+): Promise<ReadonlyMap<Topic, string>> {
+  const ids = numberedIds(changes);
+  if (ids.length === 0) {
+    onFinalQuerySent?.();
+    return new Map();
+  }
+  const ts = managedUpdatedAtIso(now);
+  const parts = Map.groupBy(ids, (_id, at) =>
+    Math.floor(at / IDS_PER_STATEMENT)
+  );
+  const pending = [...parts.values()].map((part) => raiseNumbers(db, part, ts));
   onFinalQuerySent?.();
   const numbers = new Map(
-    (await pending).map((row) => [row.topic, String(row.n)])
+    (await Promise.all(pending)).flat().map((row) => [row.topic, String(row.n)])
   );
   return new Map(
     [...changes.keys()]
@@ -57,4 +70,14 @@ export async function allocateTopicPushSeqs(
         present(numbers.get(topic), `the change number of ${topic}`),
       ])
   );
+}
+
+export async function raiseEveryNumber(
+  tx: Pick<SqlClient, 'run'>,
+  now: () => number
+): Promise<void> {
+  await tx.run(sql`
+    UPDATE sync_engine_topic_seq
+    SET n = n + CAST(1 AS BIGINT), updated_at = ${managedUpdatedAtIso(now)}
+  `);
 }

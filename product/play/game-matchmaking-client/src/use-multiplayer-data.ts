@@ -7,6 +7,7 @@ import {
   isFinished,
   MULTIPLAYER_GAME_COLUMNS,
 } from '@product/game-matchmaking-shared/game-state';
+import type { MatchRoomGame } from '@product/game-matchmaking-shared/match-room';
 import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
@@ -17,7 +18,9 @@ import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createEffect, createMemo } from 'solid-js';
 import {
   awaitsMatchRoom,
+  lastShownInRoom,
   matchingMultiplayerRoomGame,
+  matchRoomToOpen,
   withRoom,
 } from './multiplayer-room-game';
 import {
@@ -130,7 +133,7 @@ function useSpaceSubscription(
     const held = sync.subscribeQueries([
       { name: 'chessMultiplayerSpace', params: { spaceId: id } },
     ]);
-    void sync.refreshQueries();
+    void sync.refreshQueries('changed');
     return () => held.unsubscribe();
   });
 }
@@ -217,14 +220,15 @@ function useStoredMatch(
 ) {
   const rules = useTurnGames();
   const ownGame = useOwnGame(games, gameId);
-  const roomGame = useMatchRoom(() => ownGame()?.id);
+  const roomGame = useMatchRoom(() => matchRoomToOpen(ownGame()));
+  const lastShown = createMemo<MatchRoomGame | null>((before = null) =>
+    lastShownInRoom(roomGame.game(), before, ownGame()?.id)
+  );
   const awaitingRoom = () =>
     awaitsMatchRoom(ownGame(), roomGame.opening(), rules);
   const rawGame = () => {
     const row = ownGame();
-    return row === null || awaitingRoom()
-      ? null
-      : withRoom(row, roomGame.game());
+    return row === null || awaitingRoom() ? null : withRoom(row, lastShown());
   };
   return { ownGame, roomGame, awaitingRoom, rawGame };
 }

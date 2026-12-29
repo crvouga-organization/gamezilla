@@ -149,7 +149,7 @@ function useCommands(
         retryWhile
       );
       if (!result.ok && result.failures[0]?.code === 'RETRY_WITHDRAWN') {
-        await sync.refreshQueries();
+        await sync.refreshQueries('changed');
         throw new Error('Retry cancelled.');
       }
       await refusals.accept(result, gameId);
@@ -166,7 +166,7 @@ function useCommands(
       requestId: createId,
       online: () => sync.status().online,
       now: () => clock.now() + sync.getStatus().serverAheadMs,
-      refresh: sync.refreshQueries,
+      refresh: () => sync.refreshQueries('changed'),
       clearError: () => {
         if (origin !== undefined && origin !== data.gameId()) return;
         refusals.clearError();
@@ -426,7 +426,7 @@ export function useMultiplayerControls(
   const sync = useSyncEngineInstance();
   const refusals = createMultiplayerRefusals(
     data,
-    () => sync.refreshQueries(),
+    () => sync.refreshQueries('changed'),
     () =>
       beginDecision().allowed &&
       unfinished.decision().allowed &&

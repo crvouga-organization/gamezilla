@@ -81,6 +81,15 @@ const MEMBERSHIP_CASES: readonly SeededCase[] = [
     gameId: 'game-finished',
     outcome: 'white',
   },
+  {
+    eventId: 'ev-6',
+    spaceId: 'space-ending',
+    hostId: 'host-ending',
+    memberId: 'host-ending',
+    change: 'ended',
+    gameId: 'game-ending-space',
+    outcome: 'ongoing',
+  },
 ];
 
 function recordingDisconnectRooms(calls: DisconnectCall[]): RoomServicePort {
@@ -130,7 +139,7 @@ async function seedCase(db: SqlClient, entry: SeededCase): Promise<void> {
 }
 
 // regression: match-room-membership-disconnects-aborted-game
-test('match-room-membership skips aborted and deleted games while disconnecting active match rooms', async () => {
+test('leaving a space cuts people off from its matches that still run, and wakes no room of a match that is over', async () => {
   const db = await openConformanceDb([spaces, ...MULTIPLAYER_TABLES]);
   await reconcileOutbox(db);
   const disconnects: DisconnectCall[] = [];
@@ -150,7 +159,7 @@ test('match-room-membership skips aborted and deleted games while disconnecting 
     expect(
       disconnects.toSorted((a, b) => a.topic.localeCompare(b.topic))
     ).toEqual([
-      { topic: matchRoomTopic('game-finished'), identity: null },
+      { topic: matchRoomTopic('game-ending-space'), identity: null },
       { topic: matchRoomTopic('game-ongoing'), identity: 'guest-3' },
     ]);
   } finally {

@@ -2,9 +2,13 @@ import { expect, test } from 'bun:test';
 import { registerTables } from '@platform/db-schema-shared/register-tables';
 import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
-import type { SqlClient } from '@platform/sql-client-shared/interface';
+import {
+  attachPipelinedCommit,
+  type SqlClient,
+} from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { AuthApiRoutes } from '@product/auth-server/auth-routes';
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
@@ -54,8 +58,18 @@ function waiting(db: SqlClient, waits: Waits): SqlClient {
     ...answeringStatements(db, waits),
     transaction: (run, mode) =>
       db.transaction(async (tx) => {
-        const result = await run(answeringStatements(tx, waits));
-        await waits.answer(async () => {});
+        let commit: Promise<void> | undefined;
+        const sendCommit = () => {
+          commit ??= waits.answer(async () => {});
+          return commit;
+        };
+        const result = await run(
+          attachPipelinedCommit(
+            answeringStatements(tx, waits),
+            () => void sendCommit()
+          )
+        );
+        await sendCommit();
         return result;
       }, mode),
   };
@@ -106,6 +120,7 @@ test('refreshing a signed-in identity runs independent database work together', 
   await db.connect();
   try {
     await reconcileSqliteSchema(db, registerTables(AUTH_TABLES));
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
     await db.run(sql`INSERT INTO auth_users (id) VALUES (${ACCOUNT})`);
     await db.run(sql`INSERT INTO auth_external_accounts (id, user_id, provider, external_id)
       VALUES (${'idp:external-person'}, ${ACCOUNT}, ${'idp'}, ${'external-person'})`);
@@ -155,6 +170,7 @@ async function identityRoutes(
   await db.connect();
   try {
     await reconcileSqliteSchema(db, registerTables(AUTH_TABLES));
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
     const waits = databaseWaits();
     const ports = createHarnessAdapters({ seed: 1 });
     const app = new Hono<ApiHonoEnv>()

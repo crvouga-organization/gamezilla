@@ -1,11 +1,22 @@
 import { expect, spyOn, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import { RoomCacheInvalidated } from '@platform/room-shared/cache-invalidation';
 import type { ClientTransport } from '@platform/room-shared/transport';
+import { assertRoomModuleName } from '@platform/room-shared/types';
 import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
+import { SpaceRoomFactory } from '@product/spaces-client/create-space-room';
 import { createSpaceRoomSession } from '@product/spaces-client/space-room-session';
 import { spaceStageLoading } from '@product/spaces-client/space-stage-loading';
 import type { SpaceRoomConnectionBootstrap } from '@product/spaces-device-shared/space-room-connection-bootstrap';
-import { GameSelected, GamesRoomAttr } from '@product/spaces-shared/games';
+import {
+  GameSelected,
+  GamesRoomAttr,
+  SelectGame,
+} from '@product/spaces-shared/games';
+import { SpaceDeviceCommand } from '@product/spaces-shared/space-device-control';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
+import { MarkQuiet } from '@product/spaces-shared/space-quiet';
 import { waitFor } from '@solidjs/testing-library';
 import { createRoot, createSignal, flush } from 'solid-js';
 import { openSpaceRoom } from './open-space-room';
@@ -145,6 +156,7 @@ test('opening a space whose lobby connection is live shows its room at once whil
       v: WIRE_VERSION,
       kind: ROOM_WIRE_KIND.sync,
       fromSeq: 1,
+      keepsEntries: true,
     });
     expect(stage(room)).toBe('picker');
     open.detail.deliver(welcome(1, 2, [gameEntry(2, 'example-puzzle')]));
@@ -179,6 +191,132 @@ test('opening a space whose lobby connection dropped waits until the room answer
   } finally {
     open.dispose();
   }
+});
+
+const WAITING = {
+  'a game chosen': [
+    SpaceDeviceCommand({
+      clientId: 'tab',
+      token: 'initial:tab',
+      command: SelectGame({ game: null }),
+    }),
+  ],
+  'only an idle mark': [MarkQuiet({ clientId: 'tab', quiet: false })],
+  nothing: [],
+};
+
+function openHostedRoom(
+  { spaceId, myId, clientId, hostsSpace }: SpaceRoomConnectionBootstrap,
+  transport: ClientTransport
+) {
+  const time = createHarnessClock();
+  let ids = 0;
+  const factory = new SpaceRoomFactory(
+    time.clock,
+    time.timers,
+    () => `command-${String(++ids)}`
+  );
+  return factory.create({
+    spaceId,
+    myId,
+    hostsSpace,
+    transport,
+    clientId: () => clientId,
+    kv: new KvImplInMemory(),
+    module: createSpaceModule(assertRoomModuleName('space'), [], {
+      now: time.clock.now,
+      random: () => 0,
+      authority: false,
+    }),
+  });
+}
+
+async function openWithWork(place: string, work: keyof typeof WAITING) {
+  const [clientId, setClientId] = createSignal(place);
+  const names: string[] = [];
+  const links: ReturnType<typeof transportDouble>[] = [];
+  const { connection, dispose } = createRoot((dispose) => ({
+    dispose,
+    connection: createSpaceRoomSession({
+      session: () => session,
+      clientId,
+      transportFor: (_session, name) => {
+        const link = transportDouble();
+        names.push(name);
+        links.push(link);
+        return link.transport;
+      },
+      open: async (identity, transport) => {
+        const room = await openHostedRoom(identity, transport);
+        for (const command of WAITING[work]) room.command(command);
+        return room;
+      },
+      logger,
+    }),
+  }));
+  await waitFor(() => expect(connection.room()).not.toBeNull());
+  flush();
+  return {
+    connection,
+    names,
+    go: (name: string) => {
+      setClientId(name);
+      flush();
+    },
+    settle: () => {
+      const link = links.at(-1);
+      link?.deliver(welcome(0, 0, []));
+      for (const commandId of connection.room()?.diagnostics.pendingIds() ?? [])
+        link?.deliver({
+          v: WIRE_VERSION,
+          kind: ROOM_WIRE_KIND.rejected,
+          commandId,
+          error: { type: 'room.error/conflict', reason: 'known already' },
+        });
+      flush();
+    },
+    [Symbol.dispose]: dispose,
+  };
+}
+
+test('a device that leaves counts as inside until the room has answered all it did there', async () => {
+  using open = await openWithWork('tab', 'a game chosen');
+  const room = open.connection.room();
+  open.go('away:tab');
+  expect(open.connection.connectedClientId()).toBe('tab');
+  expect(room !== null && open.connection.roomIsCurrent(room)).toBe(true);
+  open.settle();
+  expect(open.names).toEqual(['tab', 'away:tab']);
+  expect(open.connection.connectedClientId()).toBe('away:tab');
+  for (const command of WAITING['a game chosen']) room?.command(command);
+  expect(room !== null && open.connection.roomIsCurrent(room)).toBe(true);
+});
+
+test('what was done inside before the app closed is handed over from inside', async () => {
+  using open = await openWithWork('away:tab', 'a game chosen');
+  expect(open.names).toEqual(['away:tab', 'tab']);
+  open.settle();
+  expect(open.names).toEqual(['away:tab', 'tab', 'away:tab']);
+});
+
+test('a device that comes back before the room has answered stays inside', async () => {
+  using open = await openWithWork('tab', 'a game chosen');
+  open.go('away:tab');
+  open.go('tab');
+  open.settle();
+  expect(open.names).toEqual(['tab']);
+});
+
+for (const work of ['nothing', 'only an idle mark'] as const)
+  test(`a device that leaves ${work} behind is away at once`, async () => {
+    using open = await openWithWork('tab', work);
+    open.go('away:tab');
+    expect(open.names).toEqual(['tab', 'away:tab']);
+  });
+
+test('an idle mark left when the app closed does not bring a device inside', async () => {
+  using open = await openWithWork('away:tab', 'only an idle mark');
+  expect(open.names).toEqual(['away:tab']);
 });
 
 test('a room that finishes opening after switching spaces cannot replace the current room', async () => {

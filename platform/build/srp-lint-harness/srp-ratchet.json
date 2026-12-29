@@ -59,7 +59,6 @@
     "SRP-PKG-FILES": 1
   },
   "product/auth/auth-client": {
-    "SRP-FN-BOOL-FLAG": 1,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,

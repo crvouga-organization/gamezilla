@@ -14,7 +14,7 @@ import type { MutationClient } from '@platform/sync-engine-client/create-mutatio
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import {
   Observation,
   SampleAction,
@@ -60,7 +60,6 @@ function fakeSyncEngine(overrides: Partial<SyncEngine>): SyncEngine {
     unheardRefusals: unusedMember,
     pendingMutationCount: unusedMember,
     wakeUploads: () => undefined,
-    notifyLocalMutation: () => undefined,
     ensurePush: () => undefined,
     openOperation: unusedMember,
     blobs: { put: unusedMember },

@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import {
+  puzzleAuthorsLeftTopic,
   puzzleBuiltInContentTopic,
   puzzleContentTopic,
 } from '@product/game-puzzle-shared/content-topic-map';
@@ -19,10 +20,12 @@ test('every device is granted the puzzle catalogue topic its queries subscribe t
     puzzleCatalogueTopic(),
     puzzleContentTopic,
     puzzleBuiltInContentTopic,
+    puzzleAuthorsLeftTopic,
   ]);
   expect(topics).toEqual([
     'system:chess_puzzles',
     'system:game-puzzle-content',
     'system:game-puzzle-platform-content',
+    'system:game-puzzle-authors-left',
   ]);
 });

@@ -2,8 +2,9 @@ import { expect, test } from 'bun:test';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import { queryProjector } from '@platform/sql-client-shared/interface';
 import {
+  createOwnerPause,
   createOwnerReader,
-  READ_ATTEMPTS,
+  OWNER_ATTEMPTS,
 } from '@platform/sql-client-sqlite-web-client/owner-answers';
 import { createWebSqlClient } from '@platform/sql-client-sqlite-web-client/web-sql-client';
 import { leaderLostError } from '@platform/sql-client-sqlite-web-shared/rpc';
@@ -62,7 +63,7 @@ test('a read that waits for a tab that closes is answered by the tab that takes 
 
 test('a read gives up when one owner after another is lost, and at once for any other reason', async () => {
   using browser = installFakeBrowser();
-  const askOwner = createOwnerReader(browser.timers);
+  const askOwner = createOwnerReader(createOwnerPause(browser.timers));
   let asked = 0;
   const failing = (error: Error) => () => {
     asked += 1;
@@ -74,7 +75,7 @@ test('a read gives up when one owner after another is lost, and at once for any 
   expect(asked).toBe(2);
   await passTime(browser, 1_000, 25);
   expect(patient.value).toBe(lost);
-  expect(asked).toBe(READ_ATTEMPTS);
+  expect(asked).toBe(OWNER_ATTEMPTS);
   asked = 0;
   const broken = new Error('disk I/O error');
   await expect(askOwner(failing(broken))).rejects.toBe(broken);

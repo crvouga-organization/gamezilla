@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expectRecord, fieldOf } from '@platform/db-schema-harness/json-shape';
 import { SIMULATED_ENGINES } from '@platform/db-schema-harness/reconcile-world-model';
@@ -48,7 +48,7 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
     statement:
       'CREATE TABLE IF NOT EXISTS work (place INTEGER PRIMARY KEY AUTOINCREMENT, work INTEGER NOT NULL, part INTEGER NOT NULL CHECK (part >= 0), seen INTEGER)',
   },
-  'product/app-shell/command-scenarios-harness/src/database.ts': {
+  'product/app-shell/command-contents-harness/src/database.ts': {
     reason:
       'the isolated PostgreSQL emulator removes its query statistics extension before taking the fixture snapshot',
     statement: 'DROP EXTENSION IF EXISTS pg_stat_statements',
@@ -240,8 +240,22 @@ function assertPinsIntact(): void {
     'package.json scripts'
   );
   expect(fieldOf(scripts, 'test', 'package.json scripts')).toBe(
-    'bun test tests'
+    "bun test --path-ignore-patterns='**/*.contract.test.ts' tests"
   );
+  expect(fieldOf(scripts, 'test:contract', 'package.json scripts')).toBe(
+    'bun test tests/tla-model.contract.test.ts'
+  );
+}
+
+function assertEveryModelChecked(): void {
+  const checks = readText(
+    'platform/db/db-schema-harness/tests/tla-model.contract.test.ts'
+  );
+  const models = readdirSync(join(FORMAL_ROOT, 'tla'))
+    .filter((name) => name.endsWith('.cfg') && !name.endsWith('-wide.cfg'))
+    .map((name) => name.slice(0, -'.cfg'.length));
+  expect(models).toHaveLength(6);
+  for (const model of models) expect(checks).toContain(`('${model}', `);
 }
 
 describe('the repository cannot casually bypass the reconciliation guarantees', () => {
@@ -293,5 +307,6 @@ describe('the repository cannot casually bypass the reconciliation guarantees', 
   test('the verification itself cannot be silently weakened', () => {
     assertSafeConfigRetained();
     assertPinsIntact();
+    assertEveryModelChecked();
   });
 });

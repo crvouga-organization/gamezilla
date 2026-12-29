@@ -1,6 +1,7 @@
 import { present } from '@platform/assert-shared/present';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { BEHIND_BOOKMARKS } from '@platform/sync-engine-shared/bookmark';
 import { warnPush } from '@platform/sync-engine-shared/is-pubsub-closed-error';
 import {
   type TopicChanges,
@@ -147,6 +148,7 @@ function recordRowTopics(args: {
   readonly rowTopics: readonly Topic[];
   readonly recordTopics: boolean;
   readonly recordFanout: boolean;
+  readonly isBehindBookmarks: boolean;
   readonly changes: Map<Topic, Set<string>>;
   readonly partitioned: Map<Topic, Record<string, QueryRow[]>>;
 }): void {
@@ -155,6 +157,8 @@ function recordRowTopics(args: {
     if (seen.has(topic)) continue;
     seen.add(topic);
     if (args.recordTopics) recordChange(args.changes, topic, args.table);
+    if (args.isBehindBookmarks)
+      recordChange(args.changes, topic, BEHIND_BOOKMARKS);
     if (args.recordFanout) {
       appendTopicRow(args.partitioned, topic, args.table, args.row);
     }
@@ -184,6 +188,7 @@ function collectTopicsAndFanout(args: {
         rowTopics: present(perRow[rowIndex], 'resolved row topics'),
         recordTopics,
         recordFanout,
+        isBehindBookmarks: entry.reachesBehindBookmarks?.(row) === true,
         changes,
         partitioned,
       });
@@ -273,6 +278,7 @@ export type PreparedMutationPush = {
   readonly unannounced?: TopicChanges;
   readonly rows?: Readonly<Record<string, readonly QueryRow[]>>;
   readonly rowsByTopic?: ReadonlyMap<Topic, Record<string, QueryRow[]>>;
+  readonly tablesByTopic?: TopicChanges;
 };
 
 export async function prepareMutationPush(args: {
@@ -317,6 +323,7 @@ export async function prepareMutationPush(args: {
       : unannouncedChanges(changes, staged.changes);
   return {
     tables: capture.tables,
+    tablesByTopic: changes,
     pushSeqs,
     ...(unannounced === undefined || unannounced.size === 0
       ? {}

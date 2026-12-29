@@ -108,6 +108,21 @@ async function boot(w: World): Promise<SyncEngine> {
   return engine;
 }
 
+async function bootWhileOwnersLeave(w: World): Promise<SyncEngine> {
+  const outcome = Promise.allSettled([boot(w)]);
+  let isOver = false;
+  void outcome.then(() => {
+    isOver = true;
+  });
+  for (let turn = 0; turn < 400 && !isOver; turn += 1) {
+    await Bun.sleep(0);
+    w.clock.clock.advance(100);
+  }
+  const [started] = await outcome;
+  if (started.status === 'rejected') throw started.reason;
+  return started.value;
+}
+
 async function expectUsable(engine: SyncEngine): Promise<void> {
   const tables = (await engine.db.query(READ_TABLES)).map((row) => row.name);
   expect(tables).toContain('probe_items');
@@ -308,8 +323,9 @@ test('switching accounts after losing the SQLite owner retires the previous engi
 });
 
 // regression: sqlite-owner-handoff-blocks-boot
+// regression: starting-tab-hands-the-database-back
 test.each(['direct', 'migration'] as const)(
-  'owner loss during startup reconnects to saved data without replacing it (%s)',
+  'owner loss during startup goes on with the saved data and keeps the connection (%s)',
   async (stage) => {
     const db = await openEmulates();
     const first = await boot(world(() => Promise.resolve(db)));
@@ -332,11 +348,13 @@ test.each(['direct', 'migration'] as const)(
         ? loss
         : new Error('migrateLocalSchema failed', { cause: loss })
     );
-    const next = await boot(world(() => Promise.resolve(faulty.client)));
+    const next = await bootWhileOwnersLeave(
+      world(() => Promise.resolve(faulty.client))
+    );
     expect(await next.db.query(READ_ITEMS)).toEqual([
       { id: 'old', label: 'cached' },
     ]);
-    expect(faulty.disconnects()).toBe(1);
+    expect(faulty.disconnects()).toBe(0);
   }
 );
 
@@ -347,7 +365,7 @@ test('a tab that starts while three others close one after another still shows t
   await seedItem(first.db);
   await first.disconnect();
   let closing = 3;
-  const next = await boot(
+  const next = await bootWhileOwnersLeave(
     world(() =>
       Promise.resolve({
         connect: () => db.connect(),
@@ -380,13 +398,10 @@ test('losing one owner after another without end reaches recovery without loopin
   const first = await boot(world(() => Promise.resolve(db)));
   await seedItem(first.db);
   await first.disconnect();
-  let connects = 0;
   let failedReads = 0;
   const w = world(() =>
     Promise.resolve({
-      connect: async () => {
-        connects += 1;
-      },
+      connect: () => db.connect(),
       disconnect: () => Promise.resolve(),
       query: async () => {
         failedReads += 1;
@@ -400,8 +415,9 @@ test('losing one owner after another without end reaches recovery without loopin
       transaction: (body) => db.transaction(body),
     })
   );
-  await expect(boot(w)).rejects.toThrow('Database owner disconnected');
-  expect(connects).toBe(MAX_OWNER_HANDOFFS);
+  await expect(bootWhileOwnersLeave(w)).rejects.toThrow(
+    'Database owner disconnected'
+  );
   expect(failedReads).toBe(MAX_OWNER_HANDOFFS + 1);
   expect(await db.query(READ_ITEMS)).toEqual([{ id: 'old', label: 'cached' }]);
 });

@@ -24,13 +24,15 @@ import {
   leaderLostError,
   responseTxId,
   settleRpcResponse,
-  unwrapRpcResponse,
 } from '@platform/sql-client-sqlite-web-shared/rpc';
 import type {
   OwnerRuntime,
   TransportOwnerRuntimeFactory,
 } from './owner-runtime';
-import type { WebSqlTransport } from './shared-worker-transport';
+import {
+  unwrapOwnerResponse,
+  type WebSqlTransport,
+} from './shared-worker-transport';
 
 const VALID_GENERATION = 'leader generation must be a non-negative integer';
 const OWNER_GONE = 'Database owner disconnected';
@@ -45,7 +47,7 @@ type LeaderTransportArgs = {
 
 class LeaderTransportImpl implements WebSqlTransport {
   private generation = 0;
-  private pageReleased = false;
+  pageReleased = false;
   private readonly nextId: () => string;
   private readonly pending = new Map<string, PendingRpc>();
   private readonly changeListeners = new Set<
@@ -235,8 +237,10 @@ class LeaderTransportImpl implements WebSqlTransport {
     const { dbName, tabId, timers } = this.args;
     const id = this.nextId();
     const message = { id, dbName, op, payload, origin: tabId };
-    if (this.ownerRuntime !== null)
-      return unwrapRpcResponse(await this.ownerRuntime.handleRequest(message));
+    if (this.ownerRuntime !== null) {
+      const response = await this.ownerRuntime.handleRequest(message);
+      return unwrapOwnerResponse(this, op, response);
+    }
     return awaitRpcResponse({
       id,
       op,

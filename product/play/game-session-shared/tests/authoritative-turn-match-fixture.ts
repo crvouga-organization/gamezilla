@@ -211,11 +211,12 @@ async function openMatchSql(rules: TurnGames, gameId: string, control: string) {
 function createRoomService(getServer: () => MatchServer): RoomServicePort {
   return {
     read: () => getServer().readCommittedState(),
-    send: (_topic, id, payload) =>
+    send: (_topic, id, payload, options) =>
       getServer().injectServiceCommand({
         id,
         payload,
         identity: ROOM_SERVICE_IDENTITY,
+        ...options,
       }),
     setAvailability: (_topic, available) =>
       getServer().setAvailability(available),

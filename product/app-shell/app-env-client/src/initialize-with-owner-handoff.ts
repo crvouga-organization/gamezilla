@@ -1,6 +1,7 @@
-import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Timers } from '@platform/clock-shared/types';
 
 const MAX_CAUSE_DEPTH = 32;
+const FIRST_PAUSE_MS = 25;
 export const MAX_OWNER_HANDOFFS = 8;
 
 function lostDatabaseOwner(error: unknown): boolean {
@@ -19,7 +20,7 @@ function lostDatabaseOwner(error: unknown): boolean {
 }
 
 export async function initializeWithOwnerHandoff<T>(
-  db: SqlClient,
+  timers: Pick<Timers, 'setTimeout'>,
   initialize: () => Promise<T>,
   onHandoff: () => void
 ): Promise<T> {
@@ -30,8 +31,9 @@ export async function initializeWithOwnerHandoff<T>(
       if (!lostDatabaseOwner(error)) throw error;
     }
     onHandoff();
-    await db.disconnect();
-    await db.connect();
+    await new Promise<void>((resolve) => {
+      timers.setTimeout(resolve, FIRST_PAUSE_MS * 2 ** handoff);
+    });
   }
   return initialize();
 }

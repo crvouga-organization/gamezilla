@@ -6,6 +6,7 @@ import { RetryableQueryError } from '@platform/sync-engine-shared/define-query';
 import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
 import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 import { parseParamsSync } from '@platform/sync-engine-shared/standard-schema';
+import type { ChangesBehind } from './bookmarked-query';
 import type { QueryBatchItem } from './parse-batch-body';
 import {
   hasWarmSharedCacheEntry,
@@ -31,6 +32,7 @@ export type BatchRunQueryDeps = {
   readonly sharedQueryCache?: SharedQueryCache;
   readonly batchTopicSeqs?: Map<Topic, string | null>;
   readonly batchTopicSeqPromises?: Map<Topic, Promise<string | null>>;
+  readonly changesBehindBookmarks?: ChangesBehind;
 };
 
 export type BatchTopicSeqState = {
@@ -47,6 +49,7 @@ function queryInput(body: QueryBatchItem): RunQueryInput {
     name: body.name,
     params: body.params,
     ...(body.lastHash !== undefined ? { lastHash: body.lastHash } : {}),
+    ...(body.bookmark !== undefined ? { bookmark: body.bookmark } : {}),
     ...(body.checkpoint !== undefined ? { checkpoint: body.checkpoint } : {}),
     ...(body.version !== undefined ? { version: body.version } : {}),
     ...(body.period !== undefined ? { period: body.period } : {}),

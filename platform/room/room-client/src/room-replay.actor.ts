@@ -12,7 +12,12 @@ import { RoomCacheInvalidated } from '@platform/room-shared/cache-invalidation';
 import type { ClientRoomStorage } from '@platform/room-shared/core-storage';
 import { RoomEventWithheld } from '@platform/room-shared/private-events';
 import type { LogEntry } from '@platform/room-shared/types';
-import { appendCommitted, rebase, resetCommitted } from './room-client-core';
+import {
+  appendCommitted,
+  rebase,
+  resetCommitted,
+  takeUpCommands,
+} from './room-client-core';
 import type { StateEnv } from './room-client-wire';
 import type { RoomInbox } from './room-inbox';
 
@@ -83,8 +88,8 @@ export async function restoreRoom(
   inbox: RoomInbox | null = null
 ) {
   async function hydrate() {
-    const { lastSeq, entries } = await storage.loadCommitted();
-    const queued = await storage.loadQueued();
+    const { lastSeq, entries, unsaved = null } = await storage.loadCommitted();
+    const atRisk = await storage.loadQueued();
     resetCommitted(core);
     if (entries.length === 0) core.lastSeq = Math.max(0, Math.floor(lastSeq));
     else {
@@ -100,7 +105,7 @@ export async function restoreRoom(
         appendCommitted(core, entries, skips);
       }
     }
-    core.queue = queued;
+    takeUpCommands(core, { atRisk, unsaved });
     rebase(core);
   }
   try {

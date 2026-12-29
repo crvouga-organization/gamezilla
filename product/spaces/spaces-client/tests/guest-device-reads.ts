@@ -1,11 +1,11 @@
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql, { type Sql } from '@platform/sql-shared/sql';
-import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import { createSqlWatchRegistry } from '@platform/sync-engine-client/shared-watch-registry';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { writeOutcomeReads } from '@platform/sync-engine-client/write-outcome-reads';
+import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import { flush } from 'solid-js';

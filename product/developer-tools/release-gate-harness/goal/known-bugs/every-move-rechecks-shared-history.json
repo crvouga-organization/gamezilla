@@ -1,0 +1,4 @@
+{
+  "summary": "Every move checked the whole record of the space again, twice: each earlier move of the game and every finished game with all its moves. After fifty long games one move cost 19 ms on a fast computer and several times that on a phone, and it grew with every game played together.",
+  "regressionTest": "product/play/game-session-shared/tests/game-session-change-validation.test.ts"
+}

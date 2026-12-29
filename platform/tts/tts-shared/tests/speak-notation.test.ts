@@ -12,6 +12,10 @@ test.each([
   ['e8=Q+', 'e8 becomes a queen check'],
   ['Your knight on e5 hangs.', 'Your knight on e5 hangs.'],
   ['Be patient. No rush.', 'Be patient. No rush.'],
+  ['queenside+ now', 'queenside check now'],
+  ['kingside# ends it', 'kingside checkmate ends it'],
+  ['0-0 is safe', 'castles kingside is safe'],
+  ['Two  spaces', 'Two spaces'],
 ])('%s is read as %s', (written, spoken) => {
   expect(speakNotation(written)).toBe(spoken);
 });

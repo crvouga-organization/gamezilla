@@ -1,4 +1,5 @@
 import type { PubSub } from '@platform/pubsub-shared/interface';
+import { readTopicPositions } from '@platform/sync-engine-server/topic-positions';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { SyncBootDeps } from './boot-deps';
 import type { BootRuntime } from './boot-parts';
@@ -107,6 +108,22 @@ function bindKernelHttp(
   });
 }
 
+function connectKernel(
+  kernel: BootedHarnessKernel,
+  { runtime, boundaryFaults }: Pick<HarnessInfra, 'runtime' | 'boundaryFaults'>
+): void {
+  kernel.broker.placeFrom((topics) =>
+    readTopicPositions(kernel.server.db, topics)
+  );
+  kernel.durableCrashPoints.onKill((id) => abandonKilledClient(kernel, id));
+  kernel.unbindHttp = bindKernelHttp(
+    kernel,
+    runtime,
+    boundaryFaults,
+    kernel.serverNodes
+  );
+}
+
 export async function bootHarnessServer(args: {
   readonly infra: HarnessInfra;
   readonly clientOpts: HarnessClientOpts;
@@ -159,14 +176,6 @@ export async function bootHarnessServer(args: {
     unbindHttp: () => undefined,
     nextId,
   };
-
-  kernel.durableCrashPoints.onKill((id) => abandonKilledClient(kernel, id));
-  kernel.unbindHttp = bindKernelHttp(
-    kernel,
-    runtime,
-    boundaryFaults,
-    serverNodes
-  );
-
+  connectKernel(kernel, args.infra);
   return kernel;
 }

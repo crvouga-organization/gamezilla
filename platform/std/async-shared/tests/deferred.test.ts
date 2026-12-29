@@ -1,7 +1,8 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, test } from 'bun:test';
 import {
   deferredModule,
   prefetchDeferred,
+  setDeferredRetryPause,
 } from '@platform/async-shared/deferred';
 
 describe('deferredModule', () => {
@@ -30,6 +31,53 @@ describe('deferredModule', () => {
     expect(flaky.peek()).toBeUndefined();
     expect(await flaky.load()).toBe('loaded');
     expect(attempts).toBe(2);
+  });
+});
+
+// regression: one-lost-download-ends-on-the-crash-screen
+describe('a download the network lost', () => {
+  const lost = () =>
+    new TypeError('Failed to fetch dynamically imported module: /screen.js');
+  const failing = (failures: number, error: () => Error) => {
+    const pauses: number[] = [];
+    setDeferredRetryPause(async (ms) => {
+      pauses.push(ms);
+    });
+    let attempts = 0;
+    const screen = deferredModule(async () => {
+      attempts++;
+      if (attempts <= failures) throw error();
+      return 'screen';
+    });
+    return { screen, pauses, attempts: () => attempts };
+  };
+  afterEach(() => setDeferredRetryPause(undefined));
+
+  test('is asked for again before anyone hears of it', async () => {
+    const { screen, pauses } = failing(2, lost);
+    expect(await screen.load()).toBe('screen');
+    expect(pauses).toEqual([250, 1_000]);
+  });
+
+  test('fails after the third attempt, and the next caller starts over', async () => {
+    const { screen, attempts } = failing(3, lost);
+    await expect(screen.load()).rejects.toThrow('Failed to fetch');
+    expect(attempts()).toBe(3);
+    expect(await screen.load()).toBe('screen');
+  });
+
+  test('is not multiplied by a loader around the loader', async () => {
+    const { screen, attempts, pauses } = failing(99, lost);
+    const route = deferredModule(() => screen.load());
+    await expect(route.load()).rejects.toThrow('Failed to fetch');
+    expect(attempts()).toBe(3);
+    expect(pauses).toEqual([250, 1_000]);
+  });
+
+  test('is not confused with a module that is broken', async () => {
+    const { screen, attempts } = failing(1, () => new Error('broken module'));
+    await expect(screen.load()).rejects.toThrow('broken module');
+    expect(attempts()).toBe(1);
   });
 });
 

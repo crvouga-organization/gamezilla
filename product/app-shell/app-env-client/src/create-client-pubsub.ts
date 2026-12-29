@@ -8,6 +8,10 @@ import type {
   GetFreshAuthToken,
   SyncClientAuth,
 } from '@platform/sync-engine-client/sync-http-client';
+import {
+  SYNC_PROTOCOL_PARAM,
+  SYNC_PROTOCOL_VERSION,
+} from '@platform/sync-engine-shared/v2';
 import type { Random } from '@platform/uuid-shared/create-id';
 import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
 import { parseClientConfigRows } from '@product/app-config-shared/parse-client-config';
@@ -53,6 +57,7 @@ export function sessionPubSubCredentials(args: {
         ? existing
         : ((await args.getFreshAuthToken?.({ skipCache: true })) ?? null);
     return {
+      [SYNC_PROTOCOL_PARAM]: String(SYNC_PROTOCOL_VERSION),
       anonId: args.auth.getDeviceId() ?? '',
       ...(token !== null && token.length > 0 ? { token } : {}),
     };

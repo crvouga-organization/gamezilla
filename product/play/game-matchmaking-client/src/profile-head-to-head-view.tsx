@@ -4,7 +4,7 @@ import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   drawRegion,
   type QueryRegion,
-} from '@platform/sync-engine-client/query-region';
+} from '@platform/sync-engine-snapshots-client/query-region';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import type { HeadToHeadScore } from '@product/game-matchmaking-shared/profile-match-queries';
 import { headToHeadTotal } from '@product/game-matchmaking-shared/profile-match-standings';
@@ -14,7 +14,7 @@ import { createMemo, Show } from 'solid-js';
 import { HeadToHeadPending } from './profile-match-fallbacks';
 import { SavedResultsCaption } from './saved-results-caption';
 
-export type SharedGameScore = HeadToHeadScore & { readonly game: string };
+type SharedGameScore = HeadToHeadScore & { readonly game: string };
 export type HeadToHeadState = QueryRegion<readonly SharedGameScore[]>;
 
 const UNKNOWN = '—';

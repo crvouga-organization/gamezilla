@@ -4,6 +4,7 @@ import { openScheduledOutbox } from './scheduled-outbox-fixture';
 
 const IDLE_ROUND_STATEMENTS = 13;
 const IDLE_NON_PRUNE_ROUND_STATEMENTS = 10;
+const IDLE_SAVED_CHANGES_ROUND_STATEMENTS = 13;
 
 function countingStatements(db: SqlClient) {
   const statements: string[] = [];
@@ -64,6 +65,31 @@ test('non-prune background rounds skip 7-day report retirement until the 10-minu
       prune.statements.some((text) => text.includes('friends_reports'))
     ).toBe(true);
     expect(prune.statements.length).toBeLessThanOrEqual(IDLE_ROUND_STATEMENTS);
+  } finally {
+    await h.db.disconnect();
+  }
+});
+
+test('receipts of saved changes are looked after once in ten minutes, away from the other records', async () => {
+  const h = await openScheduledOutbox();
+  try {
+    await h.round();
+    const minutesWithReceipts: number[] = [];
+    for (let minute = 1; minute <= 10; minute++) {
+      h.advance(60_000);
+      const idle = countingStatements(h.db);
+      await h.round(idle.client);
+      if (!idle.statements.some((text) => text.includes('known_mutations')))
+        continue;
+      minutesWithReceipts.push(minute);
+      expect(idle.statements.length).toBeLessThanOrEqual(
+        IDLE_SAVED_CHANGES_ROUND_STATEMENTS
+      );
+      expect(
+        idle.statements.some((text) => text.includes('friends_reports'))
+      ).toBe(false);
+    }
+    expect(minutesWithReceipts).toHaveLength(1);
   } finally {
     await h.db.disconnect();
   }

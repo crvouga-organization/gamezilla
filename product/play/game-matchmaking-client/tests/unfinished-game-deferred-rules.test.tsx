@@ -1,10 +1,10 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, spyOn, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { Sql } from '@platform/sql-shared/sql';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import type { RegisteredTurnGame } from '@platform/turn-game-shared/game-rules';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { useUnfinishedGame } from '@product/game-matchmaking-client/use-unfinished-game';
@@ -13,6 +13,7 @@ import {
   createDeferredGameRegistry,
   type GameRegistry,
 } from '@product/spaces-client/games-provider';
+import * as openSessions from '@product/spaces-client/use-open-space-session-ids';
 import { cleanup } from '@solidjs/testing-library';
 import { createEffect, Errored } from 'solid-js';
 import { fakeSyncEngine } from './fake-sync-engine';
@@ -111,6 +112,13 @@ async function flushAsync(turns = 16): Promise<void> {
   }
 }
 
+function withoutOpenSpaces() {
+  return spyOn(openSessions, 'useOpenSpaceSessionIds').mockReturnValue({
+    spaceIds: () => [],
+    isLoading: () => false,
+  });
+}
+
 test('useUnfinishedGame waits for deferred game rules instead of crashing on an ongoing match', async () => {
   const deferred = Promise.withResolvers<GameRegistry>();
   let loadCalls = 0;
@@ -119,6 +127,7 @@ test('useUnfinishedGame waits for deferred game rules instead of crashing on an 
     return deferred.promise;
   });
 
+  using _noSpaceOpen = withoutOpenSpaces();
   const errors: unknown[] = [];
   let latestGame: ReturnType<ReturnType<typeof useUnfinishedGame>['game']> =
     null;

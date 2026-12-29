@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
-import type { RoomState } from '@platform/room-shared/types';
+import type { HandleResult, RoomState } from '@platform/room-shared/types';
 import {
   createTurnGames,
   type GamePositionRules,
@@ -232,6 +232,21 @@ test('MatchMoveApplied reduce updates state and optional fields while resisting 
   const stale = await deliver(afterTwo, { ...accepted, revision: 1 });
   expect(matchRoomGame(stale.state)?.revision).toBe(2);
   expect(matchRoomGame(stale.state)?.pgn).toBe('1. e4 e5');
+});
+
+test('a match adds nothing to its log when it is told what it knows', async () => {
+  const seeded = await deliver({}, accepted);
+  expect(seeded.result).toEqual({
+    ok: true,
+    events: [MultiplayerGameChanged(accepted)],
+  });
+  const later = { ...accepted, revision: accepted.revision + 1 };
+  const nothingNew: HandleResult = { ok: true, events: [] };
+  expect((await deliver(seeded.state, accepted)).result).toEqual(nothingNew);
+  const { state } = await deliver(seeded.state, later);
+  expect(matchRoomGame(state)).toEqual(later);
+  for (const known of [later, accepted])
+    expect((await deliver(state, known)).result).toEqual(nothingNew);
 });
 
 const OPEN_TURN_RULES: GameRules = {

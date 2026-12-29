@@ -4,7 +4,11 @@ import {
   experienceEnabled,
   recordExperience,
 } from '@platform/observability-shared/experience-metrics';
-import type { LocalSyncStatusStore } from './local-sync-status';
+import type { LocalSyncStatusStore } from '@platform/sync-engine-snapshots-client/local-sync-status';
+import {
+  type SentChange,
+  sendableSince,
+} from '@platform/sync-engine-snapshots-client/waiting-changes';
 import { SyncApiAuthError } from './sync-http-client';
 
 function isHttpNetworkError(error: unknown): boolean {
@@ -127,17 +131,11 @@ export function createPendingChangeTiming(now: () => number) {
     sendable(): void {
       sendableAt = now();
     },
-    sending(
-      rows: readonly { readonly id: string; readonly created_at: string }[]
-    ): void {
+    sending(rows: readonly SentChange[]): void {
       if (sendableAt === null) return;
       for (const row of rows) {
         if (waiting.has(row.id)) continue;
-        const made = Date.parse(row.created_at);
-        waiting.set(
-          row.id,
-          Number.isFinite(made) ? Math.max(sendableAt, made) : sendableAt
-        );
+        waiting.set(row.id, Math.max(sendableAt, sendableSince(row, now())));
       }
     },
     acknowledged(ids: readonly string[]): void {

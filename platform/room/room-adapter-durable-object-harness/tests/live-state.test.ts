@@ -55,7 +55,7 @@ async function replacesBounded(kind: StoreKind): Promise<void> {
         );
         expect(await storage.loadEventsAfter(topic, 0)).toEqual([]);
         expect(await storage.getLastSeq(topic)).toBe(0);
-        if (kind === 'durable') expect(kv.values.size).toBe(2);
+        if (kind === 'durable') expect(kv.values.size).toBe(1);
       }
     )
   );

@@ -25,6 +25,7 @@ function fakeState(
       get: async () => undefined,
       put: async () => {},
       delete: async () => false,
+      deleteAll: async () => {},
       list: async () => new Map(),
       transaction: async (body) =>
         body({
@@ -195,6 +196,56 @@ test('cold lazy RoomServer delegates authority checks when a hibernated socket i
   expect(await response.json()).toEqual({ authority: true });
   expect(loads).toBe(1);
   expect(calls).toEqual(['fetch:/room-service']);
+});
+
+type Seat = Readonly<Record<string, unknown>>;
+
+function hibernated(seat: Seat): WebSocket {
+  return Object.assign(Object.create(null), {
+    deserializeAttachment: () => ({
+      moduleName: 'chess-match',
+      topic: 'chess-match:asleep',
+      identity: 'alice',
+      grants: [],
+      ...seat,
+    }),
+  });
+}
+
+async function whoHearsThatSomeoneLeft(
+  leaving: WebSocket,
+  sockets: readonly WebSocket[]
+): Promise<readonly string[]> {
+  const calls: string[] = [];
+  const LazyRoom = createLazyRoomServerDurableObject(async () =>
+    makeFakeRoomClass(calls, 'ok')
+  );
+  const room = new LazyRoom(fakeState({ 'chess-match': sockets }), {});
+  await room.webSocketClose?.(leaving, 1001, 'gone');
+  return calls;
+}
+
+test('a sleeping room wakes up when somebody leaves another person behind', async () => {
+  const alice = hibernated({ identity: 'alice' });
+  const bob = hibernated({ identity: 'bob' });
+  for (const left of [[bob], [alice, bob]])
+    expect(await whoHearsThatSomeoneLeft(alice, left)).toEqual([
+      'close:1001:gone',
+    ]);
+});
+
+test('a sleeping room wakes up when the last person takes unsaved entries with them', async () => {
+  const alice = hibernated({ held: { after: 4, entries: [] } });
+  for (const left of [[], [alice]])
+    expect(await whoHearsThatSomeoneLeft(alice, left)).toEqual([
+      'close:1001:gone',
+    ]);
+});
+
+test('a sleeping room sleeps on when the last person leaves and everything is saved', async () => {
+  const alice = hibernated({});
+  for (const left of [[], [alice]])
+    expect(await whoHearsThatSomeoneLeft(alice, left)).toEqual([]);
 });
 
 test('needsTurnGameRulesForService skips eager turn-game lexicon loading for space service and match room commands', () => {

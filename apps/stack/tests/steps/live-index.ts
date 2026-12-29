@@ -17,6 +17,7 @@ import './infrastructure.steps';
 import './object-store.steps';
 import './postgres.steps';
 import './realtime-broker.steps';
+import './release-files.steps';
 import './rooms.steps';
 import './secrets.steps';
 import './team-sign-in.steps';
