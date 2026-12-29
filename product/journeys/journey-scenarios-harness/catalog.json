@@ -52,6 +52,7 @@
         "acceptRequest",
         "answersGetLost",
         "askToBeFriends",
+        "askToPlay",
         "blockPerson",
         "cancelGame",
         "cancelRequest",
@@ -660,6 +661,18 @@
     }
   ],
   "regressions": {
+    "accept-request-on-a-slow-phone-after-stopping-a-space": {
+      "target": "journeys/app",
+      "invariant": "app.offered-actions-finish",
+      "replays": "6d79cb4cca4d5bf4",
+      "minimumSteps": 6
+    },
+    "ask-a-friend-to-play-on-a-slow-phone": {
+      "target": "journeys/app",
+      "invariant": "app.offered-actions-finish",
+      "replays": "f062469dc7ea6be4",
+      "minimumSteps": 2
+    },
     "back-to-spaces-leads-to-the-page-before": {
       "target": "journeys/spaces",
       "invariant": "spaces.way-back-leads-to-spaces",
@@ -683,6 +696,12 @@
       "invariant": "accounts.device-shows-its-account",
       "replays": "d911a0ba8d2dfb13",
       "minimumSteps": 3
+    },
+    "decline-request-on-a-slow-phone-after-leaving-a-space": {
+      "target": "journeys/app",
+      "invariant": "app.offered-actions-finish",
+      "replays": "f490bbd19c53005b",
+      "minimumSteps": 8
     },
     "decline-request-waits-for-modal-close": {
       "target": "journeys/people",
@@ -738,6 +757,12 @@
       "replays": "faa507e7e4f2b0f7",
       "minimumSteps": 25
     },
+    "second-device-at-the-door-asked-to-leave": {
+      "target": "journeys/spaces",
+      "invariant": "app.offered-actions-finish",
+      "replays": "ce297fbda990ad52",
+      "minimumSteps": 29
+    },
     "sign-in-claim-username-waits-for-handle": {
       "target": "journeys/app",
       "invariant": "app.offered-actions-finish",
@@ -761,6 +786,12 @@
       "invariant": "app.offered-actions-finish",
       "replays": "842a5c62746f308a",
       "minimumSteps": 4
+    },
+    "space-link-stays-opening-after-early-commit": {
+      "target": "journeys/spaces",
+      "invariant": "app.offered-actions-finish",
+      "replays": "6a468d1ef9490d1f",
+      "minimumSteps": 3
     },
     "unblock-after-failed-block-upload": {
       "target": "journeys/people",

@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { defineTable } from '@platform/db-schema-shared/define-table';
 import { registerTables } from '@platform/db-schema-shared/register-tables';
 import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
@@ -17,6 +18,7 @@ import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
 import { DEFAULT_RETENTION_LIMITS } from '@platform/sync-engine-snapshots-client/result-retention';
 import { createScopeActivity } from '@platform/sync-engine-snapshots-client/scope-activity';
+import { createSqlWatch } from '@platform/sync-engine-snapshots-client/sql-watch';
 import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { programDb } from './merge-program.fixture';
 
@@ -170,6 +172,58 @@ test.each(['program', 'local'] as const)(
       expect(active.every((entry) => entry.firstDone)).toBe(true);
       expect(ctx.cleanScopes.size).toBeGreaterThan(0);
     } finally {
+      await store.disconnect();
+    }
+  }
+);
+
+test.each(['program', 'local'] as const)(
+  'each snapshot watch reads once for a committed batch of 16 %s answers',
+  async (mode) => {
+    const { store, counts, ctx, settled } = await openSweep(mode);
+    const active = entries(16);
+    const bus = ctx.getMergeDeps().bus;
+    const { timers } = createHarnessClock();
+    const reads: Promise<unknown>[] = [];
+    const db: Pick<SqlClient, 'query'> = {
+      query: (statement) => {
+        const result = store.query(statement);
+        reads.push(result);
+        return result;
+      },
+    };
+    const watches = active.map(({ scope }) =>
+      createSqlWatch({
+        db,
+        bus,
+        timers,
+        initialSnapshot: [],
+        query: sql<{ scope_hash: string }>`
+          SELECT scope_hash FROM sync_engine_query_snapshots
+          WHERE scope_hash = ${scope} AND deleted_at IS NULL
+        `,
+      })
+    );
+    const notifications: number[] = [];
+    const stop = bus.subscribe(() => notifications.push(settled.length));
+    try {
+      await applySweepResponses({
+        ctx,
+        active,
+        gens: generations(active),
+        responses: active.map((_, index) => answer(index)),
+      });
+      await Promise.all(reads);
+      expect(counts.commits).toBe(1);
+      expect(notifications).toEqual(active.map((_, index) => index));
+      expect(watches.map((watch) => watch.getSnapshot())).toEqual(
+        active.map(({ scope }) => [{ scope_hash: scope }])
+      );
+      expect(reads).toHaveLength(active.length);
+      expect(watches.every((watch) => watch.isCurrent())).toBe(true);
+    } finally {
+      stop();
+      for (const watch of watches) watch.close();
       await store.disconnect();
     }
   }

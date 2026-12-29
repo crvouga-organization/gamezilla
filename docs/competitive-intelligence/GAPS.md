@@ -37,7 +37,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Same state on every device | incomplete | [partial 3/5](OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 26 |
 | Daily puzzle (chess) | incomplete | [partial 2/5](OURS.md#oursdaily-puzzlechess) | [poki.daily-puzzle.chess](rivals/POKI.md#pokidaily-puzzlechess) 5/5 | 11 |
 | Absent opponent handling | incomplete | [partial 3/5](OURS.md#oursdisconnect-handling) | [poki.disconnect-handling.chess](rivals/POKI.md#pokidisconnect-handlingchess) 4/5 | 22 |
-| Game history | incomplete | [partial 3/5](OURS.md#oursgame-history) | [papergames.game-history](rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 19 |
 | Fallback when nobody is there | incomplete | [partial 3/5](OURS.md#ourslow-population-fallback) | [poki.low-population-fallback.chess](rivals/POKI.md#pokilow-population-fallbackchess) 4/5 | 15 |
 | Teaching the rules (battleship) | incomplete | [partial 3/5](OURS.md#oursrules-teachingbattleship) | [fleet-battle.rules-teaching](rivals/FLEET_BATTLE.md#fleet-battlerules-teaching) 4/5 | 9 |
 | Teaching the rules (chess) | incomplete | [partial 2/5](OURS.md#oursrules-teachingchess) | [poki.rules-teaching.chess](rivals/POKI.md#pokirules-teachingchess) 4/5 | 16 |

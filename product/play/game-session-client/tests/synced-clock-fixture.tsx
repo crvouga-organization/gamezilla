@@ -39,7 +39,10 @@ export function pendingSyncEngine(serverAheadMs = 0): SyncEngine {
     waitForFirstSync: async () => undefined,
     refreshQueries: async () => undefined,
     subscribeQuery: unusedMember,
-    subscribeQueries: unusedMember,
+    subscribeQueries: () => ({
+      ready: Promise.resolve(true),
+      unsubscribe: () => undefined,
+    }),
     status: {
       getSnapshot: () => status,
       subscribe: () => () => undefined,

@@ -64,7 +64,6 @@ test.each(widths)(
   'at %ipx invalid time blocks invitations and open tables until a preset is selected',
   (width) => {
     const { sent } = friendEntry(width);
-    fireEvent.click(screen.getByTestId('friend-time'));
     fireEvent.click(screen.getByTestId('friend-time-custom'));
     edit('increment', '0');
     for (const value of ['', '0', '181', '1.5']) {
@@ -86,7 +85,6 @@ test.each(widths)(
       screen.getByText('Enter a whole number from 0 to 60.')
     ).toBeVisible();
     expect(sent).toEqual([]);
-    fireEvent.click(screen.getByTestId('friend-time'));
     expect(screen.getByTestId('friend-time-3+2')).toHaveTextContent('3 + 2');
     expect(screen.getByTestId('friend-time-5+0')).toHaveTextContent('5 min');
     expect(screen.getByTestId('friend-time-10+0')).toHaveTextContent('10 min');
@@ -107,7 +105,6 @@ test.each(widths)(
   'at %ipx a one-press invite uses the corrected custom time',
   (width) => {
     const { sent } = friendEntry(width);
-    fireEvent.click(screen.getByTestId('friend-time'));
     fireEvent.click(screen.getByTestId('friend-time-custom'));
     edit('minutes', '');
     blocked();
@@ -130,7 +127,6 @@ test.each([
   'local play accepts a clock at the allowed limits %o',
   ({ width, minutes, increment }) => {
     const { sent } = friendEntry(width);
-    fireEvent.click(screen.getByTestId('friend-time'));
     fireEvent.click(screen.getByTestId('friend-time-custom'));
     edit('minutes', String(minutes));
     edit('increment', String(increment));
@@ -163,7 +159,6 @@ test('a game without clocks opens an untimed table with no time choices', () => 
 
 test('switching to an untimed mode drops invalid custom time and re-enables invitations', () => {
   const { sent, setSupported } = friendEntry(1440);
-  fireEvent.click(screen.getByTestId('friend-time'));
   fireEvent.click(screen.getByTestId('friend-time-custom'));
   edit('minutes', '0');
   blocked();
@@ -180,7 +175,6 @@ test('switching to an untimed mode drops invalid custom time and re-enables invi
 test('invalid time keeps the local Start game label and blocks play', () => {
   friendEntry(390);
   fireEvent.click(screen.getByTestId('friend-device-local'));
-  fireEvent.click(screen.getByTestId('friend-time'));
   fireEvent.click(screen.getByTestId('friend-time-custom'));
   edit('minutes', '0');
   expect(openTable()).toHaveTextContent('Start game');

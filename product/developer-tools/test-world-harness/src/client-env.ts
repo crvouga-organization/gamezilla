@@ -413,8 +413,12 @@ export function makeHarnessClientEnv(
   });
   const events = clientEvents(deps, id);
   const { window, ...basePorts } = harnessBasePorts(deps, id);
+  const { pushOn } = deps.composition;
   const env = assembleClientEnv({
     ...basePorts,
+    ...(pushOn === undefined
+      ? {}
+      : { push: () => Promise.resolve(pushOn(id)) }),
     sessionIdentity: clientSessionIdentity(secureStorage),
     createId: clientIdGenerator(seed, `client:${ns}`),
     random: deps.roomNode.clientRandom ?? session.ports.random,

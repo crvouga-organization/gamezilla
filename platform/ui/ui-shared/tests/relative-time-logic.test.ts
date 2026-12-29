@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   RELATIVE_TIME_TICK_MS,
+  readRelativeTime,
   relativeTimeParts,
 } from '@platform/ui-shared/relative-time-format';
 
@@ -56,5 +57,31 @@ describe('relativeTimeParts', () => {
   test('tick interval is a positive sub-minute cadence', () => {
     expect(RELATIVE_TIME_TICK_MS).toBeGreaterThan(0);
     expect(RELATIVE_TIME_TICK_MS).toBeLessThanOrEqual(60_000);
+  });
+});
+
+describe('readRelativeTime', () => {
+  test('the next refresh is the first tick that changes the label', () => {
+    for (const elapsed of [
+      -60_000, 0, 29_999, 30_000, 59_999, 60_000, 3_599_999, 3_600_000,
+      86_399_999, 86_400_000, 87_654_321,
+    ]) {
+      const at = iso(T0 - elapsed);
+      const { parts, refreshAt } = readRelativeTime(at, T0);
+      if (refreshAt === null) throw new Error('Expected a dated label');
+      expect(refreshAt).toBeGreaterThan(T0);
+      expect((refreshAt - T0) % RELATIVE_TIME_TICK_MS).toBe(0);
+      expect(relativeTimeParts(at, refreshAt - RELATIVE_TIME_TICK_MS)).toEqual(
+        parts
+      );
+      expect(relativeTimeParts(at, refreshAt)).not.toEqual(parts);
+    }
+  });
+
+  test('invalid dates stay idle and far future timestamps use a bounded timer', () => {
+    expect(readRelativeTime('soon', T0).refreshAt).toBeNull();
+    expect(readRelativeTime(iso(T0 + 365 * 86_400_000), T0).refreshAt).toBe(
+      T0 + 86_400_000
+    );
   });
 });

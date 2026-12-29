@@ -270,7 +270,10 @@ export function useOpenSpaceWhere(
   createEffect(
     () => [...entries().values()],
     (open) => {
-      const stops = open.map(({ room }) => room.state.watch(lookAgain));
+      const stops = open.flatMap(({ room }) => [
+        room.state.watch(lookAgain),
+        room.status.watch(lookAgain),
+      ]);
       return () => {
         for (const stop of stops) stop();
       };
@@ -279,7 +282,8 @@ export function useOpenSpaceWhere(
   return createMemo(() => {
     revision();
     for (const [spaceId, { admitted, room }] of entries())
-      if (admitted && holds(room.state.read())) return spaceId;
+      if (admitted && room.status.read().isSynced && holds(room.state.read()))
+        return spaceId;
     return null;
   });
 }

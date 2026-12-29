@@ -71,6 +71,41 @@ const measureKeptRow: NonNullable<
   );
 };
 
+type FocusedRow = Pick<VirtualItem, 'index' | 'key'>;
+
+function focusIndex(
+  options: ListVirtualizerOptions,
+  row: FocusedRow | null,
+  previous: number | null | undefined
+): number | null {
+  if (row === null) return null;
+  const { key, index } = row;
+  const { count, getItemKey } = options;
+  if (!getItemKey) return index < count ? index : null;
+  const matches = (at: number) => at < count && getItemKey(at) === key;
+  if (matches(index)) return index;
+  if (previous != null && matches(previous)) return previous;
+  for (let i = 0; i < count; i++) {
+    if (getItemKey(i) === key) return i;
+  }
+  return null;
+}
+
+function useFocusedRow(options: Accessor<ListVirtualizerOptions>) {
+  const [row, setRow] = createSignal<FocusedRow | null>(null);
+  const focus = (index: number | null): void => {
+    setRow(
+      index === null
+        ? null
+        : { index, key: options().getItemKey?.(index) ?? index }
+    );
+  };
+  const focused = createMemo<number | null>((previous) =>
+    focusIndex(options(), row(), previous)
+  );
+  return { focused, focus };
+}
+
 function includeFocus(index: number | null) {
   return (range: Range) => {
     const visible = defaultRangeExtractor(range);
@@ -80,6 +115,18 @@ function includeFocus(index: number | null) {
     }
     return visible;
   };
+}
+
+function measureBeforePaint(
+  instance: Virtualizer<HTMLElement, HTMLDivElement>,
+  element: HTMLDivElement
+): void {
+  instance.measureElement(element);
+  if (!instance.isScrolling) return;
+  const index = instance.indexFromElement(element);
+  if (index < 0 || index >= instance.options.count) return;
+  if (instance.itemSizeCache.has(instance.options.getItemKey(index))) return;
+  instance.resizeItem(index, measureKeptRow(element, undefined, instance));
 }
 
 function useListMeasurements(
@@ -109,7 +156,7 @@ function useListMeasurements(
   return (element) => {
     if (!element.isConnected) return;
     if (instance.scrollElement === null) pending.add(element);
-    else instance.measureElement(element);
+    else measureBeforePaint(instance, element);
   };
 }
 
@@ -119,8 +166,8 @@ export function createListVirtualizer(
   const active = useScreenActive();
   const [reports, setReports] = createSignal(0);
   const report = () => setReports((count) => count + 1);
-  const [focused, focus] = createSignal<number | null>(null);
   const base = createMemo(options);
+  const { focused, focus } = useFocusedRow(base);
   let deriving = false;
   const resolved = createMemo<VirtualizerOptions<HTMLElement, HTMLDivElement>>(
     () => ({
@@ -146,7 +193,6 @@ export function createListVirtualizer(
       deriving = true;
       try {
         instance.setOptions(resolved());
-        if (instance.scrollElement !== null) instance._willUpdate();
         return instance.getVirtualItems();
       } finally {
         deriving = false;
@@ -158,6 +204,9 @@ export function createListVirtualizer(
     if (!active()) return previous ?? 0;
     items();
     return instance.getTotalSize();
+  });
+  createEffect(items, () => {
+    if (instance.scrollElement !== null) instance._willUpdate();
   });
   const measureElement = useListMeasurements(instance, active, report);
   return { items, totalSize, focus, measureElement };

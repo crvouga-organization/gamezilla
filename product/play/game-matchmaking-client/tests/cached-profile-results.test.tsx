@@ -3,44 +3,27 @@ import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
-import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
-import { sessionQuery } from '@platform/sync-engine-results-shared/session-queries';
-import { hashResultSnapshot } from '@platform/sync-engine-shared/canonical';
-import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
-import { syncEngineLocalSchema } from '@platform/sync-engine-shared/tables';
-import type {
-  QueryRequestItem,
-  QueryResponse,
-} from '@platform/sync-engine-shared/v2';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { MultiplayerRatingsView } from '@product/game-matchmaking-client/multiplayer-ratings-view';
+import { ProfileHeadToHead } from '@product/game-matchmaking-client/profile-head-to-head';
 import { SyncedMatchActivity } from '@product/game-matchmaking-client/profile-match-activity';
 import { SyncedMatchLeaderboard } from '@product/game-matchmaking-client/profile-match-leaderboard';
 import { useProfileMatchGame } from '@product/game-matchmaking-client/use-profile-match-game';
-import {
-  matchActivity,
-  matchLeaderboard,
-  matchRecord,
-  PROFILE_MATCH_QUERIES,
-} from '@product/game-matchmaking-shared/profile-match-queries';
+import { GameOutlinesContext } from '@product/spaces-client/game-registry-source';
 import { GamesRegistryProvider } from '@product/spaces-client/games-registry-context';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import {
   frameFixture,
   presentationFixture,
 } from './multiplayer-presentation-fixture';
+import { type Db, ME, okResponse, openEngine, settle } from './result-engine';
 
 afterEach(cleanup);
-
-type Db = ReturnType<typeof SqlClientImplBunSqlite.openMemory>;
-
-const ME = 'me';
-const REGISTRY = queryRegistry(PROFILE_MATCH_QUERIES);
 
 type ServerValues = Readonly<Record<string, unknown>>;
 
@@ -76,59 +59,6 @@ const EMPTY: ServerValues = {
   matchActivity: { recent: [] },
   matchLeaderboard: { overall: { entries: [], total: 0 }, games: [] },
 };
-
-function okResponse(value: unknown, checkpoint: string): QueryResponse {
-  const result = {
-    value,
-    sources: ['chess_multiplayer_games'],
-    sourceAsOf: null,
-    period: null,
-  };
-  return { status: 'ok', checkpoint, hash: hashResultSnapshot(result), result };
-}
-
-async function openEngine(
-  db: Db,
-  postQueries: (
-    requests: readonly QueryRequestItem[]
-  ) => Promise<readonly QueryResponse[]>
-): Promise<SyncEngine> {
-  const time = createHarnessClock({ startMs: Date.UTC(2026, 11, 1) });
-  return createLocalSyncEngine({
-    db,
-    localSchema: { domainSchema: syncEngineLocalSchema, cacheTableNames: [] },
-    mutationRegistry: {},
-    getMutationEnv: () => ({
-      actorId: ME,
-      deviceId: 'device',
-      accountId: ME,
-      isAnon: false,
-      now: () => new Date(time.clock.now()),
-      createId: () => 'id',
-    }),
-    getClientId: () => 'device',
-    sessionQueries: [
-      sessionQuery(matchRecord, { userId: ME }),
-      sessionQuery(matchActivity, { userId: ME }),
-      sessionQuery(matchLeaderboard, { userId: ME }),
-    ],
-    postQueries,
-    postMutations: async () => ({
-      ok: true,
-      serverTimeMs: 0,
-      verdicts: [],
-      ackSeq: 0,
-    }),
-    isAuthRevoked: () => false,
-    deleteDatabase: async () => undefined,
-    now: time.clock.now,
-    timers: time.timers,
-    createId: () => 'id',
-    reconcileIntervalMs: 0,
-    enableMutationUpload: false,
-    queryRegistry: REGISTRY,
-  });
-}
 
 async function downloadOnce(db: Db, values: ServerValues): Promise<void> {
   const engine = await openEngine(db, async (requests) =>
@@ -183,6 +113,11 @@ function mode(players: number, name = 'Fleet') {
     },
     MainMenu: () => null,
   };
+}
+
+function GameNames(props: { readonly ids: readonly string[] }) {
+  const describeGame = useProfileMatchGame();
+  return <>{props.ids.map((id) => describeGame(id).name).join(', ')}</>;
 }
 
 function ModeRatings() {
@@ -298,13 +233,6 @@ test('one game offers speeds on demand and a mismatched response cannot show ano
   }
 });
 
-async function settle(): Promise<void> {
-  for (let turn = 0; turn < 300; turn += 1) {
-    await Promise.resolve();
-    flush();
-  }
-}
-
 const WAITING_INDICATORS =
   '[aria-busy="true"], [role="status"], [data-component="LoadingState"], [data-component="Spinner"]';
 
@@ -386,4 +314,62 @@ test('a result never downloaded shows a stable downloading state instead of zero
   expect(view.queryByTestId('profile-leaderboard-empty')).toBeNull();
   expect(view.getByTestId('profile-match-leaderboard')).toBeDefined();
   await engine.disconnect();
+});
+
+test('the record with a friend is asked for by their profile and stays readable offline', async () => {
+  const db = SqlClientImplBunSqlite.openMemory();
+  const asked: unknown[] = [];
+  const record = {
+    countedUntil: null,
+    games: [{ gameId: 'fleet-2', played: 3, won: 2, lost: 1, drawn: 0 }],
+  };
+  const open = async (engine: SyncEngine) => {
+    const view = renderWithI18n(() => (
+      <SyncEngineProvider value={engine}>
+        <GamesRegistryProvider value={[mode(2)]}>
+          <ProfileHeadToHead userId="morgan" />
+        </GamesRegistryProvider>
+      </SyncEngineProvider>
+    ));
+    await engine.connect();
+    await settle();
+    const figures = view.getByTestId('profile-head-to-head-record').textContent;
+    const line = view.getByTestId('profile-head-to-head-line').textContent;
+    await engine.disconnect();
+    cleanup();
+    return { figures, line };
+  };
+  const online = await openEngine(db, async (batch) =>
+    batch.map(({ name, params }) => {
+      if (name !== 'headToHead') return okResponse(EMPTY[name], '0001');
+      asked.push(params);
+      return okResponse(record, '0002');
+    })
+  );
+  const card = {
+    figures: 'You won2They won1Draws0',
+    line: '3 games together: Fleet 2–1',
+  };
+  expect(await open(online)).toEqual(card);
+  expect(asked).toContainEqual({ userId: 'morgan' });
+  const offline = await openEngine(db, () => new Promise<never>(() => {}));
+  expect(await open(offline)).toEqual(card);
+});
+
+test('a profile names a game before the code of any game is downloaded', async () => {
+  const outlines = [{ id: 'fleet-2', title: 'Fleet Duel', bots: false }];
+  const [downloaded, setDownloaded] = createSignal<ReturnType<typeof mode>[]>(
+    []
+  );
+  const view = renderWithI18n(() => (
+    <GameOutlinesContext value={outlines}>
+      <GamesRegistryProvider value={downloaded()}>
+        <GameNames ids={['fleet-2', 'retired-game']} />
+      </GamesRegistryProvider>
+    </GameOutlinesContext>
+  ));
+  expect(view.container.textContent).toBe('Fleet Duel, Matched game');
+  setDownloaded([mode(2)]);
+  flush();
+  expect(view.container.textContent).toBe('Fleet, Matched game');
 });

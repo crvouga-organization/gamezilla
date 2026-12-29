@@ -1,0 +1,4 @@
+{
+  "summary": "On a first visit the opening screen was removed the moment the full app began to mount. The app mounts one step per frame, so for some frames there was no tab bar and no list, and a tap in that gap was lost. Reported as a space-start target that is gone (#3911). Fixed by OpeningHandover and createColdRuntimeBridge: the app mounts behind the opening screen, which leaves once every step of the app has been painted and no finger is down.",
+  "regressionTest": "apps/stack/tests/cold-runtime-bridge.test.ts"
+}

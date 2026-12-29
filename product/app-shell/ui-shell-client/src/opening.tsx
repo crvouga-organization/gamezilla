@@ -14,10 +14,13 @@ import {
   SearchArt,
 } from '@platform/ui-client/illustration-nav';
 import {
+  type DrawOpeningPart,
   OpeningDirectory,
   type OpeningTopic,
 } from '@platform/ui-client/opening-directory';
 import {
+  type AnimationFramePort,
+  createRevealGate,
   type Opening,
   OpeningContext,
 } from '@platform/ui-client/render-application';
@@ -35,33 +38,6 @@ import {
   useContext,
 } from 'solid-js';
 
-type AnimationFramePort = {
-  readonly request: (callback: (timestampMs: number) => void) => number;
-  readonly beforePostPaint?: (() => void) | undefined;
-};
-const PAINT_FALLBACK_MS = 50;
-
-export function afterFirstRender(
-  timers: Timers,
-  frames: AnimationFramePort
-): Promise<void> {
-  return new Promise((resolve) => {
-    let done = false;
-    let fallback: unknown;
-    const finish = (painted: boolean): void => {
-      if (done) return;
-      done = true;
-      timers.clearTimeout(fallback);
-      timers.setTimeout(() => {
-        if (painted) frames.beforePostPaint?.();
-        resolve();
-      }, 0);
-    };
-    fallback = timers.setTimeout(() => finish(false), PAINT_FALLBACK_MS);
-    frames.request(() => finish(true));
-  });
-}
-
 const PASS_THROUGH_OPENING: Opening = {
   queryTimers: () => null,
   ready: () => undefined,
@@ -77,40 +53,6 @@ const useTransition = (): Opening =>
   useContext(OpeningContext) ?? PASS_THROUGH_OPENING;
 
 export const useOpening = (): Startup => useTransition();
-
-function createRevealGate(
-  timers: Timers,
-  frames: AnimationFramePort,
-  reveal: () => void
-): {
-  readonly request: () => void;
-  readonly stage: (run: () => void) => void;
-  readonly step: (run: () => void) => void;
-} {
-  let waiting = 0;
-  let requested = false;
-  const finish = (run: () => void): void => {
-    waiting -= 1;
-    run();
-    if (waiting === 0 && requested) timers.setTimeout(request, 0);
-  };
-  const request = (): void => {
-    requested = true;
-    if (waiting === 0) reveal();
-  };
-  const stage = (run: () => void): void => {
-    waiting += 1;
-    void afterFirstRender(timers, frames).then(() => finish(run));
-  };
-  let lastStep = Promise.resolve();
-  const step = (run: () => void): void => {
-    waiting += 1;
-    lastStep = lastStep
-      .then(() => afterFirstRender(timers, frames))
-      .then(() => finish(run));
-  };
-  return { request, stage, step };
-}
 
 function createShellReveal(
   root: HTMLElement,
@@ -143,11 +85,31 @@ function createShellReveal(
   };
 }
 
+function requestAfterFonts(
+  root: HTMLElement,
+  timers: Timers,
+  request: () => void
+): () => void {
+  let stop: (() => void) | undefined;
+  const check = timers.setTimeout(() => {
+    stop = finishOpeningAfterFonts({
+      fonts: root.ownerDocument.fonts,
+      timers,
+      finish: request,
+    });
+  }, 0);
+  return () => {
+    timers.clearTimeout(check);
+    stop?.();
+  };
+}
+
 /** Coordinate application readiness with the browser's startup document and clock. */
 export function BrowserOpening(props: {
   readonly root: HTMLElement;
   readonly timers: Timers;
   readonly frames: AnimationFramePort;
+  readonly pressReleased?: (() => Promise<void>) | undefined;
   readonly children: JSX.Element;
 }): JSX.Element {
   const root = untrack(() => props.root);
@@ -161,30 +123,75 @@ export function BrowserOpening(props: {
     shell,
     timers
   );
+  const pressReleased = untrack(() => props.pressReleased);
   const gate = createRevealGate(
     timers,
     untrack(() => props.frames),
-    reveal
+    pressReleased === undefined
+      ? reveal
+      : () => void pressReleased().then(reveal)
   );
   return (
     <OpeningContext
       value={{
         queryTimers: () => (isOpen() ? timers : null),
         ready: () =>
-          isOpen()
-            ? finishOpeningAfterFonts({
-                fonts: root.ownerDocument.fonts,
-                timers,
-                finish: () => {
-                  timers.setTimeout(gate.request, 0);
-                },
-              })
-            : undefined,
+          isOpen() ? requestAfterFonts(root, timers, gate.request) : undefined,
         quietActivity,
         afterReveal,
         stage: gate.stage,
         step: gate.step,
       }}
+    >
+      {props.children}
+    </OpeningContext>
+  );
+}
+
+const HANDOVER_LIMIT_MS = 4_000;
+
+/** Mount the application, behind the first screen if there is one, and report once when it is complete. */
+export function OpeningHandover(props: {
+  readonly behind: boolean;
+  readonly timers: Timers;
+  readonly frames: AnimationFramePort;
+  readonly onComplete: () => void;
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const outer = useTransition();
+  if (!untrack(() => props.behind)) {
+    props.onComplete();
+    return props.children;
+  }
+  const timers = untrack(() => props.timers);
+  let open = true;
+  const close = (): void => {
+    open = false;
+    timers.clearTimeout(limit);
+  };
+  const complete = (): void => {
+    if (!open) return;
+    close();
+    props.onComplete();
+  };
+  const gate = createRevealGate(
+    timers,
+    untrack(() => props.frames),
+    complete
+  );
+  const limit = timers.setTimeout(complete, HANDOVER_LIMIT_MS);
+  onCleanup(close);
+  const ready = (): (() => void) => {
+    const stopOuter = outer.ready();
+    const due = timers.setTimeout(gate.request, 0);
+    return () => {
+      stopOuter?.();
+      timers.clearTimeout(due);
+    };
+  };
+  return (
+    <OpeningContext
+      value={{ ...outer, ready, stage: gate.stage, step: gate.step }}
     >
       {props.children}
     </OpeningContext>
@@ -363,12 +370,7 @@ export type OpeningWorkspaceProps<T extends OpeningRoute = OpeningRoute> = {
   readonly currentRoute: (route: T) => boolean;
   readonly onSelectRoute: (route: T) => void;
   readonly account?: JSX.Element | undefined;
-  readonly wrapBody?:
-    | ((renderBody: () => JSX.Element) => JSX.Element)
-    | undefined;
-  readonly wrapNavigation?:
-    | ((renderNav: () => JSX.Element) => JSX.Element)
-    | undefined;
+  readonly drawPart?: DrawOpeningPart | undefined;
 };
 
 function openingNavArt(place: OpeningDestination): IconComponent {
@@ -459,8 +461,7 @@ export function OpeningWorkspace<T extends OpeningRoute>(
       navItems={navItems()}
       tabItems={tabItems()}
       account={props.account}
-      wrapBody={props.wrapBody}
-      wrapNavigation={props.wrapNavigation}
+      drawPart={props.drawPart}
     />
   );
 }

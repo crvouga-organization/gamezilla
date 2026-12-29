@@ -1,5 +1,6 @@
 import { useOptionalTts } from '@platform/tts-client/solid';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useDeviceNotices } from '@product/app-module-client/device-notices-slot';
 import { APP_VERSION } from '@product/app-root-shared/app-metadata';
 import {
   bugReportsOf,
@@ -37,6 +38,7 @@ export function SettingsScreen(): JSX.Element {
   const connectivity = createConnectivity();
   const canViewBilling = useCan(PERMISSION.billingView);
   const { offline, setOffline } = useOfflinePreference();
+  const DeviceNotices = useDeviceNotices();
   const bugReports = bugReportsOf();
   const bugReport = useBugReporting(bugReports?.controller, null);
   createEffect(adPrivacyRefresh, (refresh) => {
@@ -48,6 +50,7 @@ export function SettingsScreen(): JSX.Element {
       offlinePlay={offlinePlayStatus()}
       companion={companion?.progress()}
       repairCompanion={companion?.repair}
+      notices={<DeviceNotices />}
       offline={offline()}
       connectivity={connectivity.status()}
       canViewBilling={canViewBilling()}

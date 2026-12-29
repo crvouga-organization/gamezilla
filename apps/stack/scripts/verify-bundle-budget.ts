@@ -19,7 +19,10 @@ import {
   withBuiltNames,
 } from './bundle-closure';
 import { gameRuleViolations } from './game-rule-chunks';
-import { stylesheetViolations } from './stylesheet-budget';
+import {
+  droppedRuleViolations,
+  stylesheetViolations,
+} from './stylesheet-budget';
 
 const dist = join(import.meta.dirname, '..', 'dist');
 const html = readFileSync(join(dist, 'index.html'), 'utf8');
@@ -64,6 +67,7 @@ const violations = [
     GAME_RULE_ENTRIES.map((entry) => basename(entry, '.ts'))
   ),
   ...stylesheetViolations(stylesheets),
+  ...droppedRuleViolations(stylesheets),
 ];
 if (violations.length > 0) {
   process.stderr.write(`${violations.join('\n')}\n`);

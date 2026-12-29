@@ -1,0 +1,4 @@
+{
+  "summary": "Right after signing in with Google, Account said Google was not connected and offered to connect it, because the account had not arrived on the device yet. When it arrived the row grew by a line and pushed the rest down. The list now says it is checking until the account is here, unless the server cannot be reached.",
+  "regressionTest": "product/auth/auth-client/tests/sign-in-methods-await-the-account.test.tsx"
+}

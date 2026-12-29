@@ -1,0 +1,87 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "save-passed-an-interrupted-transaction",
+  "summary": "A plain save took effect before an interrupted transaction of the same tab that was about to try again",
+  "invariant": "browser-database.a-tab-keeps-its-order",
+  "issue": 4006,
+  "failedAt": "399e8a7cbee08d646c17387573721349be77af2f",
+  "minimumSteps": 8,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "bb9a6b0bde9da9e8",
+    "scenario": {
+      "target": "browser-database/shared-worker",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "elapse",
+          "args": [33]
+        },
+        {
+          "action": "killTab",
+          "args": [0, 1]
+        },
+        {
+          "action": "save",
+          "args": [1, 1]
+        },
+        {
+          "action": "save",
+          "args": [1, 0]
+        },
+        {
+          "action": "openTab",
+          "args": [2, 33]
+        },
+        {
+          "action": "readThenSave",
+          "args": [
+            2,
+            2,
+            {
+              "how": "one by one",
+              "parts": 2,
+              "pauseMs": 3
+            }
+          ]
+        },
+        {
+          "action": "saveUrgently",
+          "args": [
+            2,
+            0,
+            {
+              "how": "batch",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "save",
+          "args": [2, 2]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

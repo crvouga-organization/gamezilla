@@ -3,11 +3,15 @@ import { defineTable } from '@platform/db-schema-shared/define-table';
 import { registerTables } from '@platform/db-schema-shared/register-tables';
 import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import { withScopedRequestCache } from '@platform/sql-client-shared/statement-cache';
+import {
+  requestReadSharing,
+  withScopedRequestCache,
+} from '@platform/sql-client-shared/statement-cache';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql, { type Sql } from '@platform/sql-shared/sql';
 import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
 import { runQuery } from '@platform/sync-engine-server/run-query';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import { syncEngineTopicSeq } from '@platform/sync-engine-shared/tables';
 import {
@@ -47,6 +51,19 @@ const OTHER_ACTIVITY_TABLES = [
     domain: 'spaces',
     name: 'spaces_users',
     columns: { space_id: 'text', user_id: 'text', joined: 'boolean' },
+  }),
+  defineTable({
+    domain: 'game',
+    name: 'game_finished_sessions',
+    columns: {
+      white_id: 'text',
+      black_id: 'text',
+      red_id: 'text',
+      blue_id: 'text',
+      outcome: 'text',
+      winners: 'text',
+    },
+    indexes: ['white_id', 'black_id', 'red_id', 'blue_id'],
   }),
   defineTable({
     domain: 'game',
@@ -113,6 +130,22 @@ async function openPlayedGames() {
   return { db, [Symbol.asyncDispose]: () => db.disconnect() };
 }
 
+const friendGames = defineQuery({
+  name: 'friendGames',
+  async run({ db, env }) {
+    const rows = await requestReadSharing.shareRows(
+      db,
+      'game_finished_sessions',
+      `game_finished_sessions:${env.actorId}`,
+      () =>
+        db.query(
+          sql`SELECT * FROM game_finished_sessions WHERE white_id = ${env.actorId}`
+        )
+    );
+    return { game_finished_sessions: rows };
+  },
+});
+
 function readingAs(viewer: string, db: SqlClient) {
   const statements: Sql<unknown>[] = [];
   const watched: SqlClient = {
@@ -129,6 +162,7 @@ function readingAs(viewer: string, db: SqlClient) {
   const deps = {
     db: withScopedRequestCache(watched),
     registry: queryRegistry([
+      friendGames,
       friendships,
       multiplayerSessionQuery,
       ownPrivacySettings,
@@ -208,19 +242,20 @@ test('every finished outcome is a win for exactly the people it names', async ()
   }
 });
 
+const ALREADY_LOADED = [
+  ownProfile,
+  ownProfileDetails,
+  ownPrivacySettings,
+  friendships,
+  multiplayerSessionQuery,
+  friendGames,
+];
+
 test('a profile built from the rows a person already loaded counts the same shared victories', async () => {
   await using played = await openPlayedGames();
   for (const { person, winsCount } of COUNTED) {
     const { read, statements } = readingAs(person, played.db);
-    await Promise.all(
-      [
-        ownProfile,
-        ownProfileDetails,
-        ownPrivacySettings,
-        friendships,
-        multiplayerSessionQuery,
-      ].map(({ name }) => read(name))
-    );
+    await Promise.all(ALREADY_LOADED.map(({ name }) => read(name)));
     expect(await read('userProfileView', { userId: person })).toMatchObject({
       result: { value: { matchesCount: 4, winsCount } },
     });
@@ -229,6 +264,30 @@ test('a profile built from the rows a person already loaded counts the same shar
     );
   }
 });
+
+test.each([
+  { how: 'by themselves', viewer: 'white', loaded: [] },
+  { how: 'by somebody else', viewer: 'guest', loaded: [] },
+  { how: 'from rows already loaded', viewer: 'white', loaded: ALREADY_LOADED },
+])(
+  'a friend game counts like a matched game on a profile read $how',
+  async ({ viewer, loaded }) => {
+    await using played = await openPlayedGames();
+    await played.db.run(sql`INSERT INTO game_finished_sessions
+      (id, white_id, black_id, red_id, outcome, winners, deleted_at)
+      VALUES
+      ('won', 'white', 'black', NULL, 'white', NULL, NULL),
+      ('shared', 'white', 'black', 'red', 'draw', 'white,red', NULL),
+      ('lost', 'white', 'black', NULL, 'black', NULL, NULL),
+      ('unscored', 'white', 'black', NULL, 'unscored', NULL, NULL),
+      ('removed', 'white', 'black', NULL, 'white', NULL, '2026-12-05')`);
+    const { read } = readingAs(viewer, played.db);
+    await Promise.all(loaded.map(({ name }) => read(name)));
+    expect(await read('userProfileView', { userId: 'white' })).toMatchObject({
+      result: { value: { matchesCount: 7, winsCount: 4 } },
+    });
+  }
+);
 
 test('the activity feed shows a shared victory as won to everybody who shares it and as lost to the others', async () => {
   await using played = await openPlayedGames();
@@ -263,12 +322,17 @@ test('finished games are found through the index of each seat and never by readi
     const steps = await played.db.query(
       sql<{ detail: string }>`EXPLAIN QUERY PLAN ${statement}`
     );
+    const tables = ['chess_multiplayer_games', 'game_finished_sessions'].filter(
+      (table) => statement.sql.includes(table)
+    );
     const games = steps
       .map(({ detail }) => detail)
-      .filter((detail) => detail.includes('chess_multiplayer_games'));
+      .filter((detail) => tables.some((table) => detail.includes(table)));
     expect(games.map((detail) => detail.replace(/ix_\w+/, 'ix'))).toEqual(
-      ['white', 'black', 'red', 'blue'].map(
-        (seat) => `SEARCH chess_multiplayer_games USING INDEX ix (${seat}_id=?)`
+      tables.flatMap((table) =>
+        GAME_SIDES.map(
+          (seat) => `SEARCH ${table} USING INDEX ix (${seat}_id=?)`
+        )
       )
     );
   }

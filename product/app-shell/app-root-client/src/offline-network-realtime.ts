@@ -256,9 +256,9 @@ export function createOfflineRoomTransport(
       state.destroyed = true;
       state.wanted = false;
       stopOffline();
-      disconnectRoom(state);
       state.frames.clear();
       handlers.clear();
+      disconnectRoom(state);
     },
     probeLiveness() {
       if (!offline.isOffline()) state.inner?.probeLiveness?.();

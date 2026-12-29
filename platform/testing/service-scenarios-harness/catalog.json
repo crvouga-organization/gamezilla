@@ -1006,17 +1006,35 @@
     }
   ],
   "regressions": {
+    "a-recorded-loss-fell-on-the-recovery": {
+      "target": "services/room",
+      "invariant": "room.recovers-to-agreement",
+      "replays": "139c5f765068977a",
+      "minimumSteps": 0
+    },
     "ending-a-sign-in-left-one-tab-on-a-deleted-database": {
       "target": "services/sync",
       "invariant": "sync.saved-write-is-never-lost",
       "replays": "4ee7472b22cd6259",
       "minimumSteps": 11
     },
+    "half-cleared-local-copy": {
+      "target": "services/sync",
+      "invariant": null,
+      "replays": "a78f0c88257624a6",
+      "minimumSteps": 2
+    },
     "late-update-brought-an-older-note-back": {
       "target": "services/sync",
       "invariant": "sync.shown-text-never-goes-back",
       "replays": "f93a5d46b21644a8",
       "minimumSteps": 7
+    },
+    "refusal-of-another-tab-leaves-the-screen": {
+      "target": "services/sync",
+      "invariant": "sync.devices-recover-by-themselves",
+      "replays": "8ed9f099e827526e",
+      "minimumSteps": 4
     },
     "refused-note-stayed-in-another-tab": {
       "target": "services/sync",

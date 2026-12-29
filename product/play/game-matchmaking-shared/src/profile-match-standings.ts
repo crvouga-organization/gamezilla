@@ -6,6 +6,7 @@ import { matchDrawn, matchWinners } from './match-winners';
 import type { MultiplayerRoster } from './multiplayer-roster';
 import { multiplayerOwner, multiplayerSides } from './multiplayer-roster';
 import type {
+  HeadToHeadScore,
   MatchActivityEntry,
   MatchBoard,
   MatchGameBoard,
@@ -80,6 +81,37 @@ export function matchResultFor(
   )
     ? 'won'
     : 'lost';
+}
+
+const POINTS = { won: 2, draw: 1, lost: 0 } as const;
+
+export function withGameBetween(
+  score: HeadToHeadScore,
+  match: FinishedMatch,
+  one: string,
+  other: string
+): HeadToHeadScore {
+  const mine = POINTS[matchResultFor(match, one)];
+  const theirs = POINTS[matchResultFor(match, other)];
+  return {
+    played: score.played + 1,
+    won: score.won + (mine > theirs ? 1 : 0),
+    lost: score.lost + (mine < theirs ? 1 : 0),
+    drawn: score.drawn + (mine === theirs && mine > POINTS.lost ? 1 : 0),
+  };
+}
+
+export function headToHeadTotal(
+  games: readonly HeadToHeadScore[]
+): HeadToHeadScore {
+  const total = { played: 0, won: 0, lost: 0, drawn: 0 };
+  for (const game of games) {
+    total.played += game.played;
+    total.won += game.won;
+    total.lost += game.lost;
+    total.drawn += game.drawn;
+  }
+  return total;
 }
 
 export function boardOf(

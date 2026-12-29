@@ -68,8 +68,8 @@ export async function emptyLocalCache(
     if (reason === 'signed-out') await withdrawUploads(engine);
     if (await runOnOwner(engine.options, engine.bus, 'clear'))
       return 'replayed';
-    const { clearLocalCache } = await LOCAL_MIGRATION.load();
-    await clearLocalCache(db, localSchema);
+    const { clearLocalCacheAtOnce } = await LOCAL_MIGRATION.load();
+    await clearLocalCacheAtOnce(db, localSchema);
     return 'cleared';
   } catch (error) {
     if (isSqliteClosedError(error)) return 'closed';

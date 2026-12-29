@@ -39,6 +39,7 @@ export type HarnessSlice = {
     env: EnvTime,
     gateway: HarnessRoomGateway
   ) => HarnessRoomNode;
+  readonly pushOn?: HarnessComposition['pushOn'];
   readonly seedServer?: (sqlClient: SqlClient) => Promise<void>;
   readonly beforeScenario?: (s: ProductHarness) => Promise<void>;
   readonly billingOffer?: SubscriptionOffer;
@@ -135,6 +136,7 @@ export function composeHarnessSlices(
 ): HarnessComposition {
   const ordered = inOrder(slices);
   const roomNode = only(ordered, (s) => s.roomNode, 'a room node');
+  const pushOn = only(ordered, (s) => s.pushOn, 'browsers that take pushes');
   const billingOffer = only(ordered, (s) => s.billingOffer, 'a billing offer');
   const emailLinks = only(
     ordered,
@@ -162,6 +164,7 @@ export function composeHarnessSlices(
         s.server === undefined ? [] : [s.server({ ...deps, app })]
       ),
     ...(roomNode === undefined ? {} : { roomNode }),
+    ...(pushOn === undefined ? {} : { pushOn }),
     ...(billingOffer === undefined ? {} : { billingOffer }),
     ...(emailLinks === undefined ? {} : { emailLinks }),
     seedServer: async (sqlClient) => {

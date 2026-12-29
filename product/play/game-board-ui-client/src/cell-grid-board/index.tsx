@@ -16,7 +16,13 @@ import type { GameSurfaceName } from '@platform/ui-shared/css-vars';
 import type { JSX } from '@solidjs/web';
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import {
+  createMemo,
+  createProjection,
+  createSignal,
+  For,
+  Show,
+} from 'solid-js';
 import {
   type BattleshipShipOverlayItem,
   BattleshipShipsLayer,
@@ -180,19 +186,6 @@ function cellShade(index: number, columnCount: number): 'light' | 'dark' {
   const columns = Math.max(1, columnCount);
   const row = Math.floor(index / columns);
   return (row + (index % columns)) % 2 === 0 ? 'light' : 'dark';
-}
-
-type ActiveAxis = {
-  readonly column: string | undefined;
-  readonly row: string | undefined;
-};
-
-function parseActiveAxis(cellId: string | null | undefined): ActiveAxis {
-  if (!cellId) return { column: undefined, row: undefined };
-  return {
-    column: cellId.slice(0, 1).toUpperCase(),
-    row: cellId.slice(1),
-  };
 }
 
 function handleCellFocus(
@@ -430,44 +423,55 @@ function BattleshipOceanBackdrop(props: {
   );
 }
 
+function createAxisHits(
+  labels: () => readonly string[],
+  active: () => string | undefined
+) {
+  return createProjection<Record<number, boolean>>((hits) => {
+    const selected = active();
+    const axis = labels();
+    for (let i = 0; i < axis.length; i++)
+      hits[i] = !!selected && axis[i] === selected;
+  }, {});
+}
+
 function GridCellsMatrix(props: {
   board: CellGridBoardProps;
   rows: readonly number[];
   columns: readonly number[];
-  isBattleship: boolean;
-  activeAxis: ActiveAxis;
+  activeCell: string | null | undefined;
   focusIndex: number;
   onFocusIndex: (index: number) => void;
   onHoverCell: (id: string | null) => void;
   onKey: (event: KeyboardEvent, index: number) => void;
 }): JSX.Element {
   const cue = useUiCue();
+  const rowHit = createAxisHits(
+    createMemo(() => props.board.rowLabels),
+    createMemo(() => props.activeCell?.slice(1))
+  );
+  const colHit = createAxisHits(
+    createMemo(() => props.board.columnLabels),
+    createMemo(() => props.activeCell?.slice(0, 1).toUpperCase())
+  );
   return (
     <For each={props.rows}>
       {(row) => (
         <For each={props.columns}>
           {(column) => {
             const index = () => row * props.columns.length + column;
-            const colHit = () =>
-              props.isBattleship &&
-              props.activeAxis.column !== undefined &&
-              props.activeAxis.column === props.board.columnLabels[column];
-            const rowHit = () =>
-              props.isBattleship &&
-              props.activeAxis.row !== undefined &&
-              props.activeAxis.row === props.board.rowLabels[row];
             return (
               <GridCell
                 board={props.board}
                 cue={cue}
                 index={index()}
                 coordinates={cellCoordinates(props.board, row, column)}
-                rowActive={rowHit()}
-                columnActive={colHit()}
+                rowActive={rowHit[row] === true}
+                columnActive={colHit[column] === true}
                 crosshair={
                   props.board.guides !== false &&
                   props.board.battleshipSurface === 'target' &&
-                  (colHit() || rowHit())
+                  (colHit[column] === true || rowHit[row] === true)
                 }
                 focusable={props.focusIndex === index()}
                 onFocusIndex={props.onFocusIndex}
@@ -506,9 +510,6 @@ export function CellGridBoard(props: CellGridBoardProps): JSX.Element {
   const theme = () => props.boardTheme ?? 'battleship';
   const isBattleship = () => theme() === 'battleship';
   const hasShips = () => (props.battleshipShips?.length ?? 0) > 0;
-  const activeAxis = createMemo(() =>
-    parseActiveAxis(props.activeCell ?? hoveredCell())
-  );
   let root: HTMLDivElement | undefined;
   const onKey = gridKey(props, () => root);
   return (
@@ -536,8 +537,9 @@ export function CellGridBoard(props: CellGridBoardProps): JSX.Element {
         board={props}
         rows={rows()}
         columns={columns()}
-        isBattleship={isBattleship()}
-        activeAxis={activeAxis()}
+        activeCell={
+          isBattleship() ? (props.activeCell ?? hoveredCell()) : undefined
+        }
         focusIndex={focusIndex()}
         onFocusIndex={setFocusIndex}
         onHoverCell={setHoveredCell}

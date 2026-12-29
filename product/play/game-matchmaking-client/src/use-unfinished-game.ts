@@ -17,6 +17,7 @@ import {
 import { useEnsureGamesLoaded } from '@product/spaces-client/game-registry-source';
 import { useOpenSpaceWhere } from '@product/spaces-client/space-open-rooms-store';
 import { spaceDetailHref } from '@product/spaces-client/space-routes';
+import { useOpenSpaceSessionIds } from '@product/spaces-client/use-open-space-session-ids';
 import {
   useGamePresentation,
   useTurnGames,
@@ -59,6 +60,7 @@ export function holdsBack(game: UnfinishedGame | null): boolean {
 }
 
 type SeatRow = { readonly space_id: string };
+
 type MatchedRow = Pick<
   MultiplayerGame,
   | 'fen'
@@ -129,10 +131,10 @@ function dailyPreview(
 export function seatedGameSql(myId: string) {
   return sql<SeatRow>`
       SELECT c.space_id FROM chess_game_session_seats AS c
-      LEFT JOIN spaces AS s ON s.id = c.space_id
+      JOIN spaces AS s ON s.id = c.space_id
       WHERE c.owner_id = ${myId} AND c.under_way = ${true}
         AND c.deleted_at IS NULL
-        AND (s.id IS NULL OR ((s.stopped_at IS NULL AND s.ended_at IS NULL) AND s.deleted_at IS NULL))
+        AND s.stopped_at IS NULL AND s.ended_at IS NULL AND s.deleted_at IS NULL
         AND (
           s.host_member_id = ${myId}
           OR s.host_account_id = ${myId}
@@ -142,13 +144,26 @@ export function seatedGameSql(myId: string) {
               AND u.deleted_at IS NULL AND u.joined = ${true}
           )
         )
-      ORDER BY c.updated_at DESC, c.id ASC, s.id ASC
-      LIMIT 1`;
+      ORDER BY c.updated_at DESC, c.id ASC, s.id ASC`;
 }
 
-function useSeatRows(myId: Accessor<string>) {
-  const seats = createQuery(() => seatedGameSql(myId()));
-  return seats;
+function useSpaceUnderWay(myId: Accessor<string>) {
+  const noted = createQuery(() => seatedGameSql(myId()));
+  const here = useOpenSpaceSessionIds();
+  const openGame = useOpenSpaceWhere((state) =>
+    gameSessionActiveParticipant(GameSessionsAttr.from(state), myId())
+  );
+  const isLoading = () =>
+    noted.isLoading() || (noted.rows().length > 0 && here.isLoading());
+  const elsewhere = () => {
+    if (isLoading()) return undefined;
+    const open = here.spaceIds();
+    return noted.rows().find((seat) => !open.includes(seat.space_id));
+  };
+  return {
+    isLoading,
+    spaceId: createMemo(() => openGame() ?? elsewhere()?.space_id ?? null),
+  };
 }
 
 function useMatchedRows(myId: Accessor<string>) {
@@ -201,20 +216,14 @@ export function useUnfinishedGame(options?: {
   const rules = useTurnGames();
   const presentation = useGamePresentation();
   const ensureGamesLoaded = useEnsureGamesLoaded();
-  const seats = useSeatRows(myId);
-  const openGame = useOpenSpaceWhere((state) =>
-    gameSessionActiveParticipant(GameSessionsAttr.from(state), myId())
-  );
-  const customSpace = createMemo(
-    () => openGame() ?? seats.rows()[0]?.space_id ?? null
-  );
+  const space = useSpaceUnderWay(myId);
   const matched = useMatchedRows(myId);
   const needsRules = createMemo(
     () =>
       myId().length > 0 &&
-      !seats.isLoading() &&
+      !space.isLoading() &&
       !matched.isLoading() &&
-      customSpace() === null &&
+      space.spaceId() === null &&
       matched.rows()[0] !== undefined &&
       rules.games.length === 0
   );
@@ -224,11 +233,11 @@ export function useUnfinishedGame(options?: {
   const isLoading = createMemo(
     () =>
       myId().length > 0 &&
-      (seats.isLoading() || matched.isLoading() || needsRules())
+      (space.isLoading() || matched.isLoading() || needsRules())
   );
   const game = createMemo((): UnfinishedGame | null => {
     if (myId().length === 0 || isLoading()) return null;
-    const spaceId = customSpace();
+    const spaceId = space.spaceId();
     if (spaceId !== null)
       return { kind: 'custom', spaceId, href: spaceDetailHref(spaceId) };
     const row = matched.rows()[0];

@@ -26,7 +26,7 @@ const DEDICATED_ACTORS = new Set(
   )
 );
 
-export const ACTOR_NAMES = new Set([
+const ACTOR_NAMES = new Set([
   ...POOLED_ACTORS,
   ...SHARED_ACTORS,
   ...DEDICATED_ACTORS,

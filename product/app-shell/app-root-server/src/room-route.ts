@@ -4,9 +4,11 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { isUuid } from '@platform/uuid-shared/uuid';
 import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
 import {
+  ROOM_ENDED,
   SPACE_ROOM_MODULE_NAME,
   SPACE_ROOM_SCHEMA_VERSION,
 } from '@product/app-module-shared/room-schema';
+import { isSpaceClientId } from '@product/app-module-shared/space-client-id';
 import { requireRequestStore } from '@product/app-root-shared/request-scope';
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
 import {
@@ -36,8 +38,6 @@ export const ROOM_ACTOR_GRANTS_HEADER = 'x-actor-grants';
 
 const SPACE_ROOM_PREFIX = 'space:';
 
-const SPACE_CLIENT_ID_PREFIXES = ['away:', 'lobby:'] as const;
-
 const MATCH_ROOM_PREFIX = 'chess-match:';
 
 const REMATCH_GAME_PREFIX = 'rematch:';
@@ -52,9 +52,12 @@ type RoomActor = {
 
 type RoomAdmitted = ComposedSubServers['roomAdmitted'];
 
+type RoomEnded = ComposedSubServers['roomEnded'];
+
 export function createRoomApp(
   roomGrants: ComposedSubServers['roomGrants'],
-  roomAdmitted?: RoomAdmitted
+  roomAdmitted?: RoomAdmitted,
+  roomEnded?: RoomEnded
 ) {
   return new Hono<ApiHonoEnv>()
     .post('/room/ticket', issueRoomTicket)
@@ -79,7 +82,12 @@ export function createRoomApp(
       )
         return c.json({ error: 'upgrade_required' }, 403);
       if (!isWebSocketUpgrade(request))
-        return await answerAdmission(c, roomGrants, topic, ticket);
+        return await answerAdmission(
+          c,
+          { roomGrants, roomEnded },
+          topic,
+          ticket
+        );
       return await openRoom(c, { roomGrants, roomAdmitted }, topic, ticket);
     });
 }
@@ -199,7 +207,13 @@ async function issueRoomTicket(c: Context<ApiHonoEnv>): Promise<Response> {
 
 async function answerAdmission(
   c: Context<ApiHonoEnv>,
-  roomGrants: ComposedSubServers['roomGrants'],
+  {
+    roomGrants,
+    roomEnded,
+  }: {
+    readonly roomGrants: ComposedSubServers['roomGrants'];
+    readonly roomEnded: RoomEnded | undefined;
+  },
   topic: string,
   ticket: string | null
 ): Promise<Response> {
@@ -213,7 +227,21 @@ async function answerAdmission(
   if (grants === null) return c.json({ error: 'undecided' }, 503);
   const refusal = roomRefusal(topic, grants);
   if (refusal === null) return c.body(null, 204);
-  return c.json({ error: refusal }, 403);
+  const ended = await findRoomEnded(roomEnded, { topic, actor });
+  return c.json({ error: ended ? ROOM_ENDED : refusal }, 403);
+}
+
+async function findRoomEnded(
+  roomEnded: RoomEnded | undefined,
+  args: { readonly topic: string; readonly actor: RoomActor }
+): Promise<boolean> {
+  if (roomEnded === undefined) return false;
+  const { clock, sqlClient } = requireRequestStore();
+  try {
+    return await roomEnded({ ...args, db: sqlClient, nowMs: clock.now() });
+  } catch {
+    return false;
+  }
 }
 
 function isWebSocketUpgrade(request: Request): boolean {
@@ -354,17 +382,10 @@ function parseAnonId(request: Request): string | null {
   return h.length > 0 ? h : null;
 }
 
-function spaceClientUuid(value: string, topic: string): string | null {
-  if (!topic.startsWith(SPACE_ROOM_PREFIX)) return null;
-  for (const prefix of SPACE_CLIENT_ID_PREFIXES) {
-    if (value.startsWith(prefix)) return value.slice(prefix.length);
-  }
-  return null;
-}
-
 function isValidClientId(value: string, topic: string): boolean {
-  if (value.length === 0) return false;
-  return isUuid(spaceClientUuid(value, topic) ?? value);
+  return topic.startsWith(SPACE_ROOM_PREFIX)
+    ? isSpaceClientId(value)
+    : isUuid(value);
 }
 
 function parseClientId(request: Request, topic: string): string | null {

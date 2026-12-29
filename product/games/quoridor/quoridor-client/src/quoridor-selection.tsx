@@ -1,5 +1,8 @@
 import { t } from '@lingui/core/macro';
-import type { GameFrameAction } from '@platform/turn-game-shared/game-frame';
+import type {
+  GameFrameAction,
+  GameFrameBoardProps,
+} from '@platform/turn-game-shared/game-frame';
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
 import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
 import { quoridorPlayerName } from '@product/quoridor-board-client/position';
@@ -48,6 +51,7 @@ export type TrialExample = {
 };
 
 export type QuoridorProps = GameBoardProps & {
+  readonly viewer?: GameFrameBoardProps['viewer'] | undefined;
   readonly training?:
     | {
         readonly start: Quoridor;
@@ -67,6 +71,7 @@ export type BoardViewProps = Pick<
   | 'training'
   | 'testId'
   | 'completedReplay'
+  | 'viewer'
 > & { readonly state: BoardState };
 
 function wallMessage(

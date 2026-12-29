@@ -1,7 +1,11 @@
 import { expect, test } from 'bun:test';
 import { createInMemoryTabLocks } from '@platform/browser-shared/in-memory-tab-locks';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { OpfsSahPool } from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
-import { OpfsSahPoolBackend } from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
+import {
+  EARLIER_OWNER_WAIT_MS,
+  OpfsSahPoolBackend,
+} from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
 import { isLikelyOpfsLockError } from '@platform/sql-client-sqlite-web-shared/open-retry';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 
@@ -25,10 +29,14 @@ test('failed pool initialization explicitly preserves existing offline work', as
     'InvalidStateError: The object is in an invalid state.'
   );
   const sqlite = await sqlite3InitModule();
-  const backend = new OpfsSahPoolBackend(sqlite, (input) => {
-    options = input;
-    return Promise.reject(locked);
-  });
+  const backend = new OpfsSahPoolBackend(
+    sqlite,
+    createHarnessClock().timers,
+    (input) => {
+      options = input;
+      return Promise.reject(locked);
+    }
+  );
   await expect(backend.open('user_740c685e6cc0')).rejects.toBe(locked);
   expect(options).toMatchObject({
     preserveOnInitFailure: true,
@@ -39,12 +47,14 @@ test('failed pool initialization explicitly preserves existing offline work', as
 test('concurrent pool initialization in two workers refuses the second with a retryable lock error', async () => {
   const sqlite = await sqlite3InitModule();
   const locks = createInMemoryTabLocks();
+  const { clock, timers } = createHarnessClock();
   const started = Promise.withResolvers<void>();
   const finishInstall = Promise.withResolvers<void>();
   let installCalls = 0;
 
   const first = new OpfsSahPoolBackend(
     sqlite,
+    timers,
     async () => {
       installCalls += 1;
       started.resolve();
@@ -55,6 +65,7 @@ test('concurrent pool initialization in two workers refuses the second with a re
   );
   const second = new OpfsSahPoolBackend(
     sqlite,
+    timers,
     () => {
       installCalls += 1;
       return Promise.resolve(createMemoryPool(sqlite));
@@ -67,7 +78,9 @@ test('concurrent pool initialization in two workers refuses the second with a re
 
   let contentionError: unknown;
   try {
-    await second.open('app');
+    const refused = second.open('app');
+    clock.advance(EARLIER_OWNER_WAIT_MS);
+    await refused;
   } catch (error: unknown) {
     contentionError = error;
   }
@@ -87,11 +100,13 @@ test('concurrent pool initialization in two workers refuses the second with a re
 test('concurrent open during wipe fails with a retryable lock error', async () => {
   const sqlite = await sqlite3InitModule();
   const locks = createInMemoryTabLocks();
+  const { clock, timers } = createHarnessClock();
   const wiping = Promise.withResolvers<void>();
   const finishWipe = Promise.withResolvers<void>();
 
   const wiper = new OpfsSahPoolBackend(
     sqlite,
+    timers,
     () =>
       Promise.resolve(
         createMemoryPool(sqlite, {
@@ -105,6 +120,7 @@ test('concurrent open during wipe fails with a retryable lock error', async () =
   );
   const opener = new OpfsSahPoolBackend(
     sqlite,
+    timers,
     () => Promise.resolve(createMemoryPool(sqlite)),
     locks
   );
@@ -114,7 +130,9 @@ test('concurrent open during wipe fails with a retryable lock error', async () =
 
   let contentionError: unknown;
   try {
-    await opener.open('app');
+    const refused = opener.open('app');
+    clock.advance(EARLIER_OWNER_WAIT_MS);
+    await refused;
   } catch (error: unknown) {
     contentionError = error;
   }

@@ -10,7 +10,7 @@ import type { PressableProps } from '@platform/ui-client/pressable';
 
 type CommandTreatment = Pick<
   IconButtonProps,
-  'size' | 'tooltip' | 'background' | 'tooltipFloating'
+  'size' | 'tooltip' | 'background'
 > & {
   glyph: NonNullable<IconGlyphProps['size']>;
 };
@@ -31,19 +31,16 @@ const commands = {
     size: 'lg',
     glyph: 'md',
     background: 'surfaceElevated',
-    tooltipFloating: true,
   },
   'shuffle-rack': {
     size: 'lg',
     glyph: 'md',
     background: 'surfaceElevated',
-    tooltipFloating: true,
   },
   'recall-tiles': {
     size: 'lg',
     glyph: 'md',
     background: 'surfaceElevated',
-    tooltipFloating: true,
   },
   'more-moves': {
     size: 'lg',
@@ -65,7 +62,7 @@ const commands = {
   'run-cell': cell,
   'run-notebook': notebook,
   'append-cell': notebook,
-  'maximize-window': { size: 'xs', glyph: 'sm', tooltipFloating: true },
+  'maximize-window': { size: 'xs', glyph: 'sm' },
 } as const satisfies Record<string, CommandTreatment>;
 
 export type CommandIntent = keyof typeof commands;

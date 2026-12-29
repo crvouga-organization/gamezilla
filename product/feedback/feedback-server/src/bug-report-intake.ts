@@ -274,16 +274,45 @@ async function overLimit(
   return refuseOverLimit(await limitPromise, first.counted);
 }
 
-async function receive(
+const IN_PROGRESS: IntakeOutcome = {
+  status: 503,
+  error: 'Bug report reception in progress',
+};
+
+async function receiveReserved(
   options: IntakeOptions,
-  { submission, files }: Awaited<ReturnType<typeof readSubmission>>,
+  input: Awaited<ReturnType<typeof readSubmission>>,
   limit: DailyLimitInput,
   assertCurrent: () => void
 ): Promise<IntakeOutcome> {
+  const { submission } = input;
   const records =
     options.store.records.readForSubmission?.() ?? options.store.records;
   const limitCheck = overLimit(options, submission.reporterId, limit, records);
   limitCheck.catch(() => undefined);
+  const reservation = await options.store.records.reserve?.(submission.id);
+  if (reservation === null) return IN_PROGRESS;
+  try {
+    return await receive(options, input, {
+      records,
+      limitCheck,
+      assertCurrent,
+    });
+  } finally {
+    await reservation?.release();
+  }
+}
+
+async function receive(
+  options: IntakeOptions,
+  { submission, files }: Awaited<ReturnType<typeof readSubmission>>,
+  checks: {
+    readonly records: Pick<BugReportRecords, 'find'>;
+    readonly limitCheck: Promise<IntakeOutcome | null>;
+    readonly assertCurrent: () => void;
+  }
+): Promise<IntakeOutcome> {
+  const { records, limitCheck, assertCurrent } = checks;
   const received = await alreadyReceived(options.store, submission, records);
   if (received) return received;
   const refused = await limitCheck;
@@ -366,7 +395,7 @@ export function createBugReportIntake(options: IntakeOptions) {
       await inFlight.outcome;
       if (receiving.has(id)) {
         void Promise.resolve(dailyLimit).catch(() => undefined);
-        return { status: 503, error: 'Bug report reception in progress' };
+        return IN_PROGRESS;
       }
     }
     const lease = claim(
@@ -376,9 +405,14 @@ export function createBugReportIntake(options: IntakeOptions) {
     );
     if (!lease) {
       void Promise.resolve(dailyLimit).catch(() => undefined);
-      return { status: 503, error: 'Bug report reception in progress' };
+      return IN_PROGRESS;
     }
-    const outcome = receive(options, input, dailyLimit, lease.assertCurrent)
+    const outcome = receiveReserved(
+      options,
+      input,
+      dailyLimit,
+      lease.assertCurrent
+    )
       .catch((error: unknown): IntakeOutcome => {
         options.onFailure?.(error);
         return {

@@ -16,6 +16,7 @@
         "@product/billing-client#src",
         "@product/friends-client#src",
         "@product/game-matchmaking-client#src",
+        "@product/game-menu-client#src",
         "@product/game-plugins-client#src",
         "@product/game-plugins-shared#src",
         "@product/game-puzzle-client#src",

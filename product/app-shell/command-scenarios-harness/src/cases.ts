@@ -32,7 +32,8 @@ function reportTo(claim: string, breach: Breach): void {
     );
 }
 
-export function firstOf(traces: readonly Trace[]): Breach {
+export function firstOf(found: readonly Trace[] | null): Breach {
+  const traces = found ?? [];
   const [first] = traces;
   return first === undefined
     ? null

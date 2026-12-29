@@ -24,7 +24,7 @@ import { COMMAND_INVARIANTS } from '../src/invariants';
 import { OTHERS_DECIDE } from '../src/moments';
 import { inVirtualTime } from '../src/product-server';
 import { decisionOn, hasRight, RIGHTS, ROLES } from '../src/rights';
-import { NEWEST_ONE_IS_THE_STATE } from '../src/undisturbed';
+import { NEWEST_ONE_IS_THE_STATE } from '../src/surroundings';
 import type { World } from '../src/world';
 import { deviceNamed } from '../src/world';
 import { ask, type Commands, openCommands, signInAll } from './command-script';

@@ -43,6 +43,7 @@ import { reapplyPendingAfterWipe } from './merge';
 import { mutationTraits } from './mutation-traits';
 import { MutationUploadQueue } from './mutation-upload-queue';
 import { createOnlineOnlyRefusal } from './online-only-refusal';
+import { invalidateOptimisticPeerCache } from './optimistic-peer-rows';
 import { reachServerWhenNeeded } from './reach-server';
 import { stopMergePreparation } from './result-merge';
 import { fenceSave } from './save-fence';
@@ -139,9 +140,10 @@ function createUploadQueue(
     serverDemand: options.serverDemand,
     ...mutationTraits(options.mutationRegistry),
     onRejected: () => readState(stateRef).runtime.wakeChangedAndDrain(),
+    onAnswered: () => readState(stateRef).reachability.answered(),
     onCommitted: (ids, requiresRepair) => {
       const state = readState(stateRef);
-      state.reachability.answered();
+      if (requiresRepair) invalidateOptimisticPeerCache(options.db);
       state.recovery.acknowledged(ids, requiresRepair);
       state.blobs
         .release(ids)
@@ -218,7 +220,7 @@ function activeScopes(state: LocalEngineState): readonly string[] {
 
 function catchUpAfterOutage(state: LocalEngineState): void {
   void state.uploadQueue.shareWaiting();
-  state.recovery.found();
+  if (!state.recovery.found()) startRecovery(state);
   state.runtime.checks.check('all');
 }
 

@@ -416,7 +416,7 @@ function resolveDecidedRoom(
   return decided.id === stored.id && forward ? decision : undefined;
 }
 
-async function followRoomWithinRevision(
+async function followRoom(
   decision: CommandDecision,
   ctx: MutationCtx,
   stored: MultiplayerGame
@@ -435,7 +435,7 @@ async function followRoomWithinRevision(
   if (
     shown === null ||
     shown.id !== stored.id ||
-    shown.revision !== stored.revision
+    shown.revision < stored.revision
   )
     return decision;
   return { ...decision, recorded: multiplayerGameFromRoom(shown) };
@@ -474,7 +474,7 @@ export async function resolvePreparedDecision(input: {
     const decided = resolveDecidedRoom(roomDecision.decision, input.stored);
     return decided === undefined
       ? undefined
-      : followRoomWithinRevision(decided, input.ctx, input.stored);
+      : followRoom(decided, input.ctx, input.stored);
   }
   return resolveAuthoritativeRoom({
     current: roomDecision.game,

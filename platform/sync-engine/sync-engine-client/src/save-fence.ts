@@ -1,6 +1,7 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
 import sql, { ident, join } from '@platform/sql-shared/sql';
+import { isServerMutation } from '@platform/sync-engine-shared/mutations-types';
 import {
   isResultQuery,
   type QueryContract,
@@ -120,7 +121,7 @@ async function readTablesTouched(
 export async function readAtRisk(
   db: SqlClient,
   mutationIds: readonly string[],
-  startedByApp: (name: string) => boolean
+  savesNothingToRead: (name: string) => boolean
 ): Promise<AtRisk> {
   const acknowledged = await db.query(sql<Acknowledged>`
     SELECT name, optimistic_writes FROM sync_engine_mutations
@@ -134,7 +135,8 @@ export async function readAtRisk(
     (mutation) => Number(mutation.optimistic_writes) === 1
   );
   const isServerOnly = acknowledged.some(
-    (mutation) => !writers.includes(mutation) && !startedByApp(mutation.name)
+    (mutation) =>
+      !writers.includes(mutation) && !savesNothingToRead(mutation.name)
   );
   if (writers.length === 0)
     return isServerOnly ? { tables: null, rows: {} } : NOTHING_AT_RISK;
@@ -157,9 +159,11 @@ export async function fenceSave(
   const registry = options.queryRegistry ?? options.push?.queryRegistry ?? {};
   const mutations = await resolveMutationRegistry(options.mutationRegistry);
   const [{ tables, rows }] = await Promise.all([
-    readAtRisk(options.db, mutationIds, (name) =>
-      Boolean(mutations[name]?.startedByApp)
-    ),
+    readAtRisk(options.db, mutationIds, (name) => {
+      const mutation = mutations[name];
+      if (mutation === undefined) return false;
+      return mutation.startedByApp === true || isServerMutation(mutation);
+    }),
     describeQueries(registry),
   ]);
   const untouched = runtime.checks.untouchedBy(change?.topics ?? null);

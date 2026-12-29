@@ -146,7 +146,9 @@ export const RIGHTS: Readonly<Record<string, Right>> = {
     'dismissNotification',
     'markAllNotificationsRead',
     'markNotificationRead',
-    'performNotificationAction'
+    'performNotificationAction',
+    'turnOffPush',
+    'turnOnPush'
   ),
   'puzzles:customize-feed': withAnAccount('savePuzzleFeedSettings'),
   'puzzles:manage': {

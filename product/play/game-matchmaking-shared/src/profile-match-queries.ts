@@ -26,11 +26,13 @@ const ownerChannel = (params: { readonly userId: string }) => [
   `user:${params.userId}`,
 ];
 
+const MATCHED_GAMES = 'chess_multiplayer_games';
+const PLAYED_GAMES = [MATCHED_GAMES, 'game_finished_sessions'] as const;
+
 const own = {
   params: ownParams,
   sampleParams: { userId: 'player-sample' },
   retention: 'essential',
-  sources: ['chess_multiplayer_games'],
   prewarm: ({ actorId }: { readonly actorId: string }) =>
     actorId.length > 0 ? { userId: actorId } : null,
   entryChannel: ownerChannel,
@@ -39,6 +41,7 @@ const own = {
 export const matchRecord = defineQuery({
   name: 'matchRecord',
   ...own,
+  sources: PLAYED_GAMES,
   result: z.object({ finished: count, won: count, drawn: count }),
 });
 
@@ -52,10 +55,37 @@ const activityEntry = z.object({
 export const matchActivity = defineQuery({
   name: 'matchActivity',
   ...own,
+  sources: PLAYED_GAMES,
   result: z.object({
     recent: z.array(activityEntry).max(PROFILE_ACTIVITY_LIMIT),
   }),
 });
+
+const headToHeadGame = z.object({
+  gameId: z.string().min(1).nullable(),
+  played: count,
+  won: count,
+  lost: count,
+  drawn: count,
+});
+
+const headToHeadResult = z.object({
+  countedUntil: z.iso.datetime().nullable(),
+  games: z.array(headToHeadGame),
+});
+
+export const headToHead = defineQuery({
+  name: 'headToHead',
+  params: ownParams,
+  sampleParams: { userId: 'player-sample' },
+  sources: PLAYED_GAMES,
+  entryChannel: (_params, ctx) => [`user:${ctx.actorId}`],
+  result: headToHeadResult,
+});
+
+export type HeadToHead = z.infer<typeof headToHeadResult>;
+export type HeadToHeadGame = z.infer<typeof headToHeadGame>;
+export type HeadToHeadScore = Omit<HeadToHeadGame, 'gameId'>;
 
 const speed = z.enum(MULTIPLAYER_SPEEDS);
 const speedFilter = z.object({ gameId: z.string().min(1).max(128), speed });
@@ -78,6 +108,7 @@ export const matchLeaderboard = defineQuery<
 >({
   name: 'matchLeaderboard',
   ...own,
+  sources: [MATCHED_GAMES],
   params: leaderboardParams,
   result: leaderboardResult,
 });
@@ -123,4 +154,5 @@ export const PROFILE_MATCH_QUERIES = [
   matchRecord,
   matchActivity,
   matchLeaderboard,
+  headToHead,
 ] as const;

@@ -133,6 +133,8 @@
         "synchronizeLiveMatch",
         "takeMultiplayerSeatBack",
         "toggleActivityReaction",
+        "turnOffPush",
+        "turnOnPush",
         "unblockUser",
         "updatePrivacySettings",
         "updateProfileDetails",
@@ -280,6 +282,8 @@
         "synchronizeLiveMatch",
         "takeMultiplayerSeatBack",
         "toggleActivityReaction",
+        "turnOffPush",
+        "turnOnPush",
         "unblockUser",
         "updatePrivacySettings",
         "updateProfileDetails",
@@ -515,7 +519,7 @@
       "trust": "proven"
     },
     "commands.sent-again-changes-nothing": {
-      "contract": "A command that arrives again with the same id, however late, changes nothing further and gets the answer it got before.",
+      "contract": "A command that arrives again with the same id, however late, changes nothing further and gets the answer it got before. It may finish work that its first arrival left undone, with the same result as a background round.",
       "domain": "persistence",
       "guarantee": "safety",
       "scope": "every command",
@@ -634,6 +638,12 @@
     }
   ],
   "regressions": {
+    "a-command-sent-again-was-blamed-for-the-work-it-finished": {
+      "target": "commands/everybody",
+      "invariant": "commands.sent-again-changes-nothing",
+      "replays": "4858499913114e69",
+      "minimumSteps": 4
+    },
     "a-deleted-person-stayed-in-the-notifications-of-others": {
       "target": "commands/everybody",
       "invariant": "commands.deleted-person-leaves-nothing",
@@ -646,6 +656,12 @@
       "replays": "f1d4204528f9fa16",
       "minimumSteps": 2
     },
+    "a-round-kept-house-where-only-follow-ups-had-run": {
+      "target": "commands/everybody",
+      "invariant": "commands.overlapping-saves-act-in-turn",
+      "replays": "e206494a502e0a7c",
+      "minimumSteps": 6
+    },
     "a-settle-that-met-an-ended-room-left-a-receipt": {
       "target": "commands/everybody",
       "invariant": "commands.overlapping-saves-act-in-turn",
@@ -657,12 +673,6 @@
       "invariant": "commands.every-save-gets-a-declared-answer",
       "replays": "6ae196dfcbbf44bd",
       "minimumSteps": 1
-    },
-    "a-stopped-round-left-the-last-follow-up-undelivered": {
-      "target": "commands/everybody",
-      "invariant": "commands.overlapping-saves-act-in-turn",
-      "replays": "60fde129185e26b3",
-      "minimumSteps": 2
     },
     "a-stored-draw-agreement-was-answered-with-game-over": {
       "target": "commands/everybody",
@@ -693,6 +703,12 @@
       "invariant": "commands.overlapping-saves-act-in-turn",
       "replays": "658452a7b7924a7c",
       "minimumSteps": 2
+    },
+    "lost-commit-answer-starts-server-work": {
+      "target": "commands/everybody",
+      "invariant": "commands.trouble-changes-no-outcome",
+      "replays": "2cf9843a845b4d77",
+      "minimumSteps": 4
     },
     "notification-action-echo": {
       "target": "commands/everybody",

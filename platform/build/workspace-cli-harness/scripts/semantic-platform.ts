@@ -146,8 +146,16 @@ function viewportDecision(node: ts.Node) {
   );
 }
 
+const PUSH_WORKER =
+  'product/app-shell/app-shell-vite-server/src/offline-worker.js';
+
+function raisesAppWindow(node: ts.Node, key: string) {
+  return key === 'focus' && node.getSourceFile().fileName === PUSH_WORKER;
+}
+
 function browserControl(node: ts.Node, key: string) {
   if (IMPERATIVE.test(key)) return true;
+  if (raisesAppWindow(node, key)) return false;
   if (
     !/^(?:focus|blur|scrollIntoView|scrollTo|scrollBy|matchMedia|innerWidth|innerHeight|visualViewport)$/.test(
       key
@@ -285,7 +293,7 @@ function reflectiveAccess(key: string) {
 }
 
 const APPEARANCE =
-  /^(?:class(?:List|Name)?|style|css|sx|tw|as|ref|component|variant|appearance|tone|color|background|foreground|boardTheme|theme|bold|size|(?:min|max)?(?:width|height)|(?:min|max)(?:Width|Height)|lines|holds|wrap|align|justify|grow|shrink|self|gap|direction|padding\w*|margin\w*|columns|keyHint|shortcuts|shortcutRepeat|shortcutDescription|fullWidth|flex|overflow|placement|presentation|shape|radius|rounded|border|shadow|elevation|animation|transition|invisible|durationMs|breakpoint|fontSize|fontWeight|textAlign|objectFit|boxShadow|opacity|transform|cursor|whiteSpace|lineHeight|letterSpacing|position|inset|zIndex|layout|iconTone|tooltipPlacement|tooltipFloating|stackId|scroll|hideScrollbar|classNames|styles|innerHTML|outerHTML|dangerouslySetInnerHTML|estimateSize|class:.*|style:.*)$/;
+  /^(?:class(?:List|Name)?|style|css|sx|tw|as|ref|component|variant|appearance|tone|color|background|foreground|boardTheme|theme|bold|size|(?:min|max)?(?:width|height)|(?:min|max)(?:Width|Height)|lines|holds|wrap|align|justify|grow|shrink|self|gap|direction|padding\w*|margin\w*|columns|keyHint|shortcuts|shortcutRepeat|shortcutDescription|fullWidth|flex|overflow|placement|presentation|shape|radius|rounded|border|shadow|elevation|animation|transition|invisible|durationMs|breakpoint|fontSize|fontWeight|textAlign|objectFit|boxShadow|opacity|transform|cursor|whiteSpace|lineHeight|letterSpacing|position|inset|zIndex|layout|iconTone|tooltipPlacement|stackId|scroll|hideScrollbar|classNames|styles|innerHTML|outerHTML|dangerouslySetInnerHTML|estimateSize|class:.*|style:.*)$/;
 
 export function appearanceAttribute(contract: boolean, key: string) {
   return (

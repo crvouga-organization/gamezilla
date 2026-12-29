@@ -46,6 +46,15 @@ test('the opening set is exactly the scripts, stylesheets and fonts the first do
   ]);
 });
 
+test('a stylesheet the landing loads behind its printed rules still counts as opening', () => {
+  const html = `<meta name="opening-styles" content="/assets/index-c.css /assets/app-f.css"><script type="module" src="/assets/index-a.js"></script>`;
+  expect(openingDocumentPaths(html)).toEqual([
+    'assets/index-a.js',
+    'assets/index-c.css',
+    'assets/app-f.css',
+  ]);
+});
+
 test('a bundle inside every budget passes', () => {
   expect(bundleBudgetViolations(WITHIN, HTML)).toEqual([]);
 });

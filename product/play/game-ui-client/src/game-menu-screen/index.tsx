@@ -206,15 +206,19 @@ export function PuzzleThemes(props: {
     </Details>
   );
 }
+
+/** A tournament before its first game: the one form that opens it, then who has joined. */
 export function TournamentSetup(props: {
   gameId: string;
   title: string;
   format: JSX.Element;
   help: JSX.Element;
+  /** The command that opens or starts it: a `PreparationStep`. */
+  next: JSX.Element;
   children: JSX.Element;
 }): JSX.Element {
   return (
-    <GameLobbyScreen screenId="game-history">
+    <GameLobbyScreen screenId="game-history" dock={props.next}>
       <GameModeCard
         gameId={props.gameId}
         title={props.title}
@@ -226,10 +230,33 @@ export function TournamentSetup(props: {
   );
 }
 
+function RegistrationCount(props: {
+  players: number;
+  limit: number;
+  closed: boolean;
+}): JSX.Element {
+  return (
+    <span class={styles['registration']} role="status">
+      <span class="text textLabel">
+        <Show when={props.closed} fallback={<Trans>Registration open</Trans>}>
+          <Trans>Registration closed</Trans>
+        </Show>
+      </span>
+      <span class="text textCaption textNumeral">
+        <Trans>
+          {props.players}/{props.limit} players
+        </Trans>
+      </span>
+    </span>
+  );
+}
+
 export function TournamentRoster(props: {
   players: readonly string[];
   limit: number;
   me: string;
+  /** Nobody can join any more. */
+  closed: boolean;
   avatar: (id: string) => JSX.Element;
   name: (id: string) => JSX.Element;
 }): JSX.Element {
@@ -241,16 +268,11 @@ export function TournamentRoster(props: {
       aria-label={t`Registered players`}
     >
       <caption>
-        <span class={styles['registration']} role="status">
-          <span class="text textLabel">
-            <Trans>Registration open</Trans>
-          </span>
-          <span class="text textCaption textNumeral">
-            <Trans>
-              {props.players.length}/{props.limit} players
-            </Trans>
-          </span>
-        </span>
+        <RegistrationCount
+          players={props.players.length}
+          limit={props.limit}
+          closed={props.closed}
+        />
       </caption>
       <tbody>
         <For each={props.players}>

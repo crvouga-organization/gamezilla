@@ -169,6 +169,7 @@ export type SystemPlay<S> = {
 };
 
 async function settleSystem<S>(session: SystemSession<S>): Promise<void> {
+  session.handle.internal.session.startRecovery?.();
   await session.catalog.definition.settle?.(session.probe);
   await checkInvariants(session, 'step');
   await checkInvariants(session, 'settled');

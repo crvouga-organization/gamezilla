@@ -10,31 +10,44 @@ type StallTimers = {
   readonly clearInterval: (handle: unknown) => void;
 };
 
+type LongTaskWatch = (
+  seen: (startMs: number, endMs: number) => void
+) => () => void;
+
+export function webLongTasks(
+  timeOriginMs: number,
+  Observer = globalThis.PerformanceObserver
+): LongTaskWatch | undefined {
+  if (!Number.isFinite(timeOriginMs)) return undefined;
+  if (Observer?.supportedEntryTypes?.includes('longtask') !== true)
+    return undefined;
+  return (seen) => {
+    const observer = new Observer((list) => {
+      for (const { startTime, duration } of list.getEntries()) {
+        const startMs = timeOriginMs + startTime;
+        seen(startMs, startMs + duration);
+      }
+    });
+    observer.observe({ type: 'longtask' });
+    return () => observer.disconnect();
+  };
+}
+
 export function installMainThreadStallWatch(args: {
   readonly now: () => number;
   readonly timers: StallTimers;
   readonly page: Pick<PageLifecycle, 'isHidden' | 'onVisibility'>;
+  readonly longTasks?: LongTaskWatch | undefined;
 }): () => void {
-  let handle: unknown = null;
-  let expectedAt = 0;
-  const probe = (): void => {
-    const at = args.now();
-    if (at - expectedAt >= STALL_THRESHOLD_MS) recordStall(expectedAt, at);
-    expectedAt = at + STALL_PROBE_MS;
-  };
+  const watch = args.longTasks ?? probeForStalls(args);
+  let stopWatching: (() => void) | null = null;
   const stop = (): void => {
-    if (handle === null) return;
-    args.timers.clearInterval(handle);
-    handle = null;
-  };
-  const start = (): void => {
-    if (handle !== null) return;
-    expectedAt = args.now() + STALL_PROBE_MS;
-    handle = args.timers.setInterval(probe, STALL_PROBE_MS);
+    stopWatching?.();
+    stopWatching = null;
   };
   const follow = (): void => {
     if (args.page.isHidden()) stop();
-    else start();
+    else stopWatching ??= watch(recordIfStalled);
   };
   const stopListening = args.page.onVisibility(follow);
   follow();
@@ -42,6 +55,25 @@ export function installMainThreadStallWatch(args: {
     stopListening();
     stop();
   };
+}
+
+function probeForStalls(args: {
+  readonly now: () => number;
+  readonly timers: StallTimers;
+}): LongTaskWatch {
+  return (seen) => {
+    let expectedAt = args.now() + STALL_PROBE_MS;
+    const handle = args.timers.setInterval(() => {
+      const at = args.now();
+      seen(expectedAt, at);
+      expectedAt = at + STALL_PROBE_MS;
+    }, STALL_PROBE_MS);
+    return () => args.timers.clearInterval(handle);
+  };
+}
+
+function recordIfStalled(startMs: number, endMs: number): void {
+  if (endMs - startMs >= STALL_THRESHOLD_MS) recordStall(startMs, endMs);
 }
 
 function recordStall(startMs: number, endMs: number): void {

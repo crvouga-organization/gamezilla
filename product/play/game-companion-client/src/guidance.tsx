@@ -14,7 +14,7 @@ import {
   type CompanionLineProps,
 } from './companion-line/index';
 import { instructionPlan } from './companion-policy';
-import './hint-marks.module.css';
+import './hint-marks.css';
 
 export type { CompanionLineMove as AssessedMove };
 export type Commentary = Pick<

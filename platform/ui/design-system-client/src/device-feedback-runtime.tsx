@@ -44,7 +44,7 @@ export function useDeviceCues(
     },
     clock,
     haptics,
-    () => colorScheme?.()
+    () => colorScheme && untrack(colorScheme)
   );
 }
 

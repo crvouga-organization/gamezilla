@@ -133,6 +133,7 @@ export function GameSettingsScreenView(
       route="game-settings"
       title={props.title}
       description={props.subtitle}
+      decision={null}
       dataSet={{ testid: 'game-settings', place: props.place.screen }}
     >
       <Show

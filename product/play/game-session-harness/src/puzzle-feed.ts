@@ -8,6 +8,7 @@ import type { ProductHarness } from '@product/test-world-harness/harness';
 import type { TurnHarnessGame } from './harness-game';
 import { turnHarnessGameOf } from './harness-game-of';
 import {
+  choosePuzzleSetting,
   showMorePuzzleSettings,
   showPuzzleSetup,
   startPuzzles,
@@ -52,14 +53,12 @@ async function pressDone(s: ProductHarness, actorId: string): Promise<void> {
 async function chooseOnSetup(
   s: ProductHarness,
   actorId: string,
-  trigger: string,
-  handle: string
+  field: string,
+  answer: string
 ): Promise<void> {
   await showPuzzleSetup(s, actorId);
-  if (trigger === 'puzzle-advance') await showMorePuzzleSettings(s, actorId);
-  const ui = await actorUi(s, actorId);
-  await ui.get(trigger).tap({ timeoutMs: WAIT_MS });
-  await ui.get(handle).tap({ timeoutMs: WAIT_MS });
+  if (field === 'puzzle-advance') await showMorePuzzleSettings(s, actorId);
+  await choosePuzzleSetting(s, actorId, { field, answer });
 }
 
 export const closePuzzleFeedSettings = scenarioAction({
@@ -280,8 +279,10 @@ export async function readFeedTargetLabel(
   s: ProductHarness,
   actorId: string
 ): Promise<{ mode: FeedMode; rating: number } | null> {
-  const ui = await actorUi(s, actorId);
-  const mode = await ui.get('puzzle-rating').attribute('data-value');
+  const choice = (await actorUi(s, actorId)).get('puzzle-rating');
+  const mode = (await choice.isVisible())
+    ? await choice.attribute('data-value')
+    : 'auto';
   if (mode !== 'custom' && mode !== 'auto') return null;
   const rating = await readFeedModalTargetRating(s, actorId);
   return rating === null ? null : { mode, rating };

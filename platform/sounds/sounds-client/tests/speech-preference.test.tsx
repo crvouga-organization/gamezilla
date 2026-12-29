@@ -1,8 +1,10 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Keyword } from '@platform/keyword-shared/keyword';
 import { KvProvider } from '@platform/kv-client/solid';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import type { KvRecord } from '@platform/kv-shared/interface';
 import { booleanKvCodec, kvKeyword } from '@platform/kv-shared/kv-state-codec';
 import {
   SoundsPreferenceProvider,
@@ -82,4 +84,34 @@ test('a mute chosen while stored preferences load wins over the previous choice'
   expect(await kv.get(VOICE)).toEqual(current.encode(true));
   flush();
   expect(button).toHaveTextContent('muted');
+});
+
+function answeringAtOnce(saved: ReadonlyMap<Keyword, KvRecord>) {
+  return Object.assign(new KvImplInMemory(), {
+    peek: (key: Keyword) => saved.get(key) ?? null,
+  });
+}
+
+for (const saved of [true, false, undefined]) {
+  test(`a store that knows the saved voice mute ${saved} is not asked to move an old one`, async () => {
+    const kv = answeringAtOnce(
+      new Map(saved === undefined ? [] : [[VOICE, current.encode(saved)]])
+    );
+    const move = spyOn(kv, 'tx');
+    const { button } = mount(kv);
+    await Promise.resolve();
+    flush();
+    expect(button).toHaveTextContent(saved === true ? 'muted' : 'audible');
+    expect(move).not.toHaveBeenCalled();
+  });
+}
+
+test('an old portrait mute is still moved when the store can show it', async () => {
+  const kv = answeringAtOnce(new Map([[PORTRAIT, legacy.encode(true)]]));
+  await kv.put(PORTRAIT, legacy.encode(true));
+  const { button } = mount(kv);
+  expect(await kv.get(PORTRAIT)).toBeNull();
+  flush();
+  expect(button).toHaveTextContent('muted');
+  expect(await kv.get(VOICE)).toEqual(current.encode(true));
 });

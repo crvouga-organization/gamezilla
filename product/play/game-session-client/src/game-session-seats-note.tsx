@@ -11,13 +11,13 @@ import { useMyId } from '@product/auth-client/use-current-user';
 import {
   type DueSeatsNote,
   dueSeatsNote,
-  gameSessionSeatedPeople,
   noteGameSessionSeatsMutation,
   type SeatsTold,
 } from '@product/game-session-app-module-shared/game-session-seats';
 import {
   type GameSessions,
   GameSessionsAttr,
+  gameSessionSeatedPeople,
 } from '@product/game-session-shared/game-session-state';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import {
@@ -33,6 +33,7 @@ const PAUSE_MS = 5_000;
 type SeatRow = {
   readonly game_session_id: string;
   readonly under_way: boolean | number;
+  readonly updated_at: string;
 };
 
 function useSeatsTold(
@@ -41,7 +42,7 @@ function useSeatsTold(
 ): Accessor<SeatsTold | null | undefined> {
   const seats = createQuery(
     () => sql<SeatRow>`
-      SELECT game_session_id, under_way FROM chess_game_session_seats
+      SELECT game_session_id, under_way, updated_at FROM chess_game_session_seats
       WHERE owner_id = ${myId()} AND space_id = ${spaceId() ?? ''}
         AND deleted_at IS NULL
       ORDER BY id LIMIT 1`
@@ -54,6 +55,7 @@ function useSeatsTold(
       : {
           gameSessionId: row.game_session_id,
           underWay: Boolean(row.under_way),
+          toldAt: Date.parse(row.updated_at),
         };
   });
 }

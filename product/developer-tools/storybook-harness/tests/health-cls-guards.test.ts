@@ -156,6 +156,21 @@ test('BattleshipConfirmationSlot clips its inner content so lock-on countdown ne
   expect(css).toMatch(/\.confirmationSlot\s*\{[^}]*overflow:\s*clip;/s);
 });
 
+test('a short phone sizes the Battleship heading by the game, never by what its board shows', () => {
+  const screen = readPkgCss(
+    '../../../play/game-ui-client/src/game-screen/game-screen.module.css'
+  );
+  expect(screen).toMatch(
+    /@container game-column \(width < 550px\) and \(height < 47rem\) \{\s*\[data-heading-room="short"\] \{\s*& > \[data-game-heading\] \{\s*--game-heading-room: var\(--ui-control-size-md\);\s*\}\s*& \[data-game-players\] > \[data-paired\] \{\s*padding-block: 0;/
+  );
+  const review = readPkgCss(
+    '../../../play/game-board-ui-client/src/battleship-target-layout/battleship-navigator.module.css'
+  );
+  expect(review).toContain('[data-action="analyze-shot"]');
+  expect(review).not.toContain('[data-game-heading]');
+  expect(review).not.toContain('[data-game-players]');
+});
+
 test('phone puzzle attempt facts line does not depend on dev-only data-component="Text" or "P" attributes', () => {
   const layoutCss = readPkgCss(
     '../../../play/game-ui-client/src/game-session-layout/game-session-layout.module.css'
@@ -164,11 +179,23 @@ test('phone puzzle attempt facts line does not depend on dev-only data-component
   const facts =
     layoutCss.split('& > [data-game-facts] {')[1]?.split('\n}')[0] ?? '';
   expect(facts).toContain('flex-wrap: nowrap;');
-  expect(facts).toMatch(
-    /& > span:global\(\.text\)\s*\{[^}]*min-width: 0;[^}]*white-space: nowrap;[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;/
+  expect(layoutCss).toMatch(
+    />\s*\[data-game-facts\]\s*>\s*span:global\(\.text\)\s*\{[^}]*min-width: 0;[^}]*white-space: nowrap;[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;/
   );
   const railCss = readPkgCss(
     '../../../play/game-ui-client/src/game-session-layout/side-rail.module.css'
   );
   expect(railCss).not.toContain('[data-component="P"]');
+});
+
+// regression: hearts-table-laid-out-twice-per-move
+test('on a phone the hearts table stands in a centred block, because a flex column lays its size containers out twice', () => {
+  const phone = readPkgCss(
+    '../../../games/hearts/hearts-board-client/src/board.css'
+  )
+    .split('@container arena-room (width < 31.5rem) {')[1]
+    ?.split('\n}')[0];
+  expect(phone).toMatch(
+    /\[data-game-board-content\]:has\(\[data-hearts-table\]\)\s*\{\s*display:\s*block;\s*align-content:\s*safe center;\s*\}/
+  );
 });

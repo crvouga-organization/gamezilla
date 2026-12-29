@@ -143,7 +143,7 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     id: 'spaces/every-device-acts',
     kind: 'wrong authorization',
     file: 'product/spaces/spaces-shared/src/space-device-control.ts',
-    find: '    control?.clientId !== envelope.clientId ||\n    control.token !== envelope.token\n',
+    find: '    !spaceDeviceInControl(control, envelope.clientId) ||\n    control?.token !== envelope.token\n',
     replace: '    control === undefined\n',
     breaks:
       'product/spaces/specs/space-device-control.feature: older offline changes cannot alter shared play',

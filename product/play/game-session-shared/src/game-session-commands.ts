@@ -8,6 +8,7 @@ import type { GameSessionChoice } from './game-session-choice';
 import { gameSessionChoiceSchema } from './game-session-choice';
 import {
   type GameSessions,
+  gameSessionMoveSchema,
   gameSessionSchema,
   gameSessionSideSchema,
   validateGameSessions,
@@ -94,14 +95,11 @@ export const GameSessionsChanged = gameSessionEvtNs(
     return valid;
   }
 );
-const moveSchema = z
-  .object({ uci: z.string().min(1).max(256), san: z.string().min(1) })
-  .strict();
 const progressedSchema = z
   .object({
     game: gameSessionSchema,
     base: z.number().int().nonnegative(),
-    moves: z.array(moveSchema).min(1),
+    moves: z.array(gameSessionMoveSchema).min(1),
     commandId: z.string(),
     reason: z.string(),
   })

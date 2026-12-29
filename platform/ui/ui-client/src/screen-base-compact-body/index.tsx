@@ -20,6 +20,7 @@ import {
   ScreenBasePrimaryFab,
 } from '../screen-base-primary-action/index';
 import type { ScreenBaseProps } from '../screen-base-types';
+import { ScreenFooter } from '../screen-column/index';
 import { ScreenLargeTitle } from '../screen-large-title/index';
 import { createScreenSlot } from '../screen-slot';
 import { ScrollView } from '../scroll-view/index';
@@ -60,20 +61,6 @@ function BodyInner(props: {
         {props.children}
       </div>
     </ContentEdgePaddingProvider>
-  );
-}
-
-function PinnedFooter(props: {
-  children: JSX.Element;
-  safeBottom: boolean;
-}): JSX.Element {
-  return (
-    <div
-      class={['box bg-transparent', { safeBottom: props.safeBottom }]}
-      data-component="ScreenFooter"
-    >
-      <div class="box px-4 py-3">{props.children}</div>
-    </div>
   );
 }
 
@@ -181,9 +168,9 @@ export function ScreenBaseCompactBody(
         />
       </FloatingActionClearanceProvider>
       <Show when={footer.present()}>
-        <PinnedFooter safeBottom={!bottomBar.present()}>
+        <ScreenFooter measure={undefined} safeBottom={!bottomBar.present()}>
           {footer.content()}
-        </PinnedFooter>
+        </ScreenFooter>
       </Show>
       <Show when={bottomBar.present()}>
         <div

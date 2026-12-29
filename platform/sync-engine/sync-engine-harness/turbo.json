@@ -8,7 +8,7 @@
         "$TURBO_ROOT$/product/auth/auth-shared/src/**/*.{ts,tsx}",
         "$TURBO_ROOT$/product/billing/{billing-server,billing-shared}/src/**/*.{ts,tsx}",
         "$TURBO_ROOT$/product/friends/friends-shared/src/**/*.{ts,tsx}",
-        "$TURBO_ROOT$/product/notifications/{notifications-server,notifications-shared}/src/**/*.{ts,tsx}",
+        "$TURBO_ROOT$/product/notifications/{notifications-push-shared,notifications-server,notifications-shared}/src/**/*.{ts,tsx}",
         "$TURBO_ROOT$/product/observatory/{observatory-server,observatory-shared}/src/**/*.{ts,tsx}",
         "$TURBO_ROOT$/product/permissions/permissions-shared/src/**/*.{ts,tsx}",
         "$TURBO_ROOT$/product/play/{game-matchmaking-shared,game-puzzle-shared,game-session-app-module-shared}/src/**/*.{ts,tsx}",

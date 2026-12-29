@@ -53,6 +53,7 @@ export type DecisionLog = {
 export type Decisions = {
   readonly resumeSampling: () => void;
   readonly withSeededNetwork: <T>(body: () => Promise<T>) => Promise<T>;
+  readonly startRecovery: () => void;
   readonly pickTask: (
     scopes: readonly string[],
     seeded: () => number
@@ -60,7 +61,8 @@ export type Decisions = {
   readonly deliver: (
     link: string,
     usual: readonly number[],
-    seeded: () => NetworkDecision
+    seeded: () => NetworkDecision,
+    canStillHappen: (pinned: NetworkDecision) => boolean
   ) => NetworkDecision;
   readonly log: () => DecisionLog;
 };
@@ -71,12 +73,14 @@ export const NO_DECISIONS: DecisionLog = {
   sent: [],
 };
 
-function sameDeliveries(
-  left: readonly number[],
-  right: readonly number[]
+function isUsual(
+  { deliveries, partition }: NetworkDecision,
+  usual: readonly number[]
 ): boolean {
   return (
-    left.length === right.length && left.every((ms, at) => ms === right[at])
+    partition === undefined &&
+    deliveries.length === usual.length &&
+    deliveries.every((ms, at) => ms === usual[at])
   );
 }
 
@@ -93,21 +97,34 @@ function messageName(link: string, nth: number): string {
   return `${link}#${String(nth)}`;
 }
 
-function pinnedNetwork(
-  plan: DecisionPlan
-): ReadonlyMap<string, NetworkDecision> {
+function pinnedNetwork(plan: DecisionPlan) {
   const picks = plan.network?.picks ?? [];
   for (const pick of picks) {
     assert.nonNegativeInteger(pick.nth, 'a network pick counts on one link');
     for (const ms of pick.deliveries)
       assert.nonNegative(ms, 'a message is never delivered before it is sent');
   }
-  return new Map(
+  const pinned = new Map<string, NetworkDecision>(
     picks.map(({ link, nth, ...decision }) => [
       messageName(link, nth),
       decision,
     ])
   );
+  let recovering = false;
+  return {
+    startRecovery() {
+      recovering = true;
+    },
+    find(
+      link: string,
+      nth: number,
+      canStillHappen: (pinned: NetworkDecision) => boolean
+    ): NetworkDecision | undefined {
+      const decision = pinned.get(messageName(link, nth));
+      if (decision === undefined || !recovering) return decision;
+      return canStillHappen(decision) ? decision : undefined;
+    },
+  };
 }
 
 export function createDecisions(plan: DecisionPlan = {}): Decisions {
@@ -132,6 +149,7 @@ export function createDecisions(plan: DecisionPlan = {}): Decisions {
         sampling = previous;
       }
     },
+    startRecovery: messages.startRecovery,
     pickTask(scopes, seeded) {
       assert.positive(scopes.length, 'a choice needs at least one task');
       const at = schedule.length;
@@ -141,7 +159,7 @@ export function createDecisions(plan: DecisionPlan = {}): Decisions {
       schedule.push({ at, index, size: scopes.length, scopes });
       return index;
     },
-    deliver(link, usual, seeded) {
+    deliver(link, usual, seeded, canStillHappen) {
       const nth = counts.get(link) ?? 0;
       counts.set(link, nth + 1);
       const nextChoice = schedule.length;
@@ -152,7 +170,7 @@ export function createDecisions(plan: DecisionPlan = {}): Decisions {
           : seeded();
       const decision = sample
         ? seededOrUsual
-        : (messages.get(messageName(link, nth)) ?? seededOrUsual);
+        : (messages.find(link, nth, canStillHappen) ?? seededOrUsual);
       sent.push({
         link,
         nth,
@@ -160,11 +178,7 @@ export function createDecisions(plan: DecisionPlan = {}): Decisions {
         latencyMs: usual[0] ?? null,
         decision,
       });
-      if (
-        decision.partition !== undefined ||
-        !sameDeliveries(decision.deliveries, usual)
-      )
-        network.push({ link, nth, ...decision });
+      if (!isUsual(decision, usual)) network.push({ link, nth, ...decision });
       return decision;
     },
     log: () => ({ schedule, network, sent }),

@@ -70,10 +70,8 @@ export type IconButtonProps = {
    * `'none'` = no tooltip (label still used for a11y).
    */
   tooltip?: IconButtonTooltipMode | undefined;
-  /** Static tooltip placement. Defaults to centered `bottom`. */
+  /** Preferred tooltip place. Defaults to centered `bottom`. */
   tooltipPlacement?: TooltipPlacement | undefined;
-  /** Keep the label visible outside scroll and clipping containers. */
-  tooltipFloating?: boolean | undefined;
   /** Visual disc diameter: a named step. Defaults to `md` (40). */
   size?: IconButtonSize | IconButtonPixels | undefined;
   /** Color token for the plate behind the icon. Default: no plate. */
@@ -336,7 +334,6 @@ export function IconButton(props: IconButtonProps): JSX.Element {
         label={props.label}
         enableFocus={tooltipMode() === 'default'}
         placement={props.tooltipPlacement}
-        floating={props.tooltipFloating}
       >
         <IconButtonFace {...props} tooltipMode={tooltipMode()} />
       </Tooltip>

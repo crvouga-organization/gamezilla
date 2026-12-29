@@ -25,7 +25,10 @@ const READINGS: readonly (readonly [RegExp, string])[] = [
   [/ {2,}/g, ' '],
 ];
 
+const HAS_NOTATION = /[a-h][1-8]|[O0]-[O0]|[+#]| {2}/;
+
 export function speakNotation(text: string): string {
+  if (!HAS_NOTATION.test(text)) return text;
   return READINGS.reduce(
     (spoken, [written, reading]) => spoken.replace(written, reading),
     text

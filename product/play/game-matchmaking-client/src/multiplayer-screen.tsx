@@ -15,9 +15,9 @@ import { useDenialView } from '@product/permissions-client/denial-surface';
 import { useDecisionRead } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { ModeScreens } from '@product/spaces-client/mode-screens';
-import { useSpacePresence } from '@product/spaces-client/public-use-space-presence';
 import { useHasSpaceRoomSession } from '@product/spaces-client/space-room-context';
 import { useModeVisit } from '@product/spaces-client/use-mode-visit';
+import { useSpacePermissionScope } from '@product/spaces-client/use-space-can';
 import { useSpaceRoomStatusField } from '@product/spaces-client/use-space-room-selector';
 import {
   useGameGoal,
@@ -105,13 +105,10 @@ function useMultiplayerAccess(
   data: ScreenProps['data'],
   unfinishedLoading: () => boolean
 ) {
-  const presence = useSpacePresence(() => data.spaceId() ?? '');
-  const watch = useDecisionRead(PERMISSION.gameMultiplayerWatch, () => {
-    const current = presence();
-    return {
-      spacePresence: current.status === 'loading' ? null : current.role,
-    };
-  });
+  const { scope, presence } = useSpacePermissionScope(
+    () => data.spaceId() ?? ''
+  );
+  const watch = useDecisionRead(PERMISSION.gameMultiplayerWatch, scope);
   const search = useDecisionRead(PERMISSION.matchmakingView);
   const read = () =>
     data.stored() !== null || !data.seeksForSpace() ? watch : search;

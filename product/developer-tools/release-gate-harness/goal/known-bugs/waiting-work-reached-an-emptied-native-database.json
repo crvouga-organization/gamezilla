@@ -1,0 +1,4 @@
+{
+  "summary": "In the iOS app a save that waited for a transaction ran after the database had been emptied, and an interrupted transaction was tried again there. Both wrote old data into the new database.",
+  "regressionTest": "platform/device/device-capacitor-client/tests/native-transactions.test.ts"
+}

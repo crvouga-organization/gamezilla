@@ -37,6 +37,7 @@ function optionalEnvFields(
     | 'reconcileIntervalMs'
     | 'resetLocalStorage'
     | 'geolocation'
+    | 'push'
     | 'emailSignIn'
     | 'shareLink'
     | 'storeBilling'
@@ -51,6 +52,7 @@ function optionalEnvFields(
       resetLocalStorage: args.resetLocalStorage,
     }),
     ...(args.geolocation !== undefined && { geolocation: args.geolocation }),
+    ...(args.push !== undefined && { push: args.push }),
     ...(args.isEmailSignIn === undefined &&
       args.emailSignIn !== undefined && { emailSignIn: args.emailSignIn }),
     ...(args.shareLink !== undefined && { shareLink: args.shareLink }),

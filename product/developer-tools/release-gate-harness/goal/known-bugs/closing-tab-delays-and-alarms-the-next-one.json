@@ -1,0 +1,4 @@
+{
+  "summary": "A tab that closes keeps the files of the shared database for about a tenth of a second. The tab that takes over found them locked, waited a fixed quarter of a second and logged a warning, although nothing was wrong. It now asks again after 50 milliseconds, and reports only files that stay locked for longer than a hand-over takes.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-shared/tests/open-retry.test.ts"
+}

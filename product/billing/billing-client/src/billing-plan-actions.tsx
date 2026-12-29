@@ -6,7 +6,10 @@ import {
 } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { PaymentHandoff } from '@platform/ui-semantic-client/semantic-field';
-import { Section } from '@platform/ui-semantic-client/semantic-section';
+import {
+  Related,
+  Section,
+} from '@platform/ui-semantic-client/semantic-section';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
@@ -211,7 +214,9 @@ export function BillingManagement(props: {
         !managesFromPageFoot(props.view)
       }
     >
-      <ManageButton view={props.view} actions={props.actions} />
+      <Related relationship="observer">
+        <ManageButton view={props.view} actions={props.actions} />
+      </Related>
     </Show>
   );
 }

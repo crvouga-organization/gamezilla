@@ -45,7 +45,8 @@ async function incomingRequests(s: OpenHarness) {
     id: harness.server.createId(),
     sender: harness.server.createId(),
   }));
-  await harness.serverSql.sqlClient.run(sql`
+  const { sqlClient } = harness.serverSql;
+  await sqlClient.run(sql`
     INSERT INTO friends_requests
       (id, from_user_id, to_user_id, status, created_at, updated_at)
     VALUES ${bulk(rows.map((row) => [row.id, row.sender, member, 'pending', created, created]))}

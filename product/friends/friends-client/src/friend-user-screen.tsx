@@ -5,6 +5,8 @@ import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navi
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import type { ReportReason } from '@product/friends-shared/block-user-mutation';
 import type { FriendActionMutations } from '@product/friends-shared/friend-action-types';
+import type { FriendProfile } from '@product/friends-shared/friends-types';
+import { useModeration } from '@product/moderation-client/moderation-context';
 import { markWritten } from '@product/moderation-shared/user-written';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { useDecision } from '@product/permissions-client/use-can';
@@ -15,6 +17,7 @@ import {
   SocialProfileTabs,
 } from '@product/profile-client/social-profile-tabs-view';
 import { useUserProfileView } from '@product/profile-client/use-social-profile';
+import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
 import {
   FriendLiveSpaceJoin,
   FriendLiveSpaceStatus,
@@ -27,10 +30,12 @@ import {
   FriendUserScreenView,
 } from './friend-user-screen-view';
 import { FriendsRefusedChangeNotice } from './friends-refused-change-notice';
+import { PlayWithFriend, PlayWithFriendView } from './play-with-friend';
 import { useBlockUser } from './use-block-user';
 import { useFriendActionMutations } from './use-friend-action-mutations';
 import { useFriendRequestFeedback } from './use-friend-request-feedback';
 import {
+  friendUserBreadcrumbName,
   readRouteParam,
   useFriendUserProfile,
 } from './use-friend-user-profile';
@@ -93,6 +98,52 @@ function useReadyProfileView(userId: () => string) {
   };
 }
 
+function FriendUserPlay(props: {
+  readonly profile: FriendProfile;
+  readonly mayInvite: boolean | undefined;
+}): JSX.Element {
+  const moderation = useModeration();
+  const name = () =>
+    friendUserBreadcrumbName(moderation(), props.profile, props.profile.userId);
+  const held = () => (
+    <Show when={props.mayInvite !== false}>
+      <PlayWithFriendView name={name()} play={null} />
+    </Show>
+  );
+  return (
+    <FriendLiveSpaceJoin
+      hostAccountId={props.profile.userId}
+      prominent
+      pending={held()}
+      fallback={
+        <Show when={props.mayInvite} fallback={held()}>
+          <PlayWithFriend userId={props.profile.userId} name={name()} />
+        </Show>
+      }
+    />
+  );
+}
+
+function FriendUserTabs(props: {
+  readonly userId: string;
+  readonly activeTab: ProfileTabKey;
+  readonly onTabChange: (tab: ProfileTabKey) => void;
+  readonly profileView: UserProfileViewResult | null;
+}): JSX.Element {
+  const slots = useProfileScreenSlots();
+  return (
+    <SocialProfileTabs
+      userId={props.userId}
+      isOwnProfile={false}
+      activeTab={props.activeTab}
+      onTabChange={props.onTabChange}
+      profileView={props.profileView}
+      matchActivity={slots.matchActivity?.(props.userId)}
+      leaderboard={slots.leaderboard?.(props.userId)}
+    />
+  );
+}
+
 function FriendUserScreenBody(props: { userId: string }): JSX.Element {
   const userId = () => props.userId;
   const slots = useProfileScreenSlots();
@@ -124,18 +175,21 @@ function FriendUserScreenBody(props: { userId: string }): JSX.Element {
       notice={<FriendsRefusedChangeNotice />}
       profileView={profileView()}
       liveStatus={<FriendLiveSpaceStatus hostAccountId={userId()} />}
-      liveAction={<FriendLiveSpaceJoin hostAccountId={userId()} prominent />}
+      liveAction={
+        <FriendUserPlay
+          profile={userProfile.profile()}
+          mayInvite={profileView()?.canInviteToSpace}
+        />
+      }
       onSelectTab={setActiveTab}
       onShareProfile={shareProfile}
+      headToHead={(name) => slots.headToHead?.(userId(), name)}
       tabsContent={
-        <SocialProfileTabs
+        <FriendUserTabs
           userId={userId()}
-          isOwnProfile={false}
           activeTab={activeTab()}
           onTabChange={setActiveTab}
           profileView={profileView()}
-          matchActivity={slots.matchActivity?.(userId())}
-          leaderboard={slots.leaderboard?.(userId())}
         />
       }
       onRetry={userProfile.refreshProfile}

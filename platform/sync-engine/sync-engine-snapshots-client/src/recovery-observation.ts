@@ -137,11 +137,12 @@ function attemptRecovery(
   startRecovery(state, scopes, false);
 }
 
-function confirmRecovery(state: RecoveryObservation): void {
+function confirmRecovery(state: RecoveryObservation): boolean {
   const run = state.current;
-  if (run === null) return;
+  if (run === null) return false;
   run.found = true;
   judgeFound(state, run);
+  return true;
 }
 
 function markScopesStarted(

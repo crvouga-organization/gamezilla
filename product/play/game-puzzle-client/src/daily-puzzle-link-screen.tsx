@@ -16,6 +16,7 @@ import {
   type PuzzleLinkStatus,
 } from './puzzle-link-screen-view';
 import { useUtcToday } from './use-daily-results';
+import { usePrepareGames } from './use-prepare-games';
 import { usePuzzlePackDailyOpening } from './use-puzzle-pack-daily-opening';
 
 export type LinkedDaily = {
@@ -61,6 +62,7 @@ function PuzzlePackDailyOpener(props: {
 export function DailyPuzzleLinkScreen(props: {
   readonly games: readonly DailyPuzzleGame[];
 }): JSX.Element {
+  usePrepareGames();
   const params = useLocalSearchParams<{
     gameId?: string;
     number?: string;

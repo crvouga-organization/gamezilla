@@ -8,7 +8,7 @@ import type {
   NotificationActionEffects,
 } from '@product/notifications-server/action-registry';
 import { registerNotificationActionHandler } from '@product/notifications-server/action-registry';
-import { NOTIFICATIONS_SERVER } from '@product/notifications-server/sub-server';
+import { createNotificationsServer } from '@product/notifications-server/sub-server';
 import { NotificationsError } from '@product/notifications-shared/notifications-errors';
 import { performNotificationAction } from '@product/notifications-shared/perform-notification-action';
 import { NOTIFICATIONS_SUB } from '@product/notifications-shared/sub';
@@ -104,13 +104,12 @@ async function perform(
 describe('the inbox actions are registered like every server operation', () => {
   test('the notifications sub carries the contract and the server its executor', async () => {
     const contracts = await NOTIFICATIONS_SUB.mutations();
+    const server = createNotificationsServer(null);
     expect(contracts).toContain(performNotificationAction);
     expect(
-      NOTIFICATIONS_SERVER.mutationExecutors?.map(
-        (executor) => executor.contract
-      )
+      server.mutationExecutors?.map((executor) => executor.contract)
     ).toEqual([performNotificationAction]);
-    expect(NOTIFICATIONS_SERVER.routes).toBeUndefined();
+    expect(server.routes).toBeUndefined();
   });
 });
 

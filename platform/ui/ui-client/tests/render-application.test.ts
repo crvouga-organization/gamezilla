@@ -1,5 +1,24 @@
 import { expect, mock, test } from 'bun:test';
-import { renderApplication } from '@platform/ui-client/render-application';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import {
+  type AnimationFramePort,
+  afterFirstRender,
+  renderApplication,
+} from '@platform/ui-client/render-application';
+
+function heldFrames(): AnimationFramePort & { paint: () => void } {
+  const waiting: ((timestampMs: number) => void)[] = [];
+  return {
+    request: (callback) => waiting.push(callback),
+    paint: () => {
+      for (const callback of waiting.splice(0)) callback(0);
+    },
+  };
+}
+
+async function drain(): Promise<void> {
+  for (let turn = 0; turn < 8; turn += 1) await Promise.resolve();
+}
 
 test('rendering without browser tool support does not load the agent', () => {
   const defer = mock(
@@ -47,4 +66,61 @@ test('browser tools only register while the application is mounted', async () =>
   } finally {
     Reflect.deleteProperty(document, 'modelContext');
   }
+});
+
+test('afterFirstRender resolves in the task after the next frame', async () => {
+  const time = createHarnessClock();
+  const frames = heldFrames();
+  let resolved = false;
+  void afterFirstRender(time.timers, frames).then(() => {
+    resolved = true;
+  });
+  frames.paint();
+  await drain();
+  expect(resolved).toBe(false);
+  time.clock.advance(0);
+  await drain();
+  expect(resolved).toBe(true);
+});
+
+test('afterFirstRender falls back to a timer when no frame is painted', async () => {
+  const time = createHarnessClock();
+  let resolved = false;
+  void afterFirstRender(time.timers, heldFrames()).then(() => {
+    resolved = true;
+  });
+  time.clock.advance(49);
+  await drain();
+  expect(resolved).toBe(false);
+  time.clock.advance(1);
+  await drain();
+  expect(resolved).toBe(true);
+});
+
+test('afterFirstRender invokes beforePostPaint before resolving on painted frames, never on the fallback timer', async () => {
+  const time = createHarnessClock();
+  const order: string[] = [];
+  const frames = {
+    ...heldFrames(),
+    beforePostPaint: () => order.push('beforePostPaint'),
+  };
+  void afterFirstRender(time.timers, frames).then(() => {
+    order.push('resolved');
+  });
+  frames.paint();
+  time.clock.advance(0);
+  await drain();
+  expect(order).toEqual(['beforePostPaint', 'resolved']);
+
+  const fallbackOrder: string[] = [];
+  const hiddenFrames = {
+    ...heldFrames(),
+    beforePostPaint: () => fallbackOrder.push('beforePostPaint'),
+  };
+  void afterFirstRender(time.timers, hiddenFrames).then(() => {
+    fallbackOrder.push('resolved');
+  });
+  time.clock.advance(50);
+  await drain();
+  expect(fallbackOrder).toEqual(['resolved']);
 });

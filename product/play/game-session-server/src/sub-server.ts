@@ -27,7 +27,6 @@ import {
 import { GAME_SESSION_GRANT_KEYS } from '@product/game-session-shared/game-session-permissions';
 import { decideGrantsOnServer } from '@product/permissions-server/decide-on-server';
 import { storedSpacePresence } from '@product/spaces-shared/stored-space-presence';
-import { gameSessionSeatsGuard } from './game-session-seats-guard';
 import { matchmakingStatsRunner } from './matchmaking-stats-runner';
 import { createMultiplayerAvailabilityConsumer } from './multiplayer-availability-consumer';
 import {
@@ -180,10 +179,7 @@ export function createGameSessionServer(
       ...(await gameSessionRoomGrants(ctx)),
       ...(await multiplayerRoomGrants(ctx)),
     ],
-    authorizeMutation: async (ctx) => {
-      await opponentSearchGuard(rooms)(ctx);
-      await gameSessionSeatsGuard(rooms)(ctx);
-    },
+    authorizeMutation: opponentSearchGuard(rooms),
     register: registerMultiplayerNoticeActions,
     registerOutbox(registry) {
       registerMatchRoomConsumers(registry, rooms);

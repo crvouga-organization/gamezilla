@@ -402,6 +402,22 @@ export async function runSubscriptionSweep(
   ctx: SubscriptionSweepContext,
   active: readonly SweepEntry[]
 ): Promise<void> {
+  const unanswered = active.filter((entry) => !entry.firstDone);
+  const known = active
+    .filter((entry) => entry.firstDone)
+    .map((entry) => ({ entry, generation: entry.generation }));
+  await sweepTogether(ctx, unanswered);
+  const wanted = known.filter((it) => it.generation === it.entry.generation);
+  await sweepTogether(
+    ctx,
+    wanted.map(({ entry }) => entry)
+  );
+}
+
+async function sweepTogether(
+  ctx: SubscriptionSweepContext,
+  active: readonly SweepEntry[]
+): Promise<void> {
   if (active.length === 0) return;
   for (const entry of active) entry.generation += 1;
   const gens = new Map(active.map((e) => [e.scope, e.generation]));

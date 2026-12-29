@@ -2,6 +2,7 @@ import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import {
   ActivityIcon,
   ArrowLeftRightIcon,
+  BellIcon,
   BotIcon,
   CheckCheckIcon,
   CheckIcon,
@@ -67,6 +68,8 @@ type Common = { dataSet?: Tracking | undefined };
 type CollectionProps = Common & { children: JSX.Element } & (
     | {
         scope: 'sequence';
+        /** Keep the rows' room while they are not offered, so what is around them never moves. */
+        withheld?: boolean | undefined;
         title?: never;
         summary?: never;
         help?: never;
@@ -75,6 +78,7 @@ type CollectionProps = Common & { children: JSX.Element } & (
       }
     | ({
         scope: 'topic' | 'directory';
+        withheld?: never;
         title?: JSX.Element;
         /** What to know before the rows, under the title at every width. */
         summary?: JSX.Element;
@@ -109,7 +113,9 @@ export function Collection(props: CollectionProps): JSX.Element {
         </MenuSection>
       }
     >
-      <MenuList dataSet={props.dataSet}>{props.children}</MenuList>
+      <MenuList withheld={props.withheld} dataSet={props.dataSet}>
+        {props.children}
+      </MenuList>
     </Show>
   );
 }
@@ -177,6 +183,7 @@ const topics = {
   signOut: [LogOutIcon, 'general', undefined],
   deleteAccount: [Trash2Icon, 'general', 'destructive'],
   devices: [SmartphoneIcon, 'help', undefined],
+  notifications: [BellIcon, 'help', undefined],
   exportData: [DatabaseIcon, 'progress', undefined],
   entitlement: [CheckIcon, 'progress', undefined],
   abortMatch: [XIcon, 'general', undefined],

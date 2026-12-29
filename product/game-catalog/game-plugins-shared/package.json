@@ -20,6 +20,7 @@
     "@platform/turn-game-shared": "workspace:*",
     "@product/battleship-shared": "workspace:*",
     "@product/chess-game-shared": "workspace:*",
+    "@product/chess-puzzle-shared": "workspace:*",
     "@product/connect-four-shared": "workspace:*",
     "@product/game-session-shared": "workspace:*",
     "@product/hearts-shared": "workspace:*",

@@ -1,12 +1,15 @@
 import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import { Checkbox } from '@platform/ui-client/checkbox';
 import { Chip, type ChoiceArtwork, ChoiceMark } from '@platform/ui-client/chip';
-import { ChipGroup } from '@platform/ui-client/chip-group';
+import { ChipGroup, chipRows } from '@platform/ui-client/chip-group';
 import { FieldName } from '@platform/ui-client/field-label';
 import { CheckIcon } from '@platform/ui-client/icons';
 import { Pressable } from '@platform/ui-client/pressable';
 import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
-import { SegmentedControl } from '@platform/ui-client/segmented-control';
+import {
+  SegmentedControl,
+  segmentsFit,
+} from '@platform/ui-client/segmented-control';
 import { Select, SelectDialogTrigger } from '@platform/ui-client/select';
 import { StackHorizontal, StackVertical } from '@platform/ui-client/stack';
 import {
@@ -140,12 +143,14 @@ export function Membership(
 
 export type { ChoiceArtwork } from '@platform/ui-client/chip';
 
-function useChoiceArtwork(
-  options: () => readonly { art?: ChoiceArtwork | undefined }[]
-) {
-  const complete = createMemo(() =>
-    options().every(({ art }) => art?.lines && art.accent)
-  );
+type Illustrated = { art?: ChoiceArtwork | undefined };
+
+function fullyIllustrated(options: readonly Illustrated[]): boolean {
+  return options.every(({ art }) => art?.lines && art.accent);
+}
+
+function useChoiceArtwork(options: () => readonly Illustrated[]) {
+  const complete = createMemo(() => fullyIllustrated(options()));
   return (art: ChoiceArtwork | undefined, compact: boolean) =>
     complete() && art ? <ChoiceMark art={art} compact={compact} /> : undefined;
 }
@@ -202,16 +207,39 @@ function SetupPicker(props: GroupedChoice): JSX.Element {
   );
 }
 
-/** Compare two setup choices in one row and open larger sets on demand. */
+type SetupAnswersProps<K extends string> = Alternatives<K, JSX.Element> &
+  Value<K> & {
+    placeholder?: LocalizedString;
+    /** An `assignment` hands something to someone at once, so its answers always wait in a list. */
+    purpose?: 'assignment' | undefined;
+  };
+
+function setupPlacement<K extends string>(
+  view: { width: number; height: number },
+  { purpose, options }: Pick<SetupAnswersProps<K>, 'purpose' | 'options'>
+) {
+  const count = options.length;
+  const rows = () =>
+    chipRows(
+      options.map(({ label }) => label),
+      fullyIllustrated(options) ? 'icon' : 'text'
+    );
+  const together = count === 2 || (count > 2 && count <= 6 && rows() <= 2);
+  return together && purpose !== 'assignment'
+    ? 'inline'
+    : surfacePolicy.list(view, count);
+}
+
+/**
+ * One answer of a setup form. Two answers, and up to six short ones, stand
+ * side by side; more or longer ones open as a list.
+ */
 export function SetupChoice<K extends string>(
-  props:
-    | (Alternatives<K, JSX.Element> &
-        Value<K> & { placeholder?: LocalizedString })
-    | GroupedChoice
+  props: SetupAnswersProps<K> | GroupedChoice
 ): JSX.Element {
   if ('children' in props) return <SetupPicker {...props} />;
   const { layout } = useThemeLayout();
-  const placement = () => surfacePolicy.choice(layout(), props.options.length);
+  const placement = createMemo(() => setupPlacement(layout(), props));
   const mark = useChoiceArtwork(() => props.options);
   const presentation = () => {
     const surface = placement();
@@ -272,7 +300,8 @@ export function Choice<K extends string>(
   const mark = useChoiceArtwork(() => props.options);
   const together = () =>
     props.accessibleName !== undefined &&
-    compareTogether(props.purpose, props.options.length);
+    compareTogether(props.purpose, props.options.length) &&
+    segmentsFit(props.options.map(({ label }) => label));
   return (
     <Show
       when={together()}

@@ -89,7 +89,8 @@ function isContextual(props: SectionProps): props is Content & SectionContext {
     'first' in props ||
     'rated' in props ||
     'active' in props ||
-    'unavailable' in props
+    'unavailable' in props ||
+    'open' in props
   );
 }
 
@@ -130,7 +131,20 @@ function attach(
     });
   if (props.purpose === 'playArea' || props.purpose === 'promotion')
     bindPlayArea(host, props);
+  if (props.purpose === 'confirmation') showWhole(host);
   return host;
+}
+
+function showWhole(host: SectionPlan) {
+  const reveal = createScrollTarget();
+  host.scrollTarget = reveal.target;
+  onSettled(() => {
+    reveal.scrollIntoView({
+      behavior: 'instant',
+      block: 'nearest',
+      scope: 'scroller',
+    });
+  });
 }
 
 function bindPlayArea(
@@ -193,7 +207,10 @@ function resolveSection(props: SectionProps) {
   return () => fixed;
 }
 
-/** A group with one purpose for its lifetime. Context changes keep the same host and children. */
+/**
+ * A group with one purpose for its lifetime. Context changes keep the same host
+ * and children. A confirmation scrolls itself whole into view when it opens.
+ */
 export function Section(props: SectionProps): JSX.Element {
   const plan = untrack(() => resolveSection(props));
   return (

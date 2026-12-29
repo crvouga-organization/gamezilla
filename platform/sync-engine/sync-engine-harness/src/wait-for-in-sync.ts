@@ -61,10 +61,7 @@ function nudgeClients(clients: ReadonlyMap<string, HarnessClient>): void {
 
 export async function recoverAllImpl(ctx: RecoverAllCtx): Promise<void> {
   ctx.clearEdgeFaults?.();
-  ctx.network.releaseAll();
-  ctx.network.restoreAllNetwork();
-  ctx.network.clearNodeFaults();
-  ctx.network.setDefaultFaults(RELIABLE_FAULTS);
+  ctx.network.restoreAllNetwork(RELIABLE_FAULTS);
   ctx.netEffects.neutralizeAll();
   if (ctx.restoreInfra !== undefined) {
     await ctx.restoreInfra();

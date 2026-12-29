@@ -36,10 +36,8 @@ import { registerAuthRevocationPublisher } from '@product/auth-shared/account-pr
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
 import type { AuthContext } from '@product/auth-shared/types';
 import { UnauthorizedError } from '@product/auth-shared/unauthorized-error';
-import {
-  parseUsageLimitsConfig,
-  permissionPolicyForAdmins,
-} from '@product/permissions-shared/permission-policy';
+import { parseUsageLimitsConfig } from '@product/permissions-server/publish-deployment-policy';
+import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { buildAuthApiRoutes } from './auth-api-routes';
@@ -279,7 +277,10 @@ function mountFeatureRouters(
     .route('/', buildAuthApiRoutes(env, nextCheckpoint, authHintCache))
     .route('/', sync)
     .route('/', createPubSubApp(servers, env.events ?? undefined))
-    .route('/', createRoomApp(servers.roomGrants, servers.roomAdmitted))
+    .route(
+      '/',
+      createRoomApp(servers.roomGrants, servers.roomAdmitted, servers.roomEnded)
+    )
     .route('/', createRewardApp())
     .route('/', createBugReporterTrustApp());
 }

@@ -27,6 +27,7 @@
 @source not "../../../../**/*.generated.ts";
 @source not "../../../../**/*.test.*";
 @source not "../../../../**/*.spec.*";
+@source not inline("{backdrop-filter,container,filter,ordinal,transition}");
 
 @utility color-scheme-system {
   color-scheme: light dark;

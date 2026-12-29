@@ -1,0 +1,4 @@
+{
+  "summary": "Someone who already had a seat at a friend table was told \"A person can have only one side\" when they chose \"Sit here\" on an open one, instead of moving there.",
+  "regressionTest": "product/play/game-session-shared/tests/changing-seats.test.ts"
+}

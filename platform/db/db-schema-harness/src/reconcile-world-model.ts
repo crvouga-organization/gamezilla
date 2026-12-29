@@ -43,6 +43,7 @@ export type World = {
     CatalogFacts & { readonly catalog: IntrospectedCatalog }
   >;
   readonly reconciled: Set<number>;
+  readonly createdBy: Map<string, number>;
   readonly deployed: Set<number>;
   readonly acked: Map<string, RowFacts>;
   readonly dispose: () => Promise<void>;

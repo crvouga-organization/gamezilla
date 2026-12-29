@@ -28,7 +28,7 @@ export const MEASURED_PRODUCTION_WEEK: ProductionUsage = {
   r2StoredBytes: 11_940_000_000,
 };
 
-export type AssumptionBasis = 'measured' | 'code' | 'assumed';
+type AssumptionBasis = 'measured' | 'code' | 'assumed';
 
 export type CostAssumption = {
   readonly label: string;

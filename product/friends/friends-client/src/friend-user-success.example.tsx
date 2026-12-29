@@ -57,6 +57,7 @@ export function FriendUserScenario(input: {
       profileView={input.person.profileView}
       liveStatus={input.person.liveStatus}
       liveAction={input.person.liveAction}
+      headToHead={input.person.headToHead}
       tabsContent={input.person.tabsContent}
       onSelectTab={input.person.onSelectTab}
       onShareProfile={input.person.onShareProfile}

@@ -6,6 +6,7 @@ import {
   TASK_TOOLCHAINS,
   toolchainsFor,
 } from './task-toolchains';
+import { deploymentTools } from './verify-plan-transfer';
 
 const ROOT = join(import.meta.dirname, '../../../..');
 
@@ -24,6 +25,23 @@ test('a task that needs a pinned toolchain is paired with it, and nothing else i
       (e) => e.tools
     )
   ).toEqual([['http:apalache', 'java']]);
+});
+
+test.each([
+  '@platform/db-indexes-formal-harness',
+  '@platform/db-schema-harness',
+  '@platform/room-formal-harness',
+  '@product/game-session-formal-harness',
+  '@platform/matchmaking-formal-harness',
+  '@platform/outbox-formal-harness',
+])('the models of %s get the model checker on their own shard', (name) => {
+  const taskId = `${name}#test:contract`;
+  expect(toolchainsFor([taskId]).map((entry) => entry.tools)).toEqual([
+    ['http:apalache', 'java'],
+  ]);
+  expect(deploymentTools([{ hit: false, taskId }])).toBe(
+    'bun http:apalache java node'
+  );
 });
 
 test('every toolchain directory pins its tools', () => {

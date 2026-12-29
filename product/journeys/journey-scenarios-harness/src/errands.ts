@@ -4,6 +4,7 @@ import { actorUi } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import type { Begun } from './belief';
 import type { Device } from './cast';
+import type { JourneyModel, SpaceFacts } from './journey-model';
 import { mayBeInside, memberHere } from './journey-model';
 import type { Answer, JourneyWorld, Outcome } from './journey-world';
 import { isDisturbed, worldOf } from './journey-world';
@@ -96,6 +97,24 @@ async function attempt(gesture: () => Promise<void>): Promise<{
   }
 }
 
+export function goInside(
+  { devices }: JourneyModel,
+  device: Device,
+  space: SpaceFacts
+): void {
+  devices[device].at = space;
+  space.openOn.add(device);
+}
+
+async function isLetIn(
+  s: ProductHarness,
+  device: Device,
+  { openOn }: SpaceFacts
+): Promise<boolean> {
+  if (openOn.has(device)) return true;
+  return (await actorUi(s, device)).get(Handles.spaceActive).isVisible();
+}
+
 export async function seeWhereItIs(
   s: ProductHarness,
   { model }: JourneyWorld,
@@ -104,10 +123,13 @@ export async function seeWhereItIs(
   const link = await shownSpaceLink(s, device);
   const space = model.spaces.find((one) => one.link === link) ?? null;
   const member = memberHere(model, device);
-  const inside =
-    space !== null && member !== null && mayBeInside(space, member);
-  model.devices[device].at = inside ? space : null;
-  if (inside && member === space.host) space.hostDevices.add(device);
+  const facts = model.devices[device];
+  facts.at = null;
+  facts.door = null;
+  if (space === null || member === null || !mayBeInside(space, member)) return;
+  if (member === space.host || (await isLetIn(s, device, space)))
+    goInside(model, device, space);
+  else facts.door = space;
 }
 
 function decide({ effects, answer }: Outcome): void {
@@ -165,6 +187,7 @@ export async function carryOut(
 ): Promise<void> {
   const world = worldOf(s);
   const calm = !isDisturbed(world, device);
+  world.model.devices[device].door = null;
   if (world.model.devices[device].app === 'open')
     await clearTheScreen(s, device);
   const { answer, problem, excused } = await attempt(gesture);

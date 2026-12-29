@@ -6,9 +6,11 @@ import {
   LayoutStabilityError,
 } from '@platform/layout-stability-shared/layout-stability';
 import { installLayoutStabilityMonitor } from '@platform/layout-stability-shared/layout-stability-monitor';
+import { preloadOpening } from '@platform/ui-recovery-client/opening';
 import type { FreshLandingClick } from './boot';
 import { handleBootImportFailure } from './boot-import-recovery';
-import { armIdleBoot } from './fresh-landing-idle-boot';
+import { armIdleBoot, armOpeningDownload } from './fresh-landing-idle-boot';
+import './page-press';
 
 const layoutStability = installLayoutStabilityMonitor(
   window,
@@ -51,11 +53,19 @@ function captureClickTarget(event: Event): FreshLandingClick | null {
   };
 }
 
+function downloadApp(): void {
+  for (const sheet of preloadOpening(document, 'opening-styles').flat())
+    void sheet.evaluate().catch(() => undefined);
+  preloadOpening(document);
+  preloadOpening(document, 'staged:landing');
+}
+
 function startWithFreshLanding(shell: HTMLElement): void {
   let pendingClick: FreshLandingClick | null = readEarlyClicks().at(-1) ?? null;
   let started = false;
   let idle: { readonly cancel: () => void } | undefined;
   const listeners = new AbortController();
+  let download: (() => void) | undefined;
 
   const launch = (): void => {
     if (started) return;
@@ -65,6 +75,7 @@ function startWithFreshLanding(shell: HTMLElement): void {
     void import('./boot')
       .then((mod) => mod.bootProductApp(() => pendingClick))
       .catch(handleBootImportFailure);
+    download?.();
   };
 
   const onClick = (event: Event): void => {
@@ -80,18 +91,26 @@ function startWithFreshLanding(shell: HTMLElement): void {
   window.addEventListener('popstate', launch, passive);
   window.addEventListener('resize', launch, passive);
 
+  const whenLoaded = (run: () => void): void =>
+    window.addEventListener('load', run, {
+      once: true,
+      signal: listeners.signal,
+    });
+  const loaded = document.readyState === 'complete';
+  download = armOpeningDownload({
+    loaded,
+    whenLoaded,
+    landingShown: () => document.fonts.ready,
+    download: downloadApp,
+  });
   if (pendingClick !== null) {
     launch();
     return;
   }
 
   idle = armIdleBoot({
-    loaded: document.readyState === 'complete',
-    whenLoaded: (arm) =>
-      window.addEventListener('load', arm, {
-        once: true,
-        signal: listeners.signal,
-      }),
+    loaded,
+    whenLoaded,
     setTimer: (run, ms) => {
       const timer = setTimeout(run, ms);
       return () => clearTimeout(timer);

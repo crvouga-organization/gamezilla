@@ -301,3 +301,70 @@ test('targeted wakes skip detached scopes and preserve registration order across
     await runtime.stopAndDrain();
   }
 });
+
+function openRuntime(onAsked: (names: readonly string[]) => void = () => {}) {
+  const asked: string[][] = [];
+  const runtime = new SubscriptionRuntime({
+    actorId: () => 'actor',
+    db: emptyDb,
+    postQueries: async (batch) => {
+      const names = batch.map((request) => request.name);
+      asked.push(names);
+      onAsked(names);
+      return batch.map(() => ({ status: 'not_modified' as const }));
+    },
+    getMergeDeps: () => mergeDeps,
+    onError: (error) => {
+      throw error;
+    },
+    onSynced: () => undefined,
+    timers: createHarnessClock().timers,
+    coalesceMs: 0,
+    reconcileIntervalMs: 0,
+  });
+  const settle = async () => {
+    for (let turn = 0; turn < 200; turn += 1) await Promise.resolve();
+  };
+  return { asked, runtime, settle };
+}
+
+// regression: new-subscription-waits-for-known-ones
+test('what a screen has just asked for is answered before known rows are checked again', async () => {
+  const { asked, runtime, settle } = openRuntime();
+  for (const name of ['friends', 'games'])
+    runtime.subscribe({ name, params: {} });
+  const known = runtime.listActive().map((entry) => entry.scope);
+  runtime.start();
+  try {
+    await settle();
+    runtime.wakeScopes(known);
+    runtime.subscribe({ name: 'outcome', params: {} });
+    await settle();
+    expect(asked).toEqual([
+      ['friends', 'games'],
+      ['outcome'],
+      ['friends', 'games'],
+    ]);
+  } finally {
+    await runtime.stopAndDrain();
+  }
+});
+
+test('rows whose screen closes while something new is asked for are not read again', async () => {
+  const { asked, runtime, settle } = openRuntime((names) => {
+    if (names.includes('outcome')) games.unsubscribe();
+  });
+  runtime.subscribe({ name: 'friends', params: {} });
+  const games = runtime.subscribe({ name: 'games', params: {} });
+  const known = runtime.listActive().map((entry) => entry.scope);
+  runtime.start();
+  try {
+    await settle();
+    runtime.wakeScopes(known);
+    runtime.subscribe({ name: 'outcome', params: {} });
+    await settle();
+    expect(asked).toEqual([['friends', 'games'], ['outcome'], ['friends']]);
+  } finally {
+    await runtime.stopAndDrain();
+  }
+});

@@ -9,10 +9,14 @@ import type { Logger } from '@platform/logger-shared/logger';
 import {
   attachQueryProjector,
   type PreparedStatement,
-  type RunResult,
   type SqlClient,
   type SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
+import {
+  createWriteOrder,
+  type WriteKind,
+  type WriteOrder,
+} from '@platform/sql-client-shared/write-order';
 import type {
   CreateOwnerRuntimeArgs,
   TransportOwnerRuntimeFactory,
@@ -20,6 +24,7 @@ import type {
 import { createOwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-runtime';
 import type { WebSqlTransport } from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
 import { createSharedWorkerTransport } from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
+import { laneOfSql } from '@platform/sql-client-sqlite-web-shared/owner-queue';
 import type { DbChangedNotify } from '@platform/sql-client-sqlite-web-shared/rpc';
 import {
   createRpcIdFactory,
@@ -34,6 +39,15 @@ import {
   yieldWhileHidden,
 } from './connection-gate';
 import { createLeaderTransport } from './db-host-leader';
+import {
+  type AskOwner,
+  type AwaitNextOwner,
+  createOwnerPause,
+  createOwnerReader,
+  parseRows,
+  parseRunResult,
+  recordOf,
+} from './owner-answers';
 import {
   canUseSharedWorker,
   DEFAULT_DB_HOST_SHARED_WORKER_URL,
@@ -195,42 +209,6 @@ function attachLifecycle(
   }
 }
 
-function isObjectValue(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
-function isRowList<T extends Record<string, unknown>>(
-  value: unknown
-): value is T[] {
-  return Array.isArray(value) && value.every(isObjectValue);
-}
-
-function parseRows<T extends Record<string, unknown>>(
-  value: unknown,
-  op: string
-): T[] {
-  if (!isRowList<T>(value))
-    throw new Error(`${op} returned a value that is not a row list`);
-  return value;
-}
-
-function isRunResult(value: unknown): value is RunResult {
-  if (!isObjectValue(value)) return false;
-  return (
-    typeof value['changes'] === 'number' &&
-    typeof value['lastInsertRowid'] === 'number'
-  );
-}
-
-function parseRunResult(value: unknown, op: string): RunResult {
-  if (!isRunResult(value)) throw new Error(`${op} returned no run result`);
-  return value;
-}
-
-function recordOf(value: unknown): Record<string, unknown> {
-  return isObjectValue(value) ? value : {};
-}
-
 function parseStmtId(value: unknown): string {
   const { stmtId } = recordOf(value);
   if (typeof stmtId === 'string') return stmtId;
@@ -242,34 +220,21 @@ function parseBytes(value: unknown): Uint8Array {
   throw new Error('exportBytes returned no byte image');
 }
 
-function createBackgroundWriteChain(): <T>(fn: () => Promise<T>) => Promise<T> {
-  let tail = Promise.resolve();
-  let pending = 0;
-  return <T>(fn: () => Promise<T>): Promise<T> => {
-    const run = pending === 0 ? fn() : tail.then(fn, fn);
-    pending += 1;
-    tail = run.then(
-      () => {
-        pending -= 1;
-      },
-      () => {
-        pending -= 1;
-      }
-    );
-    return run;
-  };
+function writeKindOf(query: Sql<unknown>): WriteKind {
+  return laneOfSql(query.sql) === undefined ? 'save' : 'bookkeeping';
 }
 
 function buildPrepared<T extends Record<string, unknown>>(args: {
+  readonly gate: ConnectionGate;
   readonly transport: WebSqlTransport;
-  readonly ensureConnected: () => Promise<void>;
   readonly query: Sql<T>;
   readonly cache: PreparedCache;
   readonly key: string;
+  readonly inOrder: WriteOrder['inOrder'];
 }): PreparedStatement<T> {
-  const { transport, ensureConnected, query, cache, key } = args;
+  const { gate, transport, query, cache, key, inOrder } = args;
   const ready = (async () => {
-    await ensureConnected();
+    await gate.ensureConnected();
     const stmtId = parseStmtId(
       await transport.request('prepare', serializeSql(query))
     );
@@ -279,6 +244,7 @@ function buildPrepared<T extends Record<string, unknown>>(args: {
     }
     return stmtId;
   })();
+  ready.catch(() => undefined);
   cache.set(key, { sql: query.sql, ready, stmtId: null });
   return {
     query: async (params?: Value[]) => {
@@ -291,30 +257,41 @@ function buildPrepared<T extends Record<string, unknown>>(args: {
         'stmtQuery'
       );
     },
-    run: async (params?: Value[]) => {
-      const stmtId = await ready;
-      return parseRunResult(
-        await transport.request('stmtRun', {
-          stmtId,
-          params: params ?? [],
-        }),
-        'stmtRun'
-      );
-    },
+    run: (params?: Value[]) =>
+      inOrder(writeKindOf(query), async () => {
+        const stmtId = await ready;
+        return parseRunResult(
+          await transport.request('stmtRun', {
+            stmtId,
+            params: params ?? [],
+          }),
+          'stmtRun'
+        );
+      }),
   };
 }
 
 type DatabaseFileOps = Pick<
   WebSqlClient,
-  'resetDatabase' | 'exportBytes' | 'importBytes'
+  'disconnect' | 'resetDatabase' | 'exportBytes' | 'importBytes'
 >;
+
+function pageReleased(): Error {
+  return new Error('SQLite page released');
+}
 
 function createDatabaseFileOps(
   transport: WebSqlTransport,
-  gate: ConnectionGate
+  gate: ConnectionGate,
+  { letGo }: WriteOrder
 ): DatabaseFileOps {
   return {
+    disconnect: () => {
+      letGo(pageReleased());
+      return gate.disconnect();
+    },
     resetDatabase: async () => {
+      letGo(pageReleased());
       await gate.forgetConnection();
       await gate.use(() => transport.request('resetDatabase', {}));
     },
@@ -349,14 +326,15 @@ function createChangeFeed(dbName: string, transport: WebSqlTransport) {
 function attachWebProjections(
   client: WebSqlClient,
   transport: WebSqlTransport,
-  gate: ConnectionGate
+  gate: ConnectionGate,
+  askOwner: AskOwner
 ): void {
   attachQueryProjector(client, {
     version: () => crypto.randomUUID(),
     read: (query) =>
       query.projection.kind === 'forget'
         ? transport.request('query', query)
-        : gate.use(() => transport.request('query', query)),
+        : askOwner(() => transport.request('query', query)),
   });
   transactionProgramPreparers.set(client, async (program) => {
     await gate.use(() => transport.request('prepareProgram', { program }));
@@ -380,22 +358,27 @@ export function createWebSqlClient(
     onReturned: changes.notifyReturned,
   });
   const nextPreparedKey = createRpcIdFactory('prep');
-  const enqueueBackgroundWrite = createBackgroundWriteChain();
+  const awaitNextOwner = createOwnerPause(options.timers);
+  const readAgain = createOwnerReader(awaitNextOwner);
+  const askOwner: AskOwner = (read) => readAgain(() => gate.use(read));
+  const order = createWriteOrder();
   const client: WebSqlClient = {
     dbName,
     isOwner: () => transport.isOwner(),
     onChanged: changes.onChanged,
-    ...createDatabaseFileOps(transport, gate),
+    ...createDatabaseFileOps(transport, gate, order),
     ...createSqlClientOps({
       gate,
       transport,
       prepared,
       nextPreparedKey,
-      enqueueBackgroundWrite,
+      askOwner,
+      awaitNextOwner,
+      inOrder: order.inOrder,
       logger: options.logger,
     }),
   };
-  attachWebProjections(client, transport, gate);
+  attachWebProjections(client, transport, gate, askOwner);
   attachLifecycle(client, transport, options, gate);
   return client;
 }
@@ -405,56 +388,51 @@ function createSqlClientOps(args: {
   readonly transport: WebSqlTransport;
   readonly prepared: PreparedCache;
   readonly nextPreparedKey: () => string;
-  readonly enqueueBackgroundWrite: <T>(fn: () => Promise<T>) => Promise<T>;
+  readonly askOwner: AskOwner;
+  readonly awaitNextOwner: AwaitNextOwner;
+  readonly inOrder: WriteOrder['inOrder'];
   readonly logger: Logger;
 }): Pick<
   WebSqlClient,
-  'connect' | 'disconnect' | 'query' | 'run' | 'prepare' | 'transaction'
+  'connect' | 'query' | 'run' | 'prepare' | 'transaction'
 > {
-  const { gate, transport, prepared, nextPreparedKey, enqueueBackgroundWrite } =
+  const { gate, transport, prepared, nextPreparedKey, askOwner, inOrder } =
     args;
-  const ops = {
+  return {
     connect: () => gate.use(() => Promise.resolve()),
-    disconnect: () => gate.disconnect(),
     query: <T extends Record<string, unknown>>(query: Sql<T>) =>
-      gate.use(async () =>
+      askOwner(async () =>
         parseRows<T>(
           await transport.request('query', serializeSql(query)),
           'query'
         )
       ),
     run: (query: Sql<unknown>) =>
-      gate.use(async () =>
-        parseRunResult(
-          await transport.request('run', serializeSql(query)),
-          'run'
+      inOrder(writeKindOf(query), () =>
+        gate.use(async () =>
+          parseRunResult(
+            await transport.request('run', serializeSql(query)),
+            'run'
+          )
         )
       ),
     prepare: <T extends Record<string, unknown>>(query: Sql<T>) =>
       buildPrepared({
+        gate,
         transport,
-        ensureConnected: () => gate.ensureConnected(),
         query,
         cache: prepared,
         key: nextPreparedKey(),
+        inOrder,
       }),
     transaction: <T>(
       fn: (tx: SqlClient) => Promise<T>,
       mode?: SqlTransactionMode
-    ) => {
-      const run = () =>
-        runWebSqlTransaction({
-          gate,
-          transport,
-          prepare: ops.prepare,
-          logger: args.logger,
-          fn,
-          mode,
-        });
-      return mode === 'foreground-local-write'
-        ? run()
-        : enqueueBackgroundWrite(run);
-    },
+    ) =>
+      inOrder(
+        mode === 'foreground-local-write' ? 'urgent' : 'transaction',
+        (letGo, letNextStart) =>
+          runWebSqlTransaction({ ...args, fn, mode, letGo, letNextStart })
+      ),
   };
-  return ops;
 }

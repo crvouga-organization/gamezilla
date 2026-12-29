@@ -43,17 +43,21 @@ function createOutage(args: {
           timers: args.timers,
           isOnline: args.isOnline,
         });
+  const reached = (): void => {
+    if (!away) return;
+    away = false;
+    args.found();
+  };
   return {
     away: () => away,
+    reached,
     lost: (): void => {
       away = true;
       reconnect?.lost();
     },
     over: (): void => {
       reconnect?.inStep();
-      if (!away) return;
-      away = false;
-      args.found();
+      reached();
     },
     stop: (): void => reconnect?.stop(),
   };
@@ -91,6 +95,10 @@ export function createSyncReachability(args: {
     },
     answered: () => {
       unanswered = 0;
+      if (!outage.away()) return;
+      outage.reached();
+      const { upgradeRequired } = args.status.status.getSnapshot();
+      args.status.patch({ online: args.isOnline() && !upgradeRequired });
     },
     failed: (error) => {
       const upgradeRequired =

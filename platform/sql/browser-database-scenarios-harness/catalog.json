@@ -338,7 +338,7 @@
       "trust": "proven"
     },
     "browser-database.nothing-stays-behind": {
-      "contract": "Twelve seconds after a page let go of the database it has no timer, lock, channel or worker left.",
+      "contract": "Twelve seconds after a page let go of the database it has no timer, lock, channel or worker left, also when work still waited.",
       "domain": "persistence",
       "guarantee": "resource",
       "scope": "every page that let go",
@@ -585,6 +585,18 @@
     }
   ],
   "regressions": {
+    "a-rollback-waited-for-an-ended-worker": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.every-request-is-answered",
+      "replays": "2a8215bb7acf02e6",
+      "minimumSteps": 6
+    },
+    "abandoned-transaction-silenced-its-tab": {
+      "target": "browser-database/shared-worker",
+      "invariant": "browser-database.every-request-is-answered",
+      "replays": "a4eae59d30c47155",
+      "minimumSteps": 3
+    },
     "busy-shared-worker-started-successor": {
       "target": "browser-database/shared-worker",
       "invariant": "browser-database.every-tab-shows-the-same",
@@ -602,18 +614,6 @@
       "invariant": "browser-database.saved-work-stays",
       "replays": "b782150d55512849",
       "minimumSteps": 4
-    },
-    "ending-a-transaction-twice-lost-the-next-one": {
-      "target": "browser-database/leader-election",
-      "invariant": "browser-database.every-request-is-answered",
-      "replays": "243ca0bd1bc1a633",
-      "minimumSteps": 6
-    },
-    "leader-ignored-requests-while-opening": {
-      "target": "browser-database/leader-election",
-      "invariant": "browser-database.a-tab-keeps-its-order",
-      "replays": "f4d59f4a8dc01781",
-      "minimumSteps": 3
     },
     "left-page-during-reset-reopened-database": {
       "target": "browser-database/leader-election",
@@ -645,17 +645,23 @@
       "replays": "3f7cd5838ae13a3e",
       "minimumSteps": 1
     },
+    "save-passed-a-waiting-transaction": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.a-tab-keeps-its-order",
+      "replays": "1b370ebef753d9c4",
+      "minimumSteps": 6
+    },
+    "save-passed-an-interrupted-transaction": {
+      "target": "browser-database/shared-worker",
+      "invariant": "browser-database.a-tab-keeps-its-order",
+      "replays": "67ad5c384f7e410b",
+      "minimumSteps": 8
+    },
     "second-connect-left-a-timer": {
       "target": "browser-database/leader-election",
       "invariant": "browser-database.nothing-stays-behind",
       "replays": "e80b7fe6b684fb40",
       "minimumSteps": 5
-    },
-    "second-tab-was-ignored": {
-      "target": "browser-database/leader-election",
-      "invariant": "browser-database.every-tab-works-again",
-      "replays": "88e9f40e5c68306b",
-      "minimumSteps": 0
     },
     "slow-disk-repeated-a-save": {
       "target": "browser-database/leader-election",
@@ -663,10 +669,10 @@
       "replays": "d9d76d222bdabd66",
       "minimumSteps": 9
     },
-    "takeover-reversed-two-saves": {
-      "target": "browser-database/shared-worker",
-      "invariant": "browser-database.a-tab-keeps-its-order",
-      "replays": "124bdea72cf9f34c",
+    "tab-could-not-save-after-an-interruption": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.every-tab-works-again",
+      "replays": "99c4ba53e539586c",
       "minimumSteps": 4
     },
     "two-transactions-had-the-same-number": {
@@ -680,6 +686,12 @@
       "invariant": "browser-database.saved-work-stays",
       "replays": "333489a539f19d2e",
       "minimumSteps": 6
+    },
+    "waiting-work-reopened-a-database-that-was-let-go": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.nothing-stays-behind",
+      "replays": "f06f1bd4e8abffaa",
+      "minimumSteps": 0
     }
   }
 }

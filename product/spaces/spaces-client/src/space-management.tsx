@@ -3,7 +3,6 @@ import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-ses
 import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import { useServerNeed } from '@product/app-env-client/server-need';
-import { useMyId } from '@product/auth-client/use-current-user';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
@@ -45,17 +44,14 @@ function SpacePeopleActions(props: {
   readonly spaceId: string;
   readonly spaceName: string;
   readonly listedIds: ReadonlySet<string>;
-  readonly hostId: string | null;
 }): JSX.Element {
   const { t } = useLingui();
   const env = useOptionalClientEnv();
-  const myId = useMyId();
   const canManageMembers = useSpaceCan(
     () => props.spaceId,
     PERMISSION.spacesManageMembers
   );
   const discovery = useSpaceDiscovery(() => props.spaceId);
-  const youHost = () => myId() !== '' && myId() === props.hostId;
   const nativeShare = () => env?.shareLink !== undefined;
   const onShare = async (): Promise<void> => {
     const shareLink = env?.shareLink;
@@ -78,7 +74,7 @@ function SpacePeopleActions(props: {
           onShare={onShare}
           shareMode={nativeShare() ? 'native' : 'copy'}
           canManage={false}
-          youHost={youHost()}
+          youHost={canManageMembers()}
         />
       }
     >
@@ -90,7 +86,7 @@ function SpacePeopleActions(props: {
             canManage
             addPeople={parts.trigger}
             addPeopleFeedback={parts.feedback}
-            youHost={youHost()}
+            youHost={canManageMembers()}
             discovery={discovery()}
           />
         )}
@@ -143,7 +139,6 @@ export function SpaceManagement(props: Props): JSX.Element {
                 spaceId={props.spaceId}
                 spaceName={props.spaceName}
                 listedIds={listedIds()}
-                hostId={host()?.profileId ?? null}
               />
             }
           />

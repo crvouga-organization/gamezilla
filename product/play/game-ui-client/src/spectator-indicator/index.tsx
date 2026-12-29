@@ -26,7 +26,6 @@ export function SpectatorIndicator(props: {
       <Tooltip
         label={<Trans>Spectating — controls are disabled</Trans>}
         placement="bottom"
-        floating
         dataSet={{ component: 'SpectatorIndicator' }}
       >
         <div

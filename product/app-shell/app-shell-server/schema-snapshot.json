@@ -1,5 +1,5 @@
 {
-  "release": 50,
+  "release": 52,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -283,6 +283,19 @@
         "status": "text",
         "to_user_id": "text"
       },
+      "game_finished_sessions": {
+        "black_id": "text",
+        "blue_id": "text",
+        "ended_at": "timestamp",
+        "game_id": "text",
+        "outcome": "text",
+        "record": "text",
+        "red_id": "text",
+        "space_id": "text",
+        "started_at": "timestamp",
+        "white_id": "text",
+        "winners": "text"
+      },
       "game_lesson_completions": {
         "game_id": "text",
         "lesson_id": "text",
@@ -310,6 +323,14 @@
         "source_type": "text",
         "subtitle": "text",
         "title": "text",
+        "user_id": "text"
+      },
+      "notifications_push_devices": {
+        "device_id": "text",
+        "endpoint": "text",
+        "message_key": "text",
+        "message_secret": "text",
+        "server_key": "text",
         "user_id": "text"
       },
       "permissions_quota_ledger": {
@@ -650,6 +671,8 @@
       ["friends_reports", "subject_id", "created_at"],
       ["friends_requests", "from_user_id", "status"],
       ["friends_requests", "to_user_id", "status"],
+      ["game_finished_sessions", "space_id"],
+      ["notifications_push_devices", "user_id"],
       ["permissions_quota_ledger", "owner_id", "quota", "consumed_at"],
       ["population_commands", "user_id"],
       ["population_events", "created_at"],
@@ -716,6 +739,7 @@
         "source_type",
         "source_id"
       ],
+      ["notifications_push_devices", "device_id"],
       ["permissions_quota_ledger", "owner_id", "idempotency_key"],
       ["population_live_sessions", "account_id", "device_id"],
       ["population_live_watches", "account_id", "device_id"],

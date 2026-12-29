@@ -2,7 +2,7 @@ import { changeAvailability } from '@platform/matchmaking-sql-shared/owner-repos
 import sql, { join } from '@platform/sql-shared/sql';
 import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
-import { requireTurnGames } from '@platform/turn-game-shared/game-rules';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import { withdrawFromGame } from './game-decisions';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
@@ -12,8 +12,9 @@ import { settleMultiplayerClock } from './multiplayer-clock';
 import { publishMatchGame } from './publish-match-game';
 import { projectOpponentSearch } from './search-projection';
 
-function playedInRoom(ctx: MutationCtx, game: MultiplayerGame): boolean {
-  const rules = requireTurnGames(ctx.env);
+type AccountGame = { readonly id: string };
+
+function playedInRoom(rules: TurnGames, game: MultiplayerGame): boolean {
   return (
     rules.simulation(rules.forPosition(game.fen).id) !== undefined ||
     isDoAuthoritativeTurnGame(game, rules)
@@ -22,10 +23,11 @@ function playedInRoom(ctx: MutationCtx, game: MultiplayerGame): boolean {
 
 async function withdrawnInRoom(
   ctx: MutationCtx,
+  rules: TurnGames,
   stored: MultiplayerGame
 ): Promise<MultiplayerGame | null> {
   const rooms = ctx.env.rooms;
-  if (rooms === undefined || !playedInRoom(ctx, stored)) return null;
+  if (rooms === undefined || !playedInRoom(rules, stored)) return null;
   return runLiveMatchCommand(
     { rooms, games: new MultiplayerGameRepository(ctx.tx) },
     stored,
@@ -34,12 +36,12 @@ async function withdrawnInRoom(
   ).catch(() => null);
 }
 
-export async function withdrawMultiplayer(ctx: MutationCtx): Promise<void> {
-  const nowMs = (ctx.env.serverNow ?? ctx.env.now)().getTime();
-  const games = await ctx.tx.query(sql<{
-    id: string;
-  }>`SELECT id FROM chess_multiplayer_games
-    WHERE (white_id = ${ctx.env.actorId} OR black_id = ${ctx.env.actorId} OR red_id = ${ctx.env.actorId} OR blue_id = ${ctx.env.actorId}) AND outcome = 'ongoing' AND deleted_at IS NULL`);
+async function withdrawFromGames(
+  ctx: MutationCtx,
+  rules: TurnGames,
+  games: readonly AccountGame[],
+  nowMs: number
+): Promise<void> {
   const repository = new MultiplayerGameRepository(ctx.tx);
   for (const row of games) {
     const stored = await repository.owned(
@@ -47,10 +49,8 @@ export async function withdrawMultiplayer(ctx: MutationCtx): Promise<void> {
       ctx.env.actorId,
       ctx.env.serverNow === undefined ? undefined : nowMs
     );
-    const decided = await withdrawnInRoom(ctx, stored);
-    const game =
-      decided ??
-      settleMultiplayerClock(stored, nowMs, requireTurnGames(ctx.env));
+    const decided = await withdrawnInRoom(ctx, rules, stored);
+    const game = decided ?? settleMultiplayerClock(stored, nowMs, rules);
     await repository.save(
       stored,
       withdrawFromGame(game, ctx.env.actorId),
@@ -62,6 +62,18 @@ export async function withdrawMultiplayer(ctx: MutationCtx): Promise<void> {
       }
     );
   }
+}
+
+export async function withdrawMultiplayer(
+  ctx: MutationCtx,
+  loadTurnGames: () => Promise<TurnGames>
+): Promise<void> {
+  const nowMs = (ctx.env.serverNow ?? ctx.env.now)().getTime();
+  const games =
+    await ctx.tx.query(sql<AccountGame>`SELECT id FROM chess_multiplayer_games
+    WHERE (white_id = ${ctx.env.actorId} OR black_id = ${ctx.env.actorId} OR red_id = ${ctx.env.actorId} OR blue_id = ${ctx.env.actorId}) AND outcome = 'ongoing' AND deleted_at IS NULL`);
+  if (games.length > 0)
+    await withdrawFromGames(ctx, await loadTurnGames(), games, nowMs);
   if (ctx.env.serverNow !== undefined) {
     await changeAvailability(ctx.tx, {
       ownerId: ctx.env.actorId,

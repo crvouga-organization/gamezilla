@@ -28,17 +28,25 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, onSettled } from 'solid-js';
 import type { AppTabSpec } from './app-tabs';
 
-export { deferredModule } from '@platform/async-shared/deferred';
+export {
+  deferredModule,
+  setDeferredRetryPause,
+} from '@platform/async-shared/deferred';
 
 export type ColdSpacesIntent =
   | { readonly kind: 'start-space' }
   | { readonly kind: 'account-menu' }
-  | { readonly kind: 'tab'; readonly href: string }
+  | { readonly kind: 'tab'; readonly href: string; readonly target: string }
   | { readonly kind: 'active' }
-  | { readonly kind: 'discover' }
-  | { readonly kind: 'stopped' };
+  | { readonly kind: 'discover' };
 
-export function coldActionTarget(intent: ColdSpacesIntent): string | undefined {
+export const coldSpacesTab: ColdSpacesIntent = {
+  kind: 'tab',
+  href: '/',
+  target: Handles.tabSpaces,
+};
+
+export function coldActionTarget(intent: ColdSpacesIntent): string {
   switch (intent.kind) {
     case 'start-space':
       return Handles.spaceStart;
@@ -46,12 +54,10 @@ export function coldActionTarget(intent: ColdSpacesIntent): string | undefined {
       return Handles.statusCurrentUser;
     case 'discover':
       return Handles.spacesDiscoverTab;
-    case 'stopped':
-      return Handles.spacesStoppedTab;
     case 'active':
       return Handles.spacesActiveTab;
     case 'tab':
-      return undefined;
+      return intent.target;
   }
 }
 
@@ -64,7 +70,11 @@ export function prepareColdAction(
   intent: ColdSpacesIntent | null,
   current: HTMLElement | null
 ): (replacement: HTMLElement) => void {
-  if (intent?.kind === 'start-space' || intent?.kind === 'account-menu') {
+  if (
+    intent?.kind === 'start-space' ||
+    intent?.kind === 'account-menu' ||
+    intent?.kind === 'tab'
+  ) {
     return (replacement) => replacement.click();
   }
   const focused = current && coldFocusTarget(current.ownerDocument);
@@ -77,7 +87,7 @@ export function prepareColdAction(
     commitNavigation(
       'within-page',
       () => {
-        if (intent?.kind === 'discover' || intent?.kind === 'stopped') {
+        if (intent?.kind === 'discover') {
           replacement.click();
         }
       },
@@ -155,9 +165,7 @@ function ColdAccountButton(props: {
 
 function useColdTopics(props: Pick<ColdSpacesShellProps, 'onIntent'>) {
   const { t } = useLingui();
-  const [topic, setTopic] = createSignal<'active' | 'discover' | 'stopped'>(
-    'active'
-  );
+  const [topic, setTopic] = createSignal<'active' | 'discover'>('active');
   const topics = createMemo((): readonly OpeningTopic[] => [
     {
       value: 'active',
@@ -170,20 +178,14 @@ function useColdTopics(props: Pick<ColdSpacesShellProps, 'onIntent'>) {
       label: t`Discover`,
       testId: Handles.spacesDiscoverTab,
     },
-    {
-      value: 'stopped',
-      label: t`Stopped`,
-      testId: Handles.spacesStoppedTab,
-    },
   ]);
   const select = (next: string) => {
     if (next === topic()) return;
-    if (next !== 'active' && next !== 'discover' && next !== 'stopped') return;
+    if (next !== 'active' && next !== 'discover') return;
     setTopic(next);
     props.onIntent({ kind: next });
   };
   const title = () => {
-    if (topic() === 'stopped') return t`Stopped spaces`;
     return topic() === 'discover' ? t`Recommended spaces` : t`No spaces yet`;
   };
   const body = () =>
@@ -194,9 +196,7 @@ function useColdTopics(props: Pick<ColdSpacesShellProps, 'onIntent'>) {
       </Trans>
     ) : (
       <Phrase purpose="explanation" update="event">
-        {topic() === 'discover'
-          ? t`Looking for spaces you can join…`
-          : t`Loading stopped spaces…`}
+        {t`Looking for spaces you can join…`}
       </Phrase>
     );
   return { topics, topic, select, title, body };
@@ -232,20 +232,25 @@ function ColdSpacesBody(
       listReadyTestId={Handles.spacesListReady}
       routes={tabs()}
       currentRoute={(tab) => isAppTabActive(tab.href, '/', tab.alsoActiveUnder)}
-      onSelectRoute={(tab) => {
-        if (tab.href !== '/') props.onIntent({ kind: 'tab', href: tab.href });
+      onSelectRoute={({ href, testID }) => {
+        if (href !== '/') props.onIntent({ kind: 'tab', href, target: testID });
       }}
       account={
-        <ColdAccountButton
-          onOpen={() => props.onIntent({ kind: 'account-menu' })}
-        />
-      }
-      wrapBody={(renderBody) => (
         <OpeningStep>
-          <OpeningContent>{renderBody()}</OpeningContent>
+          <ColdAccountButton
+            onOpen={() => props.onIntent({ kind: 'account-menu' })}
+          />
+        </OpeningStep>
+      }
+      drawPart={(part, render) => (
+        <OpeningStep>
+          {part === 'body' ? (
+            <OpeningContent>{render()}</OpeningContent>
+          ) : (
+            render()
+          )}
         </OpeningStep>
       )}
-      wrapNavigation={(renderNav) => <OpeningStep>{renderNav()}</OpeningStep>}
     />
   );
 }
@@ -263,7 +268,7 @@ export function ColdSpacesShell(props: ColdSpacesShellProps): JSX.Element {
       timers={props.timers}
       frame={props.frame}
     >
-      <AppPreferences kv={kv} motion={motion} location="application">
+      <AppPreferences kv={kv} motion={motion} location="embedded">
         <I18nProvider i18n={i18n}>
           <OpeningStep>
             <ColdSpacesBody

@@ -175,15 +175,13 @@ function StartButton(props: {
           dataSet={{ testid: Handles.puzzleFeedStart }}
         />
       </Show>
-      <Show when={props.setup.allowanceLabel.length > 0}>
-        <Narrative
-          purpose="guidance"
-          meaning="inactive"
-          testId="puzzle-feed-remaining-today"
-        >
-          {props.setup.allowanceLabel}
-        </Narrative>
-      </Show>
+      <Narrative
+        purpose="allowance"
+        meaning="inactive"
+        testId="puzzle-feed-remaining-today"
+      >
+        {props.setup.allowanceLabel}
+      </Narrative>
     </Section>
   );
 }

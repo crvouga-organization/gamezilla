@@ -986,6 +986,18 @@
       "replays": "96c46c16632e5245",
       "minimumSteps": 3
     },
+    "live-version-blamed-for-a-write-it-never-made": {
+      "target": "storage/schema",
+      "invariant": "schema.live-versions-keep-working",
+      "replays": "7ae97d0abd98eab2",
+      "minimumSteps": 2
+    },
+    "older-build-refused-over-a-retired-key": {
+      "target": "storage/reconcile",
+      "invariant": null,
+      "replays": "e7fc81532bb27cbb",
+      "minimumSteps": 2
+    },
     "retried-delivery-runs-after-backoff": {
       "target": "storage/outbox",
       "invariant": "outbox.older-deliveries-run-first",

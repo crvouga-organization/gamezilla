@@ -40,7 +40,10 @@ import {
 } from './parse-batch-body';
 import { prepareSingleBatchValue } from './prepare-mutation';
 import { prepareMutationPush, settledPushSeqs } from './prepare-mutation-push';
-import { processMutationsBatch } from './process-mutations-batch';
+import {
+  isLeftToWorker,
+  processMutationsBatch,
+} from './process-mutations-batch';
 import {
   type MutationRow,
   type PreparedMutationInput,
@@ -247,6 +250,7 @@ function unreplayedBatch(): MutationNotification {
 }
 
 function singleOutcomeNotification(
+  registry: MutationRegistry,
   mutation: MutationRow,
   outcome: ReplayOutcome
 ): MutationNotification {
@@ -277,7 +281,7 @@ function singleOutcomeNotification(
       verdicts: [{ mutationId: mutation.id, status: 'applied' }],
       applied: [],
       ackSeq: mutation.seq,
-      accepted: 0,
+      accepted: isLeftToWorker(registry, mutation) ? 1 : 0,
       repeated: outcome.status === 'duplicate',
     },
     push: undefined,
@@ -303,7 +307,7 @@ async function handleSingleMutationRollback(
       error.mutation,
       failure
     );
-    return singleOutcomeNotification(error.mutation, {
+    return singleOutcomeNotification(deps.mutations, error.mutation, {
       status: 'rejected',
       code: failure.code,
       message: failure.message,
@@ -315,7 +319,7 @@ async function handleSingleMutationRollback(
     { registry: deps.mutations, now: deps.now },
     error.mutation
   );
-  return singleOutcomeNotification(error.mutation, outcome);
+  return singleOutcomeNotification(deps.mutations, error.mutation, outcome);
 }
 
 async function preparseBatchRows(

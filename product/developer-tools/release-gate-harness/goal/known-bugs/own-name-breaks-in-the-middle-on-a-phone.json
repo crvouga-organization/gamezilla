@@ -1,0 +1,4 @@
+{
+  "summary": "Names of 13 to 16 characters were drawn at 28 pixels, but a phone leaves about 212 pixels beside the picture. Most names the app gives a new player are that long, so people saw their own name broken in the middle, such as \"AmberBadger73\" and \"5\" on the next line. Names from 13 characters on now use the smaller size, at which every generated name fits on one line at 390 pixels.",
+  "regressionTest": "platform/ui/ui-semantic-client/tests/semantic-content-policy.test.ts"
+}

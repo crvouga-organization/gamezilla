@@ -29,6 +29,7 @@ export type ComposedSubServers = {
   readonly topicFollowers: (ctx: TopicFollowersCtx) => Promise<TopicFollowers>;
   readonly roomGrants: (ctx: RoomGrantsCtx) => Promise<readonly string[]>;
   readonly roomAdmitted: (ctx: RoomAdmittedCtx) => Promise<void>;
+  readonly roomEnded: (ctx: RoomGrantsCtx) => Promise<boolean>;
   readonly authorizeMutation: MutationAuthorize;
   readonly queryRunners: ResultRunnerRegistry;
   readonly mutationExecutors: MutationExecutorRegistry;
@@ -54,6 +55,16 @@ export function composeRoomAdmitted(
   const subs = flattenSubs(servers, 'composeRoomAdmitted');
   return async (ctx) => {
     await Promise.all(subs.map((s) => s.roomAdmitted?.(ctx)));
+  };
+}
+
+function composeRoomEnded(
+  servers: readonly SubServer[]
+): (ctx: RoomGrantsCtx) => Promise<boolean> {
+  const subs = flattenSubs(servers, 'composeRoomEnded');
+  return async (ctx) => {
+    const ended = await Promise.all(subs.map((s) => s.roomEnded?.(ctx)));
+    return ended.includes(true);
   };
 }
 
@@ -84,6 +95,7 @@ export function composeSubServers(
     },
     roomGrants: composeRoomGrants(servers),
     roomAdmitted: composeRoomAdmitted(servers),
+    roomEnded: composeRoomEnded(servers),
     queryRunners: resultRunnerRegistry(
       subs.flatMap((server) => server.queryRunners ?? [])
     ),

@@ -31,6 +31,7 @@
     "@product/billing-client": "workspace:*",
     "@product/friends-client": "workspace:*",
     "@product/game-matchmaking-client": "workspace:*",
+    "@product/game-menu-client": "workspace:*",
     "@product/game-plugins-client": "workspace:*",
     "@product/game-plugins-shared": "workspace:*",
     "@product/game-puzzle-client": "workspace:*",

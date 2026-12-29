@@ -10,6 +10,7 @@ import {
 } from '@product/game-puzzle-shared/content-tables';
 import { puzzleFeedRatingEventsTable } from '@product/game-puzzle-shared/puzzle-tables';
 import { lessonCompletions } from '@product/game-session-app-module-shared/lesson-completions';
+import { finishedSessions } from '@product/game-session-app-module-shared/tables';
 import { NOTIFICATIONS_HARNESS_SLICE } from '@product/notifications-harness/notifications-harness-slice';
 import { PROFILE_HARNESS_SLICE } from '@product/profile-harness/profile-harness-slice';
 import { SEARCH_HARNESS_SLICE } from '@product/search-harness/search-harness-slice';
@@ -18,40 +19,48 @@ import { defineProductSystem } from '@product/test-world-harness/define-product-
 import type { OpenHarnessOptions } from '@product/test-world-harness/mode';
 import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openHarness as openSystemHarness } from '@product/test-world-harness/open-harness';
-import { composeHarnessSlices } from '@product/test-world-harness/slices';
+import {
+  composeHarnessSlices,
+  type HarnessSlice,
+} from '@product/test-world-harness/slices';
 
-export const FRIENDS_SYSTEM = defineProductSystem(
-  composeHarnessSlices('friends', [
-    ACCOUNT_PRIVACY_HARNESS_SLICE,
-    PROFILE_HARNESS_SLICE,
-    spacesHarnessSlice({
-      games: [],
-      clients: [],
-      blocks: FRIENDS_BLOCK_RELATION,
-    }),
-    FRIENDS_HARNESS_SLICE,
-    {
-      name: 'game-session',
-      sub: {
-        name: 'profile-activity',
-        tables: [
-          multiplayerGames,
-          lessonCompletions,
-          puzzleContentCompletions,
-          puzzleContentPublications,
-          puzzleContentRevisions,
-          puzzleFeedRatingEventsTable,
-        ],
-        topicMap: {},
-        queries: [],
-        mutations: async () => [],
+export function friendsSystem(notifications: HarnessSlice) {
+  return defineProductSystem(
+    composeHarnessSlices('friends', [
+      ACCOUNT_PRIVACY_HARNESS_SLICE,
+      PROFILE_HARNESS_SLICE,
+      spacesHarnessSlice({
+        games: [],
+        clients: [],
+        blocks: FRIENDS_BLOCK_RELATION,
+      }),
+      FRIENDS_HARNESS_SLICE,
+      {
+        name: 'game-session',
+        sub: {
+          name: 'profile-activity',
+          tables: [
+            multiplayerGames,
+            finishedSessions,
+            lessonCompletions,
+            puzzleContentCompletions,
+            puzzleContentPublications,
+            puzzleContentRevisions,
+            puzzleFeedRatingEventsTable,
+          ],
+          topicMap: {},
+          queries: [],
+          mutations: async () => [],
+        },
       },
-    },
-    NOTIFICATIONS_HARNESS_SLICE,
-    SEARCH_HARNESS_SLICE,
-    BILLING_HARNESS_SLICE,
-  ])
-);
+      notifications,
+      SEARCH_HARNESS_SLICE,
+      BILLING_HARNESS_SLICE,
+    ])
+  );
+}
+
+export const FRIENDS_SYSTEM = friendsSystem(NOTIFICATIONS_HARNESS_SLICE);
 
 export function openHarness(
   options?: OpenHarnessOptions

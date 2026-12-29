@@ -30,7 +30,7 @@ import {
 } from './catalogue-load-result-view';
 import type { CatalogueSourceView } from './catalogue-load-view';
 
-export type CatalogueLoadHubViewProps = {
+export type CatalogueLoadHubProps = {
   readonly copy: CatalogueLoadCopy;
   readonly stage: CatalogueLoadStage;
   readonly link: CatalogueLoadLink;
@@ -268,6 +268,13 @@ function HubCommand(props: HubCommandProps): JSX.Element {
     props.command.kind === 'start' ? props.command.blocked : null;
   return (
     <>
+      <Section purpose="resultNotice">
+        <StartNotices
+          blocked={blocked()}
+          sourceName={props.sourceName}
+          checkFailed={props.checkFailed}
+        />
+      </Section>
       <Section purpose="actions">
         <SourceButtons
           blocked={blocked()}
@@ -289,20 +296,13 @@ function HubCommand(props: HubCommandProps): JSX.Element {
           onOpenSource={props.onOpenSource}
         />
       </Section>
-      <Section purpose="resultNotice">
-        <StartNotices
-          blocked={blocked()}
-          sourceName={props.sourceName}
-          checkFailed={props.checkFailed}
-        />
-      </Section>
     </>
   );
 }
 
 function HubRows(props: {
   readonly catalogue: Pick<
-    CatalogueLoadHubViewProps,
+    CatalogueLoadHubProps,
     'copy' | 'pool' | 'source' | 'onOpenSource'
   >;
 }): JSX.Element {
@@ -340,34 +340,13 @@ function HubRows(props: {
   );
 }
 
-function hubCommand(props: CatalogueLoadHubViewProps): CatalogueLoadCommand {
+function hubCommand(hub: CatalogueLoadHubProps): CatalogueLoadCommand {
   return catalogueLoadCommand({
-    stage: props.stage,
-    link: props.link,
-    source: props.source.status,
-    saved: props.source.filename !== null,
+    stage: hub.stage,
+    link: hub.link,
+    source: hub.source.status,
+    saved: hub.source.filename !== null,
   });
-}
-
-function HubCommandSlot(props: {
-  readonly catalogue: CatalogueLoadHubViewProps;
-}): JSX.Element {
-  const command = createMemo(() => hubCommand(props.catalogue));
-  return (
-    <HubCommand
-      command={command()}
-      sourceName={props.catalogue.copy.sourceName}
-      checkFailed={props.catalogue.source.status === 'check-failed'}
-      lastFailed={props.catalogue.job?.status === 'failed'}
-      loadedBefore={
-        props.catalogue.job !== null && props.catalogue.job.status !== 'adding'
-      }
-      onOpenSource={props.catalogue.onOpenSource}
-      onRecheck={props.catalogue.onRecheck}
-      onStart={props.catalogue.onStart}
-      onAskStop={props.catalogue.onAskStop}
-    />
-  );
 }
 
 function HubConnecting(): JSX.Element {
@@ -379,35 +358,58 @@ function HubConnecting(): JSX.Element {
   );
 }
 
+function useHubOpened(hub: CatalogueLoadHubProps): () => boolean {
+  return createMemo(
+    (before: boolean | undefined) =>
+      before === true || hubCommand(hub).blocked !== 'connecting'
+  );
+}
+
+/**
+ * The hub's one command, for the screen's footer: start or stop the load,
+ * choosing or replacing the file it needs, and why it cannot start yet.
+ */
+export function CatalogueLoadHubCommand(props: {
+  hub: CatalogueLoadHubProps;
+}): JSX.Element {
+  const hub = props.hub;
+  const opened = useHubOpened(hub);
+  const command = createMemo(() => hubCommand(hub));
+  return (
+    <Show when={opened()}>
+      <HubCommand
+        command={command()}
+        sourceName={hub.copy.sourceName}
+        checkFailed={hub.source.status === 'check-failed'}
+        lastFailed={hub.job?.status === 'failed'}
+        loadedBefore={hub.job !== null && hub.job.status !== 'adding'}
+        onOpenSource={hub.onOpenSource}
+        onRecheck={hub.onRecheck}
+        onStart={hub.onStart}
+        onAskStop={hub.onAskStop}
+      />
+    </Show>
+  );
+}
+
 /**
  * The loader's hub. With a latest load: how it stands and how far it is,
- * then the one command (start, or stop the load running), the pool and
- * the shared file (a row that opens its own place), then the load's
- * figures. Before any load: the pool and the file, then the command.
+ * the pool and the shared file (a row that opens its own place), then the
+ * load's figures. Before any load: the pool and the file. The command is
+ * the screen's own ({@link CatalogueLoadHubCommand}).
  */
-export function CatalogueLoadHubView(
-  props: CatalogueLoadHubViewProps
-): JSX.Element {
-  const opened = createMemo(
-    (before: boolean | undefined) =>
-      before === true || hubCommand(props).blocked !== 'connecting'
-  );
+export function CatalogueLoadHubView(props: {
+  hub: CatalogueLoadHubProps;
+}): JSX.Element {
+  const hub = props.hub;
+  const opened = useHubOpened(hub);
   return (
     <Section purpose="chapter" testId="puzzle-load-hub">
       <Show when={opened()} fallback={<HubConnecting />}>
-        <Show
-          when={props.job}
-          fallback={
-            <>
-              <HubRows catalogue={props} />
-              <HubCommandSlot catalogue={props} />
-            </>
-          }
-        >
+        <Show when={hub.job} fallback={<HubRows catalogue={hub} />}>
           {(job) => (
             <CatalogueLoadResultView job={job()}>
-              <HubCommandSlot catalogue={props} />
-              <HubRows catalogue={props} />
+              <HubRows catalogue={hub} />
             </CatalogueLoadResultView>
           )}
         </Show>

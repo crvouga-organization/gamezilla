@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, spyOn, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -13,6 +13,7 @@ import {
   createDeferredGameRegistry,
   type GameRegistry,
 } from '@product/spaces-client/games-provider';
+import * as openSessions from '@product/spaces-client/use-open-space-session-ids';
 import { cleanup } from '@solidjs/testing-library';
 import { createEffect, Errored } from 'solid-js';
 import { fakeSyncEngine } from './fake-sync-engine';
@@ -119,6 +120,10 @@ test('useUnfinishedGame waits for deferred game rules instead of crashing on an 
     return deferred.promise;
   });
 
+  using _noSpaceOpen = spyOn(
+    openSessions,
+    'useOpenSpaceSessionIds'
+  ).mockReturnValue({ spaceIds: () => [], isLoading: () => false });
   const errors: unknown[] = [];
   let latestGame: ReturnType<ReturnType<typeof useUnfinishedGame>['game']> =
     null;

@@ -1,0 +1,53 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "live-version-blamed-for-a-write-it-never-made",
+  "summary": "storage/schema blamed a live version for a write that named a version which never started, so a 42703 for a column that no server had created yet broke live-versions-keep-working",
+  "invariant": "schema.live-versions-keep-working",
+  "issue": 4075,
+  "failedAt": "2f810fa61901c44f75dd1b55d7d9573cc2178441",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "e61e20e575452a3f",
+    "scenario": {
+      "target": "storage/schema",
+      "fidelity": "in-process",
+      "seed": 970552504,
+      "input": {
+        "engine": "postgres",
+        "mutations": [
+          {
+            "backfilled": false,
+            "kind": "addColumn",
+            "table": 0,
+            "type": "integer"
+          }
+        ]
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "serverStarts",
+          "args": [0, 0]
+        },
+        {
+          "action": "write",
+          "args": [0, 1]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

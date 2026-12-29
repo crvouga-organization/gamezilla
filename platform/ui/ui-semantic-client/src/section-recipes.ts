@@ -59,6 +59,7 @@ export const recipes = {
   form: formPlan,
   description: descriptionPlan,
   workflow: formPlan,
+  confirmation: formPlan,
   chapter: { direction: 'vertical', gap: 'lg' },
   heading: headingPlan,
   bar: barPlan,
@@ -363,10 +364,11 @@ export const recipes = {
   biography: {
     direction: { base: 'vertical', md: 'horizontal' },
     wrap: true,
-    align: 'baseline',
+    align: { base: 'start', md: 'center' },
     gap: { base: 'xs', md: 'md' },
   },
   edit: { direction: 'vertical', kind: 'frame', padding: 'xs' },
+  profileName: { direction: 'vertical', justify: 'center', minHeight: 'row' },
   profileActions: {
     direction: 'horizontal',
     width: 'full',

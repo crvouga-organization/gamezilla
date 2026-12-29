@@ -99,11 +99,11 @@ function WithdrawnNotice(props: {
 
 /**
  * One published puzzle or pack, presentational, as one small screen: what
- * it is (its title, difficulty, description and picture), continuing or
- * starting an attempt (a pack: its progress, the next puzzle and its
- * puzzles), and editing the working draft for its owner — or withdrawn
- * (said in place, above the start it disables), denied and
- * not-on-this-device states. The start control and the body
+ * it is (its title, difficulty, description and picture; a pack: its
+ * progress, the next puzzle and its puzzles) and editing the working draft
+ * for its owner, over the screen's command, which continues or starts an
+ * attempt — or withdrawn (said in place, before the start it disables),
+ * denied and not-on-this-device states. The start control and the body
  * arrive as slots.
  */
 export function ContentEditionScreenView(
@@ -129,6 +129,15 @@ export function ContentEditionScreenView(
               : edition().description || undefined
           }
           recordId={`puzzle-edition:${edition().id}`}
+          decision={
+            <Show
+              when={
+                edition().kind === 'puzzle' && props.playDenial === undefined
+              }
+            >
+              {props.startAttempt}
+            </Show>
+          }
           dataSet={{
             testid: 'content-edition',
             revisionid: edition().id,
@@ -144,17 +153,7 @@ export function ContentEditionScreenView(
             available={props.available}
             inline={withdrawnInitially()}
           />
-          <Show
-            when={props.playDenial}
-            fallback={
-              <>
-                {props.body}
-                <Show when={edition().kind === 'puzzle'}>
-                  {props.startAttempt}
-                </Show>
-              </>
-            }
-          >
+          <Show when={props.playDenial} fallback={props.body}>
             {(denial) => <Restriction denial={denial()} />}
           </Show>
           <OwnerRows collection={props} />

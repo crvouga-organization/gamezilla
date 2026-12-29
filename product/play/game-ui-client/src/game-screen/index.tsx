@@ -12,6 +12,7 @@ import {
   Details,
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
@@ -25,14 +26,19 @@ import {
 } from 'solid-js';
 import { type GameTileMotif, useGameMotif } from '../game-tile/index';
 import styles from '../game-ui.module.css';
+import { useReviewOffer } from '../game-watching/index';
 import componentStyles from './game-screen.module.css';
 
 /** Gives a board workspace a full-width container for responsive controls. */
-export function GameColumn(props: { children: JSX.Element }): JSX.Element {
+export function GameColumn(props: {
+  children: JSX.Element;
+  headingRoom?: 'short' | undefined;
+}): JSX.Element {
   return (
     <div
       class={`${styles['column']} ${componentStyles['column']}`}
       data-game-column
+      data-heading-room={props.headingRoom}
       {...dataAttrs({ component: 'GameColumn' })}
     >
       {props.children}
@@ -58,6 +64,12 @@ export type GameScreenProps = {
    * facts instead of leaving it for a listener only.
    */
   keepTitle?: boolean | undefined;
+  /**
+   * `short` for a game whose board needs the heading's spare room on a
+   * short phone. It holds from the first frame and in every phase of the
+   * game, so nothing under the heading moves when the board changes.
+   */
+  headingRoom?: 'short' | undefined;
   /**
    * The screen's own next command (a builder's next step), at the title's
    * end where it fits and under it where it does not: in the flow, so it
@@ -92,7 +104,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
       compactInset="narrow"
       dataSet={{ component: 'GameScreen', ...props.dataSet }}
     >
-      <GameColumn>
+      <GameColumn headingRoom={props.headingRoom}>
         <Show
           when={
             menu.present() ||
@@ -308,25 +320,36 @@ const denseBoards = new Set([
   'word-tiles-3',
   'word-tiles-4',
 ]);
-export function playPolicy(
-  activity:
-    | 'play'
-    | 'result'
-    | 'record'
-    | 'study'
-    | 'match'
-    | 'practice'
-    | 'puzzle'
-    | 'lesson',
+type PlayActivity =
+  | 'play'
+  | 'result'
+  | 'record'
+  | 'study'
+  | 'match'
+  | 'practice'
+  | 'puzzle'
+  | 'lesson';
+
+function atTheBoard(activity: PlayActivity): boolean {
+  return activity === 'play' || activity === 'record' || activity === 'result';
+}
+
+function headingRoomOf(
+  activity: PlayActivity,
   game: string | undefined
-) {
-  const session =
-    activity === 'play' || activity === 'record' || activity === 'result';
-  const tight = session && game !== undefined && denseBoards.has(game);
+): 'short' | undefined {
+  const contest = atTheBoard(activity) || activity === 'match';
+  return contest && game === 'battleship' ? 'short' : undefined;
+}
+
+export function playPolicy(activity: PlayActivity, game: string | undefined) {
+  const tight =
+    atTheBoard(activity) && game !== undefined && denseBoards.has(game);
   const spacing =
     activity === 'lesson' ? 'narrow' : tight ? 'narrowest' : undefined;
   return {
     spacing,
+    headingRoom: headingRoomOf(activity, game),
     retain:
       activity === 'lesson' || activity === 'study' || activity === 'puzzle',
   } as const;
@@ -363,8 +386,19 @@ function useMoveNotice(props: MoveMenuProps) {
   return { open, setOpen, notice, announce };
 }
 
-/** Show the move record and review actions on demand. Announce new moves only while the menu is closed. */
+/** Show the move record and review actions on demand. Announce new moves only while the menu is closed. A device that only watches opens the review from the space's own bar. */
 export function BoardMoves(props: MoveMenuProps): JSX.Element {
+  const device = useSpaceSessionStatus();
+  const watching = () => device?.readOnly === true;
+  useReviewOffer(() => (watching() ? props.review : undefined));
+  return (
+    <Show when={!watching()}>
+      <MoveMenu {...props} />
+    </Show>
+  );
+}
+
+function MoveMenu(props: MoveMenuProps): JSX.Element {
   const { t } = useLingui();
   const { open, setOpen, notice, announce } = useMoveNotice(props);
   return (
@@ -388,7 +422,6 @@ export function BoardMoves(props: MoveMenuProps): JSX.Element {
         trigger={(trigger) => (
           <IconButton
             label={props.history ? t`Game history` : t`Move history`}
-            tooltipFloating
             aria-haspopup={trigger['aria-haspopup']}
             aria-expanded={trigger['aria-expanded']}
             onClick={trigger.onPress}
@@ -417,7 +450,7 @@ function MenuActions(
   };
   return (
     <>
-      <Show when={props.review}>
+      <Show when={props.count > 0 && props.review}>
         {(review) => (
           <Button
             title={t`Review moves`}

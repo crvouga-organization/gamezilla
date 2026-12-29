@@ -25,9 +25,9 @@ import {
   faultyClient,
 } from './fault-client';
 import { insertRow, selectColumns } from './probe-statements';
+import { isOlderBuildDrift } from './reconcile-older-build-drift';
 import { recoveryInvariant } from './reconcile-recovery';
 import type {
-  CatalogFacts,
   ColumnFacts,
   EngineName,
   World,
@@ -103,6 +103,7 @@ export async function openWorld(args: WorldArgs): Promise<World> {
     client: faultyClient(db.client, controller),
     introspect: async () => toFacts(await db.read()),
     reconciled: new Set(),
+    createdBy: new Map(),
     deployed: new Set(),
     acked: new Map(),
     dispose: db.dispose,
@@ -142,35 +143,6 @@ function columnType(world: World, version: number, name: string): string {
   return table?.columns.find((column) => column.name === name)?.type ?? 'text';
 }
 
-function olderBuildDrift(
-  s: World,
-  version: number,
-  before: CatalogFacts,
-  error: unknown
-): boolean {
-  if (s.engine !== 'postgres' || !(error instanceof Error)) return false;
-  const [heading, ...details] = error.message.split('\n');
-  if (heading !== 'db-schema postgres reconcile drift:' || details.length === 0)
-    return false;
-  const target = versionAt(s, version);
-  const latest = versionAt(s, s.chain.length - 1);
-  return details.every((line) => {
-    const [, table, column] =
-      /^(\w+)\.(\w+): column not declared by this build\b/.exec(line) ?? [];
-    if (!table || !column || !before.tables.get(table)?.has(column))
-      return false;
-    const declares = (build: ChainVersion) =>
-      build.tables.some(
-        (entry) =>
-          entry.name === table &&
-          [...entry.columns, ...entry.retired].some(
-            ({ name }) => name === column
-          )
-      );
-    return declares(latest) && !declares(target);
-  });
-}
-
 export async function attemptReconcile(
   s: World,
   version: number,
@@ -184,7 +156,7 @@ export async function attemptReconcile(
   } catch (error) {
     if (
       !s.controller.isInjected(error) &&
-      !olderBuildDrift(s, version, before, error)
+      !isOlderBuildDrift(s, version, before, error)
     )
       throw error;
     failed = true;
@@ -197,6 +169,8 @@ export async function attemptReconcile(
   if (injected)
     s.newestInterrupted = Math.max(s.newestInterrupted ?? version, version);
   const after = await s.introspect();
+  for (const table of after.tables.keys())
+    if (!before.tables.has(table)) s.createdBy.set(table, version);
   s.secondRunStatements = null;
   if (!failed) {
     s.reconciled.add(version);

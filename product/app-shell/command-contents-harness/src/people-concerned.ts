@@ -1,4 +1,4 @@
-import type { Contents, Row } from './database';
+import type { Change, Contents, Row } from './database';
 import { plain } from './database';
 import type { Device } from './people';
 import { DEVICE_NAMES } from './people';
@@ -92,6 +92,14 @@ const UNFINISHED: ReadonlySet<unknown> = new Set([
 
 export const isUnfinished = ({ status }: Row): boolean =>
   UNFINISHED.has(status);
+
+export const leavesWork = (changes: readonly Change[]): boolean =>
+  changes.some(({ table, after }) => {
+    if (after === null) return false;
+    return table === 'sync_engine_operations'
+      ? isUnfinished(after)
+      : table === 'outbox_deliveries' && after['processed_at'] === null;
+  });
 
 function peopleWhoWait(
   people: People,

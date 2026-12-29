@@ -3,7 +3,6 @@ import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import { createPuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { useConfirmNavigation } from '@platform/ui-semantic-client/semantic-action';
 import { useNavigationState } from '@platform/ui-semantic-client/semantic-navigation';
-import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import { useServerNeed } from '@product/app-env-client/server-need';
 import { useMyId } from '@product/auth-client/use-current-user';
@@ -348,12 +347,11 @@ function SpacePuzzlePacksExperience(
 ): JSX.Element {
   const spaceId = useSpaceRoomSessionId();
   const access = useSpaceAccess(() => spaceId() ?? '');
-  const session = useSpaceSessionStatus();
   const leads = access.can(PERMISSION.spacesLeadPuzzle);
   return (
     <Show when={access.roleKnown()} fallback={<Loading scope="page" />}>
       <Show
-        when={leads() && !session?.following}
+        when={leads()}
         fallback={
           <SpectatedPuzzlePacksExperience
             gameId={props.gameId}

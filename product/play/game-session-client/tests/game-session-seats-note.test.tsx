@@ -48,7 +48,7 @@ const UNDER_WAY = {
   underWay: true,
 };
 
-const OVER = { ...UNDER_WAY, people: [], underWay: false };
+const OVER = { ...UNDER_WAY, underWay: false };
 
 const AGAINST_BOT: GameSession = {
   ...PLAYING,
@@ -76,17 +76,22 @@ const DEVICE = {
 type SeatRow = {
   readonly game_session_id: string;
   readonly under_way: boolean;
+  readonly updated_at: string;
 };
 
-const SEATED: SeatRow = { game_session_id: 'game', under_way: true };
-const FREE: SeatRow = { game_session_id: 'game', under_way: false };
+const SEATED: SeatRow = {
+  game_session_id: 'game',
+  under_way: true,
+  updated_at: '2027-01-05T12:00:00.000Z',
+};
+const FREE: SeatRow = { ...SEATED, under_way: false };
 
 function moved(revision: number): GameSessions {
   return { current: { ...PLAYING, revision }, history: [] };
 }
 
 function over(game: GameSession): GameSessions {
-  return { current: null, history: [{ ...game, status: 'completed' }] };
+  return { current: { ...game, status: 'completed' }, history: [] };
 }
 
 function changing<T>(initial: T) {
@@ -308,6 +313,14 @@ test('opening a space with a finished game tells nothing', () => {
   using space = openSpace('alice', { games: over(PLAYING), told: FREE });
   space.wait(60_000);
   expect(space.sent).toEqual([]);
+});
+
+test('a finished game that was never told is told once, so that it is kept', () => {
+  using space = openSpace('alice', { games: over(PLAYING) });
+  space.wait(1_000);
+  expect(space.sent).toEqual([OVER]);
+  space.wait(60_000);
+  expect(space.sent).toHaveLength(1);
 });
 
 test('a game that ended while everybody was away is told by the first who returns', () => {

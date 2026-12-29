@@ -67,31 +67,12 @@ function replayEarlyBugReportEvents(
   early: EarlyBugReportEvents,
   applicationErrorEvent?: string
 ): void {
-  for (const record of early.errors) {
+  for (const record of early.errors)
+    window.dispatchEvent(new ErrorEvent('error', record));
+  for (const { reason } of early.rejections)
     window.dispatchEvent(
-      new ErrorEvent('error', {
-        message: record.message,
-        filename: record.filename,
-        lineno: record.lineno,
-        colno: record.colno,
-        error:
-          record.error instanceof Error
-            ? record.error
-            : new Error(record.message),
-      })
+      Object.assign(new Event('unhandledrejection'), { reason })
     );
-  }
-  for (const record of early.rejections) {
-    window.dispatchEvent(
-      new ErrorEvent('error', {
-        error:
-          record.reason instanceof Error
-            ? record.reason
-            : new Error(String(record.reason)),
-        message: String(record.reason),
-      })
-    );
-  }
   if (applicationErrorEvent !== undefined) {
     for (const detail of early.applicationErrors ?? []) {
       document.dispatchEvent(

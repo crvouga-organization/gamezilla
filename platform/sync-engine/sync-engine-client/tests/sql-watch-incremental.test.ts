@@ -52,7 +52,7 @@ function fixture(
       sql<Row>`SELECT id, created_at AS label FROM notes ORDER BY id`
     );
   const emit = () => bus.emit(['notes']);
-  return { open, registry, replies, bases, forgotten, emit, requests };
+  return { open, registry, replies, bases, forgotten, emit, requests, bus };
 }
 
 async function settle() {
@@ -169,6 +169,35 @@ test('moves use the unmodified base across pages, growth and clipped tails', asy
   expect(a).toEqual(rows(256));
   expect(bases).toEqual([null, '1', '2', '3', '4']);
   stop();
+});
+
+test('a projected watch reads the first matching table per commit and catches up after a later commit', async () => {
+  const { open, replies, bases, bus } = fixture(rows(1));
+  const sub = open();
+  const stop = sub.subscribe(() => {});
+  try {
+    await settle();
+    const first = Symbol();
+    replies.push(rows(2));
+    bus.emit(['other'], first);
+    bus.emit(['notes'], first);
+    bus.emit(['notes'], first);
+    await settle();
+    expect(bases).toEqual([null, '1']);
+    expect(sub.getSnapshot()).toHaveLength(2);
+
+    const held = Promise.withResolvers<Row[]>();
+    replies.push(held.promise, rows(4));
+    bus.emit(['notes'], Symbol());
+    bus.emit(['notes'], Symbol());
+    expect(bases).toEqual([null, '1', '2']);
+    held.resolve(rows(3));
+    await settle();
+    expect(bases).toEqual([null, '1', '2', '3']);
+    expect(sub.getSnapshot()).toHaveLength(4);
+  } finally {
+    stop();
+  }
 });
 
 test('overlapping changes coalesce behind the in-flight patch and its full-read fallback', async () => {

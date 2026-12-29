@@ -9,6 +9,7 @@ import {
   createTurnGames,
   type GameRules,
 } from '@platform/turn-game-shared/game-rules';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   MATCH_GAME_KEY,
   type MatchRoomGame,
@@ -133,20 +134,20 @@ async function openOfferFixture() {
   return { db, env };
 }
 
-function roomsAfterOffer(
+function roomsThatMovedOn(
   actorId: string,
   since: Partial<MatchRoomGame>
 ): RoomServicePort {
   const offered = roomGame(actorId, { draw_offer_by: actorId });
-  const shown = roomGame(actorId, since);
+  const now = roomGame(actorId, { draw_offer_by: '', ...since });
   return makeRooms({
     send: async (_topic, _id, payload) => ({
       ok: true,
       state: {
-        [MATCH_GAME_KEY]: MultiplayerGameChanged.is(payload) ? shown : offered,
+        [MATCH_GAME_KEY]: MultiplayerGameChanged.is(payload) ? now : offered,
       },
     }),
-    read: async () => ({ [MATCH_GAME_KEY]: shown }),
+    read: async () => ({ [MATCH_GAME_KEY]: now }),
   });
 }
 
@@ -163,54 +164,91 @@ async function publishedGames(
   );
 }
 
-async function offerWhileTheRoomGoesOn(since: Partial<MatchRoomGame>) {
+type SavedGame = Pick<
+  MultiplayerGame,
+  | 'draw_offer_by'
+  | 'outcome'
+  | 'rematch_offer_by'
+  | 'revision'
+  | 'white_rating_diff'
+  | 'black_rating_diff'
+>;
+
+async function savedOffer(
+  since: Partial<MatchRoomGame>,
+  meanwhile: (db: SqlClient) => Promise<unknown> = async () => undefined
+) {
   const { db, env } = await openOfferFixture();
   try {
-    const liveEnv = { ...env, rooms: roomsAfterOffer(env.actorId, since) };
+    const liveEnv = { ...env, rooms: roomsThatMovedOn(env.actorId, since) };
     const args = {
       spaceId: 'space-1',
       gameId: 'game-1',
-      requestId: 'r-offer-and-more',
+      requestId: 'r-offer-then-moved-on',
     };
     const prepared = await offerMultiplayerDrawMutation.prepare?.(
       { tx: db, env: liveEnv },
       args
     );
+    await meanwhile(db);
     await offerMultiplayerDrawMutation.run(
       { tx: db, env: liveEnv, prepared },
       args
     );
-    const [saved] = await db.query(
-      sql<{
-        draw_offer_by: string | null;
-        outcome: string;
-      }>`SELECT draw_offer_by, outcome FROM chess_multiplayer_games WHERE id = ${'game-1'}`
+    const [row] = await db.query(
+      sql<SavedGame>`SELECT draw_offer_by, outcome, rematch_offer_by, revision, white_rating_diff, black_rating_diff
+        FROM chess_multiplayer_games WHERE id = ${'game-1'}`
     );
-    return {
-      offerer: env.actorId,
-      saved,
-      published: await publishedGames(db),
-    };
+    return { row, published: await publishedGames(db), actorId: env.actorId };
   } finally {
     await db.disconnect();
   }
 }
 
 test('a prepared offer still publishes the offer after the room has already declined it', async () => {
-  const { offerer, saved, published } = await offerWhileTheRoomGoesOn({
-    draw_offer_by: '',
-  });
-  expect(saved).toEqual({ draw_offer_by: '', outcome: 'ongoing' });
-  expect(published.map((game) => game.draw_offer_by)).toEqual([offerer]);
+  const { row, published, actorId } = await savedOffer({});
+  expect(row?.draw_offer_by ?? '').toBe('');
+  expect(published.map((game) => game.draw_offer_by)).toEqual([actorId]);
 });
 
-// regression: draw-offer-announced-instead-of-the-end
-test('an offer that is saved together with the end of its match publishes the end', async () => {
-  const { saved, published } = await offerWhileTheRoomGoesOn({
-    outcome: 'white',
-    reason: 'resignation',
-    turn: '',
-  });
-  expect(saved?.outcome).toBe('white');
-  expect(published.map((game) => game.outcome)).toEqual(['white']);
+test.each([
+  { ended: 'by its answer', revision: 1, outcome: 'draw', reason: 'agreement' },
+  { ended: 'by a move', revision: 2, outcome: 'black', reason: 'checkmate' },
+] as const)(
+  'a prepared offer publishes the offer and the rated result after the room has already ended the game $ended',
+  async ({ revision, outcome, reason }) => {
+    const { row, published, actorId } = await savedOffer({
+      revision,
+      outcome,
+      reason,
+    });
+    expect(row).toMatchObject({ outcome, revision });
+    expect(row?.white_rating_diff).toBeNumber();
+    expect(published).toHaveLength(2);
+    expect(published).toContainEqual(
+      expect.objectContaining({
+        outcome: 'ongoing',
+        revision: 1,
+        draw_offer_by: actorId,
+      })
+    );
+    expect(published).toContainEqual(
+      expect.objectContaining({
+        outcome,
+        revision,
+        white_rating_diff: row?.white_rating_diff,
+        black_rating_diff: row?.black_rating_diff,
+      })
+    );
+  }
+);
+
+test('a prepared offer that is saved after the game has ended leaves the result and the rematch offer standing', async () => {
+  const { row, published } = await savedOffer({}, (db) =>
+    db.run(sql`UPDATE chess_multiplayer_games
+      SET outcome = ${'black'}, reason = ${'resignation'}, rematch_offer_by = ${'bob'}
+      WHERE id = ${'game-1'}`)
+  );
+  expect(row).toMatchObject({ outcome: 'black', rematch_offer_by: 'bob' });
+  expect(published).toEqual([]);
 });

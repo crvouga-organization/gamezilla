@@ -88,7 +88,7 @@ function feedback(activity: Board['activity']) {
 const MAX_BATTLESHIP_GRID_SIZE = 12;
 
 function useCoordinates(props: Board) {
-  const size = () => Math.sqrt(props.cells.length);
+  const size = createMemo(() => Math.sqrt(props.cells.length));
   const columns = createMemo(() => 'ABCDEFGHIJKL'.slice(0, size()).split(''));
   const rows = createMemo(() => {
     const count = size();

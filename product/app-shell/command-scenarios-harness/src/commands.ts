@@ -171,6 +171,7 @@ const GAMES_BETWEEN_PEOPLE = [
 ];
 const RARELY_GIVEN = /\.(spaceControl|packRevisionId)$/;
 
+const PUSH_KEY = words('zq'.repeat(44).slice(1));
 const APP_PAGE = words('https://app.example.test/', 'http://localhost:3000/');
 const GAMES = ['chess', 'sokoban', 'connect-four', 'pong', 'no-such-game'];
 const WHOLE_FLEET =
@@ -242,6 +243,13 @@ const OTHERS: Readonly<Record<string, Hint>> = {
   'startCheckout.returnUrl': APP_PAGE,
   'openBillingPortal.returnUrl': APP_PAGE,
   'confirmCheckoutReturn.provider': words('stripe', 'no-such-provider'),
+  'turnOnPush.endpoint': words(
+    'https://fcm.googleapis.com/fcm/send/zq',
+    'https://web.push.apple.com/zq'
+  ),
+  'turnOnPush.messageKey': PUSH_KEY,
+  'turnOnPush.messageSecret': words('zq'.repeat(11)),
+  'turnOnPush.serverKey': PUSH_KEY,
 };
 
 export const ARGUMENT_HINTS: ReadonlyMap<string, Hint> = new Map([

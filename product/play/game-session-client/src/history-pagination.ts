@@ -39,17 +39,16 @@ function select(base: Sql<unknown>, cursor?: Cursor) {
     ORDER BY updated_at DESC, id ASC LIMIT ${MATCH_PAGE_SIZE + 1}`;
 }
 
-function retain(
-  query: QueryResult<FinishedMatch>,
-  base: Accessor<Sql<unknown>>
-) {
+export function retain<T>(query: QueryResult<T>, base: Accessor<unknown>) {
   const latest = createMemo<{
-    scope: Sql<unknown>;
-    rows: readonly FinishedMatch[];
+    scope: unknown;
+    rows: readonly T[];
   }>((previous) => {
     const scope = base();
     if (!query.isLoading()) return { scope, rows: query.rows() };
-    return previous?.scope === scope ? previous : { scope, rows: [] };
+    return previous !== undefined && previous.scope === scope
+      ? previous
+      : { scope, rows: [] };
   });
   return { isLoading: query.isLoading, rows: () => latest().rows };
 }

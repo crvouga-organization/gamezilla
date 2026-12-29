@@ -5,9 +5,11 @@ import type {
   SqlClient,
   SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
-import { questionMarkParamsToDollarParams } from '@platform/sql-client-shared/positional-params';
 import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
-import { quotePgIdent } from '@platform/sql-client-shared/postgres-db-scope';
+import {
+  questionMarkParamsToDollarParams,
+  quotePgIdent,
+} from '@platform/sql-client-shared/postgres-db-scope';
 import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
 import type { Sql, Value } from '@platform/sql-shared/sql';
 import { pgQueryRows } from './normalize-pg-int8';

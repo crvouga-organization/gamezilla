@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { asKeyword } from '@platform/keyword-shared/keyword';
+import { OFFLINE_STATUS } from '@platform/room-client/room-client';
 import type { RoomState } from '@platform/room-shared/types';
 import {
   type SpaceOpenRoomEntry,
@@ -19,18 +20,23 @@ function isPlaying(state: RoomState): boolean {
   return state[PLAYING] === true;
 }
 
-async function spaceRoom(spaceId: string, first: boolean) {
+const ANSWERED = { ...OFFLINE_STATUS, isConnected: true, isSynced: true };
+
+async function spaceRoom(spaceId: string, first: boolean, answered = true) {
   let state: RoomState = { [PLAYING]: first };
+  let status = answered ? ANSWERED : OFFLINE_STATUS;
   const listeners = new Set<() => void>();
-  const opened = await openSpaceRoom(spaceId);
-  const room = Object.assign(opened, {
-    state: {
-      read: () => state,
-      watch: (listener: () => void) => {
-        listeners.add(listener);
-        return () => listeners.delete(listener);
-      },
-    },
+  const watch = (listener: () => void) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  };
+  const tell = (): void => {
+    for (const listener of listeners) listener();
+    flush();
+  };
+  const room = Object.assign(await openSpaceRoom(spaceId), {
+    state: { read: () => state, watch },
+    status: { read: () => status, watch },
   });
   return {
     entry: (admitted: boolean): SpaceOpenRoomEntry => ({
@@ -42,8 +48,11 @@ async function spaceRoom(spaceId: string, first: boolean) {
     listeners,
     become: (next: boolean): void => {
       state = { [PLAYING]: next };
-      for (const listener of listeners) listener();
-      flush();
+      tell();
+    },
+    answer: (reached: boolean): void => {
+      status = reached ? ANSWERED : OFFLINE_STATUS;
+      tell();
     },
   };
 }
@@ -104,4 +113,18 @@ test('a space that is left is found no more, and nothing keeps watching it', asy
   app.open('left', null);
   expect(app.found()).toBeNull();
   expect(left.listeners.size).toBe(0);
+});
+
+test('what a device remembers of a space counts only once the space has answered', async () => {
+  const app = openApp();
+  const { entry, answer, become } = await spaceRoom('remembered', true, false);
+  app.open('remembered', entry(true));
+  expect(app.found()).toBeNull();
+  answer(true);
+  expect(app.found()).toBe('remembered');
+  answer(false);
+  expect(app.found()).toBeNull();
+  become(false);
+  answer(true);
+  expect(app.found()).toBeNull();
 });

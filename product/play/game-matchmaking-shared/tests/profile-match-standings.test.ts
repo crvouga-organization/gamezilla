@@ -2,11 +2,14 @@ import { expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   boardOf,
+  type FinishedMatch,
   finishedMatchOf,
   gameBoardsOf,
+  headToHeadTotal,
   matchGameIdOf,
   matchResultFor,
   matchSpeedOf,
+  withGameBetween,
 } from '@product/game-matchmaking-shared/profile-match-standings';
 import fc from 'fast-check';
 import { MULTISEAT_GAMES } from './multiseat-fixture';
@@ -215,6 +218,59 @@ test('the wins on a board are the times a person was named without the whole tab
         );
         for (const seat of SEATED)
           expect(wins.get(seat.person) ?? 0).toBe(victoriesOf(seat, endings));
+      }
+    )
+  );
+});
+
+const NOTHING_PLAYED = { played: 0, won: 0, lost: 0, drawn: 0 };
+
+function between(
+  matches: readonly FinishedMatch[],
+  one: string,
+  other: string
+) {
+  return matches.reduce(
+    (score, match) => withGameBetween(score, match, one, other),
+    NOTHING_PLAYED
+  );
+}
+
+test('a game between two people counts for whoever did better in it', () => {
+  const counted = [
+    [game('me', 'ann', 'white'), { won: 1, lost: 0, drawn: 0 }],
+    [game('ann', 'me', 'white'), { won: 0, lost: 1, drawn: 0 }],
+    [sharedBy('white,red'), { won: 1, lost: 0, drawn: 0 }],
+    [game('me', 'ann', 'draw'), { won: 0, lost: 0, drawn: 1 }],
+    [sharedBy('white,black'), { won: 0, lost: 0, drawn: 1 }],
+    [game('me', 'ann', 'red', TABLE), { won: 0, lost: 0, drawn: 0 }],
+    [game('me', 'ann', 'unscored'), { won: 0, lost: 0, drawn: 0 }],
+  ] as const;
+  for (const [match, score] of counted)
+    expect(between([match], 'me', 'ann')).toEqual({ played: 1, ...score });
+});
+
+test('two people read one record from both sides, however it is split over games', async () => {
+  await assertProperty(
+    'the record between two people',
+    fc.property(
+      fc.array(fc.subarray(SEATED, { minLength: 1 }), { maxLength: 30 }),
+      fc.nat({ max: 30 }),
+      (endings, cut) => {
+        const matches = endings.map(endedBy);
+        const mine = between(matches, 'me', 'ann');
+        expect(mine.played).toBe(matches.length);
+        expect(between(matches, 'ann', 'me')).toEqual({
+          ...mine,
+          won: mine.lost,
+          lost: mine.won,
+        });
+        expect(
+          headToHeadTotal([
+            between(matches.slice(0, cut), 'me', 'ann'),
+            between(matches.slice(cut), 'me', 'ann'),
+          ])
+        ).toEqual(mine);
       }
     )
   );

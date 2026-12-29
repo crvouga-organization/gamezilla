@@ -1,9 +1,11 @@
 import { expect, test } from 'bun:test';
 import {
   loadedWith,
+  scriptsNeededFirst,
   skipLoadedPreloads,
 } from '@product/app-shell-vite-server/skip-loaded-preloads';
-import { build, type Plugin } from 'vite';
+import type { Plugin } from 'vite';
+import { buildSources } from './virtual-build';
 
 const SOURCES: Readonly<Record<string, string>> = {
   'virtual:entry': `import { shared } from 'virtual:shared';
@@ -16,44 +18,16 @@ import { rules } from 'virtual:rules';
 export const game = [shared, rules];`,
 };
 
-const sources: Plugin = {
-  name: 'virtual-sources',
-  resolveId: (id) => (id in SOURCES ? `\0${id}` : null),
-  load: (id) => SOURCES[id.slice(1)] ?? null,
-};
-
 async function preloadsOfTheEntry(
   plugins: readonly Plugin[]
 ): Promise<readonly string[]> {
-  const result = await build({
-    configFile: false,
-    logLevel: 'silent',
-    plugins: [sources, ...plugins],
-    build: {
-      write: false,
-      rolldownOptions: {
-        input: 'virtual:entry',
-        output: {
-          chunkFileNames: '[name].js',
-          codeSplitting: {
-            groups: ['shared', 'rules'].map((name) => ({
-              name,
-              test: (id: string) => id.endsWith(`virtual:${name}`),
-            })),
-          },
-        },
-      },
-    },
-  });
-  const [bundle] = [result].flat();
-  if (bundle === undefined || !('output' in bundle))
-    throw new Error('Expected a finished build');
-  const entry = bundle.output.find(
-    (output) => output.type === 'chunk' && output.isEntry
-  );
-  if (entry?.type !== 'chunk') throw new Error('Missing entry chunk');
+  const files = await buildSources(SOURCES, ['shared', 'rules'], plugins);
+  const entry = files.find((file) => file.isEntry);
+  if (entry === undefined) throw new Error('Missing entry chunk');
   const listed = /m\.f=\[([^\]]*)\]/.exec(entry.code)?.[1] ?? '';
-  return [...listed.matchAll(/"([^"]+)"/g)].map((match) => match[1] ?? '');
+  return [...listed.matchAll(/"(?:\.\/)?([^"]+)"/g)].map(
+    (match) => match[1] ?? ''
+  );
 }
 
 test('a dynamic import preloads only the scripts its caller has not loaded', async () => {
@@ -74,5 +48,46 @@ test('the loaded set follows static imports through cycles and missing files', (
     'a.js',
     'b.js',
     'gone.js',
+  ]);
+});
+
+test('scripts are listed after the ones they need, and stylesheets keep their places', () => {
+  const bundle = {
+    'screen.js': { type: 'chunk', imports: ['board.js', 'cards.js'] },
+    'board.js': { type: 'chunk', imports: ['pieces.js'] },
+    'pieces.js': { type: 'chunk' },
+    'cards.js': { type: 'chunk' },
+    'screen.css': { type: 'asset' },
+    'board.css': { type: 'asset' },
+  } as const;
+  expect(
+    scriptsNeededFirst(bundle, [
+      'screen.js',
+      'screen.css',
+      'board.js',
+      'board.css',
+      'pieces.js',
+      'cards.js',
+    ])
+  ).toEqual([
+    'pieces.js',
+    'screen.css',
+    'board.js',
+    'board.css',
+    'cards.js',
+    'screen.js',
+  ]);
+});
+
+test('scripts that need each other are each listed once', () => {
+  const bundle = {
+    'a.js': { type: 'chunk', imports: ['b.js'] },
+    'b.js': { type: 'chunk', imports: ['a.js'] },
+    'c.js': { type: 'chunk', imports: ['a.js'] },
+  } as const;
+  expect(scriptsNeededFirst(bundle, ['c.js', 'b.js', 'a.js']).sort()).toEqual([
+    'a.js',
+    'b.js',
+    'c.js',
   ]);
 });

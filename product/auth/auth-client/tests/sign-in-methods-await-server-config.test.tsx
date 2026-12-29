@@ -1,5 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { HttpClientProvider } from '@platform/http-context-client/solid';
 import { LoggerProvider } from '@platform/logger-client/solid';
 import { createNoopLogger } from '@platform/logger-shared/logger';
@@ -67,6 +69,7 @@ function Device(props: { readonly children: JSX.Element }): JSX.Element {
     session: idleSession,
   });
   const storage = createSecureStorageStore(createInMemorySecureStorage());
+  const time = createHarnessClock();
   return (
     <LoggerProvider value={createNoopLogger()}>
       <IdProvider createId={() => 'device'} random={() => 0}>
@@ -76,7 +79,9 @@ function Device(props: { readonly children: JSX.Element }): JSX.Element {
           >
             <SecureStorageStoreProvider value={storage}>
               <AuthClientProvider port={port}>
-                {props.children}
+                <ClockProvider clock={time.clock} timers={time.timers}>
+                  {props.children}
+                </ClockProvider>
               </AuthClientProvider>
             </SecureStorageStoreProvider>
           </ConfigServiceProvider>

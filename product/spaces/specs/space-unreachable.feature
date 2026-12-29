@@ -25,6 +25,17 @@ Feature: Return to a space that can't be reached
       When Alice tries again
       Then Alice is still told the space can't be reached right now within 15 seconds
 
+  Rule: A space that has stopped says so, even on a device that has not heard of it yet
+
+    @regression:stopped-space-said-to-be-out-of-reach
+    Scenario: A space stopped on another device is not said to be out of reach
+      Given Alice is hosting a space that Bob joined from the link
+      And Alice's other device is in the space
+      And Alice's phone has not heard that she stopped the space on her other device
+      When Alice's phone keeps waiting for the space
+      Then Alice sees the space has stopped within 15 seconds
+      And Alice is not told the space can't be reached
+
   Rule: Without a connection a host returns to their space as before, and is told once back
 
     Scenario: A host without a connection is in their space as before

@@ -124,15 +124,14 @@ function panel(view: Viewport, content: 'help' | 'grouped' | 'directory') {
   return 'responsive';
 }
 
-function choice(view: Viewport, rows: number) {
-  if (rows === 2) return 'inline';
+function list(view: Viewport, rows: number) {
   const listHeight = rows * 48;
   if (listHeight <= Math.min(288, view.height * 0.4)) return 'dropdown';
   const fitsDialog = listHeight + 96 <= view.height * 0.85;
   return panel(view, fitsDialog ? 'grouped' : 'directory');
 }
 
-export const surfacePolicy = { defaults: surfacePlan, choice, panel };
+export const surfacePolicy = { defaults: surfacePlan, list, panel };
 
 export type Consequence =
   | 'destructive'

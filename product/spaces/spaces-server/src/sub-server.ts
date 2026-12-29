@@ -6,9 +6,11 @@ import { MySpaceIdsLoader } from './load-my-space-ids-sql';
 import { createOnlineSpaceHostsRunner } from './online-space-hosts-runner';
 import { createRecommendedSpacesRunner } from './recommended-spaces-runner';
 import { spaceFollowers } from './space-followers';
+import { spaceInviteNoticeConsumer } from './space-invite-notice';
 import type { SpaceBlockRelation } from './space-restrictions';
 import { registerSpaceRestrictions } from './space-restrictions';
 import { tellRoomOfAdmittedSeat } from './space-room-admitted';
+import { spaceRoomEnded } from './space-room-ended';
 import { spaceRoomGrants } from './space-room-grants';
 import { registerSpaceWithdrawal } from './space-withdrawal-consumer';
 
@@ -35,8 +37,10 @@ export function createSpacesServer(
     topicFollowers: spaceFollowers,
     roomGrants: spaceRoomGrants,
     roomAdmitted: tellRoomOfAdmittedSeat(rooms),
+    roomEnded: spaceRoomEnded,
     registerOutbox: (registry) => {
       registerSpaceWithdrawal(registry, rooms, blocks);
+      registry.register(spaceInviteNoticeConsumer);
       if (blocks !== null) registerSpaceRestrictions(registry, rooms, blocks);
     },
   });

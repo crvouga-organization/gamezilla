@@ -94,7 +94,8 @@ export function consumersFrom(
 }
 
 function announced(consumer: Consumer, saves: ServerSaves): Consumer {
-  const { id, handler, prepareAndBind } = consumer;
+  const { id, handler, prepareAndBind, writesNothing } = consumer;
+  if (writesNothing === true) return consumer;
   return {
     ...consumer,
     ...(prepareAndBind === undefined

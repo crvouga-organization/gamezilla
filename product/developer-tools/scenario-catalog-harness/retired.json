@@ -45,6 +45,11 @@
     "evidence": "product/app-shell/command-scenarios-harness/regressions/a-stored-resignation-was-answered-with-game-over.json is marked superseded by a-stored-draw-agreement-was-answered-with-game-over. Resignation idempotency is still checked by product/play/game-matchmaking-shared/tests/match-lifecycle.test.ts, and both a-stored-draw-agreement-was-answered-with-game-over and product/play/game-matchmaking-shared/tests/live-ended-command-replay.test.ts fail without the fix."
   },
   {
+    "retired": "regression a-stopped-round-left-the-last-follow-up-undelivered",
+    "reason": "The corpus keeps one active case per fingerprint, and the case a-round-kept-house-where-only-follow-ups-had-run (issue 3575) has the same fingerprint (bbb02987f61ddfd5) and the same broken contract (commands.overlapping-saves-act-in-turn). It begins with the complete history of the older case and adds a second history that still failed.",
+    "evidence": "product/app-shell/command-scenarios-harness/regressions/a-stopped-round-left-the-last-follow-up-undelivered.json is marked superseded by a-round-kept-house-where-only-follow-ups-had-run. The new case fails at its second step when the lease of the stopped round is not freed (freeDrainRoundHeldByStoppedRound in product/app-shell/command-scenarios-harness/src/undisturbed.ts), the defect that the older case was recorded for, and at its last step when only the reference runs a background round."
+  },
+  {
     "retired": "target commands/everybody performs commandAllSyntheticUsers",
     "reason": "The synthetic population was removed. commands/everybody no longer has a commandAllSyntheticUsers operation to exercise.",
     "evidence": "fc8a9a7eae deleted commandAllSyntheticUsers from population-operations.ts in synthetic-population-shared-ts and its entry in product/app-shell/command-scenarios-harness/catalog.json."
@@ -118,5 +123,45 @@
     "retired": "regression prepared-draw-older-than-record",
     "reason": "The corpus keeps one active case per fingerprint, and the case prepared-draw-older-than-record-after-room-ended (issue 3743) has the same fingerprint (747990d754383a7c) and the same broken contract (matched-game.record-keeps-what-the-room-decided), with a shorter history that fails on main before the followRoomWithinRevision fix for a room that has ended.",
     "evidence": "product/game-catalog/match-scenarios-harness/regressions/prepared-draw-older-than-record.json is marked superseded by prepared-draw-older-than-record-after-room-ended. Its history (a prepared draw decision recorded after later draw votes while the room is still ongoing) still passes when replayed and is still checked by 'a prepared decision never takes the record back behind a later offer in the same room revision' in product/play/game-matchmaking-shared/tests/game-command-prepare-edges.test.ts; the new case and its unit test fail without the fix."
+  },
+  {
+    "retired": "regression leader-ignored-requests-while-opening",
+    "reason": "The corpus keeps one active case per fingerprint, and the case save-passed-a-waiting-transaction (issue 4005) has the same fingerprint (c1f4dc8ecbb1b615) and the same broken contract (browser-database.a-tab-keeps-its-order) on browser-database/leader-election. It plays the steps of the retired case first, with the same seed, and then lets a save meet a transaction that waits.",
+    "evidence": "platform/sql/browser-database-scenarios-harness/regressions/leader-ignored-requests-while-opening.json is marked superseded by save-passed-a-waiting-transaction. The retired case had stopped noticing its own defect: with it put back (a leading tab drops requests until its database is open) the case passes. 'a leading tab that still opens the database answers what others asked meanwhile' in platform/sql/sql-client-sqlite-web-client/tests/requests-while-the-owner-changes.test.ts fails with that defect."
+  },
+  {
+    "retired": "regression takeover-reversed-two-saves",
+    "reason": "The corpus keeps one active case per fingerprint, and the case save-passed-an-interrupted-transaction (issue 4006) has the same fingerprint (bb9a6b0bde9da9e8) and the same broken contract (browser-database.a-tab-keeps-its-order) on browser-database/shared-worker. It plays the steps of the retired case first, with the same seed, and then lets a save meet a transaction that a person interrupted.",
+    "evidence": "platform/sql/browser-database-scenarios-harness/regressions/takeover-reversed-two-saves.json is marked superseded by save-passed-an-interrupted-transaction. The retired case had stopped noticing its own defect: with it put back (a new owner runs its next request before those it already sent) the case passes. 'a tab that becomes the owner runs what it already sent before its next request' in platform/sql/sql-client-sqlite-web-client/tests/requests-while-the-owner-changes.test.ts fails with that defect."
+  },
+  {
+    "retired": "regression second-tab-was-ignored",
+    "reason": "The corpus keeps one active case per fingerprint, and the case tab-could-not-save-after-an-interruption (issue 4002) has the same fingerprint (437ce46323ece0ce) and the same broken contract (browser-database.every-tab-works-again) on browser-database/leader-election, with a harder history: more tabs, a reset, and a transaction that a person interrupts.",
+    "evidence": "platform/sql/browser-database-scenarios-harness/regressions/second-tab-was-ignored.json is marked superseded by tab-could-not-save-after-an-interruption. With the defect of the retired case put back (every tab without a shared worker has the same name) the new case fails with the same fingerprint, and it also fails without the fix for issue 4002."
+  },
+  {
+    "retired": "regression draw-offer-survives-reordered-move",
+    "reason": "The corpus keeps one active case per fingerprint, and the case a-draw-offer-beside-a-move-took-the-record-back (issue 3742) has the same fingerprint (09ed7645a819db73) and the same broken contract (matched-game.record-keeps-what-the-room-decided), with a harder history: the room has already moved on to the next revision when the older decision is saved.",
+    "evidence": "product/game-catalog/match-scenarios-harness/regressions/draw-offer-survives-reordered-move.json is marked superseded by a-draw-offer-beside-a-move-took-the-record-back, which also fails when the record does not follow the room at all, the defect the older case was recorded for. That history still passes when replayed and is still checked by 'a prepared decision never takes the record back behind a later offer in the same room revision' in product/play/game-matchmaking-shared/tests/game-command-prepare-edges.test.ts."
+  },
+  {
+    "retired": "regression prepared-draw-older-than-record-after-room-ended",
+    "reason": "The corpus keeps one active case per fingerprint, and the case draw-offers-around-a-move-took-the-record-back (issue 3743) has the same fingerprint (747990d754383a7c) and the same broken contract (matched-game.record-keeps-what-the-room-decided), with a harder history: a move separates the two draw offers, so the room is a revision ahead when the older decision is saved.",
+    "evidence": "product/game-catalog/match-scenarios-harness/regressions/prepared-draw-older-than-record-after-room-ended.json is marked superseded by draw-offers-around-a-move-took-the-record-back. Its history (the room ended the game within the same revision) still passes when replayed. 'a prepared decision never takes the record back behind a result that the room has reached in the same revision' in product/play/game-matchmaking-shared/tests/game-command-prepare-edges.test.ts still checks it and fails when the record follows only a room whose game goes on."
+  },
+  {
+    "retired": "regression a-late-resignation-took-back-a-rematch-offer",
+    "reason": "The corpus keeps one active case per fingerprint, and the case a-rematch-offer-was-credited-to-a-delivery (issue 3503) has the same fingerprint (d3e5190ee27a13c7) and the same broken contract (matched-rematch.needs-everybody-and-passes-the-sides-on). Since room decisions are prepared before the save, the older case no longer reaches a late decision: it passes even without the two guards for a finished game in prepare-game-command.ts, while the new case fails without the guard in resolveDecidedRoom.",
+    "evidence": "product/game-catalog/match-scenarios-harness/regressions/a-late-resignation-took-back-a-rematch-offer.json is marked superseded by a-rematch-offer-was-credited-to-a-delivery. A decision that is saved after the game has ended is checked by 'a prepared offer that is saved after the game has ended leaves the result and the rematch offer standing' in product/play/game-matchmaking-shared/tests/offer-publishes-after-room-decline.test.ts, which fails without that guard."
+  },
+  {
+    "retired": "regression ending-a-transaction-twice-lost-the-next-one",
+    "reason": "The corpus keeps one active case per fingerprint, and the case a-rollback-waited-for-an-ended-worker (issue 3513) has the same fingerprint (c82e7b95238935ae) and the same broken contract (browser-database.every-request-is-answered) on browser-database/leader-election. The retired case had stopped noticing its own defect: with it put back (a transaction that is being committed can be ended again) the case passes.",
+    "evidence": "platform/sql/browser-database-scenarios-harness/regressions/ending-a-transaction-twice-lost-the-next-one.json is marked superseded by a-rollback-waited-for-an-ended-worker. 'a transaction that is being saved cannot be ended again, and the next one stays open' in platform/sql/sql-client-sqlite-web-shared/tests/owner-handlers.test.ts fails with that defect."
+  },
+  {
+    "retired": "regression answered-upload-leaves-app-offline",
+    "reason": "The corpus keeps one active case per fingerprint, and the case accept-request-on-a-slow-phone-after-stopping-a-space (issue 4055) has the same fingerprint (ffb478f8c30e732f) and the same broken contract (app.offered-actions-finish): accepting a friend request did not finish in time.",
+    "evidence": "product/journeys/journey-scenarios-harness/regressions/answered-upload-leaves-app-offline.json is marked superseded by accept-request-on-a-slow-phone-after-stopping-a-space. 'a server that answers a waiting change accepts online-only actions at once' in platform/sync-engine/sync-engine-harness/tests/online-only-after-hiccup.test.ts still checks it and fails when an answered upload only resets the count of unanswered requests."
   }
 ]

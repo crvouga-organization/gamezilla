@@ -1,0 +1,4 @@
+{
+  "summary": "A page that was closed or killed left its write-ahead log in place, and SQLite copies the log into the database only once it holds 1,000 pages. Every later launch read the whole log back first: 272 pages after a first visit, in about 270 separate reads. The database worker now folds the log in after two quiet seconds when at least 32 pages wait there.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/wal-folding.test.ts"
+}

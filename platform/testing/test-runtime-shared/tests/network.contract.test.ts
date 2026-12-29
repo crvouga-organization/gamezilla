@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { createVirtualClock } from '@platform/test-runtime-shared/clock';
+import { createDecisions } from '@platform/test-runtime-shared/decisions';
 import { createNetwork } from '@platform/test-runtime-shared/network';
 import { RELIABLE_NETWORK } from '@platform/test-runtime-shared/network-state';
 import { createScheduler } from '@platform/test-runtime-shared/scheduler';
@@ -238,6 +239,41 @@ async function lossesBelongToOneRegistration(): Promise<void> {
   expect(network.lostSinceRegistered('b')).toBe(0);
 }
 
+function restoredNetworkOnlyDoesWhatItsFaultsAllow(): void {
+  const late = { link: 'a>b', nth: 3, deliveries: [4] };
+  const lost = { link: 'a>b', nth: 4, deliveries: [] };
+  const decisions = createDecisions({
+    network: {
+      rest: 'reliable',
+      picks: [
+        { link: 'a>b', nth: 0, deliveries: [] },
+        { link: 'a>b', nth: 1, deliveries: [0, 4] },
+        { link: 'a>b', nth: 2, deliveries: [], partition: 'cut' },
+        late,
+        lost,
+      ],
+    },
+  });
+  const network = createNetwork({
+    scheduler: createScheduler(createVirtualClock(0)),
+    rng: createSeededRng(1),
+    decisions,
+  });
+  network.partition('a', 'b');
+  network.hold('a-to-b');
+  network.setFaults({ dropProbability: 1 }, 'a-to-b');
+  decisions.startRecovery();
+  network.restore(RELIABLE_NETWORK);
+  expect(network.held()).toEqual([]);
+  expect(network.faults('a-to-b')).toEqual(RELIABLE_NETWORK);
+  for (let nth = 0; nth < 4; nth++) network.send('a', 'b', nth);
+  expect(network.partitions()).toEqual([]);
+  expect(decisions.log().network).toEqual([late]);
+  network.setFaults({ dropProbability: 0.5 });
+  network.send('a', 'b', 'may be lost again');
+  expect(decisions.log().network).toEqual([late, lost]);
+}
+
 describe('Network contract', () => {
   test('local send delivers without RNG', localSendDeliversWithoutRng);
 
@@ -275,5 +311,10 @@ describe('Network contract', () => {
   test(
     'silent losses are counted until an endpoint registers again',
     lossesBelongToOneRegistration
+  );
+
+  test(
+    'after the work a restored network only does what its faults allow',
+    restoredNetworkOnlyDoesWhatItsFaultsAllow
   );
 });

@@ -59,6 +59,7 @@ const copy = {
   },
   objective: { variant: 'body', align: 'center' },
   guidance: { variant: 'caption', align: 'center' },
+  allowance: { variant: 'caption', align: 'center', holds: 1 },
   setup: { variant: 'caption', align: 'center', holds: 3 },
   turn: { variant: 'caption', align: 'center', lines: 2 },
   attempt: { variant: 'label', lines: 3 },
@@ -151,7 +152,7 @@ export function headingPolicy(
   if (purpose === 'identity')
     return {
       outline: 'part',
-      size: nameLength > 16 ? 'heading' : 'title',
+      size: nameLength > 12 ? 'heading' : 'title',
       align: 'start',
     };
   return outline[purpose];

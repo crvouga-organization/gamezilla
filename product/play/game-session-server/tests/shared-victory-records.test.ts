@@ -11,6 +11,7 @@ import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { PROFILE_MATCH_QUERIES } from '@product/game-matchmaking-shared/profile-match-queries';
+import { finishedSessions } from '@product/game-session-app-module-shared/tables';
 import { profileMatchRunners } from '@product/game-session-server/profile-match-runners';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
@@ -37,6 +38,7 @@ async function openPlayedGames() {
     ...PROFILE_TABLES,
     ...BILLING_TABLES,
     syncEngineTopicSeq,
+    finishedSessions,
   ]);
   await db.run(sql`INSERT INTO chess_multiplayer_games
     (id, created_at, fen, white_id, black_id, red_id, blue_id, outcome, winners)
@@ -53,7 +55,7 @@ async function shownTo(db: SqlClient, person: string, loaded: boolean) {
   const watched: SqlClient = {
     ...db,
     query: (statement) => {
-      if (statement.sql.includes('outcome IN'))
+      if (/chess_multiplayer_games[\s\S]*outcome IN/.test(statement.sql))
         finishedReads.push(statement.sql);
       return db.query(statement);
     },
