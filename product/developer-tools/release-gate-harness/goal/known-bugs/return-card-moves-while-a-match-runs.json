@@ -1,0 +1,4 @@
+{
+  "summary": "The card that leads back to a running match appeared without the opponent's name and grew by a line a moment later, lost and regained the line “Your move” at every turn, and was built anew at every move, so the screen under it moved and a press on its button could be lost.",
+  "regressionTest": "product/play/game-matchmaking-client/tests/return-card-holds-still.test.tsx"
+}

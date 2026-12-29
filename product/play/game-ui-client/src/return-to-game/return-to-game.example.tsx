@@ -22,6 +22,7 @@ export default function ResumeGameExample(): JSX.Element {
           kind="matched"
           rival={{
             name: 'Alexandria-Montgomery',
+            duel: true,
             game: 'Word Tiles',
             profile: <Avatar size="lg" initials="AM" />,
             myTurn: true,

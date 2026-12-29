@@ -20,6 +20,7 @@ test.each([true, false])(
             href: '/games/words',
             daily: {
               game: 'Word Tiles',
+              duel: true,
               myTurn,
               playerId: 'bob',
               lastMove: 'AERIE h8 10',

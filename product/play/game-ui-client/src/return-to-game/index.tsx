@@ -21,6 +21,7 @@ import { createUniqueId, Show } from 'solid-js';
 export type GameReturnScope = 'application' | 'space' | 'matchmaking';
 type Rival = {
   name: string;
+  duel: boolean;
   profile: JSX.Element;
   myTurn: boolean;
   game: string;
@@ -35,12 +36,16 @@ type ReturnRequest = {
   testId?: string;
 } & ({ kind: 'custom'; rival?: never } | { kind: 'matched'; rival?: Rival });
 
+const NO_WORDS_YET = '\u00a0';
+
 function useResumeMessage(props: ReturnRequest) {
   const { t } = useLingui();
   const title = () => {
     const rival = props.rival;
     if (rival)
-      return rival.name ? t`${rival.game} with ${rival.name}` : rival.game;
+      return rival.duel && rival.name
+        ? t`${rival.game} with ${rival.name}`
+        : rival.game;
     if (props.required)
       return props.kind === 'custom'
         ? t`Finish your game first`
@@ -60,11 +65,11 @@ function useResumeMessage(props: ReturnRequest) {
     if (!rival) return '';
     const clock = rival.clock;
     return [
+      props.required && t`Finish your matched game first`,
       clock.pace === 'daily' ? clock.figures : clock.timeControl,
       clock.pace === 'daily' &&
         clock.lastMove &&
         t`Last move: ${clock.lastMove}`,
-      props.required && t`Finish your matched game first`,
     ]
       .filter(Boolean)
       .join(' · ');
@@ -141,15 +146,24 @@ function resumeOffer(props: ReturnRequest): JSX.Element {
       <div class="box flex-row items-center gap-ui-md grow shrink min-w-0">
         {props.rival?.profile}
         <div class="box flex-col grow shrink min-w-0">
-          <Show when={words.turn()}>
-            {(turn) => <Badge size="sm" intent="neutral" label={turn()} />}
+          <Show when={props.rival}>
+            <Badge
+              size="sm"
+              intent="neutral"
+              label={words.turn() || NO_WORDS_YET}
+              invisible={!words.turn()}
+            />
           </Show>
           <P variant="label" lines={2}>
             {words.title()}
           </P>
           <Show when={words.description()}>
             {(caption) => (
-              <P variant="caption" tone="secondary">
+              <P
+                variant="caption"
+                tone="secondary"
+                lines={props.scope === 'matchmaking' ? undefined : 1}
+              >
                 {caption()}
               </P>
             )}

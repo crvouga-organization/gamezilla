@@ -1,0 +1,4 @@
+{
+  "summary": "A player's own seat could say that they are away while they were playing: the space's server lists a person as away until it has counted their connection, and the seat repeated that to the person themselves and moved their name to make room for it.",
+  "regressionTest": "product/play/game-session-client/tests/frame-seat-state.test.ts"
+}

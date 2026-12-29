@@ -72,10 +72,9 @@ export function useSpaceInvitation(
     const host = space().host;
     return host === null ? [] : [host.id];
   });
-  const missingIdentity = () => {
+  const hostUnnamed = () => {
     const card = space();
     return (
-      connection() === 'ready' &&
       engine.status().lastError === null &&
       (card.host === null ||
         card.hostUsername === null ||
@@ -83,10 +82,14 @@ export function useSpaceInvitation(
         !hostAnswered())
     );
   };
-  const allowGuest = useConfirmedHostAbsence(missingIdentity);
+  const allowGuest = useConfirmedHostAbsence(
+    () => connection() === 'ready' && hostUnnamed()
+  );
+  const nameExpected = () =>
+    connection() === 'loading' || (connection() === 'ready' && !allowGuest());
   return createMemo<SpaceCardData | null>((shown) => {
     const card = space();
-    if (!card.loading && (!missingIdentity() || allowGuest())) return card;
+    if (!card.loading && !(nameExpected() && hostUnnamed())) return card;
     return shown?.spaceId === card.spaceId ? shown : null;
   });
 }

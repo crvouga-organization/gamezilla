@@ -67,6 +67,7 @@ test('space restoration only restores a live matched game on its own game, never
     href: '/games/fixture-game',
     daily: {
       game: 'Fixture Game',
+      duel: true,
       myTurn: false,
       playerId: 'bob',
       lastMove: 'e4',

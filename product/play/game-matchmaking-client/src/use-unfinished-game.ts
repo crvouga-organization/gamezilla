@@ -21,6 +21,7 @@ import { timeControlText } from './time-control-name';
 
 export type DailyMatchPreview = {
   readonly game: string;
+  readonly duel: boolean;
   readonly playerId: string;
   readonly myTurn: boolean;
   readonly lastMove: string | null;
@@ -29,6 +30,7 @@ export type DailyMatchPreview = {
 
 export type LiveMatchPreview = {
   readonly game: string;
+  readonly duel: boolean;
   readonly playerId: string;
   readonly myTurn: boolean;
   readonly timeControl: string;
@@ -114,6 +116,7 @@ function dailyPreview(
   const moves = rules.turnsForPosition(game.fen)?.moves(game.fen, game.pgn, []);
   return {
     game: presentation(game.fen).name(),
+    duel: players.other !== undefined,
     playerId: opponentIdOf(game, players.other, myTurn),
     myTurn,
     lastMove: moves?.at(-1)?.label ?? null,
@@ -168,6 +171,7 @@ function livePreview(
   const players = playersOf(game, me);
   return {
     game: presentation(game.fen).name(),
+    duel: players.other !== undefined,
     playerId: opponentIdOf(game, players.other, myTurn),
     myTurn,
     timeControl: timeControlText(game.time_control),

@@ -18,7 +18,7 @@ import { GamesRegistryProvider } from '@product/spaces-client/games-registry-con
 import { useSpaceInvitation } from '@product/spaces-client/space-join-prompt';
 import { SpaceOpenRoomsStoreProvider } from '@product/spaces-client/space-open-rooms-store';
 import { cleanup } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import {
   answeredEmpty,
   syncEngineDouble,
@@ -78,8 +78,11 @@ const storeOfVisitor = () =>
     deleteItem: () => Promise.resolve(),
   });
 
-async function openInvitation() {
+type HostLink = ReturnType<Parameters<typeof useSpaceInvitation>[1]>;
+
+async function openInvitation(link: HostLink = 'ready') {
   const status = createStatus();
+  const [connection, setConnection] = createSignal<HostLink>(link);
   const hostAnswer = Promise.withResolvers<undefined>();
   const engine = syncEngineDouble({
     watch: watchRows((query) => ({
@@ -98,10 +101,7 @@ async function openInvitation() {
   const time = createHarnessClock();
   let invitation: ReturnType<typeof useSpaceInvitation> | undefined;
   function Page() {
-    invitation = useSpaceInvitation(
-      () => SPACE,
-      () => 'ready'
-    );
+    invitation = useSpaceInvitation(() => SPACE, connection);
     return null;
   }
   renderWithI18n(() => (
@@ -130,6 +130,10 @@ async function openInvitation() {
     shown: () => invitation?.()?.title ?? null,
     syncFails: () => status.fail('The server did not answer'),
     syncWorksAgain: () => status.fail(null),
+    connects: (next: HostLink) => {
+      setConnection(next);
+      flush();
+    },
     hostAnswers: async () => {
       hostAnswer.resolve(undefined);
       await settle();
@@ -152,5 +156,23 @@ test('an invitation shown while the server could not be asked stays when the nex
   page.syncWorksAgain();
   expect(page.shown()).toBe('Friday game night');
   await page.hostAnswers();
+  expect(page.shown()).toBe('Friday game night');
+});
+
+// regression: invitation-shown-before-its-host-is-named
+test('an invitation without its host is not kept from the time the connection was made', async () => {
+  const page = await openInvitation('loading');
+  expect(page.shown()).toBeNull();
+  page.connects('ready');
+  expect(page.shown()).toBeNull();
+  await page.hostAnswers();
+  expect(page.shown()).toBe('Friday game night');
+});
+
+test('an invitation is shown as far as it is known when the host cannot be asked', async () => {
+  const page = await openInvitation('loading');
+  page.connects('offline');
+  expect(page.shown()).toBe('Friday game night');
+  page.connects('ready');
   expect(page.shown()).toBe('Friday game night');
 });

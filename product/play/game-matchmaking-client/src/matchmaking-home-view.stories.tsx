@@ -102,6 +102,7 @@ export const ReturnToMatchedGame: Story = {
       daily: null,
       live: {
         game: 'Connect Four',
+        duel: true,
         playerId: JORDAN.id,
         myTurn: true,
         timeControl: '5+0',
@@ -122,6 +123,7 @@ export const ReturnToDailyGame: Story = {
       href: '/games/connect-four',
       daily: {
         game: 'Connect Four',
+        duel: true,
         playerId: JORDAN.id,
         myTurn: false,
         lastMove: 'Column 4',

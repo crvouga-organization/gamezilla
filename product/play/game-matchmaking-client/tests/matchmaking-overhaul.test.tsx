@@ -338,6 +338,7 @@ describe('live unfinished matched game return card', () => {
             daily: null,
             live: {
               game: 'Fleet',
+              duel: true,
               playerId: 'bob',
               myTurn: true,
               timeControl: '5+0',

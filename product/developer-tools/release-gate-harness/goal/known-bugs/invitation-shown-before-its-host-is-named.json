@@ -1,0 +1,4 @@
+{
+  "summary": "The page behind an invitation link could show the card of the space without its title and host and then push everything on it down by 36 px when they arrived: the card read while the connection was still being made was kept and shown once it was there.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-invitation-stays.test.tsx"
+}

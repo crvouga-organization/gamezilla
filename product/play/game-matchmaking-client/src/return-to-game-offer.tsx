@@ -121,9 +121,15 @@ function MatchReturn(
           figures: props.match.figures,
           lastMove: props.match.lastMove,
         };
+  const named = createMemo<boolean>(
+    (before) => before === true || !props.match.playerId || name() !== ''
+  );
   const rival = {
     get name() {
       return props.match.playerId ? name() : '';
+    },
+    get duel() {
+      return props.match.duel;
     },
     get profile() {
       return (
@@ -144,14 +150,16 @@ function MatchReturn(
     },
   };
   return (
-    <ResumeGame
-      kind="matched"
-      required={props.finishFirst}
-      scope={props.scope}
-      rival={rival}
-      testId={RETURN_TO_GAME}
-      onReturn={props.onReturn}
-    />
+    <Show when={named()}>
+      <ResumeGame
+        kind="matched"
+        required={props.finishFirst}
+        scope={props.scope}
+        rival={rival}
+        testId={RETURN_TO_GAME}
+        onReturn={props.onReturn}
+      />
+    </Show>
   );
 }
 
@@ -217,10 +225,10 @@ export function ReturnToActiveGame(): JSX.Element {
   const seek = useRefusedSeek();
   const onReturn = useTabReturn(game, seek.hear);
   return (
-    <Show when={game()} keyed>
+    <Show when={game()}>
       {(waiting) => (
         <ReturnOffer
-          game={waiting}
+          game={waiting()}
           scope="application"
           finishFirst={seek.told()}
           onReturn={onReturn}
@@ -311,10 +319,10 @@ function MatchReturnController(): JSX.Element {
     return seek.told() || !onItsBoard(waiting) ? waiting : null;
   });
   return (
-    <Show when={shown()} keyed>
+    <Show when={shown()}>
       {(waiting) => (
         <ReturnOffer
-          game={waiting}
+          game={waiting()}
           scope="space"
           finishFirst={seek.told()}
           onReturn={onReturn}
