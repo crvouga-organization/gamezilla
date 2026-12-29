@@ -14,8 +14,8 @@ import { createSignal, flush } from 'solid-js';
 afterEach(cleanup);
 
 async function waitForList(): Promise<void> {
-  for (let turn = 0; turn < 50 && !spacesListLoaded(); turn += 1) {
-    await Promise.resolve();
+  for (let turn = 0; turn < 500 && !spacesListLoaded(); turn += 1) {
+    await new Promise((done) => setImmediate(done));
     flush();
   }
 }
