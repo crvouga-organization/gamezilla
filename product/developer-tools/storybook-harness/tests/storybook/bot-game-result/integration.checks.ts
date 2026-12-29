@@ -40,21 +40,31 @@ const CARDS = '[data-game-players]';
 const BUTTONS = '[data-game-slot="controls"]';
 
 function shownInRow(page: Page, row: string, parts: string): Promise<Shown[]> {
-  return page
-    .locator(`[data-bot-result] ${row}`)
-    .first()
-    .evaluate((row, wanted) => {
-      const end = Math.min(row.getBoundingClientRect().bottom, innerHeight);
-      return [...row.querySelectorAll<HTMLElement>(wanted)]
-        .filter((element) => element.checkVisibility())
-        .map((element) => ({
-          text: element.innerText.trim(),
-          cut: Math.max(
-            0,
-            Math.round(element.getBoundingClientRect().bottom - end)
-          ),
-        }));
-    }, parts);
+  return page.locator(`[data-bot-result] ${row}`).evaluateAll(
+    (rows, wanted) =>
+      rows.flatMap((each) => {
+        const end = Math.min(each.getBoundingClientRect().bottom, innerHeight);
+        return [...each.querySelectorAll<HTMLElement>(wanted)]
+          .filter((element) => element.checkVisibility())
+          .map((element) => ({
+            text: element.innerText.trim(),
+            cut: Math.max(
+              0,
+              Math.round(element.getBoundingClientRect().bottom - end)
+            ),
+          }));
+      }),
+    parts
+  );
+}
+
+async function cutInHead(page: Page): Promise<string[]> {
+  const line = await shownInRow(page, LINE, 'h2, p');
+  const cards = await shownInRow(page, CARDS, '[data-chip-frame]');
+  expect(line.length).toBeGreaterThan(0);
+  return [...line, ...cards]
+    .filter(({ cut }) => cut > 0)
+    .map(({ text, cut }) => `${text}: ${cut}`);
 }
 
 // regression: bot-result-line-over-the-players
@@ -70,14 +80,22 @@ test('storybook integration: how a game against the computer ended is written wh
       { text: 'Red circle wins by four in a row.', cut: 0 },
     ]);
   }
-  for (const size of UPRIGHT) {
-    await page.setViewportSize(size);
-    await openFinishedBotGame(page);
-    const cards = await shownInRow(page, CARDS, '[data-chip-frame]');
-    expect(
-      cards.map(({ cut }) => cut),
-      `${size.width}x${size.height}`
-    ).toEqual([0, 0]);
+  for (const story of [
+    'screens-game-sessions-result--bot-opponent',
+    'screens-games-quoridor-four--classic-lost-to-a-bot',
+    'screens-games-hearts-variants--lost-to-bots',
+  ]) {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await openStory(page, story);
+    for (const size of UPRIGHT) {
+      await page.setViewportSize(size);
+      await expect
+        .poll(() => cutInHead(page), {
+          message: `${story} ${size.width}x${size.height}`,
+          timeout: 2000,
+        })
+        .toEqual([]);
+    }
   }
 });
 

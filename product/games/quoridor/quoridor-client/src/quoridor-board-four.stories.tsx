@@ -182,6 +182,21 @@ export const ClassicAgainstABot: Story = {
   },
 };
 
+/** The same game resigned: how it ended stands whole above both players on a phone. */
+export const ClassicLostToABot: Story = {
+  ...QuickClassic7x7,
+  args: {
+    position: encodeQuoridor(newQuoridor('classic')),
+    interactive: false,
+  },
+  parameters: {
+    table: {
+      mode: 'vs-bot',
+      ending: { winner: 'black', reason: 'resignation' },
+    } satisfies GameTableStory,
+  },
+};
+
 /** 5×5 Mini King of the Hill with center star landmark on c3. */
 export const MiniHill5x5: Story = {
   render: (args, context) =>
