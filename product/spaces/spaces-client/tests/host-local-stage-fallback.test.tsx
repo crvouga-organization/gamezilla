@@ -12,6 +12,7 @@ import { KvProvider } from '@platform/kv-client/solid';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import { LoggerProvider } from '@platform/logger-client/solid';
 import { createLogger } from '@platform/logger-shared/logger';
+import { readable } from '@platform/room-client/room-client';
 import type { ClientTransport } from '@platform/room-shared/transport';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
 import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
@@ -47,11 +48,12 @@ import {
 } from '@product/spaces-client/space-open-rooms-store';
 import { SpaceRoomProvider } from '@product/spaces-client/space-room-context';
 import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
+import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
 import { Handles } from '@product/test-ids-shared/handles';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createEffect, flush } from 'solid-js';
+import { type Accessor, createEffect, createSignal, flush } from 'solid-js';
 import { openSpaceRoom } from './open-space-room';
 import { stubAuthPort } from './stub-auth-port';
 import {
@@ -67,6 +69,7 @@ const SPACE_ID = '44444444-4444-4444-8444-444444444444';
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const DEVICE_ID = '22222222-2222-4222-8222-222222222222';
 const OTHER_MEMBER_ID = '99999999-9999-4999-8999-999999999999';
+const PICK_KEY = `space.game-browse.${USER_ID}.${SPACE_ID}`;
 
 const ALWAYS_ON_LIFECYCLE: AppLifecycleProviderProps['value'] = {
   isForeground: () => true,
@@ -95,11 +98,14 @@ const stubMutationClient: MutationClient = {
   drain: async () => undefined,
 };
 
-async function hydratedStorage(): Promise<SecureStorageStore> {
+async function hydratedStorage(
+  pick: string | null
+): Promise<SecureStorageStore> {
   const storage = new SecureStorageStore({
     getItem: (key) => {
       if (key === LAST_LOCAL_ACCOUNT_ID_KEY) return Promise.resolve(USER_ID);
       if (key === DEVICE_ID_KEY) return Promise.resolve(DEVICE_ID);
+      if (key === PICK_KEY) return Promise.resolve(pick);
       return Promise.resolve(null);
     },
     setItem: () => Promise.resolve(),
@@ -107,11 +113,11 @@ async function hydratedStorage(): Promise<SecureStorageStore> {
   });
   await storage.hydrate(LAST_LOCAL_ACCOUNT_ID_KEY);
   await storage.hydrate(DEVICE_ID_KEY);
-  await storage.hydrate(`space.game-browse.${USER_ID}.${SPACE_ID}`);
+  await storage.hydrate(PICK_KEY);
   return storage;
 }
 
-function presenceEngine(isHost: boolean): SyncEngine {
+function presenceEngine(isHost: boolean, online: boolean): SyncEngine {
   const hostId = isHost ? USER_ID : OTHER_MEMBER_ID;
   const base = syncEngineDouble();
   return syncEngineDouble({
@@ -123,7 +129,7 @@ function presenceEngine(isHost: boolean): SyncEngine {
       getSnapshot: () => ({
         ...INITIAL_SYNC_STATUS,
         hasEverSynced: true,
-        online: true,
+        online,
       }),
       subscribe: () => () => undefined,
     },
@@ -245,22 +251,45 @@ function UnsyncedSpaceProviders(props: {
   );
 }
 
-async function mountUnsyncedSpace(isHost: boolean) {
+const TAB = 'tab';
+
+const always = <T,>(value: T) =>
+  readable(
+    () => value,
+    () => () => {}
+  );
+
+function ledFromTab() {
+  return {
+    ...SpaceDeviceControlAttr.initialized([USER_ID]),
+    ...SpaceDeviceControlAttr.controls({
+      [USER_ID]: { clientId: TAB, token: 'first' },
+    }),
+  };
+}
+
+async function mountUnsyncedSpace(
+  isHost: boolean,
+  offline?: { readonly pick: string; readonly clientId: Accessor<string> }
+) {
   const time = createHarnessClock();
-  const storage = await hydratedStorage();
-  const room = await openSpaceRoom(SPACE_ID);
-  const engine = presenceEngine(isHost);
+  const storage = await hydratedStorage(offline?.pick ?? null);
+  const room = await openSpaceRoom(
+    SPACE_ID,
+    offline && { state: always(ledFromTab()) }
+  );
+  const engine = presenceEngine(isHost, offline === undefined);
   const Router = spaceRouter();
 
   function MountRoom(): JSX.Element {
     const setEntry = useSpaceOpenRoomsRegistry();
     createEffect(
-      () => true,
-      () => {
+      () => offline?.clientId() ?? TAB,
+      (clientId) => {
         setEntry(SPACE_ID, {
           admitted: true,
           room,
-          clientId: 'tab',
+          clientId,
           isCurrent: () => true,
         });
       }
@@ -277,7 +306,7 @@ async function mountUnsyncedSpace(isHost: boolean) {
     </UnsyncedSpaceProviders>
   ));
 
-  return { time, view, room };
+  return { time, view, room, storage };
 }
 
 test('a host with a locally hydrated room enters their space after HOST_SYNC_GRACE_MS', async () => {
@@ -310,6 +339,27 @@ test('a guest keeps waiting on space-loading after HOST_SYNC_GRACE_MS when unsyn
     time.clock.advance(HOST_SYNC_GRACE_MS);
     flush();
     expect(view.queryByTestId(Handles.spaceLoading)).not.toBeNull();
+  } finally {
+    view.unmount();
+    room.close();
+  }
+});
+
+// regression: saved-pick-forgotten-while-opening
+test('a game picked on this device is still there once the space has opened', async () => {
+  const [clientId, setClientId] = createSignal(`away:${TAB}`);
+  const { view, room, storage } = await mountUnsyncedSpace(true, {
+    pick: 'demo',
+    clientId,
+  });
+  try {
+    await waitFor(() =>
+      expect(view.queryByTestId(Handles.spaceLoading)).toBeNull()
+    );
+    flush();
+    setClientId(TAB);
+    flush();
+    expect(storage.getValue(PICK_KEY)).toBe('demo');
   } finally {
     view.unmount();
     room.close();

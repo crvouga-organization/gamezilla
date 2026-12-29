@@ -103,7 +103,7 @@ export function useSpaceDeviceControl() {
   );
   const control = createMemo(() => controls()[memberId()]);
   const inControl = useSpaceInControl(() => spaceId() ?? '');
-  const following = () => !inControl();
+  const following = () => viewing() && !inControl();
   const devices = createMemo(() => viewingDeviceIds(roster(), memberId()));
   return {
     control,
