@@ -80,6 +80,6 @@ Use Storybook MCP only for local UI work on port 6006. `bun run agents:sync` mai
 
 ## Optional local measurement
 
-Add `--session task-1` to each command for one task, plus `--retry` on retries. Pick a unique opaque ID. Use `bun agent metrics --session task-1` to review or append `--outcome success` or `--outcome failure` once to close it. Supply provider totals at close if available via `--input-tokens N --cached-tokens N --output-tokens N --cost-micros N` (millionths of USD). Omit unknowns. `bun agent metrics` aggregates local tasks, counting failed spend in cost per success. Ignored .cache/agent-sessions contains numeric records and outcomes only. Command duration and output bytes exclude shell overhead, uninstrumented work and raw streams. Delete records to reset.
+Add `--session task-1` to each command for one task, plus `--retry` on retries. Pick a unique opaque ID. Use `bun agent metrics --session task-1` to review or append `--outcome success` or `--outcome failure` once to close it. Supply provider totals at close if available via `--input-tokens N --cached-tokens N --output-tokens N --cost-micros N` (millionths of USD). Omit unknowns. `bun agent metrics` aggregates local tasks, counting failed spend in cost per success. Ignored .cache/agent-sessions holds only numbers and outcomes. Command duration and output bytes exclude shell overhead, uninstrumented work and raw streams. Delete records to reset.
 
 `bench` compares Pong probes and shell commands by marker, exit, bytes and time. It excludes billing and task success.

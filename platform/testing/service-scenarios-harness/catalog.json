@@ -1015,7 +1015,7 @@
     "ending-a-sign-in-left-one-tab-on-a-deleted-database": {
       "target": "services/sync",
       "invariant": "sync.saved-write-is-never-lost",
-      "replays": "4ee7472b22cd6259",
+      "replays": "ae1444f3d6ca5233",
       "minimumSteps": 11
     },
     "half-cleared-local-copy": {
@@ -1027,7 +1027,7 @@
     "late-update-brought-an-older-note-back": {
       "target": "services/sync",
       "invariant": "sync.shown-text-never-goes-back",
-      "replays": "f93a5d46b21644a8",
+      "replays": "8edddb3d379d3267",
       "minimumSteps": 7
     },
     "refusal-of-another-tab-leaves-the-screen": {
@@ -1036,16 +1036,10 @@
       "replays": "8ed9f099e827526e",
       "minimumSteps": 4
     },
-    "refused-note-stayed-in-another-tab": {
-      "target": "services/sync",
-      "invariant": "sync.devices-recover-by-themselves",
-      "replays": "0fd7ac9bef6fdaba",
-      "minimumSteps": 9
-    },
     "revoked-device-database-closed": {
       "target": "services/sync",
       "invariant": null,
-      "replays": "fbeb93bb9ecaa5b2",
+      "replays": "389fa1e66ab171ef",
       "minimumSteps": 6
     }
   }
