@@ -3,8 +3,8 @@ import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   hashQueryTables,
   sha256Hex,
+  sqliteWireValue,
 } from '@platform/sync-engine-shared/canonical';
-import { sqliteWireValue } from '@platform/sync-engine-shared/sqlite-wire-value';
 import fc from 'fast-check';
 
 function storedRowText(row: Record<string, unknown>): string {

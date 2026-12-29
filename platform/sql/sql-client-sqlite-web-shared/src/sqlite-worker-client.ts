@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   PreparedStatement,
   ProjectedQuery,
@@ -28,6 +29,7 @@ export type SqliteWorkerRpc = {
     args: SqliteWorkerOps[O]['args']
   ) => Promise<SqliteWorkerOps[O]['result']>;
   abortAll: (reason: Error) => void;
+  end: (reason: Error) => void;
 };
 
 type Pending = {
@@ -38,6 +40,11 @@ type Pending = {
 export function createSqliteWorkerRpc(port: SqliteWorkerPort): SqliteWorkerRpc {
   const pending = new Map<string, Pending>();
   const nextId = createRpcIdFactory('sqlw');
+  let ended: Error | null = null;
+  const abortAll = (reason: Error): void => {
+    for (const [, entry] of pending) entry.reject(reason);
+    pending.clear();
+  };
 
   port.onmessage = (event) => {
     const data = event.data;
@@ -55,15 +62,35 @@ export function createSqliteWorkerRpc(port: SqliteWorkerPort): SqliteWorkerRpc {
   return {
     request: (op, args) =>
       new Promise((resolve, reject) => {
+        if (ended !== null) {
+          reject(ended);
+          return;
+        }
         const id = nextId();
         pending.set(id, { resolve, reject });
         port.postMessage(sqliteWorkerRequest(id, op, args));
       }),
-    abortAll: (reason) => {
-      for (const [, entry] of pending) entry.reject(reason);
-      pending.clear();
+    abortAll,
+    end: (reason) => {
+      ended = reason;
+      abortAll(reason);
     },
   };
+}
+
+const EARLY_PREPARE_ID = 'early-prepare';
+
+export function prepareProgramEarly(
+  port: Pick<SqliteWorkerPort, 'postMessage'>,
+  module: string
+): void {
+  assert.nonEmptyString(module, 'an early program must be named');
+  port.postMessage(
+    sqliteWorkerRequest(EARLY_PREPARE_ID, 'prepareProgram', {
+      module,
+      input: { kind: 'prepare', target: 'base' },
+    })
+  );
 }
 
 export type SqliteWorkerSqlClient = SqlClient & {

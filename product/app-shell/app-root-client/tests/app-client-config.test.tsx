@@ -1,8 +1,8 @@
 import { expect, mock, spyOn, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import { ScreenQueryOpening } from '@platform/sync-engine-client/screen-query-opening';
 import { createSharedWatchRegistry } from '@platform/sync-engine-client/shared-watch-registry';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { ScreenQueryOpening } from '@platform/sync-engine-snapshots-client/screen-query-opening';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { useClientConfig } from '@product/app-config-client/use-client-config';
 import { ClientEnvProvider } from '@product/app-env-client/client-env-context';

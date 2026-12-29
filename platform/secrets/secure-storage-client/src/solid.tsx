@@ -79,10 +79,11 @@ function createSecureStorageItemWithStore(
   onCleanup(() => {
     cancelled = true;
   });
-  void store.hydrate(key).catch(() => {
-    if (cancelled) return;
-    store.setValue(key, null);
-  });
+  if (!store.isHydrated(key))
+    void store.hydrate(key).catch(() => {
+      if (cancelled) return;
+      store.setValue(key, null);
+    });
 
   return {
     value,

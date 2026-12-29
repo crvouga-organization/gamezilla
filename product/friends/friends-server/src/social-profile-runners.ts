@@ -153,6 +153,22 @@ function userGamesCte(userId: string) {
       SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
       WHERE blue_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
+      UNION
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
+      FROM game_finished_sessions
+      WHERE white_id = ${userId} AND outcome <> 'unscored' AND deleted_at IS NULL
+      UNION
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
+      FROM game_finished_sessions
+      WHERE black_id = ${userId} AND outcome <> 'unscored' AND deleted_at IS NULL
+      UNION
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
+      FROM game_finished_sessions
+      WHERE red_id = ${userId} AND outcome <> 'unscored' AND deleted_at IS NULL
+      UNION
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
+      FROM game_finished_sessions
+      WHERE blue_id = ${userId} AND outcome <> 'unscored' AND deleted_at IS NULL
     )`;
 }
 
@@ -350,6 +366,11 @@ async function loadSharedSelfProfileViewRow(db: QueryDb, userId: string) {
       'chess_multiplayer_games',
       `chess_multiplayer_games:${userId}`
     ),
+    requestReadSharing.getRows(
+      db,
+      'game_finished_sessions',
+      `game_finished_sessions:${userId}`
+    ),
   ] as const;
   if (slots.some((slot) => slot === undefined)) return undefined;
   const resolved = await Promise.all(
@@ -358,7 +379,7 @@ async function loadSharedSelfProfileViewRow(db: QueryDb, userId: string) {
   if (resolved.some((rows) => rows.length > DEFAULT_QUERY_LIMIT)) {
     return undefined;
   }
-  const [profiles, details, privacies, friendships, games] = resolved;
+  const [profiles, details, privacies, friendships, matched, kept] = resolved;
   const friendsCount = (friendships ?? []).filter(
     (row) => row['row_kind'] === 'friendship' && isActiveRow(row)
   ).length;
@@ -369,7 +390,10 @@ async function loadSharedSelfProfileViewRow(db: QueryDb, userId: string) {
       privacy: (privacies ?? []).find(isActiveRow),
       friendsCount,
     }),
-    matchCounts: countFinishedMatches(games ?? [], userId),
+    matchCounts: countFinishedMatches(
+      [...(matched ?? []), ...(kept ?? [])],
+      userId
+    ),
   };
 }
 

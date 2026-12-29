@@ -94,6 +94,18 @@ async function insertFinishedGame(db: SqlClient): Promise<void> {
     )
   `);
   await db.run(sql`
+    CREATE TABLE game_finished_sessions (
+      id TEXT PRIMARY KEY,
+      outcome TEXT,
+      winners TEXT,
+      white_id TEXT,
+      black_id TEXT,
+      red_id TEXT,
+      blue_id TEXT,
+      deleted_at TEXT
+    )
+  `);
+  await db.run(sql`
     INSERT INTO chess_multiplayer_games (
       id, outcome, white_id, black_id, red_id, blue_id, created_at, deleted_at
     ) VALUES (

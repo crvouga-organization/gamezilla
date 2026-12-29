@@ -29,12 +29,12 @@ export async function synchronizeLockedLiveMatch(
       'match projection requires the injected server room service'
     );
   const accepted = await runLiveMatchCommand(
-    env.rooms,
+    { rooms: env.rooms, games: repository },
     stored,
     { actorId: env.actorId, kind: 'sync' },
     requestId
   );
-  if (!hasRoomProgress(stored, accepted)) return stored;
+  if (accepted === null || !hasRoomProgress(stored, accepted)) return stored;
   return repository.save(stored, accepted, nowMs, {
     server: true,
     decidedInRoom: true,

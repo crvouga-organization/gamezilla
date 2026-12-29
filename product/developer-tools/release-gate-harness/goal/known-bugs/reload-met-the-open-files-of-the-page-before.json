@@ -1,0 +1,4 @@
+{
+  "summary": "A page that reloaded while the page before it was still closing its database failed its first open, because that page's worker still had the files open. It then waited 250 ms and started a new worker, which compiled SQLite again, so the first screen came about 150 ms later. The lock on the files was held only while opening, so the new worker could not wait for them. Each worker now keeps the lock until it closes the files or ends, and the next one waits for it for at most one second before the usual retries.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/opfs-pool-owner.test.ts"
+}

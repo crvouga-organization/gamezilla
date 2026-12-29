@@ -1,3 +1,4 @@
+import { askToPlay } from '@product/friends-harness/ask-to-play';
 import {
   acceptFriendRequest,
   cancelFriendRequest,
@@ -18,12 +19,13 @@ import { begun } from './belief';
 import type { Device, Person } from './cast';
 import { DEVICES, PEOPLE } from './cast';
 import type { JourneyCommand } from './commands';
-import { defineChoice, perform } from './commands';
+import { could, defineChoice, is, perform } from './commands';
 import { carryOut } from './errands';
 import type { JourneyModel } from './journey-model';
-import { personOn, tieBetween } from './journey-model';
+import { mayBeInside, memberHere, personOn, tieBetween } from './journey-model';
 import type { JourneyWorld } from './journey-world';
 import { isOnline } from './journey-world';
+import { hosts, openOwnSpaceOn, spaceReachedServer } from './space-commands';
 import type { TieChoice, TieShown } from './tie-rules';
 import { tieShownTo } from './tie-rules';
 
@@ -230,3 +232,55 @@ export const FRIEND_COMMANDS = [
   BLOCK,
   UNBLOCK,
 ].map(tieCommand);
+
+function mayBeLive({ spaces }: JourneyModel, person: Person): boolean {
+  return spaces.some(
+    (space) => could(space.status, 'open') && mayBeInside(space, person)
+  );
+}
+
+async function knowsOwnSpaces(
+  s: ProductHarness,
+  world: JourneyWorld,
+  device: Device
+): Promise<boolean> {
+  const member = memberHere(world.model, device);
+  if (member === null) return false;
+  const known = await Promise.all(
+    hosts(world.model, member).map(
+      async (space) =>
+        is(space.status, 'open') &&
+        (device === space.hostDevice ||
+          (await spaceReachedServer(s, world, space)))
+    )
+  );
+  return known.every(Boolean);
+}
+
+const play = defineChoice<[Device, Person]>({
+  name: 'askToPlay',
+  weight: 8,
+  leadsTo: ['joinSpace', 'stopSpace', 'stepOutOfSpace'],
+  options: (world) =>
+    meetings(world, ['friends']).filter(
+      ([, friend]) => !mayBeLive(world.model, friend)
+    ),
+  act: async (s, world, device, friend) => {
+    const person = personOn(world.model, device);
+    if (person === null) return;
+    const areFriends = whatIsShown(world.model, person, friend).every(
+      (shown) => shown === 'friends'
+    );
+    await openOwnSpaceOn(s, world, device, {
+      doing: `asking ${friend} to play`,
+      offered: areFriends && (await knowsOwnSpaces(s, world, device)),
+      gesture: async () => {
+        await perform(backToTabs, s, device);
+        await openProfile(s, device, friend);
+        await perform(askToPlay, s, device, friend);
+      },
+    });
+  },
+});
+
+export const PLAY_COMMANDS = [play];

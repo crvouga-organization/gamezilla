@@ -3,7 +3,7 @@ import { deferredModule } from '@platform/async-shared/deferred';
 import { AppPreferences } from '@platform/design-system-client/application-host';
 import type { OriginAvailability } from '@platform/http-client-shared/origin-availability';
 import { OriginAvailabilityProvider } from '@platform/http-context-client/solid';
-import { ScreenQueryOpening } from '@platform/sync-engine-client/screen-query-opening';
+import { ScreenQueryOpening } from '@platform/sync-engine-snapshots-client/screen-query-opening';
 import {
   normalizePath,
   usePathname,
@@ -237,49 +237,51 @@ function ProductAppBody(props: {
       <Show when={props.host.persistHref}>
         <EmbeddedHrefPersistence />
       </Show>
-      <SyncStatusRoot>
-        <GlobalMenuIdentityRoot>
-          <BillingAccessRoot>
-            <subs.Chrome>
-              <Application
-                status={<AppStatus />}
-                account={<AppHeaderGlobalMenu />}
-                notifications={<SpaceBarDestinations />}
-                navigation={<AppBarHost />}
-              >
-                <StagedMount>
-                  <AppProvidersSession>
-                    <Loading fallback={<BootLoadingShell />}>
-                      <OpeningContent>
-                        <BillingAccessLiveBridge />
-                        <PrefetchAfterOpening
-                          installPerfAssertions={
-                            props.host.installPerfAssertions
-                          }
-                          onOpened={props.onOpened}
-                          prewarmTabs={props.host.prewarmTabs}
-                          onPrefetched={() => setPrefetched(true)}
-                        />
-                        <DeferredFallback value={() => <BootLoadingShell />}>
-                          <StagedMount>
-                            <PersistentTabDeck
-                              prewarmReady={() =>
-                                prefetched() && props.host.prewarmTabs
-                              }
-                            >
-                              {props.children}
-                            </PersistentTabDeck>
-                          </StagedMount>
-                        </DeferredFallback>
-                      </OpeningContent>
-                    </Loading>
-                  </AppProvidersSession>
-                </StagedMount>
-              </Application>
-            </subs.Chrome>
-          </BillingAccessRoot>
-        </GlobalMenuIdentityRoot>
-      </SyncStatusRoot>
+      <StagedMount>
+        <SyncStatusRoot>
+          <GlobalMenuIdentityRoot>
+            <BillingAccessRoot>
+              <subs.Chrome>
+                <Application
+                  status={<AppStatus />}
+                  account={<AppHeaderGlobalMenu />}
+                  notifications={<SpaceBarDestinations />}
+                  navigation={<AppBarHost />}
+                >
+                  <StagedMount>
+                    <AppProvidersSession>
+                      <Loading fallback={<BootLoadingShell />}>
+                        <OpeningContent>
+                          <BillingAccessLiveBridge />
+                          <PrefetchAfterOpening
+                            installPerfAssertions={
+                              props.host.installPerfAssertions
+                            }
+                            onOpened={props.onOpened}
+                            prewarmTabs={props.host.prewarmTabs}
+                            onPrefetched={() => setPrefetched(true)}
+                          />
+                          <DeferredFallback value={() => <BootLoadingShell />}>
+                            <StagedMount>
+                              <PersistentTabDeck
+                                prewarmReady={() =>
+                                  prefetched() && props.host.prewarmTabs
+                                }
+                              >
+                                {props.children}
+                              </PersistentTabDeck>
+                            </StagedMount>
+                          </DeferredFallback>
+                        </OpeningContent>
+                      </Loading>
+                    </AppProvidersSession>
+                  </StagedMount>
+                </Application>
+              </subs.Chrome>
+            </BillingAccessRoot>
+          </GlobalMenuIdentityRoot>
+        </SyncStatusRoot>
+      </StagedMount>
     </AppProvidersOuter>
   );
 }

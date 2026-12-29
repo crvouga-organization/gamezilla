@@ -6,6 +6,7 @@ import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import {
+  finishedSessions,
   GAME_SESSION_SEATS_TABLES,
   lessonCompletions,
 } from '@product/game-session-app-module-shared/tables';
@@ -29,6 +30,7 @@ export const BOOT_TABLES = {
   gameSession: [
     ...MULTIPLAYER_TABLES,
     ...GAME_SESSION_SEATS_TABLES,
+    finishedSessions,
     lessonCompletions,
   ],
   billing: BILLING_TABLES,

@@ -4,6 +4,7 @@ import { InMemoryRoomStorage } from '@platform/room-adapter-memory-shared/room-s
 import type { RoomLiveState } from '@platform/room-shared/live-state';
 import type { RoomIdentityErasure } from '@platform/room-shared/room-service';
 import type {
+  CommandCommit,
   CommandDedupOutcome,
   RoomStorage,
 } from '@platform/room-shared/server-core-storage';
@@ -31,10 +32,30 @@ export class FaultyRoomStorage implements RoomStorage {
   ): Promise<void> {
     assert.nonEmptyString(topic, 'commitCommand requires topic');
     assert.nonEmptyString(commandId, 'commitCommand requires commandId');
+    await this.withFault(() =>
+      this.inner.commitCommand(topic, commandId, entries)
+    );
+  }
+
+  async commitCommands(
+    topic: string,
+    commits: readonly CommandCommit[]
+  ): Promise<void> {
+    assert.nonEmptyString(topic, 'commitCommands requires topic');
+    assert.ok(commits.length > 0, 'commitCommands requires commits');
+    await this.withFault(() => this.inner.commitCommands(topic, commits));
+  }
+
+  private async withFault(commit: () => Promise<void>): Promise<void> {
     const fault = this.nextFault;
+    assert.oneOf(
+      fault,
+      ['none', 'before', 'after'] as const,
+      'an armed fault happens once'
+    );
     this.nextFault = 'none';
     if (fault === 'before') throw new Error('storage failed before commit');
-    await this.inner.commitCommand(topic, commandId, entries);
+    await commit();
     if (fault === 'after') throw new Error('storage reply lost after commit');
   }
 

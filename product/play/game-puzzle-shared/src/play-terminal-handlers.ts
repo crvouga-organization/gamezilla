@@ -1,6 +1,9 @@
 import type { HandleResult, RoomState } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
-import type { GameCommandContext } from '@product/spaces-shared/game';
+import {
+  commandMadeAt,
+  type GameCommandContext,
+} from '@product/spaces-shared/game';
 import { PUZZLE_PLAY_STATUS, PuzzlePlayAttr } from './play-attr';
 import { PuzzlePlaySkipped, PuzzleSolutionShown } from './play-messages';
 import type { PuzzleGame } from './puzzle-setup';
@@ -59,7 +62,13 @@ export function handleShowSolution(
   }
   return {
     ok: true,
-    events: [PuzzleSolutionShown({ displayFen, solveIdx, endedAtMs: ctx.ts })],
+    events: [
+      PuzzleSolutionShown({
+        displayFen,
+        solveIdx,
+        endedAtMs: commandMadeAt(ctx),
+      }),
+    ],
   };
 }
 
@@ -78,6 +87,6 @@ export function handleSkip(
   }
   return {
     ok: true,
-    events: [PuzzlePlaySkipped({ endedAtMs: ctx.ts })],
+    events: [PuzzlePlaySkipped({ endedAtMs: commandMadeAt(ctx) })],
   };
 }

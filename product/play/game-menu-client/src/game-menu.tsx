@@ -1,6 +1,6 @@
-import { useShownChoice } from '@platform/clock-client/solid';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
 import {
   useLocalSearchParams,
   useNavigationState,
@@ -14,6 +14,7 @@ import { PuzzleFrame } from '@product/game-puzzle-client/puzzle-frame';
 import { dailyPuzzleGameOf } from '@product/game-puzzle-daily-shared/daily-puzzle-games';
 import { LINKED_DAILY_PARAM } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
 import { GameSessionSeatsNote } from '@product/game-session-client/game-session-seats-note';
+import { useNeedForPlacedPieces } from '@product/game-session-client/game-session-server-need';
 import {
   GameDestination,
   GameHubDeck,
@@ -64,8 +65,11 @@ import {
   availableMenuPlace,
   GAME_MENU_PLACES,
   type GameMenuPlace,
+  useOpeningChoice,
 } from './game-menu-places';
 import { SHARED_GAME_SCREEN } from './shared-game-screens';
+
+export { preloadPlayScreens } from './shared-game-screens';
 
 function menuBackLabel(
   screen: string,
@@ -138,7 +142,7 @@ function useGameChoiceModel(props: {
     open: (place: GameMenuPlace) =>
       openMenuPlace(
         place,
-        engine.status().online &&
+        reachesServer(engine.status()) &&
           (leadsClassroom() || sharedScreen() === SHARED_GAME_SCREEN.classroom),
         props.navigation,
         nav.open
@@ -333,6 +337,7 @@ function GameMenuDeck(props: {
 
 function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
   const navigation = useVisitedGameScreen();
+  useNeedForPlacedPieces(() => props.menu.game.shared.id);
   const offers: Offers = (capability) =>
     props.menu.game.shared.registration?.capabilities[capability] !== undefined;
   useOpenLinkedMultiplayer(
@@ -347,7 +352,7 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
     navigation,
   });
   useOpenLinkedPuzzlePackDaily(() => props.menu.game, navigation);
-  const { opening, openAfterShowing } = useShownChoice();
+  const { opening, openAfterShowing } = useOpeningChoice(navigation.screen);
   const onChoose = (screen: string) =>
     openAfterShowing(screen, () => navigation.show(screen));
   const screens = createMemo(

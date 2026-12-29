@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import sql from '@platform/sql-shared/sql';
+import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import {
   eraseMultiplayer,
   withdrawMultiplayer,
@@ -8,9 +9,13 @@ import {
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { openConformanceDb } from '@product/permissions-shared/world';
 
+async function noTurnGames(): Promise<never> {
+  throw new Error('A finished game must not need its rules to be withdrawn');
+}
+
 // regression: multiseat-consent-erasure
 test.each([
-  ['withdraw', withdrawMultiplayer],
+  ['withdraw', (ctx: MutationCtx) => withdrawMultiplayer(ctx, noTurnGames)],
   ['erase', eraseMultiplayer],
 ] as const)(
   '%s removes every pending agreement from an affected finished round before publishing it',

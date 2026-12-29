@@ -3,8 +3,8 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { createSqlWatchRegistry } from '@platform/sync-engine-client/shared-watch-registry';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { openPerformanceFixture } from '@platform/sync-engine-harness/sync-performance-fixture';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 
 async function measure(name: string, run: () => unknown) {
   for (let i = 0; i < 10; i++) await run();

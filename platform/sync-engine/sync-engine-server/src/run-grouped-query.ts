@@ -50,7 +50,7 @@ export type GroupedQueryHelpers = {
   readonly isAuthorized: (
     deps: RunQueryDeps,
     def: QueryDef<unknown>,
-    env: QueryCtx['env'],
+    asked: Pick<QueryCtx, 'env' | 'bookmark'>,
     params: unknown
   ) => Promise<boolean>;
   readonly hasWarmSharedCacheEntry: (
@@ -213,7 +213,7 @@ function startGroupChecks(args: {
     started.push({
       input,
       parsed,
-      auth: helpers.isAuthorized(deps, def, env, parsed.params),
+      auth: helpers.isAuthorized(deps, def, { env }, parsed.params),
       shared: helpers.resolveSharedCache(deps, def, parsed.params, warm),
     });
     if (!warm) {

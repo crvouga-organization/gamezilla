@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { bookmarkSamples } from '@platform/sync-engine-shared/bookmark';
 import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 import { extractAppWorkload } from '@product/app-shell-server/app-workload';
 import { APP_QUERIES } from '@product/app-shell-shared/app-queries';
@@ -45,16 +46,19 @@ const PRIVATE_CONTENT_QUERIES = [
 test('every registered app query stays within its SQL statement-count budget', async () => {
   const manifest = await extractAppWorkload();
   const counts = new Map(
-    manifest.queries.map((q) => [q.name, q.statements.length])
+    manifest.queries.map(({ name, statements }) => {
+      const waysToAsk = bookmarkSamples(APP_QUERIES[name] ?? {}).length;
+      return [name, Math.ceil(statements.length / waysToAsk)];
+    })
   );
   for (const [name, ceiling] of Object.entries(QUERY_STATEMENT_BUDGETS)) {
     const actual = counts.get(name);
     expect(actual).toBeDefined();
     expect(actual ?? 0).toBeLessThanOrEqual(ceiling);
   }
-  const overGlobalCeiling = manifest.queries
-    .filter((q) => q.statements.length > MAX_STATEMENTS_ANY_QUERY)
-    .map((q) => `${q.name}: ${String(q.statements.length)}`);
+  const overGlobalCeiling = [...counts]
+    .filter(([, statements]) => statements > MAX_STATEMENTS_ANY_QUERY)
+    .map(([name, statements]) => `${name}: ${String(statements)}`);
   expect(overGlobalCeiling).toEqual([]);
 });
 

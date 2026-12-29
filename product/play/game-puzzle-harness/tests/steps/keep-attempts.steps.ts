@@ -10,9 +10,11 @@ import {
   currentAttemptView,
   earlierAttemptResumed,
   earlierAttemptVisible,
+  keptAttemptStates,
   ordinaryAttemptTitles,
   ordinaryCompletionTitles,
 } from '@product/game-puzzle-harness/attempt-observations';
+import { playOnAlone } from '@product/game-puzzle-harness/attempt-queue-actions';
 import { startPuzzleAgain } from '@product/game-puzzle-harness/attempt-reopen-actions';
 import { playTwoStepsThroughScreen } from '@product/game-puzzle-harness/attempt-screen-actions';
 import {
@@ -179,6 +181,36 @@ Then('Bob can still open his earlier attempt', async (w) => {
   expect(await w.s.read(earlierAttemptResumed, 'bob:phone')).toBe(true);
   expect(await w.s.read(rememberedPositionRestored, 'bob:phone')).toBe(true);
 });
+
+When('Bob plays on without finishing on his phone', async (w) => {
+  await w.s.apply(playOnAlone, 'bob:phone', { kind: 'play', action: 'step1' });
+});
+
+When('Bob finishes the puzzle on his phone', async (w) => {
+  await w.s.apply(playOnAlone, 'bob:phone', { kind: 'play', action: 'step2' });
+});
+
+Then(
+  'Bob can choose the position from his phone on his tablet within {int} minutes',
+  async (w, minutes: number) => {
+    const shown = await w.s.until((s) => keptAttemptStates(s, 'bob:tablet'), {
+      pred: (states) => states.includes('count:1'),
+      maxMs: minutes * 60_000,
+    });
+    expect(shown).toEqual(['count:1']);
+  }
+);
+
+Then(
+  "{string} is completed in Bob's progress on his tablet within {int} seconds",
+  async (w, title: string, seconds: number) => {
+    const completed = await w.s.until(
+      (s) => ordinaryCompletionTitles(s, 'bob:tablet'),
+      { pred: (titles) => titles.includes(title), maxMs: seconds * 1_000 }
+    );
+    expect(completed).toEqual([title]);
+  }
+);
 
 Then(
   "{string} remains completed in Bob's progress",

@@ -142,6 +142,23 @@ test('arriving and disappearing values leave the trailing control mounted', () =
   expect(view.getByText('Details') === end).toBe(true);
 });
 
+// regression: menu-row-words-slide-when-they-change
+test('new words at the end of a row replace the old ones instead of moving their start', () => {
+  const [status, setStatus] = createSignal('Reconnecting');
+  const view = render(() => (
+    <ThemeProvider fixedLayout={{ width: 1440, height: 900 }}>
+      <MenuRow title="Connection status" value={status()} href="/connection" />
+    </ThemeProvider>
+  ));
+  const before = view.getByText('Reconnecting');
+  const row = view.getByRole('link');
+  setStatus('Online');
+  flush();
+  expect(view.getByText('Online')).toBeDefined();
+  expect(before.isConnected).toBe(false);
+  expect(view.getByRole('link')).toBe(row);
+});
+
 test('valueArrives renders arriving content directly inside its fixed container', () => {
   const [value, setValue] = createSignal<JSX.Element>(<span>Pending</span>);
   const view = render(() => (

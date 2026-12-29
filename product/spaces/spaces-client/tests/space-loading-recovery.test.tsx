@@ -22,7 +22,7 @@ import {
   INITIAL_SYNC_STATUS,
   type SyncEngineStatus,
   type SyncStatusListener,
-} from '@platform/sync-engine-client/sync-status';
+} from '@platform/sync-engine-snapshots-client/sync-status';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
 import { ConfigServiceProvider } from '@product/auth-client/config-service-context';

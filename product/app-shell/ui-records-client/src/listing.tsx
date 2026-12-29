@@ -24,11 +24,14 @@ export function RecordList<T>(props: {
         props.testId === undefined ? undefined : { testid: props.testId }
       }
       panel
-      renderItem={(_, index) => (
-        <Show when={props.items[index]}>
-          {(item) => props.children(item, index)}
-        </Show>
-      )}
+      renderItem={(_, position) => {
+        const index = position();
+        return (
+          <Show when={props.items[index]}>
+            {(item) => props.children(item, index)}
+          </Show>
+        );
+      }}
     />
   );
 }

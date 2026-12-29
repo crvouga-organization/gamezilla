@@ -86,11 +86,18 @@ for (const behavior of behaviors) {
   });
 }
 
+test('a name of two words and three digits is drawn at the size that fits beside the picture on a phone', () => {
+  // regression: own-name-breaks-in-the-middle-on-a-phone
+  for (const name of ['AmberBadger735', 'SwiftHedgehog480', 'WarmMoose10212'])
+    expect(headingPolicy('identity', name.length).size).toBe('heading');
+  expect(headingPolicy('identity', 'CalmCrane641'.length).size).toBe('title');
+});
+
 test('identity length cannot change the document outline', () => {
-  for (const length of [0, 1, 15, 16, 17, 1024, Number.MAX_SAFE_INTEGER]) {
+  for (const length of [0, 1, 12, 13, 16, 1024, Number.MAX_SAFE_INTEGER]) {
     const plan = headingPolicy('identity', length);
     expect(plan.outline).toBe('part');
-    expect(plan.size).toBe(length > 16 ? 'heading' : 'title');
+    expect(plan.size).toBe(length > 12 ? 'heading' : 'title');
     expect(headingPolicy('page', length).outline).toBe('place');
     expect(headingPolicy('subgroup', length).outline).toBe('part');
   }

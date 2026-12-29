@@ -11,7 +11,10 @@ import {
   Status,
   Supplement,
 } from '@platform/ui-semantic-client/semantic-status';
-import { SpaceSessionStatusProvider } from '@product/space-ui-client/space-shell';
+import {
+  SpaceSessionStatusProvider,
+  SpectatorBanner,
+} from '@product/space-ui-client/space-shell';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 import {
@@ -180,8 +183,10 @@ function DeviceNotice(props: ControlStatusProps): JSX.Element {
     !change()
       ? t`Another of your devices is in control.`
       : '';
+  const detail = () =>
+    props.device.following && !waiting(props.device) ? '' : copy.detail();
   const explained = (): boolean =>
-    !!(copy.detail() || change() || reason() || props.device.offlineGuests);
+    !!(detail() || change() || reason() || props.device.offlineGuests);
   const noticeBucket = (): 'waiting' | 'session' | 'update' | undefined =>
     relevant() && (statusHere() || explained())
       ? waiting(props.device)
@@ -203,7 +208,7 @@ function DeviceNotice(props: ControlStatusProps): JSX.Element {
         <Show when={explained()}>
           <DeviceNoticeDetail
             device={props.device}
-            detail={copy.detail}
+            detail={detail}
             change={change}
             reason={reason}
           />
@@ -299,11 +304,28 @@ function DeviceControlStatus(props: ControlStatusProps): JSX.Element {
   );
 }
 
+function DeviceToolbar(props: ControlStatusProps) {
+  const copy = useControlCopy(() => props.device);
+  return (
+    <Show when={props.plan().status === 'toolbar'}>
+      <Show
+        when={props.device.following && !waiting(props.device)}
+        fallback={<DeviceControlStatus {...props} />}
+      >
+        <SpectatorBanner
+          pending={props.device.pending === true}
+          notice={copy.detail()}
+          onTakeControl={props.device.onTakeControl}
+        />
+      </Show>
+    </Show>
+  );
+}
+
 /**
  * Shows which device controls play and lets a spectator take control when
- * the space permits it. On a phone the bar has no room for it, so once there
- * is something to show it moves into the space's session notice. A sync in
- * progress stays in the bar as a spinner.
+ * the space permits it. Connected mirrors use the same banner at every width.
+ * Sync and offline notices retain their own placement.
  */
 export function SessionControl(props: {
   device: DeviceControlProps;
@@ -314,7 +336,7 @@ export function SessionControl(props: {
   const plan = createMemo(() =>
     devicePlan(mode(), {
       showState:
-        props.device.following ||
+        (props.device.following && waiting(props.device)) ||
         (disconnected(props.device) && !localHost(props.device)),
       syncing: syncing(props.device),
       waiting: waiting(props.device),
@@ -343,13 +365,7 @@ export function SessionControl(props: {
       liveReadOnly={props.access === 'watch'}
       transientNotice={transient()}
       toolbar={
-        <Show when={plan().status === 'toolbar'}>
-          <DeviceControlStatus
-            device={props.device}
-            plan={plan}
-            locked={locked()}
-          />
-        </Show>
+        <DeviceToolbar device={props.device} plan={plan} locked={locked()} />
       }
       content={
         <DeviceNotice device={props.device} plan={plan} locked={locked()} />

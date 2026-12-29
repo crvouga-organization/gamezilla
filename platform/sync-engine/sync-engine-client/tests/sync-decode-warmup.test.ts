@@ -9,8 +9,11 @@ import { installActorHost } from '@platform/actor-shared/actor';
 import { envelope, localPorts } from '@platform/actor-shared/actor-protocol';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { installSyncPerformance } from '@platform/observability-shared/metric-contract';
-import { postQueryBatch } from '@platform/sync-engine-client/post-query-batch';
-import { createSyncHttpClient } from '@platform/sync-engine-client/sync-http-client';
+import {
+  createSyncHttpClient,
+  warmSyncClient,
+} from '@platform/sync-engine-client/sync-http-client';
+import { postQueryBatch } from '@platform/sync-engine-wire-client/post-query-batch';
 import decodeEntry from '@platform/sync-engine-wire-client/sync-decode.actor';
 import wireEntry from '@platform/sync-engine-wire-client/sync-wire.actor';
 import {
@@ -73,7 +76,7 @@ function captureReadOutcomes() {
   return outcomes;
 }
 
-test('primeReads warms sync-decode before the first measured load so decode boot stays outside 150 ms', async () => {
+test('warming opens sync-decode before the first measured load so decode boot stays outside 150 ms', async () => {
   const { clock, timers } = createHarnessClock({ startMs: 0 });
   const events: string[] = [];
   await using _actors = installTrackedActors((name) => {
@@ -88,8 +91,6 @@ test('primeReads warms sync-decode before the first measured load so decode boot
     getBaseUrl: () => 'https://sync.test',
     fetchFn: async (_url, init) => {
       events.push(`fetch:${init?.method ?? 'GET'}`);
-      if (init?.method === 'OPTIONS')
-        return new Response(null, { status: 204 });
       clock.advance(80);
       return Response.json({ responses: [{ status: 'not_modified' }] });
     },
@@ -102,9 +103,8 @@ test('primeReads warms sync-decode before the first measured load so decode boot
     timers,
   });
   try {
-    await client.primeReads();
-    expect(events).toContain('open:sync-wire');
-    expect(events).toContain('open:sync-decode');
+    await warmSyncClient();
+    expect(events).toEqual(['open:sync-wire', 'open:sync-decode']);
 
     const replies = await client.postQueries([query]);
     expect(replies).toEqual([{ status: 'not_modified' }]);
@@ -238,15 +238,15 @@ function installProbeTrackingActors(records: ProbeRecord[]) {
   };
 }
 
-test('primeReads overlaps valid wire/decode readiness with OPTIONS and probes each live actor once', async () => {
+test('warming checks each live actor once and sends nothing to the server', async () => {
   const { clock, timers } = createHarnessClock({ startMs: 0 });
   const records: ProbeRecord[] = [];
-  const optionsGate = Promise.withResolvers<Response>();
+  let sent = 0;
   await using actors = installProbeTrackingActors(records);
   const client = createSyncHttpClient({
     getBaseUrl: () => 'https://sync.test',
-    fetchFn: async (_url, init) => {
-      if (init?.method === 'OPTIONS') return optionsGate.promise;
+    fetchFn: async () => {
+      sent += 1;
       return Response.json({ responses: [{ status: 'not_modified' }] });
     },
     auth: {
@@ -258,9 +258,8 @@ test('primeReads overlaps valid wire/decode readiness with OPTIONS and probes ea
     timers,
   });
 
-  const priming = client.primeReads();
-  for (let turn = 0; turn < 20; turn++) await Promise.resolve();
-
+  await warmSyncClient();
+  expect(sent).toBe(0);
   expect(records).toEqual([
     { actor: 'sync-wire', kind: 'queries', empty: true, resultKind: 'queries' },
     {
@@ -270,9 +269,6 @@ test('primeReads overlaps valid wire/decode readiness with OPTIONS and probes ea
       resultKind: 'decode',
     },
   ]);
-
-  optionsGate.resolve(new Response(null, { status: 204 }));
-  await priming;
 
   await postQueryBatch(client.postQueries, [query]);
   await postQueryBatch(client.postQueries, [query]);

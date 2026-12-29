@@ -1,7 +1,8 @@
 import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
-import type {
-  RegisteredGame,
-  TurnGames,
+import {
+  createTurnGames,
+  type RegisteredGame,
+  type TurnGames,
 } from '@platform/turn-game-shared/game-rules';
 import { defineSub } from '@product/app-module-shared/manifest';
 import { MULTIPLAYER_MUTATIONS } from '@product/game-matchmaking-shared/multiplayer-mutations';
@@ -16,13 +17,16 @@ import {
   MULTIPLAYER_FOREIGN_TOPICS,
   MULTIPLAYER_TOPIC_MAP,
 } from '@product/game-matchmaking-shared/topic-map';
-import { GAME_SESSION_PRIVACY } from './account-privacy';
+import { gameSessionPrivacy } from './account-privacy';
 import {
-  GAME_SESSION_SEATS_TABLES,
+  FINISHED_SESSIONS_TOPIC_MAP,
+  finishedSessionsQuery,
+} from './finished-sessions-query';
+import { noteGameSessionSeatsMutation } from './game-session-seats';
+import {
   GAME_SESSION_SEATS_TOPIC_MAP,
   gameSessionSeatsQuery,
-  noteGameSessionSeatsMutation,
-} from './game-session-seats';
+} from './game-session-seats-query';
 import {
   completeGameLesson,
   lessonCompletions,
@@ -30,37 +34,45 @@ import {
   myLessonCompletions,
   resetGameLessonProgress,
 } from './lesson-completions';
+import { finishedSessions, GAME_SESSION_SEATS_TABLES } from './tables';
+
+const GAME_SESSION_PARTS = {
+  name: 'game-session',
+  tables: [
+    ...MULTIPLAYER_TABLES,
+    ...GAME_SESSION_SEATS_TABLES,
+    finishedSessions,
+    lessonCompletions,
+  ],
+  readsForeign: ['profile', 'spaces'],
+  topicMap: {
+    ...MULTIPLAYER_TOPIC_MAP,
+    ...GAME_SESSION_SEATS_TOPIC_MAP,
+    ...FINISHED_SESSIONS_TOPIC_MAP,
+    game_lesson_completions: lessonCompletionTopic,
+  },
+  foreignTopics: MULTIPLAYER_FOREIGN_TOPICS,
+  queries: [
+    multiplayerSessionQuery,
+    multiplayerSpaceQuery,
+    gameSessionSeatsQuery,
+    finishedSessionsQuery,
+    myLessonCompletions,
+    matchmakingStats,
+    ...PROFILE_MATCH_QUERIES,
+  ],
+  sessionQueries: [
+    'chessMultiplayerSession',
+    gameSessionSeatsQuery.name,
+    myLessonCompletions.name,
+  ],
+};
 
 export function createGameSessionSub(games: readonly RegisteredGame[]) {
   return defineSub({
-    name: 'game-session',
+    ...GAME_SESSION_PARTS,
     turnGames: games,
-    tables: [
-      ...MULTIPLAYER_TABLES,
-      ...GAME_SESSION_SEATS_TABLES,
-      lessonCompletions,
-    ],
-    readsForeign: ['profile', 'spaces'],
-    topicMap: {
-      ...MULTIPLAYER_TOPIC_MAP,
-      ...GAME_SESSION_SEATS_TOPIC_MAP,
-      game_lesson_completions: lessonCompletionTopic,
-    },
-    foreignTopics: MULTIPLAYER_FOREIGN_TOPICS,
-    accountPrivacy: GAME_SESSION_PRIVACY,
-    queries: [
-      multiplayerSessionQuery,
-      multiplayerSpaceQuery,
-      gameSessionSeatsQuery,
-      myLessonCompletions,
-      matchmakingStats,
-      ...PROFILE_MATCH_QUERIES,
-    ],
-    sessionQueries: [
-      'chessMultiplayerSession',
-      gameSessionSeatsQuery.name,
-      myLessonCompletions.name,
-    ],
+    accountPrivacy: gameSessionPrivacy(async () => createTurnGames(games)),
     mutations: async () => [
       ...MULTIPLAYER_MUTATIONS,
       noteGameSessionSeatsMutation,
@@ -92,37 +104,24 @@ function withDeferredTurnGames(
   };
 }
 
+function withServerTurnGames(
+  mutation: Mutation<unknown>,
+  loadTurnGames: () => Promise<TurnGames>
+): Mutation<unknown> {
+  const onServer = withDeferredTurnGames(mutation, loadTurnGames);
+  return {
+    ...mutation,
+    run: (ctx, args) =>
+      (ctx.env.serverNow === undefined ? mutation : onServer).run(ctx, args),
+  };
+}
+
 export function createDeferredGameSessionSub(
   loadTurnGames: () => Promise<TurnGames>
 ) {
   return defineSub({
-    name: 'game-session',
-    tables: [
-      ...MULTIPLAYER_TABLES,
-      ...GAME_SESSION_SEATS_TABLES,
-      lessonCompletions,
-    ],
-    readsForeign: ['profile', 'spaces'],
-    topicMap: {
-      ...MULTIPLAYER_TOPIC_MAP,
-      ...GAME_SESSION_SEATS_TOPIC_MAP,
-      game_lesson_completions: lessonCompletionTopic,
-    },
-    foreignTopics: MULTIPLAYER_FOREIGN_TOPICS,
-    accountPrivacy: GAME_SESSION_PRIVACY,
-    queries: [
-      multiplayerSessionQuery,
-      multiplayerSpaceQuery,
-      gameSessionSeatsQuery,
-      myLessonCompletions,
-      matchmakingStats,
-      ...PROFILE_MATCH_QUERIES,
-    ],
-    sessionQueries: [
-      'chessMultiplayerSession',
-      gameSessionSeatsQuery.name,
-      myLessonCompletions.name,
-    ],
+    ...GAME_SESSION_PARTS,
+    accountPrivacy: gameSessionPrivacy(loadTurnGames),
     mutations: async () => {
       const multiplayerMutations: readonly Mutation<unknown>[] =
         MULTIPLAYER_MUTATIONS;
@@ -130,7 +129,7 @@ export function createDeferredGameSessionSub(
         ...multiplayerMutations.map((mutation) =>
           withDeferredTurnGames(mutation, loadTurnGames)
         ),
-        noteGameSessionSeatsMutation,
+        withServerTurnGames(noteGameSessionSeatsMutation, loadTurnGames),
         completeGameLesson,
         resetGameLessonProgress,
       ];

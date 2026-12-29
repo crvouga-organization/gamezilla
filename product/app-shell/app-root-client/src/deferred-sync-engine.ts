@@ -4,7 +4,7 @@ import type {
   SyncEngine,
   WatchSubscription,
 } from '@platform/sync-engine-client/sync-engine-port';
-import type { SyncStatusSubscription } from '@platform/sync-engine-client/sync-status';
+import type { SyncStatusSubscription } from '@platform/sync-engine-snapshots-client/sync-status';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { ReadySyncEngine } from './create-sync-engine-boot-state';
 import { BOOT_SYNC_STATUS } from './sync-status-context';
@@ -338,9 +338,9 @@ function createEngineMethods(
       bridge.waitEngine().then((real) => real.clearLocalData(options)),
     waitForFirstSync: () =>
       bridge.waitEngine().then((real) => real.waitForFirstSync()),
-    refreshQueries: () => {
+    refreshQueries: (lists) => {
       const current = bridge.getCurrent();
-      return current === null ? Promise.resolve() : current.refreshQueries();
+      return current?.refreshQueries(lists) ?? Promise.resolve();
     },
     ...createSubscriptionForwarders(bridge),
     status,
@@ -360,6 +360,8 @@ function createEngineMethods(
         ? Promise.resolve(0)
         : current.pendingMutationCount();
     },
+    shareWaitingChanges: () =>
+      bridge.getCurrent()?.shareWaitingChanges?.() ?? Promise.resolve(),
     blobs: {
       put: (source, options) =>
         bridge.waitEngine().then((real) => real.blobs.put(source, options)),
@@ -371,9 +373,6 @@ function createEngineMethods(
     trackUploadRetry: (id, signal) =>
       bridge.getCurrent()?.trackUploadRetry?.(id, signal),
     wakeUploads: bridge.requestWake,
-    notifyLocalMutation: (mutation, args, capture) => {
-      bridge.getCurrent()?.notifyLocalMutation(mutation, args, capture);
-    },
     ensurePush: bridge.requestPush,
   };
 }

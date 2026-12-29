@@ -40,7 +40,7 @@ import { connectSimulationPresentation } from './simulation-presentation-session
 
 type RoomSimulationOptions = {
   readonly room: LocalSimulationRoom &
-    Pick<SpaceOpenRoomEntry['room'], 'status'> & {
+    Pick<SpaceOpenRoomEntry['room'], 'roster' | 'status'> & {
       readonly live: Pick<SpaceOpenRoomEntry['room']['live'], 'watch' | 'send'>;
     };
   readonly game: GameSession;

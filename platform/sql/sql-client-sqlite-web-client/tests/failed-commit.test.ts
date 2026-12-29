@@ -1,7 +1,16 @@
 import { describe, expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createNoopLogger } from '@platform/logger-shared/logger';
 import { schedulePipelinedCommit } from '@platform/sql-client-shared/interface';
+import { createWebSqlClient } from '@platform/sql-client-sqlite-web-client/web-sql-client';
+import { isSqliteWorkerRequest } from '@platform/sql-client-sqlite-web-shared/protocol';
+import { createSqliteWorkerSqlOwner } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-sql-owner';
 import sql from '@platform/sql-shared/sql';
-import { openBatchFixture } from './sqlite-worker.fixture';
+import {
+  createFakeWorker,
+  memoryBackend,
+  openBatchFixture,
+} from './sqlite-worker.fixture';
 
 async function openFamily() {
   const fixture = await openBatchFixture();
@@ -36,3 +45,62 @@ describe.each([
     expect(rows).toEqual([{ kind: 'parent' }]);
   });
 });
+
+function asksToCommit(message: unknown): boolean {
+  return (
+    isSqliteWorkerRequest(message) &&
+    message.op === 'run' &&
+    'sql' in message.args &&
+    message.args.sql === 'COMMIT'
+  );
+}
+
+async function openBusyAtCommit() {
+  const backend = await memoryBackend();
+  const logger = createNoopLogger();
+  const { timers } = createHarnessClock();
+  const commit = Promise.withResolvers<void>();
+  const client = createWebSqlClient('busy', {
+    timers,
+    logger,
+    wipeChannel: 'busy-wipe',
+    forceLeaderElection: true,
+    createOwner: ({ dbName }) =>
+      createSqliteWorkerSqlOwner({
+        dbName,
+        timers,
+        logger,
+        spawnWorker: () => {
+          const worker = createFakeWorker(backend);
+          const { postMessage } = worker;
+          return Object.assign(worker, {
+            postMessage: (message: unknown) => {
+              if (asksToCommit(message)) commit.resolve();
+              else postMessage(message);
+            },
+          });
+        },
+      }),
+  });
+  await client.run(sql`CREATE TABLE saved (id INTEGER PRIMARY KEY)`);
+  return { client, commitAsked: commit.promise };
+}
+
+test.each(['resetDatabase', 'disconnect'] as const)(
+  'a commit that %s cut off is answered, and so is the save behind it',
+  async (letGo) => {
+    const { client, commitAsked } = await openBusyAtCommit();
+    const save = (id: number) => sql`INSERT INTO saved VALUES (${id})`;
+    const cutOff = client.transaction(
+      (tx) => tx.run(save(1)),
+      'foreground-local-write'
+    );
+    await commitAsked;
+    const answers = Promise.allSettled([cutOff, client.run(save(2))]);
+    await client[letGo]();
+    expect(await answers).toMatchObject([
+      { status: 'rejected' },
+      { status: 'rejected' },
+    ]);
+  }
+);

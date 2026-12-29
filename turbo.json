@@ -226,7 +226,7 @@
         "$TURBO_ROOT$/platform/kv/kv-shared/src/tables.ts",
         "$TURBO_ROOT$/platform/matchmaking/matchmaking-sql-shared/src/tables.ts",
         "$TURBO_ROOT$/platform/outbox/outbox-shared/src/tables.ts",
-        "$TURBO_ROOT$/platform/sync-engine/sync-engine-client/src/local-schema.ts",
+        "$TURBO_ROOT$/platform/sync-engine/sync-engine-snapshots-client/src/local-schema.ts",
         "$TURBO_ROOT$/platform/sync-engine/sync-engine-shared/src/tables.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/storybook-source-comments.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/stylesheet-config-comments.ts",
@@ -1851,6 +1851,7 @@
       "passThroughEnv": ["*"]
     },
     "//#task:test:pbt:random": {
+      "dependsOn": ["@product/release-gate-harness#generate:brand-artifacts"],
       "cache": false,
       "passThroughEnv": ["*"]
     },
@@ -1891,7 +1892,10 @@
       "passThroughEnv": ["*"]
     },
     "//#task:verify:coverage": {
-      "dependsOn": ["@product/storybook-harness#storybook:build"],
+      "dependsOn": [
+        "@product/release-gate-harness#generate:brand-artifacts",
+        "@product/storybook-harness#storybook:build"
+      ],
       "cache": false,
       "passThroughEnv": ["*"]
     },
@@ -4351,6 +4355,66 @@
       ],
       "outputLogs": "errors-only",
       "outputs": [".cache/harness-report/part-172/**"]
+    },
+    "test:spec:173": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
+        ".cache/spec-inputs/part-173.json"
+      ],
+      "env": [
+        "HARNESS_MODE",
+        "HARNESS_WITH_DOM",
+        "HARNESS_FIDELITY",
+        "PBT_NUM_RUNS",
+        "PBT_RANDOM",
+        "FC_SEED",
+        "QUINT_REPLAY_TRACES"
+      ],
+      "outputLogs": "errors-only",
+      "outputs": [".cache/harness-report/part-173/**"]
+    },
+    "test:spec:174": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
+        ".cache/spec-inputs/part-174.json"
+      ],
+      "env": [
+        "HARNESS_MODE",
+        "HARNESS_WITH_DOM",
+        "HARNESS_FIDELITY",
+        "PBT_NUM_RUNS",
+        "PBT_RANDOM",
+        "FC_SEED",
+        "QUINT_REPLAY_TRACES"
+      ],
+      "outputLogs": "errors-only",
+      "outputs": [".cache/harness-report/part-174/**"]
+    },
+    "test:spec:175": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
+        ".cache/spec-inputs/part-175.json"
+      ],
+      "env": [
+        "HARNESS_MODE",
+        "HARNESS_WITH_DOM",
+        "HARNESS_FIDELITY",
+        "PBT_NUM_RUNS",
+        "PBT_RANDOM",
+        "FC_SEED",
+        "QUINT_REPLAY_TRACES"
+      ],
+      "outputLogs": "errors-only",
+      "outputs": [".cache/harness-report/part-175/**"]
     },
     "//#task:alerts": {
       "cache": false,

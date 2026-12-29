@@ -1,14 +1,14 @@
 import { useTimers } from '@platform/clock-client/solid';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import {
-  drawRegion,
-  type QueryRegion,
-  queryRegion,
-} from '@platform/sync-engine-client/query-region';
-import {
   useSyncEngine,
   useSyncEngineInstance,
 } from '@platform/sync-engine-client/sync-engine-context';
+import {
+  drawRegion,
+  type QueryRegion,
+  queryRegion,
+} from '@platform/sync-engine-snapshots-client/query-region';
 import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
 import {
   type DenialView,

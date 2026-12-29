@@ -93,14 +93,11 @@ export async function putEntriesBatched(
 }
 
 export async function migrateLegacyBlobToV3(
-  kv: DurableObjectKvStorage,
+  kv: Pick<DurableObjectKvStorage, 'get' | 'transaction'>,
   ns: KeyNs
 ): Promise<void> {
   const raw = await kv.get(ns.legacyBlob);
-  if (raw === undefined) {
-    await kv.put(ns.meta, { lastSeq: 0 } satisfies RoomDoMeta);
-    return;
-  }
+  if (raw === undefined) return;
   const legacy = parseLegacyPersistedBlob(raw);
   const entries: Record<string, unknown> = {};
   for (const e of legacy.events) {

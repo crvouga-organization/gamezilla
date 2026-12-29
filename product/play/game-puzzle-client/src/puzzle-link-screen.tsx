@@ -1,4 +1,3 @@
-import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   useLocalSearchParams,
   useRouter,
@@ -8,20 +7,21 @@ import { puzzleNamespaceOf } from '@product/game-puzzle-shared/puzzle-namespace'
 import { useDeniedView } from '@product/puzzle-draft-client/use-denied-view';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
+import type { PuzzleLinkGame } from './puzzle-link-games';
 import {
   PuzzleLinkScreenView,
   type PuzzleLinkStatus,
 } from './puzzle-link-screen-view';
+import { usePrepareGames } from './use-prepare-games';
 import type { PuzzleLinkOpening } from './use-puzzle-link-opening';
 import { usePuzzleLinkOpening } from './use-puzzle-link-opening';
 
-function gameOfPuzzle(turnGames: TurnGames, puzzleId: string): string | null {
+function gameOfPuzzle(
+  games: readonly PuzzleLinkGame[],
+  puzzleId: string
+): string | null {
   const namespace = puzzleNamespaceOf(puzzleId);
-  return (
-    turnGames.games.find(
-      (game) => game.capabilities.puzzles?.namespace === namespace
-    )?.rules.id ?? null
-  );
+  return games.find((game) => game.namespace === namespace)?.id ?? null;
 }
 
 const UNAVAILABLE: PuzzleLinkOpening = { kind: 'unavailable' };
@@ -29,11 +29,12 @@ const UNAVAILABLE: PuzzleLinkOpening = { kind: 'unavailable' };
 const noop = (): void => {};
 
 export function PuzzleLinkScreen(props: {
-  readonly turnGames: TurnGames;
+  readonly games: readonly PuzzleLinkGame[];
 }): JSX.Element {
+  usePrepareGames();
   const params = useLocalSearchParams<{ puzzleId?: string | undefined }>();
   const puzzleId = () => puzzleIdOfRouteParam(params().puzzleId ?? '');
-  const gameId = createMemo(() => gameOfPuzzle(props.turnGames, puzzleId()));
+  const gameId = createMemo(() => gameOfPuzzle(props.games, puzzleId()));
   return (
     <Show
       when={gameId()}

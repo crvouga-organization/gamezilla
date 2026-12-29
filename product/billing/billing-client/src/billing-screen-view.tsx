@@ -193,17 +193,14 @@ function BillingPlan(props: {
           />
         </Show>
       </Show>
-      <BillingManagement
-        view={props.billing.view}
-        actions={props.billing.actions}
-      />
     </Section>
   );
 }
 
 /**
  * The billing screen's body: the plan and its prices, then what Plus
- * includes. On a wide screen the two sit side by side.
+ * includes. On a wide screen the two sit side by side. The way to the billing
+ * portal comes last, below both.
  */
 export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
   const offer = useBillingOffer(props);
@@ -229,6 +226,7 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
             {props.cancellationFeedback}
           </Section>
         </Related>
+        <BillingManagement view={props.view} actions={props.actions} />
       </Show>
     </Section>
   );

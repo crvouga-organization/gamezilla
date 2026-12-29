@@ -1,0 +1,4 @@
+{
+  "summary": "Any piece, card or line of text that appeared or left during a game restyled several hundred unrelated elements. Many rules with :has() in an ancestor ended in a name shared by most of the screen, such as [data-component], svg or .text, and the browser restyles every element of that name on each insertion. Those rules now end in a mark that only their own parts carry.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/shared-subjects-below-has.test.ts"
+}

@@ -69,6 +69,20 @@ function persistValue<T>(args: {
   });
 }
 
+function storedNow<T>(
+  kv: Kv,
+  key: Keyword,
+  codec: KvStateCodec<T>
+): { readonly value: T | null } | undefined {
+  try {
+    const record = kv.peek?.(key);
+    if (record === undefined) return undefined;
+    return { value: decodePersistedRecord(record, codec) };
+  } catch {
+    return undefined;
+  }
+}
+
 export function createKvState<T>(
   options: KvStateOptions<T>
 ): [Accessor<T>, KvStateSetter<T>] {
@@ -78,12 +92,15 @@ export function createKvState<T>(
   const log = createLogger({ name: 'kv-state', now: clock.now });
   const enabled = kv !== undefined && persist;
 
+  const known = enabled ? storedNow(kv, key, codec) : undefined;
+  const initial = known?.value ?? defaultValue;
+
   const [box, setBox] = createSignal<{ readonly value: T }>(
-    { value: defaultValue },
+    { value: initial },
     { equals: (previous, next) => previous.value === next.value }
   );
   const value = (): T => box().value;
-  let latest = defaultValue;
+  let latest = initial;
   const write = (next: T): void => {
     latest = next;
     setBox({ value: next });
@@ -97,7 +114,7 @@ export function createKvState<T>(
     cancelled = true;
   });
 
-  if (enabled) {
+  if (enabled && known === undefined) {
     const myGen = ++generation;
     void kv
       .get(key)

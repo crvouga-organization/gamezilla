@@ -91,6 +91,7 @@ function SeatList(
   return (
     <div
       class={styles['playerRail']}
+      data-player-rail
       role="list"
       aria-label={props['aria-label']}
       data-has-trailing={props.hasTrailing ? 'true' : undefined}
@@ -150,6 +151,7 @@ function ChipAvatar(props: { avatar: JSX.Element; out: boolean }): JSX.Element {
         `box shrink-0 ${styles['chipAvatar']}`,
         { 'opacity-disabled': props.out },
       ]}
+      data-chip-avatar
       aria-hidden="true"
     >
       <Show

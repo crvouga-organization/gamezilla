@@ -2,7 +2,7 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import type { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import type { JSX } from '@solidjs/web';
 
 function unusedMember(): never {
@@ -39,7 +39,10 @@ export function pendingSyncEngine(serverAheadMs = 0): SyncEngine {
     waitForFirstSync: async () => undefined,
     refreshQueries: async () => undefined,
     subscribeQuery: unusedMember,
-    subscribeQueries: unusedMember,
+    subscribeQueries: () => ({
+      ready: Promise.resolve(true),
+      unsubscribe: () => undefined,
+    }),
     status: {
       getSnapshot: () => status,
       subscribe: () => () => undefined,
@@ -50,7 +53,6 @@ export function pendingSyncEngine(serverAheadMs = 0): SyncEngine {
     unheardRefusals: unusedMember,
     pendingMutationCount: unusedMember,
     wakeUploads: () => undefined,
-    notifyLocalMutation: () => undefined,
     ensurePush: () => undefined,
     openOperation: unusedMember,
     blobs: { put: unusedMember },

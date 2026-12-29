@@ -52,6 +52,7 @@ function stopSpacePrefetchTopics(
 
 export const stopSpaceMutation = defineMutation({
   name: 'stopSpace',
+  concerns: 'owner',
   sealsAtWrite: true,
   args: spaceIdArgs,
   readAhead: readStopSpaceAhead,
@@ -68,6 +69,7 @@ export const stopSpaceMutation = defineMutation({
 
 export const endSpaceMutation = defineMutation({
   name: 'endSpace',
+  concerns: 'owner',
   sealsAtWrite: true,
   args: stopSpaceMutation.args,
   readAhead: readStopSpaceAhead,

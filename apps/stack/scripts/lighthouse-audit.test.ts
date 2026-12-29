@@ -83,7 +83,7 @@ async function assertApiEndpoints(baseUrl: string): Promise<void> {
     isAnon: true,
   });
 
-  const recordings = await fetch(new URL('/api/tts/recordings', baseUrl));
+  const recordings = await fetch(new URL('/api/tts/audio/index.json', baseUrl));
   expect(recordings.status).toBe(200);
   expect(await recordings.json()).toEqual([]);
 

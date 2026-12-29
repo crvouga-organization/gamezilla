@@ -5,6 +5,7 @@ import type { MutationUploadResult } from '@platform/sync-engine-client/mutation
 import type { QueryRequest } from '@platform/sync-engine-client/subscription-runtime';
 import type { MutationExecutorRegistry } from '@platform/sync-engine-results-shared/mutation-executor';
 import type { ResultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { changesBehindReader } from '@platform/sync-engine-server/bookmarked-query';
 import { publishPushMessages } from '@platform/sync-engine-server/notify-channels';
 import { prepareMutationPush } from '@platform/sync-engine-server/prepare-mutation-push';
 import { processMutationsBatch } from '@platform/sync-engine-server/process-mutations-batch';
@@ -145,12 +146,16 @@ export function createHandleQuery(
         },
         nextCheckpoint: ctx.nextCheckpoint,
         strictQueryLimits: true,
+        changesBehindBookmarks: changesBehindReader(ctx.db, auth.actorId),
       },
       {
         name: request.name,
         params: request.params,
         ...(request.lastHash !== undefined
           ? { lastHash: request.lastHash }
+          : {}),
+        ...(request.bookmark !== undefined
+          ? { bookmark: request.bookmark }
           : {}),
         ...(request.checkpoint !== undefined
           ? { checkpoint: request.checkpoint }

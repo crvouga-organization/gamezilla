@@ -51,7 +51,6 @@
     "experience:coverage": "turbo run @product/ui-quality-harness#experience:coverage --ui=stream --log-prefix=none --",
     "exploratory": "bun run --silent product/developer-tools/exploratory-operations-harness/scripts/exploratory.ts",
     "factory": "bun run --silent platform/build/workspace-cli-harness/scripts/factory-pause-cli.ts",
-    "factory:manager-task": "bun run --silent platform/build/workspace-cli-harness/scripts/factory-manager-task.ts",
     "fc": "turbo run //#task:fc --",
     "feedback": "turbo run //#task:feedback --",
     "ffmpeg:install": "turbo run //#task:ffmpeg:install --",
@@ -358,11 +357,20 @@
   },
   "knip": {
     "oxlint": true,
+    "storybook": {
+      "entry": [
+        "src/**/*.stories.tsx"
+      ]
+    },
     "ignoreIssues": {
       "**/*.stories.{ts,tsx}": [
         "exports"
       ],
       "**/src/targets.ts": [
+        "files",
+        "exports"
+      ],
+      "**/src/*.actor.ts": [
         "files",
         "exports"
       ],
@@ -382,7 +390,8 @@
       "apps/api": {
         "entry": [
           "tests/cold-options-fast-path.fixture.ts",
-          "tests/cold-pubsub-game-plugins.fixture.ts"
+          "tests/cold-pubsub-game-plugins.fixture.ts",
+          "tests/cold-readiness-fast-path.fixture.ts"
         ]
       },
       "apps/stack": {

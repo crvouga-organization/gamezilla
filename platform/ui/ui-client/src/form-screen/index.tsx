@@ -13,6 +13,7 @@ import styles from '../screen-layouts.module.css';
 import { createScrollTarget } from '../scroll';
 import { StackVertical } from '../stack/index';
 import { useOptionalBreakpoint } from '../theme-context/index';
+import { useLayoutMode } from '../use-layout-mode';
 
 export type FormScreenProps = Pick<
   ScreenBaseProps,
@@ -21,13 +22,17 @@ export type FormScreenProps = Pick<
   Pick<FormActionsFooterProps, 'submit' | 'cancel'> & {
     /** Keep a short editor and its actions within the reading measure on desktop. */
     width?: 'menu' | 'prose' | undefined;
+    /** What is edited is still being read, so the form grows once more before its actions have their place on desktop. */
+    reading?: boolean | undefined;
     children: JSX.Element;
   };
 
 /** Scrollable editor with Save / Cancel in the canonical screen footer. */
 export function FormScreen(props: FormScreenProps): JSX.Element {
   const formId = createUniqueId();
+  const mode = useLayoutMode();
   const mutation = useFormActions(props);
+  const grows = (): boolean => props.reading === true && mode() === 'wide';
   const submit: JSX.EventHandler<HTMLFormElement, SubmitEvent> = (event) => {
     event.preventDefault();
     if (mutation.buttonProps.disabled || mutation.phase() === 'loading') {
@@ -40,7 +45,10 @@ export function FormScreen(props: FormScreenProps): JSX.Element {
       id={formId}
       class={styles['form']}
       onSubmit={submit}
-      {...dataAttrs({ component: 'ScreenForm' })}
+      {...dataAttrs({
+        component: 'ScreenForm',
+        grows: grows() ? 'true' : 'false',
+      })}
     >
       <ContentScreen
         screenId={props.screenId}

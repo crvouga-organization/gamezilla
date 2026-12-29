@@ -7,7 +7,7 @@
   "issue": 4055,
   "failedAt": "2f810fa61901c44f75dd1b55d7d9573cc2178441",
   "minimumSteps": 46,
-  "supersededBy": null,
+  "supersededBy": "accept-request-on-a-slow-phone-after-stopping-a-space",
   "replay": {
     "schema": "scenario-replay",
     "version": 1,

@@ -1,0 +1,4 @@
+{
+  "summary": "Restoring a saved copy stopped with an error when the copy held a running matched game of someone who had deleted their account since. The restore takes deleted accounts out of their games again, but had no game rules to end the game with, so nothing at all was restored.",
+  "regressionTest": "product/app-shell/app-shell-server/tests/deleted-account-games.test.ts"
+}

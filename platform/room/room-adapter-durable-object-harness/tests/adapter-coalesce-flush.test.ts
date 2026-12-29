@@ -1,6 +1,5 @@
 import { expect, test } from 'bun:test';
 import { createDurableObjectAdapter } from '@platform/room-adapter-durable-object-server/adapter';
-import { DurableObjectRoomStorage } from '@platform/room-adapter-durable-object-shared/storage';
 import { roomDoKeyNs } from '@platform/room-adapter-durable-object-shared/storage-keys';
 import type { DurableObjectInstanceState } from '@platform/room-adapter-durable-object-shared/types';
 import { defineRoom } from '@platform/room-shared/module';
@@ -144,15 +143,7 @@ function makeSocket(onSend: (raw: string) => void) {
   return socket;
 }
 
-function bufferedMoveStorage(object: DurableObjectInstanceState) {
-  return new DurableObjectRoomStorage(object.storage, MODULE_NAME, {
-    maxBufferedEvents: 20,
-    shouldDefer: (entries) =>
-      entries.every(({ event }) => readOutcome(event.payload) === 'ongoing'),
-  });
-}
-
-function createHarness({ buffered }: { readonly buffered: boolean }) {
+function createHarness() {
   const kv = new AlarmMemoryKv();
   const waitUntilWork: Promise<unknown>[] = [];
   const savedWhenConfirmed: number[] = [];
@@ -176,7 +167,6 @@ function createHarness({ buffered }: { readonly buffered: boolean }) {
     createId: () => 'gen-id',
     telemetry: () => ({ flushWith: () => undefined }),
     serviceIdentity: ROOM_SERVICE_IDENTITY,
-    ...(buffered ? { createStorage: bufferedMoveStorage } : {}),
   });
   const room = new RoomObject(state, {});
   const sendMove = (id: string, outcome = 'ongoing') =>
@@ -206,7 +196,7 @@ function createHarness({ buffered }: { readonly buffered: boolean }) {
 
 // regression: confirmed-match-move-lost-on-restart
 test('every move is saved before either player is told it was played', async () => {
-  const h = createHarness({ buffered: false });
+  const h = createHarness();
   for (let i = 1; i <= 3; i++) await h.sendMove(`m-${String(i)}`);
   await h.drainWaitUntil();
   expect(h.savedWhenConfirmed).toEqual([1, 2, 3]);
@@ -215,7 +205,7 @@ test('every move is saved before either player is told it was played', async () 
 
 // regression: confirmed-match-move-lost-on-restart
 test('a match dropped from memory comes back with every confirmed move', async () => {
-  const h = createHarness({ buffered: false });
+  const h = createHarness();
   await h.sendMove('m-1');
   await h.sendMove('m-2');
   const response = await h.restart().fetch(
@@ -229,101 +219,4 @@ test('a match dropped from memory comes back with every confirmed move', async (
     )
   );
   expect(JSON.stringify(await response.json())).toContain(`"${COUNT_KEY}":2`);
-});
-
-test('flushes buffered moves on alarm()', async () => {
-  const h = createHarness({ buffered: true });
-  for (let i = 1; i <= 5; i++) await h.sendMove(`m-${String(i)}`);
-  expect(h.kv.eventPuts).toBe(0);
-
-  await h.room.alarm?.();
-  expect(h.kv.eventPuts).toBe(1);
-
-  const persisted = await new DurableObjectRoomStorage(
-    h.kv,
-    MODULE_NAME
-  ).loadEventsAfter('chess-match:g1', 0);
-  expect(persisted).toHaveLength(5);
-});
-
-test('flushes buffered moves on webSocketClose via waitUntil', async () => {
-  const h = createHarness({ buffered: true });
-  await h.sendMove('m-1');
-  await h.sendMove('m-2');
-  await h.sendMove('m-3');
-  await h.drainWaitUntil();
-  expect(h.kv.eventPuts).toBe(0);
-
-  h.room.webSocketClose?.(h.ws, 1000, 'bye');
-  await h.drainWaitUntil();
-  expect(h.kv.eventPuts).toBe(1);
-
-  const persisted = await new DurableObjectRoomStorage(
-    h.kv,
-    MODULE_NAME
-  ).loadEventsAfter('chess-match:g1', 0);
-  expect(persisted).toHaveLength(3);
-});
-
-test('flushes buffered moves on webSocketError via waitUntil', async () => {
-  const h = createHarness({ buffered: true });
-  await h.sendMove('m-1');
-  await h.sendMove('m-2');
-  await h.drainWaitUntil();
-  expect(h.kv.eventPuts).toBe(0);
-
-  await h.room.webSocketError?.(h.ws, new Error('socket dropped'));
-  await h.drainWaitUntil();
-  expect(h.kv.eventPuts).toBe(1);
-
-  const persisted = await new DurableObjectRoomStorage(
-    h.kv,
-    MODULE_NAME
-  ).loadEventsAfter('chess-match:g1', 0);
-  expect(persisted).toHaveLength(2);
-});
-
-test('flushes buffered moves on /room-service fetch before returning', async () => {
-  const h = createHarness({ buffered: true });
-  for (let i = 1; i <= 4; i++) {
-    await h.sendMove(`m-${String(i)}`);
-  }
-  await h.drainWaitUntil();
-  expect(h.kv.eventPuts).toBe(0);
-
-  const response = await h.room.fetch(
-    new Request(
-      `https://room.internal/room-service?module=${MODULE_NAME}&topic=chess-match:g1`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ operation: 'read' }),
-      }
-    )
-  );
-  expect(response.status).toBe(200);
-  expect(h.kv.eventPuts).toBe(1);
-
-  const persisted = await new DurableObjectRoomStorage(
-    h.kv,
-    MODULE_NAME
-  ).loadEventsAfter('chess-match:g1', 0);
-  expect(persisted).toHaveLength(4);
-});
-
-test('flushes buffered moves immediately when a terminal move commits', async () => {
-  const h = createHarness({ buffered: true });
-  for (let i = 1; i <= 4; i++) {
-    await h.sendMove(`m-${String(i)}`);
-  }
-  expect(h.kv.eventPuts).toBe(0);
-
-  await h.sendMove('m-5-mate', 'white');
-  expect(h.kv.eventPuts).toBe(1);
-
-  const persisted = await new DurableObjectRoomStorage(
-    h.kv,
-    MODULE_NAME
-  ).loadEventsAfter('chess-match:g1', 0);
-  expect(persisted).toHaveLength(5);
 });

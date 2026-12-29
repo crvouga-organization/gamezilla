@@ -170,11 +170,11 @@ export function createRoomCalls(args: {
   return {
     rooms: {
       ...rooms,
-      send: (topic, commandId, command) =>
-        carry(command, () => rooms.send(topic, commandId, command)),
-      sendAndDisconnect: (topic, commandId, command, identity) =>
+      send: (topic, commandId, command, options) =>
+        carry(command, () => rooms.send(topic, commandId, command, options)),
+      sendAndDisconnect: (topic, commandId, command, ...rest) =>
         carry(command, () =>
-          rooms.sendAndDisconnect(topic, commandId, command, identity)
+          rooms.sendAndDisconnect(topic, commandId, command, ...rest)
         ),
     },
     expect: calls.expect,

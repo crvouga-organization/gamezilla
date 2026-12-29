@@ -239,6 +239,7 @@ function SpeechBubbleTail(): JSX.Element {
         'box relative z-1 size-4 -me-2 rotate-45 rounded-sm bg-surface-elevated border-b border-l border-border',
         styles['tail'],
       ]}
+      data-speech-tail
       aria-hidden="true"
     />
   );
@@ -282,6 +283,7 @@ export function SpeechBubble(props: SpeechBubbleProps): JSX.Element {
           'box flex-1 min-w-0 rounded-card border border-border bg-surface-elevated px-3 py-2',
           styles['card'],
         ]}
+        data-speech-card
       >
         <Show when={props.header !== undefined}>
           <SpeechBubbleHeader content={header.content()} />

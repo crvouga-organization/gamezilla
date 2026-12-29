@@ -15,7 +15,10 @@ import {
 } from '@platform/observability-client/experience-device';
 import { createHttpSpanExporter } from '@platform/observability-client/http-span-exporter';
 import { reportLayoutStability } from '@platform/observability-client/layout-stability-telemetry';
-import { installMainThreadStallWatch } from '@platform/observability-client/main-thread-stall';
+import {
+  installMainThreadStallWatch,
+  webLongTasks,
+} from '@platform/observability-client/main-thread-stall';
 import { AcknowledgedLogExporter } from '@platform/observability-runtime-shared/acknowledged-log-exporter';
 import { acknowledgedMetricExporter } from '@platform/observability-runtime-shared/acknowledged-metric-exporter';
 import { TelemetryOutbox } from '@platform/observability-runtime-shared/telemetry-outbox';
@@ -77,6 +80,7 @@ function attachRuntimeListeners(args: {
     now: args.obs.env.clock.now,
     timers: args.obs.env.timers,
     page,
+    longTasks: webLongTasks(args.obs.timeOriginMs),
   });
   page.onLeave(() => {
     setDeferredDownloadObserver(undefined);

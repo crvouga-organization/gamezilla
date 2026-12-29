@@ -31,7 +31,7 @@ function withSuggestion(role: SpaceStorySeat): readonly SpaceLauncherGame[] {
   );
 }
 
-export const SPACE_EXAMPLE_QUICK_ACTIONS: readonly SpaceLauncherAction[] = [
+const SPACE_EXAMPLE_QUICK_ACTIONS: readonly SpaceLauncherAction[] = [
   {
     key: 'chess:puzzle',
     gameKey: 'chess',

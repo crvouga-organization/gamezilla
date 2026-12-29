@@ -16,6 +16,7 @@ import type {
   PendingRpc,
   RpcOp,
   RpcRequest,
+  RpcResponse,
 } from '@platform/sql-client-sqlite-web-shared/rpc';
 import {
   awaitRpcResponse,
@@ -23,6 +24,7 @@ import {
   CONNECT_HANDSHAKE_TIMEOUT_MS,
   createRpcIdFactory,
   HEARTBEAT_INTERVAL_MS,
+  isLeaderLostError,
   isRpcTimeoutError,
   leaderLostError,
   responseTxId,
@@ -47,6 +49,7 @@ import type {
 } from './owner-runtime';
 
 export type WebSqlTransport = {
+  readonly pageReleased: boolean;
   connect: () => Promise<ConnectResult>;
   disconnect: () => Promise<void>;
   leaveOnUnload: () => void;
@@ -61,6 +64,20 @@ export type WebSqlTransport = {
 const VALID_GENERATION = 'transport generation must be valid';
 const UNANSWERED_BEATS = 2;
 
+export function unwrapOwnerResponse(
+  transport: Pick<WebSqlTransport, 'pageReleased'>,
+  op: RpcOp,
+  response: RpcResponse
+): unknown {
+  try {
+    return unwrapRpcResponse(response);
+  } catch (error) {
+    if (transport.pageReleased && op === 'query' && isLeaderLostError(error))
+      throw new Error('SQLite page released', { cause: error });
+    throw error;
+  }
+}
+
 type SharedWorkerTransportArgs = {
   readonly dbName: string;
   readonly logger: Logger;
@@ -74,7 +91,7 @@ type SharedWorkerTransportArgs = {
 
 class SharedWorkerTransport implements WebSqlTransport {
   private generation = 0;
-  private pageReleased = false;
+  pageReleased = false;
   private readonly originId = crypto.randomUUID();
   private readonly protocolVersion: number;
   private readonly locks: TabLocks | null;
@@ -130,16 +147,14 @@ class SharedWorkerTransport implements WebSqlTransport {
     this.hear(notify);
   }
 
-  private async takeOwnership(): Promise<void> {
+  private takeOwnership(): OwnerRuntime {
     assert.nonNegativeInteger(this.generation, VALID_GENERATION);
-    const generation = this.generation;
     const { dbName, timers, createOwnerRuntimeFn } = this.args;
-    if (this.ownerRuntime === null) {
-      this.ownerRuntime = createOwnerRuntimeFn({ dbName, timers });
-      this.ownerRuntime.onChanged((notify) => this.announce(notify));
-    }
-    await this.ownerRuntime.open();
-    this.mustBeCurrent(generation);
+    if (this.ownerRuntime !== null) return this.ownerRuntime;
+    const runtime = createOwnerRuntimeFn({ dbName, timers });
+    runtime.onChanged((notify) => this.announce(notify));
+    this.ownerRuntime = runtime;
+    return runtime;
   }
 
   private async dropOwnership(): Promise<void> {
@@ -153,10 +168,12 @@ class SharedWorkerTransport implements WebSqlTransport {
 
   private async succeedOwner(): Promise<void> {
     const { dbName, logger } = this.args;
+    const runtime = this.takeOwnership();
     try {
-      await this.takeOwnership();
+      await runtime.open();
     } catch (error: unknown) {
-      logger.warn('failed to take over the database', { dbName, error });
+      if (this.ownerRuntime === runtime)
+        logger.warn('failed to take over the database', { dbName, error });
     }
   }
 
@@ -337,7 +354,8 @@ class SharedWorkerTransport implements WebSqlTransport {
     try {
       const result = await this.handshakeWithBroker(generation);
       this.mustBeCurrent(generation);
-      if (result.role === 'owner') await this.takeOwnership();
+      if (result.role === 'owner') await this.takeOwnership().open();
+      this.mustBeCurrent(generation);
       this.heartbeatTimer = this.args.timers.setInterval(
         () => void this.beat(),
         HEARTBEAT_INTERVAL_MS
@@ -389,7 +407,8 @@ class SharedWorkerTransport implements WebSqlTransport {
     op: O,
     payload: RpcRequest<O>['payload']
   ): Promise<unknown> {
-    if (this.pageReleased) throw new Error('SQLite page released');
+    if (this.pageReleased || this.joining === null)
+      throw new Error('SQLite page released');
     if (this.ownerRuntime === null || this.pending.size > 0)
       return this.ask(op, payload);
     this.ownWork += 1;
@@ -402,7 +421,7 @@ class SharedWorkerTransport implements WebSqlTransport {
     });
     this.ownWork -= 1;
     assert.nonNegativeInteger(this.ownWork, 'own work must be counted');
-    return unwrapRpcResponse(response);
+    return unwrapOwnerResponse(this, op, response);
   }
 
   onChanged(listener: (notify: DbChangedNotify) => void): () => void {

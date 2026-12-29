@@ -8,7 +8,7 @@ import {
 import {
   INITIAL_SYNC_STATUS,
   type SyncEngineStatus,
-} from '@platform/sync-engine-client/sync-status';
+} from '@platform/sync-engine-snapshots-client/sync-status';
 import { MultiplayerClock } from '@product/game-matchmaking-client/multiplayer-clocks';
 import { FirstMoveCountdown } from '@product/game-matchmaking-client/multiplayer-time-left';
 import { useDeadlineSettle } from '@product/game-matchmaking-client/use-deadline-settle';

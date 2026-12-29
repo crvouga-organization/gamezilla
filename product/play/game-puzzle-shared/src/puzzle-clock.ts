@@ -62,6 +62,10 @@ export function formatPuzzleClock(elapsedMs: number): string {
 
 const ATTEMPT_IDLE_LIMIT_MS = 300_000;
 
+function activePart(sinceMs: number): number {
+  return Math.min(Math.max(sinceMs, 0), ATTEMPT_IDLE_LIMIT_MS);
+}
+
 export function attemptActiveMs(
   attempt: Pick<ContentAttempt, 'active_ms' | 'updated_at'>,
   nowMs: number
@@ -74,7 +78,16 @@ export function attemptActiveMs(
   );
   const since = Math.trunc(nowMs - new Date(attempt.updated_at).getTime());
   if (!Number.isFinite(since)) return attempt.active_ms;
-  return (
-    attempt.active_ms + Math.min(Math.max(since, 0), ATTEMPT_IDLE_LIMIT_MS)
-  );
+  return attempt.active_ms + activePart(since);
+}
+
+export function attemptActiveMsOverSteps(
+  attempt: Pick<ContentAttempt, 'active_ms' | 'updated_at'>,
+  nowMs: number,
+  pauses: readonly number[]
+): number | null {
+  const firstStepAtMs = nowMs - pauses.reduce((sum, pause) => sum + pause, 0);
+  const before = attemptActiveMs(attempt, firstStepAtMs);
+  if (before === null) return null;
+  return pauses.reduce((spent, pause) => spent + activePart(pause), before);
 }

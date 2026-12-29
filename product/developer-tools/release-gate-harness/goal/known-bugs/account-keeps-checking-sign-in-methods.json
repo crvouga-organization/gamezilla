@@ -1,0 +1,4 @@
+{
+  "summary": "Account waited for the row that says how a person signs in without any limit. When the server had stored nothing about it, or the device lost its connection right after signing in, the sign-in methods stayed on “Checking…” for good and the page never showed “Your data” and “Delete account”. After ten seconds it now says that methods may be missing and shows the rest of the page.",
+  "regressionTest": "product/auth/auth-client/tests/sign-in-methods-await-the-account.test.tsx"
+}

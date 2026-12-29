@@ -1,4 +1,5 @@
 import { expect } from 'bun:test';
+import { expectPersonScreen } from '@product/friends-harness/person-actions';
 import { profileMatchActivity } from '@product/game-matchmaking-harness/profile-match-activity';
 import {
   openProfileAddress,
@@ -16,26 +17,54 @@ async function profileMatches(w: HarnessWorld, actor: string) {
   await w.s.apply(pressProfileControl, actor, 'profile-tabs-matches');
 }
 
+type Figures = {
+  readonly finished: number;
+  readonly won: number;
+  readonly drawn: number;
+};
+
+async function seesFigures(
+  w: HarnessWorld,
+  actor: string,
+  { finished, won, drawn }: Figures
+) {
+  await profileMatches(w, actor);
+  const shown = await w.s.until((s) => profileMatchActivity(s, actor), {
+    pred: (result) => result.finished !== null || result.empty,
+  });
+  if (finished + won + drawn === 0) {
+    expect(shown.empty).toBe(true);
+    expect(shown.finished).toBeNull();
+    return;
+  }
+  expect(shown.finished?.trim()).toMatch(
+    new RegExp(`Finished\\s*${finished}$`)
+  );
+  expect(shown.won?.trim()).toMatch(new RegExp(`Wins\\s*${won}$`));
+  expect(shown.drawn?.trim()).toMatch(new RegExp(`Draws\\s*${drawn}$`));
+}
+
 Then(
-  '{actor} sees {int} finished matched game(s), {int} win(s) and {int} draw(s) on the profile',
+  '{actor} sees {int} finished game(s), {int} win(s) and {int} draw(s) on the profile',
   async (
     w,
     ...[actor, finished, won, drawn]: [string, number, number, number]
+  ) => seesFigures(w, actor, { finished, won, drawn })
+);
+Then(
+  "{actor} sees {int} finished game(s), {int} win(s) and {int} draw(s) on {actor}'s profile",
+  async (
+    w,
+    ...[actor, finished, won, drawn, owner]: [
+      string,
+      number,
+      number,
+      number,
+      string,
+    ]
   ) => {
-    await profileMatches(w, actor);
-    const shown = await w.s.until((s) => profileMatchActivity(s, actor), {
-      pred: (result) => result.finished !== null || result.empty,
-    });
-    if (finished + won + drawn === 0) {
-      expect(shown.empty).toBe(true);
-      expect(shown.finished).toBeNull();
-      return;
-    }
-    expect(shown.finished?.trim()).toMatch(
-      new RegExp(`Finished\\s*${finished}$`)
-    );
-    expect(shown.won?.trim()).toMatch(new RegExp(`Wins\\s*${won}$`));
-    expect(shown.drawn?.trim()).toMatch(new RegExp(`Draws\\s*${drawn}$`));
+    await w.s.read(expectPersonScreen, actor, owner);
+    await seesFigures(w, actor, { finished, won, drawn });
   }
 );
 Then(

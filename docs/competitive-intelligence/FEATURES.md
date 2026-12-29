@@ -148,7 +148,7 @@ What does a player keep after a game ends?
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Game history | incomplete | [partial 3/5](OURS.md#oursgame-history) | [papergames.game-history](rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 19 |
+| Game history | level | [present 4/5](OURS.md#oursgame-history) | [papergames.game-history](rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 19 |
 | Personal statistics | level | [present 4/5](OURS.md#ourspersonal-statistics) | [cardgames-io.personal-statistics](rivals/CARDGAMES_IO.md#cardgames-iopersonal-statistics) 4/5 | 26 |
 
 ## Learning and analysis

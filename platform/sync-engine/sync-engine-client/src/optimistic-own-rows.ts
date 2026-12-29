@@ -6,7 +6,6 @@ import type { Sql } from '@platform/sql-shared/sql';
 import sql, { bulk, ident, join } from '@platform/sql-shared/sql';
 
 import { FRAMEWORK_TABLE_NAMES } from '@platform/sync-engine-shared/framework-server-ddl';
-import { buildPushAppliedUpsertStatement } from '@platform/sync-engine-shared/push-applied';
 import {
   optimisticPeerRowId,
   SYNC_ENGINE_OPTIMISTIC_PEER_ROWS,
@@ -181,12 +180,6 @@ export function buildUploadAckStatements(args: {
       nowIso
     )
   );
-  if (result.topicPushSeqs !== undefined) {
-    for (const [topic, pushSeq] of Object.entries(result.topicPushSeqs)) {
-      const stmt = buildPushAppliedUpsertStatement(topic, pushSeq, nowIso);
-      if (stmt !== null) statements.push(stmt);
-    }
-  }
   return statements;
 }
 
@@ -220,21 +213,17 @@ async function runPipelinedAckStatements(
   await Promise.all(pending);
 }
 
-export async function commitUploadAckWithPeerCheck<T>(args: {
+export async function commitUploadAckWithPeerCheck(args: {
   readonly db: SqlClient;
   readonly clearIds: readonly string[];
   readonly statements: readonly Sql<unknown>[];
-  readonly readInTx: (tx: SqlClient) => Promise<T>;
-}): Promise<T> {
+}): Promise<void> {
   const probe = createAckPeerEmptyProbe(args.db, args.clearIds);
-  const output = await args.db.transaction(async (tx) => {
-    const [readResult] = await Promise.all([
-      args.readInTx(tx),
+  await args.db.transaction(async (tx) => {
+    await Promise.all([
       probe.read(tx),
       runPipelinedAckStatements(tx, args.statements),
     ]);
-    return readResult;
   });
   probe.commit();
-  return output;
 }

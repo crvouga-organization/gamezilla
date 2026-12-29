@@ -3,6 +3,7 @@ import { present } from '@platform/assert-shared/present';
 import { useFrameResult } from '@product/game-session-client/game-frame-result';
 import type { FrameResult } from '@product/game-session-client/game-frame-view-types';
 import type { TournamentAward } from '@product/game-session-client/tournament-award';
+import type { Rivalry } from '@product/game-session-client/use-rivalry';
 import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
 import type { GameSessionEarlyEnd } from '@product/game-session-shared/game-session-withdrawal';
 import {
@@ -14,6 +15,7 @@ function resultOf(options: {
   readonly viewer?: GameSessionSide;
   readonly earlyEnd?: GameSessionEarlyEnd;
   readonly award?: TournamentAward;
+  readonly rivalry?: Rivalry;
 }): FrameResult {
   const fixture = pendingFrameModel();
   fixture.setMySide(options.viewer ?? 'white');
@@ -35,6 +37,7 @@ function resultOf(options: {
         rematch: () => null,
         earlyEnd: () => options.earlyEnd ?? null,
         award: () => options.award ?? null,
+        rivalry: () => options.rivalry ?? null,
       },
     });
     seen.push(result());
@@ -94,4 +97,21 @@ test('a tournament game says what it earned and where that leaves the viewer', (
     'This game does not count. You stay 3rd with 4 points.'
   );
   expect(resultOf({}).note).toBeNull();
+});
+
+test('a game between two people says where it leaves them across every game', () => {
+  const against = (won: number, lost: number) =>
+    resultOf({ rivalry: { side: 'red', won, lost } }).note;
+  expect(against(8, 5)).toBe('You lead Person 8–5 overall.');
+  expect(against(5, 8)).toBe('Person leads you 8–5 overall.');
+  expect(against(5, 5)).toBe('You and Person are tied 5–5 overall.');
+});
+
+test('in a tournament the points matter more than the rivalry', () => {
+  expect(
+    resultOf({
+      award: { points: 3, total: 7, rank: 2 },
+      rivalry: { side: 'red', won: 8, lost: 5 },
+    }).note
+  ).toBe('You earned 3 points. You are 2nd with 7 points.');
 });

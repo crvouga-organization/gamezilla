@@ -206,6 +206,12 @@ function usePositionHost(props: SurfaceProps) {
   return setHost;
 }
 
+function createGridLabels(input: SurfaceProps) {
+  return createMemo(() =>
+    axisLabels(input.dimension ?? 9, input.preferences.coordinates())
+  );
+}
+
 /** Binds dragging and wall placement to the Quoridor board inside it, and animates each new move. */
 export function QuoridorPosition(input: SurfaceProps): JSX.Element {
   const cue = useUiCue();
@@ -239,8 +245,7 @@ export function QuoridorPosition(input: SurfaceProps): JSX.Element {
   };
 
   const setHost = usePositionHost(props);
-  const labels = () =>
-    axisLabels(input.dimension ?? 9, input.preferences.coordinates());
+  const labels = createGridLabels(input);
   return (
     <div
       data-component="QuoridorSurface"

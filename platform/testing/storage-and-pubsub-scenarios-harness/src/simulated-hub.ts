@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import type { HubDurableObjectState } from '@platform/pubsub-websocket-server/durable-object-hub';
 import { createHubDurableObjectClass } from '@platform/pubsub-websocket-server/durable-object-hub';
@@ -97,7 +98,10 @@ export type SimulatedHub = {
 
 type Globals = { WebSocketPair?: unknown; [name: string]: unknown };
 
-function whilePairIs<T>(server: WebSocket, open: () => T): T {
+async function whilePairIs(
+  server: WebSocket,
+  open: () => Promise<Response>
+): Promise<void> {
   const globals: Globals = globalThis;
   const before = globals.WebSocketPair;
   const pair = [server, server];
@@ -105,7 +109,8 @@ function whilePairIs<T>(server: WebSocket, open: () => T): T {
     return pair;
   };
   try {
-    return open();
+    const { status } = await open();
+    assert.equals(status, 101, 'the simulated hub lets the socket in');
   } finally {
     globals.WebSocketPair = before;
   }

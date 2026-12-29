@@ -12,18 +12,17 @@ import { createSecureStorageStore } from '@platform/secure-storage-shared/secure
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 import type { AuthSessionState } from '@platform/sign-in-shared/auth-session-state';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
+import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import {
   INITIAL_SYNC_STATUS,
   type SyncEngineStatus,
   type SyncStatusListener,
-} from '@platform/sync-engine-client/sync-status';
-import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+} from '@platform/sync-engine-snapshots-client/sync-status';
 import { IdProvider } from '@platform/uuid-client/solid';
 import {
   AuthBridge,
   type AuthRevocationSubscriber,
   notifyAuthHttpStatus,
-  SESSION_REVALIDATE_MS,
   triggerImmediateSessionRevalidation,
 } from '@product/auth-client/auth-bridge';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
@@ -48,13 +47,10 @@ async function settle(): Promise<void> {
   for (let i = 0; i < 40; i++) await Promise.resolve();
 }
 
-function createFakePubSub() {
+function createFakeChannel(): AuthRevocationSubscriber &
+  AuthRevocationPublisher {
   const topics = new Map<string, Set<(data: unknown) => void>>();
-  const statusListeners = new Set<
-    (status: 'connected' | 'connecting' | 'down') => void
-  >();
-  let currentStatus: 'connected' | 'connecting' | 'down' = 'connected';
-  const channel: AuthRevocationSubscriber & AuthRevocationPublisher = {
+  return {
     publish: (topic, data) => {
       for (const handler of [...(topics.get(topic) ?? [])]) handler(data);
     },
@@ -68,20 +64,6 @@ function createFakePubSub() {
       return () => {
         set.delete(handler);
       };
-    },
-    status: () => currentStatus,
-    onStatus: (cb) => {
-      statusListeners.add(cb);
-      return () => {
-        statusListeners.delete(cb);
-      };
-    },
-  };
-  return {
-    channel,
-    setStatus: (next: 'connected' | 'connecting' | 'down') => {
-      currentStatus = next;
-      for (const cb of [...statusListeners]) cb(next);
     },
   };
 }
@@ -233,20 +215,20 @@ async function mountRevocationApp(args?: {
 }
 
 test('server-pushed revocation triggers immediate session refresh while normal idle stays silent', async () => {
-  const pubsub = createFakePubSub();
-  const app = await mountRevocationApp({ revocationChannel: pubsub.channel });
+  const channel = createFakeChannel();
+  const app = await mountRevocationApp({ revocationChannel: channel });
   expect(app.sessionRevalidates()).toBe(0);
 
   app.time.clock.advance(10 * 60 * 1000);
   await settle();
   expect(app.sessionRevalidates()).toBe(0);
 
-  await pubsub.channel.publish('user:acc-1', {
+  await channel.publish('user:acc-1', {
     pushSeq: '1',
     tables: ['notes'],
   });
   await publishAuthRevocation({
-    publisher: pubsub.channel,
+    publisher: channel,
     accountId: 'acc-other',
     reason: 'account_withdrawn',
     now: app.time.clock.now,
@@ -255,21 +237,13 @@ test('server-pushed revocation triggers immediate session refresh while normal i
   expect(app.sessionRevalidates()).toBe(0);
 
   await publishAuthRevocation({
-    publisher: pubsub.channel,
+    publisher: channel,
     accountId: 'acc-1',
     reason: 'account_withdrawn',
     now: app.time.clock.now,
   });
   await settle();
   expect(app.sessionRevalidates()).toBe(1);
-
-  pubsub.setStatus('down');
-  await settle();
-  expect(app.sessionRevalidates()).toBe(1);
-
-  pubsub.setStatus('connected');
-  await settle();
-  expect(app.sessionRevalidates()).toBe(2);
 
   app.view.unmount();
 });
@@ -303,48 +277,42 @@ test('401 auth error triggers immediate revalidation and clears the foreground r
   app.view.unmount();
 });
 
-test('offline recovery pauses periodic ticks while offline and revalidates immediately when returning online', async () => {
+test('a doubt about the sign-in that comes up offline is settled once the app is online and in view', async () => {
   const app = await mountRevocationApp();
-  expect(app.sessionRevalidates()).toBe(0);
-
   app.control.setOnline(false);
-  app.time.clock.advance(SESSION_REVALIDATE_MS * 2);
+  expect(notifyAuthHttpStatus(401, 'acc-1')).toBe(true);
   await settle();
   expect(app.sessionRevalidates()).toBe(0);
 
+  app.control.setForeground(false);
   app.control.setOnline(true);
+  await settle();
+  expect(app.sessionRevalidates()).toBe(0);
+
+  app.control.setForeground(true);
   await settle();
   expect(app.sessionRevalidates()).toBe(1);
 
   app.control.setForeground(false);
-  app.control.setOnline(false);
-  app.control.setOnline(true);
-  await settle();
-  expect(app.sessionRevalidates()).toBe(1);
-
   app.control.setForeground(true);
   await settle();
-  expect(app.sessionRevalidates()).toBe(2);
-
+  expect(app.sessionRevalidates()).toBe(1);
   app.view.unmount();
 });
 
-test('AuthSyncBridge triggers immediate session revalidation on push disconnect recovery without boot noise', async () => {
+test('a connection that comes back asks nothing about the sign-in, because the connection itself needs one', async () => {
   const app = await mountRevocationApp({ withSyncBridge: true });
-  expect(app.sessionRevalidates()).toBe(0);
+  expect(app.refreshPosts()).toBe(1);
 
-  app.syncStatus.emit({ connection: 'connecting', online: true });
   app.syncStatus.emit({ connection: 'connected', online: true });
-  await settle();
-  expect(app.sessionRevalidates()).toBe(0);
-
   app.syncStatus.emit({ connection: 'disconnected', online: true });
-  await settle();
-  expect(app.sessionRevalidates()).toBe(0);
-
+  app.syncStatus.emit({ connection: 'connected', online: true });
+  app.control.setOnline(false);
+  app.syncStatus.emit({ connection: 'disconnected', online: false });
+  app.control.setOnline(true);
   app.syncStatus.emit({ connection: 'connected', online: true });
   await settle();
-  expect(app.sessionRevalidates()).toBe(1);
-
+  expect(app.sessionRevalidates()).toBe(0);
+  expect(app.refreshPosts()).toBe(1);
   app.view.unmount();
 });

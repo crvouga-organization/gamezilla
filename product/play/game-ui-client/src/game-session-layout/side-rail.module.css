@@ -61,7 +61,7 @@
       font-size: var(--ui-text-caption-size);
       line-height: var(--ui-text-caption-leading);
     }
-    & [data-component="GameWatcherCount"] {
+    & :where([data-value])[data-component="GameWatcherCount"] {
       margin-block: calc(-1 * var(--ui-space-2));
     }
   }
@@ -171,11 +171,6 @@
         overflow: auto;
         padding: var(--ui-space-2) var(--ui-space-3);
         gap: var(--ui-space-1);
-        &
-          [data-companion-figures]
-          > div:has(> [data-component="ReviewReport"]) {
-          gap: var(--ui-space-1);
-        }
         @container game-column (height < 46rem) {
           block-size: 20rem;
           & [data-companion-figures] tbody {
@@ -188,12 +183,15 @@
           & [data-companion-figures] {
             display: none;
           }
-          & [data-component="CompanionLine"] {
+          & :where([data-companion-line])[data-component="CompanionLine"] {
             container: stage-companion / size;
             block-size: 6.75rem;
             flex: none;
           }
         }
+      }
+      & [data-companion-figures] > div:has(> [data-component="ReviewReport"]) {
+        gap: var(--ui-space-1);
       }
       scrollbar-width: thin;
       padding: var(--ui-space-3);
@@ -366,7 +364,9 @@
       );
     }
     &:has([data-component="GamePlayerRail"][data-seats-3plus="true"]) {
-      & [data-game-players] [data-component="GamePlayerRail"] {
+      &
+        [data-game-players]
+        :where([data-player-rail])[data-component="GamePlayerRail"] {
         padding-block: 0;
       }
     }
@@ -471,7 +471,7 @@
       > [data-game-slot="companion"]:has([data-companion-figures]) {
       block-size: 8.25rem;
       padding-block: 0;
-      & [data-component="CompanionLine"] {
+      & :where([data-companion-line])[data-component="CompanionLine"] {
         block-size: 5.625rem;
       }
     }

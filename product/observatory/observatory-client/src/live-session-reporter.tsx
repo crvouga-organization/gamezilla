@@ -4,8 +4,10 @@ import {
   useTimers,
 } from '@platform/clock-client/solid';
 import { useClientEnv } from '@product/app-env-client/client-env-context';
+import { useServerIsNeeded } from '@product/app-env-client/server-need';
 import { userTopic } from '@product/app-module-shared/sync';
 import { useAccountIdRead } from '@product/auth-client/use-current-account-id';
+import { useGuestIntroduced } from '@product/auth-client/use-guest-introduced';
 import {
   isPlaceWanted,
   LIVE_CHANGE_GATHER_MS,
@@ -23,6 +25,7 @@ import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, onCleanup, untrack } from 'solid-js';
 import {
   type createLiveReport,
+  createPatientReport,
   useLiveReportClient,
 } from './live-report-client';
 import { useLiveActivity } from './use-live-activity';
@@ -141,7 +144,7 @@ export function useLiveHeartbeatLoop(args: {
     if (doing !== null) void beats.send(doing);
   };
   const leave = (): void => {
-    if (!beats.isTurnedAway()) void args.report.end();
+    if (beats.last() !== null && !beats.isTurnedAway()) void args.report.end();
   };
   createEffect(args.activity, (doing) => {
     if (doing === null) return;
@@ -179,8 +182,14 @@ export function useLiveHeartbeatLoop(args: {
 }
 
 function useLiveSessionReport(): void {
-  const messages = useClientEnv().directMessages;
-  const report = useLiveReportClient();
+  const { clock, directMessages: messages, kv } = useClientEnv();
+  const report = createPatientReport({
+    report: useLiveReportClient(),
+    kv,
+    now: clock.now,
+  });
+  const serverIsNeeded = useServerIsNeeded();
+  const introduced = useGuestIntroduced();
   const activity = useLiveActivity();
   const account = useAccountIdRead();
   const wanted = new Set<() => void>();
@@ -196,7 +205,7 @@ function useLiveSessionReport(): void {
   );
   useLiveHeartbeatLoop({
     report,
-    activity,
+    activity: () => (serverIsNeeded() && introduced() ? activity() : null),
     onPlaceWanted: (listener) => {
       wanted.add(listener);
       return () => wanted.delete(listener);

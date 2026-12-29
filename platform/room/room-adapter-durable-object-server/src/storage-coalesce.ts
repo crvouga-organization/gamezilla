@@ -2,11 +2,7 @@ import {
   type FlushableRoomStorage,
   isFlushableRoomStorage,
 } from '@platform/room-adapter-durable-object-shared/storage';
-import { roomDoKeyNs } from '@platform/room-adapter-durable-object-shared/storage-keys';
-import type {
-  DurableObjectInstanceState,
-  DurableObjectKvStorage,
-} from '@platform/room-adapter-durable-object-shared/types';
+import type { DurableObjectInstanceState } from '@platform/room-adapter-durable-object-shared/types';
 import type { RoomStorage } from '@platform/room-shared/server-core-storage';
 import type { RoomModuleName } from '@platform/room-shared/types';
 
@@ -41,16 +37,5 @@ export class StorageFlushTracker {
         await storage.flush();
       }
     }
-  }
-}
-
-export async function persistModuleTopic(
-  storage: DurableObjectKvStorage,
-  moduleName: RoomModuleName,
-  topic: string
-): Promise<void> {
-  const topicKey = roomDoKeyNs(moduleName).topic;
-  if ((await storage.get<string>(topicKey)) !== topic) {
-    await storage.put(topicKey, topic);
   }
 }

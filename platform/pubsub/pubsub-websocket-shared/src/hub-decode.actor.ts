@@ -1,5 +1,5 @@
 import { type ActorDefinition, actorEntry } from '@platform/actor-shared/actor';
-import { type HubFrame, parseHubFrame } from './wire';
+import { type HubFrame, isPositionsByTopic, parseHubFrame } from './wire';
 
 export type DecodedHubFrame =
   | Exclude<HubFrame, { op: 'msg' }>
@@ -29,20 +29,26 @@ function validGrants(frame: object): boolean {
   );
 }
 
+function namesTopic(frame: object): boolean {
+  return 'topic' in frame && typeof frame.topic === 'string';
+}
+
+const IS_VALID: Readonly<Record<string, (frame: object) => boolean>> = {
+  grants: validGrants,
+  seen: (frame) => 'positions' in frame && isPositionsByTopic(frame.positions),
+  suback: namesTopic,
+  refused: namesTopic,
+  msg: (frame) => namesTopic(frame) && 'data' in frame,
+};
+
 export const hubDecode: ActorDefinition<string, DecodedHubFrame> = {
   name: 'hub-decode',
   input: (value): value is string => typeof value === 'string',
   output: (value): value is DecodedHubFrame => {
     if (value === null) return true;
     if (typeof value !== 'object' || !('op' in value)) return false;
-    if (value.op === 'grants') return validGrants(value);
-    return (
-      'topic' in value &&
-      typeof value.topic === 'string' &&
-      (value.op === 'suback' ||
-        value.op === 'refused' ||
-        (value.op === 'msg' && 'data' in value))
-    );
+    const op = String(value.op);
+    return Object.hasOwn(IS_VALID, op) && IS_VALID[op]?.(value) === true;
   },
   create: () => decodeHub,
 };

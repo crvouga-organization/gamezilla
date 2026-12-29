@@ -2,6 +2,7 @@ import type { Decision } from '@platform/policy-shared/decision';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import type { GameArrival } from '@platform/turn-game-shared/game-presentation';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import { useServerNeed } from '@product/app-env-client/server-need';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { isFinished } from '@product/game-matchmaking-shared/game-state';
 import {
@@ -14,9 +15,9 @@ import { useDenialView } from '@product/permissions-client/denial-surface';
 import { useDecisionRead } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { ModeScreens } from '@product/spaces-client/mode-screens';
-import { useSpacePresence } from '@product/spaces-client/public-use-space-presence';
 import { useHasSpaceRoomSession } from '@product/spaces-client/space-room-context';
 import { useModeVisit } from '@product/spaces-client/use-mode-visit';
+import { useSpacePermissionScope } from '@product/spaces-client/use-space-can';
 import { useSpaceRoomStatusField } from '@product/spaces-client/use-space-room-selector';
 import {
   useGameGoal,
@@ -104,13 +105,10 @@ function useMultiplayerAccess(
   data: ScreenProps['data'],
   unfinishedLoading: () => boolean
 ) {
-  const presence = useSpacePresence(() => data.spaceId() ?? '');
-  const watch = useDecisionRead(PERMISSION.gameMultiplayerWatch, () => {
-    const current = presence();
-    return {
-      spacePresence: current.status === 'loading' ? null : current.role,
-    };
-  });
+  const { scope, presence } = useSpacePermissionScope(
+    () => data.spaceId() ?? ''
+  );
+  const watch = useDecisionRead(PERMISSION.gameMultiplayerWatch, scope);
   const search = useDecisionRead(PERMISSION.matchmakingView);
   const read = () =>
     data.stored() !== null || !data.seeksForSpace() ? watch : search;
@@ -506,6 +504,7 @@ export default function MultiplayerScreen(props: {
   onBackFromBoard: (personal: boolean) => void;
   title: string;
 }): JSX.Element {
+  useServerNeed('multiplayer');
   const optimistic = createOptimisticMatchmaking();
   const data = useMultiplayerData(() => props.gameId, optimistic);
   const controls = useMultiplayerControls(data, optimistic);

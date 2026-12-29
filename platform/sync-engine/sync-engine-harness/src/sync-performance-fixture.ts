@@ -1,12 +1,12 @@
 import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
-import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import { applyFullMerge } from '@platform/sync-engine-client/merge';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { setNote } from '@platform/sync-engine-harness/mutations';
 import { exampleAppSchema } from '@platform/sync-engine-harness/schema';
 import { hashQueryTables } from '@platform/sync-engine-shared/canonical';
+import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { requiredValue } from './required-value';
 
 type FixtureEnv = {

@@ -1,31 +1,39 @@
 import { present } from '@platform/assert-shared/present';
-import type { SqlClient } from '@platform/sql-client-shared/interface';
-import { copyPipelinedCommit } from '@platform/sql-client-shared/interface';
 import {
   createPostgresCluster,
   scheduleOn,
 } from '@platform/storage-scenarios-harness/postgres-cluster';
-import { isUnfinished } from './commands';
-import type { Change, Contents, Probe, Trace, Trouble } from './database';
-import { changesBetween, NO_TROUBLE } from './database';
-import { peopleInvolved, peopleLinkedWith, peopleNamedIn } from './people';
-import type { Answer, Verdict, Verdicts } from './product-server';
+import type {
+  Probe,
+  Trouble,
+} from '@product/command-contents-harness/connection';
+import { NO_TROUBLE } from '@product/command-contents-harness/connection';
+import type {
+  Change,
+  Contents,
+  Trace,
+} from '@product/command-contents-harness/database';
+import { changesBetween } from '@product/command-contents-harness/database';
+import {
+  leavesWork,
+  peopleInvolved,
+  peopleLinkedWith,
+  peopleNamedIn,
+} from '@product/command-contents-harness/people-concerned';
+import type { Answer } from '@product/command-contents-harness/phones';
+import { trackingWrites } from '@product/command-contents-harness/written-tables';
+import type { Verdict, Verdicts } from './product-server';
 import { APPLIED, inVirtualTime, verdictsIn } from './product-server';
 import { LEAVING } from './rights';
 import type { Outcome, Snapshot } from './stage';
-import {
-  imageOf,
-  nowOn,
-  onStage,
-  recordWrites,
-  reread,
-  snapshotOf,
-} from './stage';
+import { imageOf, nowOn, onStage, reread, snapshotOf } from './stage';
 import type { Ran, Start } from './undisturbed';
 import {
   afterCatchingUp,
   BETWEEN_SAVES_MS,
+  finishesOwnOldWork,
   linesOf,
+  ranOutOfTime,
   unlikeEveryOrder,
 } from './undisturbed';
 import type { Delivery, NextTrouble, World } from './world';
@@ -52,7 +60,7 @@ export type Moment = {
   readonly goneBefore: ReadonlySet<string>;
   readonly goneAfter: ReadonlySet<string>;
   readonly answeredBefore: Verdicts;
-  readonly unlike: readonly Trace[];
+  readonly unlike: readonly Trace[] | null;
 };
 
 type Reply = Answer | null;
@@ -74,58 +82,6 @@ async function sendAlone(
   return onStage(world, { stage, trouble, probe }, (service) =>
     service.ask(requestFor(world, delivery))
   );
-}
-
-function trackingLeaf(inner: SqlClient, written: Set<string>): SqlClient {
-  const { runBatch } = inner;
-  const wrapped: SqlClient = {
-    connect: () => inner.connect(),
-    disconnect: () => inner.disconnect(),
-    prepare: (query) => {
-      recordWrites(query.strings.join('?'), written);
-      return inner.prepare(query);
-    },
-    run: (query) => {
-      recordWrites(query.strings.join('?'), written);
-      return inner.run(query);
-    },
-    ...(runBatch === undefined
-      ? {}
-      : {
-          runBatch: (statements) => {
-            for (const statement of statements)
-              recordWrites(statement.strings.join('?'), written);
-            return runBatch.call(inner, statements);
-          },
-        }),
-    query: (query) => {
-      recordWrites(query.strings.join('?'), written);
-      return inner.query(query);
-    },
-    transaction: (work, mode) => inner.transaction(work, mode),
-  };
-  copyPipelinedCommit(inner, wrapped);
-  return wrapped;
-}
-
-function trackingTx(inner: SqlClient, written: Set<string>): SqlClient {
-  const wrapped: SqlClient = {
-    ...trackingLeaf(inner, written),
-    transaction: (work, mode) =>
-      inner.transaction((tx) => work(trackingLeaf(tx, written)), mode),
-  };
-  copyPipelinedCommit(inner, wrapped);
-  return wrapped;
-}
-
-function trackingWrites(inner: SqlClient, written: Set<string>): SqlClient {
-  const wrapped: SqlClient = {
-    ...trackingLeaf(inner, written),
-    transaction: (work, mode) =>
-      inner.transaction((tx) => work(trackingTx(tx, written)), mode),
-  };
-  copyPipelinedCommit(inner, wrapped);
-  return wrapped;
 }
 
 async function sendAtOnce(
@@ -173,15 +129,6 @@ async function repeatUntilAnswered(
     reply = (await sendAlone(world, delivery, probe)).value;
   const answer = reply ?? NOBODY_ANSWERED;
   return { delivery, answer, verdicts: verdictsIn(answer) };
-}
-
-function hasUnfinishedWork(changes: readonly Change[]): boolean {
-  return changes.some(({ table, after }) => {
-    if (after === null) return false;
-    return table === 'sync_engine_operations'
-      ? isUnfinished(after)
-      : table === 'outbox_deliveries' && after['processed_at'] === null;
-  });
 }
 
 export function ordersOf<T>(items: readonly T[]): readonly (readonly T[])[] {
@@ -266,18 +213,21 @@ async function compared(
   const { memory, stage } = world;
   const { before, startMs, known } = start;
   const isRound = kind === 'background';
-  const catchesUp = isRound || hasUnfinishedWork(changes);
+  const isAgain = kind === 'again';
+  const catchesUp = isRound || isAgain || leavesWork(changes);
   const tookMs = nowOn(stage) - startMs;
   const after = snapshotOf(stage.place, memory.contents);
+  const image = imageOf(stage.place);
   const found: Ran = {
     lines: catchesUp
-      ? await afterCatchingUp(world, start, imageOf(stage.place))
+      ? await afterCatchingUp(world, start, image)
       : linesOf({ before, after, startMs, known }),
     answers: reactions.flatMap((reaction) => [
       ...reaction.verdicts,
       ...verdictOnLeaving(after.contents, reaction),
     ]),
   };
+  if (!isAgain && ranOutOfTime(found)) return [];
   const judgesRooms =
     isRound ||
     (new Set(reactions.flatMap(({ delivery }) => delivery.envelopes)).size ===
@@ -285,7 +235,8 @@ async function compared(
       reactions.some(isAccepted));
   return unlikeEveryOrder(world, start, {
     found,
-    orders: undisturbedOrders(reactions),
+    image,
+    orders: isAgain ? [[]] : undisturbedOrders(reactions),
     catchesUp,
     tookMs,
     judgesRooms,
@@ -355,14 +306,12 @@ async function remember(
   const changes = changesBetween(before, after);
   const involved = touch(world, { reactions, changes });
   memory.contents = after;
+  const isJudged =
+    happened.kind !== 'again' || finishesOwnOldWork(reactions, changes, before);
   const unlike =
-    start === null
-      ? []
-      : await compared(world, start, {
-          kind: happened.kind,
-          reactions,
-          changes,
-        });
+    start === null || !isJudged
+      ? null
+      : await compared(world, start, { ...happened, changes });
   moments.push({
     ...happened,
     ...rememberAnswers(world, reactions),
@@ -461,6 +410,7 @@ export async function sendAgain(
   deliveries: readonly Delivery[]
 ): Promise<void> {
   const fromMs = nowOn(world.stage);
+  const start = startOf(world, deliveries);
   const reactions: Reaction[] = [];
   for (const delivery of deliveries)
     reactions.push(await repeatUntilAnswered(world, delivery, null));
@@ -470,7 +420,7 @@ export async function sendAgain(
     struck: false,
     fromMs,
     reactions,
-    start: null,
+    start,
   });
 }
 

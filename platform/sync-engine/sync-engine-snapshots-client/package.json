@@ -17,13 +17,20 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
+    "@platform/async-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
+    "@platform/db-schema-sqlite-shared": "workspace:*",
     "@platform/equal-shared": "workspace:*",
+    "@platform/observability-shared": "workspace:*",
+    "@platform/pubsub-shared": "workspace:*",
+    "@platform/solid-context-client": "workspace:*",
     "@platform/sql-client-shared": "workspace:*",
     "@platform/sql-shared": "workspace:*",
     "@platform/sync-engine-results-shared": "workspace:*",
     "@platform/sync-engine-shared": "workspace:*",
-    "@platform/uuid-shared": "workspace:*"
+    "@platform/uuid-shared": "workspace:*",
+    "solid-js": "catalog:"
   },
   "devDependencies": {
     "@platform/property-shared": "workspace:*",

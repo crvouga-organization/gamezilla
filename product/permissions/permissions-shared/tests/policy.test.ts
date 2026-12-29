@@ -2,10 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import type { Decision } from '@platform/policy-shared/decision';
 import {
   decideQuota,
+  quotaWindowOf,
   resolveUnlockRef,
 } from '@platform/policy-shared/decision';
 import { can } from '@platform/policy-shared/evaluate';
 import { createSubject } from '@platform/policy-shared/subject';
+import { USED_ALLOWANCE_KEPT_MS } from '@product/permissions-shared/ledger-time';
 import { parsePermissionPolicy } from '@product/permissions-shared/parse-permission-policy';
 import type { AppPermission } from '@product/permissions-shared/permission-catalog';
 import {
@@ -36,6 +38,22 @@ describe('DEFAULT_PERMISSION_POLICY', () => {
   test('resolves every role without throwing', () => {
     for (const role of Object.values(ROLE)) {
       expect(() => allows(role, PERMISSION.puzzlesPlay)).not.toThrow();
+    }
+  });
+
+  test('no allowance counts further back than its uses are kept', () => {
+    for (const plan of [ROLE.planGuest, ROLE.planFree, ROLE.planPaid]) {
+      const subject = createSubject([ROLE.baseline, plan]);
+      for (const quota of Object.values(ACTION)) {
+        const window = quotaWindowOf(
+          DEFAULT_PERMISSION_POLICY,
+          subject,
+          quota,
+          { nowMs: NOON }
+        );
+        if (window !== undefined)
+          expect(NOON - window.startMs).toBeLessThan(USED_ALLOWANCE_KEPT_MS);
+      }
     }
   });
 

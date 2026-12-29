@@ -99,27 +99,13 @@
     border-bottom: 1px solid var(--ui-color-border);
   }
 
-  .dividerVertical {
-    width: 0;
-    align-self: stretch;
-    border-bottom: 0;
-    border-left: 1px solid var(--ui-color-border);
-  }
-
-  .controlReserve,
-  .btnReserve {
+  .controlReserve {
     visibility: hidden;
     pointer-events: none;
   }
 
-  .controlReserve::before,
-  .btnReserve::before {
+  .controlReserve::before {
     content: attr(data-reserve);
-  }
-
-  .btnReserve {
-    height: 0;
-    overflow: hidden;
   }
 
   .box {

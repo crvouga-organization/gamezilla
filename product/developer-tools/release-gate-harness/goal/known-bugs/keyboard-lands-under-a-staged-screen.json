@@ -1,0 +1,4 @@
+{
+  "summary": "When a screen was built one paint after the press that opened it, the keyboard went to the title of the screen underneath, because the new one was not there yet when the keyboard was handed over.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/screen-focus.test.tsx"
+}

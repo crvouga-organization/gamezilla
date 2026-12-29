@@ -59,3 +59,37 @@ test('a room left while it was still opening stays closed without reporting a fa
   expect(opens).toBe(0);
   expect(room.isConnected).toBe(false);
 });
+
+// regression: leaving-a-space-rereads-everything
+test('only a room that is lost says so, never one that its owner closed', async () => {
+  const controller = createOfflineNetworkController(
+    new KvImplInMemory(),
+    silentOfflineLogger
+  );
+  await controller.ready();
+  let closes = 0;
+  const openRoom = async () => {
+    const room = createOfflineRoomTransport(controller, () => ({
+      isConnected: true,
+      connect: () => undefined,
+      sendJson: () => undefined,
+      subscribe: () => () => undefined,
+      onHandlers: () => () => undefined,
+      destroy: () => undefined,
+    }));
+    room.onHandlers({
+      onClose: () => {
+        closes += 1;
+      },
+    });
+    await room.connect();
+    return room;
+  };
+
+  (await openRoom()).destroy();
+  expect(closes).toBe(0);
+
+  await openRoom();
+  controller.setOffline(true);
+  expect(closes).toBe(1);
+});

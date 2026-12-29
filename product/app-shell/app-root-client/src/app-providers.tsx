@@ -1,4 +1,5 @@
 import { ActiveJourney } from '@platform/design-system-client/application-host';
+import { OpeningStep } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { AppAuthProvider } from './app-auth-provider';
 import { AppInfrastructureProvider } from './app-infrastructure-provider';
@@ -29,11 +30,13 @@ export function AppProvidersOuter(props: {
     <EmbeddedAppProvider embedded={props.embedded ?? false} host={props.host}>
       <AppShellProvider>
         <AppInfrastructureProvider>
-          <AppAuthProvider>
-            <AppServicesProvider>
-              <ActiveTasks>{props.children}</ActiveTasks>
-            </AppServicesProvider>
-          </AppAuthProvider>
+          <OpeningStep afterReveal>
+            <AppAuthProvider>
+              <AppServicesProvider>
+                <ActiveTasks>{props.children}</ActiveTasks>
+              </AppServicesProvider>
+            </AppAuthProvider>
+          </OpeningStep>
         </AppInfrastructureProvider>
       </AppShellProvider>
     </EmbeddedAppProvider>

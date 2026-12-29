@@ -39,6 +39,35 @@ test('when a game ends under the player, every command keeps its place', async (
     );
 });
 
+test("no command joins a phone's bar between the end of a game and its result", async () => {
+  const page = document.documentElement;
+  Object.defineProperty(page, 'clientWidth', {
+    configurable: true,
+    value: 390,
+  });
+  try {
+    const [ended, setEnded] = createSignal(false);
+    const moves = ['1', '2', '3'];
+    mountFrame(() =>
+      ended()
+        ? frameProps({
+            phase: 'completed',
+            play: FRAME_NO_PLAY,
+            record: record(moves),
+          })
+        : frameProps({ record: record(moves, { history: false }) })
+    );
+    expect(barWords()).toEqual(['Draw', 'Resign']);
+
+    setEnded(true);
+    await Promise.resolve();
+
+    expect(barWords()).toEqual(['Draw', 'Resign']);
+  } finally {
+    Reflect.deleteProperty(page, 'clientWidth');
+  }
+});
+
 test('a game that was never offered those answers shows none spent', async () => {
   mountFrame(() => frameProps({ phase: 'completed', play: FRAME_NO_PLAY }));
   await Promise.resolve();

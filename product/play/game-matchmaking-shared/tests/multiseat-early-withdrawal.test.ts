@@ -15,18 +15,20 @@ test.each(['alice', 'bob', 'carol', 'dave'])(
         (id, white_id, black_id, red_id, blue_id, fen, pgn, revision, turn, outcome, paused_at_ms, setup_ready)
         VALUES (${'match'}, ${'alice'}, ${'bob'}, ${'carol'}, ${'dave'}, ${'four-seat-reference:0'}, ${''}, ${0}, ${'alice'}, ${'ongoing'}, ${null}, ${null})`);
       await db.transaction((tx) =>
-        withdrawMultiplayer({
-          tx,
-          env: {
-            actorId,
-            deviceId: `${actorId}-device`,
-            accountId: null,
-            isAnon: false,
-            now: () => new Date(1000),
-            createId: () => 'withdrawal-event',
-            turnGames: MULTISEAT_GAMES,
+        withdrawMultiplayer(
+          {
+            tx,
+            env: {
+              actorId,
+              deviceId: `${actorId}-device`,
+              accountId: null,
+              isAnon: false,
+              now: () => new Date(1000),
+              createId: () => 'withdrawal-event',
+            },
           },
-        })
+          async () => MULTISEAT_GAMES
+        )
       );
       const rows = await db.query(sql<{
         outcome: string;

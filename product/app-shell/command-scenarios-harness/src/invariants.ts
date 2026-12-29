@@ -1,3 +1,5 @@
+import type { Change } from '@product/command-contents-harness/database';
+import { peopleNamedIn } from '@product/command-contents-harness/people-concerned';
 import type { Breach, Case, CommandInvariant, Evidence } from './cases';
 import {
   atEveryMoment,
@@ -10,10 +12,9 @@ import {
   REFUSAL_NOTICES,
   receiptProblem,
 } from './cases';
-import type { Change } from './database';
+import { KEPT_LIST_INVARIANTS } from './kept-lists';
 import type { Moment } from './moments';
 import { isAlone, isRefusedFor, isUpToSomebodyElse } from './moments';
-import { peopleNamedIn } from './people';
 import { leftBehind, lostFromTheCopy } from './personal-data';
 import { toldAs } from './product-server';
 import { PUZZLE_INVARIANTS } from './puzzle-ratings';
@@ -236,27 +237,24 @@ function effectOf(cause: string, effects: readonly Change[]): Breach {
 }
 
 function secondEffect(moment: Moment): Breach {
-  const { kind, reactions, answeredBefore, changes } = moment;
+  const { kind, reactions, answeredBefore, changes, unlike } = moment;
   const isRepeated = reactions.every(({ delivery }) =>
     delivery.envelopes.every(({ id }) => answeredBefore.has(id))
   );
   if (kind !== 'again' || !isRepeated) return null;
+  if (unlike !== null) return firstOf(unlike);
   return effectOf(
     `${namesIn(moment)} sent again`,
     changes.filter((change) => change.before === null || !isOwnNote(change))
   );
 }
 
-const isRefused = ({
-  isApplied,
-  isLeaving,
-  answer: { status },
-}: Case): boolean => !isApplied && !isLeaving && status !== 0 && status < 500;
+const isRefused = ({ isApplied, isLeaving, answer }: Case): boolean =>
+  !(isApplied || isLeaving || answer.status === 0 || answer.status >= 500);
 
 function traceOfARefusal(moment: Moment): Breach {
   const cases = moment.kind === 'background' ? [] : casesIn(moment);
-  const areRefused = cases.length > 0 && cases.every(isRefused);
-  if (!areRefused) return null;
+  if (cases.length === 0 || !cases.every(isRefused)) return null;
   const answers = cases.map(
     ({ envelope, told }) => `${envelope.name}: ${told}`
   );
@@ -330,7 +328,7 @@ const SAVES: readonly CommandInvariant[] = [
     ...STEP,
     id: 'commands.sent-again-changes-nothing',
     contract:
-      'A command that arrives again with the same id, however late, changes nothing further and gets the answer it got before.',
+      'A command that arrives again with the same id, however late, changes nothing further and gets the answer it got before. It may finish work that its first arrival left undone, with the same result as a background round.',
     guarantee: 'safety',
     scope: 'every command',
     severity: 'critical',
@@ -403,7 +401,8 @@ const COURSE: readonly CommandInvariant[] = [
     trust: 'proven',
     ...atEveryMoment(
       'saves at the same moment had an effect that no order has',
-      ({ unlike, trouble }) => (trouble === 'none' ? firstOf(unlike) : null)
+      ({ kind, unlike, trouble }) =>
+        kind === 'saves' && trouble === 'none' ? firstOf(unlike) : null
     ),
   },
   {
@@ -528,5 +527,6 @@ export const COMMAND_INVARIANTS: readonly CommandInvariant[] = [
   ...SAVES,
   ...COURSE,
   ...END,
+  ...KEPT_LIST_INVARIANTS,
   ...PUZZLE_INVARIANTS,
 ];

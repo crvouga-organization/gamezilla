@@ -224,6 +224,8 @@ type EditProps = {
   readonly subject: 'username' | 'portrait' | 'profile-details' | 'population';
   readonly route: string;
   readonly trail: readonly Ancestor[];
+  /** What is edited is still being read: commands that stand after the form wait for it. */
+  readonly reading?: boolean | undefined;
   readonly save: {
     readonly label: JSX.Element;
     readonly pending: JSX.Element;
@@ -249,6 +251,7 @@ export function Edit(props: EditProps): JSX.Element {
       screenId={props.route}
       breadcrumbs={props.trail}
       width={props.subject === 'portrait' ? 'menu' : 'prose'}
+      reading={props.reading}
       cancel={{
         label: cancel().label,
         onClick: cancel().run,

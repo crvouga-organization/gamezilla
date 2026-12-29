@@ -142,7 +142,7 @@ Keep DOM access, accessibility, navigation, browser authentication, immediate in
 - [x] **W22** Reconstruct historical games from stored moves.
 - [x] **W23** Index historical positions and group matching continuations.
 - [x] **W24** Derive push topics from held rows and update affected subscriptions.
-- [ ] **W25** Partition and publish optimistic changes to peer subscribers.
+- [x] **W25** Retired. Peers hear of changes from the server only.
 - [ ] **W26** Validate sync caches, detect drift and recover missing data.
 - [x] **W27** Coordinate local schema migrations during startup.
 - [x] **W28** Repair local schemas and rebuild disposable caches in one transaction.

@@ -9,6 +9,7 @@ import type {
   WorkloadStatement,
 } from '@platform/db-indexes-shared/types';
 import type { Sql } from '@platform/sql-shared/sql';
+import { bookmarkSamples } from './bookmark';
 import { classify, selectSourceTables } from './classify';
 import { resolveQueryStubParams } from './define-query';
 import type { QueryContract, QueryCtx, QueryRegistry } from './queries-types';
@@ -121,12 +122,13 @@ function resolveEnvFixtures(
 async function captureRuns(
   target: WorkloadTarget,
   params: unknown,
-  fixtures: readonly EnvFixture[]
+  fixtures: readonly EnvFixture[],
+  held: Pick<QueryCtx, 'bookmark'>
 ): Promise<CapturedRun[]> {
   const runs: CapturedRun[] = [];
   for (const fixture of fixtures) {
     const { ctx, captured } = capturingCtx(fixture);
-    await target.run(ctx, params);
+    await target.run({ ...ctx, ...held }, params);
     runs.push({ fps: fingerprintsOf(captured), captured });
   }
   return runs;
@@ -196,20 +198,24 @@ async function extractQueryWorkload(
   if (target === null) return null;
   const params = await stubParams(query);
 
-  const runs = await captureRuns(target, params, fixtures);
-  const primary = present(runs[0], `primary workload run for ${name}`);
-  if (primary.captured.length === 0 && target.allowNoStatements !== true) {
-    throw new Error(
-      `extractWorkload: query "${name}" captured zero statements`
-    );
+  const captured: Sql<unknown>[] = [];
+  for (const held of bookmarkSamples(query)) {
+    const runs = await captureRuns(target, params, fixtures, held);
+    const primary = present(runs[0], `primary workload run for ${name}`);
+    if (primary.captured.length === 0 && target.allowNoStatements !== true) {
+      throw new Error(
+        `extractWorkload: query "${name}" captured zero statements`
+      );
+    }
+    assertFingerprintsAgree(name, primary, runs.slice(1));
+    assertReadStatements(name, primary.captured);
+    captured.push(...primary.captured);
   }
-  assertFingerprintsAgree(name, primary, runs.slice(1));
-  assertReadStatements(name, primary.captured);
 
-  const statements = workloadStatementsOf(primary.captured);
+  const statements = workloadStatementsOf(captured);
   assertContiguousIndexes(name, statements);
 
-  const hydrates = target.hydrates(primary.captured);
+  const hydrates = target.hydrates(captured);
   assert.ok(
     hydrates.length > 0,
     `extractWorkload: query "${name}" hydrates empty after run`

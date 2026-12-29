@@ -103,3 +103,36 @@ test('joined callers observe the same refusal and later writes can retry', async
   await kv.put(key, record, 'coalesce');
   expect(await kv.get(key)).toEqual(record);
 });
+
+test('a stored value is known at once unless a change is still waiting', async () => {
+  const area = createInMemoryStorageArea({ [key]: JSON.stringify(record) });
+  const kv = new KvImplWeb('', area);
+  expect(kv.peek(key)).toEqual(record);
+  const changes: readonly (() => Promise<unknown>)[] = [
+    () => kv.put(key, { [attr]: 2 }),
+    () => kv.put(key, { [attr]: 3 }, 'coalesce'),
+    () => kv.tx((tx) => tx.put(key, { [attr]: 4 })),
+    () => kv.zap(key),
+  ];
+  for (const change of changes) {
+    const done = change();
+    expect(kv.peek(key)).toBeUndefined();
+    await done;
+    expect(kv.peek(key)).toEqual(await kv.get(key));
+  }
+  const reading = kv.get(key);
+  expect(kv.peek(key)).toBeNull();
+  await reading;
+});
+
+test('a refused change is over, and a broken value is reported by whoever looks', async () => {
+  const area = createInMemoryStorageArea({ [key]: 'broken' });
+  spyOn(area, 'set').mockImplementationOnce(() => {
+    throw new Error('quota');
+  });
+  const kv = new KvImplWeb('', area);
+  await expect(kv.put(key, record)).rejects.toThrow('quota');
+  expect(() => kv.peek(key)).toThrow();
+  area.changeElsewhere(key, JSON.stringify(record));
+  expect(kv.peek(key)).toEqual(record);
+});

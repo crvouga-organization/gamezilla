@@ -1,0 +1,66 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-command-sent-again-was-blamed-for-the-work-it-finished",
+  "summary": "commands/everybody blamed a command that arrives again for finishing the work that its first arrival had left undone when its worker stopped",
+  "invariant": "commands.sent-again-changes-nothing",
+  "issue": 4030,
+  "failedAt": "8536d8fc45158661125e05aefc7593ccde53bac1",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "98ddd37a53a86500",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 1869983243,
+      "input": {
+        "leaver": null
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextWorkerStops",
+          "args": [17]
+        },
+        {
+          "action": "findNewChessOpponent",
+          "args": [
+            "moderator",
+            {
+              "gameId": {
+                "#known multiplayer_game_id": 0
+              },
+              "requestId": {
+                "#fresh": 0
+              },
+              "spaceId": {
+                "#known space_id": 0
+              }
+            }
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [299999]
+        },
+        {
+          "action": "arrivesAgain",
+          "args": [0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

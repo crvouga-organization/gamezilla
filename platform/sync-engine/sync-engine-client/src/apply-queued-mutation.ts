@@ -1,8 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
-import type {
-  RunResult,
-  SqlClient,
-} from '@platform/sql-client-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { schedulePipelinedCommit } from '@platform/sql-client-shared/interface';
 import {
   attachRequestReadScope,
@@ -15,20 +12,29 @@ import type {
   Mutation,
   MutationEnv,
 } from '@platform/sync-engine-shared/mutations-types';
-import {
-  createPredictedWriteSlot,
-  LocalWriteReplay,
-  type PredictedWriteSlot,
-  predictedWriteRows,
-} from '@platform/sync-engine-shared/predicted-write';
-import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import { LocalWriteReplay } from '@platform/sync-engine-shared/predicted-write';
 import type {
   AstMutationFallback,
   WrappedMutationDb,
   WriteCaptureSnapshot,
 } from '@platform/sync-engine-shared/write-capture';
 import { wrapMutationDbWithFallback } from '@platform/sync-engine-shared/write-capture';
+import {
+  createCoalescedLocalWrite,
+  createPendingChoiceGate,
+  type PendingChoiceGate,
+  ReobservedPendingChoice,
+} from '@platform/sync-engine-snapshots-client/coalesced-local-write';
 import { linkMutationBlobs } from '@platform/sync-engine-snapshots-client/mutation-blob-links';
+import {
+  type ChangeTiming,
+  type JoinedChange,
+  joinedChangeSql,
+  type OpenChange,
+  readOpenChange,
+  takeIn,
+} from '@platform/sync-engine-snapshots-client/take-in-change';
+import { waitsUntil } from '@platform/sync-engine-snapshots-client/waiting-changes';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import { assertUuid } from '@platform/uuid-shared/uuid';
 import { createUuidV7 } from '@platform/uuid-shared/uuid-v7';
@@ -47,6 +53,7 @@ export type StoredMutationChoice = {
   readonly originBuildSha: string | null;
   readonly createdAt: string;
   readonly deletedAt: string | null;
+  readonly waitsUntil?: string | null;
 };
 
 export function buildStoreMutationChoiceSql(
@@ -59,12 +66,12 @@ export function buildStoreMutationChoiceSql(
   return sql`
     INSERT INTO sync_engine_mutations (
       id, name, args, client_id, seq, origin_traceparent,
-      origin_session_id, origin_build_sha, optimistic_writes,
+      origin_session_id, origin_build_sha, optimistic_writes, waits_until,
       created_at, updated_at, deleted_at
     ) VALUES (
       ${choice.id}, ${choice.name}, ${JSON.stringify(choice.args)},
       ${choice.clientId}, ${seqExpr}, ${choice.originTraceparent},
-      ${choice.originSessionId}, ${choice.originBuildSha}, ${choice.optimisticWrites ? 1 : 0},
+      ${choice.originSessionId}, ${choice.originBuildSha}, ${choice.optimisticWrites ? 1 : 0}, ${choice.waitsUntil ?? null},
       ${choice.createdAt}, ${choice.createdAt}, ${choice.deletedAt}
     )
   `;
@@ -99,217 +106,12 @@ export async function storeLocalRefusal(
   `);
 }
 
-type RunEntry = {
-  readonly kind: 'run';
-  readonly statement: Sql<unknown>;
-  real: RunResult | null;
-};
-
-type QueryEntry = {
-  readonly kind: 'query';
-  readonly statement: Sql<QueryRow>;
-  readonly slot: PredictedWriteSlot;
-};
-
-type BufferedEntry = RunEntry | QueryEntry;
-
-type CoalescedLocalWrite = SqlClient & {
-  finish(): Promise<void>;
-};
-
-class ReobservedPendingChoice extends Error {
-  constructor(readonly mutationId: string) {
-    assert.nonEmptyString(
-      mutationId,
-      'reobserved pending choice requires mutation id'
-    );
-    super('reobserved pending choice');
-    this.name = 'ReobservedPendingChoice';
-  }
-}
-
-type PendingChoiceGate = {
-  settled: boolean;
-  existing: string | null;
-  readonly promise: Promise<string | null>;
-};
-
-function createPendingChoiceGate(
-  pendingChoice: Promise<string | null>
-): PendingChoiceGate {
-  const gate: PendingChoiceGate = {
-    settled: false,
-    existing: null,
-    promise: pendingChoice.then((existing) => {
-      gate.settled = true;
-      gate.existing = existing;
-      return existing;
-    }),
-  };
-  void gate.promise.catch(() => undefined);
-  return gate;
-}
-
 function reobservedOutcome(mutationId: string): QueuedMutationOutcome {
   return {
     mutationId,
     capture: { tables: [], ids: {}, images: {} },
     reobserved: true,
   };
-}
-
-function isWriteSql(text: string): boolean {
-  const trimmed = text.trimStart();
-  if (/^(?:INSERT|UPDATE|DELETE|REPLACE)\b/i.test(trimmed)) return true;
-  return (
-    /^WITH\b/i.test(trimmed) &&
-    /\b(?:INSERT|UPDATE|DELETE|REPLACE)\b/i.test(trimmed)
-  );
-}
-
-function predictedRun(entry: RunEntry): RunResult {
-  return {
-    get changes() {
-      if (entry.real !== null) return entry.real.changes;
-      throw new LocalWriteReplay();
-    },
-    get lastInsertRowid() {
-      if (entry.real !== null) return entry.real.lastInsertRowid;
-      throw new LocalWriteReplay();
-    },
-  };
-}
-
-function postRuns(
-  raw: SqlClient,
-  group: readonly RunEntry[]
-): Promise<unknown> {
-  if (group.length > 1 && raw.runBatch !== undefined) {
-    return raw.runBatch(group.map((entry) => entry.statement));
-  }
-  return Promise.all(
-    group.map((entry) =>
-      raw.run(entry.statement).then((result) => {
-        entry.real = result;
-      })
-    )
-  );
-}
-
-function postQuery(raw: SqlClient, entry: QueryEntry): Promise<void> {
-  entry.slot.posted = true;
-  return raw.query(entry.statement).then((rows) => {
-    entry.slot.real = rows;
-    for (const follow of entry.slot.follows) follow(rows);
-    entry.slot.resolveReady(rows);
-  });
-}
-
-function postEntries(
-  raw: SqlClient,
-  entries: readonly BufferedEntry[]
-): Promise<unknown>[] {
-  const pending: Promise<unknown>[] = [];
-  const runs: RunEntry[] = [];
-  const flushRuns = (): void => {
-    if (runs.length === 0) return;
-    pending.push(postRuns(raw, runs.splice(0, runs.length)));
-  };
-  for (const entry of entries) {
-    if (entry.kind === 'run') {
-      runs.push(entry);
-      continue;
-    }
-    flushRuns();
-    pending.push(postQuery(raw, entry));
-  }
-  flushRuns();
-  return pending;
-}
-
-function flushThen<T>(
-  pending: Promise<unknown>[],
-  read: () => Promise<T>
-): Promise<T> {
-  if (pending.length === 0) return read();
-  return Promise.all(pending).then(read);
-}
-
-function flushBufferedWithGate(
-  raw: SqlClient,
-  buffer: BufferedEntry[],
-  gate: PendingChoiceGate | undefined
-): Promise<unknown>[] {
-  if (buffer.length === 0) return [];
-  const entries = buffer.splice(0, buffer.length);
-  if (gate === undefined) return postEntries(raw, entries);
-  if (gate.settled) {
-    if (gate.existing !== null) {
-      return [Promise.reject(new ReobservedPendingChoice(gate.existing))];
-    }
-    return postEntries(raw, entries);
-  }
-  return [
-    gate.promise.then((existing) => {
-      if (existing !== null) throw new ReobservedPendingChoice(existing);
-      return Promise.all(postEntries(raw, entries));
-    }),
-  ];
-}
-
-async function finishBufferedWithGate(
-  raw: SqlClient,
-  client: SqlClient,
-  buffer: BufferedEntry[],
-  gate: PendingChoiceGate | undefined
-): Promise<void> {
-  if (gate !== undefined) {
-    const existing = gate.settled ? gate.existing : await gate.promise;
-    if (existing !== null) throw new ReobservedPendingChoice(existing);
-  }
-  const pending = postEntries(raw, buffer.splice(0, buffer.length));
-  schedulePipelinedCommit(client);
-  await Promise.all(pending);
-}
-
-function createCoalescedLocalWrite(
-  raw: SqlClient,
-  gate?: PendingChoiceGate
-): CoalescedLocalWrite {
-  const buffer: BufferedEntry[] = [];
-  let finished = false;
-  const client: CoalescedLocalWrite = {
-    connect: () => raw.connect(),
-    disconnect: () => raw.disconnect(),
-    prepare: (query) => raw.prepare(query),
-    transaction: (fn) => fn(client),
-    query: <T extends QueryRow>(query: Sql<T>) => {
-      if (finished) return raw.query(query);
-      if (isWriteSql(query.sql)) {
-        const slot = createPredictedWriteSlot();
-        buffer.push({ kind: 'query', statement: query, slot });
-        return Promise.resolve(predictedWriteRows<T>(slot));
-      }
-      const pending = flushBufferedWithGate(raw, buffer, gate);
-      return flushThen(pending, () => raw.query(query));
-    },
-    run: (query) => {
-      if (finished) return raw.run(query);
-      if (!isWriteSql(query.sql)) {
-        const pending = flushBufferedWithGate(raw, buffer, gate);
-        return flushThen(pending, () => raw.run(query));
-      }
-      const entry: RunEntry = { kind: 'run', statement: query, real: null };
-      buffer.push(entry);
-      return Promise.resolve(predictedRun(entry));
-    },
-    finish: async () => {
-      if (finished) return;
-      finished = true;
-      await finishBufferedWithGate(raw, client, buffer, gate);
-    },
-  };
-  return client;
 }
 
 function startStatements(
@@ -356,6 +158,7 @@ type Attempt<A> = {
   readonly createdAt: string;
   readonly nowMs: number;
   readonly loadAst: () => Promise<AstMutationFallback>;
+  readonly open: Promise<OpenChange<A> | null>;
 };
 
 function mintMutationId(createId: CreateId, nowMs: number): string {
@@ -395,28 +198,49 @@ export async function nextUniqueMutationId(
   });
 }
 
+function ownChangeSql<A>(
+  { args, mutationId, createdAt }: Attempt<A>,
+  timing: ChangeTiming
+): Sql<unknown> {
+  return buildStoreMutationChoiceSql({
+    id: mutationId,
+    name: args.mutation.name,
+    args: args.value,
+    clientId: args.clientId,
+    originTraceparent: args.originTraceparent,
+    originSessionId: args.originSessionId,
+    originBuildSha: args.originBuildSha,
+    createdAt,
+    deletedAt: null,
+    optimisticWrites: timing.writes,
+    waitsUntil: timing.waitsUntil,
+  });
+}
+
+type Queued<A> = {
+  readonly wrapped: WrappedMutationDb;
+  readonly joined: JoinedChange<A> | null;
+  readonly isUrgent: boolean;
+};
+
 function choiceSql<A>(
   attempt: Attempt<A>,
-  wrapped: WrappedMutationDb
+  { wrapped, joined, isUrgent }: Queued<A>
 ): readonly Sql<unknown>[] {
   const capture = wrapped.getCapture();
-  const { args, mutationId, createdAt } = attempt;
+  const { args, createdAt, nowMs } = attempt;
+  const value = joined?.args ?? args.value;
+  const timing = {
+    waitsUntil: isUrgent ? null : waitsUntil(args.mutation, value, nowMs),
+    writes: capture.tables.length > 0,
+  };
   return [
-    buildStoreMutationChoiceSql({
-      id: mutationId,
-      name: args.mutation.name,
-      args: args.value,
-      clientId: args.clientId,
-      originTraceparent: args.originTraceparent,
-      originSessionId: args.originSessionId,
-      originBuildSha: args.originBuildSha,
-      createdAt,
-      deletedAt: null,
-      optimisticWrites: capture.tables.length > 0,
-    }),
+    joined === null
+      ? ownChangeSql(attempt, timing)
+      : joinedChangeSql(joined, createdAt, timing),
     ...buildOptimisticOwnRowStatements(
       attempt.tx,
-      mutationId,
+      joined?.id ?? attempt.mutationId,
       capture,
       createdAt
     ),
@@ -432,12 +256,37 @@ function blobLink<A>(attempt: Attempt<A>) {
   };
 }
 
-function outcome(
-  mutationId: string,
-  wrapped: WrappedMutationDb
+async function runOnto<A>(
+  attempt: Attempt<A>,
+  db: SqlClient,
+  given: MutationEnv
+): Promise<Queued<A>> {
+  const { mutation, value } = attempt.args;
+  let isUrgent = false;
+  const env = {
+    ...given,
+    shareSoon: () => {
+      isUrgent = true;
+    },
+  };
+  const wrapped = wrapMutationDbWithFallback(db, env, attempt.loadAst);
+  await mutation.run({ tx: wrapped.tx, env }, value);
+  const joined = await takeIn(
+    { tx: db, env },
+    mutation,
+    await attempt.open,
+    value
+  );
+  if (joined === null) await linkMutationBlobs(db, blobLink(attempt));
+  return { wrapped, joined, isUrgent };
+}
+
+function outcome<A>(
+  attempt: Attempt<A>,
+  { wrapped, joined }: Queued<A>
 ): QueuedMutationOutcome {
   return {
-    mutationId,
+    mutationId: joined?.id ?? attempt.mutationId,
     capture: wrapped.getCapture(),
     reobserved: false,
   };
@@ -450,30 +299,21 @@ async function writeCoalesced<A>(
   const coalesced = createCoalescedLocalWrite(attempt.tx, gate);
   propagateRequestMeta(attempt.tx, coalesced);
   bindTxToDb(coalesced, attempt.tx);
-  const env = { ...attempt.args.env, coalescedLocalWrite: true };
-  const wrapped = wrapMutationDbWithFallback(coalesced, env, attempt.loadAst);
-  await attempt.args.mutation.run({ tx: wrapped.tx, env }, attempt.args.value);
-  await linkMutationBlobs(coalesced, blobLink(attempt));
-  await runSqlStatements(coalesced, choiceSql(attempt, wrapped));
+  const queued = await runOnto(attempt, coalesced, {
+    ...attempt.args.env,
+    coalescedLocalWrite: true,
+  });
+  await runSqlStatements(coalesced, choiceSql(attempt, queued));
   await coalesced.finish();
-  return outcome(attempt.mutationId, wrapped);
+  return outcome(attempt, queued);
 }
 
 async function writeDirect<A>(
   attempt: Attempt<A>
 ): Promise<QueuedMutationOutcome> {
-  const wrapped = wrapMutationDbWithFallback(
-    attempt.tx,
-    attempt.args.env,
-    attempt.loadAst
-  );
-  await attempt.args.mutation.run(
-    { tx: wrapped.tx, env: attempt.args.env },
-    attempt.args.value
-  );
-  await linkMutationBlobs(attempt.tx, blobLink(attempt));
-  await postMutationTail(attempt.tx, choiceSql(attempt, wrapped));
-  return outcome(attempt.mutationId, wrapped);
+  const queued = await runOnto(attempt, attempt.tx, attempt.args.env);
+  await postMutationTail(attempt.tx, choiceSql(attempt, queued));
+  return outcome(attempt, queued);
 }
 
 export async function writeQueuedMutation<A>(input: {
@@ -495,6 +335,12 @@ export async function writeQueuedMutation<A>(input: {
       : await nextUniqueMutationId(input.tx, input.args.createId, nowMs);
   const createdAt = nowDate.toISOString();
   attachRequestReadScope(input.tx);
+  const open = readOpenChange(
+    input.tx,
+    input.args.clientId,
+    input.args.mutation
+  );
+  void open.catch(() => undefined);
   const attempt: Attempt<A> = {
     tx: input.tx,
     args: input.args,
@@ -502,6 +348,7 @@ export async function writeQueuedMutation<A>(input: {
     createdAt,
     nowMs,
     loadAst: input.loadAst,
+    open,
   };
   try {
     return await writeCoalesced(attempt, gate);

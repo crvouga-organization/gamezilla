@@ -231,6 +231,7 @@ export const Handles = {
     `friend-status-friends-${username}`,
   friendLiveSpace: (hostAccountId: string) =>
     `friend-live-space-${hostAccountId}`,
+  friendPlay: 'friend-play',
   friendsListRow: (username: string) => `friends-list-row-${username}`,
   notificationsFriendRequestCard: (fromUsername: string) =>
     `notifications-friend-request-card-${fromUsername}`,
@@ -243,6 +244,8 @@ export const Handles = {
   notificationsConnectionMissing: 'notifications-connection-missing',
   notificationsChoiceRefused: 'notifications-choice-refused',
   notificationsChoiceFailed: 'notifications-choice-failed',
+  notifyDeviceInSettings: 'notify-device-in-settings',
+  notifyDeviceInInbox: 'notify-device-in-inbox',
   notificationsFriendRequestAccept: (fromUsername: string) =>
     `notifications-friend-request-accept-${fromUsername}`,
   notificationsFriendRequestDecline: (fromUsername: string) =>

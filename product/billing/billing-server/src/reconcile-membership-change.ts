@@ -8,8 +8,14 @@ import type { CreateId } from '@platform/uuid-shared/create-id';
 import { isGuestUser } from '@product/auth-shared/anon-user-service';
 import type { BillingNotify } from '@product/billing-shared/billing-route-deps';
 import { CustomerLinks } from '@product/billing-shared/customer-links';
-import type { Transact } from './apply-membership-change';
 import { applyCurrentMembership } from './apply-membership-change';
+import {
+  CUSTOMER_TABLES,
+  customerChange,
+  MEMBERSHIP_TABLES,
+  NO_CHANGE,
+  type Transact,
+} from './billing-changes';
 import { settleClosedCustomer } from './settle-deleted-payments';
 
 export type MembershipReconciliation =
@@ -60,8 +66,9 @@ async function ownerOf(
   if (known !== null) return { accountId: known, linked: false };
   const hint = args.accountHint;
   if (hint === null) return null;
-  const linked = await args.transact((tx) =>
-    linkHintedAccount(tx, { ...args, accountId: hint })
+  const linked = await args.transact(
+    (tx) => linkHintedAccount(tx, { ...args, accountId: hint }),
+    (isLinked) => (isLinked ? customerChange(hint) : NO_CHANGE)
   );
   return linked ? { accountId: hint, linked: true } : null;
 }
@@ -113,11 +120,15 @@ export async function notifyReconciled(
 ): Promise<void> {
   if (reconciliation.kind !== 'projected') return;
   if (reconciliation.linked)
-    await notifyUser(reconciliation.accountId, 'billing:customer', [
-      'auth_external_accounts',
-    ]);
+    await notifyUser(
+      reconciliation.accountId,
+      'billing:customer',
+      CUSTOMER_TABLES
+    );
   if (reconciliation.applied)
-    await notifyUser(reconciliation.accountId, 'billing:membership', [
-      'billing_subscriptions',
-    ]);
+    await notifyUser(
+      reconciliation.accountId,
+      'billing:membership',
+      MEMBERSHIP_TABLES
+    );
 }

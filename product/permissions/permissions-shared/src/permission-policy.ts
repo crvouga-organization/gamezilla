@@ -18,14 +18,13 @@ import {
   DEFAULT_USAGE_LIMITS,
   LIMIT,
   PERMISSION,
-  parseUsageLimitsConfig,
   ROLE,
 } from './permission-catalog';
 import { PROFILE_SECTIONS, type ProfileSection } from './resource-roles';
 
-export { DEFAULT_USAGE_LIMITS, parseUsageLimitsConfig, type UsageLimitsConfig };
+export { DEFAULT_USAGE_LIMITS, type UsageLimitsConfig };
 
-export const PERMISSION_POLICY_VERSION = '2026-12-20.1';
+export const PERMISSION_POLICY_VERSION = '2026-12-28.1';
 
 const ADMIN_PERMISSIONS = [
   PERMISSION.adminAccess,
@@ -253,6 +252,16 @@ const POLICY_RESTRICTIONS: NonNullable<
       ...PROFILE_VIEWS,
     ],
     reason: 'restricted',
+  },
+  spectatorCannotPlay: {
+    when: { spaceInControl: false },
+    deny: [PERMISSION.gameSessionJoin, PERMISSION.gameSessionPlay],
+    reason: 'not_granted',
+  },
+  spectatingHostCannotLeave: {
+    when: { spaceInControl: false, spacePresence: 'host' },
+    deny: [PERMISSION.spacesLeave],
+    reason: 'not_granted',
   },
   spaceClosedToOutsider: {
     when: {

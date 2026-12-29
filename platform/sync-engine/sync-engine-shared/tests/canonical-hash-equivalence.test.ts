@@ -2,8 +2,10 @@ import { expect, test } from 'bun:test';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
 import { assertProperty } from '@platform/property-shared/assert-property';
-import { hashQueryTables } from '@platform/sync-engine-shared/canonical';
-import { sqliteWireValue } from '@platform/sync-engine-shared/sqlite-wire-value';
+import {
+  hashQueryTables,
+  sqliteWireValue,
+} from '@platform/sync-engine-shared/canonical';
 import fc from 'fast-check';
 
 function referenceStoredRow(row: Readonly<Record<string, unknown>>): string {
@@ -86,4 +88,23 @@ test('streaming hashQueryTables matches reference for arbitrary table payloads',
       expect(hashQueryTables(tables)).toBe(referenceHashQueryTables(tables));
     })
   );
+});
+
+test('every value reaches the device in a form its database keeps', () => {
+  const at = new Date('2026-01-02T03:04:05.678Z');
+  expect(
+    [null, undefined, 'x', 7, true, false, at, 9_007_199_254_740_993n].map(
+      sqliteWireValue
+    )
+  ).toEqual([
+    null,
+    null,
+    'x',
+    7,
+    1,
+    0,
+    '2026-01-02T03:04:05.678Z',
+    '9007199254740993',
+  ]);
+  expect(sqliteWireValue({ a: [1] })).toBe('{"a":[1]}');
 });

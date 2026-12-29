@@ -1,0 +1,4 @@
+{
+  "summary": "When a guest's host went offline, or a device only mirrored another, the space locked its stage and the matched game's move list, which lives in it, was hidden. The board showed the new move but nobody watching could read the moves. The space's own bar, outside the lock, now opens them.",
+  "regressionTest": "product/play/game-matchmaking-client/tests/matched-board-review.test.tsx"
+}

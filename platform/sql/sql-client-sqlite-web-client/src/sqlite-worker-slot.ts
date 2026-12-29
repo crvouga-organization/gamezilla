@@ -1,9 +1,10 @@
+import { prepareProgramEarly } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-client';
 import type { SqliteWorkerHandle } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-sql-owner';
 
 export type WarmFailure = { readonly error: unknown };
 
 export type SqliteWorkerSlot = {
-  warm: () => WarmFailure | null;
+  warm: (program?: string) => WarmFailure | null;
   spawn: (dbName: string) => SqliteWorkerHandle;
   discard: () => void;
 };
@@ -24,7 +25,7 @@ export function createSqliteWorkerSlot(
   };
 
   return {
-    warm: (): WarmFailure | null => {
+    warm: (program): WarmFailure | null => {
       if (warmed) return null;
       warmed = true;
       try {
@@ -33,6 +34,7 @@ export function createSqliteWorkerSlot(
           entry.failed = true;
         };
         warm = entry;
+        if (program !== undefined) prepareProgramEarly(entry.handle, program);
         return null;
       } catch (error: unknown) {
         return { error };

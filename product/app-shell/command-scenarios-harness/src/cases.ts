@@ -1,11 +1,17 @@
 import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
 import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import type {
+  Change,
+  Row,
+  Trace,
+} from '@product/command-contents-harness/database';
+import { REFUSALS, rowsOf } from '@product/command-contents-harness/database';
+import type { Device } from '@product/command-contents-harness/people';
+import type { Answer } from '@product/command-contents-harness/phones';
 import { commandNamed, fieldsIn } from './commands';
-import { type Change, type Row, rowsOf, type Trace } from './database';
 import type { Moment } from './moments';
 import { isAlone } from './moments';
-import type { Device } from './people';
-import type { Answer, Envelope, Verdict } from './product-server';
+import type { Envelope, Verdict } from './product-server';
 import { APPLIED, toldAs } from './product-server';
 import type { Decision } from './rights';
 import { decisionOn } from './rights';
@@ -26,7 +32,8 @@ function reportTo(claim: string, breach: Breach): void {
     );
 }
 
-export function firstOf(traces: readonly Trace[]): Breach {
+export function firstOf(found: readonly Trace[] | null): Breach {
+  const traces = found ?? [];
   const [first] = traces;
   return first === undefined
     ? null
@@ -203,7 +210,7 @@ export function receiptProblem(found: Case): Evidence {
 }
 
 function refusalProblem(found: Case, verdict: Verdict): Evidence {
-  const refusals = receiptRows(found, 'sync_engine_write_rejections');
+  const refusals = receiptRows(found, REFUSALS);
   if (verdict.status === 'applied')
     return refusals.length === 0 ? null : 'an applied command has a refusal';
   const [refusal] = refusals;
@@ -232,10 +239,11 @@ function issueWithNotice(
     : 'the refusal notice gives a different reason';
 }
 
-function missingNotice({ moments, stage, gone }: World): Breach {
-  const notices = rowsOf(stage.place.database, 'sync_engine_write_rejections');
+function missingNotice({ moments, memory, stage, gone }: World): Breach {
+  const refusals =
+    memory.ending.refusals ?? rowsOf(stage.place.database, REFUSALS);
   const byCommand = Map.groupBy(
-    [...notices.values()].filter((row) => row['deleted_at'] === null),
+    [...refusals.values()].filter((row) => row['deleted_at'] === null),
     (row) => row['mutation_id']
   );
   for (const moment of moments) {

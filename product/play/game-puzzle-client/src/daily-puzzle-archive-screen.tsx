@@ -24,6 +24,7 @@ import {
 import { dailyScoreText } from './daily-result-text';
 import { useDailyResults, useUtcToday } from './use-daily-results';
 import { useGameTitle } from './use-game-title';
+import { usePrepareGames } from './use-prepare-games';
 
 const PAGE = 30;
 
@@ -76,6 +77,7 @@ export function dailyDayEntries(options: {
 export function DailyPuzzleArchiveScreen(props: {
   readonly games: readonly DailyPuzzleGame[];
 }): JSX.Element {
+  usePrepareGames();
   const params = useLocalSearchParams<{ gameId?: string }>();
   const router = useRouter();
   const { i18n } = useLingui();

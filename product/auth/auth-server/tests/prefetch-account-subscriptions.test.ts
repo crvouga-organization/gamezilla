@@ -5,6 +5,7 @@ import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
 import type { VerifiedSession } from '@platform/sign-in-shared/verified-session';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import {
   AuthApiRoutes,
@@ -98,6 +99,7 @@ async function openSeededAuthDb(): Promise<SqlClientImplBunSqlite> {
   const db = SqlClientImplBunSqlite.open(':memory:');
   await db.connect();
   await reconcileSqliteSchema(db, registerTables(AUTH_TABLES));
+  await reconcileSqliteSchema(db, syncEngineServerSchema);
   await db.run(sql`INSERT INTO auth_users (id) VALUES (${ACCOUNT})`);
   await db.run(sql`INSERT INTO auth_external_accounts (id, user_id, provider, external_id)
     VALUES (${'idp:ext-1'}, ${ACCOUNT}, ${'idp'}, ${'ext-1'})`);
