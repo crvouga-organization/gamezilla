@@ -67,7 +67,7 @@ Feature: One controlling device per person in a space
       And Alice's other device is in the space
       When Alice's phone loses the connection
       Then Alice's phone is her controlling device in the space
-      And Alice's other device says another device controls
+      And Alice's other device says her controlling device is disconnected
 
     Scenario: A connected device takes over while the controlling device is offline
       Given Alice is hosting a space that Bob joined from the link
@@ -93,7 +93,7 @@ Feature: One controlling device per person in a space
       And Alice's phone is offline
       And Alice has closed and reopened the app
       Then Alice's phone is her controlling device in the space
-      And Alice's other device says another device controls
+      And Alice's other device says her controlling device is disconnected
 
     Scenario: A space created offline keeps its original controlling device
       Given Alice is hosting a space created offline

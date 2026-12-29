@@ -6,9 +6,9 @@ Feature: Look at the people in a space
   People shows one avatar and one online or idle status per account.
   Only distinct viewing connections count as devices. A host who remains in
   the lobby is marked In lobby. Device counts update as connections change;
-  people can expand even one device to see its broad phone or browser
-  category. Matching tabs are numbered per person. Unknown sessions use
-  a generic label. Neither raw identifiers nor fingerprints are shown.
+  people can expand even one device to see what kind it is. Devices of the
+  same kind are numbered per person, and one of an unknown kind has a general
+  label. Neither raw identifiers nor fingerprints are shown.
   People can identify their own connection and see when the controlling
   device disconnects. A mirror can open People but not share or remove.
   An offline host sees only themselves, marked Offline. Guests without a
