@@ -1098,7 +1098,7 @@
       "feature": "computer-difficulty",
       "game": null,
       "status": "partial",
-      "statement": "Every game has exactly three levels, easy, medium and hard, each with one line of explanation; medium is the default. There is no rating estimate, no finer scale and no adaptive level.",
+      "statement": "Every game has exactly three levels, easy, medium and hard, offered as one row of buttons without an explanation. Easy is chosen for a first game and the last choice is remembered. There is no rating estimate, no finer scale and no adaptive level.",
       "quality": {
         "rating": 2,
         "reason": "Three unrated steps leave large gaps in games such as chess, where rivals offer eight or more levels or a full rating range."
@@ -1516,11 +1516,11 @@
     {
       "feature": "daily-puzzle",
       "game": "chess",
-      "status": "partial",
-      "statement": "A daily puzzle changes at midnight UTC, but it is chosen on each device from that person's own range, so two friends get different puzzles. The study area has a separate daily tactic.",
+      "status": "present",
+      "statement": "Everybody gets the same chess puzzle on the same UTC day, taken from a fixed list of 446. The first finished try sets the result for the day in stars, earlier days stay playable in an archive, and the result can be shared as text with a link. The study area has a separate daily tactic.",
       "quality": {
-        "rating": 2,
-        "reason": "It lacks the point of a daily: nobody can compare the same puzzle, and there is no shared result, solve count or streak table."
+        "rating": 3,
+        "reason": "A shared puzzle, one result a day and an archive make it a real daily, but solvers cannot see how friends or others did, and there is no solve count or table."
       },
       "proof": [
         {
@@ -1536,12 +1536,32 @@
           "path": "product/play/game-puzzle-client/tests/puzzle-practice/daily-puzzles/puzzle-feed-daily.test.tsx"
         },
         {
+          "kind": "source",
+          "path": "product/games/chess/chess-puzzle-shared/src/chess-daily-puzzles.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-puzzle-daily-shared/src/daily-results.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-puzzle-client/src/daily-puzzle-archive-screen-view.tsx"
+        },
+        {
+          "kind": "spec",
+          "path": "product/puzzles/specs/daily-puzzle.feature"
+        },
+        {
+          "kind": "test",
+          "path": "product/game-catalog/game-plugins-harness/tests/chess-daily-puzzle.test.ts"
+        },
+        {
           "kind": "observed",
           "path": "ours.chess-puzzle-desktop.puzzle-menu"
         }
       ],
       "limitations": [
-        "The choice is stored on the device, so another device may show another puzzle."
+        "A repeated try does not improve the result of the day."
       ]
     },
     {
@@ -1608,10 +1628,10 @@
       "feature": "daily-puzzle",
       "game": "numberlink",
       "status": "present",
-      "statement": "One shared Daily Puzzle is picked by UTC date with a countdown to the next one. It walks through the 1,059 shipped pack puzzles in their pack order, one a day.",
+      "statement": "Everybody gets the same puzzle on the same UTC day. The list deals the 1,059 shipped puzzles from pack to pack, so size and difficulty change from day to day. The first finished try sets the result in stars, earlier days stay playable in an archive, and the result can be shared.",
       "quality": {
-        "rating": 2,
-        "reason": "Tomorrow's daily is simply the next puzzle in a pack anyone can already open, so it can be solved early, stays at one difficulty for weeks, and has no streak, archive or comparison."
+        "rating": 3,
+        "reason": "Variety, a result a day and an archive give a reason to return, but the puzzles also sit in packs anyone can open early, and there is no comparison with other people."
       },
       "proof": [
         {
@@ -1635,12 +1655,24 @@
           "path": "product/app-shell/app-shell-harness/tests/puzzle-pack-daily.test.ts"
         },
         {
+          "kind": "source",
+          "path": "product/games/numberlink/numberlink-shared/src/numberlink-daily.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-puzzle-daily-shared/src/daily-results.ts"
+        },
+        {
+          "kind": "spec",
+          "path": "product/puzzles/specs/daily-puzzle.feature"
+        },
+        {
           "kind": "observed",
           "path": "ours.numberlink-puzzle-desktop.packs"
         }
       ],
       "limitations": [
-        "Searched streak, calendar and leaderboard in the daily files: not found."
+        "Searched leaderboard and friends in the daily files: not found."
       ]
     },
     {
@@ -1687,10 +1719,10 @@
       "feature": "daily-puzzle",
       "game": "sokoban",
       "status": "present",
-      "statement": "One shared Daily Puzzle is picked by UTC date with a countdown to the next one. It walks through the 1,092 shipped pack puzzles in their pack order, one a day.",
+      "statement": "Everybody gets the same puzzle on the same UTC day. The list deals the 1,092 shipped puzzles from pack to pack, so size and difficulty change from day to day. The first finished try sets the result in stars, earlier days stay playable in an archive, and the result can be shared.",
       "quality": {
-        "rating": 2,
-        "reason": "Tomorrow's daily is simply the next puzzle in a pack anyone can already open, so it can be solved early, stays at one difficulty for weeks, and has no streak, archive or comparison."
+        "rating": 3,
+        "reason": "Variety, a result a day and an archive give a reason to return, but the puzzles also sit in packs anyone can open early, and there is no comparison with other people."
       },
       "proof": [
         {
@@ -1712,20 +1744,32 @@
         {
           "kind": "test",
           "path": "product/app-shell/app-shell-harness/tests/puzzle-pack-daily.test.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/sokoban/sokoban-shared/src/sokoban-starter-pack.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-puzzle-daily-shared/src/daily-results.ts"
+        },
+        {
+          "kind": "spec",
+          "path": "product/puzzles/specs/daily-puzzle.feature"
         }
       ],
       "limitations": [
-        "Searched streak, calendar and leaderboard in the daily files: not found."
+        "Searched leaderboard and friends in the daily files: not found."
       ]
     },
     {
       "feature": "daily-puzzle",
       "game": "word-tiles",
       "status": "present",
-      "statement": "One shared daily word challenge is picked by UTC date by walking through 144 shipped puzzles in 12 packs in pack order, and is reachable from the word tiles practice area.",
+      "statement": "Everybody gets the same word challenge on the same UTC day, dealt from pack to pack out of 144 shipped puzzles. The first finished try sets the result in stars, earlier days stay playable in an archive, and the result can be shared.",
       "quality": {
-        "rating": 2,
-        "reason": "With 144 puzzles the cycle repeats in under five months, and there is no shared score table or streak."
+        "rating": 3,
+        "reason": "One shared word a day with a kept result works, but the list repeats in under five months and nobody sees how friends scored."
       },
       "proof": [
         {
@@ -1743,6 +1787,18 @@
         {
           "kind": "test",
           "path": "product/game-catalog/game-plugins-harness/tests/puzzle-pack-daily.test.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/word-tiles/word-tiles-shared/src/word-tiles-daily.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-puzzle-daily-shared/src/daily-results.ts"
+        },
+        {
+          "kind": "spec",
+          "path": "product/puzzles/specs/daily-puzzle.feature"
         }
       ],
       "limitations": []
@@ -1945,7 +2001,7 @@
       "feature": "draw-resign-abort",
       "game": null,
       "status": "present",
-      "statement": "A matched game can be aborted without rating change before play begins, and resigned with confirmation afterwards. Draw offers exist in games where a draw makes sense. A first move missing after 30 seconds, or a private setup after 120 seconds, aborts the game.",
+      "statement": "A matched game can be aborted without rating change before play begins, and resigned with confirmation afterwards. Draw offers exist in games where a draw makes sense. A first move missing after 30 seconds, or a private setup after 120 seconds, aborts the game. After a confirmed resignation the result shows at once beside the final position.",
       "quality": {
         "rating": 4,
         "reason": "The choices change with the state of the game and are confirmed, and no-shows are cleared quickly."
@@ -1992,10 +2048,7 @@
           "path": "ours.hearts-result-desktop.result"
         }
       ],
-      "limitations": [
-        "After resigning, a second dialog still titled Resign game says Game finished and has to be dismissed before the result appears.",
-        "Resigning a Hearts game against the computer was reported as a draw with all four seats tied, while every other game reported a loss."
-      ]
+      "limitations": []
     },
     {
       "feature": "error-clarity",
@@ -2351,10 +2404,10 @@
       "feature": "game-catalog",
       "game": null,
       "status": "partial",
-      "statement": "Inside a space the host sees ten game families grouped with their player counts and bot support. There are no categories, search, filters, popularity or ratings, and guests in the room cannot choose. Outside a space the app has no browsable game list.",
+      "statement": "Inside a space the host sees ten game tiles with picture and name, and four shortcuts that start a puzzle pack or a game at once. The search page finds a game by its title or by words such as puzzle. There are no categories, filters, popularity or ratings, and the front page shows no game.",
       "quality": {
         "rating": 2,
-        "reason": "Newcomers cannot browse what the product offers until they create a room, and the list gives little help in choosing between unfamiliar games."
+        "reason": "Ten clear pictures are quick to scan, but nothing says how many can play or how long a game takes, and newcomers see no game before they create a room."
       },
       "proof": [
         {
@@ -2384,6 +2437,10 @@
         {
           "kind": "observed",
           "path": "ours.first-visit-phone.catalog"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.returning-guest-desktop.find-people"
         }
       ],
       "limitations": [
@@ -2497,16 +2554,18 @@
           "path": "product/play/specs/finding-an-opponent-clock-choices.feature"
         }
       ],
-      "limitations": ["Friend games cannot use the 1, 3 or 7 day clocks."]
+      "limitations": [
+        "Friend games cannot use the 1, 3 or 7 day clocks."
+      ]
     },
     {
       "feature": "game-setup-options",
       "game": "battleship",
       "status": "present",
-      "statement": "Battleship offers four preset fleets or a custom fleet on 8, 10 or 12 square grids, three turn rules including salvo, power-ups off, arcade or drops, and an optional one-cell gap between ships.",
+      "statement": "Battleship offers four preset fleets or a custom fleet on 8, 10 or 12 square grids, three turn rules including salvo, power-ups off, arcade or drops, and an optional one-cell gap between ships. The options are folded into one row that names the current choice, so a quick game needs none of them.",
       "quality": {
         "rating": 4,
-        "reason": "The rule range covers classic, Russian and salvo players; the number of rows can overwhelm someone who only wants a quick game."
+        "reason": "The rule range covers classic, Russian and salvo players, and folding it away keeps the first screen calm; the summary row repeats itself and does not name every setting."
       },
       "proof": [
         {
@@ -2611,7 +2670,9 @@
           "path": "product/games/hearts/hearts-shared/tests/variants.test.ts"
         }
       ],
-      "limitations": ["A seat count other than four is not offered."]
+      "limitations": [
+        "A seat count other than four is not offered."
+      ]
     },
     {
       "feature": "game-setup-options",
@@ -2649,7 +2710,7 @@
       "statement": "Pong offers points to win, five arenas, spin returns, four scoring styles including endless rally, three speeds, three paddle sizes, power-ups, acceleration and practice settings. There is no match clock because play is live.",
       "quality": {
         "rating": 4,
-        "reason": "The option set is far beyond ordinary browser Pong; nine separate groups are a lot to read before a casual rally."
+        "reason": "The option set is far beyond ordinary browser Pong and starts folded; opened, nine separate groups are a lot to read before a casual rally."
       },
       "proof": [
         {
@@ -2727,16 +2788,18 @@
           "path": "ours.word-tiles-computer-desktop.setup"
         }
       ],
-      "limitations": ["Only English words are available."]
+      "limitations": [
+        "Only English words are available."
+      ]
     },
     {
       "feature": "global-search",
       "game": null,
       "status": "partial",
-      "statement": "The Search tab finds people only, by username, user ID or public profile details such as location, and keeps the last 20 searches. Too many searches make the person wait a minute. It does not find games, puzzles, spaces or finished matches.",
+      "statement": "The Search page finds games by title or by words such as puzzle, and people by username, user number or public profile details such as location. Guests may search too. It keeps the last 20 searches, and too many searches make the person wait a minute. Single puzzles, spaces and finished matches are not found.",
       "quality": {
-        "rating": 2,
-        "reason": "A search tab that answers a game name with No people found will disappoint anyone who types what they want to play."
+        "rating": 3,
+        "reason": "Typing the name of a game or a friend leads somewhere useful, which is what most people try first; puzzles and past games still need their own screens."
       },
       "proof": [
         {
@@ -2816,7 +2879,7 @@
         }
       ],
       "limitations": [
-        "Friends, people search and the notification inbox still need an account."
+        "Friends and the notification inbox still need an account, and the invite panel asks a guest to sign in before it searches for people."
       ]
     },
     {
@@ -5543,7 +5606,9 @@
           "path": "product/games/word-tiles/word-tiles-client/tests/word-tiles-review-panel.test.tsx"
         }
       ],
-      "limitations": ["No word meanings are given for suggested words."]
+      "limitations": [
+        "No word meanings are given for suggested words."
+      ]
     },
     {
       "feature": "player-counts",
@@ -5667,7 +5732,9 @@
           "path": "product/games/word-tiles/word-tiles-shared/tests/word-tiles-game.test.ts"
         }
       ],
-      "limitations": ["No team play."]
+      "limitations": [
+        "No team play."
+      ]
     },
     {
       "feature": "player-made-tournaments",
@@ -5813,7 +5880,9 @@
           "path": "product/games/battleship/battleship-client/tests/targeting-precision.test.tsx"
         }
       ],
-      "limitations": ["Only one shot can be queued, and not in salvo."]
+      "limitations": [
+        "Only one shot can be queued, and not in salvo."
+      ]
     },
     {
       "feature": "premove-or-queue",
@@ -5846,7 +5915,9 @@
           "path": "product/games/chess/specs/board-premoves.feature"
         }
       ],
-      "limitations": ["No conditional move lines for daily games were found."]
+      "limitations": [
+        "No conditional move lines for daily games were found."
+      ]
     },
     {
       "feature": "premove-or-queue",
@@ -6332,7 +6403,9 @@
           "path": "ours.sokoban-puzzle-desktop.solved"
         }
       ],
-      "limitations": ["No comparison with other players' best solutions."]
+      "limitations": [
+        "No comparison with other players' best solutions."
+      ]
     },
     {
       "feature": "puzzle-creation",
@@ -6664,7 +6737,9 @@
           "path": "ours.numberlink-puzzle-desktop.packs"
         }
       ],
-      "limitations": ["Counts come from evaluating the shipped pack modules."]
+      "limitations": [
+        "Counts come from evaluating the shipped pack modules."
+      ]
     },
     {
       "feature": "puzzle-library",
@@ -7770,7 +7845,9 @@
           "path": "ours.learn-hearts-desktop.first-lesson"
         }
       ],
-      "limitations": ["No lesson step covers choosing three cards to pass."]
+      "limitations": [
+        "No lesson step covers choosing three cards to pass."
+      ]
     },
     {
       "feature": "rules-teaching",
@@ -7861,7 +7938,9 @@
           "path": "ours.learn-pong-desktop.first-lesson"
         }
       ],
-      "limitations": ["Arcade courts and the ten power-ups have no lesson."]
+      "limitations": [
+        "Arcade courts and the ten power-ups have no lesson."
+      ]
     },
     {
       "feature": "rules-teaching",
@@ -8496,11 +8575,11 @@
     {
       "feature": "streaks",
       "game": null,
-      "status": "partial",
-      "statement": "The product counts puzzles solved in a row, best puzzle streak, survival runs and runs of game results in statistics. A daily puzzle or challenge changes at midnight UTC, but consecutive days are not counted, shown or protected.",
+      "status": "present",
+      "statement": "Solving a daily puzzle on its own day adds a day in a row. The count runs across all games with a daily puzzle, belongs to the account and not to the device, keeps the best run, and allows one hour after midnight UTC for a puzzle already started. Statistics also count puzzles solved in a row, survival runs and runs of game results.",
       "quality": {
-        "rating": 2,
-        "reason": "The daily puzzle has no memory of yesterday, so the strongest known habit builder of daily-game rivals is missing."
+        "rating": 3,
+        "reason": "The count is fair and follows the person, but a missed day cannot be protected or repaired, and friends do not see it."
       },
       "proof": [
         {
@@ -8526,10 +8605,22 @@
         {
           "kind": "test",
           "path": "product/play/game-puzzle-client/tests/puzzle-challenges/puzzle-challenge.test.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-puzzle-daily-shared/src/daily-results.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-puzzle-daily-shared/tests/daily-results.test.ts"
+        },
+        {
+          "kind": "spec",
+          "path": "product/puzzles/specs/daily-puzzle.feature"
         }
       ],
       "limitations": [
-        "Searched for streak, daily, consecutive and day count in puzzle, profile and history source."
+        "Solving the puzzle of an earlier day keeps its result but does not repair the run."
       ]
     },
     {
@@ -9260,7 +9351,9 @@
           "path": "ours.word-tiles-computer-desktop.live-check"
         }
       ],
-      "limitations": ["No word meanings can be looked up."]
+      "limitations": [
+        "No word meanings can be looked up."
+      ]
     }
   ],
   "evidence": [
@@ -9330,7 +9423,7 @@
     {
       "id": "ours.battleship-computer-desktop.firing",
       "title": "Battleship after several shots",
-      "description": "Both grids are visible side by side with hits, misses and the newest shot marked, ships still afloat below, and an optional likely-spots overlay. The move list is again one row high.",
+      "description": "Both grids stand side by side with hits, misses and the newest shot marked, and the ships still afloat below each. The panel names the last shot in words and gives Hint, Learn and Resign; the move list is behind a button. An overlay with likely spots is optional.",
       "url": "ours:/space/dadd898d-b8b1-41cd-933e-f935f1c5ed8b",
       "capturedAt": "2026-12-29T00:06:31Z",
       "platform": "web-desktop",
@@ -9383,7 +9476,7 @@
     {
       "id": "ours.battleship-computer-desktop.placement-empty",
       "title": "Empty fleet placement board",
-      "description": "Placement shows an empty grid, five ships to choose from, rotate, undo and clear, and a random option. The status line says the private setup is incomplete, which is system language.",
+      "description": "Placement shows an empty grid, the five ships as cards with their length, and buttons to rotate, undo and clear. Shuffle and Ready stand in the panel, Ready stays grey until all ships are placed, and the computer is already marked ready.",
       "url": "ours:/space/dadd898d-b8b1-41cd-933e-f935f1c5ed8b",
       "capturedAt": "2026-12-29T00:06:05Z",
       "platform": "web-desktop",
@@ -9429,7 +9522,7 @@
     {
       "id": "ours.battleship-computer-desktop.placement-random",
       "title": "Fleet placed at random",
-      "description": "Random setup fills the grid in one press and unlocks a separate Choose this setup button. Ships can still be rotated, dragged or cleared.",
+      "description": "Shuffle fills the grid in one press, the line above says that all five ships are placed and Ready becomes the main button. Ships can still be turned or cleared.",
       "url": "ours:/space/dadd898d-b8b1-41cd-933e-f935f1c5ed8b",
       "capturedAt": "2026-12-29T00:06:11Z",
       "platform": "web-desktop",
@@ -9470,7 +9563,7 @@
     {
       "id": "ours.battleship-computer-desktop.setup",
       "title": "Battleship setup",
-      "description": "Setup offers four named fleets with their board size and ship lengths, plus a custom fleet, three strengths and a settings row whose summary ends in an unexplained Off.",
+      "description": "Setup is one choice of three strengths above one Start game button. Everything else is folded into a settings row, whose summary repeats the whole ship list in three lines and contains a bare Off.",
       "url": "ours:/space/dadd898d-b8b1-41cd-933e-f935f1c5ed8b",
       "capturedAt": "2026-12-29T00:05:59Z",
       "platform": "web-desktop",
@@ -9509,7 +9602,7 @@
     {
       "id": "ours.battleship-phone.firing",
       "title": "Firing on a phone",
-      "description": "Firing on a phone shows one grid at a time with a switch between the two fleets, and keeps hint, moves and resign in the bottom bar.",
+      "description": "Firing on a phone shows one grid at full width with a switch between the two fleets below it. The companion, both players and the last shot in words stand above, and Hint, Learn and Resign are in the bottom bar.",
       "url": "ours:/space/43fa7ca4-91a7-485e-9295-6b3648a211c2",
       "capturedAt": "2026-12-29T00:07:02Z",
       "platform": "web-mobile",
@@ -9562,7 +9655,7 @@
     {
       "id": "ours.battleship-phone.placement",
       "title": "Fleet placement on a phone",
-      "description": "On a phone the grid is full width with the ship tray below. The instruction mentions rotating, but no rotate button is visible on this first screen.",
+      "description": "On a phone the grid stands above the five ship cards, with Shuffle and Ready in the bottom bar. The buttons to rotate, undo and clear are half hidden behind that bar on this first screen.",
       "url": "ours:/space/43fa7ca4-91a7-485e-9295-6b3648a211c2",
       "capturedAt": "2026-12-29T00:06:49Z",
       "platform": "web-mobile",
@@ -9609,7 +9702,7 @@
     {
       "id": "ours.battleship-result-desktop.result",
       "title": "Battleship result after resigning",
-      "description": "Resigning after one shot shows the loss, the reason, the score and advice to compare hits. The other fleet stays hidden behind the dialog in this view.",
+      "description": "The result stands in the side panel with the reason, both players and their ships, and Play again as the main button beside Done, Game settings and Review. Both grids stay in view, and the other fleet stays hidden.",
       "url": "ours:/space/40150db0-7c43-4ede-abd3-e2521691f332",
       "capturedAt": "2026-12-29T00:07:41Z",
       "platform": "web-desktop",
@@ -9662,7 +9755,7 @@
     {
       "id": "ours.chess-computer-desktop.after-reload",
       "title": "Same game after a page reload",
-      "description": "Reloading the page mid-game brings back the same position, turn, material count and side panel without any prompt.",
+      "description": "Reloading the page mid-game brings back the same position, turn and side panel without any prompt.",
       "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
       "capturedAt": "2026-12-29T00:08:31Z",
       "platform": "web-desktop",
@@ -9703,7 +9796,7 @@
     {
       "id": "ours.chess-computer-desktop.first-hint",
       "title": "First hint press",
-      "description": "The first press of Hint only changes the speech bubble to a vague line about looking around this spot. No square or piece is marked, so there is no spot to look at.",
+      "description": "The first press of Hint answers with a general remark that one piece has not joined the game yet. The sentence is cut off after two lines, and no square or piece is marked on the board.",
       "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
       "capturedAt": "2026-12-29T00:08:18Z",
       "platform": "web-desktop",
@@ -9746,7 +9839,7 @@
     {
       "id": "ours.chess-computer-desktop.mid-game",
       "title": "Chess after three moves each",
-      "description": "After three moves each the last move is tinted on the board. The move list has shrunk to one clipped row because the players, hint and action rows take the space. Moves are numbered by half-move, so the reply on move three is listed as six.",
+      "description": "After three moves each the last move is tinted on the board. The panel shows the companion, both players with the one to move framed, Hint, Learn, Flip board, Undo my last move and Resign. The move list is behind a button in the panel header.",
       "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
       "capturedAt": "2026-12-29T00:08:13Z",
       "platform": "web-desktop",
@@ -9787,8 +9880,8 @@
     },
     {
       "id": "ours.chess-computer-desktop.rematch-setup",
-      "title": "After pressing rematch against the computer",
-      "description": "Rematch against the computer returns to the setup page with sides swapped and needs a second press on Start game.",
+      "title": "Play again against the computer",
+      "description": "Play again starts the next game at once with the sides swapped. The board is turned, the computer has already made the first move and the player is to move.",
       "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
       "capturedAt": "2026-12-29T00:09:15Z",
       "platform": "web-desktop",
@@ -9872,8 +9965,8 @@
     },
     {
       "id": "ours.chess-computer-desktop.resign-done",
-      "title": "Acknowledgement after resigning",
-      "description": "Confirming a resignation shows a second dialog still titled Resign game, with a green tick and the words Game finished. The panel behind it gives advice about escaping check although the king was never in check.",
+      "title": "Result after resigning",
+      "description": "Confirming a resignation puts the result in the side panel at once, with the reason, both players and Play again as the main button beside Done, Game settings and Review. No further dialog has to be closed.",
       "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
       "capturedAt": "2026-12-29T00:08:37Z",
       "platform": "web-desktop",
@@ -9913,8 +10006,8 @@
     },
     {
       "id": "ours.chess-computer-desktop.result",
-      "title": "Result of a lost game",
-      "description": "After Done, a third dialog states the loss, the reason and the score, with Rematch, New game, Review and History.",
+      "title": "Result dialog of a lost game",
+      "description": "Show result opens a dialog with the reason, a comment from the companion and the score. It has only a close button, because the next steps stay in the panel behind it.",
       "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
       "capturedAt": "2026-12-29T00:08:40Z",
       "platform": "web-desktop",
@@ -9956,7 +10049,7 @@
     {
       "id": "ours.chess-computer-desktop.review-arrow-keys",
       "title": "Review after three arrow-key presses",
-      "description": "Three presses of the right arrow key after starting the review leave it on the first move, because nothing on the page has keyboard focus.",
+      "description": "Three presses of the right arrow key after starting the review lead to the fourth half-move, with its grade, a comment and the advantage. No press on the page is needed first.",
       "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
       "capturedAt": "2026-12-29T00:09:01Z",
       "platform": "web-desktop",
@@ -10001,7 +10094,7 @@
     {
       "id": "ours.chess-computer-desktop.review-report",
       "title": "Game review report",
-      "description": "The review report shows an advantage chart, estimated accuracy for both sides, average pawns lost per move and counts of graded moves that jump to the matching move.",
+      "description": "The review report opens with a comment from the companion, an advantage chart, estimated accuracy for both sides and for the opening, average pawns lost per move and counts of graded moves that jump to the matching move. The Start review button is partly below the edge of the dialog at 800 pixels of height.",
       "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
       "capturedAt": "2026-12-29T00:08:50Z",
       "platform": "web-desktop",
@@ -10053,7 +10146,7 @@
     {
       "id": "ours.chess-computer-desktop.review-step",
       "title": "Stepping through the review",
-      "description": "Two presses on the right half of the board advance the review to the third half-move, with a grade, an opening name and an advantage label in the speech bubble.",
+      "description": "Two more presses on the right half of the board advance the review to the last half-move, with a grade and an advantage label in the companion's bubble and the move marked in the list.",
       "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
       "capturedAt": "2026-12-29T00:09:07Z",
       "platform": "web-desktop",
@@ -10098,7 +10191,7 @@
     {
       "id": "ours.chess-computer-desktop.second-hint",
       "title": "Second hint press",
-      "description": "The second press of Hint names a piece in words and still marks nothing on the board.",
+      "description": "The second press of Hint names a piece and its square in words and still marks nothing on the board.",
       "url": "ours:/space/450e82de-ebe9-4ec0-9e34-ef155d04f5fc",
       "capturedAt": "2026-12-29T00:08:23Z",
       "platform": "web-desktop",
@@ -10222,7 +10315,7 @@
     {
       "id": "ours.chess-puzzle-desktop.ended",
       "title": "Puzzle after ending the attempt",
-      "description": "Ending the attempt plays out the solution, names the difficulty and the themes and takes 185 points from a brand-new guest rating on the first puzzle. The first hint had said that the next one costs rating, but not how much. Next puzzle is the main button.",
+      "description": "Ending the attempt plays out the solution, names the difficulty and the themes and takes 172 points from a brand-new guest rating on the first puzzle. The first hint had said that the next one costs rating, but not how much. Next puzzle is the main button.",
       "url": "ours:/space/b82b7f7e-eca2-42ab-8343-7f9e34a1dcf6",
       "capturedAt": "2026-12-29T01:22:36Z",
       "platform": "web-desktop",
@@ -10424,7 +10517,7 @@
     {
       "id": "ours.chess-puzzle-phone.puzzle",
       "title": "Chess puzzle on a phone",
-      "description": "A phone puzzle shows a running clock and a question from the companion above a full-width board, with hint, skip and step buttons below. The count of puzzles left is cut off at the edge of the screen.",
+      "description": "A phone puzzle shows who is to move, a running clock and a line from the companion above a full-width board, with Hint, Skip and step buttons below. The count of rated puzzles left runs over the chip for the player's own move.",
       "url": "ours:/space/173a46c2-f200-4645-a360-24e7c2eab0c8",
       "capturedAt": "2026-12-29T00:10:14Z",
       "platform": "web-mobile",
@@ -10462,7 +10555,7 @@
     {
       "id": "ours.chess-puzzle-phone.puzzle-menu",
       "title": "Chess puzzle page on a phone",
-      "description": "The phone puzzle page puts sprint, survival, a Sign in to continue notice and the daily puzzle above a large gap. The main Solve puzzles button at the bottom works without signing in.",
+      "description": "The phone puzzle page shows the target rating, a notice to sign in to continue and a large gap above the Puzzle Feed button at the bottom, which works without signing in. The rated puzzles left today stand under it.",
       "url": "ours:/space/173a46c2-f200-4645-a360-24e7c2eab0c8",
       "capturedAt": "2026-12-29T00:10:06Z",
       "platform": "web-mobile",
@@ -10498,7 +10591,7 @@
     {
       "id": "ours.connect-four-computer-desktop.hint-empty-board",
       "title": "Hint pressed on an empty board",
-      "description": "Hint on an empty board answers that this is a nudge in the right direction, but no column is marked and no direction is given.",
+      "description": "Hint on an empty board narrows the choice to the three middle columns, in words only. No column is marked on the board.",
       "url": "ours:/space/b83cdd0d-fa4a-49d5-bcdc-97223d74e5b3",
       "capturedAt": "2026-12-29T00:10:37Z",
       "platform": "web-desktop",
@@ -10538,7 +10631,7 @@
     {
       "id": "ours.connect-four-computer-desktop.mid-game",
       "title": "Connect Four after three drops each",
-      "description": "After three drops each the newest disc is ringed, the hovered column shows where a disc would land, discs differ by shape as well as colour, and the speech bubble explains why the last reply was good.",
+      "description": "After three drops each the newest disc is ringed, the hovered column shows where a disc would land and discs differ by shape as well as colour. The companion grades the computer's last move as a blunder, in words that leave open which side is meant.",
       "url": "ours:/space/b83cdd0d-fa4a-49d5-bcdc-97223d74e5b3",
       "capturedAt": "2026-12-29T00:10:57Z",
       "platform": "web-desktop",
@@ -10579,7 +10672,7 @@
     {
       "id": "ours.connect-four-computer-desktop.setup",
       "title": "Connect Four setup",
-      "description": "Connect Four setup offers classic and pop-out rules, three strengths and a settings row for clock, board size and series length. The start button is wider than the cards above it.",
+      "description": "Setup is one choice of three strengths above one Start game button. Side, clock, rules, board size and series length are folded into a settings row that names the current choices.",
       "url": "ours:/space/b83cdd0d-fa4a-49d5-bcdc-97223d74e5b3",
       "capturedAt": "2026-12-29T00:10:25Z",
       "platform": "web-desktop",
@@ -10659,7 +10752,7 @@
     {
       "id": "ours.connect-four-phone.result",
       "title": "Result on a phone",
-      "description": "The result dialog fills most of the phone screen with the reason, the score and four buttons, while the same four actions are repeated in the bottom bar behind it.",
+      "description": "Resigning shows the loss and its reason above the board instead of in a dialog. The bottom bar changes to Play again as the main button beside Done, Game settings and Review, and Show result opens the full result.",
       "url": "ours:/space/5a232f22-9bad-4f34-969d-669c2b737972",
       "capturedAt": "2026-12-29T01:21:54Z",
       "platform": "web-mobile",
@@ -11137,7 +11230,7 @@
     {
       "id": "ours.first-visit-desktop.bot-setup",
       "title": "Chess setup against the computer",
-      "description": "Setup for computer play offers three strengths with one-word labels, a settings row reading Untimed and a Start game button. No choice of side is visible, only that the computer has black.",
+      "description": "Setup for computer play is one choice of three strengths above one Start game button. The side and the clock are named in a settings row.",
       "url": "ours:/space/deaa3ced-d7ff-490f-8f17-4d09ebaf76b2",
       "capturedAt": "2026-12-28T22:43:46Z",
       "platform": "web-desktop",
@@ -11176,7 +11269,7 @@
     {
       "id": "ours.first-visit-desktop.catalog",
       "title": "Game picker inside a new space",
-      "description": "Creating a space reveals a picker with four Play now shortcuts and ten game tiles. The last row of labels is cut off at 800 pixels of height. Settings, people, activity, minimize and stop sit above it.",
+      "description": "Creating a space reveals a picker with four Play now shortcuts and ten game tiles, all in view at 800 pixels of height. Back, notifications, settings, invite, minimize and stop sit above it.",
       "url": "ours:/space/deaa3ced-d7ff-490f-8f17-4d09ebaf76b2",
       "capturedAt": "2026-12-28T22:43:39Z",
       "platform": "web-desktop",
@@ -11225,7 +11318,7 @@
     {
       "id": "ours.first-visit-desktop.first-board",
       "title": "First chess board",
-      "description": "The board fills the left side at full height. The side panel holds a greeting, a turn pill, an empty move list, Hint, Flip board and Resign. The panel title is written as chess in lower case while the header says Chess.",
+      "description": "The board fills the left side at full height. The side panel holds a greeting from the companion, both players, whose turn it is, Hint, Learn, Flip board and Resign.",
       "url": "ours:/space/deaa3ced-d7ff-490f-8f17-4d09ebaf76b2",
       "capturedAt": "2026-12-28T22:43:52Z",
       "platform": "web-desktop",
@@ -11266,7 +11359,7 @@
     {
       "id": "ours.first-visit-desktop.game-menu",
       "title": "Chess mode menu",
-      "description": "Pressing a game tile opens a list of nine equal rows, with rated matchmaking first and computer play third. How to play is eighth and Settings falls below the fold.",
+      "description": "Pressing a game tile opens a list with rated matchmaking first, friends second and computer play third, followed by tournaments and four puzzle modes. The smaller rows below start under the edge of the window.",
       "url": "ours:/space/deaa3ced-d7ff-490f-8f17-4d09ebaf76b2",
       "capturedAt": "2026-12-28T22:43:43Z",
       "platform": "web-desktop",
@@ -11311,7 +11404,7 @@
     {
       "id": "ours.first-visit-desktop.landing",
       "title": "Front page for a new visitor",
-      "description": "The first screen is an empty list titled Spaces with a New space button. It shows no game, no picture of play and no explanation of what a space is beyond one sentence.",
+      "description": "The first screen is an empty list titled Spaces with a picture, one sentence on how to begin and a New space button in the corner. Three tabs and a notice to sign in stand around it, and no game is named.",
       "url": "ours:/",
       "capturedAt": "2026-12-28T22:43:35Z",
       "platform": "web-desktop",
@@ -11348,7 +11441,7 @@
     {
       "id": "ours.first-visit-phone.board",
       "title": "Chess on a phone",
-      "description": "On a phone the chessboard spans the full width. The title, speech bubble, players and turn rows take about a third of the height above it, and actions sit in a labelled bottom bar.",
+      "description": "On a phone the chessboard spans the full width. The title, the companion's line, both players and the turn take about two fifths of the height above it, and Hint, Learn, Flip board, more and Resign sit in the bottom bar.",
       "url": "ours:/space/63f49134-6c98-4921-ae00-37d8c8ebd85e",
       "capturedAt": "2026-12-29T00:13:09Z",
       "platform": "web-mobile",
@@ -11389,7 +11482,7 @@
     {
       "id": "ours.first-visit-phone.catalog",
       "title": "Game picker on a phone",
-      "description": "On a phone the shortcuts and most games fit one screen, and the header becomes seven small controls without labels, one of them stopping the space.",
+      "description": "On a phone the four shortcuts and all ten games fit one screen, and the header is six small controls without labels, one of them stopping the space.",
       "url": "ours:/space/63f49134-6c98-4921-ae00-37d8c8ebd85e",
       "capturedAt": "2026-12-29T00:12:45Z",
       "platform": "web-mobile",
@@ -11438,7 +11531,7 @@
     {
       "id": "ours.first-visit-phone.landing",
       "title": "Front page on a phone",
-      "description": "On a phone the same empty list fills the screen, with the New space button within thumb reach above a four-item bar.",
+      "description": "On a phone the same empty list fills the screen with a picture and one sentence, with a notice to sign in and the New space button within thumb reach above a four-item bar.",
       "url": "ours:/",
       "capturedAt": "2026-12-29T00:12:41Z",
       "platform": "web-mobile",
@@ -11475,7 +11568,7 @@
     {
       "id": "ours.first-visit-phone.setup",
       "title": "Chess setup on a phone",
-      "description": "Phone setup keeps the strength choice and settings on one screen, with Start game fixed at the bottom.",
+      "description": "Phone setup shows the goal of the game in one line, three strengths and a settings row, with Start game fixed at the bottom.",
       "url": "ours:/space/63f49134-6c98-4921-ae00-37d8c8ebd85e",
       "capturedAt": "2026-12-29T00:12:52Z",
       "platform": "web-mobile",
@@ -12173,7 +12266,7 @@
     {
       "id": "ours.hearts-computer-desktop.first-trick",
       "title": "First trick in Hearts",
-      "description": "Unplayable cards are dimmed and the line below states why. The hand held no clubs, yet the speech bubble advises playing a high card safely below the eight of clubs.",
+      "description": "Only the two of clubs can be led, so the other cards are dimmed and the line below says why. The companion gives the same advice in words.",
       "url": "ours:/space/45984487-371d-47fb-9d10-86a55f11c841",
       "capturedAt": "2026-12-28T22:48:29Z",
       "platform": "web-desktop",
@@ -12211,7 +12304,7 @@
     {
       "id": "ours.hearts-computer-desktop.passing",
       "title": "Three cards chosen to pass",
-      "description": "Three chosen cards are ticked in the hand and copied to the middle of the table, and the button names the receiver. All three opponents share the same name and face.",
+      "description": "Three chosen cards are ticked in the hand and copied to the middle of the table, and the button names the receiver. All three opponents share the same name and face, so only the words on your left tell them apart.",
       "url": "ours:/space/45984487-371d-47fb-9d10-86a55f11c841",
       "capturedAt": "2026-12-28T22:48:22Z",
       "platform": "web-desktop",
@@ -12249,8 +12342,8 @@
     },
     {
       "id": "ours.hearts-computer-desktop.second-trick",
-      "title": "Hearts after the first trick",
-      "description": "The table marks who took the trick and its point cost, and a counter shows tricks played. The move list gives cards without saying who played them.",
+      "title": "Hearts after two tricks",
+      "description": "The companion names the card that is winning so far and the suit to follow, playable cards are framed and the rest are dimmed with the reason below. A counter on the table shows the tricks played.",
       "url": "ours:/space/45984487-371d-47fb-9d10-86a55f11c841",
       "capturedAt": "2026-12-28T22:48:42Z",
       "platform": "web-desktop",
@@ -12289,7 +12382,7 @@
     {
       "id": "ours.hearts-computer-desktop.setup",
       "title": "Hearts setup",
-      "description": "Setup repeats the same strength card for each of three computer players, so the third is below the fold and there is no way to set all three at once.",
+      "description": "Setup gives each of the three computer players its own row of strengths, named West, North and East, all in view with the Start game button. The settings row spells out every rule in short words, two of them a bare Off.",
       "url": "ours:/space/45984487-371d-47fb-9d10-86a55f11c841",
       "capturedAt": "2026-12-28T22:48:11Z",
       "platform": "web-desktop",
@@ -12368,7 +12461,7 @@
     {
       "id": "ours.hearts-phone.setup",
       "title": "Hearts setup on a phone",
-      "description": "On a phone the three identical strength cards push the last opponent below the fold.",
+      "description": "On a phone the three rows of strengths, named West, North and East, fit one screen with the settings row and the fixed Start game button.",
       "url": "ours:/space/4da19f6a-fff9-41f6-8bab-1e5ad44ae7a8",
       "capturedAt": "2026-12-28T22:48:53Z",
       "platform": "web-mobile",
@@ -12407,7 +12500,7 @@
     {
       "id": "ours.hearts-result-desktop.result",
       "title": "Hearts result after resigning",
-      "description": "Resigning during the first trick is reported as The game was drawn because a player left. All four seats are listed as tied, and the companion calls it a fair draw.",
+      "description": "Resigning during the first trick says You resigned and that the game ended early. The panel names no winner and no standing. Play again is the main button beside Done, Game settings and Review, and Show result opens the full result.",
       "url": "ours:/space/84895480-be0f-49e4-9750-4fb0f04a0a2f",
       "capturedAt": "2026-12-29T01:21:53Z",
       "platform": "web-desktop",
@@ -12447,7 +12540,7 @@
     {
       "id": "ours.learn-battleship-desktop.first-lesson",
       "title": "First Battleship lesson",
-      "description": "The first of seven lessons starts with both fleets already in place and asks for one shot at a named square. Placing ships is not part of it, and the named square is not marked on the grid.",
+      "description": "The first of ten lessons is about placing: four ships stand on the grid and the last one is to be put on open water. All lessons, restarting and how it works are below.",
       "url": "ours:/space/c049795c-8c18-44e8-acbb-59b38d8faaef",
       "capturedAt": "2026-12-28T22:49:53Z",
       "platform": "web-desktop",
@@ -12489,7 +12582,7 @@
     {
       "id": "ours.learn-chess-desktop.first-lesson",
       "title": "First chess lesson",
-      "description": "The first of ten lessons starts on the full starting position, draws an arrow for the pawn move and asks for exactly that move. How each piece moves is not introduced first.",
+      "description": "The first of fourteen lessons starts on the full starting position, draws an arrow for the pawn move and asks for exactly that move. How each piece moves is not introduced first.",
       "url": "ours:/space/840ebbe2-8169-4509-a54d-d10b2f699f95",
       "capturedAt": "2026-12-28T22:50:10Z",
       "platform": "web-desktop",
@@ -12526,7 +12619,7 @@
     {
       "id": "ours.learn-connect-four-desktop.first-lesson",
       "title": "First Connect Four lesson",
-      "description": "The first lesson asks for one disc in a named column on a full empty board. The task is written beside the board and the target column is not marked.",
+      "description": "The first of thirteen lessons asks for one disc in a named column on a full empty board. The task is written beside the board and the target column is not marked.",
       "url": "ours:/space/496249cf-e0c2-423c-99ee-1f4d045ecc80",
       "capturedAt": "2026-12-28T22:50:26Z",
       "platform": "web-desktop",
@@ -12602,7 +12695,7 @@
     {
       "id": "ours.learn-connect-four-desktop.lesson-complete",
       "title": "Lesson complete",
-      "description": "One correct drop ends the lesson with a trophy, a short comment and Next lesson as the main button. The companion says what the disc did.",
+      "description": "One correct drop ends the first of thirteen lessons. The panel says that it is complete, with Next lesson as the main button beside All lessons, Try again and How it works.",
       "url": "ours:/space/496249cf-e0c2-423c-99ee-1f4d045ecc80",
       "capturedAt": "2026-12-28T22:50:37Z",
       "platform": "web-desktop",
@@ -12906,7 +12999,7 @@
     {
       "id": "ours.learn-sokoban-desktop.first-lesson",
       "title": "First Sokoban lesson",
-      "description": "The first of five lessons shows a one-row warehouse with the worker, one crate and one goal. A dot marks the square to walk to.",
+      "description": "The first of seven lessons shows a one-row warehouse with the worker, one crate and one goal. A dot marks the square to walk to.",
       "url": "ours:/space/987a150b-8d77-421c-99b0-261ad0c2e9c3",
       "capturedAt": "2026-12-28T22:52:32Z",
       "platform": "web-desktop",
@@ -13112,7 +13205,7 @@
     {
       "id": "ours.light-cycles-computer-desktop.setup",
       "title": "Light Cycles setup",
-      "description": "Setup offers two to four riders, seven arenas and three strengths on one screen.",
+      "description": "Setup shows the number of riders, one strength, the arena with a small picture, rounds to win and the match rule, with Start game fixed at the bottom. The arenas open from one button.",
       "url": "ours:/space/ab69fe49-fba4-4246-9089-fa19c44ddac8",
       "capturedAt": "2026-12-28T22:53:02Z",
       "platform": "web-desktop",
@@ -13203,7 +13296,7 @@
     {
       "id": "ours.light-cycles-phone.setup",
       "title": "Light Cycles setup on a phone",
-      "description": "Phone setup lists player counts and seven arenas, which pushes the settings row half behind the fixed Start game button.",
+      "description": "Phone setup shows the number of riders, strength, arena, rounds to win and the match rule, and more choices below the edge, with Start game fixed at the bottom.",
       "url": "ours:/space/821f1028-aa50-4ea5-a09d-11a8901d3014",
       "capturedAt": "2026-12-28T22:53:25Z",
       "platform": "web-mobile",
@@ -13254,7 +13347,7 @@
     {
       "id": "ours.light-cycles-result-desktop.result",
       "title": "Light Cycles result after three rounds",
-      "description": "Three lost rounds end the match with the round score, Rematch, New game and History. A link under the arena leads to the final score, and no replay is offered in the dialog.",
+      "description": "Three lost rounds end the match. The result stands in the panel and, behind Show result, in a dialog with the reason, a comment from the companion and the score. A link under the arena leads to the final score.",
       "url": "ours:/space/5c2a5357-fad0-4617-a5e5-098a59a848ec",
       "capturedAt": "2026-12-29T00:15:34Z",
       "platform": "web-desktop",
@@ -13496,7 +13589,7 @@
     {
       "id": "ours.numberlink-puzzle-desktop.packs",
       "title": "Numberlink packs",
-      "description": "The puzzle page recommends a small starter pack with a Start button, a daily ten by ten challenge marked hard, and packs with progress counts. One progress segment is filled although none is solved.",
+      "description": "The puzzle page recommends a small starter pack with a Start button and lists the other packs below with a picture, a sentence and their puzzles. Packs that have not been opened yet show the same placeholder picture.",
       "url": "ours:/space/4579f0da-b9a6-43ef-9aeb-01e738db8498",
       "capturedAt": "2026-12-28T22:56:57Z",
       "platform": "web-desktop",
@@ -13569,7 +13662,7 @@
     {
       "id": "ours.numberlink-puzzle-desktop.solved",
       "title": "First Numberlink puzzle solved",
-      "description": "Finishing opens a dialog with two of three stars, the reason the third was lost, and Next puzzle as the main button.",
+      "description": "Finishing opens a dialog with two of three stars, the moves and time beside the player's best, the fewest possible moves, the reason the third star was lost and Next puzzle as the main button.",
       "url": "ours:/space/4579f0da-b9a6-43ef-9aeb-01e738db8498",
       "capturedAt": "2026-12-28T22:57:35Z",
       "platform": "web-desktop",
@@ -13671,7 +13764,7 @@
     {
       "id": "ours.open-spaces-desktop.discover-list",
       "title": "Discover tab while another guest hosts a space",
-      "description": "The Discover tab lists a space that another guest opened moments earlier without choosing any privacy setting, with its host, a count of members and a Join button. It names neither a game nor whether a seat is free.",
+      "description": "The Discover tab stays empty although another guest opened a space moments earlier. One sentence says that a space shows up here when its host lets anyone find it.",
       "url": "ours:/",
       "capturedAt": "2026-12-28T22:58:33Z",
       "platform": "web-desktop",
@@ -13707,7 +13800,7 @@
     {
       "id": "ours.pong-computer-desktop.kick-off",
       "title": "Pong a moment after starting",
-      "description": "A short serve countdown covers the middle of the court and the paddle keys are shown in the lower left corner.",
+      "description": "A short serve countdown covers the middle of the court and the paddle keys are shown in the lower left corner. The panel says which paddle is the player's.",
       "url": "ours:/space/a33004b7-81a4-4b5d-9e88-d53e1ed4a89e",
       "capturedAt": "2026-12-28T22:58:47Z",
       "platform": "web-desktop",
@@ -13745,7 +13838,7 @@
     {
       "id": "ours.pong-computer-desktop.mid-game",
       "title": "Pong a few seconds in",
-      "description": "With only a few key taps the computer reached five points within seconds, and the court gives no pause button.",
+      "description": "With only a few key taps the computer is several points ahead within seconds, and there is no pause button on the screen.",
       "url": "ours:/space/a33004b7-81a4-4b5d-9e88-d53e1ed4a89e",
       "capturedAt": "2026-12-28T22:59:00Z",
       "platform": "web-desktop",
@@ -13783,7 +13876,7 @@
     {
       "id": "ours.pong-computer-desktop.setup",
       "title": "Pong setup",
-      "description": "Setup offers five court types, three strengths and a settings row for the target score.",
+      "description": "Setup shows strength, court, points to win, the kind of returns and the scoring in full, with Start game fixed at the bottom. More choices lie below the edge of the window.",
       "url": "ours:/space/a33004b7-81a4-4b5d-9e88-d53e1ed4a89e",
       "capturedAt": "2026-12-28T22:58:44Z",
       "platform": "web-desktop",
@@ -13843,7 +13936,7 @@
     {
       "id": "ours.pong-phone.board",
       "title": "Pong court on a phone",
-      "description": "The court lies across the phone and takes about a third of the height. Score, companion and player cards stand above it, a line on the court explains dragging, and there is no pause button.",
+      "description": "The court lies across the phone and takes about a third of the height. The score stands twice, large above the court and on the player cards, with the companion's line above, and there is no pause button on the screen.",
       "url": "ours:/space/17d5ba3a-6923-4e78-bb4d-b62704666f74",
       "capturedAt": "2026-12-28T22:59:19Z",
       "platform": "web-mobile",
@@ -13881,7 +13974,7 @@
     {
       "id": "ours.pong-phone.setup",
       "title": "Pong setup on a phone",
-      "description": "Phone setup shows five courts and three strengths, with the points target in a settings row and a fixed Start game button.",
+      "description": "Phone setup shows strength, court, points to win, returns and scoring on one screen, with a fixed Start game button.",
       "url": "ours:/space/17d5ba3a-6923-4e78-bb4d-b62704666f74",
       "capturedAt": "2026-12-28T22:59:11Z",
       "platform": "web-mobile",
@@ -13941,7 +14034,7 @@
     {
       "id": "ours.pong-result-desktop.result",
       "title": "Pong result at eleven points",
-      "description": "A game lost by eleven to nil ends with the same dialog as board games. The court behind keeps rally figures that the dialog partly covers, and there is no Review button although the companion offers to look back.",
+      "description": "A game lost by eleven to nil ends with the same panel and dialog as board games. The court behind keeps rally figures that the dialog partly covers.",
       "url": "ours:/space/862d6de9-e182-4aa8-b22c-7fb4b4360dd4",
       "capturedAt": "2026-12-29T00:16:32Z",
       "platform": "web-desktop",
@@ -13981,7 +14074,7 @@
     {
       "id": "ours.quoridor-computer-desktop.setup",
       "title": "Quoridor setup",
-      "description": "Setup offers three modes, three board sizes and three strengths before the start button, all on one screen.",
+      "description": "Setup offers three modes and three strengths before the start button. Side, clock, board size and walls are named in a settings row.",
       "url": "ours:/space/ff13e610-c8f5-4369-bb0b-6fc015fc0207",
       "capturedAt": "2026-12-28T23:02:57Z",
       "platform": "web-desktop",
@@ -14159,7 +14252,7 @@
     {
       "id": "ours.quoridor-phone.board",
       "title": "Quoridor wall preview on a phone",
-      "description": "The board starts almost half way down the screen because the title, companion, players, turn and a routes button stand above it. A dashed wall preview has rotate, cancel and place buttons below the board.",
+      "description": "The board starts about two fifths down the screen because the title, the companion's line, both players, the turn and a routes button stand above it. A dashed wall preview has rotate, cancel and place buttons below the board.",
       "url": "ours:/space/f1f65f1d-9ad3-45bc-a124-db0004410f8a",
       "capturedAt": "2026-12-28T23:03:51Z",
       "platform": "web-mobile",
@@ -14224,7 +14317,7 @@
     {
       "id": "ours.quoridor-phone.menu",
       "title": "Quoridor menu on a phone",
-      "description": "On a phone the game menu is eight equal rows with pictures. Rated play is first, computer play third and How to play seventh, and all rows fit one screen.",
+      "description": "On a phone the game menu is eight rows with pictures: four large ones for rated, friends, computer and tournament play, and four smaller ones for history, practice, how to play and settings. All fit one screen.",
       "url": "ours:/space/f1f65f1d-9ad3-45bc-a124-db0004410f8a",
       "capturedAt": "2026-12-28T23:03:31Z",
       "platform": "web-mobile",
@@ -14265,7 +14358,7 @@
     {
       "id": "ours.quoridor-phone.setup",
       "title": "Quoridor setup on a phone",
-      "description": "Phone setup fits three modes, three board sizes, three strengths and the settings row above a fixed Start game button.",
+      "description": "Phone setup fits three modes, three strengths and the settings row above a fixed Start game button.",
       "url": "ours:/space/f1f65f1d-9ad3-45bc-a124-db0004410f8a",
       "capturedAt": "2026-12-28T23:03:35Z",
       "platform": "web-mobile",
@@ -14307,7 +14400,7 @@
     {
       "id": "ours.quoridor-result-desktop.result",
       "title": "Quoridor result after resigning",
-      "description": "Resigning after one step each shows the loss, the winning piece by colour and side, the score and Rematch, New game, Review and History.",
+      "description": "Resigning after one step each shows the loss, the winning piece by side and colour and the walls left to both. Play again is the main button beside Done, Game settings and Review, and the board stays in full view.",
       "url": "ours:/space/2dbe02c3-3b92-4890-8657-8bc03eea2cbd",
       "capturedAt": "2026-12-29T01:21:46Z",
       "platform": "web-desktop",
@@ -14411,7 +14504,7 @@
     {
       "id": "ours.resume-game-desktop.resumed",
       "title": "Chess game reopened from the front page",
-      "description": "Opening the space from the front page restores the chess position, move list and turn without any question.",
+      "description": "Opening the space from the front page restores the chess position, the players and the turn without any question.",
       "url": "ours:/space/f5a3b6b5-38aa-453c-a5b2-cd79c6e3b217",
       "capturedAt": "2026-12-28T23:05:07Z",
       "platform": "web-desktop",
@@ -14636,7 +14729,7 @@
     {
       "id": "ours.returning-guest-desktop.find-people",
       "title": "Search tab",
-      "description": "The Search tab finds people only, by name, user number, location or play style, and explains this in a side card. A guest may type here without signing in. The running space stays reachable from the top bar.",
+      "description": "The Search tab finds games and people in one field. A side card explains the search for people by name, user number, location or play style, and a guest may type here without signing in.",
       "url": "ours:/search",
       "capturedAt": "2026-12-29T00:16:56Z",
       "platform": "web-desktop",
@@ -14684,7 +14777,12 @@
       "game": null,
       "method": "browser-automation",
       "manifestStep": "returning-guest-desktop.friends",
-      "landmarks": ["Account menu", "Profile", "Sign in", "heading: Friends"],
+      "landmarks": [
+        "Account menu",
+        "Profile",
+        "Sign in",
+        "heading: Friends"
+      ],
       "image": {
         "path": "docs/competitive-intelligence/images/ours-db1d7980ec6aa28a.webp",
         "sha256": "db1d7980ec6aa28aa7cf3881704c51700e22fd9aa309369d436c0fb4ae3cd2d0",
@@ -14896,7 +14994,7 @@
     {
       "id": "ours.settings-desktop.board-settings",
       "title": "Chess board settings",
-      "description": "Chess settings offer four board themes, four piece styles, coordinate placement, last-move and legal-move marks as text choices with no picture of the board.",
+      "description": "Chess settings offer four board themes, four piece styles, coordinate placement and switches for the last move and legal moves, all named in words with no picture of the board.",
       "url": "ours:/space/20d632d5-a6f0-4239-9c20-abd3f0b0acd4",
       "capturedAt": "2026-12-28T23:07:56Z",
       "platform": "web-desktop",
@@ -15003,7 +15101,7 @@
     {
       "id": "ours.settings-desktop.settings",
       "title": "Settings before any change",
-      "description": "Settings groups account, appearance, haptics and sound. On a first visit the Billing row is briefly greyed out as unavailable right now.",
+      "description": "Settings groups account, appearance, haptics and sound in one long page. Each row carries a small picture and most have one line on what they hold.",
       "url": "ours:/more",
       "capturedAt": "2026-12-28T23:07:38Z",
       "platform": "web-desktop",
@@ -15048,7 +15146,7 @@
     {
       "id": "ours.sokoban-phone.packs",
       "title": "Sokoban packs on a phone",
-      "description": "The phone pack list recommends a two-mover pack first, and the four teaching puzzles come second in the list. Most packs show the same placeholder picture.",
+      "description": "The phone pack list recommends the four teaching puzzles first with a Start button and lists the packs below. Most packs show the same placeholder picture.",
       "url": "ours:/space/6221c5ca-4d1e-4695-8e55-3b624e88d2ae",
       "capturedAt": "2026-12-28T23:08:06Z",
       "platform": "web-mobile",
@@ -15133,7 +15231,7 @@
     {
       "id": "ours.sokoban-puzzle-desktop.first-puzzle",
       "title": "First Sokoban puzzle",
-      "description": "The first teaching puzzle needs two steps. A dot marks a square the worker can reach, and the speech bubble states the goal.",
+      "description": "The first teaching puzzle needs two steps. A dot marks a square the worker can reach, and the panel counts moves and pushes but does not state the goal.",
       "url": "ours:/space/0c6cb16f-1ace-43dc-92c5-b4b3acfa2144",
       "capturedAt": "2026-12-29T00:17:40Z",
       "platform": "web-desktop",
@@ -15173,7 +15271,7 @@
     {
       "id": "ours.sokoban-puzzle-desktop.game-menu",
       "title": "Sokoban menu",
-      "description": "The Sokoban menu lists solving, creating, history, rules and settings.",
+      "description": "The Sokoban menu puts puzzle packs and the daily puzzle first, with history, how to play, creating puzzles and settings as smaller rows.",
       "url": "ours:/space/0c6cb16f-1ace-43dc-92c5-b4b3acfa2144",
       "capturedAt": "2026-12-29T00:17:24Z",
       "platform": "web-desktop",
@@ -15253,7 +15351,7 @@
     {
       "id": "ours.sokoban-puzzle-desktop.packs",
       "title": "Sokoban packs",
-      "description": "The recommended first pack is a two-mover variant, while the four-puzzle pack that teaches the basics sits second in the grid. Most pack pictures are placeholders.",
+      "description": "The recommended first pack is the four puzzles that teach the basics, with a Start button, and the other packs follow in a grid. Most pack pictures are placeholders.",
       "url": "ours:/space/0c6cb16f-1ace-43dc-92c5-b4b3acfa2144",
       "capturedAt": "2026-12-29T00:17:30Z",
       "platform": "web-desktop",
@@ -15347,7 +15445,7 @@
     {
       "id": "ours.space-tournament-desktop.create",
       "title": "Tournament setup",
-      "description": "Tournament setup for a space: round robin, arena or Swiss, free or fixed rules, an earliest start and a clock, all with working defaults above one Create button. It is private to the space, and round robin takes two to six players.",
+      "description": "Tournament setup is a choice between round robin, arena and Swiss above one Create tournament button. Clock, game rules and start time are folded into one row, and the title line says how many can play.",
       "url": "ours:/space/f0f2d13b-50e7-4319-868c-b620cef5907e",
       "capturedAt": "2026-12-29T00:18:41Z",
       "platform": "web-desktop",
@@ -15421,7 +15519,7 @@
     {
       "id": "ours.space-tournament-desktop.game-result",
       "title": "Result of a tournament game",
-      "description": "The result of the tournament game is the ordinary result dialog with Rematch as the main button. It gives no points, no standings and no way back to the tournament.",
+      "description": "The result of a tournament game names the points it earned and the new place in the table. Standings is the main button beside Review and History.",
       "url": "ours:/space/f0f2d13b-50e7-4319-868c-b620cef5907e",
       "capturedAt": "2026-12-29T00:19:41Z",
       "platform": "web-desktop",
@@ -15496,7 +15594,7 @@
     {
       "id": "ours.space-tournament-desktop.pairing",
       "title": "Setting up the tournament game",
-      "description": "Opening a pairing starts an ordinary private game setup: the opponent must accept an invitation and both must report ready. Nothing on this screen says that the game belongs to a tournament.",
+      "description": "Opening a pairing invites the opponent at once and shows the ordinary setup for a game between friends, with I'm ready as the main button. Nothing on this screen says that the game belongs to a tournament.",
       "url": "ours:/space/f0f2d13b-50e7-4319-868c-b620cef5907e",
       "capturedAt": "2026-12-29T00:19:01Z",
       "platform": "web-desktop",
@@ -15540,7 +15638,7 @@
     {
       "id": "ours.space-tournament-desktop.standings",
       "title": "Tournament under way, seen by the host",
-      "description": "After the start the page shows points and games per player and the pairings still to play. Only the host can open a pairing or end the tournament early.",
+      "description": "After the start the page shows points and games per player and one large button that invites the two players of the next pairing. Only the host can open a pairing or end the tournament early.",
       "url": "ours:/space/f0f2d13b-50e7-4319-868c-b620cef5907e",
       "capturedAt": "2026-12-29T00:18:56Z",
       "platform": "web-desktop",
@@ -15840,8 +15938,8 @@
     },
     {
       "id": "ours.word-tiles-computer-desktop.hint",
-      "title": "Twelve seconds after pressing Hint",
-      "description": "Twelve seconds after pressing Hint the screen is identical: no word, tile, square or message appears and the button still looks available.",
+      "title": "Word Tiles after one hint",
+      "description": "The first hint is a sentence from the companion: the first word has to cross the centre, and where to look. It is cut off after two lines, and no word, tile or square is marked.",
       "url": "ours:/space/cab9f5c5-ffd2-4e7e-96fe-9249c353e4d6",
       "capturedAt": "2026-12-28T23:16:03Z",
       "platform": "web-desktop",
@@ -15927,7 +16025,7 @@
     {
       "id": "ours.word-tiles-computer-desktop.live-check",
       "title": "Two tentative tiles checked before playing",
-      "description": "Two tentative tiles are checked before the word is played. The line under the board says the letters are not in the word list, Play word stays disabled and the rack shows where the tiles came from.",
+      "description": "Two tentative tiles are checked before the word is played. The line under the board shows how the points add up, Play word becomes the main button and the rack shows where the tiles came from.",
       "url": "ours:/space/cab9f5c5-ffd2-4e7e-96fe-9249c353e4d6",
       "capturedAt": "2026-12-28T23:16:10Z",
       "platform": "web-desktop",
@@ -16013,7 +16111,7 @@
     {
       "id": "ours.word-tiles-computer-desktop.setup",
       "title": "Word Tiles setup",
-      "description": "Setup offers two to four players, four board layouts, three strengths and a settings row that names the word list by its technical name, ENABLE2K.",
+      "description": "Setup offers two to four players and three strengths. The board layout and the rest are named in a settings row, which still calls the word list by its technical name, ENABLE2K.",
       "url": "ours:/space/cab9f5c5-ffd2-4e7e-96fe-9249c353e4d6",
       "capturedAt": "2026-12-28T23:15:41Z",
       "platform": "web-desktop",
@@ -16137,7 +16235,7 @@
     {
       "id": "ours.word-tiles-phone.setup",
       "title": "Word Tiles setup on a phone",
-      "description": "Phone setup shows player count, four board layouts and the strength on one screen. The settings row names the word list by its technical name.",
+      "description": "Phone setup shows the player count and the strength above a settings row, with Start game fixed at the bottom. The settings row names the word list by its technical name.",
       "url": "ours:/space/e8e5b450-6adb-47bf-8c2a-b50bde1e73d5",
       "capturedAt": "2026-12-28T23:16:21Z",
       "platform": "web-mobile",
@@ -16176,7 +16274,7 @@
     {
       "id": "ours.word-tiles-result-desktop.result",
       "title": "Word Tiles result after resigning",
-      "description": "Resigning before the first word reads You lost beside a score of nil to nil, because this game shows points instead of games won. No Review button appears without a move.",
+      "description": "Resigning before the first word reads You lost beside a score of nil points each. Play again is the main button beside Done and Game settings, and no Review button appears without a move.",
       "url": "ours:/space/5750f8c3-7284-45d5-b0cc-0ab9c049767b",
       "capturedAt": "2026-12-29T01:22:13Z",
       "platform": "web-desktop",
@@ -16277,43 +16375,57 @@
       "preconditions": [
         "A fresh browser profile that has never opened the product, not signed in."
       ],
-      "entryPoints": ["The front page address."],
+      "entryPoints": [
+        "The front page address."
+      ],
       "steps": [
         {
           "actor": "player",
           "action": "Open the front page.",
           "result": "An empty list of spaces with a New space button. No game is visible.",
-          "evidence": ["ours.first-visit-desktop.landing"]
+          "evidence": [
+            "ours.first-visit-desktop.landing"
+          ]
         },
         {
           "actor": "player",
           "action": "Press 1: New space.",
           "result": "A space is created at once and shows a game picker with shortcuts and ten tiles.",
-          "evidence": ["ours.first-visit-desktop.catalog"]
+          "evidence": [
+            "ours.first-visit-desktop.catalog"
+          ]
         },
         {
           "actor": "player",
           "action": "Press 2: the Chess tile.",
           "result": "A menu of nine options opens, with computer play in third place.",
-          "evidence": ["ours.first-visit-desktop.game-menu"]
+          "evidence": [
+            "ours.first-visit-desktop.game-menu"
+          ]
         },
         {
           "actor": "player",
           "action": "Press 3: Play against bots.",
           "result": "A setup page with medium strength and no clock already selected.",
-          "evidence": ["ours.first-visit-desktop.bot-setup"]
+          "evidence": [
+            "ours.first-visit-desktop.bot-setup"
+          ]
         },
         {
           "actor": "player",
           "action": "Press 4: Start game.",
           "result": "The board opens with the guest playing white.",
-          "evidence": ["ours.first-visit-desktop.first-board"]
+          "evidence": [
+            "ours.first-visit-desktop.first-board"
+          ]
         },
         {
           "actor": "player",
           "action": "Presses 5 and 6: the e2 pawn, then e4.",
           "result": "Legal squares appear after the first press and the move is played after the second.",
-          "evidence": ["ours.chess-computer-desktop.selected-piece"]
+          "evidence": [
+            "ours.chess-computer-desktop.selected-piece"
+          ]
         },
         {
           "actor": "player",
@@ -16377,37 +16489,49 @@
       "preconditions": [
         "A fresh browser profile that has never opened the product, not signed in."
       ],
-      "entryPoints": ["The Chess shortcut labelled Vs bots inside a space."],
+      "entryPoints": [
+        "The Chess shortcut labelled Vs bots inside a space."
+      ],
       "steps": [
         {
           "actor": "player",
           "action": "Start a medium game and select a pawn.",
           "result": "Two dots mark the legal squares.",
-          "evidence": ["ours.chess-computer-desktop.selected-piece"]
+          "evidence": [
+            "ours.chess-computer-desktop.selected-piece"
+          ]
         },
         {
           "actor": "player",
           "action": "Play three moves.",
           "result": "The computer answers each one by itself, and the speech bubble comments on the position.",
-          "evidence": ["ours.chess-computer-desktop.mid-game"]
+          "evidence": [
+            "ours.chess-computer-desktop.mid-game"
+          ]
         },
         {
           "actor": "player",
           "action": "Press Hint once.",
           "result": "The bubble says to look closer around this spot. Nothing is marked on the board.",
-          "evidence": ["ours.chess-computer-desktop.first-hint"]
+          "evidence": [
+            "ours.chess-computer-desktop.first-hint"
+          ]
         },
         {
           "actor": "player",
           "action": "Press Hint again.",
           "result": "The bubble names a pawn in words, still without a mark on the board.",
-          "evidence": ["ours.chess-computer-desktop.second-hint"]
+          "evidence": [
+            "ours.chess-computer-desktop.second-hint"
+          ]
         },
         {
           "actor": "player",
           "action": "Reload the page.",
           "result": "The same position and turn return without a question.",
-          "evidence": ["ours.chess-computer-desktop.after-reload"]
+          "evidence": [
+            "ours.chess-computer-desktop.after-reload"
+          ]
         }
       ],
       "branches": [
@@ -16446,41 +16570,57 @@
       "title": "Resign to the computer and play again",
       "objective": "End a game, understand the result and start the next one.",
       "game": "chess",
-      "features": ["draw-resign-abort", "rematch", "shareable-result"],
+      "features": [
+        "draw-resign-abort",
+        "rematch",
+        "shareable-result"
+      ],
       "preconditions": [
         "A fresh browser profile that has never opened the product, not signed in."
       ],
-      "entryPoints": ["The Resign row in a running chess game."],
+      "entryPoints": [
+        "The Resign row in a running chess game."
+      ],
       "steps": [
         {
           "actor": "player",
           "action": "Press 1: Resign.",
           "result": "A confirmation says the game will be lost and offers Keep playing.",
-          "evidence": ["ours.chess-computer-desktop.resign-confirm"]
+          "evidence": [
+            "ours.chess-computer-desktop.resign-confirm"
+          ]
         },
         {
           "actor": "player",
           "action": "Press 2: Resign game.",
           "result": "A dialog still titled Resign game shows a green tick and Game finished.",
-          "evidence": ["ours.chess-computer-desktop.resign-done"]
+          "evidence": [
+            "ours.chess-computer-desktop.resign-done"
+          ]
         },
         {
           "actor": "player",
           "action": "Press 3: Done.",
           "result": "The real result appears: lost, by resignation, nil to one.",
-          "evidence": ["ours.chess-computer-desktop.result"]
+          "evidence": [
+            "ours.chess-computer-desktop.result"
+          ]
         },
         {
           "actor": "player",
           "action": "Press 4: Rematch.",
           "result": "The setup page returns with sides swapped.",
-          "evidence": ["ours.chess-computer-desktop.rematch-setup"]
+          "evidence": [
+            "ours.chess-computer-desktop.rematch-setup"
+          ]
         },
         {
           "actor": "player",
           "action": "Press 5: Start game.",
           "result": "A new game can begin from this page.",
-          "evidence": ["ours.chess-computer-desktop.rematch-setup"]
+          "evidence": [
+            "ours.chess-computer-desktop.rematch-setup"
+          ]
         }
       ],
       "branches": [],
@@ -16515,7 +16655,11 @@
       "title": "Review a lost chess game",
       "objective": "Find out what went wrong in a finished game.",
       "game": "chess",
-      "features": ["game-analysis", "plain-language-review", "replay-viewer"],
+      "features": [
+        "game-analysis",
+        "plain-language-review",
+        "replay-viewer"
+      ],
       "preconditions": [
         "A fresh browser profile that has never opened the product, not signed in."
       ],
@@ -16527,25 +16671,33 @@
           "actor": "player",
           "action": "Press Review.",
           "result": "A report shows an advantage chart, accuracy for both sides and counts of graded moves.",
-          "evidence": ["ours.chess-computer-desktop.review-report"]
+          "evidence": [
+            "ours.chess-computer-desktop.review-report"
+          ]
         },
         {
           "actor": "player",
           "action": "Press Start review.",
           "result": "The board opens on the first move with its opening name.",
-          "evidence": ["ours.chess-computer-desktop.review-arrow-keys"]
+          "evidence": [
+            "ours.chess-computer-desktop.review-arrow-keys"
+          ]
         },
         {
           "actor": "player",
           "action": "Press the right arrow key three times.",
           "result": "Nothing moves. The review stays on the first move.",
-          "evidence": ["ours.chess-computer-desktop.review-arrow-keys"]
+          "evidence": [
+            "ours.chess-computer-desktop.review-arrow-keys"
+          ]
         },
         {
           "actor": "player",
           "action": "Press the right half of the board twice.",
           "result": "The review advances two half-moves with grades and an advantage label.",
-          "evidence": ["ours.chess-computer-desktop.review-step"]
+          "evidence": [
+            "ours.chess-computer-desktop.review-step"
+          ]
         }
       ],
       "branches": [
@@ -16598,25 +16750,33 @@
           "actor": "host",
           "action": "Presses 1 to 3: New space, Invite people, Close. Copy link would be one more; the address was shared from the browser instead.",
           "result": "A panel offers Copy link and says anyone with the link can join.",
-          "evidence": ["ours.friend-link-desktop.invite-panel"]
+          "evidence": [
+            "ours.friend-link-desktop.invite-panel"
+          ]
         },
         {
           "actor": "friend",
           "action": "Try a link to a space that does not exist, to see the failure.",
           "result": "It says so plainly and offers one way back.",
-          "evidence": ["ours.bad-links-desktop.unknown-space"]
+          "evidence": [
+            "ours.bad-links-desktop.unknown-space"
+          ]
         },
         {
           "actor": "friend",
           "action": "Open the link.",
           "result": "A page names the host and the space, but no game.",
-          "evidence": ["ours.friend-link-desktop.friend-arrives"]
+          "evidence": [
+            "ours.friend-link-desktop.friend-arrives"
+          ]
         },
         {
           "actor": "friend",
           "action": "Friend press 1: Join space.",
           "result": "The host sees a notice that the friend is back.",
-          "evidence": ["ours.friend-link-desktop.host-sees-join"]
+          "evidence": [
+            "ours.friend-link-desktop.host-sees-join"
+          ]
         },
         {
           "actor": "host",
@@ -16631,25 +16791,33 @@
           "actor": "host",
           "action": "Press 6: the unlabelled invite icon beside the friend.",
           "result": "The friend is asked to accept or decline.",
-          "evidence": ["ours.friend-link-desktop.friend-invited"]
+          "evidence": [
+            "ours.friend-link-desktop.friend-invited"
+          ]
         },
         {
           "actor": "friend",
           "action": "Friend press 2: Accept.",
           "result": "Both players are listed as not ready.",
-          "evidence": ["ours.friend-link-desktop.ready-room"]
+          "evidence": [
+            "ours.friend-link-desktop.ready-room"
+          ]
         },
         {
           "actor": "friend",
           "action": "Friend press 3: I'm ready.",
           "result": "The host now waits only for their own confirmation.",
-          "evidence": ["ours.friend-link-desktop.ready-room"]
+          "evidence": [
+            "ours.friend-link-desktop.ready-room"
+          ]
         },
         {
           "actor": "host",
           "action": "Presses 7 and 8: I'm ready, then Start game. Press 9 drops the first disc.",
           "result": "The game starts on both screens and discs appear for both players.",
-          "evidence": ["ours.friend-link-desktop.mid-game"]
+          "evidence": [
+            "ours.friend-link-desktop.mid-game"
+          ]
         }
       ],
       "branches": [
@@ -16696,7 +16864,11 @@
       "title": "Finish a private game and rematch",
       "objective": "See the result on both sides and start another game with the same friend.",
       "game": "connect-four",
-      "features": ["rematch", "shareable-result", "invite-without-account"],
+      "features": [
+        "rematch",
+        "shareable-result",
+        "invite-without-account"
+      ],
       "preconditions": [
         "Two guests have just finished a private game in one space."
       ],
@@ -16708,19 +16880,25 @@
           "actor": "host",
           "action": "Drop the fourth disc.",
           "result": "The winner sees the score and Rematch as the main button.",
-          "evidence": ["ours.friend-link-desktop.host-result"]
+          "evidence": [
+            "ours.friend-link-desktop.host-result"
+          ]
         },
         {
           "actor": "friend",
           "action": "Look at the result.",
           "result": "The loser is told that the host starts the rematch and can only press Done, Review or History.",
-          "evidence": ["ours.friend-link-desktop.friend-result"]
+          "evidence": [
+            "ours.friend-link-desktop.friend-result"
+          ]
         },
         {
           "actor": "host",
           "action": "Press Rematch.",
           "result": "Both return to the ready room with colours swapped and nobody ready.",
-          "evidence": ["ours.friend-link-desktop.rematch-ready-room"]
+          "evidence": [
+            "ours.friend-link-desktop.rematch-ready-room"
+          ]
         }
       ],
       "branches": [],
@@ -16763,37 +16941,49 @@
       "preconditions": [
         "A fresh browser profile that has never opened the product, not signed in."
       ],
-      "entryPoints": ["Solve rated puzzles in the Chess menu."],
+      "entryPoints": [
+        "Solve rated puzzles in the Chess menu."
+      ],
       "steps": [
         {
           "actor": "player",
           "action": "Presses 1 to 3: New space, Chess, Solve rated puzzles.",
           "result": "A page stacks two challenge modes, a sign-in notice and a daily puzzle above the main button.",
-          "evidence": ["ours.chess-puzzle-desktop.puzzle-menu"]
+          "evidence": [
+            "ours.chess-puzzle-desktop.puzzle-menu"
+          ]
         },
         {
           "actor": "player",
           "action": "Press 4: Solve puzzles.",
           "result": "A puzzle near the starting rating of 1500 opens with a running clock.",
-          "evidence": ["ours.chess-puzzle-desktop.puzzle"]
+          "evidence": [
+            "ours.chess-puzzle-desktop.puzzle"
+          ]
         },
         {
           "actor": "player",
           "action": "Press Hint.",
           "result": "The piece to move is highlighted.",
-          "evidence": ["ours.chess-puzzle-desktop.hint"]
+          "evidence": [
+            "ours.chess-puzzle-desktop.hint"
+          ]
         },
         {
           "actor": "player",
           "action": "Press the same button, now Reveal move.",
           "result": "An arrow shows the first move.",
-          "evidence": ["ours.chess-puzzle-desktop.after-reveal"]
+          "evidence": [
+            "ours.chess-puzzle-desktop.after-reveal"
+          ]
         },
         {
           "actor": "player",
           "action": "Press the same button, now Reveal and end attempt.",
           "result": "The solution is played out and the rating falls by 169.",
-          "evidence": ["ours.chess-puzzle-desktop.ended"]
+          "evidence": [
+            "ours.chess-puzzle-desktop.ended"
+          ]
         },
         {
           "actor": "player",
@@ -16854,37 +17044,49 @@
       "preconditions": [
         "A fresh browser profile that has never opened the product, not signed in."
       ],
-      "entryPoints": ["The Numberlink shortcut in a space, or its menu."],
+      "entryPoints": [
+        "The Numberlink shortcut in a space, or its menu."
+      ],
       "steps": [
         {
           "actor": "player",
           "action": "Presses 1 to 3: New space, the Numberlink shortcut, Start.",
           "result": "A starter pack is recommended and its first puzzle opens.",
-          "evidence": ["ours.numberlink-puzzle-desktop.packs"]
+          "evidence": [
+            "ours.numberlink-puzzle-desktop.packs"
+          ]
         },
         {
           "actor": "player",
           "action": "Repeat, but press Start as soon as it appears.",
           "result": "A numbered list of 32 puzzles opens instead and asks for a further press.",
-          "evidence": ["ours.numberlink-early-start-desktop.pack-list"]
+          "evidence": [
+            "ours.numberlink-early-start-desktop.pack-list"
+          ]
         },
         {
           "actor": "player",
           "action": "Press Hint.",
           "result": "A complete path is drawn between one pair.",
-          "evidence": ["ours.numberlink-puzzle-desktop.hint"]
+          "evidence": [
+            "ours.numberlink-puzzle-desktop.hint"
+          ]
         },
         {
           "actor": "player",
           "action": "Drag two paths.",
           "result": "Each path follows the pointer, and the counts of pairs and filled cells update.",
-          "evidence": ["ours.numberlink-puzzle-desktop.two-paths"]
+          "evidence": [
+            "ours.numberlink-puzzle-desktop.two-paths"
+          ]
         },
         {
           "actor": "player",
           "action": "Fill the last cell.",
           "result": "Two of three stars, the reason for the missing star, and Next puzzle.",
-          "evidence": ["ours.numberlink-puzzle-desktop.solved"]
+          "evidence": [
+            "ours.numberlink-puzzle-desktop.solved"
+          ]
         },
         {
           "actor": "player",
@@ -16951,25 +17153,33 @@
       "preconditions": [
         "A fresh browser profile that has never opened the product, not signed in."
       ],
-      "entryPoints": ["Find rated match in the Battleship menu."],
+      "entryPoints": [
+        "Find rated match in the Battleship menu."
+      ],
       "steps": [
         {
           "actor": "player",
           "action": "Presses 1 to 3: New space, Battleship, Find rated match.",
           "result": "Four presets and fourteen clocks in five groups are listed, with five minutes preselected.",
-          "evidence": ["ours.find-opponent-desktop.clock-choice"]
+          "evidence": [
+            "ours.find-opponent-desktop.clock-choice"
+          ]
         },
         {
           "actor": "player",
           "action": "Presses 4 and 5: the 30+20 clock, then Find an opponent.",
           "result": "The search shows the time waited, the rating range, people online and a typical wait.",
-          "evidence": ["ours.find-opponent-desktop.searching"]
+          "evidence": [
+            "ours.find-opponent-desktop.searching"
+          ]
         },
         {
           "actor": "player",
           "action": "Press 6: Stop searching.",
           "result": "The clock list returns with the choice kept.",
-          "evidence": ["ours.find-opponent-desktop.cancelled"]
+          "evidence": [
+            "ours.find-opponent-desktop.cancelled"
+          ]
         }
       ],
       "branches": [],
@@ -17003,7 +17213,11 @@
       "title": "Change appearance, sound and the chess board",
       "objective": "Switch to dark, find sound controls and look at board choices.",
       "game": "chess",
-      "features": ["dark-appearance", "sound-and-haptics", "board-appearance"],
+      "features": [
+        "dark-appearance",
+        "sound-and-haptics",
+        "board-appearance"
+      ],
       "preconditions": [
         "A fresh browser profile that has never opened the product, not signed in."
       ],
@@ -17015,19 +17229,25 @@
           "actor": "player",
           "action": "Open the settings page.",
           "result": "Appearance, haptics and sound are on one page. Billing is briefly shown as unavailable.",
-          "evidence": ["ours.settings-desktop.settings"]
+          "evidence": [
+            "ours.settings-desktop.settings"
+          ]
         },
         {
           "actor": "player",
           "action": "Press Dark and open Kinds of sound.",
           "result": "The page turns dark at once and four sound groups can be switched separately.",
-          "evidence": ["ours.settings-desktop.dark-and-sound"]
+          "evidence": [
+            "ours.settings-desktop.dark-and-sound"
+          ]
         },
         {
           "actor": "player",
           "action": "Open Settings from the Chess menu.",
           "result": "Four board themes and four piece styles are offered beside marks and coordinates.",
-          "evidence": ["ours.settings-desktop.board-settings"]
+          "evidence": [
+            "ours.settings-desktop.board-settings"
+          ]
         }
       ],
       "branches": [],
@@ -17050,7 +17270,9 @@
         "ours.settings-desktop.board-settings"
       ],
       "observedAt": "2026-12-21",
-      "limitations": ["Sound was not heard, only its controls were seen."]
+      "limitations": [
+        "Sound was not heard, only its controls were seen."
+      ]
     },
     {
       "id": "ours.flow.guest-record",
@@ -17068,37 +17290,49 @@
       "preconditions": [
         "A fresh browser profile that has never opened the product, not signed in."
       ],
-      "entryPoints": ["Profile in the main navigation."],
+      "entryPoints": [
+        "Profile in the main navigation."
+      ],
       "steps": [
         {
           "actor": "player",
           "action": "Create a space, then open Profile.",
           "result": "A generated name, a face and an activity list exist without an account.",
-          "evidence": ["ours.guest-record-desktop.profile"]
+          "evidence": [
+            "ours.guest-record-desktop.profile"
+          ]
         },
         {
           "actor": "player",
           "action": "Open Stats.",
           "result": "An empty ranking panel with a button to find a match.",
-          "evidence": ["ours.guest-record-desktop.stats"]
+          "evidence": [
+            "ours.guest-record-desktop.stats"
+          ]
         },
         {
           "actor": "player",
           "action": "Open Usage under Settings.",
           "result": "Six allowances are listed, including ten matched games, twenty rated puzzles and five hints a day.",
-          "evidence": ["ours.guest-record-desktop.limits"]
+          "evidence": [
+            "ours.guest-record-desktop.limits"
+          ]
         },
         {
           "actor": "player",
           "action": "Open Billing.",
           "result": "Monthly and yearly prices, a trial and four benefits are shown before signing in.",
-          "evidence": ["ours.guest-record-desktop.plans"]
+          "evidence": [
+            "ours.guest-record-desktop.plans"
+          ]
         },
         {
           "actor": "player",
           "action": "Return to the front page and press New space.",
           "result": "An upgrade dialog appears instead of the existing space.",
-          "evidence": ["ours.guest-record-desktop.second-space"]
+          "evidence": [
+            "ours.guest-record-desktop.second-space"
+          ]
         },
         {
           "actor": "player",
@@ -17197,7 +17431,9 @@
           "actor": "player",
           "action": "Open How to play in the Quoridor menu.",
           "result": "A course with progress and search opens.",
-          "evidence": ["ours.learn-rules-desktop.rules"]
+          "evidence": [
+            "ours.learn-rules-desktop.rules"
+          ]
         },
         {
           "actor": "player",
@@ -17326,25 +17562,33 @@
           "actor": "player",
           "action": "Press 3: How to play.",
           "result": "A course page lists guided lessons and skill checks with progress and one Start course button.",
-          "evidence": ["ours.learn-rules-desktop.rules"]
+          "evidence": [
+            "ours.learn-rules-desktop.rules"
+          ]
         },
         {
           "actor": "player",
           "action": "Press 4: Start course.",
           "result": "The first lesson opens on the real board with one written task.",
-          "evidence": ["ours.learn-connect-four-desktop.first-lesson"]
+          "evidence": [
+            "ours.learn-connect-four-desktop.first-lesson"
+          ]
         },
         {
           "actor": "player",
           "action": "Press How it works.",
           "result": "A side panel gives two sentences about the rule behind this step.",
-          "evidence": ["ours.learn-connect-four-desktop.how-it-works"]
+          "evidence": [
+            "ours.learn-connect-four-desktop.how-it-works"
+          ]
         },
         {
           "actor": "player",
           "action": "Close the panel and drop a disc in the named column.",
           "result": "A dialog says the lesson is complete, with Next lesson as the main button.",
-          "evidence": ["ours.learn-connect-four-desktop.lesson-complete"]
+          "evidence": [
+            "ours.learn-connect-four-desktop.lesson-complete"
+          ]
         },
         {
           "actor": "player",
@@ -17374,7 +17618,9 @@
         "A lesson can be restarted, and Syllabus returns to the list to pick another lesson."
       ],
       "completion": "The first Connect Four lesson was finished after five presses from the front page, without an account.",
-      "recovery": ["Restart lesson stays visible during the lesson."],
+      "recovery": [
+        "Restart lesson stays visible during the lesson."
+      ],
       "strengths": [
         "All ten games teach by doing on the real board, in the same layout.",
         "Each step has one task and names both the touch and the keyboard input."
@@ -17423,38 +17669,50 @@
       "preconditions": [
         "Three fresh guest browsers. Two of them already play in a space."
       ],
-      "entryPoints": ["The link of the space in which the game runs."],
+      "entryPoints": [
+        "The link of the space in which the game runs."
+      ],
       "steps": [
         {
           "actor": "watcher",
           "action": "Open the space link and press Join space.",
           "result": "The running board appears at once with players, turn, walls and moves.",
-          "evidence": ["ours.watch-game-desktop.watching"]
+          "evidence": [
+            "ours.watch-game-desktop.watching"
+          ]
         },
         {
           "actor": "watcher",
           "action": "Wait while both players move.",
           "result": "New moves appear on the board and in the list without a reload.",
-          "evidence": ["ours.watch-game-desktop.people"]
+          "evidence": [
+            "ours.watch-game-desktop.people"
+          ]
         },
         {
           "actor": "watcher",
           "action": "Press People.",
           "result": "A panel lists the three people with an online dot and marks the host.",
-          "evidence": ["ours.watch-game-desktop.people"]
+          "evidence": [
+            "ours.watch-game-desktop.people"
+          ]
         },
         {
           "actor": "watcher",
           "action": "Stay until one player resigns.",
           "result": "The result dialog appears with the winner, the reason and the score, plus Review and History.",
-          "evidence": ["ours.watch-game-desktop.watched-result"]
+          "evidence": [
+            "ours.watch-game-desktop.watched-result"
+          ]
         }
       ],
       "branches": [
         "A person who arrives before the start while all seats are taken is told that they will watch."
       ],
       "completion": "The watcher followed the game from move two to the result with two presses.",
-      "recovery": ["The link works for as long as the host stays online."],
+      "recovery": [
+        "The link works for as long as the host stays online."
+      ],
       "strengths": [
         "Joining late needs no choice: the link leads straight to the board.",
         "The watcher may open the review of the finished game."
@@ -17480,7 +17738,11 @@
       "title": "Leave a chess game and come back",
       "objective": "Leave and come back without losing the game.",
       "game": "chess",
-      "features": ["resume-prompt", "reconnect-recovery", "primary-navigation"],
+      "features": [
+        "resume-prompt",
+        "reconnect-recovery",
+        "primary-navigation"
+      ],
       "preconditions": [
         "A guest has an unfinished chess game against the computer."
       ],
@@ -17492,19 +17754,25 @@
           "actor": "player",
           "action": "Press Minimize after the first moves.",
           "result": "The front page names chess on the space card and shows a bar with Return to your game.",
-          "evidence": ["ours.resume-game-desktop.home-with-game"]
+          "evidence": [
+            "ours.resume-game-desktop.home-with-game"
+          ]
         },
         {
           "actor": "player",
           "action": "Go to the profile page.",
           "result": "The bar is still there, and the top bar adds a shortcut to the space.",
-          "evidence": ["ours.resume-game-desktop.return-button"]
+          "evidence": [
+            "ours.resume-game-desktop.return-button"
+          ]
         },
         {
           "actor": "player",
           "action": "Reload the front page and press the space card.",
           "result": "The board returns with the same position, moves and turn.",
-          "evidence": ["ours.resume-game-desktop.resumed"]
+          "evidence": [
+            "ours.resume-game-desktop.resumed"
+          ]
         }
       ],
       "branches": [
@@ -17539,8 +17807,13 @@
       "title": "Move from guest to account, up to the provider",
       "objective": "Find out how a guest keeps their identity.",
       "game": null,
-      "features": ["sign-in-methods", "guest-to-account-carryover"],
-      "preconditions": ["A guest who has opened one space."],
+      "features": [
+        "sign-in-methods",
+        "guest-to-account-carryover"
+      ],
+      "preconditions": [
+        "A guest who has opened one space."
+      ],
       "entryPoints": [
         "The sign-in row on the front page, the face menu, the account page, and the Friends page."
       ],
@@ -17549,32 +17822,42 @@
           "actor": "player",
           "action": "Look at the front page after opening a space.",
           "result": "A wide row offers to sign in to save progress.",
-          "evidence": ["ours.returning-guest-desktop.home"]
+          "evidence": [
+            "ours.returning-guest-desktop.home"
+          ]
         },
         {
           "actor": "player",
           "action": "Press the face in the corner.",
           "result": "The first entry of the menu is Sign in.",
-          "evidence": ["ours.returning-guest-desktop.account-menu"]
+          "evidence": [
+            "ours.returning-guest-desktop.account-menu"
+          ]
         },
         {
           "actor": "player",
           "action": "Open the Friends page.",
           "result": "The page holds only a reason to sign in and a button.",
-          "evidence": ["ours.returning-guest-desktop.friends"]
+          "evidence": [
+            "ours.returning-guest-desktop.friends"
+          ]
         },
         {
           "actor": "player",
           "action": "Press Sign in on the account page.",
           "result": "A dialog offers Google as the only method and promises that guest progress is kept.",
-          "evidence": ["ours.returning-guest-desktop.sign-in"]
+          "evidence": [
+            "ours.returning-guest-desktop.sign-in"
+          ]
         }
       ],
       "branches": [
         "Not now closes the dialog and leaves the guest where they were."
       ],
       "completion": "The visit stopped at the provider button. No account was created.",
-      "recovery": ["The dialog can be dismissed, and guest play goes on."],
+      "recovery": [
+        "The dialog can be dismissed, and guest play goes on."
+      ],
       "strengths": [
         "The dialog says what an account adds and that nothing is lost.",
         "No form, name or password is asked before the provider."
@@ -17606,7 +17889,9 @@
         "scheduled-tournaments",
         "shared-room"
       ],
-      "preconditions": ["Two fresh guest browsers are in the same space."],
+      "preconditions": [
+        "Two fresh guest browsers are in the same space."
+      ],
       "entryPoints": [
         "The Tournaments row in the menu of a game that has opponents."
       ],
@@ -17615,43 +17900,57 @@
           "actor": "host",
           "action": "Choose Connect Four, then Tournaments.",
           "result": "A setup page has working defaults for format, rules, start and clock.",
-          "evidence": ["ours.space-tournament-desktop.create"]
+          "evidence": [
+            "ours.space-tournament-desktop.create"
+          ]
         },
         {
           "actor": "host",
           "action": "Press Create tournament.",
           "result": "Registration opens, and the friend's screen moves to it by itself.",
-          "evidence": ["ours.space-tournament-desktop.join"]
+          "evidence": [
+            "ours.space-tournament-desktop.join"
+          ]
         },
         {
           "actor": "friend",
           "action": "Press Join tournament.",
           "result": "The friend is added to the list of entrants.",
-          "evidence": ["ours.space-tournament-desktop.standings"]
+          "evidence": [
+            "ours.space-tournament-desktop.standings"
+          ]
         },
         {
           "actor": "host",
           "action": "Press Start tournament.",
           "result": "Standings at zero points and the pairing still to play appear.",
-          "evidence": ["ours.space-tournament-desktop.standings"]
+          "evidence": [
+            "ours.space-tournament-desktop.standings"
+          ]
         },
         {
           "actor": "host",
           "action": "Open the pairing.",
           "result": "An ordinary private game setup opens. The friend must accept and both must report ready.",
-          "evidence": ["ours.space-tournament-desktop.pairing"]
+          "evidence": [
+            "ours.space-tournament-desktop.pairing"
+          ]
         },
         {
           "actor": "host",
           "action": "Win the game with four in a column.",
           "result": "The ordinary result dialog appears without points or standings.",
-          "evidence": ["ours.space-tournament-desktop.game-result"]
+          "evidence": [
+            "ours.space-tournament-desktop.game-result"
+          ]
         },
         {
           "actor": "host",
           "action": "Press History, then Tournaments.",
           "result": "The final standings give three points for the win, and the tournament can be archived.",
-          "evidence": ["ours.space-tournament-desktop.final-standings"]
+          "evidence": [
+            "ours.space-tournament-desktop.final-standings"
+          ]
         }
       ],
       "branches": [
@@ -17681,7 +17980,9 @@
         "ours.space-tournament-desktop.final-standings"
       ],
       "observedAt": "2026-12-21",
-      "limitations": ["Only a round robin with two entrants was played."]
+      "limitations": [
+        "Only a round robin with two entrants was played."
+      ]
     },
     {
       "id": "ours.flow.sokoban-puzzle",
@@ -17707,7 +18008,10 @@
           "actor": "player",
           "action": "Repeat on a phone.",
           "result": "The same pack list and puzzle fit the narrow screen, with the tools in a bottom bar.",
-          "evidence": ["ours.sokoban-phone.packs", "ours.sokoban-phone.puzzle"]
+          "evidence": [
+            "ours.sokoban-phone.packs",
+            "ours.sokoban-phone.puzzle"
+          ]
         }
       ],
       "branches": [
@@ -17726,7 +18030,10 @@
         "Many pack pictures are identical placeholders."
       ],
       "verification": "verified",
-      "evidence": ["ours.sokoban-phone.packs", "ours.sokoban-phone.puzzle"],
+      "evidence": [
+        "ours.sokoban-phone.packs",
+        "ours.sokoban-phone.puzzle"
+      ],
       "observedAt": "2026-12-21",
       "limitations": []
     },
@@ -17753,42 +18060,56 @@
           "actor": "player",
           "action": "Resign and read the result.",
           "result": "The dialog offers Rematch, New game, Review and History.",
-          "evidence": ["ours.finished-games-desktop.result"]
+          "evidence": [
+            "ours.finished-games-desktop.result"
+          ]
         },
         {
           "actor": "player",
           "action": "Press History.",
           "result": "The game is listed with its ending and rules under totals of wins, losses and draws.",
-          "evidence": ["ours.finished-games-desktop.history"]
+          "evidence": [
+            "ours.finished-games-desktop.history"
+          ]
         },
         {
           "actor": "player",
           "action": "Press the game.",
           "result": "A review summary covers the board with a chart and accuracy.",
-          "evidence": ["ours.finished-games-desktop.review-summary"]
+          "evidence": [
+            "ours.finished-games-desktop.review-summary"
+          ]
         },
         {
           "actor": "player",
           "action": "Close the summary.",
           "result": "Step, play and speed controls appear with a comment on each move.",
-          "evidence": ["ours.finished-games-desktop.replay"]
+          "evidence": [
+            "ours.finished-games-desktop.replay"
+          ]
         },
         {
           "actor": "player",
           "action": "Press Activity.",
           "result": "A log of the space lists every move with its time.",
-          "evidence": ["ours.finished-games-desktop.space-activity"]
+          "evidence": [
+            "ours.finished-games-desktop.space-activity"
+          ]
         },
         {
           "actor": "player",
           "action": "Open Matches on the profile.",
           "result": "The list is empty: the computer game does not count there.",
-          "evidence": ["ours.finished-games-desktop.profile-matches"]
+          "evidence": [
+            "ours.finished-games-desktop.profile-matches"
+          ]
         }
       ],
       "branches": [],
       "completion": "The finished game was found and stepped through without an account.",
-      "recovery": ["The history stays with the space."],
+      "recovery": [
+        "The history stays with the space."
+      ],
       "strengths": [
         "A lost game is explained move by move for free.",
         "The history says how each game ended and with which rules."
@@ -17807,7 +18128,9 @@
         "ours.finished-games-desktop.profile-matches"
       ],
       "observedAt": "2026-12-21",
-      "limitations": ["Only a very short game was reviewed."]
+      "limitations": [
+        "Only a very short game was reviewed."
+      ]
     },
     {
       "id": "ours.flow.games-phone",
@@ -17824,13 +18147,17 @@
       "preconditions": [
         "A fresh browser profile that has never opened the product, not signed in."
       ],
-      "entryPoints": ["The game tile inside a space, then Play against bots."],
+      "entryPoints": [
+        "The game tile inside a space, then Play against bots."
+      ],
       "steps": [
         {
           "actor": "player",
           "action": "Open the Quoridor menu.",
           "result": "Eight rows fit one screen, with computer play in third place.",
-          "evidence": ["ours.quoridor-phone.menu"]
+          "evidence": [
+            "ours.quoridor-phone.menu"
+          ]
         },
         {
           "actor": "player",
@@ -17858,13 +18185,18 @@
           "actor": "player",
           "action": "Play Pong and Light Cycles.",
           "result": "The wide courts take about a third of the height, with score and status above them.",
-          "evidence": ["ours.pong-phone.board", "ours.light-cycles-phone.board"]
+          "evidence": [
+            "ours.pong-phone.board",
+            "ours.light-cycles-phone.board"
+          ]
         },
         {
           "actor": "player",
           "action": "Resign the Connect Four game.",
           "result": "The result dialog fills most of the screen and offers a rematch first.",
-          "evidence": ["ours.connect-four-phone.result"]
+          "evidence": [
+            "ours.connect-four-phone.result"
+          ]
         }
       ],
       "branches": [],
@@ -17906,9 +18238,17 @@
       "title": "End six more games against the computer",
       "objective": "Understand the result and start the next game.",
       "game": null,
-      "features": ["draw-resign-abort", "rematch", "plain-language-review"],
-      "preconditions": ["A guest has a running game against the computer."],
-      "entryPoints": ["The Resign button, or the end of the game."],
+      "features": [
+        "draw-resign-abort",
+        "rematch",
+        "plain-language-review"
+      ],
+      "preconditions": [
+        "A guest has a running game against the computer."
+      ],
+      "entryPoints": [
+        "The Resign button, or the end of the game."
+      ],
       "steps": [
         {
           "actor": "player",
@@ -17923,13 +18263,17 @@
           "actor": "player",
           "action": "Resign Word Tiles before the first word.",
           "result": "The loss is shown beside a score of nil to nil, and there is no Review button.",
-          "evidence": ["ours.word-tiles-result-desktop.result"]
+          "evidence": [
+            "ours.word-tiles-result-desktop.result"
+          ]
         },
         {
           "actor": "player",
           "action": "Resign Hearts in the first trick.",
           "result": "The game is called a draw and all four seats are listed as tied.",
-          "evidence": ["ours.hearts-result-desktop.result"]
+          "evidence": [
+            "ours.hearts-result-desktop.result"
+          ]
         },
         {
           "actor": "player",
@@ -17963,7 +18307,9 @@
         "ours.light-cycles-result-desktop.result"
       ],
       "observedAt": "2026-12-21",
-      "limitations": ["Rematch was not pressed in these six games."]
+      "limitations": [
+        "Rematch was not pressed in these six games."
+      ]
     }
   ]
 }
