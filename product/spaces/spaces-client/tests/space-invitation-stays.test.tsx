@@ -8,7 +8,8 @@ import type { Sql } from '@platform/sql-shared/sql';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import {
   INITIAL_SYNC_STATUS,
-  type SyncStatus,
+  type SyncEngineStatus,
+  type SyncStatusListener,
 } from '@platform/sync-engine-client/sync-status';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
@@ -48,23 +49,23 @@ function rowsOnDevice(query: Sql<unknown>): Record<string, unknown>[] {
 }
 
 function createStatus() {
-  let now: SyncStatus = {
+  let now: SyncEngineStatus = {
     ...INITIAL_SYNC_STATUS,
     hasEverSynced: true,
     online: true,
   };
-  const listeners = new Set<() => void>();
+  const listeners = new Set<SyncStatusListener>();
   return {
     port: {
       getSnapshot: () => now,
-      subscribe: (listener: () => void) => {
+      subscribe: (listener: SyncStatusListener) => {
         listeners.add(listener);
         return () => listeners.delete(listener);
       },
     },
     fail: (lastError: string | null): void => {
       now = { ...now, lastError };
-      for (const listener of [...listeners]) listener();
+      for (const listener of [...listeners]) listener(now);
       flush();
     },
   };
