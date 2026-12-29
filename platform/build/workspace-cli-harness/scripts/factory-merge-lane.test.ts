@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { FactoryPauseError } from './factory-lane-input';
+import { FactoryPauseError, readPulls } from './factory-lane-input';
 import {
   type Gh,
   type LanePull,
@@ -411,6 +411,23 @@ test('pause evidence is required on discovery and every pre-write refresh', asyn
       expect(actions).toEqual([]);
     }
   }
+});
+
+test('open pull requests are read page by page, so no single query outlasts GitHub', async () => {
+  const { io } = fakeGitHub([[pull(1)], [pull(2)], [pull(3)]]);
+  const cursors: (string | undefined)[] = [];
+  const paged =
+    (last: number): Gh =>
+    (args) => {
+      cursors.push(args.find((arg) => arg.startsWith('after=')));
+      const page = JSON.parse(io.gh(args).text);
+      const next = cursors.length < last ? `c${cursors.length}` : null;
+      return { ok: true, text: JSON.stringify({ ...page, next }) };
+    };
+  const { pulls } = readPulls('owner/repo', paged(3));
+  expect(pulls.map(({ number }) => number)).toEqual([1, 2, 3]);
+  expect(cursors).toEqual([undefined, 'after=c1', 'after=c2']);
+  expect(() => readPulls('owner/repo', paged(99))).toThrow('Too many open');
 });
 
 test('a pause or a GitHub outage waits for the next sweep, and bad credentials fail', () => {
