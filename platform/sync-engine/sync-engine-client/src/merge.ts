@@ -30,6 +30,7 @@ import {
   assertCompleteNewRowImages,
   bindTxToDb,
   filterRowImageTables,
+  pendingForegroundWrites,
   prefetchTableColumns,
   startMergeTables,
 } from './merge-upsert';
@@ -209,6 +210,8 @@ async function mergeChunkedLocal(
       changed
     );
     if (applied === 'stale') return 'stale';
+    const writes = pendingForegroundWrites(deps.db);
+    if (writes !== undefined) await writes;
   }
   const finished = await applyLocalMerge(
     deps,

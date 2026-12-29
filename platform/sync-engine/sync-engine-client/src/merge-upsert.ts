@@ -50,6 +50,7 @@ function isValidRowId(id: unknown): id is string {
 
 const pragmaCache = new WeakMap<object, Map<string, readonly string[]>>();
 const txParentDb = new WeakMap<object, object>();
+const foregroundWrites = new WeakMap<object, Set<Promise<unknown>>>();
 
 export function bindTxToDb(tx: object, db: object): void {
   if (tx !== db) txParentDb.set(tx, db);
@@ -63,6 +64,26 @@ export function resolveDbCacheKey(tx: object): object {
     current = parent;
   }
   return current;
+}
+
+export function trackForegroundWrite(
+  db: SqlClient,
+  write: Promise<unknown>
+): void {
+  const key = resolveDbCacheKey(db);
+  let writes = foregroundWrites.get(key);
+  if (!writes) {
+    writes = new Set();
+    foregroundWrites.set(key, writes);
+  }
+  writes.add(write);
+  const finished = () => writes.delete(write);
+  void write.then(finished, finished);
+}
+
+export function pendingForegroundWrites(db: SqlClient) {
+  const writes = foregroundWrites.get(resolveDbCacheKey(db));
+  return writes?.size ? Promise.allSettled(writes) : undefined;
 }
 
 export function invalidateTableColumnsCache(db: object): void {
