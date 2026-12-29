@@ -78,6 +78,9 @@ test('storybook integration: a blocked step in the relay shows the whole hint an
     });
     const slot = page.locator('[data-game-slot="companion"]');
     await expect(slot).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Twin lanes' })
+    ).toBeAttached();
     expect(await slot.evaluate(cutCard), screen.join('x')).toEqual([]);
     expect(await boardTop(page), screen.join('x')).toBe(before);
   }

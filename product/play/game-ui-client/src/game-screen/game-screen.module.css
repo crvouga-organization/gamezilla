@@ -240,7 +240,7 @@
     )
     > [data-game-heading]
     > :is([data-game-heading-title], [data-game-facts]) {
-    visibility: hidden;
+    opacity: 0;
   }
   [data-game-fixed][data-puzzle-attempt]:has([data-game-players]) {
     position: relative;
