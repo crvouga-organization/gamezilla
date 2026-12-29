@@ -339,9 +339,9 @@
 }
 
 @media (min-width: 33rem) and (max-width: 639px) and (max-height: 30rem) {
-  [data-component="StackVertical"]:has(
-    > .layout[data-task="puzzle"]:not([data-fill])
-  ):not([data-component="ModalContent"] [data-component="StackVertical"]) {
+  :global(div.box):has(> .layout[data-task="puzzle"]:not([data-fill])):not(
+    [data-component="ModalContent"] :global(.box)
+  ) {
     display: grid;
     --board-span: calc(7 * var(--ui-control-size-md));
     grid-template-columns: minmax(var(--board-span), 1fr) minmax(0, 16rem);

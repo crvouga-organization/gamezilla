@@ -192,7 +192,9 @@ export function toolContract(node: ts.Node, name: string) {
         return key === 'pairingAllowed';
       return (
         name === '@platform/ui-shared/component-id' &&
-        (key === 'OBSERVATION_FIELDS' || key === 'OBSERVATION_SUBJECTS')
+        (key === 'OBSERVATION_FIELDS' ||
+          key === 'OBSERVATION_SUBJECTS' ||
+          key === 'TEST_ONLY_MARKS')
       );
     })
   );

@@ -39,12 +39,9 @@
   }
   &
     :global([data-component="GameActions"])
-    :is(
-      :global([data-component="StackVertical"]),
-      :global([data-component="StackHorizontal"])
-    ):not([role]):not(:global([data-component="GameActionBar"] *)):has(
-      :global(.btn)
-    ),
+    :global(div.box):not([role]):not(
+      :global([data-component="GameActionBar"] *)
+    ):has(:global(.btn)),
   & :global([data-component="GameActions"]) > div:has(> :global(.btn)),
   & > div:has(> :global(.btn)) {
     display: contents;
@@ -255,9 +252,6 @@
   }
 }
 
-[data-command-part="row"]
-  [data-component="GameActionBar"]
-  > [data-component="StackVertical"],
 [data-command-part="row"]
   [data-component="GameActionBar"]
   > :global(div.box:not(.flex-row)),

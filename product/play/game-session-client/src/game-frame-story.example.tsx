@@ -4,6 +4,7 @@ import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import {
   type SpacePerson,
   SpacePersonAvatar,
+  SpacePersonName,
 } from '@product/spaces-client/space-person-view';
 import {
   AVERY as AVERY_PERSON,
@@ -43,14 +44,27 @@ const SPACE_PEOPLE: ReadonlyMap<string, SpacePerson> = new Map([
   [PEOPLE.robin, ROBIN_PERSON],
 ]);
 
-export const STORY_PEOPLE: FramePeople = {
-  avatar: (person, purpose) => {
-    const known = SPACE_PEOPLE.get(person);
-    return known === undefined ? undefined : (
-      <SpacePersonAvatar person={known} purpose={purpose} />
-    );
-  },
-};
+export function storyPeople(
+  names: Readonly<Record<string, string>> = {}
+): FramePeople {
+  return {
+    name: (person, player) => {
+      const known = SPACE_PEOPLE.get(person);
+      return known === undefined ? undefined : (
+        <SpacePersonName
+          person={{ ...known, name: names[person] ?? known.name }}
+          purpose={player ? 'player' : 'mention'}
+        />
+      );
+    },
+    avatar: (person, purpose) => {
+      const known = SPACE_PEOPLE.get(person);
+      return known === undefined ? undefined : (
+        <SpacePersonAvatar person={known} purpose={purpose} />
+      );
+    },
+  };
+}
 
 const LOOKS = {
   white: {
@@ -126,6 +140,20 @@ export function setupSeat(
 export const AVERY = seat('white', person('avery'), 'avery');
 export const JORDAN = seat('black', person('jordan'), 'jordan_plays');
 export const MORGAN = seat('white', person('morgan'), 'morgan');
+export const AVERY_LONG = seat(
+  'white',
+  person('avery'),
+  'avery_the_extraordinarily_patient_strategist'
+);
+export const JORDAN_LONG = seat(
+  'black',
+  person('jordan'),
+  'jordan_plays_every_single_evening_online'
+);
+export const LONG_NAMED_PEOPLE = storyPeople({
+  [PEOPLE.avery]: AVERY_LONG.plainName,
+  [PEOPLE.jordan]: JORDAN_LONG.plainName,
+});
 export const WATCHED_LINEUP =
   'Red circle: morgan. Yellow diamond: jordan_plays.';
 
@@ -259,7 +287,7 @@ export function frameArgs(): GameSessionScreenViewProps {
     result: null,
     next: FRAME_NO_NEXT,
     record: null,
-    people: STORY_PEOPLE,
+    people: storyPeople(),
     onChoose: resolved(),
     onReady: resolved(),
     entry: { clock: true, local: true, levels: ['easy', 'medium', 'hard'] },
@@ -364,6 +392,7 @@ export const FRAME_WORDY_MOVES: Partial<GameSessionScreenViewProps> = {
 };
 
 export const FRAME_TIMED_LONG_NAMES: Partial<GameSessionScreenViewProps> = {
+  people: storyPeople({ [PEOPLE.jordan]: JORDAN_LONG.plainName }),
   status: status({ minutes: 10, increment: 0 }),
   table: {
     shape: 'strip',
@@ -372,14 +401,7 @@ export const FRAME_TIMED_LONG_NAMES: Partial<GameSessionScreenViewProps> = {
       { deciding: true }
     ),
     others: [
-      playSeat(
-        seat(
-          'black',
-          person('jordan'),
-          'jordan_plays_every_single_evening_online',
-          { value: '10:00', active: false }
-        )
-      ),
+      playSeat({ ...JORDAN_LONG, clock: { value: '10:00', active: false } }),
     ],
   },
 };
