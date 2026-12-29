@@ -79,7 +79,9 @@ export function squareDescription(square: Square) {
   const label = jumpLabel(square, move ? t`${base}, last move ${move}` : base);
   if (!square.route) return label;
   const { name: player, distance } = square.route;
-  return t`${label}, shortest route for ${player}, ${distance} steps remaining`;
+  return distance === 1
+    ? t`${label}, shortest route for ${player}, 1 step remaining`
+    : t`${label}, shortest route for ${player}, ${distance} steps remaining`;
 }
 
 function jumpLabel(square: Square, label: string) {

@@ -20,6 +20,7 @@ import {
 } from '@product/word-tiles-shared/word-tiles-ruleset';
 import { challengeMode } from '@product/word-tiles-shared/word-tiles-settings';
 import type { JSX } from '@solidjs/web';
+import { tilesText } from './word-tiles-counts';
 import { seatName } from './word-tiles-panels';
 
 const WordTilesBoard = deferredComponent(
@@ -68,7 +69,7 @@ function turnText(
 function bagText(position: WordTilesPosition): string {
   return position.bag === 0
     ? t`Bag empty`
-    : t`${position.bag} tiles in the bag`;
+    : t`${tilesText(position.bag)} in the bag`;
 }
 
 const SCORELESS_WARNING = RULESET.scorelessTurnLimit / 2;
@@ -99,7 +100,7 @@ export function wordTilesFrame(
       },
       facts: (position, side) => {
         const tiles = seatFigure(decodePosition(position)?.racks, side);
-        return tiles === null ? [] : [t`${tiles} tiles`];
+        return tiles === null ? [] : [tilesText(tiles)];
       },
       out: () => false,
     },
