@@ -150,6 +150,19 @@
         }
       ]
     },
+    "factory": {
+      "targetSeconds": {
+        "min": 300,
+        "max": 1200
+      },
+      "ceilingSeconds": 2700,
+      "cancelOnBreach": true,
+      "workflows": [
+        {
+          "file": "factory.yml"
+        }
+      ]
+    },
     "exploratory_testing": {
       "targetSeconds": {
         "min": 600,

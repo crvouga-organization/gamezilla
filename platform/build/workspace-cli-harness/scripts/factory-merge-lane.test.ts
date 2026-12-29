@@ -1,11 +1,14 @@
 import { expect, test } from 'bun:test';
+import { FactoryPauseError } from './factory-lane-input';
 import {
   type Gh,
   type LanePull,
   laneReport,
   laneState,
+  laneSummary,
   planLane,
   runLane,
+  waitsForGitHub,
 } from './factory-merge-lane';
 
 const NOW = Date.parse('2026-12-21T21:00:00Z');
@@ -400,4 +403,22 @@ test('pause evidence is required on discovery and every pre-write refresh', asyn
       expect(actions).toEqual([]);
     }
   }
+});
+
+test('a pause or a GitHub outage waits for the next sweep, and bad credentials fail', () => {
+  for (const text of ['gh: HTTP 502', 'spawnSync gh ETIMEDOUT', 'HTTP 429'])
+    expect(waitsForGitHub(new Error(text))).toBeTrue();
+  expect(waitsForGitHub(new FactoryPauseError('paused'))).toBeTrue();
+  for (const text of ['gh: Bad credentials (HTTP 401)', 'unknown shape'])
+    expect(waitsForGitHub(new Error(text))).toBeFalse();
+});
+
+test('the run summary names each PR and why it needs attention, without its title', async () => {
+  const { io } = fakeGitHub([
+    [pull(1, { title: '<img src=x>', mergeState: 'DIRTY' })],
+  ]);
+  const summary = laneSummary(await runLane('owner/repo', io));
+  expect(summary).toContain('- #1 needs attention: conflict');
+  expect(summary).toContain('- Merged: none');
+  expect(summary).not.toContain('img');
 });
