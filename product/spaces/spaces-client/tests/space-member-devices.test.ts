@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
+import { memberDevices } from '@product/spaces-client/space-member-devices';
 import {
   sessionDeviceKind,
   spaceSessionId,
-} from '@product/spaces-client/space-device-kind';
-import { memberDevices } from '@product/spaces-client/space-member-devices';
+} from '@product/spaces-device-shared/space-presence-client-id';
 
 const roster = [
   { id: 'host', clientId: 'phone' },

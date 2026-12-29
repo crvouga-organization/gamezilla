@@ -20,10 +20,10 @@ import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   type SpaceClientPlace,
   spacePresenceClientId,
+  spaceSessionId,
 } from '@product/spaces-device-shared/space-presence-client-id';
 import type { SpaceRoomConnectionBootstrap } from '@product/spaces-device-shared/space-room-connection-bootstrap';
 import { type Accessor, createMemo } from 'solid-js';
-import { spaceSessionId } from './space-device-kind';
 import { useSpaceOpenRooms } from './space-open-rooms-store';
 import { useRoomQueryRefresh } from './use-room-query-refresh';
 import { useRoomResumeLiveness } from './use-room-resume-liveness';

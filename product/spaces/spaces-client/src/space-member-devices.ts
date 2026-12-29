@@ -1,9 +1,11 @@
 import type { RoomActor } from '@platform/room-shared/types';
 import { spaceDeviceInControl } from '@product/spaces-device-shared/space-device-in-control';
 import type { SpaceDeviceControls } from '@product/spaces-device-shared/space-device-state';
-import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
-
-import { type SpaceDeviceKind, sessionDeviceKind } from './space-device-kind';
+import {
+  isViewingSpaceClient,
+  type SpaceDeviceKind,
+  sessionDeviceKind,
+} from '@product/spaces-device-shared/space-presence-client-id';
 
 export type MemberDevices = {
   readonly connected: readonly {
