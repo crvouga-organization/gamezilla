@@ -2,6 +2,7 @@ import { FRIENDS_CLIENT } from '@product/friends-client/sub-client';
 import { FRIENDS_SERVER } from '@product/friends-server/sub-server';
 import { FRIENDS_SUB } from '@product/friends-shared/sub';
 import type { HarnessSlice } from '@product/test-world-harness/slices';
+import { askToPlay, letNobodyAskToPlay, openAskToPlay } from './ask-to-play';
 import {
   openDeletedProfile,
   prepareOldDevice,
@@ -25,6 +26,9 @@ export const FRIENDS_HARNESS_SLICE: HarnessSlice = {
     tryDeletedDeviceJoin,
     openDeletedProfile,
     ...PERSON_HARNESS_ACTIONS,
+    askToPlay,
+    openAskToPlay,
+    letNobodyAskToPlay,
     setupBlock,
   ],
 };

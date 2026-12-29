@@ -1,6 +1,7 @@
 # The ubiquitous language of Spaces: every word its specs use for live spaces.
 # Other contexts borrow the published terms (space, host, join, leave, stop a
-# space, open space, lobby, space link, hosting limit, idle) with `from: spaces`;
+# space, open space, lobby, space link, hosting limit, ask a friend to play,
+# idle) with `from: spaces`;
 # see the context map in “Product behavior and evidence”.
 context: Spaces
 purpose: >-
@@ -34,8 +35,10 @@ terms:
       A disconnected controlling device retains control until an explicit
       handoff. Supported solo play remains available offline on that device,
       but its offline changes cannot alter shared play after a handoff.
-      Control does not grant another person's side or the host's privileges.
-    forms: [control, controls, took control, takes control, controlling phone]
+      A host can use host permissions only on the device in control.
+      Their other devices see the guest view. Taking control never changes
+      who hosts or which side a person plays.
+    forms: [control, in control, controls, took control, takes control, controlling phone]
     published: true
 
   - term: Use this device
@@ -190,6 +193,17 @@ terms:
       addition once both connections are available.
     forms: [adds someone to the space, added someone to the space, added to the space]
 
+  - term: ask a friend to play
+    definition: >-
+      Add a friend to one's own space, which their inbox tells them and opens
+      for them to join. From the friend's profile it also takes the person
+      asking into that space, started for them when they have none open.
+      Asking the same friend again within ten minutes leaves their inbox as
+      it is. Someone added who is not a friend finds the space only in their
+      lobby. A person can let nobody ask them.
+    forms: [asks Bob to play, asked Bob to play, ask Bob to play, asking a friend to play, asked to play, asked them to play, ask them to play]
+    published: true
+
   - term: go back to the lobby
     definition: >-
       Go to the lobby from wherever a person is in Spaces. From a space they
@@ -340,6 +354,8 @@ terms:
   - term: paid access
     from: billing
   - term: friend
+    from: friends
+  - term: inbox
     from: friends
   - term: username
     from: profile

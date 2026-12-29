@@ -9,6 +9,7 @@ import {
   SPACE_ROOM_MODULE_NAME,
   SPACE_ROOM_SCHEMA_VERSION,
 } from '@product/app-module-shared/room-schema';
+import { isSpaceClientId } from '@product/app-module-shared/space-client-id';
 import { requireRequestStore } from '@product/app-root-shared/request-scope';
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
 import {
@@ -36,8 +37,6 @@ export const ROOM_ACTOR_CLIENT_ID_HEADER = 'x-actor-client-id';
 export const ROOM_ACTOR_GRANTS_HEADER = 'x-actor-grants';
 
 const SPACE_ROOM_PREFIX = 'space:';
-
-const SPACE_CLIENT_ID_PREFIXES = ['away:', 'lobby:'] as const;
 
 const MATCH_ROOM_PREFIX = 'chess-match:';
 
@@ -388,17 +387,10 @@ function parseAnonId(request: Request): string | null {
   return h.length > 0 ? h : null;
 }
 
-function spaceClientUuid(value: string, topic: string): string | null {
-  if (!topic.startsWith(SPACE_ROOM_PREFIX)) return null;
-  for (const prefix of SPACE_CLIENT_ID_PREFIXES) {
-    if (value.startsWith(prefix)) return value.slice(prefix.length);
-  }
-  return null;
-}
-
 function isValidClientId(value: string, topic: string): boolean {
-  if (value.length === 0) return false;
-  return isUuid(spaceClientUuid(value, topic) ?? value);
+  return topic.startsWith(SPACE_ROOM_PREFIX)
+    ? isSpaceClientId(value)
+    : isUuid(value);
 }
 
 function parseClientId(request: Request, topic: string): string | null {

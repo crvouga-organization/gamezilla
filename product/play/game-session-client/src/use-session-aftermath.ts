@@ -9,6 +9,7 @@ import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-sele
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createMemo } from 'solid-js';
 import { tournamentAward } from './tournament-award';
+import { useRivalry } from './use-rivalry';
 
 type RematchStanding = Accessor<GameSessionRematchStanding | null>;
 
@@ -40,5 +41,6 @@ export function useSessionAftermath(
       gameSessionEarlyEnd(state, game())
     ),
     award,
+    rivalry: useRivalry(game, myId),
   };
 }

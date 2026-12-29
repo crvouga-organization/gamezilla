@@ -1,0 +1,4 @@
+{
+  "summary": "A hint against a bot told the player to look in the marked area, but no square was marked. The outline lived in a CSS module that no code took a class name from, and the build of the live site leaves such files out. It was visible only while developing.",
+  "regressionTest": "apps/stack/scripts/stylesheet-budget.test.ts"
+}

@@ -71,9 +71,11 @@
         "@product/friends-server#src",
         "@product/friends-shared#src",
         "@product/notifications-harness#src",
+        "@product/notifications-shared#src",
         "@product/profile-harness#src",
         "@product/search-harness#src",
         "@product/spaces-harness#src",
+        "@product/spaces-shared#src",
         "@product/test-ids-shared#src",
         "@product/test-world-harness#src",
         "@product/user-search-shared#src"
