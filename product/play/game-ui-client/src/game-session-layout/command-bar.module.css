@@ -310,7 +310,8 @@
 
 @container game-column (width >= 550px) and (height < 21rem) {
   [data-game-column]:has(
-      > [data-game-fixed] > .compact [data-component="CompanionLine"]
+      > [data-game-fixed] > .compact [data-component="CompanionLine"],
+      > [data-game-fixed][data-bot-result]
     ):not(:has([data-move-steps]))
     > :is([data-game-fixed], [data-game-heading], [data-screen-intro]) {
     --game-side-width: min(20rem, 100% - 15rem);

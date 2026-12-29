@@ -273,16 +273,47 @@
       block-size: auto;
       padding-block: var(--ui-space-1);
     }
-    @container game-column (height < 21rem) {
+    @container game-column (height < 22rem) {
       & > [data-game-slot="companion"] {
         padding-block: 0;
-        & > p {
-          font-size: var(--ui-font-size-xs);
-          line-height: var(--ui-space-4);
+        & > h2 {
+          font-size: var(--ui-font-size-xl);
+          line-height: 1.2;
         }
       }
       & > [data-game-slot="controls"] [data-command-part="row"] :global(.btn) {
         min-height: var(--ui-control-size-md);
+      }
+    }
+    @container game-column (height < 21rem) {
+      & > [data-game-slot="companion"] > p {
+        font-size: var(--ui-font-size-xs);
+        line-height: var(--ui-space-4);
+      }
+      & > [data-game-slot="controls"] {
+        & [data-component="GameCommandBar"] {
+          flex-direction: row;
+          gap: var(--ui-space-1);
+        }
+        & [data-command-part="primary"] {
+          flex: none;
+          width: auto;
+        }
+        & [data-command-part="row"] {
+          --action-direction: column;
+          --action-gap: 0;
+          --action-icon: var(--ui-space-5);
+          --action-label: var(--ui-font-size-xs);
+          flex: 1 1 0;
+          gap: var(--ui-space-1);
+          width: auto;
+          & :global(.btn) {
+            flex-basis: auto;
+            width: auto;
+            min-width: 2.75rem;
+            padding-inline: calc(var(--ui-space-1) / 2);
+          }
+        }
       }
     }
   }

@@ -9,6 +9,12 @@ const SIDEWAYS = [
   { width: 667, height: 375 },
   { width: 844, height: 390 },
 ];
+const SIDEWAYS_UNDER_BROWSER_BARS = [
+  { width: 667, height: 331 },
+  { width: 844, height: 340 },
+  { width: 915, height: 332 },
+  { width: 800, height: 280 },
+];
 const UPRIGHT = [
   { width: 320, height: 568 },
   { width: 375, height: 553 },
@@ -71,7 +77,11 @@ async function cutInHead(page: Page): Promise<string[]> {
 test('storybook integration: how a game against the computer ended is written whole above the players on phones and tablets', async ({
   page,
 }) => {
-  for (const size of [...SIDEWAYS, ...UPRIGHT]) {
+  for (const size of [
+    ...SIDEWAYS,
+    ...SIDEWAYS_UNDER_BROWSER_BARS,
+    ...UPRIGHT,
+  ]) {
     await page.setViewportSize(size);
     await openFinishedBotGame(page);
     const phone = `${size.width}x${size.height}`;
@@ -87,7 +97,7 @@ test('storybook integration: how a game against the computer ended is written wh
   ]) {
     await page.setViewportSize({ width: 390, height: 664 });
     await openStory(page, story);
-    for (const size of UPRIGHT) {
+    for (const size of [...UPRIGHT, ...SIDEWAYS_UNDER_BROWSER_BARS]) {
       await page.setViewportSize(size);
       await expect
         .poll(() => cutInHead(page), {
@@ -103,11 +113,12 @@ test('storybook integration: how a game against the computer ended is written wh
 test('storybook integration: every button after a game against the computer is whole on a phone held sideways', async ({
   page,
 }) => {
-  for (const size of SIDEWAYS) {
+  for (const size of [...SIDEWAYS, ...SIDEWAYS_UNDER_BROWSER_BARS]) {
     await page.setViewportSize(size);
     await openFinishedBotGame(page);
     const buttons = await shownInRow(page, BUTTONS, 'button');
-    expect(buttons.map(({ text }) => text)).toContain('Done');
+    for (const name of ['Play again', 'Done', 'Game settings'])
+      expect(buttons.map(({ text }) => text)).toContain(name);
     expect(
       buttons.filter(({ cut }) => cut > 0),
       `${size.width}x${size.height}`
