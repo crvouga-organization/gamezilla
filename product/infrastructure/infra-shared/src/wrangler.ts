@@ -5,6 +5,7 @@ import { apiWorkerVars } from './env-file';
 import { GLOBAL } from './global';
 import {
   DISPOSABLE_DURABLE_OBJECT_CLASSES,
+  OBJECT_CODE_UPDATES,
   type RoomMigration,
 } from './worker-lifecycle';
 
@@ -126,6 +127,11 @@ export function renderWranglerConfig(
   }
   if (typeof base['main'] === 'string') rendered['main'] = reroot(base['main']);
   if ('assets' in base) rendered['assets'] = rerootedAssets(base['assets']);
+  if (isRecord(base['durable_objects']))
+    rendered['durable_objects'] = {
+      ...base['durable_objects'],
+      code_update_strategy: OBJECT_CODE_UPDATES,
+    };
   if (resources.roomMigrations !== undefined) {
     const migrations = migrationsOf(base);
     for (const replacement of resources.roomMigrations) {

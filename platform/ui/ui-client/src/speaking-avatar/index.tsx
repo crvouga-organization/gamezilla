@@ -242,7 +242,7 @@ function SpeakingAvatarColumn(
 ): JSX.Element {
   const { t } = useLingui();
   return (
-    <div class="box items-center shrink-0">
+    <div class="box items-center shrink-0" data-companion-portrait>
       <Show
         when={props.hasSpeech}
         fallback={

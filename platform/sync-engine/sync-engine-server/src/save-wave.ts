@@ -1,4 +1,5 @@
 import type { Topic } from '@platform/pubsub-shared/topic';
+import { retryConflictingTransaction } from '@platform/sql-client-shared/conflict-retry';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { getRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import type {
@@ -11,12 +12,12 @@ import {
   bindSaveWaveTableListener,
   saveWaveTables,
 } from '@platform/sync-engine-shared/predicted-write';
-import {
-  resolveTopicsByRow,
-  type TopicMap,
-  type TopicMapCtx,
-  type TopicMapEntry,
+import type {
+  TopicMap,
+  TopicMapCtx,
+  TopicMapEntry,
 } from '@platform/sync-engine-shared/topic-map';
+import { resolveTopicsByRow } from '@platform/sync-engine-shared/topic-map';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import { allocateTopicPushSeqs } from './allocate-topic-push-seq';
 
@@ -355,4 +356,11 @@ export function armSaveWaveRecord(tx: object, record: () => void): void {
 
 export function stagedPush(db: object): StagedPush | undefined {
   return waveOf(db)?.staged;
+}
+
+export async function retryMutationTransaction<T>(
+  db: SqlClient,
+  body: (tx: SqlClient) => Promise<T>
+): Promise<T> {
+  return retryConflictingTransaction(db, body, 'serializable-pipelined-begin');
 }

@@ -1,6 +1,22 @@
 import sql from '@platform/sql-shared/sql';
 import type { OperationUpload } from '@platform/sync-engine-results-shared/operation-outcome';
-import { UPLOAD_INTERRUPTED } from './blob-interruption';
+import {
+  SYNC_ENGINE_STAGED_BLOB_CHUNKS,
+  SYNC_ENGINE_STAGED_BLOBS,
+  SYNC_ENGINE_STAGED_MUTATION_BLOBS,
+} from '@platform/sync-engine-shared/tables';
+
+export const UPLOAD_INTERRUPTED = 'upload_interrupted';
+
+export const BLOB_PROGRESS_TABLES = [
+  SYNC_ENGINE_STAGED_BLOBS,
+  SYNC_ENGINE_STAGED_BLOB_CHUNKS,
+] as const;
+
+export const STAGED_BLOB_TABLES = [
+  ...BLOB_PROGRESS_TABLES,
+  SYNC_ENGINE_STAGED_MUTATION_BLOBS,
+] as const;
 
 export type UploadRow = {
   readonly blobs: number | string;

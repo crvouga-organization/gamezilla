@@ -1,7 +1,7 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { createQuery } from '@platform/sync-engine-client/create-query';
-import { queryRegion } from '@platform/sync-engine-client/query-region';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,

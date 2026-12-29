@@ -1,6 +1,6 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { createQuery } from '@platform/sync-engine-client/create-query';
-import { queryRegion } from '@platform/sync-engine-client/query-region';
+import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
 import {
   Action,
   useOutcome,

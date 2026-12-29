@@ -105,6 +105,7 @@ function createColdRoomState(
     get: async () => undefined,
     put: async () => undefined,
     delete: async () => false,
+    deleteAll: async () => undefined,
     list: async () => new Map(),
     transaction: async (fn) => fn(storage),
   };

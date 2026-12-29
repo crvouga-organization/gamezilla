@@ -1,5 +1,7 @@
 import type { RoomModuleName } from '@platform/room-shared/types';
 import { parseRoomModuleName } from '@platform/room-shared/types';
+import type { StoredLogEntry } from './event-rows';
+import type { HeldEntries } from './unsaved-tail';
 
 export type RoomSocketAttachment = {
   readonly connId: string;
@@ -10,6 +12,8 @@ export type RoomSocketAttachment = {
   readonly topic: string;
   readonly traceparent: string | null;
   readonly grants: readonly string[];
+  readonly keepsEntries?: true;
+  readonly held?: HeldEntries;
 };
 
 type HibernatableWebSocket = WebSocket & {
@@ -68,31 +72,55 @@ function readGrants(raw: Record<string, unknown>): readonly string[] {
   return grants.filter((g): g is string => typeof g === 'string');
 }
 
+function isHeldEntry(value: unknown): value is StoredLogEntry {
+  return (
+    isRecord(value) &&
+    typeof value['seq'] === 'number' &&
+    isRecord(value['event'])
+  );
+}
+
+function readHeld(held: unknown): { readonly held?: HeldEntries } {
+  if (!isRecord(held)) return {};
+  const { after, entries } = held;
+  if (typeof after !== 'number' || !Array.isArray(entries)) return {};
+  return entries.every(isHeldEntry) ? { held: { after, entries } } : {};
+}
+
+function readAddress(
+  raw: Record<string, unknown>
+): Pick<
+  RoomSocketAttachment,
+  'connId' | 'identityRaw' | 'moduleName' | 'topic'
+> | null {
+  const connId = readNonEmptyString(raw, 'connId');
+  const identityRaw = readNonEmptyString(raw, 'identityRaw');
+  const topic = readNonEmptyString(raw, 'topic');
+  const moduleName = parseRoomModuleName(
+    readNonEmptyString(raw, 'moduleName') ?? ''
+  );
+  if (connId === null || identityRaw === null) return null;
+  if (topic === null || moduleName === null) return null;
+  return { connId, identityRaw, moduleName, topic };
+}
+
 export function readRoomSocketAttachment(
   ws: WebSocket
 ): RoomSocketAttachment | null {
   const raw = asHibernatable(ws).deserializeAttachment();
   if (!isRecord(raw)) return null;
-  const connId = readNonEmptyString(raw, 'connId');
-  const identityRaw = readNonEmptyString(raw, 'identityRaw');
-  const topic = readNonEmptyString(raw, 'topic');
-  const moduleNameRaw = raw['moduleName'];
-  const traceparentRaw = raw['traceparent'];
-  if (connId === null || identityRaw === null || topic === null) return null;
-  if (typeof moduleNameRaw !== 'string') return null;
-  if (traceparentRaw !== null && typeof traceparentRaw !== 'string')
-    return null;
-  const moduleName = parseRoomModuleName(moduleNameRaw);
-  if (moduleName === null) return null;
+  const address = readAddress(raw);
+  const traceparent = raw['traceparent'];
+  if (address === null) return null;
+  if (traceparent !== null && typeof traceparent !== 'string') return null;
   const schemaVersion = readNonEmptyString(raw, 'schemaVersion');
   return {
-    connId,
-    identityRaw,
-    clientId: resolveAttachmentClientId(raw, connId),
-    moduleName,
+    ...address,
+    clientId: resolveAttachmentClientId(raw, address.connId),
     ...(schemaVersion === null ? {} : { schemaVersion }),
-    topic,
-    traceparent: traceparentRaw,
+    traceparent,
     grants: readGrants(raw),
+    ...(raw['keepsEntries'] === true ? { keepsEntries: true } : {}),
+    ...readHeld(raw['held']),
   };
 }

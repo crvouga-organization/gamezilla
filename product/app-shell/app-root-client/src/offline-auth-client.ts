@@ -23,12 +23,13 @@ function offlineSession(
 export function createOfflineAuthClient(
   offline: OfflineNetworkController,
   inner: AuthClientPort,
-  canConnect: () => boolean,
+  canConnect: () => boolean | Promise<boolean>,
   waitUntilConnectable: () => Promise<void>
 ): AuthClientPort {
   const requireOnline = async <T>(work: () => Promise<T>): Promise<T> => {
     if (offline.isOffline()) throw offlineNetworkError();
-    if (!canConnect())
+    const able = canConnect();
+    if (!(typeof able === 'boolean' ? able : await able))
       throw new HttpNetworkError(
         'This choice needs a connection. Work online or wait for the connection to return.'
       );
@@ -64,7 +65,7 @@ export function createOfflineAuthClient(
       : {
           completeHostedAuthRedirect: async (href) => {
             if (offline.isOffline()) throw offlineNetworkError();
-            if (!canConnect())
+            if (!(await canConnect()))
               await waitUntilConnectable().catch(() => undefined);
             return await present(
               inner.completeHostedAuthRedirect,

@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { Library } from '@product/ui-records-client/library';
+import { RecordList } from '@product/ui-records-client/listing';
 import { createSignal, flush } from 'solid-js';
 
 function renderLibrary() {
@@ -133,6 +134,23 @@ test('the last saved puzzle can be reached by scrolling without drawing interven
     expect(opened).toEqual(['599']);
     expect(view.queryByTestId('attempt-0')).toBeNull();
     expect(previews.length).toBeLessThan(60);
+  } finally {
+    view.unmount();
+  }
+});
+
+test('record labels with a position follow the record after a prepend', () => {
+  const [items, setItems] = createSignal(['A', 'B']);
+  const view = renderWithI18n(() => (
+    <RecordList items={items()} identify={(item) => item}>
+      {(item, index) => <span data-testid={item()}>{index + 1}</span>}
+    </RecordList>
+  ));
+  try {
+    expect(view.getByTestId('B').textContent).toBe('2');
+    setItems(['new', 'A', 'B']);
+    flush();
+    expect(view.getByTestId('B').textContent).toBe('3');
   } finally {
     view.unmount();
   }

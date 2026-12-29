@@ -8,7 +8,11 @@ import type { HandleResult, RoomState } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import type { GameCommandContext } from './game';
-import { SpaceMembersRoomAttr } from './space-members-messages';
+import {
+  SpaceMembersRoomAttr,
+  spaceMemberArrived,
+  spaceMemberDeparted,
+} from './space-members-messages';
 
 function isNonEmptyString(v: unknown): v is string {
   return typeof v === 'string' && v.trim().length > 0;
@@ -83,8 +87,12 @@ export const spaceLogCommandRouter: MessageRouter<
 
 export const spaceLogEventReducer: MessageRouter<RoomState, void, RoomState> =
   createMessageRouter<RoomState, void, RoomState>(spaceLogEvtNs)
-    .on(MemberJoined, (state) => state)
-    .on(MemberLeft, (state) => state)
+    .on(MemberJoined, (state, _ctx, { payload }) =>
+      spaceMemberArrived(state, payload.memberId)
+    )
+    .on(MemberLeft, (state, _ctx, { payload }) =>
+      spaceMemberDeparted(state, payload.memberId)
+    )
     .on(SpaceRenamed, (state) => state)
     .on(SpaceEnded, (state) => ({
       ...state,

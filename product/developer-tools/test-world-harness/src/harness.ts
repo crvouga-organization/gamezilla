@@ -42,6 +42,11 @@ export type ActorExternalPagePort = {
   readonly close: () => Promise<void>;
 };
 
+export type ActorAddressBar = {
+  readonly select: () => Promise<void>;
+  readonly leave: () => Promise<void>;
+};
+
 export type HarnessActor = {
   readonly browser?: BrowserNavigation & {
     readonly readyDocument: (
@@ -63,6 +68,7 @@ export type HarnessActor = {
   readonly memberId: () => Promise<string | null>;
   readonly openLink: (path: string) => Promise<void>;
   readonly currentPath: () => Promise<string>;
+  readonly addressBar: ActorAddressBar;
   readonly setViewport: (size: {
     width: number;
     height: number;

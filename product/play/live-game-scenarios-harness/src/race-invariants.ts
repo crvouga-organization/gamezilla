@@ -211,7 +211,7 @@ const ROOM: readonly SystemInvariant<RaceWorld>[] = [
     scope: 'the log, the command outcomes and the durable queues',
     severity: 'critical',
     evidence: 'the broken law and the values that differ',
-    basis: 'platform/room/room-shared/src/tiger-invariants.ts',
+    basis: 'platform/room/room-harness/src/tiger-invariants.ts',
   },
   {
     id: 'live-games.viewers-agree-after-recovery',

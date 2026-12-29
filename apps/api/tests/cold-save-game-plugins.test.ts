@@ -61,6 +61,7 @@ test('cold pubsubTopics grants puzzle topics without evaluating game plugins', a
       'system:chess_puzzles',
       'system:game-puzzle-content',
       'system:game-puzzle-platform-content',
+      'system:game-puzzle-authors-left',
     ],
     afterPubsubTopics: { gamePlugins: 0, appSubs: 0, turnGames: 0 },
     afterTouch: { gamePlugins: 1, appSubs: 1, turnGames: 1 },

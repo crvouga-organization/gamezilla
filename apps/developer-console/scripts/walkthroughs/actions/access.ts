@@ -100,7 +100,7 @@ async function link(d: Director) {
   await hosting(d, 'A');
   const a = d.actor('A'),
     b = d.actor('B'),
-    url = spaceLinkFromLocation(a.page.url());
+    url = spaceLinkFromLocation(await a.takeAddress());
   await d.step(
     ['preview', 'Link', 'B'],
     'Open a public space link twice',
@@ -177,7 +177,7 @@ async function away(d: Director) {
     'Open the link before joining',
     'The host is online and the join action is available',
     async () => {
-      await b.goto(spaceLinkFromLocation(a.page.url()));
+      await b.goto(spaceLinkFromLocation(await a.takeAddress()));
       await b.see(H.spaceJoin);
       await expect(b.loc(H.spaceJoin)).toBeEnabled();
     }

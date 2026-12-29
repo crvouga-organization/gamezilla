@@ -1,6 +1,8 @@
+import { expect } from 'bun:test';
 import {
   followNotFoundWayBack,
   leaveAppOutdated,
+  lookForPeople,
   notFoundShown,
   notFoundWayBackOffered,
   openAddress,
@@ -9,6 +11,7 @@ import {
 } from '@product/app-shell-harness/app-lifecycle';
 import {
   damageDeviceData,
+  letTimePass,
   spawnActor,
 } from '@product/test-world-harness/actions';
 import { Given, Then, When } from '@product/test-world-harness/define';
@@ -17,6 +20,7 @@ import { cutConnection } from '@product/test-world-harness/platform';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 const SECOND_MS = 1_000;
+const UNASKED_MS = 15 * SECOND_MS;
 const UNKNOWN_ADDRESS = '/no-such-place';
 
 Given('{actor} has opened the app before', async (w, actor: Actor) => {
@@ -76,6 +80,15 @@ Given(
     await outdateWhileAway(w, actor);
   }
 );
+
+When('{actor} looks for people', async (w, actor: Actor) => {
+  await w.s.apply(lookForPeople, actor);
+});
+
+Then('{actor} is not asked to update the app', async (w, actor: Actor) => {
+  await w.s.apply(letTimePass, UNASKED_MS);
+  expect(await w.s.read(updateRequested, actor)).toBe(false);
+});
 
 When('{actor} updates the app', async (w, actor: Actor) => {
   await w.s.apply(updateApp, actor);

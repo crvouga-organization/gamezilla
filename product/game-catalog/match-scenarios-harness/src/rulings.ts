@@ -94,6 +94,7 @@ export function rememberedPlay(): Play {
 }
 
 export const OVER = 'CHESS_GAME_OVER';
+const AGREEMENT = 'agreement';
 const SEAT_LEFT = 'CHESS_SEAT_LEFT';
 
 function counts(next: Account): Verdict {
@@ -259,7 +260,7 @@ function agreeToDraw({ account, person, choice, nowMs }: Case): Verdict {
       ? { ...account, drawBy }
       : leftEarly(
           account,
-          { outcome: 'draw', reason: 'agreement' },
+          { outcome: 'draw', reason: AGREEMENT },
           { clock: choice.clock, nowMs }
         )
   );
@@ -327,19 +328,24 @@ function judgeRematch(at: Case, kind: Deed['kind']): Verdict {
     : { ...counts({ ...account, rematchBy: [] }), starts: true };
 }
 
-function judgeOver(at: Case, deed: Deed, justNow: boolean): Verdict {
+const MAY_HAVE_COME_TRUE: Readonly<
+  Partial<Record<Deed['kind'], (ending: Ending | null) => boolean>>
+> = {
+  abort: (ending) => ending?.outcome === 'aborted',
+  resign: (ending) => ending?.outcome !== 'aborted',
+  'offer-draw': (ending) => ending?.reason === AGREEMENT,
+  'accept-draw': (ending) => ending?.reason === AGREEMENT,
+};
+
+function judgeOver(at: Case, { kind }: Deed, justNow: boolean): Verdict {
   const { account } = at;
-  const aborted = account.ending?.outcome === 'aborted';
-  const over = account.standIns.includes(at.person)
-    ? [OVER, SEAT_LEFT]
-    : [OVER];
-  if (deed.kind === 'sync' || deed.kind === 'withdraw') return counts(account);
-  if (deed.kind === 'resign' || deed.kind === 'abort')
-    return {
-      next: justNow || aborted === (deed.kind === 'abort') ? account : null,
-      refusals: over,
-    };
-  return refused(...over);
+  if (kind === 'sync' || kind === 'withdraw') return counts(account);
+  const isLeaving = kind === 'resign' || kind === 'abort';
+  const cameTrue = MAY_HAVE_COME_TRUE[kind]?.(account.ending) === true;
+  return {
+    next: cameTrue || (justNow && isLeaving) ? account : null,
+    refusals: account.standIns.includes(at.person) ? [OVER, SEAT_LEFT] : [OVER],
+  };
 }
 
 const WHILE_PLAYED: Readonly<

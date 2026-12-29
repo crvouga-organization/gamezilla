@@ -185,7 +185,10 @@ export function assertTapActionable(
 ): void {
   assertPointerActionable(element, roots);
   if (isNativelyDisabled(element)) {
-    throw new UiTestError('solid-dom: disabled control cannot be tapped');
+    const name = element.getAttribute('data-testid') ?? element.textContent;
+    throw new UiTestError(
+      `solid-dom: disabled control cannot be tapped: ${name}`
+    );
   }
 }
 

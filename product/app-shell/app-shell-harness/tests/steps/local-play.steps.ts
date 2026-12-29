@@ -1,6 +1,7 @@
 import { expect } from 'bun:test';
 import { stepsFor } from '@platform/gherkin-shared/registry';
 import sql from '@platform/sql-shared/sql';
+import { personalApiPath } from '@product/app-root-client/personal-request';
 import {
   expectGameSessionBotReply,
   expectGameSessionReady,
@@ -23,6 +24,7 @@ import {
   observeSokobanJourneyCounts,
   pushSokobanJourneyRight,
 } from '@product/sokoban-harness/sokoban-journey-board';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
 import { actorLocalSql } from '@product/test-world-harness/identity';
 import { connectionDiagnostics } from '@product/test-world-harness/network-notices';
 import { cutConnection } from '@product/test-world-harness/platform';
@@ -74,11 +76,7 @@ async function shortcuts(ui: JourneyDriver) {
 }
 
 Given('Alice remembers her solo shortcuts', async (w) => {
-  w.memo.set(
-    'connected',
-    (await w.s.read(connectionDiagnostics, 'alice')).sync?.connection ===
-      'connected'
-  );
+  w.memo.set('connected', !(await isCutOff(w)));
   await w.journey.act('rememberShortcuts', async (ui) => {
     w.memo.set('shortcuts', await shortcuts(ui));
   });
@@ -98,20 +96,23 @@ async function expectConnected(w: World) {
   await w.s.until(
     async (s) => {
       const { sync } = await connectionDiagnostics(s, 'alice');
+      if (sync?.connection === 'idle') return sync.online;
       return sync?.connection === 'connected' && sync.hasSynced;
     },
     { maxMs: 15000 }
   );
 }
 
+function isCutOff(w: World): Promise<boolean> {
+  return w.s.read(
+    (s) =>
+      s.actors.get('alice')?.network.isOffline() === true ||
+      s.session.network.partitions().some((pair) => pair.includes('alice'))
+  );
+}
+
 async function expectDisconnected(w: World) {
-  expect(
-    await w.s.read(
-      (s) =>
-        s.actors.get('alice')?.network.isOffline() ||
-        s.session.network.partitions().some((pair) => pair.includes('alice'))
-    )
-  ).toBe(true);
+  expect(await isCutOff(w)).toBe(true);
 }
 
 When('Alice starts Chess from the bot shortcut and plays e4', playChess);
@@ -259,6 +260,22 @@ function positions(attempt: string) {
      WHERE attempt_id = ${attempt} AND deleted_at IS NULL
      ORDER BY CASE WHEN parent_id IS NULL THEN 0 ELSE 1 END, id`;
 }
+
+Then('nothing about Alice has left her device', async (w) => {
+  await w.journey.elapse(5000);
+  const sent = await w.s.read(({ harness }) =>
+    harness.loadBalancer
+      .inspect()
+      .recentRoutes.filter(({ from }) => from === 'alice')
+      .map(({ path }) => personalApiPath(path))
+      .filter((path) => path !== null)
+  );
+  expect(sent).toEqual([]);
+});
+
+When('Alice takes the link to her space', async (w) => {
+  expect(await w.s.read(readSpaceLink, 'alice')).not.toBeNull();
+});
 
 Then("Alice's saved step is shared once", async (w) => {
   const query = positions(recalledText(w, 'attempt'));

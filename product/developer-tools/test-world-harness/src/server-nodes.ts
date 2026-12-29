@@ -82,6 +82,7 @@ async function openHarnessServer(args: {
       hosts,
       app: args.composition.app,
       servers: subServers,
+      publicQuestions: args.composition.release?.publicQuestions ?? [],
     })
   );
   return { http, env, subServers, app };

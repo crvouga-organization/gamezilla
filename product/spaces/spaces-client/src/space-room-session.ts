@@ -1,7 +1,13 @@
 import type { Logger } from '@platform/logger-shared/logger';
+import type { QueuedCommand } from '@platform/room-shared/core-storage';
 import { plainDeepEqual } from '@platform/room-shared/plain-deep-equal';
 import type { ClientTransport } from '@platform/room-shared/transport';
+import {
+  isViewingSpaceClient,
+  spaceDeviceClientId,
+} from '@product/spaces-device-shared/space-presence-client-id';
 import type { SpaceRoomConnectionBootstrap } from '@product/spaces-device-shared/space-room-connection-bootstrap';
+import { SpaceDeviceCommand } from '@product/spaces-shared/space-device-control';
 import {
   type Accessor,
   createEffect,
@@ -18,6 +24,7 @@ type Opened = {
   readonly room: SpaceRoom;
   readonly transport: ClientTransport;
   readonly clientId: string;
+  readonly leftUnconfirmed: boolean;
 };
 
 type SpaceRoomSessionOptions = {
@@ -27,6 +34,49 @@ type SpaceRoomSessionOptions = {
   open: (session: Session, transport: ClientTransport) => Promise<SpaceRoom>;
   logger: Pick<Logger, 'error'>;
 };
+
+function doneInside(unconfirmed: readonly QueuedCommand[]): boolean {
+  return unconfirmed.some(({ payload }) => SpaceDeviceCommand.is(payload));
+}
+
+function insideUntilConfirmed(opened: Opened, wanted: string): string {
+  const { clientId, leftUnconfirmed, room } = opened;
+  const wasInside = leftUnconfirmed || isViewingSpaceClient(clientId);
+  return wasInside && doneInside(room.unconfirmed.read())
+    ? spaceDeviceClientId(wanted)
+    : wanted;
+}
+
+function followWantedName(
+  args: SpaceRoomSessionOptions,
+  current: Accessor<Opened | null>,
+  show: (opened: Opened) => void
+): void {
+  createEffect(
+    () => ({ current: current(), clientId: args.clientId() }),
+    ({ current: value, clientId }) => {
+      if (value === null) return;
+      const connectAs = (id: string): void => {
+        if (value.clientId === id) return;
+        const transport = args.transportFor(value.session, id);
+        value.room.replaceTransport(transport);
+        show({
+          ...value,
+          clientId: id,
+          transport,
+          leftUnconfirmed: false,
+        });
+      };
+      const name = insideUntilConfirmed(value, clientId);
+      connectAs(name);
+      if (name === clientId) return;
+      value.room.sendWaiting();
+      return value.room.unconfirmed.watch(doneInside, (left) => {
+        if (!left) connectAs(clientId);
+      });
+    }
+  );
+}
 
 export function createSpaceRoomSession(args: SpaceRoomSessionOptions) {
   const identity = createMemo(args.session, { equals: plainDeepEqual });
@@ -44,7 +94,13 @@ export function createSpaceRoomSession(args: SpaceRoomSessionOptions) {
           return;
         }
         room = result;
-        setOpened({ session, clientId, transport, room });
+        setOpened({
+          session,
+          clientId,
+          transport,
+          room,
+          leftUnconfirmed: doneInside(room.unconfirmed.read()),
+        });
       },
       (cause: unknown) => {
         transport.destroy();
@@ -63,15 +119,7 @@ export function createSpaceRoomSession(args: SpaceRoomSessionOptions) {
     const value = opened();
     return value?.session === identity() ? value : null;
   });
-  createEffect(
-    () => ({ current: current(), clientId: args.clientId() }),
-    ({ current: value, clientId }) => {
-      if (value === null || value.clientId === clientId) return;
-      const transport = args.transportFor(value.session, clientId);
-      value.room.replaceTransport(transport);
-      setOpened({ ...value, clientId, transport });
-    }
-  );
+  followWantedName(args, current, (next) => setOpened(next));
   return {
     connectedClientId: createMemo(() => current()?.clientId ?? ''),
     room: createMemo(() => current()?.room ?? null),
@@ -79,7 +127,10 @@ export function createSpaceRoomSession(args: SpaceRoomSessionOptions) {
     roomIsCurrent: (room: SpaceRoom) =>
       untrack(() => {
         const value = current();
-        return value?.room === room && value.clientId === args.clientId();
+        return (
+          value?.room === room &&
+          value.clientId === insideUntilConfirmed(value, args.clientId())
+        );
       }),
   };
 }

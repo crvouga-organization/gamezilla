@@ -5,9 +5,9 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
 import type { WriteRefusal } from '@platform/sync-engine-client/write-outcome-reads';
 import { acknowledgeWriteRejectionMutation } from '@platform/sync-engine-shared/acknowledge-write-rejection';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {

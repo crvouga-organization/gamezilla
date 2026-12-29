@@ -36,14 +36,17 @@ test('methods, class fields and globalThis.Intl are refused too', () => {
   expect(intlFormatterViolations(file(text))).toHaveLength(2);
 });
 
-test('a module-scope formatter and the helper itself are accepted', () => {
+test('a formatter built at the top of a file, where it delays every start, is refused', () => {
   expect(
     intlFormatterViolations(
       file(
         "const GRAPHEMES = new Intl.Segmenter('en', { granularity: 'grapheme' });\nclass A { static readonly f = new Intl.Collator('en'); }"
       )
     )
-  ).toEqual([]);
+  ).toHaveLength(2);
+});
+
+test('the helper itself is accepted', () => {
   expect(
     intlFormatterViolations(
       file(

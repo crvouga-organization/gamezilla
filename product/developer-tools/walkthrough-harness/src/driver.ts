@@ -203,6 +203,12 @@ function record(d: Session, actor: string) {
     }
   };
 }
+async function takeAddress(page: Page): Promise<string> {
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await page.waitForTimeout(1000);
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  return page.url();
+}
 export type Player = ReturnType<typeof createPlayer>;
 export function createPlayer(meta: Actor, page: Page, director: Session) {
   const handle = meta.name.toLowerCase() + '_play';
@@ -253,6 +259,7 @@ export function createPlayer(meta: Actor, page: Page, director: Session) {
         return 'Hidden';
       });
     },
+    takeAddress: () => takeAddress(page),
     async goto(path: string) {
       const dest = new URL(path, director.stack.web);
       if (dest.origin !== director.stack.web)

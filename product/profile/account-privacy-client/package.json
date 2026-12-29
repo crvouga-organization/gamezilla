@@ -41,6 +41,7 @@
     "@platform/secure-storage-client": "workspace:*",
     "@platform/secure-storage-shared": "workspace:*",
     "@platform/sign-in-shared": "workspace:*",
+    "@platform/sync-engine-snapshots-client": "workspace:*",
     "@platform/ui-evidence-client": "workspace:*",
     "@platform/uuid-client": "workspace:*",
     "@solidjs/testing-library": "catalog:",

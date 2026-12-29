@@ -1,4 +1,5 @@
 import {
+  actorUi,
   pollUntil,
   scenarioAction,
 } from '@product/test-world-harness/actor-ui';
@@ -9,9 +10,11 @@ import {
   shownText,
 } from '@product/test-world-harness/observations';
 import { nodeAt } from '@product/test-world-harness/ui-nodes';
+import { tapSpaceBarControl } from './space-bar-gestures';
 
 const STATUS = 'space-device-control-status';
 const USE_DEVICE = 'space-use-this-device';
+const HANDOFF_MS = 15_000;
 
 export async function deviceControlStatus(s: ProductHarness, actor: string) {
   await bringToFront(s, actor);
@@ -34,7 +37,7 @@ export const useThisDevice = scenarioAction({
     if (button === null)
       throw new Error(`${actor} has no device handoff button`);
     if ((await button.attribute('disabled')) !== null) return;
-    await button.tap();
+    await tapSpaceBarControl(await actorUi(s, actor), USE_DEVICE, HANDOFF_MS);
   },
 });
 
@@ -42,8 +45,6 @@ export async function useThisDeviceDisabled(s: ProductHarness, actor: string) {
   await bringToFront(s, actor);
   return (await nodeAttribute(s, actor, [USE_DEVICE], 'disabled')) !== null;
 }
-
-const HANDOFF_MS = 15_000;
 
 export const controlHere = scenarioAction({
   name: 'controlHere',

@@ -20,7 +20,7 @@ import {
 } from './room-actor';
 import { appendCommitted, dropQueued, rebase } from './room-client-core';
 import { type Overlay, patchRoom, stateFrame } from './room-client-protocol';
-import type { StateEnv } from './room-client-wire';
+import { answersIn, keepEntries, type StateEnv } from './room-client-wire';
 import type { Receipts } from './room-receipt';
 
 const MAX_BUFFERED_FRAMES = 256;
@@ -280,10 +280,15 @@ function pendingIds(work: Work, ack: boolean) {
   const ids = new Set(
     work.queue.map((q) => (typeof q === 'string' ? q : q.command.id))
   );
-  const { frame } = work;
-  if (ack && frame.kind !== 'welcome' && frame.commandId !== undefined)
-    ids.delete(frame.commandId);
+  if (ack) for (const id of answeredIds(work.frame)) ids.delete(id);
   return ids;
+}
+
+function answeredIds(frame: StateFrame): readonly string[] {
+  if (frame.kind === 'welcome') return [];
+  return frame.kind === 'rejected'
+    ? [frame.commandId]
+    : answersIn(frame).map(({ id }) => id);
 }
 
 function validQueue(work: Work, result: Projection) {
@@ -345,15 +350,27 @@ function applyQueue(
   const { core, persist } = env;
   const { result, display } = publication;
   const { overlay } = result;
-  if (result.ack && frame.kind !== 'welcome' && frame.commandId !== undefined) {
-    dropQueued(core, frame.commandId);
-    persist.queueChanged();
-  }
+  const answered = result.ack ? answeredIds(frame) : [];
+  for (const id of answered) dropQueued(core, id);
+  if (answered.length > 0) persist.queueChanged();
   if (raced || overlay === 'local') rebase(core);
   else if (overlay) installOverlay(core, overlay, display);
   else if (result.appended > 0) {
     void core.effects?.refresh(core.queue.map((q) => q.id));
   }
+}
+
+function settle(
+  { receipts, reportError }: PublicationEnv,
+  frame: StateFrame,
+  { ack, lastSeq }: Projection
+) {
+  if (ack && frame.kind === 'committed')
+    for (const { id, entries } of answersIn(frame))
+      receipts.commit(id, entries, lastSeq);
+  if (frame.kind !== 'rejected') return;
+  receipts.reject(frame.commandId, frame.error);
+  reportError(frame.error);
 }
 
 function publish(
@@ -362,25 +379,20 @@ function publish(
   publication: Publication,
   raced: boolean
 ) {
-  const { core, persist, receipts } = env;
+  const { core } = env;
   const { result, committed, suffix } = publication;
   if (!result.notify) {
     if (result.sync) env.sendSync();
     return;
   }
-  if (suffix.length > 0) {
+  if (suffix.length > 0 && frame.kind !== 'rejected') {
     appendCommitted(core, suffix, undefined, committed);
-    persist.appendCommitted(suffix);
+    keepEntries(env, frame, suffix);
   }
   core.synced = result.synced;
   core.hasSyncedState = result.hasSyncedState;
   applyQueue(env, frame, publication, raced);
-  if (result.ack && frame.kind === 'committed')
-    receipts.commit(frame.commandId, frame.entries, result.lastSeq);
-  if (frame.kind === 'rejected') {
-    receipts.reject(frame.commandId, frame.error);
-    env.reportError(frame.error);
-  }
+  settle(env, frame, result);
   env.notify();
   if (result.sync) env.sendSync();
   if (result.flush) env.flushOutbound();

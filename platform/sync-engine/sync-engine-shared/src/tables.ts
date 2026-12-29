@@ -37,6 +37,14 @@ export const syncEngineMutationsApplied = defineTable({
   indexes: [['client_id', 'seq'], 'created_at'],
 });
 
+const syncEngineKnownMutations = defineTable({
+  domain: 'sync_engine',
+  name: 'sync_engine_known_mutations',
+  columns: {
+    keys: 'text',
+  },
+});
+
 const syncEngineOperations = defineTable({
   domain: 'sync_engine',
   name: 'sync_engine_operations',
@@ -234,6 +242,7 @@ export const syncEngineMutations = defineTable({
     seq: 'integer',
     cache_replay_required: 'integer',
     optimistic_writes: 'integer',
+    waits_until: 'timestamp',
     origin_traceparent: 'text',
     origin_session_id: 'text',
     origin_build_sha: 'text',
@@ -269,6 +278,8 @@ const syncEngineScopeMeta = defineTable({
     last_checkpoint: 'text',
     last_hash: 'text',
     last_stamp: 'text',
+    last_positions: 'text',
+    last_bookmark: 'text',
   },
   uniqueIndexes: ['scope_hash'],
 });
@@ -319,6 +330,7 @@ const syncEngineOptimisticPeerRows = defineTable({
 
 export const syncEngineServerSchema = registerTablesOnFirstUse([
   syncEngineMutationsApplied,
+  syncEngineKnownMutations,
   syncEngineWriteRejections,
   syncEngineTopicSeq,
   syncEngineObservabilityEvents,
@@ -344,10 +356,6 @@ export const syncEngineLocalSchema = registerTablesOnFirstUse([
 
 export function mutationAppliedId(mutationId: string): string {
   return mutationId;
-}
-
-export function topicRowId(topic: string): string {
-  return topic;
 }
 
 export function optimisticPeerRowId(tableName: string, rowId: string): string {

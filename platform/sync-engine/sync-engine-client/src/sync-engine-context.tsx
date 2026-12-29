@@ -1,4 +1,5 @@
 import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
+import type { SyncEngineStatus } from '@platform/sync-engine-snapshots-client/sync-status';
 import {
   type Accessor,
   createContext,
@@ -7,9 +8,7 @@ import {
   untrack,
   useContext,
 } from 'solid-js';
-
 import type { SyncEngine } from './sync-engine-port';
-import type { SyncEngineStatus } from './sync-status';
 
 type EngineBinding = {
   readonly engine: SyncEngine;
@@ -79,7 +78,7 @@ function bindEngine(
     disconnect: () => engine.disconnect(),
     clearLocalData: (options) => engine.clearLocalData(options),
     waitForFirstSync: () => engine.waitForFirstSync(),
-    refreshQueries: () => engine.refreshQueries(),
+    refreshQueries: (lists) => engine.refreshQueries(lists),
     subscribeQuery: engine.subscribeQuery,
     subscribeQueries: engine.subscribeQueries,
     openOperation: (def, selection) => engine.openOperation(def, selection),
@@ -89,11 +88,11 @@ function bindEngine(
     listRejections: () => engine.listRejections(),
     unheardRefusals: () => engine.unheardRefusals(),
     pendingMutationCount: () => engine.pendingMutationCount(),
+    shareWaitingChanges: engine.shareWaitingChanges,
     blobs: engine.blobs,
     cancelUnacceptedMutation: (mutationId) =>
       engine.cancelUnacceptedMutation(mutationId),
     wakeUploads: engine.wakeUploads,
-    notifyLocalMutation: engine.notifyLocalMutation,
     registerMutationDrain: engine.registerMutationDrain,
     ensurePush: engine.ensurePush,
     status: () => statusSignal()(),

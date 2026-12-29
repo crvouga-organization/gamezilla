@@ -4,9 +4,9 @@ import {
   createSqlWatchRegistry,
   isRowRecords,
 } from '@platform/sync-engine-client/shared-watch-registry';
-import { queryTableNames } from '@platform/sync-engine-client/sql-watch';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import { queryTableNames } from '@platform/sync-engine-snapshots-client/sql-watch';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { flush } from 'solid-js';
 import { answeredEmpty, syncEngineDouble } from './sync-engine-double';
 

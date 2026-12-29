@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { asKeyword } from '@platform/keyword-shared/keyword';
@@ -155,5 +155,59 @@ describe('createKvState', () => {
     const button = screen.getByRole('button');
     button.click();
     expect(button).toHaveTextContent('on');
+  });
+});
+
+describe('createKvState with a store that answers at once', () => {
+  // regression: saved-settings-drawn-twice
+  test('a saved value is there at the first draw and is not read again', async () => {
+    const kv = Object.assign(createFakeKv(), {
+      peek: () => CODEC.encode(true),
+    });
+    const read = spyOn(kv, 'get');
+    let hydrated = 0;
+    renderWithKv(kv, () => {
+      createKvState<boolean>({
+        key: KEY,
+        default: false,
+        codec: CODEC,
+        onHydrated: () => {
+          hydrated += 1;
+        },
+      });
+      return <Flag />;
+    });
+    const button = screen.getByRole('button');
+    expect(button).toHaveTextContent('on');
+    expect(read).not.toHaveBeenCalled();
+    await waitFor(() => expect(hydrated).toBe(1));
+    button.click();
+    expect(button).toHaveTextContent('off');
+    expect(kv.puts).toEqual([CODEC.encode(false)]);
+  });
+
+  test('nothing saved means the default, without a read', () => {
+    const kv = Object.assign(createFakeKv(), { peek: () => null });
+    const read = spyOn(kv, 'get');
+    renderWithKv(kv, () => <Flag />);
+    expect(screen.getByRole('button')).toHaveTextContent('off');
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ['cannot tell yet', () => undefined],
+    [
+      'finds a broken record',
+      () => {
+        throw new Error('broken');
+      },
+    ],
+  ])('a store that %s is read as before', async (_reason, peek) => {
+    const kv = Object.assign(createFakeKv(), { peek });
+    renderWithKv(kv, () => <Flag />);
+    const button = screen.getByRole('button');
+    expect(button).toHaveTextContent('off');
+    kv.resolveGet(CODEC.encode(true));
+    await waitFor(() => expect(button).toHaveTextContent('on'));
   });
 });

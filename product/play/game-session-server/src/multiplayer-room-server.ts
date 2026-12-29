@@ -3,6 +3,7 @@ import {
   defineOutboxPassOn,
   type OutboxConsumerRegistry,
 } from '@platform/outbox-shared/define-consumer';
+import type { OutboxPrepareCtx } from '@platform/outbox-shared/types';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
 import sql from '@platform/sql-shared/sql';
 import type { RoomGrantsCtx } from '@product/app-module-shared/server';
@@ -10,41 +11,47 @@ import {
   matchIdForSearch,
   rematchIdForGame,
 } from '@product/game-matchmaking-shared/durable-names';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import { emptyMatchRoomIfOver } from '@product/game-matchmaking-shared/live-match-command';
 import {
   MATCH_ROOM_MODULE,
+  type MatchRoomGame,
   MultiplayerGameChanged,
   matchRoomTopic,
 } from '@product/game-matchmaking-shared/match-room';
 import { endSpaceSearches } from '@product/game-matchmaking-shared/search-projection';
-import { decideGrantsOnServer } from '@product/permissions-server/decide-on-server';
+import {
+  decideGrantsOnServer,
+  readAccessAhead,
+} from '@product/permissions-server/decide-on-server';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { spaceRoomMembershipChanged } from '@product/spaces-shared/space-withdrawal';
-import { storedSpacePresence } from '@product/spaces-shared/stored-space-presence';
+import {
+  membershipRole,
+  spaceMembershipsSql,
+} from '@product/spaces-shared/stored-space-presence';
 
 export async function multiplayerRoomGrants(
   ctx: RoomGrantsCtx
 ): Promise<readonly string[]> {
   if (!ctx.topic.startsWith(`${MATCH_ROOM_MODULE}:`)) return [];
   const gameId = ctx.topic.slice(MATCH_ROOM_MODULE.length + 1);
-  const spaces = await ctx.db.query(sql<{
-    id: string;
-  }>`SELECT s.id FROM spaces AS s
-    JOIN chess_multiplayer_players AS p ON p.owner_id = s.host_member_id
-    WHERE p.game_id = ${gameId} AND p.deleted_at IS NULL AND s.deleted_at IS NULL AND s.stopped_at IS NULL AND s.ended_at IS NULL`);
+  readAccessAhead(ctx.db, ctx);
+  const memberships = await ctx.db.query(
+    spaceMembershipsSql(
+      ctx.actor.memberId,
+      sql`s.host_member_id IN (SELECT p.owner_id FROM chess_multiplayer_players AS p WHERE p.game_id = ${gameId} AND p.deleted_at IS NULL)`
+    )
+  );
   const grantLists = await Promise.all(
-    spaces.map(async (space) => {
-      const spacePresence = await storedSpacePresence(
-        ctx.db,
-        space.id,
-        ctx.actor
-      );
-      return decideGrantsOnServer(ctx.db, {
+    memberships.map((membership) =>
+      decideGrantsOnServer(ctx.db, {
         actor: ctx.actor,
         keys: [PERMISSION.gameMultiplayerWatch, PERMISSION.gameMultiplayerPlay],
         nowMs: ctx.nowMs,
-        scope: { spacePresence },
-      });
-    })
+        scope: { spacePresence: membershipRole(membership, ctx.actor) },
+      })
+    )
   );
   return (
     grantLists.find((grants) =>
@@ -83,6 +90,25 @@ const endSpaceSearchesConsumer = defineOutboxConsumer({
   },
 });
 
+async function tellMatchRoom(
+  rooms: RoomServicePort,
+  { db, eventId }: OutboxPrepareCtx,
+  game: MatchRoomGame
+): Promise<void> {
+  if (!eventId) throw new Error('Missing match publication identity');
+  const isLast = game.outcome !== 'ongoing';
+  const receipt = await rooms.send(
+    matchRoomTopic(game.id),
+    `match-publication:${eventId}`,
+    MultiplayerGameChanged(game),
+    { isLast, mayBegin: game.revision === 0 }
+  );
+  if (!receipt.ok) throw new Error('matched room refused its SQL projection');
+  if (isLast || receipt.isFirst !== true) return;
+  const games = new MultiplayerGameRepository(db);
+  await emptyMatchRoomIfOver({ rooms, games }, game.id);
+}
+
 export function registerMatchRoomConsumers(
   registry: OutboxConsumerRegistry,
   rooms: RoomServicePort
@@ -91,15 +117,8 @@ export function registerMatchRoomConsumers(
     defineOutboxPassOn({
       id: 'chess.match-room-state',
       on: MultiplayerGameChanged,
-      passOn: async ({ eventId }, game) => {
-        if (!eventId) throw new Error('Missing match publication identity');
-        const receipt = await rooms.send(
-          matchRoomTopic(game.id),
-          `match-publication:${eventId}`,
-          MultiplayerGameChanged(game)
-        );
-        if (!receipt.ok)
-          throw new Error('matched room refused its SQL projection');
+      passOn: async (ctx, game) => {
+        await tellMatchRoom(rooms, ctx, game);
         if (!game.rematch_offer_by) return;
         const offered = rematchIdForGame(game.id);
         return { afterCommit: () => openMatchRooms(rooms, [offered]) };
@@ -121,7 +140,7 @@ export function registerMatchRoomConsumers(
         WHERE s.id = ${change.spaceId}
           AND p.deleted_at IS NULL
           AND g.deleted_at IS NULL
-          AND g.outcome <> ${'aborted'}`);
+          AND g.outcome = 'ongoing'`);
         await Promise.all(
           games.map((game) =>
             rooms.disconnect(

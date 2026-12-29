@@ -17,6 +17,7 @@
     "@lingui/core": "catalog:",
     "@platform/lingui-solid-client": "workspace:*",
     "@platform/sync-engine-client": "workspace:*",
+    "@platform/sync-engine-snapshots-client": "workspace:*",
     "@platform/ui-semantic-client": "workspace:*",
     "@product/app-env-client": "workspace:*",
     "@product/game-puzzle-shared": "workspace:*",

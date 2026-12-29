@@ -18,6 +18,13 @@ function mintedIdFor(store: SecureStorageStore, createId: () => string) {
   return id;
 }
 
+export function isDeviceNew(
+  store: SecureStorageStore,
+  deviceId: string
+): boolean {
+  return deviceId.length > 0 && mintedIds.get(store) === deviceId;
+}
+
 export function useDeviceId(): Accessor<string> {
   const store = useSecureStorageStore();
   const createId = useCreateId();

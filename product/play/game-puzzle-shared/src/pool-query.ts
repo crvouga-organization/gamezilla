@@ -24,6 +24,7 @@ const namespaceParam = z
 
 export const puzzleFeedPoolQuery = defineQuery({
   name: 'chessPuzzlePool',
+  changesWith: 'followed',
   params: z
     .object({
       ratingMin: z
@@ -60,7 +61,6 @@ export const puzzleFeedPoolQuery = defineQuery({
         popularity,
         nb_plays, 
         themes, 
-        game_url, 
         opening_tags,
         deleted_at
       FROM chess_puzzles
@@ -89,6 +89,7 @@ function nearestRank(
 
 export const puzzleFeedNearestQuery = defineQuery({
   name: 'chessPuzzleNearest',
+  changesWith: 'followed',
   params: z.object({
     rating: z.number().int().min(0).max(PUZZLE_POOL_RATING_CEILING).default(0),
     namespace: namespaceParam,
@@ -102,7 +103,7 @@ export const puzzleFeedNearestQuery = defineQuery({
     const selectCols = sql`
       SELECT
         id, fen, moves, rating, rating_deviation, popularity,
-        nb_plays, themes, game_url, opening_tags, deleted_at
+        nb_plays, themes, opening_tags, deleted_at
       FROM chess_puzzles
     `;
     const [above, below] = await Promise.all([

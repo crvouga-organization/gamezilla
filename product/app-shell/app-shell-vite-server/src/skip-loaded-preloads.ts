@@ -18,6 +18,31 @@ export function loadedWith(bundle: ImportGraph, host: string): Set<string> {
   return loaded;
 }
 
+function neededFirst(
+  bundle: ImportGraph,
+  scripts: readonly string[]
+): string[] {
+  const waiting = new Set(scripts);
+  const isReady = (name: string): boolean =>
+    !bundle[name]?.imports?.some((needed) => waiting.has(needed));
+  return scripts.map((first) => {
+    const next = [...waiting].find(isReady) ?? [...waiting][0] ?? first;
+    waiting.delete(next);
+    return next;
+  });
+}
+
+export function scriptsNeededFirst(
+  bundle: ImportGraph,
+  files: readonly string[]
+): string[] {
+  const isScript = (name: string): boolean => bundle[name]?.type === 'chunk';
+  const scripts = neededFirst(bundle, files.filter(isScript)).values();
+  return files.map((name) =>
+    isScript(name) ? (scripts.next().value ?? name) : name
+  );
+}
+
 export function skipLoadedPreloads(): Plugin {
   let bundle: ImportGraph = {};
   const loadedByHost = new Map<string, Set<string>>();
@@ -36,7 +61,10 @@ export function skipLoadedPreloads(): Plugin {
             const loaded =
               loadedByHost.get(hostId) ?? loadedWith(bundle, hostId);
             loadedByHost.set(hostId, loaded);
-            return dependencies.filter((name) => !loaded.has(name));
+            return scriptsNeededFirst(
+              bundle,
+              dependencies.filter((name) => !loaded.has(name))
+            );
           },
         },
       },

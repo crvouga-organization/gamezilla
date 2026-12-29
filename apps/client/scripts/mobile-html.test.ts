@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
+import { webOrigin } from '@product/product-identity-shared/brand-hosts';
 import { mobileDocumentHtml, mobileHtml } from './mobile-html.mts';
 
 function scriptHash(source: string): string {
@@ -41,7 +42,7 @@ test('spaced and attributed script end tags stay in the mobile CSP', () => {
   expect(result).toContain("base-uri 'none'");
   expect(result).toContain("form-action 'none'");
   expect(result).toContain(
-    "connect-src 'self' https://api.example.test wss://api.example.test"
+    `connect-src 'self' https://api.example.test wss://api.example.test ${webOrigin()}"`
   );
   expect(
     result.startsWith('<html><head><meta http-equiv="Content-Security-Policy"')

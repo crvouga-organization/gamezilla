@@ -54,6 +54,7 @@ export const INVARIANT = {
   alwaysAnswered: 'matched-command.is-always-answered',
   paired: 'opponent-search.compatible-people-are-paired',
   roomRests: 'match-room.rests-once-the-game-is-over',
+  roomEmpties: 'match-room.keeps-nothing-of-a-game-that-is-over',
   outboxEmpty: 'matched-outbox.runs-empty-within-its-tries',
 } as const;
 

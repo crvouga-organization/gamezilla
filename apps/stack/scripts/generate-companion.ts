@@ -1,20 +1,13 @@
-// @io-wall-ok environment network process
+// @io-wall-ok network process
 
 import { wallClock } from '@platform/clock-shared/wall';
-import { createS3ObjectStore } from '@platform/object-store-s3-server/impl-s3';
 import {
   type CompanionAudioNormalizer,
   generateCompanion,
 } from '@product/companion-audio-server/generate-companion';
 import { normalizeCompanionSpeech } from '@product/companion-audio-server/normalize-speech';
-import { appObjectStoreRootPrefix } from '@product/infra-storage-shared/scope';
 import { ensureFfmpeg } from '../src/ensure-ffmpeg';
-
-function required(name: string): string {
-  const value = process.env[name]?.trim();
-  if (!value) throw new Error(`Missing ${name}`);
-  return value;
-}
+import { requiredEnv, sharedDataStore } from './shared-data-store';
 
 export function createCompanionNormalizer(
   resolveFfmpeg: () => string = ensureFfmpeg,
@@ -34,18 +27,10 @@ if (import.meta.main) {
   const stopAtMs = stopAt === undefined ? Infinity : Number(stopAt) * 1000;
   if (Number.isNaN(stopAtMs)) throw new Error(`Invalid --stop-at=${stopAt}`);
 
-  const store = createS3ObjectStore({
-    bucket: required('SHARED_DATA_BUCKET'),
-    endpoint: required('SHARED_DATA_ENDPOINT'),
-    region: required('SHARED_DATA_REGION'),
-    accessKeyId: required('SHARED_DATA_ACCESS_KEY_ID'),
-    secretAccessKey: required('SHARED_DATA_SECRET_ACCESS_KEY'),
-    rootPrefix: appObjectStoreRootPrefix(),
-    http: { fetch },
-  });
+  const store = sharedDataStore({ fetch });
   const result = await generateCompanion(
     store,
-    () => required('ELEVEN_LABS_API_KEY'),
+    () => requiredEnv('ELEVEN_LABS_API_KEY'),
     fetch,
     {
       shouldStop: () => wallClock.now() >= stopAtMs,

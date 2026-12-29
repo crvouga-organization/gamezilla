@@ -1,0 +1,4 @@
+{
+  "summary": "On Pong's Portals court the ball could fly in a circle: out of one portal, off a wall and into the first one again, without ever reaching a paddle, so the game never went on. 300 of 28,224 simulated flights never ended, and 8 on the Pinball court. After five contacts without a paddle the obstacles now rest, drawn faintly, and let the ball through until somebody returns it.",
+  "regressionTest": "product/games/pong/pong-shared/tests/pong-caught-ball.test.ts"
+}

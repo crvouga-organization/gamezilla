@@ -8,7 +8,10 @@ import type { SubscriptionBilling } from '@platform/payments-shared/subscription
 import { createStripeSubscriptionBilling } from '@platform/payments-stripe-server/stripe-subscription';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
-import { syncEngineExternalEvents } from '@platform/sync-engine-shared/tables';
+import {
+  syncEngineExternalEvents,
+  syncEngineServerSchema,
+} from '@platform/sync-engine-shared/tables';
 import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import type { NotificationGate } from '@platform/test-runtime-shared/notification-policy';
@@ -99,6 +102,7 @@ async function openDatabase(): Promise<SqlClient> {
       clientConfigFixture,
     ])
   );
+  await reconcileSqliteSchema(db, syncEngineServerSchema);
   await enableBilling(db);
   return db;
 }

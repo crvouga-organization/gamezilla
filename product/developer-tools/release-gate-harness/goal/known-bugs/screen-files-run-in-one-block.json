@@ -1,0 +1,4 @@
+{
+  "summary": "Opening a screen for the first time ran the files it is made of in one block, and starting the app ran them all before the first drawing step. On a slow phone the page stood still for up to a quarter of a second at a time, taps waited, and the audit of the start fell from 90 to about 72 points.",
+  "regressionTest": "product/app-shell/app-shell-vite-server/tests/run-files-in-turns.test.ts"
+}

@@ -17,6 +17,7 @@ export type RoomCommand<C extends RoomCommandPayload = RoomCommandPayload> = {
   ts: number;
   payload: C;
   readonly clientId?: string;
+  readonly madeAt?: number;
 };
 
 export type RoomActor = {
@@ -119,6 +120,10 @@ export type RoomModule<
   ): HandleResult<E>;
   reduce(state: S, event: E): S;
   audience?(event: E): readonly string[] | null;
+  readonly groupedSaves?: {
+    mayWait(event: E): boolean;
+    keepers(state: S): readonly string[];
+  };
   hash(state: S): string;
   readonly effects: {
     recover(state: S): readonly RoomEffect[];
@@ -130,6 +135,7 @@ export type RoomModule<
   readonly connections: {
     readonly schemaVersion?: string;
     view?(grants: readonly string[]): RoomConnectionView;
+    knowsItsPeople?(state: S): boolean;
     presenceCommand?(
       state: S,
       present: readonly string[],

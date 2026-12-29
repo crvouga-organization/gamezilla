@@ -13,11 +13,11 @@ import {
   createMutationClient,
   prefetchMutationCapture,
 } from '@platform/sync-engine-client/create-mutation-client';
-import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import { applyRowImages } from '@platform/sync-engine-client/merge';
 import { registerMergeProgram } from '@platform/sync-engine-client/merge-preparation';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 
 const preemptionNotes = defineTable({
   domain: 'preemption',

@@ -28,6 +28,7 @@
         "@platform/ui-testing-shared#src",
         "@platform/uuid-shared#src",
         "@product/account-privacy-harness#src",
+        "@product/app-config-shared#src",
         "@product/app-root-server#src",
         "@product/auth-shared#src",
         "@product/billing-harness#src",

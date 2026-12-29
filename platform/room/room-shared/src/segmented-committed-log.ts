@@ -1,6 +1,7 @@
 import { present } from '@platform/assert-shared/present';
-import type { ClientRoomStorage } from './core-storage';
+import type { ClientRoomStorage, StoredLog } from './core-storage';
 import type { LogEntry } from './types';
+import type { Unsaved } from './unsaved';
 
 export const COMMITTED_LOG_SEGMENT_SIZE = 128;
 
@@ -9,6 +10,7 @@ const MAX_ORPHAN_PROBE = 1024;
 export type CommittedLogManifest = {
   readonly lastSeq: number;
   readonly segments: number;
+  readonly unsaved?: Unsaved;
 };
 
 export interface CommittedLogBlobs {
@@ -25,9 +27,12 @@ export type SegmentedCommittedLog = Pick<
   'loadCommitted' | 'appendCommitted' | 'resetCommitted'
 >;
 
-type Loaded = { lastSeq: number; entries: LogEntry[] };
 type Segments = { entries: LogEntry[]; tail: LogEntry[] };
 type LogState = { manifest: CommittedLogManifest | null; tail: LogEntry[] };
+type Added = {
+  readonly entries: readonly LogEntry[];
+  readonly unsaved: Unsaved | null;
+};
 
 const EMPTY_MANIFEST: CommittedLogManifest = { lastSeq: 0, segments: 0 };
 
@@ -85,7 +90,7 @@ async function resetLog(
 async function loadLog(
   blobs: CommittedLogBlobs,
   state: LogState
-): Promise<Loaded> {
+): Promise<StoredLog> {
   const stored = await blobs.readManifest();
   if (stored === null) {
     await removeOrphans(blobs);
@@ -104,6 +109,7 @@ async function loadLog(
   return {
     lastSeq: last === undefined ? stored.lastSeq : last.seq,
     entries: read.entries,
+    ...(stored.unsaved === undefined ? {} : { unsaved: stored.unsaved }),
   };
 }
 
@@ -111,7 +117,7 @@ async function appendLog(
   blobs: CommittedLogBlobs,
   state: LogState,
   segmentSize: number,
-  entries: readonly LogEntry[]
+  { entries, unsaved }: Added
 ): Promise<void> {
   if (entries.length === 0) return;
   if (state.manifest === null) await loadLog(blobs, state);
@@ -136,7 +142,11 @@ async function appendLog(
     await blobs.writeSegment(segments - 1, state.tail);
   }
   const last = present(entries[entries.length - 1], 'appended entry');
-  state.manifest = { lastSeq: last.seq, segments };
+  state.manifest = {
+    lastSeq: last.seq,
+    segments,
+    ...(unsaved === null ? {} : { unsaved }),
+  };
   await blobs.writeManifest(state.manifest);
 }
 
@@ -151,7 +161,8 @@ export function createSegmentedCommittedLog(
   const state: LogState = { manifest: null, tail: [] };
   return {
     loadCommitted: () => loadLog(blobs, state),
-    appendCommitted: (entries) => appendLog(blobs, state, segmentSize, entries),
+    appendCommitted: (entries, unsaved = null) =>
+      appendLog(blobs, state, segmentSize, { entries, unsaved }),
     resetCommitted: () => resetLog(blobs, state),
   };
 }

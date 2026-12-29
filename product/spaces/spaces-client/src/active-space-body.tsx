@@ -1,5 +1,6 @@
 import { useTimers } from '@platform/clock-client/solid';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import type { JSX } from '@solidjs/web';
@@ -124,7 +125,7 @@ function useSpaceStageStatus(
       props.live &&
       roomHydrated() &&
       browse.ready() &&
-      engine.status().online &&
+      reachesServer(engine.status()) &&
       !startedHere() &&
       (!hasSyncedState() || !roomCurrent()),
   });
@@ -133,7 +134,7 @@ function useSpaceStageStatus(
       live: props.live,
       roomHydrated: roomHydrated(),
       roomCurrent: roomCurrent(),
-      online: engine.status().online,
+      online: reachesServer(engine.status()),
       hasSyncedState: hasSyncedState(),
       startedHere: startedHere(),
       browseReady: browse.ready(),

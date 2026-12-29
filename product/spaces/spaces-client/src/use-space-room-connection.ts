@@ -1,7 +1,10 @@
 import { useClock, useTimers } from '@platform/clock-client/solid';
 import type { Timers } from '@platform/clock-shared/types';
+import { useAppLifecycle } from '@platform/device-client/solid';
 import type { Kv } from '@platform/kv-shared/interface';
 import { useLogger } from '@platform/logger-client/solid';
+import { createPatientTransport } from '@platform/room-client/patient-transport';
+import type { ClientTransport } from '@platform/room-shared/transport';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import { useCreateId, useRandom } from '@platform/uuid-client/solid';
 import type { ConfigService } from '@product/auth-shared/config-service-types';
@@ -85,7 +88,28 @@ function useSpaceRoomConnectionDeps() {
     random: useRandom(),
     engine: useSyncEngineInstance(),
     admissions: useSpaceAdmissionsInFlight(),
+    lifecycle: useAppLifecycle(),
   };
+}
+
+function hostTransport(
+  inner: ClientTransport,
+  clientId: string,
+  deps: ReturnType<typeof useSpaceRoomConnectionDeps> & {
+    readonly isLeaving: () => boolean;
+  }
+): ClientTransport {
+  const { isLeaving, lifecycle } = deps;
+  return createPatientTransport({
+    inner,
+    clientId,
+    clock: deps.clock,
+    timers: deps.timers,
+    attention: {
+      isForeground: () => lifecycle.isForeground() && !isLeaving(),
+      subscribe: (heard) => lifecycle.subscribe(heard),
+    },
+  });
 }
 
 function sessionTokenReader(args: {
@@ -141,8 +165,8 @@ export function useSpaceRoomConnection(args: UseSpaceRoomConnectionArgs) {
           });
         },
       }),
-    transportFor: (session, clientId) =>
-      deps.createTransport({
+    transportFor: (session, clientId) => {
+      const inner = deps.createTransport({
         topic: `space:${session.spaceId}`,
         module: deps.module.name,
         identity: session.myId,
@@ -160,7 +184,12 @@ export function useSpaceRoomConnection(args: UseSpaceRoomConnectionArgs) {
           admissions: deps.admissions,
           engine: deps.engine,
         }),
-      }),
+      });
+      const isLeaving = () => untrack(args.clientId) !== clientId;
+      return session.hostsSpace
+        ? hostTransport(inner, clientId, { ...deps, isLeaving })
+        : inner;
+    },
     logger: deps.logger,
   });
 }

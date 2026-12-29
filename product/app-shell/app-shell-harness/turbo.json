@@ -107,6 +107,7 @@
         "@product/numberlink-harness#src",
         "@product/pong-harness#src",
         "@product/profile-harness#src",
+        "@product/puzzle-import-shared#src",
         "@product/quoridor-harness#src",
         "@product/search-harness#src",
         "@product/sokoban-harness#src",

@@ -6,6 +6,9 @@ import {
 import type { Clock } from '@platform/clock-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
+import { clientConfigTopic } from '@product/app-config-shared/sync-topics';
+
+const NUMBERED = JSON.stringify([{ topic: clientConfigTopic(), n: '1' }]);
 
 const clock: Clock = {
   now: () => Date.UTC(2026, 11, 22, 12),
@@ -33,10 +36,12 @@ function createFakeSession(behavior?: {
   const sqlClient: SqlClient = {
     connect: () => Promise.resolve(),
     disconnect: () => Promise.resolve(),
-    query: () =>
-      behavior?.queryError !== undefined
-        ? Promise.reject(behavior.queryError)
-        : Promise.resolve([]),
+    query: (statement) => {
+      if (behavior?.queryError !== undefined)
+        return Promise.reject(behavior.queryError);
+      const isNumbered = statement.sql.includes('sync_engine_topic_seq');
+      return Promise.resolve(JSON.parse(isNumbered ? NUMBERED : '[]'));
+    },
     run: (statement) => {
       writes.push(statement);
       return Promise.resolve({ changes: 1, lastInsertRowid: 0 });

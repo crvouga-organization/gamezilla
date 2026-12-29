@@ -1,5 +1,5 @@
 import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
-import { awaitMutationVerdict } from '@platform/sync-engine-client/mutation-status';
+import { awaitMutationVerdict } from '@platform/sync-engine-snapshots-client/mutation-status';
 import type { TestMutationVerdict } from '@product/app-root-shared/test-mutations';
 import {
   DEVICE_ID_KEY,
@@ -45,10 +45,7 @@ export function inProcessMutations(
         createId: env.createId,
         connectivity: { isOnline: () => engine.status.getSnapshot().online },
         awaitVerdict: (id) => awaitMutationVerdict(engine, id),
-        onQueued: ({ mutation: def, args: queuedArgs, capture }) => {
-          engine.wakeUploads();
-          engine.notifyLocalMutation(def, queuedArgs, capture);
-        },
+        onQueued: () => engine.wakeUploads(),
       });
       nextTicket += 1;
       const ticket = String(nextTicket);

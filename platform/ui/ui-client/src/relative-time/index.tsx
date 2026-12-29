@@ -1,20 +1,16 @@
 import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import {
-  RELATIVE_TIME_TICK_MS,
-  relativeTimeParts,
-} from '@platform/ui-shared/relative-time-format';
+import { readRelativeTime } from '@platform/ui-shared/relative-time-format';
 import type { Accessor } from 'solid-js';
 
 export function useRelativeTimeLabel(at: Accessor<string>): Accessor<string> {
   const { t } = useLingui();
-  const parts = createDisplayTimedValue(
-    (nowMs) => relativeTimeParts(at(), nowMs),
-    (part, nowMs) =>
-      part.kind === 'raw' ? null : nowMs + RELATIVE_TIME_TICK_MS
+  const reading = createDisplayTimedValue(
+    (nowMs) => readRelativeTime(at(), nowMs),
+    (value) => value.refreshAt
   );
   return () => {
-    const p = parts();
+    const p = reading().parts;
     switch (p.kind) {
       case 'raw':
         return p.value;

@@ -22,6 +22,7 @@
         "@platform/solid-context-client#src",
         "@platform/sql-shared#src",
         "@platform/sync-engine-client#src",
+        "@platform/sync-engine-snapshots-client#src",
         "@platform/turn-game-shared#src",
         "@platform/ui-semantic-client#src",
         "@platform/uuid-client#src",

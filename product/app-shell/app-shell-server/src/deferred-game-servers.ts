@@ -29,6 +29,7 @@ import { MULTIPLAYER_TELEMETRY } from '@product/game-matchmaking-shared/telemetr
 import { MultiplayerAvailability } from '@product/game-matchmaking-upkeep-shared/multiplayer-availability';
 import { syntheticPublicationExpiryConsumer } from '@product/game-puzzle-shared/content-publication';
 import {
+  puzzleAuthorsLeftTopic,
   puzzleBuiltInContentTopic,
   puzzleContentTopic,
 } from '@product/game-puzzle-shared/content-topic-map';
@@ -236,6 +237,7 @@ function deferredResultServer(
       puzzleCatalogueTopic(),
       puzzleContentTopic,
       puzzleBuiltInContentTopic,
+      puzzleAuthorsLeftTopic,
     ],
     queryRunners: [
       lazyMatchmakingStatsRunner(matchRules),

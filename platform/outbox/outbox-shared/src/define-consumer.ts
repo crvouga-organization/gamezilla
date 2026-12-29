@@ -40,6 +40,7 @@ function assertConsumerPayload<P>(
 type UnpreparedDef<P> = {
   readonly id: string;
   readonly delivery?: OutboxConsumerDef['delivery'];
+  readonly erases?: readonly string[];
   readonly on: MessageTag<P>;
   readonly retryPolicy?: OutboxRetryPolicy;
   readonly prepare?: undefined;
@@ -80,6 +81,7 @@ export function defineOutboxConsumer<P, Prepared>(
       ...(def.retryPolicy !== undefined
         ? { retryPolicy: def.retryPolicy }
         : {}),
+      ...(def.erases === undefined ? {} : { erases: def.erases }),
       handler: def.handler,
     };
   }
