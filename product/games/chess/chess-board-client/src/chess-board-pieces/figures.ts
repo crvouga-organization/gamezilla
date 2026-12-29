@@ -128,18 +128,15 @@ export function figureBackground(
   return BACKGROUNDS_BY_SET[pieceSet][code];
 }
 
-const readyFigures = new Map<PieceSetId, readonly HTMLImageElement[]>();
+const readyFigures: HTMLImageElement[] = [];
 
-export function prepareFigures(
-  pieceSet: PieceSetId = 'carved'
-): readonly HTMLImageElement[] {
-  const ready = readyFigures.get(pieceSet);
-  if (ready !== undefined || typeof Image === 'undefined') return ready ?? [];
-  const pictures = Object.values(BACKGROUNDS_BY_SET[pieceSet]).map((url) => {
+export function prepareFigures(): readonly HTMLImageElement[] {
+  if (readyFigures.length > 0 || typeof Image === 'undefined')
+    return readyFigures;
+  for (const url of Object.values(BACKGROUNDS_BY_SET.carved)) {
     const picture = new Image();
     picture.src = url.slice('url("'.length, -'")'.length);
-    return picture;
-  });
-  readyFigures.set(pieceSet, pictures);
-  return pictures;
+    readyFigures.push(picture);
+  }
+  return readyFigures;
 }

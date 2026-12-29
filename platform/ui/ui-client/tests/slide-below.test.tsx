@@ -72,46 +72,56 @@ function createLayout() {
   };
 }
 
+function Page(props: {
+  readonly layout: ReturnType<typeof createLayout>;
+  readonly docked: boolean;
+}) {
+  const slide = createSlideBelow({
+    head: 'header > *',
+    growing: '[data-words]',
+    foot: '[data-foot]',
+  });
+  return (
+    <div ref={slide.column}>
+      <header>
+        <Show when={props.layout.banner()}>
+          <p ref={(element) => props.layout.measured('banner')(element)}>
+            Spectating
+          </p>
+        </Show>
+        <h1 ref={(element) => props.layout.measured('title')(element)}>
+          <Show when={props.layout.title()} keyed>
+            {(title) => <span>{title}</span>}
+          </Show>
+          <small data-words>{props.layout.words()}</small>
+        </h1>
+      </header>
+      <main
+        ref={(element) => {
+          props.layout.measured('stage')(element);
+          slide.below(element);
+        }}
+      >
+        <Show when={props.docked}>
+          <div
+            ref={(element) => props.layout.measured('card')(element)}
+            data-foot
+          />
+          <div
+            ref={(element) => props.layout.measured('dock')(element)}
+            data-foot
+          />
+        </Show>
+      </main>
+    </div>
+  );
+}
+
 function headWithStage(reducedMotion = false, docked = false) {
   const layout = createLayout();
-  const { slid, measured } = layout;
-  function Page() {
-    const slide = createSlideBelow({
-      head: 'header > *',
-      growing: '[data-words]',
-      foot: '[data-foot]',
-    });
-    const stage = measured('stage');
-    return (
-      <div ref={slide.column}>
-        <header>
-          <Show when={layout.banner()}>
-            <p ref={measured('banner')}>Spectating</p>
-          </Show>
-          <h1 ref={measured('title')}>
-            <Show when={layout.title()} keyed>
-              {(title) => <span>{title}</span>}
-            </Show>
-            <small data-words>{layout.words()}</small>
-          </h1>
-        </header>
-        <main
-          ref={(element) => {
-            stage(element);
-            slide.below(element);
-          }}
-        >
-          <Show when={docked}>
-            <div ref={measured('card')} data-foot />
-            <div ref={measured('dock')} data-foot />
-          </Show>
-        </main>
-      </div>
-    );
-  }
   const view = render(() => (
     <ThemeProvider reducedMotion={reducedMotion}>
-      <Page />
+      <Page layout={layout} docked={docked} />
     </ThemeProvider>
   ));
   observers.reportHeights(new Map([[view.getByRole('main'), 700]]));
@@ -120,7 +130,7 @@ function headWithStage(reducedMotion = false, docked = false) {
     await new Promise((resolve) => setTimeout(resolve, 0));
   };
   return {
-    slid: () => slid.splice(0),
+    slid: () => layout.slid.splice(0),
     reads: layout.reads,
     halfway: layout.halfway,
     show: (value: boolean) => {

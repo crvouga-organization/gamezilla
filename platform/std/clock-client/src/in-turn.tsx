@@ -26,19 +26,16 @@ function usePainted(): Accessor<boolean> {
 /**
  * A part of a long screen that is drawn once what stands before it has been
  * painted. Parts that wait together come from top to bottom, as many in a frame
- * as fit, so a long screen never holds up the answer to a press. Until then an
- * unseen mark tells the layout around it that it will come. Nothing that is
- * already drawn may stand below it. `now` draws it at once.
+ * as fit, so a long screen never holds up the answer to a press. Until then a
+ * blank tells the layout around it that it will come. Nothing that is already
+ * drawn may stand below it. `now` draws it at once.
  */
 export function InTurn(
   props: ParentProps<{ readonly now?: boolean | undefined }>
 ): JSX.Element {
   const painted = usePainted();
   return (
-    <Show
-      when={props.now === true || painted()}
-      fallback={<span hidden data-in-turn="" />}
-    >
+    <Show when={props.now === true || painted()} fallback=" ">
       {props.children}
     </Show>
   );

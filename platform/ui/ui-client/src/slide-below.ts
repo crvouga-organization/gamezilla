@@ -35,6 +35,32 @@ function standsAtFoot(part: HTMLElement, body: HTMLElement): boolean {
   return Math.abs(gap) < FOOT_GAP_PX;
 }
 
+function distancesLeft(
+  before: Tops,
+  now: Tops,
+  moved: number,
+  running: WeakMap<HTMLElement, Slide>
+): Map<HTMLElement, number> {
+  return new Map(
+    [...now].map(([part, top]) => [
+      part,
+      (before.get(part) ?? top + moved) -
+        top +
+        (running.get(part)?.left() ?? 0),
+    ])
+  );
+}
+
+function withFeetHeld(
+  seen: ReadonlyMap<HTMLElement, number>,
+  feet: readonly HTMLElement[],
+  below: HTMLElement
+): ReadonlyMap<HTMLElement, number> {
+  const back = -(seen.get(below) ?? 0);
+  const held = feet.filter((foot) => standsAtFoot(foot, below));
+  return new Map([...seen, ...held.map((foot) => [foot, back] as const)]);
+}
+
 function createSlides(
   below: HTMLElement,
   parts: () => readonly HTMLElement[],
@@ -55,19 +81,10 @@ function createSlides(
       const place = tops.get(below) ?? 0;
       const moved = (before.get(below) ?? place) - place;
       if (Math.abs(moved) < SEEN_PX || still()) return;
-      const seen = new Map(
-        [...tops].map(([part, top]) => [
-          part,
-          (before.get(part) ?? top + moved) -
-            top +
-            (running.get(part)?.left() ?? 0),
-        ])
-      );
+      const seen = distancesLeft(before, tops, moved, running);
       const held = feet();
       for (const part of [...tops.keys(), ...held]) running.get(part)?.stop();
-      for (const foot of held)
-        if (standsAtFoot(foot, below)) seen.set(foot, -(seen.get(below) ?? 0));
-      for (const [part, from] of seen)
+      for (const [part, from] of withFeetHeld(seen, held, below))
         if (Math.abs(from) >= SEEN_PX) running.set(part, slideFrom(part, from));
     },
   };

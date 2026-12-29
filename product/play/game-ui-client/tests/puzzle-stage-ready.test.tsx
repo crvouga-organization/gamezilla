@@ -13,9 +13,13 @@ import { FixedGameSession } from '../src/game-session-layout/fixed-game-session'
 
 afterEach(cleanup);
 
-test('FixedGameSession stages puzzle board mounts after controls paint and invokes beforePostPaint', () => {
+function paintingPage() {
   const timeouts = new Map<unknown, () => void>();
+  const callbacks = new Map<number, (at: number) => void>();
   let nextTimerId = 0;
+  let nextId = 0;
+  let nowMs = 0;
+  let beforePostPaint = 0;
   const clock: ClockProviderProps['clock'] = { now: () => 0 };
   const timers: ClockProviderProps['timers'] = {
     setTimeout: (fn) => {
@@ -29,10 +33,6 @@ test('FixedGameSession stages puzzle board mounts after controls paint and invok
     setInterval: () => 0,
     clearInterval: () => {},
   };
-  const callbacks = new Map<number, (at: number) => void>();
-  let nextId = 0;
-  let beforePostPaint = 0;
-  let nowMs = 0;
   const frame: FramePort = {
     synchronizedWithPaint: true,
     monotonicNow: () => {
@@ -51,11 +51,28 @@ test('FixedGameSession stages puzzle board mounts after controls paint and invok
       beforePostPaint += 1;
     },
   };
+  return {
+    ports: { clock, timers, frame },
+    beforePostPaint: () => beforePostPaint,
+    paint: (): void => {
+      const queued = [...callbacks.values()];
+      callbacks.clear();
+      for (const cb of queued) cb(0);
+      const due = [...timeouts.values()];
+      timeouts.clear();
+      for (const fn of due) fn();
+      flush();
+    },
+  };
+}
+
+test('FixedGameSession stages puzzle board mounts after controls paint and invokes beforePostPaint', () => {
+  const page = paintingPage();
   const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
 
   render(() => (
     <I18nProvider i18n={i18n}>
-      <ClockProvider clock={clock} timers={timers} frame={frame}>
+      <ClockProvider {...page.ports}>
         <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
           <FixedGameSession
             activity="puzzle"
@@ -67,24 +84,14 @@ test('FixedGameSession stages puzzle board mounts after controls paint and invok
       </ClockProvider>
     </I18nProvider>
   ));
-
-  const paint = (): void => {
-    const queued = [...callbacks.values()];
-    callbacks.clear();
-    for (const cb of queued) cb(0);
-    const due = [...timeouts.values()];
-    timeouts.clear();
-    for (const fn of due) fn();
-    flush();
-  };
   expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
 
-  paint();
-  expect(beforePostPaint).toBe(1);
+  page.paint();
+  expect(page.beforePostPaint()).toBe(1);
   expect(screen.getByRole('button', { name: 'Undo' })).toBeTruthy();
   expect(screen.queryByTestId('puzzle-board')).toBeNull();
 
-  paint();
-  expect(beforePostPaint).toBe(2);
+  page.paint();
+  expect(page.beforePostPaint()).toBe(2);
   expect(screen.getByTestId('puzzle-board')).toBeTruthy();
 });

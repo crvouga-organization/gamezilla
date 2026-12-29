@@ -35,8 +35,8 @@ function openPage(
     </ClockProvider>
   ));
   return {
-    shown: () => view.container.textContent,
-    marks: () => [...view.container.querySelectorAll('[data-in-turn]')],
+    shown: () => view.container.textContent?.trim(),
+    isEmpty: () => !view.container.hasChildNodes(),
     waiting: () => waiting.size,
     paint: () => {
       const due = [...waiting.values()];
@@ -61,37 +61,35 @@ function Part(props: {
 test('parts come from top to bottom, as many after each paint as fit', () => {
   const page = openPage((spend) => (
     <>
-      <Observation>title </Observation>
+      <Observation>title</Observation>
       <InTurn>
-        <Part name="long " cost={12} spend={spend} />
+        <Part name="long" cost={12} spend={spend} />
       </InTurn>
       <InTurn>
-        <Part name="short " cost={2} spend={spend} />
+        <Part name="short" cost={2} spend={spend} />
       </InTurn>
       <InTurn>
         <Part name="last" cost={2} spend={spend} />
       </InTurn>
     </>
   ));
-  expect(page.shown()).toBe('title ');
+  expect(page.shown()).toBe('title');
   page.paint();
-  expect(page.shown()).toBe('title long ');
+  expect(page.shown()).toBe('titlelong');
   page.paint();
-  expect(page.shown()).toBe('title long short last');
+  expect(page.shown()).toBe('titlelongshortlast');
   page.close();
 });
 
-test('an unseen mark says that a part will come', () => {
+test('a blank says that a part will come', () => {
   const page = openPage(() => (
     <InTurn>
       <Observation>seats</Observation>
     </InTurn>
   ));
-  expect(page.marks().map((mark) => mark.hasAttribute('hidden'))).toEqual([
-    true,
-  ]);
+  expect(page.shown()).toBe('');
+  expect(page.isEmpty()).toBe(false);
   page.paint();
-  expect(page.marks()).toEqual([]);
   expect(page.shown()).toBe('seats');
   page.close();
 });

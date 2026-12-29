@@ -133,6 +133,53 @@ function fitContents(
   };
 }
 
+function createZoomLimits() {
+  const tall = createZoomLimit();
+  const wide = createZoomLimit();
+  return {
+    tall,
+    wide,
+    forget(): void {
+      tall.forget();
+      wide.forget();
+    },
+  };
+}
+
+type ZoomLimits = ReturnType<typeof createZoomLimits>;
+
+function overflowing(
+  box: HTMLElement,
+  content: HTMLElement,
+  room: CompositeRoom,
+  { scale, limits }: { readonly scale: number; readonly limits: ZoomLimits }
+) {
+  const tall = {
+    limit: limits.tall,
+    drawn: { scale, size: content.scrollHeight * scale },
+    room: room.height,
+  };
+  const wide = {
+    limit: limits.wide,
+    drawn: { scale, size: content.scrollWidth * scale },
+    room: room.width,
+  };
+  return [
+    ...(box.scrollHeight > room.height ? [tall] : []),
+    ...(box.scrollWidth > room.width ? [wide] : []),
+  ];
+}
+
+function largestFitting(
+  over: ReturnType<typeof overflowing>,
+  scale: number
+): number {
+  return Math.min(
+    scale,
+    ...over.map((side) => side.limit.fitting(side.drawn, side.room))
+  );
+}
+
 function createCompositeScaler(
   box: HTMLElement,
   content: HTMLElement,
@@ -141,40 +188,33 @@ function createCompositeScaler(
   let previousRoom: CompositeRoom | undefined;
   let scale = 1;
   const relaxations = createRelaxations(content);
-  const tallLimit = createZoomLimit();
-  const wideLimit = createZoomLimit();
+  const limits = createZoomLimits();
   const zoom = (next: number): void => {
     if (next === scale) return;
     scale = next;
     if (next === 1) content.style.removeProperty('zoom');
     else content.style.zoom = String(next);
   };
-  const fit = ({ width, height }: CompositeRoom): void => {
-    const isTooTall = box.scrollHeight > height;
-    const isTooWide = box.scrollWidth > width;
-    if (!isTooTall && !isTooWide) {
+  const fit = (room: CompositeRoom): void => {
+    const { width, height } = room;
+    const over = overflowing(box, content, room, { scale, limits });
+    if (over.length === 0) {
       zoom(relaxations.roomierScale(width, height, scale));
       return;
     }
     relaxations.overflowed();
-    const contentHeight = content.scrollHeight;
-    const contentWidth = content.scrollWidth;
-    const tall = { scale, size: contentHeight * scale };
-    const wide = { scale, size: contentWidth * scale };
-    if (
-      (isTooTall && tallLimit.isReached(tall, height)) ||
-      (isTooWide && wideLimit.isReached(wide, width))
-    ) {
+    if (over.some((side) => side.limit.isReached(side.drawn, side.room))) {
       zoom(1);
       return;
     }
-    const next = compositeScale(width, height, contentWidth, contentHeight);
-    if (next <= 0 || next >= scale) return;
-    const fitting = Math.min(
-      isTooTall ? tallLimit.fitting(tall, height) : scale,
-      isTooWide ? wideLimit.fitting(wide, width) : scale
+    const next = compositeScale(
+      width,
+      height,
+      content.scrollWidth,
+      content.scrollHeight
     );
-    zoom(scaleAhead(scale, next, fitting));
+    if (next <= 0 || next >= scale) return;
+    zoom(scaleAhead(scale, next, largestFitting(over, scale)));
   };
   const read = (reset = false): number | undefined => {
     const room = compositeRoom(box, content);
@@ -183,8 +223,7 @@ function createCompositeScaler(
     previousRoom = room;
     if (reflow) {
       relaxations.forget();
-      tallLimit.forget();
-      wideLimit.forget();
+      limits.forget();
       if (scale !== 1) {
         zoom(1);
         return undefined;

@@ -54,7 +54,6 @@ type PointerCounts = {
   readonly documentId: number;
   readonly matchesTarget: boolean;
   readonly hit: string;
-  /** The press switched its own control off, so no release or click follows. */
   readonly turnedOff: 'yes' | 'no' | 'unknown';
 };
 

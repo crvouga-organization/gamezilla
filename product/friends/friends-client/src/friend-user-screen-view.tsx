@@ -234,6 +234,30 @@ function useProfileShare(props: {
   );
 }
 
+function FriendUserSections(props: {
+  readonly relationship: FriendUserScreenViewProps;
+}): JSX.Element {
+  const name = useShownName(props);
+  return (
+    <>
+      <Show when={!isBlocked(props.relationship.status)}>
+        <FriendRequestFeedbackView
+          outcome={props.relationship.requestOutcome}
+        />
+        <ProfileBioMetaView
+          reserveStats={props.relationship.tabsContent !== undefined}
+          view={props.relationship.profileView ?? null}
+          onSelectTab={(tab) => props.relationship.onSelectTab?.(tab)}
+        />
+        {props.relationship.headToHead?.(name)}
+        {props.relationship.tabsContent}
+      </Show>
+      <FriendUserBlockedState relationship={props.relationship} name={name()} />
+      {props.relationship.notice}
+    </>
+  );
+}
+
 function FriendUserShownView(props: {
   readonly relationship: FriendUserScreenViewProps;
 }): JSX.Element {
@@ -261,23 +285,7 @@ function FriendUserShownView(props: {
       actions={<FriendUserActionsRow relationship={props.relationship} />}
     >
       <InTurn>
-        <Show when={!isBlocked(props.relationship.status)}>
-          <FriendRequestFeedbackView
-            outcome={props.relationship.requestOutcome}
-          />
-          <ProfileBioMetaView
-            reserveStats={props.relationship.tabsContent !== undefined}
-            view={props.relationship.profileView ?? null}
-            onSelectTab={(tab) => props.relationship.onSelectTab?.(tab)}
-          />
-          {props.relationship.headToHead?.(name)}
-          {props.relationship.tabsContent}
-        </Show>
-        <FriendUserBlockedState
-          relationship={props.relationship}
-          name={name()}
-        />
-        {props.relationship.notice}
+        <FriendUserSections relationship={props.relationship} />
       </InTurn>
       <FriendUserDangerModals
         username={storedText(props.relationship.profile.username)}
