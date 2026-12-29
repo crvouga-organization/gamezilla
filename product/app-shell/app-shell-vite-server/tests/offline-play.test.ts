@@ -56,11 +56,16 @@ test('a release with a hashed database worker saves only that copy for offline p
   }
 });
 
-function createWorkerHarness(mockFetch: () => Promise<Response>) {
+function createWorkerHarness(
+  mockFetch: (input: Request | string) => Promise<Response>
+) {
   const listeners = new Map<string, (event: unknown) => void>();
   const stored = new Map<string, Response>();
+  const batches: string[][] = [];
   const cacheHandle = {
-    addAll: async () => undefined,
+    addAll: async (requests: Request[]) => {
+      batches.push(requests.map((request) => new URL(request.url).pathname));
+    },
     put: async (key: string, response: Response) => {
       stored.set(key, response);
     },
@@ -81,7 +86,11 @@ function createWorkerHarness(mockFetch: () => Promise<Response>) {
       match: async (path: string) => stored.get(path),
     },
     fetch: mockFetch,
-    Request,
+    Request: class extends Request {
+      constructor(path: string, init: RequestInit) {
+        super(new URL(path, 'https://example.test'), init);
+      }
+    },
     Response,
     URL,
     release: {
@@ -91,8 +100,72 @@ function createWorkerHarness(mockFetch: () => Promise<Response>) {
     },
     setTimeout: (fn: () => void) => fn(),
   };
-  return { listeners, stored, sandbox };
+  return { listeners, stored, sandbox, batches, cacheHandle };
 }
+
+test('offline installation bounds background work and continues past an unavailable game asset', async () => {
+  const source = await Bun.file(
+    join(import.meta.dir, '../src/offline-worker.js')
+  ).text();
+  const entry = '/assets/index-12345678.js';
+  const styles = Array.from({ length: 12 }, (_, i) => `/assets/${i}.css`);
+  const games = Array.from({ length: 24 }, (_, i) => `/assets/game-${i}.js`);
+  let active = 0;
+  let peak = 0;
+  const { listeners, stored, sandbox, batches } = createWorkerHarness(
+    async (input) => {
+      if (input === '/') return new Response(entry);
+      active++;
+      peak = Math.max(active, peak);
+      await Promise.resolve();
+      active--;
+      if (input instanceof Request && new URL(input.url).pathname === games[0])
+        throw new TypeError('unreachable');
+      return new Response('game');
+    }
+  );
+  sandbox.release.paths.push(...styles, ...games);
+  runInNewContext(source, sandbox);
+  let installing: Promise<void> | undefined;
+  listeners.get('install')?.({
+    waitUntil: (work: Promise<void>) => {
+      installing = work;
+    },
+  });
+  await installing;
+  expect(peak).toBeGreaterThan(0);
+  expect(peak).toBeLessThanOrEqual(4);
+  expect(Math.max(...batches.map((batch) => batch.length))).toBeLessThanOrEqual(
+    4
+  );
+  expect(batches.flat()).toEqual([entry, ...styles]);
+  expect([...stored.keys()].sort()).toEqual(['/', ...games.slice(1)].sort());
+});
+
+test('a failed later batch of required files discards the incomplete release', async () => {
+  const source = await Bun.file(
+    join(import.meta.dir, '../src/offline-worker.js')
+  ).text();
+  const { listeners, stored, sandbox, cacheHandle } = createWorkerHarness(
+    async () => new Response('/assets/index-12345678.js')
+  );
+  sandbox.release.paths.push('/1.css', '/2.css', '/3.css', '/4.css');
+  let batches = 0;
+  cacheHandle.addAll = async () => {
+    if (++batches === 2) throw new TypeError('offline');
+  };
+  let deleted = false;
+  sandbox.caches.delete = async () => {
+    deleted = true;
+    return true;
+  };
+  runInNewContext(source, sandbox);
+  const installing = Promise.withResolvers<void>();
+  listeners.get('install')?.({ waitUntil: installing.resolve });
+  await expect(installing.promise).rejects.toThrow('offline');
+  expect(deleted).toBe(true);
+  expect(stored.size).toBe(0);
+});
 
 test('offline worker retries transient 503 asset fetches and caches the recovered chunk', async () => {
   const workerSource = await Bun.file(
@@ -116,6 +189,7 @@ test('offline worker retries transient 503 asset fetches and caches the recovere
   runInNewContext(workerSource, sandbox);
 
   let responsePromise: Promise<Response> | undefined;
+  const writes: Promise<void>[] = [];
   listeners.get('fetch')?.({
     request: new Request(
       'https://example.test/assets/retained-chunk-abcdef12.js'
@@ -123,12 +197,47 @@ test('offline worker retries transient 503 asset fetches and caches the recovere
     respondWith: (p: Promise<Response>) => {
       responsePromise = p;
     },
+    waitUntil: (work: Promise<void>) => writes.push(work),
   });
   const response = await responsePromise;
   expect(response?.status).toBe(200);
   expect(await response?.text()).toBe('export const ok = true;');
   expect(fetchCalls).toBe(3);
+  await Promise.all(writes);
   expect(stored.has('/assets/retained-chunk-abcdef12.js')).toBe(true);
+});
+
+test('a requested chunk reaches the page while its cache write is still pending', async () => {
+  const source = await Bun.file(
+    join(import.meta.dir, '../src/offline-worker.js')
+  ).text();
+  const { listeners, sandbox, cacheHandle } = createWorkerHarness(
+    async () => new Response('game')
+  );
+  const writing = Promise.withResolvers<void>();
+  const release = Promise.withResolvers<void>();
+  cacheHandle.put = async () => {
+    writing.resolve();
+    await release.promise;
+  };
+  runInNewContext(source, sandbox);
+  const writes: Promise<void>[] = [];
+  let delivered = false;
+  listeners.get('fetch')?.({
+    request: new Request('https://example.test/assets/game.js'),
+    respondWith: (work: Promise<Response>) => {
+      void work.then(() => {
+        delivered = true;
+      });
+    },
+    waitUntil: (work: Promise<void>) => writes.push(work),
+  });
+  await writing.promise;
+  await Promise.resolve();
+  release.resolve();
+  expect(delivered).toBe(true);
+  expect(writes).toHaveLength(1);
+  await Promise.all(writes);
 });
 
 test('a public page never falls back to the cached account application', async () => {

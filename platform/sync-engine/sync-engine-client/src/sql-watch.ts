@@ -272,8 +272,12 @@ export function createSqlWatch<T extends Record<string, unknown>>(
     failures: 0,
     version: null,
   };
-  const disposeBus = args.bus.subscribe((changed) => {
-    if (intersects(watch.dependencies, changed)) watch.rerun();
+  let lastCommit: symbol | undefined;
+  const disposeBus = args.bus.subscribe((changed, commit) => {
+    if (commit !== undefined && commit === lastCommit) return;
+    if (!intersects(watch.dependencies, changed)) return;
+    lastCommit = commit;
+    watch.rerun();
   });
   if (!hasWarmSnapshot) watch.rerun();
 

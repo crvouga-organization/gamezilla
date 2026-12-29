@@ -24,7 +24,12 @@ const STARTUP_CODE_LIMIT =
     ?.limit ?? 2_000_000;
 
 export function openingDocumentPaths(html: string): readonly string[] {
-  return [...new Set([...html.matchAll(REFERENCE)].map((m) => m[1] ?? ''))];
+  return [
+    ...new Set([
+      ...[...html.matchAll(REFERENCE)].map((m) => m[1] ?? ''),
+      ...stagedDocumentPaths(html, 'opening-styles'),
+    ]),
+  ];
 }
 
 const STATIC_CHUNK_IMPORT = /(?:\bfrom|\bimport)\s*"\.\/([^"]+\.js)"/g;

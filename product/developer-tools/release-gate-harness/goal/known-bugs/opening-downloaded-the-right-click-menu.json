@@ -1,0 +1,4 @@
+{
+  "summary": "The search and connection tasks shown on the first screen lived in the same module as the right-click menu, so the first screen downloaded the menu, its icons and the page inspector behind it. The menu now loads with the feedback tools that show it.",
+  "regressionTest": "apps/client/scripts/client-critical-path-imports.test.ts"
+}

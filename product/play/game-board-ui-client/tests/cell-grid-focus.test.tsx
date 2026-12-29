@@ -15,6 +15,52 @@ function cells(rows: string[], columns: string[]) {
   );
 }
 
+test('target guides read each axis once when aim moves across the board', () => {
+  let reads = 0;
+  function counted(axis: string[]) {
+    return new Proxy(axis, {
+      get(target, key, receiver) {
+        if (typeof key === 'string' && /^\d+$/.test(key)) reads++;
+        return Reflect.get(target, key, receiver) as unknown;
+      },
+    });
+  }
+  const columns = counted('ABCDEFGHIJ'.split(''));
+  const rows = counted(Array.from({ length: 10 }, (_, i) => String(i + 1)));
+  const board = cells(rows, columns);
+  const [aim, setAim] = createSignal('a1');
+  const view = render(() => (
+    <CellGridBoard
+      testId="targets"
+      label="Target grid"
+      battleshipSurface="target"
+      columnLabels={columns}
+      rowLabels={rows}
+      cells={board}
+      activeCell={aim()}
+    />
+  ));
+  try {
+    flush();
+    reads = 0;
+    setAim('j10');
+    flush();
+    expect(view.container.querySelectorAll('[data-crosshair]')).toHaveLength(
+      19
+    );
+    expect(
+      view.getByTestId('targets-cell-J1').hasAttribute('data-crosshair')
+    ).toBe(true);
+    expect(
+      view.getByTestId('targets-cell-A1').hasAttribute('data-crosshair')
+    ).toBe(false);
+    expect(view.container.querySelectorAll('[data-active]')).toHaveLength(2);
+    expect(reads).toBeLessThanOrEqual(rows.length + columns.length);
+  } finally {
+    view.unmount();
+  }
+});
+
 test('a resized grid keeps a single tab stop on the surviving square or the nearest edge', () => {
   const [columns, setColumns] = createSignal(['A', 'B', 'C']);
   const rows = ['1', '2'];

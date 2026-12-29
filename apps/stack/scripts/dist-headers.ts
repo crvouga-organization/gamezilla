@@ -13,6 +13,8 @@ const HASHED_ASSET_DIRECTORY = 'assets';
 const DB_HOST_WORKER = 'sql-workers/db-host-shared-worker.js';
 const DB_HOST_WORKER_CACHE_CONTROL = 'public, max-age=86400';
 
+const HASHED_PROGRAM_DIRECTORY = 'sql-workers/programs/';
+
 const noStoreFiles = new Set([
   '_headers',
   'artifact-provenance.json',
@@ -36,7 +38,8 @@ function revalidatedPaths(
 ): readonly string[] {
   const paths = files.flatMap((file) => {
     if (isDocument(file) || noStoreFiles.has(file)) return [];
-    if (file === DB_HOST_WORKER) return [];
+    if (file === DB_HOST_WORKER || file.startsWith(HASHED_PROGRAM_DIRECTORY))
+      return [];
     const top = topDirectory(file);
     if (top === undefined) return [`/${file}`];
     if (top === HASHED_ASSET_DIRECTORY || noStoreDirectories.has(top))
@@ -206,6 +209,14 @@ function optionalSections(args: {
           `/${DB_HOST_WORKER}`,
           '\t! Cache-Control',
           `\tCache-Control: ${DB_HOST_WORKER_CACHE_CONTROL}`,
+          '',
+        ]
+      : []),
+    ...(args.files.some((file) => file.startsWith(HASHED_PROGRAM_DIRECTORY))
+      ? [
+          `/${HASHED_PROGRAM_DIRECTORY}*`,
+          '\t! Cache-Control',
+          `\tCache-Control: ${HASHED_ASSET_CACHE_CONTROL}`,
           '',
         ]
       : []),

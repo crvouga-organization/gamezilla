@@ -13,9 +13,9 @@ const defaultSlot = createSqliteWorkerSlot((name) =>
   startWorker(DEFAULT_SQLITE_WORKER_URL, name)
 );
 
-export function warmSqliteWorker(): WarmFailure | null {
+export function warmSqliteWorker(program?: string): WarmFailure | null {
   if (!hasWorkers()) return null;
-  return defaultSlot.warm();
+  return defaultSlot.warm(program);
 }
 
 export function discardWarmSqliteWorker(): void {

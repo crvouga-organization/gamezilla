@@ -1,0 +1,4 @@
+{
+  "summary": "Pong keeps a slider under the finger for keys and screen readers. Each time its value followed the finger, the thumb's move laid out the whole game screen and took the companion's portrait out and put it back, about nine times a second. The slider's half of the court now has its own fixed size and layout, so the thumb moves inside it alone.",
+  "regressionTest": "product/play/game-board-ui-client/tests/paddle-court-styles.test.ts"
+}
