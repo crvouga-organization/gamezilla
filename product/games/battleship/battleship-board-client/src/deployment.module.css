@@ -18,7 +18,7 @@
         max-inline-size: min(
           100%,
           var(--whole-board-fit, 100%),
-          max(18rem, 100cqb - 7rem)
+          max(16.5rem, 100cqb - 7rem)
         );
       }
     }
@@ -79,6 +79,9 @@
   }
 }
 
+[data-game-fixed]:has(.columns[data-locked="false"]) {
+  --status-room: 0px !important;
+}
 [data-game-board-stage]:has(.columns[data-locked="false"]) [data-stage-status] {
   position: absolute;
   inline-size: 1px;
@@ -106,15 +109,17 @@
   .panel
     [data-component="GameActions"][data-sizing="share"]:has(
       [aria-expanded="false"]
-    )
-    > button {
-    flex: 1 1 0;
-    min-width: 0;
-    padding-inline: var(--ui-space-1);
-    font-size: var(--ui-font-size-xs);
-    & > span > div {
-      flex-direction: column;
-      gap: var(--ui-space-1);
+    ) {
+    gap: var(--ui-space-1);
+    & > button {
+      flex: 1 1 0;
+      min-width: 0;
+      padding-inline: 0;
+      font-size: var(--ui-font-size-xs);
+      & > span > div {
+        flex-direction: column;
+        gap: var(--ui-space-1);
+      }
     }
   }
 }

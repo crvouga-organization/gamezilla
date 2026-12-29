@@ -399,6 +399,11 @@
         --controls-room: calc(4.25rem + env(safe-area-inset-bottom, 0px));
       }
     }
+    @container game-column (width < 550px) and (height < 440px) {
+      [data-screen="game-lesson"] & {
+        --controls-room: calc(2.75rem + env(safe-area-inset-bottom, 0px));
+      }
+    }
     --rail-limit: 14.25rem;
     &:has(
         [data-seat-count="2"][data-board-workspace],
@@ -454,6 +459,7 @@
           flex: 1 1 0;
           min-block-size: 0;
           max-block-size: 100%;
+          padding-block: calc(var(--ui-space-1) / 2);
         }
       }
       & > [data-game-slot="controls"] {

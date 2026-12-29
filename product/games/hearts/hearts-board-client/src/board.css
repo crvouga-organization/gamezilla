@@ -56,7 +56,8 @@
   outline: 2px dashed var(--ui-color-focus-ring);
 }
 @container arena-room (min-width: 31.5rem) and (max-height: 39rem) {
-  [data-game-fixed="true"] [data-hearts-table]:not([data-reviewing]) {
+  [data-game-fixed="true"]
+    [data-hearts-table]:not([data-reviewing], [data-watching]) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
@@ -77,7 +78,7 @@
     gap: var(--ui-space-1);
   }
   [data-game-fixed="true"]
-    [data-hearts-table]
+    [data-hearts-table]:not([data-watching])
     section[data-position]:is([data-position="left"], [data-position="right"]) {
     padding-block: 0;
   }
@@ -302,13 +303,24 @@
     section[data-position]:is([data-position="left"], [data-position="right"]) {
     padding-block: 0;
   }
-  [data-game-column]:has(> [data-game-fixed="true"] [data-hearts-table])
-    > [data-game-heading] {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  [data-game-column]
+    > [data-game-fixed="true"][data-component]:has(
+      [data-board-workspace] [data-hearts-table]
+    ) {
+    --status-room: var(--ui-space-12);
+    --rail-min: calc(3.5rem + var(--status-room));
+    --rail-limit: var(--rail-min);
+    @container game-column (height < 440px) {
+      --status-line: calc(var(--ui-space-4) + var(--ui-space-hairline));
+      --status-room: calc(2 * var(--status-line));
+      & [data-stage-status] {
+        min-block-size: 0;
+        padding-block: 0;
+        & [data-turn-pill-words] > [data-turn-pill-line] {
+          line-height: var(--status-line);
+        }
+      }
+    }
   }
   [data-hearts-table] {
     padding-block: 0;

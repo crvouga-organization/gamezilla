@@ -1,0 +1,4 @@
+{
+  "summary": "On phones the “This trick +13” badge covered the “This deal” line of the player who took the trick.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}

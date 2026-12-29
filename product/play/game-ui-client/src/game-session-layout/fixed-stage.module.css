@@ -136,10 +136,8 @@
 @container game-column (width < 550px) or (
   (width < 880px) and (height >= 440px)
 ) {
-  .status:not(:has([role="timer"], [data-component="Notice"]))
-    [data-turn-pill-words]
-    > [data-turn-pill-line] {
-    line-height: var(--ui-space-4);
+  .status:not(:has([role="timer"], [data-component="Notice"])) {
+    --ui-text-caption-leading: var(--ui-space-4);
   }
 }
 .fixed[data-puzzle-attempt] .status,

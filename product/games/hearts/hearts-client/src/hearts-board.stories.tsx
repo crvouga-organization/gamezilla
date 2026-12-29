@@ -119,7 +119,7 @@ export const PassedWaitingForOthers: Story = {
   args: {
     interactive: false,
     commitment: writeCards(heldBy(DEAL.hands, 0).slice(0, 3)),
-    committed: ['white', 'red'],
+    committed: ['white', 'black', 'red'],
   },
 };
 
