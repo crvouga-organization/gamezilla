@@ -1,0 +1,100 @@
+name: Software Factory
+run-name: "Software Factory · ${{ github.event_name == 'issues' && format('issue #{0}', github.event.issue.number) || github.event_name == 'schedule' && 'schedule' || 'manual' }}"
+on:
+  issues:
+    types: [labeled]
+  schedule:
+    - cron: '3-58/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: none # each job asks for what it needs
+defaults:
+  run:
+    shell: bash
+jobs:
+  factory-clock:
+    name: factory:clock
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'issues' || github.event.label.name == 'agent-ready')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    concurrency:
+      group: factory-clock
+      cancel-in-progress: false
+    environment:
+      name: factory-clock
+      deployment: false
+    permissions:
+      actions: write # start the next sweep and overdue monitors
+      contents: read
+      issues: read # read factory-paused
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &bun
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.9.13
+          install_args: bun
+          cache: false
+      - name: Start the next sweep and overdue monitors
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun platform/build/workspace-cli-harness/scripts/factory-clock.ts "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+
+  factory-merge:
+    name: factory:merge
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      vars.FACTORY_ENABLED == 'true' &&
+      github.event_name != 'issues'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: factory-merge
+      cancel-in-progress: false
+    environment:
+      name: factory
+      deployment: false
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - *bun
+      - name: Merge one ready pull request and update the next
+        env:
+          GH_TOKEN: ${{ secrets.FACTORY_GITHUB_TOKEN }}
+        run: bun platform/build/workspace-cli-harness/scripts/factory-merge-lane.ts "$GITHUB_REPOSITORY" >> "$GITHUB_STEP_SUMMARY"
+
+  factory-worker:
+    name: factory:worker
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      vars.FACTORY_ENABLED == 'true' &&
+      (github.event_name != 'issues' || github.event.label.name == 'agent-ready')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: factory-worker
+      cancel-in-progress: false
+    environment:
+      name: factory
+      deployment: false
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - *bun
+      - name: Turn the first ready issue into a pull request
+        env:
+          GH_TOKEN: ${{ secrets.FACTORY_GITHUB_TOKEN }}
+          INFERENCE_PROTOCOL: ${{ vars.INFERENCE_PROTOCOL || 'chat-completions' }}
+          INFERENCE_ENDPOINT: ${{ vars.INFERENCE_ENDPOINT || 'https://llm.chrisvouga.dev/v1/chat/completions' }}
+          INFERENCE_MODEL: ${{ vars.INFERENCE_MODEL || 'muse-glimmer' }}
+          INFERENCE_TOKEN: ${{ secrets.INFERENCE_TOKEN }}
+        run: bun platform/build/workspace-cli-harness/scripts/factory-worker-cli.ts

@@ -1,0 +1,434 @@
+import { expect, test } from 'bun:test';
+import { edits, propose } from './factory-agent';
+import { retryChat, Unavailable } from './factory-availability';
+import { assemble, type Components, defaults } from './factory-components';
+import { type Factory, InvalidProposal, sweep as run } from './factory-core';
+import { checkpoint, eligible, issueLink, task } from './factory-github';
+import { inference } from './factory-inference';
+
+const issue = {
+  number: 12,
+  title: 'Fix',
+  body: 'Example',
+  state: 'open',
+  labels: [{ name: 'agent-ready' }],
+};
+const path = 'product/play/example/src/a.ts';
+const files = new Set([path]);
+const change = { path, before: 'hello', after: 'world' };
+function offline(): never {
+  throw new Error('unexpected effect');
+}
+function isolated(overrides: Partial<Components>): Components {
+  return defaults(
+    {
+      command: offline,
+      repository: 'owner/repo',
+      inference: {
+        protocol: undefined,
+        endpoint: undefined,
+        model: undefined,
+        token: undefined,
+      },
+      send: offline,
+      wait: offline,
+      print: offline,
+    },
+    overrides
+  );
+}
+function fixture() {
+  const calls: string[] = [];
+  return {
+    calls,
+    paused: () => false,
+    existing: () => false,
+
+    label: () => {
+      calls.push('label');
+    },
+    save: () => true,
+    queue: () => [issue],
+    review: () => ({ covered: false }),
+    current: () => 'base',
+    get: () => issue,
+    done: () => {
+      calls.push('done');
+    },
+    triage: () => calls.push('triage'),
+    publish: () => {
+      calls.push('publish');
+      return 42;
+    },
+  };
+}
+function sweep(
+  base: string,
+  work: Factory['work'],
+  r: ReturnType<typeof fixture>
+) {
+  return run({
+    paused: () => r.paused(),
+    key: checkpoint,
+    revision: () => base,
+    current: () => r.current(),
+    queue: {
+      list: () => r.queue().map(task),
+      get: () => task(r.get()),
+      done: r.done,
+      triage: r.triage,
+    },
+    reviews: { snapshot: () => r.review, mark: r.label, publish: r.publish },
+    storage: {
+      existing: () => (r.existing() ? 'saved' : undefined),
+      save: () => (r.save() ? 'saved' : undefined),
+    },
+    select: (tasks) => tasks[0],
+    work,
+    validate: (changes) => {
+      expect(changes.length).toBeGreaterThan(0);
+    },
+    report: () => undefined,
+  });
+}
+test('search, inspect and replace exact text before publishing once', async () => {
+  const repo = fixture();
+  const answers = [{ find: 'example' }, { read: path }, { edits: [change] }];
+  await sweep(
+    'base',
+    async (i) => {
+      const result = await propose(
+        i,
+        { files, read: () => 'hello!' },
+        async () => JSON.stringify(answers.shift())
+      );
+      expect(result).toEqual([{ path, content: 'world!' }]);
+      return result;
+    },
+    repo
+  );
+  expect(repo.calls).toEqual(['publish', 'label', 'done']);
+});
+test('reject traversal, governance, unread and ambiguous edits', () => {
+  for (const target of [
+    'product/../secret.ts',
+    '.github/workflows/a.ts',
+    'platform/build/a.ts',
+    path,
+  ]) {
+    expect(() =>
+      edits([{ ...change, path: target }], new Map(), files)
+    ).toThrow();
+  }
+  expect(() =>
+    edits([change], new Map([[path, 'hello hello']]), files)
+  ).toThrow();
+  expect(
+    edits(
+      [{ path: 'docs/example.md', before: '', after: 'test' }],
+      new Map(),
+      files
+    )
+  ).toHaveLength(1);
+});
+test('ignore PRs, blocked issues and work covered by open PRs', () => {
+  expect(eligible({ ...issue, pull_request: {} }, [])).toBeFalse();
+  expect(
+    eligible({ ...issue, labels: [...issue.labels, { name: 'claimed' }] }, [])
+  ).toBeFalse();
+  expect(
+    eligible(issue, [{ body: 'Refs #12', head: { ref: 'other' } }])
+  ).toBeFalse();
+  expect(
+    eligible(issue, [{ body: 'Refs #123', head: { ref: 'other' } }])
+  ).toBeTrue();
+});
+test('pause, edited issue or new main stops publication', async () => {
+  for (const state of [
+    { paused: () => true },
+    { get: () => ({ ...issue, title: 'updated' }) },
+    {
+      get: () => ({
+        ...issue,
+        labels: [...issue.labels, { name: 'slo-failure' }],
+      }),
+    },
+    { current: () => 'new' },
+  ]) {
+    const repo = fixture();
+    await sweep(
+      'base',
+      async () => {
+        Object.assign(repo, state);
+        return [{ path, content: 'world' }];
+      },
+      repo
+    );
+    expect(repo.calls).toEqual([]);
+  }
+});
+test('inference outage preserves queue, exhausted proposals move to triage', async () => {
+  const repo = fixture();
+  await expect(
+    sweep(
+      'base',
+      async () => {
+        throw new Error('503');
+      },
+      repo
+    )
+  ).rejects.toThrow('503');
+  expect(repo.calls).toEqual([]);
+  await expect(
+    sweep(
+      'base',
+      (i) => propose(i, { files, read: () => '' }, async () => 'invalid'),
+      repo
+    )
+  ).rejects.toBeInstanceOf(InvalidProposal);
+  expect(repo.calls).toEqual(['triage', 'done']);
+});
+test('a conflicting branch needs triage and cannot be overwritten', async () => {
+  const repo = fixture();
+  repo.existing = () => {
+    throw new InvalidProposal('foreign branch');
+  };
+  await expect(
+    sweep(
+      'base',
+      async () => {
+        throw new Error('unexpected inference');
+      },
+      repo
+    )
+  ).rejects.toBeInstanceOf(InvalidProposal);
+  expect(repo.calls).toEqual(['triage', 'done']);
+});
+test('Health owns SLO recovery', () => {
+  expect(issueLink(issue)).toBe('Closes');
+  expect(issueLink({ ...issue, labels: [{ name: 'slo-failure' }] })).toBe(
+    'Refs'
+  );
+});
+test('retry the interrupted turn without consuming proposal turns', async () => {
+  const delays: number[] = [];
+  let attempts = 0;
+  const answer = await retryChat(
+    async () => {
+      if (++attempts < 3) throw new Unavailable('offline');
+      return 'back';
+    },
+    async (delay) => {
+      delays.push(delay);
+    }
+  );
+  expect(answer).toBe('back');
+  expect(delays).toEqual([5000, 20000]);
+});
+test('checkpoint is scoped to the issue input and main commit', () => {
+  expect(checkpoint(task(issue), 'base')).not.toBe(
+    checkpoint(task(issue), 'new')
+  );
+  expect(checkpoint(task(issue), 'base')).not.toBe(
+    checkpoint(task({ ...issue, title: 'new' }), 'base')
+  );
+});
+for (const failure of ['save', 'publish', 'label', 'done']) {
+  test(`recover when ${failure} succeeded but the reply was lost`, async () => {
+    let saved = false,
+      open = false,
+      queued = true,
+      proposals = 0,
+      publications = 0,
+      tagged = false,
+      offline = true;
+    const interrupt = (step: string) => {
+      if (offline && step === failure) {
+        offline = false;
+        throw new Unavailable(step);
+      }
+    };
+    const repo = {
+      ...fixture(),
+      queue: () => (queued ? [issue] : []),
+      existing: () => saved,
+      save: () => {
+        saved = true;
+        interrupt('save');
+        return true;
+      },
+      publish: () => {
+        publications++;
+        open = true;
+        interrupt('publish');
+        return 42;
+      },
+      review: () => (open ? { covered: true, owned: 42 } : { covered: false }),
+      label: () => {
+        tagged = true;
+        interrupt('label');
+      },
+      done: () => {
+        queued = false;
+        interrupt('done');
+      },
+    };
+    const work = async () => {
+      proposals++;
+      return [{ path, content: 'fixed' }];
+    };
+    await expect(sweep('base', work, repo)).rejects.toThrow(failure);
+    await sweep('base', work, repo);
+    expect({ queued, tagged, proposals, publications }).toEqual({
+      queued: false,
+      tagged: true,
+      proposals: 1,
+      publications: 1,
+    });
+  });
+}
+test('throttling waits for another sweep instead of retrying immediately', async () => {
+  let attempts = 0;
+  await expect(
+    retryChat(
+      async () => {
+        attempts++;
+        throw new Unavailable('throttled', true);
+      },
+      async () => {}
+    )
+  ).rejects.toThrow('throttled');
+  expect(attempts).toBe(1);
+});
+
+const endpoint = 'https://example.test/chat';
+const settings = {
+  protocol: 'ollama',
+  endpoint,
+  model: 'local',
+  token: undefined,
+};
+for (const protocol of ['chat-completions', 'ollama']) {
+  test(`same proposal flow with ${protocol}`, async () => {
+    const content = JSON.stringify({
+      edits: [{ path: 'docs/example.md', before: '', after: 'fixed' }],
+    });
+    const ask = inference({ ...settings, protocol }, async (url, request) => {
+      expect(url.href).toBe(endpoint);
+      expect(request.redirect).toBe('error');
+      expect(new Headers(request.headers).has('Authorization')).toBeFalse();
+      const body = JSON.parse(String(request.body));
+      expect(body.model).toBe('local');
+      expect(body.stream).toBeFalse();
+      expect(body.messages[0].role).toBe('system');
+      expect(
+        protocol === 'ollama' ? body.options.num_predict : body.max_tokens
+      ).toBe(4096);
+      const message = { content };
+      return Response.json(
+        protocol === 'ollama' ? { message } : { choices: [{ message }] }
+      );
+    });
+    expect(await propose(task(issue), { files, read: () => '' }, ask)).toEqual([
+      { path: 'docs/example.md', content: 'fixed' },
+    ]);
+  });
+}
+test('replace independent components without GitHub, git, Bun timers or network', async () => {
+  const events: string[] = [];
+  const selected = { ...task(issue), number: 37 };
+  const components = isolated({
+    queue: {
+      list: async () => [task(issue), selected],
+      get: () => selected,
+      done: (id) => events.push('done ' + id),
+      triage: () => {
+        throw new Error('unexpected triage');
+      },
+    },
+    paused: async () => false,
+    revision: () => 'v1',
+    current: async () => 'v1',
+    source: {
+      files: async () => new Set(['demo.txt']),
+      read: async (path) => (path === 'demo.txt' ? 'before' : 'guide'),
+    },
+    select: (tasks) => tasks.at(-1),
+    key: (item) => 'change-' + item.number,
+    allow: (path) => path === 'demo.txt',
+    retry: async (request) => {
+      events.push('retry policy');
+      return request();
+    },
+    infer: async (messages) =>
+      messages.length === 2
+        ? '{"read":"demo.txt"}'
+        : '{"edits":[{"path":"demo.txt","before":"before","after":"after"}]}',
+    storage: {
+      existing: async () => undefined,
+      save: async (job, changes) => {
+        expect(changes).toEqual([{ path: 'demo.txt', content: 'after' }]);
+        events.push('saved ' + job.key);
+        return 'store:101';
+      },
+    },
+    reviews: {
+      snapshot: async () => () => ({ covered: false }),
+      publish: async (job, reference) => {
+        expect(reference).toBe('store:101');
+        events.push('review ' + job.key);
+        return 99;
+      },
+      mark: (id) => events.push('marked ' + id),
+    },
+    report: (message) => events.push(message),
+  });
+  await run(assemble(components));
+  expect(events).toEqual([
+    'Processing #37',
+    'retry policy',
+    'retry policy',
+    'saved change-37',
+    'review change-37',
+    'marked 99',
+    'done 37',
+  ]);
+});
+test('a replacement agent still passes through independent validation', async () => {
+  const events: string[] = [];
+  const item = task(issue);
+  const parts = isolated({
+    queue: {
+      list: () => [item],
+      get: () => item,
+      triage: () => events.push('triage'),
+      done: () => events.push('done'),
+    },
+    paused: () => false,
+    revision: () => 'v1',
+    current: () => 'v1',
+    source: { files: () => new Set(), read: () => '' },
+    agent: async () => [{ path: 'example', content: 'proposal' }],
+    validate: async (changes) => {
+      expect(changes[0]?.content).toBe('proposal');
+      events.push('validate');
+      throw new InvalidProposal('rejected');
+    },
+    storage: {
+      existing: () => undefined,
+      save: () => {
+        throw new Error('unexpected save');
+      },
+    },
+    reviews: {
+      snapshot: () => () => ({ covered: false }),
+      publish: () => {
+        throw new Error('unexpected publication');
+      },
+      mark: () => undefined,
+    },
+    report: () => undefined,
+  });
+  await expect(run(assemble(parts))).rejects.toThrow('rejected');
+  expect(events).toEqual(['validate', 'triage', 'done']);
+});

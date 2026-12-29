@@ -61,6 +61,7 @@ const WORKFLOWS: Record<string, { name: string; jobs: string }> = {
   },
   'pr-checks.yml': { name: 'PR Checks', jobs: 'pr-checks' },
   'factory-scope.yml': { name: 'Factory Scope', jobs: 'factory-scope' },
+  'factory.yml': { name: 'Software Factory', jobs: 'factory' },
   'regression-testing.yml': {
     name: 'Regression Testing',
     jobs: 'regression-testing',
