@@ -85,13 +85,13 @@
   [data-game-fixed="true"]
     [data-hearts-table]
     section[data-position]:is([data-position="left"], [data-position="right"]) {
-    padding-block: 0;
+    --seat-pad: 0px;
   }
   [data-game-fixed="true"]
     [data-hearts-table]
     section[data-position]:is([data-position="top"], [data-position="bottom"]) {
     min-block-size: calc(3 * var(--ui-leading-xs));
-    padding-block: 0;
+    --seat-pad: 0px;
   }
 }
 
@@ -242,8 +242,9 @@
 }
 [data-hearts-table]
   section[data-position]:is([data-position="left"], [data-position="right"]) {
+  --seat-pad: var(--ui-space-2);
   align-self: center;
-  padding: var(--ui-space-2) 0;
+  padding: var(--seat-pad) 0;
 }
 [data-hearts-table]
   section[data-position]:is([data-position="left"], [data-position="right"])
@@ -257,7 +258,8 @@
   width: min(100%, 17rem);
   min-block-size: calc(3 * var(--ui-leading-xs) + var(--ui-space-3));
   max-width: none;
-  padding: var(--ui-space-1) var(--ui-space-3);
+  --seat-pad: var(--ui-space-1);
+  padding: var(--seat-pad) var(--ui-space-3);
 }
 [data-hearts-table]
   section[data-position]:is([data-position="top"], [data-position="bottom"])
@@ -291,7 +293,7 @@
   }
   [data-hearts-table]
     section[data-position]:is([data-position="top"], [data-position="bottom"]) {
-    padding-block: 0;
+    --seat-pad: 0px;
   }
   [data-hearts-table]
     section[data-position]:is([data-position="top"], [data-position="bottom"])
@@ -306,7 +308,7 @@
   }
   [data-hearts-table]
     section[data-position]:is([data-position="left"], [data-position="right"]) {
-    padding-block: 0;
+    --seat-pad: 0px;
   }
   [data-game-column]:has(> [data-game-fixed="true"] [data-hearts-table])
     > [data-game-heading] {
@@ -334,7 +336,7 @@
   }
   [data-hearts-table]
     section[data-position]:is([data-position="top"], [data-position="bottom"]) {
-    padding-block: 0;
+    --seat-pad: 0px;
   }
   [data-hearts-table] div:has(> p[aria-live] + button) {
     flex-direction: row;
@@ -469,8 +471,12 @@
   background: var(--deck-trim);
   color: var(--deck-rail);
 }
-[data-hearts-viewport] section[data-position="top"] {
-  max-width: calc(100% - 7rem);
+@container card-table (width < 19rem) {
+  [data-hearts-table] section[data-position]:is([data-position="top"]) {
+    width: calc(100% - 3.5rem);
+    justify-self: end;
+    padding-inline: var(--ui-space-1);
+  }
 }
 [data-review-caption] {
   text-align: center;
@@ -527,5 +533,13 @@
 [data-hearts-table] section[data-position="right"] > [data-seat-facts] + span {
   left: auto;
   right: 0;
+  translate: none;
+}
+[data-hearts-table]
+  section:is([data-position="top"], [data-position="bottom"])
+  > [data-seat-facts]
+  + span {
+  left: auto;
+  right: calc(50% + var(--card-w) / 2 + var(--ui-space-1));
   translate: none;
 }

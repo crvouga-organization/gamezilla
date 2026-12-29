@@ -1,0 +1,4 @@
+{
+  "summary": "The tag that says what the trick was worth counted on eight pixels of room inside a Hearts seat. On a small phone or a phone held sideways the seat has none, so the tag was drawn on the taker's \"This deal\" number, and for your own seat on your face and name. The browser regression requires the tag clear of every score, name and face on ten phone sizes, for a trick taken by the left, right and own seat.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/hearts-table-marks/integration.checks.ts"
+}

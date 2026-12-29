@@ -16,6 +16,10 @@
       inset-inline: calc(-1 * var(--ui-space-1));
       width: auto;
     }
+    & [data-trick-pile] {
+      inset-block-start: var(--ui-space-2);
+      height: 44px;
+    }
   }
 }
 @container arena-room (width < 31.5rem) and (height < 26rem) {
@@ -77,7 +81,7 @@
         [data-position="left"],
         [data-position="right"]
       ) {
-      padding-block: 0;
+      --seat-pad: 0px;
     }
     & [data-table-felt][role="group"]:has([data-trick="true"]) {
       --card-w: 32px;
