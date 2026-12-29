@@ -37,18 +37,26 @@ const layout = () => mustQuery('[data-component="GameSessionLayout"]');
 
 function liveStage(
   synchronizedWithPaint = true,
-  content = stage({ activity: 'play' })
+  content = stage({ activity: 'play' }),
+  partMs = 0
 ) {
   const { clock, timers } = createHarnessClock();
-  let pending: ((time: number) => void) | undefined;
+  const requested = new Map<number, (time: number) => void>();
+  let requests = 0;
+  let spentMs = 0;
   const frame: FramePort = {
     synchronizedWithPaint,
-    request: (callback) => {
-      pending = callback;
-      return 1;
+    monotonicNow: () => {
+      spentMs += partMs;
+      return spentMs;
     },
-    cancel: () => {
-      pending = undefined;
+    request: (callback) => {
+      requests += 1;
+      requested.set(requests, callback);
+      return requests;
+    },
+    cancel: (request) => {
+      requested.delete(request);
     },
   };
   const mounted = renderUi(() => (
@@ -58,10 +66,11 @@ function liveStage(
   ));
   return {
     clock,
-    pending: () => pending !== undefined,
+    pending: () => requested.size > 0,
     paint: () => {
-      pending?.(clock.now());
-      pending = undefined;
+      const due = [...requested.values()];
+      requested.clear();
+      for (const run of due) run(clock.now());
     },
     dispose: mounted.unmount,
   };
@@ -173,15 +182,21 @@ describe('GameSessionLayout first paint', () => {
     expect(screen.getByTestId('board')).toBeDefined();
   });
 
-  test('live controls are available while the board waits for its first paint', () => {
-    const view = liveStage();
-    expect(screen.getByRole('button', { name: 'Resign' })).toBeDefined();
+  test('live controls come with the first paint, before the board', () => {
+    const view = liveStage(true, stage({ activity: 'play' }), 9);
+    const nextPaint = () => {
+      view.paint();
+      view.clock.advance(0);
+      flush();
+    };
     const area = mustQuery('[data-game-slot="stage"]');
+    expect(screen.queryByRole('button', { name: 'Resign' })).toBeNull();
+    nextPaint();
+    expect(screen.getByRole('button', { name: 'Resign' })).toBeDefined();
     expect(area).toHaveAttribute('aria-busy', 'true');
     expect(screen.queryByTestId('board')).toBeNull();
-    view.paint();
-    view.clock.advance(0);
-    flush();
+    nextPaint();
+    nextPaint();
     expect(area).not.toHaveAttribute('aria-busy');
     expect(area.contains(screen.getByTestId('board'))).toBe(true);
   });
