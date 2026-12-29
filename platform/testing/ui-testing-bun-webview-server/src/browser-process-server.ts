@@ -11,6 +11,7 @@ import {
   type RegionMarkers,
   visibleDocumentRegion,
 } from './document-region';
+import type { LookAfterPress } from './look-after-press';
 import {
   type BrowserCall,
   isRecord,
@@ -27,6 +28,7 @@ export type BrowserDevice = {
   readonly console?: readonly string[];
   readonly network?: readonly string[];
   readonly traceCall?: TraceBrowserCall;
+  readonly lookAfterPress?: LookAfterPress;
   readonly activateBeforeNavigate?: () => Promise<void>;
   readonly setOffline?: (offline: boolean) => Promise<boolean>;
   readonly readExposedControl?: (testId: string) => Promise<boolean>;
@@ -290,13 +292,15 @@ async function runRequest(
     context.device = null;
   if (continuesTheTest(call)) throwWatchedProblems(current);
   context.send({ id: request.id, stage: 'executing' });
-  return isTracedCall(call) && current.traceCall
-    ? current.traceCall(
-        () => invoke(current, call),
-        (operation) =>
-          context.send({ id: request.id, stage: 'executing', operation })
-      )
-    : invoke(current, call);
+  const run = () =>
+    isTracedCall(call) && current.traceCall
+      ? current.traceCall(
+          () => invoke(current, call),
+          (operation) =>
+            context.send({ id: request.id, stage: 'executing', operation })
+        )
+      : invoke(current, call);
+  return current.lookAfterPress ? current.lookAfterPress(call, run) : run();
 }
 
 function enqueueRequest(

@@ -11,6 +11,7 @@ import { chromeOffline } from './chrome-offline';
 import { crashAwareView } from './chrome-renderer-crash';
 import { chromeScreencast, createCdpQueue } from './chrome-screencast';
 import { chromeExposedControl } from './document-region';
+import { lookAfterPress } from './look-after-press';
 import { isRecord } from './remote-browser-driver';
 import {
   ONLY_REPORTED,
@@ -236,6 +237,7 @@ serveBrowserProcess(async (raw: unknown) => {
       activateBeforeNavigate: chrome.activateView,
     }),
     traceCall: diagnostics.traceCall,
+    lookAfterPress: lookAfterPress(wallClock, wallTimers),
     close: () => driver.close(),
   };
 });

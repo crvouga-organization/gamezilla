@@ -84,13 +84,17 @@ export const givenGameSpace = scenarioAction({
       return;
     }
     await Promise.resolve(startSpace.act(s, actor));
-    await pollUntil(
-      s,
-      async () => ((await multiplayerSpaceId(s, actor)) === null ? null : true),
-      { maxMs: SPACE_ARRIVAL_MS, description: `${actor}'s new space` }
-    );
+    await arrivedSpaceId(s, actor);
   },
 });
+
+function arrivedSpaceId(s: ProductHarness, actor: string): Promise<string> {
+  return pollUntil(s, () => multiplayerSpaceId(s, actor), {
+    maxMs: SPACE_ARRIVAL_MS,
+    description: `${actor}'s space to play in`,
+    actor,
+  });
+}
 
 const FINDING_SURFACES = [
   MULTIPLAYER_SCREEN,
@@ -295,11 +299,10 @@ async function enterSpaceOf(
   actor: string,
   whereverItCan: boolean
 ): Promise<boolean> {
-  const spaceId = await multiplayerSpaceId(s, actor);
-  if (spaceId === null) {
-    if (whereverItCan) return false;
-    throw new Error(`${actor} has no space to play in`);
-  }
+  const spaceId = whereverItCan
+    ? await multiplayerSpaceId(s, actor)
+    : await arrivedSpaceId(s, actor);
+  if (spaceId === null) return false;
   const device = present(s.actors.get(actor), 's.actors.get(actor)');
   if ((await device.currentPath()).includes(spaceId)) return true;
   await device.openLink(`/space/${spaceId}`);
