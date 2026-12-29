@@ -8,17 +8,10 @@ import { spacesListLoaded } from '@product/spaces-client/spaces-lobby-view';
 import { SpacesScreenView } from '@product/spaces-client/spaces-screen-view';
 import { LOBBY_SPACES } from '@product/spaces-client/spaces-story.example';
 import { Handles } from '@product/test-ids-shared/handles';
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, screen, waitFor } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
-
-async function waitForList(): Promise<void> {
-  for (let turn = 0; turn < 500 && !spacesListLoaded(); turn += 1) {
-    await new Promise((done) => setImmediate(done));
-    flush();
-  }
-}
 
 test('an empty lobby loads the space list before the first hosted space appears', async () => {
   const time = createHarnessClock();
@@ -39,8 +32,7 @@ test('an empty lobby loads the space list before the first hosted space appears'
   ));
 
   expect(screen.getByText('No spaces yet')).toBeTruthy();
-  await waitForList();
-  expect(spacesListLoaded()).toBe(true);
+  await waitFor(() => expect(spacesListLoaded()).toBe(true));
   for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
   flush();
 
