@@ -1,0 +1,4 @@
+{
+  "summary": "An error that was handed to the log arrived there as “{}”. JSON leaves out the name, the message and the stack of an error, so lines such as “top-level handler error” of the API or “lost the connection to the database” of the app did not say what had happened. They now carry name, message, stack, code and cause.",
+  "regressionTest": "platform/observability/logger-shared/tests/logger.test.ts"
+}
