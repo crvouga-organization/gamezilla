@@ -4,7 +4,8 @@
     "[data-component=\"AppLogo\"]",
     "text=/ servers$/",
     ":text-matches(\"[A-Z][a-z]+[A-Z][a-z]+[0-9]+\"):not(.sr-only):not(:has(*)):not([data-component=\"Tooltip\"] *)",
-    ":text-matches(\"^[A-Z][a-z]+[A-Z][a-z]+[0-9]+ to move\"):not(.sr-only)"
+    ":text-matches(\"^[A-Z][a-z]+[A-Z][a-z]+[0-9]+ to move\"):not(.sr-only)",
+    "[data-component=\"Tooltip\"]:not([aria-hidden]) :text-matches(\"[A-Z][a-z]+[A-Z][a-z]+[0-9]+\")"
   ],
   "journeys": [
     {
@@ -38,7 +39,7 @@
           "id": "landing",
           "title": "Front page for a new visitor",
           "screen": "landing",
-          "describes": "The first screen is an empty list titled Spaces with a New space button. It shows no game, no picture of play and no explanation of what a space is beyond one sentence."
+          "describes": "The first screen is an empty list titled Spaces with a picture, one sentence on how to begin and a New space button in the corner. Three tabs and a notice to sign in stand around it, and no game is named."
         },
         {
           "do": "click",
@@ -58,7 +59,7 @@
           "id": "catalog",
           "title": "Game picker inside a new space",
           "screen": "catalog",
-          "describes": "Creating a space reveals a picker with four Play now shortcuts and ten game tiles. The last row of labels is cut off at 800 pixels of height. Settings, people, activity, minimize and stop sit above it."
+          "describes": "Creating a space reveals a picker with four Play now shortcuts and ten game tiles, all in view at 800 pixels of height. Back, notifications, settings, invite, minimize and stop sit above it."
         },
         {
           "do": "click",
@@ -73,7 +74,7 @@
           "id": "game-menu",
           "title": "Chess mode menu",
           "screen": "game-home",
-          "describes": "Pressing a game tile opens a list of nine equal rows, with rated matchmaking first and computer play third. How to play is eighth and Settings falls below the fold."
+          "describes": "Pressing a game tile opens a list with rated matchmaking first, friends second and computer play third, followed by tournaments and four puzzle modes. The smaller rows below start under the edge of the window."
         },
         {
           "do": "click",
@@ -89,7 +90,7 @@
           "id": "bot-setup",
           "title": "Chess setup against the computer",
           "screen": "game-setup",
-          "describes": "Setup for computer play offers three strengths with one-word labels, a settings row reading Untimed and a Start game button. No choice of side is visible, only that the computer has black."
+          "describes": "Setup for computer play is one choice of three strengths above one Start game button. The side and the clock are named in a settings row."
         },
         {
           "do": "click",
@@ -105,7 +106,7 @@
           "id": "first-board",
           "title": "First chess board",
           "screen": "board",
-          "describes": "The board fills the left side at full height. The side panel holds a greeting, a turn pill, an empty move list, Hint, Flip board and Resign. The panel title is written as chess in lower case while the header says Chess."
+          "describes": "The board fills the left side at full height. The side panel holds a greeting from the companion, both players, whose turn it is, Hint, Learn, Flip board and Resign."
         }
       ]
     },
@@ -232,7 +233,7 @@
           "id": "mid-game",
           "title": "Chess after three moves each",
           "screen": "board",
-          "describes": "After three moves each the last move is tinted on the board. The move list has shrunk to one clipped row because the players, hint and action rows take the space. Moves are numbered by half-move, so the reply on move three is listed as six."
+          "describes": "After three moves each the last move is tinted on the board. The panel shows the companion, both players with the one to move framed, Hint, Learn, Flip board, Undo my last move and Resign. The move list is behind a button in the panel header."
         },
         {
           "do": "click",
@@ -247,7 +248,7 @@
           "id": "first-hint",
           "title": "First hint press",
           "screen": "board",
-          "describes": "The first press of Hint only changes the speech bubble to a vague line about looking around this spot. No square or piece is marked, so there is no spot to look at."
+          "describes": "The first press of Hint answers with a general remark that one piece has not joined the game yet. The sentence is cut off after two lines, and no square or piece is marked on the board."
         },
         {
           "do": "click",
@@ -262,7 +263,7 @@
           "id": "second-hint",
           "title": "Second hint press",
           "screen": "board",
-          "describes": "The second press of Hint names a piece in words and still marks nothing on the board."
+          "describes": "The second press of Hint names a piece and its square in words and still marks nothing on the board."
         },
         {
           "do": "remember",
@@ -286,7 +287,7 @@
           "id": "after-reload",
           "title": "Same game after a page reload",
           "screen": "board",
-          "describes": "Reloading the page mid-game brings back the same position, turn, material count and side panel without any prompt."
+          "describes": "Reloading the page mid-game brings back the same position, turn and side panel without any prompt."
         },
         {
           "do": "click",
@@ -315,9 +316,9 @@
         {
           "do": "capture",
           "id": "resign-done",
-          "title": "Acknowledgement after resigning",
+          "title": "Result after resigning",
           "screen": "result",
-          "describes": "Confirming a resignation shows a second dialog still titled Resign game, with a green tick and the words Game finished. The panel behind it gives advice about escaping check although the king was never in check."
+          "describes": "Confirming a resignation puts the result in the side panel at once, with the reason, both players and Play again as the main button beside Done, Game settings and Review. No further dialog has to be closed."
         },
         {
           "do": "click",
@@ -331,9 +332,9 @@
         {
           "do": "capture",
           "id": "result",
-          "title": "Result of a lost game",
+          "title": "Result dialog of a lost game",
           "screen": "result",
-          "describes": "After Done, a third dialog states the loss, the reason and the score, with Rematch, New game, Review and History."
+          "describes": "Show result opens a dialog with the reason, a comment from the companion and the score. It has only a close button, because the next steps stay in the panel behind it."
         },
         {
           "do": "click",
@@ -357,7 +358,7 @@
           "id": "review-report",
           "title": "Game review report",
           "screen": "review",
-          "describes": "The review report shows an advantage chart, estimated accuracy for both sides, average pawns lost per move and counts of graded moves that jump to the matching move."
+          "describes": "The review report opens with a comment from the companion, an advantage chart, estimated accuracy for both sides and for the opening, average pawns lost per move and counts of graded moves that jump to the matching move. The Start review button is partly below the edge of the dialog at 800 pixels of height."
         },
         {
           "do": "click",
@@ -397,7 +398,7 @@
           "id": "review-arrow-keys",
           "title": "Review after three arrow-key presses",
           "screen": "review",
-          "describes": "Three presses of the right arrow key after starting the review leave it on the first move, because nothing on the page has keyboard focus."
+          "describes": "Three presses of the right arrow key after starting the review lead to the fourth half-move, with its grade, a comment and the advantage. No press on the page is needed first."
         },
         {
           "do": "tap-at",
@@ -428,7 +429,7 @@
           "id": "review-step",
           "title": "Stepping through the review",
           "screen": "review",
-          "describes": "Two presses on the right half of the board advance the review to the third half-move, with a grade, an opening name and an advantage label in the speech bubble."
+          "describes": "Two more presses on the right half of the board advance the review to the last half-move, with a grade and an advantage label in the companion's bubble and the move marked in the list."
         },
         {
           "do": "click",
@@ -451,9 +452,9 @@
         {
           "do": "capture",
           "id": "rematch-setup",
-          "title": "After pressing rematch against the computer",
+          "title": "Play again against the computer",
           "screen": "game-setup",
-          "describes": "Rematch against the computer returns to the setup page with sides swapped and needs a second press on Start game."
+          "describes": "Play again starts the next game at once with the sides swapped. The board is turned, the computer has already made the first move and the player is to move."
         }
       ]
     },
@@ -508,7 +509,7 @@
           "id": "setup",
           "title": "Connect Four setup",
           "screen": "game-setup",
-          "describes": "Connect Four setup offers classic and pop-out rules, three strengths and a settings row for clock, board size and series length. The start button is wider than the cards above it."
+          "describes": "Setup is one choice of three strengths above one Start game button. Side, clock, rules, board size and series length are folded into a settings row that names the current choices."
         },
         {
           "do": "click",
@@ -532,7 +533,7 @@
           "id": "hint-empty-board",
           "title": "Hint pressed on an empty board",
           "screen": "board",
-          "describes": "Hint on an empty board answers that this is a nudge in the right direction, but no column is marked and no direction is given."
+          "describes": "Hint on an empty board narrows the choice to the three middle columns, in words only. No column is marked on the board."
         },
         {
           "do": "tap-at",
@@ -587,7 +588,7 @@
           "id": "mid-game",
           "title": "Connect Four after three drops each",
           "screen": "board",
-          "describes": "After three drops each the newest disc is ringed, the hovered column shows where a disc would land, discs differ by shape as well as colour, and the speech bubble explains why the last reply was good."
+          "describes": "After three drops each the newest disc is ringed, the hovered column shows where a disc would land and discs differ by shape as well as colour. The companion grades the computer's last move as a blunder, in words that leave open which side is meant."
         }
       ]
     },
@@ -642,7 +643,7 @@
           "id": "setup",
           "title": "Battleship setup",
           "screen": "game-setup",
-          "describes": "Setup offers four named fleets with their board size and ship lengths, plus a custom fleet, three strengths and a settings row whose summary ends in an unexplained Off."
+          "describes": "Setup is one choice of three strengths above one Start game button. Everything else is folded into a settings row, whose summary repeats the whole ship list in three lines and contains a bare Off."
         },
         {
           "do": "click",
@@ -658,7 +659,7 @@
           "id": "placement-empty",
           "title": "Empty fleet placement board",
           "screen": "board",
-          "describes": "Placement shows an empty grid, five ships to choose from, rotate, undo and clear, and a random option. The status line says the private setup is incomplete, which is system language."
+          "describes": "Placement shows an empty grid, the five ships as cards with their length, and buttons to rotate, undo and clear. Shuffle and Ready stand in the panel, Ready stays grey until all ships are placed, and the computer is already marked ready."
         },
         {
           "do": "tap-at",
@@ -685,7 +686,7 @@
           "id": "placement-random",
           "title": "Fleet placed at random",
           "screen": "board",
-          "describes": "Random setup fills the grid in one press and unlocks a separate Choose this setup button. Ships can still be rotated, dragged or cleared."
+          "describes": "Shuffle fills the grid in one press, the line above says that all five ships are placed and Ready becomes the main button. Ships can still be turned or cleared."
         },
         {
           "do": "click",
@@ -736,7 +737,7 @@
           "id": "firing",
           "title": "Battleship after several shots",
           "screen": "board",
-          "describes": "Both grids are visible side by side with hits, misses and the newest shot marked, ships still afloat below, and an optional likely-spots overlay. The move list is again one row high."
+          "describes": "Both grids stand side by side with hits, misses and the newest shot marked, and the ships still afloat below each. The panel names the last shot in words and gives Hint, Learn and Resign; the move list is behind a button. An overlay with likely spots is optional."
         }
       ]
     },
@@ -792,7 +793,7 @@
           "id": "setup",
           "title": "Quoridor setup",
           "screen": "game-setup",
-          "describes": "Setup offers three modes, three board sizes and three strengths before the start button, all on one screen."
+          "describes": "Setup offers three modes and three strengths before the start button. Side, clock, board size and walls are named in a settings row."
         },
         {
           "do": "click",
@@ -913,7 +914,7 @@
           "id": "setup",
           "title": "Word Tiles setup",
           "screen": "game-setup",
-          "describes": "Setup offers two to four players, four board layouts, three strengths and a settings row that names the word list by its technical name, ENABLE2K."
+          "describes": "Setup offers two to four players and three strengths. The board layout and the rest are named in a settings row, which still calls the word list by its technical name, ENABLE2K."
         },
         {
           "do": "click",
@@ -946,9 +947,9 @@
         {
           "do": "capture",
           "id": "hint",
-          "title": "Twelve seconds after pressing Hint",
+          "title": "Word Tiles after one hint",
           "screen": "board",
-          "describes": "Twelve seconds after pressing Hint the screen is identical: no word, tile, square or message appears and the button still looks available."
+          "describes": "The first hint is a sentence from the companion: the first word has to cross the centre, and where to look. It is cut off after two lines, and no word, tile or square is marked."
         },
         {
           "do": "tap-at",
@@ -995,7 +996,7 @@
           "id": "live-check",
           "title": "Two tentative tiles checked before playing",
           "screen": "board",
-          "describes": "Two tentative tiles are checked before the word is played. The line under the board says the letters are not in the word list, Play word stays disabled and the rack shows where the tiles came from."
+          "describes": "Two tentative tiles are checked before the word is played. The line under the board shows how the points add up, Play word becomes the main button and the rack shows where the tiles came from."
         }
       ]
     },
@@ -1051,7 +1052,7 @@
           "id": "setup",
           "title": "Hearts setup",
           "screen": "game-setup",
-          "describes": "Setup repeats the same strength card for each of three computer players, so the third is below the fold and there is no way to set all three at once."
+          "describes": "Setup gives each of the three computer players its own row of strengths, named West, North and East, all in view with the Start game button. The settings row spells out every rule in short words, two of them a bare Off."
         },
         {
           "do": "click",
@@ -1103,7 +1104,7 @@
           "id": "passing",
           "title": "Three cards chosen to pass",
           "screen": "board",
-          "describes": "Three chosen cards are ticked in the hand and copied to the middle of the table, and the button names the receiver. All three opponents share the same name and face."
+          "describes": "Three chosen cards are ticked in the hand and copied to the middle of the table, and the button names the receiver. All three opponents share the same name and face, so only the words on your left tell them apart."
         },
         {
           "do": "click",
@@ -1118,7 +1119,7 @@
           "id": "first-trick",
           "title": "First trick in Hearts",
           "screen": "board",
-          "describes": "Unplayable cards are dimmed and the line below states why. The hand held no clubs, yet the speech bubble advises playing a high card safely below the eight of clubs."
+          "describes": "Only the two of clubs can be led, so the other cards are dimmed and the line below says why. The companion gives the same advice in words."
         },
         {
           "do": "tap-at",
@@ -1148,9 +1149,9 @@
         {
           "do": "capture",
           "id": "second-trick",
-          "title": "Hearts after the first trick",
+          "title": "Hearts after two tricks",
           "screen": "board",
-          "describes": "The table marks who took the trick and its point cost, and a counter shows tricks played. The move list gives cards without saying who played them."
+          "describes": "The companion names the card that is winning so far and the suit to follow, playable cards are framed and the rest are dimmed with the reason below. A counter on the table shows the tricks played."
         }
       ]
     },
@@ -1205,7 +1206,7 @@
           "id": "setup",
           "title": "Pong setup",
           "screen": "game-setup",
-          "describes": "Setup offers five court types, three strengths and a settings row for the target score."
+          "describes": "Setup shows strength, court, points to win, the kind of returns and the scoring in full, with Start game fixed at the bottom. More choices lie below the edge of the window."
         },
         {
           "do": "click",
@@ -1221,7 +1222,7 @@
           "id": "kick-off",
           "title": "Pong a moment after starting",
           "screen": "board",
-          "describes": "A short serve countdown covers the middle of the court and the paddle keys are shown in the lower left corner."
+          "describes": "A short serve countdown covers the middle of the court and the paddle keys are shown in the lower left corner. The panel says which paddle is the player's."
         },
         {
           "do": "press",
@@ -1264,7 +1265,7 @@
           "id": "mid-game",
           "title": "Pong a few seconds in",
           "screen": "board",
-          "describes": "With only a few key taps the computer reached five points within seconds, and the court gives no pause button."
+          "describes": "With only a few key taps the computer is several points ahead within seconds, and there is no pause button on the screen."
         }
       ]
     },
@@ -1319,7 +1320,7 @@
           "id": "setup",
           "title": "Light Cycles setup",
           "screen": "game-setup",
-          "describes": "Setup offers two to four riders, seven arenas and three strengths on one screen."
+          "describes": "Setup shows the number of riders, one strength, the arena with a small picture, rounds to win and the match rule, with Start game fixed at the bottom. The arenas open from one button."
         },
         {
           "do": "click",
@@ -1407,7 +1408,7 @@
           "id": "invite-panel",
           "title": "Invite panel",
           "screen": "room",
-          "describes": "The invite panel has one large Copy link button and explains that anyone with the link can join while the host is online. The address itself, a code and a scannable picture are not shown."
+          "describes": "The invite panel has one large Copy link button and explains that anyone with the link can join while the host is online. A switch that lets anyone find the space is off. The address itself, a code and a scannable picture are not shown."
         },
         {
           "do": "click",
@@ -1463,7 +1464,7 @@
           "id": "host-sees-join",
           "title": "Host screen as the friend joins",
           "screen": "room",
-          "describes": "The host is told the friend is back although this is the first visit. The shortcuts switch from computer play to With friends."
+          "describes": "A short note under People says that the friend has joined, and the count of people goes to two. The shortcuts for chess and Connect Four switch from computer play to With friends."
         },
         {
           "do": "wait",
@@ -1492,14 +1493,14 @@
           "id": "host-setup",
           "title": "Host setup with the friend present",
           "screen": "game-setup",
-          "describes": "The host picks device, clock and rules, then must invite the person who has already joined, using an icon-only button. The larger button opens a table for anyone here instead."
+          "describes": "Both seats stand on top with their colours and states. Device, clock, sides, rules and board follow below, and Invite a friend and I'm ready are fixed at the bottom."
         },
         {
           "do": "capture",
           "id": "friend-waits",
           "title": "Friend waiting for the host",
           "screen": "game-setup",
-          "describes": "While the host decides, the friend sees only the game title and a line saying to wait.",
+          "describes": "While the host decides, the friend sees both names, who starts the game and that the seats will appear here, with one line on how to play.",
           "actor": "friend"
         },
         {
@@ -1521,9 +1522,9 @@
         {
           "do": "capture",
           "id": "friend-invited",
-          "title": "Friend receives a second invitation",
+          "title": "Friend receives the invitation to play",
           "screen": "game-setup",
-          "describes": "Having opened the link and joined, the friend is asked a second time to accept or decline.",
+          "describes": "Having opened the link and joined, the friend is asked to accept or decline the game. The page shows both seats, the colour offered and the rules the host has chosen.",
           "actor": "friend"
         },
         {
@@ -1540,9 +1541,9 @@
         {
           "do": "capture",
           "id": "ready-room",
-          "title": "Both players must confirm they are ready",
+          "title": "Friend has accepted, seen by the host",
           "screen": "game-setup",
-          "describes": "After acceptance both players are still marked not ready and each must press a ready button before the host can start."
+          "describes": "After accepting, the friend is marked ready without another press, and the host's main button becomes Start game. The choice between one and separate devices is locked."
         },
         {
           "do": "click",
@@ -1673,7 +1674,7 @@
           "id": "friend-result",
           "title": "Loser sees the result",
           "screen": "result",
-          "describes": "The loser sees that only the host can start the rematch, and has no button to ask for one.",
+          "describes": "The loser sees the reason, the score and a line saying that a rematch starts when both agree, with Rematch as the main button beside Done, Review and History.",
           "actor": "friend"
         },
         {
@@ -1695,9 +1696,9 @@
         {
           "do": "capture",
           "id": "rematch-ready-room",
-          "title": "Rematch returns both players to the ready room",
+          "title": "Rematch offered, seen by the host",
           "screen": "game-setup",
-          "describes": "Rematch swaps colours but returns both players to the ready room, where each must confirm again and the host must start again."
+          "describes": "The host's rematch is marked as offered in the panel and waits for the friend. New game and Review stay available and the final position stays in view."
         }
       ]
     },
@@ -1751,9 +1752,9 @@
         {
           "do": "capture",
           "id": "puzzle-menu",
-          "title": "Chess puzzle menu",
+          "title": "Chess puzzle page",
           "screen": "puzzle-select",
-          "describes": "The puzzle page stacks sprint, survival, a sign-in notice and a daily puzzle above the main Solve puzzles button. The notice says sign in to continue, but guests can press Solve puzzles anyway."
+          "describes": "The puzzle page is one Puzzle Feed button with the target rating above it and the rated puzzles left today below. A notice says sign in to continue, but guests can press the button anyway."
         },
         {
           "do": "click",
@@ -1783,7 +1784,7 @@
           "id": "hint",
           "title": "Puzzle after one hint",
           "screen": "puzzle",
-          "describes": "The first hint highlights the piece to move and the button changes to Reveal move."
+          "describes": "The first hint is a sentence from the companion about the kind of move to look for, with a warning that the next one costs rating. Nothing is marked on the board, and the button changes to Show piece."
         },
         {
           "do": "click",
@@ -1866,7 +1867,7 @@
           "id": "packs",
           "title": "Numberlink packs",
           "screen": "puzzle-select",
-          "describes": "The puzzle page recommends a small starter pack with a Start button, a daily ten by ten challenge marked hard, and packs with progress counts. One progress segment is filled although none is solved."
+          "describes": "The puzzle page recommends a small starter pack with a Start button and lists the other packs below with a picture, a sentence and their puzzles. Packs that have not been opened yet show the same placeholder picture."
         },
         {
           "do": "click",
@@ -1988,7 +1989,7 @@
           "id": "solved",
           "title": "First Numberlink puzzle solved",
           "screen": "puzzle-result",
-          "describes": "Finishing opens a dialog with two of three stars, the reason the third was lost, and Next puzzle as the main button."
+          "describes": "Finishing opens a dialog with two of three stars, the moves and time beside the player's best, the fewest possible moves, the reason the third star was lost and Next puzzle as the main button."
         }
       ]
     },
@@ -2089,7 +2090,7 @@
           "id": "game-menu",
           "title": "Sokoban menu",
           "screen": "game-home",
-          "describes": "The Sokoban menu lists solving, creating, history, rules and settings."
+          "describes": "The Sokoban menu puts puzzle packs and the daily puzzle first, with history, how to play, creating puzzles and settings as smaller rows."
         },
         {
           "do": "click",
@@ -2104,7 +2105,7 @@
           "id": "packs",
           "title": "Sokoban packs",
           "screen": "puzzle-select",
-          "describes": "The recommended first pack is a two-mover variant, while the four-puzzle pack that teaches the basics sits second in the grid. Most pack pictures are placeholders."
+          "describes": "The recommended first pack is the four puzzles that teach the basics, with a Start button, and the other packs follow in a grid. Most pack pictures are placeholders."
         },
         {
           "do": "click",
@@ -2128,7 +2129,7 @@
           "id": "first-puzzle",
           "title": "First Sokoban puzzle",
           "screen": "puzzle",
-          "describes": "The first teaching puzzle needs two steps. A dot marks a square the worker can reach, and the speech bubble states the goal."
+          "describes": "The first teaching puzzle needs two steps. A dot marks a square the worker can reach, and the panel counts moves and pushes but does not state the goal."
         },
         {
           "do": "click",
@@ -2222,7 +2223,7 @@
           "id": "clock-choice",
           "title": "Rated match choices",
           "screen": "matchmaking",
-          "describes": "Rated play lists four presets and fourteen clocks in five groups, each showing a provisional rating. Five minutes is preselected and the last group is cut off by the search button."
+          "describes": "One clock button and a choice between casual and rated stand above Find an opponent. Casual and five minutes are chosen, and the clock button opens a dialog with presets."
         },
         {
           "do": "click",
@@ -2253,7 +2254,7 @@
           "id": "searching",
           "title": "Searching for an opponent",
           "screen": "matchmaking",
-          "describes": "The search shows seconds waited, a widening rating range, people online, people searching and a typical wait, and says plainly that a bot may be matched and will be labelled."
+          "describes": "The search shows both empty boards under a Searching label, the seconds waited, the player's own rating and clock, and Cancel. Further details are behind a Match details button."
         },
         {
           "do": "click",
@@ -2297,7 +2298,7 @@
           "id": "settings",
           "title": "Settings before any change",
           "screen": "settings",
-          "describes": "Settings groups account, appearance, haptics and sound. On a first visit the Billing row is briefly greyed out as unavailable right now."
+          "describes": "Settings groups account, appearance, haptics and sound in one long page. Each row carries a small picture and most have one line on what they hold."
         },
         {
           "do": "click",
@@ -2362,7 +2363,7 @@
           "id": "board-settings",
           "title": "Chess board settings",
           "screen": "settings",
-          "describes": "Chess settings offer four board themes, four piece styles, coordinate placement, last-move and legal-move marks as text choices with no picture of the board."
+          "describes": "Chess settings offer four board themes, four piece styles, coordinate placement and switches for the last move and legal moves, all named in words with no picture of the board."
         }
       ]
     },
@@ -2414,7 +2415,7 @@
           "id": "profile",
           "title": "Guest profile",
           "screen": "profile",
-          "describes": "A guest gets a generated name, a face and an activity list without signing in. The activity line reads joined 1 spaces."
+          "describes": "A guest gets a generated name, a face and an activity list without signing in. The list starts with joining the community and opening a space."
         },
         {
           "do": "click",
@@ -2449,7 +2450,7 @@
           "id": "limits",
           "title": "Daily limits for a guest",
           "screen": "store",
-          "describes": "A guest has daily allowances for matched games, online games, puzzles, rated puzzles and hints, plus one hosted space. The recharge card shows a blank area beside its sign-in button."
+          "describes": "A guest has daily allowances for matched games, online games, puzzles, rated puzzles and hints, and one hosted space, each with the number left and the hour they reset. Sign in is the only button."
         },
         {
           "do": "goto",
@@ -2621,7 +2622,7 @@
           "id": "landing",
           "title": "Front page on a phone",
           "screen": "landing",
-          "describes": "On a phone the same empty list fills the screen, with the New space button within thumb reach above a four-item bar."
+          "describes": "On a phone the same empty list fills the screen with a picture and one sentence, with a notice to sign in and the New space button within thumb reach above a four-item bar."
         },
         {
           "do": "click",
@@ -2641,7 +2642,7 @@
           "id": "catalog",
           "title": "Game picker on a phone",
           "screen": "catalog",
-          "describes": "On a phone the shortcuts and most games fit one screen, and the header becomes seven small controls without labels, one of them stopping the space."
+          "describes": "On a phone the four shortcuts and all ten games fit one screen, and the header is six small controls without labels, one of them stopping the space."
         },
         {
           "do": "click",
@@ -2664,7 +2665,7 @@
           "id": "setup",
           "title": "Chess setup on a phone",
           "screen": "game-setup",
-          "describes": "Phone setup keeps the strength choice and settings on one screen, with Start game fixed at the bottom."
+          "describes": "Phone setup shows the goal of the game in one line, three strengths and a settings row, with Start game fixed at the bottom."
         },
         {
           "do": "click",
@@ -2720,7 +2721,7 @@
           "id": "board",
           "title": "Chess on a phone",
           "screen": "board",
-          "describes": "On a phone the chessboard spans the full width. The title, speech bubble, players and turn rows take about a third of the height above it, and actions sit in a labelled bottom bar."
+          "describes": "On a phone the chessboard spans the full width. The title, the companion's line, both players and the turn take about two fifths of the height above it, and Hint, Learn, Flip board, more and Resign sit in the bottom bar."
         }
       ]
     },
@@ -2780,7 +2781,7 @@
           "id": "placement",
           "title": "Fleet placement on a phone",
           "screen": "board",
-          "describes": "On a phone the grid is full width with the ship tray below. The instruction mentions rotating, but no rotate button is visible on this first screen."
+          "describes": "On a phone the grid stands above the five ship cards, with Shuffle and Ready in the bottom bar. The buttons to rotate, undo and clear are half hidden behind that bar on this first screen."
         },
         {
           "do": "click",
@@ -2815,7 +2816,7 @@
           "id": "firing",
           "title": "Firing on a phone",
           "screen": "board",
-          "describes": "Firing on a phone shows one grid at a time with a switch between the two fleets, and keeps hint, moves and resign in the bottom bar."
+          "describes": "Firing on a phone shows one grid at full width with a switch between the two fleets below it. The companion, both players and the last shot in words stand above, and Hint, Learn and Resign are in the bottom bar."
         }
       ]
     },
@@ -2866,7 +2867,7 @@
           "id": "setup",
           "title": "Hearts setup on a phone",
           "screen": "game-setup",
-          "describes": "On a phone the three identical strength cards push the last opponent below the fold."
+          "describes": "On a phone the three rows of strengths, named West, North and East, fit one screen with the settings row and the fixed Start game button."
         },
         {
           "do": "click",
@@ -2996,7 +2997,7 @@
           "id": "find-people",
           "title": "Search tab",
           "screen": "social",
-          "describes": "The Search tab finds people only, by name, user number, location or play style, and explains this in a side card. A guest may type here without signing in. The running space stays reachable from the top bar."
+          "describes": "The Search tab finds games and people in one field. A side card explains the search for people by name, user number, location or play style, and a guest may type here without signing in."
         },
         {
           "do": "goto",
@@ -3146,7 +3147,7 @@
           "id": "result",
           "title": "Connect Four result after resigning",
           "screen": "result",
-          "describes": "Resigning after two moves each shows the loss, the reason, a score of nil to one, a comment from the companion and four buttons with Rematch as the main one."
+          "describes": "Resigning after two moves each puts the loss, the reason and both players in the side panel, with Play again as the main button beside Done, Game settings and Review. The winner is named by colour and shape."
         },
         {
           "do": "click",
@@ -3170,7 +3171,7 @@
           "id": "history",
           "title": "Finished games in this space",
           "screen": "history",
-          "describes": "History and stats for this game: links to tournaments, weekly standings and saved games, a search field, totals of wins, losses and draws, and one row per finished game with its ending and rules."
+          "describes": "Game history lists one row per finished game with its ending and rules, below a search field and filters for won, lost, drawn and saved games with their counts. More is behind a menu button."
         },
         {
           "do": "click",
@@ -3433,7 +3434,7 @@
           "id": "watching",
           "title": "A third guest arrives during the game",
           "screen": "watch",
-          "describes": "A third guest who opens the space link during a game lands directly on the running board. The page shows both players, whose turn it is, walls left and the move list, and nothing states that the visitor is watching.",
+          "describes": "A third guest who opens the space link during a game lands directly on the running board, with both players, whose turn it is and the walls left. An eye with the number of watchers is the only sign of that role, and one button enlarges the board.",
           "actor": "watcher"
         },
         {
@@ -3513,7 +3514,7 @@
           "id": "watched-result",
           "title": "The end as the watcher sees it",
           "screen": "watch",
-          "describes": "The watcher receives the same result dialog as the players, with the winner, the reason and the score, and buttons for Done, Review and History. It says that the host starts the rematch.",
+          "describes": "The watcher receives the same result dialog as the players, with the winner, the reason and the score, and Done as the main button beside Review and History.",
           "actor": "watcher"
         }
       ]
@@ -3600,7 +3601,7 @@
           "id": "create",
           "title": "Tournament setup",
           "screen": "tournament",
-          "describes": "Tournament setup for a space: round robin, arena or Swiss, free or fixed rules, an earliest start and a clock, all with working defaults above one Create button. It is private to the space, and round robin takes two to six players.",
+          "describes": "Tournament setup is a choice between round robin, arena and Swiss above one Create tournament button. Clock, game rules and start time are folded into one row, and the title line says how many can play.",
           "actor": "host"
         },
         {
@@ -3651,7 +3652,7 @@
           "id": "standings",
           "title": "Tournament under way, seen by the host",
           "screen": "tournament",
-          "describes": "After the start the page shows points and games per player and the pairings still to play. Only the host can open a pairing or end the tournament early.",
+          "describes": "After the start the page shows points and games per player and one large button that invites the two players of the next pairing. Only the host can open a pairing or end the tournament early.",
           "actor": "host"
         },
         {
@@ -3669,7 +3670,7 @@
           "id": "pairing",
           "title": "Setting up the tournament game",
           "screen": "game-setup",
-          "describes": "Opening a pairing starts an ordinary private game setup: the opponent must accept an invitation and both must report ready. Nothing on this screen says that the game belongs to a tournament.",
+          "describes": "Opening a pairing invites the opponent at once and shows the ordinary setup for a game between friends, with I'm ready as the main button. Nothing on this screen says that the game belongs to a tournament.",
           "actor": "host"
         },
         {
@@ -3812,7 +3813,7 @@
           "id": "game-result",
           "title": "Result of a tournament game",
           "screen": "result",
-          "describes": "The result of the tournament game is the ordinary result dialog with Rematch as the main button. It gives no points, no standings and no way back to the tournament.",
+          "describes": "The result of a tournament game names the points it earned and the new place in the table. Standings is the main button beside Review and History.",
           "actor": "host"
         },
         {
@@ -3935,7 +3936,7 @@
           "id": "discover-list",
           "title": "Discover tab while another guest hosts a space",
           "screen": "social",
-          "describes": "The Discover tab lists a space that another guest opened moments earlier without choosing any privacy setting, with its host, a count of members and a Join button. It names neither a game nor whether a seat is free.",
+          "describes": "The Discover tab stays empty although another guest opened a space moments earlier. One sentence says that a space shows up here when its host lets anyone find it.",
           "actor": "visitor"
         }
       ]
@@ -4061,7 +4062,7 @@
           "id": "resumed",
           "title": "Chess game reopened from the front page",
           "screen": "board",
-          "describes": "Opening the space from the front page restores the chess position, move list and turn without any question."
+          "describes": "Opening the space from the front page restores the chess position, the players and the turn without any question."
         }
       ]
     },
@@ -4119,7 +4120,7 @@
           "id": "first-lesson",
           "title": "First chess lesson",
           "screen": "learn",
-          "describes": "The first of ten lessons starts on the full starting position, draws an arrow for the pawn move and asks for exactly that move. How each piece moves is not introduced first."
+          "describes": "The first of fourteen lessons starts on the full starting position, draws an arrow for the pawn move and asks for exactly that move. How each piece moves is not introduced first."
         }
       ]
     },
@@ -4177,7 +4178,7 @@
           "id": "first-lesson",
           "title": "First Battleship lesson",
           "screen": "learn",
-          "describes": "The first of seven lessons starts with both fleets already in place and asks for one shot at a named square. Placing ships is not part of it, and the named square is not marked on the grid."
+          "describes": "The first of ten lessons is about placing: four ships stand on the grid and the last one is to be put on open water. All lessons, restarting and how it works are below."
         }
       ]
     },
@@ -4351,7 +4352,7 @@
           "id": "first-lesson",
           "title": "First Sokoban lesson",
           "screen": "learn",
-          "describes": "The first of five lessons shows a one-row warehouse with the worker, one crate and one goal. A dot marks the square to walk to."
+          "describes": "The first of seven lessons shows a one-row warehouse with the worker, one crate and one goal. A dot marks the square to walk to."
         }
       ]
     },
@@ -4641,7 +4642,7 @@
           "id": "first-lesson",
           "title": "First Connect Four lesson",
           "screen": "learn",
-          "describes": "The first lesson asks for one disc in a named column on a full empty board. The task is written beside the board and the target column is not marked."
+          "describes": "The first of thirteen lessons asks for one disc in a named column on a full empty board. The task is written beside the board and the target column is not marked."
         },
         {
           "do": "click",
@@ -4679,7 +4680,7 @@
           "id": "lesson-complete",
           "title": "Lesson complete",
           "screen": "learn",
-          "describes": "One correct drop ends the lesson with a trophy, a short comment and Next lesson as the main button. The companion says what the disc did."
+          "describes": "One correct drop ends the first of thirteen lessons. The panel says that it is complete, with Next lesson as the main button beside All lessons, Try again and How it works."
         }
       ]
     },
@@ -4787,7 +4788,7 @@
           "id": "result",
           "title": "Battleship result after resigning",
           "screen": "result",
-          "describes": "Resigning after one shot shows the loss, the reason, the score and advice to compare hits. The other fleet stays hidden behind the dialog in this view."
+          "describes": "The result stands in the side panel with the reason, both players and their ships, and Play again as the main button beside Done, Game settings and Review. Both grids stay in view, and the other fleet stays hidden."
         }
       ]
     },
@@ -4871,12 +4872,6 @@
           "ms": 1500
         },
         {
-          "do": "click",
-          "role": "button",
-          "name": "Done",
-          "optional": true
-        },
-        {
           "do": "wait",
           "ms": 2500
         },
@@ -4955,12 +4950,6 @@
         {
           "do": "wait",
           "ms": 1500
-        },
-        {
-          "do": "click",
-          "role": "button",
-          "name": "Done",
-          "optional": true
         },
         {
           "do": "wait",
@@ -5087,12 +5076,6 @@
           "ms": 1500
         },
         {
-          "do": "click",
-          "role": "button",
-          "name": "Done",
-          "optional": true
-        },
-        {
           "do": "wait",
           "ms": 2500
         },
@@ -5176,7 +5159,7 @@
           "id": "result",
           "title": "Pong result at eleven points",
           "screen": "result",
-          "describes": "A game lost by eleven to nil ends with the same dialog as board games. The court behind keeps rally figures that the dialog partly covers, and there is no Review button although the companion offers to look back."
+          "describes": "A game lost by eleven to nil ends with the same panel and dialog as board games. The court behind keeps rally figures that the dialog partly covers."
         }
       ]
     },
@@ -5251,7 +5234,7 @@
           "id": "result",
           "title": "Light Cycles result after three rounds",
           "screen": "result",
-          "describes": "Three lost rounds end the match with the round score, Rematch, New game and History. A link under the arena leads to the final score, and no replay is offered in the dialog."
+          "describes": "Three lost rounds end the match. The result stands in the panel and, behind Show result, in a dialog with the reason, a comment from the companion and the score. A link under the arena leads to the final score."
         }
       ]
     },
@@ -5373,7 +5356,7 @@
           "id": "setup",
           "title": "Connect Four setup on a phone",
           "screen": "game-setup",
-          "describes": "Phone setup shows the two rule sets, three strengths and a settings row on one screen, with Start game fixed at the bottom."
+          "describes": "Phone setup shows the goal of the game in one line, three strengths and a settings row, with Start game fixed at the bottom."
         },
         {
           "do": "click",
@@ -5421,7 +5404,7 @@
           "id": "board",
           "title": "Connect Four game on a phone",
           "screen": "board",
-          "describes": "The board spans the full width but starts about two fifths down the screen, below the title, companion and turn rows. The chosen column is lit and shows the landing square, and hint, moves, menu and resign sit at the bottom."
+          "describes": "The board spans the full width and starts about two fifths down the screen, below the title, the companion's line and the players. The chosen column is lit and shows the landing square, and Hint, Learn, more and Resign sit at the bottom."
         },
         {
           "do": "click",
@@ -5439,12 +5422,6 @@
         {
           "do": "wait",
           "ms": 1500
-        },
-        {
-          "do": "click",
-          "role": "button",
-          "name": "Done",
-          "optional": true
         },
         {
           "do": "wait",
@@ -5497,7 +5474,7 @@
           "id": "menu",
           "title": "Quoridor menu on a phone",
           "screen": "game-home",
-          "describes": "On a phone the game menu is eight equal rows with pictures. Rated play is first, computer play third and How to play seventh, and all rows fit one screen."
+          "describes": "On a phone the game menu is eight rows with pictures: four large ones for rated, friends, computer and tournament play, and four smaller ones for history, practice, how to play and settings. All fit one screen."
         },
         {
           "do": "click",
@@ -5512,7 +5489,7 @@
           "id": "setup",
           "title": "Quoridor setup on a phone",
           "screen": "game-setup",
-          "describes": "Phone setup fits three modes, three board sizes, three strengths and the settings row above a fixed Start game button."
+          "describes": "Phone setup fits three modes, three strengths and the settings row above a fixed Start game button."
         },
         {
           "do": "click",
@@ -5561,7 +5538,7 @@
           "id": "board",
           "title": "Quoridor wall preview on a phone",
           "screen": "board",
-          "describes": "The board starts almost half way down the screen because the title, companion, players, turn and a routes button stand above it. A dashed wall preview has rotate, cancel and place buttons below the board."
+          "describes": "The board starts about two fifths down the screen because the title, the companion's line, both players, the turn and a routes button stand above it. A dashed wall preview has rotate, cancel and place buttons below the board."
         }
       ]
     },
@@ -5611,7 +5588,7 @@
           "id": "setup",
           "title": "Word Tiles setup on a phone",
           "screen": "game-setup",
-          "describes": "Phone setup shows player count, four board layouts and the strength on one screen. The settings row names the word list by its technical name."
+          "describes": "Phone setup shows the player count and the strength above a settings row, with Start game fixed at the bottom. The settings row names the word list by its technical name."
         },
         {
           "do": "click",
@@ -5697,7 +5674,7 @@
           "id": "setup",
           "title": "Pong setup on a phone",
           "screen": "game-setup",
-          "describes": "Phone setup shows five courts and three strengths, with the points target in a settings row and a fixed Start game button."
+          "describes": "Phone setup shows strength, court, points to win, returns and scoring on one screen, with a fixed Start game button."
         },
         {
           "do": "click",
@@ -5713,7 +5690,7 @@
           "id": "board",
           "title": "Pong court on a phone",
           "screen": "board",
-          "describes": "The court lies across the phone and takes about a third of the height. Score, companion and player cards stand above it, a line on the court explains dragging, and there is no pause button."
+          "describes": "The court lies across the phone and takes about a third of the height. The score stands twice, large above the court and on the player cards, with the companion's line above, and there is no pause button on the screen."
         }
       ]
     },
@@ -5763,7 +5740,7 @@
           "id": "setup",
           "title": "Light Cycles setup on a phone",
           "screen": "game-setup",
-          "describes": "Phone setup lists player counts and seven arenas, which pushes the settings row half behind the fixed Start game button."
+          "describes": "Phone setup shows the number of riders, strength, arena, rounds to win and the match rule, and more choices below the edge, with Start game fixed at the bottom."
         },
         {
           "do": "click",
@@ -5829,7 +5806,7 @@
           "id": "puzzle-menu",
           "title": "Chess puzzle page on a phone",
           "screen": "puzzle-select",
-          "describes": "The phone puzzle page puts sprint, survival, a Sign in to continue notice and the daily puzzle above a large gap. The main Solve puzzles button at the bottom works without signing in."
+          "describes": "The phone puzzle page shows the target rating, a notice to sign in to continue and a large gap above the Puzzle Feed button at the bottom, which works without signing in. The rated puzzles left today stand under it."
         },
         {
           "do": "click",
@@ -5844,7 +5821,7 @@
           "id": "puzzle",
           "title": "Chess puzzle on a phone",
           "screen": "puzzle",
-          "describes": "A phone puzzle shows a running clock and a question from the companion above a full-width board, with hint, skip and step buttons below. The count of puzzles left is cut off at the edge of the screen."
+          "describes": "A phone puzzle shows who is to move, a running clock and a line from the companion above a full-width board, with Hint, Skip and step buttons below. The count of rated puzzles left runs over the chip for the player's own move."
         }
       ]
     },
@@ -5964,7 +5941,7 @@
           "id": "packs",
           "title": "Sokoban packs on a phone",
           "screen": "puzzle-select",
-          "describes": "The phone pack list recommends a two-mover pack first, and the four teaching puzzles come second in the list. Most packs show the same placeholder picture."
+          "describes": "The phone pack list recommends the four teaching puzzles first with a Start button and lists the packs below. Most packs show the same placeholder picture."
         },
         {
           "do": "click",
