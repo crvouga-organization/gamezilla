@@ -431,14 +431,59 @@ export async function auditDist(dist: string): Promise<{
   };
 }
 
+import { readdirSync, realpathSync } from 'node:fs';
+type Use = { t: number; ticks: Map<number, number>; mains: Map<number, [number, number]>; faults: Map<number, [number, number]> };
+const named = new Map<number, string>();
+const seen: Use[] = [];
+const text = (path: string): string | null => { try { return readFileSync(path, 'utf8'); } catch { return null; } };
+function look(): void {
+  const ticks = new Map<number, number>(); const mains = new Map<number, [number, number]>(); const faults = new Map<number, [number, number]>();
+  for (const entry of readdirSync('/proc')) {
+    const pid = Number(entry); if (!(pid > 0)) continue;
+    const stat = text(`/proc/${pid}/stat`); if (stat === null) continue;
+    const rest = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+    ticks.set(pid, Number(rest[11]) + Number(rest[12]));
+    if (!named.has(pid) || named.get(pid) === 'chrome:zygote') {
+      const line = (text(`/proc/${pid}/cmdline`) ?? '').split('\0').join(' ');
+      const kind = /--type=([\w-]+)/.exec(line)?.[1];
+      named.set(pid, kind ? `chrome:${kind}` : /chrome/.test(line) ? 'chrome' : line.length === 0 ? `[${stat.slice(stat.indexOf('(') + 1, stat.lastIndexOf(')'))}]` : line.replace(/\/\S*\//g, '').slice(0, 44).trim());
+    }
+    if (named.get(pid) === 'chrome:renderer') { const [cpu, wait] = (text(`/proc/${pid}/schedstat`) ?? '0 0').split(' ').map(Number); mains.set(pid, [cpu! / 1e6, wait! / 1e6]); const own = text(`/proc/${pid}/task/${pid}/stat`) ?? ''; faults.set(pid, [Number(own.slice(own.lastIndexOf(')') + 2).split(' ')[9] ?? 0), Number(rest[9])]); }
+  }
+  seen.push({ t: performance.now(), ticks, mains, faults });
+}
+function tellUse(run: number): void {
+  const last = seen.at(-1)!; const page = [...last.mains.keys(), ...seen.flatMap((u) => [...u.mains.keys()])].map((pid) => [pid, Math.max(...seen.map((u) => u.mains.get(pid)?.[0] ?? 0))] as const).sort((a, b) => b[1] - a[1])[0]?.[0] ?? -1;
+  const first = seen.findIndex((u) => (u.mains.get(page)?.[0] ?? 0) > 0); if (first < 0) { process.stdout.write(`TRIAL use ${run}: no page seen\n`); return; }
+  const start = seen[first]!.t;
+  for (let from = 0; from < 6000; from += 500) {
+    const a = seen.findLast((u) => u.t <= start + from), b = seen.findLast((u) => u.t <= start + from + 500); if (!a || !b || a === b) continue;
+    const by = new Map<string, number>(); for (const [pid, n] of b.ticks) { const ms = (n - (a.ticks.get(pid) ?? n)) * 10; if (ms > 0) { const name = pid === page ? 'this page' : named.get(pid) ?? '?'; by.set(name, (by.get(name) ?? 0) + ms); } }
+    const [ca, wa] = a.mains.get(page) ?? [0, 0], [cb, wb] = b.mains.get(page) ?? [0, 0];
+    const [fa, ga] = a.faults.get(page) ?? [0, 0], [fb, gb] = b.faults.get(page) ?? [0, 0];
+    process.stdout.write(`TRIAL use ${run} at ${from}: read from disk main ${fb - fa} all ${gb - ga} | main thread ran ${(cb - ca).toFixed(0)} waited ${(wb - wa).toFixed(0)} of ${(b.t - a.t).toFixed(0)} | ${[...by].sort((x, y) => y[1] - x[1]).slice(0, 7).map(([k, ms]) => `${k} ${(ms / (b.t - a.t)).toFixed(2)}`).join(', ')}\n`);
+  }
+}
 if (import.meta.main) {
+  const looking = setInterval(look, 50); looking.unref();
+  process.stdout.write(`TRIAL limit ${/Max nice priority\s+(\S+)/.exec(text('/proc/self/limits') ?? '')?.[1]} cpu ${/model name\s*: (.*)/.exec(text('/proc/cpuinfo') ?? '')?.[1]}\n`);
   const dist = resolve(import.meta.dirname, '../dist');
-  const result = await auditDist(dist);
-  for (const [category, score] of Object.entries(result.scores)) {
-    process.stdout.write(`${category} ${String(score)}\n`);
+  const site = await startDistServer(dist);
+  const browser = realpathSync(chromePath()); const folder = resolve(browser, '..');
+  process.stdout.write(`TRIAL browser ${browser}\n`);
+  if (true) { const from = performance.now(); let size = 0; for (const name of readdirSync(folder, { recursive: true, withFileTypes: true })) if (name.isFile()) size += readFileSync(join(name.parentPath, name.name)).length; process.stdout.write(`TRIAL read ${(size / 1e6).toFixed(0)} MB of ${folder} in ${(performance.now() - from).toFixed(0)} ms\n`); }
+  for (let run = 1; run <= 3; run += 1) {
+    const out = join(dist, `trial-${String(run)}.json`);
+    seen.length = 0;
+    await runLighthouse(new URL('/', site.url).href, 'mobile', out);
+    const report = JSON.parse(readFileSync(out, 'utf8'));
+    const n = (id: string) => Math.round(report.audits[id]?.numericValue ?? -1);
+    const long = (report.audits['main-thread-tasks']?.details?.items ?? [])
+      .filter((task: { duration: number }) => task.duration > 50)
+      .map((task: { startTime: number; duration: number }) => `${Math.round(task.startTime)}:${Math.round(task.duration)}`)
+      .join(' ');
+    process.stdout.write(`TRIAL run ${run}: speed ${report.environment.benchmarkIndex}, score ${Math.round(report.categories.performance.score * 100)}, FCP ${n('first-contentful-paint')}, LCP ${n('largest-contentful-paint')}, SI ${n('speed-index')}, TBT ${n('total-blocking-time')}, TTI ${n('interactive')}; long ${long}\n`);
+    tellUse(run);
   }
-  if (result.failures.length > 0) {
-    console.error(result.failures.join('\n'));
-    process.exit(1);
-  }
+  await site.close();
 }

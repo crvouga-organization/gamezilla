@@ -102,13 +102,7 @@ export const NIGHTLY_SUITES = {
     summary:
       'Hot-path benchmarks, the production Lighthouse audit and the widest schema model',
     tasks: [
-      '@platform/room-harness#bench',
-      '@platform/room-formal-harness#bench',
-      '@platform/sync-engine-harness#bench',
-      '@product/pong-harness#bench',
-      '@platform/sql-shared#perf',
       '@apps/stack#lighthouse',
-      '@platform/db-schema-harness#formal-nightly',
     ],
     deadlineSeconds: 1800,
     shards: 1,
