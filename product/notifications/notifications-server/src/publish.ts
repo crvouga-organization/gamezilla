@@ -2,6 +2,10 @@ import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { managedUpdatedAtIso } from '@platform/sync-engine-shared/managed-columns';
 import type { CreateId } from '@platform/uuid-shared/create-id';
+import {
+  pushDevicesOf,
+  sendPushesLater,
+} from '@product/notifications-push-server/push-due';
 import type { Notification } from '@product/notifications-shared/notification';
 import { buildNotificationId } from '@product/notifications-shared/notification-id';
 import { NotificationsError } from '@product/notifications-shared/notifications-errors';
@@ -23,7 +27,11 @@ export async function publishNotification(
   createId: CreateId
 ): Promise<Notification> {
   const id = buildNotificationId(input.source, input.userId);
-  await db.run(upsertNotificationSql(input, now, createId));
+  const atMs = now();
+  const [pushDevices] = await Promise.all([
+    pushDevicesOf(db, input.userId),
+    db.run(upsertNotificationSql(input, () => atMs, createId)),
+  ]);
 
   const row = await findById(db, id);
   if (row === null) {
@@ -32,7 +40,15 @@ export async function publishNotification(
       'Notification publish failed'
     );
   }
-  return rowToNotification(row);
+  const notification = rowToNotification(row);
+  if (new Date(notification.createdAt).getTime() === atMs)
+    await sendPushesLater(db, pushDevices, {
+      notificationId: id,
+      atMs,
+      urgent: input.urgent === true,
+      createId,
+    });
+  return notification;
 }
 
 export async function deactivateNotification(

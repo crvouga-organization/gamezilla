@@ -30,4 +30,19 @@ const notifications = defineTable({
   uniqueIndexes: [['user_id', 'source_namespace', 'source_type', 'source_id']],
 });
 
-export const NOTIFICATIONS_TABLES = [notifications] as const;
+const pushDevices = defineTable({
+  domain: 'notifications',
+  name: 'notifications_push_devices',
+  columns: {
+    user_id: 'text',
+    device_id: 'text',
+    endpoint: 'text',
+    message_key: 'text',
+    message_secret: 'text',
+    server_key: 'text',
+  },
+  indexes: ['user_id'],
+  uniqueIndexes: [['device_id']],
+});
+
+export const NOTIFICATIONS_TABLES = [notifications, pushDevices] as const;

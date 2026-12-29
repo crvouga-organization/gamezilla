@@ -1,0 +1,4 @@
+{
+  "summary": "A space's screen took the app's bar away while it was still being read, so “Opening saved data…” jumped up before anything of the space showed.",
+  "regressionTest": "platform/ui/ui-client/tests/app-frame-own-bar.test.tsx"
+}

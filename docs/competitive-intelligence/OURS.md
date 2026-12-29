@@ -2908,13 +2908,13 @@ Proof: [source](../../product/games/hearts/hearts-client/src/hearts-table-view.t
 
 absent · 1/5
 
-Turn, reminder and result notices for daily games appear only in the Notifications tab inside the app. A friend who is added to a space gets a notice there as well; anyone else only finds the space listed in their lobby. No push message, email or system notification reaches a person who has closed it.
+Turn, reminder and result notices for daily games appear in the Notifications tab inside the app. A friend who is added to a space gets a notice there as well; anyone else only finds the space listed in their lobby. The same notices can reach a phone or computer while the app is closed, with one switch per device, but sending them is switched off, so today nothing reaches a person who has closed the app.
 
 **Why.** A daily game depends on the player remembering to look, so games will be lost on time by people who meant to play.
 
-**Limits.** Searched for PushManager, web-push, showNotification, requestPermission, push plugins, apns, firebase, UNUserNotificationCenter and mail sending beyond sign-in; nothing delivers a turn notice.
+**Limits.** Sending is switched off until the owner sets push_notifications to true in apps/stack/wrangler.toml. Once it is on, an iPhone gets notices only when the app is on its Home Screen, there is no choice per kind of notice, and nothing is sent by email.
 
-Proof: [source](../../product/play/game-matchmaking-shared/src/multiplayer-notices.ts), [source](../../product/notifications/notifications-client/src/notifications-screen-view.tsx), [test](../../product/play/game-session-server/tests/turn-reminder-delivery.test.ts), [spec](../../product/play/specs/matched-game-turn-notices.feature)
+Proof: [source](../../product/play/game-matchmaking-shared/src/multiplayer-notices.ts), [source](../../product/notifications/notifications-client/src/notifications-screen-view.tsx), [test](../../product/play/game-session-server/tests/turn-reminder-delivery.test.ts), [spec](../../product/play/specs/matched-game-turn-notices.feature), [source](../../apps/stack/wrangler.toml), [source](../../product/notifications/notifications-push-server/src/push-consumer.ts), [test](../../product/friends/friends-harness/tests/push-reaches-closed-app.test.ts)
 
 #### ours.unrated-choice
 

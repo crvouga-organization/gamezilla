@@ -4,6 +4,7 @@ import type { ClipboardPort } from '@platform/device-shared/clipboard';
 import type { HapticsPort } from '@platform/device-shared/haptics';
 import type { MotionPreferencePort } from '@platform/device-shared/motion-preference';
 import type { NetworkStatePort } from '@platform/device-shared/network-state';
+import type { PushPort } from '@platform/device-shared/push';
 import type { Kv } from '@platform/kv-shared/interface';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
 import type { StoreBillingPort } from '@platform/payments-shared/store-billing-port';
@@ -97,6 +98,7 @@ export type ClientEnv = {
   readonly hardReload: (path: string) => void;
   readonly resetLocalStorage?: (returnTo?: string) => Promise<void>;
   readonly geolocation?: GeolocationPort;
+  readonly push?: () => Promise<PushPort | null>;
   readonly createAuthClient: (http: ServerHttp) => AuthClientPort;
   readonly emailSignIn?: boolean;
   readonly openExternalUrl: OpenExternalUrl;

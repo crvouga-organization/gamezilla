@@ -3,11 +3,12 @@ import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context'
 import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
 import { explained } from '@platform/ui-semantic-client/semantic-content';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
 import type { SpaceJoinSnapshot } from '@product/spaces-shared/resolve-space-join-snapshot';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
 import type { SpaceJoinStatus } from './space-join-screen-view';
 import { SpaceJoinScreenView } from './space-join-screen-view';
@@ -61,7 +62,7 @@ function joinScreenStatus(snapshot: SpaceJoinSnapshot): SpaceJoinStatus | null {
   return snapshot.status === 'stopped' ? null : snapshot.status;
 }
 
-function useSpaceInvitation(
+export function useSpaceInvitation(
   spaceId: () => string,
   connection: ReturnType<typeof useSpaceHostConnection>
 ) {
@@ -83,11 +84,11 @@ function useSpaceInvitation(
     );
   };
   const allowGuest = useConfirmedHostAbsence(missingIdentity);
-  return () => {
+  return createMemo<SpaceCardData | null>((shown) => {
     const card = space();
-    if (card.loading || (missingIdentity() && !allowGuest())) return null;
-    return card;
-  };
+    if (!card.loading && (!missingIdentity() || allowGuest())) return card;
+    return shown?.spaceId === card.spaceId ? shown : null;
+  });
 }
 
 /** `/space/:id` for a space the viewer is not in: wires `SpaceJoinScreenView`. */

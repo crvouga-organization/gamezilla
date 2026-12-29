@@ -51,7 +51,8 @@ export type MenuRowProps = {
   iconTone?: MenuRowIconTone | undefined;
   /**
    * Secondary value shown right-aligned before the chevron (e.g. `Dark`,
-   * `1.2.0`). Use for key/value detail rows and current-choice rows.
+   * `1.2.0`). Use for key/value detail rows and current-choice rows. New
+   * words replace the old ones instead of moving their start.
    */
   value?: JSX.Element | undefined;
   /**
@@ -144,7 +145,7 @@ function MenuRowValue(props: {
 }): JSX.Element {
   const value = createScreenSlot(() => props.value);
   return (
-    <Show when={value.present()}>
+    <Show keyed when={value.present() && (props.arrives || [value.content()])}>
       <div
         class={[
           'box min-w-0 text-right',

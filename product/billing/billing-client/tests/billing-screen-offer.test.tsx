@@ -312,6 +312,20 @@ describe('billing screen: where the membership is managed', () => {
     );
   });
 
+  // regression: billing-portal-button-pushes-benefits-down
+  test('the portal button that comes with a customer record stands below everything else', () => {
+    renderView(buildBillingView(account({ hasCustomer: true })));
+    const manage = screen.getByTestId(Handles.billingManage);
+    for (const above of [
+      screen.getByTestId(Handles.billingPricing),
+      screen.getByTestId(Handles.billingBenefits),
+      screen.getByText(/Payments are processed securely/),
+    ])
+      expect(
+        above.compareDocumentPosition(manage) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+  });
+
   test('a former member reaches billing history from the body', () => {
     renderView(
       buildBillingView(account({ row: row('ended', false, PAST_END) })),

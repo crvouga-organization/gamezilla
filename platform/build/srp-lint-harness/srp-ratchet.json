@@ -296,7 +296,6 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/notifications/notifications-shared": {
-    "SRP-PKG-COHESION": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/games/numberlink/numberlink-client": {

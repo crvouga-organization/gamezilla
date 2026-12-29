@@ -164,7 +164,7 @@
   align-items: center;
   justify-content: flex-end;
   grid-column: 3;
-  justify-self: stretch;
+  justify-self: end;
   gap: var(--ui-space-sm);
   min-width: 0;
   max-width: 100%;
