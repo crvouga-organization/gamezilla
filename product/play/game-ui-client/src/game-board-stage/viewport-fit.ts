@@ -1,6 +1,7 @@
 import {
   cancelFrameBatch,
   createFitObserver,
+  createFrameResizeObserver,
   scheduleFitSettle,
   scheduleFrameBatch,
   settleBeforePaint,
@@ -18,6 +19,7 @@ import {
   compositeScale,
   createRelaxations,
   createZoomLimit,
+  drawnParts,
 } from './composite-scale';
 
 type ElementRef = Accessor<HTMLElement | undefined>;
@@ -192,6 +194,7 @@ function createCompositeScaler(
   return { read, scale: () => scale, clear: () => zoom(1) };
 }
 
+const CHILDREN: MutationObserverInit = { childList: true };
 const COMPOSITE_FIT_ATTRIBUTES = [
   'data-fill',
   'data-layout',
@@ -199,16 +202,31 @@ const COMPOSITE_FIT_ATTRIBUTES = [
   'aria-expanded',
 ];
 
-function observeAddedChildren(
-  records: readonly MutationRecord[],
-  observer: ReturnType<typeof createFitObserver>
-): void {
-  for (const record of records) {
-    for (const node of record.addedNodes) {
-      if (node instanceof Element)
-        observer?.observe(node, { mutations: false });
+function followDrawnParts(
+  view: Window,
+  content: HTMLElement,
+  observer: ReturnType<typeof createFitObserver>,
+  onChanged: () => void
+): () => void {
+  const sizes = createFrameResizeObserver(view, onChanged, { phase: 'write' });
+  const follow = (added: Iterable<Node>): void => {
+    const { boxes, wrappers } = drawnParts(added);
+    for (const part of [...boxes, ...wrappers]) {
+      observer?.observe(part, { mutations: false });
+      sizes?.observe(part);
     }
-  }
+    for (const wrapper of wrappers) changes.observe(wrapper, CHILDREN);
+  };
+  const changes = new MutationObserver((records) => {
+    for (const record of records) follow(record.addedNodes);
+    onChanged();
+  });
+  changes.observe(content, CHILDREN);
+  follow(content.children);
+  return () => {
+    changes.disconnect();
+    sizes?.disconnect();
+  };
 }
 
 function observeCompositeChanges(
@@ -243,11 +261,9 @@ function observeCompositeChanges(
       stop: () => cancelFrameBatch(view, stepper.run),
     };
   }
-  const childObserver = new MutationObserver((records) => {
-    observeAddedChildren(records, observer);
-    schedule();
-  });
-  childObserver.observe(content, { childList: true });
+  const stopFollowing = followDrawnParts(view, content, observer, () =>
+    schedule()
+  );
   const stateObserver = new MutationObserver((records) => {
     collapsed ||= records.some(
       (record) =>
@@ -264,7 +280,7 @@ function observeCompositeChanges(
   return {
     scheduleFollowUp,
     stop: () => {
-      childObserver.disconnect();
+      stopFollowing();
       stateObserver.disconnect();
       cancelFrameBatch(view, stepper.run);
     },
@@ -291,7 +307,7 @@ export function createCompositeFit(
         passes: 1,
         after: true,
       });
-      for (const element of [box, content, ...content.children])
+      for (const element of [box, content])
         observer?.observe(element, { mutations: false });
       const changes = observeCompositeChanges(view, content, observer, step);
       scheduleFollowUp = changes.scheduleFollowUp;
