@@ -1,0 +1,113 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "bookmarked-search-keeps-the-same-formulas",
+  "summary": "A bookmarked refresh returned opponent search formulas as JSON text while a full refresh returned an array. The same search left different data in the two local copies.",
+  "invariant": "commands.bookmarks-miss-nothing",
+  "issue": null,
+  "failedAt": "23a34247c071c7c89de3660b3a4a61bab97c32b3",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "413ba7288e5a9e38",
+    "scenario": {
+      "target": "commands/everybody",
+      "fidelity": "in-process",
+      "seed": 1729347811,
+      "input": {
+        "leaver": null
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "turnOnPush",
+          "args": [
+            "ada-tablet",
+            {
+              "endpoint": "https://web.push.apple.com/zq",
+              "messageKey": "qzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzq",
+              "messageSecret": "zqzqzqzqzqzqzqzqzqzqzq",
+              "renewal": false,
+              "serverKey": "qzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzqzq"
+            }
+          ]
+        },
+        {
+          "action": "publishMembershipRules",
+          "args": [
+            "moderator",
+            {
+              "accountId": {
+                "#known account_id": 0
+              },
+              "change": {
+                "rules": {
+                  "billing:subscribe": {
+                    "value": false
+                  },
+                  "puzzle.hint.use": {
+                    "expiresAtMs": 1,
+                    "value": null
+                  },
+                  "puzzle.play.start": {
+                    "value": null
+                  },
+                  "puzzle.rated.solve": {
+                    "value": 0
+                  },
+                  "spaces:hosted": {
+                    "expiresAtMs": 1,
+                    "value": 0
+                  }
+                }
+              },
+              "expectedRevision": 0,
+              "reason": "Temporary access"
+            }
+          ]
+        },
+        {
+          "action": "applyEnsuredUsername",
+          "args": [
+            "moderator",
+            {
+              "username": {
+                "#known username": 0
+              }
+            }
+          ]
+        },
+        {
+          "action": "startPuzzleAttempt",
+          "args": [
+            "ben",
+            {
+              "attemptId": {
+                "#fresh": 0
+              },
+              "packRevisionId": null,
+              "positionId": {
+                "#fresh": 0
+              },
+              "revisionId": {
+                "#fresh": 0
+              }
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

@@ -698,6 +698,12 @@
       "replays": "58b47da95ee8e0ae",
       "minimumSteps": 1
     },
+    "bookmarked-search-keeps-the-same-formulas": {
+      "target": "commands/everybody",
+      "invariant": "commands.bookmarks-miss-nothing",
+      "replays": "a31c07afed7c64d5",
+      "minimumSteps": 4
+    },
     "checkout-retry-across-hour-keeps-one-pending-row": {
       "target": "commands/everybody",
       "invariant": "commands.trouble-changes-no-outcome",
