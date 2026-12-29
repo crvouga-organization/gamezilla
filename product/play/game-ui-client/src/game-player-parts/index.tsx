@@ -85,7 +85,7 @@ export function GameSeatStatInline(props: {
       ]}
       {...dataAttrs({ component: 'GameSeatStat', value: props.stat.value })}
     >
-      {props.stat.label}{' '}
+      <span>{props.stat.label}</span>{' '}
       <span
         class={[
           'textNumeral',
