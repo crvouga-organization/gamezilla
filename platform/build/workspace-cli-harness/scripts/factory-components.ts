@@ -1,4 +1,4 @@
-import { allowed, propose, validate } from './factory-agent';
+import { allowed, inReach, propose, validate } from './factory-agent';
 import { retryChat } from './factory-availability';
 import type { Command } from './factory-command';
 import type { Factory, Source } from './factory-core';
@@ -37,6 +37,8 @@ export function assemble(parts: Components): Factory {
         {
           files: await parts.source.files(),
           read: (path) => parts.source.read(path),
+          search: (text) => parts.source.search(text),
+          note: parts.report,
         },
         (messages) => parts.retry(() => parts.infer(messages)),
         parts.allow
@@ -66,7 +68,7 @@ export function defaults(
     storage: hub.storage(allow, async () => paused()),
     reviews: hub.reviews,
     key: checkpoint,
-    select: (tasks) => tasks[0],
+    select: (tasks) => tasks.find((item) => inReach(item, allow)),
     report: host.print,
     ...overrides,
   };

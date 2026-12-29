@@ -16,6 +16,12 @@ const issue = {
 const path = 'product/play/example/src/a.ts';
 const files = new Set([path]);
 const change = { path, before: 'hello', after: 'world' };
+const desk = (read: () => string) => ({
+  files,
+  read,
+  search: () => [],
+  note: () => undefined,
+});
 function offline(): never {
   throw new Error('unexpected effect');
 }
@@ -99,7 +105,7 @@ test('search, inspect and replace exact text before publishing once', async () =
     async (i) => {
       const result = await propose(
         i,
-        { files, read: () => 'hello!' },
+        desk(() => 'hello!'),
         async () => JSON.stringify(answers.shift())
       );
       expect(result).toEqual([{ path, content: 'world!' }]);
@@ -180,7 +186,12 @@ test('an issue the model cannot solve leaves the queue after one attempt (regres
   await expect(
     sweep(
       'base',
-      (i) => propose(i, { files, read: () => '' }, async () => 'invalid'),
+      (i) =>
+        propose(
+          i,
+          desk(() => ''),
+          async () => 'invalid'
+        ),
       repo
     )
   ).rejects.toBeInstanceOf(InvalidProposal);
@@ -349,11 +360,19 @@ for (const protocol of ['chat-completions', 'ollama']) {
         protocol === 'ollama' ? { message } : { choices: [{ message }] }
       );
     });
-    expect(await propose(task(issue), { files, read: () => '' }, ask)).toEqual([
-      { path: 'docs/example.md', content: 'fixed' },
-    ]);
+    expect(
+      await propose(
+        task(issue),
+        desk(() => ''),
+        ask
+      )
+    ).toEqual([{ path: 'docs/example.md', content: 'fixed' }]);
   });
 }
+const demoAnswers = [
+  '{"read":"demo.txt"}',
+  '{"edits":[{"path":"demo.txt","before":"before","after":"after"}]}',
+];
 test('replace independent components without GitHub, git, Bun timers or network', async () => {
   const events: string[] = [];
   const selected = { ...task(issue), number: 37 };
@@ -372,6 +391,7 @@ test('replace independent components without GitHub, git, Bun timers or network'
     source: {
       files: async () => new Set(['demo.txt']),
       read: async (path) => (path === 'demo.txt' ? 'before' : 'guide'),
+      search: () => [],
     },
     select: (tasks) => tasks.at(-1),
     key: (item) => 'change-' + item.number,
@@ -380,10 +400,7 @@ test('replace independent components without GitHub, git, Bun timers or network'
       events.push('retry policy');
       return request();
     },
-    infer: async (messages) =>
-      messages.length === 2
-        ? '{"read":"demo.txt"}'
-        : '{"edits":[{"path":"demo.txt","before":"before","after":"after"}]}',
+    infer: async (messages) => demoAnswers[messages.length / 2 - 1] ?? '',
     storage: {
       existing: async () => undefined,
       save: async (job, changes) => {
@@ -407,7 +424,9 @@ test('replace independent components without GitHub, git, Bun timers or network'
   expect(events).toEqual([
     'Processing #37',
     'retry policy',
+    'Turn 1: read demo.txt',
     'retry policy',
+    'Turn 2: sent 1 edits',
     'saved change-37',
     'review change-37',
     'marked 99',
@@ -427,7 +446,7 @@ test('a replacement agent still passes through independent validation', async ()
     paused: () => false,
     revision: () => 'v1',
     current: () => 'v1',
-    source: { files: () => new Set(), read: () => '' },
+    source: { files: () => new Set(), read: () => '', search: () => [] },
     agent: async () => [{ path: 'example', content: 'proposal' }],
     validate: async (changes) => {
       expect(changes[0]?.content).toBe('proposal');

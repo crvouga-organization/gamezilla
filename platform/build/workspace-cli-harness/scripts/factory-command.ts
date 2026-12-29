@@ -16,7 +16,9 @@ const REJECTED = /HTTP (?:400|401|404|422)\b/;
 export function commands(spawn: Spawn): Command {
   return (name, args, input) => {
     const result = spawn(name, args, input);
-    if (result.status === 0) return result.stdout;
+    const nothingFound =
+      name === 'git' && args[0] === 'grep' && result.status === 1;
+    if (result.status === 0 || nothingFound) return result.stdout;
     if (name === 'gh' && REJECTED.test(result.stderr))
       throw new Error(
         'GitHub rejected the request. Check credentials, permissions and repository state.'
