@@ -1,0 +1,46 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "ask-a-friend-to-play-on-a-slow-phone",
+  "summary": "The simulated player tapped Play on a friend's profile while the button was still greyed out, because the step did not wait until the app knew that the friend may be invited.",
+  "invariant": "app.offered-actions-finish",
+  "issue": 4128,
+  "failedAt": "44352f5d8bcf9e723e11b1a16a20f9738a043efb",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "1d04a855e37d8edf",
+    "scenario": {
+      "target": "journeys/app",
+      "fidelity": "in-process",
+      "seed": 25,
+      "input": {
+        "game": 0,
+        "state": 3
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "phoneGetsSlow",
+          "args": ["bob"]
+        },
+        {
+          "action": "askToPlay",
+          "args": ["bob", "alice"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

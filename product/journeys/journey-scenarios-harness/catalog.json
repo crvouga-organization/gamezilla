@@ -667,6 +667,12 @@
       "replays": "6d79cb4cca4d5bf4",
       "minimumSteps": 6
     },
+    "ask-a-friend-to-play-on-a-slow-phone": {
+      "target": "journeys/app",
+      "invariant": "app.offered-actions-finish",
+      "replays": "f062469dc7ea6be4",
+      "minimumSteps": 2
+    },
     "back-to-spaces-leads-to-the-page-before": {
       "target": "journeys/spaces",
       "invariant": "spaces.way-back-leads-to-spaces",
