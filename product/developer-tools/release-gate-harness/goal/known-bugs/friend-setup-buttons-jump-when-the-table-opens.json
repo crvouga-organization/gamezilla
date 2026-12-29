@@ -1,0 +1,4 @@
+{
+  "summary": "Pressing I'm ready while setting up a game with a friend moved both buttons up by 60 pixels, because the open table keeps two lines free above them for news and the setup before it did not. Both keep that room now, so the buttons stay where they were.",
+  "regressionTest": "product/play/game-session-client/tests/friend-setup-continuity.test.tsx"
+}

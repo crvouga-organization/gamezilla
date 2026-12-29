@@ -21,6 +21,7 @@ const MOST_PARTS = 3;
 const CLOSING = 'close the database';
 
 const TABLE = sql`CREATE TABLE IF NOT EXISTS work (place INTEGER PRIMARY KEY AUTOINCREMENT, work INTEGER NOT NULL, part INTEGER NOT NULL CHECK (part >= 0), seen INTEGER)`;
+const NO_WORK = sql`DELETE FROM work WHERE place < 0`;
 const NEWEST = sql<{
   readonly place: number;
 }>`SELECT coalesce(max(place), 0) AS place FROM work`;
@@ -252,6 +253,19 @@ export function startClosing(world: World, app: AppPage): void {
     void called(world, app, CLOSING, () => opened.client.disconnect()).catch(
       () => undefined
     );
+  });
+}
+
+export function startLeaving(world: World, app: AppPage): void {
+  const { client } = app.page.app;
+  app.page.thread.later(() => {
+    void Promise.allSettled([
+      changing(world, app, 'a last transaction', () =>
+        client.transaction((tx) => tx.run(NO_WORK))
+      ),
+      changing(world, app, 'a last save', () => client.run(NO_WORK)),
+      called(world, app, CLOSING, () => client.disconnect()),
+    ]);
   });
 }
 

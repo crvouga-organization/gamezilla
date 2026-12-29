@@ -389,7 +389,8 @@ class SharedWorkerTransport implements WebSqlTransport {
     op: O,
     payload: RpcRequest<O>['payload']
   ): Promise<unknown> {
-    if (this.pageReleased) throw new Error('SQLite page released');
+    if (this.pageReleased || this.joining === null)
+      throw new Error('SQLite page released');
     if (this.ownerRuntime === null || this.pending.size > 0)
       return this.ask(op, payload);
     this.ownWork += 1;

@@ -13,44 +13,9 @@ import {
 } from '@platform/sql-client-sqlite-web-shared/rpc';
 import type { Sql } from '@platform/sql-shared/sql';
 import type { ConnectionGate } from './connection-gate';
+import { parseRows, parseRunResult, recordOf } from './owner-answers';
 
 const TX_ABORT_RETRY_LIMIT = 8;
-
-function isObjectValue(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
-function isRowList<T extends Record<string, unknown>>(
-  value: unknown
-): value is T[] {
-  return Array.isArray(value) && value.every(isObjectValue);
-}
-
-function parseRows<T extends Record<string, unknown>>(
-  value: unknown,
-  op: string
-): T[] {
-  if (!isRowList<T>(value))
-    throw new Error(`${op} returned a value that is not a row list`);
-  return value;
-}
-
-function isRunResult(value: unknown): value is RunResult {
-  if (!isObjectValue(value)) return false;
-  return (
-    typeof value['changes'] === 'number' &&
-    typeof value['lastInsertRowid'] === 'number'
-  );
-}
-
-function parseRunResult(value: unknown, op: string): RunResult {
-  if (!isRunResult(value)) throw new Error(`${op} returned no run result`);
-  return value;
-}
-
-function recordOf(value: unknown): Record<string, unknown> {
-  return isObjectValue(value) ? value : {};
-}
 
 type Statement = Parameters<typeof serializeSql>[0];
 
@@ -177,6 +142,7 @@ export async function runWebSqlTransaction<T>(args: {
   readonly logger: Logger;
   readonly fn: (tx: SqlClient) => Promise<T>;
   readonly mode?: SqlTransactionMode | undefined;
+  readonly letGo: AbortSignal;
 }): Promise<T> {
   if (args.mode === 'foreground-local-write') return runTransactionOnce(args);
   for (let attempt = 0; attempt < TX_ABORT_RETRY_LIMIT; attempt += 1) {
@@ -185,6 +151,7 @@ export async function runWebSqlTransaction<T>(args: {
     } catch (error: unknown) {
       if (!isRetryableTxAbort(error) || attempt === TX_ABORT_RETRY_LIMIT - 1)
         throw error;
+      args.letGo.throwIfAborted();
     }
   }
   throw new Error('SQLite transaction retry exhausted');

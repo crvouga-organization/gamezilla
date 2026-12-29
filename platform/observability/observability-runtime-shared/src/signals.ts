@@ -36,7 +36,7 @@ import { GuardedLogExporter } from './guarded-log-exporter';
 import type { TelemetryOptions, TelemetryRuntime } from './options';
 import { workerMetricExporter } from './worker-exporters';
 
-export const PAGE_METRIC_INTERVAL_MS = 10 * 60_000;
+const PAGE_METRIC_INTERVAL_MS = 10 * 60_000;
 
 export function createSignals(
   options: TelemetryOptions,

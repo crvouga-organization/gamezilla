@@ -4,6 +4,7 @@ import type { createServer } from '@product/app-root-server/create-server';
 import { LOADED_GAME_PLUGINS } from '@product/app-shell-shared/game-plugins-loader';
 import type { RoomServerApp } from '@product/spaces-harness/in-process-room-node';
 import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
+import type { Table } from './database';
 
 type ServerEnv = Parameters<typeof createServer>[0];
 export type FileStore = NonNullable<ServerEnv['blob']>;
@@ -82,7 +83,7 @@ export function textsOf(files: Files): readonly string[] {
 
 export type RoomService = RoomServerApp['services'];
 type Topic = NonNullable<ReturnType<RoomServerApp['exportTopic']>>;
-export type Room = Topic & {
+type Room = Topic & {
   readonly state: Readonly<Record<string, unknown>>;
 };
 export type RoomImage = ReadonlyMap<string, Room>;
@@ -157,6 +158,62 @@ export function roomServiceOver(current: () => Rooms): RoomService {
     eraseIdentity: async (...asked) =>
       (await service()).eraseIdentity(...asked),
   };
+}
+
+export const NEWEST_ONE_IS_THE_STATE: ReadonlySet<string> = new Set([
+  'chess-match/game-changed',
+]);
+
+const NOTED_ANEW_AT_EVERY_START = 'joinedAt';
+
+const lastingPartOf = (state: unknown): string =>
+  JSON.stringify(state, (key, value) =>
+    key === NOTED_ANEW_AT_EVERY_START ? undefined : value
+  );
+
+function partsOf({
+  state,
+  entries,
+}: Room): readonly (readonly [string, unknown])[] {
+  const events = Map.groupBy(
+    entries.filter(({ event }) => !NEWEST_ONE_IS_THE_STATE.has(event.type)),
+    ({ event }) => event.type
+  );
+  return [
+    ...Object.entries(state).map(
+      ([key, value]) => [key, lastingPartOf(value)] as const
+    ),
+    ...[...events].map(
+      ([type, sent]) =>
+        [
+          type,
+          sent.map(({ actor, event, ts }) => [actor, event.payload, ts]),
+        ] as const
+    ),
+  ];
+}
+
+export function tableOfRooms(rooms: RoomImage): Table {
+  return new Map(
+    [...rooms]
+      .filter(([, { entries }]) => entries.length > 0)
+      .flatMap(([topic, room]) =>
+        partsOf(room).map(([part, value]) => ({
+          id: `${topic} ${part}`,
+          value,
+        }))
+      )
+      .map((row) => [row.id, row])
+  );
+}
+
+export function tableOfFiles(files: Files): Table {
+  return new Map(
+    [...files].map(([id, { bytes, contentType }]) => [
+      id,
+      { id, contentType, text: new TextDecoder().decode(bytes) },
+    ])
+  );
 }
 
 export type Payments = NonNullable<ServerEnv['billing']>;

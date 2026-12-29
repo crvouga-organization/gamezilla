@@ -18,7 +18,7 @@ const OVERFLOW_MENU = 'header-overflow-menu';
 
 type Surface = ProductHarness;
 
-async function expectPersonScreen(
+export async function expectPersonScreen(
   s: Surface,
   actorId: string,
   username: string

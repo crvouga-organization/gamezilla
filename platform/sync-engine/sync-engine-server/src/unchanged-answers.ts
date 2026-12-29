@@ -78,7 +78,7 @@ async function describeOwnerQuery(def: QueryDef<unknown>): Promise<OwnerQuery> {
   };
 }
 
-export function ownerQueryOf(def: QueryDef<unknown>): Promise<OwnerQuery> {
+function ownerQueryOf(def: QueryDef<unknown>): Promise<OwnerQuery> {
   let known = ownerQueries.get(def);
   if (known === undefined) {
     known = describeOwnerQuery(def);

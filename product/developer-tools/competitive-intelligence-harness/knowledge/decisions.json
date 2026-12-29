@@ -217,15 +217,6 @@
       "decidedAt": "2026-12-22"
     },
     {
-      "feature": "game-history",
-      "game": null,
-      "choice": "fix",
-      "reason": "Games with friends, the core of the product, are the ones that get lost. They will follow the account.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
       "feature": "game-setup-options",
       "game": null,
       "choice": "leave",
@@ -463,7 +454,7 @@
       "feature": "player-profile",
       "game": null,
       "choice": "fix",
-      "reason": "A profile does not show the record between the viewer and that person, nor offer them a game.",
+      "reason": "The record between two people, the Play button and one record for matched and space games are built. The activity feed still leaves out games in a space.",
       "revisit": null,
       "pullRequests": [],
       "decidedAt": "2026-12-22"

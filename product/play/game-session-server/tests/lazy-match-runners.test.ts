@@ -108,7 +108,10 @@ const TEST_ENV: QueryCtx['env'] = {
 
 function makeCtx(rows: Record<string, unknown>[]): QueryCtx {
   return {
-    db: { query: async () => rows },
+    db: {
+      query: async ({ sql }) =>
+        sql.includes('game_finished_sessions') ? [] : rows,
+    },
     env: TEST_ENV,
   };
 }

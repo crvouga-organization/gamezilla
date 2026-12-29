@@ -10,14 +10,16 @@ import { withArenaResignation } from './arena-fixture';
 import type { GameSessionOperation } from './game-session-choice';
 import { gameSessionEvtNs } from './game-session-commands';
 import {
+  gameSessionEndedEarly,
+  PARTICIPANT_WITHDREW,
+} from './game-session-outcome';
+import {
   type GameSession,
   type GameSessionSide,
   GameSessionsAttr,
   gameSessionPersonSide,
   gameSessionPlayingSide,
 } from './game-session-state';
-
-const PARTICIPANT_WITHDREW = 'participant withdrew';
 
 const withdrawalSchema = z
   .object({
@@ -133,11 +135,9 @@ export function gameSessionEarlyEndOf(
   game: GameSession | null,
   withdrawal: GameSessionWithdrawal | null
 ): GameSessionEarlyEnd | null {
-  if (game === null || game.status !== 'completed' || game.outcome !== 'draw')
-    return null;
-  if (game.outcomeReason === 'timeout' && game.sides.length > 2)
+  if (game === null || !gameSessionEndedEarly(game)) return null;
+  if (game.outcomeReason === 'timeout')
     return { side: game.turn, how: 'timeout' };
-  if (game.outcomeReason !== PARTICIPANT_WITHDREW) return null;
   if (
     withdrawal === null ||
     withdrawal.gameId !== game.id ||

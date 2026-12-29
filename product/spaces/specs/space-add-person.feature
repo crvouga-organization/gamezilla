@@ -20,6 +20,18 @@ Feature: Add a person to a space
       When Bob views the space's presence
       Then Bob cannot add a person because only the host can add people
 
+  Rule: Only a friend is told in their inbox that they were added
+
+    Scenario: A friend who is added is asked to play in their inbox
+      Given Alice and Bob are friends
+      When Alice adds Bob to the space
+      Then Bob's inbox shows that Alice asked them to play within 15 seconds
+
+    Scenario: Someone who is not a friend finds only the space in their lobby
+      When Alice adds Bob to the space
+      Then Bob's lobby lists Alice's space
+      And Bob's inbox does not show that Alice asked them to play
+
   Rule: An added person explicitly chooses Join
 
     Scenario: Adding a removed person again never restores their old participation

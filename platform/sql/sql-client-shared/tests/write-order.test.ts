@@ -9,14 +9,18 @@ async function settle(): Promise<void> {
 }
 
 function openOrder() {
-  const inOrder = createWriteOrder();
+  const { inOrder, letGo } = createWriteOrder();
   const started: string[] = [];
+  const told = new Map<string, AbortSignal>();
   const ends = new Map<string, PromiseWithResolvers<string>>();
   return {
     started,
+    letGo,
+    wasTold: (name: string): unknown => told.get(name)?.reason,
     ask: (kind: WriteKind, name: string): Promise<string> =>
-      inOrder(kind, () => {
+      inOrder(kind, (signal) => {
         started.push(name);
+        told.set(name, signal);
         const end = Promise.withResolvers<string>();
         ends.set(name, end);
         return end.promise;
@@ -109,5 +113,46 @@ describe('what a person does', () => {
       'urgent-4',
       'transaction-3',
     ]);
+  });
+});
+
+describe('when a client lets go of its database', () => {
+  const gone = new Error('gone');
+
+  test('refuses at once what still waits', async () => {
+    const { ask, started, letGo } = openOrder();
+    void ask('transaction', 'transaction-1');
+    const waiting = Promise.allSettled([
+      ask('transaction', 'transaction-2'),
+      ask('save', 'save-3'),
+      ask('bookkeeping', 'bookkeeping-4'),
+      ask('urgent', 'urgent-5'),
+    ]);
+    letGo(gone);
+    for (const answer of await waiting)
+      expect(answer).toEqual({ status: 'rejected', reason: gone });
+    expect(started).toEqual(['transaction-1']);
+  });
+
+  test('tells what runs, and nothing that comes later', async () => {
+    const { ask, wasTold, letGo, finish } = openOrder();
+    const running = ask('transaction', 'transaction-1');
+    expect(wasTold('transaction-1')).toBeUndefined();
+    letGo(gone);
+    expect(wasTold('transaction-1')).toBe(gone);
+    void ask('transaction', 'transaction-2');
+    await finish('transaction-1');
+    expect(await running).toBe('transaction-1');
+    expect(wasTold('transaction-2')).toBeUndefined();
+  });
+
+  test('keeps later work behind the transaction that still runs', async () => {
+    const { ask, started, letGo, finish } = openOrder();
+    void ask('transaction', 'transaction-1');
+    letGo(gone);
+    void ask('save', 'save-2');
+    expect(started).toEqual(['transaction-1']);
+    await finish('transaction-1');
+    expect(started).toEqual(['transaction-1', 'save-2']);
   });
 });

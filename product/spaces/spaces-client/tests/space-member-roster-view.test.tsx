@@ -9,7 +9,7 @@ import type { SpaceMemberRow } from '@product/spaces-client/space-member-roster-
 import { SpaceMemberRosterView } from '@product/spaces-client/space-member-roster-view';
 import type { SpacePerson } from '@product/spaces-client/space-person-view';
 import { Handles } from '@product/test-ids-shared/handles';
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
@@ -48,7 +48,10 @@ const ALICE_ROW: SpaceMemberRow = {
   actor: { id: 'alice', clientId: 'alice-1' },
   person: personNamed('alice', 'Alice'),
   isYou: true,
-  devices: { count: 1, here: true, controller: 'here' },
+  devices: {
+    connected: [{ here: true, inControl: true }],
+    controllerAbsent: false,
+  },
   idle: false,
   isHost: true,
 };
@@ -93,7 +96,10 @@ test('SpaceMemberRosterView keeps row remove buttons mounted when other members 
   const bob = personNamed('bob', 'Bob');
   const carol = personNamed('carol', 'Carol');
   const [members, setMembers] = createSignal<readonly SpaceMemberRow[]>([
-    guestRow(bob, { count: 1, here: false, controller: 'other' }),
+    guestRow(bob, {
+      connected: [{ here: false, inControl: true }],
+      controllerAbsent: false,
+    }),
     ALICE_ROW,
   ]);
   const removed: SpacePerson[] = [];
@@ -107,10 +113,23 @@ test('SpaceMemberRosterView keeps row remove buttons mounted when other members 
     </TaskContext>
   ));
 
+  const bobRow = within(screen.getByTestId(Handles.spaceMemberRow('bob')));
+  expect(bobRow.getByRole('button', { name: '1 device' })).toBeVisible();
+  expect(bobRow.queryByText('Device')).toBeNull();
   const buttonBefore = screen.getByTestId(Handles.spaceRemovePerson('bob'));
   const updatedBob: SpacePerson = { ...bob, name: 'Bob Updated' };
   setMembers([
-    guestRow(updatedBob, { count: 2, here: false, controller: 'absent' }, true),
+    guestRow(
+      updatedBob,
+      {
+        connected: [
+          { here: false, inControl: false },
+          { here: false, inControl: false },
+        ],
+        controllerAbsent: true,
+      },
+      true
+    ),
     ALICE_ROW,
     guestRow(carol, null),
   ]);
@@ -127,4 +146,50 @@ test('SpaceMemberRosterView keeps row remove buttons mounted when other members 
 
   fireEvent.click(buttonBefore);
   expect(removed).toEqual([updatedBob]);
+});
+
+test('People shows each person once with their own connected devices and control state', () => {
+  const alice = {
+    ...ALICE_ROW,
+    devices: {
+      connected: [
+        { here: true, kind: 'iphone' as const, inControl: false },
+        { here: false, kind: 'chrome' as const, inControl: true },
+      ],
+      controllerAbsent: false,
+    },
+  };
+  const [secondControls, setSecondControls] = createSignal(false);
+  const bob = () =>
+    guestRow(personNamed('bob', 'Bob'), {
+      connected: [
+        { here: false, kind: 'chrome', inControl: !secondControls() },
+        { here: false, kind: 'chrome', inControl: secondControls() },
+      ],
+      controllerAbsent: false,
+    });
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+      <SpaceMemberRosterView members={[alice, bob()]} />
+    </TaskContext>
+  ));
+  const host = screen.getByTestId(Handles.spaceMemberRow('alice'));
+  const guest = screen.getByTestId(Handles.spaceMemberRow('bob'));
+  const toggle = within(host).getByRole('button', { name: '2 devices' });
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  expect(guest).not.toHaveTextContent('Chrome tab 1');
+  fireEvent.click(within(guest).getByRole('button', { name: '2 devices' }));
+  expect(host).toHaveTextContent('SpectatingiPhone · Here');
+  expect(host).toHaveTextContent('In controlChrome tab');
+  expect(guest).toHaveTextContent('In controlChrome tab 1');
+  expect(guest).toHaveTextContent('SpectatingChrome tab 2');
+  expect(guest).not.toHaveTextContent('Here');
+  setSecondControls(true);
+  flush();
+  expect(guest).toHaveTextContent('In controlChrome tab 2');
+  expect(guest).toHaveTextContent('SpectatingChrome tab 1');
+  fireEvent.click(toggle);
+  expect(host).not.toHaveTextContent('Spectating');
 });

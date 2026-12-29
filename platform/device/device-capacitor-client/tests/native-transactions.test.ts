@@ -152,6 +152,56 @@ test('every attempt has a client of its own, so nothing known about one is used 
   expect(seen.size).toBe(3);
 });
 
+// regression: waiting-work-reached-an-emptied-native-database
+describe('a database that is emptied', () => {
+  const REFUSED: PromiseRejectedResult = {
+    status: 'rejected',
+    reason: new Error('Native SQLite database reset'),
+  };
+
+  test('is given nothing that still waited', async () => {
+    const { client } = await openSaves();
+    const [started, goOn] = [signal(), signal()];
+    const running = client.transaction(async (tx) => {
+      await save(tx, 'transaction 1');
+      started.reach();
+      await goOn.reached;
+    });
+    await started.reached;
+    const waiting = Promise.allSettled([
+      client.transaction((tx) => save(tx, 'transaction 2')),
+      save(client, 'save 3'),
+    ]);
+    const emptied = client.resetDatabase();
+    expect(await waiting).toEqual([REFUSED, REFUSED]);
+    goOn.reach();
+    await Promise.all([running, emptied]);
+    await expect(save(client, 'save 4')).rejects.toThrow('no such table');
+  });
+
+  test('is not given an interrupted transaction again', async () => {
+    const { client } = await openSaves();
+    const [started, interrupted] = [signal(), signal()];
+    let attempts = 0;
+    const background = client.transaction(async (tx) => {
+      attempts += 1;
+      await save(tx, 'background');
+      started.reach();
+      await interrupted.reached;
+    });
+    const outcome = Promise.allSettled([background]);
+    await started.reached;
+    const urgent = client.transaction(async (tx) => {
+      await save(tx, 'urgent');
+    }, 'foreground-local-write');
+    const emptied = client.resetDatabase();
+    interrupted.reach();
+    await Promise.all([urgent, emptied]);
+    expect(await outcome).toEqual([REFUSED]);
+    expect(attempts).toBe(1);
+  });
+});
+
 // regression: undone-transaction-reports-success
 test('a transaction with a failed statement does not claim that it was saved', async () => {
   await using db = await openSaves();

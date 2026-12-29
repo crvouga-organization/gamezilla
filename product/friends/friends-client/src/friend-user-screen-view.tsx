@@ -54,8 +54,12 @@ export type FriendUserScreenViewProps = {
   readonly profileView?: UserProfileViewResult | null | undefined;
   /** What they are doing in a live space now, under their name. */
   readonly liveStatus?: JSX.Element | undefined;
-  /** Join (or Open) the live space they are in, among their actions. */
+  /** Join (or Open) their live space, or Play with them, among their actions. */
   readonly liveAction?: JSX.Element | undefined;
+  /** What the viewer and this person have played together. */
+  readonly headToHead?:
+    | ((name: () => string) => JSX.Element | undefined)
+    | undefined;
   readonly tabsContent?: JSX.Element | undefined;
   readonly onSelectTab?: ((tab: ProfileTabKey) => void) | undefined;
   readonly onShareProfile?: (() => void) | undefined;
@@ -168,7 +172,7 @@ function FriendUserWords(props: {
       profile={props.relationship.profile}
       joinedAt={
         isBlocked(props.relationship.status)
-          ? undefined
+          ? null
           : props.relationship.profileView?.joinedAt
       }
       status={
@@ -264,6 +268,7 @@ function FriendUserShownView(props: {
           view={props.relationship.profileView ?? null}
           onSelectTab={(tab) => props.relationship.onSelectTab?.(tab)}
         />
+        {props.relationship.headToHead?.(name)}
         {props.relationship.tabsContent}
       </Show>
       <FriendUserBlockedState relationship={props.relationship} name={name()} />

@@ -1,5 +1,5 @@
 import { downloadedExport } from '@product/account-privacy-harness/privacy-reads';
-import { GAME_SESSION_PRIVACY } from '@product/game-session-app-module-shared/account-privacy';
+import { GAME_SESSION_PRIVACY_NAME } from '@product/game-session-app-module-shared/account-privacy';
 import type { GameSession } from '@product/game-session-shared/game-session-state';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { isGameSessionList } from './game-session-json';
@@ -9,7 +9,7 @@ function exportedGameSessionList(detail: unknown): unknown {
   if (!isRecord(detail)) return undefined;
   const { categories } = detail;
   if (!isRecord(categories)) return undefined;
-  const { [GAME_SESSION_PRIVACY.name]: category } = categories;
+  const { [GAME_SESSION_PRIVACY_NAME]: category } = categories;
   if (!isRecord(category)) return undefined;
   const { gameSessions } = category;
   return gameSessions;

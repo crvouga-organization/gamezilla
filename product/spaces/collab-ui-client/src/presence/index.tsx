@@ -2,6 +2,12 @@ import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import type { RoomActor } from '@platform/room-shared/types';
 import { avatarPixels, avatarSizePx } from '@platform/ui-client/avatar';
 import { AvatarGroup } from '@platform/ui-client/avatar-group';
+import { Icon } from '@platform/ui-client/icon';
+import {
+  CompassIcon,
+  MonitorIcon,
+  SmartphoneIcon,
+} from '@platform/ui-client/icons';
 import { List, ListItem } from '@platform/ui-client/list';
 import { StatusDot } from '@platform/ui-client/status-dot';
 import { Indicator } from '@platform/ui-semantic-client/semantic-status';
@@ -116,4 +122,27 @@ export function Presence(props: PresenceProps): JSX.Element {
     return <StatusDot color={colors()(props.participant)} size="sm" />;
   });
   return <>{content()}</>;
+}
+
+/** One connected phone, tablet or browser in the expanded People list. */
+export function PresenceDevice(props: {
+  readonly form: 'mobile' | 'browser' | 'unknown';
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return (
+    <div class="box flex-row items-center gap-2">
+      <Icon
+        icon={
+          props.form === 'mobile'
+            ? SmartphoneIcon
+            : props.form === 'browser'
+              ? CompassIcon
+              : MonitorIcon
+        }
+        size="sm"
+        tone="secondary"
+      />
+      {props.children}
+    </div>
+  );
 }

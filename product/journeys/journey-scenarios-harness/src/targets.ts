@@ -19,7 +19,7 @@ import type { JourneyCommand } from './commands';
 import { untriedFirst } from './commands';
 import { DEVICE_COMMANDS } from './device-commands';
 import { DEPENDS_ON_THE_MACHINE } from './errands';
-import { FRIEND_COMMANDS } from './friend-commands';
+import { FRIEND_COMMANDS, PLAY_COMMANDS } from './friend-commands';
 import { GAME_COMMANDS } from './game-commands';
 import { JOURNEY_INVARIANTS } from './journey-invariants';
 import type { StartState } from './journey-system';
@@ -46,6 +46,7 @@ import { withoutCryptoThreads } from './threadless-crypto';
 export const PERSONAL_COMMANDS: readonly JourneyCommand[] = [
   ...ACCOUNT_COMMANDS,
   ...FRIEND_COMMANDS,
+  ...PLAY_COMMANDS,
   ...SPACE_COMMANDS,
   ...GAME_COMMANDS,
   ...DEVICE_COMMANDS,

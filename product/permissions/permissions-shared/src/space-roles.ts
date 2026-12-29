@@ -2,9 +2,10 @@ import type { AppRole, SpacePresenceRole } from './permission-catalog';
 import { PERMISSION, ROLE } from './permission-catalog';
 
 export function resolveSpaceRoles(
-  role: SpacePresenceRole | null
+  role: SpacePresenceRole | null,
+  inControl = true
 ): readonly AppRole[] {
-  if (role === 'host') return [ROLE.spaceHost];
+  if (role === 'host') return [inControl ? ROLE.spaceHost : ROLE.spaceMember];
   if (role === 'guest') return [ROLE.spaceMember];
   return [];
 }

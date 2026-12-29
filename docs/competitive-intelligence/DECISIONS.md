@@ -24,7 +24,6 @@ Being built, or next to be built.
 | Same state on every device | incomplete | [partial 3/5](OURS.md#ourscross-device-sync) | Games follow the account but looks and preferences do not, so every device has to be set up again. |  |  |
 | Daily puzzle (chess) | incomplete | [partial 2/5](OURS.md#oursdaily-puzzlechess) | Two friends get different puzzles, so nobody can compare. Everybody gets the same numbered puzzle each day. |  |  |
 | Absent opponent handling | incomplete | [partial 3/5](OURS.md#oursdisconnect-handling) | In a matched game a player may have to sit out the whole clock of someone who left. The player who stayed will be able to claim the win. |  |  |
-| Game history | incomplete | [partial 3/5](OURS.md#oursgame-history) | Games with friends, the core of the product, are the ones that get lost. They will follow the account. |  |  |
 | Fallback when nobody is there | incomplete | [partial 3/5](OURS.md#ourslow-population-fallback) | An empty queue waits without end. After a while it will offer a nearby clock or a practice game while the search goes on. |  |  |
 | Teaching the rules (battleship) | incomplete | [partial 3/5](OURS.md#oursrules-teachingbattleship) | The course starts after setup, so placing and turning ships is learned only in a live game. |  |  |
 | Teaching the rules (chess) | incomplete | [partial 2/5](OURS.md#oursrules-teachingchess) | A true beginner finishes the course without promotion, stalemate, draws or how the queen moves. |  |  |
@@ -64,7 +63,7 @@ Being built, or next to be built.
 | Timed and streak modes (sokoban) | missing | [absent](OURS.md#ourspuzzle-modessokoban) | Runs of short boards suit this game less than path puzzles, but the same mode serves both once it exists. |  |  |
 | Daily puzzle (word-tiles) | behind | [present 2/5](OURS.md#oursdaily-puzzleword-tiles) | A shared challenge exists without a streak, a number or a result to share. It joins the common daily format. |  |  |
 | Slip prevention (word-tiles) | behind | [present 3/5](OURS.md#oursmove-confirmationword-tiles) | Passing with one tap gives away a turn without a question. It will ask first by default. |  |  |
-| Player profile | behind | [present 4/5](OURS.md#oursplayer-profile) | A profile does not show the record between the viewer and that person, nor offer them a game. |  |  |
+| Player profile | behind | [present 4/5](OURS.md#oursplayer-profile) | The record between two people, the Play button and one record for matched and space games are built. The activity feed still leaves out games in a space. |  |  |
 | Primary navigation | behind | [present 3/5](OURS.md#oursprimary-navigation) | Playing and solving puzzles are two levels down behind spaces. The play section brings both to the first screen. |  |  |
 | Private game | behind | [present 2/5](OURS.md#oursprivate-game) | A host who wants to play one friend is listed to strangers and is not told. New spaces will be open only to people with the link. |  |  |
 | Presence | behind | [present 3/5](OURS.md#oursroom-presence) | A friend who arrives for the first time is announced as being back. A first arrival will be announced as joining. |  |  |

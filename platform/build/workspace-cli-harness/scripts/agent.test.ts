@@ -249,6 +249,7 @@ test('knip config registers standalone drill, preload, fixture and step entries 
       entry: [
         'tests/cold-options-fast-path.fixture.ts',
         'tests/cold-pubsub-game-plugins.fixture.ts',
+        'tests/cold-readiness-fast-path.fixture.ts',
       ],
     },
     'apps/stack': {
