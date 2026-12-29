@@ -43,7 +43,9 @@ test('a read that waits for a tab that closes is answered by the tab that takes 
   const open = openTab(browser, () => Promise.resolve(ROWS));
   await closing.connect();
   await open.connect();
-  const list = outcomeOf(open.query(sql`SELECT note FROM notes`));
+  const list = outcomeOf(
+    open.query(sql<Record<string, unknown>>`SELECT note FROM notes`)
+  );
   const view = outcomeOf(
     queryProjector(open)?.read({
       sql: 'SELECT note FROM notes',
