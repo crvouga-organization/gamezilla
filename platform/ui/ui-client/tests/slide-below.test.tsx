@@ -12,6 +12,7 @@ afterAll(() => observers.restore());
 
 const BAR_PX = 57;
 const BANNER_PX = 50;
+const LINE_PX = 20;
 const PAGE_PX = 757;
 const BOTTOMS = { dock: PAGE_PX, card: 400 };
 
@@ -20,24 +21,37 @@ type Slid = { readonly part: Part; readonly from: unknown };
 
 function createLayout() {
   const [banner, setBanner] = createSignal(false);
+  const [words, setWords] = createSignal('Online');
+  const [title, setTitle] = createSignal('Chess');
   const slid: Slid[] = [];
   let progress: number | null = null;
+  let reads = 0;
   const top = (part: Part): number => {
     const pushed = banner() ? BANNER_PX : 0;
-    if (part === 'stage') return BAR_PX + pushed;
-    if (part === 'card') return BAR_PX + pushed;
+    const wrapped = words().includes(' ') ? LINE_PX : 0;
+    if (part === 'stage' || part === 'card') return BAR_PX + pushed + wrapped;
     return part === 'title' ? pushed : 0;
   };
   return {
     banner,
     setBanner,
+    words,
+    setWords,
+    title,
+    setTitle,
     slid,
+    reads: () => reads,
     halfway: () => {
       progress = 0.5;
     },
     measured: (part: Part) => (element: HTMLElement) => {
       Object.defineProperties(element, {
-        offsetTop: { get: () => top(part) },
+        offsetTop: {
+          get: () => {
+            reads += 1;
+            return top(part);
+          },
+        },
         getBoundingClientRect: {
           value: () => {
             const bottom = part === 'card' ? BOTTOMS.card : BOTTOMS.dock;
@@ -59,17 +73,27 @@ function createLayout() {
 }
 
 function headWithStage(reducedMotion = false, docked = false) {
-  const { banner, setBanner, slid, halfway, measured } = createLayout();
+  const layout = createLayout();
+  const { slid, measured } = layout;
   function Page() {
-    const slide = createSlideBelow('header > *', '[data-foot]');
+    const slide = createSlideBelow({
+      head: 'header > *',
+      growing: '[data-words]',
+      foot: '[data-foot]',
+    });
     const stage = measured('stage');
     return (
       <div ref={slide.column}>
         <header>
-          <Show when={banner()}>
+          <Show when={layout.banner()}>
             <p ref={measured('banner')}>Spectating</p>
           </Show>
-          <h1 ref={measured('title')}>Chess</h1>
+          <h1 ref={measured('title')}>
+            <Show when={layout.title()} keyed>
+              {(title) => <span>{title}</span>}
+            </Show>
+            <small data-words>{layout.words()}</small>
+          </h1>
         </header>
         <main
           ref={(element) => {
@@ -91,13 +115,25 @@ function headWithStage(reducedMotion = false, docked = false) {
     </ThemeProvider>
   ));
   observers.reportHeights(new Map([[view.getByRole('main'), 700]]));
+  const drawn = async (): Promise<void> => {
+    flush();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  };
   return {
     slid: () => slid.splice(0),
-    halfway,
-    show: async (value: boolean) => {
-      setBanner(value);
-      flush();
-      await new Promise((resolve) => setTimeout(resolve, 0));
+    reads: layout.reads,
+    halfway: layout.halfway,
+    show: (value: boolean) => {
+      layout.setBanner(value);
+      return drawn();
+    },
+    say: (words: string) => {
+      layout.setWords(words);
+      return drawn();
+    },
+    name: (title: string) => {
+      layout.setTitle(title);
+      return drawn();
     },
   };
 }
@@ -153,4 +189,19 @@ test('what stands at the foot of the stage stays while the rest slides', async (
     { part: 'stage', from: 'translateY(25px)' },
     { part: 'dock', from: 'translateY(-25px)' },
   ]);
+});
+
+test('words that take one more line push the stage from its old place', async () => {
+  const page = headWithStage();
+  await page.say('No connection');
+  expect(page.slid()).toEqual([{ part: 'stage', from: 'translateY(-20px)' }]);
+});
+
+test('another title in the head does not make the page measure itself', async () => {
+  const page = headWithStage();
+  const before = page.reads();
+  await page.name('Connect Four');
+  expect(page.reads()).toBe(before);
+  await page.show(true);
+  expect(page.reads()).toBeGreaterThan(before);
 });

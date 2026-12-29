@@ -15,31 +15,21 @@ globalThis.open = () => import('virtual:settings');`,
 export const settings = [shared];`,
 };
 
-test('the files the app starts with are compiled while they download, others when they are called', async () => {
+// regression: first-press-compiles-the-screen
+test('the start and every later screen are compiled while they download, not when they are first drawn', async () => {
   const files = await buildSources(
     APP,
     ['shared'],
-    [compileWhileDownloading(['virtual:main'])]
+    [compileWhileDownloading()]
   );
   const marked = files.filter((file) =>
     file.code.startsWith(`${COMPILE_WHILE_DOWNLOADING}\n`)
   );
-  expect(files).toHaveLength(4);
   expect(marked.map((file) => file.fileName).sort()).toEqual([
     '_virtual_entry.js',
     '_virtual_main.js',
+    '_virtual_settings.js',
     'shared.js',
   ]);
-});
-
-test('a start file that no longer exists stops the build of the page, not of a part', async () => {
-  const start = compileWhileDownloading(['virtual:main', 'virtual:gone']);
-  expect(await buildSources(APP, ['shared'], [start])).toHaveLength(4);
-  const page = {
-    ...APP,
-    'virtual:page.html': `<script type="module">import 'virtual:entry';</script>`,
-  };
-  await expect(
-    buildSources(page, ['shared'], [start], 'virtual:page.html')
-  ).rejects.toThrow('The start no longer loads virtual:gone');
+  expect(files).toHaveLength(marked.length);
 });

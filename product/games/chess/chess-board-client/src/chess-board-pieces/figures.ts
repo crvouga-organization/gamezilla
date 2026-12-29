@@ -127,3 +127,15 @@ export function figureBackground(
 ): string {
   return BACKGROUNDS_BY_SET[pieceSet][code];
 }
+
+const readyFigures = new Map<PieceSetId, readonly HTMLImageElement[]>();
+
+export function prepareFigures(pieceSet: PieceSetId = 'carved'): void {
+  if (typeof Image === 'undefined' || readyFigures.has(pieceSet)) return;
+  const pictures = Object.values(BACKGROUNDS_BY_SET[pieceSet]).map((url) => {
+    const picture = new Image();
+    picture.src = url.slice('url("'.length, -'")'.length);
+    return picture;
+  });
+  readyFigures.set(pieceSet, pictures);
+}

@@ -199,10 +199,11 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
   );
   const atHead = () =>
     !session?.transientNotice && (initialNotice() || session?.paused === true);
-  const slide = createSlideBelow(
-    '[data-space-row="actions"] > *',
-    '[data-foot], [data-component="ScreenFooter"]'
-  );
+  const slide = createSlideBelow({
+    head: '[data-space-row="actions"] > *',
+    growing: '[data-space-status], [data-space-banner]',
+    foot: '[data-foot], [data-component="ScreenFooter"]',
+  });
   return (
     <div
       ref={slide.column}
@@ -604,6 +605,7 @@ export function SpectatorBanner(props: {
   return (
     <div
       class={styles['spectatorBanner']}
+      data-space-banner=""
       data-control={props.online ? 'following' : 'offline'}
       data-testid="space-device-control-status"
     >

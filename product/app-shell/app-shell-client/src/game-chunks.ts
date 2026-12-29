@@ -108,13 +108,6 @@ const NAVIGATION_ENTRIES = [
   '/product/app-shell/app-shell-shared/src/app-subs-mutations.ts',
 ] as const;
 
-export const START_ENTRIES = [
-  ...CLIENT_BOOT_ENTRIES,
-  '/product/moderation/moderation-shared/src/moderation-rules.ts',
-  '/platform/sync-engine/sync-engine-shared/src/write-capture.ts',
-  '/platform/sync-engine/sync-engine-client/src/apply-queued-mutation.ts',
-] as const;
-
 const RETURNING_BOOT_ENTRIES = [
   '/apps/stack/src/boot.ts',
   '/apps/stack/src/full-browser-runtime.tsx',

@@ -1,9 +1,12 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
 
-export const MatchPosition = deferredComponent(
-  () => import('./position'),
-  'ChessPosition'
-);
+async function loadPosition() {
+  const board = await import('./position');
+  board.prepareFigures();
+  return board;
+}
+
+export const MatchPosition = deferredComponent(loadPosition, 'ChessPosition');
 
 export function preloadMatchPosition() {
   return MatchPosition.preload();

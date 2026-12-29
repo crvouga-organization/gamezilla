@@ -21,7 +21,6 @@ import {
   clientOpeningGroups,
   DEFERRED_SCREEN_ENTRIES,
   FULL_APP_PARTS,
-  START_ENTRIES,
 } from '@product/app-shell-client/game-chunks';
 import { artifactProtection } from '@product/app-shell-vite-server/artifact-protection';
 import { compactDesignTokens } from '@product/app-shell-vite-server/compact-design-tokens';
@@ -127,13 +126,6 @@ function publicDocumentsDev(): Plugin {
   };
 }
 
-const START_FILES = [
-  '/apps/stack/src/main.tsx',
-  '/apps/stack/src/boot.ts',
-  '/apps/stack/src/full-browser-runtime.tsx',
-  ...START_ENTRIES,
-];
-
 const OPENING_FILES = [
   ...BOOT_LEAF_ENTRIES,
   '/ui-semantic-client/src/semantic-page.tsx',
@@ -151,7 +143,7 @@ function devPlugins(): PluginOption[] {
     ...designSystem.plugins,
     brandHtmlPlugin(),
     publicDocumentsDev(),
-    compileWhileDownloading(START_FILES),
+    compileWhileDownloading(),
     artifactProtection(),
     offlinePlay(publicDir),
     feedbackDevPlugin({ repoRoot }),

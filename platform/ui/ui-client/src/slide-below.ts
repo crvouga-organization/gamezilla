@@ -5,8 +5,11 @@ import { useOptionalReducedMotion } from './theme-context/index';
 
 const SEEN_PX = 1;
 const FOOT_GAP_PX = 16;
-const HEAD_CHANGES: MutationObserverInit = {
+const ROW_CHANGES: MutationObserverInit = {
   attributeFilter: ['style'],
+  childList: true,
+};
+const WORD_CHANGES: MutationObserverInit = {
   characterData: true,
   childList: true,
   subtree: true,
@@ -64,7 +67,8 @@ function createSlides(
       for (const part of [...tops.keys(), ...held]) running.get(part)?.stop();
       for (const foot of held)
         if (standsAtFoot(foot, below)) seen.set(foot, -(seen.get(below) ?? 0));
-      for (const [part, from] of seen) running.set(part, slideFrom(part, from));
+      for (const [part, from] of seen)
+        if (Math.abs(from) >= SEEN_PX) running.set(part, slideFrom(part, from));
     },
   };
 }
@@ -74,7 +78,30 @@ export type SlideBelow = {
   readonly below: (element: HTMLElement) => void;
 };
 
-export function createSlideBelow(head: string, foot: string): SlideBelow {
+export type SlidingParts = {
+  readonly head: string;
+  readonly growing: string;
+  readonly foot: string;
+};
+
+function watchHead(
+  observer: MutationObserver,
+  host: HTMLElement,
+  body: HTMLElement,
+  find: SlidingParts
+): void {
+  const rows = [...host.children];
+  const above = rows.slice(0, rows.indexOf(body));
+  const holders = [...host.querySelectorAll(find.head)].flatMap(
+    (part) => part.parentElement ?? []
+  );
+  for (const row of new Set([host, ...above, ...holders]))
+    observer.observe(row, ROW_CHANGES);
+  for (const part of host.querySelectorAll(find.growing))
+    observer.observe(part, WORD_CHANGES);
+}
+
+export function createSlideBelow(find: SlidingParts): SlideBelow {
   const reduced = useOptionalReducedMotion();
   const [column, setColumn] = createSignal<HTMLElement>();
   const [below, setBelow] = createSignal<HTMLElement>();
@@ -85,21 +112,15 @@ export function createSlideBelow(head: string, foot: string): SlideBelow {
       if (typeof MutationObserver === 'undefined') return undefined;
       const slides = createSlides(
         body,
-        () => [...host.querySelectorAll<HTMLElement>(head)],
-        () => [...body.querySelectorAll<HTMLElement>(foot)],
+        () => [...host.querySelectorAll<HTMLElement>(find.head)],
+        () => [...body.querySelectorAll<HTMLElement>(find.foot)],
         () => reduced?.() === true
       );
-      const watch = (observer: MutationObserver): void => {
-        observer.observe(host, { childList: true });
-        const rows = [...host.children];
-        for (const row of rows.slice(0, rows.indexOf(body)))
-          observer.observe(row, HEAD_CHANGES);
-      };
       const observer = new MutationObserver(() => {
-        watch(observer);
+        watchHead(observer, host, body, find);
         slides.settle();
       });
-      watch(observer);
+      watchHead(observer, host, body, find);
       const stop = observeElementResize(body, slides.note);
       return () => {
         stop();

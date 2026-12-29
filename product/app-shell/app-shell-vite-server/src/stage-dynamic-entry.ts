@@ -68,16 +68,6 @@ function entryChunkNames(
   });
 }
 
-export function chunksAtStart(
-  bundle: Readonly<Record<string, BundleOutput>>,
-  entries: readonly string[]
-): string[] {
-  return staticClosure(bundle, [
-    ...evaluatedAtStartup(bundle),
-    ...entryChunkNames(bundle, entries),
-  ]);
-}
-
 export function dynamicEntryStages(args: {
   readonly bundle: Readonly<Record<string, BundleOutput>>;
   readonly entry: string;

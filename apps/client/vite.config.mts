@@ -19,7 +19,6 @@ import {
   CLIENT_STAGES,
   clientOpeningGroups,
   DEFERRED_SCREEN_ENTRIES,
-  START_ENTRIES,
 } from '@product/app-shell-client/game-chunks';
 import { artifactProtection } from '@product/app-shell-vite-server/artifact-protection';
 import { compactDesignTokens } from '@product/app-shell-vite-server/compact-design-tokens';
@@ -83,7 +82,7 @@ function productPlugins(
     splitIllustrations(),
     ...designSystem.plugins,
     brandHtmlPlugin(),
-    compileWhileDownloading(['/apps/client/src/main.tsx', ...START_ENTRIES]),
+    compileWhileDownloading(),
     artifactProtection(),
     feedbackDevPlugin({ repoRoot }),
     devFastReload({ preloadEntry: '/src/main.tsx' }),

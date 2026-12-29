@@ -1,0 +1,4 @@
+{
+  "summary": "The browser compiled each function of a screen at its first call, so the first press that opened a menu, a setup page or a game held a slow device up for longer than needed.",
+  "regressionTest": "product/app-shell/app-shell-vite-server/tests/compile-while-downloading.test.ts"
+}
