@@ -10,13 +10,24 @@ import {
   multiplayerSides,
 } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { isDailyTimeControl } from '@product/game-matchmaking-shared/time-control';
+import {
+  type GameSessions,
+  GameSessionsAttr,
+  gameSessionActiveParticipant,
+} from '@product/game-session-shared/game-session-state';
 import { useEnsureGamesLoaded } from '@product/spaces-client/game-registry-source';
+import { useSpaceOpenRoomEntries } from '@product/spaces-client/space-open-rooms-store';
 import { spaceDetailHref } from '@product/spaces-client/space-routes';
 import {
   useGamePresentation,
   useTurnGames,
 } from '@product/turn-game-client/turn-games-context';
-import { type Accessor, createEffect, createMemo } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+} from 'solid-js';
 import { timeControlText } from './time-control-name';
 
 export type DailyMatchPreview = {
@@ -53,7 +64,18 @@ export function holdsBack(game: UnfinishedGame | null): boolean {
   return game !== null && !(game.kind === 'matched' && game.seatLeft === true);
 }
 
-type SeatRow = { readonly space_id: string };
+type SeatRow = { readonly space_id: string; readonly game_session_id: string };
+
+export function canResumeSession(
+  games: GameSessions,
+  sessionId: string,
+  person: string
+): boolean {
+  return (
+    games.current?.id === sessionId &&
+    gameSessionActiveParticipant(games, person)
+  );
+}
 type MatchedRow = Pick<
   MultiplayerGame,
   | 'fen'
@@ -123,11 +145,11 @@ function dailyPreview(
 
 export function seatedGameSql(myId: string) {
   return sql<SeatRow>`
-      SELECT c.space_id FROM chess_game_session_seats AS c
-      LEFT JOIN spaces AS s ON s.id = c.space_id
+      SELECT c.space_id, c.game_session_id FROM chess_game_session_seats AS c
+      JOIN spaces AS s ON s.id = c.space_id
       WHERE c.owner_id = ${myId} AND c.under_way = ${true}
         AND c.deleted_at IS NULL
-        AND (s.id IS NULL OR ((s.stopped_at IS NULL AND s.ended_at IS NULL) AND s.deleted_at IS NULL))
+        AND s.stopped_at IS NULL AND s.ended_at IS NULL AND s.deleted_at IS NULL
         AND (
           s.host_member_id = ${myId}
           OR s.host_account_id = ${myId}
@@ -137,13 +159,45 @@ export function seatedGameSql(myId: string) {
               AND u.deleted_at IS NULL AND u.joined = ${true}
           )
         )
-      ORDER BY c.updated_at DESC, c.id ASC, s.id ASC
-      LIMIT 1`;
+      ORDER BY c.updated_at DESC, c.id ASC, s.id ASC`;
 }
 
 function useSeatRows(myId: Accessor<string>) {
   const seats = createQuery(() => seatedGameSql(myId()));
-  return seats;
+  const entries = useSpaceOpenRoomEntries();
+  const candidates = createMemo(() =>
+    seats.rows().flatMap((seat) => {
+      const entry = entries().get(seat.space_id);
+      return entry?.admitted ? [{ seat, room: entry.room }] : [];
+    })
+  );
+  const [revision, setRevision] = createSignal(0);
+  const refresh = () => {
+    setRevision((n) => n + 1);
+  };
+  createEffect(candidates, (rooms) => {
+    const stops = rooms.flatMap(({ room }) => [
+      room.state.watch(refresh),
+      room.status.watch(refresh),
+    ]);
+    refresh();
+    return () => {
+      for (const stop of stops) stop();
+    };
+  });
+  const resumable = createMemo(() => {
+    revision();
+    return candidates().find(
+      ({ seat, room }) =>
+        room.status.read().isConnected &&
+        canResumeSession(
+          GameSessionsAttr.from(room.state.read()),
+          seat.game_session_id,
+          myId()
+        )
+    )?.seat;
+  });
+  return { isLoading: seats.isLoading, resumable };
 }
 
 function useMatchedRows(myId: Accessor<string>) {
@@ -203,7 +257,7 @@ export function useUnfinishedGame(options?: {
       myId().length > 0 &&
       !seats.isLoading() &&
       !matched.isLoading() &&
-      seats.rows()[0] === undefined &&
+      seats.resumable() === undefined &&
       matched.rows()[0] !== undefined &&
       rules.games.length === 0
   );
@@ -217,7 +271,7 @@ export function useUnfinishedGame(options?: {
   );
   const game = createMemo((): UnfinishedGame | null => {
     if (myId().length === 0 || isLoading()) return null;
-    const seat = seats.rows()[0];
+    const seat = seats.resumable();
     if (seat !== undefined)
       return {
         kind: 'custom',
