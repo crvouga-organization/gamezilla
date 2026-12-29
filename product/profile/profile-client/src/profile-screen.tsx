@@ -85,22 +85,24 @@ export function ProfileScreen(): JSX.Element {
       onSelectTab={setActiveTab}
       onShareProfile={share}
       tabsContent={
-        socialEnabled && myId().length > 0 ? (
-          <SocialProfileTabs
-            userId={myId()}
-            activityFeed={activityFeed}
-            isOwnProfile
-            activeTab={activeTab()}
-            onTabChange={setActiveTab}
-            profileView={profileView()}
-            onRetry={() => void engine.refreshQueries()}
-            onFindFriends={() => router.push('/search')}
-            friendsPlaying={slots.playing?.()}
-            recommendedFriends={slots.recommendedFriends?.()}
-            matchActivity={slots.matchActivity?.(myId())}
-            leaderboard={slots.leaderboard?.(myId())}
-          />
-        ) : undefined
+        socialEnabled && myId().length > 0
+          ? () => (
+              <SocialProfileTabs
+                userId={myId()}
+                activityFeed={activityFeed}
+                isOwnProfile
+                activeTab={activeTab()}
+                onTabChange={setActiveTab}
+                profileView={profileView()}
+                onRetry={() => void engine.refreshQueries()}
+                onFindFriends={() => router.push('/search')}
+                friendsPlaying={slots.playing?.()}
+                recommendedFriends={slots.recommendedFriends?.()}
+                matchActivity={slots.matchActivity?.(myId())}
+                leaderboard={slots.leaderboard?.(myId())}
+              />
+            )
+          : undefined
       }
       onChangeAvatar={() => router.push('/profile/avatar?from=profile')}
       onEditProfile={() => router.push('/profile/edit')}

@@ -109,7 +109,7 @@ function SavedCount(props: {
   );
 }
 
-function PreferencesSection(props: {
+function SoundSection(props: {
   readonly settings: Pick<
     SettingsScreenViewProps,
     'companion' | 'repairCompanion'
@@ -117,7 +117,7 @@ function PreferencesSection(props: {
 }): JSX.Element {
   const { t } = useLingui();
   return (
-    <Preferences scope="device">
+    <Preferences scope="sound">
       <Show when={props.settings.companion}>
         {(progress) => (
           <Entry
@@ -292,7 +292,10 @@ export function SettingsScreenView(
     >
       <AccountSection settings={props} />
       <InTurn>
-        <PreferencesSection settings={props} />
+        <Preferences scope="device" />
+      </InTurn>
+      <InTurn>
+        <SoundSection settings={props} />
       </InTurn>
       <InTurn>
         <ConnectionSection settings={props} />

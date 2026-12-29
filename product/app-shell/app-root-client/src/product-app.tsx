@@ -56,6 +56,7 @@ import { ScreenExperience } from './screen-experience';
 import { SyncStatusRoot } from './sync-status-context';
 import { PersistentTabDeck } from './tabs-layout';
 import { stageTabImports, yieldForPrewarm } from './turn-gap';
+import { warmFormats } from './warm-formats';
 import { warmModeration } from './warm-moderation';
 import { WorkOfflineStatus } from './work-offline-status';
 
@@ -178,6 +179,7 @@ function PrefetchAfterOpening(props: {
   onSettled(() => {
     const start = (): void => {
       props.onOpened();
+      void warmFormats(lifetime.signal);
       if (isTabRoutePath(subs.routes, pathname())) void warmTabs();
       void DeferredSettings.preload();
       void DeferredAccount.preload();

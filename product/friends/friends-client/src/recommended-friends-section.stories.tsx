@@ -78,7 +78,7 @@ function OwnFriendsTab(props: {
       onSelectTab={setTab}
       onOpenFriends={fn()}
       onShareProfile={fn()}
-      tabsContent={
+      tabsContent={() => (
         <StorySocialTabs
           activeTab={tab()}
           onTabChange={setTab}
@@ -90,7 +90,7 @@ function OwnFriendsTab(props: {
           }
           recommendedFriends={props.suggestions}
         />
-      }
+      )}
       onChangeAvatar={fn()}
       onEditProfile={fn()}
       onOpenSettings={fn()}

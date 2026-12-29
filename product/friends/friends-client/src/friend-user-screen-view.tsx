@@ -1,3 +1,4 @@
+import { InTurn } from '@platform/clock-client/in-turn';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Directory } from '@platform/ui-semantic-client/semantic-page';
 import { Profile } from '@platform/ui-semantic-client/semantic-profile';
@@ -259,20 +260,25 @@ function FriendUserShownView(props: {
       identity={<FriendUserWords relationship={props.relationship} />}
       actions={<FriendUserActionsRow relationship={props.relationship} />}
     >
-      <Show when={!isBlocked(props.relationship.status)}>
-        <FriendRequestFeedbackView
-          outcome={props.relationship.requestOutcome}
+      <InTurn>
+        <Show when={!isBlocked(props.relationship.status)}>
+          <FriendRequestFeedbackView
+            outcome={props.relationship.requestOutcome}
+          />
+          <ProfileBioMetaView
+            reserveStats={props.relationship.tabsContent !== undefined}
+            view={props.relationship.profileView ?? null}
+            onSelectTab={(tab) => props.relationship.onSelectTab?.(tab)}
+          />
+          {props.relationship.headToHead?.(name)}
+          {props.relationship.tabsContent}
+        </Show>
+        <FriendUserBlockedState
+          relationship={props.relationship}
+          name={name()}
         />
-        <ProfileBioMetaView
-          reserveStats={props.relationship.tabsContent !== undefined}
-          view={props.relationship.profileView ?? null}
-          onSelectTab={(tab) => props.relationship.onSelectTab?.(tab)}
-        />
-        {props.relationship.headToHead?.(name)}
-        {props.relationship.tabsContent}
-      </Show>
-      <FriendUserBlockedState relationship={props.relationship} name={name()} />
-      {props.relationship.notice}
+        {props.relationship.notice}
+      </InTurn>
       <FriendUserDangerModals
         username={storedText(props.relationship.profile.username)}
         name={name()}

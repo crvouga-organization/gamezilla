@@ -1,3 +1,4 @@
+import { InTurn } from '@platform/clock-client/in-turn';
 import { useOptionalFramePort } from '@platform/clock-client/solid';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Button } from '@platform/ui-client/button';
@@ -329,16 +330,40 @@ function FixedGameSessionSheet(props: SheetSlots): JSX.Element {
   );
 }
 
+function stagePriority(source: FixedGameSessionProps) {
+  const follows =
+    source.preparing !== true &&
+    (source.activity !== undefined || source.deferStage === true);
+  return follows ? 'after-controls' : 'immediate';
+}
+
 type StageControlsProps = {
   readonly source: FixedGameSessionProps;
   readonly covered: boolean;
   readonly includePrimary: boolean;
 };
 
-function StageControls(props: StageControlsProps): JSX.Element {
+function StageCommands(
+  props: Pick<StageControlsProps, 'source' | 'includePrimary'>
+): JSX.Element {
   const primary = createScreenSlot(() =>
     props.includePrimary ? props.source.primaryAction : undefined
   );
+  return (
+    <>
+      {props.source.commandBar ?? (
+        <GameCommandBar
+          primary={primary.present() ? primary.content() : undefined}
+        >
+          <GameActions>{props.source.actions}</GameActions>
+        </GameCommandBar>
+      )}
+    </>
+  );
+}
+
+function StageControls(props: StageControlsProps): JSX.Element {
+  const atOnce = untrack(() => stagePriority(props.source) === 'immediate');
   return (
     <div
       class={styles['commands']}
@@ -354,13 +379,12 @@ function StageControls(props: StageControlsProps): JSX.Element {
       inert={props.covered ? true : undefined}
       aria-hidden={props.covered ? 'true' : undefined}
     >
-      {props.source.commandBar ?? (
-        <GameCommandBar
-          primary={primary.present() ? primary.content() : undefined}
-        >
-          <GameActions>{props.source.actions}</GameActions>
-        </GameCommandBar>
-      )}
+      <InTurn now={atOnce}>
+        <StageCommands
+          source={props.source}
+          includePrimary={props.includePrimary}
+        />
+      </InTurn>
     </div>
   );
 }
@@ -411,16 +435,7 @@ function sessionResult(props: FixedGameSessionProps, present: () => boolean) {
 }
 
 function SessionStage(props: StageInformationProps): JSX.Element {
-  const activity = untrack(() => props.source.activity);
-  const ready = useStageReady(
-    !untrack(() => props.source.preparing) &&
-      (activity === 'play' ||
-        activity === 'match' ||
-        activity === 'puzzle' ||
-        untrack(() => props.source.deferStage) === true)
-      ? 'after-controls'
-      : 'immediate'
-  );
+  const ready = useStageReady(untrack(() => stagePriority(props.source)));
   return (
     <div
       class={styles['stage']}

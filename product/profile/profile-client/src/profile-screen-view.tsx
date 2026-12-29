@@ -1,3 +1,4 @@
+import { InTurn } from '@platform/clock-client/in-turn';
 import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action, Activate } from '@platform/ui-semantic-client/semantic-action';
@@ -72,7 +73,8 @@ export type ProfileScreenViewProps = {
   readonly matchActivity?: JSX.Element;
   readonly leaderboard?: JSX.Element;
   readonly profileView?: UserProfileViewResult | null | undefined;
-  readonly tabsContent?: JSX.Element | undefined;
+  /** The profile's tabs, drawn once the identity over them has been painted. */
+  readonly tabsContent?: (() => JSX.Element) | undefined;
   readonly onSelectTab?: ((tab: ProfileTabKey) => void) | undefined;
   readonly onOpenFriends?: (() => void) | undefined;
   readonly onShareProfile?: (() => void) | undefined;
@@ -372,9 +374,8 @@ function ProfileScreenRail(props: {
  * while the profile is still being read.
  */
 export function ProfileScreenView(props: ProfileScreenViewProps): JSX.Element {
-  const tabs = createMemo(() => props.tabsContent);
   const friendsCount = createMemo(() => props.friendsCount);
-  const tabbed = () => tabs() !== undefined;
+  const tabbed = createMemo(() => props.tabsContent !== undefined);
   return (
     <Profile
       subject="self"
@@ -404,19 +405,25 @@ export function ProfileScreenView(props: ProfileScreenViewProps): JSX.Element {
       }
       summary={
         tabbed() ? (
-          <ProfileSummary
-            profile={props}
-            hasFriendsCount={friendsCount() !== undefined}
-          />
+          <InTurn>
+            <ProfileSummary
+              profile={props}
+              hasFriendsCount={friendsCount() !== undefined}
+            />
+          </InTurn>
         ) : undefined
       }
       related={
         tabbed() || props.status === 'loading' ? undefined : (
-          <ProfileScreenRail profile={props} />
+          <InTurn>
+            <ProfileScreenRail profile={props} />
+          </InTurn>
         )
       }
     >
-      <ProfileBody profile={props} tabs={tabs()} />
+      <InTurn>
+        <ProfileBody profile={props} tabbed={tabbed()} />
+      </InTurn>
     </Profile>
   );
 }
@@ -437,7 +444,7 @@ function ProfileSummary(props: {
 
 function ProfileBody(props: {
   readonly profile: ProfileScreenViewProps;
-  readonly tabs: JSX.Element | undefined;
+  readonly tabbed: boolean;
 }): JSX.Element {
   return (
     <Show
@@ -454,12 +461,17 @@ function ProfileBody(props: {
         onChooseUsername={props.profile.onChooseUsername}
         onRetry={props.profile.onRetry}
       />
-      {props.tabs ?? (
-        <>
-          {props.profile.matchActivity}
-          {props.profile.friendsPlaying}
-        </>
-      )}
+      <Show
+        when={props.tabbed}
+        fallback={
+          <>
+            {props.profile.matchActivity}
+            {props.profile.friendsPlaying}
+          </>
+        }
+      >
+        {props.profile.tabsContent?.()}
+      </Show>
     </Show>
   );
 }

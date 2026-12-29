@@ -23,6 +23,7 @@ export const Embedded: StoryObj = {
         <DeviceFeedback opening={() => false}>
           <ActiveJourney history="local">
             <Preferences scope="device" />
+            <Preferences scope="sound" />
           </ActiveJourney>
         </DeviceFeedback>
       </AppPreferences>

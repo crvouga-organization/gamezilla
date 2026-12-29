@@ -294,7 +294,7 @@ function SocialProfile(props: {
       friendsStats={<StoryFriendsStats count={count()} />}
       friendsActions={<StoryFriendsActions />}
       onSelectTab={setTab}
-      tabsContent={
+      tabsContent={() => (
         <StorySocialTabs
           activeTab={tab()}
           onTabChange={setTab}
@@ -309,7 +309,7 @@ function SocialProfile(props: {
             props.standings === false ? undefined : <StoryStandings />
           }
         />
-      }
+      )}
     />
   );
 }
@@ -392,7 +392,7 @@ export const SocialFacesPending: Story = {
       friendsCount={<StoryFriendsCount count={STORY_FRIEND_COUNT} />}
       friendsStats={<StoryFriendsStats count={STORY_FRIEND_COUNT} />}
       friendsActions={<StoryFriendsActions />}
-      tabsContent={<StoryActivityFacesPending />}
+      tabsContent={() => <StoryActivityFacesPending />}
     />
   ),
   play: async ({ canvasElement }) => {

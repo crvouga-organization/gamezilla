@@ -96,9 +96,9 @@ type ProfileArrangement = 'stack' | 'split' | 'rail';
 export function ProfileScreenLayout(
   props: ProfileScreenLayoutProps
 ): JSX.Element {
+  const summary = createScreenSlot(() => props.summary);
   const sections = createScreenSlot(() => props.children);
   const rail = createScreenSlot(() => props.rail);
-  const summary = createScreenSlot(() => props.summary);
   const arrangement = (): ProfileArrangement => {
     if (rail.present() || summary.present()) return 'rail';
     return sections.present() && props.identityBanner !== true

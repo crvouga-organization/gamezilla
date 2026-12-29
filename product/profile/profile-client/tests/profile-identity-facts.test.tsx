@@ -119,9 +119,9 @@ function mountProfile(
             friendsCount={friends ? <Count /> : undefined}
             profileView={social === undefined ? null : SOCIAL_VIEW}
             tabsContent={
-              social !== undefined ? (
-                <Tabs mounted={social.onTabs} />
-              ) : undefined
+              social !== undefined
+                ? () => <Tabs mounted={social.onTabs} />
+                : undefined
             }
             onOpenFriends={social?.onOpenFriends}
             onShareProfile={() => undefined}

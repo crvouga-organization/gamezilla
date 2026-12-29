@@ -1,5 +1,4 @@
 import { whenForegroundIdle } from '@platform/clock-client/display-refresh';
-import { InTurn } from '@platform/clock-client/in-turn';
 import { useTimers } from '@platform/clock-client/solid';
 import {
   normalizePath,
@@ -142,6 +141,8 @@ const PROFILE_EDIT_CLUSTER: ReadonlySet<string> = new Set([
   '/profile/social-privacy',
 ]);
 
+const UNSEEN_SETTINGS_IDLE_MS = 2_000;
+
 function useIdleWarm(
   when: Accessor<boolean>,
   delayMs: number
@@ -165,34 +166,23 @@ function useIdleWarm(
   return warm;
 }
 
-function PaintedRetainedMorePane(props: {
-  readonly atMore: Accessor<boolean>;
-  readonly screen: () => JSX.Element;
-}): JSX.Element {
-  return (
-    <InTurn now={props.atMore()}>
-      <PrimaryJourney
-        purpose="retained-pane"
-        paneId="/more"
-        active={props.atMore}
-      >
-        <OpeningRoute path="/more" screen={props.screen} />
-      </PrimaryJourney>
-    </InTurn>
-  );
-}
-
 function RetainedMoreHub(props: {
   readonly screen: () => JSX.Element;
 }): JSX.Element {
   const pathname = usePathname();
-  const inMore = () =>
-    pathname() === '/more' || pathname().startsWith('/more/');
   const atMore = () => pathname() === '/more';
-  const retained = createMemo<boolean>((was) => was === true || inMore());
+  const idle = useIdleWarm(
+    () => pathname().startsWith('/more/'),
+    UNSEEN_SETTINGS_IDLE_MS
+  );
+  const retained = createMemo<boolean>(
+    (was) => was === true || atMore() || idle()
+  );
   return (
     <Show when={retained()}>
-      <PaintedRetainedMorePane atMore={atMore} screen={props.screen} />
+      <PrimaryJourney purpose="retained-pane" paneId="/more" active={atMore}>
+        <OpeningRoute path="/more" screen={props.screen} />
+      </PrimaryJourney>
     </Show>
   );
 }
