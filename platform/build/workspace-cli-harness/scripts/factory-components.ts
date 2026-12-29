@@ -25,7 +25,14 @@ export type Components = Omit<Factory, 'work'> & {
   infer: Inference;
   retry: (request: () => Promise<string>) => Promise<string>;
   agent: typeof propose;
+  bench: Bench;
   allow: (path: string) => boolean;
+};
+
+export type Bench = Pick<Parameters<typeof propose>[1], 'run' | 'check'>;
+const noBench: Bench = {
+  run: () => 'Commands are not available here.',
+  check: () => undefined,
 };
 
 export function assemble(parts: Components): Factory {
@@ -39,6 +46,8 @@ export function assemble(parts: Components): Factory {
           read: (path) => parts.source.read(path),
           search: (text) => parts.source.search(text),
           note: parts.report,
+          run: parts.bench.run,
+          check: parts.bench.check,
         },
         (messages) => parts.retry(() => parts.infer(messages)),
         parts.allow
@@ -62,6 +71,7 @@ export function defaults(
     infer: (messages) => inference(host.inference, host.send)(messages),
     retry: (request) => retryChat(request, host.wait),
     agent: propose,
+    bench: noBench,
     allow,
     validate: (changes) => validate(changes, allow),
     storage: hub.storage(allow, async () => paused()),
