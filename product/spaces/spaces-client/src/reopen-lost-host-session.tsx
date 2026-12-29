@@ -1,3 +1,4 @@
+import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
 import type { SpacePresence } from '@product/spaces-shared/resolve-space-presence';
 import {
   type Accessor,
@@ -11,8 +12,10 @@ import { useJoinSpace } from './use-join-space';
 export function useReopenLostHostSession(
   spaceId: Accessor<string>
 ): Accessor<SpacePresence> {
-  const { presence, joinFeedback, hostCanReopen } =
-    useSpacePresenceState(spaceId);
+  const { presence, hostCanReopen } = useSpacePresenceState(spaceId);
+  const joinFeedback = useMutationFeedback('joinSpace', () => ({
+    spaceId: spaceId(),
+  }));
   const joinSpace = useJoinSpace();
   const [recoveryMutation, setRecoveryMutation] = createSignal<string | null>(
     null

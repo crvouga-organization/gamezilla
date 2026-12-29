@@ -66,12 +66,7 @@ function SpaceRoomCandidates(props: {
   );
   return (
     <For each={viewedIds()}>
-      {(spaceId) => (
-        <SpaceRoomCandidate
-          spaceId={spaceId}
-          isOpen={props.spaceIds.includes(spaceId)}
-        />
-      )}
+      {(spaceId) => <SpaceRoomCandidate spaceId={spaceId} />}
     </For>
   );
 }

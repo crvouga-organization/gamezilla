@@ -157,6 +157,8 @@ function makeSpaceEngine(options: {
             visibility: 'private',
             host_account_id: USER_ID,
             host_member_id: options.hostMemberId,
+            is_open: 1,
+            is_member: 1,
           },
         ];
       }
