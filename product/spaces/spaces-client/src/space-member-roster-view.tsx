@@ -64,7 +64,7 @@ export type SpaceMemberRosterViewProps = {
   readonly onRemove?: ((person: SpacePerson) => void) | undefined;
 };
 
-function SpaceMemberBadges(props: {
+function RemoveMember(props: {
   readonly member: SpaceMemberRow;
   readonly onRemove?: ((person: SpacePerson) => void) | undefined;
 }): JSX.Element {
@@ -82,25 +82,20 @@ function SpaceMemberBadges(props: {
   const removeTestId = (): string =>
     Handles.spaceRemovePerson(removable()?.id ?? props.member.actor.id);
   return (
-    <Section purpose="attribute">
-      <Show when={props.member.isHost}>
-        <SessionStatus state="host" />
-      </Show>
-      <Show when={removable() !== null}>
-        <Action
-          scope="item"
-          purpose="support"
-          label={<Trans>Remove</Trans>}
-          name={removeName()}
-          opens="dialog"
-          run={() => {
-            const person = removable();
-            if (person !== null) props.onRemove?.(person);
-          }}
-          dataSet={{ testid: removeTestId() }}
-        />
-      </Show>
-    </Section>
+    <Show when={removable() !== null}>
+      <Action
+        scope="item"
+        purpose="support"
+        label={<Trans>Remove</Trans>}
+        name={removeName()}
+        opens="dialog"
+        run={() => {
+          const person = removable();
+          if (person !== null) props.onRemove?.(person);
+        }}
+        dataSet={{ testid: removeTestId() }}
+      />
+    </Show>
   );
 }
 
@@ -293,33 +288,24 @@ function rosterRow({
     title: (
       <Section purpose="summary">
         <Section purpose="attributes">
-          <Show when={!member().isYou} fallback={you()}>
-            <Show when={member().person} fallback={unnamed()}>
-              {(person) => (
-                <SpacePersonName
-                  person={person()}
-                  testId={Handles.spaceMemberName(id)}
-                  purpose="participant"
-                />
-              )}
+          <Section purpose="name">
+            <Show when={!member().isYou} fallback={you()}>
+              <Show when={member().person} fallback={unnamed()}>
+                {(person) => (
+                  <SpacePersonName
+                    person={person()}
+                    testId={Handles.spaceMemberName(id)}
+                    purpose="participant"
+                  />
+                )}
+              </Show>
             </Show>
-          </Show>
-          <Section purpose="acknowledgement">
-            <Show when={!member().isYou && invites.players().has(id)}>
-              <Action
-                scope="item"
-                purpose="alternative"
-                label={<Trans>Invite</Trans>}
-                name={t`Invite ${member().person?.name || unnamed()} to play`}
-                disabled={
-                  invites.disabled() || invites.players().get(id)?.disabled
-                }
-                run={() => invites.invite(id)}
-                dataSet={{ testid: 'play-friend-challenge' }}
-              />
-            </Show>
-            <SpaceMemberBadges member={member()} onRemove={onRemove()} />
           </Section>
+          <Show when={member().isHost}>
+            <Section purpose="attribute">
+              <SessionStatus state="host" />
+            </Section>
+          </Show>
         </Section>
         <MemberPresence member={member()} />
       </Section>
@@ -332,6 +318,22 @@ function rosterRow({
           ? 'idle'
           : 'present';
     },
+    details: (
+      <Section purpose="sequence">
+        <Show when={!member().isYou && invites.players().has(id)}>
+          <Action
+            scope="item"
+            purpose="alternative"
+            label={<Trans>Invite</Trans>}
+            name={t`Invite ${member().person?.name || unnamed()} to play`}
+            disabled={invites.disabled() || invites.players().get(id)?.disabled}
+            run={() => invites.invite(id)}
+            dataSet={{ testid: 'play-friend-challenge' }}
+          />
+        </Show>
+        <RemoveMember member={member()} onRemove={onRemove()} />
+      </Section>
+    ),
     testId: Handles.spaceMemberRow(id),
   };
 }

@@ -179,6 +179,48 @@ test('storybook integration: the people list keeps its actions whole on a 320px 
   );
 });
 
+// regression: invite-buttons-scattered-in-people-list
+test('storybook integration: everyone’s Invite stands at the end of the row, above Remove', async ({
+  page,
+}) => {
+  for (const screen of [NARROW, [390, 844], [1440, 900]] as const) {
+    await show(page, 'screens-game-sessions-home--invite-from-people', screen);
+    const people = page.getByRole('dialog').getByRole('listitem');
+    const ends = async (name: RegExp) =>
+      await people.getByRole('button', { name }).evaluateAll((buttons) =>
+        buttons.map((button) => {
+          const row = button.closest('li')?.getBoundingClientRect();
+          return Math.round(
+            (row?.right ?? 0) - button.getBoundingClientRect().right
+          );
+        })
+      );
+    const invites = await ends(/^Invite /);
+    expect(invites, screen.join('x')).toHaveLength(2);
+    expect(Math.max(...invites), screen.join('x')).toBeLessThanOrEqual(24);
+    expect(await ends(/^Remove /), screen.join('x')).toEqual(invites);
+  }
+});
+
+// regression: long-name-runs-out-of-people-list
+test('storybook integration: a long name stays inside the list of people', async ({
+  page,
+}) => {
+  for (const screen of [NARROW, [390, 844], [1440, 900]] as const) {
+    await show(page, 'screens-spaces-members--long-content', screen);
+    const row = page
+      .getByRole('dialog')
+      .getByRole('listitem')
+      .filter({ hasText: 'a_really_long_username' });
+    const card = await row.boundingBox();
+    const name = await row.getByText('a_really_long_username').boundingBox();
+    if (!card || !name) throw new Error('Expected the person with a long name');
+    expect(name.x + name.width, screen.join('x')).toBeLessThan(
+      card.x + card.width
+    );
+  }
+});
+
 // regression: editor-size-fields-hide-their-numbers
 test('storybook integration: the size fields of the Sokoban editor show their numbers on a tablet', async ({
   page,
