@@ -61,7 +61,12 @@ function flushQueue(
   now: () => number,
   record: (ms: number | null) => void
 ): void {
-  if (!queue.installed || hidden() || queue.awaitingTask.length === 0) return;
+  if (!queue.installed) return;
+  if (hidden()) {
+    queue.awaitingTask = [];
+    return;
+  }
+  if (queue.awaitingTask.length === 0) return;
   const paintedAtMs = now();
   const batch = queue.awaitingTask;
   queue.awaitingTask = [];
@@ -96,6 +101,7 @@ export function installInputsToPaint(args: {
       queue.framePending = false;
       if (!queue.installed || hidden()) {
         queue.awaitingFrame = [];
+        queue.awaitingTask = [];
         return;
       }
       if (queue.awaitingFrame.length === 0) return;

@@ -308,6 +308,27 @@ describe('beforePostPaint flushing for WebKit inputs', () => {
   });
 });
 
+describe('hidden inputs are dropped instead of recorded stale', () => {
+  test('drops an input whose paint flush runs while hidden, then records the next input good', () => {
+    const { clock, counted, host } = installWebKitSession();
+    clock.advanceTo(1_000);
+    host.fire('click', 1_000);
+    clock.advanceTo(1_016);
+    host.flushFramesOnly();
+    Reflect.set(host.win.document, 'visibilityState', 'hidden');
+    host.flushTimeoutsOnly();
+    Reflect.set(host.win.document, 'visibilityState', 'visible');
+    clock.advanceTo(2_000);
+    host.fire('click', 2_000);
+    clock.advanceTo(2_016);
+    host.flushFrame();
+    expect(counted.filter((entry) => entry.startsWith('input-'))).toEqual([
+      'input-fast:good',
+      'input-tail:good',
+    ]);
+  });
+});
+
 describe('native foreground lifecycle cancellation for WebKit inputs', () => {
   test('cancels pending inputs when native lifecycle backgrounds while document stays visible', () => {
     let active = true;
