@@ -17,6 +17,7 @@ export const TURN_WINDOW_MS = 60 * MINUTE;
 export const STALL_MS = 20 * MINUTE;
 export const MAX_IN_FLIGHT = 2;
 const HELD_LABEL = 'do-not-merge';
+const FACTORY_BRANCH = 'factory/issue-';
 const FAILED = new Set([
   'ACTION_REQUIRED',
   'CANCELLED',
@@ -236,6 +237,7 @@ function armBehind(
   const refused = new Set<number>();
   for (const pull of pulls) {
     if (plan.states.get(pull.number) !== 'behind' || pull.armed) continue;
+    if (pull.branch.startsWith(FACTORY_BRANCH)) continue;
     if (
       !act(pull, [
         'api',
@@ -335,16 +337,53 @@ export async function runLane(repo: string, io: LaneIo) {
   };
 }
 
+type LaneOutcome = Awaited<ReturnType<typeof runLane>>;
+
+export function laneSummary(report: LaneOutcome): string {
+  const list = (numbers: readonly number[]) =>
+    numbers.map((number) => `#${number}`).join(', ') || 'none';
+  return [
+    '### Merge lane',
+    '',
+    `- Merged: ${list(report.merged === null ? [] : [report.merged])}`,
+    `- Updated: ${list(report.updated === null ? [] : [report.updated])}`,
+    `- Running: ${list(report.inFlight)}`,
+    `- Held: ${list(report.held)}`,
+    ...report.needsWorker.map(
+      ({ number, state }) => `- #${number} needs attention: ${state}`
+    ),
+    `- Errors: ${report.errors.length}`,
+    '',
+  ].join('\n');
+}
+
+export function waitsForGitHub(error: unknown): boolean {
+  return (
+    error instanceof FactoryPauseError ||
+    /HTTP (?:408|429|5\d\d)|rate limit|timed out|ETIMEDOUT|ECONNRESET|connect/i.test(
+      String(error)
+    )
+  );
+}
+
 if (import.meta.main) {
   const repo = process.argv[2] ?? '';
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) {
     console.error('Usage: factory-merge-lane.ts OWNER/REPO');
     process.exit(2);
   }
-  const report = await runLane(repo, {
-    gh: runGh,
-    now: Date.now,
-    sleep: (ms) => Bun.sleep(ms),
-  });
-  process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+  try {
+    const report = await runLane(repo, {
+      gh: runGh,
+      now: Date.now,
+      sleep: (ms) => Bun.sleep(ms),
+    });
+    console.error(JSON.stringify(report, null, 2));
+    process.stdout.write(laneSummary(report));
+  } catch (error) {
+    if (!waitsForGitHub(error)) throw error;
+    console.error(
+      `::warning::Merge lane waits for the next sweep: ${JSON.stringify(String(error))}`
+    );
+  }
 }
