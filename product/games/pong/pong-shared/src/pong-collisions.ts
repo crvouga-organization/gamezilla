@@ -47,11 +47,22 @@ type PaddleMotion = {
 
 type CollisionTiming = { elapsed: number; remaining: number; seconds: number };
 
-function wallCollisions(ball: PongBall, config: PongConfig): Collision[] {
-  if (ball.vy === 0) return [];
+function withinStep(after: number, remaining: number): boolean {
+  return after >= 0 && after <= remaining;
+}
+
+function wallCollision(
+  ball: PongBall,
+  config: PongConfig,
+  remaining: number
+): Collision | null {
+  if (ball.vy === 0) return null;
   const wall =
     ball.vy < 0 ? config.ballRadius : config.height - config.ballRadius;
-  return [{ after: (wall - ball.y) / ball.vy, kind: 'wall', side: 'left' }];
+  const after = (wall - ball.y) / ball.vy;
+  return withinStep(after, remaining)
+    ? { after, kind: 'wall', side: 'left' }
+    : null;
 }
 
 function paddleContact(
@@ -78,21 +89,21 @@ function paddleContact(
   );
 }
 
-function horizontalCollisions(
+function horizontalCollision(
   ball: PongBall,
   config: PongConfig,
   motion: PaddleMotion,
   timing: CollisionTiming
-): Collision[] {
-  if (ball.vx === 0) return [];
+): Collision | null {
+  if (ball.vx === 0) return null;
   const side: PongSide = ball.vx < 0 ? 'left' : 'right';
   const sign = side === 'left' ? 1 : -1;
   const center =
     side === 'left' ? config.paddleInset : config.width - config.paddleInset;
   const face = center + sign * (config.paddleWidth / 2 + config.ballRadius);
   const after = (face - ball.x) / ball.vx;
-  const collisions: Collision[] = [];
   if (
+    withinStep(after, timing.remaining) &&
     paddleContact(ball, config, motion, {
       elapsed: timing.elapsed,
       after,
@@ -100,15 +111,17 @@ function horizontalCollisions(
       side,
     })
   )
-    collisions.push({ after, kind: 'paddle', side });
+    return { after, kind: 'paddle', side };
   const goal =
     side === 'left' ? -config.ballRadius : config.width + config.ballRadius;
-  collisions.push({
-    after: (goal - ball.x) / ball.vx,
-    kind: 'point',
-    side: side === 'left' ? 'right' : 'left',
-  });
-  return collisions;
+  const crossing = (goal - ball.x) / ball.vx;
+  return withinStep(crossing, timing.remaining)
+    ? {
+        after: crossing,
+        kind: 'point',
+        side: side === 'left' ? 'right' : 'left',
+      }
+    : null;
 }
 
 type CollisionQuery = {
@@ -120,34 +133,39 @@ type CollisionQuery = {
   readonly warpCooldown: number;
 };
 
+function firstBoundary(query: CollisionQuery): Collision | null {
+  const { ball, config, motion, timing } = query;
+  const wall = wallCollision(ball, config, timing.remaining);
+  const horizontal = horizontalCollision(ball, config, motion, timing);
+  if (!wall) return horizontal;
+  if (!horizontal) return wall;
+  if (horizontal.after === wall.after)
+    return horizontal.kind === 'paddle' ? horizontal : wall;
+  return horizontal.after < wall.after ? horizontal : wall;
+}
+
 function upcomingCollision(query: CollisionQuery): Collision | null {
-  const candidates = [
-    ...wallCollisions(query.ball, query.config),
-    ...horizontalCollisions(
-      query.ball,
-      query.config,
-      query.motion,
-      query.timing
-    ),
-    ...arenaObstacleCollisions(
-      query.ball,
-      query.config,
-      query.geometry,
-      query.warpCooldown
-    ),
-  ];
-  return (
-    candidates
-      .filter(
-        (collision) =>
-          collision.after >= 0 && collision.after <= query.timing.remaining
-      )
-      .sort(
-        (a, b) =>
-          a.after - b.after ||
-          Number(b.kind === 'paddle') - Number(a.kind === 'paddle')
-      )[0] ?? null
-  );
+  const { ball, config, timing, geometry, warpCooldown } = query;
+  let first = firstBoundary(query);
+  if (
+    !geometry.bumpers.length &&
+    !geometry.portals.length &&
+    !geometry.barriers.length
+  )
+    return first;
+  for (const hit of arenaObstacleCollisions(
+    ball,
+    config,
+    geometry,
+    warpCooldown
+  )) {
+    if (
+      withinStep(hit.after, timing.remaining) &&
+      (!first || hit.after < first.after)
+    )
+      first = hit;
+  }
+  return first;
 }
 
 function bounceFromPaddle(

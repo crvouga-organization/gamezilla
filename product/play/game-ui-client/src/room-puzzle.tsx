@@ -211,6 +211,7 @@ export function RoomPuzzleStage(props: RoomStageProps): JSX.Element {
       }
       title={current()?.title ?? props.pack.title}
       keepTitle
+      dataSet={{ 'puzzle-screen': '' }}
       facts={
         <Badge
           intent="neutral"

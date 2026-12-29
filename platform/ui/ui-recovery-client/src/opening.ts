@@ -1,5 +1,7 @@
 // @io-wall-ok dynamic
 
+import { applyOpeningStyles, OPENING_STYLES } from './opening-styles';
+import { preloadAssets, stagedAssets } from './staged-assets';
 import { launchPolicy } from './state-policy';
 
 function element<K extends keyof HTMLElementTagNameMap>(
@@ -150,54 +152,50 @@ export function createReportHost(document: Document): HTMLElement {
   return host;
 }
 
-export function preloadOpening(document: Document, name = 'opening-stages') {
-  if (!/^[a-zA-Z0-9:-]+$/.test(name)) throw new Error('Invalid stage name');
-  const urls =
-    document
-      .querySelector<HTMLMetaElement>(`meta[name="${name}"]`)
-      ?.content.split(' ')
-      .filter(Boolean)
-      .map((stage) => stage.split(',')) ?? [];
-  if (urls.length === 0) return [];
-  if (
-    document.querySelector('base[href]') &&
-    new URL(document.baseURI).origin !== new URL(document.URL).origin
-  )
-    throw new Error('Invalid opening asset origin');
-  if (
-    urls
-      .flat()
-      .some(
-        (path) => !/^\/(?:assets\/)?[a-zA-Z0-9_.-]+\.(?:js|css)$/.test(path)
-      )
-  ) {
-    throw new Error('Invalid opening asset path');
-  }
-  const existing = new Set(
-    [
-      ...document.head.querySelectorAll<HTMLLinkElement>(
-        'link[rel="modulepreload"],link[rel="preload"][as="style"]'
-      ),
-    ].map((link) => link.getAttribute('href'))
-  );
-  for (const url of urls.flat()) {
-    if (existing.has(url)) continue;
-    existing.add(url);
-    const link = document.createElement('link');
-    if (url.endsWith('.css')) {
-      link.rel = 'preload';
-      link.as = 'style';
-    } else link.rel = 'modulepreload';
-    link.crossOrigin = '';
-    link.href = url;
-    document.head.append(link);
-  }
+function preloadStages(document: Document, urls: string[][]) {
+  preloadAssets(document, urls.flat());
   return urls.map((stage) =>
     stage
       .filter((url) => !url.endsWith('.css'))
       .map((url) => ({
         url,
-        evaluate: () => import(/* @vite-ignore */ url),
+        evaluate: (): Promise<unknown> => import(/* @vite-ignore */ url),
       }))
   );
+}
+
+type OpeningStages = ReturnType<typeof preloadStages>;
+
+function openingStyles(document: Document): OpeningStages {
+  return stagedAssets(document, OPENING_STYLES).map((stage) =>
+    stage.map((url) => ({
+      url,
+      evaluate: () => applyOpeningStyles(document),
+    }))
+  );
+}
+
+function* preloadOneStageAtATime(document: Document, groups: string[][]) {
+  for (const group of groups) yield* preloadStages(document, [group]);
+}
+
+export function preloadOpening(
+  document: Document,
+  name?: string
+): OpeningStages;
+export function preloadOpening(
+  document: Document,
+  name: string,
+  priority: 'idle'
+): Iterable<OpeningStages[number]>;
+export function preloadOpening(
+  document: Document,
+  name = 'opening-stages',
+  priority?: 'idle'
+) {
+  if (name === OPENING_STYLES) return openingStyles(document);
+  const groups = stagedAssets(document, name);
+  return priority === 'idle'
+    ? preloadOneStageAtATime(document, groups)
+    : preloadStages(document, groups);
 }

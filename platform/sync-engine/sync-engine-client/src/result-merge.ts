@@ -311,18 +311,16 @@ export async function applyFullMergeTx(args: {
   const { tx, deps, input, nonEmptyTables, changed } = args;
   bindTxToDb(tx, deps.db);
   if (input.isCurrent?.() === false) return false;
+  const applyingChunk = input.mergePhase === 'apply';
   const [held, tableCols, hasMarkers, pending] = await Promise.all([
     readHeldOf(tx, input.scopeHash, input.queryName),
     prefetchTableColumns(tx, nonEmptyTables),
-    hasActivePeerMarkers(tx),
-    readPendingMutations(tx, deps.clientId),
+    applyingChunk ? false : hasActivePeerMarkers(tx),
+    applyingChunk ? [] : readPendingMutations(tx, deps.clientId),
   ]);
   if (isOutdated(input, held)) return false;
-  const checkpoint = movedPast(input.checkpoint, held.checkpoint);
   if (input.isCurrent?.() === false) return false;
-  setPreloadedPending(tx, pending);
-  const nowIso = deps.env.now().toISOString();
-  if (input.mergePhase === 'apply') {
+  if (applyingChunk) {
     await applyMergeChunkWrites({
       prepared: args.prepared,
       tx,
@@ -333,6 +331,9 @@ export async function applyFullMergeTx(args: {
     });
     return true;
   }
+  const checkpoint = movedPast(input.checkpoint, held.checkpoint);
+  setPreloadedPending(tx, pending);
+  const nowIso = deps.env.now().toISOString();
   const writes =
     input.mergePhase === 'finish'
       ? startFullMergeFinish({

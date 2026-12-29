@@ -8,7 +8,7 @@ export async function evaluateStagesWhenQuiet(
 ): Promise<void> {
   const { signal } = new AbortController();
   await yieldForPrewarm(signal);
-  for (const stage of preloadOpening(document, name)) {
+  for (const stage of preloadOpening(document, name, 'idle')) {
     for (const entry of stage)
       await (evaluate ? evaluate(entry.url) : entry.evaluate());
     await yieldForPrewarm(signal);

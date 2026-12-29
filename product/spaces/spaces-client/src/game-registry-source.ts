@@ -13,6 +13,7 @@ export type GameOutline = {
   readonly family?: string | undefined;
   readonly mode?: { readonly game: string } | undefined;
   readonly actions?: readonly GameClientAction[] | undefined;
+  readonly preloadMenu?: (() => Promise<unknown>) | undefined;
 };
 
 export const GameOutlinesContext = createContext<readonly GameOutline[]>([]);

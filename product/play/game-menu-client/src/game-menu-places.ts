@@ -1,4 +1,6 @@
+import { useShownChoice } from '@platform/clock-client/solid';
 import { defineScreenPlaces } from '@product/turn-game-client/screen-places';
+import { type Accessor, isPending, latest } from 'solid-js';
 
 export type GameMenuStage = 'open';
 
@@ -45,3 +47,13 @@ export const GAME_MENU_PLACES = defineScreenPlaces<
         : null,
   isPlace: isGameMenuPlace,
 });
+
+export function useOpeningChoice(screen: Accessor<string>): {
+  readonly opening: () => string | undefined;
+  readonly openAfterShowing: (choice: string, open: () => void) => void;
+} {
+  const { opening, openAfterShowing } = useShownChoice();
+  const arriving = (): string | undefined =>
+    isPending(screen) ? latest(screen) : undefined;
+  return { opening: () => opening() ?? arriving(), openAfterShowing };
+}

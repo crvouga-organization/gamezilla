@@ -263,7 +263,7 @@
     > [data-component="Notice"] + .layout[data-task="match"]
   ) {
     overflow-y: auto;
-    & > [data-component="Notice"] {
+    & > :where([data-tone])[data-component="Notice"] {
       padding: var(--ui-space-1) var(--ui-space-2);
       & p {
         font-size: var(--ui-text-caption-size);
@@ -398,14 +398,14 @@
       & .board {
         min-height: calc(var(--board-span) + var(--ui-space-5));
       }
-      & .board [role="region"][data-enlarged="true"] {
+      & .board [data-enlarged="true"][role="region"] {
         height: var(--board-span);
         min-height: var(--board-span);
       }
       & .layout .tray {
         min-height: 0;
       }
-      & [data-component="TileRack"],
+      & :where([data-drag-enabled])[data-component="TileRack"],
       & [data-panel-id="word-moves"] {
         padding-block: 0;
       }

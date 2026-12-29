@@ -3,10 +3,7 @@ import { deferredComponent } from '@platform/async-client/deferred-component';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import type {
-  OriginAvailability,
-  OriginAvailabilityPhase,
-} from '@platform/http-client-shared/origin-availability';
+import type { OriginAvailability } from '@platform/http-client-shared/origin-availability';
 import { OriginAvailabilityProvider } from '@platform/http-context-client/solid';
 import { LoggerProvider } from '@platform/logger-client/solid';
 import { createLogger } from '@platform/logger-shared/logger';
@@ -57,7 +54,7 @@ import { screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Errored, flush } from 'solid-js';
 import { openSpaceRoom, watchTestRoom } from './open-space-room';
-import { createOriginDouble } from './origin-double';
+import { createOriginDouble, type OriginDoublePhase } from './origin-double';
 import { stubAuthPort } from './stub-auth-port';
 import {
   answeredEmpty,
@@ -341,7 +338,7 @@ function createSpaceRouter(browse: StoredBrowse, search = '') {
 
 export async function mountSpaceGames(options: {
   readonly online: boolean;
-  readonly originPhase?: OriginAvailabilityPhase;
+  readonly originPhase?: OriginDoublePhase;
   readonly game: GameClientDefinition;
   readonly outlines?: readonly GameOutline[];
   readonly search?: string;

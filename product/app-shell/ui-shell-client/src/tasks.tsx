@@ -63,35 +63,11 @@ export function useFindTask(): () => void {
   return useCommandPalette().open;
 }
 
-import { present } from '@platform/assert-shared/present';
-import { ContextMenu } from '@platform/ui-client/context-menu';
-import { createMemo, createSignal, onCleanup } from 'solid-js';
-import { CONTEXT_MENU, sessions } from './context-menu';
-import type { SubjectActions } from './subject';
-
-export function SubjectTasks(props: { readonly actions: SubjectActions }) {
-  const session = createMemo(() => {
-    const control = present(
-      sessions.get(props.actions),
-      'the current subject actions'
-    );
-    const [state, setState] = createSignal(control.state());
-    onCleanup(control.subscribe(() => setState(control.state())));
-    return { state, close: control.close };
-  });
-  const state = () => session().state();
-  return (
-    <ContextMenu
-      open={state().open}
-      at={state().at}
-      groups={state().groups}
-      notice={state().notice}
-      label={CONTEXT_MENU.label}
-      onClose={() => session().close()}
-      dataSet={{ testid: 'context-menu' }}
-    />
-  );
-}
+export const SubjectTasks = deferredComponent(
+  () => import('./evidence-draft'),
+  'SubjectTasks',
+  { fallback: () => null }
+);
 
 export {
   ConnectionDiagnostics,
