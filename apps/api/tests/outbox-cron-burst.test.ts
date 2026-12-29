@@ -192,7 +192,7 @@ test('drainOutboxOnCron drains a full burst and later sweeps while rotating conn
     tracker.recording = false;
   }
 
-  expect(waits).toHaveLength(2);
+  expect(waits).toEqual([5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000]);
   expect(processed).toBe(BURST_SIZE + lateQueued);
   expect(delivered).toHaveLength(BURST_SIZE + lateQueued);
   expect(outcomes).toEqual(Array(BURST_SIZE + lateQueued).fill('good'));
