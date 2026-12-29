@@ -151,6 +151,7 @@
   }
   .compactFixed[data-game-fixed]:is(
     [data-game-replay],
+    [data-bot-result],
     [data-component="PlayBotsContent"]
   ):has([data-game-players]) {
     &
