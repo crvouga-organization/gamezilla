@@ -9,30 +9,22 @@ export function keepWritePermissionWarm(args: {
   readonly lifecycle: AppLifecycle;
   readonly askImmediately?: boolean;
 }): () => void {
-  if (args.askImmediately === false) {
-    return () => undefined;
-  }
-
-  let warmed = false;
+  let warming = false;
   let stopped = false;
 
   const warmOnce = (): void => {
-    if (stopped || warmed || !args.lifecycle.isForeground()) return;
-    warmed = true;
-    void args.prime();
+    if (stopped || warming || !args.lifecycle.isForeground()) return;
+    warming = true;
+    void args.prime().finally(() => {
+      warming = false;
+    });
   };
 
-  if (args.lifecycle.isForeground()) {
-    warmOnce();
-    return () => {
-      stopped = true;
-    };
-  }
+  if (args.lifecycle.isForeground()) warmOnce();
 
   const unsubscribe = args.lifecycle.subscribe((event) => {
     if (event !== 'foreground') return;
     warmOnce();
-    unsubscribe();
   });
 
   return () => {
