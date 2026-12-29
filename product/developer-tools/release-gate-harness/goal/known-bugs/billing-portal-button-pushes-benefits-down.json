@@ -1,0 +1,4 @@
+{
+  "summary": "On phones and tablets the Manage subscription button came between the prices and what Plus includes. It appears only once the customer record has synced, for example right after a checkout was started, and then pushed the benefits and the payments note down by 84 pixels under the reader's finger. It now stands at the very end of the page.",
+  "regressionTest": "product/billing/billing-client/tests/billing-screen-offer.test.tsx"
+}

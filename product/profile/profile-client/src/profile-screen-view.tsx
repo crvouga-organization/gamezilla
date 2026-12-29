@@ -289,9 +289,13 @@ function ProfileIdentityWords(
 }
 
 function ProfileIdentityActions(
-  props: Pick<ProfileScreenViewProps, 'onEditProfile' | 'onShareProfile'>
+  props: Pick<
+    ProfileScreenViewProps,
+    'status' | 'identity' | 'onEditProfile' | 'onShareProfile'
+  >
 ): JSX.Element {
   const { t } = useLingui();
+  const shareable = () => props.status === 'ready' && props.identity !== null;
   return (
     <Section purpose="profileActions">
       <Action
@@ -308,6 +312,7 @@ function ProfileIdentityActions(
           label={t`Share`}
           name={t`Share profile`}
           task="share"
+          disabled={!shareable()}
           run={() => props.onShareProfile?.()}
           dataSet={{ testid: 'profile-share' }}
         />
@@ -391,12 +396,10 @@ export function ProfileScreenView(props: ProfileScreenViewProps): JSX.Element {
       }
       actions={
         <ProfileIdentityActions
+          status={props.status}
+          identity={props.identity}
           onEditProfile={props.onEditProfile}
-          onShareProfile={
-            props.status === 'ready' && props.identity !== null
-              ? props.onShareProfile
-              : undefined
-          }
+          onShareProfile={props.onShareProfile}
         />
       }
       summary={

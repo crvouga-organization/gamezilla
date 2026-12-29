@@ -1,0 +1,4 @@
+{
+  "summary": "On a desktop the “Join space” button stood right under “Loading invitation…” and jumped 255 px down when the invitation arrived, so a click could land on the card instead.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-entry-feedback.test.tsx"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "An invitation that was already on the screen was taken away and replaced by “Loading invitation…” when the connection recovered after a failed sync, and came back once the server had answered for the host's profile.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-invitation-stays.test.tsx"
+}

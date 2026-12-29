@@ -5,6 +5,7 @@ import {
   KeepAlivePane,
   useScreenActive,
 } from '@platform/ui-client/screen-focus';
+import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import { useActivityNavigation } from '@platform/ui-semantic-client/semantic-page';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
@@ -101,19 +102,26 @@ function visitShellDataSet(
   return component === undefined ? undefined : { component };
 }
 
-/** Scope room navigation and participation to the current visit. */
+/**
+ * Scope room navigation and participation to the current visit. While it is
+ * not yet known whether the viewer is in the space (`arriving`), a wide
+ * screen keeps the app's own bar instead of drawing the space's.
+ */
 export function SpaceVisit(
   props: Room & {
     children: JSX.Element;
+    arriving?: boolean | undefined;
     peopleChange?: { text: string } | undefined;
   }
 ) {
-  useActivityNavigation();
+  const mode = useLayoutMode();
+  useActivityNavigation(() => props.arriving !== true);
   const overrides = createVisitShellOverrides();
   const active = overrides.current;
   return (
     <VisitShellContext value={overrides.host}>
       <SpaceShellClaimFrame
+        bare={props.arriving === true && mode() === 'wide'}
         shell={(Content) => (
           <SpaceShell
             spaceName={props.visit.spaceName}

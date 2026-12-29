@@ -1,5 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { HttpClientProvider } from '@platform/http-context-client/solid';
 import { LoggerProvider } from '@platform/logger-client/solid';
 import { createNoopLogger } from '@platform/logger-shared/logger';
@@ -130,18 +132,27 @@ function SignedInDevice(props: { readonly children: JSX.Element }) {
 
 function aliceHasJustSignedIn() {
   const device = localDevice();
+  const time = createHarnessClock();
   renderWithI18n(() => (
-    <SignedInDevice>
-      <SyncEngineProvider value={device.engine}>
-        <SignInCapabilitiesProvider
-          value={{ google: true, apple: true, email: false, ready: true }}
-        >
-          <Probe />
-        </SignInCapabilitiesProvider>
-      </SyncEngineProvider>
-    </SignedInDevice>
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <SignedInDevice>
+        <SyncEngineProvider value={device.engine}>
+          <SignInCapabilitiesProvider
+            value={{ google: true, apple: true, email: false, ready: true }}
+          >
+            <Probe />
+          </SignInCapabilitiesProvider>
+        </SyncEngineProvider>
+      </SignedInDevice>
+    </ClockProvider>
   ));
-  return device;
+  return {
+    now: device.now,
+    wait: (ms: number) => {
+      time.clock.advance(ms);
+      flush();
+    },
+  };
 }
 
 const shown = () => screen.getByTestId('methods').textContent;
@@ -169,5 +180,19 @@ test('a device that cannot reach the server stops checking and says methods may 
   device.now({ lastError: 'offline' });
   expect(shown()).toBe('connected: none, may be missing');
   device.now({ accounts: [PRIMARY, GOOGLE], lastError: null });
+  expect(shown()).toBe('connected: google');
+});
+
+// regression: account-keeps-checking-sign-in-methods
+test('an account that stays away for ten seconds is said to be incomplete instead of checked for good', async () => {
+  const device = aliceHasJustSignedIn();
+  await waitFor(() => expect(shown()).toBe('checking'));
+  device.wait(5_000);
+  device.now({ accounts: [JUST_CREATED] });
+  device.wait(4_999);
+  expect(shown()).toBe('checking');
+  device.wait(1);
+  expect(shown()).toBe('connected: none, may be missing');
+  device.now({ accounts: [PRIMARY, GOOGLE] });
   expect(shown()).toBe('connected: google');
 });
