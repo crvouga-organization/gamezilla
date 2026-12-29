@@ -9,7 +9,7 @@ import { finishGameSession } from '@product/game-session-shared/game-session-pla
 import type { GameSession } from '@product/game-session-shared/game-session-state';
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { createMemo, flush, type SourceAccessor } from 'solid-js';
 import {
   fixturePresentation,
   pendingFrameModel,
@@ -22,6 +22,10 @@ afterEach(cleanup);
 
 const none = () => null;
 
+function nothing(): SourceAccessor<string | null> {
+  return createMemo<string | null>(none);
+}
+
 function played(game: GameSession, moves: string): GameSession {
   return {
     ...game,
@@ -33,7 +37,7 @@ function played(game: GameSession, moves: string): GameSession {
 function idleSimulation() {
   return {
     active: () => false,
-    position: none,
+    position: nothing(),
     controls: () => ({
       paused: false,
       stale: false,
@@ -52,18 +56,20 @@ function tableWithBoard(moves: string) {
   const boards: GameFrameBoardProps[] = [];
   const reviews: GameSessionReview[] = [];
   function Table() {
-    const review = useGameSessionReview({
-      current,
-      games: () => ({ current: current(), history: [], elsewhere: null }),
-    });
+    const games = createMemo(() => ({
+      current: current(),
+      history: [],
+      elsewhere: null,
+    }));
+    const review = useGameSessionReview({ current, games });
     reviews.push(review);
     const board = useFrameBoard(
       {
         ...table.model,
-        ownHand: none,
-        ownCommitment: none,
+        ownHand: nothing(),
+        ownCommitment: nothing(),
         choose: async () => undefined,
-        privateSetup: { own: none },
+        privateSetup: { own: nothing() },
         simulation: idleSimulation(),
       },
       review,
