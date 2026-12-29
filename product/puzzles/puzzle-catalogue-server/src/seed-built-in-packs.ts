@@ -197,6 +197,15 @@ export class SeedBuiltInPacks {
   ): Promise<readonly BuiltInPackSummary[]> {
     const summaries: BuiltInPackSummary[] = [];
     const at = new Date(this.ports.clock.now()).toISOString();
+    for (let k = 0; k < 19; k++) {
+      const rows = Array.from({ length: 100 }, (_, i) => {
+        const n = k * 100 + i;
+        const when = new Date(Date.parse('2026-12-20T00:00:00.000Z') + n * 60_000).toISOString();
+        return sql`(${`stale-${n}`}, ${`owner-${n % 400}`}, ${'sokoban'}, ${'pack'}, ${`stale-rev-${n}`}, ${1}, ${'withdrawn'}, ${when}, ${when}, ${when}, ${when})`;
+      });
+      await this.db.run(sql`INSERT INTO puzzle_content_publications (id, owner_id, game_id, kind, published_revision_id, publication_count, status, published_at, synthetic_at, created_at, updated_at) VALUES ${join(rows)} ON CONFLICT (id) DO NOTHING`);
+    }
+    console.log('SEEDED STALE');
     let numbers: RaisedNumbers | undefined;
     for (const set of sets) {
       if (set.packs.length > BUILT_IN_PACK_LIMIT)

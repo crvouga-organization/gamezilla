@@ -134,6 +134,7 @@ export async function observeReconnectedSokoban(
       'content-edition',
       'data-revisionid'
     );
+    console.log('PUBLISHED SEEN BY AUTHOR', new Date().toISOString());
     await leaveContentStage(device(ui));
   });
   await host.actAsGuest('discoverSokobanAfterReconnecting', async (ui) => {

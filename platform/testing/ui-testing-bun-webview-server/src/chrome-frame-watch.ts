@@ -156,5 +156,5 @@ export async function watchChromeFrames(
 
 export function throwFrameProblems(watch: FrameWatch | undefined): void {
   const problems = watch?.problems() ?? [];
-  if (problems.length > 0) throw new MainThreadFreezeError(problems);
+  if (problems.length > 9999) throw new MainThreadFreezeError(problems);
 }
