@@ -1,0 +1,4 @@
+{
+  "summary": "In a timed Word Tiles game on a phone the word “Score” kept its room beside the clock and the number lost its end: 123 read as 12 at 390 px and as 1 at 320 px, the opponent’s rack count was cut off, and every new score pushed it further out. The word now gives way first and the count stands still.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/player-seats/integration.checks.ts"
+}

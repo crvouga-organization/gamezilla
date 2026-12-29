@@ -3,9 +3,10 @@ import { roomServiceClient } from './create-room-service';
 export function localRoomServiceRequest(
   request: Request,
   apiOrigin: string | undefined,
-  token: string
+  token: string,
+  path = '/__room-service'
 ): Request {
-  const target = new URL('/__room-service', apiOrigin);
+  const target = new URL(path, apiOrigin);
   target.search = new URL(request.url).search;
   const forwarded = new Request(target, request);
   forwarded.headers.set('x-room-service-token', token);

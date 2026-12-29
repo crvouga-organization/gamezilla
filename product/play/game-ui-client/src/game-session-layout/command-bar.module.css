@@ -54,7 +54,7 @@
     min-width: fit-content;
     max-width: 100%;
   }
-  & [data-draw-room="both-answers"] > :global(.btn):first-child {
+  & [data-answerable="true"] > :global(.btn):first-child {
     flex-grow: 2;
   }
 }
@@ -158,7 +158,7 @@
       --action-direction: column;
       --action-gap: var(--ui-space-0);
     }
-    & [data-draw-room="both-answers"] > :global(.btn):first-child {
+    & [data-answerable="true"] > :global(.btn):first-child {
       flex-basis: calc(
         4 *
         (var(--ui-space-1) + 1px) +
@@ -284,7 +284,7 @@
   grid-column: 1 / -1;
 }
 [data-command-part="row"]
-  [data-component="GameActionBar"][data-draw-room="both-answers"]
+  [data-component="GameActionBar"][data-answerable="true"]
   > :global(.btn) {
   &:is(:first-child, :last-child:nth-child(even)) {
     grid-column: 1 / -1;

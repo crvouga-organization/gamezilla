@@ -131,11 +131,7 @@ export function useReviewOffer(review: () => (() => void) | undefined): void {
   if (own) createEffect(review, (open) => (open ? own.offer(open) : undefined));
 }
 
-export function useOwnReview(): void {
+export function useOwnReview(shown: () => boolean = () => true): void {
   const own = useContext(OwnReview);
-  if (own)
-    createEffect(
-      () => own,
-      (current) => current.begin()
-    );
+  if (own) createEffect(shown, (here) => (here ? own.begin() : undefined));
 }

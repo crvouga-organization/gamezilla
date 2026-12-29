@@ -117,13 +117,13 @@ async function look<S, T>(
 function waitedInVain(
   last: Look<unknown> | null,
   maxMs: number,
-  stepMs: number
+  polls: number
 ): Error {
   const seen =
     last === null || last.there ? describeValue(last?.value) : last.why.message;
   return new Error(
     `until: predicate not met within ${String(maxMs)}ms of virtual time ` +
-      `(${String(Math.round(maxMs / stepMs))} polls); last value: ${seen}`
+      `(${String(polls)} polls); last value: ${seen}`
   );
 }
 
@@ -158,7 +158,7 @@ export async function runUntil<S, T>(
     }
     waited += stepMs;
   }
-  throw waitedInVain(last, maxMs, stepMs);
+  throw waitedInVain(last, maxMs, Math.round(maxMs / stepMs));
 }
 
 function describeValue(value: unknown): string {

@@ -180,6 +180,14 @@ function SeatTags(
   props: { readonly match: SeatProps } & { readonly profileId: string }
 ): JSX.Element {
   const frame = () => useGamePresentation()(props.match.game.fen).frame;
+  const rackInView = (): boolean =>
+    frame().playfield === 'board-and-rack' &&
+    props.match.own &&
+    props.match.viewer.participant;
+  const facts = (): readonly string[] =>
+    rackInView()
+      ? []
+      : frame().seats.facts(props.match.position, props.match.side, []);
   return (
     <>
       <Show when={awaitingSetups(props.match.game)}>
@@ -199,9 +207,7 @@ function SeatTags(
       >
         <Status meaning="warning" label={<Trans>Offline</Trans>} />
       </Show>
-      <For
-        each={frame().seats.facts(props.match.position, props.match.side, [])}
-      >
+      <For each={facts()}>
         {(fact) => <Status meaning="neutral" label={fact} />}
       </For>
       <Show when={standInSides(props.match.game).includes(props.match.side)}>

@@ -305,10 +305,8 @@ function MatchCommandBar(props: { readonly match: PlayProps }): JSX.Element {
     <TurnActions
       scope="session"
       name={t`Game actions`}
-      dataSet={{
-        answering: String(props.match.game.draw === 'answer'),
-        'draw-room': drawRoom(props.match.game),
-      }}
+      answerable={drawRoom(props.match.game) === 'both-answers'}
+      dataSet={{ answering: String(props.match.game.draw === 'answer') }}
     >
       <SeatLeftActions match={props.match} />
       <ClaimWinAction match={props.match} />

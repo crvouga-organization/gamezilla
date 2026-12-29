@@ -29,9 +29,11 @@ function mountRackFace(
     face.textContent = tile.dataset['letter'] ?? '';
   } else
     face.append(...Array.from(tile.children, (part) => part.cloneNode(true)));
-  face.popover = 'manual';
   rack.append(face);
-  face.showPopover();
+  if ('showPopover' in face) {
+    face.popover = 'manual';
+    face.showPopover();
+  }
   tile.setAttribute('data-lifted', 'true');
   return face;
 }

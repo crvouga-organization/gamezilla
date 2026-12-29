@@ -108,6 +108,23 @@ function match(changes: Row): Row {
   };
 }
 
+const quietSync = () =>
+  fakeSyncEngine({
+    subscribeQuery: () => ({
+      unsubscribe: () => undefined,
+      waitForFirstSync: async () => undefined,
+    }),
+    mutationFeedback: () => ({
+      getSnapshot: () => [],
+      getHydrated: () => true,
+      subscribe: () => () => undefined,
+    }),
+    status: {
+      getSnapshot: () => INITIAL_SYNC_STATUS,
+      subscribe: () => () => undefined,
+    },
+  });
+
 function createDevice(firstMatch: Row) {
   let ongoing = firstMatch;
   let namesKnown = false;
@@ -120,40 +137,23 @@ function createDevice(firstMatch: Row) {
         username: NAMES[String(id)],
         deleted_at: null,
       }));
-  const engine = Object.assign(
-    fakeSyncEngine({
-      subscribeQuery: () => ({
-        unsubscribe: () => undefined,
-        waitForFirstSync: async () => undefined,
-      }),
-      mutationFeedback: () => ({
-        getSnapshot: () => [],
-        getHydrated: () => true,
-        subscribe: () => () => undefined,
-      }),
-      status: {
-        getSnapshot: () => INITIAL_SYNC_STATUS,
-        subscribe: () => () => undefined,
-      },
-    }),
-    {
-      watch: (query: Sql<Record<string, unknown>>) => {
-        const ofProfiles = query.sql.includes('FROM profile');
-        return {
-          getSnapshot: () => {
-            if (query.sql.includes('FROM chess_multiplayer_games'))
-              return [ongoing];
-            return ofProfiles && namesKnown ? profilesIn(query.values) : [];
-          },
-          getHydrated: () => !ofProfiles || namesKnown,
-          subscribe: (listener: () => void) => {
-            listeners.add(listener);
-            return () => listeners.delete(listener);
-          },
-        };
-      },
-    }
-  );
+  const engine = Object.assign(quietSync(), {
+    watch: (query: Sql<Record<string, unknown>>) => {
+      const ofProfiles = query.sql.includes('FROM profile');
+      return {
+        getSnapshot: () => {
+          if (query.sql.includes('FROM chess_multiplayer_games'))
+            return [ongoing];
+          return ofProfiles && namesKnown ? profilesIn(query.values) : [];
+        },
+        getHydrated: () => !ofProfiles || namesKnown,
+        subscribe: (listener: () => void) => {
+          listeners.add(listener);
+          return () => listeners.delete(listener);
+        },
+      };
+    },
+  });
   const settle = async (): Promise<void> => {
     for (const listener of [...listeners]) listener();
     for (let turn = 0; turn < 16; turn += 1) await Promise.resolve();
@@ -236,9 +236,7 @@ test('the way back keeps its button and its lines at every move of the match', a
 });
 
 test('a match of four is not named after one of the others', async () => {
-  const page = await openCard(
-    match({ turn: KIM, red_id: KIM, blue_id: LEE })
-  );
+  const page = await openCard(match({ turn: KIM, red_id: KIM, blue_id: LEE }));
   await page.namesArrive();
   expect(page.card()?.textContent).toContain('Stub Match');
   expect(page.card()?.textContent).not.toContain('Stub Match with');

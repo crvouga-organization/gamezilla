@@ -172,13 +172,18 @@ describe('offline push subscriptions', () => {
   });
 });
 
+async function readyController() {
+  const controller = createOfflineNetworkController(
+    new KvImplInMemory(),
+    silentOfflineLogger
+  );
+  await controller.ready();
+  return controller;
+}
+
 describe('offline room transports', () => {
   test('switching offline destroys a room transport before it can send', async () => {
-    const controller = createOfflineNetworkController(
-      new KvImplInMemory(),
-      silentOfflineLogger
-    );
-    await controller.ready();
+    const controller = await readyController();
     let destroys = 0;
     let sends = 0;
     const open = (): ClientTransport => ({
@@ -209,11 +214,7 @@ describe('offline room transports', () => {
 
   // regression: offline-room-reconnect-leak
   test('switching offline destroys a disconnected room whose adapter is waiting to reconnect', async () => {
-    const controller = createOfflineNetworkController(
-      new KvImplInMemory(),
-      silentOfflineLogger
-    );
-    await controller.ready();
+    const controller = await readyController();
     const adapters: ClientTransportHandlers[] = [];
     let destroys = 0;
     const room = createOfflineRoomTransport(

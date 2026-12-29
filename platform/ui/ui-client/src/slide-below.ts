@@ -20,8 +20,7 @@ function slideFrom(part: HTMLElement, from: number): Slide {
     { duration: duration.normal, easing: easing.standard }
   );
   return {
-    left: () =>
-      from * (1 - (motion.effect?.getComputedTiming().progress ?? 1)),
+    left: () => from * (1 - (motion.effect?.getComputedTiming().progress ?? 1)),
     stop: () => motion.cancel(),
   };
 }
@@ -57,19 +56,10 @@ function createSlides(
 }
 
 export type SlideBelow = {
-  /** The column with the head first and what stands below it after. */
   readonly column: (element: HTMLElement) => void;
-  /** What stands below. Wrap it if it scrolls or clips itself. */
   readonly below: (element: HTMLElement) => void;
 };
 
-/**
- * Slides everything under a head to its new place when the head grows or
- * shrinks (a banner that comes, a notice that goes). Each part keeps its
- * place in the frame of the change and arrives a moment later, so nothing
- * jumps away under a finger or an eye. `head` selects the parts of the head
- * that move with it. Under reduced motion they take their place at once.
- */
 export function createSlideBelow(head: string): SlideBelow {
   const reduced = useOptionalReducedMotion();
   const [column, setColumn] = createSignal<HTMLElement>();

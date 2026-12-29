@@ -1,4 +1,3 @@
-// @io-wall-ok platform
 import { AsyncLocalStorage } from 'node:async_hooks';
 
 function isDraw(value: unknown): value is number {

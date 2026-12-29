@@ -557,6 +557,40 @@ export function SpaceSyncMark(): JSX.Element {
   );
 }
 
+function SpectatorWords(props: { readonly notice: string }): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <p class={styles['spectatorWords']}>
+      <span class={styles['spectatorLabel']} role="status">
+        {t`Spectating`}
+      </span>{' '}
+      <span class={styles['spectatorTold']} role="status">
+        <Show
+          when={props.notice}
+          keyed
+          fallback={
+            <span
+              class={styles['spectatorReason']}
+              data-testid="space-device-reason"
+            >
+              {t`Another device is in control.`}
+            </span>
+          }
+        >
+          {(notice) => (
+            <span
+              class={styles['spectatorNotice']}
+              data-testid="space-device-notice"
+            >
+              {notice}
+            </span>
+          )}
+        </Show>
+      </span>
+    </p>
+  );
+}
+
 export function SpectatorBanner(props: {
   readonly online: boolean;
   /** The space or its host is out of reach, so nobody can take over. */
@@ -579,34 +613,7 @@ export function SpectatorBanner(props: {
           <Icon icon={props.waiting ? WifiOffIcon : EyeIcon} size="sm" />
         </Show>
       </span>
-      <p class={styles['spectatorWords']}>
-        <span class={styles['spectatorLabel']} role="status">
-          {t`Spectating`}
-        </span>{' '}
-        <span class={styles['spectatorTold']} role="status">
-          <Show
-            when={props.notice}
-            keyed
-            fallback={
-              <span
-                class={styles['spectatorReason']}
-                data-testid="space-device-reason"
-              >
-                {t`Another device is in control.`}
-              </span>
-            }
-          >
-            {(notice) => (
-              <span
-                class={styles['spectatorNotice']}
-                data-testid="space-device-notice"
-              >
-                {notice}
-              </span>
-            )}
-          </Show>
-        </span>
-      </p>
+      <SpectatorWords notice={props.notice} />
       <Button
         size="sm"
         variant="ghost"

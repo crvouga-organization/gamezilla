@@ -16,7 +16,7 @@ const BANNER_PX = 50;
 type Part = 'banner' | 'title' | 'stage';
 type Slid = { readonly part: Part; readonly from: unknown };
 
-function headWithStage(reducedMotion = false) {
+function createLayout() {
   const [banner, setBanner] = createSignal(false);
   const slid: Slid[] = [];
   let progress: number | null = null;
@@ -25,20 +25,32 @@ function headWithStage(reducedMotion = false) {
     if (part === 'stage') return BAR_PX + pushed;
     return part === 'title' ? pushed : 0;
   };
-  const measured = (part: Part) => (element: HTMLElement) => {
-    Object.defineProperties(element, {
-      offsetTop: { get: () => top(part) },
-      animate: {
-        value: (frames: Keyframe[]) => {
-          slid.push({ part, from: frames[0]?.['transform'] });
-          return {
-            cancel: () => undefined,
-            effect: { getComputedTiming: () => ({ progress }) },
-          };
+  return {
+    banner,
+    setBanner,
+    slid,
+    halfway: () => {
+      progress = 0.5;
+    },
+    measured: (part: Part) => (element: HTMLElement) => {
+      Object.defineProperties(element, {
+        offsetTop: { get: () => top(part) },
+        animate: {
+          value: (frames: Keyframe[]) => {
+            slid.push({ part, from: frames[0]?.['transform'] });
+            return {
+              cancel: () => undefined,
+              effect: { getComputedTiming: () => ({ progress }) },
+            };
+          },
         },
-      },
-    });
+      });
+    },
   };
+}
+
+function headWithStage(reducedMotion = false) {
+  const { banner, setBanner, slid, halfway, measured } = createLayout();
   function Page() {
     const slide = createSlideBelow('header > *');
     const stage = measured('stage');
@@ -67,9 +79,7 @@ function headWithStage(reducedMotion = false) {
   observers.reportHeights(new Map([[view.getByRole('main'), 700]]));
   return {
     slid: () => slid.splice(0),
-    halfway: () => {
-      progress = 0.5;
-    },
+    halfway,
     show: async (value: boolean) => {
       setBanner(value);
       flush();

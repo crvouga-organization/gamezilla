@@ -1,0 +1,4 @@
+{
+  "summary": "A player’s name stood centred on its seat while nothing was said below it and jumped 12 px up when “Away”, a first captured piece or another fact came; on a wide screen the seat grew by 14 px and pushed what stood under it.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/player-seats/integration.checks.ts"
+}

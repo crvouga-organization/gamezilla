@@ -123,7 +123,7 @@ test('an account menu opened before anything is known keeps every row where it i
         email: null,
         avatar: null,
       }}
-      connectivity={known() ? 'online' : 'syncing'}
+      connectivity={known() ? 'online' : 'pending'}
       canViewBilling={known()}
       onNavigate={() => undefined}
     />

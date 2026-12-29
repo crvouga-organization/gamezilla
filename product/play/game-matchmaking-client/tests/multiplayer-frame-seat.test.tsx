@@ -94,6 +94,41 @@ test('matched seats retain wall counts and sunk-ship facts in the displayed posi
   expect(MATCH.fen).toBe('fixture:live');
 });
 
+// regression: own-rack-counted-beside-the-clock
+test('a player’s own seat does not count the rack in view below, every other seat does', () => {
+  const frame = frameFixture(
+    { playfield: 'board-and-rack' },
+    { facts: (_position, side) => [`${side}: 7 tiles`] }
+  );
+  const seats = (participant: boolean) => () => (
+    <>
+      <MultiplayerSeat
+        game={MATCH}
+        position={MATCH.fen}
+        side="white"
+        own
+        near
+        viewer={{ ...VIEWER, participant }}
+      />
+      <MultiplayerSeat
+        game={MATCH}
+        position={MATCH.fen}
+        side="black"
+        own={false}
+        near={false}
+        viewer={{ ...VIEWER, participant }}
+      />
+    </>
+  );
+  const player = renderMatchFrame(frame, seats(true));
+  expect(player.queryByText('white: 7 tiles')).toBeNull();
+  expect(player.getByText('black: 7 tiles')).toBeInTheDocument();
+  player.unmount();
+  const watcher = renderMatchFrame(frame, seats(false));
+  expect(watcher.getByText('white: 7 tiles')).toBeInTheDocument();
+  expect(watcher.getByText('black: 7 tiles')).toBeInTheDocument();
+});
+
 test('seat statistics follow changing displayed values independently of board orientation', () => {
   assertProperty(
     'matched frame seat statistics',

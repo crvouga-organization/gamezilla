@@ -26,18 +26,18 @@ test('the answers to a draw offer take the room of Draw, before every other comm
     'multiplayer-open-commands',
     'multiplayer-leave-now',
   ]);
-  expect(bar().dataset['drawRoom']).toBe('both-answers');
+  expect(bar().dataset['answerable']).toBe('true');
 
   view.set({ game: { ...GAME, draw: 'offered' } });
   expect(commands()[0]).toBe('multiplayer-draw-offered');
-  expect(bar().dataset['drawRoom']).toBe('both-answers');
+  expect(bar().dataset['answerable']).toBe('true');
 
   view.set({ game: { ...GAME, draw: 'answer' } });
   expect(commands().slice(0, 2)).toEqual([
     'multiplayer-accept-draw',
     'multiplayer-decline-draw',
   ]);
-  expect(bar().dataset['drawRoom']).toBe('one');
+  expect(bar().dataset['answerable']).toBeUndefined();
 });
 
 test('a win to claim shares the room with Draw', () => {
@@ -47,7 +47,7 @@ test('a win to claim shares the room with Draw', () => {
     'multiplayer-claim-win',
     'multiplayer-offer-draw-now',
   ]);
-  expect(bar().dataset['drawRoom']).toBe('one');
+  expect(bar().dataset['answerable']).toBeUndefined();
 });
 
 test('the rating of a finished match is drawn anew beside its change', () => {

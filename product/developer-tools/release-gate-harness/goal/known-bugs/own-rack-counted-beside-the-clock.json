@@ -1,0 +1,4 @@
+{
+  "summary": "In a matched Word Tiles game a player’s own seat counted the tiles of the rack in view right below it, in the little room the score needed beside the clock.",
+  "regressionTest": "product/play/game-matchmaking-client/tests/multiplayer-frame-seat.test.tsx"
+}

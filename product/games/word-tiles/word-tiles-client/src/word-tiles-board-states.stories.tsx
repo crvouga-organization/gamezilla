@@ -151,3 +151,21 @@ export const GameOverAfterScorelessTurns: Story = {
     } satisfies GameTableStory,
   },
 };
+
+/** Against the clock, three-digit scores and the opponent's rack count stay whole beside it. */
+export const Timed: Story = {
+  args: {
+    position: table({ board: CAT_AND_TOE, scores: [112, 120], bag: 81 }),
+  },
+  parameters: {
+    table: {
+      turn: 'white',
+      moves: CAT_AND_TOE_MOVES,
+      timed: {
+        minutes: 10,
+        increment: 5,
+        clocks: { white: '3:47', black: '4:12' },
+      },
+    } satisfies GameTableStory,
+  },
+};

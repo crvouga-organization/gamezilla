@@ -56,10 +56,10 @@ test('a word board drawn before it is on the page takes its room when it is show
   expect(board.style.getPropertyValue('--word-tile-room')).toBe('700px');
 });
 
-// regression: letter-tiles-dead-when-drawn-before-shown
-test('a letter tile drawn before it is on the page can be dragged onto the board', async () => {
-  const placed: string[] = [];
-  const drawn = drawnInATemplate(() => (
+function RackBesideSquare(props: {
+  readonly place: (tile: string, square: string) => void;
+}): JSX.Element {
+  return (
     <>
       <TileRack
         label="Your letters"
@@ -75,10 +75,7 @@ test('a letter tile drawn before it is on the page can be dragged onto the board
             enabled: true,
           },
         ]}
-        placement={{
-          boardId: 'board',
-          place: (tile, square) => placed.push(`${tile} on ${square}`),
-        }}
+        placement={{ boardId: 'board', place: props.place }}
         onActivate={() => undefined}
       />
       <div data-drop-board="board">
@@ -90,14 +87,13 @@ test('a letter tile drawn before it is on the page can be dragged onto the board
         />
       </div>
     </>
-  ));
-  await drawn.show();
+  );
+}
+
+function drag(tile: HTMLElement, onto: HTMLElement): void {
   const original = document.elementFromPoint;
-  document.elementFromPoint = () => screen.getByTestId('square');
-  const popover = HTMLElement.prototype.showPopover;
-  HTMLElement.prototype.showPopover = () => undefined;
+  document.elementFromPoint = () => onto;
   try {
-    const tile = screen.getByTestId('rack-a1');
     for (const [type, y] of [
       ['pointerdown', 700],
       ['pointermove', 300],
@@ -113,9 +109,20 @@ test('a letter tile drawn before it is on the page can be dragged onto the board
           pointerId: 1,
         })
       );
-    expect(placed).toEqual(['a1 on 112']);
   } finally {
     document.elementFromPoint = original;
-    HTMLElement.prototype.showPopover = popover;
   }
+}
+
+// regression: letter-tiles-dead-when-drawn-before-shown
+test('a letter tile drawn before it is on the page can be dragged onto the board', async () => {
+  const placed: string[] = [];
+  const drawn = drawnInATemplate(() => (
+    <RackBesideSquare
+      place={(tile, square) => placed.push(`${tile} on ${square}`)}
+    />
+  ));
+  await drawn.show();
+  drag(screen.getByTestId('rack-a1'), screen.getByTestId('square'));
+  expect(placed).toEqual(['a1 on 112']);
 });

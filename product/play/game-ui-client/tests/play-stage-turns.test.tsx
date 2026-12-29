@@ -2,7 +2,6 @@ import { afterEach, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setupI18n } from '@lingui/core';
-import { deferredComponent } from '@platform/async-client/deferred-component';
 import {
   ClockProvider,
   type ClockProviderProps,
@@ -12,7 +11,7 @@ import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { cleanup, render, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createSignal, flush, Loading, onSettled, Show } from 'solid-js';
+import { createSignal, flush, Loading, lazy, onSettled, Show } from 'solid-js';
 import { GuidedPlay, Playfield } from '../src/game-activity';
 import {
   GameBoardTemplate,
@@ -167,12 +166,11 @@ test('a board whose file comes late starts on the page and holds nothing up unti
     return <div ref={board} data-testid="board" />;
   }
   let arrive = (): void => undefined;
-  const LateBoard = deferredComponent(
+  const LateBoard = lazy(
     () =>
-      new Promise<{ readonly Board: typeof Board }>((resolve) => {
-        arrive = () => resolve({ Board });
-      }),
-    'Board'
+      new Promise<{ readonly default: typeof Board }>((resolve) => {
+        arrive = () => resolve({ default: Board });
+      })
   );
   const [move, setMove] = createSignal(0);
   const [turn, setTurn] = createSignal('Your turn');

@@ -84,6 +84,16 @@ function openStackServerEvents(
   return serverEvents;
 }
 
+function openStackRooms(
+  apiOrigin: string,
+  roomToken: string
+): Pick<ProductExtra, 'serverRooms' | 'chooseRoomDraws'> {
+  return {
+    serverRooms: localRoomService(apiOrigin, roomToken, globalHttpFetch),
+    chooseRoomDraws: localRoomDraws(apiOrigin, roomToken, globalHttpFetch),
+  };
+}
+
 async function openStackExtra(
   session: Session
 ): Promise<
@@ -112,16 +122,7 @@ async function openStackExtra(
   process.env['VITE_API_URL'] = addresses.apiOrigin;
   return {
     serverEvents,
-    serverRooms: localRoomService(
-      addresses.apiOrigin,
-      roomToken,
-      globalHttpFetch
-    ),
-    chooseRoomDraws: localRoomDraws(
-      addresses.apiOrigin,
-      roomToken,
-      globalHttpFetch
-    ),
+    ...openStackRooms(addresses.apiOrigin, roomToken),
     stackStripe: createStripeClient(STACK_BILLING_TEST_KEY, {
       origin: addresses.billingOrigin,
       fetch: globalHttpFetch,

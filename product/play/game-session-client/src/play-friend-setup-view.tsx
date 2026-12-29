@@ -342,7 +342,14 @@ function FriendNews(props: {
   return (
     <Switch fallback={<ViewerNotice setup={props.session.setup} />}>
       <Match when={invitedSeat(props.session.setup)}>
-        {(seat) => <OwnInvitation people={props.session.people} {...seat()} />}
+        {(seat) => (
+          <OwnInvitation
+            people={props.session.people}
+            side={seat().side}
+            sideLabel={seat().sideLabel}
+            invitation={seat().invitation}
+          />
+        )}
       </Match>
       <Match when={props.session.setup.declined?.at(-1)}>
         {(declined) => (

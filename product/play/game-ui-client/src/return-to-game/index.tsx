@@ -105,6 +105,38 @@ function commandDataSet(
   return testId === undefined ? undefined : { testid: `${testId}-go` };
 }
 
+function ResumeWords(props: {
+  readonly words: ReturnType<typeof useResumeMessage>;
+  readonly request: ReturnRequest;
+}): JSX.Element {
+  return (
+    <div class="box flex-col grow shrink min-w-0">
+      <Show when={props.request.rival}>
+        <Badge
+          size="sm"
+          intent="neutral"
+          label={props.words.turn() || NO_WORDS_YET}
+          invisible={!props.words.turn()}
+        />
+      </Show>
+      <P variant="label" lines={2}>
+        {props.words.title()}
+      </P>
+      <Show when={props.words.description()}>
+        {(caption) => (
+          <P
+            variant="caption"
+            tone="secondary"
+            lines={props.request.scope === 'matchmaking' ? undefined : 1}
+          >
+            {caption()}
+          </P>
+        )}
+      </Show>
+    </div>
+  );
+}
+
 function resumeOffer(props: ReturnRequest): JSX.Element {
   const words = useResumeMessage(props);
   const mode = useLayoutMode();
@@ -145,30 +177,7 @@ function resumeOffer(props: ReturnRequest): JSX.Element {
     >
       <div class="box flex-row items-center gap-ui-md grow shrink min-w-0">
         {props.rival?.profile}
-        <div class="box flex-col grow shrink min-w-0">
-          <Show when={props.rival}>
-            <Badge
-              size="sm"
-              intent="neutral"
-              label={words.turn() || NO_WORDS_YET}
-              invisible={!words.turn()}
-            />
-          </Show>
-          <P variant="label" lines={2}>
-            {words.title()}
-          </P>
-          <Show when={words.description()}>
-            {(caption) => (
-              <P
-                variant="caption"
-                tone="secondary"
-                lines={props.scope === 'matchmaking' ? undefined : 1}
-              >
-                {caption()}
-              </P>
-            )}
-          </Show>
-        </div>
+        <ResumeWords words={words} request={props} />
       </div>
       {command()}
     </div>

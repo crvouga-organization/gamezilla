@@ -13,6 +13,7 @@ import {
 import { GameSection } from './game-section/index';
 import { Versus, type VersusRound } from './game-stage-overlay/index';
 import { CurrentGame } from './game-tile/index';
+import { useOwnReview } from './game-watching/index';
 
 export { useResultReveal } from './game-session-layout/game-result-dialog';
 
@@ -184,6 +185,7 @@ export function GameActivity(
 ): JSX.Element {
   const game = useContext(CurrentGame);
   const plan = () => playPolicy(props.activity, game?.());
+  useOwnReview(() => props.activity === 'record');
   return (
     <GameScreen
       screenId={playRoute(props)}
@@ -372,12 +374,13 @@ function participants(arena: Arena): JSX.Element {
 export function Playfield(
   props: Arena & { children: JSX.Element }
 ): JSX.Element {
-  const deferBoard = useDeferredBoard();
-  const afterStage = untrack(() => deferBoard || props.source === 'match');
+  const late = useDeferredBoard() || untrack(() => props.source === 'match');
   const preparation = createScreenSlot(() =>
     'preparation' in props ? props.preparation : undefined
   );
-  const ready = useStageReady(afterStage ? 'after-controls' : 'immediate');
+  const ready = useStageReady(late ? 'after-controls' : 'immediate');
+  const board = () =>
+    late ? <Loading>{props.children}</Loading> : props.children;
   const plan = () => playfieldPlan(boardKind(props));
   return (
     <GameBoardSurface
@@ -398,11 +401,7 @@ export function Playfield(
     >
       <Show
         when={preparation.present()}
-        fallback={
-          <Show when={ready()}>
-            {afterStage ? <Loading>{props.children}</Loading> : props.children}
-          </Show>
-        }
+        fallback={<Show when={ready()}>{board()}</Show>}
       >
         {preparation.content()}
       </Show>

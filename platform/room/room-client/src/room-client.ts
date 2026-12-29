@@ -57,11 +57,10 @@ import {
 } from './room-client-wire';
 import { RoomInbox } from './room-inbox';
 import { OptimisticEffectSession } from './room-optimistic-effects';
-import { createReadmission } from './room-readmission';
+import { createReadmission, createTransportHandover } from './room-readmission';
 import { restoreRoom } from './room-replay.actor';
 import { RoomSignalSubscriptions } from './room-signal-subscriptions';
 import { createSyncRetry, type SyncRetry } from './room-sync-retry';
-import { createTransportHandover } from './room-transport-handover';
 
 export type { RoomClientConfig } from './room-client-protocol';
 

@@ -318,13 +318,17 @@
   min-block-size: 2.25rem;
   margin-inline: calc(-1 * var(--ui-space-md));
   margin-block-start: calc(-1 * var(--ui-space-xs));
-  padding-inline: max(var(--ui-space-md), calc(50% - 15rem));
+  --spectator-width: 30rem;
+  padding-inline: max(
+    var(--ui-space-md),
+    calc((100% - var(--spectator-width)) / 2)
+  );
   border-start-start-radius: var(--ui-radius-bar);
   border-start-end-radius: var(--ui-radius-bar);
   background: var(--ui-color-tint-subtle);
   color: var(--ui-color-on-primary-soft);
   font-size: var(--ui-font-size-sm);
-  line-height: 1.125rem;
+  line-height: var(--ui-leading-xs);
   & :global(.btn) {
     flex: none;
     border-radius: var(--ui-radius-full);
@@ -370,7 +374,7 @@
   padding-inline: var(--ui-space-md);
   border-radius: 0;
   & .spectatorWords {
-    min-block-size: 2.25rem;
+    min-block-size: calc(2 * var(--ui-leading-xs));
   }
   & .spectatorReason,
   & .spectatorNotice {
@@ -392,7 +396,7 @@
 
 @container space-bar (width < 19rem) {
   .shell[data-layout="compact"] .spectatorBanner .spectatorWords {
-    min-block-size: 3.375rem;
+    min-block-size: calc(3 * var(--ui-leading-xs));
   }
 }
 

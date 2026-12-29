@@ -97,12 +97,7 @@ function followDevicePubSub(
   });
 }
 
-export function createOfflinePubSub(
-  offline: OfflineNetworkController,
-  open: () => PubSub | null,
-  live?: { readonly initial?: PubSub; readonly device: DeviceNetwork }
-): PubSub {
-  const initial = live?.initial;
+function startPubSub(initial: PubSub | undefined): OfflinePubSubState {
   const state: OfflinePubSubState = {
     subscriptions: new Set<Subscription>(),
     statusListeners: new Set<(status: PubSubStatus) => void>(),
@@ -114,6 +109,15 @@ export function createOfflinePubSub(
     state.detachStatus = initial.onStatus((status) =>
       notifyStatusListeners(state, status)
     );
+  return state;
+}
+
+export function createOfflinePubSub(
+  offline: OfflineNetworkController,
+  open: () => PubSub | null,
+  live?: { readonly initial?: PubSub; readonly device: DeviceNetwork }
+): PubSub {
+  const state = startPubSub(live?.initial);
   const stopOffline = offline.subscribe((isOffline) => {
     if (isOffline) disconnectPubSub(state);
     else connectPubSub(state, offline, open);
@@ -227,19 +231,12 @@ async function connectRoom(
   await Promise.resolve((state.inner ?? attachRoom(state, open)).connect());
 }
 
-export function createOfflineRoomTransport(
+function followRoomNetworks(
+  state: OfflineRoomState,
   offline: OfflineNetworkController,
   open: () => ClientTransport,
   device: DeviceNetwork
-): ClientTransport {
-  const handlers = new Set<ClientTransportHandlers>();
-  const state: OfflineRoomState = {
-    frames: new Set<(raw: unknown) => void>(),
-    relay: relayHandlers(handlers),
-    inner: null,
-    wanted: false,
-    destroyed: false,
-  };
+): () => void {
   const openAgain = (): void => {
     if (!state.wanted || state.destroyed) return;
     void connectRoom(state, offline, open).catch((error: unknown) =>
@@ -257,6 +254,26 @@ export function createOfflineRoomTransport(
     },
     back: () => state.inner?.probeLiveness?.(),
   });
+  return () => {
+    stopOffline();
+    stopDevice();
+  };
+}
+
+export function createOfflineRoomTransport(
+  offline: OfflineNetworkController,
+  open: () => ClientTransport,
+  device: DeviceNetwork
+): ClientTransport {
+  const handlers = new Set<ClientTransportHandlers>();
+  const state: OfflineRoomState = {
+    frames: new Set<(raw: unknown) => void>(),
+    relay: relayHandlers(handlers),
+    inner: null,
+    wanted: false,
+    destroyed: false,
+  };
+  const stopFollowing = followRoomNetworks(state, offline, open, device);
   return {
     get isConnected() {
       return !offline.isOffline() && (state.inner?.isConnected ?? false);
@@ -278,8 +295,7 @@ export function createOfflineRoomTransport(
       if (state.destroyed) return;
       state.destroyed = true;
       state.wanted = false;
-      stopOffline();
-      stopDevice();
+      stopFollowing();
       state.frames.clear();
       handlers.clear();
       disconnectRoom(state);

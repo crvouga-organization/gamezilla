@@ -198,6 +198,7 @@ type Tasks = (
   | { scope: 'board' | 'practice' | 'session' | 'result' }
   | { scope: 'review'; previous: () => void; next: () => void }
 ) & {
+  answerable?: boolean;
   name?: string;
   children?: JSX.Element;
   dataSet?: ComponentDataSet;
@@ -241,15 +242,14 @@ function TaskGroup(props: { tasks: Tasks }): JSX.Element {
           ? 'content'
           : 'full'
       }
-      dataSet={
-        props.tasks.scope === 'review'
-          ? {
-              ...props.tasks.dataSet,
-              'move-steps': '',
-              'action-group': 'steps',
-            }
-          : props.tasks.dataSet
-      }
+      dataSet={{
+        ...props.tasks.dataSet,
+        ...(props.tasks.answerable && { answerable: 'true' }),
+        ...(props.tasks.scope === 'review' && {
+          'move-steps': '',
+          'action-group': 'steps',
+        }),
+      }}
     >
       {props.tasks.children}
     </GameActionBar>
