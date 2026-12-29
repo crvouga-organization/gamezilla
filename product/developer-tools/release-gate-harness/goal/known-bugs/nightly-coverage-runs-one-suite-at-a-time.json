@@ -1,0 +1,4 @@
+{
+  "summary": "Nightly coverage asks for three suites side by side and one test at a time inside each. The scheduler read the second limit as its own, so it ran 212 suites one after another and was stopped at its deadline with 73 never started. The number of suites now depends only on processors and memory.",
+  "regressionTest": "product/developer-tools/test-world-harness/scripts/critical-schedule.test.ts"
+}

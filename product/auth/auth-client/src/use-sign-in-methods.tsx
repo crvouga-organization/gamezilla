@@ -5,6 +5,7 @@ import type {
   SignInMethodId,
 } from '@platform/sign-in-shared/sign-in-method';
 import { isOauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import {
   type Accessor,
   createEffect,
@@ -18,7 +19,7 @@ import { useSignInCapabilities } from './sign-in-capabilities-context';
 import type { SignInMethodsView } from './sign-in-methods-section';
 import { useFirstSyncFailed } from './use-first-sync-failed';
 import { useIdentityRefresh } from './use-identity-refresh';
-import type { LinkedIdentity } from './use-linked-identities';
+import type { LinkedIdentities, LinkedIdentity } from './use-linked-identities';
 import { useLinkedIdentities } from './use-linked-identities';
 
 function asError(error: unknown): Error {
@@ -40,6 +41,22 @@ function signInProviderOptions(
   return [...enabled, ...extra];
 }
 
+function useMethodsArrival(
+  signedIn: Accessor<boolean>,
+  linked: LinkedIdentities
+) {
+  const { status } = useSyncEngine();
+  const capabilities = useSignInCapabilities();
+  const firstSyncFailed = useFirstSyncFailed();
+  const accountMissing = () => signedIn() && !linked.accountArrived();
+  const syncFailed = () =>
+    firstSyncFailed() || (accountMissing() && status().lastError !== null);
+  const arriving = () =>
+    linked.isLoading() ||
+    ((accountMissing() || !capabilities.ready) && !syncFailed());
+  return { arriving, syncFailed };
+}
+
 export type SignInMethods = {
   readonly view: Accessor<SignInMethodsView>;
   readonly removing: Accessor<SignInMethodId | null>;
@@ -55,7 +72,7 @@ export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
   const capabilities = useSignInCapabilities();
   const port = useAuthClientPort();
   const linked = useLinkedIdentities();
-  const syncFailed = useFirstSyncFailed();
+  const { arriving, syncFailed } = useMethodsArrival(signedIn, linked);
   const refresh = useIdentityRefresh();
   const log = useLogger('auth-unlink');
   const [removing, setRemoving] = createSignal<SignInMethodId | null>(null);
@@ -74,8 +91,6 @@ export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
     await explainingAuthFailure(i18n(), () => port.unlinkProvider(provider));
     await refresh();
   };
-  const arriving = () =>
-    linked.isLoading() || (!capabilities.ready && !syncFailed());
   const view = createMemo(
     (): SignInMethodsView => ({
       status: arriving() ? 'loading' : 'ready',

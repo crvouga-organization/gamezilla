@@ -63,7 +63,7 @@ export const WINDOW_MANAGER_ARRANGEMENTS = {
   empty: [],
 } as const satisfies Readonly<Record<string, WindowLayoutSpec>>;
 
-export type WindowManagerArrangement = keyof typeof WINDOW_MANAGER_ARRANGEMENTS;
+type WindowManagerArrangement = keyof typeof WINDOW_MANAGER_ARRANGEMENTS;
 
 export type WindowManagerExampleProps = {
   readonly arrangement?: WindowManagerArrangement | undefined;

@@ -311,23 +311,33 @@
           .viewActions
         ) {
         --spectator-actions: 8rem;
-        @media (width < 568px) {
+        @media (width < 600px) {
           --spectator-actions: 3rem;
         }
 
         &:has(.shell [data-can-flip="true"]) {
           --spectator-actions: 11rem;
-          @media (width < 568px) {
+          @media (width < 600px) {
             --spectator-actions: 6rem;
           }
         }
 
-        & .viewActions [data-action="flip-board"] {
+        --spectator-moves: 0rem;
+        &:has(.viewActions [data-action="board-moves"]) {
+          --spectator-moves: 3rem;
+        }
+
+        &
+          .viewActions
+          :is([data-action="flip-board"], [data-action="board-moves"]) {
           inline-size: var(--ui-control-size-md);
           flex: 0 0 var(--ui-control-size-md);
         }
 
-        & .viewActions [data-action="flip-board"] p {
+        &
+          .viewActions
+          :is([data-action="flip-board"], [data-action="board-moves"])
+          p {
           position: absolute;
           width: 1px;
           height: 1px;
@@ -337,7 +347,11 @@
         }
 
         & [data-toast-host="top"] {
-          inset-inline-end: calc(var(--spectator-actions) + var(--ui-space-4));
+          inset-inline-end: calc(
+            var(--spectator-actions) +
+            var(--spectator-moves) +
+            var(--ui-space-4)
+          );
           align-items: flex-end;
         }
 
@@ -345,10 +359,10 @@
           position: absolute;
           inset-block: var(--ui-control-size-lg) auto;
           inset-inline-start: auto;
-          inline-size: var(--spectator-actions);
+          inline-size: calc(var(--spectator-actions) + var(--spectator-moves));
           margin-inline: 0;
         }
-        @media (width < 568px) {
+        @media (width < 600px) {
           & .viewActions [data-action="focus-board"] {
             flex: 0 0 var(--ui-control-size-md);
             inline-size: var(--ui-control-size-md);

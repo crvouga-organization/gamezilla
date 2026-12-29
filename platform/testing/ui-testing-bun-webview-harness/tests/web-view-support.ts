@@ -32,6 +32,19 @@ export function trustedClick(target: Element): void {
   target.dispatchEvent(event);
 }
 
+export function trustedPress(key: string): void {
+  const target = document.activeElement ?? document.body;
+  const event = new KeyboardEvent('keydown', {
+    key,
+    bubbles: true,
+    cancelable: true,
+  });
+  Object.defineProperty(event, 'isTrusted', { value: true });
+  const accepted = target.dispatchEvent(event);
+  if (accepted && key === 'Enter' && target.matches('button'))
+    trustedClick(target);
+}
+
 export function microtaskFrames(
   frames: Set<number>
 ): (callback: FrameRequestCallback) => number {
