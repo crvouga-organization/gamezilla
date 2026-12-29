@@ -78,6 +78,7 @@ function describeFrameEntry(
     url: page.location.href,
     visibility: page.document.visibilityState,
     atMs: wholeMs(entry.startTime),
+    ...{ absoluteMs: (Reflect.get(page.performance ?? {}, 'timeOrigin') as number) + entry.startTime },
     durationMs: wholeMs(entry.duration),
     blockingMs: wholeMs(Reflect.get(entry, 'blockingDuration')),
     renderMs: renderStart > 0 ? wholeMs(end - renderStart) : -1,
