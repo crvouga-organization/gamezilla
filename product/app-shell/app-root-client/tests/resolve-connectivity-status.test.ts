@@ -39,6 +39,17 @@ describe('resolveConnectivityStatus', () => {
     );
   });
 
+  test('a device that has needed no server yet is online, unless it has no internet', () => {
+    const quiet = { ...base, connection: 'idle', hasSynced: false } as const;
+    expect(resolveConnectivityStatus(quiet)).toBe('online');
+    expect(resolveConnectivityStatus({ ...quiet, browserOnline: false })).toBe(
+      'offline'
+    );
+    expect(resolveConnectivityStatus({ ...quiet, syncError: true })).toBe(
+      'warning'
+    );
+  });
+
   test('sync error or server unreachable while device is online → warning, not offline', () => {
     expect(resolveConnectivityStatus({ ...base, syncError: true })).toBe(
       'warning'

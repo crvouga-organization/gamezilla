@@ -37,7 +37,7 @@ export const PLAYERS: readonly Player[] = [
   { id: 'p5', name: 'Lucia_m', status: 'away', game: 'Chess', rating: 1777 },
 ];
 
-export const PLAYER_COLUMNS: readonly TableColumn<Player>[] = [
+const PLAYER_COLUMNS: readonly TableColumn<Player>[] = [
   {
     key: 'name',
     header: 'Player',
@@ -76,7 +76,7 @@ export const PLAYER_COLUMNS: readonly TableColumn<Player>[] = [
   },
 ];
 
-export function PlayerBrief(props: { player: Player }): JSX.Element {
+function PlayerBrief(props: { player: Player }): JSX.Element {
   return (
     <>
       <P variant="rowTitle">{props.player.name}</P>
@@ -132,7 +132,7 @@ export const PLAYER_TABLE: PlayerTableProps = {
   testId: 'players',
 };
 
-export function LivePlayerTable(props: Partial<PlayerTableProps>): JSX.Element {
+function LivePlayerTable(): JSX.Element {
   const [query, setQuery] = createSignal('');
   const [shown, setShown] = createSignal<'everyone' | 'online'>('everyone');
   const [opened, setOpened] = createSignal('none');
@@ -148,7 +148,6 @@ export function LivePlayerTable(props: Partial<PlayerTableProps>): JSX.Element {
     <>
       <DataTable
         {...PLAYER_TABLE}
-        {...props}
         rows={rows()}
         count={`${rows().length} players`}
         onRowPress={(player) => setOpened(player.name)}

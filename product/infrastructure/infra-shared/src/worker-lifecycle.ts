@@ -161,3 +161,13 @@ export function assertRoomNamespacePreserved(
   }
   roomMigrations(env, after);
 }
+
+export const OBJECT_CODE_UPDATES = {
+  mode: 'deferred',
+  max_delay: 24 * 60 * 60,
+} as const;
+
+export const OBJECT_CODE_UPDATE_ARGS: readonly string[] = [
+  '--durable-objects-code-update-mode',
+  `${OBJECT_CODE_UPDATES.mode} ${String(OBJECT_CODE_UPDATES.max_delay)}s`,
+];

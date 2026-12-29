@@ -1,4 +1,4 @@
-import type { HubStore } from './hub';
+import { CONNECTION_PREFIX, type HubStore } from './hub';
 
 export function createMemoryHubStore(): HubStore {
   const entries = new Map<string, unknown>();
@@ -13,5 +13,8 @@ export function createMemoryHubStore(): HubStore {
     },
     keys: async (prefix) =>
       [...entries.keys()].filter((key) => key.startsWith(prefix)).sort(),
+    connections: async () =>
+      [...entries.keys()].filter((key) => key.startsWith(CONNECTION_PREFIX))
+        .length,
   };
 }

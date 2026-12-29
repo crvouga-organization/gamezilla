@@ -13,7 +13,6 @@ import {
   type Readable,
   type RoomStatus,
 } from './room-readable';
-import { subscribeRoom } from './room-subscription';
 
 export type RoomReadable<
   S extends RoomState,
@@ -23,6 +22,40 @@ export type RoomReadable<
   RoomClient<S, C, E, unknown>,
   'state' | 'status' | 'history' | 'roster' | 'command'
 >;
+
+type Source = {
+  readonly watch: (listener: () => void) => () => void;
+};
+type Subscription = {
+  readonly listeners: Set<() => void>;
+  readonly unsubscribe: () => void;
+};
+
+const subscriptions = new WeakMap<Source, Subscription>();
+
+function subscribeRoom(source: Source, listener: () => void): () => void {
+  let subscription = subscriptions.get(source);
+  if (subscription === undefined) {
+    const listeners = new Set([listener]);
+    const unsubscribe = source.watch(() => {
+      for (const notify of [...listeners]) {
+        if (listeners.has(notify)) notify();
+      }
+    });
+    subscription = { listeners, unsubscribe };
+    subscriptions.set(source, subscription);
+  } else {
+    subscription.listeners.add(listener);
+  }
+  const active = subscription;
+  return () => {
+    active.listeners.delete(listener);
+    if (active.listeners.size > 0) return;
+    if (subscriptions.get(source) !== active) return;
+    subscriptions.delete(source);
+    active.unsubscribe();
+  };
+}
 
 const EMPTY_LOG: readonly never[] = Object.freeze([]);
 const EMPTY_ROSTER: readonly RoomActor[] = Object.freeze([]);

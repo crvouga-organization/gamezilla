@@ -8,8 +8,8 @@ import {
 } from '@platform/sql-client-shared/interface';
 import { transactionProgramPreparers } from '@platform/sql-client-shared/statements';
 import type { Sql } from '@platform/sql-shared/sql';
+import type { TableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { bindTxToDb } from './merge-upsert';
-import type { TableChangeBus } from './table-change-bus';
 
 function changedTable(sqlText: string): string | null {
   const match =

@@ -9,7 +9,7 @@ import type { BillingRouteDeps } from '@product/billing-shared/billing-route-dep
 import { CustomerLinks } from '@product/billing-shared/customer-links';
 import { schedulePaymentAccessCheck } from '@product/billing-shared/payment-access';
 import { recordPaymentEvidence } from '@product/billing-shared/payment-evidence';
-import { transactWith } from './apply-membership-change';
+import { transactWith } from './billing-changes';
 import {
   notifyReconciled,
   reconcileMembershipChange,
@@ -87,7 +87,7 @@ async function reconcileMembershipCallback(
   const sql = deps.getSqlClient();
   const timeliness = await webhookTimeliness(sql, change);
   const reconciliation = await reconcileMembershipChange({
-    transact: transactWith(sql),
+    transact: transactWith(sql, () => deps.clock.now()),
     clock: deps.clock,
     createId: deps.createId,
     provider,

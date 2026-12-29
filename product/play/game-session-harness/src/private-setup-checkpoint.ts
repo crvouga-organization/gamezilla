@@ -51,7 +51,7 @@ export async function privateSetupCheckpoint(
   const game = (await readGameSessionProbe(s, creator))?.current;
   if (spaceId === null || game == null)
     throw new Error('A paired setup needs an existing game session');
-  if (game.status !== 'configuring' || game.ready.length !== 0)
+  if (game.status !== 'configuring' || (game.setupReady ?? []).length > 0)
     throw new Error('The paired checkpoint must precede every private choice');
   const topic = `space:${spaceId}`;
   const room = s.harness.roomNode.exportTopic(topic);

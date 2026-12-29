@@ -11,9 +11,9 @@ import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import {
+  type MatchRooms,
+  replayEndedLiveMatchCommand,
   runLiveMatchCommand,
-  tryReplayEndedLiveMatchCommand,
-  tryRunLiveMatchCommand,
 } from './live-match-command';
 import {
   isDoAuthoritativeTurnGame,
@@ -146,24 +146,39 @@ async function liveIntent(
   return { actorId, kind };
 }
 
-async function decideInLiveRoom(
+type SavedGames = MatchRooms['games'];
+
+function gamesInSnapshot(stored: MultiplayerGame): SavedGames {
+  return {
+    byId: (id) => Promise.resolve(id === stored.id ? stored : null),
+  };
+}
+
+async function askRoom(
   ctx: MutationCtx,
   args: GameCommandInput,
-  stored: MultiplayerGame
-): Promise<CommandDecision> {
+  stored: MultiplayerGame,
+  games: SavedGames
+): Promise<CommandDecision | null> {
   const rooms = ctx.env.rooms;
-  if (rooms === undefined)
+  if (rooms === undefined) return null;
+  const isOver = stored.outcome !== 'ongoing';
+  const ask = isOver ? replayEndedLiveMatchCommand : runLiveMatchCommand;
+  const intent = await liveIntent(ctx, args, stored);
+  const decided = await ask({ rooms, games }, stored, intent, args.requestId);
+  if (decided === null) return null;
+  return { game: isOver ? stored : decided, decidedInRoom: true };
+}
+
+function decideInLiveRoom(
+  ctx: MutationCtx,
+  args: GameCommandInput,
+  stored: MultiplayerGame,
+  games: SavedGames
+): Promise<CommandDecision | null> {
+  if (ctx.env.rooms === undefined)
     throw new Error('live matches require the injected room service');
-  const game = await runLiveMatchCommand(
-    rooms,
-    stored,
-    await liveIntent(ctx, args, stored),
-    args.requestId
-  );
-  return {
-    game: stored.outcome === 'ongoing' ? game : stored,
-    decidedInRoom: true,
-  };
+  return askRoom(ctx, args, stored, games);
 }
 
 function currentRoomGame(
@@ -195,30 +210,6 @@ async function roomAuthoritativeGame(
   );
   if (shown === null || shown.id !== stored.id) return null;
   return currentRoomGame(multiplayerGameFromRoom(shown), stored, deciding);
-}
-
-async function tryDoTurnDecision(
-  ctx: MutationCtx,
-  args: GameCommandInput,
-  stored: MultiplayerGame
-): Promise<CommandDecision | null> {
-  const rooms = ctx.env.rooms;
-  if (rooms === undefined) return null;
-  const intent = await liveIntent(ctx, args, stored);
-  const decided =
-    stored.outcome === 'ongoing'
-      ? await tryRunLiveMatchCommand(rooms, stored, intent, args.requestId)
-      : await tryReplayEndedLiveMatchCommand(
-          rooms,
-          stored,
-          intent,
-          args.requestId
-        );
-  if (decided === null) return null;
-  return {
-    game: stored.outcome === 'ongoing' ? decided : stored,
-    decidedInRoom: true,
-  };
 }
 
 export function requirePlayableSeat(
@@ -294,12 +285,15 @@ async function prepareRoomDecision(
   nowMs: number
 ): Promise<PreparedRoomDecision | undefined> {
   const rules = requireTurnGames(ctx.env);
+  const games = new MultiplayerGameRepository(ctx.tx);
   const kind = commandKind(args);
   if (isSimulationCommand(stored, rules, kind)) {
-    return captureRoomDecision(() => decideInLiveRoom(ctx, args, stored));
+    return captureRoomDecision(() =>
+      decideInLiveRoom(ctx, args, stored, games)
+    );
   }
   if (isDoTurnCommand(stored, rules, kind)) {
-    return captureRoomDecision(() => tryDoTurnDecision(ctx, args, stored));
+    return captureRoomDecision(() => askRoom(ctx, args, stored, games));
   }
   if (!isMatchIntentKind(kind) && isRoomAuthoritativeGame(stored, rules)) {
     const current = await roomAuthoritativeGame(ctx, stored, { nowMs, rules });
@@ -382,12 +376,14 @@ export async function decideLiveRoomCommand(
   }
 ): Promise<CommandDecision | null> {
   const { rules } = deciding;
+  const games = gamesInSnapshot(stored);
   const kind = commandKind(args);
   if (isSimulationCommand(stored, rules, kind)) {
-    return decideInLiveRoom(ctx, args, stored);
+    const decided = await decideInLiveRoom(ctx, args, stored, games);
+    if (decided !== null) return decided;
   }
   if (isDoTurnCommand(stored, rules, kind)) {
-    const decided = await tryDoTurnDecision(ctx, args, stored);
+    const decided = await askRoom(ctx, args, stored, games);
     if (decided !== null) return decided;
   }
   if (!isMatchIntentKind(kind) && isRoomAuthoritativeGame(stored, rules)) {

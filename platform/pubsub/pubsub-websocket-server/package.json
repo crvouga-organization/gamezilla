@@ -16,11 +16,13 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
     "@platform/logger-shared": "workspace:*",
     "@platform/pubsub-shared": "workspace:*",
     "@platform/pubsub-websocket-shared": "workspace:*"
   },
   "devDependencies": {
+    "@platform/async-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"

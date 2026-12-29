@@ -9,7 +9,6 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  onCleanup,
   onSettled,
   Show,
   useContext,
@@ -198,10 +197,15 @@ export function AppFrameChromeProvider(
   );
 }
 
-export function useSetAppFrameHeader(node: AppFrameHeaderOverride): void {
+export function useSetAppFrameHeader(
+  node: AppFrameHeaderOverride,
+  active: Accessor<boolean> = () => true
+): void {
   const ctx = useContext(AppFrameChromeContext);
   if (ctx === null) return;
-  onCleanup(ctx.overrideHeader(node));
+  createEffect(createMemo(active), (isActive) =>
+    isActive ? ctx.overrideHeader(node) : undefined
+  );
 }
 
 export function usePublishLiveSpace(node: JSX.Element): void {

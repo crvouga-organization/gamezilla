@@ -15,7 +15,17 @@ import {
 } from '@product/permissions-shared/read-access';
 import { stopSpace } from './space-mutation-helpers';
 
-export type LiveHosted = { readonly id: string; readonly created_at: string };
+export type LiveHosted = {
+  readonly id: string;
+  readonly created_at: string | Date | null;
+};
+
+function isStartedBefore(at: string, other: LiveHosted): boolean {
+  return (
+    other.created_at !== null &&
+    Date.parse(at) < new Date(other.created_at).getTime()
+  );
+}
 
 export function readLiveHostedSpaces(
   tx: MutationDb,
@@ -86,7 +96,7 @@ export async function reconcileHostedLimit(
   const authoritativeNow =
     env.serverNow !== undefined ? env.serverNow().toISOString() : args.now;
   const earliest = others[0];
-  if (earliest !== undefined && authoritativeNow < earliest.created_at) {
+  if (earliest !== undefined && isStartedBefore(authoritativeNow, earliest)) {
     for (const other of others) await stopSpace(tx, env, other.id);
     return 'collapsed';
   }

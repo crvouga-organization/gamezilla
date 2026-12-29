@@ -1,5 +1,6 @@
 import type { Timers } from '@platform/clock-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { ReleasedAnswers } from '@platform/sync-engine-results-shared/released-answers';
 import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import {
   resultScopeQualifier,
@@ -9,6 +10,7 @@ import type { QueryRetryNotice } from '@platform/sync-engine-shared/define-query
 import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
 import type { QueryRequestItem } from '@platform/sync-engine-shared/v2';
 import type { RetentionLimits } from '@platform/sync-engine-snapshots-client/result-retention';
+import type { ServerDemand } from '@platform/sync-engine-snapshots-client/server-demand';
 import type * as queryRetry from '@platform/sync-engine-wire-client/query-network-retry';
 import type { PostQueries } from '@platform/sync-engine-wire-client/query-wire-response';
 import type { MergeApplierDeps } from './merge';
@@ -44,14 +46,18 @@ export type SubscriptionRuntimeOptions = {
   readonly onSynced: () => void;
   readonly onSweepStarted?: (scopes: readonly string[]) => void;
   readonly onScopeSettled?: (scope: string) => void;
+  readonly onPositionsChanged?: () => void;
   readonly lifecycle?: AppLifecycle | undefined;
   readonly untilReachable?: queryRetry.UntilReachable | undefined;
   readonly timers: Timers;
   readonly now?: (() => number) | undefined;
+  readonly random?: (() => number) | undefined;
   readonly coalesceMs?: number;
   readonly reconcileIntervalMs?: number | undefined;
   readonly retention?: RetentionLimits | undefined;
   readonly actorId: () => string;
+  readonly serverDemand?: ServerDemand | undefined;
+  readonly releasedAnswers?: ReleasedAnswers | undefined;
 };
 
 export function scopeOfSpec(
@@ -73,11 +79,6 @@ export function scopeOfSpec(
 
 export type PendingSweep = 'all' | Set<string>;
 
-export type FlushWaiter = {
-  readonly after: number;
-  readonly resolve: () => void;
-};
-
 export function mergePending(
   current: PendingSweep | null,
   next: 'all' | Iterable<string>
@@ -86,24 +87,6 @@ export function mergePending(
   const set = current ?? new Set<string>();
   for (const scope of next) set.add(scope);
   return set;
-}
-
-export function resolveWaiters(waiters: Array<() => void>): void {
-  if (waiters.length === 0) return;
-  const pending = waiters.splice(0);
-  for (const resolve of pending) resolve();
-}
-
-export function resolveFlushWaiters(
-  waiters: FlushWaiter[],
-  sweepsDone: number
-): void {
-  for (let i = waiters.length - 1; i >= 0; i -= 1) {
-    const waiter = waiters[i];
-    if (waiter === undefined || waiter.after > sweepsDone) continue;
-    waiters.splice(i, 1);
-    waiter.resolve();
-  }
 }
 
 export type CleanCandidate = {
@@ -150,6 +133,8 @@ export type PendingEntry = {
   refs: number;
   generation: number;
   outdatedFirstAnswers: number;
+  watchers: number;
+  leftUnasked: boolean;
   stopped: boolean;
 };
 
@@ -170,6 +155,8 @@ export function createSweepEntry(
     refs: 0,
     generation: 0,
     outdatedFirstAnswers: 0,
+    watchers: 0,
+    leftUnasked: false,
     stopped: false,
   };
 }
@@ -192,38 +179,48 @@ export function sumTableVersions(
   return sum;
 }
 
+export type SavedChange = {
+  readonly tables: ReadonlySet<string> | null;
+  readonly untouched: ReadonlySet<string>;
+};
+
 type AckFenceDeps = {
   readonly entries: ReadonlyMap<string, PendingEntry>;
   readonly inFlightScopes: () => readonly string[];
   readonly scopeTables: (scope: string) => readonly string[] | null;
   readonly enqueue: (scopes: readonly string[]) => void;
+  readonly check: (scopes: readonly string[]) => void;
 };
 
 export function createAckFence(deps: AckFenceDeps) {
   const readBeforeAck = new Set<string>();
   const holdsAny = (
     scope: string,
-    written: ReadonlySet<string> | null
+    { tables: written, untouched }: SavedChange
   ): boolean => {
+    const name = deps.entries.get(scope)?.spec.name;
+    if (name !== undefined && untouched.has(name)) return false;
     if (written === null) return true;
     const tables = deps.scopeTables(scope);
     return tables === null || tables.some((table) => written.has(table));
   };
   return {
     sweepStarted: (): void => readBeforeAck.clear(),
-    acknowledged(written: ReadonlySet<string> | null): void {
+    acknowledged(change: SavedChange): void {
       const inFlight = deps.inFlightScopes();
-      const needRefetch = inFlight.filter((scope) => holdsAny(scope, written));
+      const needRefetch = inFlight.filter((scope) => holdsAny(scope, change));
+      const unanswered: string[] = [];
       for (const entry of deps.entries.values()) {
-        if (inFlight.includes(entry.scope) && !holdsAny(entry.scope, written)) {
+        if (inFlight.includes(entry.scope) && !holdsAny(entry.scope, change)) {
           readBeforeAck.add(entry.scope);
           continue;
         }
         entry.generation += 1;
         if (!entry.firstDone && !entry.stopped && entry.refs > 0)
-          needRefetch.push(entry.scope);
+          unanswered.push(entry.scope);
       }
       if (needRefetch.length > 0) deps.enqueue(needRefetch);
+      if (unanswered.length > 0) deps.check(unanswered);
     },
     rereadIfReadBeforeAck(scope: string): boolean {
       if (!readBeforeAck.has(scope)) return false;

@@ -19,7 +19,10 @@ import {
 import type { SpacePerson } from './space-person-view';
 import { useSpaceRoomClientId } from './space-room-context';
 import type { SpaceFeedLine } from './use-space-feed-words';
-import { useSpaceRoomDispatch } from './use-space-room-selector';
+import {
+  useSpaceRoomDispatch,
+  useSpaceRoomSendWaiting,
+} from './use-space-room-selector';
 
 const RemoveSpacePersonModal = deferredComponent(
   () => import('./remove-space-person-modal'),
@@ -47,11 +50,13 @@ export function useSpaceOverlays() {
     navigate({ area: 'people', tab: 'people' });
   }
   const [activityOpen, setActivityOpen] = createSignal(false);
+  const sendWaiting = useSpaceRoomSendWaiting();
   return {
     page,
     navigate,
     activityOpen,
     openActivity: () => {
+      sendWaiting();
       navigate(null);
       setActivityOpen(true);
     },
@@ -103,14 +108,11 @@ type SpaceScreenOverlaysProps = {
 export function SpaceScreenOverlays(
   props: SpaceScreenOverlaysProps
 ): JSX.Element {
-  const session = useSpaceSessionStatus();
   const [renaming, setRenaming] = createSignal(false);
   useCloseOnHandoff(props.overlays, () => setRenaming(false));
-  const canManage = () => props.canManage && !session?.following;
-  const canRename = () => props.canRename && !session?.following;
-  const page = () => shownPage(props.overlays.page(), canManage());
+  const page = () => shownPage(props.overlays.page(), props.canManage);
   const renameSpaceId = createMemo(() =>
-    renaming() && canRename() && page()?.area === 'settings'
+    renaming() && props.canRename && page()?.area === 'settings'
       ? props.spaceId
       : null
   );
@@ -126,8 +128,8 @@ export function SpaceScreenOverlays(
             onNavigate={props.overlays.navigate}
             onActivity={props.overlays.openActivity}
             onClose={() => props.overlays.navigate(null)}
-            onRename={canRename() ? () => setRenaming(true) : undefined}
-            canManage={canManage()}
+            onRename={props.canRename ? () => setRenaming(true) : undefined}
+            canManage={props.canManage}
           />
         )}
       </Show>

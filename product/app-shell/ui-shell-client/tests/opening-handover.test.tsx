@@ -110,6 +110,49 @@ test('the printed page stays until the finger that is down on it has lifted', as
   expect(visit.landing.isConnected).toBe(false);
 });
 
+test('the fonts are looked up in a turn of their own, after the screen is drawn', async () => {
+  let lookedUp = 0;
+  const before = Object.getOwnPropertyDescriptor(document, 'fonts');
+  const fonts = {
+    ready: Promise.resolve(),
+    load: () => Promise.resolve([]),
+    check: () => {
+      lookedUp += 1;
+      return true;
+    },
+  };
+  Object.defineProperty(document, 'fonts', {
+    configurable: true,
+    value: fonts,
+  });
+  const { page, landing, root } = printedLanding();
+  const time = createHarnessClock();
+  const dispose = render(
+    () => (
+      <BrowserOpening
+        root={root}
+        timers={time.timers}
+        frames={heldFrames().port}
+      >
+        <OpeningContent>First screen</OpeningContent>
+      </BrowserOpening>
+    ),
+    root
+  );
+  openings.add(() => {
+    dispose();
+    page.remove();
+    if (before === undefined) Reflect.deleteProperty(document, 'fonts');
+    else Object.defineProperty(document, 'fonts', before);
+  });
+  flush();
+  expect(root.textContent).toBe('First screen');
+  expect(lookedUp).toBe(0);
+  time.clock.advance(0);
+  expect(lookedUp).toBeGreaterThan(0);
+  expect(landing.isConnected).toBe(false);
+});
+
 test('the app takes over only once every step of it has been painted', async () => {
   const visit = firstVisit(() => (
     <OpeningContent>

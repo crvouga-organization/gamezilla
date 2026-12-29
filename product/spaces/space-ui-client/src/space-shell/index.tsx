@@ -10,7 +10,9 @@ import { Button } from '@platform/ui-client/button';
 import type { IconComponent } from '@platform/ui-client/create-icon';
 import { IconButton } from '@platform/ui-client/icon-button';
 import {
+  ArrowRightIcon,
   ChevronLeftIcon,
+  EyeIcon,
   LogOutIcon,
   Minimize2Icon,
   PowerIcon,
@@ -40,6 +42,7 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { GameCommandBar } from '@product/game-ui-client/game-action-bar';
 import { ReplayHost } from '@product/game-ui-client/game-screen';
+import { OwnReview } from '@product/game-ui-client/game-watching';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, useContext } from 'solid-js';
 import {
@@ -48,18 +51,25 @@ import {
   createBoardView,
   createStageClaims,
   LiveBoards,
+  useBoardView,
 } from '../space-in-game-template/space-action-bar';
 import type { SpacePersonCapability } from '../space-person-actions';
 import { type SpaceUpdate, spaceDataSet } from '../space-types';
 import styles from './space-shell.module.css';
 
+function useOnlyWatching(session: SpaceSessionStatus | null) {
+  const view = useBoardView();
+  return () => session?.readOnly === true && !view?.reviewing();
+}
+
 function useStageBlocked(session: SpaceSessionStatus | null) {
   const live = useContext(LiveBoards);
   const replays = useContext(ReplayHost);
+  const watching = useOnlyWatching(session);
   return () =>
-    session?.readOnly === true &&
+    watching() &&
     !replays?.active() &&
-    !(session.liveReadOnly === false && live?.active());
+    !(session?.liveReadOnly === false && live?.active());
 }
 
 export function SpaceSessionStatusProvider(
@@ -72,7 +82,9 @@ export function SpaceSessionStatusProvider(
     <SessionState value={props}>
       <LiveBoards value={live}>
         <ReplayHost value={replays}>
-          <BoardView value={view}>{props.children}</BoardView>
+          <OwnReview value={view.review}>
+            <BoardView value={view}>{props.children}</BoardView>
+          </OwnReview>
         </ReplayHost>
       </LiveBoards>
     </SessionState>
@@ -176,6 +188,7 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
   const session = useSpaceSessionStatus();
   const nested = useWithinMain();
   const blocked = useStageBlocked(session);
+  const watching = useOnlyWatching(session);
   const initialNotice = createMemo(
     (held: boolean | undefined) =>
       held !== false && session?.transientNotice === false && !session.paused
@@ -207,10 +220,10 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
         blocked={blocked()}
         readOnly={session?.readOnly === true}
       />
-      <Show when={session?.readOnly && mode() !== 'wide'}>
+      <Show when={watching() && mode() !== 'wide'}>
         <div class={styles['viewActions']} data-view-actions>
           <GameCommandBar>
-            <BoardViewActions canFlip focus />
+            <BoardViewActions canFlip focus moves />
           </GameCommandBar>
         </div>
       </Show>
@@ -525,6 +538,55 @@ function Where(props: SpaceBarProps): JSX.Element {
   );
 }
 
+export function SpectatorBanner(props: {
+  readonly pending: boolean;
+  readonly notice: string;
+  readonly onTakeControl: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <div
+      class={styles['spectatorBanner']}
+      data-control="following"
+      data-testid="space-device-control-status"
+    >
+      <span class={styles['spectatorLabel']} role="status">
+        <EyeIcon size="sm" />
+        {t`Spectating`}
+      </span>
+      <Show
+        when={!props.notice}
+        fallback={
+          <span
+            class={styles['spectatorNotice']}
+            role="status"
+            data-testid="space-device-notice"
+          >
+            {props.notice}
+          </span>
+        }
+      >
+        <span
+          class={styles['spectatorReason']}
+          data-testid="space-device-reason"
+        >
+          {t`Another device is in control.`}
+        </span>
+      </Show>
+      <Button
+        size="sm"
+        variant="ghost"
+        title={props.pending ? t`Switching…` : t`Take over`}
+        aria-label={props.pending ? t`Switching…` : t`Take over on this device`}
+        endIcon={<ArrowRightIcon size="sm" />}
+        disabled={props.pending}
+        onClick={props.onTakeControl}
+        dataSet={{ testid: 'space-use-this-device' }}
+      />
+    </div>
+  );
+}
+
 function SpaceBar(props: SpaceBarProps): JSX.Element {
   const { t } = useLingui();
   const session = useSpaceSessionStatus();
@@ -532,6 +594,8 @@ function SpaceBar(props: SpaceBarProps): JSX.Element {
   const globalStatus = useAppFrameGlobalStatus();
   const notifications = useAppFrameNotifications();
   const following = (): boolean => session?.following === true;
+  const watching = useOnlyWatching(session);
+  const banner = () => following() && !session?.paused;
   return (
     <Bar
       as="header"
@@ -539,6 +603,7 @@ function SpaceBar(props: SpaceBarProps): JSX.Element {
       frameClass={styles['spaceBarFrame']}
       dataSet={{ component: 'SpaceBar', 'space-row': 'actions' }}
     >
+      <Show when={banner()}>{session?.toolbar}</Show>
       <div class={styles['spaceBarContext']}>
         <BarButton
           action="back"
@@ -559,11 +624,11 @@ function SpaceBar(props: SpaceBarProps): JSX.Element {
           class={styles['sessionStatus']}
           data-has-session={session === null ? undefined : 'true'}
         >
-          {session?.toolbar}
+          <Show when={!banner()}>{session?.toolbar}</Show>
         </span>
-        <Show when={session?.readOnly && mode() === 'wide'}>
+        <Show when={watching() && mode() === 'wide'}>
           <div class={styles['barViewActions']}>
-            <BoardViewActions canFlip focus size="sm" />
+            <BoardViewActions canFlip focus moves size="sm" />
           </div>
         </Show>
       </div>

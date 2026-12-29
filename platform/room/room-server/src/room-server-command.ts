@@ -1,6 +1,5 @@
 import { isMessageEnvelope } from '@platform/message-shared/message';
 import {
-  type CommandFrame,
   type CommitArgs,
   type RoomConnection,
   rejectedFrame,
@@ -13,16 +12,25 @@ import type {
   RoomEvent,
 } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import type { WireCommand } from '@platform/room-shared/wire';
 import { refuseConnectionCommand } from './room-server-connections';
 import { sendDedupReplay } from './room-server-fanout';
 import { sessionDenial } from './session-grant';
+
+type Refusal = readonly [
+  commandId: string,
+  error: RoomError,
+  send: RoomConnection['send'] | null,
+];
+export type RejectCommand = (...refusal: Refusal) => Promise<void>;
+export type RefuseCommand = (...refusal: Refusal) => () => Promise<void>;
 
 export type ProcessRoomCommandArgs = {
   readonly connection: RoomConnection | undefined;
   readonly connections: Map<string, RoomConnection>;
   readonly storage: RoomStorage;
   readonly topic: string;
-  readonly parsed: CommandFrame;
+  readonly parsed: WireCommand;
   readonly now: () => number;
   readonly view: (
     connection: RoomConnection
@@ -32,11 +40,7 @@ export type ProcessRoomCommandArgs = {
     grants: readonly string[]
   ) => Promise<RoomError | null>;
   readonly handle: (command: RoomCommand) => HandleResult;
-  readonly reject: (
-    id: string,
-    error: RoomError,
-    send: RoomConnection['send']
-  ) => Promise<void>;
+  readonly reject: RejectCommand;
   readonly commit: (args: CommitArgs<RoomEvent>) => Promise<void>;
 };
 
@@ -62,24 +66,45 @@ export async function processRoomCommand(
     await args.reject(commandId, INVALID_ENVELOPE_ERROR, conn.send);
     return;
   }
-  const command: RoomCommand = {
-    id: commandId,
-    ts: args.now(),
+  const command = receivedCommand(args.parsed, {
     payload: args.parsed.payload,
     clientId: conn.actor.clientId,
-  };
+    ts: args.now(),
+  });
   if (await refuseUnadmitted(args, conn, command)) return;
   const result = args.handle(command);
   if (!result.ok) {
     await args.reject(commandId, result.error, conn.send);
     return;
   }
-  await args.commit({
-    actor: conn.actor,
-    commandId,
-    events: result.events,
-    effects: result.effects ?? [],
-  });
+  await args.commit(commitOf(conn, command, result));
+}
+
+function commitOf(
+  { actor }: RoomConnection,
+  { id, madeAt }: RoomCommand,
+  { events, effects = [] }: Extract<HandleResult, { ok: true }>
+): CommitArgs<RoomEvent> {
+  return {
+    actor,
+    commandId: id,
+    events,
+    effects,
+    ...(madeAt === undefined ? {} : { madeAt }),
+  };
+}
+
+function receivedCommand(
+  { id, waitedMs }: WireCommand,
+  received: Omit<RoomCommand, 'id' | 'madeAt'>
+): RoomCommand {
+  return {
+    id,
+    ...received,
+    ...(waitedMs === undefined
+      ? {}
+      : { madeAt: Math.max(0, received.ts - waitedMs) }),
+  };
 }
 
 async function refuseUnadmitted(
@@ -97,19 +122,44 @@ async function refuseUnadmitted(
   return true;
 }
 
-export function createCommandRejector(
+export async function processRoomCommands(args: {
+  readonly commands: readonly WireCommand[];
+  readonly together: (work: () => Promise<void>) => Promise<void>;
+  readonly process: (
+    command: WireCommand,
+    reject: RejectCommand
+  ) => Promise<void>;
+  readonly refuse: RefuseCommand;
+}): Promise<void> {
+  const failures: unknown[] = [];
+  const refusals: ReturnType<RefuseCommand>[] = [];
+  const refuseLater: RejectCommand = async (...refusal) => {
+    refusals.push(args.refuse(...refusal));
+  };
+  await args.together(async () => {
+    for (const command of args.commands)
+      await args.process(command, refuseLater).catch((error: unknown) => {
+        failures.push(error);
+      });
+  });
+  for (const tell of refusals) await tell();
+  if (failures.length > 0) throw failures[0];
+}
+
+export function commandRefusals(
   storage: RoomStorage,
-  topic: string
-): (
-  commandId: string,
-  error: RoomError,
-  send: RoomConnection['send'] | null
-) => Promise<void> {
-  return async (commandId, error, send) => {
-    await storage.putDedupOutcome(topic, commandId, {
-      kind: 'rejected',
-      error,
-    });
-    if (send !== null) send(rejectedFrame(commandId, error));
+  topic: string,
+  log: { readonly lastSeq: number }
+): RefuseCommand {
+  return (commandId, error, send) => {
+    const isKept = log.lastSeq > 0;
+    return async () => {
+      if (isKept)
+        await storage.putDedupOutcome(topic, commandId, {
+          kind: 'rejected',
+          error,
+        });
+      if (send !== null) send(rejectedFrame(commandId, error));
+    };
   };
 }

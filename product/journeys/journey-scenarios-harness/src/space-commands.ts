@@ -20,6 +20,7 @@ import {
   serverKnowsSpace,
   spaceHostOfflineShown,
 } from '@product/spaces-harness/spaces-ui-reads';
+import { shownSpaceLink } from '@product/spaces-harness/take-space-link';
 import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi, pollUntil } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
@@ -47,7 +48,7 @@ async function requireInside(
   await pollUntil(
     s,
     async () => {
-      if ((await readSpaceLink(s, device)) !== link) return null;
+      if ((await shownSpaceLink(s, device)) !== link) return null;
       const screen = await spaceScreenOf(s, device);
       return screen === 'space' || screen === 'viewingPresence' ? true : null;
     },
@@ -58,7 +59,7 @@ async function requireInside(
   );
 }
 
-function hosts(
+export function hosts(
   { spaces }: JourneyModel,
   member: Member
 ): readonly SpaceFacts[] {
@@ -92,10 +93,17 @@ function openedSpace(
   return space;
 }
 
-export async function startSpaceOn(
+type WayIn = {
+  readonly doing: string;
+  readonly offered: boolean;
+  readonly gesture: () => Promise<void>;
+};
+
+export async function openOwnSpaceOn(
   s: ProductHarness,
   world: JourneyWorld,
-  device: Device
+  device: Device,
+  { doing, offered, gesture }: WayIn
 ): Promise<void> {
   const { model } = world;
   const host = present(memberHere(model, device), `the person on ${device}`);
@@ -105,8 +113,8 @@ export async function startSpaceOn(
   };
   await carryOut(s, {
     device,
-    doing: 'starting a space',
-    offered: true,
+    doing,
+    offered,
     effects: [
       {
         finish: () => {
@@ -117,20 +125,30 @@ export async function startSpaceOn(
       },
     ],
     gesture: async () => {
-      await perform(startSpace, s, device);
+      await gesture();
       opened.link = await readSpaceLink(s, device);
-      if (opened.link === null) throw new Error('the new space has no link');
+      if (opened.link === null) throw new Error('the space has no link');
     },
     done: () => {
-      const facts = model.devices[device];
-      facts.app = 'open';
-      opened.space = openedSpace(model, {
-        link: present(opened.link, 'the link of a new space'),
-        host,
-        hostDevice: device,
-      });
-      facts.at = opened.space;
+      const link = present(opened.link, 'the link of the space');
+      model.devices[device].app = 'open';
+      opened.space =
+        model.spaces.find((space) => space.link === link) ??
+        openedSpace(model, { link, host, hostDevice: device });
+      goInside(model, device, opened.space);
     },
+  });
+}
+
+export function startSpaceOn(
+  s: ProductHarness,
+  world: JourneyWorld,
+  device: Device
+): Promise<void> {
+  return openOwnSpaceOn(s, world, device, {
+    doing: 'starting a space',
+    offered: true,
+    gesture: () => perform(startSpace, s, device),
   });
 }
 
@@ -148,7 +166,7 @@ const start = defineChoice<[Device]>({
   act: startSpaceOn,
 });
 
-async function spaceReachedServer(
+export async function spaceReachedServer(
   s: ProductHarness,
   world: JourneyWorld,
   space: SpaceFacts

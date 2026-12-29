@@ -148,7 +148,6 @@ test('the identity reserves both facts while the profile is loading', async () =
   expect(facts.textContent).toContain('Joined –');
   expect(screen.queryByTestId(Handles.profileFriendsCount)).toBeNull();
   expect(screen.queryByTestId(Handles.profileFriendsStats)).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Share profile' })).toBeNull();
   setLoading(false);
   await waitFor(() =>
     expect(facts.textContent).toContain('Joined November 2023')
@@ -159,7 +158,29 @@ test('the identity reserves both facts while the profile is loading', async () =
   expect(facts.contains(screen.getByTestId(Handles.profileFriendsCount))).toBe(
     true
   );
-  expect(screen.getByRole('button', { name: 'Share profile' })).toBeTruthy();
+});
+
+// regression: profile-share-arrives-beside-edit
+test('Share holds its place beside Edit profile and waits for the profile', async () => {
+  const [loading, setLoading] = createSignal(true);
+  mountProfile(true, undefined, PHONE, { loading });
+  const share = screen.getByRole('button', { name: 'Share profile' });
+  expect(share).toBeDisabled();
+  setLoading(false);
+  await waitFor(() => expect(share).toBeEnabled());
+  expect(screen.getByRole('button', { name: 'Share profile' })).toBe(share);
+});
+
+// regression: profile-facts-on-two-lines
+test('the two facts share one line, though only one of them can be pressed', () => {
+  mountProfile(true, undefined, DESKTOP, {
+    onOpenFriends: mock(() => {}),
+  });
+  const facts = screen.getByTestId(Handles.profileFacts);
+  expect(facts.contains(screen.getByTestId(Handles.profileFriendsStats))).toBe(
+    true
+  );
+  expect(facts).toHaveClass('md:flex-row', 'md:items-center');
 });
 
 // regression: profile-quick-actions-space-navigation
@@ -455,7 +476,7 @@ function nameRowOf(username: string | null): string {
   const name = container.querySelector(
     `[data-testid="${Handles.profileDisplayUsername}"]`
   );
-  const row = name?.closest('.min-h-ui-control-md')?.className ?? '';
+  const row = name?.closest('.min-h-ui-control-lg')?.className ?? '';
   cleanup();
   return row;
 }
@@ -463,7 +484,7 @@ function nameRowOf(username: string | null): string {
 test('the name row is one height before and after a long name arrives', () => {
   // regression: profile-long-username-shifts-layout
   const unread = nameRowOf(null);
-  expect(unread).toContain('min-h-ui-control-md');
+  expect(unread).toContain('min-h-ui-control-lg');
   expect(nameRowOf('DeterminedSparrow2026')).toBe(unread);
   expect(nameRowOf('Sparrow')).toBe(unread);
 });

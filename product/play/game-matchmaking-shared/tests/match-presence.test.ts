@@ -178,16 +178,13 @@ describe('who a match room says is there', () => {
     expect(matchPresence(state)['bob']).toEqual({ here: true, since: 4_000 });
   });
 
-  test('knows a player who connected before the game arrived', async () => {
-    let state = await connectedNow({}, ['alice'], 1_000);
-    state = await accept(
-      state,
-      { id: 'seed', ts: 0, payload: MultiplayerGameChanged(ROOM_GAME) },
-      ROOM_SERVICE_IDENTITY
-    );
-    expect(matchPresence(state)).toEqual({
-      alice: { here: true, since: 1_000 },
-    });
+  test('knows its people only once it knows its game, and notes nobody before', async () => {
+    const { knowsItsPeople, presenceCommand } = matchRoomModule.connections;
+    expect(knowsItsPeople?.({})).toBe(false);
+    expect(presenceCommand?.({}, ['alice'], [], [])).toBeNull();
+    const state = await holding(ROOM_GAME);
+    expect(knowsItsPeople?.(state)).toBe(true);
+    expect(presenceCommand?.(state, ['alice'], [], [])).not.toBeNull();
   });
 
   test('takes nobody’s word for it but its own', async () => {

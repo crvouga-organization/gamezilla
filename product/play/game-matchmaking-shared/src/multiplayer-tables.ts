@@ -46,7 +46,12 @@ export const multiplayerGames = defineTable({
     stakes: 'text',
   },
   uniqueIndexes: ['match_id'],
-  indexes: ['white_id', 'black_id', 'red_id', 'blue_id'],
+  indexes: [
+    ['white_id', 'created_at'],
+    ['black_id', 'created_at'],
+    ['red_id', 'created_at'],
+    ['blue_id', 'created_at'],
+  ],
 });
 
 export const multiplayerRatings = defineTable({

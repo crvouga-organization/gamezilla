@@ -1,5 +1,6 @@
 import type { RoomState } from '@platform/room-shared/types';
 import { useMyId } from '@product/auth-client/use-current-user';
+import { spaceDeviceCanControl } from '@product/spaces-device-shared/space-device-in-control';
 import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import { useSpaceOpenRoomEntry } from './space-open-rooms-store';
 import {
@@ -14,7 +15,7 @@ export function mutationControl(
   clientId: string | null
 ) {
   const control = SpaceDeviceControlAttr.controls.from(state)[memberId];
-  if (control !== undefined && control.clientId !== clientId)
+  if (!spaceDeviceCanControl(state, memberId, clientId))
     throw new Error('Use this device before changing the game.');
   if (!SpaceDeviceControlAttr.initialized.from(state).includes(memberId))
     return undefined;

@@ -138,12 +138,14 @@ function FormSaveError(props: {
   );
 }
 
+type FormActionsFooterViewProps = FormActionsFooterProps & {
+  mutation: UseMutationButtonResult;
+  submitMode: 'form' | 'command';
+};
+
 /** Controlled footer: native forms submit through their owning form event. */
 export function FormActionsFooterView(
-  props: FormActionsFooterProps & {
-    mutation: UseMutationButtonResult;
-    submitMode: 'form' | 'command';
-  }
+  props: FormActionsFooterViewProps
 ): JSX.Element {
   const mode = useLayoutMode();
   const compact = (): boolean => mode() !== 'wide';

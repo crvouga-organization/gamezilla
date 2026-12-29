@@ -23,3 +23,12 @@ export function webOrigin(identity: ProductIdentity = PRODUCT): string {
 export function apiHost(identity: ProductIdentity = PRODUCT): string {
   return brandHost('api', identity);
 }
+
+export function websiteHosts(
+  identity: ProductIdentity = PRODUCT
+): readonly string[] {
+  return [
+    new URL(webOrigin(identity)).hostname,
+    brandHost(undefined, identity),
+  ];
+}

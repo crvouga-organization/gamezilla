@@ -11,11 +11,11 @@ import {
   type SubscriptionSweepContext,
   type SweepEntry,
 } from '@platform/sync-engine-client/subscription-runtime-sweep';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { syncEngineLocalSchema } from '@platform/sync-engine-shared/tables';
 import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import { DEFAULT_RETENTION_LIMITS } from '@platform/sync-engine-snapshots-client/result-retention';
 import { createScopeActivity } from '@platform/sync-engine-snapshots-client/scope-activity';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 
 function mergeDepsOver(db: SqlClientImplEmulatesSqlite): MergeApplierDeps {
   return {
@@ -71,6 +71,8 @@ function exampleSweepEntry(): SweepEntry {
     refs: 1,
     generation: 0,
     outdatedFirstAnswers: 0,
+    watchers: 0,
+    leftUnasked: false,
     stopped: false,
   };
 }

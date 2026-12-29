@@ -15,14 +15,14 @@ import type { RoomDispatch } from './room-server-dispatch';
 export type PresencePorts<S extends RoomState, Identity> = {
   readonly module: Pick<
     RoomDispatch<S, Identity>['connections'],
-    'presenceCommand' | 'presentActor'
+    'knowsItsPeople' | 'presenceCommand' | 'presentActor'
   >;
   readonly state: () => S;
   readonly authorities?: () => readonly string[];
   readonly roster: () => readonly RoomActor[];
   readonly now: () => number;
   readonly identity: Identity | string;
-  readonly enqueue: <T>(work: () => Promise<T>) => Promise<T>;
+  readonly enqueue: (work: () => Promise<void>) => Promise<void>;
   readonly inject: (
     args: {
       readonly id: string;
@@ -33,8 +33,11 @@ export type PresencePorts<S extends RoomState, Identity> = {
   ) => Promise<RoomServiceReceipt>;
 };
 
+const NOBODY = '[]';
+
 export class RoomPresenceSync<S extends RoomState, Identity> {
-  private key = '[]';
+  private key = NOBODY;
+  private isOwed = false;
   private seq = 0;
 
   constructor(private readonly ports: PresencePorts<S, Identity>) {}
@@ -44,12 +47,24 @@ export class RoomPresenceSync<S extends RoomState, Identity> {
     this.ports.enqueue(() => this.sync()).catch(noop);
   }
 
+  noteIfOwed(): void {
+    if (this.isOwed) this.note();
+  }
+
+  startOver(): void {
+    assert.string(this.key, 'a room remembers who was here');
+    this.key = NOBODY;
+    this.note();
+  }
+
   private async sync(): Promise<void> {
     assert.nonNegativeInteger(
       this.seq,
       'presence sync sequence must be a nonnegative integer'
     );
-    const { presentActor } = this.ports.module;
+    const { knowsItsPeople, presentActor } = this.ports.module;
+    this.isOwed = knowsItsPeople?.(this.ports.state()) === false;
+    if (this.isOwed) return;
     const connected = this.ports.roster();
     const roster =
       presentActor === undefined ? connected : connected.filter(presentActor);

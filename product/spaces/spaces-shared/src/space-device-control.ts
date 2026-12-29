@@ -14,6 +14,7 @@ import {
   type RoomState,
 } from '@platform/room-shared/types';
 import { RequestSimulationSnapshot } from '@product/game-simulation-protocol-shared/simulation-snapshot-request';
+import { spaceDeviceInControl } from '@product/spaces-device-shared/space-device-in-control';
 import {
   SpaceDeviceControlAttr,
   SpaceDeviceControlChanged,
@@ -153,8 +154,8 @@ function unwrapEnvelope(
   if (command.clientId !== envelope.clientId || !connected)
     return { error: denied('device must belong to the connected member') };
   if (
-    control?.clientId !== envelope.clientId ||
-    control.token !== envelope.token
+    !spaceDeviceInControl(control, envelope.clientId) ||
+    control?.token !== envelope.token
   )
     return { error: conflict('this device no longer controls the space') };
   if (

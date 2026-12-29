@@ -4,8 +4,8 @@ import type {
   Notification,
   NotificationSection,
 } from '@product/notifications-shared/notification';
+import { displayNotification } from '@product/notifications-shared/notification-display';
 import { type Accessor, createContext, createMemo, useContext } from 'solid-js';
-import { displayNotification } from './notification-display';
 
 type InboxCardDisplay = {
   readonly shown: Notification;
@@ -21,6 +21,17 @@ export function useInboxCards(
 ) {
   const { t } = useLingui();
   const moderation = useModeration();
+  const display = createMemo(() => {
+    const rules = moderation();
+    const cache = new WeakMap<Notification, Notification>();
+    return (item: Notification) => {
+      const existing = cache.get(item);
+      if (existing) return existing;
+      const shown = displayNotification(rules, item);
+      cache.set(item, shown);
+      return shown;
+    };
+  });
   return createMemo(() => {
     const cards = new Map<string, InboxCardDisplay>();
     const items = sections().flatMap((section) => section.items);
@@ -29,9 +40,7 @@ export function useInboxCards(
       (action) => action.label
     );
     if (items.length < 2) return { cards, answers };
-    const displayed = items.map((item) =>
-      displayNotification(moderation(), item)
-    );
+    const displayed = items.map(display());
     const groups = Map.groupBy(
       displayed,
       (shown) => shown.title.trim().replace(/\s+/g, ' ') || t`Notification`

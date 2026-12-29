@@ -39,6 +39,7 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
   ],
   'read by the handler as one of a closed set, or refused': [
     'changePuzzleAttempt command.action',
+    'changePuzzleAttempt earlier.*.command.action',
     'createPuzzleContent body.difficulty',
     'createPuzzleFromPack body.difficulty',
     'savePuzzleContentDraft body.difficulty',
@@ -79,6 +80,10 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
     'startCheckout currency',
     'startCheckout promotionCode',
     'startCheckout returnUrl',
+  ],
+  'where one device takes notices, read only by the sender of those notices': [
+    'turnOnPush endpoint',
+    'turnOnPush messageSecret',
   ],
 };
 

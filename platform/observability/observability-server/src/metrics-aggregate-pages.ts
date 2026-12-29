@@ -63,7 +63,7 @@ export async function loadPageMarks(
   }
 }
 
-export function pageMarkEntries(
+function pageMarkEntries(
   cache: PageHighWaters,
   pageIds: readonly string[],
   nowMs: number
@@ -78,7 +78,7 @@ export function pageMarkEntries(
   return entries;
 }
 
-export function trimPageCache(
+function trimPageCache(
   cache: PageHighWaters,
   unsaved: ReadonlySet<string>
 ): void {

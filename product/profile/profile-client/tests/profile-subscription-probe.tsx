@@ -1,9 +1,9 @@
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
 import { profilesByIds } from '@product/profile-shared/profiles-by-ids-query';
 import { render } from '@solidjs/testing-library';
-import type { Accessor } from 'solid-js';
+import { type Accessor, For } from 'solid-js';
 import { fakeSyncEngine } from './fake-sync-engine';
 
 type ProfileSubscription = {
@@ -12,7 +12,7 @@ type ProfileSubscription = {
   closed: boolean;
 };
 
-function subscriptionEngine() {
+export function subscriptionEngine() {
   const subscriptions: ProfileSubscription[] = [];
   const engine = fakeSyncEngine({
     watch: () => ({
@@ -54,11 +54,20 @@ function ProfileSubscriptions(props: {
   return null;
 }
 
-export function mountProfileSubscriptions(ids: Accessor<readonly string[]>) {
+export function mountProfileSubscriptions(
+  ids: Accessor<readonly string[]>,
+  mode: 'single' | 'per-row' = 'single'
+) {
   const probe = subscriptionEngine();
   const view = render(() => (
     <SyncEngineProvider value={probe.engine}>
-      <ProfileSubscriptions ids={ids} />
+      {mode === 'per-row' ? (
+        <For each={ids()}>
+          {(id) => <ProfileSubscriptions ids={() => [id]} />}
+        </For>
+      ) : (
+        <ProfileSubscriptions ids={ids} />
+      )}
     </SyncEngineProvider>
   ));
   return {

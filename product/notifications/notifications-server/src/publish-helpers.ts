@@ -163,6 +163,7 @@ function upsertNotificationSql(
       updated_at = excluded.updated_at${
         input.resurface === true
           ? sql`,
+      created_at = excluded.created_at,
       read_at = NULL,
       archived_at = NULL,
       dismissed_at = NULL`

@@ -1,0 +1,4 @@
+{
+  "summary": "A transaction that ended because its owner was gone or because a person’s own change went first has nothing left to undo. The attempt to undo it was still reported as a failed rollback.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/ended-transaction.test.ts"
+}

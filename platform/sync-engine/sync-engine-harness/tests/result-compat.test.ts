@@ -1,7 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql, { unsafe } from '@platform/sql-shared/sql';
-import { SCHEMA_EPOCH } from '@platform/sync-engine-client/local-schema';
 import { setNote } from '@platform/sync-engine-harness/mutations';
 import {
   authorLeaderboard,
@@ -12,6 +11,7 @@ import type { ResultWorld } from '@platform/sync-engine-harness/result-world';
 import { openResultWorld } from '@platform/sync-engine-harness/result-world';
 import type { PagedFeed } from '@platform/sync-engine-results-shared/result-pages';
 import { appendPage } from '@platform/sync-engine-results-shared/result-pages';
+import { SCHEMA_EPOCH } from '@platform/sync-engine-snapshots-client/local-schema';
 import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
 
 const openedWorlds: ResultWorld[] = [];

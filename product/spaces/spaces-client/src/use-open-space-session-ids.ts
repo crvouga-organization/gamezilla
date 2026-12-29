@@ -13,7 +13,6 @@ type SessionIdRow = {
 type SessionRow = {
   readonly space_id: string;
   readonly device_id: string | null;
-  readonly join_announced: number | boolean | null;
 };
 
 const EMPTY_IDS: readonly string[] = [];
@@ -80,7 +79,6 @@ export function useIsSpaceOpenLocally(
 }
 
 export function useSpaceOpenSession(spaceId: string | Accessor<string>): {
-  readonly joinAnnounced: Accessor<boolean>;
   readonly isOpen: Accessor<boolean>;
   readonly isLoading: Accessor<boolean>;
 } {
@@ -94,7 +92,7 @@ export function useSpaceOpenSession(spaceId: string | Accessor<string>): {
     (): Sql<SessionRow> =>
       enabled()
         ? sql<SessionRow>`
-          SELECT o.space_id, o.device_id, o.join_announced
+          SELECT o.space_id, o.device_id
           FROM spaces_open_sessions AS o
           INNER JOIN spaces_users AS u ON u.space_id = o.space_id AND u.user_id = ${memberId()}
           WHERE o.space_id = ${readSpaceId(spaceId)}
@@ -105,15 +103,12 @@ export function useSpaceOpenSession(spaceId: string | Accessor<string>): {
           LIMIT 1
         `
         : sql<SessionRow>`
-          SELECT space_id, device_id, join_announced
+          SELECT space_id, device_id
           FROM spaces_open_sessions WHERE false
         `
   );
   const row = createMemo(() => query.rows()[0] ?? null);
   return {
-    joinAnnounced: createMemo(
-      () => paintReady() && Boolean(row()?.join_announced)
-    ),
     isOpen: createMemo(() => paintReady() && row() !== null),
     isLoading: createMemo(() => (paintReady() ? query.isLoading() : true)),
   };

@@ -1,0 +1,38 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "waiting-work-reopened-a-database-that-was-let-go",
+  "summary": "A page let go of its database while a save still waited for a transaction. The save then opened the database again, so a page that had been left kept the file, its lock and its worker.",
+  "invariant": "browser-database.nothing-stays-behind",
+  "issue": null,
+  "failedAt": "d8bbd48de68091088f8551ab7d7457adb72e37c1",
+  "minimumSteps": 0,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "c7b936ad76068f29",
+    "scenario": {
+      "target": "browser-database/leader-election",
+      "fidelity": "in-process",
+      "seed": 23,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 0
+      },
+      "network": null,
+      "steps": [],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

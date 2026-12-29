@@ -3,11 +3,15 @@ import { hotAssert } from '@platform/assert-shared/hot-asserts';
 import type { Timers } from '@platform/clock-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
-import type { ScheduleNotify } from './sql-watch';
-import { createSqlWatch, queryTableNames, watchKey } from './sql-watch';
-import { WatchRows } from './sql-watch-rows';
+import type { ScheduleNotify } from '@platform/sync-engine-snapshots-client/sql-watch';
+import {
+  createSqlWatch,
+  queryTableNames,
+  watchKey,
+} from '@platform/sync-engine-snapshots-client/sql-watch';
+import { WatchRows } from '@platform/sync-engine-snapshots-client/sql-watch-rows';
+import type { TableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import type { SqlWatchSubscription } from './sync-engine-port';
-import type { TableChangeBus } from './table-change-bus';
 
 const MAX_WARM_SNAPSHOTS = 64;
 

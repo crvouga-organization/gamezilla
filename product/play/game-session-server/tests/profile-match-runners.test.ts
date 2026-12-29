@@ -11,6 +11,7 @@ import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import type { ComputedResult } from '@platform/sync-engine-shared/result-query';
 import { isComputedResult } from '@platform/sync-engine-shared/result-query';
+import { syncEngineTopicSeq } from '@platform/sync-engine-shared/tables';
 import {
   createTurnGames,
   type GameRules,
@@ -20,6 +21,7 @@ import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { PROFILE_MATCH_QUERIES } from '@product/game-matchmaking-shared/profile-match-queries';
+import { finishedSessions } from '@product/game-session-app-module-shared/tables';
 import { profileMatchRunners } from '@product/game-session-server/profile-match-runners';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
@@ -92,6 +94,8 @@ async function open() {
     ...MULTIPLAYER_TABLES,
     ...PROFILE_TABLES,
     ...BILLING_TABLES,
+    syncEngineTopicSeq,
+    finishedSessions,
   ]);
   await seed(db);
   const [record, activity, leaderboard] = profileMatchRunners(rules);
@@ -304,6 +308,7 @@ test('a stranger cannot read a record its owner keeps to themself', async () => 
 
 function countingMatchQueries(db: SqlClient) {
   let matchReads = 0;
+  let friendReads = 0;
   const counting: SqlClient = {
     connect: () => db.connect(),
     disconnect: () => db.disconnect(),
@@ -312,16 +317,18 @@ function countingMatchQueries(db: SqlClient) {
     transaction: (fn, mode) => db.transaction(fn, mode),
     query: <T extends Record<string, unknown>>(statement: Sql<T>) => {
       if (statement.sql.includes('chess_multiplayer_games')) matchReads += 1;
+      if (statement.sql.includes('game_finished_sessions')) friendReads += 1;
       return db.query(statement);
     },
   };
   return {
     db: withScopedRequestCache(counting),
     matchReads: () => matchReads,
+    friendReads: () => friendReads,
   };
 }
 
-test('record, activity, and leaderboard share one finished-games read within a request batch', async () => {
+test('record, activity, and leaderboard share one read of each kind of game within a request batch', async () => {
   const { db } = await open();
   try {
     const counted = countingMatchQueries(db);
@@ -346,17 +353,18 @@ test('record, activity, and leaderboard share one finished-games read within a r
     ]);
 
     expect(counted.matchReads()).toBe(1);
+    expect(counted.friendReads()).toBe(1);
     expect(recordRes).toMatchObject({
       status: 'ok',
       result: {
         value: { finished: 4, won: 2, drawn: 1 },
-        sources: ['chess_multiplayer_games'],
+        sources: ['chess_multiplayer_games', 'game_finished_sessions'],
       },
     });
     expect(activityRes).toMatchObject({
       status: 'ok',
       result: {
-        sources: ['chess_multiplayer_games'],
+        sources: ['chess_multiplayer_games', 'game_finished_sessions'],
       },
     });
     expect(leaderboardRes).toMatchObject({
@@ -369,6 +377,7 @@ test('record, activity, and leaderboard share one finished-games read within a r
     bumpRequestReadVersion(counted.db, 'chess_multiplayer_games');
     await runQuery(deps, { name: 'matchRecord', params: { userId: 'me' } });
     expect(counted.matchReads()).toBe(2);
+    expect(counted.friendReads()).toBe(1);
   } finally {
     await db.disconnect();
   }
@@ -381,7 +390,8 @@ function countingUserGamesScans(db: SqlClient) {
     query: (statement) => {
       if (
         statement.sql.includes('chess_multiplayer_games') &&
-        !statement.sql.includes('participant_ids')
+        !statement.sql.includes('FROM profile AS p') &&
+        !statement.sql.includes('chess_multiplayer_setups')
       ) {
         scans += 1;
       }

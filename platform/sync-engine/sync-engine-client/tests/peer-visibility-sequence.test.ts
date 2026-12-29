@@ -30,13 +30,13 @@ import {
   readHeldOf,
 } from '@platform/sync-engine-client/scope-progress';
 import { SubscriptionRuntime } from '@platform/sync-engine-client/subscription-runtime';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import {
   clearRemovedPushApplied,
   readLastPushSeq,
 } from '@platform/sync-engine-shared/push-applied';
 import type { QueryDef } from '@platform/sync-engine-shared/queries-types';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { unexpectedCall } from './engine-doubles';
 
 afterEach(() => metrics.disable());
@@ -448,20 +448,26 @@ test('an answer that was asked for before a write was confirmed undoes nothing, 
     await reload(h, '5', 'pos-0');
     const heldWhenAsked = await readHeldOf(h.db, h.activeScope, 'activeMoves');
     await h.db.run(sql`UPDATE moves SET fen = 'mine' WHERE id = 'm1'`);
+    const change = {
+      id: 'write-1',
+      at: '2026-01-01T00:00:00.000Z',
+      repeated: false,
+      topics: null,
+    };
     const otherTable = outdateEarlierAnswers(
       queryRegistry,
-      new Set(['people']),
-      { id: 'write-1', at: '2026-01-01T00:00:00.000Z', repeated: false }
+      { tables: new Set(['people']), untouched: new Set() },
+      change
     );
     for (const statement of otherTable) await h.db.run(statement);
     expect(await readHeldOf(h.db, h.activeScope, 'activeMoves')).toEqual(
       heldWhenAsked
     );
-    const sameTable = outdateEarlierAnswers(queryRegistry, new Set(['moves']), {
-      id: 'write-1',
-      at: '2026-01-01T00:00:00.000Z',
-      repeated: false,
-    });
+    const sameTable = outdateEarlierAnswers(
+      queryRegistry,
+      { tables: new Set(['moves']), untouched: new Set() },
+      change
+    );
     for (const statement of sameTable) await h.db.run(statement);
 
     await reload(h, '99', 'pos-0', heldWhenAsked);

@@ -12,11 +12,7 @@ import {
   rollupScopeVersion,
   seriesKey,
 } from './otlp-metric-points';
-import {
-  mapLimited,
-  readHourDocuments,
-  readJsonObject,
-} from './telemetry-archive';
+import { mapLimited, readHourKeys, readJsonObject } from './telemetry-archive';
 import { HOUR_MS, hoursCovering, rollupKey } from './telemetry-archive-keys';
 
 export type MetricSource = {
@@ -125,20 +121,49 @@ export type ArchiveMetricSourceOptions = {
   readonly compact: boolean;
 };
 
+type Points = Promise<readonly MetricPoint[]>;
+
+function createRawHours(
+  options: Pick<ArchiveMetricSourceOptions, 'store' | 'environment' | 'now'>
+) {
+  const documents = new Map<string, Points>();
+  const hours = new Map<
+    number,
+    { readonly listedAtMs: number; readonly points: Points }
+  >();
+  const readDocument = (key: string): Points => {
+    const found = documents.get(key);
+    if (found !== undefined) return found;
+    const reading = readJsonObject(options.store, key).then((document) =>
+      document === null ? [] : metricPointsOf(document)
+    );
+    documents.set(key, reading);
+    reading.catch(() => documents.delete(key));
+    return reading;
+  };
+  const readHour = async (atMs: number): Points => {
+    const { store, environment } = options;
+    const keys = await readHourKeys(store, environment, 'metrics', atMs);
+    return (await mapLimited(keys, 16, readDocument)).flat();
+  };
+  return (atMs: number, untilMs: number): Points => {
+    const found = hours.get(atMs);
+    if (found !== undefined && untilMs <= found.listedAtMs) return found.points;
+    const listed = { listedAtMs: options.now(), points: readHour(atMs) };
+    hours.set(atMs, listed);
+    listed.points.catch(() => {
+      if (hours.get(atMs) === listed) hours.delete(atMs);
+    });
+    return listed.points;
+  };
+}
+
 export function createArchiveMetricSource(
   options: ArchiveMetricSourceOptions
 ): MetricSource {
-  const hours = new Map<number, Promise<readonly MetricPoint[]>>();
-  const rawHour = async (atMs: number): Promise<readonly MetricPoint[]> => {
-    const documents = await readHourDocuments(
-      options.store,
-      options.environment,
-      'metrics',
-      atMs
-    );
-    return documents.flatMap((document) => metricPointsOf(document));
-  };
-  const closedHour = async (atMs: number): Promise<readonly MetricPoint[]> => {
+  const hours = new Map<number, Points>();
+  const rawHour = createRawHours(options);
+  const closedHour = async (atMs: number): Points => {
     const key = rollupKey(options.environment, atMs);
     const rolled = await readJsonObject(options.store, key);
     if (
@@ -147,7 +172,7 @@ export function createArchiveMetricSource(
     ) {
       return metricPointsOf(rolled);
     }
-    const raw = await rawHour(atMs);
+    const raw = await rawHour(atMs, atMs + HOUR_MS);
     if (raw.length === 0 && rolled !== null) return metricPointsOf(rolled);
     const points = rollUpHour(raw);
     if (options.compact && points.length > 0) {
@@ -163,9 +188,9 @@ export function createArchiveMetricSource(
     }
     return points;
   };
-  const hour = (atMs: number): Promise<readonly MetricPoint[]> => {
+  const hour = (atMs: number, untilMs: number): Points => {
     const closed = atMs + HOUR_MS <= options.now() - ROLLUP_AFTER_MS;
-    if (!closed) return rawHour(atMs);
+    if (!closed) return rawHour(atMs, untilMs);
     const found = hours.get(atMs);
     if (found !== undefined) return found;
     const loading = closedHour(atMs);
@@ -178,7 +203,7 @@ export function createArchiveMetricSource(
       const loaded = await mapLimited(
         hoursCovering(window.fromMs - LOOKBACK_MS, window.toMs),
         16,
-        hour
+        (atMs) => hour(atMs, window.toMs)
       );
       return loaded.flat().filter((point) => wanted.has(point.name));
     },

@@ -1,8 +1,6 @@
 import { isDeferredDownloadError } from '@platform/async-client/deferred-component';
-import { createOriginAvailabilitySnapshot } from '@platform/http-context-client/solid';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { createDisplaySubscription } from '@platform/solid-context-client/subscription-signal';
-import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import {
   useLocalSearchParams,
   useRouter,
@@ -17,6 +15,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-state';
 import { quickPlayKind } from '@product/quick-play-client/quick-play-kind';
 import { useTellStillPlaying } from '@product/quick-play-client/quick-start-context';
+import { useDoorbellWhenCompanyAwaited } from '@product/space-doorbell-client/space-doorbell-context';
 import { SpaceHomeDeck } from '@product/space-ui-client/visit';
 import type { GameClientDefinition } from '@product/spaces-shared/game';
 import type { SelectedGameId } from '@product/spaces-shared/games';
@@ -48,6 +47,7 @@ import { DefineBackButton } from './spaces-nav-context';
 import { createPlayLock, PlayLockContext } from './use-game-screen';
 import {
   type StoredBrowse,
+  useGameDownloads,
   useOfflineGameBrowse,
 } from './use-offline-game-browse';
 import {
@@ -312,8 +312,6 @@ function useChoiceBeforeGames(args: {
 
 function useGameMenu(browse: StoredBrowse) {
   const games = useGamesRegistry();
-  const engine = useSyncEngine();
-  const origin = createOriginAvailabilitySnapshot();
   const selectedGame = useSpaceRoomSelector(GamesRoomAttr.selected.from);
   const lock = createPlayLock();
   const {
@@ -328,8 +326,6 @@ function useGameMenu(browse: StoredBrowse) {
   const sessionUi = useSpaceSessionUi();
   const viewerCan = useSpaceViewerCan(() => sessionUi.spaceId);
   const canSelectGame = () => viewerCan.chooseGame;
-  const offline = (): boolean =>
-    !engine.status().online || origin().phase !== 'available';
   const { hostChooses, onBackToGames } = useBackToGames(
     shownGame,
     canSelectGame,
@@ -356,12 +352,15 @@ function useGameMenu(browse: StoredBrowse) {
       else if (!lock.held()) onSelectAction(game, screen);
     },
   });
+  const downloads = useGameDownloads(
+    () => early.openingGame() || early.opening() !== undefined
+  );
   return {
+    ...downloads,
     early,
     lock,
     selectedMenu,
     games,
-    offline,
     viewerCan,
     chooseGame,
     recentActionKeys,
@@ -395,6 +394,7 @@ export function GamesMainMenu(props: {
     selectedMenu,
     games,
     offline,
+    canDownload,
     viewerCan,
     chooseGame,
     recentActionKeys,
@@ -403,14 +403,17 @@ export function GamesMainMenu(props: {
     onBackToGames,
   } = useGameMenu(props.browse);
   const { chooseMode, takeArena } = arenaSelection(chooseGame);
+  const showingHome = () => selectedMenu() === null && !early.openingGame();
+  useDoorbellWhenCompanyAwaited(showingHome);
   return (
     <PlayLockContext value={lock}>
       <SpaceHomeDeck
-        showingHome={() => selectedMenu() === null && !early.openingGame()}
+        showingHome={showingHome}
         home={() => (
           <SpaceHomeScreenView
             games={early.homeGames()}
             offline={offline()}
+            canDownload={canDownload()}
             can={viewerCan}
             roleKnown={viewerCan.roleKnown}
             onSelectGame={(game) => early.choose({ game })}

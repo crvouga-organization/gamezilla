@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { OpfsSahPool } from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
 import { OpfsSahPoolBackend } from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
@@ -39,7 +40,11 @@ test('closing the database releases pool handles before the next open reacquires
     importDb: () => Promise.resolve(0),
     wipeFiles: () => Promise.resolve(),
   };
-  const backend = new OpfsSahPoolBackend(sqlite, () => Promise.resolve(pool));
+  const backend = new OpfsSahPoolBackend(
+    sqlite,
+    createHarnessClock().timers,
+    () => Promise.resolve(pool)
+  );
   const first = await backend.open('user_740c685e6cc0');
   await first.db.disconnect();
   expect(events).toEqual(['open', 'close', 'pause']);

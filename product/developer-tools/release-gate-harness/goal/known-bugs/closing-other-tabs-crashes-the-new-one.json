@@ -1,0 +1,4 @@
+{
+  "summary": "Tabs share one database that one of them owns. A tab that starts survived the loss of one owner, but not of a second. Closing several tabs right after opening a new one hands the database from one closing tab to the next, and the new tab ended on the crash screen. It now goes on after up to eight lost owners.",
+  "regressionTest": "product/app-shell/app-root-client/tests/local-database-failure.test.ts"
+}

@@ -262,16 +262,19 @@ export function TurnActions(props: Tasks): JSX.Element {
   const review = () => (props.scope === 'review' ? props : undefined);
   return (
     <Show when={review()} fallback={<TaskGroup tasks={props} />}>
-      {(moves) => (
-        <ArrowKeyGroup
-          aria-label={t`Moves. The left and right arrow keys step through them.`}
-          onPrevious={moves().previous}
-          onNext={moves().next}
-          testId="multiplayer-moves"
-        >
-          <TaskGroup tasks={props} />
-        </ArrowKeyGroup>
-      )}
+      {(moves) => {
+        useOwnReview();
+        return (
+          <ArrowKeyGroup
+            aria-label={t`Moves. The left and right arrow keys step through them.`}
+            onPrevious={moves().previous}
+            onNext={moves().next}
+            testId="multiplayer-moves"
+          >
+            <TaskGroup tasks={props} />
+          </ArrowKeyGroup>
+        );
+      }}
     </Show>
   );
 }
@@ -291,6 +294,7 @@ import {
   type GameMoveListEntry,
   type GameMoveListProps,
 } from '../game-move-list/index';
+import { useOwnReview } from '../game-watching/index';
 
 export type { GameMoveListEntry as RecordedMove };
 export function MoveRecord(

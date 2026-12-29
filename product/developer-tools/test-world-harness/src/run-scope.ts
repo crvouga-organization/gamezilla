@@ -53,7 +53,3 @@ export function actorUsername(s: ProductHarness, name: string): string {
 export function runScopedCreateId(s: ProductHarness): CreateId {
   return taggedCreateId(s.session.ports.createId, runTag(s));
 }
-
-export function runScopedUsername(s: ProductHarness, actorId: string): string {
-  return taggedUsername(actorId, runTag(s));
-}

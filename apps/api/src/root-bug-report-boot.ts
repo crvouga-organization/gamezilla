@@ -231,6 +231,7 @@ export async function handleRootBugReport(
       inner: github,
       store,
       clock: wallClock,
+      createId: () => crypto.randomUUID(),
       onIndexError: (error) =>
         console.error('bug report index write failed', error),
     });
@@ -239,6 +240,7 @@ export async function handleRootBugReport(
       store: {
         records: {
           readForSubmission: () => indexed.readForSubmission?.() ?? indexed,
+          reserve: (id) => indexed.reserve(id),
           find: (id) => indexed.find(id),
           countOnDay: (day, reporterId) => indexed.countOnDay(day, reporterId),
           record: (report) => indexed.record(report),

@@ -143,16 +143,18 @@ test('matched-game quota resets at the server day boundary even when the guest c
   const ctx = { tx: db, env: { ...env, now: () => new Date(midnight + day) } };
   try {
     expect(
-      await refusal(() => requireMatchedGameAllowanceInMutation(ctx, full))
+      await refusal(() =>
+        requireMatchedGameAllowanceInMutation(ctx, async () => full)
+      )
     ).toMatchObject({ code: 'quota_exhausted' });
     expect(
       await refusal(() =>
-        requireMatchedGameAllowanceInMutation(ctx, full.slice(1))
+        requireMatchedGameAllowanceInMutation(ctx, async () => full.slice(1))
       )
     ).toBeNull();
     expect(
       await refusal(() =>
-        requireMatchedGameAllowanceInMutation(ctx, [
+        requireMatchedGameAllowanceInMutation(ctx, async () => [
           ...full.slice(1),
           new Date(midnight - 1).toISOString(),
         ])

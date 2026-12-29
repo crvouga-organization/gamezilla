@@ -8,14 +8,14 @@ import {
 } from '@platform/sql-client-sqlite-web-shared/open-retry';
 import { isSqlOwnerWipeWorthyError } from '@platform/sql-client-sqlite-web-shared/sql-owner';
 
-test('open-retry: openWithWaitRetry backs off on lock errors then succeeds', async () => {
-  const delays: number[] = [];
+async function openAfterRefusals(refusals: number, refusal: string) {
+  const waits: number[] = [];
   const timers = {
     setTimeout: (fn: () => void, ms: number) => {
       if (ms >= 25_000) return 0;
-      delays.push(ms);
+      waits.push(ms);
       fn();
-      return delays.length;
+      return waits.length;
     },
     clearTimeout: () => undefined,
     setInterval: () => 0,
@@ -26,56 +26,52 @@ test('open-retry: openWithWaitRetry backs off on lock errors then succeeds', asy
     ...createNoopLogger(),
     warn: (msg) => warnings.push(msg),
   };
-  let attempts = 0;
+  let asked = 0;
   const result = await openWithWaitRetry({
     databaseName: 'db',
     timers,
     logger,
-    delaysMs: [10, 20],
     openOnce: async () => {
-      attempts += 1;
-      if (attempts < 3) {
-        throw new Error('NoModificationAllowedError: locked');
-      }
-      return 'ok';
+      asked += 1;
+      if (asked <= refusals) throw new Error(refusal);
+      return 'opened';
     },
   });
-  expect(result).toBe('ok');
-  expect(attempts).toBe(3);
-  expect(warnings).toEqual(['open locked; retrying', 'open locked; retrying']);
-  expect(delays.filter((d) => d === 10 || d === 20).length).toBeGreaterThan(0);
+  return { result, waits, warnings };
+}
+
+// regression: closing-tab-delays-and-alarms-the-next-one
+test('open-retry: the moment a closing tab still holds its files is waited for quickly and quietly', async () => {
+  const { result, waits, warnings } = await openAfterRefusals(
+    3,
+    'NoModificationAllowedError: locked'
+  );
+  expect(result).toBe('opened');
+  expect(waits[0]).toBeLessThanOrEqual(50);
+  expect(waits.reduce((sum, ms) => sum + ms, 0)).toBeLessThanOrEqual(250);
+  expect(warnings).toEqual([]);
+});
+
+test('open-retry: files that stay locked are waited for longer and longer, and reported', async () => {
+  const { result, waits, warnings } = await openAfterRefusals(
+    WEB_OPEN_RETRY_DELAYS_MS.length,
+    'NoModificationAllowedError: locked'
+  );
+  expect(result).toBe('opened');
+  expect(waits).toEqual([...WEB_OPEN_RETRY_DELAYS_MS]);
+  expect(waits.reduce((sum, ms) => sum + ms, 0)).toBe(15_000);
+  expect(new Set(warnings)).toEqual(new Set(['open locked; retrying']));
+  expect(warnings).toHaveLength(WEB_OPEN_RETRY_DELAYS_MS.length - 3);
 });
 
 // regression: sqlite-web-webkit-locked-handle-not-retried
 test('open-retry: a handle WebKit reports as held is waited for, not given up on', async () => {
-  const timers = {
-    setTimeout: (fn: () => void, ms: number) => {
-      if (ms < 25_000) fn();
-      return 0;
-    },
-    clearTimeout: () => undefined,
-    setInterval: () => 0,
-    clearInterval: () => undefined,
-  };
-  const warnings: string[] = [];
-  const logger: Logger = {
-    ...createNoopLogger(),
-    warn: (msg) => warnings.push(msg),
-  };
-  let attempts = 0;
-  const result = await openWithWaitRetry({
-    databaseName: 'db',
-    timers,
-    logger,
-    delaysMs: [10, 20],
-    openOnce: async () => {
-      attempts += 1;
-      if (attempts < 2) throw new Error('The object is in an invalid state.');
-      return 'opened';
-    },
-  });
+  const { result, waits } = await openAfterRefusals(
+    1,
+    'The object is in an invalid state.'
+  );
   expect(result).toBe('opened');
-  expect(warnings).toEqual(['open locked; retrying']);
+  expect(waits).toHaveLength(1);
 });
 
 test('open-retry: isLikelyOpfsLockError detects true lock messages only', () => {

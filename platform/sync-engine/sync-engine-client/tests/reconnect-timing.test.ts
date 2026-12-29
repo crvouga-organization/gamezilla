@@ -78,6 +78,7 @@ async function queueChange(db: SqlClient, id: string, atMs: number) {
 }
 
 async function openDevice(reconcileIntervalMs = 0) {
+  await import('@platform/sync-engine-snapshots-client/blob-runtime');
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   const time = createHarnessClock();

@@ -13,7 +13,7 @@ import { SecureStorageStoreProvider } from '@platform/secure-storage-client/soli
 import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import {
   NavigationSession,
   TaskContext,
@@ -41,6 +41,7 @@ import { SpaceScreenFrame } from '@product/spaces-client/space-screen-frame';
 import { SpaceSessionUiProvider } from '@product/spaces-client/space-session-ui-context';
 import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
 import type { StoredBrowse } from '@product/spaces-client/use-offline-game-browse';
+import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import {
   GAME_HOME_SCREEN,
   GamesRoomAttr,
@@ -111,8 +112,13 @@ async function openHostSpaceRoom(options: { readonly synced?: boolean } = {}) {
   const baseDispatch = base.command.bind(base);
   let selected: SelectedGameId = null;
   let shownScreen = GAME_HOME_SCREEN;
+  let controller = 'this-device';
   const { notify, watch } = watchTestRoom(base);
   return Object.assign(base, {
+    transfer: (clientId: string) => {
+      controller = clientId;
+      notify();
+    },
     sync: () => {
       synced = true;
       notify();
@@ -120,6 +126,9 @@ async function openHostSpaceRoom(options: { readonly synced?: boolean } = {}) {
     state: readable(
       () => ({
         ...baseSnapshot(),
+        ...SpaceDeviceControlAttr.controls({
+          [USER_ID]: { clientId: controller, token: 'control' },
+        }),
         ...GamesRoomAttr.selected(selected),
         ...GamesRoomAttr.screen(shownScreen),
       }),
@@ -452,6 +461,20 @@ test('a game tapped before the room syncs opens at once and reaches the room onc
     );
   });
   expect(screen.getByTestId('dummy-open-puzzles')).toBeTruthy();
+});
+
+test('the host menu follows control between devices without a reload', async () => {
+  const { room } = await mountMenu({ kv: new KvImplInMemory() });
+  expect(screen.getByText('Play now')).toBeTruthy();
+  room.transfer('another-device');
+  flush();
+  expect(screen.queryByText('Play now')).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: 'Board Tactics Vs bots' })
+  ).toBeNull();
+  room.transfer('this-device');
+  flush();
+  expect(screen.getByText('Play now')).toBeTruthy();
 });
 
 test('a guest does not see the host Play now section', () => {

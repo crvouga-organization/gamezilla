@@ -31,6 +31,10 @@ import {
 } from '@product/spaces-shared/space-members-messages';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { type Accessor, createMemo } from 'solid-js';
+import {
+  useNeedForPlacedPieces,
+  useNeedUnlessPlayedAlone,
+} from './game-session-server-need';
 import { gameSessionChoiceWaits } from './game-session-waiting-move';
 import { useGameSessionCan } from './use-game-session-can';
 import { useGameSessionChoices } from './use-game-session-choices';
@@ -255,20 +259,14 @@ type GameSessionPermissions = ReturnType<typeof useGameSessionPermissions>;
 function useGameSessionPermissions(
   scope: Accessor<string>,
   current: Accessor<GameSession | null>,
-  myId: Accessor<string>,
-  following: Accessor<boolean>
+  myId: Accessor<string>
 ) {
-  const can = (permission: AppPermission): Accessor<boolean> => {
-    const allowed = useGameSessionCan(scope, current, permission);
-    return createMemo(() => !following() && allowed());
-  };
-  const canInviteAtNew = useGameSessionCan(
+  const can = (permission: AppPermission) =>
+    useGameSessionCan(scope, current, permission);
+  const canInviteAtNewTable = useGameSessionCan(
     scope,
     () => ({ creator: myId() }),
     PERMISSION.gameSessionInvite
-  );
-  const canInviteAtNewTable: Accessor<boolean> = createMemo(
-    () => !following() && canInviteAtNew()
   );
   return {
     canCreate: can(PERMISSION.gameSessionCreate),
@@ -400,12 +398,7 @@ function useSessionState(args: {
   const selection = useGameSessionSelection(gameId, mode, myId, following);
   const { current, games, visible } = selection;
   const presence = useGameSessionPresence(current);
-  const permissions = useGameSessionPermissions(
-    scope,
-    current,
-    myId,
-    following
-  );
+  const permissions = useGameSessionPermissions(scope, current, myId);
   const workflow = useGameSessionWorkflow({
     mode,
     current,
@@ -446,6 +439,8 @@ export function useGameSessionScreen(
   const following = () => session?.following === true;
   const scope = useGameSessionScope();
   const s = useSessionState({ mode, gameId, myId, scope, following });
+  useNeedForPlacedPieces(gameId);
+  useNeedUnlessPlayedAlone(s.selection.current);
   const { roomGames, visible, games, current, dismiss, aftermath } =
     s.selection;
   const { simulation, command, privateSetup, choices } = s.workflow;
@@ -469,6 +464,7 @@ export function useGameSessionScreen(
     settled: command.settled,
     submitting: command.submitting,
     waiting: command.waiting,
+    arriving: command.arriving,
     movesWait: useMovesWait(s.presence.connected, current, myId),
     watchDecision: useSpaceDecision(scope, PERMISSION.gameSessionWatch),
     ...s.permissions,

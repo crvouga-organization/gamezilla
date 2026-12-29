@@ -28,7 +28,7 @@ export const MEASURED_PRODUCTION_WEEK: ProductionUsage = {
   r2StoredBytes: 11_940_000_000,
 };
 
-export type AssumptionBasis = 'measured' | 'code' | 'assumed';
+type AssumptionBasis = 'measured' | 'code' | 'assumed';
 
 export type CostAssumption = {
   readonly label: string;
@@ -43,24 +43,25 @@ export type CostScenario = 'low' | 'expected' | 'high';
 
 const DAILY_COST_CHECK = 'Daily cost check, week of 2026-12-19';
 
-function perRequest(total: number): number {
-  assert.positive(
-    MEASURED_PRODUCTION_WEEK.workerRequests,
-    'the measured week must have requests'
-  );
-  return total / MEASURED_PRODUCTION_WEEK.workerRequests;
-}
-
 export const COST_ASSUMPTIONS = {
-  playerHours: {
-    label: 'Hours in the app per person per month',
-    low: 4,
-    expected: 10,
-    high: 25,
+  serverFree: {
+    label: 'Share of people who never need the server in a month',
+    low: 0.8,
+    expected: 0.65,
+    high: 0.4,
     basis: 'assumed',
-    source: 'No production count of time in the app',
+    source:
+      'Guests who only play alone; no production count of guests and accounts',
   },
-  sessions: {
+  firstVisits: {
+    label: 'First visits in a new browser per person per month',
+    low: 0.2,
+    expected: 0.5,
+    high: 1,
+    basis: 'assumed',
+    source: 'Between a settled audience and one that is all new',
+  },
+  opens: {
     label: 'App opens per person per month',
     low: 12,
     expected: 30,
@@ -68,49 +69,97 @@ export const COST_ASSUMPTIONS = {
     basis: 'assumed',
     source: 'Three times a week, daily, or twice a day',
   },
-  statementsPerOpen: {
-    label: 'Database statements to open the app when nothing changed',
-    low: 11,
-    expected: 13,
-    high: 28,
-    basis: 'measured',
-    source:
-      'Test world: 13 signed in, 14 for a guest, 11 with fewer features; high is a guest before unchanged answers',
+  hours: {
+    label: 'Hours in the app per person per month',
+    low: 4,
+    expected: 10,
+    high: 25,
+    basis: 'assumed',
+    source: 'No production count of time in the app',
   },
-  statementsPerOnlineGame: {
-    label: 'Database statements per person per online game',
-    low: 90,
-    expected: 139,
-    high: 200,
-    basis: 'measured',
-    source:
-      'Test world: a first match from search to result, with none for moves; low estimates a later match, where only the search (45) was counted',
+  signIns: {
+    label: 'Sign-ins per known person per month',
+    low: 0.05,
+    expected: 0.1,
+    high: 0.3,
+    basis: 'assumed',
+    source: 'People stay signed in; new accounts and new devices',
   },
-  changedQueriesPerOpen: {
-    label: 'Lists that changed since the last app open',
+  spaces: {
+    label: 'Spaces opened and stopped per person per month',
     low: 2,
     expected: 6,
-    high: 18,
+    high: 12,
     basis: 'assumed',
-    source: 'About six after a game or a puzzle; high reads every list again',
+    source: 'One for every few evenings of play',
   },
-  activityChanges: {
-    label: 'Changes between browsing, looking and playing per person per month',
+  botGames: {
+    label: 'Games against the computer per person per month',
+    low: 5,
+    expected: 10,
+    high: 30,
+    basis: 'assumed',
+    source: 'One in three app opens, up to one a day',
+  },
+  puzzles: {
+    label: 'Puzzles per person per month',
     low: 8,
-    expected: 21,
-    high: 80,
+    expected: 20,
+    high: 60,
     basis: 'assumed',
-    source: 'About three per game played in the representative mix',
+    source: 'Two a week, five a week, or two a day',
   },
-  playIntensity: {
-    label: 'Online play compared with the representative mix',
-    low: 0.5,
-    expected: 1,
-    high: 3,
+  onlineMatches: {
+    label: 'Online matches per known person per month',
+    low: 3,
+    expected: 10,
+    high: 30,
     basis: 'assumed',
-    source: 'REPRESENTATIVE_MAU_MIX: 7 online games a month',
+    source: 'One in three app opens, up to one a day',
   },
-  pageReportsPerSession: {
+  friendGames: {
+    label: 'Games with friends per known person per month',
+    low: 1,
+    expected: 2,
+    high: 6,
+    basis: 'assumed',
+    source: 'Most people play alone or against strangers',
+  },
+  movesPerMatch: {
+    label: 'Moves per person in a match with others',
+    low: 15,
+    expected: 35,
+    high: 60,
+    basis: 'assumed',
+    source: 'A chess game lasts about 35 moves each; most games are shorter',
+  },
+  accountsPerActive: {
+    label: 'Accounts kept per known person active in the month',
+    low: 1.5,
+    expected: 3,
+    high: 6,
+    basis: 'assumed',
+    source: 'People who stopped playing keep their account',
+  },
+  ownTraffic: {
+    label: 'Our own checks and releases compared with the measured week',
+    low: 0.15,
+    expected: 0.4,
+    high: 1,
+    basis: 'assumed',
+    source:
+      'Each check opens the app as a new visitor, who no longer asks the server; only the daily check after the release can confirm it',
+  },
+  ownFiles: {
+    label: 'Stored files of our own compared with the measured week',
+    low: 0.4,
+    expected: 0.8,
+    high: 1.2,
+    basis: 'assumed',
+    source:
+      'Releases share unchanged files and telemetry is batched; high is the last week of December',
+  },
+  pageReportsPerOpen: {
     label: 'Measurement reports per app open',
     low: 2,
     expected: 3,
@@ -118,87 +167,38 @@ export const COST_ASSUMPTIONS = {
     basis: 'assumed',
     source: 'One each ten minutes and one on leaving, before the shared budget',
   },
-  businessEvents: {
-    label: 'Business events per person per month',
-    low: 8,
-    expected: 20,
-    high: 60,
-    basis: 'assumed',
-    source: 'Sign-ins, games finished and purchases',
-  },
-  businessEventsPerWrite: {
-    label: 'Business events saved in one archive write',
-    low: 10,
-    expected: 6,
-    high: 1,
-    basis: 'assumed',
-    source: 'Events of one background round share a write',
-  },
   cpuMsPerRequest: {
     label: 'Processor time per request (ms)',
     low: 13.7,
-    expected: perRequest(MEASURED_PRODUCTION_WEEK.workerCpuMs),
-    high: 25,
+    expected: 25,
+    high: 50,
     basis: 'measured',
-    source: `${DAILY_COST_CHECK}; low is its last day, high is the alert limit`,
+    source: `${DAILY_COST_CHECK}: 13.7 on its last day, 18.7 on average; requests now carry more work each, so the plan is the alert limit`,
   },
-  objectRequestsPerRequest: {
-    label: 'Durable Object calls per request',
-    low: 0.4,
-    expected: perRequest(MEASURED_PRODUCTION_WEEK.objectRequests),
-    high: 2,
-    basis: 'measured',
-    source: `${DAILY_COST_CHECK}; busy Workers share calls, so it should fall`,
-  },
-  objectSecondsPerRequest: {
-    label: 'Seconds a shared Durable Object stays awake per request',
-    low: 0.2,
-    expected: perRequest(MEASURED_PRODUCTION_WEEK.objectGbSeconds) / 0.125,
-    high: 1,
-    basis: 'measured',
-    source: DAILY_COST_CHECK,
-  },
-  sharedObjects: {
-    label: 'Shared Durable Objects that never sleep at scale',
-    low: 1,
-    expected: 2,
-    high: 8,
-    basis: 'code',
-    source: 'The live hub and the metrics aggregate; high splits the hub',
-  },
-  rowsWrittenPerRequest: {
-    label: 'Durable Object rows written per request',
-    low: 0.3,
-    expected: perRequest(MEASURED_PRODUCTION_WEEK.objectRowsWritten),
-    high: 1.5,
-    basis: 'measured',
-    source: `${DAILY_COST_CHECK}, before saves were limited to one a second`,
-  },
-  rowsPerSave: {
-    label: 'Rows in one save of the metric totals',
-    low: 2,
-    expected: 4,
-    high: 12,
+  objectMsPerCall: {
+    label: 'Time a room or hub is awake per call (ms)',
+    low: 30,
+    expected: 100,
+    high: 400,
     basis: 'assumed',
-    source: 'One save a second at most',
+    source: `${DAILY_COST_CHECK}: 475 over all objects, most of it the metric totals, which wait up to a second to save`,
   },
-  archiveWritesPerRequest: {
-    label: 'Telemetry archive writes per request',
-    low: 0.1,
-    expected: perRequest(MEASURED_PRODUCTION_WEEK.r2ClassAOps),
-    high: 0.8,
-    basis: 'measured',
-    source: `${DAILY_COST_CHECK}, before writes were batched`,
+  objectMsPerMessage: {
+    label: 'Time a room is awake per move or message (ms)',
+    low: 5,
+    expected: 20,
+    high: 100,
+    basis: 'assumed',
+    source: 'A move is judged in memory; high wakes the room for every move',
   },
-  archiveReadsPerWrite: {
-    label: 'Times each archived telemetry file is read',
-    low: 2,
-    expected:
-      MEASURED_PRODUCTION_WEEK.r2ClassBOps /
-      MEASURED_PRODUCTION_WEEK.r2ClassAOps,
-    high: 12,
-    basis: 'measured',
-    source: `${DAILY_COST_CHECK}: health checks read the whole archive`,
+  telemetryCallsPerRequest: {
+    label: 'Calls to the metric totals per request',
+    low: 0.05,
+    expected: 0.2,
+    high: 1,
+    basis: 'code',
+    source:
+      'A Worker reports at most every ten seconds; high is the week measured before that',
   },
   logBytesPerRequest: {
     label: 'Platform log bytes kept per request',
@@ -216,38 +216,54 @@ export const COST_ASSUMPTIONS = {
     basis: 'assumed',
     source: 'Players spread over time zones, or mostly in one',
   },
-  databaseHeadroom: {
-    label: 'Queries needed per query the database plan must carry',
-    low: 1.1,
-    expected: 1 / 0.75,
-    high: 3,
-    basis: 'assumed',
+  statementsPerProcessor: {
+    label: 'Statements a second one database processor carries',
+    low: 12_000,
+    expected: 5_760,
+    high: 3_000,
+    basis: 'measured',
     source:
       'Two smallest plans timed on a local copy; larger ones scaled by processor',
   },
-  databaseKbPerPerson: {
-    label: 'Database storage per monthly person (kB)',
-    low: 20,
-    expected: 50,
-    high: 200,
+  databaseReserve: {
+    label: 'Room the database plan keeps above the busiest hour',
+    low: 1.1,
+    expected: 1.33,
+    high: 2,
     basis: 'assumed',
-    source: 'No production size per account',
+    source: 'A quarter of the processor stays free',
   },
-  objectKbPerPerson: {
-    label: 'Durable Object storage per monthly person (kB)',
-    low: 8,
-    expected: 20,
-    high: 80,
+  diskPerValueByte: {
+    label: 'Database disk bytes per byte of values',
+    low: 1.6,
+    expected: 2.5,
+    high: 4,
     basis: 'assumed',
-    source: 'Match rooms keep finished games for a while',
+    source: 'Row headers, indexes and free space in pages',
   },
-  fileKbPerPerson: {
-    label: 'File storage per monthly person (kB)',
-    low: 20,
-    expected: 50,
-    high: 400,
+  accountBytes: {
+    label: 'Bytes of values an account keeps',
+    low: 4_000,
+    expected: 8_000,
+    high: 20_000,
     basis: 'assumed',
-    source: 'Pictures and archived telemetry',
+    source: 'Test world: 3,345 at sign-in, ratings and first results on top',
+  },
+  roomBytesPerAccount: {
+    label: 'Room storage per account (bytes)',
+    low: 12_000,
+    expected: 16_000,
+    high: 60_000,
+    basis: 'assumed',
+    source: 'One open space; finished matches and stopped spaces are emptied',
+  },
+  fileBytesPerSpace: {
+    label: 'Bytes of the file a stopped space leaves',
+    low: 2_000,
+    expected: 5_000,
+    high: 20_000,
+    basis: 'assumed',
+    source: 'The last state of a space with a few games',
   },
 } as const satisfies Readonly<Record<string, CostAssumption>>;
 

@@ -2,6 +2,7 @@ import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import {
   ActivityIcon,
   ArrowLeftRightIcon,
+  BellIcon,
   BotIcon,
   CheckCheckIcon,
   CheckIcon,
@@ -182,6 +183,7 @@ const topics = {
   signOut: [LogOutIcon, 'general', undefined],
   deleteAccount: [Trash2Icon, 'general', 'destructive'],
   devices: [SmartphoneIcon, 'help', undefined],
+  notifications: [BellIcon, 'help', undefined],
   exportData: [DatabaseIcon, 'progress', undefined],
   entitlement: [CheckIcon, 'progress', undefined],
   abortMatch: [XIcon, 'general', undefined],

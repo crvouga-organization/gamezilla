@@ -41,34 +41,47 @@ function useOnceTrue(source: Accessor<boolean>): () => Promise<void> {
       : new Promise<void>((resolve) => waiting.add(resolve));
 }
 
-export function useQuickPlay(): QuickPlay {
-  const { t } = useLingui();
-  const report = useOutcome();
-  const router = useRouter();
+export function useOwnSpace(): () => Promise<string | null> {
   const startSpace = useStartSpace();
   const ensureGamesLoaded = useEnsureGamesLoaded();
   const waitForPaint = useWaitForPaint();
   const hosted = useHostedSpaceId(useMyId());
   const hostedKnown = useOnceTrue(hosted.ready);
-  const [opening, setOpening] = createSignal<string>();
   let left = false;
   onCleanup(() => {
     left = true;
   });
 
-  const ownSpace = async (): Promise<string | null> => {
+  const runningOrStarted = async (): Promise<string | null> => {
     await hostedKnown();
     const running = untrack(hosted.id);
     if (running !== null) return running;
     const started = await startSpace();
     return started.kind === 'created' ? started.spaceId : null;
   };
-  const open = async (game: string, kind: QuickPlayKind): Promise<void> => {
-    if (!(await waitForPaint())) return;
+  return async () => {
+    if (!(await waitForPaint())) return null;
     void preloadSpaceEntry();
     ensureGamesLoaded();
+    const spaceId = await runningOrStarted();
+    return left ? null : spaceId;
+  };
+}
+
+export function useQuickPlay(): QuickPlay {
+  const { t } = useLingui();
+  const report = useOutcome();
+  const router = useRouter();
+  const ownSpace = useOwnSpace();
+  const [opening, setOpening] = createSignal<string>();
+  let left = false;
+  onCleanup(() => {
+    left = true;
+  });
+
+  const open = async (game: string, kind: QuickPlayKind): Promise<void> => {
     const spaceId = await ownSpace();
-    if (left || spaceId === null) return;
+    if (spaceId === null) return;
     changeDestination(router, { visit: quickPlayHref(spaceId, game, kind) });
   };
   const play = (game: string, kind: QuickPlayKind): void => {

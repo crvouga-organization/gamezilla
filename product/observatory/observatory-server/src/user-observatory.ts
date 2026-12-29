@@ -23,9 +23,9 @@ export class UserObservatory {
     const outcome = await withConflictRetry(() =>
       new LiveSessions(this.db, this.ports).heartbeat(device, value)
     );
-    if (outcome === 'full') return { watched: false, full: true };
-    if (outcome === 'changed') await this.ports.presenceChanged();
-    return { watched: false };
+    return outcome === 'full'
+      ? { watched: false, full: true }
+      : { watched: false };
   }
 
   async watch(watcher: LiveDevice, sessionId: string): Promise<boolean> {
@@ -42,9 +42,6 @@ export class UserObservatory {
   }
 
   async end(device: LiveDevice): Promise<void> {
-    const ended = await this.db.transaction((tx) =>
-      new LiveSessions(tx, this.ports).end(device)
-    );
-    if (ended) await this.ports.presenceChanged();
+    await new LiveSessions(this.db, this.ports).end(device);
   }
 }

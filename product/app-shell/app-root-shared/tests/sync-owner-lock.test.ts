@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import {
   createInMemoryPage,
   type InMemoryPage,
@@ -208,5 +208,31 @@ describe('a hidden page that takes over', () => {
     await heldLater(locks);
     const third = await open(locks, createInMemoryPage());
     expect(third.isOwner).toBe(true);
+  });
+});
+
+describe('a browser that does not know Promise.try yet', () => {
+  const known = Object.getOwnPropertyDescriptor(Promise, 'try');
+  beforeEach(() => {
+    Reflect.deleteProperty(Promise, 'try');
+  });
+  afterEach(() => {
+    if (known !== undefined) Object.defineProperty(Promise, 'try', known);
+  });
+
+  // regression: app-cannot-start-without-promise-try
+  test('starts as the owner, and a hidden page takes over from it', async () => {
+    const { locks, open, advance } = openTabs();
+    const waiting = createInMemoryPage({ announcesFreezing: false });
+    const first = await open(createInMemoryPage());
+    const second = await open(waiting);
+    expect([first.isOwner, second.isOwner]).toEqual([true, false]);
+    waiting.setHidden(true);
+    first.release();
+    await heldLater(locks);
+    advance(10_000);
+    await second.handedOver;
+    const held = await heldLater(locks);
+    expect(held).toEqual([]);
   });
 });

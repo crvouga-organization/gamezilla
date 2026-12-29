@@ -1,28 +1,20 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import { STAGED_BLOB_TABLES } from '@platform/sync-engine-snapshots-client/blob-progress';
 import type { EngineBlobRuntime } from '@platform/sync-engine-snapshots-client/engine-blobs';
-import {
-  createEngineBlobs,
-  STAGED_BLOB_TABLES,
-} from '@platform/sync-engine-snapshots-client/engine-blobs';
+import { createEngineBlobs } from '@platform/sync-engine-snapshots-client/engine-blobs';
+import type { LocalSyncStatusStore } from '@platform/sync-engine-snapshots-client/local-sync-status';
 import type { QueryObservers } from '@platform/sync-engine-snapshots-client/query-observer';
 import { createEngineObservers } from '@platform/sync-engine-snapshots-client/query-observer';
+import { createRecoveryObservation } from '@platform/sync-engine-snapshots-client/recovery-observation';
+import type { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { attachPushIfConfigured } from './attach-configured-push';
-import {
-  type ResolvedLocalSyncEngineOptions,
-  resolveMutationRegistry,
-} from './framework-options';
-import type { LocalSyncStatusStore } from './local-sync-status';
+import type { ResolvedLocalSyncEngineOptions } from './framework-options';
 import { warmMergeProgramReplay } from './merge-preparation';
 import type { MutationUploadQueue } from './mutation-upload-queue';
-import {
-  invalidateOptimisticPeerCache,
-  readTablesAtRisk,
-} from './optimistic-peer-rows';
-import { createRecoveryObservation } from './recovery-observation';
+import { invalidateOptimisticPeerCache } from './optimistic-peer-rows';
 import { createSqlWatchRegistry } from './shared-watch-registry';
 import type { SubscriptionRuntime } from './subscription-runtime';
-import type { createTableChangeBus } from './table-change-bus';
 import { relayExternalDbChanges } from './table-change-sql-client';
 
 type TableBus = ReturnType<typeof createTableChangeBus>;
@@ -121,22 +113,12 @@ export function bindSyncConnectivity(
   );
 }
 
-export async function tablesAtRisk(
-  options: ResolvedLocalSyncEngineOptions,
-  mutationIds: readonly string[]
-): Promise<ReadonlySet<string> | null> {
-  const registry = await resolveMutationRegistry(options.mutationRegistry);
-  return readTablesAtRisk(options.db, mutationIds, (name) =>
-    Boolean(registry[name]?.startedByApp)
-  );
-}
-
 type PushArgs = Parameters<typeof attachPushIfConfigured>;
 
 export type UploadingState = PushArgs[0] & {
   readonly options: Pick<
     ResolvedLocalSyncEngineOptions,
-    'uploadsHandedOver' | 'db' | 'getMutationEnv'
+    'uploadsHandedOver' | 'db' | 'getMutationEnv' | 'serverDemand' | 'push'
   >;
   readonly uploads: { enabled: boolean };
   readonly uploadQueue: Pick<MutationUploadQueue, 'start' | 'wake'>;
@@ -147,7 +129,7 @@ export type UploadingState = PushArgs[0] & {
 export function startUploads(state: UploadingState): void {
   if (!state.uploads.enabled) return;
   state.uploadQueue.start();
-  state.blobs.start();
+  if (state.options.serverDemand.isNeeded()) state.blobs.start();
 }
 
 export function wakeUploads(
@@ -158,14 +140,20 @@ export function wakeUploads(
   warmMergeProgramReplay(state.options.db, state.options.getMutationEnv());
 }
 
+export function expectLiveUpdates(state: UploadingState): boolean {
+  const anotherTabOwns =
+    !state.uploads.enabled && state.options.uploadsHandedOver !== undefined;
+  if (anotherTabOwns || !state.options.serverDemand.isNeeded()) return false;
+  if (state.options.push !== undefined) state.runtime.checks.expectLink();
+  return true;
+}
+
 export async function attachLiveUpdates(
   state: UploadingState,
   getMergeDeps: PushArgs[1]
 ): Promise<void> {
-  const anotherTabOwns =
-    !state.uploads.enabled && state.options.uploadsHandedOver !== undefined;
-  if (anotherTabOwns) return;
-  await attachPushIfConfigured(state, getMergeDeps);
+  if (expectLiveUpdates(state))
+    await attachPushIfConfigured(state, getMergeDeps);
 }
 
 export function takeOverUploads(
@@ -175,6 +163,7 @@ export function takeOverUploads(
   if (state.uploads.enabled) return;
   state.uploads.enabled = true;
   if (!state.connected) return;
+  state.runtime.checks.reset();
   startUploads(state);
   wakeUploads(state);
   void attachLiveUpdates(state, getMergeDeps).catch(state.reportError);

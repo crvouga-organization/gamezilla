@@ -1,6 +1,7 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Button } from '@platform/ui-client/button';
 import {
+  ListIcon,
   Maximize2Icon,
   Minimize2Icon,
   RefreshCwIcon,
@@ -120,9 +121,25 @@ export function SpaceActionBar(props: SpaceActionBarProps): JSX.Element {
 
 export function createBoardView() {
   const [flipped, setFlipped] = createSignal(false);
+  const [moves, setMoves] = createSignal<{ readonly open: () => void } | null>(
+    null
+  );
+  const reviews = createStageClaims();
   return {
     flipped,
     flip: () => setFlipped((value) => !value),
+    moves,
+    reviewing: reviews.active,
+    review: {
+      offer(open: () => void) {
+        const offered = { open };
+        setMoves(offered);
+        return () => {
+          setMoves((current) => (current === offered ? null : current));
+        };
+      },
+      begin: reviews.register,
+    },
   };
 }
 
@@ -137,6 +154,7 @@ export function useBoardView() {
 export function BoardViewActions(props: {
   readonly canFlip?: boolean | undefined;
   readonly focus?: boolean | undefined;
+  readonly moves?: boolean | undefined;
   readonly size?: 'sm' | undefined;
 }): JSX.Element {
   const view = useBoardView();
@@ -169,6 +187,19 @@ export function BoardViewActions(props: {
               onClick={() => setFocused((value) => !value)}
               dataSet={{ testid: 'space-focus-board', action: 'focus-board' }}
             />
+          </Show>
+          <Show when={props.moves && current.moves()}>
+            {(moves) => (
+              <Button
+                title={t`Moves`}
+                icon={ListIcon}
+                size={props.size}
+                intent="neutral"
+                variant={props.size === 'sm' ? 'ghost' : 'outline'}
+                onClick={() => moves().open()}
+                dataSet={{ testid: 'space-board-moves', action: 'board-moves' }}
+              />
+            )}
           </Show>
         </>
       )}

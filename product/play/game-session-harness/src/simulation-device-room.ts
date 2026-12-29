@@ -32,6 +32,7 @@ export function simulationDeviceRoom(room: Room, identity: string): Room {
   return {
     state: room.state,
     status: room.status,
+    roster: room.roster,
     persistence: room.persistence,
     live: { ...room.live, send: (command) => room.live.send(prepare(command)) },
     command: (command) => room.command(prepare(command)),

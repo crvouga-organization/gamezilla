@@ -7,6 +7,7 @@ import { isMessageEnvelope } from '@platform/message-shared/message';
 import type {
   ClientRoomStorage,
   QueuedCommand,
+  StoredLog,
 } from '@platform/room-shared/core-storage';
 import {
   parseRoomLiveState,
@@ -20,6 +21,7 @@ import type {
 } from '@platform/room-shared/segmented-committed-log';
 import { createSegmentedCommittedLog } from '@platform/room-shared/segmented-committed-log';
 import type { LogEntry } from '@platform/room-shared/types';
+import { parseUnsaved, type Unsaved } from '@platform/room-shared/unsaved';
 import { clientLiveStateKeyword, committedSegmentKeyword } from './keys';
 
 const Committed = createAttrNamespace('room', 'client', 'committed');
@@ -48,6 +50,7 @@ const RoomStorageAttr = {
   segments: Committed.integer('segments', (v): number =>
     isNonNegativeInt(v) ? v : 0
   ),
+  unsaved: Committed.jsonOrNull('unsaved', parseUnsaved),
   entries: Committed.array('entries', (v): unknown[] =>
     Array.isArray(v) ? v : []
   ),
@@ -65,7 +68,8 @@ function softManifest(raw: KvRecord): CommittedLogManifest | null {
   const lastSeq = raw[LAST_SEQ_KEY];
   const segments = raw[SEGMENTS_KEY];
   if (!isNonNegativeInt(lastSeq) || !isNonNegativeInt(segments)) return null;
-  return { lastSeq, segments };
+  const unsaved = parseUnsaved(raw[RoomStorageAttr.unsaved.key]);
+  return { lastSeq, segments, ...(unsaved === null ? {} : { unsaved }) };
 }
 
 function softEntries(raw: KvRecord): LogEntry[] | null {
@@ -111,6 +115,9 @@ function kvCommittedLogBlobs(kv: Kv, committedKey: Keyword): CommittedLogBlobs {
       kv.put(committedKey, {
         ...RoomStorageAttr.lastSeq(manifest.lastSeq),
         ...RoomStorageAttr.segments(manifest.segments),
+        ...(manifest.unsaved === undefined
+          ? {}
+          : RoomStorageAttr.unsaved(manifest.unsaved)),
       }),
     removeManifest: () => kv.zap(committedKey),
     readSegment: async (i) => {
@@ -142,12 +149,15 @@ export class KeyValueClientRoomStorage implements ClientRoomStorage {
     );
   }
 
-  loadCommitted(): Promise<{ lastSeq: number; entries: LogEntry[] }> {
+  loadCommitted(): Promise<StoredLog> {
     return this.log.loadCommitted();
   }
 
-  appendCommitted(entries: readonly LogEntry[]): Promise<void> {
-    return this.log.appendCommitted(entries);
+  appendCommitted(
+    entries: readonly LogEntry[],
+    unsaved: Unsaved | null = null
+  ): Promise<void> {
+    return this.log.appendCommitted(entries, unsaved);
   }
 
   async resetCommitted(): Promise<void> {

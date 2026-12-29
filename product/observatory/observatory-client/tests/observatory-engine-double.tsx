@@ -115,7 +115,6 @@ function inertEngine(): SyncEngine {
     blobs: { put: NEVER_SCRIPTED('blobs.put') },
     cancelUnacceptedMutation: async () => 'not_cancellable',
     wakeUploads: () => undefined,
-    notifyLocalMutation: () => undefined,
     ensurePush: () => undefined,
     registerMutationDrain: () => () => undefined,
   };

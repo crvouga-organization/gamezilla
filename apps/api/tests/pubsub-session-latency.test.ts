@@ -16,6 +16,10 @@ import { createRecordSecretStore } from '@platform/secret-store-shared/record-se
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
 import sql from '@platform/sql-shared/sql';
+import {
+  SYNC_PROTOCOL_PARAM,
+  SYNC_PROTOCOL_VERSION,
+} from '@platform/sync-engine-shared/v2';
 import type { OpenSqlClient } from '@product/app-module-shared/sync';
 import { createServer } from '@product/app-root-server/create-server';
 import { openRequestDb } from '@product/app-root-server/open-request-db-postgres';
@@ -226,6 +230,7 @@ test('cold and warm /api/pubsub handshakes avoid billing_subscriptions and overl
     'system:chess_puzzles',
     'system:game-puzzle-content',
     'system:game-puzzle-platform-content',
+    'system:game-puzzle-authors-left',
   ]);
   expect(
     metrics.statements.filter((stmt) => stmt.includes('billing_subscriptions'))
@@ -252,6 +257,7 @@ test('cold and warm /api/pubsub handshakes avoid billing_subscriptions and overl
     'system:chess_puzzles',
     'system:game-puzzle-content',
     'system:game-puzzle-platform-content',
+    'system:game-puzzle-authors-left',
   ]);
   expect(
     metrics.statements.filter((stmt) => stmt.includes('billing_subscriptions'))
@@ -266,6 +272,31 @@ test('cold and warm /api/pubsub handshakes avoid billing_subscriptions and overl
         stmt.includes('idp_sessions')
     )
   ).toBe(true);
+}, 30_000);
+
+test('an app too old for the product gets no live link, and nothing is read for it', async () => {
+  const metrics: RequestMetrics = { statements: [], openCalls: [], waves: 0 };
+  const server = await bootServer(metrics);
+  const captured: { grants: readonly string[] | null } = { grants: null };
+  const link = (version: string) =>
+    server.request(
+      `https://api.example.test/api/pubsub?anonId=${DEVICE_ID}&${SYNC_PROTOCOL_PARAM}=${version}`,
+      { headers: { upgrade: 'websocket' } },
+      captureHub(captured)
+    );
+
+  expect((await link(String(SYNC_PROTOCOL_VERSION))).status).toBe(200);
+  expect(captured.grants).toContain(`user:${ANON_USER_ID}`);
+  captured.grants = null;
+  resetMetrics(metrics);
+
+  for (const version of [String(SYNC_PROTOCOL_VERSION - 1), '', 'four']) {
+    const refused = await link(version);
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toEqual({ error: 'upgrade_required' });
+  }
+  expect(captured.grants).toBeNull();
+  expect(metrics.statements).toEqual([]);
 }, 30_000);
 
 test('POST /api/identity/refresh coalesces concurrent outer, transaction, and push-row queries', async () => {
@@ -307,7 +338,7 @@ test('POST /api/identity/refresh coalesces concurrent outer, transaction, and pu
   expect(metrics.statements.length).toBeLessThanOrEqual(8);
 }, 30_000);
 
-test('cold signed-in admin /api/pubsub grants operator topics without querying billing_subscriptions', async () => {
+test('cold signed-in admin /api/pubsub grants what everybody gets without querying billing_subscriptions', async () => {
   const metrics: RequestMetrics = { statements: [], openCalls: [], waves: 0 };
   const server = await bootServer(metrics, [SIGNED_IN_ID]);
   const captured: { grants: readonly string[] | null } = { grants: null };
@@ -323,10 +354,10 @@ test('cold signed-in admin /api/pubsub grants operator topics without querying b
   expect(captured.grants).toEqual([
     `user:${SIGNED_IN_ID}`,
     'system:client_config',
-    'observatory:live',
     'system:chess_puzzles',
     'system:game-puzzle-content',
     'system:game-puzzle-platform-content',
+    'system:game-puzzle-authors-left',
   ]);
   expect(
     metrics.statements.filter((stmt) => stmt.includes('billing_subscriptions'))

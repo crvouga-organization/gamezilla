@@ -1,3 +1,4 @@
+import type { ReleasedAnswers } from '@platform/sync-engine-results-shared/released-answers';
 import type { ClientEnv } from '@product/app-env-client/client-env';
 import { ClientEnvProvider } from '@product/app-env-client/client-env-context';
 import type { AppSyncEnginePool } from '@product/app-env-client/sync-engine-pool';
@@ -57,6 +58,9 @@ type CreateClientOptions = {
 export type CreateClientArgs = CreateClientOptions & {
   readonly subs: readonly SubClient[];
   readonly loadApp: LoadComposedSubs;
+  readonly releasedAnswers?:
+    | ((env: ClientEnv) => ReleasedAnswers | undefined)
+    | undefined;
 };
 
 function embeddedRouterHistory(history: EmbeddedHistory): RouterHistory {
@@ -97,6 +101,7 @@ export function createClient(env: ClientEnv, args: CreateClientArgs): Client {
   const composition: AppComposition = {
     clients: composeSubClients(args.subs),
     loadApp: args.loadApp,
+    releasedAnswers: args.releasedAnswers?.(network.env),
   };
   const routes = buildAppRoutes(buildRouteTable(composition.clients.routes));
   const App = (props: ClientAppProps): JSX.Element => {

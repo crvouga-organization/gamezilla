@@ -2,7 +2,6 @@ import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import { APP } from '@product/app-shell-shared/app-subs';
 import { MUTATION_ACTIONS } from '@product/permissions-shared/mutation-actions';
-import type { Change } from './database';
 
 const registry = await APP.mutations();
 
@@ -62,23 +61,6 @@ export function fieldsIn(args: string): Fields {
   const parsed: unknown = JSON.parse(args);
   return typeof parsed === 'object' && parsed !== null ? fieldsOf(parsed) : {};
 }
-
-const UNFINISHED: ReadonlySet<unknown> = new Set([
-  'accepted',
-  'retrying',
-  'running',
-]);
-
-export const isUnfinished = ({ status }: Fields): boolean =>
-  UNFINISHED.has(status);
-
-export const leavesWork = (changes: readonly Change[]): boolean =>
-  changes.some(({ table, after }) => {
-    if (after === null) return false;
-    return table === 'sync_engine_operations'
-      ? isUnfinished(after)
-      : table === 'outbox_deliveries' && after['processed_at'] === null;
-  });
 
 export type Definition = { readonly kind: string; readonly fields: Fields };
 
@@ -189,6 +171,7 @@ const GAMES_BETWEEN_PEOPLE = [
 ];
 const RARELY_GIVEN = /\.(spaceControl|packRevisionId)$/;
 
+const PUSH_KEY = words('zq'.repeat(44).slice(1));
 const APP_PAGE = words('https://app.example.test/', 'http://localhost:3000/');
 const GAMES = ['chess', 'sokoban', 'connect-four', 'pong', 'no-such-game'];
 const WHOLE_FLEET =
@@ -260,6 +243,13 @@ const OTHERS: Readonly<Record<string, Hint>> = {
   'startCheckout.returnUrl': APP_PAGE,
   'openBillingPortal.returnUrl': APP_PAGE,
   'confirmCheckoutReturn.provider': words('stripe', 'no-such-provider'),
+  'turnOnPush.endpoint': words(
+    'https://fcm.googleapis.com/fcm/send/zq',
+    'https://web.push.apple.com/zq'
+  ),
+  'turnOnPush.messageKey': PUSH_KEY,
+  'turnOnPush.messageSecret': words('zq'.repeat(11)),
+  'turnOnPush.serverKey': PUSH_KEY,
 };
 
 export const ARGUMENT_HINTS: ReadonlyMap<string, Hint> = new Map([

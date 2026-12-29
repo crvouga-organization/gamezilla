@@ -88,6 +88,15 @@ const REVIEW_CONTROLS = {
   current: 'multiplayer-return-to-current',
 } as const;
 
+async function pressReviewKey(
+  ui: Awaited<ReturnType<typeof actorUi>>,
+  list: 'multiplayer-moves' | 'multiplayer-move-list',
+  step: 'back' | 'forward'
+): Promise<void> {
+  await ui.get(list).key(step === 'back' ? 'arrowLeft' : 'arrowRight');
+  if (list === 'multiplayer-move-list') await ui.key('escape');
+}
+
 export const reviewMultiplayerMoves = scenarioAction({
   name: 'reviewMultiplayerMoves',
   act: async (
@@ -104,11 +113,13 @@ export const reviewMultiplayerMoves = scenarioAction({
       await s.session.waitForIdle();
       return;
     }
-    await openMultiplayerPlace(s, actor, 'moves');
+    const place = await openMultiplayerPlace(s, actor, 'moves');
     if (keyboard && (step === 'back' || step === 'forward'))
-      await ui
-        .get('multiplayer-moves')
-        .key(step === 'back' ? 'arrowLeft' : 'arrowRight');
+      await pressReviewKey(
+        ui,
+        place === 'unreachable' ? 'multiplayer-move-list' : 'multiplayer-moves',
+        step
+      );
     else await ui.get(REVIEW_CONTROLS[step]).tap();
     await s.session.waitForIdle();
   },

@@ -1,0 +1,4 @@
+{
+  "summary": "A server that had just started answered every account deletion with an error when the account was in a running matched game. It asks the game's rules how to end the game, but a fresh server only loads the games when someone plays, so there were no rules yet and the deletion was turned away again and again.",
+  "regressionTest": "product/app-shell/app-shell-server/tests/deleted-account-games.test.ts"
+}

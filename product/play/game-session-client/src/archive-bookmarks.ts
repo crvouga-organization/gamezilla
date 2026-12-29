@@ -20,7 +20,6 @@ export function useArchiveBookmarks(
   const [selected, setSelected] = createSignal<string | null>(null);
   const active = () => selected() === scope();
   const remote = createMemo(() => prefix(game(), null));
-  const local = createMemo(() => prefix(game(), space() ?? ''));
   const matched = createMemo(
     () => {
       if (!active()) return null;
@@ -36,10 +35,14 @@ export function useArchiveBookmarks(
         (before !== null && after !== null && sameItems(before, after)),
     }
   );
+  const ofThisGame = (id: string) =>
+    id.startsWith(`[${JSON.stringify(game())},`);
+  function savedAs(gameId: string, record: GameHistoryRecord) {
+    const playedIn = record.matched ? null : (record.spaceId ?? space() ?? '');
+    return prefix(gameId, playedIn) + record.id;
+  }
   function replay(record: GameHistoryRecord) {
-    const gameId = games.forPosition(record.position).id;
-    const id =
-      prefix(gameId, record.matched ? null : (space() ?? '')) + record.id;
+    const id = savedAs(games.forPosition(record.position).id, record);
     return {
       active: store.has(id),
       ready: store.ready(),
@@ -56,10 +59,8 @@ export function useArchiveBookmarks(
     ready: store.ready,
     loadFailed: store.loadFailed,
     retry: store.retry,
-    failed: () =>
-      store.failed((id) => id.startsWith(remote()) || id.startsWith(local())),
-    has: (record: GameHistoryRecord) =>
-      store.has((record.matched ? remote() : local()) + record.id),
+    failed: () => store.failed(ofThisGame),
+    has: (record: GameHistoryRecord) => store.has(savedAs(game(), record)),
     toggle: () => setSelected(active() ? null : scope()),
   };
 }

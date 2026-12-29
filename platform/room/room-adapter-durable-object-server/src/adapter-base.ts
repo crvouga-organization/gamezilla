@@ -7,6 +7,7 @@ import { withSpan } from '@platform/observability-shared/span';
 import type { ResolvedAdapterConfig } from '@platform/room-adapter-durable-object-shared/adapter-base-types';
 import {
   DoAlarmHub,
+  type DoModuleSchedule,
   openDoModuleSchedule,
 } from '@platform/room-adapter-durable-object-shared/do-schedule';
 import { writeRoomSocketAttachment } from '@platform/room-adapter-durable-object-shared/socket-attachment';
@@ -28,6 +29,7 @@ import type {
 } from '@platform/room-shared/types';
 import { isRealtimeClientFrame } from '@platform/room-shared/wire';
 import { createAuthorityTracker } from './authority-tracker';
+import { entryHolders, noteThatItKeepsEntries } from './entry-holders';
 import type { WsMeta } from './hibernation-restore';
 import {
   restoreHibernatedSockets,
@@ -51,7 +53,7 @@ import {
   utf8Decoder,
   utf8Encoder,
 } from './socket-helpers';
-import { persistModuleTopic, StorageFlushTracker } from './storage-coalesce';
+import { StorageFlushTracker } from './storage-coalesce';
 
 const crash: Assert = Assert.crash();
 
@@ -103,6 +105,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
   private readonly alarmHub: DoAlarmHub;
   private readonly wsMeta = new WeakMap<WebSocket, WsMeta<string>>();
   private restored = false;
+  private leaving: WebSocket | undefined;
   private readyPromise: Promise<void> | undefined;
   private readonly telemetry;
   private readonly authority;
@@ -117,9 +120,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     this.ctx = ctx;
     this._env = env;
     this.config = config;
-    this.alarmHub = new DoAlarmHub(ctx.storage, [
-      ...config.modulesByName.keys(),
-    ]);
+    this.alarmHub = new DoAlarmHub(ctx.storage, config.clock);
     this.telemetry = config.telemetry(env);
     this.authority = createAuthorityTracker(ctx, config, env);
     this.storageFlushes = new StorageFlushTracker(ctx);
@@ -128,36 +129,32 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
 
   async alarm(): Promise<void> {
     try {
-      await withSpan(
-        'room.alarm',
-        async () => {
-          await this.ensureReady();
-          await this.ensureRestored();
-          await this.ensureServersForPendingAlarms();
-          await this.storageFlushes.flushAll();
-          for (const fire of this.scheduleFire.values()) {
-            await fire();
-          }
-          await this.storageFlushes.flushAll();
-        },
-        { [ATTR.CODE_FUNCTION_NAME]: 'alarm' }
+      await this.alarmHub.ring(() =>
+        withSpan('room.alarm', () => this.fireDueTimers(), {
+          [ATTR.CODE_FUNCTION_NAME]: 'alarm',
+        })
       );
     } finally {
       this.flushTelemetry();
     }
   }
 
-  private async ensureServersForPendingAlarms(): Promise<void> {
+  private async fireDueTimers(): Promise<void> {
+    await this.ensureReady();
+    await this.ensureRestored();
+    await this.startSavedModules();
+    await this.storageFlushes.flushAll();
+    for (const fire of this.scheduleFire.values()) await fire();
+    await this.storageFlushes.flushAll();
+  }
+
+  private async startSavedModules(): Promise<void> {
     for (const moduleName of this.config.modulesByName.keys()) {
       if (this.servers.has(moduleName)) continue;
-      const ns = roomDoKeyNs(moduleName);
-      const topic = await this.ctx.storage.get<string>(ns.topic);
+      const topic = await this.ctx.storage.get<string>(
+        roomDoKeyNs(moduleName).topic
+      );
       if (typeof topic !== 'string' || topic.length === 0) continue;
-      const pending = await this.ctx.storage.list({
-        prefix: ns.schedulePrefix,
-        limit: 1,
-      });
-      if (pending.size === 0) continue;
       await this.getOrCreateServer(topic, moduleName);
     }
   }
@@ -302,25 +299,22 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
 
   async webSocketError(ws: WebSocket, error: unknown): Promise<void> {
     try {
-      await this.ensureReady();
       await this.ensureRestored();
-      const routed = this.routeSocket(ws);
-      if (routed === null) return;
-      const { server, meta } = routed;
-      this.wsMeta.delete(ws);
-      try {
-        await observeRoomError(meta, error, () => {
-          this.authority.detach(server, meta.id, meta.topic);
-        });
-      } finally {
-        this.storageFlushes.scheduleModuleFlush(meta.moduleName);
-      }
+      const meta = this.wsMeta.get(ws);
+      if (meta === undefined)
+        this.ctx.waitUntil(this.storageFlushes.flushAll());
+      else await observeRoomError(meta, error, () => this.leave(ws));
     } finally {
       this.flushTelemetry();
     }
   }
 
-  webSocketClose(ws: WebSocket): void {
+  async webSocketClose(ws: WebSocket): Promise<void> {
+    await this.ensureRestored(ws);
+    this.leave(ws);
+  }
+
+  private leave(ws: WebSocket): void {
     const meta = this.wsMeta.get(ws);
     if (meta === undefined) return;
     this.wsMeta.delete(ws);
@@ -341,11 +335,12 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     return this.readyPromise;
   }
 
-  private async ensureRestored(): Promise<void> {
+  private async ensureRestored(leaving?: WebSocket): Promise<void> {
     crash.defined(this.ctx.storage, 'DO storage required');
     if (this.restored) return;
     await this.ctx.blockConcurrencyWhile(async () => {
       if (this.restored) return;
+      this.leaving = leaving;
       await restoreHibernatedSockets({
         ctx: this.ctx,
         config: this.config,
@@ -353,8 +348,13 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
         wsMeta: this.wsMeta,
         createServerLocked: (topic, moduleName) =>
           this.createServerLocked(topic, moduleName),
+        flushStorage: (moduleName) =>
+          this.storageFlushes.flushModule(moduleName),
         sendJson,
+        leaving,
+        leave: (ws) => this.leave(ws),
       });
+      this.leaving = undefined;
       this.authority.restored(this.servers.values());
       this.restored = true;
     });
@@ -393,12 +393,12 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     const moduleImpl = this.config.modulesByName.get(moduleName);
     crash.ok(moduleImpl !== undefined, 'module disappeared', { moduleName });
     let server: AdapterServer<S> | undefined;
-    const schedule = await openDoModuleSchedule({
-      storage: this.ctx.storage,
+    const schedule = openDoModuleSchedule({
       moduleName,
       clock: this.config.clock,
       createId: this.config.createId,
       hub: this.alarmHub,
+      storage: this.ctx.storage,
       topic,
       injectCommand: (cmd) =>
         present(server, 'room server').injectCommand({
@@ -407,14 +407,8 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
           identity: cmd.identity,
         }),
     });
-    server = this.buildRoomServer(
-      topic,
-      moduleName,
-      moduleImpl,
-      schedule.handler
-    );
+    server = this.buildRoomServer(topic, moduleName, moduleImpl, schedule);
     await server.ready;
-    await persistModuleTopic(this.ctx.storage, moduleName, topic);
     this.servers.set(moduleName, server);
     this.scheduleFire.set(moduleName, schedule.fireDue);
     crash.equals(server.topic, topic, 'RoomServer topic mismatch');
@@ -427,9 +421,14 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     moduleImpl: NonNullable<
       ReturnType<AdapterConfig<S, Env>['modulesByName']['get']>
     >,
-    scheduleHandler: AdapterConfig<S, Env>['effectHandlers'][number]
+    schedule: DoModuleSchedule
   ): AdapterServer<S> {
-    const storage = this.config.createStorage(this.ctx, this._env, moduleName);
+    const storage = this.config.createStorage(
+      this.ctx,
+      this._env,
+      moduleName,
+      entryHolders(() => this.socketsOf(moduleName))
+    );
     this.storageFlushes.track(moduleName, storage);
     const { timers, authorize, clock, effectHandlers } = this.config;
     return new RoomServer({
@@ -441,8 +440,15 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       ...(timers === undefined ? {} : { timers }),
       onError: (error) => this.reportLiveError(error, moduleName),
       ...(authorize === undefined ? {} : { authorize }),
-      effectHandlers: [scheduleHandler, ...effectHandlers],
+      effectHandlers: [schedule.handler, ...effectHandlers],
+      onKeepsEntries: (id) => noteThatItKeepsEntries(this.ctx, id),
+      onForgotten: schedule.forget,
     });
+  }
+
+  private socketsOf(moduleName: RoomModuleName): readonly WebSocket[] {
+    const sockets = this.ctx.getWebSockets(moduleName);
+    return this.leaving === undefined ? sockets : [...sockets, this.leaving];
   }
 
   private reportLiveError(error: unknown, moduleName: RoomModuleName): void {

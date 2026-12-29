@@ -15,8 +15,9 @@ type PendingSnapshot = {
 
 export class KvImplWeb implements Kv {
   private chain: Promise<void> = Promise.resolve();
-  private readonly inTurn: Kv;
+  private readonly inTurn: StorageAreaTx;
   private snapshot: PendingSnapshot | undefined;
+  private changes = 0;
   private readonly queuedReads = new Map<Keyword, Promise<KvRecord | null>>();
 
   constructor(prefix = '', area: StorageArea = deviceStorageArea) {
@@ -38,6 +39,21 @@ export class KvImplWeb implements Kv {
     return run;
   }
 
+  private change<T>(fn: () => Promise<T>): Promise<T> {
+    const run = this.enqueue(fn);
+    this.changes += 1;
+    const settled = (): void => {
+      this.changes -= 1;
+      assert.ok(this.changes >= 0, 'a kv change settles once');
+    };
+    run.then(settled, settled);
+    return run;
+  }
+
+  peek(key: Keyword): KvRecord | null | undefined {
+    return this.changes === 0 ? this.inTurn.peek(key) : undefined;
+  }
+
   async get(key: Keyword): Promise<KvRecord | null> {
     assertKvKey(key);
     const queued = this.queuedReads.get(key);
@@ -55,7 +71,7 @@ export class KvImplWeb implements Kv {
     assertKvRecord(hotAssert(), value, 'kv web put');
     this.queuedReads.clear();
     if (mode !== 'coalesce')
-      return this.enqueue(() => this.inTurn.put(key, value));
+      return this.change(() => this.inTurn.put(key, value));
     if (this.snapshot?.key === key) {
       this.snapshot.value = value;
       return this.snapshot.done;
@@ -63,7 +79,7 @@ export class KvImplWeb implements Kv {
     const batch: PendingSnapshot = {
       key,
       value,
-      done: this.enqueue(() => {
+      done: this.change(() => {
         if (this.snapshot === batch) this.snapshot = undefined;
         return this.inTurn.put(key, batch.value);
       }),
@@ -75,11 +91,11 @@ export class KvImplWeb implements Kv {
   async zap(key: Keyword): Promise<void> {
     assertKvKey(key);
     this.queuedReads.clear();
-    return this.enqueue(() => this.inTurn.zap(key));
+    return this.change(() => this.inTurn.zap(key));
   }
 
   async tx<T>(fn: (tx: Kv) => Promise<T>): Promise<T> {
     this.queuedReads.clear();
-    return this.enqueue(() => fn(this.inTurn));
+    return this.change(() => fn(this.inTurn));
   }
 }

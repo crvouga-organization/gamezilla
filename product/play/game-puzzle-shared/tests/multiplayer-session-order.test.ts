@@ -7,9 +7,12 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql, { bulk, type Sql } from '@platform/sql-shared/sql';
 import { applyHardLimit } from '@platform/sync-engine-shared/apply-hard-limit';
-import { DEFAULT_QUERY_LIMIT } from '@platform/sync-engine-shared/queries-types';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
-import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
+import {
+  MULTIPLAYER_SESSION_GAMES_LIMIT,
+  MULTIPLAYER_SESSION_ROWS_LIMIT,
+  multiplayerSessionQuery,
+} from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 
 const ACTOR = 'user_1';
@@ -37,10 +40,10 @@ function engineQuery(
 }
 
 async function seedGames(db: SqlClient): Promise<void> {
-  const dated = Array.from({ length: DEFAULT_QUERY_LIMIT }, (_, index) => [
-    `dated-${String(index).padStart(4, '0')}`,
-    CREATED_AT,
-  ]);
+  const dated = Array.from(
+    { length: MULTIPLAYER_SESSION_GAMES_LIMIT },
+    (_, index) => [`dated-${String(index).padStart(4, '0')}`, CREATED_AT]
+  );
   const rows = [...dated, ['missing-at-a', null], ['missing-at-b', null]];
   const batchSize = 1000;
   const batchCount = Math.ceil(rows.length / batchSize);
@@ -61,7 +64,7 @@ async function gameIds(db: SqlClient): Promise<readonly string[]> {
     { db: { query: engineQuery(db) }, env },
     {}
   );
-  const prefix = applyHardLimit(rows, DEFAULT_QUERY_LIMIT);
+  const prefix = applyHardLimit(rows, MULTIPLAYER_SESSION_ROWS_LIMIT);
   return (prefix['chess_multiplayer_games'] ?? []).map((row) =>
     String(row['id'])
   );
@@ -81,7 +84,7 @@ test('capped multiplayer games keep the same prefix on Postgres and SQLite when 
 
     const localIds = await gameIds(sqlite);
     const remoteIds = await gameIds(postgres);
-    expect(localIds).toHaveLength(DEFAULT_QUERY_LIMIT);
+    expect(localIds).toHaveLength(MULTIPLAYER_SESSION_GAMES_LIMIT);
     expect(remoteIds[0]).toBe('dated-0000');
     expect(remoteIds).not.toContain('missing-at-a');
     expect(remoteIds).not.toContain('missing-at-b');
@@ -89,5 +92,31 @@ test('capped multiplayer games keep the same prefix on Postgres and SQLite when 
   } finally {
     await sqlite.disconnect();
     await postgres.disconnect();
+  }
+});
+
+test("from a bookmark a person's matches are looked up by when they began", async () => {
+  const db = SqlClientImplBunSqlite.openMemory();
+  try {
+    await db.connect();
+    await reconcileSqliteSchema(db, TABLES);
+    const steps: string[] = [];
+    const query = async (statement: Sql<unknown>) => {
+      if (readsProfile(statement)) return [];
+      const found = await db.query(
+        sql<{ detail: string }>`EXPLAIN QUERY PLAN ${statement}`
+      );
+      steps.push(...found.map((step) => step.detail));
+      return [];
+    };
+    const bookmark = { mark: CREATED_AT, open: ['a'], changedBehind: false };
+    await multiplayerSessionQuery.run({ db: { query }, env, bookmark }, {});
+    for (const seat of ['white_id', 'black_id', 'red_id', 'blue_id'])
+      expect(
+        steps.filter((step) => step.includes(`(${seat}=? AND created_at>?)`))
+          .length
+      ).toBe(2);
+  } finally {
+    await db.disconnect();
   }
 });

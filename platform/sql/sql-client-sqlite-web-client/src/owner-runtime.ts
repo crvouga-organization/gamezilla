@@ -155,7 +155,8 @@ class OwnerRuntimeImpl implements OwnerRuntime {
   >();
   private readonly ownerId = crypto.randomUUID();
   private readonly nextStmtId = createRpcIdFactory(`stmt_${this.ownerId}`);
-  private readonly nextTxId = createRpcIdFactory(`tx_${this.ownerId}`);
+  private readonly txPrefix = `tx_${this.ownerId}`;
+  private readonly nextTxId = createRpcIdFactory(this.txPrefix);
   private readonly changeListeners = new Set<
     (notify: DbChangedNotify) => void
   >();
@@ -237,6 +238,15 @@ class OwnerRuntimeImpl implements OwnerRuntime {
     }
     tx.rejectGate(error);
     this.txGate = null;
+  }
+
+  private whyEnded(txId: string): Error | null {
+    assert.nonEmptyString(txId, 'an ended transaction must have an id');
+    const error = this.abortErrors.get(txId);
+    if (error !== undefined) return error;
+    return txId.startsWith(`${this.txPrefix}_`)
+      ? null
+      : leaderLostError(`Database owner of transaction ${txId} is gone`);
   }
 
   private async openOwnerClient(signal: AbortSignal): Promise<SqlClient> {
@@ -325,7 +335,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
         this.foregroundTxIdle ??= Promise.withResolvers<void>();
         return this.foregroundTxIdle.promise;
       },
-      getAbortError: (txId) => this.abortErrors.get(txId) ?? null,
+      getAbortError: (txId) => this.whyEnded(txId),
       getActiveTx: () => this.activeTx,
       setActiveTx: (tx) => {
         this.activeTx = tx;
@@ -351,9 +361,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
     this.openController?.abort(new Error('SQLite owner closed'));
     this.openController = null;
     if (this.activeTx !== null) {
-      await this.abortActiveTx(
-        txError(RPC_ERROR_TX_ABORTED, 'Transaction aborted: owner closing')
-      );
+      await this.abortActiveTx(leaderLostError('Database owner closed'));
     }
     this.stmts.clear();
     this.client = null;
@@ -374,9 +382,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
       if (tx.idleTimerId !== null) this.timers.clearTimeout(tx.idleTimerId);
       this.activeTx = null;
       this.txGate = null;
-      tx.rejectGate(
-        txError(RPC_ERROR_TX_ABORTED, 'Transaction aborted: owner released')
-      );
+      tx.rejectGate(leaderLostError('Database owner released'));
     }
     this.stmts.clear();
     this.client = null;

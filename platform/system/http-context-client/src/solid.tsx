@@ -51,3 +51,7 @@ export function createOriginAvailabilitySnapshot(): Accessor<OriginAvailabilityS
     OriginAvailabilityContext.useOptional() ?? alwaysAvailable;
   return createSubscriptionSignal(availability);
 }
+
+export function mayAnswer(origin: OriginAvailabilitySnapshot): boolean {
+  return origin.phase === 'available' || origin.notAskedYet === true;
+}

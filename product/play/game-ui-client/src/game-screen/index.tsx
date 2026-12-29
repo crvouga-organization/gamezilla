@@ -12,6 +12,7 @@ import {
   Details,
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
@@ -26,6 +27,7 @@ import {
 } from 'solid-js';
 import { type GameTileMotif, useGameMotif } from '../game-tile/index';
 import styles from '../game-ui.module.css';
+import { useReviewOffer } from '../game-watching/index';
 import componentStyles from './game-screen.module.css';
 
 /** Gives a board workspace a full-width container for responsive controls. */
@@ -380,8 +382,19 @@ function useMoveNotice(props: MoveMenuProps) {
   return { open, setOpen, notice, announce };
 }
 
-/** Show the move record and review actions on demand. Announce new moves only while the menu is closed. */
+/** Show the move record and review actions on demand. Announce new moves only while the menu is closed. A device that only watches opens the review from the space's own bar. */
 export function BoardMoves(props: MoveMenuProps): JSX.Element {
+  const device = useSpaceSessionStatus();
+  const watching = () => device?.readOnly === true;
+  useReviewOffer(() => (watching() ? props.review : undefined));
+  return (
+    <Show when={!watching()}>
+      <MoveMenu {...props} />
+    </Show>
+  );
+}
+
+function MoveMenu(props: MoveMenuProps): JSX.Element {
   const { t } = useLingui();
   const { open, setOpen, notice, announce } = useMoveNotice(props);
   return (
@@ -433,7 +446,7 @@ function MenuActions(
   };
   return (
     <>
-      <Show when={props.review}>
+      <Show when={props.count > 0 && props.review}>
         {(review) => (
           <Button
             title={t`Review moves`}

@@ -57,7 +57,7 @@ test.each([390, 1440])(
   }
 );
 
-test('only live readiness reserves space for a status update', () => {
+test('a table keeps room for its news from the setup on, and practice keeps none', () => {
   const { container } = render(() => (
     <>
       <PreparationStep task="opening">Open table</PreparationStep>
@@ -72,7 +72,7 @@ test('only live readiness reserves space for a status update', () => {
     Array.from(docks, (dock) =>
       dock.querySelector('[data-lines]')?.getAttribute('data-lines')
     )
-  ).toEqual([undefined, '2', undefined]);
+  ).toEqual(['2', '2', undefined]);
 });
 
 test('preparation keeps the dock in place as settings appear and disappear', () => {

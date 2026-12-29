@@ -1,9 +1,9 @@
 import { present } from '@platform/assert-shared/present';
+import type { Contents, Row } from '@product/command-contents-harness/database';
+import type { Device } from '@product/command-contents-harness/people';
+import { MODERATOR, NOBODY } from '@product/command-contents-harness/people';
 import type { Fields } from './commands';
 import { COMMANDS, commandNamed } from './commands';
-import type { Contents, Row } from './database';
-import type { Device } from './people';
-import { MODERATOR, NOBODY } from './people';
 
 type Crowd =
   | 'everybody'
@@ -146,7 +146,9 @@ export const RIGHTS: Readonly<Record<string, Right>> = {
     'dismissNotification',
     'markAllNotificationsRead',
     'markNotificationRead',
-    'performNotificationAction'
+    'performNotificationAction',
+    'turnOffPush',
+    'turnOnPush'
   ),
   'puzzles:customize-feed': withAnAccount('savePuzzleFeedSettings'),
   'puzzles:manage': {

@@ -8,6 +8,7 @@ import type {
   MutationRegistry,
 } from '@platform/sync-engine-shared/mutations-types';
 import { withFrameworkMutations } from '@platform/sync-engine-shared/with-framework-mutations';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import {
   type EntityTables,
   isPackedTables,
@@ -37,7 +38,6 @@ import {
   isOptimisticPeerCacheKnownEmpty,
 } from './optimistic-peer-rows';
 import { applyResultSnapshotTx, SNAPSHOT_TABLES } from './result-merge';
-import { createTableChangeBus } from './table-change-bus';
 
 type ReplayContext = {
   readonly registry: MutationRegistry;

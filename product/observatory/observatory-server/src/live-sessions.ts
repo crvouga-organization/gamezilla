@@ -34,7 +34,6 @@ function classifyHeartbeat(
   nowMs: number
 ): {
   readonly arrived: boolean;
-  readonly changed: boolean;
   readonly skipWrite: boolean;
 } {
   const lastBeat = previous?.heartbeat_at ?? null;
@@ -47,11 +46,9 @@ function classifyHeartbeat(
     (previous?.place !== value.place ||
       previous.activity !== value.activity ||
       previous.game !== value.game);
-  const changed = arrived || moved;
   return {
     arrived,
-    changed,
-    skipWrite: !changed && isFreshBeat(lastBeat, nowMs),
+    skipWrite: !arrived && !moved && isFreshBeat(lastBeat, nowMs),
   };
 }
 
@@ -60,7 +57,7 @@ export type LiveDevice = {
   readonly deviceId: string;
 };
 
-export type HeartbeatOutcome = 'changed' | 'unchanged' | 'full';
+export type HeartbeatOutcome = 'kept' | 'full';
 
 export class LiveSessions {
   constructor(
@@ -101,14 +98,13 @@ export class LiveSessions {
         ON CONFLICT (account_id, device_id) DO UPDATE SET place = excluded.place, activity = excluded.activity,
           game = excluded.game, heartbeat_at = excluded.heartbeat_at, updated_at = excluded.updated_at, deleted_at = NULL`);
     }
-    return status.changed ? 'changed' : 'unchanged';
+    return 'kept';
   }
 
-  async end(device: LiveDevice): Promise<boolean> {
+  async end(device: LiveDevice): Promise<void> {
     const now = this.now();
-    const ended = await this.tx.query(sql<{ id: string }>`
+    await this.tx.run(sql`
       UPDATE population_live_sessions SET deleted_at = ${now}, updated_at = ${now}, frame = NULL
-      WHERE account_id = ${device.accountId} AND device_id = ${device.deviceId} AND deleted_at IS NULL RETURNING id`);
-    return ended.length > 0;
+      WHERE account_id = ${device.accountId} AND device_id = ${device.deviceId} AND deleted_at IS NULL`);
   }
 }

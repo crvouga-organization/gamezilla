@@ -49,7 +49,7 @@
 | Share a result | incomplete | [partial 2/5](../OURS.md#oursshareable-result) | [flow-free.shareable-result](../rivals/FLOW_FREE.md#flow-freeshareable-result) | 2 |
 | Skill rating | unknown | [present 4/5](../OURS.md#oursskill-rating) |  | 0 |
 | Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [dot-knot.leaderboards](../rivals/DOT_KNOT.md#dot-knotleaderboards) | 2 |
-| Game history | unknown | [partial 3/5](../OURS.md#oursgame-history) |  | 0 |
+| Game history | unknown | [present 4/5](../OURS.md#oursgame-history) |  | 0 |
 | Personal statistics | unmatched | [present 4/5](../OURS.md#ourspersonal-statistics) |  | 1 |
 | Teaching the rules | unrated | [present 4/5](../OURS.md#oursrules-teachingnumberlink) | [connect-balls.rules-teaching](../rivals/CONNECT_BALLS.md#connect-ballsrules-teaching) | 3 |
 | Lessons | unknown | [present 3/5](../OURS.md#oursstructured-lessonsnumberlink) |  | 0 |

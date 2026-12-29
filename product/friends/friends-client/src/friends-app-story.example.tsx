@@ -10,6 +10,7 @@ import { FRIENDS_SUB } from '@product/friends-shared/sub';
 import { NOTIFICATIONS_CLIENT } from '@product/notifications-client/sub-client';
 import { NOTIFICATIONS_SUB } from '@product/notifications-shared/sub';
 import { PERMISSIONS_SUB } from '@product/permissions-shared/sub';
+import { STORY_PROFILE_VIEW } from '@product/profile-client/profile-social-story.example';
 import { PROFILE_CLIENT } from '@product/profile-client/sub-client';
 import { PROFILE_SUB } from '@product/profile-shared/sub';
 import { SEARCH_CLIENT } from '@product/search-client/sub-client';
@@ -85,6 +86,17 @@ const FRIENDS_TAB = {
 export const HOSTS_UNANSWERED = {
   userActivityFeed: { restricted: false, items: [] },
   userFriendsList: FRIENDS_TAB,
+};
+
+export const FREE_TO_PLAY = {
+  ...HOSTS_UNANSWERED,
+  onlineSpaceHosts: { spaceIds: [] },
+  userProfileView: {
+    ...STORY_PROFILE_VIEW,
+    userId: JORDAN.id,
+    username: JORDAN.username,
+    canInviteToSpace: true,
+  },
 };
 
 const FRIENDS_ONLINE = {

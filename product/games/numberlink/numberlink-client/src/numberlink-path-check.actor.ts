@@ -23,7 +23,7 @@ import {
   neighbors,
 } from '@product/numberlink-shared/numberlink-types';
 
-export type NumberlinkPathCheckRequest = {
+type NumberlinkPathCheckRequest = {
   readonly definition: NumberlinkDefinition;
   readonly state: NumberlinkState;
 };
@@ -46,10 +46,7 @@ function isResult(value: unknown): value is NumberlinkPathCheckResult {
   return isObject(value) && typeof value['kind'] === 'string';
 }
 
-export function trappedSpace(
-  board: NumberlinkDefinition,
-  state: NumberlinkState
-) {
+function trappedSpace(board: NumberlinkDefinition, state: NumberlinkState) {
   assert.positiveInteger(
     board.width,
     'numberlink board width must be a positive integer'
@@ -90,7 +87,7 @@ function evaluateNumberlinkPaths(
   return cell ? { kind: 'space' as const, cell } : check;
 }
 
-export const numberlinkPathCheck: ActorDefinition<
+const numberlinkPathCheck: ActorDefinition<
   NumberlinkPathCheckRequest,
   NumberlinkPathCheckResult
 > = {

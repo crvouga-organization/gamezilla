@@ -1,0 +1,4 @@
+{
+  "summary": "A player pressed 'Take over on this device' and nothing happened. The space's list of devices did not name this device, for example because the space had been joined through a server that was failing, and the button gave up without a word instead of asking the space.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-device-take-control.test.tsx"
+}

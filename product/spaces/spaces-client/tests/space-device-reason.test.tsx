@@ -16,7 +16,7 @@ import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
-const REASON = 'Another of your devices is in control.';
+const REASON = 'Another device is in control.';
 
 type Device = {
   readonly width?: number;
@@ -68,18 +68,25 @@ test('a more specific explanation replaces the general one', () => {
   for (const [device, words] of specific) {
     renderDevice(device);
     expect(screen.getAllByText(words).length).toBeGreaterThan(0);
+    if (device.online !== false) {
+      expect(
+        screen.getByTestId('space-device-control-status')
+      ).toHaveTextContent(words);
+    }
     expect(screen.queryByTestId('space-device-reason')).toBeNull();
     cleanup();
   }
 });
 
-test('the device in control, and a wide screen with the status in its bar, add no line', () => {
+test('only the mirror has a banner above the wide toolbar', () => {
   renderDevice({ following: false });
   expect(screen.queryByTestId('space-device-reason')).toBeNull();
   cleanup();
   renderDevice({ width: 1440 });
-  expect(screen.getByText('Spectating')).toBeTruthy();
-  expect(screen.queryByTestId('space-device-reason')).toBeNull();
+  expect(
+    screen.getByText('Spectating').closest('header')?.firstElementChild
+  ).toBe(screen.getByTestId('space-device-control-status'));
+  expect(screen.getByTestId('space-device-reason').textContent).toBe(REASON);
 });
 
 test('each missing host check holds play immediately and waits two seconds before naming the host', () => {

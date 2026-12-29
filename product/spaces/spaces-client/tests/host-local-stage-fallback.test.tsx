@@ -24,7 +24,7 @@ import {
   INITIAL_SYNC_STATUS,
   type SyncEngineStatus,
   type SyncStatusListener,
-} from '@platform/sync-engine-client/sync-status';
+} from '@platform/sync-engine-snapshots-client/sync-status';
 import {
   NavigationSession,
   TaskContext,

@@ -1,6 +1,8 @@
 import { createServiceRecorder } from '@platform/observability-shared/experience-metrics';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
+import { numberedTransaction } from '@platform/sync-engine-server/numbered-transaction';
+import { changesToOwners } from '@platform/sync-engine-shared/owner-changes';
 import { requireRequestStore } from '@product/app-root-shared/request-scope';
 import {
   mobileSeller,
@@ -31,6 +33,7 @@ import { notifyUserChannels } from './notify-user-channels';
 
 const DAY = 86_400_000;
 const TICKET = 'game.matched.ad-ticket';
+const LEDGER = ['permissions_quota_ledger'];
 async function configuration() {
   const { secretStore } = requireRequestStore();
   const values = await secretStore.getOptionalMany([
@@ -112,6 +115,28 @@ export async function recordCompletion(
   return result.changes === 1 ? ticket.owner_id : null;
 }
 
+async function takeRewardTicket(
+  owner: string,
+  now: number,
+  options: { readonly web: boolean }
+) {
+  const { sqlClient, clock, createId } = requireRequestStore();
+  const { result: ticket, numbers } = await numberedTransaction(
+    sqlClient,
+    (tx) => issueRewardTicket(tx, owner, now, { id: createId(), ...options }),
+    {
+      now: () => clock.now(),
+      changed: (issued) => changesToOwners(issued ? [owner] : [], LEDGER),
+    }
+  );
+  if (ticket)
+    await notifyUserChannels([owner], 'matched-game-ticket', {
+      tables: LEDGER,
+      numbers,
+    });
+  return ticket;
+}
+
 export function createRewardApp() {
   const googleKeys = createKeyReader();
   return new Hono<ApiHonoEnv>()
@@ -122,12 +147,7 @@ export function createRewardApp() {
       });
     })
     .post('/rewards/start', async (c) => {
-      const {
-        sqlClient: db,
-        sessionAuth,
-        clock,
-        createId,
-      } = requireRequestStore();
+      const { sqlClient: db, sessionAuth, clock } = requireRequestStore();
       const auth = appAuth(await sessionAuth.resolveAuthContext(db, c.req.raw));
       const now = clock.now();
       const owner = await eligibleRewardOwner(db, auth, now);
@@ -138,12 +158,9 @@ export function createRewardApp() {
         return c.body(null, 400);
       const placement = cfg[platform];
       if (!placement) return c.body(null, 503);
-      const ticket = await db.transaction((tx) =>
-        issueRewardTicket(tx, owner, now, {
-          id: createId(),
-          web: platform === 'web',
-        })
-      );
+      const ticket = await takeRewardTicket(owner, now, {
+        web: platform === 'web',
+      });
       if (!ticket) return c.body(null, 409);
       return c.json({ ticket, placement }, 200, {
         'Cache-Control': 'no-store',
@@ -177,12 +194,19 @@ async function creditReward(event: { ticket: string; tid: string }) {
   const start = clock.now();
   let outcome: number | false = false;
   try {
-    const owner = await sqlClient.transaction((tx) =>
-      recordCompletion(tx, event, start)
+    const { result: owner, numbers } = await numberedTransaction(
+      sqlClient,
+      (tx) => recordCompletion(tx, event, start),
+      {
+        now: () => clock.now(),
+        changed: (credited) =>
+          changesToOwners(credited ? [credited] : [], LEDGER),
+      }
     );
     if (owner)
       await notifyUserChannels([owner], 'matched-game-reward', {
-        tables: ['permissions_quota_ledger'],
+        tables: LEDGER,
+        numbers,
       });
     if (owner !== undefined) outcome = clock.now() - start;
   } finally {

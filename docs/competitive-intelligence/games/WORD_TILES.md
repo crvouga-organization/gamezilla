@@ -11,7 +11,6 @@
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [scrabble-go.turn-notifications](../rivals/SCRABBLE_GO.md#scrabble-goturn-notifications) | 5 |
 | Short path to the first move | incomplete | [partial 2/5](../OURS.md#ourstime-to-first-move) | [scrabble-go.time-to-first-move](../rivals/SCRABBLE_GO.md#scrabble-gotime-to-first-move) 3/5 | 5 |
 | Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [classic-words.language-support](../rivals/CLASSIC_WORDS.md#classic-wordslanguage-support) | 5 |
-| Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [classic-words.game-history](../rivals/CLASSIC_WORDS.md#classic-wordsgame-history) | 5 |
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [words-with-friends.phone-layout](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsphone-layout) 4/5 | 5 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [classic-words.cross-device-sync](../rivals/CLASSIC_WORDS.md#classic-wordscross-device-sync) | 5 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [scrabble-go.in-game-chat](../rivals/SCRABBLE_GO.md#scrabble-goin-game-chat) | 5 |
@@ -20,6 +19,7 @@
 | One-press presets | incomplete | [partial 3/5](../OURS.md#ourssetup-presets) | [scrabble-go.setup-presets](../rivals/SCRABBLE_GO.md#scrabble-gosetup-presets) 3/5 | 5 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [scrabble-go.scheduled-tournaments.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-goscheduled-tournamentsword-tiles) | 5 |
 | Fallback when nobody is there | incomplete | [partial 3/5](../OURS.md#ourslow-population-fallback) | [scrabble-go.low-population-fallback.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-golow-population-fallbackword-tiles) | 5 |
+| Dictionary choice | incomplete | [partial 2/5](../OURS.md#oursdictionary-choiceword-tiles) | [classic-words.dictionary-choice.word-tiles](../rivals/CLASSIC_WORDS.md#classic-wordsdictionary-choiceword-tiles) | 5 |
 
 ## Every feature
 
@@ -70,7 +70,7 @@
 | Casual or rated choice | unmatched | [partial 2/5](../OURS.md#oursunrated-choice) |  | 5 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [scrabble-go.scheduled-tournaments.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-goscheduled-tournamentsword-tiles) | 5 |
 | Player-made tournaments | unmatched | [partial 3/5](../OURS.md#oursplayer-made-tournaments) |  | 5 |
-| Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [classic-words.game-history](../rivals/CLASSIC_WORDS.md#classic-wordsgame-history) | 5 |
+| Game history | unrated | [present 4/5](../OURS.md#oursgame-history) | [classic-words.game-history](../rivals/CLASSIC_WORDS.md#classic-wordsgame-history) | 5 |
 | Personal statistics | unrated | [present 4/5](../OURS.md#ourspersonal-statistics) | [classic-words.personal-statistics](../rivals/CLASSIC_WORDS.md#classic-wordspersonal-statistics) | 5 |
 | Teaching the rules | unrated | [present 3/5](../OURS.md#oursrules-teachingword-tiles) | [classic-words.rules-teaching](../rivals/CLASSIC_WORDS.md#classic-wordsrules-teaching) | 5 |
 | Lessons | unmatched | [partial 2/5](../OURS.md#oursstructured-lessonsword-tiles) |  | 5 |

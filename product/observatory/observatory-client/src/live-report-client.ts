@@ -1,14 +1,19 @@
 import { useTimers } from '@platform/clock-client/solid';
 import type { HttpFetch } from '@platform/http-client-shared/types';
 import { useHttpClient } from '@platform/http-context-client/solid';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import type { Kv } from '@platform/kv-shared/interface';
+import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import { useConfigService } from '@product/auth-client/config-service-context';
 import { useClientRequestAuth } from '@product/auth-client/use-client-request-auth';
 import { clientAuthHeaders } from '@product/auth-shared/client-request-auth';
 import type { LiveReportRPC } from '@product/observatory-server/live-routes';
 import { LIVE_WATCH_RENEW_MS } from '@product/observatory-shared/live-reporting';
-import type {
-  LiveHeartbeat,
-  LiveHeartbeatAnswer,
+import {
+  LIVE_FULL_RETRY_MS,
+  LIVE_LONGEST_RETRY_MS,
+  type LiveHeartbeat,
+  type LiveHeartbeatAnswer,
 } from '@product/observatory-shared/live-session';
 import { hc } from 'hono/client';
 import { onCleanup, untrack } from 'solid-js';
@@ -72,4 +77,78 @@ export function useWatchedPlace(sessionId: string): void {
     LIVE_WATCH_RENEW_MS
   );
   onCleanup(() => timers.clearInterval(renewal));
+}
+
+type TurnedAway = {
+  readonly atMs: number;
+  readonly waitMs: number;
+};
+
+type Heartbeat = (value: LiveHeartbeat) => Promise<LiveHeartbeatAnswer | null>;
+
+type PatientReportArgs<Report> = {
+  readonly report: Report;
+  readonly kv: Pick<Kv, 'get' | 'put' | 'zap'>;
+  readonly now: () => number;
+};
+
+const TURNED_AWAY_ROW = asKeyword('observatory/turned-away');
+const TURNED_AWAY = jsonKvCodec<TurnedAway>(
+  asKeyword('observatory/value'),
+  isTurnedAway
+);
+
+function isTurnedAway(value: unknown): value is TurnedAway {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'atMs' in value &&
+    'waitMs' in value &&
+    Number.isFinite(value.atMs) &&
+    Number.isFinite(value.waitMs)
+  );
+}
+
+function isWaiting(turnedAway: TurnedAway | null, nowMs: number): boolean {
+  if (turnedAway === null) return false;
+  const waitedMs = nowMs - turnedAway.atMs;
+  return waitedMs >= 0 && waitedMs < turnedAway.waitMs;
+}
+
+function waitLonger(before: TurnedAway | null, nowMs: number): TurnedAway {
+  const waitMs =
+    before === null
+      ? LIVE_FULL_RETRY_MS
+      : Math.min(2 * before.waitMs, LIVE_LONGEST_RETRY_MS);
+  return { atMs: nowMs, waitMs };
+}
+
+export function createPatientReport<
+  Report extends { readonly heartbeat: Heartbeat },
+>({ kv, now, report }: PatientReportArgs<Report>): Report {
+  let known: Promise<TurnedAway | null> = kv
+    .get(TURNED_AWAY_ROW)
+    .then((row) => (row === null ? null : (TURNED_AWAY.decode(row) ?? null)))
+    .catch(() => null);
+
+  const remember = (next: TurnedAway | null): void => {
+    known = Promise.resolve(next);
+    const saved =
+      next === null
+        ? kv.zap(TURNED_AWAY_ROW)
+        : kv.put(TURNED_AWAY_ROW, TURNED_AWAY.encode(next));
+    void saved.catch(() => undefined);
+  };
+
+  return {
+    ...report,
+    async heartbeat(value) {
+      const before = await known;
+      if (isWaiting(before, now())) return { watched: false, full: true };
+      const answer = await report.heartbeat(value);
+      if (answer?.full === true) remember(waitLonger(before, now()));
+      else if (answer !== null && before !== null) remember(null);
+      return answer;
+    },
+  };
 }

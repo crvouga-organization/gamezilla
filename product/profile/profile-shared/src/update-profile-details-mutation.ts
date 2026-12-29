@@ -49,6 +49,7 @@ export type UpdateProfileDetailsInput = z.input<
 
 export const updateProfileDetailsMutation = defineMutation({
   name: 'updateProfileDetails',
+  concerns: 'owner',
   args: updateProfileDetailsArgs,
   async run({ tx, env }, args) {
     const id = env.actorId;

@@ -22,7 +22,10 @@ import {
 } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { productExtra } from '@product/test-world-harness/harness';
-import { accountIdOf } from '@product/test-world-harness/identity';
+import {
+  accountIdOf,
+  deviceMemberIdOf,
+} from '@product/test-world-harness/identity';
 import { awaitDeviceDroppedByProbe } from './probe-dropped-device';
 import { readPuzzleProbe } from './puzzle-probe';
 import {
@@ -32,6 +35,7 @@ import {
 
 const WAIT_MS = 15_000;
 const POLL_MS = 100;
+const ROOM_QUIET_MS = 300;
 
 export type HostPuzzleCommand =
   | 'move'
@@ -189,6 +193,52 @@ async function openProbeTransport(args: {
   });
 }
 
+async function untilRoomIsQuiet(
+  s: ProductHarness,
+  spaceId: string
+): Promise<void> {
+  const read = () =>
+    s.harness.roomNode.inspect(`space:${spaceId}`)?.committedState;
+  let seen = read();
+  let quietMs = 0;
+  await pollUntil(
+    s,
+    async () => {
+      const state = read();
+      quietMs = state === seen ? quietMs + POLL_MS : 0;
+      seen = state;
+      return quietMs > ROOM_QUIET_MS ? true : null;
+    },
+    {
+      maxMs: WAIT_MS,
+      stepMs: POLL_MS,
+      description: 'the room to have heard everything the phone did',
+    }
+  );
+}
+
+export async function letRoomCatchUp(
+  s: ProductHarness,
+  hostId: string,
+  spaceId: string
+): Promise<void> {
+  const identity = await deviceMemberIdOf(s, hostId);
+  if (identity === null) throw new Error(`${hostId} has no account`);
+  const company = await openProbeTransport({
+    s,
+    actorId: hostId,
+    spaceId,
+    identity,
+    clientId: `${hostId}-second-device`,
+  });
+  try {
+    await company.connect();
+    await untilRoomIsQuiet(s, spaceId);
+  } finally {
+    company.destroy();
+  }
+}
+
 export const attemptHostPuzzleCommand = scenarioAction({
   name: 'attemptHostPuzzleCommand',
   act: async (
@@ -200,6 +250,7 @@ export const attemptHostPuzzleCommand = scenarioAction({
     if (productExtra(s).http.kind === 'stack')
       throw hostLimit("this host cannot send a command to the stack's room");
     const spaceId = spaceIdOfLink(await readSpaceLink(s, hostId), hostId);
+    await letRoomCatchUp(s, hostId, spaceId);
     const identity = await probeIdentity(s, { spaceId, actorId, hostId });
     const payload = await commandPayload(s, hostId, command);
     const commandId = newCommandId(s.harness.server.createId);

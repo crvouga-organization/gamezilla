@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 
 const SCREENS = [
-  { story: 'screens-spaces-home--with-stopped-spaces', title: 'Spaces' },
+  { story: 'screens-spaces-home--with-recommended-spaces', title: 'Spaces' },
   { story: 'screens-notifications-inbox--populated', title: 'Notifications' },
   { story: 'screens-profile-tab--social', title: undefined },
 ] as const;
