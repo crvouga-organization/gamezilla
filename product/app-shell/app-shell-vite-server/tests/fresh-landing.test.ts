@@ -190,7 +190,7 @@ test('the landing carries the rules it needs and none of the rest', () => {
 });
 
 const LANDING_FACE =
-  '@font-face{font-family:Fredoka Variable;font-display:swap;src:url(/f.woff2)}';
+  '@font-face{font-family:"Fredoka Variable";font-display:swap;font-weight:300 700;src:url(/f.woff2)}';
 const OTHER_FACE =
   '@font-face{font-family:Fredoka Variable;font-display:swap;src:url(/ext.woff2);unicode-range:U+100-2BA}';
 
@@ -249,15 +249,48 @@ function landingShell(changes: string[]) {
   };
 }
 
+function fontStyle(css: string, removed: () => void) {
+  const cssRules = [...css.matchAll(/@font-face\{([^}]*)\}/g)].map(
+    ([, declarations = '']) => {
+      const values = new Map(
+        declarations
+          .split(';')
+          .map((each) => [
+            each.slice(0, each.indexOf(':')),
+            each.slice(each.indexOf(':') + 1),
+          ])
+      );
+      return {
+        style: { getPropertyValue: (name: string) => values.get(name) ?? '' },
+      };
+    }
+  );
+  return { sheet: { cssRules }, remove: removed };
+}
+
+type Descriptors = Readonly<Record<string, string>>;
+
+function scriptFonts(changes: string[]) {
+  const made: { family: string; source: string; as: Descriptors }[] = [];
+  const face = pendingFace(() => {
+    changes.push(`load ${made.at(-1)?.as['display'] ?? ''}`);
+  });
+  function ScriptFont(family: string, source: string, as: Descriptors) {
+    made.push({ family, source, as });
+    return { load: face.load };
+  }
+  return { made, added: new Set<object>(), face, ScriptFont };
+}
+
 function landingFonts() {
   const changes: string[] = [];
   const shell = landingShell(changes);
   const out = landingWith(LANDING_FACE + LANDING_CSS);
-  const fonts = { textContent: documentFonts(out.tags) };
-  const face = pendingFace(() => {
-    const display = /font-display:(\w+)/.exec(fonts.textContent)?.[1];
-    changes.push(`load ${display ?? ''}`);
+  const style = { onPage: true };
+  const fonts = fontStyle(documentFonts(out.tags), () => {
+    style.onPage = false;
   });
+  const { made, added, face, ScriptFont } = scriptFonts(changes);
   let deadline: (() => void) | undefined;
   let pageChanged: (() => void) | undefined;
   const storage = { getItem: () => null };
@@ -275,9 +308,10 @@ function landingFonts() {
         pageChanged = changed;
       }),
       window: { matchMedia: () => ({ matches: false }) },
+      FontFace: ScriptFont,
       document: {
         head: { appendChild: () => null },
-        fonts: new Set([face]),
+        fonts: added,
         documentElement: {
           setAttribute: (name: string) => changes.push(name),
         },
@@ -290,6 +324,9 @@ function landingFonts() {
   );
   return {
     changes,
+    made,
+    added,
+    style,
     loaded: face.loaded,
     failed: face.failed,
     timeOut: () => deadline?.(),
@@ -300,6 +337,25 @@ function landingFonts() {
     },
   };
 }
+
+// regression: start-page-words-jump-between-two-fonts
+test('the landing makes its fonts itself, so no arriving stylesheet can reset them', () => {
+  const landing = landingFonts();
+  expect(landing.made).toEqual([
+    {
+      family: 'Fredoka Variable',
+      source: 'url(/f.woff2)',
+      as: {
+        style: 'normal',
+        weight: '300 700',
+        unicodeRange: 'U+0-10FFFF',
+        display: 'block',
+      },
+    },
+  ]);
+  expect(landing.added.size).toBe(1);
+  expect(landing.style.onPage).toBe(false);
+});
 
 async function drain(): Promise<void> {
   for (let step = 0; step < 6; step++) await Promise.resolve();
