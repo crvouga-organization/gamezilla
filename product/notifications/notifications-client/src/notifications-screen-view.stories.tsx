@@ -13,6 +13,7 @@ import {
   storyNotification,
   storySections,
 } from './notifications-story.example';
+import { storyPush } from './push-switch-row.example';
 
 function person(username: string, suffix: string) {
   return {
@@ -213,7 +214,7 @@ const meta = {
   decorators: [withShippedModeration],
   parameters: {
     appRouter: true,
-    controls: { exclude: ['sections', 'denial', 'renderCard'] },
+    controls: { exclude: ['sections', 'denial', 'renderCard', 'pushOffer'] },
   },
   args: {
     sections: SECTIONS,
@@ -255,6 +256,14 @@ export const Populated: Story = {
       ).toBeVisible();
     }
   },
+};
+
+/** A device that was never asked is offered these outside the app as well. */
+export const OffersPush: Story = { args: { pushOffer: storyPush('off') } };
+
+/** The same offer to someone new, whose inbox is still empty. */
+export const OffersPushWhileEmpty: Story = {
+  args: { pushOffer: storyPush('off'), sections: [] },
 };
 
 /** Everything has been read: no Mark all read. */

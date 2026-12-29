@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { INHOUSE_AUTH_SECRET } from '@platform/sign-in-inhouse-server/inhouse-auth-config';
+import { FEATURE_FLAGS } from '@product/app-config-shared/feature-flags';
 import { SECURITY_CONTACT } from '@product/app-root-shared/app-metadata';
 import { WEB_CLIENT_ORIGIN_BINDING } from '@product/app-root-shared/auth-provider';
 import {
@@ -11,6 +12,7 @@ import {
   DEPLOYMENT_PROTECTION_BINDING,
   readDeploymentProtection,
 } from '@product/app-root-shared/env';
+import { readFeatureFlagOverrides } from '@product/app-root-shared/feature-flags';
 import { getApiWorkerSecrets } from '@product/infra-secrets-server/registry';
 import { workerSecretPayload } from '@product/infra-secrets-server/worker-secrets';
 import {
@@ -408,6 +410,21 @@ describe('wrangler.toml', () => {
       expect(vars[INHOUSE_AUTH_SECRET.oauthCallbackOrigin]).toBe(
         oauthCallbackOrigin(env)
       );
+    }
+  });
+});
+
+describe('wrangler.toml feature flags', () => {
+  test('switches only features the app knows', () => {
+    for (const env of Object.values(ENV_FILES)) {
+      const vars = stringVars(renderWranglerConfig(base, env));
+      const switched = readFeatureFlagOverrides(vars);
+      expect(JSON.stringify(switched)).toBe(
+        present(vars['FEATURE_FLAG_OVERRIDES'], 'the feature flags')
+      );
+      expect(
+        Object.keys(switched).filter((flag) => !(flag in FEATURE_FLAGS))
+      ).toEqual([]);
     }
   });
 });

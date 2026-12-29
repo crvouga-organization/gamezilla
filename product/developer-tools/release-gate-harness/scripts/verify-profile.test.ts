@@ -137,6 +137,22 @@ describe('verification profiles', () => {
   });
 });
 
+test('coverage measures the ordinary runs; the gate and the random suite search deeper', () => {
+  const depthOf = (...args: string[]) => {
+    const env: NodeJS.ProcessEnv = { ...NIGHTLY };
+    applyProfileEnv(env, args);
+    return [env['PBT_NUM_RUNS'], env['QUINT_REPLAY_TRACES']];
+  };
+  expect(depthOf('verify-nightly:coverage')).toEqual([undefined, undefined]);
+  for (const args of [
+    ['verify'],
+    ['verify-nightly'],
+    ['verify-nightly:random'],
+    ['verify-nightly:coverage', 'verify-nightly:random'],
+  ])
+    expect(depthOf(...args), args.join(' ')).toEqual(['200', 'all']);
+});
+
 describe('verification commands', () => {
   test('both profiles run the one gate task list; nightly only adds suites', () => {
     expect(verifyAggregatorTasks('verify', MAIN_VERIFY_TASKS)).toEqual(

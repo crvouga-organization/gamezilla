@@ -76,6 +76,14 @@ regexes = ['''^\s*"(?:sessionToken|[{}a-z0-9-]+\.auth\.bearer)":\s*"[^"]+",?$'''
 regexTarget = "line"
 
 [[allowlists]]
+description = "Example address printed in the web push encryption standard (RFC 8291)"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^platform/system/web-push-server/tests/push-encryption\.test\.ts$''']
+regexes = ['''^BTBZMqHH6r4Tts7J_aSIgg$''']
+regexTarget = "secret"
+
+[[allowlists]]
 description = "Removed synthetic billing PEM kept only in an earlier commit of the provider construction test"
 targetRules = ["private-key"]
 condition = "AND"

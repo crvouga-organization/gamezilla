@@ -95,6 +95,9 @@ const CLEAR_WEB_CLIENT_STATE = deferredModule(
 const RECOVER_IN_PROCESS = deferredModule(
   () => import('@platform/sql-client-sqlite-web-client/recover-in-process')
 );
+const WEB_PUSH = deferredModule(
+  () => import('@platform/device-client/wall-web-push')
+);
 
 function pageHasBeenActivated(): boolean {
   return (
@@ -396,6 +399,13 @@ function wallOriginAvailability(
   });
 }
 
+function webPush(args: WallClientEnvArgs): Pick<ClientEnv, 'push'> {
+  if (args.platform !== undefined) return {};
+  return {
+    push: () => WEB_PUSH.load().then((web) => web.wallWebPush(wallTimers)),
+  };
+}
+
 export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
   const serverUrl = args.serverUrl ?? getServerBaseUrl();
   const innerFetch = measuredApiFetch(args, serverUrl);
@@ -445,6 +455,7 @@ export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
     resetLocalStorage: (returnTo) =>
       resetWallLocalStorage(args.platform?.resetLocalSql, returnTo),
     ...(geolocation === undefined ? {} : { geolocation }),
+    ...webPush(args),
     createAuthClient: wallAuthClientFactory(
       args,
       serverUrl,

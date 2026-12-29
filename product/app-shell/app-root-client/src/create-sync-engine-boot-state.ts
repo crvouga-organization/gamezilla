@@ -31,6 +31,7 @@ export function createSyncEngineBootState(args: {
   readonly boot: Accessor<SyncEngineBootAttempt | null>;
   readonly warm: Accessor<ReadySyncEngine | null>;
   readonly onError?: ((error: Error) => void) | undefined;
+  readonly wasPutToSleep?: (() => boolean) | undefined;
 }): Accessor<SyncEngineBootState> {
   const [state, setState] = createSignal<SyncEngineBootState>(() => {
     args.boot();
@@ -48,7 +49,7 @@ export function createSyncEngineBootState(args: {
           setState({ phase: 'ready', ready });
         })
         .catch((error: unknown) => {
-          if (cancelled) return;
+          if (cancelled || args.wasPutToSleep?.()) return;
           const err = toError(error);
           args.onError?.(err);
           setState({ phase: 'error', error: err });

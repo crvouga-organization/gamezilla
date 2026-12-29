@@ -1,5 +1,9 @@
 // @io-wall-ok timers
-import { afterEach, describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, spyOn, test } from 'bun:test';
+import {
+  createInMemoryPage,
+  type InMemoryPage,
+} from '@platform/browser-shared/in-memory-page-lifecycle';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { LoggerProvider } from '@platform/logger-client/solid';
 import { createNoopLogger } from '@platform/logger-shared/logger';
@@ -61,8 +65,14 @@ async function openEmulates(): Promise<SqlClient> {
 
 const app = composeSubs([]);
 
-function Probe(props: { readonly onState: (state: BootState) => void }) {
-  const views = useSyncEngineBootViews({ userId: () => 'alice' });
+function Probe(props: {
+  readonly tab: InMemoryPage;
+  readonly onState: (state: BootState) => void;
+}) {
+  const views = useSyncEngineBootViews({
+    userId: () => 'alice',
+    page: props.tab.page,
+  });
   const state = (): BootState => {
     if (views.bootError() !== null) return 'error';
     if (views.stuckError() !== null) return 'stuck';
@@ -81,6 +91,7 @@ function Probe(props: { readonly onState: (state: BootState) => void }) {
 }
 
 type Boot = {
+  readonly tab: InMemoryPage;
   readonly state: () => BootState;
   readonly clock: ReturnType<typeof createHarnessClock>;
   readonly unmount: () => void;
@@ -149,6 +160,7 @@ function renderBoot(args: {
   readonly store: ClientEnv['secureStorage'];
   readonly port: AuthClientPort;
   readonly loadApp: () => Promise<typeof app>;
+  readonly tab: InMemoryPage;
   readonly onState: (state: BootState) => void;
 }) {
   return render(() => (
@@ -163,7 +175,7 @@ function renderBoot(args: {
           <SecureStorageStoreProvider value={args.store}>
             <AuthClientProvider port={args.port}>
               <LocalIdentityProvider>
-                <Probe onState={args.onState} />
+                <Probe tab={args.tab} onState={args.onState} />
               </LocalIdentityProvider>
             </AuthClientProvider>
           </SecureStorageStoreProvider>
@@ -183,8 +195,10 @@ async function boot(options: BootOptions): Promise<Boot> {
   });
   const pool = options.pool?.(real) ?? real;
   let latest: BootState = 'loading';
+  const tab = createInMemoryPage();
   const view = renderBoot({
     env,
+    tab,
     pool,
     store,
     port,
@@ -193,7 +207,7 @@ async function boot(options: BootOptions): Promise<Boot> {
       latest = state;
     },
   });
-  return { state: () => latest, clock, unmount: view.unmount };
+  return { tab, state: () => latest, clock, unmount: view.unmount };
 }
 
 async function until(done: () => boolean): Promise<void> {
@@ -348,7 +362,10 @@ describe('booting with a damaged database', () => {
           return faulty.client;
         },
       });
-      await until(() => b.state() === 'error');
+      await until(() => {
+        b.clock.clock.advance(50);
+        return b.state() === 'error';
+      });
       expect(b.state()).toBe('error');
       b.unmount();
     }
@@ -396,6 +413,63 @@ describe('booting with background sync', () => {
     b.clock.clock.advance(30_000);
     expect(b.state()).toBe('ready');
     b.unmount();
+  });
+});
+
+describe('a page that the browser puts to sleep while it starts', () => {
+  // regression: tab-frozen-while-starting-reports-a-crash
+  test.each<{
+    readonly name: string;
+    readonly sleep: (tab: InMemoryPage) => void;
+    readonly wake: (tab: InMemoryPage) => void;
+  }>([
+    {
+      name: 'frozen',
+      sleep: (tab) => tab.freeze(),
+      wake: (tab) => tab.resume(),
+    },
+    {
+      name: 'left',
+      sleep: (tab) => tab.leave(true),
+      wake: (tab) => tab.comeBack(true),
+    },
+  ])('starts over when it wakes ($name)', async ({ sleep, wake }) => {
+    const reload = spyOn(globalThis.location, 'reload').mockReturnValue(
+      undefined
+    );
+    const opening = Promise.withResolvers<SqlClient>();
+    const b = await boot({ openSqlClient: () => opening.promise });
+    try {
+      sleep(b.tab);
+      opening.reject(new Error('SQLite page released'));
+      await until(() => b.state() !== 'loading');
+      b.clock.clock.advance(30_000);
+      await until(() => b.state() !== 'loading');
+      expect(b.state()).toBe('loading');
+      expect(reload).not.toHaveBeenCalled();
+      wake(b.tab);
+      expect(reload).toHaveBeenCalledTimes(1);
+    } finally {
+      b.unmount();
+      reload.mockRestore();
+    }
+  });
+
+  test('leaves a page alone that slept after it had started', async () => {
+    const reload = spyOn(globalThis.location, 'reload').mockReturnValue(
+      undefined
+    );
+    const b = await boot({ openSqlClient: openEmulates });
+    try {
+      await until(() => b.state() === 'ready');
+      b.tab.freeze();
+      b.tab.resume();
+      expect(b.state()).toBe('ready');
+      expect(reload).not.toHaveBeenCalled();
+    } finally {
+      b.unmount();
+      reload.mockRestore();
+    }
   });
 });
 

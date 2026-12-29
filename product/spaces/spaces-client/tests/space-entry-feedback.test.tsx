@@ -163,6 +163,41 @@ test('a live link shows progress while the invitation arrives without moving Joi
   expect(screen.getByTestId(Handles.spaceJoin)).toBe(join);
 });
 
+function roomOfInvitation(): string | undefined {
+  const card = document.querySelector('[data-component="Card"]');
+  return [...(card?.firstElementChild?.classList ?? [])].find((name) =>
+    name.startsWith('min-h-')
+  );
+}
+
+// regression: join-button-moves-when-invitation-arrives
+test.each([390, 1440])(
+  'at %i px the wait for an invitation holds the room the invitation takes, so nothing under it moves',
+  (width) => {
+    const [waiting, setWaiting] = createSignal(true);
+    mount(
+      () => (
+        <Join
+          status="live"
+          connection="ready"
+          needsConnection={false}
+          waitingForCard={waiting()}
+        />
+      ),
+      width
+    );
+    const held = roomOfInvitation();
+    expect(held).toBeDefined();
+    const guidance = screen.getByTestId('space-join-what-next').textContent;
+    setWaiting(false);
+    flush();
+    expect(roomOfInvitation()).toBe(held);
+    expect(screen.getByTestId('space-join-what-next').textContent).toBe(
+      guidance
+    );
+  }
+);
+
 test('an offline invitation keeps recovery available even without a saved card', () => {
   mount(() => (
     <Join status="live" connection="offline" needsConnection waitingForCard />

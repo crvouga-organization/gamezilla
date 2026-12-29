@@ -1,0 +1,4 @@
+{
+  "summary": "The Share button came onto the profile only once the profile had been read, so Edit profile, already on screen, shrank to half its width on a phone and slid aside on a desktop while the page opened. Share now stands there from the start and can be pressed as soon as there is a profile to share.",
+  "regressionTest": "product/profile/profile-client/tests/profile-identity-facts.test.tsx"
+}

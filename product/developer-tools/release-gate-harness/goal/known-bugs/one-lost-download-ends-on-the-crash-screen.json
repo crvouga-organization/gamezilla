@@ -1,0 +1,4 @@
+{
+  "summary": "The code of a screen is downloaded when the screen is first opened. One lost download, such as a phone changing from Wi-Fi to mobile data at that moment, ended on \"Couldn't load this screen\" and filed a crash report. The download is now asked for twice more, after a quarter of a second and after a second, before the screen gives up.",
+  "regressionTest": "platform/std/async-shared/tests/deferred.test.ts"
+}

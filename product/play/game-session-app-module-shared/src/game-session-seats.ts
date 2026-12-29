@@ -16,7 +16,7 @@ import { spaceRoomTopic } from '@product/spaces-shared/space-room-topic';
 import * as z from 'zod';
 import { keepFinishedSessions } from './finished-sessions';
 
-export const noteGameSessionSeatsArgs = z.object({
+const noteGameSessionSeatsArgs = z.object({
   spaceId: z.string().min(1),
   gameSessionId: z.string().min(1),
   people: z.array(z.string().min(1)).max(8),
@@ -40,7 +40,7 @@ export function gameSessionSeatsNote(
   };
 }
 
-export function gameSessionSeatsNoteHolds(
+function gameSessionSeatsNoteHolds(
   note: NoteGameSessionSeats,
   games: GameSessions
 ): boolean {

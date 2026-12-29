@@ -3,7 +3,7 @@ import {
   usernameLabel,
 } from '@product/moderation-shared/display';
 import type { AppModeration } from '@product/moderation-shared/policy';
-import type { Notification } from '@product/notifications-shared/notification';
+import type { Notification } from './notification';
 
 type UsernameSnapshot = {
   readonly raw: string;

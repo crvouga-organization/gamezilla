@@ -29,6 +29,7 @@ type BrowserNavigator = {
   vibrate?: (pattern: number | readonly number[]) => boolean;
   clipboard?: { writeText(text: string): Promise<void> };
   share?: (data: BrowserShareData) => Promise<void>;
+  standalone?: boolean;
 };
 
 type BrowserWindow = {
@@ -87,7 +88,8 @@ function isNavigatorValue(value: unknown): value is BrowserNavigator {
     optionalMember(value, 'userAgent', isStringValue) &&
     optionalMember(value, 'vibrate', isFunctionValue) &&
     optionalMember(value, 'clipboard', isClipboardValue) &&
-    optionalMember(value, 'share', isFunctionValue)
+    optionalMember(value, 'share', isFunctionValue) &&
+    optionalMember(value, 'standalone', isBooleanValue)
   );
 }
 
@@ -112,6 +114,10 @@ function browser(): BrowserGlobals {
     navigator: readGlobal('navigator', isNavigatorValue),
     window: readGlobal('window', isWindowValue),
   };
+}
+
+export function isOpenInSafariTab(): boolean {
+  return browser().navigator?.standalone === false;
 }
 
 export function wallWebHaptics(): HapticsPort {

@@ -8,12 +8,12 @@ import { createTableChangeBus } from '@platform/sync-engine-client/table-change-
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import { applied, queueWith } from './mutation-upload-fixture';
 
-test('a background page leaves the database alone, and uploads at once on return', async () => {
-  const db = await queueWith([]);
-  let reads = 0;
+async function openQueue(changes: readonly string[]) {
+  const db = await queueWith(changes);
+  const seen = { reads: 0, sent: new Array<string>() };
   const counted: typeof db = Object.assign(Object.create(db), {
     query: (query: Parameters<typeof db.query>[0]) => {
-      reads += 1;
+      seen.reads += 1;
       return db.query(query);
     },
   });
@@ -23,7 +23,10 @@ test('a background page leaves the database alone, and uploads at once on return
     db: counted,
     bus: createTableChangeBus(),
     clientId: () => 'client-1',
-    postBatch: async (rows: readonly MutationUploadRow[]) => applied(rows),
+    postBatch: async (rows: readonly MutationUploadRow[]) => {
+      seen.sent.push(...rows.map((row) => row.id));
+      return applied(rows);
+    },
     onError: () => undefined,
     lifecycle,
     timers,
@@ -38,16 +41,45 @@ test('a background page leaves the database alone, and uploads at once on return
       await settle();
     }
   };
+  return { queue, seen, settle, pass, setForeground };
+}
+
+test('a background page leaves the database alone, and uploads at once on return', async () => {
+  const { queue, seen, settle, pass, setForeground } = await openQueue([]);
   queue.start();
   await settle();
   setForeground(false);
-  await pass(200);
-  reads = 0;
+  await pass(1_000);
+  seen.reads = 0;
   await pass(5_000);
-  expect(reads).toBe(0);
+  expect(seen.reads).toBe(0);
 
   setForeground(true);
   await settle();
-  expect(reads).toBe(1);
+  expect(seen.reads).toBe(1);
+  await queue.stop();
+});
+
+// regression: idle-upload-queue-reads-ten-times-a-second
+test('an open page with nothing to send looks for work once a second', async () => {
+  const { queue, seen, settle, pass } = await openQueue([]);
+  queue.start();
+  await settle();
+  seen.reads = 0;
+  await pass(10_000);
+  expect(seen.reads).toBe(10);
+  await queue.stop();
+});
+
+test('a change that was held back is sent as soon as it is released', async () => {
+  const { queue, seen, settle } = await openQueue(['{}']);
+  const release = queue.holdBack('m-1');
+  queue.start();
+  await settle();
+  expect(seen.sent).toEqual([]);
+
+  release?.();
+  await settle();
+  expect(seen.sent).toEqual(['m-1']);
   await queue.stop();
 });

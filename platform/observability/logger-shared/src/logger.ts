@@ -153,8 +153,20 @@ class ScopedLogger implements Logger {
       ...context,
     };
 
-    writeEntry(this.options.sink, lvl, JSON.stringify(entry));
+    writeEntry(this.options.sink, lvl, JSON.stringify(entry, readable));
   }
+}
+
+function readable(_key: string, value: unknown): unknown {
+  if (!(value instanceof Error)) return value;
+  const { name, message, stack, cause } = value;
+  return {
+    ...value,
+    name,
+    message,
+    stack,
+    cause: cause === undefined ? undefined : String(cause),
+  };
 }
 
 function writeEntry(
