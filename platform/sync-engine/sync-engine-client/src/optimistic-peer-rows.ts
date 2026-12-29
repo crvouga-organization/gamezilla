@@ -341,7 +341,7 @@ type Acknowledged = {
 export async function readTablesAtRisk(
   db: SqlClient,
   mutationIds: readonly string[],
-  startedByApp: (name: string) => boolean
+  savesNothingToRead: (name: string) => boolean
 ): Promise<ReadonlySet<string> | null> {
   const acknowledged = await db.query(sql<Acknowledged>`
     SELECT name, optimistic_writes FROM sync_engine_mutations
@@ -351,7 +351,7 @@ export async function readTablesAtRisk(
   let wrote = false;
   for (const mutation of acknowledged) {
     if (Number(mutation.optimistic_writes) === 1) wrote = true;
-    else if (!startedByApp(mutation.name)) return null;
+    else if (!savesNothingToRead(mutation.name)) return null;
   }
   if (!wrote) return new Set();
   const rows = await db.query(sql<{ table_name: string }>`

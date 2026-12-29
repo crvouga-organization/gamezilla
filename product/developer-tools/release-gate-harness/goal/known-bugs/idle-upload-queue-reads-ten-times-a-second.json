@@ -1,0 +1,4 @@
+{
+  "summary": "While the app was open and had nothing to send, it looked for waiting changes in its local database ten times a second, for as long as the page stayed in the foreground. On a slow phone those reads held up everything else.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/mutation-upload-background.test.ts"
+}
