@@ -10,8 +10,8 @@ import {
   userPuzzlesSql,
 } from './social-activity-sql';
 import {
-  outsideViewerBlocks,
   spaceActivityForViewerCtes,
+  viewerBlockJoins,
 } from './space-activity-sql';
 
 function pairOf(a: string, b: string): readonly [string, string] {
@@ -37,15 +37,10 @@ function flagSet(value: unknown): boolean {
 function personScopeCtes(viewerId: string, targetId: string): Sql<unknown> {
   const [low, high] = pairOf(viewerId, targetId);
   return sql`
-    _ps_blocked_out AS (
+    _ps_blocked AS (
       SELECT MIN(1) AS hit FROM friends_blocks
       WHERE deleted_at IS NULL
-        AND blocker_id = ${viewerId} AND blocked_id = ${targetId}
-    ),
-    _ps_blocked_in AS (
-      SELECT MIN(1) AS hit FROM friends_blocks
-      WHERE deleted_at IS NULL
-        AND blocker_id = ${targetId} AND blocked_id = ${viewerId}
+        AND blocker_id IN (${low}, ${high}) AND blocked_id IN (${low}, ${high})
     ),
     _ps_friend AS (
       SELECT MIN(1) AS hit FROM friends_friendships
@@ -59,7 +54,7 @@ export function otherCoreActivitySql(
   userId: string
 ): Sql<unknown> {
   return sql`
-    WITH ${spaceActivityForViewerCtes(userId, viewerId)},
+    WITH ${spaceActivityForViewerCtes(viewerId, userId, pairOf(viewerId, userId))},
     friend_edges AS (
       SELECT id, created_at, user_high AS friend_id
       FROM friends_friendships
@@ -73,7 +68,8 @@ export function otherCoreActivitySql(
       SELECT e.id, e.created_at, e.friend_id, p.username AS friend_username
       FROM friend_edges AS e
       LEFT JOIN profile AS p ON p.id = e.friend_id
-      WHERE ${outsideViewerBlocks(sql`e.friend_id`)}
+      ${viewerBlockJoins(viewerId, sql`e.friend_id`)}
+      WHERE by_viewer.id IS NULL AND by_person.id IS NULL
       ORDER BY e.created_at DESC, e.id ASC, e.friend_id ASC, p.id ASC
       LIMIT 8
     )
@@ -127,7 +123,7 @@ export function otherActivityFeedWithScopeSql(
     UNION ALL
     SELECT COALESCE(ps.id, 'scope') AS id, 'scope' AS activity_source,
       COALESCE(ps.space_invites_policy, 'everyone') AS src, ps.created_at AS created_at,
-      CASE WHEN _ps_blocked_out.hit = 1 OR _ps_blocked_in.hit = 1 THEN 'blocked'
+      CASE WHEN _ps_blocked.hit = 1 THEN 'blocked'
         WHEN _ps_friend.hit = 1 THEN 'friend' ELSE 'other' END AS related_id,
       '0' AS related_name,
       CASE WHEN ps.account_private = ${true} THEN '1' ELSE '0' END AS game_id,
@@ -139,8 +135,7 @@ export function otherActivityFeedWithScopeSql(
       COALESCE(ps.stats_visibility, 'everyone') AS red_id,
       COALESCE(ps.friend_requests_policy, 'everyone') AS blue_id
     FROM _ps_friend
-    LEFT JOIN _ps_blocked_out ON 1 = 1
-    LEFT JOIN _ps_blocked_in ON 1 = 1
+    LEFT JOIN _ps_blocked ON 1 = 1
     LEFT JOIN profile_privacy_settings AS ps
       ON ps.owner_id = ${userId} AND ps.deleted_at IS NULL
   `;
@@ -241,15 +236,14 @@ export function otherFriendListWithScopeSql(
       COALESCE(ps.friends_visibility, 'everyone') AS username,
       _ps_p.avatar_config AS avatar_config,
       CASE
-        WHEN _ps_blocked_out.hit = 1 OR _ps_blocked_in.hit = 1 THEN 'blocked'
+        WHEN _ps_blocked.hit = 1 THEN 'blocked'
         WHEN _ps_friend.hit = 1 THEN 'friend'
         ELSE 'other'
       END AS relation,
       CASE WHEN ps.account_private = ${true} THEN '1' ELSE '0' END AS _scope_priv,
       '0' AS _scope_common
     FROM _ps_friend
-    LEFT JOIN _ps_blocked_out ON 1 = 1
-    LEFT JOIN _ps_blocked_in ON 1 = 1
+    LEFT JOIN _ps_blocked ON 1 = 1
     LEFT JOIN profile_privacy_settings AS ps
       ON ps.owner_id = ${userId} AND ps.deleted_at IS NULL
     LEFT JOIN profile AS _ps_p
