@@ -1,0 +1,4 @@
+{
+  "summary": "Signing in for a scenario pressed the account button once and looked for the profile page right away. In a real browser the page needs a moment, and a press that came while the sign-in dialog was closing was lost, so scenarios ended before their first step.",
+  "regressionTest": "product/developer-tools/test-world-harness/tests/claim-username-cancel.test.ts"
+}

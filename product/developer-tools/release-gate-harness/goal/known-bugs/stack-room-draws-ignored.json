@@ -1,4 +1,4 @@
 {
-  "summary": "Against a separately booted stack the rooms run in the stack's processes, so queued room draws (a game's known deal, a chosen bot move) went to the test process's unused room node; Hearts scenarios then saw a random deal and failed on cards the player never held. Queuing draws on a stack host now ends the scenario as a host limit.",
+  "summary": "Against a separately booted stack the rooms run in the stack's processes, so queued room draws (a game's known deal, a chosen bot move) went to the test process's unused room node; Hearts and Word Tiles scenarios then saw a random deal and failed on cards or tiles the player never held. A scenario's deal is now chosen in the stack's own room; a chosen bot move still ends the scenario as a host limit there.",
   "regressionTest": "product/play/game-session-harness/tests/stack-host-limits.test.ts"
 }

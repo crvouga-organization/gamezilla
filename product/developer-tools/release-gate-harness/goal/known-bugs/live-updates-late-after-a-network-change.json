@@ -1,0 +1,4 @@
+{
+  "summary": "After a device's network came back, live updates waited for their next retry, up to 30 seconds, so lists and games stood still although the device was online again.",
+  "regressionTest": "product/app-shell/app-root-client/tests/device-network-change.test.ts"
+}

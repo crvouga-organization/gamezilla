@@ -1,0 +1,4 @@
+{
+  "summary": "A device that lost its network kept showing its space as connected until the room's next heartbeat went unanswered, up to 28 seconds. The room now follows the device's own network at once, both when it goes and when it returns.",
+  "regressionTest": "product/app-shell/app-root-client/tests/device-network-change.test.ts"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "A scenario that waited for something on a game's screen failed at once when that screen had not been drawn yet, instead of looking again until its time was up. Only real browsers take that moment, so the scenarios passed everywhere else.",
+  "regressionTest": "platform/testing/test-runtime-shared/tests/patient-wait.test.ts"
+}

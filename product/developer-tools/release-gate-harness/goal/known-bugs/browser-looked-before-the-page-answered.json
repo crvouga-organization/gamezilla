@@ -1,0 +1,4 @@
+{
+  "summary": "In a real browser the app paints a pressed button before it acts, so a dialog comes a moment after the press. Scenarios looked a few milliseconds after pressing Back, missed the question about leaving the game, pressed Back again underneath it and hung until the game was aborted.",
+  "regressionTest": "platform/testing/ui-testing-bun-webview-server/tests/look-after-press.test.ts"
+}

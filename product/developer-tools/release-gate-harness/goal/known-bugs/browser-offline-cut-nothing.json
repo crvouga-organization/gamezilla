@@ -1,0 +1,4 @@
+{
+  "summary": "In real-browser scenarios a phone that was \"offline\" still reached the server: one outdated field in the request to Chrome made it ignore every rule that should have cut the connection, so only the page's own online mark changed. Requests and live connections are cut now, while the installed app's files stay reachable.",
+  "regressionTest": "platform/testing/ui-testing-bun-webview-server/tests/chrome-offline.test.ts"
+}
