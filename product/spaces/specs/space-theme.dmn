@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="space-theme-decisions" name="Shared themes" namespace="urn:product:decisions">
+  <decision id="space-theme" name="May this person apply an exclusive theme to the space?">
+    <description>By default only a host with a subscription entitlement can apply an exclusive theme, from the device in control. Everyone in the space can see the result.</description>
+    <decisionTable id="space-theme-table" hitPolicy="UNIQUE">
+      <input id="who" label="who is asking">
+        <inputExpression id="who-expression" typeRef="string"><text>who is asking</text></inputExpression>
+        <inputValues id="who-values"><text>"guest","account without a subscription","subscriber"</text></inputValues>
+      </input>
+      <input id="place" label="their place in the space">
+        <inputExpression id="place-expression" typeRef="string"><text>their place in the space</text></inputExpression>
+        <inputValues id="place-values"><text>"host","joined","not in it"</text></inputValues>
+      </input>
+      <input id="control" label="their device is in control">
+        <inputExpression id="control-expression" typeRef="string"><text>their device is in control</text></inputExpression>
+        <inputValues id="control-values"><text>"yes","no"</text></inputValues>
+      </input>
+      <input id="capability" label="what they want to do">
+        <inputExpression id="capability-expression" typeRef="string"><text>what they want to do</text></inputExpression>
+        <inputValues id="capability-values"><text>"apply an exclusive space theme"</text></inputValues>
+      </input>
+      <output id="answer" name="answer" typeRef="string">
+        <outputValues id="answer-values"><text>"yes","no"</text></outputValues>
+      </output>
+      <output id="reason" name="reason" typeRef="string">
+        <outputValues id="reason-values"><text>"none","needs an account","not offered"</text></outputValues>
+      </output>
+      <rule id="guest">
+        <inputEntry id="guest-who"><text>"guest"</text></inputEntry>
+        <inputEntry id="guest-place"><text>-</text></inputEntry>
+        <inputEntry id="guest-control"><text>-</text></inputEntry>
+        <inputEntry id="guest-capability"><text>-</text></inputEntry>
+        <outputEntry id="guest-answer"><text>"no"</text></outputEntry>
+        <outputEntry id="guest-reason"><text>"needs an account"</text></outputEntry>
+      </rule>
+      <rule id="free">
+        <inputEntry id="free-who"><text>"account without a subscription"</text></inputEntry>
+        <inputEntry id="free-place"><text>-</text></inputEntry>
+        <inputEntry id="free-control"><text>-</text></inputEntry>
+        <inputEntry id="free-capability"><text>-</text></inputEntry>
+        <outputEntry id="free-answer"><text>"no"</text></outputEntry>
+        <outputEntry id="free-reason"><text>"not offered"</text></outputEntry>
+      </rule>
+      <rule id="not-host">
+        <inputEntry id="not-host-who"><text>"subscriber"</text></inputEntry>
+        <inputEntry id="not-host-place"><text>"joined","not in it"</text></inputEntry>
+        <inputEntry id="not-host-control"><text>-</text></inputEntry>
+        <inputEntry id="not-host-capability"><text>-</text></inputEntry>
+        <outputEntry id="not-host-answer"><text>"no"</text></outputEntry>
+        <outputEntry id="not-host-reason"><text>"not offered"</text></outputEntry>
+      </rule>
+      <rule id="other-device">
+        <inputEntry id="other-device-who"><text>"subscriber"</text></inputEntry>
+        <inputEntry id="other-device-place"><text>"host"</text></inputEntry>
+        <inputEntry id="other-device-control"><text>"no"</text></inputEntry>
+        <inputEntry id="other-device-capability"><text>-</text></inputEntry>
+        <outputEntry id="other-device-answer"><text>"no"</text></outputEntry>
+        <outputEntry id="other-device-reason"><text>"not offered"</text></outputEntry>
+      </rule>
+      <rule id="eligible-host">
+        <inputEntry id="eligible-host-who"><text>"subscriber"</text></inputEntry>
+        <inputEntry id="eligible-host-place"><text>"host"</text></inputEntry>
+        <inputEntry id="eligible-host-control"><text>"yes"</text></inputEntry>
+        <inputEntry id="eligible-host-capability"><text>-</text></inputEntry>
+        <outputEntry id="eligible-host-answer"><text>"yes"</text></outputEntry>
+        <outputEntry id="eligible-host-reason"><text>"none"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+</definitions>

@@ -11,8 +11,8 @@ import { billingEventHandler } from '../src/billing-event-handler';
 import { dbScope } from './billing-db';
 import {
   linkCustomer,
-  membershipStatuses,
   stubProvider,
+  subscriptionStatuses,
 } from './stub-provider';
 
 const NOW = 1_800_000_000_000;
@@ -22,7 +22,7 @@ const CHANGE: SubscriptionChange = {
   customerId: 'cus_1',
   subscriptionId: 'sub_1',
   offerPriceKey: 'subscription_monthly',
-  membership: {
+  subscription: {
     status: 'active',
     periodEndMs: NOW + 1000,
     endsAtPeriodEnd: false,
@@ -42,7 +42,7 @@ async function world() {
   const provider = stubProvider({
     readSubscription: async () => {
       if (!reachable) throw new Error('the payment provider is unreachable');
-      return { ...CHANGE, membership: CHANGE.membership };
+      return { ...CHANGE, subscription: CHANGE.subscription };
     },
   });
   const deps = {
@@ -71,7 +71,7 @@ async function world() {
         eventId,
         orderKey: null,
         payload: JSON.stringify({
-          change: { kind: 'membership', ...CHANGE },
+          change: { kind: 'subscription', ...CHANGE },
           readAtMs: NOW,
         }),
       }),
@@ -88,12 +88,12 @@ test('an event that arrives before its customer is linked waits and applies once
   const w = await world();
   expect(await w.record('evt_1')).toBe('recorded');
   expect((await w.drain()).processed).toBe(0);
-  expect(await membershipStatuses(w.db, 'acc_1')).toEqual([]);
+  expect(await subscriptionStatuses(w.db, 'acc_1')).toEqual([]);
   await linkCustomer(w.db, 'stub', 'cus_1');
   expect((await w.drain()).processed).toBe(0);
   w.advance(61_000);
   expect((await w.drain()).processed).toBe(1);
-  expect(await membershipStatuses(w.db, 'acc_1')).toEqual(['active']);
+  expect(await subscriptionStatuses(w.db, 'acc_1')).toEqual(['active']);
   expect(w.notified).toEqual(['acc_1']);
 });
 
@@ -116,9 +116,9 @@ test('events delivered out of order converge on the provider current state', asy
   const w = await world();
   await linkCustomer(w.db, 'stub', 'cus_1');
   const stale = {
-    kind: 'membership',
+    kind: 'subscription',
     ...CHANGE,
-    membership: { ...CHANGE.membership, status: 'ended' },
+    subscription: { ...CHANGE.subscription, status: 'ended' },
   };
   await recordExternalEvent(
     { db: w.db, now: () => NOW, createId: () => 'ev-stale' },
@@ -131,10 +131,10 @@ test('events delivered out of order converge on the provider current state', asy
   );
   await w.record('evt_current');
   await w.drain();
-  expect(await membershipStatuses(w.db, 'acc_1')).toEqual(['active']);
+  expect(await subscriptionStatuses(w.db, 'acc_1')).toEqual(['active']);
 });
 
-test('an event that is tried again while the provider cannot be reached confirms the membership only as of its reading', async () => {
+test('an event that is tried again while the provider cannot be reached confirms the subscription only as of its reading', async () => {
   const w = await world();
   await linkCustomer(w.db, 'stub', 'cus_1');
   const confirmations = () =>

@@ -5,8 +5,6 @@ purpose: >-
   an opponent and the matched games it starts, puzzles, history and review. Each game adds only its own rules and
   board; a scenario here holds for every game that offers what it shows.
 terms:
-  - term: ad reward
-    from: billing
   - term: Word Tiles
     from: word-tiles
   - term: Sokoban
@@ -759,7 +757,7 @@ terms:
       game, whichever game it is. Before seeking an opponent again, the
       person finishes it, and any game session under way they are a
       participant of. A matched game that is over no longer counts. Guests,
-      free accounts and Plus members have the same allowance.
+      accounts without subscriptions and subscribers have the same allowance.
 
   - term: pairing
     definition: >-
@@ -1481,35 +1479,29 @@ terms:
 
   - term: daily matched game limit
     definition: >-
-      Guests may begin 10 matched games per UTC day, free accounts 15 plus
-      3 for each verified ad completed that day, and Plus members unlimited games. It is one allowance for every game offering
-      matched games: matched games a guest begins in any of them count
-      toward the same 10. Only a matched game that got under way counts:
-      seeking, stopping a search and a matched game aborted before it was
-      under way use none of it. With 3 or fewer left the guest is shown how
-      many remain; past it they cannot seek an opponent or have a rematch
-      and are invited to sign in to keep playing, while a matched game
-      already begun goes on. A new day, from midnight UTC, brings a fresh
-      allowance.
+      An optional daily allowance shared across games. By default everyone
+      may start as many matched games as they like. Where a limit is set,
+      only matches that get under way count. Starting and stopping a search
+      or aborting before play uses no starts. A player with one to three
+      starts left sees the count. At the limit, a player can finish a match
+      already begun and check usage. New starts resume at midnight UTC.
     forms: [matched game allowance, today's matched game allowance, daily matched game allowance, matched games started today, matched games remain today]
     avoid: [matchmaking quota]
 
   - term: daily puzzle limit
     definition: >-
-      The 20 rated puzzles a guest may start in a day; free accounts and Plus
-      members have none. It is one allowance for every game offering
-      puzzles: rated puzzles a guest starts in any of them count toward the
-      same 20. A puzzle under way when it is reached can still be finished;
-      the next does not start, and the guest is invited to sign in. It holds
-      the same offline, and a new day brings a fresh allowance. A puzzle
-      served again once the pool is played through is unrated and uses none.
+      An optional daily allowance of rated puzzle starts across games.
+      Everyone has unlimited starts by default. Where a limit is set,
+      a player can finish a puzzle already started and check usage.
+      The same count applies offline and resets at midnight UTC.
+      A repeat attempt after finishing the pool is unrated and uses no start.
     forms: [puzzle limit, daily limit, limit, allowance, daily allowance]
     avoid: [quota, cap]
 
   - term: puzzle start
     definition: >-
-      One use of a guest's daily puzzle limit, spent when a rated puzzle
-      first starts. Going back to a puzzle already started spends none.
+      The first time a player starts a rated puzzle. Returning to the same
+      attempt does not count as another start.
 
   - term: refusal
     definition: >-
@@ -1566,7 +1558,7 @@ terms:
   - term: space link
     from: spaces
 
-  - term: free account
+  - term: account without a subscription
     from: billing
 
   - term: guest
@@ -1605,13 +1597,13 @@ terms:
   - term: personal-data export
     from: profile
 
-  - term: paid access
+  - term: subscription entitlement
     from: billing
 
-  - term: Plus member
+  - term: subscriber
     from: billing
 
-  - term: Plus
+  - term: subscription offer
     from: billing
 
   - term: block someone

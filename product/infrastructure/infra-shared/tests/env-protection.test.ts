@@ -90,16 +90,12 @@ describe('environment protection', () => {
     expect(vars['DEPLOYMENT_PROTECTION']).toBe('standard');
   });
 
-  test('apiWorkerVars emits both ADS_ENABLED and ADSENSE_H5_ENABLED', () => {
-    const disabledVars = apiWorkerVars(staging);
-    expect(disabledVars['ADS_ENABLED']).toBe('false');
-    expect(disabledVars['ADSENSE_H5_ENABLED']).toBe('false');
-
-    const prd = ENV_FILES['prd'];
-    expect(prd).toBeDefined();
-    if (prd === undefined) return;
-    const prdVars = apiWorkerVars(prd);
-    expect(prdVars['ADS_ENABLED']).toBe('true');
-    expect(prdVars['ADSENSE_H5_ENABLED']).toBe('true');
+  test('no environment configures advertising', () => {
+    for (const env of envs) {
+      const vars = apiWorkerVars(env);
+      expect(
+        Object.keys(vars).filter((key) => /^(ADS|ADSENSE|ADMOB)_/.test(key))
+      ).toEqual([]);
+    }
   });
 });

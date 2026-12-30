@@ -197,6 +197,7 @@ class HealthOriginAvailability implements OriginAvailability {
       'origin availability backoff must be non-negative at start'
     );
     this.started = true;
+    this.lastCheckFailed = false;
     if (this.phase === 'available') return;
     if (this.held) this.setPhase('probing');
     else this.awaitProof();
@@ -235,7 +236,7 @@ class HealthOriginAvailability implements OriginAvailability {
   }
 
   noteNetworkFailure(): void {
-    if (this.held) return;
+    if (this.held || !this.started) return;
     if (this.phase !== 'available' && !this.isUnproven()) return;
     assert.nonNegative(
       this.initialBackoffMs,

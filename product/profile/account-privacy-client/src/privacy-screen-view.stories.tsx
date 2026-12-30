@@ -279,7 +279,7 @@ export const DeletionOffline: Story = {
   },
 };
 
-/** Deletion confirmed; the membership's cancellation is still pending. */
+/** Deletion confirmed; the subscription's cancellation is still pending. */
 export const DeletionConfirmed: Story = {
   args: {
     deletionReceipt: {

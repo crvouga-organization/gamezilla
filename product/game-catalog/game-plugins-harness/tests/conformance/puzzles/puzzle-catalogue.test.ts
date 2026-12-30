@@ -77,7 +77,7 @@ async function idsOf(
       db: {
         query: (q) => db.query(rowQueryOrThrow(q)),
       },
-      env: mutationEnvFor('free account', CASE_NOW_MS),
+      env: mutationEnvFor('account without a subscription', CASE_NOW_MS),
     },
     parsed.value
   );

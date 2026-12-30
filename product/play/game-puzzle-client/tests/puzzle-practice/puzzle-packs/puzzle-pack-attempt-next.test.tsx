@@ -508,7 +508,9 @@ test('reaching the daily limit says so in words instead of naming the quota', as
     unused
   );
   fireEvent.click(await screen.findByTestId('content-board-next-puzzle'));
-  await screen.findByText(/You've reached today's puzzle limit/);
-  expect(document.body.textContent).toContain('come back at midnight UTC');
+  const notice = await screen.findByTestId('content-play-failed');
+  expect(notice.textContent).toContain(
+    "You've reached today's puzzle limit. Come back at midnight UTC."
+  );
   expect(document.body.textContent).not.toContain('denied');
 });

@@ -375,7 +375,7 @@ test('searchPeopleRunner enforces people:search authorization and per-user rate 
     const authorize = searchPeopleRunner.authorize;
     expect(authorize).toBeDefined();
     if (authorize !== undefined) {
-      const check = (who: 'guest' | 'free account') =>
+      const check = (who: 'guest' | 'account without a subscription') =>
         authorize(
           {
             db: queryDbOf(db),
@@ -388,7 +388,7 @@ test('searchPeopleRunner enforces people:search authorization and per-user rate 
           { query: 'a' }
         );
       expect(await check('guest')).toBe(false);
-      expect(await check('free account')).toBe(true);
+      expect(await check('account without a subscription')).toBe(true);
     }
 
     let nowMs = 1_700_000_000_000;

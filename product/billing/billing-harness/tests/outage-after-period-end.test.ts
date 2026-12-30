@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { SUPPRESS_EVERY_NOTIFICATION } from '@platform/test-runtime-shared/notification-policy';
-import { entitled, localMemberships } from './billing-convergence-reads';
+import { entitled, localSubscriptions } from './billing-convergence-reads';
 import {
   appReconciles,
   billingStep,
@@ -18,7 +18,7 @@ test('an outage injected after the provider clock advanced still answers 503 for
   await run.apply(billingStep, { kind: 'period-ends' });
   await run.apply(providerRecovers);
   await run.apply(appReconciles);
-  const before = await run.read(localMemberships);
+  const before = await run.read(localSubscriptions);
   const access = await run.read(entitled);
   await run.apply(billingStep, {
     kind: 'provider-fault',
@@ -30,6 +30,6 @@ test('an outage injected after the provider clock advanced still answers 503 for
   expect(await run.read((world) => world.answers.slice(answered))).toEqual([
     503,
   ]);
-  expect(await run.read(localMemberships)).toEqual(before);
+  expect(await run.read(localSubscriptions)).toEqual(before);
   expect(await run.read(entitled)).toBe(access);
 });

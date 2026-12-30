@@ -6,7 +6,7 @@ import {
 } from '@platform/sync-engine-shared/owner-changes';
 import { BILLING_EXTERNAL_SOURCE } from '@product/billing-shared/billing-summary-query';
 
-export const MEMBERSHIP_TABLES = ['billing_subscriptions'] as const;
+export const SUBSCRIPTION_TABLES = ['billing_subscriptions'] as const;
 export const CUSTOMER_TABLES = ['auth_external_accounts'] as const;
 
 export type Transact = <T>(
@@ -14,10 +14,10 @@ export type Transact = <T>(
   changed?: (result: T) => TopicChanges
 ) => Promise<T>;
 
-export function membershipChange(accountId: string): TopicChanges {
+export function subscriptionChange(accountId: string): TopicChanges {
   return changesToOwners(
     [accountId],
-    [...MEMBERSHIP_TABLES, BILLING_EXTERNAL_SOURCE]
+    [...SUBSCRIPTION_TABLES, BILLING_EXTERNAL_SOURCE]
   );
 }
 

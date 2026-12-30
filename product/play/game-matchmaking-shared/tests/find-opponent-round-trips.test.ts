@@ -75,7 +75,7 @@ async function findInWaves(rematch = false) {
   try {
     await reconcileOutbox(db);
     const env = {
-      ...mutationEnvFor('free account', CASE_NOW_MS),
+      ...mutationEnvFor('account without a subscription', CASE_NOW_MS),
       turnGames: MULTISEAT_GAMES,
     };
     await db.run(

@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
 import {
   subscriptionConfirmation,
-  subscriptionGrantsAccess,
+  subscriptionGrantsEntitlement,
 } from '@platform/payments-shared/precedence';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
@@ -17,7 +17,7 @@ function grace(cause: Cause) {
   };
 }
 Given(
-  'the grace period is {int} days for a canceled membership',
+  'the grace period is {int} days for a canceled subscription',
   grace('canceled')
 );
 Given(
@@ -45,7 +45,7 @@ function checkAt(offset: number) {
       periodEndMs: cause === 'offline' ? START + 30 * DAY : START,
       verifiedAtMs: START - DAY,
     };
-    w.memo.set('access', subscriptionGrantsAccess(reading, moment));
+    w.memo.set('access', subscriptionGrantsEntitlement(reading, moment));
     if (cause === 'unconfirmed')
       w.memo.set('confirmation', subscriptionConfirmation(reading, moment));
   };
@@ -59,11 +59,11 @@ When(
   'access is checked one millisecond after the seven-day deadline',
   checkAt(1)
 );
-Then('the membership grants {word} access', (w, tier: string) => {
-  expect(['free', 'paid']).toContain(tier);
-  expect(w.memo.get('access')).toBe(tier === 'paid');
+Then('the subscription entitlement is {word}', (w, entitlement: string) => {
+  expect(['none', 'active']).toContain(entitlement);
+  expect(w.memo.get('access')).toBe(entitlement === 'active');
   if (w.memo.has('confirmation'))
     expect(w.memo.get('confirmation')).toBe(
-      tier === 'paid' ? 'stale' : 'unverified'
+      entitlement === 'active' ? 'stale' : 'unverified'
     );
 });

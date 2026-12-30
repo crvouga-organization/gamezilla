@@ -71,8 +71,8 @@ jobs:
           GH_TOKEN: ${{ secrets.FACTORY_GITHUB_TOKEN }}
         run: bun platform/build/workspace-cli-harness/scripts/factory-merge-lane.ts "$GITHUB_REPOSITORY" >> "$GITHUB_STEP_SUMMARY"
 
-  factory-worker:
-    name: factory:worker
+  factory-work:
+    name: factory:work
     if: >-
       github.ref == 'refs/heads/main' &&
       vars.FACTORY_ENABLED == 'true' &&
@@ -87,14 +87,63 @@ jobs:
       deployment: false
     permissions:
       contents: read
+      issues: read # read the queue
+      pull-requests: read # skip issues that already have a pull request
     steps:
       - *checkout
       - *bun
-      - name: Turn the first ready issue into a pull request
+      - name: Look for a ready issue
+        id: peek
         env:
-          GH_TOKEN: ${{ secrets.FACTORY_GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: bun platform/build/workspace-cli-harness/scripts/factory-work-cli.ts peek "$RUNNER_TEMP/factory-result.json" | tee /dev/stderr | grep '^work=' >> "$GITHUB_OUTPUT"
+      - name: Install the repository
+        if: steps.peek.outputs.work == 'true'
+        uses: ./.github/actions/setup
+        with:
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          generate: runtime
+          tools: bun node gitleaks actionlint zizmor ast-grep
+      - name: Write a fix and check it without network or secrets
+        if: steps.peek.outputs.work == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
           INFERENCE_PROTOCOL: ${{ vars.INFERENCE_PROTOCOL || 'chat-completions' }}
           INFERENCE_ENDPOINT: ${{ vars.INFERENCE_ENDPOINT || 'https://llm.chrisvouga.dev/v1/chat/completions' }}
           INFERENCE_MODEL: ${{ vars.INFERENCE_MODEL || 'muse-glimmer' }}
           INFERENCE_TOKEN: ${{ secrets.INFERENCE_TOKEN }}
-        run: bun platform/build/workspace-cli-harness/scripts/factory-worker-cli.ts
+        run: FACTORY_TOOLS="$HOME/.local/share/mise/installs" bun platform/build/workspace-cli-harness/scripts/factory-work-cli.ts work "$RUNNER_TEMP/factory-result.json"
+      - name: Hand the result to the publishing job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: factory-result
+          path: ${{ runner.temp }}/factory-result.json
+          retention-days: 3
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  factory-publish:
+    name: factory:publish
+    needs: factory-work
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: factory-publish
+      cancel-in-progress: false
+    environment:
+      name: factory
+      deployment: false
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - *bun
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: factory-result
+          path: ${{ runner.temp }}/factory-result
+      - name: Check the result again and open the pull request
+        env:
+          GH_TOKEN: ${{ secrets.FACTORY_GITHUB_TOKEN }}
+        run: bun platform/build/workspace-cli-harness/scripts/factory-publish-cli.ts "$RUNNER_TEMP/factory-result/factory-result.json"

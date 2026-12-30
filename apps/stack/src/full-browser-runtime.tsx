@@ -28,7 +28,6 @@ import { technicalKey } from '@product/product-identity-shared/technical-names';
 import { wallSpaceRoomTransport } from '@product/spaces-client/wall-room-transport';
 import {
   AfterReveal,
-  ApplicationRewards,
   useBrowserOpening,
 } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
@@ -206,9 +205,7 @@ export function FullBrowserApp(props: FullBrowserAppProps): JSX.Element {
           />
         )}
       </Show>
-      <ApplicationRewards platform={undefined}>
-        <client.App />
-      </ApplicationRewards>
+      <client.App />
     </>
   );
 }

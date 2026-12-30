@@ -260,7 +260,7 @@ test('Paddle readPaidCheckout resolves transaction -> subscription and populates
       unitAmountMinor: 700,
       priceVersion: '2',
       providerPriceId: 'pri_monthly',
-      membership: { status: 'active' },
+      subscription: { status: 'active' },
     },
   });
   expect(await billing.readPaidCheckout('txn_missing')).toBeNull();
@@ -371,9 +371,9 @@ test('Paddle startCheckout rejects unknown priceKey and readPaidCheckout handles
       customerId: 'ctm_1',
       email: 'alice@example.test',
       returnUrl: 'https://app.test/billing',
-      priceKey: 'unknown_plan',
+      priceKey: 'unknown_price',
     })
-  ).rejects.toThrow('no offer price for key unknown_plan');
+  ).rejects.toThrow('no offer price for key unknown_price');
 
   await expect(billing.readPaidCheckout('txn_id_changed')).rejects.toThrow(
     'transaction identity changed'

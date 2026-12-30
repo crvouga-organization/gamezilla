@@ -24,10 +24,11 @@ import {
 } from '@product/game-session-harness/puzzle-screen';
 import {
   isPuzzleLimitShown,
-  isPuzzleLimitSignInOffered,
+  isPuzzleLimitUsageOffered,
   readPuzzleStartsLeft,
 } from '@product/game-session-harness/puzzle-screen-observations';
 import { startSpace } from '@product/spaces-harness/space-actions';
+import { configureUsageLimits } from '@product/test-world-harness/usage-policy';
 import { SOLO_COUNT_GAME } from './probes/solo-count-game';
 
 const SYSTEM = gameSystem('puzzle-link-guest-day', [SOLO_COUNT_GAME], {
@@ -39,6 +40,9 @@ const KNOWN = theKnownPuzzle(SOLO_COUNT_GAME).record.id;
 // regression: puzzle-guest-day-plays-linked-puzzle
 test('a guest who has played 18 Solo count puzzles today opens the link to the known puzzle as a first attempt', async () => {
   await using s = await openGameHarness(SYSTEM);
+  await s.apply(configureUsageLimits, 'bob', {
+    ratedPuzzles: { guest: 20, account: null },
+  });
   await s.apply(startSpace, 'bob');
   await s.apply(startUnnamedPuzzle, 'bob', GAME_ID);
   expect(await s.read(readPuzzleOnBoard, 'bob')).not.toBe(KNOWN);
@@ -58,8 +62,11 @@ test('a guest who has played 18 Solo count puzzles today opens the link to the k
   expect(left).toBe(1);
 }, 120_000);
 
-test('Next offers sign-in when the guest finishes the pool on the last allowed start', async () => {
+test('Next offers usage details when the guest finishes the pool on the last allowed start', async () => {
   await using s = await openGameHarness(SYSTEM);
+  await s.apply(configureUsageLimits, 'bob', {
+    ratedPuzzles: { guest: 20, account: null },
+  });
   await s.apply(startSpace, 'bob');
   await s.apply(startUnnamedPuzzle, 'bob', GAME_ID);
   const pool = knownPuzzlesOf(SOLO_COUNT_GAME).map((p) => p.record.id);
@@ -75,6 +82,6 @@ test('Next offers sign-in when the guest finishes the pool on the last allowed s
 
   await s.apply(moveOnWithoutWaiting, 'bob');
   await s.until((surf) => isPuzzleLimitShown(surf, 'bob'), { maxMs: 15_000 });
-  expect(await s.read(isPuzzleLimitSignInOffered, 'bob')).toBe(true);
+  expect(await s.read(isPuzzleLimitUsageOffered, 'bob')).toBe(true);
   expect(await s.read(readPuzzleOnBoard, 'bob')).toBeNull();
 }, 120_000);

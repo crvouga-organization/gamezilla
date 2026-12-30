@@ -19,7 +19,7 @@ test('retained platform failures remain readable without an application trace', 
           parameters: {
             filters: [
               { value: 'example-worker' },
-              { filters: [{}, { key: '$workers.outcome' }] },
+              { filters: [{}, { key: '$workers.outcome' }, { key: 'level' }] },
             ],
           },
         });
@@ -52,6 +52,56 @@ test('retained platform failures remain readable without an application trace', 
   expect(text).toContain('native-event');
   expect(text).not.toContain('private-code');
   expect(text).not.toContain('private request body');
+});
+
+test('a warning the server wrote is readable with its cause and without ids', async () => {
+  const result = await readCloudflareErrors({
+    signal: new AbortController().signal,
+    accountId: 'account',
+    token: 'token',
+    service: 'example-worker',
+    range: { startMs: 1000, endMs: 2000 },
+    http: {
+      async fetch(_input, init) {
+        expect(String(init?.body)).toContain('"warn,error"');
+        return Response.json({
+          success: true,
+          result: {
+            events: {
+              events: [
+                {
+                  timestamp: 1500,
+                  $metadata: { id: 'logged', message: 'whole private line' },
+                  $workers: { outcome: 'ok', eventType: 'websocket' },
+                  source: {
+                    level: 'warn',
+                    name: 'hub',
+                    msg: 'positions could not be read',
+                    owner: 'private owner',
+                    error: {
+                      message:
+                        'user:0b9f3c52-6d1e-4c8a-9a37-1f2e3d4c5b6a connection lost',
+                      stack: 'private stack',
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        });
+      },
+    },
+  });
+  expect(result.records).toMatchObject([
+    {
+      eventType: 'websocket',
+      diagnostic: {
+        'exception.message':
+          'hub: positions could not be read: user:[id] connection lost',
+      },
+    },
+  ]);
+  expect(JSON.stringify(result)).not.toContain('private');
 });
 
 test('denied platform access is reported rather than mistaken for no failures', async () => {

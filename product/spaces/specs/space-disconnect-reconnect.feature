@@ -9,7 +9,7 @@ Feature: Losing the connection in a space
 
   Rule: Nobody lingers after they have gone
     A guest losing their last connection does not stop the space or
-    surrender their membership. Show disconnected guests by name outside
+    cause them to leave. Show disconnected guests by name outside
     the live count, not as idle, removed or voluntarily gone. Clear the
     notice on return or departure. Never infer guest outages from stale
     presence while this device or the host is disconnected.

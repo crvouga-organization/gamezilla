@@ -26,7 +26,7 @@ import {
   BILLING_LIVE_READ_MAX_STALE_MS,
   billingLiveReadKey,
 } from './billing-reads';
-import { nullableChangeSchema } from './membership-change-schema';
+import { nullableChangeSchema } from './subscription-change-schema';
 import { isTrialEligible } from './trial-eligibility';
 
 type StoredRow = {
@@ -44,7 +44,7 @@ type StoredRow = {
   readonly confirmed_at: string | Date | null;
 };
 
-type SummaryRow = NonNullable<BillingSummaryValue['membership']>;
+type SummaryRow = NonNullable<BillingSummaryValue['subscription']>;
 
 function textOrNull(value: unknown): string | null {
   return typeof value === 'string' ? value : null;
@@ -114,18 +114,18 @@ function materializedRow(row: StoredRow): SummaryRow {
   };
 }
 
-function providerRow(live: LiveMembership): SummaryRow {
+function providerRow(live: LiveSubscription): SummaryRow {
   const { change } = live;
   return {
     provider: change.provider,
-    status: change.membership.status,
+    status: change.subscription.status,
     price_key: change.offerPriceKey,
     currency: change.currency ?? null,
     current_period_end:
-      change.membership.periodEndMs === null
+      change.subscription.periodEndMs === null
         ? null
-        : new Date(change.membership.periodEndMs).toISOString(),
-    cancel_at_period_end: change.membership.endsAtPeriodEnd,
+        : new Date(change.subscription.periodEndMs).toISOString(),
+    cancel_at_period_end: change.subscription.endsAtPeriodEnd,
     credit_cents: change.creditCents ?? null,
     confirmed_at: new Date(live.asOfMs).toISOString(),
   };
@@ -193,7 +193,7 @@ async function linkedCustomers(
   });
 }
 
-type LiveMembership = {
+type LiveSubscription = {
   readonly change: SubscriptionChange;
   readonly asOfMs: number;
 };
@@ -201,7 +201,7 @@ type LiveMembership = {
 async function liveAtProviders(
   ctx: ComposeCtx,
   links: readonly CustomerLink[]
-): Promise<LiveMembership | null> {
+): Promise<LiveSubscription | null> {
   for (const { provider, customerId } of links) {
     const read = await ctx.external.read(
       {
@@ -237,7 +237,7 @@ export function billingSummaryRunner(
       const governing = governingRow(rows);
       const neverReachedCheckout = found.length === 0 && links.length === 0;
       const materialized: BillingSummaryValue = {
-        membership: governing === null ? null : materializedRow(governing),
+        subscription: governing === null ? null : materializedRow(governing),
         confirmedBy: 'materialized',
         trialEligible:
           neverReachedCheckout ||
@@ -249,7 +249,7 @@ export function billingSummaryRunner(
         return live === null
           ? materialized
           : {
-              membership: providerRow(live),
+              subscription: providerRow(live),
               confirmedBy: 'provider',
               trialEligible: false,
             };

@@ -1,23 +1,23 @@
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { billingSummary } from '@product/billing-shared/billing-summary-query';
-import type { MembershipRow } from '@product/billing-shared/membership-row';
+import type { SubscriptionRow } from '@product/billing-shared/subscription-row';
 import { type Accessor, createMemo } from 'solid-js';
 import {
-  membershipRowOf,
+  subscriptionRowOf,
   summaryIsLoading,
   summaryTrialEligible,
 } from './billing-summary-state';
 
-export type MyMembershipRow = {
-  readonly row: Accessor<MembershipRow | null>;
+export type MySubscriptionRow = {
+  readonly row: Accessor<SubscriptionRow | null>;
   readonly loading: Accessor<boolean>;
   readonly trialEligible: Accessor<boolean>;
 };
 
-export function useMyMembershipRow(): MyMembershipRow {
+export function useMySubscriptionRow(): MySubscriptionRow {
   const summary = createQuery(billingSummary, () => ({}));
   return {
-    row: createMemo(() => membershipRowOf(summary())),
+    row: createMemo(() => subscriptionRowOf(summary())),
     loading: createMemo(() => summaryIsLoading(summary())),
     trialEligible: createMemo(() => summaryTrialEligible(summary())),
   };

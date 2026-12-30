@@ -246,7 +246,7 @@ test('twelve-shard PR plans keep shard 1 busy, spread heavy suites, and group we
     '@product/journey-scenarios-harness#test:unit:1',
     '@product/journey-scenarios-harness#test:unit:2',
     '@product/match-scenarios-harness#test',
-    '@product/membership-scenarios-harness#test',
+    '@product/subscription-scenarios-harness#test',
     '@product/command-scenarios-harness#test:unit:1',
   ];
   const filler = Array.from(
@@ -391,6 +391,48 @@ test('the shard holding the shared type check takes no long suite in any round',
       .sort()
   ).toEqual([...allIds].sort());
 });
+
+test.each([
+  [90, 80, 70],
+  [0, 0, 0],
+])(
+  'harness parts prefer separate runners with similar loads (estimates %i, %i, %i)',
+  (first, second, third) => {
+    const suite = '@product/example-harness#test';
+    const check = '@platform/example-shared#tc';
+    const costs = {
+      [check]: 300,
+      '@product/first-harness#test': 115,
+      '@product/second-harness#test': 110,
+      [suite]: 100,
+      [`${suite}:unit:1`]: first,
+      [`${suite}:unit:2`]: second,
+      [`${suite}:unit:3`]: third,
+    };
+    const tasks = Object.keys(costs).map((taskId) => ({
+      taskId,
+      hash: taskId,
+      command: 'bun test',
+    }));
+    const shards = [1, 2, 3, 4].map((index) =>
+      partitionPrTasks(tasks, { index, total: 4 }, costs)
+    );
+    expect(
+      shards
+        .flat()
+        .map((task) => task.taskId)
+        .sort()
+    ).toEqual(Object.keys(costs).sort());
+    expect(shardWith(shards, check)).toHaveLength(1);
+    expect(shardWith(shards, suite)?.map((task) => task.taskId)).toEqual([
+      suite,
+      `${suite}:unit:3`,
+    ]);
+    expect(shardWith(shards, `${suite}:unit:1`)).not.toBe(
+      shardWith(shards, `${suite}:unit:2`)
+    );
+  }
+);
 
 test('long suites are shared out by time around the shared type check', () => {
   const sharedCheck = '@platform/a11y-shared#tc';

@@ -166,7 +166,7 @@ test('server-side playMultiplayerMove avoids INSERT matchmaking_owners and colla
     matchmakingOwners,
   ]);
   try {
-    const env = mutationEnvFor('free account', CASE_NOW_MS);
+    const env = mutationEnvFor('account without a subscription', CASE_NOW_MS);
     await seedOngoingMoveFixture(db, env.actorId);
     const tracked = wrapTxTracker(db);
     await playMultiplayerMoveMutation.run(

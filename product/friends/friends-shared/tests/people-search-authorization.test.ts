@@ -6,7 +6,9 @@ import { CASE_NOW_MS, identityFor } from '@product/permissions-shared/people';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { queryCtxOver } from './query-context.fixture';
 
-async function authorized(person: 'guest' | 'free account'): Promise<boolean> {
+async function authorized(
+  person: 'guest' | 'account without a subscription'
+): Promise<boolean> {
   const authorize = searchProfiles.authorize;
   if (authorize === undefined) return true;
   const db = await openConformanceDb(BILLING_TABLES);
@@ -30,6 +32,6 @@ describe('people search at the server', () => {
   });
 
   test('a signed-in account is answered', async () => {
-    expect(await authorized('free account')).toBe(true);
+    expect(await authorized('account without a subscription')).toBe(true);
   });
 });

@@ -28,18 +28,18 @@ function mountLeft(
   });
 }
 
-test('the last matched games of today are counted beside the search, with the way to unlimited ones', () => {
+test('the last matched games of today are counted beside the search, with a link to usage', () => {
   for (const [left, said] of [
-    [3, '3 free games left today'],
-    [1, '1 free game left today'],
+    [3, '3 matched games left today'],
+    [1, '1 matched game left today'],
   ] as const) {
     const onPress = mock(() => undefined);
-    const view = mountLeft({ left, action: { label: 'See plans', onPress } });
+    const view = mountLeft({ left, action: { label: 'View usage', onPress } });
     const notice = screen.getByTestId('multiplayer-games-left');
     expect(notice.textContent).toContain(said);
     expect(notice.getAttribute('data-left')).toBe(String(left));
     screen.getByTestId('multiplayer-find');
-    fireEvent.click(screen.getByRole('button', { name: 'See plans' }));
+    fireEvent.click(screen.getByRole('button', { name: 'View usage' }));
     expect(onPress).toHaveBeenCalledTimes(1);
     view.unmount();
   }

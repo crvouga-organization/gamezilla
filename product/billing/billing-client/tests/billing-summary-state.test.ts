@@ -4,11 +4,12 @@ import type {
   SyncState,
 } from '@platform/sync-engine-snapshots-client/query-state';
 import {
-  membershipRowOf,
+  subscriptionRowOf,
   summaryIsLoading,
   summaryTrialEligible,
 } from '@product/billing-client/billing-summary-state';
 import type { BillingSummaryValue } from '@product/billing-shared/billing-summary-query';
+import { BillingSummary } from '@product/billing-shared/billing-summary-query';
 
 const FRESH = {
   validatedAtMs: 0,
@@ -32,7 +33,7 @@ function available(
 
 const ACTIVE: BillingSummaryValue = {
   confirmedBy: 'materialized',
-  membership: {
+  subscription: {
     status: 'active',
     price_key: 'subscription_monthly',
     current_period_end: '2999-01-01T00:00:00.000Z',
@@ -43,11 +44,11 @@ const ACTIVE: BillingSummaryValue = {
 };
 
 describe('the billing screen reads one query state', () => {
-  test('an available summary yields its membership row, empty or not', () => {
-    expect(membershipRowOf(available(ACTIVE))?.status).toBe('active');
+  test('an available summary yields its subscription row, empty or not', () => {
+    expect(subscriptionRowOf(available(ACTIVE))?.status).toBe('active');
     expect(
-      membershipRowOf(
-        available({ membership: null, confirmedBy: 'materialized' })
+      subscriptionRowOf(
+        available({ subscription: null, confirmedBy: 'materialized' })
       )
     ).toBeNull();
   });
@@ -80,7 +81,7 @@ describe('the billing screen reads one query state', () => {
   });
 
   test('a free trial is left only when the server said so', () => {
-    const none = { membership: null, confirmedBy: 'materialized' } as const;
+    const none = { subscription: null, confirmedBy: 'materialized' } as const;
     const told = (trialEligible: boolean) =>
       summaryTrialEligible(available({ ...none, trialEligible }));
     expect([told(true), told(false)]).toEqual([true, false]);
@@ -97,7 +98,16 @@ describe('the billing screen reads one query state', () => {
 
   test('a cached summary stays available while it refreshes or the network is gone', () => {
     const refreshing = available(ACTIVE, { kind: 'refreshing' });
-    expect(membershipRowOf(refreshing)?.status).toBe('active');
+    expect(subscriptionRowOf(refreshing)?.status).toBe('active');
     expect(summaryIsLoading(refreshing)).toBe(false);
   });
+});
+
+test('the previous offline summary is read with the current subscription schema', () => {
+  const { subscription, ...rest } = ACTIVE;
+  const previous = { ...rest, membership: subscription };
+  expect(BillingSummary.parse(previous)).toEqual(ACTIVE);
+  expect(
+    BillingSummary.parse({ ...previous, subscription: null }).subscription
+  ).toBeNull();
 });

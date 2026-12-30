@@ -2,7 +2,7 @@
 Feature: Continue a chess puzzle or inspect its result
   A solver needs an honest record of attempts and a way to practise without accidentally consuming another rated start.
 
-  Rule: The chosen puzzle, allowance and outcome are preserved when the solver moves to another part of the app
+  Rule: The chosen puzzle and outcome are preserved when the solver moves to another part of the app
 
     Scenario: Returning to a puzzle observes the saved wrong-move result
       When a host leaves a wrong move to check their profile and reopens chess puzzles in the same space
@@ -12,9 +12,9 @@ Feature: Continue a chess puzzle or inspect its result
       When after a wrong move a solver retries, asks for both hints and revisits the opening position before solving
       Then the solver finishes the same puzzle with one rated start and keeps the original failure
 
-    Scenario: Signing in lifts the guest puzzle limit
-      When a guest solves their twentieth puzzle of the day, asks for another and signs in at the limit
-      Then the account can play another puzzle immediately
+    Scenario: A guest keeps solving without signing in
+      When a guest solves their twentieth rated puzzle of the day and asks for another
+      Then the guest can play a different rated puzzle immediately without signing in
 
     Scenario: A watched board catches up then its space stops
       When a spectator disconnects during a puzzle, catches up with the host’s move and sees the host stop the space

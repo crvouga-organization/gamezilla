@@ -28,16 +28,13 @@ export const SearchFindsWhoAskedYou: Story = {
     await userEvent.type(target, 'sam');
     await waitFor(
       async () => {
-        const [asked] = canvas.getAllByText('Asked you');
-        await expect(asked).toBeVisible();
+        const [tag] = canvas.getAllByText('Asked you');
+        await expect(tag).toBeVisible();
+        const list = tag?.closest('[role="list"]');
+        await expect(list?.scrollHeight).toBe(list?.clientHeight ?? 0);
       },
       { timeout: 15_000 }
     );
-    await waitFor(() => {
-      const [tag] = canvas.getAllByText('Asked you');
-      const list = tag?.closest('[role="list"]');
-      return expect(list?.scrollHeight).toBe(list?.clientHeight ?? 0);
-    });
   },
 };
 
