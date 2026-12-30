@@ -98,29 +98,33 @@ async function attemptRun(
   }
 }
 
-export function createHarnessWaitPump(args: {
-  readonly scheduler: UnderlyingScheduler;
+export function createHarnessDomWait(args: {
+  readonly scheduler: Pick<Session['scheduler'], 'underlying' | 'virtual'>;
   readonly runFor?: (durationMs: number) => Promise<void>;
-}): WaitPump {
-  const runFor =
-    args.runFor ?? ((durationMs) => args.scheduler.runFor(durationMs));
+}): { readonly clock: UnderlyingScheduler['clock']; readonly pump: WaitPump } {
+  const { underlying, virtual } = args.scheduler;
+  const { clock } = underlying;
+  const runFor = args.runFor ?? ((durationMs) => underlying.runFor(durationMs));
   const logger = createLogger({
     name: 'harness-wait-pump',
-    now: () => args.scheduler.clock.now(),
+    now: () => clock.now(),
   });
-  return async () => {
+  const pump = async (): Promise<void> => {
     await attemptRun(runFor, 0, logger);
     await flushMicrotasks();
 
     const next = (() => {
       try {
-        return args.scheduler.nextDueAt();
+        return (
+          underlying.nextDueAt() ??
+          (virtual ? clock.now() + HARNESS_WAIT_STEP_MS : null)
+        );
       } catch {
         return null;
       }
     })();
     if (next !== null) {
-      const delta = Math.max(0, next - args.scheduler.clock.now());
+      const delta = Math.max(0, next - clock.now());
       const step = Math.min(delta, HARNESS_WAIT_STEP_MS);
       if (step > 0) {
         await attemptRun(runFor, step, logger);
@@ -130,4 +134,5 @@ export function createHarnessWaitPump(args: {
 
     await yieldEventLoop();
   };
+  return { clock, pump };
 }

@@ -12,7 +12,10 @@ import {
 import type { JourneyWorld } from './journey-types';
 
 type QuoridorRemembered =
-  | { readonly kind: 'first'; readonly completed: boolean }
+  | {
+      readonly kind: 'first';
+      readonly first: Awaited<ReturnType<typeof playGameJourney>>;
+    }
   | { readonly kind: 'hill'; readonly finished: PublicGameSession };
 
 const { When, Then } = stepsFor<
@@ -22,7 +25,7 @@ const { When, Then } = stepsFor<
 When('Alice and Bob play Classic Quoridor from fresh devices', async (w) => {
   w.memo.set('quoridor-first', {
     kind: 'first',
-    completed: await playGameJourney(w.journey, QUORIDOR_PLAYABLE),
+    first: await playGameJourney(w.journey, QUORIDOR_PLAYABLE),
   });
 });
 Then(
@@ -31,7 +34,7 @@ Then(
     const entry = w.memo.get('quoridor-first');
     if (entry?.kind !== 'first')
       throw new Error('Classic Quoridor did not start');
-    await observeGameJourney(w.journey, QUORIDOR_PLAYABLE, entry.completed);
+    await observeGameJourney(w.journey, QUORIDOR_PLAYABLE, entry.first);
   }
 );
 When(

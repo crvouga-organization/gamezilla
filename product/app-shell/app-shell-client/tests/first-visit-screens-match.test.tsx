@@ -1,6 +1,7 @@
 import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
+import { createTimerAnimationFramePort } from '@platform/clock-shared/frame-scheduler';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { TaskContext, TaskSession } from '@platform/ui-semantic-client/testing';
 import {
@@ -10,7 +11,6 @@ import {
   coldSpacesTab,
   prepareColdAction,
 } from '@product/app-root-client/cold-spaces-shell';
-import { createTimerAnimationFramePort } from '@product/app-root-client/in-memory-client-ports';
 import { FreshLandingHome } from '@product/app-shell-client/fresh-landing-home';
 import { SpacesScreenView } from '@product/spaces-client/spaces-screen-view';
 import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';

@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
+import { checkMoveMenu, openMoveMenu } from '../move-menu';
 import {
   auditAccessibility,
   observeInput,
@@ -130,11 +131,9 @@ test('storybook integration: word-tiles an accepted word appears in the move rec
   page,
 }) => {
   await openStory(page, 'two-player-match');
-  await expect(page.getByTestId('game-session-record')).toContainText(
-    'No moves yet.'
-  );
+  await checkMoveMenu(page, 0);
   await playWord(page, 'mouse');
-  const strip = page.getByTestId('game-session-record');
+  const { record: strip } = await openMoveMenu(page);
   await expect(strip).toContainText('CAT');
   await expect(strip).toContainText('10');
   await expect(strip).not.toContainText('No moves yet.');
@@ -218,9 +217,9 @@ test('storybook integration: word-tiles desktop keeps the rack directly below th
   expect(rack.top - board.bottom).toBeLessThanOrEqual(64);
   expect(seat.left).toBeGreaterThanOrEqual(board.right);
   expect(seat.bottom).toBeLessThanOrEqual(900);
-  const history = await page
-    .locator('[data-game-slot="history"]')
-    .boundingBox();
+  const { record } = await openMoveMenu(page);
+  await expect(record).toContainText('No moves yet.');
+  const history = await record.boundingBox();
   if (!history) throw new Error('Missing the move history');
   expect(history.x).toBeGreaterThanOrEqual(board.right);
 });
@@ -344,7 +343,10 @@ test('storybook integration: word-tiles the board stays put within its workspace
     });
   const before = await offset();
   await playWord(page, 'mouse');
-  await expect(page.getByTestId('game-session-record')).toContainText('CAT');
+  const { record } = await openMoveMenu(page);
+  await expect(record).toContainText('CAT');
+  await page.keyboard.press('Escape');
+  await expect(record).toHaveCount(0);
   await expect(page.getByTestId('game-session-board-status')).toHaveText(
     'Plan your next word while you wait.'
   );

@@ -1,6 +1,7 @@
 import { DeviceTasks } from '@platform/design-system-client/design-system-commands';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { DEV_INSPECTOR_ENABLED } from '@product/app-config-shared/test-hooks';
 import {
   bugReportAnnotateCommand,
   bugReportCommand,
@@ -12,7 +13,6 @@ import {
   useAvailableTasks,
 } from '@product/ui-shell-client/tasks';
 import type { JSX } from '@solidjs/web';
-import { DEV_INSPECTOR_ENABLED } from './dev-inspector-enabled';
 
 import { useOfflinePreference } from './offline-preference';
 import { usePerfHudPreference } from './perf-hud-preference';

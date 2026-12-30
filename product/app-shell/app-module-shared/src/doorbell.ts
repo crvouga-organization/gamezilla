@@ -11,7 +11,7 @@ export type Doorbells = {
 const DOOR = /^[a-z]{1,32}:[A-Za-z0-9_-]{1,64}$/u;
 const TOPIC_PREFIX = 'doorbell:';
 
-export function isDoor(value: string | null): value is string {
+function isDoor(value: string | null): value is string {
   return value !== null && DOOR.test(value);
 }
 

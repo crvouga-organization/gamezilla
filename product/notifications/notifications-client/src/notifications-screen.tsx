@@ -14,7 +14,9 @@ import {
 } from 'solid-js';
 import {
   type InboxChoiceFailure,
+  InboxChoiceRefused,
   inboxChoiceFailure,
+  inboxConnectionLost,
 } from './inbox-choice-failure';
 import { NotificationCard } from './notification-card';
 import { NotificationsScreenView } from './notifications-screen-view';
@@ -34,7 +36,7 @@ export function reportingActions(
   raw: NotificationsActions,
   report: (failure: InboxChoiceFailure | null) => void,
   online: () => boolean
-): NotificationCardActions {
+): NotificationCardActions & Pick<NotificationsActions, 'markAllRead'> {
   let latest = 0;
   const settle = async (run: () => Promise<void>): Promise<void> => {
     const choice = ++latest;
@@ -42,16 +44,22 @@ export function reportingActions(
       await run();
       if (choice === latest) report(null);
     } catch (error) {
-      if (choice === latest) report(inboxChoiceFailure(error, online()));
+      if (choice === latest) report(inboxChoiceFailure(error, online));
     }
   };
-  const performAction = (id: string, actionId: string): Promise<void> => {
+  const performAction = async (id: string, actionId: string): Promise<void> => {
     latest++;
     report(null);
-    return raw.performAction(id, actionId);
+    try {
+      await raw.performAction(id, actionId);
+    } catch (cause) {
+      if (cause instanceof InboxChoiceRefused || online()) throw cause;
+      throw inboxConnectionLost(cause);
+    }
   };
   return {
     markRead: (id) => settle(() => raw.markRead(id)),
+    markAllRead: () => settle(() => raw.markAllRead()),
     archive: (id) => settle(() => raw.archive(id)),
     performAction,
   };
@@ -65,12 +73,10 @@ function useInboxChoices() {
   const online = (): boolean => sync.getStatus().online;
   const actions = reportingActions(rawActions, setFailure, online);
   const markAllRead = async (): Promise<void> => {
+    if (marking()) return;
     setMarking(true);
     try {
-      await rawActions.markAllRead();
-      setFailure(null);
-    } catch (error: unknown) {
-      setFailure(inboxChoiceFailure(error, online()));
+      await actions.markAllRead();
     } finally {
       setMarking(false);
     }

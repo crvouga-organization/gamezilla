@@ -164,5 +164,64 @@ for (const viewport of VIEWPORTS)
           story,
           ...start,
         });
+        if (
+          story === 'screens-matchmaking-result--rematch-offered' &&
+          viewport.width === 844
+        ) {
+          const decline = page
+            .locator('[data-game-slot="controls"]')
+            .getByTestId('multiplayer-decline-rematch');
+          await expect(decline).toBeAttached();
+          await expect(decline).toBeHidden();
+          await page.getByTestId('game-result-close').click();
+          await expect(decline).toBeInViewport({ ratio: 1 });
+          await expect(decline).toBeEnabled();
+          expect(await boardRect(page)).toEqual(start);
+        }
       }
     });
+
+test('storybook integration: stage stability keeps the puzzle allowance in place before the first move', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 757 });
+  await page.goto(
+    '/iframe.html?id=screens-puzzle-feed-stage--solving&args=allowanceLabel:10%20rated%20puzzles%20remaining%20today&viewMode=story'
+  );
+  await ready(page);
+  const allowance = page.getByTestId('puzzle-feed-remaining-today');
+  await expect(allowance).toBeInViewport({ ratio: 1 });
+  const before = await allowance.boundingBox();
+  const timeline = page.locator('[data-component="PuzzleTimeline"]');
+  await expect(timeline).not.toBeEmpty();
+  await timeline.evaluate((element) => element.replaceChildren());
+  expect(await allowance.boundingBox()).toEqual(before);
+});
+
+test('storybook integration: stage stability holds the game facts between the phone controls as the objective changes', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 757 });
+  await page.goto(
+    '/iframe.html?id=screens-games-quoridor-classic--your-turn&viewMode=story'
+  );
+  await ready(page);
+  const facts = page.locator('[data-game-facts]');
+  const terms = facts.locator('[data-component="GameFacts"]');
+  await expect(terms).toBeInViewport({ ratio: 1 });
+  const before = await facts.boundingBox();
+  const rating = terms.getByTestId('game-session-unrated');
+  await expect(rating).toBeVisible();
+  const ratingBefore = await rating.boundingBox();
+  const target = terms.getByTestId('game-session-target');
+  const classic = '9×9 · 10 walls each · Reach the opposite row';
+  await expect(target).toHaveText(classic);
+  for (const label of ['9×9 · 5 walls each · Reach the hill', classic]) {
+    await target.evaluate((element, value) => {
+      element.textContent = value;
+    }, label);
+    expect(await facts.boundingBox()).toEqual(before);
+    expect(await terms.boundingBox()).toEqual(before);
+    expect(await rating.boundingBox()).toEqual(ratingBefore);
+  }
+});

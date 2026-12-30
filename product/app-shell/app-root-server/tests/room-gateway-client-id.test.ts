@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
-import { SPACE_CLIENT_DEVICE_CODES } from '@product/app-module-shared/space-client-id';
+import { SPACE_CLIENT_DEVICE_CODES } from '@product/app-module-shared/room-schema';
 import {
   createRoomApp,
   ROOM_ACTOR_CLIENT_ID_HEADER,

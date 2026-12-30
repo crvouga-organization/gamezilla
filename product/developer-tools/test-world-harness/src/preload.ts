@@ -3,7 +3,7 @@
 import { afterAll, afterEach } from 'bun:test';
 import { AsyncLocalStorage as NodeAsyncLocalStorage } from 'node:async_hooks';
 import { setDomWindow } from '@platform/bun-test-solid-client/register';
-import { wallTimers } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { setDefaultLogLevel } from '@platform/logger-shared/logger';
 import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
 import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
