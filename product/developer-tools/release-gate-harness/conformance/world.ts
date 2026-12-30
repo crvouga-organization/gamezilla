@@ -24,7 +24,7 @@ import {
 } from '@platform/conformance-shared/spec-paths';
 import { parseDmn } from '@platform/dmn-shared/model';
 import { isSyntheticFeatureSource } from '@platform/gherkin-shared/tags';
-import { isLiveObjectiveSource } from '@platform/openslo-shared/live';
+import { isLiveObjectiveSource } from '@platform/openslo-shared/parse';
 import { parseOpenSlo } from '@platform/openslo-shared/parse';
 import {
   asRecord,
