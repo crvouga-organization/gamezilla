@@ -198,8 +198,11 @@ test('cold outbox registry and telemetry cover every game consumer lazily withou
     'chess.outbox/opponent-requested',
   ]);
 
+  const stub = cold.outboxConsumers.get('chess.form-opponent-match');
   await deferred.prepare([OpponentRequested.type]);
   expect(moduleLoads).toBe(1);
+  expect(cold.outboxConsumers.get('chess.form-opponent-match')).not.toBe(stub);
+  expect(shape(cold.outboxConsumers)).toEqual(shape(full.outboxConsumers));
 });
 
 test('lazy deferred game outbox consumers load app-sub-servers only when actually invoked', async () => {
@@ -417,6 +420,7 @@ test('cold match query runners transparently fall back to TURN_GAMES for legacy 
   expect(moduleLoads()).toBe(1);
 });
 
+// regression: deferred-matchmaking-consumer-dropped-erases
 test('deferred chess.form-opponent-match keeps erases under the mutation guard', async () => {
   const nowMs = Date.parse('2026-12-30T12:00:00.000Z');
   const oldIso = new Date(nowMs - REQUESTS_KEPT_MS - 1_000).toISOString();

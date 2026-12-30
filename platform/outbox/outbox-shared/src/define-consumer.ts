@@ -188,6 +188,40 @@ export class OutboxConsumerRegistry {
     this.byType.set(erased.on.type, list);
   }
 
+  replace<P>(consumer: OutboxConsumerDef<P>): void {
+    const existing = this.byId.get(consumer.id);
+    assert.defined(
+      existing,
+      `cannot replace unregistered outbox consumer id: ${consumer.id}`
+    );
+    assert.ok(
+      existing.on.type === consumer.on.type,
+      `replacement outbox consumer ${consumer.id} must handle ${existing.on.type}`
+    );
+    const list = this.byType.get(existing.on.type);
+    assert.defined(
+      list,
+      `missing message type bucket for outbox consumer: ${consumer.id}`
+    );
+    assert.ok(
+      list.length === 1 ||
+        (consumer.recurEveryMs === undefined &&
+          list.every(
+            (other) =>
+              other.id === consumer.id || other.recurEveryMs === undefined
+          )),
+      `a recurring outbox consumer must be the only consumer of ${consumer.on.type}: each recurring consumer sends one event per slot, and every consumer of the type receives it`
+    );
+    const index = list.findIndex((item) => item.id === consumer.id);
+    assert.ok(
+      index !== -1,
+      `missing outbox consumer ${consumer.id} in type bucket`
+    );
+    const erased = eraseConsumer(consumer);
+    this.byId.set(erased.id, erased);
+    list[index] = erased;
+  }
+
   registerAll(consumers: ReadonlyArray<OutboxConsumerDef>): void {
     for (const c of consumers) this.register(c);
   }

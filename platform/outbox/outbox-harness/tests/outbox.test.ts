@@ -255,4 +255,54 @@ describe('outbox', () => {
     'prepare runs outside the delivery transaction while handler runs inside it',
     prepareRunsOutsideTransaction
   );
+  test('replace swaps an existing consumer in get, consumersForType, and all', async () => {
+    const Other = ns('other', isPing);
+    const registry = new OutboxConsumerRegistry();
+    const first = defineOutboxConsumer({
+      id: 'replaceable',
+      on: Ping,
+      handler: async () => undefined,
+    });
+    const next = defineOutboxConsumer({
+      id: 'replaceable',
+      on: Ping,
+      erases: ['sample_rows'],
+      handler: async () => ({ notifyUserIds: ['u-1'] }),
+    });
+    registry.register(first);
+    registry.replace(next);
+    const stored = registry.get('replaceable');
+    expect(stored?.erases).toEqual(['sample_rows']);
+    expect(registry.consumersForType(Ping.type)).toEqual([stored]);
+    expect(registry.all()).toEqual([stored]);
+    const adapters = createHarnessAdapters({ seed: 1, startMs: 0 });
+    expect(
+      await stored?.handler(
+        {
+          tx: { query: async () => [], run: async () => ({ changes: 0 }) },
+          clock: adapters.clock,
+          createId: adapters.createId,
+        },
+        { n: 1 }
+      )
+    ).toEqual({ notifyUserIds: ['u-1'] });
+    expect(() =>
+      registry.replace(
+        defineOutboxConsumer({
+          id: 'missing',
+          on: Ping,
+          handler: async () => undefined,
+        })
+      )
+    ).toThrow('cannot replace unregistered outbox consumer id: missing');
+    expect(() =>
+      registry.replace(
+        defineOutboxConsumer({
+          id: 'replaceable',
+          on: Other,
+          handler: async () => undefined,
+        })
+      )
+    ).toThrow(`must handle ${Ping.type}`);
+  });
 });
