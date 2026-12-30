@@ -130,7 +130,7 @@ jobs:
             const reviewedFiles = new Map([
               ['tsconfig.base.json', '86ccdd47f204350f34920f2b5afd0b11407b1127c4741144530c0f79213fa8d0'],
               ['oxlint.config.mts', '3a66a83b83ff9dfe8bdd3be3ccf26fe64ae8bed26482148359a7837a69f81794'],
-              ['biome.json', '94f8f01414f93e965582b90476a9ef1c87016fa3d065e4e1e913224361748aed'],
+              ['biome.json', 'c7ac935214d5d09771a11dc2d91367b00f3291332eb9b12ae021d8ffc7a47345 94f8f01414f93e965582b90476a9ef1c87016fa3d065e4e1e913224361748aed'],
               ['platform/build/workspace-cli-harness/port/solid-scope.json', '751c20dca9ebccc67fb13db1f6140df90cabb45dd854ac31bf9ce221f44bdd87'],
               ['platform/build/workspace-cli-harness/scripts/lint-package.ts', 'eb20b00f7444197e5461c33e0fcb0891fce33179ce25c21e5be7208a6c890c3b'],
               ['platform/build/workspace-cli-harness/scripts/p10-policy.ts', '3011f880a1da184a295d1339bab135f6ec8f81227d3544032e58724835c30cf6'],
