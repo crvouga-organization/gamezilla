@@ -157,9 +157,30 @@
     font-size: var(--ui-font-size-sm);
     color: var(--ui-color-text-secondary);
   }
-  &:has(.tools > .moves) {
+  &:has(.tools > .moves),
+  [data-activity="result"] &:has(.tools) {
     grid-template-columns: minmax(0, 1fr) auto auto;
     column-gap: 0;
+    @container game-column (width < 550px) and (height >= 440px) {
+      &:has(.tools > :not(.moves)) {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        justify-items: center;
+        &:not(:has(.moves)) {
+          grid-template-columns: auto minmax(0, 1fr) var(--ui-control-size-md);
+        }
+        & > .facts:has(.fact[data-wrap="true"]) {
+          justify-self: stretch;
+          & > .terms {
+            width: 100%;
+          }
+        }
+        & > [data-game-heading-title],
+        & > .facts,
+        & .notice {
+          grid-column: 2;
+        }
+      }
+    }
     & > .facts {
       grid-row: 2;
     }

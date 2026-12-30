@@ -30,7 +30,7 @@ import {
   type FleetState,
   StoryFleetBoard,
 } from './game-session-setup-board.example';
-import { PlayFriendScreenView } from './play-friend-screen-view';
+import { PlayFriendScreenView } from './session-screen-view';
 import { inputWithin } from './story-field.example';
 
 const meta = {

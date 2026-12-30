@@ -74,8 +74,7 @@
     "game-client",
     "game-preferences",
     "game-preferences-device",
-    "game-settings",
-    "game-table-people.example"
+    "game-settings"
   ],
   "language": "typescript"
 }

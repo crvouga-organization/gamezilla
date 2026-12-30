@@ -1,5 +1,5 @@
 import { present } from '@platform/assert-shared/present';
-import { assert } from '@platform/assert-shared/singleton';
+import { assert, validation } from '@platform/assert-shared/singleton';
 import {
   type AssertPropertyParams,
   assertProperty,
@@ -12,7 +12,7 @@ import type {
 import { gameSides } from '@platform/turn-game-shared/game-rules';
 import { DEFAULT_BOT_DIFFICULTY } from '@product/game-session-shared/game-session-state';
 import fc from 'fast-check';
-import { type GameLaw, law, must, mustBe } from './game-law-framework';
+import { type GameLaw, law, mustBe } from './game-law-framework';
 import { committingAt, offered, seatsProposal } from './game-rules-hands';
 import { draw, type PlayedMove } from './game-rules-walks';
 import type { TurnHarnessGame } from './harness-game';
@@ -46,7 +46,7 @@ function botAccepted(
     state.history,
     state.actions
   );
-  must(
+  validation.ok(
     committingAt(game, state.position) ||
       offered(
         game,
@@ -91,7 +91,7 @@ function botPlayout(
       );
     });
     if (legal.length === 0) {
-      must(chosen === null, 'a bot moved in a finished game');
+      validation.ok(chosen === null, 'a bot moved in a finished game');
       return;
     }
     const action = mustBe(
@@ -124,7 +124,7 @@ export function gameBotLaws(
   const seats = gameSides(rules).length;
   return [
     law(game, 'each strength is offered once', () =>
-      must(
+      validation.ok(
         new Set(bots.difficulties).size === bots.difficulties.length,
         'a strength is offered twice'
       )

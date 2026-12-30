@@ -240,13 +240,6 @@ function ChipFace(props: {
           ref={scroll.ref}
           tabindex={scroll.tabIndex()}
           data-has-state={props.chip.state != null ? 'true' : undefined}
-          data-has-facts={
-            props.chip.stat != null ||
-            props.chip.state != null ||
-            props.slots.tags.present()
-              ? 'true'
-              : undefined
-          }
         >
           <Show when={props.chip.stat}>
             {(stat) => (

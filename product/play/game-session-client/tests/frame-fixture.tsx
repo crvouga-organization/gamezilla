@@ -17,8 +17,10 @@ import type {
   FrameStatus,
 } from '@product/game-session-client/game-frame-view-types';
 import type { GameSessionScreenViewProps } from '@product/game-session-client/game-session-screen-view';
-import { PlayBotsScreenView } from '@product/game-session-client/play-bots-screen-view';
-import { PlayFriendScreenView } from '@product/game-session-client/play-friend-screen-view';
+import {
+  PlayBotsScreenView,
+  PlayFriendScreenView,
+} from '@product/game-session-client/session-screen-view';
 import { VisitSession } from '@product/space-ui-client/testing';
 import { createMemo, Show } from 'solid-js';
 

@@ -36,13 +36,6 @@
       var(--ui-color-primary-strong);
   }
 }
-.playerRail[data-paired="true"]
-  .chipFrame:not([data-has-trailing]):not(
-    :has(.chipFacts[data-has-facts="true"])
-  )
-  .chipNameLine {
-  grid-row: 1 / 3;
-}
 .chipName,
 .chipName > * {
   overflow: hidden;
@@ -459,6 +452,13 @@
     }
     & .chipAvatar {
       display: flex;
+    }
+    & .chipFrame[data-has-trailing] {
+      flex-wrap: wrap;
+      & .chipLines {
+        flex-basis: max-content;
+        max-inline-size: calc(100% - var(--ui-space-10));
+      }
     }
     & .chipLines {
       display: flex;

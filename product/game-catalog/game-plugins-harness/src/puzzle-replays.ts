@@ -2,7 +2,6 @@ import { assert } from '@platform/assert-shared/singleton';
 import { parseNumberlinkAction } from '@product/numberlink-shared/numberlink-action';
 import { numberlinkCatalogPacks } from '@product/numberlink-shared/numberlink-catalog';
 import { numberlinkPuzzlePacks } from '@product/numberlink-shared/numberlink-puzzle-packs';
-import { sokobanWarehousePacks } from '@product/sokoban-shared/sokoban-catalog';
 import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
 import {
   applySokobanMove,
@@ -10,6 +9,7 @@ import {
   initialSokobanPosition,
   sokobanComplete,
 } from '@product/sokoban-shared/sokoban-position';
+import { sokobanWarehousePacks } from '@product/sokoban-shared/sokoban-seed-packs';
 import type { Validation } from '@product/sokoban-shared/sokoban-types';
 export const videoPuzzles = numberlinkCatalogPacks
   .filter((pack) =>

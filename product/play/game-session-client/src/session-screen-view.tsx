@@ -230,3 +230,17 @@ export function SessionScreenView(props: ScreenProps): JSX.Element {
     </>
   );
 }
+
+/** Choose a game and bot opponent, then play the resulting session. */
+export function PlayBotsScreenView(
+  props: GameSessionScreenViewProps
+): JSX.Element {
+  return <SessionScreenView session={props} mode="vs-bot" />;
+}
+
+/** Choose a game to play with another person, then play the resulting session. */
+export function PlayFriendScreenView(
+  props: GameSessionScreenViewProps
+): JSX.Element {
+  return <SessionScreenView session={props} mode="vs-human" />;
+}

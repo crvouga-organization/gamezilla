@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import { validation } from '@platform/assert-shared/singleton';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import type {
   GameRecordMetadata,
@@ -6,13 +7,13 @@ import type {
 } from '@platform/turn-game-shared/game-rules';
 import fc from 'fast-check';
 import type { GameLaw } from './game-law-framework';
-import { law, must } from './game-law-framework';
+import { law } from './game-law-framework';
 import type { HarnessGame } from './harness-game';
 
 export function simulationEndingReasons(game: HarnessGame): readonly string[] {
   const simulation = game.shared.registration.simulation;
   if (simulation === undefined) return [];
-  must(
+  validation.ok(
     game.simulationFixtures !== undefined,
     'simulation examples are missing'
   );
@@ -21,10 +22,16 @@ export function simulationEndingReasons(game: HarnessGame): readonly string[] {
     'game.simulationFixtures'
   ).examples.flatMap((example) => {
     const state = simulation.codec.decode(example.expectedPosition);
-    must(state !== null, 'a simulation expected position cannot be decoded');
+    validation.ok(
+      state !== null,
+      'a simulation expected position cannot be decoded'
+    );
     const result = simulation.result(state);
     if (result === null) return [];
-    must(result.reason.trim() !== '', 'a simulation ending has no reason');
+    validation.ok(
+      result.reason.trim() !== '',
+      'a simulation ending has no reason'
+    );
     return [result.reason];
   });
 }
@@ -35,7 +42,7 @@ export function simulationRecordLaws(game: HarnessGame): readonly GameLaw[] {
   const read = game.readRecord;
   if (history === undefined || read === undefined) return [];
   const examples = game.simulationFixtures?.examples;
-  must(
+  validation.ok(
     examples !== undefined && examples.length > 0,
     'simulation record examples are missing'
   );
@@ -64,15 +71,15 @@ export function simulationRecordLaws(game: HarnessGame): readonly GameLaw[] {
               const record = read(
                 history.record(example.initialPosition, '', metadata)
               );
-              must(
+              validation.ok(
                 record.firstSide === first && record.secondSide === second,
                 'the live record changes its participants'
               );
-              must(
+              validation.ok(
                 record.result === outcome,
                 'the live record changes its result'
               );
-              must(
+              validation.ok(
                 record.clockChoice === null,
                 'the live record invents a clock'
               );

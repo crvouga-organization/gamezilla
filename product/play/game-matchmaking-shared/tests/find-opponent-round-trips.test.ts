@@ -20,6 +20,7 @@ import {
 } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
+import * as z from 'zod';
 import { MULTISEAT_GAMES } from './multiseat-fixture';
 
 const billing = defineTable({
@@ -112,7 +113,9 @@ async function findInWaves(rematch = false) {
     );
     return {
       ...stats(),
-      publications: games.map((row) => JSON.parse(row.payload)),
+      publications: games.map((row) =>
+        z.record(z.string(), z.unknown()).parse(JSON.parse(row.payload))
+      ),
     };
   } finally {
     await db.disconnect();
@@ -137,7 +140,9 @@ test('a search needs no more than five round trips and skips reading back the ne
 
 test('searching again publishes the cleared rematch offer as a later state of the finished game', async () => {
   const { publications } = await findInWaves(true);
-  expect(Object.keys(publications[0]).sort()).toEqual(
+  const first = publications[0];
+  if (!first) throw new Error('Missing rematch publication');
+  expect(Object.keys(first).sort()).toEqual(
     [...MULTIPLAYER_GAME_COLUMNS].sort()
   );
   expect(publications).toMatchObject([

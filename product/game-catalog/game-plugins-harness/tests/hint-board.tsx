@@ -6,7 +6,7 @@ import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import {
   AudioPlaybackProvider,
   SoundsPreferenceProvider,
-} from '@platform/sounds-client/solid';
+} from '@platform/sounds-client/contexts';
 import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';

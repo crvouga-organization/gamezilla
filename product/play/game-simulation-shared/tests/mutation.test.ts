@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { verifyMutations } from '@platform/property-shared/mutation-runner';
-import { simulationCampaign } from './scripted-mutants';
+import { campaign } from './scripted-mutants';
 
 test('authority input invariants detect every scripted mutation', () => {
-  expect(verifyMutations(simulationCampaign)).toEqual(
+  expect(verifyMutations(campaign)).toEqual(
     new Set([
       'invert-sequence-priority',
       'accept-already-committed-sequence',

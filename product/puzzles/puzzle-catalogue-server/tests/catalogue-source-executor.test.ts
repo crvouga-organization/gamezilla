@@ -21,13 +21,13 @@ import {
   uploadCatalogueSourceExecutor,
 } from '@product/puzzle-catalogue-server/catalogue-source-executor';
 import { scanCsvRecords } from '@product/puzzle-import-shared/catalogue-csv-scan';
-import type { SavedCatalogueSource } from '@product/puzzle-import-shared/catalogue-load';
+import { uploadCatalogueSource } from '@product/puzzle-import-shared/catalogue-source-contracts';
+import type { SavedCatalogueSource } from '@product/puzzle-import-shared/source-storage';
 import {
   catalogueSourcePartKey,
   savedCatalogueSourceKey,
   savedCatalogueSourceSchema,
-} from '@product/puzzle-import-shared/catalogue-load';
-import { uploadCatalogueSource } from '@product/puzzle-import-shared/catalogue-source-contracts';
+} from '@product/puzzle-import-shared/source-storage';
 import {
   PILE_HEADER,
   PILE_OFFER,

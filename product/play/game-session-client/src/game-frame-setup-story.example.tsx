@@ -54,7 +54,7 @@ export const BOT_SEAT: FrameSetupSeat = setupSeat(BOT, {
   choices: BOT_CHOICES,
 });
 
-export const FRIEND_SEAT: FrameSetupSeat = setupSeat(JORDAN, {
+const FRIEND_SEAT: FrameSetupSeat = setupSeat(JORDAN, {
   ready: true,
   choices: {
     ...HOST_CHOICES,

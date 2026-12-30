@@ -86,3 +86,9 @@ test('a changing multiplayer username takes the space left by the rating', () =>
   expect(sheet).toMatch(/& > span \{[^}]*display: flex;/);
   expect(sheet).toMatch(/> span:first-child \{[^}]*flex: 1;/);
 });
+
+test('paired names stay on the first row as seat details arrive', () => {
+  const sheet = read(SHEET);
+  expect(sheet).toMatch(/& \.chipNameLine \{\s*grid-area: 1 \/ 2 \/ 2 \/ 4;/);
+  expect(sheet).not.toMatch(/\.chipNameLine\s*\{[^}]*grid-row:\s*1\s*\/\s*3/);
+});

@@ -181,6 +181,36 @@
     }
   }
 }
+@container arena-room (min-width: 48rem) and (min-height: 58rem) and (
+  max-aspect-ratio: 0.85
+) {
+  [data-paired-panels]
+    [data-side-by-side="wide"][data-switch-placement="below"]:has(.whole) {
+    row-gap: var(--ui-space-1);
+    & > [data-panel] {
+      gap: var(--ui-space-none);
+    }
+    & .whole {
+      --whole-gap: var(--ui-space-none);
+    }
+    & [data-sizing="content"] {
+      min-block-size: calc(
+        var(--ui-control-size-md) +
+        3 *
+        (var(--ui-space-5) + var(--ui-space-1))
+      );
+      align-content: start;
+      gap: var(--ui-space-1);
+      & > button {
+        padding-inline: var(--ui-space-1);
+      }
+      & > p {
+        min-block-size: 1lh;
+        order: 1;
+      }
+    }
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   [data-paired-panels] [data-panel] .whole[data-focus],
   [data-paired-panels]
