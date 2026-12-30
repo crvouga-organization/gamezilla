@@ -50,9 +50,17 @@ function listed(value: unknown): readonly unknown[] {
   return Array.isArray(value.mutants) ? value.mutants : [];
 }
 
+function campaignPoolId(module: object): unknown {
+  if (!('campaign' in module)) return undefined;
+  const campaign: unknown = module.campaign;
+  return typeof campaign === 'object' && campaign !== null && 'poolId' in campaign
+    ? campaign.poolId
+    : undefined;
+}
+
 export function scriptedMutants(path: string, module: object): MutantPool {
   const workspace = path.slice(0, -('/' + SCRIPTED).length);
-  const poolId = 'poolId' in module ? module.poolId : undefined;
+  const poolId = 'poolId' in module ? module.poolId : campaignPoolId(module);
   const entries = Object.values(module).flatMap(listed);
   if (entries.length === 0)
     return { mutants: [], problems: [`${path} exports no mutants`] };
