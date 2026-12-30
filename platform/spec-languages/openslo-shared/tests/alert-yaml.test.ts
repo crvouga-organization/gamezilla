@@ -52,7 +52,12 @@ test('renders targets, conditions and policies with every optional field', () =>
 test('omits optional fields and annotations when they are absent', () => {
   const bundle: AlertBundle = {
     targets: [
-      { name: 'chat', displayName: null, description: null, target: 'chat-ops' },
+      {
+        name: 'chat',
+        displayName: null,
+        description: null,
+        target: 'chat-ops',
+      },
     ],
     conditions: [
       {
