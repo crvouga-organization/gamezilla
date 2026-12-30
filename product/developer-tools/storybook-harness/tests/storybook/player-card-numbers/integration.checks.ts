@@ -10,6 +10,10 @@ const UPRIGHT = [
   { width: 414, height: 714 },
 ];
 const PHONES = [...UPRIGHT, { width: 844, height: 390 }];
+const SHORT = [
+  { width: 320, height: 454 },
+  { width: 390, height: 480 },
+];
 
 async function openStory(page: Page, name: string): Promise<void> {
   await page.goto(
@@ -80,6 +84,7 @@ test('storybook integration: a player card says in full how many tiles the other
   const visits = [
     ...PHONES.map((phone) => ({ phone, story: 'late-in-the-game' })),
     ...UPRIGHT.map((phone) => ({ phone, story: 'late-in-a-timed-game' })),
+    ...SHORT.map((phone) => ({ phone, story: 'late-against-a-bot' })),
   ];
   for (const { phone, story } of visits) {
     await page.setViewportSize(phone);

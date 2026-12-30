@@ -119,6 +119,26 @@ export const LateInATimedGame: Story = {
 };
 
 /**
+ * The same against a bot. On a short phone the companion leaves the two cards
+ * a narrow column beside the board.
+ */
+export const LateAgainstABot: Story = {
+  ...LateInTheGame,
+  parameters: {
+    table: {
+      turn: 'white',
+      mode: 'vs-bot',
+      moves: CAT_AND_TOE_MOVES,
+      companion: {
+        line: { message: 'Keep a vowel for your last word.', mood: 'calm' },
+        canHint: true,
+        onHint: fn(),
+      },
+    } satisfies GameTableStory,
+  },
+};
+
+/**
  * Three scoreless turns in a row: the turn line now warns how many more end
  * the game. Before that it stays quiet.
  */

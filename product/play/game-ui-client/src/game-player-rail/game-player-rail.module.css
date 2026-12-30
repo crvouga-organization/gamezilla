@@ -363,6 +363,11 @@
     transform-origin: center;
   }
 }
+@container game-column (width < 550px) and (height < 440px) {
+  .playerRail:has(.chipFacts > [data-component="Badge"]) .chipAvatar {
+    display: none;
+  }
+}
 @container game-column (width < 550px) and (height < 36rem) {
   .playerRail[data-has-trailing][role="list"] {
     padding-block: 0;
