@@ -258,24 +258,6 @@ describe('judging a policy', () => {
     expect(text).toContain('10x over 5m');
   });
 
-  test('describes an unbounded burn without rounding it', () => {
-    const condition = fastConditions[0];
-    if (condition === undefined) throw new Error('no fast-burn condition');
-    const text = describeReadings(
-      [
-        {
-          condition,
-          counts: { good: 0, total: 10 },
-          burn: Number.POSITIVE_INFINITY,
-          holds: true,
-        },
-      ],
-      0.999
-    );
-    expect(text).toContain('Infinityx over');
-    expect(text).toContain('allows 0.1% bad events');
-  });
-
   test('fires when every window is at least the threshold, whatever the mix', () => {
     assertProperty(
       'firing iff all conditions hold',
@@ -292,5 +274,25 @@ describe('judging a policy', () => {
     assertFastThreshold(144, 144);
     assertFastThreshold(144, 143);
     assertFastThreshold(143, 144);
+  });
+});
+
+describe('describing readings', () => {
+  test('describes an unbounded burn without rounding it', () => {
+    const condition = fastConditions[0];
+    if (condition === undefined) throw new Error('no fast-burn condition');
+    const text = describeReadings(
+      [
+        {
+          condition,
+          counts: { good: 0, total: 10 },
+          burn: Number.POSITIVE_INFINITY,
+          holds: true,
+        },
+      ],
+      0.999
+    );
+    expect(text).toContain('Infinityx over');
+    expect(text).toContain('allows 0.1% bad events');
   });
 });
