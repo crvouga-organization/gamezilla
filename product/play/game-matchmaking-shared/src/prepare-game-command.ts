@@ -403,12 +403,13 @@ export async function decideLiveRoomCommand(
   return null;
 }
 
-function resolveDecidedRoom(
+export function resolveDecidedRoom(
   decision: CommandDecision,
-  stored: MultiplayerGame
+  stored: MultiplayerGame,
+  kind?: GameCommandInput['kind']
 ): CommandDecision | undefined {
   if (stored.outcome !== 'ongoing') {
-    return { game: stored, decidedInRoom: true };
+    return kind === 'move' ? undefined : { game: stored, decidedInRoom: true };
   }
   const decided = decision.game;
   const forward =
@@ -466,12 +467,17 @@ export async function resolvePreparedDecision(input: {
   readonly stored: MultiplayerGame;
   readonly nowMs: number;
   readonly decide: GameDecision;
+  readonly kind?: GameCommandInput['kind'];
 }): Promise<CommandDecision | undefined> {
   const roomDecision = input.prepared?.roomDecision;
   if (roomDecision === undefined) return undefined;
   if (roomDecision.kind === 'error') throw roomDecision.error;
   if (roomDecision.kind === 'decided') {
-    const decided = resolveDecidedRoom(roomDecision.decision, input.stored);
+    const decided = resolveDecidedRoom(
+      roomDecision.decision,
+      input.stored,
+      input.kind
+    );
     return decided === undefined
       ? undefined
       : followRoom(decided, input.ctx, input.stored);
