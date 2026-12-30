@@ -215,7 +215,7 @@ function defineJoin(): void {
 
     it('should reject malicious glue separator', () => {
       expect(() => join([1], ' OR 1=1;-- ')).toThrow(
-        'Sql: join/bulk separator forbids semicolons'
+        'Sql: join/bulk separator: semicolons forbidden (statement boundary)'
       );
     });
   });
@@ -247,7 +247,7 @@ function defineRaw(): void {
 
     it('should reject statement-boundary markers', () => {
       expect(() => raw('SELECT 1; DROP TABLE t')).toThrow(
-        'Sql: raw() forbids semicolons'
+        'Sql: raw(): semicolons forbidden (statement boundary)'
       );
       expect(() => raw('a -- b')).toThrow('Sql: raw() forbids line comments');
       expect(() => raw('a /* b */')).toThrow(
