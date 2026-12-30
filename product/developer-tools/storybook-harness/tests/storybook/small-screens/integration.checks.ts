@@ -168,6 +168,34 @@ test('storybook integration: Hearts keeps full touch targets on phones while pas
   }
 });
 
+// regression: hearts-cards-against-bots-too-small
+test('storybook integration: Hearts against bots shows the companion and cards a finger can hit on phones', async ({
+  page,
+}) => {
+  for (const story of ['companion-while-passing', 'companion-while-playing'])
+    for (const [screen, width, height] of [
+      [[320, 454], 38, 32],
+      [[390, 480], 42, 35],
+      [[375, 553], 44, 44],
+      [[390, 664], 44, 44],
+      [[414, 714], 44, 44],
+    ] as const) {
+      await show(page, `screens-games-hearts-variants--${story}`, screen);
+      const words = page.locator('[data-component="SpeechBubble"]');
+      await expect(words).toBeInViewport({ ratio: 0.99 });
+      const cards = page.locator(
+        '[data-testid="game-session-board-hand"] button'
+      );
+      await expect(cards).toHaveCount(13);
+      for (const card of await cards.all()) {
+        await expect(card).toBeInViewport({ ratio: 0.99 });
+        const box = await boxOf(card);
+        expect(box.width).toBeGreaterThanOrEqual(width);
+        expect(box.height).toBeGreaterThanOrEqual(height);
+      }
+    }
+});
+
 // regression: hearts-trick-points-cover-deal-points
 test('storybook integration: the points of a Hearts trick never cover the points of the deal', async ({
   page,

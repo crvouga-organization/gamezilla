@@ -1,8 +1,10 @@
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { Region } from '@platform/ui-semantic-client/semantic-section';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   GameFrameOptions,
+  type GameTableStory,
 } from '@product/game-session-client/game-frame-table.example';
 import { heartsBots } from '@product/hearts-shared/hearts-bot';
 import {
@@ -20,7 +22,7 @@ import { heartsHands, heartsRules } from '@product/hearts-shared/hearts-rules';
 import { createSignal } from 'solid-js';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { HeartsBoard } from './hearts-board';
-import { DEAL, heldBy } from './hearts-deal.example';
+import { DEAL, heldBy, playing, seatToMove } from './hearts-deal.example';
 import { heartsFrame } from './hearts-frame';
 import { withPreferences } from './hearts-saved-preferences';
 import { renderHeartsTable } from './hearts-table.example';
@@ -44,6 +46,44 @@ const meta = {
 } satisfies Meta<typeof HeartsBoard>;
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+function besideCompanion(message: string, turn?: GameSide): GameTableStory {
+  return {
+    mode: 'vs-bot',
+    turn,
+    companion: {
+      line: { message, mood: 'calm' },
+      canHint: true,
+      onHint: () => undefined,
+    },
+  };
+}
+
+/** Against bots, before the first trick: the companion speaks above the table and all thirteen cards. */
+export const CompanionWhilePassing: Story = {
+  args: { committed: ['black', 'red', 'blue'] },
+  parameters: {
+    table: besideCompanion('Passing left. Can you pass away a whole suit?'),
+  },
+};
+
+const FIRST_TRICK = playing(3);
+const LAST_TO_PLAY = seatToMove(FIRST_TRICK);
+
+/** Against bots, last to play in the first trick: the companion, the trick and thirteen cards at once. */
+export const CompanionWhilePlaying: Story = {
+  args: {
+    position: encodeHearts(FIRST_TRICK.position),
+    orientation: LAST_TO_PLAY.side,
+    hand: LAST_TO_PLAY.hand,
+  },
+  parameters: {
+    table: besideCompanion(
+      'You play last and no points are down. A high club is safe to use up.',
+      LAST_TO_PLAY.side
+    ),
+  },
+};
 
 export const HouseRules: Story = {
   args: {
