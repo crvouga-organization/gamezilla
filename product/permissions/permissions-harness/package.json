@@ -23,7 +23,6 @@
     "@platform/policy-shared": "workspace:*",
     "@platform/secure-storage-client": "workspace:*",
     "@platform/secure-storage-shared": "workspace:*",
-    "@platform/sign-in-shared": "workspace:*",
     "@platform/sql-shared": "workspace:*",
     "@platform/sync-engine-client": "workspace:*",
     "@platform/sync-engine-harness": "workspace:*",
@@ -32,16 +31,16 @@
     "@platform/uuid-shared": "workspace:*",
     "@product/auth-client": "workspace:*",
     "@product/auth-shared": "workspace:*",
+    "@product/feedback-server": "workspace:*",
     "@product/permissions-client": "workspace:*",
+    "@product/permissions-server": "workspace:*",
     "@product/permissions-shared": "workspace:*",
-    "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {
     "@platform/bun-test-solid-client": "workspace:*",
     "@platform/conformance-server": "workspace:*",
     "@platform/sync-engine-server": "workspace:*",
-    "@product/permissions-server": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"

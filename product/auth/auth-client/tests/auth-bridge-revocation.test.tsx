@@ -2,8 +2,16 @@ import { afterEach, expect, test } from 'bun:test';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { AppLifecycleProvider } from '@platform/device-client/solid';
+import {
+  createAlwaysAvailableOrigin,
+  createHealthOriginAvailability,
+  type OriginAvailability,
+} from '@platform/http-client-shared/origin-availability';
 import type { HttpFetch } from '@platform/http-client-shared/types';
-import { HttpClientProvider } from '@platform/http-context-client/solid';
+import {
+  HttpClientProvider,
+  OriginAvailabilityProvider,
+} from '@platform/http-context-client/solid';
 import { LoggerProvider } from '@platform/logger-client/solid';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
@@ -126,6 +134,7 @@ function renderRevocationTree(args: {
   readonly store: ReturnType<typeof createSecureStorageStore>;
   readonly fetchFn: HttpFetch;
   readonly port: AuthClientPort;
+  readonly origin: OriginAvailability;
   readonly engine: ReturnType<typeof syncEngineDouble>;
   readonly revocationChannel?: AuthRevocationSubscriber | undefined;
   readonly withSyncBridge?: boolean | undefined;
@@ -144,13 +153,15 @@ function renderRevocationTree(args: {
                   value={{ getApiUrl: () => 'http://localhost' }}
                 >
                   <AuthClientProvider port={args.port}>
-                    <AuthBridge revocationChannel={args.revocationChannel}>
-                      {args.withSyncBridge === true ? (
-                        <SyncEngineProvider value={args.engine}>
-                          <AuthSyncBridge>{null}</AuthSyncBridge>
-                        </SyncEngineProvider>
-                      ) : null}
-                    </AuthBridge>
+                    <OriginAvailabilityProvider value={args.origin}>
+                      <AuthBridge revocationChannel={args.revocationChannel}>
+                        {args.withSyncBridge === true ? (
+                          <SyncEngineProvider value={args.engine}>
+                            <AuthSyncBridge>{null}</AuthSyncBridge>
+                          </SyncEngineProvider>
+                        ) : null}
+                      </AuthBridge>
+                    </OriginAvailabilityProvider>
                   </AuthClientProvider>
                 </ConfigServiceProvider>
               </SecureStorageStoreProvider>
@@ -163,6 +174,7 @@ function renderRevocationTree(args: {
 }
 
 async function mountRevocationApp(args?: {
+  readonly origin?: OriginAvailability;
   readonly revocationChannel?: AuthRevocationSubscriber;
   readonly withSyncBridge?: boolean;
 }) {
@@ -200,6 +212,7 @@ async function mountRevocationApp(args?: {
     fetchFn,
     port,
     engine,
+    origin: args?.origin ?? createAlwaysAvailableOrigin(),
     revocationChannel: args?.revocationChannel,
     withSyncBridge: args?.withSyncBridge,
   });
@@ -213,6 +226,33 @@ async function mountRevocationApp(args?: {
     sessionRevalidates: () => sessionRevalidates,
   };
 }
+
+test('a session mounted during an outage revalidates once per recovery and stops on unmount', async () => {
+  const { clock, timers } = createHarnessClock({ startMs: 1_000_000 });
+  const origin = createHealthOriginAvailability({
+    healthUrl: 'https://example.test/health',
+    fetch: async () => new Response(),
+    clock,
+    timers,
+  });
+  origin.noteSuccess();
+  origin.noteNetworkFailure();
+  const app = await mountRevocationApp({ origin });
+  expect(app.sessionRevalidates()).toBe(0);
+  origin.noteSuccess();
+  origin.noteSuccess();
+  await settle();
+  expect(app.sessionRevalidates()).toBe(1);
+  origin.noteNetworkFailure();
+  origin.noteSuccess();
+  await settle();
+  expect(app.sessionRevalidates()).toBe(2);
+  app.view.unmount();
+  origin.noteNetworkFailure();
+  origin.noteSuccess();
+  await settle();
+  expect(app.sessionRevalidates()).toBe(2);
+});
 
 test('server-pushed revocation triggers immediate session refresh while normal idle stays silent', async () => {
   const channel = createFakeChannel();

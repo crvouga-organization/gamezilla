@@ -5,14 +5,16 @@ import sql from '@platform/sql-shared/sql';
 import {
   askForExport,
   confirmDeletion,
-  privacyTimePasses,
   proveAccount,
-  runPrivacyJobs,
 } from '@product/account-privacy-harness/privacy-actions';
 import {
   privacyNotice,
   privacyStatus,
 } from '@product/account-privacy-harness/privacy-reads';
+import {
+  privacyTimePasses,
+  runPrivacyJobs,
+} from '@product/account-privacy-harness/retention-jobs';
 import { signedInAccountOf } from '@product/test-world-harness/identity';
 import { openHarness } from './open-profile-harness';
 

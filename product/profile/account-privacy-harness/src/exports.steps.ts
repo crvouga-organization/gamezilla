@@ -11,11 +11,8 @@ import {
 import { exportDetailCategories, parseExportDetail } from './export-detail';
 import {
   askForExport,
-  completeExport,
   confirmExportReplacement,
-  openExportAddress,
   openPrivacy,
-  privacyTimePasses,
   proveAccount,
 } from './privacy-actions';
 import {
@@ -25,6 +22,11 @@ import {
   privacyStatus,
   privacyText,
 } from './privacy-reads';
+import {
+  completeExport,
+  openExportAddress,
+  privacyTimePasses,
+} from './retention-jobs';
 
 async function request(w: HarnessWorld, actor: Actor) {
   if ((await w.s.read(signedInAccountOf, actor)) === null)
