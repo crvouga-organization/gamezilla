@@ -4,7 +4,7 @@ import {
   SUPPRESS_EVERY_NOTIFICATION,
 } from '@platform/test-runtime-shared/notification-policy';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import type {
   HarnessBillingProvider,
   HarnessBillingProviders,
@@ -17,7 +17,7 @@ export type ProviderId = (typeof PROVIDER_IDS)[number];
 
 type Standing = 'trialing' | 'active' | 'delinquent' | 'incomplete' | 'ended';
 
-export type ProviderMembership = {
+export type ProviderSubscription = {
   readonly provider: string;
   readonly id: string;
   readonly item: string;
@@ -27,7 +27,7 @@ export type ProviderMembership = {
   readonly periodEndMs: number;
   readonly endedAtMs: number | null;
   readonly endsAtPeriodEnd: boolean;
-  readonly plan: string | null;
+  readonly priceKey: string | null;
 };
 
 type ProviderCharge = {
@@ -39,7 +39,7 @@ type ProviderCharge = {
 };
 
 export type ProviderRecord = {
-  readonly memberships: readonly ProviderMembership[];
+  readonly subscriptions: readonly ProviderSubscription[];
   readonly charges: readonly ProviderCharge[];
   readonly customers: ReadonlyMap<string, string>;
   readonly credits: ReadonlyMap<string, number>;
@@ -92,7 +92,7 @@ export async function openPaymentProviders(
       session.onDispose(close);
       return storage;
     },
-    offer: PLUS_MEMBERSHIP_OFFER,
+    offer: SUBSCRIPTION_OFFER,
     clock: { now },
     timers: {
       ...timers,
@@ -122,10 +122,10 @@ function idOf(
   return typeof reference === 'string' ? reference : (reference?.id ?? null);
 }
 
-async function membershipsAt({
+async function subscriptionsAt({
   id: provider,
   stripe,
-}: HarnessBillingProvider): Promise<readonly ProviderMembership[]> {
+}: HarnessBillingProvider): Promise<readonly ProviderSubscription[]> {
   const { data } = await stripe.subscriptions.list({
     status: 'all',
     limit: 100,
@@ -142,7 +142,7 @@ async function membershipsAt({
       periodEndMs: (item?.current_period_end ?? 0) * 1000,
       endedAtMs: one.ended_at === null ? null : one.ended_at * 1000,
       endsAtPeriodEnd: one.cancel_at_period_end,
-      plan: item?.price.lookup_key ?? null,
+      priceKey: item?.price.lookup_key ?? null,
     };
   });
 }
@@ -166,7 +166,7 @@ async function chargesAt({
 export async function readProviders(
   nodes: HarnessBillingProviders
 ): Promise<ProviderRecord> {
-  const memberships: ProviderMembership[] = [];
+  const subscriptions: ProviderSubscription[] = [];
   const charges: ProviderCharge[] = [];
   const customers = new Map<string, string>();
   const credits = new Map<string, number>();
@@ -177,10 +177,10 @@ export async function readProviders(
       credits.set(`${node.id} ${id}`, Math.max(0, -balance));
     }
     if (data.length === 0) continue;
-    memberships.push(...(await membershipsAt(node)));
+    subscriptions.push(...(await subscriptionsAt(node)));
     charges.push(...(await chargesAt(node)));
   }
-  return { memberships, charges, customers, credits };
+  return { subscriptions, charges, customers, credits };
 }
 
 export function placeOf(one: {
@@ -190,6 +190,6 @@ export function placeOf(one: {
   return `${one.provider} ${one.id}`;
 }
 
-export function isLive({ standing }: ProviderMembership): boolean {
+export function isLive({ standing }: ProviderSubscription): boolean {
   return standing !== 'ended' && standing !== 'incomplete';
 }

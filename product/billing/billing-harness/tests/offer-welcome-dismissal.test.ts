@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import {
-  dismissPlusWelcomeOn,
+  dismissOfferWelcomeOn,
   type PersonUi,
 } from '@product/billing-harness/billing-gestures';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -10,10 +10,10 @@ function personSeeing(welcomeShown: boolean) {
   let shown = welcomeShown;
   const node = (testId: string) => ({
     isVisible: () =>
-      Promise.resolve(testId === Handles.billingPlusWelcome && shown),
+      Promise.resolve(testId === Handles.billingOfferWelcome && shown),
     tap: () => {
       taps.push(testId);
-      if (testId === Handles.billingPlusWelcomeContinue) shown = false;
+      if (testId === Handles.billingOfferWelcomeContinue) shown = false;
       return Promise.resolve();
     },
     expect: {
@@ -28,14 +28,14 @@ function personSeeing(welcomeShown: boolean) {
 }
 
 // regression: billing-harness-offer-welcome-blocks-taps
-test('a person presses Continue on the Welcome to Plus modal before anything behind it', async () => {
+test('a person presses Continue on the welcome dialog before anything behind it', async () => {
   const { ui, taps } = personSeeing(true);
-  await dismissPlusWelcomeOn(ui);
-  expect(taps).toEqual([Handles.billingPlusWelcomeContinue]);
+  await dismissOfferWelcomeOn(ui);
+  expect(taps).toEqual([Handles.billingOfferWelcomeContinue]);
 });
 
 test('a person who is not shown the welcome presses nothing', async () => {
   const { ui, taps } = personSeeing(false);
-  await dismissPlusWelcomeOn(ui);
+  await dismissOfferWelcomeOn(ui);
   expect(taps).toEqual([]);
 });

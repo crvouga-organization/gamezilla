@@ -41,15 +41,9 @@ async function modalSettled(ui: Pick<Driver, 'get'>): Promise<boolean> {
   return false;
 }
 
-async function tookOfferAtPuzzleLimit(ui: Driver): Promise<boolean> {
-  const offer = ui.get(`${Handles.puzzleFeedLimit}-action`);
-  if (!(await offer.isVisible())) return false;
-  await offer.tap({ timeoutMs: WAIT_MS });
-  return true;
-}
-
 export async function openSignInModal(ui: Driver): Promise<void> {
-  if (await tookOfferAtPuzzleLimit(ui)) return;
+  const dismiss = ui.get(`${Handles.puzzleFeedLimit}-dismiss`);
+  if (await dismiss.isVisible()) await dismiss.tap({ timeoutMs: WAIT_MS });
   if (!(await ui.get(Handles.accountSignIn).isVisible())) {
     await (await reachAccountMenu(ui, WAIT_MS)).tap({ timeoutMs: WAIT_MS });
     await ui.get(Handles.globalMenuAccount).tap({ timeoutMs: WAIT_MS });

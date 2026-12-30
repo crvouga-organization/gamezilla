@@ -17,8 +17,8 @@ import sql from '@platform/sql-shared/sql';
 import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
-import { applyMembershipChange } from '@product/billing-server/apply-membership-change';
-import { registerMembershipRecheck } from '@product/billing-server/membership-recheck-consumer';
+import { applySubscriptionChange } from '@product/billing-server/apply-subscription-change';
+import { registerSubscriptionRecheck } from '@product/billing-server/subscription-recheck-consumer';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { readAccess } from '@product/permissions-shared/read-access';
 import fc from 'fast-check';
@@ -30,12 +30,12 @@ const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const GRACE_MS = 7 * DAY_MS;
 
-const membership = (periodEndMs: number): SubscriptionChange => ({
+const subscription = (periodEndMs: number): SubscriptionChange => ({
   provider: 'stub',
   customerId: 'cus_ada',
   subscriptionId: 'sub_ada',
   offerPriceKey: 'subscription_monthly',
-  membership: { status: 'active', periodEndMs, endsAtPeriodEnd: false },
+  subscription: { status: 'active', periodEndMs, endsAtPeriodEnd: false },
 });
 
 type ProviderAnswer = 'renewed' | 'unreachable' | 'unverifiable';
@@ -58,7 +58,7 @@ function unverifiableBilling(provider: ProviderState): SubscriptionBilling {
         throw new Error('the provider cannot be reached');
       }
       return provider.answer === 'renewed'
-        ? membership(provider.renewedEnd)
+        ? subscription(provider.renewedEnd)
         : null;
     },
     readPaidCheckout: async () => null,
@@ -87,7 +87,7 @@ async function openWorld(seed: number) {
   const provider: ProviderState = { answer: 'unreachable', renewedEnd: 0 };
   const billing = unverifiableBilling(provider);
   const registry = new OutboxConsumerRegistry();
-  registerMembershipRecheck(
+  registerSubscriptionRecheck(
     registry,
     createSubscriptionProviders({ all: [billing], checkout: 'stub' })
   );
@@ -113,7 +113,7 @@ async function openWorld(seed: number) {
   return { db, time, clock, provider, drain, access, passUntil };
 }
 
-async function storedMemberships(db: SqlClient): Promise<number> {
+async function storedSubscriptions(db: SqlClient): Promise<number> {
   const rows = await db.query(
     sql<{
       id: string;
@@ -122,71 +122,71 @@ async function storedMemberships(db: SqlClient): Promise<number> {
   return rows.length;
 }
 
-describe('a live membership the payment provider cannot confirm', () => {
-  test('stops paid access after grace, keeps the membership, and gets it back on the next reading', async () => {
+describe('a live subscription the payment provider cannot confirm', () => {
+  test('stops subscription entitlement after grace, keeps the subscription, and gets it back on the next reading', async () => {
     // regression: billing-stale-subscription-grants-forever
     const world = await openWorld(21);
     try {
       const periodEnd = NOW + DAY_MS;
-      await applyMembershipChange({
+      await applySubscriptionChange({
         sql: world.db,
         clock: world.clock,
         accountId: ACCOUNT,
         readAtMs: world.clock.now(),
-        change: membership(periodEnd),
+        change: subscription(periodEnd),
       });
 
       await world.passUntil(periodEnd + 6 * DAY_MS);
-      expect((await world.access())['membership']).toBe('active');
+      expect((await world.access())['entitlement']).toBe('active');
 
       await world.passUntil(periodEnd + 8 * DAY_MS);
       const lapsed = await world.access();
-      expect(lapsed['membership']).toBe('none');
+      expect(lapsed['entitlement']).toBe('none');
       expect(lapsed['subscription']).toBe('live');
-      expect(await storedMemberships(world.db)).toBe(1);
+      expect(await storedSubscriptions(world.db)).toBe(1);
 
       world.provider.answer = 'renewed';
       world.provider.renewedEnd = periodEnd + 30 * DAY_MS;
       await world.passUntil(world.time.now + 2 * HOUR_MS);
-      expect((await world.access())['membership']).toBe('active');
+      expect((await world.access())['entitlement']).toBe('active');
     } finally {
       await world.db.disconnect();
     }
   });
 });
 
-describe('a live membership the payment provider cannot confirm', () => {
-  test('a membership stored before confirmations were recorded starts its grace at its first unverifiable reading', async () => {
+describe('a live subscription the payment provider cannot confirm', () => {
+  test('a subscription stored before confirmations were recorded starts its grace at its first unverifiable reading', async () => {
     const world = await openWorld(22);
     try {
       const periodEnd = NOW + DAY_MS;
-      await applyMembershipChange({
+      await applySubscriptionChange({
         sql: world.db,
         clock: world.clock,
         accountId: ACCOUNT,
         readAtMs: world.clock.now(),
-        change: membership(periodEnd),
+        change: subscription(periodEnd),
       });
       await world.db.run(
         sql`UPDATE billing_subscriptions SET confirmed_at = ${null}`
       );
       world.provider.answer = 'unverifiable';
       await world.passUntil(periodEnd + 2 * DAY_MS);
-      expect((await world.access())['membership']).toBe('active');
+      expect((await world.access())['entitlement']).toBe('active');
       await world.passUntil(periodEnd + DAY_MS + GRACE_MS - HOUR_MS);
-      expect((await world.access())['membership']).toBe('active');
+      expect((await world.access())['entitlement']).toBe('active');
       await world.passUntil(periodEnd + DAY_MS + GRACE_MS + 2 * HOUR_MS);
-      expect((await world.access())['membership']).toBe('none');
+      expect((await world.access())['entitlement']).toBe('none');
     } finally {
       await world.db.disconnect();
     }
   });
 });
 
-describe('a live membership the payment provider cannot confirm', () => {
-  test('a provider outage within grace never stops paid access, and a longer one always does until it ends', async () => {
+describe('a live subscription the payment provider cannot confirm', () => {
+  test('a provider outage within grace never stops subscription entitlement, and a longer one always does until it ends', async () => {
     await assertProperty(
-      'a provider outage within grace never stops paid access, and a longer one always does until it ends',
+      'a provider outage within grace never stops subscription entitlement, and a longer one always does until it ends',
       fc.asyncProperty(
         fc.constantFrom<ProviderAnswer>('unreachable', 'unverifiable'),
         fc.integer({ min: 0, max: 14 * DAY_MS }),
@@ -195,17 +195,17 @@ describe('a live membership the payment provider cannot confirm', () => {
           const world = await openWorld(seed);
           try {
             const periodEnd = NOW + DAY_MS;
-            await applyMembershipChange({
+            await applySubscriptionChange({
               sql: world.db,
               clock: world.clock,
               accountId: ACCOUNT,
               readAtMs: world.clock.now(),
-              change: membership(periodEnd),
+              change: subscription(periodEnd),
             });
             world.provider.answer = failure;
             await world.passUntil(periodEnd + outageMs);
             const during = await world.access();
-            expect(during['membership']).toBe(
+            expect(during['entitlement']).toBe(
               outageMs <= GRACE_MS ? 'active' : 'none'
             );
             expect(during['subscription']).toBe('live');
@@ -213,7 +213,7 @@ describe('a live membership the payment provider cannot confirm', () => {
             world.provider.renewedEnd = periodEnd + 30 * DAY_MS;
             world.time.now += DAY_MS;
             await world.drain();
-            expect((await world.access())['membership']).toBe('active');
+            expect((await world.access())['entitlement']).toBe('active');
           } finally {
             await world.db.disconnect();
           }

@@ -11,7 +11,7 @@ import {
 } from '@product/spaces-harness/space-decision-world';
 import { renameSpaceMutation } from '@product/spaces-shared/space-settings-mutations';
 
-test.each(['guest', 'free account', 'Plus member'])(
+test.each(['guest', 'account without a subscription', 'subscriber'])(
   '%s host renames a space through the permission replay host',
   async (person) => {
     // regression: space-role-rename-missing-content-rules

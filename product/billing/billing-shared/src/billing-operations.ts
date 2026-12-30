@@ -1,7 +1,7 @@
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import * as z from 'zod';
 
-export const BILLING_SERIAL_KEY = 'membership';
+export const BILLING_SERIAL_KEY = 'subscription';
 const CHECKOUT_ACTION_LIFETIME_MS = 30 * 60_000;
 const PORTAL_ACTION_LIFETIME_MS = 5 * 60_000;
 const BILLING_REQUEST_EXPIRY_MS = 60 * 60_000;
@@ -62,8 +62,8 @@ export const confirmCheckoutReturn = defineMutation({
   serializeBy: () => BILLING_SERIAL_KEY,
 });
 
-export const refreshMembership = defineMutation({
-  name: 'refreshMembership',
+export const refreshSubscription = defineMutation({
+  name: 'refreshSubscription',
   execution: 'server',
   args: z.object({}),
   result: z.object({ confirmed: z.boolean() }),
@@ -73,8 +73,8 @@ export const refreshMembership = defineMutation({
 });
 
 export const BILLING_OPERATION_REJECTIONS = {
-  hasMembership: 'has_membership',
-  membershipPending: 'membership_pending',
+  hasSubscription: 'has_subscription',
+  subscriptionPending: 'subscription_pending',
   customerTaken: 'customer_taken',
   providerUnavailable: 'provider_unavailable',
   notConfigured: 'billing_not_configured',
@@ -87,5 +87,5 @@ export const BILLING_OPERATIONS = [
   startCheckout,
   openBillingPortal,
   confirmCheckoutReturn,
-  refreshMembership,
+  refreshSubscription,
 ] as const;

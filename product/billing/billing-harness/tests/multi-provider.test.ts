@@ -21,7 +21,7 @@ import { ExternalAccountRepository } from '@product/auth-shared/external-account
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { BillingApp } from '@product/billing-server/billing-app';
 import { checkoutExecutor } from '@product/billing-server/checkout-executor';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { Hono } from 'hono';
 import { clientConfigFixture, enableBilling } from './client-config-fixture';
@@ -40,21 +40,21 @@ class TwoProviders {
   private seq = 0;
 
   constructor(readonly db: SqlClient) {
-    for (const spec of Object.values(PLUS_MEMBERSHIP_OFFER.prices)) {
+    for (const spec of Object.values(SUBSCRIPTION_OFFER.prices)) {
       this.paddle.seedPrice(spec.catalogPriceId);
     }
     this.adapters = {
       stripe: createStripeSubscriptionBilling({
         secretKey: this.stripe.secretKey,
         webhookSecret: this.stripe.webhookSecret,
-        offer: PLUS_MEMBERSHIP_OFFER,
+        offer: SUBSCRIPTION_OFFER,
         now: () => NOW,
         transport: { origin: this.stripe.origin, fetch: this.stripe.fetch },
       }),
       paddle: new PaddleSubscriptionBilling({
         apiKey: this.paddle.apiKey,
         webhookSecret: this.paddle.webhookSecret,
-        offer: PLUS_MEMBERSHIP_OFFER,
+        offer: SUBSCRIPTION_OFFER,
         now: () => NOW,
         fetch: this.paddle.fetch,
         origin: this.paddle.origin,
@@ -152,7 +152,7 @@ class TwoProviders {
     return rows[0]?.external_id ?? null;
   }
 
-  async membershipRows(accountId: string): Promise<number> {
+  async subscriptionRows(accountId: string): Promise<number> {
     const rows = await this.db.query(sql<{ provider: string }>`
       SELECT provider FROM billing_subscriptions
       WHERE account_id = ${accountId} AND deleted_at IS NULL`);
@@ -266,7 +266,7 @@ async function openTwoProviders(): Promise<TwoProviders> {
   await enableBilling(db);
   const two = new TwoProviders(db);
   await two.stripe.seedPrices(
-    Object.values(PLUS_MEMBERSHIP_OFFER.prices).map((s) => s.catalogPriceId)
+    Object.values(SUBSCRIPTION_OFFER.prices).map((s) => s.catalogPriceId)
   );
   for (const account of ['ada', 'bo']) await two.signUp(account);
   return two;
@@ -281,7 +281,7 @@ describe('checkout across providers', () => {
     expect(await two.customerOf('bo', 'stripe')).toBeNull();
   });
 
-  test('a second checkout is refused while a membership is live at another provider', async () => {
+  test('a second checkout is refused while a subscription is live at another provider', async () => {
     const two = await openTwoProviders();
     await two.checkout('ada');
     await two.joinAt('stripe', 'ada');
@@ -340,6 +340,6 @@ describe('deliveries reach only their own provider', () => {
     if (adaAtStripe === null) throw new Error('ada has no Stripe customer');
     await two.set('paddle', 'sub_collide', adaAtStripe, 'active');
     expect(await two.announce('paddle', 'sub_collide')).toBe(200);
-    expect(await two.membershipRows('ada')).toBe(0);
+    expect(await two.subscriptionRows('ada')).toBe(0);
   });
 });

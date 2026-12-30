@@ -115,7 +115,7 @@ const PR_SIZING_CASES = [
     2,
   ],
   [41, { filename: 'product/profile/profile-client/tests/example.test.ts' }, 1],
-  [1, { filename: 'product/profile/profile-client/src/profile.ts' }, 10],
+  [1, { filename: 'product/profile/profile-client/src/profile.ts' }, 8],
   [
     1,
     {

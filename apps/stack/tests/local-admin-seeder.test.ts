@@ -50,7 +50,7 @@ test.each(['google', 'apple'] as const)(
         const subject = resolveSubject(policy, {
           auth: 'verified',
           accountId,
-          membership: 'none',
+          entitlement: 'none',
           subscription: 'none',
           billing: 'off',
         });

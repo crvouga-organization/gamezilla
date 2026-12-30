@@ -1,5 +1,9 @@
 import type { BillingViewInput } from '@product/billing-client/billing-view-model';
-import type { MembershipRow } from '@product/billing-shared/membership-row';
+import type { SubscriptionRow } from '@product/billing-shared/subscription-row';
+import { offerBenefits } from '@product/permissions-shared/decide-for-actor';
+import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
+
+export const BENEFITS = offerBenefits(DEFAULT_PERMISSION_POLICY);
 
 export const NOW = Date.parse('2026-09-21T12:00:00.000Z');
 export const DAY = 86_400_000;
@@ -23,7 +27,7 @@ export const ROW_KIND_LIST = [
 
 export type RowKind = (typeof ROW_KIND_LIST)[number];
 
-const ROW_KINDS: Record<RowKind, MembershipRow | null> = {
+const ROW_KINDS: Record<RowKind, SubscriptionRow | null> = {
   none: null,
   incomplete: row('incomplete'),
   trialing: row('trialing'),
@@ -33,7 +37,7 @@ const ROW_KINDS: Record<RowKind, MembershipRow | null> = {
   ended: row('ended', false, PAST_END),
 };
 
-export const MEMBER_KINDS: ReadonlySet<RowKind> = new Set<RowKind>([
+export const SUBSCRIBED_STATES: ReadonlySet<RowKind> = new Set<RowKind>([
   'trialing',
   'active',
   'canceling',
@@ -74,7 +78,7 @@ export function row(
   status: string,
   cancel = false,
   end: string = PERIOD_END
-): MembershipRow {
+): SubscriptionRow {
   return {
     status,
     price_key: 'subscription_monthly',

@@ -6,21 +6,23 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
-import type {
-  BillingActions,
-  SubscribeOptions,
-} from '@product/billing-client/billing-plan-actions';
 import {
   BillingScreenBody,
   BillingScreenView,
 } from '@product/billing-client/billing-screen-view';
 import type { BillingView } from '@product/billing-client/billing-view-model';
 import { buildBillingView } from '@product/billing-client/billing-view-model';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import type {
+  BillingActions,
+  SubscribeOptions,
+} from '@product/billing-client/subscription-actions';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
+import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import {
+  BENEFITS,
   inputFor,
   MATRIX_CASES,
   matrixCaseName,
@@ -54,7 +56,8 @@ function renderView(view: BillingView, actions: BillingActions = NO_ACTIONS) {
         >
           <BillingScreenView
             view={view}
-            offer={PLUS_MEMBERSHIP_OFFER}
+            benefits={BENEFITS}
+            offer={SUBSCRIPTION_OFFER}
             locale="en-US"
             formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
             actions={actions}
@@ -75,9 +78,7 @@ function expectMarkers(view: BillingView, status: HTMLElement): void {
   );
   const activeKey =
     view.priceKey ??
-    (view.primary === 'subscribe'
-      ? PLUS_MEMBERSHIP_OFFER.defaultPriceKey
-      : null);
+    (view.primary === 'subscribe' ? SUBSCRIPTION_OFFER.defaultPriceKey : null);
   for (const key of ['subscription_monthly', 'subscription_yearly']) {
     const price = screen.queryByTestId(Handles.billingPrice(key));
     expect(price?.getAttribute('aria-current') ?? null).toBe(
@@ -94,9 +95,9 @@ describe('billing screen: every caller × row × switch × customer', () => {
         inputFor(caller, kind, enabled, hasCustomer)
       );
       renderView(view);
-      expect(screen.getByTestId(Handles.billingTier).textContent).toBe(
-        view.tier === 'paid' ? 'Plus' : 'Free'
-      );
+      expect(
+        screen.getByTestId(Handles.subscriptionEntitlement).textContent
+      ).toBe(view.entitlement === 'active' ? OFFER_NAME : 'Free');
       expect(present(Handles.billingSubscribe)).toBe(
         view.primary === 'subscribe'
       );
@@ -116,8 +117,8 @@ describe('billing screen: every caller × row × switch × customer', () => {
   }
 });
 
-describe('billing screen: plus credit', () => {
-  test('shows the credit left from the yearly plan', () => {
+describe('billing screen: subscription credit', () => {
+  test('shows the credit left from the yearly option', () => {
     const view = buildBillingView({
       ...inputFor('account', 'active', true, true),
       row: { ...row('active'), credit_cents: 5300 },
@@ -126,8 +127,8 @@ describe('billing screen: plus credit', () => {
     renderView(view);
     const credit = screen.getByTestId(Handles.billingCredit);
     expect(credit.getAttribute('data-credit-cents')).toBe('5300');
-    expect(credit.textContent).toContain('Plus credit');
-    expect(credit.textContent).toContain('yearly plan');
+    expect(credit.textContent).toContain('Subscription credit');
+    expect(credit.textContent).toContain('yearly option');
     expect(credit.textContent).toContain('$53.00');
     cleanup();
   });
@@ -171,7 +172,7 @@ describe('billing screen: actions', () => {
 });
 
 describe('billing screen layout', () => {
-  test('the whole body scrolls, so a short phone never clips the plans', () => {
+  test('the whole body scrolls, so a short phone never clips the offer', () => {
     // regression: billing-screen-clips-on-short-phone
     const harness = createHarnessClock();
     const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
@@ -185,7 +186,8 @@ describe('billing screen layout', () => {
           >
             <BillingScreenView
               view={view}
-              offer={PLUS_MEMBERSHIP_OFFER}
+              benefits={BENEFITS}
+              offer={SUBSCRIPTION_OFFER}
               locale="en-US"
               formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
               actions={NO_ACTIONS}
@@ -215,7 +217,8 @@ test('renders store-localized display prices when storePrices override catalog p
         <TaskContext viewport={{ width: 1024, height: 768 }}>
           <BillingScreenBody
             view={view}
-            offer={PLUS_MEMBERSHIP_OFFER}
+            benefits={BENEFITS}
+            offer={SUBSCRIPTION_OFFER}
             locale="en-US"
             formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
             actions={NO_ACTIONS}
@@ -240,12 +243,14 @@ test('renders store-localized display prices when storePrices override catalog p
   expect(yearly.textContent).not.toContain('/month');
   expect(yearly.textContent).not.toContain('$');
   expect(screen.queryByTestId(Handles.billingPriceSaving)).toBeNull();
-  expect(screen.getByText('Manage or cancel anytime')).toBeDefined();
+  expect(screen.getByTestId(Handles.billingSubscribeTerms)).toHaveTextContent(
+    'Cancel anytime.'
+  );
   expect(screen.queryByText(/from the billing portal/)).toBeNull();
   cleanup();
 });
 
-test('selecting yearly plan updates terms and passes selected priceKey and currency to subscribe', () => {
+test('selecting yearly option updates terms and passes selected priceKey and currency to subscribe', () => {
   let received: SubscribeOptions | undefined;
   renderView(buildBillingView(inputFor('account', 'none', true, false)), {
     ...NO_ACTIONS,
@@ -258,7 +263,7 @@ test('selecting yearly plan updates terms and passes selected priceKey and curre
     'Then $7.00 per month. Cancel anytime.'
   );
   expect(screen.getByTestId(Handles.billingPricing).textContent).toContain(
-    'Plus applicable tax.'
+    'Applicable tax is extra.'
   );
   fireEvent.click(
     screen.getByTestId(Handles.billingPrice('subscription_yearly'))
@@ -288,7 +293,8 @@ test('resolves regional currency from locale and formats zero-decimal JPY', () =
         >
           <BillingScreenView
             view={view}
-            offer={PLUS_MEMBERSHIP_OFFER}
+            benefits={BENEFITS}
+            offer={SUBSCRIPTION_OFFER}
             locale="ja-JP"
             formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
             actions={{
@@ -314,7 +320,7 @@ test('resolves regional currency from locale and formats zero-decimal JPY', () =
   cleanup();
 });
 
-test('formats credit using membership row currency when present', () => {
+test('formats credit using subscription row currency when present', () => {
   const view = buildBillingView({
     ...inputFor('account', 'active', true, true),
     row: { ...row('active'), currency: 'jpy', credit_cents: 1250 },
@@ -341,7 +347,8 @@ test('surfaces retry UI without USD fallback when native storePrices fail to loa
         >
           <BillingScreenBody
             view={view}
-            offer={PLUS_MEMBERSHIP_OFFER}
+            benefits={BENEFITS}
+            offer={SUBSCRIPTION_OFFER}
             locale="en-US"
             formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
             actions={NO_ACTIONS}
@@ -361,7 +368,7 @@ test('surfaces retry UI without USD fallback when native storePrices fail to loa
   cleanup();
 });
 
-test('surfaces a clear notice when membership has an open dispute', () => {
+test('surfaces a clear notice when subscription has an open dispute', () => {
   const view = buildBillingView({
     ...inputFor('account', 'active', true, true),
     row: { ...row('active'), disputed_at: '2026-11-01T00:00:00.000Z' },

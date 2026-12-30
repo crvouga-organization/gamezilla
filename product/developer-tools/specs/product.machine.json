@@ -18,10 +18,10 @@
     "context": "system",
     "projection": "Published facts refer to the current person, viewed space or selected relationship. Actor, ownership, clocks and durable data remain governed by the referenced specifications; navigation does not reset them.",
     "eventKinds": {
-      "PaidAccessStarted": "system",
+      "SubscriptionEntitlementStarted": "system",
       "SignedIn": "system",
       "PaidAccessEnded": "system",
-      "The current permission decision confirms free access": "system",
+      "The current permission decision confirms no subscription entitlement": "system",
       "Closes the app": "user",
       "Opens Notifications": "user",
       "Opens Profile": "user",
@@ -41,19 +41,19 @@
       "A different person requests payment records": "user",
       "A working card pays the renewal": "system",
       "Abandons checkout": "user",
-      "Chooses Plus as a guest": "user",
-      "Chooses Plus while payments are disabled": "user",
-      "Chooses Plus with an account and an available provider": "user",
+      "Chooses a subscription as a guest": "user",
+      "Chooses subscription while payments are disabled": "user",
+      "Chooses a subscription with an account and an available provider": "user",
       "Current billing information shows a trial": "system",
-      "Current billing information shows an active membership": "system",
-      "Current billing information shows an ended membership": "system",
+      "Current billing information shows an active subscription": "system",
+      "Current billing information shows an ended subscription": "system",
       "Grace expires after the deadline": "time",
       "Loses connection after access confirmation": "system",
       "Offline access confirmation is older than seven days": "time",
-      "Opens membership management": "user",
+      "Opens subscription management": "user",
       "Payments become available": "system",
       "Provider confirms a refund": "system",
-      "Provider confirms paid access": "system",
+      "Provider confirms subscription entitlement": "system",
       "Provider confirms the seven-day trial": "system",
       "Provider opens checkout": "system",
       "Provider opens the portal": "system",
@@ -65,18 +65,18 @@
       "Renewal payment is declined": "system",
       "Renewal payment succeeds": "system",
       "Restores renewal before period end": "user",
-      "Returns online with a live membership": "system",
-      "Returns online without paid access": "system",
-      "Returns to billing plans": "user",
-      "Returns with membership unchanged": "user",
+      "Returns online with a live subscription": "system",
+      "Returns online without a subscription entitlement": "system",
+      "Returns to subscription offer": "user",
+      "Returns with subscription unchanged": "user",
       "Subscribes again with an account": "user",
-      "Switches to the yearly plan after the trial": "user",
-      "Switches from yearly to monthly and keeps unused Plus credit": "user",
-      "Plus credit covers renewal despite an expired card": "system",
-      "Plus credit cannot cover renewal and the card is declined": "system",
-      "Current billing information shows available Plus credit": "system",
+      "Switches to the yearly option after the trial": "user",
+      "Switches from yearly to monthly and keeps unused subscription credit": "user",
+      "Subscription credit covers renewal despite an expired card": "system",
+      "Subscription credit cannot cover renewal and the card is declined": "system",
+      "Current billing information shows available subscription credit": "system",
       "The paid period ends": "time",
-      "The team switches payment provider for new memberships": "user",
+      "The team switches payment provider for new subscriptions": "user",
       "Trial ends with declined payment": "system",
       "Trial ends with successful payment": "system",
       "Tries checkout again": "user",
@@ -348,7 +348,7 @@
       "Connection returns to a finished multiplayer game": "system",
       "Connection returns to an active multiplayer game": "system",
       "Finds an opponent as a guest": "user",
-      "Finds an opponent as a guest past today's matched game allowance": "user",
+      "Seeks an opponent past a configured daily match limit": "user",
       "Finds an opponent offline": "user",
       "Finds an opponent with an account online": "user",
       "Multiplayer checkmate occurs": "system",
@@ -425,8 +425,8 @@
       "Cancels permanent account deletion": "user",
       "Confirms permanent account deletion": "user",
       "Downloads the owned export with recent proof online": "user",
-      "Membership cancellation completes": "system",
-      "Membership cancellation remains pending": "system",
+      "Subscription cancellation completes": "system",
+      "Subscription cancellation remains pending": "system",
       "Preparing the export fails": "system",
       "Proves the current account again": "user",
       "Requests a fresh export with recent proof": "user",
@@ -494,7 +494,7 @@
       "Returns from an unavailable puzzle link": "user",
       "Shares this puzzle’s link": "user",
       "The linked puzzle is no longer available": "system",
-      "The linked puzzle is unplayed and today’s guest allowance is used": "system",
+      "The unplayed linked puzzle exceeds a configured daily limit": "system",
       "The linked puzzle opens as rated": "system",
       "The linked puzzle opens for practice": "system",
       "The next UTC day starts": "time",
@@ -513,7 +513,7 @@
       "Connection returns to the open space": "system",
       "Joins to watch the host’s puzzle": "user",
       "Moves on before the puzzle finishes": "user",
-      "Moves to another puzzle within the allowance": "user",
+      "Moves to another puzzle": "user",
       "No suitable puzzle is available": "system",
       "Opens puzzle feed choices": "user",
       "Opens puzzles offline with no saved puzzle": "user",
@@ -522,7 +522,7 @@
       "Plays a legal wrong move": "user",
       "Plays an illegal move": "user",
       "Reaches a promotion square": "user",
-      "Requests another rated puzzle past the guest allowance": "user",
+      "Requests another rated puzzle past a configured limit": "user",
       "Resumes an unfinished saved puzzle": "user",
       "The saved attempt has a wrong-move result": "system",
       "The saved attempt is solved": "system",
@@ -548,7 +548,7 @@
       "Solves the offline puzzle": "user",
       "Solves the puzzle": "user",
       "Takes another hint without retry": "user",
-      "The guest’s twenty rated starts are used today": "system",
+      "The configured daily rated puzzle limit is reached": "system",
       "The host plays a move and clears the suggestion": "system",
       "The host’s board changes": "system",
       "The puzzle becomes ready": "system",
@@ -586,7 +586,7 @@
       "Changes the sound preference": "user",
       "Opens About": "user",
       "Opens account privacy": "user",
-      "Opens billing plans": "user",
+      "Opens subscription offer": "user",
       "Opens connected sign-in methods": "user",
       "Opens puzzle import": "user",
       "Returns to Settings": "user",
@@ -635,11 +635,10 @@
       "Chooses to leave the space": "user",
       "Closes space sharing": "user",
       "Confirms stopping the space": "user",
-      "Creates at the hosting limit": "user",
-      "Creates below the hosting limit online": "user",
+      "Creates at a configured hosting limit": "user",
+      "Creates a space online": "user",
       "Creates or joins offline": "user",
       "Edits the space name again": "user",
-      "Opens Plus from the hosting limit": "user",
       "Opens a stopped space link": "user",
       "Opens an open space link": "user",
       "Opens an unknown space link": "user",
@@ -937,7 +936,7 @@
           "id": "Current person",
           "meta": {
             "description": "The device keeps its own current person while the person explores the app.",
-            "snapshot": "The guest or deleted account has no paid access; a signed-in account carries its own independently confirmed access.",
+            "snapshot": "The guest or deleted account has no subscription entitlement; a signed-in account carries its own independently confirmed access.",
             "confidence": "assumed",
             "source": [
               "product/profile/specs/devices.feature",
@@ -954,8 +953,8 @@
             "Identity: Guest": {
               "id": "Identity: Guest",
               "meta": {
-                "description": "A guest explores with free access and the guest allowance; an account is needed for paid access.",
-                "snapshot": "A guest explores with free access and the guest allowance; an account is needed for paid access.",
+                "description": "A guest explores with no subscription entitlement and the guest allowance; an account is needed for subscription entitlement.",
+                "snapshot": "A guest explores with no subscription entitlement and the guest allowance; an account is needed for subscription entitlement.",
                 "confidence": "assumed",
                 "source": [
                   "product/profile/specs/profile-defaults.feature#rule-every-newcomer-starts-as-a-guest-with-a-username-and-avatar-of-their-own"
@@ -983,36 +982,36 @@
               },
               "initial": "Access: Access being confirmed",
               "states": {
-                "Access: Free access": {
-                  "id": "Access: Free access",
+                "Access: No subscription entitlement": {
+                  "id": "Access: No subscription entitlement",
                   "meta": {
-                    "description": "The current person has free limits; ordinary multiplayer and Game Sessions are not governed by paid access.",
-                    "snapshot": "The current person has free limits; ordinary multiplayer and Game Sessions are not governed by paid access.",
+                    "description": "The current person has free limits; ordinary multiplayer and Game Sessions are not governed by subscription entitlement.",
+                    "snapshot": "The current person has free limits; ordinary multiplayer and Game Sessions are not governed by subscription entitlement.",
                     "confidence": "assumed",
                     "source": ["product/billing/specs/access.dmn"],
                     "events": []
                   },
                   "on": {
-                    "PaidAccessStarted": {
-                      "target": "#Access: Paid access"
+                    "SubscriptionEntitlementStarted": {
+                      "target": "#Access: Subscription entitlement"
                     },
                     "SignedIn": {
                       "target": "#Access: Access being confirmed"
                     }
                   }
                 },
-                "Access: Paid access": {
-                  "id": "Access: Paid access",
+                "Access: Subscription entitlement": {
+                  "id": "Access: Subscription entitlement",
                   "meta": {
-                    "description": "The current person’s confirmed paid access applies across their permitted features.",
-                    "snapshot": "The current person’s confirmed paid access applies across their permitted features.",
+                    "description": "The current person’s confirmed subscription entitlement applies across their permitted features.",
+                    "snapshot": "The current person’s confirmed subscription entitlement applies across their permitted features.",
                     "confidence": "assumed",
                     "source": ["product/billing/specs/access.dmn"],
                     "events": []
                   },
                   "on": {
                     "PaidAccessEnded": {
-                      "target": "#Access: Free access"
+                      "target": "#Access: No subscription entitlement"
                     },
                     "SignedIn": {
                       "target": "#Access: Access being confirmed"
@@ -1022,21 +1021,21 @@
                 "Access: Access being confirmed": {
                   "id": "Access: Access being confirmed",
                   "meta": {
-                    "description": "The changed account’s own access is being confirmed; another person’s paid access cannot carry over.",
-                    "snapshot": "The changed account’s own access is being confirmed; another person’s paid access cannot carry over.",
+                    "description": "The changed account’s own access is being confirmed; another person’s subscription entitlement cannot carry over.",
+                    "snapshot": "The changed account’s own access is being confirmed; another person’s subscription entitlement cannot carry over.",
                     "confidence": "assumed",
                     "source": ["product/billing/specs/access.dmn"],
                     "events": []
                   },
                   "on": {
-                    "PaidAccessStarted": {
-                      "target": "#Access: Paid access"
+                    "SubscriptionEntitlementStarted": {
+                      "target": "#Access: Subscription entitlement"
                     },
-                    "The current permission decision confirms free access": {
-                      "target": "#Access: Free access"
+                    "The current permission decision confirms no subscription entitlement": {
+                      "target": "#Access: No subscription entitlement"
                     },
                     "PaidAccessEnded": {
-                      "target": "#Access: Free access"
+                      "target": "#Access: No subscription entitlement"
                     },
                     "SignedIn": {
                       "target": "#Access: Access being confirmed"
@@ -1059,8 +1058,8 @@
             "Identity: Deleted account": {
               "id": "Identity: Deleted account",
               "meta": {
-                "description": "The deleted account has no usable identity or paid access and cannot regain its erased personal data.",
-                "snapshot": "The deleted account has no usable identity or paid access and cannot regain its erased personal data.",
+                "description": "The deleted account has no usable identity or subscription entitlement and cannot regain its erased personal data.",
+                "snapshot": "The deleted account has no usable identity or subscription entitlement and cannot regain its erased personal data.",
                 "confidence": "assumed",
                 "source": [
                   "product/profile/specs/sessions.feature#rule-signing-out-everywhere-or-losing-a-sign-in-method-signs-out-the-affected-devices",
@@ -1162,10 +1161,10 @@
                         "hints": ["App address: /"]
                       },
                       "on": {
-                        "Creates below the hosting limit online": {
+                        "Creates a space online": {
                           "target": "#Spaces: Starting a space"
                         },
-                        "Creates at the hosting limit": {
+                        "Creates at a configured hosting limit": {
                           "target": "#Spaces: Hosting limit reached"
                         },
                         "Creates or joins offline": {
@@ -1268,8 +1267,8 @@
                     "Spaces: Hosting limit reached": {
                       "id": "Spaces: Hosting limit reached",
                       "meta": {
-                        "description": "The current permission decision explains the hosting limit and its available unlocks.",
-                        "snapshot": "The current permission decision explains the hosting limit and its available unlocks.",
+                        "description": "A host at a configured limit can check usage or stop a space to make room for another.",
+                        "snapshot": "A host at a configured limit can check usage or stop a space to make room for another.",
                         "confidence": "assumed",
                         "source": [
                           "product/spaces/specs/deleted-account-spaces.feature",
@@ -1294,10 +1293,7 @@
                         "events": []
                       },
                       "on": {
-                        "Opens Plus from the hosting limit": {
-                          "target": "#App: Billing"
-                        },
-                        "PaidAccessStarted": {
+                        "Returns to Spaces": {
                           "target": "#Spaces: Lobby"
                         }
                       }
@@ -1404,8 +1400,8 @@
                           "product/spaces/specs/space-add-person.feature",
                           "product/spaces/specs/space-guest-host.feature#rule-a-guest-can-create-and-stop-their-own-space",
                           "product/spaces/specs/space-host-leaves.feature#feature-the-host-leaving-stops-the-space",
-                          "product/spaces/specs/space-host-limit.feature#rule-plus-members-never-reach-a-hosting-limit",
-                          "product/spaces/specs/space-host-limit.feature#rule-guests-and-free-accounts-host-one-space-at-a-time",
+                          "product/spaces/specs/space-host-limit.feature#rule-a-configured-hosting-limit-counts-open-spaces",
+                          "product/spaces/specs/space-host-limit.feature#rule-guests-and-accounts-can-host-multiple-spaces-by-default",
                           "product/spaces/specs/space-remove-person.feature"
                         ],
                         "events": [],
@@ -2732,7 +2728,7 @@
                         "Opens account privacy": {
                           "target": "#App: Privacy"
                         },
-                        "Opens billing plans": {
+                        "Opens subscription offer": {
                           "target": "#App: Billing"
                         },
                         "Opens connected sign-in methods": {
@@ -2954,10 +2950,10 @@
                         "events": []
                       },
                       "on": {
-                        "Membership cancellation remains pending": {
+                        "Subscription cancellation remains pending": {
                           "target": "#Privacy: Cancellation pending"
                         },
-                        "Membership cancellation completes": {
+                        "Subscription cancellation completes": {
                           "target": "#Privacy: Cancellation complete"
                         }
                       }
@@ -2965,8 +2961,8 @@
                     "Privacy: Cancellation pending": {
                       "id": "Privacy: Cancellation pending",
                       "meta": {
-                        "description": "Future membership charges must stop; the provider cancellation remains pending.",
-                        "snapshot": "Future membership charges must stop; the provider cancellation remains pending.",
+                        "description": "Future subscription charges must stop; the provider cancellation remains pending.",
+                        "snapshot": "Future subscription charges must stop; the provider cancellation remains pending.",
                         "confidence": "assumed",
                         "source": [
                           "product/profile/specs/privacy-access.dmn",
@@ -2977,7 +2973,7 @@
                         "events": []
                       },
                       "on": {
-                        "Membership cancellation completes": {
+                        "Subscription cancellation completes": {
                           "target": "#Privacy: Cancellation complete"
                         }
                       }
@@ -3139,28 +3135,28 @@
                 "App: Billing": {
                   "id": "App: Billing",
                   "meta": {
-                    "description": "Plus checkout, renewals, cancellation, grace and refunds determine the person’s paid access.",
-                    "snapshot": "Plus offers and membership management follow the current permission decision.",
+                    "description": "Subscription checkout, renewals, cancellation, grace and refunds determine the person’s subscription entitlement.",
+                    "snapshot": "Subscription offers and management follow the current permission decision.",
                     "confidence": "assumed",
                     "source": [
                       "docs/BDD.md#model-boundaries",
                       "product/billing/specs/billing-access-per-person.feature",
                       "product/billing/specs/billing-offline-grace.feature",
                       "product/billing/specs/subscription-offer-details.feature",
-                      "product/billing/specs/billing-plans.feature",
+                      "product/billing/specs/subscription-offer.feature",
                       "product/billing/specs/billing-portal.feature",
                       "product/billing/specs/cancellation-feedback.feature",
                       "product/billing/specs/deleted-account-payments.feature",
                       "product/billing/specs/expired-card.feature",
                       "product/billing/specs/free-trial.feature",
                       "product/billing/specs/grace-ends.feature",
-                      "product/billing/specs/membership-cancellation.feature",
-                      "product/billing/specs/membership-interval-switch.feature",
-                      "product/billing/specs/membership-renewal.feature",
+                      "product/billing/specs/subscription-cancellation.feature",
+                      "product/billing/specs/subscription-interval-switch.feature",
+                      "product/billing/specs/subscription-renewal.feature",
                       "product/billing/specs/payment-failures.feature",
                       "product/billing/specs/payment-provider-switch.feature",
                       "product/billing/specs/payments.feature",
-                      "product/billing/specs/plus-credit.feature",
+                      "product/billing/specs/subscription-credit.feature",
                       "product/billing/specs/refunds.feature",
                       "product/billing/specs/subscribe.feature",
                       "product/billing/specs/ubiquitous-language.yml",
@@ -3169,27 +3165,27 @@
                     ],
                     "events": []
                   },
-                  "initial": "Billing: Plans",
+                  "initial": "Billing: Offer",
                   "states": {
-                    "Billing: Plans": {
-                      "id": "Billing: Plans",
+                    "Billing: Offer": {
+                      "id": "Billing: Offer",
                       "meta": {
                         "routes": ["/more/billing"],
-                        "description": "Monthly and yearly Plus plans show their price and trial before purchase.",
-                        "snapshot": "Monthly and yearly Plus plans show their price and trial before purchase.",
+                        "description": "The subscription offer shows monthly and yearly prices and the trial. Everyone can play and host for free without ads.",
+                        "snapshot": "The subscription offer shows monthly and yearly prices and the trial. Everyone can play and host for free without ads.",
                         "confidence": "assumed",
                         "source": [
-                          "product/billing/specs/subscription-offer-details.feature#rule-someone-without-a-live-membership-sees-what-each-plus-plan-costs-and-is-offered-a-free-trial-unless-they-have-had-one",
-                          "product/billing/specs/subscription-offer-details.feature#rule-while-a-membership-is-trialing-the-billing-plans-show-the-day-its-free-trial-ends",
-                          "product/billing/specs/subscription-offer-details.feature#rule-a-plus-member-sees-the-plus-plan-they-are-on-marked-as-their-current-plan-and-only-that-one",
-                          "product/billing/specs/subscription-offer-details.feature#rule-a-plus-member-whose-payment-failed-is-told-so-and-offered-to-pay-with-a-new-card",
-                          "product/billing/specs/billing-plans.feature#rule-the-billing-plans-offer-subscribing-or-managing-the-membership-according-to-paid-access",
+                          "product/billing/specs/subscription-offer-details.feature#rule-when-new-subscriptions-are-offered-someone-without-a-live-subscription-sees-both-prices-and-any-free-trial-they-can-use",
+                          "product/billing/specs/subscription-offer-details.feature#rule-while-a-subscription-is-trialing-the-subscription-offer-shows-the-day-its-free-trial-ends",
+                          "product/billing/specs/subscription-offer-details.feature#rule-a-subscriber-sees-the-selected-billing-interval-marked-as-their-current-billing-interval-and-only-that-one",
+                          "product/billing/specs/subscription-offer-details.feature#rule-a-subscriber-whose-payment-failed-is-told-so-and-offered-to-pay-with-a-new-card",
+                          "product/billing/specs/subscription-offer.feature#rule-the-subscription-offer-shows-the-actions-the-person-can-take",
                           "product/billing/specs/expired-card.feature#rule-a-renewal-with-an-expired-card-stays-delinquent-until-a-new-card-pays",
-                          "product/billing/specs/membership-interval-switch.feature#rule-switching-plus-plans-after-the-free-trial-starts-the-chosen-billing-period-at-once",
-                          "product/billing/specs/membership-renewal.feature#rule-a-paid-renewal-keeps-the-membership-active-and-moves-the-renewal-date-later",
-                          "product/billing/specs/plus-credit.feature#rule-plus-credit-from-the-yearly-plan-pays-a-renewal-before-the-card-does",
-                          "product/billing/specs/refunds.feature#rule-a-refund-ends-the-membership-at-once-and-the-person-can-subscribe-again",
-                          "product/billing/specs/subscribe.feature#rule-a-signed-in-person-without-a-live-membership-can-subscribe-to-plus"
+                          "product/billing/specs/subscription-interval-switch.feature#rule-changing-the-billing-interval-after-the-free-trial-starts-the-chosen-billing-period-at-once",
+                          "product/billing/specs/subscription-renewal.feature#rule-a-paid-renewal-keeps-the-subscription-active-and-moves-the-renewal-date-later",
+                          "product/billing/specs/subscription-credit.feature#rule-subscription-credit-from-the-yearly-option-pays-a-renewal-before-the-card-does",
+                          "product/billing/specs/refunds.feature#rule-a-refund-ends-the-subscription-at-once-and-the-person-can-subscribe-again",
+                          "product/billing/specs/subscribe.feature#rule-a-signed-in-person-without-a-live-subscription-can-subscribe-to-the-offer"
                         ],
                         "events": [],
                         "hints": ["App address: /more/billing"]
@@ -3198,22 +3194,22 @@
                         "Current billing information shows a trial": {
                           "target": "#Billing: Trial"
                         },
-                        "Current billing information shows an active membership": {
-                          "target": "#Billing: Active membership"
+                        "Current billing information shows an active subscription": {
+                          "target": "#Billing: Active subscription"
                         },
-                        "Current billing information shows available Plus credit": {
-                          "target": "#Billing: Plus credit available"
+                        "Current billing information shows available subscription credit": {
+                          "target": "#Billing: Subscription credit available"
                         },
-                        "Current billing information shows an ended membership": {
-                          "target": "#Billing: Ended membership in grace"
+                        "Current billing information shows an ended subscription": {
+                          "target": "#Billing: Ended subscription in grace"
                         },
-                        "Chooses Plus with an account and an available provider": {
+                        "Chooses a subscription with an account and an available provider": {
                           "target": "#Billing: Opening checkout"
                         },
-                        "Chooses Plus as a guest": {
+                        "Chooses a subscription as a guest": {
                           "target": "#Billing: Account required"
                         },
-                        "Chooses Plus while payments are disabled": {
+                        "Chooses subscription while payments are disabled": {
                           "target": "#Billing: Payments unavailable"
                         }
                       }
@@ -3221,18 +3217,18 @@
                     "Billing: Account required": {
                       "id": "Billing: Account required",
                       "meta": {
-                        "description": "Buying Plus needs an account.",
-                        "snapshot": "Buying Plus needs an account.",
+                        "description": "Buying a subscription needs an account.",
+                        "snapshot": "Buying a subscription needs an account.",
                         "confidence": "assumed",
                         "source": [
-                          "product/billing/specs/deleted-account-payments.feature#rule-confirmed-account-deletion-stops-future-charges-and-paid-access",
+                          "product/billing/specs/deleted-account-payments.feature#rule-confirmed-account-deletion-stops-future-charges-and-subscription-entitlement",
                           "product/billing/specs/deleted-account-payments.feature#rule-retained-payment-records-do-not-preserve-the-deleted-account"
                         ],
                         "events": []
                       },
                       "on": {
                         "SignedIn": {
-                          "target": "#Billing: Plans"
+                          "target": "#Billing: Offer"
                         }
                       }
                     },
@@ -3243,14 +3239,14 @@
                         "snapshot": "Payments are unavailable here and no charge is claimed.",
                         "confidence": "assumed",
                         "source": [
-                          "product/billing/specs/payment-failures.feature#rule-a-failed-payment-keeps-paid-access-within-grace-until-the-payment-provider-gives-up",
+                          "product/billing/specs/payment-failures.feature#rule-a-failed-payment-keeps-the-subscription-entitlement-within-grace-until-the-payment-provider-gives-up",
                           "product/billing/specs/payments.feature#rule-real-payments-are-taken-only-in-a-production-environment"
                         ],
                         "events": []
                       },
                       "on": {
                         "Payments become available": {
-                          "target": "#Billing: Plans"
+                          "target": "#Billing: Offer"
                         }
                       }
                     },
@@ -3264,18 +3260,18 @@
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
                           "product/billing/specs/subscription-offer-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
                           "product/billing/specs/grace-ends.feature",
-                          "product/billing/specs/membership-cancellation.feature",
-                          "product/billing/specs/membership-interval-switch.feature",
-                          "product/billing/specs/membership-renewal.feature",
+                          "product/billing/specs/subscription-cancellation.feature",
+                          "product/billing/specs/subscription-interval-switch.feature",
+                          "product/billing/specs/subscription-renewal.feature",
                           "product/billing/specs/payment-failures.feature",
                           "product/billing/specs/payment-provider-switch.feature",
                           "product/billing/specs/payments.feature",
-                          "product/billing/specs/plus-credit.feature",
+                          "product/billing/specs/subscription-credit.feature",
                           "product/billing/specs/refunds.feature",
                           "product/billing/specs/subscribe.feature",
                           "docs/BDD.md#model-boundaries"
@@ -3301,18 +3297,18 @@
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
                           "product/billing/specs/subscription-offer-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
                           "product/billing/specs/grace-ends.feature",
-                          "product/billing/specs/membership-cancellation.feature",
-                          "product/billing/specs/membership-interval-switch.feature",
-                          "product/billing/specs/membership-renewal.feature",
+                          "product/billing/specs/subscription-cancellation.feature",
+                          "product/billing/specs/subscription-interval-switch.feature",
+                          "product/billing/specs/subscription-renewal.feature",
                           "product/billing/specs/payment-failures.feature",
                           "product/billing/specs/payment-provider-switch.feature",
                           "product/billing/specs/payments.feature",
-                          "product/billing/specs/plus-credit.feature",
+                          "product/billing/specs/subscription-credit.feature",
                           "product/billing/specs/refunds.feature",
                           "product/billing/specs/subscribe.feature",
                           "docs/BDD.md#model-boundaries"
@@ -3321,13 +3317,13 @@
                       },
                       "on": {
                         "Abandons checkout": {
-                          "target": "#Billing: Plans"
+                          "target": "#Billing: Offer"
                         },
                         "Provider confirms the seven-day trial": {
                           "target": "#Billing: Trial"
                         },
-                        "Provider confirms paid access": {
-                          "target": "#Billing: Active membership"
+                        "Provider confirms subscription entitlement": {
+                          "target": "#Billing: Active subscription"
                         }
                       }
                     },
@@ -3341,18 +3337,18 @@
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
                           "product/billing/specs/subscription-offer-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
                           "product/billing/specs/grace-ends.feature",
-                          "product/billing/specs/membership-cancellation.feature",
-                          "product/billing/specs/membership-interval-switch.feature",
-                          "product/billing/specs/membership-renewal.feature",
+                          "product/billing/specs/subscription-cancellation.feature",
+                          "product/billing/specs/subscription-interval-switch.feature",
+                          "product/billing/specs/subscription-renewal.feature",
                           "product/billing/specs/payment-failures.feature",
                           "product/billing/specs/payment-provider-switch.feature",
                           "product/billing/specs/payments.feature",
-                          "product/billing/specs/plus-credit.feature",
+                          "product/billing/specs/subscription-credit.feature",
                           "product/billing/specs/refunds.feature",
                           "product/billing/specs/subscribe.feature",
                           "docs/BDD.md#model-boundaries"
@@ -3375,19 +3371,19 @@
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
                           "product/billing/specs/subscription-offer-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
                           "product/billing/specs/free-trial.feature",
                           "product/billing/specs/grace-ends.feature",
-                          "product/billing/specs/membership-cancellation.feature",
-                          "product/billing/specs/membership-interval-switch.feature",
-                          "product/billing/specs/membership-renewal.feature",
+                          "product/billing/specs/subscription-cancellation.feature",
+                          "product/billing/specs/subscription-interval-switch.feature",
+                          "product/billing/specs/subscription-renewal.feature",
                           "product/billing/specs/payment-failures.feature",
                           "product/billing/specs/payment-provider-switch.feature",
                           "product/billing/specs/payments.feature",
-                          "product/billing/specs/plus-credit.feature",
+                          "product/billing/specs/subscription-credit.feature",
                           "product/billing/specs/refunds.feature",
                           "product/billing/specs/subscribe.feature",
                           "docs/BDD.md#model-boundaries"
@@ -3396,33 +3392,33 @@
                       },
                       "on": {
                         "Trial ends with successful payment": {
-                          "target": "#Billing: Active membership"
+                          "target": "#Billing: Active subscription"
                         },
                         "Trial ends with declined payment": {
                           "target": "#Billing: Declined renewal"
                         },
-                        "Opens membership management": {
+                        "Opens subscription management": {
                           "target": "#Billing: Opening the portal"
                         },
-                        "PaidAccessStarted": {
+                        "SubscriptionEntitlementStarted": {
                           "target": "#Billing: Trial"
                         }
                       }
                     },
-                    "Billing: Active membership": {
-                      "id": "Billing: Active membership",
+                    "Billing: Active subscription": {
+                      "id": "Billing: Active subscription",
                       "initial": "Billing: Current payment terms",
                       "meta": {
-                        "description": "The live membership grants the account paid access on its devices and stays with its original payment provider after the team changes providers.",
-                        "snapshot": "The live membership grants the account paid access on its devices and stays with its original payment provider after the team changes providers.",
+                        "description": "The live subscription grants the account subscription entitlement on its devices and stays with its original payment provider after the team changes providers.",
+                        "snapshot": "The live subscription grants the account subscription entitlement on its devices and stays with its original payment provider after the team changes providers.",
                         "confidence": "assumed",
                         "source": [
-                          "product/billing/specs/billing-access-per-person.feature#rule-paid-access-follows-the-person-signed-in-across-their-devices",
-                          "product/billing/specs/free-trial.feature#scenario-seven-days-after-subscribing-the-membership-is-active",
-                          "product/billing/specs/membership-cancellation.feature#rule-canceling-ends-the-membership-at-the-chosen-time-and-allows-subscribing-again",
-                          "product/billing/specs/payment-provider-switch.feature#rule-a-live-membership-stays-at-the-payment-provider-it-started-at",
-                          "product/billing/specs/payment-provider-switch.feature#rule-the-first-payment-provider-keeps-serving-its-members-after-the-switch",
-                          "product/billing/specs/payment-provider-switch.feature#rule-new-memberships-start-at-the-payment-provider-the-team-chose"
+                          "product/billing/specs/billing-access-per-person.feature#rule-subscription-entitlement-follows-the-person-signed-in-across-their-devices",
+                          "product/billing/specs/free-trial.feature#scenario-seven-days-after-subscribing-the-subscription-is-active",
+                          "product/billing/specs/subscription-cancellation.feature#rule-canceling-ends-the-subscription-at-the-chosen-time-and-allows-subscribing-again",
+                          "product/billing/specs/payment-provider-switch.feature#rule-a-live-subscription-stays-at-the-payment-provider-it-started-at",
+                          "product/billing/specs/payment-provider-switch.feature#rule-the-first-payment-provider-keeps-serving-its-subscribers-after-the-switch",
+                          "product/billing/specs/payment-provider-switch.feature#rule-new-subscriptions-start-at-the-payment-provider-the-team-chose"
                         ],
                         "events": []
                       },
@@ -3430,44 +3426,44 @@
                         "Billing: Current payment terms": {
                           "id": "Billing: Current payment terms",
                           "meta": {
-                            "description": "The active membership shows the chosen monthly or yearly plan and its current renewal date.",
-                            "snapshot": "The active membership shows the chosen monthly or yearly plan and its current renewal date.",
+                            "description": "The active subscription shows the chosen monthly or yearly option and its current renewal date.",
+                            "snapshot": "The active subscription shows the chosen monthly or yearly option and its current renewal date.",
                             "confidence": "assumed",
                             "source": [
-                              "product/billing/specs/membership-interval-switch.feature#scenario-switching-to-yearly-after-the-trial-starts-a-paid-year-right-away"
+                              "product/billing/specs/subscription-interval-switch.feature#scenario-switching-to-yearly-after-the-trial-starts-a-paid-year-right-away"
                             ],
                             "events": []
                           }
                         },
-                        "Billing: Plus credit available": {
-                          "id": "Billing: Plus credit available",
+                        "Billing: Subscription credit available": {
+                          "id": "Billing: Subscription credit available",
                           "meta": {
-                            "description": "Switching from yearly to monthly keeps the unused yearly value as Plus credit. A renewal uses this credit before charging the card.",
-                            "snapshot": "Switching from yearly to monthly keeps the unused yearly value as Plus credit. A renewal uses this credit before charging the card.",
+                            "description": "Switching from yearly to monthly keeps the unused yearly value as subscription credit. A renewal uses this credit before charging the card.",
+                            "snapshot": "Switching from yearly to monthly keeps the unused yearly value as subscription credit. A renewal uses this credit before charging the card.",
                             "confidence": "assumed",
                             "source": [
-                              "product/billing/specs/plus-credit.feature#scenario-switching-from-yearly-to-monthly-keeps-plus-credit",
-                              "product/billing/specs/plus-credit.feature#scenario-a-renewal-plus-credit-covers-stays-active-when-the-card-is-declined",
-                              "product/billing/specs/plus-credit.feature#scenario-a-renewal-plus-credit-does-not-cover-is-a-failed-payment"
+                              "product/billing/specs/subscription-credit.feature#scenario-switching-from-yearly-to-monthly-keeps-subscription-credit",
+                              "product/billing/specs/subscription-credit.feature#scenario-a-renewal-subscription-credit-covers-stays-active-when-the-card-is-declined",
+                              "product/billing/specs/subscription-credit.feature#scenario-a-renewal-subscription-credit-does-not-cover-is-a-failed-payment"
                             ],
                             "events": []
                           },
                           "on": {
-                            "Plus credit covers renewal despite an expired card": {
-                              "target": "#Billing: Active membership"
+                            "Subscription credit covers renewal despite an expired card": {
+                              "target": "#Billing: Active subscription"
                             },
-                            "Plus credit cannot cover renewal and the card is declined": {
+                            "Subscription credit cannot cover renewal and the card is declined": {
                               "target": "#Billing: Declined renewal"
                             }
                           }
                         }
                       },
                       "on": {
-                        "Opens membership management": {
+                        "Opens subscription management": {
                           "target": "#Billing: Opening the portal"
                         },
                         "Renewal payment succeeds": {
-                          "target": "#Billing: Active membership"
+                          "target": "#Billing: Active subscription"
                         },
                         "Renewal payment is declined": {
                           "target": "#Billing: Declined renewal"
@@ -3476,30 +3472,30 @@
                           "target": "#Billing: Refund confirmed"
                         },
                         "Loses connection after access confirmation": {
-                          "target": "#Billing: Offline paid access"
+                          "target": "#Billing: Offline subscription entitlement"
                         },
-                        "Switches to the yearly plan after the trial": {
-                          "target": "#Billing: Active membership"
+                        "Switches to the yearly option after the trial": {
+                          "target": "#Billing: Active subscription"
                         },
-                        "Switches from yearly to monthly and keeps unused Plus credit": {
-                          "target": "#Billing: Plus credit available"
+                        "Switches from yearly to monthly and keeps unused subscription credit": {
+                          "target": "#Billing: Subscription credit available"
                         },
-                        "The team switches payment provider for new memberships": {
-                          "target": "#Billing: Active membership"
+                        "The team switches payment provider for new subscriptions": {
+                          "target": "#Billing: Active subscription"
                         },
-                        "PaidAccessStarted": {
-                          "target": "#Billing: Active membership"
+                        "SubscriptionEntitlementStarted": {
+                          "target": "#Billing: Active subscription"
                         }
                       }
                     },
                     "Billing: Opening the portal": {
                       "id": "Billing: Opening the portal",
                       "meta": {
-                        "description": "The provider is opening membership management.",
-                        "snapshot": "The provider is opening membership management.",
+                        "description": "The provider is opening subscription management.",
+                        "snapshot": "The provider is opening subscription management.",
                         "confidence": "assumed",
                         "source": [
-                          "product/billing/specs/billing-portal.feature#rule-changes-in-the-billing-portal-keep-the-membership-on-the-plus-plan-the-person-chose"
+                          "product/billing/specs/billing-portal.feature#rule-changes-in-the-billing-portal-keep-the-subscription-on-the-billing-interval-the-person-chose"
                         ],
                         "events": []
                       },
@@ -3515,25 +3511,25 @@
                     "Billing: Portal failed": {
                       "id": "Billing: Portal failed",
                       "meta": {
-                        "description": "Membership management failed with another attempt available.",
-                        "snapshot": "Membership management failed with another attempt available.",
+                        "description": "Subscription management failed with another attempt available.",
+                        "snapshot": "Subscription management failed with another attempt available.",
                         "confidence": "assumed",
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
                           "product/billing/specs/subscription-offer-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
                           "product/billing/specs/grace-ends.feature",
-                          "product/billing/specs/membership-cancellation.feature",
-                          "product/billing/specs/membership-interval-switch.feature",
-                          "product/billing/specs/membership-renewal.feature",
+                          "product/billing/specs/subscription-cancellation.feature",
+                          "product/billing/specs/subscription-interval-switch.feature",
+                          "product/billing/specs/subscription-renewal.feature",
                           "product/billing/specs/payment-failures.feature",
                           "product/billing/specs/payment-provider-switch.feature",
                           "product/billing/specs/payments.feature",
-                          "product/billing/specs/plus-credit.feature",
+                          "product/billing/specs/subscription-credit.feature",
                           "product/billing/specs/refunds.feature",
                           "product/billing/specs/subscribe.feature",
                           "docs/BDD.md#model-boundaries"
@@ -3549,25 +3545,25 @@
                     "Billing: At the portal": {
                       "id": "Billing: At the portal",
                       "meta": {
-                        "description": "The person manages the current membership with the provider.",
-                        "snapshot": "The person manages the current membership with the provider.",
+                        "description": "The person manages the current subscription with the provider.",
+                        "snapshot": "The person manages the current subscription with the provider.",
                         "confidence": "assumed",
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
                           "product/billing/specs/subscription-offer-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
                           "product/billing/specs/grace-ends.feature",
-                          "product/billing/specs/membership-cancellation.feature",
-                          "product/billing/specs/membership-interval-switch.feature",
-                          "product/billing/specs/membership-renewal.feature",
+                          "product/billing/specs/subscription-cancellation.feature",
+                          "product/billing/specs/subscription-interval-switch.feature",
+                          "product/billing/specs/subscription-renewal.feature",
                           "product/billing/specs/payment-failures.feature",
                           "product/billing/specs/payment-provider-switch.feature",
                           "product/billing/specs/payments.feature",
-                          "product/billing/specs/plus-credit.feature",
+                          "product/billing/specs/subscription-credit.feature",
                           "product/billing/specs/refunds.feature",
                           "product/billing/specs/subscribe.feature",
                           "docs/BDD.md#model-boundaries"
@@ -3578,8 +3574,8 @@
                         "Provider schedules cancellation at period end": {
                           "target": "#Billing: Scheduled cancellation"
                         },
-                        "Returns with membership unchanged": {
-                          "target": "#Billing: Active membership"
+                        "Returns with subscription unchanged": {
+                          "target": "#Billing: Active subscription"
                         }
                       }
                     },
@@ -3593,18 +3589,18 @@
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
                           "product/billing/specs/subscription-offer-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
                           "product/billing/specs/grace-ends.feature",
-                          "product/billing/specs/membership-cancellation.feature",
-                          "product/billing/specs/membership-interval-switch.feature",
-                          "product/billing/specs/membership-renewal.feature",
+                          "product/billing/specs/subscription-cancellation.feature",
+                          "product/billing/specs/subscription-interval-switch.feature",
+                          "product/billing/specs/subscription-renewal.feature",
                           "product/billing/specs/payment-failures.feature",
                           "product/billing/specs/payment-provider-switch.feature",
                           "product/billing/specs/payments.feature",
-                          "product/billing/specs/plus-credit.feature",
+                          "product/billing/specs/subscription-credit.feature",
                           "product/billing/specs/refunds.feature",
                           "product/billing/specs/subscribe.feature",
                           "docs/BDD.md#model-boundaries"
@@ -3613,116 +3609,116 @@
                       },
                       "on": {
                         "Restores renewal before period end": {
-                          "target": "#Billing: Active membership"
+                          "target": "#Billing: Active subscription"
                         },
                         "The paid period ends": {
-                          "target": "#Billing: Ended membership in grace"
+                          "target": "#Billing: Ended subscription in grace"
                         }
                       }
                     },
                     "Billing: Declined renewal": {
                       "id": "Billing: Declined renewal",
                       "meta": {
-                        "description": "Payment is declined and paid access is kept only through the allowed grace.",
-                        "snapshot": "Payment is declined and paid access is kept only through the allowed grace.",
+                        "description": "Payment is declined and subscription entitlement is kept only through the allowed grace.",
+                        "snapshot": "Payment is declined and subscription entitlement is kept only through the allowed grace.",
                         "confidence": "assumed",
                         "source": [
-                          "product/billing/specs/grace-ends.feature#rule-a-canceled-membership-keeps-paid-access-for-7-days-and-no-longer",
-                          "product/billing/specs/grace-ends.feature#rule-a-plus-member-offline-keeps-paid-access-for-7-days"
+                          "product/billing/specs/grace-ends.feature#rule-a-canceled-subscription-keeps-the-subscription-entitlement-for-7-days-and-no-longer",
+                          "product/billing/specs/grace-ends.feature#rule-a-subscriber-offline-keeps-the-subscription-entitlement-for-7-days"
                         ],
                         "events": []
                       },
                       "on": {
                         "A working card pays the renewal": {
-                          "target": "#Billing: Active membership"
+                          "target": "#Billing: Active subscription"
                         },
                         "Provider stops further payment attempts": {
-                          "target": "#Billing: Ended membership in grace"
+                          "target": "#Billing: Ended subscription in grace"
                         },
                         "Grace expires after the deadline": {
-                          "target": "#Billing: Free access"
+                          "target": "#Billing: No subscription entitlement"
                         }
                       }
                     },
-                    "Billing: Ended membership in grace": {
-                      "id": "Billing: Ended membership in grace",
+                    "Billing: Ended subscription in grace": {
+                      "id": "Billing: Ended subscription in grace",
                       "meta": {
-                        "description": "The membership ended and temporary grace is still in force.",
-                        "snapshot": "The membership ended and temporary grace is still in force.",
+                        "description": "The subscription ended and temporary grace is still in force.",
+                        "snapshot": "The subscription ended and temporary grace is still in force.",
                         "confidence": "assumed",
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
                           "product/billing/specs/subscription-offer-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
                           "product/billing/specs/grace-ends.feature",
-                          "product/billing/specs/membership-cancellation.feature",
-                          "product/billing/specs/membership-interval-switch.feature",
-                          "product/billing/specs/membership-renewal.feature",
+                          "product/billing/specs/subscription-cancellation.feature",
+                          "product/billing/specs/subscription-interval-switch.feature",
+                          "product/billing/specs/subscription-renewal.feature",
                           "product/billing/specs/payment-failures.feature",
                           "product/billing/specs/payment-provider-switch.feature",
                           "product/billing/specs/payments.feature",
-                          "product/billing/specs/plus-credit.feature",
+                          "product/billing/specs/subscription-credit.feature",
                           "product/billing/specs/refunds.feature",
                           "product/billing/specs/subscribe.feature",
                           "docs/BDD.md#model-boundaries"
                         ],
                         "events": [],
                         "hints": [
-                          "The membership model does not yet describe when grace ends."
+                          "The subscription model does not yet describe when grace ends."
                         ]
                       },
                       "on": {
                         "Grace expires after the deadline": {
-                          "target": "#Billing: Free access"
+                          "target": "#Billing: No subscription entitlement"
                         }
                       }
                     },
-                    "Billing: Offline paid access": {
-                      "id": "Billing: Offline paid access",
+                    "Billing: Offline subscription entitlement": {
+                      "id": "Billing: Offline subscription entitlement",
                       "meta": {
-                        "description": "The last known paid access lasts at most the documented offline grace.",
-                        "snapshot": "The last known paid access lasts at most the documented offline grace.",
+                        "description": "The last known subscription entitlement lasts at most the documented offline grace.",
+                        "snapshot": "The last known subscription entitlement lasts at most the documented offline grace.",
                         "confidence": "assumed",
                         "source": [
-                          "product/billing/specs/billing-offline-grace.feature#rule-losing-the-connection-keeps-paid-access-while-grace-lasts"
+                          "product/billing/specs/billing-offline-grace.feature#rule-losing-the-connection-keeps-the-subscription-entitlement-while-grace-lasts"
                         ],
                         "events": []
                       },
                       "on": {
                         "Offline access confirmation is older than seven days": {
-                          "target": "#Billing: Offline free access"
+                          "target": "#Billing: Offline without a subscription entitlement"
                         },
-                        "Returns online with a live membership": {
-                          "target": "#Billing: Active membership"
+                        "Returns online with a live subscription": {
+                          "target": "#Billing: Active subscription"
                         }
                       }
                     },
-                    "Billing: Offline free access": {
-                      "id": "Billing: Offline free access",
+                    "Billing: Offline without a subscription entitlement": {
+                      "id": "Billing: Offline without a subscription entitlement",
                       "meta": {
-                        "description": "Old offline confirmation gives no paid access.",
-                        "snapshot": "Old offline confirmation gives no paid access.",
+                        "description": "Old offline confirmation gives no subscription entitlement.",
+                        "snapshot": "Old offline confirmation gives no subscription entitlement.",
                         "confidence": "assumed",
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
                           "product/billing/specs/subscription-offer-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
                           "product/billing/specs/grace-ends.feature",
-                          "product/billing/specs/membership-cancellation.feature",
-                          "product/billing/specs/membership-interval-switch.feature",
-                          "product/billing/specs/membership-renewal.feature",
+                          "product/billing/specs/subscription-cancellation.feature",
+                          "product/billing/specs/subscription-interval-switch.feature",
+                          "product/billing/specs/subscription-renewal.feature",
                           "product/billing/specs/payment-failures.feature",
                           "product/billing/specs/payment-provider-switch.feature",
                           "product/billing/specs/payments.feature",
-                          "product/billing/specs/plus-credit.feature",
+                          "product/billing/specs/subscription-credit.feature",
                           "product/billing/specs/refunds.feature",
                           "product/billing/specs/subscribe.feature",
                           "docs/BDD.md#model-boundaries"
@@ -3730,36 +3726,36 @@
                         "events": []
                       },
                       "on": {
-                        "Returns online with a live membership": {
-                          "target": "#Billing: Active membership"
+                        "Returns online with a live subscription": {
+                          "target": "#Billing: Active subscription"
                         },
-                        "Returns online without paid access": {
-                          "target": "#Billing: Free access"
+                        "Returns online without a subscription entitlement": {
+                          "target": "#Billing: No subscription entitlement"
                         }
                       }
                     },
                     "Billing: Refund confirmed": {
                       "id": "Billing: Refund confirmed",
                       "meta": {
-                        "description": "The refund ends paid access immediately and keeps its payment record.",
-                        "snapshot": "The refund ends paid access immediately and keeps its payment record.",
+                        "description": "The refund ends the subscription entitlement immediately and keeps its payment record.",
+                        "snapshot": "The refund ends the subscription entitlement immediately and keeps its payment record.",
                         "confidence": "assumed",
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
                           "product/billing/specs/subscription-offer-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
                           "product/billing/specs/grace-ends.feature",
-                          "product/billing/specs/membership-cancellation.feature",
-                          "product/billing/specs/membership-interval-switch.feature",
-                          "product/billing/specs/membership-renewal.feature",
+                          "product/billing/specs/subscription-cancellation.feature",
+                          "product/billing/specs/subscription-interval-switch.feature",
+                          "product/billing/specs/subscription-renewal.feature",
                           "product/billing/specs/payment-failures.feature",
                           "product/billing/specs/payment-provider-switch.feature",
                           "product/billing/specs/payments.feature",
-                          "product/billing/specs/plus-credit.feature",
+                          "product/billing/specs/subscription-credit.feature",
                           "product/billing/specs/refunds.feature",
                           "product/billing/specs/subscribe.feature",
                           "docs/BDD.md#model-boundaries"
@@ -3768,32 +3764,32 @@
                       },
                       "on": {
                         "PaidAccessEnded": {
-                          "target": "#Billing: Free access"
+                          "target": "#Billing: No subscription entitlement"
                         }
                       }
                     },
-                    "Billing: Free access": {
-                      "id": "Billing: Free access",
+                    "Billing: No subscription entitlement": {
+                      "id": "Billing: No subscription entitlement",
                       "meta": {
-                        "description": "Free limits apply; completed payment records remain owned by the payer.",
-                        "snapshot": "Free limits apply; completed payment records remain owned by the payer.",
+                        "description": "Play and hosting remain free. Completed payment records remain owned by the payer.",
+                        "snapshot": "Play and hosting remain free. Completed payment records remain owned by the payer.",
                         "confidence": "assumed",
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
                           "product/billing/specs/subscription-offer-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
                           "product/billing/specs/grace-ends.feature",
-                          "product/billing/specs/membership-cancellation.feature",
-                          "product/billing/specs/membership-interval-switch.feature",
-                          "product/billing/specs/membership-renewal.feature",
+                          "product/billing/specs/subscription-cancellation.feature",
+                          "product/billing/specs/subscription-interval-switch.feature",
+                          "product/billing/specs/subscription-renewal.feature",
                           "product/billing/specs/payment-failures.feature",
                           "product/billing/specs/payment-provider-switch.feature",
                           "product/billing/specs/payments.feature",
-                          "product/billing/specs/plus-credit.feature",
+                          "product/billing/specs/subscription-credit.feature",
                           "product/billing/specs/refunds.feature",
                           "product/billing/specs/subscribe.feature",
                           "docs/BDD.md#model-boundaries"
@@ -3819,18 +3815,18 @@
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
                           "product/billing/specs/subscription-offer-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
                           "product/billing/specs/grace-ends.feature",
-                          "product/billing/specs/membership-cancellation.feature",
-                          "product/billing/specs/membership-interval-switch.feature",
-                          "product/billing/specs/membership-renewal.feature",
+                          "product/billing/specs/subscription-cancellation.feature",
+                          "product/billing/specs/subscription-interval-switch.feature",
+                          "product/billing/specs/subscription-renewal.feature",
                           "product/billing/specs/payment-failures.feature",
                           "product/billing/specs/payment-provider-switch.feature",
                           "product/billing/specs/payments.feature",
-                          "product/billing/specs/plus-credit.feature",
+                          "product/billing/specs/subscription-credit.feature",
                           "product/billing/specs/refunds.feature",
                           "product/billing/specs/subscribe.feature",
                           "docs/BDD.md#model-boundaries"
@@ -3838,8 +3834,8 @@
                         "events": []
                       },
                       "on": {
-                        "Returns to billing plans": {
-                          "target": "#Billing: Plans"
+                        "Returns to subscription offer": {
+                          "target": "#Billing: Offer"
                         },
                         "A different person requests payment records": {
                           "target": "#Billing: Payment records refused"
@@ -3856,18 +3852,18 @@
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
                           "product/billing/specs/subscription-offer-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
                           "product/billing/specs/grace-ends.feature",
-                          "product/billing/specs/membership-cancellation.feature",
-                          "product/billing/specs/membership-interval-switch.feature",
-                          "product/billing/specs/membership-renewal.feature",
+                          "product/billing/specs/subscription-cancellation.feature",
+                          "product/billing/specs/subscription-interval-switch.feature",
+                          "product/billing/specs/subscription-renewal.feature",
                           "product/billing/specs/payment-failures.feature",
                           "product/billing/specs/payment-provider-switch.feature",
                           "product/billing/specs/payments.feature",
-                          "product/billing/specs/plus-credit.feature",
+                          "product/billing/specs/subscription-credit.feature",
                           "product/billing/specs/refunds.feature",
                           "product/billing/specs/subscribe.feature",
                           "docs/BDD.md#model-boundaries"
@@ -3875,8 +3871,8 @@
                         "events": []
                       },
                       "on": {
-                        "Returns to billing plans": {
-                          "target": "#Billing: Plans"
+                        "Returns to subscription offer": {
+                          "target": "#Billing: Offer"
                         }
                       }
                     }
@@ -6634,7 +6630,7 @@
                       "product/play/specs/puzzle-guest-play.feature",
                       "product/play/specs/puzzle-interruption-recovery.feature",
                       "product/play/specs/puzzle-late-watcher.feature",
-                      "product/play/specs/puzzle-limit-upgrade.feature",
+                      "product/play/specs/puzzle-limit-usage.feature",
                       "product/play/specs/puzzle-limits-by-kind.feature",
                       "product/play/specs/puzzle-objective.feature",
                       "product/games/chess/specs/puzzle-objective.feature",
@@ -6729,7 +6725,7 @@
                         "Joins to watch the host’s puzzle": {
                           "target": "#Puzzles: Watching"
                         },
-                        "The guest’s twenty rated starts are used today": {
+                        "The configured daily rated puzzle limit is reached": {
                           "target": "#Puzzles: Daily allowance reached"
                         },
                         "No suitable puzzle is available": {
@@ -6839,7 +6835,7 @@
                           "product/play/specs/puzzle-guest-carryover.feature",
                           "product/play/specs/puzzle-guest-play.feature",
                           "product/play/specs/puzzle-late-watcher.feature",
-                          "product/play/specs/puzzle-limit-upgrade.feature",
+                          "product/play/specs/puzzle-limit-usage.feature",
                           "product/play/specs/puzzle-limits-by-kind.feature",
                           "product/play/specs/puzzle-objective.feature",
                           "product/games/chess/specs/puzzle-objective.feature",
@@ -6905,7 +6901,7 @@
                           "product/play/specs/puzzle-guest-carryover.feature",
                           "product/play/specs/puzzle-guest-play.feature",
                           "product/play/specs/puzzle-late-watcher.feature",
-                          "product/play/specs/puzzle-limit-upgrade.feature",
+                          "product/play/specs/puzzle-limit-usage.feature",
                           "product/play/specs/puzzle-limits-by-kind.feature",
                           "product/play/specs/puzzle-objective.feature",
                           "product/games/chess/specs/puzzle-objective.feature",
@@ -7064,7 +7060,7 @@
                           "product/play/specs/puzzle-guest-carryover.feature",
                           "product/play/specs/puzzle-guest-play.feature",
                           "product/play/specs/puzzle-late-watcher.feature",
-                          "product/play/specs/puzzle-limit-upgrade.feature",
+                          "product/play/specs/puzzle-limit-usage.feature",
                           "product/play/specs/puzzle-limits-by-kind.feature",
                           "product/play/specs/puzzle-objective.feature",
                           "product/games/chess/specs/puzzle-objective.feature",
@@ -7100,10 +7096,10 @@
                         "Retries the solved puzzle for practice": {
                           "target": "#Puzzles: Solving"
                         },
-                        "Moves to another puzzle within the allowance": {
+                        "Moves to another puzzle": {
                           "target": "#Puzzles: Opening puzzles"
                         },
-                        "Requests another rated puzzle past the guest allowance": {
+                        "Requests another rated puzzle past a configured limit": {
                           "target": "#Puzzles: Daily allowance reached"
                         },
                         "Configured puzzle auto-advance elapses": {
@@ -7139,7 +7135,7 @@
                           "product/play/specs/puzzle-guest-carryover.feature",
                           "product/play/specs/puzzle-guest-play.feature",
                           "product/play/specs/puzzle-late-watcher.feature",
-                          "product/play/specs/puzzle-limit-upgrade.feature",
+                          "product/play/specs/puzzle-limit-usage.feature",
                           "product/play/specs/puzzle-limits-by-kind.feature",
                           "product/play/specs/puzzle-objective.feature",
                           "product/games/chess/specs/puzzle-objective.feature",
@@ -7172,7 +7168,7 @@
                         "Retries the skipped puzzle for practice": {
                           "target": "#Puzzles: Solving"
                         },
-                        "Moves to another puzzle within the allowance": {
+                        "Moves to another puzzle": {
                           "target": "#Puzzles: Opening puzzles"
                         }
                       }
@@ -7199,7 +7195,7 @@
                           "product/play/specs/puzzle-guest-carryover.feature",
                           "product/play/specs/puzzle-guest-play.feature",
                           "product/play/specs/puzzle-late-watcher.feature",
-                          "product/play/specs/puzzle-limit-upgrade.feature",
+                          "product/play/specs/puzzle-limit-usage.feature",
                           "product/play/specs/puzzle-limits-by-kind.feature",
                           "product/play/specs/puzzle-objective.feature",
                           "product/games/chess/specs/puzzle-objective.feature",
@@ -7232,7 +7228,7 @@
                         "Retries the shown puzzle for practice": {
                           "target": "#Puzzles: Solving"
                         },
-                        "Moves to another puzzle within the allowance": {
+                        "Moves to another puzzle": {
                           "target": "#Puzzles: Opening puzzles"
                         },
                         "Reviews the shown solution": {
@@ -7262,7 +7258,7 @@
                           "product/play/specs/puzzle-guest-carryover.feature",
                           "product/play/specs/puzzle-guest-play.feature",
                           "product/play/specs/puzzle-late-watcher.feature",
-                          "product/play/specs/puzzle-limit-upgrade.feature",
+                          "product/play/specs/puzzle-limit-usage.feature",
                           "product/play/specs/puzzle-limits-by-kind.feature",
                           "product/play/specs/puzzle-objective.feature",
                           "product/games/chess/specs/puzzle-objective.feature",
@@ -7300,26 +7296,23 @@
                     "Puzzles: Daily allowance reached": {
                       "id": "Puzzles: Daily allowance reached",
                       "meta": {
-                        "description": "A guest who used twenty rated starts can finish an already started puzzle but cannot start another today.",
-                        "snapshot": "A guest who used twenty rated starts can finish an already started puzzle but cannot start another today.",
+                        "description": "A player at a configured daily limit can finish the current puzzle and check usage before starting another tomorrow.",
+                        "snapshot": "A player at a configured daily limit can finish the current puzzle and check usage before starting another tomorrow.",
                         "confidence": "assumed",
                         "source": [
                           "product/play/specs/puzzle-guest-carryover.feature#rule-a-guest-keeps-every-attempt-when-the-app-closes-and-when-they-sign-in",
                           "product/play/specs/puzzle-guest-play.feature#rule-a-guest-can-solve-puzzles-and-keep-their-game-log",
-                          "product/play/specs/puzzle-limit-upgrade.feature#rule-reaching-the-daily-puzzle-limit-invites-a-guest-to-sign-in",
-                          "product/play/specs/puzzle-quota.feature#rule-a-guest-starts-at-most-20-rated-puzzles-a-day",
+                          "product/play/specs/puzzle-limit-usage.feature#rule-reaching-the-daily-puzzle-limit-offers-usage-details",
+                          "product/play/specs/puzzle-quota.feature#rule-a-guest-can-reach-a-configured-daily-puzzle-limit",
                           "product/play/specs/puzzle-quota.feature#rule-rated-puzzles-of-every-game-offering-puzzles-count-toward-the-same-daily-puzzle-limit",
                           "product/play/specs/puzzle-quota.feature#rule-reaching-the-limit-mid-puzzle-lets-that-puzzle-finish",
-                          "product/play/specs/puzzle-quota.feature#rule-signing-in-lifts-the-daily-puzzle-limit",
+                          "product/play/specs/puzzle-quota.feature#rule-signing-in-lifts-a-guest-only-daily-puzzle-limit",
                           "product/play/specs/puzzle-quota.feature#rule-going-back-to-a-puzzle-already-started-never-uses-another-puzzle-start",
                           "product/play/specs/puzzle-quota.feature#rule-the-remaining-daily-allowance-is-visible-while-solving"
                         ],
                         "events": []
                       },
                       "on": {
-                        "SignedIn": {
-                          "target": "#Puzzles: Opening puzzles"
-                        },
                         "The next UTC day starts": {
                           "target": "#Puzzles: Opening puzzles"
                         }
@@ -7436,7 +7429,7 @@
                           "product/play/specs/puzzle-guest-carryover.feature",
                           "product/play/specs/puzzle-guest-play.feature",
                           "product/play/specs/puzzle-late-watcher.feature",
-                          "product/play/specs/puzzle-limit-upgrade.feature",
+                          "product/play/specs/puzzle-limit-usage.feature",
                           "product/play/specs/puzzle-limits-by-kind.feature",
                           "product/play/specs/puzzle-objective.feature",
                           "product/games/chess/specs/puzzle-objective.feature",
@@ -7502,7 +7495,7 @@
                           "product/play/specs/puzzle-guest-carryover.feature",
                           "product/play/specs/puzzle-guest-play.feature",
                           "product/play/specs/puzzle-late-watcher.feature",
-                          "product/play/specs/puzzle-limit-upgrade.feature",
+                          "product/play/specs/puzzle-limit-usage.feature",
                           "product/play/specs/puzzle-limits-by-kind.feature",
                           "product/play/specs/puzzle-objective.feature",
                           "product/games/chess/specs/puzzle-objective.feature",
@@ -7579,7 +7572,7 @@
                           "product/play/specs/puzzle-guest-carryover.feature",
                           "product/play/specs/puzzle-guest-play.feature",
                           "product/play/specs/puzzle-late-watcher.feature",
-                          "product/play/specs/puzzle-limit-upgrade.feature",
+                          "product/play/specs/puzzle-limit-usage.feature",
                           "product/play/specs/puzzle-limits-by-kind.feature",
                           "product/play/specs/puzzle-objective.feature",
                           "product/games/chess/specs/puzzle-objective.feature",
@@ -7738,7 +7731,7 @@
                         ],
                         "events": [],
                         "hints": [
-                          "The feed contract requires an account while the whole-product model also requires paid access. This disagreement remains a contract gap."
+                          "The feed contract requires an account while the whole-product model also requires subscription entitlement. This disagreement remains a contract gap."
                         ]
                       },
                       "on": {
@@ -7824,7 +7817,7 @@
                           "product/play/specs/puzzle-link.feature#rule-a-solver-can-share-a-puzzle-link-to-the-puzzle-on-their-board-finished-or-not",
                           "product/play/specs/puzzle-link.feature#rule-opening-a-puzzle-link-puts-that-exact-puzzle-on-the-board-rated-only-if-it-is-the-person-s-first-attempt",
                           "product/play/specs/puzzle-link.feature#rule-a-retired-puzzle-s-link-no-longer-opens-it",
-                          "product/play/specs/puzzle-link.feature#rule-a-guest-opening-a-puzzle-link-uses-one-puzzle-start-and-past-the-daily-puzzle-limit-is-asked-to-sign-in"
+                          "product/play/specs/puzzle-link.feature#rule-a-configured-daily-puzzle-limit-applies-to-puzzle-links"
                         ],
                         "events": [],
                         "hints": ["App address: /chess/puzzle/:puzzleId"]
@@ -7836,7 +7829,7 @@
                         "The linked puzzle opens for practice": {
                           "target": "#Puzzle Links: Practice linked puzzle"
                         },
-                        "The linked puzzle is unplayed and today’s guest allowance is used": {
+                        "The unplayed linked puzzle exceeds a configured daily limit": {
                           "target": "#Puzzle Links: Linked puzzle allowance reached"
                         },
                         "Opens a puzzle link offline": {
@@ -7901,16 +7894,13 @@
                     "Puzzle Links: Linked puzzle allowance reached": {
                       "id": "Puzzle Links: Linked puzzle allowance reached",
                       "meta": {
-                        "description": "An unseen linked puzzle cannot start after the guest used twenty rated starts today.",
-                        "snapshot": "An unseen linked puzzle cannot start after the guest used twenty rated starts today.",
+                        "description": "A new linked puzzle cannot start after the player reaches a configured daily limit.",
+                        "snapshot": "A new linked puzzle cannot start after the player reaches a configured daily limit.",
                         "confidence": "assumed",
                         "source": ["product/play/specs/puzzle-link.feature"],
                         "events": []
                       },
                       "on": {
-                        "SignedIn": {
-                          "target": "#Puzzle Links: Opening a puzzle link"
-                        },
                         "The next UTC day starts": {
                           "target": "#Puzzle Links: Opening a puzzle link"
                         }
@@ -8180,8 +8170,8 @@
                         "Finds an opponent as a guest": {
                           "target": "#Multiplayer: Finding an opponent"
                         },
-                        "Finds an opponent as a guest past today's matched game allowance": {
-                          "target": "#Multiplayer: Multiplayer account required"
+                        "Seeks an opponent past a configured daily match limit": {
+                          "target": "#Multiplayer: Configured match limit reached"
                         },
                         "Finds an opponent offline": {
                           "target": "#Multiplayer: Multiplayer connection required"
@@ -8228,8 +8218,8 @@
                         "Finds an opponent as a guest": {
                           "target": "#Multiplayer: Finding an opponent"
                         },
-                        "Finds an opponent as a guest past today's matched game allowance": {
-                          "target": "#Multiplayer: Multiplayer account required"
+                        "Seeks an opponent past a configured daily match limit": {
+                          "target": "#Multiplayer: Configured match limit reached"
                         },
                         "Finds an opponent offline": {
                           "target": "#Multiplayer: Multiplayer connection required"
@@ -8255,7 +8245,7 @@
                           "product/play/specs/puzzle-matched-play.feature#scenario-returning-after-being-paired-up-keeps-the-space-s-puzzle-as-it-was",
                           "product/play/specs/puzzle-custom-play.feature#rule-a-game-session-never-changes-a-puzzle-rating",
                           "product/play/specs/finding-an-opponent.feature#rule-guests-and-accounts-alike-seek-an-opponent-and-play-their-matched-game-given-a-connection",
-                          "product/play/specs/finding-an-opponent.feature#scenario-a-plus-member-can-seek-an-opponent",
+                          "product/play/specs/finding-an-opponent.feature#scenario-a-subscriber-can-seek-an-opponent",
                           "product/play/specs/finding-an-opponent-after-a-game-session.feature#rule-a-participant-of-a-game-session-under-way-finishes-it-before-seeking-an-opponent",
                           "product/play/specs/finding-an-opponent.feature#scenario-compatible-people-receive-one-new-game-on-opposite-sides",
                           "product/play/specs/finding-an-opponent-devices.feature#rule-a-person-s-search-and-matched-game-follow-them-to-every-device",
@@ -8280,11 +8270,11 @@
                         }
                       }
                     },
-                    "Multiplayer: Multiplayer account required": {
-                      "id": "Multiplayer: Multiplayer account required",
+                    "Multiplayer: Configured match limit reached": {
+                      "id": "Multiplayer: Configured match limit reached",
                       "meta": {
-                        "description": "A guest past today's matched game allowance is invited to sign in to play more.",
-                        "snapshot": "A guest past today's matched game allowance is invited to sign in to play more.",
+                        "description": "A player at a configured daily matched game limit can check usage and see when the allowance resets.",
+                        "snapshot": "A player at a configured daily matched game limit can check usage and see when the allowance resets.",
                         "confidence": "assumed",
                         "source": [
                           "product/play/specs/matched-game-accessibility.feature#rule-finding-an-opponent-and-the-matched-game-work-with-the-keyboard-alone",
@@ -8314,7 +8304,7 @@
                         "events": []
                       },
                       "on": {
-                        "SignedIn": {
+                        "The next UTC day starts": {
                           "target": "#Multiplayer: Choosing a time control"
                         }
                       }
@@ -9173,7 +9163,7 @@
                         "source": [
                           "product/play/specs/game-session-access.feature#rule-everyone-already-in-the-space-may-watch-the-same-game-session",
                           "product/play/specs/game-session-access.feature#rule-joining-a-space-follows-that-space-s-rules-before-a-side-can-be-claimed",
-                          "product/play/specs/game-session-access.feature#rule-paid-access-changes-no-game-session-choice",
+                          "product/play/specs/game-session-access.feature#rule-subscription-entitlement-changes-no-game-session-choice",
                           "product/play/specs/game-session-devices.feature#rule-the-participating-account-holds-the-same-side-on-each-connected-device",
                           "product/play/specs/game-session-devices.feature#scenario-only-the-controlling-device-can-make-the-participant-s-move"
                         ],

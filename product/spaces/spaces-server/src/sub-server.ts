@@ -12,6 +12,7 @@ import { registerSpaceRestrictions } from './space-restrictions';
 import { tellRoomOfAdmittedSeat } from './space-room-admitted';
 import { spaceRoomEnded } from './space-room-ended';
 import { spaceRoomGrants } from './space-room-grants';
+import { spaceThemeRunner } from './space-theme-runner';
 import { registerSpaceWithdrawal } from './space-withdrawal-consumer';
 
 export {
@@ -29,6 +30,7 @@ export function createSpacesServer(
     queryRunners: [
       createRecommendedSpacesRunner(rooms),
       createOnlineSpaceHostsRunner(rooms),
+      spaceThemeRunner,
     ],
     pubsubTopics: async (ctx) => {
       const spaceIds = await new MySpaceIdsLoader(ctx.db).load(ctx.actorId);

@@ -5,12 +5,12 @@ import type { SubscriptionBilling } from '@platform/payments-shared/subscription
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { BillingRouteDeps } from '@product/billing-shared/billing-route-deps';
 import { CustomerLinks } from '@product/billing-shared/customer-links';
-import { applyCurrentMembership } from './apply-membership-change';
+import { applyCurrentSubscription } from './apply-subscription-change';
 import {
   CUSTOMER_TABLES,
   customerChange,
-  MEMBERSHIP_TABLES,
   NO_CHANGE,
+  SUBSCRIPTION_TABLES,
   transactWith,
 } from './billing-changes';
 
@@ -51,7 +51,7 @@ function screenPaid(
   if (paid.accountId !== null && paid.accountId !== accountId) {
     return { kind: 'taken' };
   }
-  if (!isSubscriptionLive(paid.change.membership.status)) {
+  if (!isSubscriptionLive(paid.change.subscription.status)) {
     return { kind: 'unknown' };
   }
   return null;
@@ -100,7 +100,7 @@ async function applyAndNotify(args: {
   readonly readAtMs: number;
 }): Promise<void> {
   const { deps, sql, provider, accountId, paid, readAtMs } = args;
-  const applied = await applyCurrentMembership({
+  const applied = await applyCurrentSubscription({
     transact: transactWith(sql, () => deps.clock.now()),
     clock: deps.clock,
     accountId,
@@ -109,7 +109,11 @@ async function applyAndNotify(args: {
     read: () => provider.readSubscription(paid.change.subscriptionId),
   });
   if (applied) {
-    await deps.notifyUser(accountId, 'billing:membership', MEMBERSHIP_TABLES);
+    await deps.notifyUser(
+      accountId,
+      'billing:subscription',
+      SUBSCRIPTION_TABLES
+    );
   }
 }
 

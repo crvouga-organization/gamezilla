@@ -148,7 +148,7 @@
       ]
     },
     "platform/payments/payments-shared": {
-      "exploredBy": ["services/membership"],
+      "exploredBy": ["services/subscription"],
       "faults": [
         "failed-request",
         "latency",

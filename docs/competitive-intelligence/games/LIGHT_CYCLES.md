@@ -82,8 +82,8 @@ _Nothing recorded._
 | Desktop use of space | unknown | [present 4/5](../OURS.md#ourswide-layout) |  | 0 |
 | Installable or native app | unknown | [partial 3/5](../OURS.md#oursnative-app) |  | 0 |
 | Advertising load | unknown | [present 5/5](../OURS.md#oursad-interruption) |  | 0 |
-| Paid plan | unknown | [present 3/5](../OURS.md#ourspaid-tier) |  | 0 |
-| Limits and upsell timing | unknown | [present 2/5](../OURS.md#ourspaywall-timing) |  | 0 |
+| Paid plan | unknown | [present 4/5](../OURS.md#ourspaid-tier) |  | 0 |
+| Limits and upsell timing | unknown | [present 4/5](../OURS.md#ourspaywall-timing) |  | 0 |
 | Direct manipulation | unknown | [present 4/5](../OURS.md#oursboard-direct-manipulationlight-cycles) |  | 0 |
 | Legal move guidance | unknown | [partial 4/5](../OURS.md#ourslegal-move-guidancelight-cycles) |  | 0 |
 | Slip prevention | unknown | [partial](../OURS.md#oursmove-confirmationlight-cycles) |  | 0 |

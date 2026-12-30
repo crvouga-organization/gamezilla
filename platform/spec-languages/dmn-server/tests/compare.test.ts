@@ -48,11 +48,12 @@ describe('the shipped product', () => {
 });
 
 describe('mutations are detected', () => {
-  test('an inverted permission: free players may customize', async () => {
+  test('an inverted permission: players with accounts may customize', async () => {
     const inverted: DecisionLayer = {
       decide: (input) => {
         const facts = factsOf(input);
-        return facts.tier === 'free' && facts.capability === 'game.customize'
+        return facts.identity === 'account' &&
+          facts.capability === 'game.customize'
           ? { decision: 'allow', reason: 'none' }
           : can(SHIPPED, facts);
       },
@@ -65,7 +66,7 @@ describe('mutations are detected', () => {
     expect(mismatches.length).toBe(6);
     expect(
       mismatches.every((m) =>
-        m.caseId.startsWith('tier=free/capability=game.customize/')
+        m.caseId.startsWith('identity=account/capability=game.customize/')
       )
     ).toBe(true);
     expect(mismatches[0]).toMatchObject({
@@ -82,8 +83,8 @@ describe('mutations are detected', () => {
       layer: applicationLayer({ dailyPlays: 21 }),
     });
     expect(mismatches.map((m) => m.caseId)).toEqual([
-      'tier=guest/capability=game.play/plays today=20',
-      'tier=free/capability=game.play/plays today=20',
+      'identity=guest/capability=game.play/plays today=20',
+      'identity=account/capability=game.play/plays today=20',
     ]);
   });
 
@@ -172,7 +173,7 @@ describe('governed cases and reporting', () => {
       world: { log: seen },
     });
     expect(seen).toEqual([
-      'access:tier=guest/capability=game.play/plays today=0',
+      'access:identity=guest/capability=game.play/plays today=0',
     ]);
   });
 
@@ -184,7 +185,7 @@ describe('governed cases and reporting', () => {
     });
     expect(formatMismatches(mismatches, 1)).toBe(
       [
-        '- tier="guest", capability="game.play", plays today=20',
+        '- identity="guest", capability="game.play", plays today=20',
         '    expected: decision="deny", reason="limit reached"',
         '    actual:   decision="allow", reason="none"',
         '    differs on decision, reason',

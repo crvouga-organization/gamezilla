@@ -90,7 +90,9 @@ describe('a refunded subscription has no paid time left', () => {
       'customer.subscription.deleted',
       member.subscription.id
     );
-    expect(result.kind === 'membership' && result.membership).toEqual(REFUNDED);
+    expect(result.kind === 'subscription' && result.subscription).toEqual(
+      REFUNDED
+    );
   });
 
   test('canceled, then refunded: the refund ends it with nothing left', async () => {
@@ -98,9 +100,9 @@ describe('a refunded subscription has no paid time left', () => {
     await member.stripe.stripe.subscriptions.cancel(member.subscription.id);
     const charge = await member.refund();
     const result = await member.read('charge.refunded', charge);
-    expect(result.kind === 'membership' && result).toMatchObject({
+    expect(result.kind === 'subscription' && result).toMatchObject({
       subscriptionId: member.subscription.id,
-      membership: REFUNDED,
+      subscription: REFUNDED,
     });
   });
 
@@ -111,7 +113,7 @@ describe('a refunded subscription has no paid time left', () => {
       'customer.subscription.deleted',
       member.subscription.id
     );
-    expect(result.kind === 'membership' && result.membership).toEqual({
+    expect(result.kind === 'subscription' && result.subscription).toEqual({
       status: 'ended',
       periodEndMs: member.stripe.now() - (member.stripe.now() % 1000),
       endsAtPeriodEnd: false,
@@ -127,7 +129,7 @@ describe('a refunded subscription has no paid time left', () => {
       member.subscription.id
     );
     expect(
-      result.kind === 'membership' && result.membership.periodEndMs
+      result.kind === 'subscription' && result.subscription.periodEndMs
     ).not.toBeNull();
   });
 });
@@ -145,7 +147,9 @@ describe('a refund ends the subscription whatever became of the next payment', (
       'customer.subscription.deleted',
       member.subscription.id
     );
-    expect(result.kind === 'membership' && result.membership).toEqual(REFUNDED);
+    expect(result.kind === 'subscription' && result.subscription).toEqual(
+      REFUNDED
+    );
   });
 
   test('canceled after a failed payment without a refund: paid time is kept', async () => {
@@ -157,7 +161,7 @@ describe('a refund ends the subscription whatever became of the next payment', (
       member.subscription.id
     );
     expect(
-      result.kind === 'membership' && result.membership.periodEndMs
+      result.kind === 'subscription' && result.subscription.periodEndMs
     ).not.toBeNull();
   });
 });

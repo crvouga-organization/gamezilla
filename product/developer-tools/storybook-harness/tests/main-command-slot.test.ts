@@ -34,11 +34,11 @@ const RECORD = 'the next pairing, beside the progress it moves on';
 const REASON_BY_COMPONENT: Readonly<Record<string, string>> = {
   'product/app-shell/ui-shell-client/src/evidence-draft.tsx EvidenceSubmission':
     DIALOG,
-  'product/billing/billing-client/src/billing-plan-actions.tsx CheckAgainButton':
+  'product/billing/billing-client/src/subscription-actions.tsx CheckAgainButton':
     CARD,
-  'product/billing/billing-client/src/billing-plan-actions.tsx PlanActionList':
+  'product/billing/billing-client/src/subscription-actions.tsx SubscriptionActionList':
     CARD,
-  'product/billing/billing-client/src/billing-plan-actions.tsx SubscribeOffer':
+  'product/billing/billing-client/src/subscription-actions.tsx SubscribeOffer':
     CARD,
   'product/games/word-tiles/word-tiles-client/src/word-tiles-challenge.tsx ChallengeAnswers':
     PLAY,

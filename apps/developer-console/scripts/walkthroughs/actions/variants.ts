@@ -6,7 +6,7 @@ import {
   searchPeople,
   signOut,
 } from '@product/app-shell-harness/account-gestures';
-import { expectPlusPrices } from '@product/app-shell-harness/billing-gestures';
+import { expectOfferPrices } from '@product/app-shell-harness/billing-gestures';
 import {
   openTab,
   stopActiveSpace,
@@ -354,38 +354,38 @@ export const variants: Plan[] = [
   },
   {
     spec: journey({
-      id: 'plans',
-      title: 'Compare Plus plans',
+      id: 'offer-prices',
+      title: 'Compare billing intervals',
       description: 'Inspect the advertised prices without starting a purchase.',
       features: ['account'],
       roles: ['Guest'],
-      states: ['plans', 'pricing'],
+      states: ['offer', 'pricing'],
       routes: ['/more/billing'],
-      sources: ['billing/billing-plans'],
+      sources: ['billing/subscription-offer'],
       device: 'desktop',
     }),
     async perform(d) {
       await open(d);
       const a = d.actor('A');
       await d.step(
-        ['settings', 'Membership', 'A'],
+        ['settings', 'Subscription', 'A'],
         'Open settings',
         'Billing is available',
         async () => {
           await chooseGlobalMenuItem(a.ui, H.globalMenuSettings, 12000);
-          await a.see(H.settingsBilling, 'Plan and subscription');
+          await a.see(H.settingsBilling);
           await a.ui.get(H.settingsBilling).wait('enabled');
         }
       );
       await d.step(
-        ['plans', 'Membership', 'A'],
-        'View plan options',
-        'Both plan prices agree with the product offer',
+        ['offer', 'Subscription', 'A'],
+        'View the subscription offer',
+        'Both prices match the offer',
         async () => {
           await a.loc(H.settingsBilling).press('Enter');
           await a.see(H.billingPricing);
-          await expectPlusPrices(a.ui);
-          await a.see(H.billingPricing);
+          await expectOfferPrices(a.ui);
+          await a.absent(H.billingSubscribe);
         }
       );
     },
@@ -416,7 +416,7 @@ async function reconnect(d: Director, a: Player, c: Player) {
   await d.step(
     ['refresh', 'Connection', 'C'],
     'Reload the guest device',
-    'Membership survives refresh',
+    'Subscription survives refresh',
     async () => {
       await c.page.reload();
       await c.see(H.spaceLeave);

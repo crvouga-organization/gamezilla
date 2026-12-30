@@ -15,9 +15,9 @@ import type { SyncAppAuth } from '@platform/sync-engine-server/sync-app-auth';
 import type { AuthErrorBody } from '@platform/sync-engine-shared/v2';
 import { isUuid } from '@platform/uuid-shared/uuid';
 import { resolveSessionReplayAuth } from '@product/app-root-shared/query-auth';
-import { prefetchSignedInAccountSubscriptions } from '@product/auth-server/prefetch-account-subscriptions';
 import { prefetchOwnExternalAccounts } from '@product/auth-shared/own-external-accounts-query';
 import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
+import { prefetchSignInAccess } from '@product/permissions-server/decide-on-server';
 import {
   readAccessConfig,
   rememberSignedInAccountSubscriptions,
@@ -252,7 +252,7 @@ function prepareSubscriptionPrefetch(
     return undefined;
   }
   if (authHint !== undefined) {
-    const prefetched = prefetchSignedInAccountSubscriptions(db, authHint);
+    const prefetched = prefetchSignInAccess(db, authHint);
     if (prefetched !== undefined) {
       skipLinkedSubscriptionPrefetch(db);
       rememberSignedInAccountSubscriptions(db, authHint, prefetched.read);

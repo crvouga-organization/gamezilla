@@ -4,7 +4,7 @@ import { exploreFaults } from '@platform/deterministic-scenario-shared/fault-exp
 import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
 import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
-import { MEMBERSHIP_TARGET as target } from '../src/membership-target';
+import { SUBSCRIPTION_TARGET as target } from '../src/subscription-target';
 
 function step(action: string, arg: JsonValue) {
   return { action, args: [arg] };
@@ -12,7 +12,7 @@ function step(action: string, arg: JsonValue) {
 
 async function play(...steps: ScenarioStep[]) {
   const result = await target.play(
-    exampleSetup('membership faults'),
+    exampleSetup('subscription faults'),
     async (session) => {
       for (const command of steps) await session.perform(command);
     },
@@ -31,7 +31,7 @@ async function play(...steps: ScenarioStep[]) {
 
 const checkout = step('startCheckout', 'ann');
 
-test('membership sweeps replay the actual payment calls and SQL statements', async () => {
+test('subscription sweeps replay the actual payment calls and SQL statements', async () => {
   const base = await play(checkout);
   for (const [only, phase] of [
     ['callTrouble', 'before-ack'],
@@ -47,8 +47,8 @@ test('membership sweeps replay the actual payment calls and SQL statements', asy
       expired: () => false,
       limits: null,
       observe: ({ checks }) => {
-        expect(checks['membership.access-follows-payment']).toBe(1);
-        expect(checks['membership.everyone-can-subscribe-again']).toBe(1);
+        expect(checks['subscription.access-follows-payment']).toBe(1);
+        expect(checks['subscription.everyone-can-subscribe-again']).toBe(1);
       },
     });
     expect(result.fired).toBe(sites.length);
@@ -83,7 +83,7 @@ test('after the last checkout commit the page is lost, then retrying and paying 
     step('confirmCheckoutReturn', 'ann')
   );
   expect(retry.observed).toMatchObject({
-    memberships: 'trialing',
+    subscriptions: 'trialing',
     kept: 'trialing',
     withAccess: 1,
     unpaidPages: 0,

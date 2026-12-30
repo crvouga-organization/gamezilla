@@ -1,3 +1,4 @@
+import { parseJsonValue } from '@platform/matchmaking-sql-shared/matchmaker-internals';
 import {
   getRequestReadScope,
   type RequestReadScope,
@@ -247,7 +248,7 @@ function splitOwnedSessionRows(rows: readonly Row[]): OwnedSessionTables {
         match_id: row['match_id'],
         joined_at_ms: row['joined_at_ms'],
         observed_at_ms: row['observed_at_ms'],
-        formulas: row['formulas'],
+        formulas: parseJsonValue(row['formulas']),
         time_control: row['time_control'],
       });
     } else if (kind === 'rating') {

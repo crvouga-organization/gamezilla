@@ -12,11 +12,12 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
-import { applyMembershipChange } from '@product/billing-server/apply-membership-change';
-import { registerMembershipRecheck } from '@product/billing-server/membership-recheck-consumer';
-import { registerMembershipShown } from '@product/billing-server/membership-shown';
+import { applySubscriptionChange } from '@product/billing-server/apply-subscription-change';
 import { createBillingServer } from '@product/billing-server/sub-server';
-import { MEMBERSHIP_RECHECK_AFTER_PERIOD_END_MS } from '@product/billing-shared/membership-recheck';
+import { registerSubscriptionRecheck } from '@product/billing-server/subscription-recheck-consumer';
+import { registerSubscriptionShown } from '@product/billing-server/subscription-shown';
+import { SUBSCRIPTION_DELIVERY } from '@product/billing-shared/durable-billing-ids';
+import { SUBSCRIPTION_RECHECK_AFTER_PERIOD_END_MS } from '@product/billing-shared/subscription-recheck';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { linkCustomer, stubProvider } from './stub-provider';
 
@@ -32,7 +33,7 @@ function change(
     customerId: 'cus_ada',
     subscriptionId: 'sub_ada',
     offerPriceKey: 'subscription_monthly',
-    membership: {
+    subscription: {
       status: 'active',
       periodEndMs: NOW + MONTH_MS,
       endsAtPeriodEnd: false,
@@ -55,7 +56,7 @@ async function openWorld(current: () => SubscriptionChange | null) {
   const clock = { now: () => time.now };
   const counted: string[] = [];
   const registry = new OutboxConsumerRegistry();
-  registerMembershipShown(registry, () =>
+  registerSubscriptionShown(registry, () =>
     createServiceRecorder((_value, dimensions) => {
       counted.push(
         `${dimensions['app.service.target']}:${dimensions['app.outcome']}`
@@ -64,7 +65,7 @@ async function openWorld(current: () => SubscriptionChange | null) {
     })
   );
   const provider = stubProvider({ readSubscription: async () => current() });
-  registerMembershipRecheck(
+  registerSubscriptionRecheck(
     registry,
     createSubscriptionProviders({ all: [provider], checkout: 'stub' })
   );
@@ -73,7 +74,7 @@ async function openWorld(current: () => SubscriptionChange | null) {
   const drain = () =>
     drainOutbox({ db, clock, createId: () => `id-${++ids}`, registry });
   const show = (shown: SubscriptionChange) =>
-    applyMembershipChange({
+    applySubscriptionChange({
       sql: db,
       clock,
       accountId: 'acc_1',
@@ -84,12 +85,12 @@ async function openWorld(current: () => SubscriptionChange | null) {
 }
 
 // regression: billing-subscription-changes-never-measured
-describe('membership changes shown within fifteen minutes', () => {
+describe('subscription changes shown within fifteen minutes', () => {
   test('a change shown soon after the payment company made it is good', async () => {
     const world = await openWorld(() => null);
     await world.show(change());
     await world.drain();
-    expect(world.counted).toEqual(['membership-reflected:good']);
+    expect(world.counted).toEqual(['subscription-reflected:good']);
     await world.db.disconnect();
   });
 
@@ -97,7 +98,7 @@ describe('membership changes shown within fifteen minutes', () => {
     const world = await openWorld(() => null);
     await world.show(change({ changedAtMs: NOW - 16 * MINUTE_MS }));
     await world.drain();
-    expect(world.counted).toEqual(['membership-reflected:bad']);
+    expect(world.counted).toEqual(['subscription-reflected:bad']);
     await world.db.disconnect();
   });
 
@@ -106,24 +107,24 @@ describe('membership changes shown within fifteen minutes', () => {
     const { changedAtMs: _unreported, ...undated } = change();
     await world.show(undated);
     await world.drain();
-    expect(world.counted).toEqual(['membership-reflected:unknown']);
+    expect(world.counted).toEqual(['subscription-reflected:unknown']);
     await world.db.disconnect();
   });
 
-  test('reading a membership that already shows counts nothing', async () => {
+  test('reading a subscription that already shows counts nothing', async () => {
     const world = await openWorld(() => null);
     await world.show(change());
     world.time.now += 20 * MINUTE_MS;
     await world.show(change());
     await world.drain();
-    expect(world.counted).toEqual(['membership-reflected:good']);
+    expect(world.counted).toEqual(['subscription-reflected:good']);
     await world.db.disconnect();
   });
 
   test('a renewal found only by a late recheck is counted as bad', async () => {
     const renewedAtMs = NOW + MONTH_MS;
     const renewed = change({
-      membership: {
+      subscription: {
         status: 'active',
         periodEndMs: NOW + 2 * MONTH_MS,
         endsAtPeriodEnd: false,
@@ -133,12 +134,12 @@ describe('membership changes shown within fifteen minutes', () => {
     const world = await openWorld(() => renewed);
     await world.show(change());
     await world.drain();
-    world.time.now = renewedAtMs + MEMBERSHIP_RECHECK_AFTER_PERIOD_END_MS;
+    world.time.now = renewedAtMs + SUBSCRIPTION_RECHECK_AFTER_PERIOD_END_MS;
     await world.drain();
     await world.drain();
     expect(world.counted).toEqual([
-      'membership-reflected:good',
-      'membership-reflected:bad',
+      'subscription-reflected:good',
+      'subscription-reflected:bad',
     ]);
     await world.db.disconnect();
   });
@@ -146,6 +147,6 @@ describe('membership changes shown within fifteen minutes', () => {
   test('the billing server counts them', () => {
     const registry = new OutboxConsumerRegistry();
     createBillingServer(null).registerOutbox?.(registry);
-    expect(registry.get('billing-membership-shown')).toBeDefined();
+    expect(registry.get(SUBSCRIPTION_DELIVERY.shown)).toBeDefined();
   });
 });

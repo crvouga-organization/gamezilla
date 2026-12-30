@@ -989,7 +989,7 @@
       "requirement": "Harden every external trust boundary",
       "status": "partial",
       "severity": "critical",
-      "implementation": "Action, resource, proof, quota, navigation and release checks. Reconciled Stripe offer and portal identities and tightened Paddle transaction, membership, refund and pagination validation.",
+      "implementation": "Action, resource, proof, quota, navigation and release checks. Reconciled Stripe offer and portal identities and tightened Paddle transaction, subscription, refund and pagination validation.",
       "gap": "External boundary coverage incomplete",
       "remediation": "Complete provider and wire inventories",
       "enforcement": "Refuse invalid quota counts and conflicting or cancelled charge retries. Reject cross-account payments, ambiguous catalogs, invalid totals and incomplete pages. Verify emulator requests and checkout identities.",

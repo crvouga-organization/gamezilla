@@ -1,4 +1,4 @@
-// @io-wall-ok process timers environment
+// @io-wall-ok process timers
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -22,11 +22,7 @@ const endpoints = z.object({
   idp: z.object({ google: local, apple: local }),
 });
 export type Stack = z.infer<typeof endpoints>;
-export async function isolated<T>(
-  act: (s: Stack) => Promise<T>,
-  team = false,
-  env?: Readonly<Record<string, string>>
-) {
+export async function isolated<T>(act: (s: Stack) => Promise<T>, team = false) {
   const child = spawn(
     'bun',
     [
@@ -36,7 +32,6 @@ export async function isolated<T>(
     {
       cwd: root,
       stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
-      ...(env ? { env: { ...process.env, ...env } } : {}),
     }
   );
   const ready = Promise.withResolvers<Stack>();

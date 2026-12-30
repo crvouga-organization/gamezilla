@@ -4,8 +4,8 @@ import type {
   HarnessBillingProvider,
   HarnessBillingProviders,
 } from '@product/test-world-harness/billing';
-import type { ProviderHop } from './membership-server';
 import { placeOf } from './provider-record';
+import type { ProviderHop } from './subscription-server';
 
 export type CallTrouble = {
   readonly kind: 'refused' | 'never-arrives' | 'answer-is-lost';
@@ -76,7 +76,7 @@ export type Notices = {
   held: boolean;
 };
 
-function membershipIn(type: string, subject: object): string | null {
+function subscriptionIn(type: string, subject: object): string | null {
   if (!type.startsWith('customer.subscription.')) return null;
   return 'id' in subject && typeof subject.id === 'string' ? subject.id : null;
 }
@@ -156,7 +156,7 @@ export function createNotices(args: {
             provider: node.id,
             id: event.id,
             type: event.type,
-            about: membershipIn(event.type, event.data.object),
+            about: subscriptionIn(event.type, event.data.object),
             body: JSON.stringify(event),
           });
         }

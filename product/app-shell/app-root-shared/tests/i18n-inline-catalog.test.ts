@@ -16,7 +16,9 @@ test('every sentence built into the app reads the same as in the English catalog
   const inline: Messages = Object.fromEntries(
     Object.keys(messages).map((id) => [
       id,
-      compileInlineMessage(catalog[id]?.message ?? ''),
+      compileInlineMessage(
+        catalog[id]?.message ?? catalog[id]?.translation ?? ''
+      ),
     ])
   );
   expect(Object.keys(messages).length).toBeGreaterThan(1000);
