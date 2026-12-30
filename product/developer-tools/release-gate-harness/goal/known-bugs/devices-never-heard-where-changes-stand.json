@@ -1,0 +1,4 @@
+{
+  "summary": "When a device follows a topic, the hub reads from the database how far the changes of that topic have come and tells the device, so that the device asks again only for the lists that changed while it was away. In production the hub read the number and then lost it: it waited for its database connection to close, the connection closed with an error, and that error counted as a failed read. No device ever heard a number. Every device asked for all of its lists each time it connected, and a change it had missed showed up only at the second check, after 30 to 60 seconds. The hub now answers as soon as it has read the numbers, however its connection closes afterwards.",
+  "regressionTest": "apps/api/tests/hub-positions.test.ts"
+}
