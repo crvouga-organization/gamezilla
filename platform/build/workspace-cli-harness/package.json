@@ -55,6 +55,7 @@
     "./turbo-ci-threads": "./scripts/turbo-ci-threads.ts",
     "./turbo-config": "./scripts/turbo-config.ts",
     "./turbo-preflight": "./scripts/turbo-preflight.ts",
+    "./verify-remote-cache": "./scripts/verify-remote-cache.ts",
     "./verification-stage": "./scripts/verification-stage.ts",
     "./verify-agent-pr-scope": "./scripts/verify-agent-pr-scope.ts",
     "./verify-budget": "./scripts/verify-budget.ts",

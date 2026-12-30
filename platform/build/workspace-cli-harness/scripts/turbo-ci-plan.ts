@@ -16,9 +16,9 @@ import {
   type RunPlan,
   readsRemoteCache,
   resolveRemoteHits,
-  wallArtifactQuery,
 } from './turbo-preflight';
 import { sharedTypeChecks } from './type-batch-plan';
+import { wallArtifactQuery } from './verify-remote-cache';
 import { readTaskCosts, type TaskCosts } from './verify-task-costs';
 import { workspace } from './workspace-tools';
 
