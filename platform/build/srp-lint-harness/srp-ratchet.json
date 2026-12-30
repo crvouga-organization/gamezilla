@@ -536,7 +536,7 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/spec-languages/conformance-server": {
-    "SRP-MOD-IO-CAPS": 1
+    "SRP-MOD-IO-CAPS": 0
   },
   "platform/spec-languages/conformance-shared": {
     "SRP-PKG-COHESION": 1
