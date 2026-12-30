@@ -251,7 +251,7 @@ function defineRaw(): void {
       );
       expect(() => raw('a -- b')).toThrow('Sql: raw(): line comments forbidden');
       expect(() => raw('a /* b */')).toThrow(
-        'Sql: raw() forbids block comments'
+        'Sql: raw(): block comments forbidden'
       );
     });
   });
