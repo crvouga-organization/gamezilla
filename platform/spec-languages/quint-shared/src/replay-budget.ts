@@ -2,6 +2,8 @@ import type { ItfTrace } from './itf';
 
 export const DEFAULT_REPLAY_TRACES = 1;
 
+export const MAX_TIMER_MS = 2_147_483_647;
+
 function actionsOf(trace: ItfTrace, bound: ReadonlySet<string>): Set<string> {
   return new Set(
     trace.states.map((state) => state.action).filter((name) => bound.has(name))
