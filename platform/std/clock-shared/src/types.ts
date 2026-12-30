@@ -8,3 +8,8 @@ export type Timers = {
   readonly setInterval: (fn: () => void, ms: number) => unknown;
   readonly clearInterval: (handle: unknown) => void;
 };
+
+export type Paint = {
+  readonly request: (draw: (at: number) => void) => number;
+  readonly cancel: (handle: number) => void;
+};

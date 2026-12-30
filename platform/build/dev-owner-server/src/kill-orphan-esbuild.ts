@@ -1,10 +1,8 @@
-// @io-wall-ok filesystem process environment platform
-import { realpathSync } from 'node:fs';
-import {
-  attemptReporting,
-  type OwnedProcess,
-  processSnapshot,
-} from './dev-owner-state';
+// @io-wall-ok process platform
+
+import { attemptReporting } from './dev-owner-log';
+import { currentOwnerRoot } from './dev-owner-paths';
+import { type OwnedProcess, processSnapshot } from './dev-owner-process';
 
 export type KillEsbuildServicesOptions = {
   readonly commandIncludes: string;
@@ -39,8 +37,7 @@ function collect(
   options: KillEsbuildServicesOptions,
   orphanOnly: boolean
 ): void {
-  const root =
-    process.env['DEV_OWNER_ROOT'] ?? realpathSync(options.commandIncludes);
+  const root = currentOwnerRoot(options.commandIncludes);
   for (const row of processSnapshot()) {
     if (!isEsbuildService(row, root, options)) continue;
     if (orphanOnly && row.ppid !== 1) continue;
