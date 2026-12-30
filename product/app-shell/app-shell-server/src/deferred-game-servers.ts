@@ -143,6 +143,7 @@ function deferredOutboxConsumer<P>(
     readonly id: string;
     readonly on: OutboxConsumerDef<P>['on'];
     readonly delivery?: OutboxConsumerDef['delivery'];
+    readonly erases?: OutboxConsumerDef['erases'];
     readonly prepared?: true;
   }
 ): OutboxConsumerDef<P> {
@@ -150,6 +151,7 @@ function deferredOutboxConsumer<P>(
     id: spec.id,
     on: spec.on,
     ...(spec.delivery === undefined ? {} : { delivery: spec.delivery }),
+    ...(spec.erases === undefined ? {} : { erases: spec.erases }),
     handler: async (ctx, payload) => {
       const consumer = await loadGameConsumer(state, spec.id);
       return consumer.handler(ctx, payload);
@@ -197,6 +199,11 @@ function registerLazyGameOutboxConsumers(
     deferredOutboxConsumer(state, {
       id: 'chess.form-opponent-match',
       on: OpponentRequested,
+      erases: [
+        'matchmaking_requests',
+        'matchmaking_waiting',
+        'matchmaking_matched',
+      ],
     })
   );
   registry.register(

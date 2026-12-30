@@ -1,0 +1,4 @@
+{
+  "summary": "Release 1 added earlier-search cleanup to chess.form-opponent-match with erases declared on the game sub-server, but the cold deferredOutboxConsumer wrapper in deferred-game-servers.ts did not accept or forward erases. In production the outbox drain guard wrapped the consumer transaction with an empty hardDeletable set and threw NO_HARD_DELETE on matchmaking_requests whenever a returning player searched again. deferredOutboxConsumer now forwards erases, chess.form-opponent-match declares its three matchmaking tables on the deferred stub, and deferred-game-servers.test.ts checks erases parity and executes the wrapped handler against the mutation guard.",
+  "regressionTest": "product/app-shell/app-shell-server/tests/deferred-game-servers.test.ts"
+}

@@ -1,7 +1,13 @@
 import { expect, test } from 'bun:test';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { REQUESTS_KEPT_MS } from '@platform/matchmaking-sql-shared/earlier-searches';
 import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { createEmulatesPostgresSqlClient } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
+import sql from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { composeSubServers } from '@product/app-module-shared/compose-server';
 import { flattenSubs } from '@product/app-module-shared/flatten';
 import type { SubServer } from '@product/app-module-shared/server';
@@ -15,8 +21,10 @@ import {
   createDeferredGameServers,
   DEFERRED_FOREGROUND_OUTBOX_TYPES,
 } from '@product/app-shell-server/deferred-game-servers';
+import { reconcileDeclaredPostgresSchemas } from '@product/app-shell-server/reconcile-declared-schemas';
 import { SHIPPED_MATCH_CONTROLS } from '@product/app-shell-server/shipped-match-controls';
 import { APP } from '@product/app-shell-shared/app-subs';
+import { accountMutationEnv } from '@product/auth-shared/account-mutation-env';
 import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
 import { offeredMatchChoices } from '@product/game-matchmaking-shared/match-choice';
 import { MultiplayerGameChanged } from '@product/game-matchmaking-shared/match-room';
@@ -24,6 +32,7 @@ import { OpponentRequested } from '@product/game-matchmaking-shared/opponent-req
 import { matchSpeedOf } from '@product/game-matchmaking-shared/profile-match-standings';
 import { GAME_SESSION_PRIVACY_NAME } from '@product/game-session-app-module-shared/account-privacy';
 import { createMatchControlCatalog } from '@product/game-session-server/match-control-catalog';
+import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import {
   spaceRoomJoined,
   spaceRoomMembershipChanged,
@@ -158,6 +167,8 @@ test('cold outbox registry and telemetry cover every game consumer lazily withou
         id: consumer.id,
         type: consumer.on.type,
         delivery: consumer.delivery ?? null,
+        erases: [...(consumer.erases ?? [])].sort(),
+        retryPolicy: consumer.retryPolicy ?? null,
         writesNothing: consumer.writesNothing === true,
         recurEveryMs: consumer.recurEveryMs ?? null,
         hasPrepare: consumer.prepareAndBind !== undefined,
@@ -404,4 +415,56 @@ test('cold match query runners transparently fall back to TURN_GAMES for legacy 
     ],
   });
   expect(moduleLoads()).toBe(1);
+});
+
+// regression: deferred-matchmaking-consumer-dropped-erases
+test('deferred chess.form-opponent-match keeps erases under the mutation guard', async () => {
+  const nowMs = Date.parse('2026-12-30T12:00:00.000Z');
+  const oldIso = new Date(nowMs - REQUESTS_KEPT_MS - 1_000).toISOString();
+  const dbScope = appPostgresDbScope();
+  const { sqlClient: db } = createEmulatesPostgresSqlClient({
+    seed: 3,
+    dbScope,
+  });
+  const ports = createHarnessAdapters({ seed: 3, startMs: nowMs });
+  try {
+    await reconcileDeclaredPostgresSchemas({
+      sqlClient: db,
+      dbScope,
+      logger: createNoopLogger(),
+      clock: ports.clock,
+      skipAdvisoryLock: true,
+      skipIndexReconcile: true,
+    });
+    await db.run(sql`INSERT INTO matchmaking_waiting
+      (id, owner_id, accepted_order, joined_at, data, formulas, partition_signature, group_size, metadata, primary_rating, primary_bucket, created_at, updated_at, deleted_at)
+      VALUES ('w-old', 'alice', 1, ${nowMs - 10_000}, '{}', '[]', 'sig', 2, NULL, 1500, 15, ${oldIso}, ${oldIso}, ${oldIso})`);
+    await db.run(sql`INSERT INTO matchmaking_requests
+      (id, owner_id, request_id, kind, result, created_at, updated_at, deleted_at)
+      VALUES ('r-old', 'alice', 'req-1', 'join', '{}', ${oldIso}, ${oldIso}, NULL)`);
+    const deferred = createDeferredGameServers({ rooms, billing: null });
+    const registry = new OutboxConsumerRegistry();
+    deferred.server.registerOutbox?.(registry);
+    deferred.attach(registry, () => undefined);
+    const consumer = registry.get('chess.form-opponent-match');
+    expect(consumer).toBeDefined();
+    if (consumer === undefined) return;
+    await db.transaction(async (tx) => {
+      const wrapped = wrapMutationDb(tx, accountMutationEnv('', ports), {
+        hardDeletable: new Set(consumer.erases ?? []),
+      });
+      await consumer.handler(
+        { tx: wrapped.tx, clock: ports.clock, createId: ports.createId },
+        { ownerId: 'alice' }
+      );
+    });
+    expect(
+      await db.query(sql<{ id: string }>`SELECT id FROM matchmaking_waiting`)
+    ).toEqual([]);
+    expect(
+      await db.query(sql<{ id: string }>`SELECT id FROM matchmaking_requests`)
+    ).toEqual([]);
+  } finally {
+    await db.disconnect();
+  }
 });
