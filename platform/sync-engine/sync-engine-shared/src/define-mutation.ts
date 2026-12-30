@@ -222,11 +222,12 @@ function toServerMutation(
     requiresOnline: input.requiresOnline ?? false,
     ...action,
     ...resolveSerializeBy(input),
-    run: () => Promise.resolve(),
   };
 }
 
-function withModeratedText(m: Mutation<unknown>): Mutation<unknown> {
+function withModeratedText(
+  m: ReplicatedMutationInput<unknown>
+): ReplicatedMutationInput<unknown> {
   const slots = textSlots(m.args);
   if (slots.every((slot) => slot.rule === undefined)) return m;
   return {
@@ -251,7 +252,9 @@ function assertMayBeSharedLater(m: ReplicatedMutationInput<unknown>): void {
 export function defineMutation<const N extends string, A, R>(
   m: ServerMutationInput<N, A, R>
 ): ServerMutation<N, A, R>;
-export function defineMutation<A>(m: ReplicatedMutationInput<A>): Mutation<A>;
+export function defineMutation<A>(
+  m: ReplicatedMutationInput<A>
+): ReplicatedMutationInput<A>;
 export function defineMutation(
   m: AnyServerMutationInput | ReplicatedMutationInput<unknown>
 ): Mutation<unknown> {

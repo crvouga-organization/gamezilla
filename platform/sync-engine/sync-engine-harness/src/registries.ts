@@ -9,15 +9,9 @@ import {
 } from './errands';
 import { befriend } from './friendship-mutations';
 import {
-  notesAllV2Query,
-  notesAuthorizeThrowQuery,
-  notesByFolderQuery,
+  hardeningMutations,
+  hardeningQueries,
   retouchNotes,
-  setNoteArgsTight,
-  setNoteStrictExists,
-  setNoteUndeclaredFolderWrite,
-  setNoteUniqueSlug,
-  setNoteWrongTopic,
 } from './hardening-fixtures';
 import {
   createSpace,
@@ -78,11 +72,7 @@ export const exampleMutationRegistry = mutationRegistry([
   befriend,
   setProfileUsername,
   ensureProfileEmpty,
-  setNoteArgsTight,
-  setNoteUniqueSlug,
-  setNoteUndeclaredFolderWrite,
-  setNoteWrongTopic,
-  setNoteStrictExists,
+  ...hardeningMutations,
   retouchNotes,
   appendNoteToken,
   jotNote,
@@ -94,9 +84,7 @@ export const exampleMutationRegistry = mutationRegistry([
 export const exampleQueryRegistry = queryRegistry([
   notesAllQuery,
   notesLargeAllQuery,
-  notesAllV2Query,
-  notesByFolderQuery,
-  notesAuthorizeThrowQuery,
+  ...hardeningQueries,
   notesDeniedQuery,
   notesLimitedQuery,
   notesOwnedQuery,

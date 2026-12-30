@@ -53,10 +53,10 @@ export type StateInputs<R> = {
   readonly pendingWrites: number;
 };
 
-export function deriveSyncState(
-  activity: ScopeActivity,
-  online: boolean
-): SyncState {
+export function deriveSyncState({
+  activity,
+  online,
+}: Pick<StateInputs<unknown>, 'activity' | 'online'>): SyncState {
   if (activity.failure !== null)
     return { kind: 'failed', reason: activity.failure };
   if (!online) return { kind: 'offline' };
@@ -83,7 +83,7 @@ export function deriveFreshness(
 
 export function deriveQueryState<R>(inputs: StateInputs<R>): QueryState<R> {
   if (!inputs.hydrated) return { availability: 'reading' };
-  const sync = deriveSyncState(inputs.activity, inputs.online);
+  const sync = deriveSyncState(inputs);
   const snapshot = inputs.snapshot;
   if (snapshot?.state === 'denied') return { availability: 'denied' };
   if (snapshot === null || !inputs.value.ok)

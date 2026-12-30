@@ -6,7 +6,7 @@ import {
   items,
   text,
   texts,
-} from '@platform/outbox-formal-harness/formal-json';
+} from '@platform/formal-tools-server/formal-json';
 import { TLA_DIR } from '@platform/outbox-formal-harness/paths';
 import { runTlc } from '@platform/outbox-formal-harness/tlc';
 

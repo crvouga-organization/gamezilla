@@ -53,6 +53,7 @@ export function isAmendedErrand(row: QueryRow): boolean {
 }
 
 export const errandsQuery = defineQuery({
+  hydrates: ['notes'],
   name: 'errands',
   limit: 500,
   bookmark: {

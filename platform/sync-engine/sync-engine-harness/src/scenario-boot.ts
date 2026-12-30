@@ -165,7 +165,6 @@ export async function createSyncHarness(
     lastMutation: new Map(),
     savedMutations: [],
     subscriptions: new Map(),
-    lastPost: new Map(),
     clientOpts,
     infra,
     kernel,
