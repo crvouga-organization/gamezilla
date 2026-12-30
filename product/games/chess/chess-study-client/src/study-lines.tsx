@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import type { PracticeLine } from '@platform/turn-game-shared/game-presentation';
+import { sideToMoveOf } from '@product/chess-rules-shared/fen';
 import { isDrawnPosition } from '@product/chess-rules-shared/moves';
 import type { TrainingSide } from './study-entries';
 import { play, type StudyMove } from './study-position';
@@ -66,5 +67,5 @@ export function trace(
 }
 
 export function firstSide(position: string): TrainingSide {
-  return position.split(' ')[1] === 'b' ? 'black' : 'white';
+  return sideToMoveOf(position) === 'b' ? 'black' : 'white';
 }

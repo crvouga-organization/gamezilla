@@ -1,11 +1,10 @@
+import { legalQuoridorActions, playQuoridor } from './quoridor';
 import {
-  legalQuoridorActions,
-  pawnMoves,
-  playQuoridor,
   type Quoridor,
   quoridorCellName,
   quoridorGoal,
-} from './quoridor';
+} from './quoridor-geometry';
+import { pawnMoves } from './quoridor-movement';
 
 export type QuoridorTactic = {
   readonly before: Quoridor;

@@ -13,6 +13,7 @@ import {
   ChessPosition,
   type StudyMark,
 } from '@product/chess-board-client/position';
+import { sideToMoveOf } from '@product/chess-rules-shared/fen';
 import { isSquare } from '@product/chess-rules-shared/squares';
 import { formatUci } from '@product/chess-rules-shared/uci';
 import {
@@ -140,7 +141,7 @@ export function StudyStatus(props: {
 }): JSX.Element {
   const s = props.state;
   const turn = () =>
-    s.fen().split(' ')[1] === 'w' ? t`White to move` : t`Black to move`;
+    sideToMoveOf(s.fen()) === 'w' ? t`White to move` : t`Black to move`;
   const message = () => {
     if (s.feedback()) return s.feedback();
     if (s.waiting()) return t`Opponent replying…`;

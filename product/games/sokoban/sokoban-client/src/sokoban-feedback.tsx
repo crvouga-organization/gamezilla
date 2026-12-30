@@ -11,11 +11,11 @@ import type {
   SokobanDeadlockKind,
   SokobanDeadlockReport,
 } from '@product/sokoban-mechanics-shared/sokoban-deadlock';
+import { squareName } from '@product/sokoban-shared/coordinates';
 import type { SokobanDeadlockReview } from '@product/sokoban-shared/sokoban-cues';
-import {
-  type SokobanDirection,
-  type SokobanPosition,
-  squareName,
+import type {
+  SokobanDirection,
+  SokobanPosition,
 } from '@product/sokoban-shared/sokoban-types';
 
 import type { JSX } from '@solidjs/web';

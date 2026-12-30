@@ -2,12 +2,17 @@ import { describe, expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
-import { CELLS, SHIPS } from '@product/battleship-shared/battleship-board';
+import { CLASSIC } from '@product/battleship-shared/battleship-board';
 import {
+  allPlacements,
   fleetCells,
   parseFleet,
   shipAt,
 } from '@product/battleship-shared/battleship-fleet';
+import {
+  offsetCell,
+  placementCells,
+} from '@product/battleship-shared/battleship-grid';
 import fc from 'fast-check';
 import {
   CANONICAL,
@@ -18,6 +23,37 @@ import {
   setupRules,
   token,
 } from './battleship-oracle';
+
+test('grid offsets cannot wrap into another row or jump from outside the board', () => {
+  const right = { dc: 1, dr: 0 };
+  expect(offsetCell('l1', right, 1, 13)).toBeNull();
+  expect(offsetCell('i1', right, -1, 8)).toBeNull();
+  expect(offsetCell('a1', { dc: 0, dr: 1 }, 0.5)).toBeNull();
+  expect(offsetCell('a1', { dc: 0, dr: 0.5 })).toBeNull();
+  expect(offsetCell('h8', right, -1, 8)).toBe('g8');
+  expect(offsetCell('k12', right)).toBe('l12');
+});
+
+test('empty or fractional ships cannot create placements', () => {
+  for (const length of [0, -1, 1.5, Number.NaN, Infinity]) {
+    expect(placementCells({ bow: 'a1', orientation: 'h' }, length)).toBeNull();
+    expect(allPlacements(length)).toEqual([]);
+  }
+  expect(allPlacements(2, 13)).toEqual([]);
+  expect(allPlacements(2, 8.5)).toEqual([]);
+});
+
+test('every straight placement fits its configured grid exactly once', () => {
+  for (const size of [8, 10, 12]) {
+    for (const length of [1, 2, 3, 4, 5]) {
+      const placements = allPlacements(length, size);
+      const count = size * (size - length + 1) * (length === 1 ? 1 : 2);
+      expect(placements).toHaveLength(count);
+      const distinct = new Set(placements.map((ship) => ship.cells.join(',')));
+      expect(distinct.size).toBe(count);
+    }
+  }
+});
 
 const ROWS_FLEET =
   'fleet:carrier@a1h;battleship@a3h;cruiser@a5h;submarine@a7h;destroyer@a9h';
@@ -69,7 +105,7 @@ function assertFitsOnlyOnBoard(ship: string, bow: string, across: boolean) {
 describe('fleet placement', () => {
   test('every ship fits at every bow and orientation exactly when it stays on the board', () => {
     for (const ship of CANONICAL)
-      for (const bow of CELLS)
+      for (const bow of CLASSIC.cells)
         for (const across of [true, false])
           assertFitsOnlyOnBoard(ship, bow, across);
   });
@@ -185,9 +221,9 @@ describe('fleet placement', () => {
     expect(fleetCells(fleet)).toHaveLength(17);
     expect(shipAt(fleet, 'f3')?.ship).toBe('battleship');
     expect(shipAt(fleet, 'b1')).toBeNull();
-    expect(SHIPS.map((ship): unknown => [ship.id, ship.length])).toEqual(
-      Object.entries(LENGTHS)
-    );
+    expect(
+      CLASSIC.ships.map((ship): unknown => [ship.id, ship.length])
+    ).toEqual(Object.entries(LENGTHS));
   });
 });
 
@@ -196,7 +232,9 @@ function assertRandomFleetIsLegal(seed: number): void {
   expect(accept(setup)).toBe(setup);
   const cells = occupancy(setup);
   expect(cells.size).toBe(17);
-  expect([...cells.keys()].every((cell) => CELLS.includes(cell))).toBe(true);
+  expect([...cells.keys()].every((cell) => CLASSIC.cells.includes(cell))).toBe(
+    true
+  );
 }
 
 describe('random fleets', () => {

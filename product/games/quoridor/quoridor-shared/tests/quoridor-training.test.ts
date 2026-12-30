@@ -5,11 +5,10 @@ import {
   encodeQuoridor,
   legalQuoridorActions,
   newQuoridor,
-  pawnMoves,
   playQuoridor,
-  quoridorCellName,
-  quoridorDistance,
 } from '../src/quoridor';
+import { quoridorCellName, quoridorDistance } from '../src/quoridor-geometry';
+import { pawnMoves } from '../src/quoridor-movement';
 import {
   routeMargins,
   routePreview,

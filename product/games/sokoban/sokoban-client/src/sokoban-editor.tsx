@@ -7,13 +7,11 @@ import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-packs-client';
 import { WarehouseBuilder } from '@product/sokoban-board-client/warehouse';
+import { squareName } from '@product/sokoban-shared/coordinates';
 import { sokobanCorrections } from '@product/sokoban-shared/sokoban-definition';
 import { requestSokobanSolvability } from '@product/sokoban-shared/sokoban-game';
 import type { SokobanBoardSolvability } from '@product/sokoban-shared/sokoban-puzzle-packs';
-import {
-  type SokobanBoard,
-  squareName,
-} from '@product/sokoban-shared/sokoban-types';
+import type { SokobanBoard } from '@product/sokoban-shared/sokoban-types';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';

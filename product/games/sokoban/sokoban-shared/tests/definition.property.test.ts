@@ -1,6 +1,10 @@
 import { expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import {
+  parseSquareName,
+  squareName,
+} from '@product/sokoban-shared/coordinates';
+import {
   decodeSokobanBoard,
   encodeSokobanBoard,
   SOKOBAN_DEFINITION_TEXT_LIMIT,
@@ -8,10 +12,6 @@ import {
   sokobanCorrections,
   validateSokobanDefinition,
 } from '@product/sokoban-shared/sokoban-definition';
-import {
-  parseSquareName,
-  squareName,
-} from '@product/sokoban-shared/sokoban-types';
 import fc from 'fast-check';
 import { boardOf, draftBoardArb, rowsText } from './sokoban-fixtures';
 

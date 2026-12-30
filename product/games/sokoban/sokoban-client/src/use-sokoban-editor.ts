@@ -1,5 +1,6 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-packs-client';
+import { parseSquareName } from '@product/sokoban-shared/coordinates';
 import {
   eraseSokobanSquare,
   paintSokobanSquare,
@@ -13,11 +14,10 @@ import {
   decodeSokobanBoard,
   encodeSokobanBoard,
 } from '@product/sokoban-shared/sokoban-definition';
-import {
-  type Cell,
-  parseSquareName,
-  type SokobanBoard,
-  type Validation,
+import type {
+  Cell,
+  SokobanBoard,
+  Validation,
 } from '@product/sokoban-shared/sokoban-types';
 import { createMemo, createSignal } from 'solid-js';
 

@@ -18,9 +18,9 @@ import {
   encodeQuoridor,
   newQuoridor,
   playQuoridor,
-  type Quoridor,
   replayQuoridor,
 } from '@product/quoridor-shared/quoridor';
+import type { Quoridor } from '@product/quoridor-shared/quoridor-geometry';
 
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
@@ -179,7 +179,7 @@ test('an overlapping proposal leaves the existing wall drawn where they meet', (
   const cells = withWallPreview(
     quoridorBoardCells(game, 'h', true),
     'd5h',
-    true
+    'refused'
   );
   const at = (id: string) =>
     cells.map(renderSquare).find((cell) => cell.id === id);

@@ -1,21 +1,11 @@
 import { present } from '@platform/assert-shared/present';
 import { DECK, distinctCards, sortCards } from './hearts-cards';
-import {
-  type HeartsPosition,
-  positionRules,
-  SEATS,
-  type Seat,
-  seatAfter,
-} from './hearts-position';
+import { type HeartsPosition, positionRules } from './hearts-position';
 import { trickResponses } from './hearts-responses';
-import {
-  computeDealScores,
-  legalCards,
-  moonShot,
-  seatsOfPlays,
-  trickPoints,
-  trickWinner,
-} from './hearts-tricks';
+import { moonShot, seatsOfPlays, trickWinner } from './hearts-tricks';
+import { legalCards } from './legal-play';
+import { computeDealScores, trickPoints } from './scoring';
+import { SEATS, type Seat, seatAfter } from './seating';
 
 function legalRecord(deal: HeartsPosition, seats: readonly Seat[]) {
   return deal.plays.every((card, index) => {
