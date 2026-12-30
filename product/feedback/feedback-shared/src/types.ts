@@ -1,8 +1,5 @@
 import type { Attachment, AttachmentFile } from './attachments';
 import type { Screenshot, ScreenshotFile } from './screenshots';
-
-export type { Attachment, AttachmentFile, Screenshot, ScreenshotFile };
-
 export type Diagnostic =
   | {
       readonly name: string;

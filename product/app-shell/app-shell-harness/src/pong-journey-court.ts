@@ -1,10 +1,11 @@
+import { validation } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import {
   type GuidanceCourt,
   pongGuidance,
 } from '@product/pong-harness/pong-guidance';
 import { readPongCourt } from '@product/pong-harness/pong-view';
-import { check, JOURNEY_WAIT_MS } from './journey-gestures';
+import { JOURNEY_WAIT_MS } from './journey-gestures';
 
 const BOARD = 'multiplayer-board';
 export type PongJourneySide = 'white' | 'black';
@@ -41,8 +42,11 @@ export async function pongJourneyStart(
     ui.get('multiplayer-seat-near').attribute('data-side'),
     pongJourneyCourt(ui),
   ]);
-  check(gameId !== null && gameId !== '', 'No matched Pong game is shown');
-  check(
+  validation.ok(
+    gameId !== null && gameId !== '',
+    'No matched Pong game is shown'
+  );
+  validation.ok(
     side === 'white' || side === 'black',
     'No assigned Pong paddle is shown'
   );
@@ -73,7 +77,7 @@ async function steerWithArrows(
     paddle.attribute('height'),
   ]);
   const height = Number(size);
-  check(top !== null && height > 0, 'No Pong paddle is shown');
+  validation.ok(top !== null && height > 0, 'No Pong paddle is shown');
   const distance = targetY - (Number(top) + height / 2);
   const court = ui.get(BOARD);
   if (Math.abs(distance) <= height / 4) {
@@ -105,7 +109,7 @@ export function createPongJourneyGuide(
       marker.attribute('data-ball-y'),
     ]);
     const ball = { x: Number(x), y: Number(y) };
-    check(
+    validation.ok(
       x !== null &&
         y !== null &&
         Number.isFinite(ball.x) &&

@@ -24,8 +24,8 @@ import { recordAudioPlayback } from '@platform/sounds-shared/recording-audio-pla
 
 export const TEST_DEVICE_PORTS_GLOBAL = '__testDevicePorts';
 
-const SOUNDS_SOLID = deferredModule(
-  () => import('@platform/sounds-client/solid')
+const SOUND_CONTEXTS = deferredModule(
+  () => import('@platform/sounds-client/contexts')
 );
 
 export type TestDevicePorts = {
@@ -69,7 +69,7 @@ export function webDevicePorts(args: WebDevicePortsArgs) {
     clipboardWrites: () => [...copied.writes],
     hapticCalls: () => [...recordedHaptics.calls],
     soundsOn: () =>
-      SOUNDS_SOLID.load().then((m) => m.readPersistedSoundsOn(kv)),
+      SOUND_CONTEXTS.load().then((m) => m.readPersistedSoundsOn(kv)),
     playedAudioSources: recording.playedSources,
     audioState: () =>
       recording.players().map((player) => ({

@@ -1,7 +1,7 @@
+import { validation } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import { Handles } from '@product/test-ids-shared/handles';
 import {
-  check,
   hostSpace,
   JOURNEY_WAIT_MS,
   openGameSetupInSpace,
@@ -109,14 +109,14 @@ async function observeStartedGame(ui: Driver, game: BotGame): Promise<void> {
   const board = ui.get(game.boardId ?? 'game-session-board');
   await board.expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
   const box = await board.layout();
-  check(
+  validation.ok(
     box !== null && box.width > 0 && box.height > 0,
     'The game board has no size'
   );
-  check(
-    (await ui.get('game-session-public').attribute('data-status')) === 'active',
-    'The chosen game is not under way'
-  );
+  const sessionStatus = await ui
+    .get('game-session-public')
+    .attribute('data-status');
+  validation.ok(sessionStatus === 'active', 'The chosen game is not under way');
   const seats = ['white', 'black', 'red', 'blue'];
   for (const side of seats.slice(1, game.seats))
     await ui.get(`game-session-${side}`).expect.text('Bot', {
