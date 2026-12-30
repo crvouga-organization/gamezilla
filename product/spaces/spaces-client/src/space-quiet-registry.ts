@@ -1,30 +1,30 @@
-import { createBoundedCache } from '@platform/cache-shared/bounded-cache';
+type QuietRegistration = {
+  readonly mark: (quiet: boolean) => void;
+  quiet: boolean;
+};
 
-const QUIET_CLIENT_CAPACITY = 512;
-
-const marks = new Map<string, (quiet: boolean) => void>();
-const notedQuiet = createBoundedCache<string, true>(QUIET_CLIENT_CAPACITY);
+const marks = new Map<string, QuietRegistration>();
 
 export function noteSpaceQuiet(clientId: string, quiet: boolean): void {
-  if (quiet) notedQuiet.set(clientId, true);
-  else notedQuiet.delete(clientId);
+  const device = marks.get(clientId);
+  if (device !== undefined) device.quiet = quiet;
 }
 
 export function spaceClientIsQuiet(clientId: string): boolean {
-  return notedQuiet.has(clientId);
+  return marks.get(clientId)?.quiet === true;
 }
 
 export function registerSpaceQuiet(
   clientId: string,
   mark: (quiet: boolean) => void
 ): () => void {
-  marks.set(clientId, mark);
+  const device = { mark, quiet: false };
+  marks.set(clientId, device);
   return () => {
-    if (marks.get(clientId) === mark) marks.delete(clientId);
+    if (marks.get(clientId) === device) marks.delete(clientId);
   };
 }
 
 export function markSpaceQuiet(clientId: string, quiet: boolean): void {
-  const mark = marks.get(clientId);
-  if (mark !== undefined) mark(quiet);
+  marks.get(clientId)?.mark(quiet);
 }
