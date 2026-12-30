@@ -107,7 +107,7 @@ test('randomized PBT runs enforce at least the sample interrupt timeout without 
     'test',
     '--timeout',
     '120000',
-    './tests/unverifiable-membership.test.ts',
+    './tests/unverifiable-subscription.test.ts',
   ]);
   expect(
     testFileCommand(
@@ -119,7 +119,7 @@ test('randomized PBT runs enforce at least the sample interrupt timeout without 
     'test',
     '--timeout',
     '120000',
-    './tests/unverifiable-membership.test.ts',
+    './tests/unverifiable-subscription.test.ts',
   ]);
   expect(
     testFileCommand(
@@ -130,7 +130,7 @@ test('randomized PBT runs enforce at least the sample interrupt timeout without 
   ).toEqual([
     'test',
     '--timeout=120000',
-    './tests/unverifiable-membership.test.ts',
+    './tests/unverifiable-subscription.test.ts',
   ]);
   expect(
     testFileCommand(
