@@ -1,7 +1,10 @@
+import { deferredModule } from '@platform/async-shared/deferred';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import { createDisplayLoader } from '@platform/dinosaur-pet-client/renderer';
 import {
   DinosaurDesigner as Designer,
   type DesignerProps,
+  DinosaurFace as Face,
   DinosaurPet as Pet,
   type PetLabels,
   type PetProps,
@@ -20,9 +23,8 @@ import { SquarePenIcon } from '@platform/ui-client/icons';
 import type { ComboboxOption } from '@platform/ui-shared/combobox-types';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
-import { portraitPolicy } from './content-policy';
+import { type PortraitPurpose, portraitPolicy } from './content-policy';
 import { Action, Activate } from './semantic-action';
-import type { PortraitPurpose } from './semantic-identity';
 import { Section } from './semantic-section';
 
 /** Preview the portrait currently being considered. */
@@ -324,12 +326,30 @@ function usePetLabels(): PetLabels {
   };
 }
 
+const loadDisplay = createDisplayLoader(deferredModule);
+
+export function DinosaurFace(props: Parameters<typeof Face>[0]): JSX.Element {
+  const reducedMotion = useOptionalReducedMotion();
+  return (
+    <PetSettings
+      value={{ reducedMotion, loadDisplay, visibility: webPageLifecycle }}
+    >
+      <Face {...props} />
+    </PetSettings>
+  );
+}
+
 function DinosaurSettings(props: { children: JSX.Element }): JSX.Element {
   const labels = usePetLabels();
   const reducedMotion = useOptionalReducedMotion();
   return (
     <PetSettings
-      value={{ labels, reducedMotion, visibility: webPageLifecycle }}
+      value={{
+        labels,
+        reducedMotion,
+        loadDisplay,
+        visibility: webPageLifecycle,
+      }}
     >
       {props.children}
     </PetSettings>

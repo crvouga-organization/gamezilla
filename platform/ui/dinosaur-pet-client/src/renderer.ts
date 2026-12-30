@@ -20,6 +20,18 @@ export type Status =
   | 'unavailable'
   | 'unsupported';
 
+export type DisplayLoader = () => Promise<typeof import('./display')>;
+
+export function createDisplayLoader(
+  deferredModule: (load: DisplayLoader) => { load: DisplayLoader } = (
+    load
+  ) => ({ load })
+): DisplayLoader {
+  return deferredModule(() => import('./display')).load;
+}
+
+export const loadDisplay = createDisplayLoader();
+
 type Player = ReturnType<typeof animate>;
 function prepare(node: HTMLCanvasElement, p: RenderOptions) {
   const host = node.ownerDocument.defaultView;
@@ -65,7 +77,7 @@ function connect(
   const cancel = whenVisible(
     node,
     () => {
-      void import('./display')
+      void (p.loadDisplay ?? loadDisplay)()
         .then(({ display }) => {
           if (!active) return;
           const stage = display(node, !!p.portrait, tier, () => {
@@ -96,6 +108,7 @@ function connect(
 }
 
 export type RenderOptions = {
+  loadDisplay?: DisplayLoader | undefined;
   visibility?: Visibility | undefined;
   portrait?: boolean;
   paired?: boolean;

@@ -1,5 +1,6 @@
 import { type Accessor, createContext, useContext } from 'solid-js';
 import type { Visibility } from './motion';
+import { type DisplayLoader, loadDisplay } from './renderer';
 
 const english = {
   features: 'Shape',
@@ -121,6 +122,7 @@ const english = {
 export type PetLabels = { [K in keyof typeof english]: Accessor<string> };
 export const PetSettings = createContext<{
   labels?: Partial<PetLabels>;
+  loadDisplay?: DisplayLoader;
   visibility?: Visibility;
   reducedMotion?: Accessor<boolean> | undefined;
 }>({});
@@ -129,6 +131,7 @@ export function usePetSettings() {
   return {
     label: (key: keyof PetLabels) => settings.labels?.[key]?.() ?? english[key],
     reducedMotion: settings.reducedMotion,
+    loadDisplay: settings.loadDisplay ?? loadDisplay,
     visibility: settings.visibility,
   };
 }

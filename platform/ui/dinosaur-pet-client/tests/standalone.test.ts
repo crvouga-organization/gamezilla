@@ -2,6 +2,25 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve, sep } from 'node:path';
 import ts from 'typescript';
+import { createDisplayLoader, loadDisplay } from '../src/renderer';
+
+test('a host can defer and retry the same 3D code as the standalone loader', async () => {
+  let attempts = 0;
+  const load = createDisplayLoader((download) => ({
+    async load() {
+      attempts++;
+      if (attempts === 1) throw new Error('Offline');
+      return download();
+    },
+  }));
+  expect(attempts).toBe(0);
+  await expect(load()).rejects.toThrow('Offline');
+  const retry = await load();
+  const standalone = await loadDisplay();
+  expect(retry.display).toBe(standalone.display);
+  expect(retry.thumbnail).toBe(standalone.thumbnail);
+  expect(attempts).toBe(2);
+});
 
 test('all pet source imports stay within the package or the Solid adapter', () => {
   const root = resolve(import.meta.dirname, '../src');

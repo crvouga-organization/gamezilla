@@ -1,12 +1,5 @@
-import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
-import {
-  type DinosaurParts,
-  DinosaurFace as Face,
-  PetSettings,
-} from '@platform/dinosaur-pet-client/solid';
-import { useOptionalReducedMotion } from '@platform/ui-client/theme-context';
-import './private-dinosaur.css';
 import { deferredModule } from '@platform/async-shared/deferred';
+import type { DinosaurParts } from '@platform/dinosaur-pet-client/solid';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Badge } from '@platform/ui-client/badge';
 import { type IconProps, iconEdge } from '@platform/ui-client/create-icon';
@@ -42,6 +35,7 @@ import {
   peoplePolicy,
   portraitPolicy,
 } from './content-policy';
+import { DinosaurFace } from './profile-identity';
 
 const identities = {
   mention: { variant: 'body' },
@@ -176,16 +170,7 @@ export function portraitArtwork(
   return draw(portraitPolicy(purpose) === 'xs' ? 48 : 96);
 }
 
-export type { DinosaurParts };
-
-export function DinosaurFace(props: Parameters<typeof Face>[0]): JSX.Element {
-  const reducedMotion = useOptionalReducedMotion();
-  return (
-    <PetSettings value={{ reducedMotion, visibility: webPageLifecycle }}>
-      <Face {...props} />
-    </PetSettings>
-  );
-}
+export { DinosaurFace, type DinosaurParts };
 
 export function Portrait(props: PortraitProps): JSX.Element {
   const artwork = createMemo(() =>

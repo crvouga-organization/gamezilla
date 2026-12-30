@@ -31,7 +31,7 @@ function useRenderer(p: ModelProps) {
   const [canvas, attach] = createSignal<HTMLCanvasElement>();
   const [player, ready] = createSignal<ReturnType<typeof mountDinosaur>>();
   const [status, setStatus] = createSignal<Status>('loading');
-  const { reducedMotion: motion, visibility } = usePetSettings();
+  const { reducedMotion: motion, visibility, loadDisplay } = usePetSettings();
   const appearance = createMemo(() => ({ ...p.look }));
   const paired = createMemo(() => p.cue?.facing !== undefined);
   createEffect(
@@ -45,6 +45,7 @@ function useRenderer(p: ModelProps) {
     () => ({
       node: canvas(),
       visibility,
+      loadDisplay,
       view: p.view,
       portrait: p.portrait,
       paired: paired(),
@@ -112,7 +113,7 @@ export function DinosaurThumbnail(props: {
 }): JSX.Element {
   const [canvas, attach] = createSignal<HTMLCanvasElement>();
   const [painted, show] = createSignal(false);
-  const { visibility } = usePetSettings();
+  const { visibility, loadDisplay } = usePetSettings();
   const enabled = useContext(Preview3D);
   createEffect(
     () => ({
@@ -134,7 +135,7 @@ export function DinosaurThumbnail(props: {
       const cancel = whenVisible(
         node,
         () => {
-          void import('./display')
+          void loadDisplay()
             .then(async ({ thumbnail }) => {
               if (!active) return;
               const drawn = await thumbnail(node, look, stillMounted);
