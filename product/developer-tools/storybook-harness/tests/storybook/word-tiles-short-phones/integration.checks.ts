@@ -11,7 +11,7 @@ async function boxOf(target: Locator): Promise<Box> {
 
 async function openStory(page: Page, name: string): Promise<void> {
   await page.goto(
-    `/iframe.html?id=screens-games-word-tiles-board-states--${name}&viewMode=story`
+    `/iframe.html?id=screens-games-word-tiles-${name}&viewMode=story`
   );
   const root = page.locator('#storybook-root');
   await expect(root).toHaveAttribute('data-story-ready', 'true');
@@ -55,7 +55,7 @@ test('storybook integration: word-tiles against a bot shows the board, the lette
   for (const { width, height, rows } of SHORT_PHONES) {
     const phone = `${width}x${height}`;
     await page.setViewportSize({ width, height });
-    await openStory(page, 'against-a-bot');
+    await openStory(page, 'board-states--against-a-bot');
     expect(await rowsInView(page), phone).toBeGreaterThanOrEqual(rows);
     for (const id of ['rack', 'submit']) {
       const part = await boxOf(page.getByTestId(`game-session-board-${id}`));
@@ -80,11 +80,45 @@ test('storybook integration: word-tiles keeps Play again on the screen after a g
   for (const { width, height, rows } of [...SHORT_PHONES, ...SHORTER_PHONES]) {
     const phone = `${width}x${height}`;
     await page.setViewportSize({ width, height });
-    await openStory(page, 'lost-to-a-bot');
+    await openStory(page, 'board-states--lost-to-a-bot');
     expect(await rowsInView(page), phone).toBeGreaterThanOrEqual(rows);
     const again = await boxOf(
       page.getByRole('button', { name: 'Play again', exact: true })
     );
     expect(again.y + again.height, phone).toBeLessThanOrEqual(height + 1);
+  }
+});
+
+function squaresWidth(page: Page): Promise<number> {
+  return page
+    .getByRole('region', { name: 'Scrollable word board' })
+    .evaluate((board) => {
+      const edges = [...board.querySelectorAll('[data-cell]')].map((square) =>
+        square.getBoundingClientRect()
+      );
+      return (
+        Math.max(...edges.map(({ right }) => right)) -
+        Math.min(...edges.map(({ left }) => left))
+      );
+    });
+}
+
+// regression: word-tiles-whole-board-leaves-a-strip-free
+test('storybook integration: the whole word-tiles board is as wide as the phone when three or four play and for people who watch', async ({
+  page,
+}) => {
+  for (const story of ['three-players', 'four-players', 'watching']) {
+    await page.setViewportSize({ width: 390, height: 664 });
+    await openStory(page, `board--${story}`);
+    for (const width of [390, 375]) {
+      const height = width === 390 ? 664 : 553;
+      await page.setViewportSize({ width, height });
+      await expect
+        .poll(() => squaresWidth(page), {
+          message: `${story} at ${width}x${height}`,
+          timeout: 2000,
+        })
+        .toBeGreaterThan(width - 24);
+    }
   }
 });
