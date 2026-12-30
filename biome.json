@@ -1124,6 +1124,7 @@
         "!**/wall-io.ts",
         "!**/harness-io.ts",
         "!**/wall.ts",
+        "!**/platform/std/clock-shared/src/wall-timers.ts",
         "!**/wall-client-env.ts",
         "!**/wall-console-env.ts",
         "!**/wall-room-server-env.ts",
