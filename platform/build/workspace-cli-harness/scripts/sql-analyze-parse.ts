@@ -117,7 +117,7 @@ function scanAt(sql: string, index: number): Scan {
   return { kind: 'copy', text: char, next: index + 1 };
 }
 
-export function placeholdersToDollars(sql: string): string {
+function placeholdersToDollars(sql: string): string {
   let out = '';
   let index = 0;
   let param = 1;
