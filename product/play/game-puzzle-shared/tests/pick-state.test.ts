@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
+  holdPuzzleOffer,
+  type PuzzlePickState,
   resolvePuzzlePickState,
   shouldDropExhaustedActivePuzzle,
 } from '@product/game-puzzle-shared/pick-state';
@@ -57,6 +59,27 @@ describe('resolvePuzzlePickState', () => {
   test('empty once the pick settled with nothing to place', () => {
     expect(resolvePuzzlePickState(base)).toBe('empty');
   });
+});
+
+test('only a second look at the same request keeps the puzzle on offer', () => {
+  const states: PuzzlePickState[] = [
+    'ready',
+    'loading',
+    'offline',
+    'limited',
+    'empty',
+    'waiting',
+  ];
+  for (const before of states)
+    for (const state of states)
+      for (const request of ['same', 'other']) {
+        const previous = { request: 'same', state: before };
+        const next = { request, state };
+        const held =
+          before === 'ready' && state === 'loading' && request === 'same';
+        expect(holdPuzzleOffer(previous, next)).toBe(held ? previous : next);
+        expect(holdPuzzleOffer(undefined, next)).toBe(next);
+      }
 });
 
 describe('shouldDropExhaustedActivePuzzle', () => {

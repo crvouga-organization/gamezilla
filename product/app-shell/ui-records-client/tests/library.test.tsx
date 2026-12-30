@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
-import { Library } from '@product/ui-records-client/library';
+import { Catalogue, Library } from '@product/ui-records-client/library';
 import { RecordList } from '@product/ui-records-client/listing';
 import { createSignal, flush } from 'solid-js';
 
@@ -151,6 +151,29 @@ test('record labels with a position follow the record after a prepend', () => {
     setItems(['new', 'A', 'B']);
     flush();
     expect(view.getByTestId('B').textContent).toBe('3');
+  } finally {
+    view.unmount();
+  }
+});
+
+// regression: pack-list-end-jumps-when-the-last-packs-draw
+test('a list of packs reserves full cards for the packs it has not drawn', () => {
+  const packs = Array.from({ length: 18 }, (_, index) => ({
+    id: String(index),
+    started: index === 17,
+  }));
+  const view = renderWithI18n(() => (
+    <Catalogue
+      items={packs}
+      standing={(pack) => (pack.started ? 'started' : 'waiting')}
+    >
+      {(group) => <span>{group().length}</span>}
+    </Catalogue>
+  ));
+  try {
+    flush();
+    const list = view.container.querySelector<HTMLElement>('[role="list"]');
+    expect(list?.style.height).toBe('2304px');
   } finally {
     view.unmount();
   }
