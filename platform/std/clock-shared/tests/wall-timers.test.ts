@@ -1,9 +1,5 @@
 import { expect, test } from 'bun:test';
-import {
-  wallSleep,
-  wallTimers,
-  wallTimeoutSignal,
-} from '../src/wall-timers';
+import { wallSleep, wallTimeoutSignal, wallTimers } from '../src/wall-timers';
 
 test('wall timers fire timeouts and intervals and honour cancellation', async () => {
   let fired = 0;

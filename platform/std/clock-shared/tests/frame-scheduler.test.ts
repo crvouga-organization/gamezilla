@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
-import { createHarnessClock } from '../src/harness-clock';
 import {
   bindFrameScheduler,
   createBrowserFramePort,
   createTimerAnimationFramePort,
 } from '../src/frame-scheduler';
+import { createHarnessClock } from '../src/harness-clock';
 
 test('a browser must support both requesting and cancelling a frame', () => {
   expect(bindFrameScheduler({})).toBeNull();
