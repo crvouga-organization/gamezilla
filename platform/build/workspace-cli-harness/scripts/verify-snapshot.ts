@@ -1,4 +1,4 @@
-// @io-wall-ok filesystem process platform
+// @io-wall-ok filesystem process environment
 
 import { execFile, execFileSync } from 'node:child_process';
 import {
@@ -19,7 +19,9 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { promisify } from 'node:util';
+import { clearGitRepositoryPaths } from '@platform/fs-server/isolated-git';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { hostRuntime } from '@platform/os-server/host';
 import { lastSegment, slashPath } from '@platform/os-shared/slash-path';
 import { workspaceDirectories } from './workspace-globs';
 
@@ -68,7 +70,13 @@ async function copyGit(source: string, destination: string): Promise<void> {
   const target = join(destination, '.git');
   const head = git(source, ['rev-parse', 'HEAD']);
   const refs = git(source, ['show-ref']);
-  const index = readFileSync(join(local, 'index'));
+  const index = readFileSync(
+    git(source, ['rev-parse', '--path-format=absolute', '--git-path', 'index'])
+  );
+  const deleted = execFileSync('git', ['ls-files', '--deleted', '-z'], {
+    cwd: source,
+    maxBuffer: 64 * 1024 * 1024,
+  });
   await copyDependencyTree(join(common, 'objects'), join(target, 'objects'));
   for (const name of [
     'shallow',
@@ -85,6 +93,17 @@ async function copyGit(source: string, destination: string): Promise<void> {
     join(target, 'config'),
     '[core]\n\trepositoryformatversion = 0\n\tbare = false\n'
   );
+  if (deleted.length > 0) reflectDeletions(destination, deleted);
+}
+
+function reflectDeletions(destination: string, deleted: Buffer): void {
+  const env = { ...process.env };
+  clearGitRepositoryPaths(env);
+  execFileSync('git', ['update-index', '--force-remove', '-z', '--stdin'], {
+    cwd: destination,
+    env,
+    input: deleted,
+  });
 }
 
 async function copyDependencyTree(
@@ -94,7 +113,7 @@ async function copyDependencyTree(
   if (!existsSync(source)) return;
   await mkdir(dirname(destination), { recursive: true });
   const flags =
-    process.platform === 'darwin' ? ['-cR'] : ['-a', '--reflink=auto'];
+    hostRuntime.platform === 'darwin' ? ['-cR'] : ['-a', '--reflink=auto'];
   await promisify(execFile)('cp', [...flags, source, destination]);
   for (const cache of ['.cache', '.turbo', '.vite'])
     removeTree(join(destination, cache));
