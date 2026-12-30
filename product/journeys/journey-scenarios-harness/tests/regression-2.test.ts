@@ -6,5 +6,5 @@ import { lookWhenEveryStepWasPossible } from './defect-checks';
 regressionSuite(
   journeyTargets(lookWhenEveryStepWasPossible),
   join(import.meta.dir, '..'),
-  { index: 2, total: 3 }
+  { index: 2, total: 5 }
 );
