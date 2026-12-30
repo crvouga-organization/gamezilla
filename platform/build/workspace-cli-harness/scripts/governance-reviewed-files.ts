@@ -5,7 +5,7 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
     'oxlint.config.mts':
       '3a66a83b83ff9dfe8bdd3be3ccf26fe64ae8bed26482148359a7837a69f81794',
     'biome.json':
-      'c7ac935214d5d09771a11dc2d91367b00f3291332eb9b12ae021d8ffc7a47345 94f8f01414f93e965582b90476a9ef1c87016fa3d065e4e1e913224361748aed',
+      'c7ac935214d5d09771a11dc2d91367b00f3291332eb9b12ae021d8ffc7a47345 b0e9a55f15013d28ea0eed619632abd6b046aaa50487f401d39e0d08ddcb75d9 94f8f01414f93e965582b90476a9ef1c87016fa3d065e4e1e913224361748aed dac3f9475e24b544fbebacbcb547a45a80d7dfc86d092bdb0d387c012a433a74',
     'platform/build/workspace-cli-harness/port/solid-scope.json':
       '751c20dca9ebccc67fb13db1f6140df90cabb45dd854ac31bf9ce221f44bdd87',
     'platform/build/workspace-cli-harness/scripts/lint-package.ts':
