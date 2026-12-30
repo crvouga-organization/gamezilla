@@ -11,18 +11,20 @@ import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
 import { requireChargedInMutation } from '@product/permissions-shared/mutation-permission';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
-import * as z from 'zod';
-import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
-import { PUZZLE_POOL_RATING_CEILING } from './puzzle-feed-config';
+import {
+  type CatalogueLine,
+  puzzleRatingRules,
+  type RatePuzzleAttemptArgs,
+  ratePuzzleAttemptArgs,
+  verifySingleQuota,
+} from './batch-puzzle-rating';
+
 import { puzzleNamespaceOf, puzzleOwnerKey } from './puzzle-namespace';
 import { puzzleGamesOf } from './puzzle-sessions';
+import { runBatchedPuzzleRatings } from './rate-puzzle-batch';
 import { ratedStartKeyPrefix } from './rated-start-key';
 import type { PuzzleRatingState } from './rating';
-import {
-  applyPuzzleAttemptRating,
-  isPuzzleScorePermille,
-  readPuzzleRatingState,
-} from './rating';
+import { applyPuzzleAttemptRating, readPuzzleRatingState } from './rating';
 import { puzzleOutcomeId, puzzleRatingEventId } from './rating-event';
 import {
   type RecordedPlay,
@@ -33,27 +35,13 @@ import {
 import { actionsSolvePuzzle, solverActions } from './solved-line';
 import { lineActions } from './step';
 
-const ratePuzzleAttemptArgs = z.object({
-  attemptKey: z.string().min(1),
-  solveIdx: z.number().int().nonnegative(),
-  ownerId: z.string().min(1),
-  puzzleId: z.string().min(1),
-  puzzleRating: z.number().int().nonnegative().max(PUZZLE_POOL_RATING_CEILING),
-  puzzleRatingDeviation: z
-    .number()
-    .int()
-    .nonnegative()
-    .max(PUZZLE_POOL_RATING_CEILING),
-  outcome: z.enum([
-    PUZZLE_INTERACTION_KIND.solved,
-    PUZZLE_INTERACTION_KIND.failed,
-    PUZZLE_INTERACTION_KIND.abandoned,
-  ]),
-  scorePermille: z.number().int().min(0).max(1000),
-  followedLine: z.string().max(4096).optional(),
-});
-
-type RatePuzzleAttemptArgs = z.infer<typeof ratePuzzleAttemptArgs>;
+const {
+  wholeNumber,
+  sameMoves,
+  solvesLine,
+  assertAttemptLine,
+  isValidScore: isPuzzleAttemptScoreValid,
+} = puzzleRatingRules;
 
 type ProfileSqlRow = {
   readonly rating: number | null;
@@ -70,14 +58,6 @@ type CatalogueSqlRow = {
   readonly moves: unknown;
 };
 
-type CatalogueLine = {
-  readonly rating: number;
-  readonly ratingDeviation: number;
-  readonly playerMoves: readonly string[];
-  readonly solves: (actions: readonly string[]) => boolean;
-  readonly solverActions: (line: string) => readonly string[];
-};
-
 export function puzzleMovesAfterOpponentSetup(
   moves: string
 ): readonly string[] {
@@ -88,20 +68,6 @@ export function puzzleMovesAfterOpponentSetup(
     if (token !== undefined) player.push(token);
   }
   return player;
-}
-
-function wholeNumber(value: unknown): number | null {
-  if (typeof value === 'bigint') {
-    if (value < 0n || value > BigInt(Number.MAX_SAFE_INTEGER)) return null;
-    return Number(value);
-  }
-  if (typeof value === 'string' && /^(?:0|[1-9]\d*)$/.test(value)) {
-    const parsed = Number(value);
-    return Number.isSafeInteger(parsed) ? parsed : null;
-  }
-  return typeof value === 'number' && Number.isInteger(value) && value >= 0
-    ? value
-    : null;
 }
 
 type OutcomeRow = { readonly puzzle_id: string; readonly kind: string };
@@ -190,49 +156,6 @@ function catalogueLine(
     solverActions: (line) =>
       game === null ? [] : solverActions(game, lineActions(line)),
   };
-}
-
-function sameMoves(
-  recorded: readonly string[],
-  expected: readonly string[]
-): boolean {
-  if (recorded.length !== expected.length) return false;
-  for (let index = 0; index < recorded.length; index += 1) {
-    if (recorded[index] !== expected[index]) return false;
-  }
-  return true;
-}
-
-function solvesLine(
-  args: Pick<RatePuzzleAttemptArgs, 'followedLine'>,
-  recorded: readonly string[],
-  catalogue: CatalogueLine
-): boolean {
-  return (
-    catalogue.solves(recorded) ||
-    (args.followedLine !== undefined &&
-      catalogue.solves(catalogue.solverActions(args.followedLine)))
-  );
-}
-
-function assertAttemptLine(
-  args: Pick<RatePuzzleAttemptArgs, 'outcome' | 'followedLine'>,
-  recorded: readonly string[],
-  catalogue: CatalogueLine
-): void {
-  if (args.outcome === PUZZLE_INTERACTION_KIND.abandoned) return;
-  const solved = args.outcome === PUZZLE_INTERACTION_KIND.solved;
-  const accepted = solved
-    ? solvesLine(args, recorded, catalogue)
-    : !catalogue.solves(recorded);
-  if (!accepted) {
-    throw new MutationError(
-      'CHESS_PUZZLE_LINE_MISMATCH',
-      solved
-        ? "The recorded moves are not this puzzle's solution."
-        : "A failed attempt cannot be the puzzle's full solution."
-    );
-  }
 }
 
 function readProfileRows(
@@ -442,15 +365,6 @@ async function writeProfile(
     throw new Error('Puzzle rating changed while this result was recorded.');
 }
 
-function isPuzzleAttemptScoreValid(
-  args: Pick<RatePuzzleAttemptArgs, 'outcome' | 'scorePermille'>
-): boolean {
-  if (!isPuzzleScorePermille(args.scorePermille)) return false;
-  if (args.outcome === 'solved') return args.scorePermille !== 0;
-  if (args.outcome === 'failed') return args.scorePermille !== 1000;
-  return args.scorePermille === 0;
-}
-
 async function applyNewRating(
   ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
   args: RatePuzzleAttemptArgs,
@@ -504,8 +418,14 @@ async function recordOutcome(
   const { catalogue, recorded, at } = first;
   const [created] = await Promise.all([
     insertOutcomeInteraction(ctx, args, catalogue.rating, at),
-    recordRatedDailyTry(ctx, args, recorded, (moves) =>
-      solvesLine(args, moves, catalogue)
+    recordRatedDailyTry(
+      ctx,
+      args,
+      {
+        ...recorded,
+        startedAt: recorded.startedAt ?? args.startedAt ?? null,
+      },
+      (moves) => solvesLine(args, moves, catalogue)
     ),
   ]);
   return created;
@@ -527,6 +447,7 @@ async function orderAfterWinner(tx: MutationDb, args: RatePuzzleAttemptArgs) {
 }
 
 function readRateAttemptAhead(tx: MutationDb, args: RatePuzzleAttemptArgs) {
+  if (args.earlier !== undefined && args.earlier.length > 0) return;
   const eventId = puzzleRatingEventId(args.ownerId, args.puzzleId);
   const profileId = puzzleOwnerKey(
     puzzleNamespaceOf(args.puzzleId),
@@ -539,68 +460,110 @@ function readRateAttemptAhead(tx: MutationDb, args: RatePuzzleAttemptArgs) {
   void readProfileRows(tx, profileId);
 }
 
+const BATCH_DEPS = {
+  wholeNumber,
+  catalogueLine,
+  solvesLine,
+  assertAttemptLine,
+  isValidScore: isPuzzleAttemptScoreValid,
+};
+
+type SingleCommit = {
+  readonly args: RatePuzzleAttemptArgs;
+  readonly catalogue: CatalogueLine;
+  readonly rated: boolean;
+  readonly recorded: RecordedPlay;
+  readonly existingOutcome: OutcomeRow | undefined;
+  readonly profile: {
+    readonly exists: boolean;
+    readonly state: PuzzleRatingState;
+  };
+};
+
+async function commitSinglePuzzleRating(
+  ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
+  commit: SingleCommit
+): Promise<void> {
+  const { args, catalogue, rated, recorded, existingOutcome, profile } = commit;
+  const shouldInsertOutcome = assertOutcomeAvailable(existingOutcome, args);
+  const at = ctx.env.now().toISOString();
+  if (rated) {
+    if (!shouldInsertOutcome) return;
+    await finishWriteWave(
+      ctx.tx,
+      recordOutcome(ctx, args, { catalogue, recorded, at })
+    );
+    return;
+  }
+  const created = shouldInsertOutcome
+    ? await recordOutcome(ctx, args, { catalogue, recorded, at })
+    : false;
+  const won = await applyNewRating(ctx, args, { catalogue, profile, at });
+  if (created && !won) await orderAfterWinner(ctx.tx, args);
+}
+
+async function runSinglePuzzleRating(
+  ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
+  args: RatePuzzleAttemptArgs
+): Promise<void> {
+  const { tx, env } = ctx;
+  if (args.ownerId !== env.actorId) {
+    throw new MutationError(
+      'CHESS_WRITE_DENIED',
+      'You can only update your own puzzle activity.'
+    );
+  }
+  if (!isPuzzleAttemptScoreValid(args)) {
+    throw new MutationError(
+      'CHESS_RATING_SCORE_INVALID',
+      'A puzzle attempt scores 0, 500 or 1000 permille.'
+    );
+  }
+  const eventId = puzzleRatingEventId(args.ownerId, args.puzzleId);
+  const key: ProfileKey = {
+    id: puzzleOwnerKey(puzzleNamespaceOf(args.puzzleId), args.ownerId),
+    ownerId: args.ownerId,
+  };
+  const chargedP =
+    args.chargeQuota === true
+      ? Promise.resolve()
+      : requireChargedInMutation(ctx, {
+          quota: ACTION.puzzleRatedSolve,
+          keyPrefix: ratedStartKeyPrefix(args.puzzleId),
+        });
+  void chargedP.catch(() => undefined);
+  const [catalogue, rated, recorded, outcomeRows, profile] = await Promise.all([
+    readCatalogue(tx, args.puzzleId, env),
+    alreadyRated(tx, eventId),
+    recordedPlay(tx, args.ownerId, args.puzzleId),
+    readOutcomeRows(tx, puzzleOutcomeId(args.ownerId, args.attemptKey)),
+    readProfile(tx, key),
+  ]);
+  if (!rated) {
+    assertAttemptLine(args, recorded.moves, catalogue);
+    await (args.chargeQuota === true ? verifySingleQuota(ctx, args) : chargedP);
+  }
+  await commitSinglePuzzleRating(ctx, {
+    args,
+    catalogue,
+    rated,
+    recorded,
+    existingOutcome: outcomeRows[0],
+    profile,
+  });
+}
+
 export const ratePuzzleAttemptMutation = defineMutation({
   name: 'ratePuzzleAttempt',
   concerns: 'owner',
   sealsAtWrite: true,
   args: ratePuzzleAttemptArgs,
   readAhead: readRateAttemptAhead,
-  async run({ tx, env }, args) {
-    if (args.ownerId !== env.actorId) {
-      throw new MutationError(
-        'CHESS_WRITE_DENIED',
-        'You can only update your own puzzle activity.'
-      );
-    }
-    if (!isPuzzleAttemptScoreValid(args)) {
-      throw new MutationError(
-        'CHESS_RATING_SCORE_INVALID',
-        'A puzzle attempt scores 0, 500 or 1000 permille.'
-      );
-    }
-    const eventId = puzzleRatingEventId(args.ownerId, args.puzzleId);
-    const key: ProfileKey = {
-      id: puzzleOwnerKey(puzzleNamespaceOf(args.puzzleId), args.ownerId),
-      ownerId: args.ownerId,
-    };
-    const chargedP = requireChargedInMutation(
-      { tx, env },
-      {
-        quota: ACTION.puzzleRatedSolve,
-        keyPrefix: ratedStartKeyPrefix(args.puzzleId),
-      }
-    );
-    void chargedP.catch(() => undefined);
-    const [catalogue, rated, recorded, outcomeRows, profile] =
-      await Promise.all([
-        readCatalogue(tx, args.puzzleId, env),
-        alreadyRated(tx, eventId),
-        recordedPlay(tx, args.ownerId, args.puzzleId),
-        readOutcomeRows(tx, puzzleOutcomeId(args.ownerId, args.attemptKey)),
-        readProfile(tx, key),
-      ]);
-    if (!rated) {
-      assertAttemptLine(args, recorded.moves, catalogue);
-      await chargedP;
-    }
-    const shouldInsertOutcome = assertOutcomeAvailable(outcomeRows[0], args);
-    const at = env.now().toISOString();
-    if (rated) {
-      if (!shouldInsertOutcome) return;
-      await finishWriteWave(
-        tx,
-        recordOutcome({ tx, env }, args, { catalogue, recorded, at })
-      );
+  async run(ctx, args) {
+    if (args.earlier !== undefined && args.earlier.length > 0) {
+      await runBatchedPuzzleRatings(ctx, args, BATCH_DEPS);
       return;
     }
-    const created = shouldInsertOutcome
-      ? await recordOutcome({ tx, env }, args, { catalogue, recorded, at })
-      : false;
-    const won = await applyNewRating({ tx, env }, args, {
-      catalogue,
-      profile,
-      at,
-    });
-    if (created && !won) await orderAfterWinner(tx, args);
+    await runSinglePuzzleRating(ctx, args);
   },
 });

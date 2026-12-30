@@ -1,0 +1,308 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type {
+  MutationDb,
+  MutationEnv,
+} from '@platform/sync-engine-shared/mutations-types';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import {
+  prepareConsume,
+  writeConsumeCharge,
+} from '@product/permissions-shared/consume-quota-mutation';
+import {
+  evaluateQuotaWithLedger,
+  type QuotaLedgerRow,
+} from '@product/permissions-shared/evaluate-quota';
+import {
+  QUOTA_NOT_CHARGED,
+  requireChargedInMutation,
+} from '@product/permissions-shared/mutation-permission';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
+import * as z from 'zod';
+import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
+import { PUZZLE_POOL_RATING_CEILING } from './puzzle-feed-config';
+import { puzzleNamespaceOf } from './puzzle-namespace';
+import { ratedStartKey, ratedStartKeyPrefix } from './rated-start-key';
+import { isPuzzleScorePermille } from './rating';
+import { puzzleRatingEventId } from './rating-event';
+
+export const MAX_BATCHED_PUZZLE_RATINGS = 20;
+const MAX_JOINED_BATCH_CHARS = 16_000;
+
+const singlePuzzleRatingArgs = z.object({
+  attemptKey: z.string().min(1),
+  solveIdx: z.number().int().nonnegative(),
+  ownerId: z.string().min(1),
+  puzzleId: z.string().min(1),
+  puzzleRating: z.number().int().nonnegative().max(PUZZLE_POOL_RATING_CEILING),
+  puzzleRatingDeviation: z
+    .number()
+    .int()
+    .nonnegative()
+    .max(PUZZLE_POOL_RATING_CEILING),
+  outcome: z.enum([
+    PUZZLE_INTERACTION_KIND.solved,
+    PUZZLE_INTERACTION_KIND.failed,
+    PUZZLE_INTERACTION_KIND.abandoned,
+  ]),
+  scorePermille: z.number().int().min(0).max(1000),
+  followedLine: z.string().max(4096).optional(),
+  startedAt: z.string().min(1).max(64).optional(),
+  chargeQuota: z.boolean().optional(),
+});
+
+export type SinglePuzzleRatingArgs = z.infer<typeof singlePuzzleRatingArgs>;
+
+export const ratePuzzleAttemptArgs = singlePuzzleRatingArgs.extend({
+  earlier: z
+    .array(singlePuzzleRatingArgs)
+    .min(1)
+    .max(MAX_BATCHED_PUZZLE_RATINGS - 1)
+    .optional(),
+});
+
+export type RatePuzzleAttemptArgs = z.infer<typeof ratePuzzleAttemptArgs>;
+
+export type QuotaChargeInsert = readonly [
+  string,
+  string,
+  string,
+  string,
+  number,
+  string,
+  string,
+];
+
+type QuotaCtx = { readonly tx: MutationDb; readonly env: MutationEnv };
+
+function stripEarlier(args: RatePuzzleAttemptArgs): SinglePuzzleRatingArgs {
+  const { earlier: _earlier, ...single } = args;
+  return single;
+}
+
+export function flattenPuzzleRatingArgs(
+  args: RatePuzzleAttemptArgs
+): readonly SinglePuzzleRatingArgs[] {
+  const latest = stripEarlier(args);
+  return args.earlier === undefined ? [latest] : [...args.earlier, latest];
+}
+
+export function joinPuzzleRatings(
+  waiting: RatePuzzleAttemptArgs,
+  next: RatePuzzleAttemptArgs,
+  elapsedMs: number
+): RatePuzzleAttemptArgs | null {
+  assert.ok(Number.isInteger(elapsedMs), 'a pause is whole milliseconds');
+  if (
+    next.earlier !== undefined ||
+    waiting.ownerId !== next.ownerId ||
+    puzzleNamespaceOf(waiting.puzzleId) !== puzzleNamespaceOf(next.puzzleId)
+  ) {
+    return null;
+  }
+  const earlier = flattenPuzzleRatingArgs(waiting);
+  if (earlier.length >= MAX_BATCHED_PUZZLE_RATINGS) return null;
+  const joined: RatePuzzleAttemptArgs = { ...next, earlier: [...earlier] };
+  return JSON.stringify(joined).length <= MAX_JOINED_BATCH_CHARS
+    ? joined
+    : null;
+}
+
+function hasPrefixCharge(
+  ledger: readonly QuotaLedgerRow[],
+  keyPrefix: string
+): boolean {
+  return ledger.some(
+    (row) =>
+      typeof row.idempotency_key === 'string' &&
+      row.idempotency_key.startsWith(keyPrefix)
+  );
+}
+
+function buildQuotaInserts(
+  ctx: QuotaCtx,
+  needCharge: readonly SinglePuzzleRatingArgs[],
+  atMs: number,
+  policyVersion: string
+): QuotaChargeInsert[] {
+  const iso = new Date(atMs).toISOString();
+  const seenKeys = new Set<string>();
+  const rows: QuotaChargeInsert[] = [];
+  for (const entry of needCharge) {
+    const key = ratedStartKey(entry.puzzleId, atMs);
+    if (seenKeys.has(key)) continue;
+    seenKeys.add(key);
+    rows.push([
+      key,
+      ctx.env.actorId,
+      ACTION.puzzleRatedSolve,
+      key,
+      1,
+      iso,
+      policyVersion,
+    ]);
+  }
+  return rows;
+}
+
+function assertQuotaReady(
+  unrated: readonly SinglePuzzleRatingArgs[],
+  needChargeCount: number,
+  evaluation: Awaited<ReturnType<typeof evaluateQuotaWithLedger>>
+): void {
+  const { decision, ledger } = evaluation;
+  const missingExisting = unrated.some(
+    (entry) =>
+      entry.chargeQuota !== true &&
+      !hasPrefixCharge(ledger, ratedStartKeyPrefix(entry.puzzleId))
+  );
+  if (missingExisting) {
+    throw new MutationError(
+      decision.allowed ? QUOTA_NOT_CHARGED : (decision.reason ?? 'not_granted'),
+      `Quota ${ACTION.puzzleRatedSolve} was not charged for this result.`
+    );
+  }
+  if (needChargeCount > 0 && !decision.allowed) {
+    throw new MutationError(
+      decision.reason ?? 'not_granted',
+      `Quota ${ACTION.puzzleRatedSolve} denied.`,
+      { decision }
+    );
+  }
+}
+
+export async function resolveBatchQuota(
+  ctx: QuotaCtx,
+  entries: readonly SinglePuzzleRatingArgs[],
+  ratedIds: ReadonlySet<string>,
+  atMs: number
+): Promise<QuotaChargeInsert[]> {
+  const unrated = entries.filter(
+    (entry) => !ratedIds.has(puzzleRatingEventId(entry.ownerId, entry.puzzleId))
+  );
+  if (unrated.length === 0) return [];
+  const nowMs = (ctx.env.serverNow ?? ctx.env.now)().getTime();
+  const needCharge = unrated.filter((entry) => entry.chargeQuota === true);
+  const evaluation = await evaluateQuotaWithLedger(ctx.tx, {
+    identity: ctx.env,
+    quota: ACTION.puzzleRatedSolve,
+    nowMs,
+    clientAtMs: Math.min(ctx.env.now().getTime(), nowMs),
+    amount: Math.max(1, needCharge.length),
+  });
+  if (evaluation.decision.allowed && evaluation.decision.limit === undefined) {
+    return [];
+  }
+  assertQuotaReady(unrated, needCharge.length, evaluation);
+  if (needCharge.length === 0) return [];
+  return buildQuotaInserts(
+    ctx,
+    needCharge,
+    atMs,
+    evaluation.decision.policyVersion
+  );
+}
+
+export async function verifySingleQuota(
+  ctx: QuotaCtx,
+  args: RatePuzzleAttemptArgs
+): Promise<void> {
+  if (args.chargeQuota !== true) {
+    await requireChargedInMutation(ctx, {
+      quota: ACTION.puzzleRatedSolve,
+      keyPrefix: ratedStartKeyPrefix(args.puzzleId),
+    });
+    return;
+  }
+  const atMs = ctx.env.now().getTime();
+  const nowMs = (ctx.env.serverNow ?? ctx.env.now)().getTime();
+  const key = ratedStartKey(args.puzzleId, atMs);
+  const prepared = await prepareConsume(
+    ctx.tx,
+    ctx.env,
+    { id: key, quota: ACTION.puzzleRatedSolve, idempotencyKey: key, amount: 1 },
+    { nowMs, clientAtMs: Math.min(atMs, nowMs) }
+  );
+  if (prepared !== null) await writeConsumeCharge(ctx.tx, prepared);
+}
+
+export type CatalogueLine = {
+  readonly rating: number;
+  readonly ratingDeviation: number;
+  readonly playerMoves: readonly string[];
+  readonly solves: (actions: readonly string[]) => boolean;
+  readonly solverActions: (line: string) => readonly string[];
+};
+
+function wholeNumber(value: unknown): number | null {
+  if (typeof value === 'bigint') {
+    if (value < 0n || value > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+    return Number(value);
+  }
+  if (typeof value === 'string' && /^(?:0|[1-9]\d*)$/.test(value)) {
+    const parsed = Number(value);
+    return Number.isSafeInteger(parsed) ? parsed : null;
+  }
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0
+    ? value
+    : null;
+}
+
+function sameMoves(
+  recorded: readonly string[],
+  expected: readonly string[]
+): boolean {
+  if (recorded.length !== expected.length) return false;
+  for (let index = 0; index < recorded.length; index += 1) {
+    if (recorded[index] !== expected[index]) return false;
+  }
+  return true;
+}
+
+function solvesLine(
+  args: Pick<SinglePuzzleRatingArgs, 'followedLine'>,
+  recorded: readonly string[],
+  catalogue: CatalogueLine
+): boolean {
+  return (
+    catalogue.solves(recorded) ||
+    (args.followedLine !== undefined &&
+      catalogue.solves(catalogue.solverActions(args.followedLine)))
+  );
+}
+
+function assertAttemptLine(
+  args: Pick<SinglePuzzleRatingArgs, 'outcome' | 'followedLine'>,
+  recorded: readonly string[],
+  catalogue: CatalogueLine
+): void {
+  if (args.outcome === PUZZLE_INTERACTION_KIND.abandoned) return;
+  const solved = args.outcome === PUZZLE_INTERACTION_KIND.solved;
+  const accepted = solved
+    ? solvesLine(args, recorded, catalogue)
+    : !catalogue.solves(recorded);
+  if (!accepted) {
+    throw new MutationError(
+      'CHESS_PUZZLE_LINE_MISMATCH',
+      solved
+        ? "The recorded moves are not this puzzle's solution."
+        : "A failed attempt cannot be the puzzle's full solution."
+    );
+  }
+}
+
+function isPuzzleAttemptScoreValid(
+  args: Pick<SinglePuzzleRatingArgs, 'outcome' | 'scorePermille'>
+): boolean {
+  if (!isPuzzleScorePermille(args.scorePermille)) return false;
+  if (args.outcome === 'solved') return args.scorePermille !== 0;
+  if (args.outcome === 'failed') return args.scorePermille !== 1000;
+  return args.scorePermille === 0;
+}
+
+export const puzzleRatingRules = {
+  wholeNumber,
+  sameMoves,
+  solvesLine,
+  assertAttemptLine,
+  isValidScore: isPuzzleAttemptScoreValid,
+} as const;
