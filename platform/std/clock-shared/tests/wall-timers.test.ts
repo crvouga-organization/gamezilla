@@ -1,3 +1,4 @@
+// @io-wall-ok timers
 import { expect, test } from 'bun:test';
 import { wallSleep, wallTimeoutSignal, wallTimers } from '../src/wall-timers';
 
