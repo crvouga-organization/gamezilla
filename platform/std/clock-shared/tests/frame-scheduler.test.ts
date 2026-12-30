@@ -1,5 +1,10 @@
 import { expect, test } from 'bun:test';
-import { bindFrameScheduler } from '../src/frame-scheduler';
+import { createHarnessClock } from '../src/harness-clock';
+import {
+  bindFrameScheduler,
+  createBrowserFramePort,
+  createTimerAnimationFramePort,
+} from '../src/frame-scheduler';
 
 test('a browser must support both requesting and cancelling a frame', () => {
   expect(bindFrameScheduler({})).toBeNull();
@@ -29,4 +34,75 @@ test('frame callbacks and cancellation stay bound to their original browser', ()
   expect(host.pending).toBe(7);
   scheduler.cancelAnimationFrame(handle);
   expect(host.pending).toBe(0);
+});
+
+test('the timer frame port draws one frame per request at the current time', () => {
+  const { clock, timers } = createHarnessClock();
+  const port = createTimerAnimationFramePort(clock, timers);
+  const drawn: number[] = [];
+  port.request((at) => drawn.push(at));
+  clock.advance(15);
+  expect(drawn).toEqual([]);
+  clock.advance(1);
+  expect(drawn).toEqual([16]);
+});
+
+test('cancelling a timer frame before it fires drops the draw', () => {
+  const { clock, timers } = createHarnessClock();
+  const port = createTimerAnimationFramePort(clock, timers);
+  const drawn: number[] = [];
+  const handle = port.request((at) => drawn.push(at));
+  port.cancel(handle);
+  port.cancel(999);
+  clock.advance(100);
+  expect(drawn).toEqual([]);
+});
+
+test('a browser frame port with a scheduler reports paint synchronization', () => {
+  const { timers } = createHarnessClock();
+  const drawn: number[] = [];
+  const port = createBrowserFramePort({
+    view: {
+      requestAnimationFrame: (cb) => {
+        cb(7);
+        return 3;
+      },
+      cancelAnimationFrame: () => undefined,
+    },
+    timers,
+    monotonicNow: () => 11,
+  });
+  expect(port.synchronizedWithPaint).toBe(true);
+  expect(port.monotonicNow()).toBe(11);
+  expect(port.request((at) => drawn.push(at))).toBe(3);
+  expect(drawn).toEqual([7]);
+});
+
+test('a browser frame port without a scheduler falls back to timers', () => {
+  const { clock, timers } = createHarnessClock();
+  const port = createBrowserFramePort({
+    view: {},
+    timers,
+    monotonicNow: () => clock.now(),
+  });
+  expect(port.synchronizedWithPaint).toBe(false);
+  const drawn: number[] = [];
+  port.request((at) => drawn.push(at));
+  clock.advance(16);
+  expect(drawn).toEqual([16]);
+});
+
+test('before-post-paint listeners run on demand and can unsubscribe', () => {
+  const { timers } = createHarnessClock();
+  const port = createBrowserFramePort({
+    view: {},
+    timers,
+    monotonicNow: () => 0,
+  });
+  const seen: string[] = [];
+  const off = port.onBeforePostPaint(() => seen.push('paint'));
+  port.beforePostPaint();
+  off();
+  port.beforePostPaint();
+  expect(seen).toEqual(['paint']);
 });

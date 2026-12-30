@@ -550,7 +550,7 @@
   },
   "platform/build/dev-owner-server": {
     "SRP-MOD-EXPORTS": 1,
-    "SRP-MOD-IO-CAPS": 8
+    "SRP-MOD-IO-CAPS": 1
   },
   "platform/device/device-shared": {
     "SRP-PKG-COHESION": 1
