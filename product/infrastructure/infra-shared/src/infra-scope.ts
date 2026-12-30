@@ -20,14 +20,14 @@ import { loadConfig } from './infra-config';
 import type { SourceFiles } from './infra-source';
 import { joinPath } from './infra-source';
 
-export type Expansion = 'single' | 'count' | 'for_each' | 'unknown';
+type Expansion = 'single' | 'count' | 'for_each' | 'unknown';
 
-export type ResourceInstance = {
+type ResourceInstance = {
   readonly key: string | number | null;
   readonly attrs: Readonly<Record<string, Value>>;
 };
 
-export type Expanded = {
+type Expanded = {
   readonly expansion: Expansion;
   readonly instances: readonly ResourceInstance[];
   readonly value: Value;
@@ -114,7 +114,7 @@ function defineAttrs({ body, out }: AttrsTask, env: Env): AttrsTask[] {
   return children;
 }
 
-export function attrsObject(body: Body, env: Env): Record<string, Value> {
+function attrsObject(body: Body, env: Env): Record<string, Value> {
   const out: Record<string, Value> = {};
   drainWorklist([{ body, out }], (task) => defineAttrs(task, env));
   return out;
