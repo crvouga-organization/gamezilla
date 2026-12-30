@@ -631,7 +631,7 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/system/os-shared": {
-    "SRP-PKG-COHESION": 1
+    "SRP-PKG-COHESION": 0
   },
   "platform/outbox/outbox-shared": {
     "SRP-PKG-COHESION": 1
