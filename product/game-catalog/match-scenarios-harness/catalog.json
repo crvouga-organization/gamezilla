@@ -844,6 +844,24 @@
       "replays": "4a27ccff004da26d",
       "minimumSteps": 3
     },
+    "a-late-resignation-was-told-to-abort": {
+      "target": "matches/pairs",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "975068d1d8225429",
+      "minimumSteps": 10
+    },
+    "a-late-yes-to-a-draw-found-no-offer": {
+      "target": "matches/pairs",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "1c71fb0937130b6b",
+      "minimumSteps": 9
+    },
+    "a-move-after-the-game-was-called-off-was-confirmed": {
+      "target": "matches/pairs",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "b8c0f7db414660fc",
+      "minimumSteps": 8
+    },
     "a-move-after-the-time-was-up-was-confirmed": {
       "target": "matches/pairs",
       "invariant": "matched-command.answer-says-what-happened",

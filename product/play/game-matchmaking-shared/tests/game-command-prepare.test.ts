@@ -3,8 +3,10 @@ import { defineTable } from '@platform/db-schema-shared/define-table';
 import { matchmakingOwners } from '@platform/matchmaking-sql-shared/tables';
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import {
   createTurnGames,
   type GameRules,
@@ -15,8 +17,13 @@ import {
   type MatchRoomGame,
   MultiplayerGameChanged,
 } from '@product/game-matchmaking-shared/match-room';
+import {
+  acceptMultiplayerDrawMutation,
+  offerMultiplayerDrawMutation,
+} from '@product/game-matchmaking-shared/multiplayer-draw-mutations';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
+import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/resign-multiplayer-mutation';
 import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import {
@@ -338,4 +345,182 @@ test('finishing a casual or rated game overlaps chess_multiplayer_ratings write 
       await db.disconnect();
     }
   }
+});
+
+const COMMANDS = {
+  move: playMultiplayerMoveMutation,
+  'offer-draw': offerMultiplayerDrawMutation,
+  'accept-draw': acceptMultiplayerDrawMutation,
+  resign: resignMultiplayerMutation,
+} as const;
+
+type AskedBeforeTheEnd = {
+  readonly asks: keyof typeof COMMANDS;
+  readonly roomSays: Partial<MatchRoomGame> | { readonly refuses: string };
+  readonly recorded: Pick<
+    MatchRoomGame,
+    'outcome' | 'pgn' | 'reason' | 'revision'
+  >;
+};
+
+function roomAnswering(
+  actorId: string,
+  roomSays: AskedBeforeTheEnd['roomSays']
+) {
+  const sent: string[] = [];
+  const shown =
+    'refuses' in roomSays
+      ? roomGame(actorId)
+      : roomGame(actorId, { ...roomSays });
+  const rooms: RoomServicePort = {
+    read: async () => ({ [MATCH_GAME_KEY]: shown }),
+    hasAuthority: async () => false,
+    send: async (_topic, id, payload) => {
+      sent.push(id);
+      return 'refuses' in roomSays && !MultiplayerGameChanged.is(payload)
+        ? {
+            ok: false,
+            error: {
+              type: ROOM_ERROR_TYPE.conflict,
+              code: roomSays.refuses,
+              reason: 'Not in this room.',
+            },
+          }
+        : { ok: true, state: { [MATCH_GAME_KEY]: shown } };
+    },
+    setAvailability: async () => {},
+    disconnect: async () => {},
+    sendAndDisconnect: async () => ({ ok: true, state: {} }),
+    eraseIdentity: async () => {},
+  };
+  return { rooms, isEmptied: () => sent.includes('match:game-1:over') };
+}
+
+async function answerAfterTheEnd({
+  asks,
+  roomSays,
+  recorded,
+}: AskedBeforeTheEnd) {
+  const { db, env } = await openFixture();
+  try {
+    const { rooms, isEmptied } = roomAnswering(env.actorId, roomSays);
+    const ctx = { tx: db, env: { ...env, rooms } };
+    const args = {
+      spaceId: 'space-1',
+      gameId: 'game-1',
+      requestId: 'req-late',
+      revision: 0,
+      uci: 'e2e4',
+    };
+    const prepared = await COMMANDS[asks].prepare?.(ctx, args);
+    await db.run(sql`UPDATE chess_multiplayer_games
+      SET outcome = ${recorded.outcome}, reason = ${recorded.reason},
+        pgn = ${recorded.pgn}, revision = ${recorded.revision}
+      WHERE id = ${'game-1'}`);
+    const answer = await COMMANDS[asks].run({ ...ctx, prepared }, args).then(
+      () => 'accepted',
+      (error: unknown) => {
+        if (error instanceof MutationError) return error.code;
+        throw error;
+      }
+    );
+    const remembered = await db.query(
+      sql<{ kind: string }>`SELECT kind FROM chess_multiplayer_commands`
+    );
+    return {
+      answer,
+      remembered: remembered.map(({ kind }) => kind),
+      isEmptied: isEmptied(),
+    };
+  } finally {
+    await db.disconnect();
+  }
+}
+
+const RESIGNED = { outcome: 'black', reason: 'resignation' } as const;
+const AGREED = { outcome: 'draw', reason: 'agreement' } as const;
+const CALLED_OFF = { outcome: 'aborted', reason: 'abort' } as const;
+const MATED = { outcome: 'white', reason: 'checkmate' } as const;
+
+test.each<AskedBeforeTheEnd & { readonly what: string }>([
+  {
+    what: 'a move that the game went on from',
+    asks: 'move',
+    roomSays: {},
+    recorded: { ...RESIGNED, pgn: '1. e4 e5', revision: 2 },
+  },
+  {
+    what: 'the winning move, saved first by another device',
+    asks: 'move',
+    roomSays: MATED,
+    recorded: { ...MATED, pgn: '1. e4', revision: 1 },
+  },
+  {
+    what: 'a resignation, saved first by another device',
+    asks: 'resign',
+    roomSays: RESIGNED,
+    recorded: { ...RESIGNED, pgn: '1. e4', revision: 1 },
+  },
+])('a finished game confirms $what', async ({ what: _, ...asked }) => {
+  expect(await answerAfterTheEnd(asked)).toEqual({
+    answer: 'accepted',
+    remembered: [asked.asks],
+    isEmptied: false,
+  });
+});
+
+test.each<AskedBeforeTheEnd & { readonly what: string }>([
+  {
+    what: 'a move after the game was called off',
+    asks: 'move',
+    roomSays: {},
+    recorded: { ...CALLED_OFF, pgn: '', revision: 0 },
+  },
+  {
+    what: 'a move in whose place another one was played',
+    asks: 'move',
+    roomSays: {},
+    recorded: { ...RESIGNED, pgn: '1. d4 d5', revision: 2 },
+  },
+  {
+    what: 'the offer of a draw',
+    asks: 'offer-draw',
+    roomSays: {},
+    recorded: { ...MATED, pgn: '1. e4', revision: 1 },
+  },
+  {
+    what: 'the answer to an offer that the room does not know',
+    asks: 'accept-draw',
+    roomSays: { refuses: 'CHESS_NO_DRAW_OFFER' },
+    recorded: { ...RESIGNED, pgn: '1. e4', revision: 1 },
+  },
+  {
+    what: 'a resignation that the room takes for too early',
+    asks: 'resign',
+    roomSays: { refuses: 'CHESS_ABORT_INSTEAD' },
+    recorded: { ...MATED, pgn: '1. e4', revision: 1 },
+  },
+])(
+  'a finished game refuses $what, and empties a room that knows nothing of the end',
+  async ({ what: _, ...asked }) => {
+    expect(await answerAfterTheEnd(asked)).toEqual({
+      answer: 'CHESS_GAME_OVER',
+      remembered: [],
+      isEmptied: true,
+    });
+  }
+);
+
+test('a drawn game takes a late yes to the draw as done, whatever a room without the end says', async () => {
+  expect(
+    await answerAfterTheEnd({
+      asks: 'accept-draw',
+      roomSays: { refuses: 'CHESS_NO_DRAW_OFFER' },
+      recorded: { ...AGREED, pgn: '1. e4', revision: 1 },
+    })
+  ).toEqual({
+    answer: 'accepted',
+    remembered: ['accept-draw'],
+    isEmptied: true,
+  });
 });
