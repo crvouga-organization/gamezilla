@@ -231,7 +231,7 @@ export function networkSend(args: {
     (pinned) => !state.restored || allowedBy(faults, pinned)
   );
   if (decision.partition !== undefined)
-    setPartition(state, from, to, decision.partition === 'cut');
+    setPartition(state, from, to, decision.partition);
   if (decision.deliveries.length === 0) {
     recordDrop(state, from, to);
     return;

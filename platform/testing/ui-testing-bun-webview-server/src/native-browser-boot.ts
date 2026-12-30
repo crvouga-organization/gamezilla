@@ -1,5 +1,6 @@
 // @io-wall-ok platform environment
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { monotonicClock, wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { BunWebviewDriver } from '@platform/ui-testing-bun-webview-shared/bun-webview-driver';
 import { browserCallDiagnostics } from './browser-call-diagnostics';
 import { serveBrowserProcess } from './browser-process-server';
@@ -216,6 +217,7 @@ function openDriver(parts: DriverParts): BunWebviewDriver {
       dataStore: options.dataStore,
       createView: (init) => diagnostics.view(new Bun.WebView(init), 'popup'),
     },
+    clock: monotonicClock,
     timers: wallTimers,
   });
 }

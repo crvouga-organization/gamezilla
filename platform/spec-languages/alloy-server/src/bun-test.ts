@@ -14,14 +14,14 @@ import type { ExecAlloyResult } from './alloy-cli';
 import { execAlloy } from './alloy-cli';
 import { auditSnapshots, illegalSnapshotReport } from './audit';
 
-export type RunStructureOptions = {
+type RunStructureOptions = {
   readonly packageName: string;
   readonly specPath: string;
   readonly specUri: string;
   readonly reportDir: string;
 };
 
-export const STRUCTURE_TEST_TIMEOUT_MS = 180_000;
+const STRUCTURE_TEST_TIMEOUT_MS = 180_000;
 
 type Recorder = (obligations: readonly Obligation[]) => void;
 
