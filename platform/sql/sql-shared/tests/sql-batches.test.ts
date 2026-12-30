@@ -5,10 +5,20 @@ import {
   retrySqlBounded,
   runSqlChunks,
 } from '@platform/sql-shared/sql-batches';
+import { sqlChunkCount } from '@platform/sql-shared/sql-limits';
 
 function doubleValue(n: number): number {
   return n * 2;
 }
+
+test('SQL chunk counts include the final partial batch and reject invalid sizes even for no items', () => {
+  expect(sqlChunkCount(0, 2)).toBe(0);
+  expect(sqlChunkCount(4, 2)).toBe(2);
+  expect(sqlChunkCount(5, 2)).toBe(3);
+  expect(() => sqlChunkCount(0, 0)).toThrow('SQL chunkSize');
+  expect(() => sqlChunkCount(-1, 2)).toThrow('SQL item count');
+  expect(() => sqlChunkCount(1.5, 2)).toThrow('SQL item count');
+});
 
 test('runSqlChunks and querySqlChunks slice deterministically and reject tiny chunk sizes', async () => {
   const seen: number[][] = [];

@@ -12,18 +12,11 @@ const INTEGER_LANDMINES: readonly number[] = [
   Number.MAX_SAFE_INTEGER,
 ];
 
-export const UNSAFE_INTEGER_STRINGS: readonly string[] = [
-  String(BigInt(Number.MAX_SAFE_INTEGER) + 1n),
-  String(-(BigInt(Number.MAX_SAFE_INTEGER) + 1n)),
-];
-
 const arbSafeInteger = (): fc.Arbitrary<number> =>
   fc.oneof(
     fc.constantFrom(...INTEGER_LANDMINES),
     fc.integer({ min: -10_000, max: 10_000 })
   );
-
-const arbIntegerBind = (): fc.Arbitrary<number | string> => arbSafeInteger();
 
 const ISO_TIMESTAMPS = [
   '2020-01-01T00:00:00.000Z',
@@ -76,7 +69,7 @@ const ARBITRARY_BY_TYPE: Record<
 > = {
   uuid: arbText,
   text: arbText,
-  integer: () => nullable(arbIntegerBind()),
+  integer: () => nullable(arbSafeInteger()),
   boolean: () => nullable(fc.boolean()),
   timestamp: () => nullable(fc.constantFrom(...ISO_TIMESTAMPS)),
   date: () => nullable(fc.constantFrom(...DATES)),

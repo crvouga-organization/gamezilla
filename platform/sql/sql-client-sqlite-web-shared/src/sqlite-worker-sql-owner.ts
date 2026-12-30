@@ -148,6 +148,10 @@ class SqliteWorkerSqlOwnerImpl implements SqliteWorkerSqlOwner {
   }
 
   async resetStore(): Promise<void> {
+    assert.nonNegativeInteger(
+      this.generation,
+      'Reset requires a valid store generation'
+    );
     const generation = ++this.generation;
     await this.closeLive();
     this.assertGeneration(generation);

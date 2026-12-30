@@ -18,8 +18,6 @@
   },
   "dependencies": {
     "@platform/os-shared": "workspace:*",
-    "@platform/sql-client-shared": "workspace:*",
-    "@platform/sql-client-sqlite-server": "workspace:*",
     "@platform/sql-client-sqlite-web-shared": "workspace:*",
     "@sqlite.org/sqlite-wasm": "catalog:"
   },
