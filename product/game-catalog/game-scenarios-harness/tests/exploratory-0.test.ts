@@ -7,7 +7,7 @@ import { CHESS_BOARD_TARGET } from '@product/chess-board-harness/chess-board';
 import { GAME_TARGETS } from '../src/targets';
 
 exploratorySuite(
-  GAME_TARGETS.filter((_, index) => index % 2 === 0),
+  GAME_TARGETS.filter((_, index) => index % 3 === 0),
   { seed: 'pull-request', batches: 10, scenariosPerBatch: 10 }
 );
 

@@ -43,7 +43,7 @@ async function shop() {
   return { pick, payable };
 }
 
-// regression: checkout-reopens-other-plan
+// regression: checkout-reopens-other-price
 test('picking another plan after leaving checkout opens that plan and closes the old one', async () => {
   const { pick, payable } = await shop();
   for (const priceKey of [YEARLY, MONTHLY, YEARLY]) {

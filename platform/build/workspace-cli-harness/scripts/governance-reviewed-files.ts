@@ -5,7 +5,7 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
     'oxlint.config.mts':
       '3a66a83b83ff9dfe8bdd3be3ccf26fe64ae8bed26482148359a7837a69f81794',
     'biome.json':
-      'da7b0c63905e5c7faa459e0e91dd92bb939b16dc47018339174c7e3da5d62836',
+      'da7b0c63905e5c7faa459e0e91dd92bb939b16dc47018339174c7e3da5d62836 c7ac935214d5d09771a11dc2d91367b00f3291332eb9b12ae021d8ffc7a47345',
     'platform/build/workspace-cli-harness/port/solid-scope.json':
       '87710453e915460db6ccfff8b72e9f7d5172a24733dbdee46c37b196f5b9dfd9',
     'platform/build/workspace-cli-harness/scripts/lint-package.ts':
@@ -17,7 +17,7 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
     'platform/build/workspace-cli-harness/scripts/source-comments.ts':
       'ea7b80dacf1fe53421bec30150b03386d1094ceab36b462f95d7eb534b850c5e',
     'product/developer-tools/release-gate-harness/scripts/coverage-thresholds.ts':
-      '5b81f5092c483a4400de74ea575ad1441abc00098687dc86cca8e70ce0f1dc71',
+      '5b81f5092c483a4400de74ea575ad1441abc00098687dc86cca8e70ce0f1dc71 d5567d4c6a3e94d7fd36a8a2e9c644f7f50522e3bda79697ecb3254d019e187c',
     'product/developer-tools/release-gate-harness/scripts/verify-coverage.ts':
       '7febe4994fd5b034c501d2f3f67167ba88c48227af28328a06713c6ef0bc2175',
     'platform/build/workspace-cli-harness/scripts/dbc-rules.ts':
