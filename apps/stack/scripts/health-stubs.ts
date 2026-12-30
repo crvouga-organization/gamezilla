@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { specKey } from '@platform/conformance-shared/spec-paths';
 import { removeTree } from '@platform/fs-server/remove-tree';
-import { stubFileName, stubSource } from '@platform/gherkin-shared/stubs';
+import { stubFileName, stubSource } from '@platform/gherkin-shared/extract';
 import { sloStubFileName, sloStubSource } from '@platform/openslo-shared/stubs';
 import { slashPath } from '@platform/os-shared/slash-path';
 import type { Environment } from './health-hosts';
