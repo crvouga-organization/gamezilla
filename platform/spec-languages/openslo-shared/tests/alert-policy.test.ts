@@ -256,6 +256,23 @@ describe('judging a policy', () => {
     );
     expect(text).toContain('20x over 1h (limit 14.4x, 10000 events)');
     expect(text).toContain('10x over 5m');
+  });
+
+  test('describes an unbounded burn without rounding it', () => {
+    const condition = fastConditions[0];
+    if (condition === undefined) throw new Error('no fast-burn condition');
+    const text = describeReadings(
+      [
+        {
+          condition,
+          counts: { good: 0, total: 10 },
+          burn: Number.POSITIVE_INFINITY,
+          holds: true,
+        },
+      ],
+      0.999
+    );
+    expect(text).toContain('Infinityx over');
     expect(text).toContain('allows 0.1% bad events');
   });
 
