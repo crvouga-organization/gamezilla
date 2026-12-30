@@ -377,7 +377,18 @@
     --fleet-line: 18px;
     --fleet-control: 26px;
     --fleet-gutter: var(--ui-space-3);
-    --fleet-cell: 32px;
+    --fleet-cell: clamp(
+      24px,
+      (
+        100cqb -
+        var(--fleet-line) -
+        var(--fleet-control) -
+        var(--fleet-gap) -
+        var(--fleet-gutter)
+      ) /
+      10,
+      32px
+    );
     --fleet-gap: var(--ui-space-1);
     @container arena-room (height < 380px) {
       --fleet-line: var(--ui-space-4);

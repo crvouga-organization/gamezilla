@@ -8,6 +8,7 @@ import { MenuSection } from '@platform/ui-client/menu-section';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import {
   CommandSpace,
+  CommandStageHeight,
   GameActionBar,
   GameCommandBar,
   type SessionFacts,
@@ -118,35 +119,41 @@ test('supports dialog layout mode', () => {
 
 function renderWideCommandBar(
   items: Parameters<typeof GameActionBar>[0]['items'],
-  withInlineCommands: boolean
+  withInlineCommands: boolean,
+  stageHeight = 851
 ) {
   return render(() => (
     <ThemeProvider fixedLayout={{ width: 1440, height: 900 }}>
       <CommandSpace value={() => 1440}>
-        <GameCommandBar>
-          <GameActions>
-            <GameActionBar
-              aria-label="Game actions"
-              width="content"
-              items={items}
-            >
-              <Show when={withInlineCommands}>
-                <SessionDecisions
-                  facts={WIDE_SESSION_FACTS}
-                  review={() => undefined}
-                  history={() => undefined}
-                  confirm={() => undefined}
-                  all={() => (
-                    <MenuSection>
-                      <MenuRow title="Review moves" onClick={() => undefined} />
-                      <MenuRow title="Resign" onClick={() => undefined} />
-                    </MenuSection>
-                  )}
-                />
-              </Show>
-            </GameActionBar>
-          </GameActions>
-        </GameCommandBar>
+        <CommandStageHeight value={() => stageHeight}>
+          <GameCommandBar>
+            <GameActions>
+              <GameActionBar
+                aria-label="Game actions"
+                width="content"
+                items={items}
+              >
+                <Show when={withInlineCommands}>
+                  <SessionDecisions
+                    facts={WIDE_SESSION_FACTS}
+                    review={() => undefined}
+                    history={() => undefined}
+                    confirm={() => undefined}
+                    all={() => (
+                      <MenuSection>
+                        <MenuRow
+                          title="Review moves"
+                          onClick={() => undefined}
+                        />
+                        <MenuRow title="Resign" onClick={() => undefined} />
+                      </MenuSection>
+                    )}
+                  />
+                </Show>
+              </GameActionBar>
+            </GameActions>
+          </GameCommandBar>
+        </CommandStageHeight>
       </CommandSpace>
     </ThemeProvider>
   ));
@@ -191,6 +198,12 @@ test('wide sidebar inline commands span full grid width even without dev-only St
       screen.getByTestId('space-flip-board').matches(selector)
     )
   ).toBe(false);
+});
+
+test('a low stage keeps its commands in one row however wide it is', () => {
+  renderWideCommandBar([], true, 332);
+  expect(screen.queryByTestId('game-session-commands-inline')).toBeNull();
+  expect(screen.getByTestId('game-session-resign')).toBeDefined();
 });
 
 test('wide side rail spans lone odd GameActionBar buttons without affecting paired buttons or move steps', () => {
