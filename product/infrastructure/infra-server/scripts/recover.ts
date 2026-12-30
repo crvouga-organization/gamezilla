@@ -15,6 +15,7 @@ import {
   RECOVERY_SMOKE_POLICY,
   smokeCheck,
 } from '../src/release-health.ts';
+import { writeLine } from './cli-runtime.ts';
 import { verifiedUpload } from './promote.ts';
 import {
   type CloudflareCall,
@@ -24,7 +25,6 @@ import {
   required,
   rollback,
 } from './rollback.ts';
-import { writeLine } from './stdout-line.ts';
 
 export type Recovery =
   | { readonly action: 'none' }
