@@ -505,7 +505,7 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/testing/bun-test-solid-client": {
-    "SRP-MOD-IO-CAPS": 1,
+    "SRP-MOD-IO-CAPS": 0,
     "SRP-PKG-COHESION": 1
   },
   "product/games/chess/chess-board-core-shared": {
