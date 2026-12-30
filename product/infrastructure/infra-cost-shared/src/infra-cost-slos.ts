@@ -45,7 +45,7 @@ export const ACTION_LIMITS_USD: Readonly<Record<ActionId, number>> = {
   stopSpace: 10.2,
   botGame: 2.4,
   puzzleFeed: 7,
-  puzzle: 7.5,
+  puzzle: 5.6,
   onlineMatch: 22,
   joinFriend: 23,
   friendGame: 30,

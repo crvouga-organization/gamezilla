@@ -102,7 +102,7 @@ export const MEASURED_ACTIONS = {
   puzzle: {
     name: 'A solved puzzle',
     before: [21, 72, 0, 221_354, 0, 0, 6, 10, 0, 2824, 0, 2145, 0],
-    now: [1, 31, 6, 7510, 0, 0, 1, 1, 1, 915, 1798, 1290, 193],
+    now: [1, 23, 6, 6778, 0, 0, 1, 1, 1, 552, 1086, 645, 193],
   },
   onlineMatch: {
     name: 'An online match, per person',
