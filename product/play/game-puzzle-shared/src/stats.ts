@@ -5,10 +5,10 @@ import type {
   PuzzleOutcomeKind,
 } from './interaction-entities';
 import { isOutcomeKind, PUZZLE_INTERACTION_KIND } from './interaction-entities';
+import { resolveProfilePuzzleRating } from './pool-ratings';
 import {
+  DEFAULT_PUZZLE_RATING_STATE,
   isProvisionalPuzzleRating,
-  PUZZLE_RATING_DEFAULT,
-  PUZZLE_RATING_DEFAULT_RD,
 } from './rating';
 import type { PuzzleRatingEvent } from './rating-event';
 import { ratingEventDelta } from './rating-event';
@@ -71,13 +71,12 @@ export function derivePuzzleStats(args: PuzzleStatsInput): PuzzleStats {
   const accuracy =
     totalPlayed > 0 ? Math.round((totalSolved / totalPlayed) * 100) : 0;
   const first = events[0];
-  const seedRating = first?.ratingBefore ?? PUZZLE_RATING_DEFAULT;
-  const rating =
-    args.profileRating > 0 ? args.profileRating : PUZZLE_RATING_DEFAULT;
+  const seedRating = first?.ratingBefore ?? DEFAULT_PUZZLE_RATING_STATE.rating;
+  const rating = resolveProfilePuzzleRating(args.profileRating);
   const ratingDeviation =
     args.profileRatingDeviation > 0
       ? args.profileRatingDeviation
-      : PUZZLE_RATING_DEFAULT_RD;
+      : DEFAULT_PUZZLE_RATING_STATE.ratingDeviation;
 
   return {
     currentRating: rating,

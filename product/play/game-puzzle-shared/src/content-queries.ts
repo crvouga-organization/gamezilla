@@ -76,6 +76,12 @@ function splitPublicationAndRevisionRows(
 }
 
 export const puzzleContentOwned = defineQuery({
+  hydrates: [
+    'puzzle_content_documents',
+    'puzzle_content_drafts',
+    'puzzle_content_publications',
+    'puzzle_content_revisions',
+  ],
   name: 'puzzleContentOwned',
   changesWith: 'owner',
   heldByNewOwner: true,
@@ -125,6 +131,7 @@ export const puzzleContentOwned = defineQuery({
 });
 
 export const puzzleContentPublished = defineQuery({
+  hydrates: ['puzzle_content_publications', 'puzzle_content_revisions'],
   name: 'puzzleContentPublished',
   changesWith: 'followed',
   params: contentPublishedParams,
@@ -155,6 +162,7 @@ export const puzzleContentPublished = defineQuery({
 export const BUILT_IN_PACK_LIMIT = CONTENT_PAGE_SIZE * 2;
 
 export const puzzleContentBuiltInPacks = defineQuery({
+  hydrates: ['puzzle_content_publications', 'puzzle_content_revisions'],
   name: 'puzzleContentPlatformPacks',
   changesWith: 'followed',
   params: z.object({ gameId: contentId }).strict(),

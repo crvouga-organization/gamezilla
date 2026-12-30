@@ -4,17 +4,16 @@ import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Quantity } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
-import type { PuzzleFeedMode } from '@product/game-puzzle-shared/puzzle-feed-config';
 import {
   clampPuzzleFeedAutoOffset,
   clampPuzzleFeedRating,
-  PUZZLE_FEED_AUTO_OFFSET_MAX,
-  PUZZLE_FEED_AUTO_OFFSET_MIN,
-  PUZZLE_FEED_AUTO_OFFSET_STEP,
-  PUZZLE_FEED_RATING_MAX,
-  PUZZLE_FEED_RATING_MIN,
+  PUZZLE_FEED_AUTO_OFFSET,
+  type PuzzleFeedMode,
 } from '@product/game-puzzle-shared/puzzle-feed-config';
-import { PUZZLE_RATING_DEFAULT } from '@product/game-puzzle-shared/rating';
+import {
+  DEFAULT_PUZZLE_RATING_STATE,
+  PUZZLE_RATING_LIMITS,
+} from '@product/game-puzzle-shared/rating';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
@@ -29,7 +28,7 @@ function TargetMode(props: { readonly feed: FeedProps }): JSX.Element {
   const rating = (): string =>
     props.feed.feed.profileRating > 0
       ? String(props.feed.feed.profileRating)
-      : String(PUZZLE_RATING_DEFAULT);
+      : String(DEFAULT_PUZZLE_RATING_STATE.rating);
   const choose = (mode: PuzzleFeedMode): void =>
     props.feed.feed.onChange({ mode });
   return (
@@ -82,8 +81,8 @@ function TargetStepper(props: { readonly feed: FeedProps }): JSX.Element {
               customRating: clampPuzzleFeedRating(rating),
             })
           }
-          min={PUZZLE_FEED_RATING_MIN}
-          max={PUZZLE_FEED_RATING_MAX}
+          min={PUZZLE_RATING_LIMITS.min}
+          max={PUZZLE_RATING_LIMITS.max}
           step={CUSTOM_RATING_STEP}
           testId="puzzle-feed-custom-rating"
         />
@@ -99,9 +98,9 @@ function TargetStepper(props: { readonly feed: FeedProps }): JSX.Element {
               autoOffset: clampPuzzleFeedAutoOffset(offset),
             })
           }
-          min={PUZZLE_FEED_AUTO_OFFSET_MIN}
-          max={PUZZLE_FEED_AUTO_OFFSET_MAX}
-          step={PUZZLE_FEED_AUTO_OFFSET_STEP}
+          min={PUZZLE_FEED_AUTO_OFFSET.min}
+          max={PUZZLE_FEED_AUTO_OFFSET.max}
+          step={PUZZLE_FEED_AUTO_OFFSET.step}
           testId="puzzle-feed-offset"
         />
         <FeedTargetSummary rating={props.feed.feed.target} />

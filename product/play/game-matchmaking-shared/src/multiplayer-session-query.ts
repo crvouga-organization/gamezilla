@@ -355,6 +355,15 @@ ORDER BY id ASC`;
 }
 
 export const multiplayerSessionQuery = defineQuery({
+  hydrates: [
+    'chess_multiplayer_games',
+    'chess_multiplayer_hands',
+    'chess_multiplayer_players',
+    'chess_multiplayer_ratings',
+    'chess_multiplayer_setups',
+    'chess_opponent_searches',
+    'profile',
+  ],
   name: 'chessMultiplayerSession',
   changesWith: 'owner',
   limit: MULTIPLAYER_SESSION_ROWS_LIMIT,

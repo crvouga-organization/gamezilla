@@ -10,7 +10,7 @@ const DAY_MS = 86_400_000;
 const CLOCK_SLACK_MS = 5 * 60_000;
 
 export const RECEIPT_KEPT_MS = 7 * DAY_MS;
-export const MONTHS_KNOWN = 13;
+const MONTHS_KNOWN = 13;
 export const CHANGES_KNOWN_PER_MONTH = 20_000;
 
 const KEY_LENGTH = 12;

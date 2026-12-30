@@ -74,6 +74,7 @@ function isRateLimited(
 }
 
 export const searchProfiles = defineQuery({
+  hydrates: ['profile'],
   name: 'searchProfiles',
   params: z.object({
     query: z.string().min(1).max(64),

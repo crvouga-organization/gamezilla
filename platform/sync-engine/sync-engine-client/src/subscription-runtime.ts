@@ -77,7 +77,6 @@ export {
   type QuerySubscription,
   type QuerySubscriptionSpec,
   type SubscriptionRuntimeOptions,
-  scopeOfSpec,
 };
 
 export const QUERY_RECONCILE_INTERVAL_MS = 30_000;
