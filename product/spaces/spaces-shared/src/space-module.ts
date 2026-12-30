@@ -27,7 +27,7 @@ import {
   counterEventReducer,
   counterEvtNs,
 } from './counter';
-import type { GameCommandContext, GameDefinition } from './game';
+import type { GameCommandContext, GameDefinition, HeldGame } from './game';
 import { mergeGameRouterEntries } from './game';
 import { gameModules } from './game-modules';
 import {
@@ -38,6 +38,7 @@ import {
   GamesRoomAttr,
   gamesCmdNs,
   gamesEvtNs,
+  heldGame,
 } from './games';
 import {
   spaceActivityCmdNs,
@@ -91,6 +92,7 @@ export type SpaceModule = RoomModule<RoomState, Message, Message, string> & {
     now: number
   ) => Message;
   readonly feedProjectors: readonly SpaceFeedProjector[];
+  readonly heldGame: (state: RoomState) => HeldGame | null;
 };
 
 export type SpaceModulePorts = {
@@ -386,6 +388,7 @@ export function createSpaceModule(
     feedProjectors: [
       ...new Set(games.flatMap((game) => (game.feed ? [game.feed] : []))),
     ],
+    heldGame: (state) => heldGame(games, state),
     recoverLocalEffects: (state) =>
       games.flatMap((game) => [...(game.recoverLocalEffects?.(state) ?? [])]),
     startScheduledCommand: scheduledCommands(games, random),
