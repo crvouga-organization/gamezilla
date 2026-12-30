@@ -1,4 +1,4 @@
-import { changedAt } from '@platform/payments-shared/changed-at';
+import { changedAt } from '@platform/payments-shared/subscription';
 import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 import { matchesOfferPriceHandle } from '@platform/payments-shared/regional-pricing';
 import type { Subscription } from '@platform/payments-shared/subscription';

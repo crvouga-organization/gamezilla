@@ -1,4 +1,4 @@
-import { stripePaidCheckoutReturnUrl } from '@platform/payments-shared/checkout-return';
+import { stripePaidCheckoutReturnUrl } from '@platform/payments-shared/providers';
 import type {
   OfferPriceSpec,
   SubscriptionOffer,

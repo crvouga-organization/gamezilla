@@ -6,8 +6,8 @@ import { useLingui as useLinguiRuntime } from '@platform/lingui-solid-client/run
 import {
   CHECKOUT_RETURN_PARAM,
   isPaidCheckoutReturn,
-} from '@platform/payments-shared/checkout-return';
-import type { StoreBillingPort } from '@platform/payments-shared/store-billing-port';
+} from '@platform/payments-shared/providers';
+import type { StoreBillingPort } from '@platform/payments-shared/offer';
 import type { Decision } from '@platform/policy-shared/decision';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import type { WhilePersonDecides } from '@platform/ui-semantic-client/semantic-action';
