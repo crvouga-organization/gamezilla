@@ -497,7 +497,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/db-indexes-shared": "workspace:*",
-        "@platform/fs-server": "workspace:*",
+        "@platform/formal-tools-server": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "catalog:",
@@ -2420,6 +2420,19 @@
         "typescript": "catalog:",
       },
     },
+    "platform/spec-languages/formal-tools-server": {
+      "name": "@platform/formal-tools-server",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+        "@platform/fs-server": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "platform/spec-languages/gherkin-server": {
       "name": "@platform/gherkin-server",
       "version": "0.0.0",
@@ -2492,6 +2505,7 @@
         "@platform/assert-shared": "workspace:*",
         "@platform/conformance-server": "workspace:*",
         "@platform/conformance-shared": "workspace:*",
+        "@platform/formal-tools-server": "workspace:*",
         "@platform/fs-server": "workspace:*",
         "@platform/os-shared": "workspace:*",
         "@platform/quint-shared": "workspace:*",
@@ -3708,7 +3722,6 @@
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-harness": "workspace:*",
         "@platform/test-runtime-shared": "workspace:*",
-        "fast-check": "catalog:",
       },
       "devDependencies": {
         "@platform/bun-test-solid-client": "workspace:*",
@@ -3867,7 +3880,6 @@
         "@platform/lingui-solid-client": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
-        "happy-dom": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -11477,6 +11489,8 @@
     "@platform/equal-shared": ["@platform/equal-shared@workspace:platform/std/equal-shared"],
 
     "@platform/exploratory-testing-shared": ["@platform/exploratory-testing-shared@workspace:platform/testing/exploratory-testing-shared"],
+
+    "@platform/formal-tools-server": ["@platform/formal-tools-server@workspace:platform/spec-languages/formal-tools-server"],
 
     "@platform/fs-server": ["@platform/fs-server@workspace:platform/system/fs-server"],
 

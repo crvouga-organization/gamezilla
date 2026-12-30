@@ -7,10 +7,10 @@ import type {
   TraceVariant,
 } from '@platform/quint-shared/registry';
 import {
+  DEFAULT_REPLAY_TRACES,
   replayCover,
   replaySelection,
 } from '@platform/quint-shared/replay-budget';
-import { DEFAULT_REPLAY_TRACES } from '@platform/quint-shared/wall';
 
 export type TraceRun = { readonly variant?: TraceVariant };
 export const ONCE: readonly TraceRun[] = [{}];

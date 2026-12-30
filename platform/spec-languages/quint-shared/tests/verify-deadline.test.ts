@@ -1,6 +1,6 @@
-// @io-wall-ok clock timers random
+// @io-wall-ok random
 import { expect, test } from 'bun:test';
-import { verifyDeadlineMs } from '@platform/quint-shared/wall';
+import { verifyDeadlineMs } from '@platform/quint-shared/options';
 
 // regression: proof-deadline-ignores-slow-runner
 test('a proof keeps its declared deadline unless the runner names a slowdown', () => {
@@ -13,8 +13,18 @@ test('a proof keeps its declared deadline unless the runner names a slowdown', (
   expect(verifyDeadlineMs(120_000, runner)).toBe(240_000);
 });
 
-test('a runner cannot shorten a deadline or name a slowdown that is not a number', () => {
-  for (const scale of ['0.5', '0', '-2', 'fast', 'NaN', 'Infinity']) {
+test('a runner cannot shorten a deadline or overflow the timer', () => {
+  for (const scale of [
+    '0.5',
+    '0',
+    '-2',
+    'fast',
+    'NaN',
+    'Infinity',
+    '1e309',
+    '1e308',
+    '10000',
+  ]) {
     expect(() =>
       verifyDeadlineMs(240_000, { QUINT_VERIFY_TIME_SCALE: scale })
     ).toThrow('QUINT_VERIFY_TIME_SCALE');

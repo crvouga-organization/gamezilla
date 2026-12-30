@@ -21,11 +21,13 @@ export function publishCacheFile(
   tmp: string,
   code: string
 ): void {
-  fs.writeFileSync(tmp, code);
+  let written = false;
   try {
+    fs.writeFileSync(tmp, code);
+    written = true;
     fs.renameSync(tmp, file);
   } catch (error) {
     fs.rmSync(tmp, { force: true });
-    if (!isBusy(error)) throw error;
+    if (!written || !isBusy(error)) throw error;
   }
 }

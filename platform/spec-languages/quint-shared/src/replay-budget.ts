@@ -1,5 +1,7 @@
 import type { ItfTrace } from './itf';
 
+export const DEFAULT_REPLAY_TRACES = 1;
+
 function actionsOf(trace: ItfTrace, bound: ReadonlySet<string>): Set<string> {
   return new Set(
     trace.states.map((state) => state.action).filter((name) => bound.has(name))

@@ -276,8 +276,23 @@ type HandlerContext = {
   readonly open: (options: unknown) => Promise<BrowserDevice>;
   readonly send: (message: unknown) => void;
   device: BrowserDevice | null;
+  phase: 'testing' | 'failed' | 'cleanup';
   queue: Promise<unknown>;
 };
+
+function guardTestStep(
+  context: HandlerContext,
+  current: BrowserDevice,
+  call: BrowserCall
+): void {
+  if (context.phase === 'cleanup') return;
+  try {
+    if (continuesTheTest(call)) throwWatchedProblems(current);
+  } catch (error) {
+    context.phase = 'failed';
+    throw error;
+  }
+}
 
 async function runRequest(
   context: HandlerContext,
@@ -288,7 +303,11 @@ async function runRequest(
   if (current === null) throw invalidRequest();
   if (call.target === 'driver' && call.method === 'close')
     context.device = null;
-  if (continuesTheTest(call)) throwWatchedProblems(current);
+  if (call.target === 'driver' && call.method === 'beginFailureCleanup') {
+    if (context.phase === 'failed') context.phase = 'cleanup';
+    return;
+  }
+  guardTestStep(context, current, call);
   context.send({ id: request.id, stage: 'executing' });
   return isTracedCall(call) && current.traceCall
     ? current.traceCall(
@@ -317,6 +336,7 @@ async function openDevice(
   if (context.device !== null) throw new Error('The browser is already open');
   context.send({ id: request.id, stage: 'opening' });
   context.device = await context.open(options);
+  context.phase = 'testing';
   return true;
 }
 
@@ -365,6 +385,7 @@ export function createBrowserRequestHandler(
     open,
     send,
     device: null,
+    phase: 'testing',
     queue: Promise.resolve(),
   };
   return {

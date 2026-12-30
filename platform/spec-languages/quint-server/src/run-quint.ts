@@ -1,14 +1,14 @@
-// @io-wall-ok network filesystem process platform
+// @io-wall-ok process platform
 
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync } from 'node:fs';
-import { connect } from 'node:net';
-import { join, resolve } from 'node:path';
+import { verificationTimeLimitsEnabled } from '@platform/quint-shared/options';
+import { wallDeadline } from '@platform/quint-shared/wall';
 import {
-  verificationTimeLimitsEnabled,
-  wallDeadline,
-} from '@platform/quint-shared/wall';
-import { apalacheServerArgs, freePort } from './apalache';
+  apalacheServerArgs,
+  createSanyTemp,
+  prepareQuintTemp,
+} from './apalache';
+import { connectOnce, freePort } from './wall-io';
 
 export type QuintRun = {
   readonly code: number | null;
@@ -168,20 +168,6 @@ async function acceptsConnections(
   return false;
 }
 
-function connectOnce(port: number): Promise<boolean> {
-  return new Promise((resolve) => {
-    const socket = connect({ host: '127.0.0.1', port });
-    socket.once('connect', () => {
-      socket.destroy();
-      resolve(true);
-    });
-    socket.once('error', () => {
-      socket.destroy();
-      resolve(false);
-    });
-  });
-}
-
 function pause(ms: number): Promise<void> {
   return new Promise((resolve) => {
     wallDeadline(ms, () => resolve());
@@ -223,7 +209,7 @@ async function startServer(input: {
       home: input.apalacheHome,
       port,
       env: input.env,
-      tmpdir: mkdtempSync(join(input.temporary, 'SANY')),
+      tmpdir: createSanyTemp(input.temporary),
     }),
     input.cwd,
     input.env
@@ -299,8 +285,7 @@ export async function runQuint(input: RunInput): Promise<QuintRun> {
   const timeoutMs = verificationTimeLimitsEnabled(input.env)
     ? input.timeoutMs
     : Number.POSITIVE_INFINITY;
-  const temporary = join(resolve(input.cwd), 'tmp');
-  mkdirSync(temporary, { recursive: true });
+  const temporary = prepareQuintTemp(input.cwd);
   const context: RunContext = {
     env: temporaryEnvironment(input.env, temporary),
     temporary,

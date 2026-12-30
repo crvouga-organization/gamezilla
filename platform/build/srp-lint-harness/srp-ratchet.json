@@ -472,7 +472,7 @@
     "SRP-PKG-FILES": 1
   },
   "platform/spec-languages/alloy-server": {
-    "SRP-MOD-IO-CAPS": 1
+    "SRP-MOD-IO-CAPS": 0
   },
   "platform/std/assert-shared": {
     "SRP-FN-BOOL-FLAG": 1
@@ -505,7 +505,7 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/testing/bun-test-solid-client": {
-    "SRP-MOD-IO-CAPS": 1,
+    "SRP-MOD-IO-CAPS": 0,
     "SRP-PKG-COHESION": 1
   },
   "product/games/chess/chess-board-core-shared": {
@@ -536,7 +536,7 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/spec-languages/conformance-server": {
-    "SRP-MOD-IO-CAPS": 1
+    "SRP-MOD-IO-CAPS": 0
   },
   "platform/spec-languages/conformance-shared": {
     "SRP-PKG-COHESION": 1
@@ -587,7 +587,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/testing/test-runtime-shared": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
@@ -637,7 +637,7 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/spec-languages/quint-server": {
-    "SRP-MOD-IO-CAPS": 3,
+    "SRP-MOD-IO-CAPS": 0,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
@@ -775,12 +775,12 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/testing/ui-testing-bun-webview-server": {
-    "SRP-MOD-IO-CAPS": 1,
+    "SRP-MOD-IO-CAPS": 0,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/testing/ui-testing-bun-webview-shared": {
-    "SRP-MOD-IO-CAPS": 2
+    "SRP-MOD-IO-CAPS": 0
   },
   "platform/testing/ui-testing-shared": {
     "SRP-PKG-COHESION": 1

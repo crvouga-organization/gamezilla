@@ -1,12 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  field,
-  flag,
-  items,
-  maybeNatural,
-  naturals,
-} from '@platform/db-indexes-formal-harness/formal-json';
-import {
   buildLean,
   leanVectors,
 } from '@platform/db-indexes-formal-harness/lean';
@@ -29,6 +22,13 @@ import {
   type Candidate,
   type IndexInfo,
 } from '@platform/db-indexes-shared/types';
+import {
+  field,
+  flag,
+  items,
+  maybeNatural,
+  naturals,
+} from '@platform/formal-tools-server/formal-json';
 
 type LeanShape = {
   readonly eqs: readonly number[];
