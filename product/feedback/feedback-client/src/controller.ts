@@ -2,14 +2,16 @@ import { assert } from '@platform/assert-shared/singleton';
 import {
   isDescribed,
   MAX_DESCRIPTION_LENGTH,
+} from '@product/feedback-shared/bug-report';
+import type { ScreenshotFile } from '@product/feedback-shared/screenshots';
+import {
   MAX_SCREENSHOTS,
   pictureType,
-} from '@product/feedback-shared/bug-report';
+} from '@product/feedback-shared/screenshots';
 import type {
   BugReportAnnotation,
   BugReportSubject,
   FeedbackCategory,
-  ScreenshotFile,
 } from '@product/feedback-shared/types';
 import * as support from './controller-support';
 import type { BugReportNotice } from './copy';

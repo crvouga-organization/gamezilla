@@ -1,4 +1,4 @@
-import sql, { retypeSql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 import { isComputedResult } from '@platform/sync-engine-shared/result-query';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { ruleOwnerKey } from '@product/permissions-shared/access-rules';
@@ -70,7 +70,7 @@ export async function currentSpaceTheme(s: ProductHarness, actor: string) {
   const db = s.harness.serverSql.sqlClient;
   const result = await spaceThemeRunner.run(
     {
-      db: { query: (q) => db.query(retypeSql<Record<string, unknown>>(q)) },
+      db: { query: (q) => db.query(sql<Record<string, unknown>>`${q}`) },
       env,
     },
     { spaceId: id }

@@ -3,6 +3,7 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { readUserBlockRows } from './friends-batch-read';
 
 export const userBlocks = defineQuery({
+  hydrates: ['friends_blocks'],
   name: 'userBlocks',
   changesWith: 'owner',
   limit: 500,

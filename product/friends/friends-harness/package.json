@@ -40,7 +40,6 @@
     "@platform/quint-shared": "workspace:*",
     "@platform/sql-shared": "workspace:*",
     "@platform/sync-engine-client": "workspace:*",
-    "@platform/sync-engine-shared": "workspace:*",
     "@platform/test-runtime-shared": "workspace:*",
     "@product/auth-shared": "workspace:*",
     "@product/billing-harness": "workspace:*",

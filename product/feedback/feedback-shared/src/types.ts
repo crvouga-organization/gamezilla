@@ -1,3 +1,5 @@
+import type { Attachment, AttachmentFile } from './attachments';
+import type { Screenshot, ScreenshotFile } from './screenshots';
 export type Diagnostic =
   | {
       readonly name: string;
@@ -28,33 +30,9 @@ type DebugInfo = {
   readonly details: readonly Diagnostic[];
 };
 
-export type ScreenshotFile = {
-  readonly contentType: string;
-  readonly bytes: Uint8Array;
-};
-
-export type AttachmentFile = {
-  readonly name: string;
-  readonly contentType: string;
-  readonly bytes: Uint8Array;
-};
-
 export type BugReportFiles = {
   readonly pictures: readonly ScreenshotFile[];
   readonly attachments: readonly AttachmentFile[];
-};
-
-export type Attachment = {
-  readonly name: string;
-  readonly contentType: string;
-  readonly size: number;
-  readonly url: string;
-};
-
-export type Screenshot = {
-  readonly contentType: string;
-  readonly size: number;
-  readonly url: string;
 };
 
 export type ScreenBox = {

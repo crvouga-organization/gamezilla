@@ -1,4 +1,4 @@
-import { useShownChoice } from '@platform/clock-client/solid';
+import { useShownChoice } from '@platform/clock-client/shown-choice';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Bar } from '@platform/ui-client/app-bar';
 import {
