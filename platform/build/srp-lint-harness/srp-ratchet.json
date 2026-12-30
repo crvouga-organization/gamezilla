@@ -593,7 +593,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/std/keyword-shared": {
-    "SRP-MOD-EXPORTS": 1
+    "SRP-MOD-EXPORTS": 0
   },
   "platform/matchmaking/matchmaking-harness": {
     "SRP-MOD-EXPORTS": 2
