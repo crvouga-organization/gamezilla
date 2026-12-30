@@ -30,6 +30,6 @@
   "wallModules": {
     "src/options.ts": "Resolves proof settings and opt-in random seeds from the runner environment.",
     "src/registry.ts": "Process-wide binding registry shared across module copies.",
-    "src/wall.ts": "Times and cancels external proof runs."
+    "src/timers.ts": "Times and cancels external proof runs with wall-clock deadlines."
   }
 }

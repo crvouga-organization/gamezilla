@@ -18,7 +18,7 @@ import { slashPath } from '@platform/os-shared/slash-path';
 import {
   modelStubFileName,
   modelStubSource,
-} from '@platform/quint-shared/stubs';
+} from '@platform/quint-shared/replay';
 import { parseJunit } from '@platform/test-runtime-shared/junit-cases';
 import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/test-world-harness/product-harness-timeout';
 import { testFailureSpans } from '@product/test-world-harness/test-failure-spans';
