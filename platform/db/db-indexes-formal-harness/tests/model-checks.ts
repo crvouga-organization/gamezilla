@@ -4,7 +4,7 @@ import {
   TLA_CHECKS,
 } from '@platform/db-indexes-formal-harness/tla-checks';
 import { runTlc } from '@platform/db-indexes-formal-harness/tlc';
-import { RUN_TIMEOUT_MS } from '@platform/db-indexes-formal-harness/tool-run';
+import { RUN_TIMEOUT_MS } from '@platform/formal-tools-server/tool-run';
 
 export function runModelChecks(part: 'all' | 'one counterexample'): void {
   const checks = TLA_CHECKS.filter((check) => !check.nightly);

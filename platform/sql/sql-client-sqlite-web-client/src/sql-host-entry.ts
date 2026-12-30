@@ -1,4 +1,5 @@
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createLogger } from '@platform/logger-shared/logger';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { spawnSqliteWorker } from '@platform/sql-client-sqlite-web-client/spawn-sqlite-worker';
@@ -7,12 +8,12 @@ import { createSqliteWorkerSqlOwner } from '@platform/sql-client-sqlite-web-shar
 import type { Value } from '@platform/sql-shared/sql';
 import { Sql } from '@platform/sql-shared/sql';
 
-export type SqlHostRunResult = {
+type SqlHostRunResult = {
   readonly lastInsertRowId: number;
   readonly changes: number;
 };
 
-export type SqlHostApi = {
+type SqlHostApi = {
   open: (dbName: string) => Promise<void>;
   close: () => Promise<void>;
   query: (

@@ -1,4 +1,8 @@
 import { assert } from '@platform/assert-shared/singleton';
+import {
+  assertBalancedSqlParens,
+  assertNoSqlStatementBoundary,
+} from './assert-sql-fragment';
 
 export function assertOrderByFragment(
   fragment: string
@@ -27,19 +31,7 @@ export function assertOrderByFragment(
     { fragment }
   );
 
-  assert.ok(
-    !body.includes(';'),
-    'ORDER BY: semicolons forbidden (statement boundary)',
-    { fragment }
-  );
-
-  assert.ok(!body.includes('--'), 'ORDER BY: line comments forbidden', {
-    fragment,
-  });
-
-  assert.ok(!body.includes('/*'), 'ORDER BY: block comments forbidden', {
-    fragment,
-  });
+  assertNoSqlStatementBoundary(body, 'ORDER BY', { fragment });
 
   assert.ok(
     !body.includes('?'),
@@ -55,19 +47,5 @@ export function assertOrderByFragment(
     { fragment, matched: body.match(FORBIDDEN_KEYWORDS)?.[0] }
   );
 
-  let depth = 0;
-  for (let i = 0; i < body.length; i++) {
-    if (body[i] === '(') depth++;
-    else if (body[i] === ')') depth--;
-    assert.ok(
-      depth >= 0,
-      'ORDER BY: unbalanced parentheses (extra closing paren)',
-      { fragment, position: i }
-    );
-  }
-  assert.ok(
-    depth === 0,
-    'ORDER BY: unbalanced parentheses (unclosed open paren)',
-    { fragment, unclosed: depth }
-  );
+  assertBalancedSqlParens(body, 'ORDER BY', { fragment });
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // @io-wall-ok process
 import { tmpdir } from 'node:os';
-import { wallTimers } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import {
   PROD_SQL_HELP,
   parseProdSqlOptions,
