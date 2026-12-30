@@ -4,6 +4,8 @@ import { SubscriptionRuntime } from '@platform/sync-engine-client/subscription-r
 import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import { emptySql, mergeDepsDouble } from './engine-doubles';
 
+const MOST_ROUNDS = 4;
+
 async function pass(turns: number): Promise<void> {
   for (let turn = 0; turn < turns; turn += 1) await Promise.resolve();
 }
@@ -37,11 +39,12 @@ function openScreen() {
     runtime,
     want: (name: string) => runtime.subscribe({ name, params: {} }),
     answerAll: async () => {
-      await pass(200);
-      while (answers.length > 0) {
-        for (const answer of answers.splice(0)) answer();
+      for (let round = 0; round < MOST_ROUNDS; round += 1) {
         await pass(200);
+        for (const answer of answers.splice(0)) answer();
       }
+      await pass(200);
+      expect(answers).toEqual([]);
     },
   };
 }
