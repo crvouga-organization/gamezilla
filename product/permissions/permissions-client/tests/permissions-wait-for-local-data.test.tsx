@@ -309,7 +309,11 @@ test('a configured matched game limit offers guests and signed-in players their 
 });
 
 test('a device that slept through midnight UTC offers the new day of matched games when it wakes up', async () => {
-  const device = slowLocalDatabase();
+  const device = slowLocalDatabase(
+    buildPermissionPolicy({
+      usageLimits: { matchedGames: { guest: 10, account: 15 } },
+    })
+  );
   const { clock: awake, timers } = createHarnessClock({ startMs: 0 });
   let sleptMs = 0;
   let wakeUp = (): void => undefined;
