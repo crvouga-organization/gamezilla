@@ -1,4 +1,3 @@
-// @io-wall-ok clock timers
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -25,7 +24,7 @@ async function seen(drawnBoxes: boolean, width: number, height: number) {
   const driver = new BunWebviewDriver({
     view,
     drawnBoxes,
-    timers: createHarnessClock().timers,
+    ...createHarnessClock(),
   });
   try {
     return await driver.get('board').isVisible();

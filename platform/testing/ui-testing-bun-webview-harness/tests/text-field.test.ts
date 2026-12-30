@@ -1,4 +1,3 @@
-// @io-wall-ok clock timers
 // regression: webview-input-wrapper-noop
 
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
@@ -41,7 +40,7 @@ describe('BunWebviewDriver text fields', () => {
     field.addEventListener('input', () => typed.push(field.value));
     const driver = new BunWebviewDriver({
       view: domView(),
-      timers: createHarnessClock().timers,
+      ...createHarnessClock(),
     });
 
     await driver.get('seed').clear();

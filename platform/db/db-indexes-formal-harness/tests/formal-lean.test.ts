@@ -2,13 +2,6 @@ import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  field,
-  items,
-  text,
-  texts,
-} from '@platform/db-indexes-formal-harness/formal-json';
-import {
-  ALLOWED_LEAN_AXIOMS,
   buildLean,
   leanAxioms,
 } from '@platform/db-indexes-formal-harness/lean';
@@ -20,6 +13,13 @@ import {
   LEAN_DIR,
   LEAN_SOURCE_DIR,
 } from '@platform/db-indexes-formal-harness/paths';
+import {
+  field,
+  items,
+  text,
+  texts,
+} from '@platform/formal-tools-server/formal-json';
+import { ALLOWED_LEAN_AXIOMS } from '@platform/formal-tools-server/lean';
 
 const NOT_IMPORTED_BY_ROOT = new Set(['axioms.lean', 'vectors.lean']);
 

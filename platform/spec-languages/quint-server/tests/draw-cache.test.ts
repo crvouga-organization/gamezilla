@@ -97,3 +97,36 @@ test('a failure an earlier run left behind does not fail a later draw', () => {
     removeTree(root, { whenLocked: 'leave' });
   }
 });
+
+test('a restored ready marker without its trace directory is rebuilt', () => {
+  const root = mkdtempSync(join(tmpdir(), 'draw-partial-'));
+  const previous = process.env['HARNESS_REPORT_DIR'];
+  let calls = 0;
+  try {
+    process.env['HARNESS_REPORT_DIR'] = join(
+      root,
+      '.cache/harness-report/part-0'
+    );
+    const draw = {
+      source: 'module partial {}',
+      seed: '0x1',
+      traces: 1,
+      maxSteps: 2,
+      produce: (dir: string) => {
+        calls++;
+        writeFileSync(join(dir, 'trace-1.itf.json'), '{"states":[]}');
+      },
+    };
+    const first = cachedQuintDir(draw);
+    removeTree(first);
+    const ready = cachedQuintDir(draw);
+    expect(calls).toBe(2);
+    expect(readFileSync(join(ready, 'trace-1.itf.json'), 'utf8')).toBe(
+      '{"states":[]}'
+    );
+  } finally {
+    if (previous === undefined) delete process.env['HARNESS_REPORT_DIR'];
+    else process.env['HARNESS_REPORT_DIR'] = previous;
+    removeTree(root, { whenLocked: 'leave' });
+  }
+});

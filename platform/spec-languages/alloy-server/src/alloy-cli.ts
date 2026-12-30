@@ -1,4 +1,4 @@
-// @io-wall-ok filesystem process environment
+// @io-wall-ok filesystem process
 
 import { spawnSync } from 'node:child_process';
 import {
@@ -16,14 +16,9 @@ import { parseReceipt, solutionSummary } from '@platform/alloy-shared/receipt';
 import type { SigInfo } from '@platform/alloy-shared/sigs';
 import { modelSigs } from '@platform/alloy-shared/sigs';
 import { removeTree } from '@platform/fs-server/remove-tree';
-import { javaCommand } from './java-command';
+import { resolveToolchain } from './toolchain';
 
 const ALLOY_TIMEOUT_MS = 120_000;
-
-const INSTALL_HINT =
-  'run `mise install` (Alloy 6 and Java are pinned in mise.toml), or set ALLOY_JAR and JAVA_HOME';
-
-type Toolchain = { readonly java: string; readonly jar: string };
 
 function onceLazy<T>(make: () => T): () => T {
   let made: { readonly value: T } | null = null;
@@ -33,45 +28,7 @@ function onceLazy<T>(make: () => T): () => T {
   };
 }
 
-function miseWhere(tool: string): string | null {
-  const result = spawnSync('mise', ['where', tool], { encoding: 'utf8' });
-  if (result.status !== 0 || typeof result.stdout !== 'string') return null;
-  const dir = result.stdout.trim();
-  return dir.length === 0 ? null : dir;
-}
-
-function resolveJar(): string {
-  const fromEnv = process.env['ALLOY_JAR'];
-  const dir = fromEnv === undefined ? miseWhere('http:alloy') : null;
-  const jar = fromEnv ?? (dir === null ? null : join(dir, 'alloy.jar'));
-  if (jar === null || !existsSync(jar)) {
-    throw new Error(
-      `alloy: no Alloy jar${jar === null ? '' : ` at ${jar}`} — ${INSTALL_HINT}`
-    );
-  }
-  return jar;
-}
-
-function resolveJava(): string {
-  const home = process.env['JAVA_HOME'];
-  const explicit =
-    home === undefined || home.length === 0 ? null : join(home, 'bin', 'java');
-  const dir = explicit === null ? miseWhere('java') : null;
-  return javaCommand(
-    {
-      explicit,
-      managed: dir === null ? null : join(dir, 'bin', 'java'),
-      onPath: Bun.which('java'),
-    },
-    existsSync
-  );
-}
-
-function buildToolchain(): Toolchain {
-  return { jar: resolveJar(), java: resolveJava() };
-}
-
-const alloyToolchain: () => Toolchain = onceLazy(buildToolchain);
+const alloyToolchain = onceLazy(() => resolveToolchain(existsSync));
 
 export type ExecAlloyOptions = {
   readonly source: string;
