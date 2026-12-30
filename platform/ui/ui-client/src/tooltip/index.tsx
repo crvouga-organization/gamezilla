@@ -1,4 +1,4 @@
-import { useOptionalTimers } from '@platform/clock-client/solid';
+import { useOptionalClockContext } from '@platform/clock-client/solid';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import {
@@ -201,7 +201,7 @@ export function Tooltip(props: TooltipProps): JSX.Element {
   const id = `ui-tooltip-${createUniqueId()}`;
   const [visible, setVisible] = createSignal(false);
   const [message, setMessage] = createSignal<string>();
-  const timers = useOptionalTimers();
+  const time = useOptionalClockContext();
 
   const dismiss = (): void => {
     setVisible(false);
@@ -216,19 +216,22 @@ export function Tooltip(props: TooltipProps): JSX.Element {
     setVisible(true);
   };
   const callout = createMemo(() => props.callout);
-  createEffect(callout, (update) => {
-    if (!update) {
-      if (untrack(message)) hide();
-      return undefined;
+  createEffect(
+    () => ({ update: callout(), timers: time?.timers }),
+    ({ update, timers }) => {
+      if (!update) {
+        if (untrack(message)) hide();
+        return undefined;
+      }
+      show();
+      setMessage(update.text);
+      if (!timers) return undefined;
+      const timeout = timers.setTimeout(() => {
+        if (untrack(message)) hide();
+      }, 3600);
+      return () => timers.clearTimeout(timeout);
     }
-    show();
-    setMessage(update.text);
-    if (!timers) return undefined;
-    const timeout = timers.setTimeout(() => {
-      if (untrack(message)) hide();
-    }, 3600);
-    return () => timers.clearTimeout(timeout);
-  });
+  );
   onCleanup(() => releaseActiveTooltip(dismiss));
 
   const controller: TooltipController = { show, hide, id, visible };

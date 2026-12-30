@@ -1,6 +1,5 @@
 // @io-wall-ok process environment
 import { spawnSync } from 'node:child_process';
-import { currentPlatform } from '@platform/os-shared/platform';
 
 export interface RunOptions {
   readonly cwd?: string;
@@ -14,24 +13,8 @@ export interface CaptureResult {
   readonly status: number | null;
 }
 
-export function which(bin: string): boolean {
-  return whichPath(bin) !== null;
-}
-
-export function whichPath(bin: string): string | null {
-  const cmd = currentPlatform() === 'win32' ? 'where' : 'which';
-  const r = spawnSync(cmd, [bin], {
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-    env: process.env,
-  });
-  if (r.status !== 0 || r.error) return null;
-  const first = (r.stdout ?? '')
-    .toString()
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .find((line) => line.length > 0);
-  return first ?? null;
+export function findExecutable(name: string): string | null {
+  return Bun.which(name);
 }
 
 export function run(
