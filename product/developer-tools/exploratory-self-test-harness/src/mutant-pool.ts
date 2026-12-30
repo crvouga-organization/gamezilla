@@ -53,7 +53,9 @@ function listed(value: unknown): readonly unknown[] {
 function campaignPoolId(module: object): unknown {
   if (!('campaign' in module)) return undefined;
   const campaign: unknown = module.campaign;
-  return typeof campaign === 'object' && campaign !== null && 'poolId' in campaign
+  return typeof campaign === 'object' &&
+    campaign !== null &&
+    'poolId' in campaign
     ? campaign.poolId
     : undefined;
 }
