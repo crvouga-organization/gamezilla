@@ -268,10 +268,6 @@
     }
   }
 }
-:global([data-component="GameResultDialog"])
-  :global([data-component="ResponsiveSurfaceHeader"]) {
-  margin: 0;
-}
 
 @container game-column (width >= 550px) and (height < 20.5rem) {
   :where([data-game-column]:has(> [data-game-fixed] [data-player-rail]))
@@ -329,4 +325,9 @@
       clip-path: inset(50%);
     }
   }
+}
+
+:global([data-component="GameResultDialog"])
+  :global([data-component="ResponsiveSurfaceHeader"]) {
+  margin: 0;
 }
