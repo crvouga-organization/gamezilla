@@ -1,7 +1,8 @@
 // @io-wall-ok environment
 
 import type { Clock, Timers } from '@platform/clock-shared/types';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createScriptSecretStore } from '@platform/secret-store-shared/create-script-secret-store';
 import { createPgPool } from '@platform/sql-client-postgres-server/connect';
 import { connectPostgresProbe } from '@platform/sql-client-postgres-server/ping';
@@ -12,7 +13,6 @@ import { isProductionEnv } from '@product/infra-shared/env-file';
 import {
   ENV_FILES,
   LOCAL_SECRETS_ENV,
-  PRODUCTION_ENV_NAMES,
   secretsEnv,
 } from '@product/infra-shared/envs';
 import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
@@ -88,7 +88,7 @@ async function main(): Promise<void> {
   const secrets = createScriptSecretStore();
   const url = (await secrets.getRequired('DATABASE_URL')).readSecretValue();
   if (!isProductionEnv(env))
-    await assertNonProdDatabaseUrlForTooling(url, PRODUCTION_ENV_NAMES, {
+    await assertNonProdDatabaseUrlForTooling(url, {
       surface: 'publish-permission-policy',
       secretsEnv: env.env,
     });
