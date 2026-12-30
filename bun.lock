@@ -10652,7 +10652,6 @@
         "@product/game-ui-client": "workspace:*",
         "@product/space-ui-client": "workspace:*",
         "@solidjs/web": "catalog:",
-        "@ui-sdk/solid": "catalog:",
         "solid-js": "catalog:",
       },
       "devDependencies": {

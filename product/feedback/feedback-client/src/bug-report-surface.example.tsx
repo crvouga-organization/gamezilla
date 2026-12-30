@@ -3,10 +3,10 @@ import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
 import { Empty } from '@platform/ui-semantic-client/semantic-state';
 import { screenCapture } from '@platform/ui-semantic-client/testing/examples';
+import type { ScreenshotFile } from '@product/feedback-shared/screenshots';
 import type {
   BugReportAnnotation,
   FeedbackCategory,
-  ScreenshotFile,
 } from '@product/feedback-shared/types';
 import {
   ElementPickerOverlay,

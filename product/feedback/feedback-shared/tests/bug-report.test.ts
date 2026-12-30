@@ -2,19 +2,21 @@ import { expect, test } from 'bun:test';
 import {
   attachmentName,
   attachmentType,
+  isImageCandidate,
+  isVideoAttachment,
+  MAX_ATTACHMENT_BYTES,
+  MAX_ATTACHMENT_MB,
+  MAX_VIDEO_SOURCE_BYTES,
+} from '@product/feedback-shared/attachments';
+import {
   bugReportTitle,
   isDescribed,
   isFeedbackCategory,
-  isImageCandidate,
-  isVideoAttachment,
   MAX_ANNOTATIONS,
-  MAX_ATTACHMENT_BYTES,
-  MAX_ATTACHMENT_MB,
   MAX_DESCRIPTION_LENGTH,
-  MAX_VIDEO_SOURCE_BYTES,
-  pictureType,
   readBugReportSubmission,
 } from '@product/feedback-shared/bug-report';
+import { pictureType } from '@product/feedback-shared/screenshots';
 
 const VALID = {
   schema: 'bug-report/v1',

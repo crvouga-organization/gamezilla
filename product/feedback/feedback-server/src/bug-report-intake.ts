@@ -1,27 +1,33 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { Clock } from '@platform/clock-shared/types';
-import {
-  attachmentName,
-  attachmentType,
-  DAILY_BUG_REPORT_LIMIT,
-  type DailyBugReportLimit,
-  MAX_ATTACHMENT_BYTES,
-  MAX_ATTACHMENTS,
-  MAX_SCREENSHOT_BYTES,
-  MAX_SCREENSHOTS,
-  pictureType,
-  readBugReportSubmission,
-} from '@product/feedback-shared/bug-report';
 import type {
   Attachment,
   AttachmentFile,
+} from '@product/feedback-shared/attachments';
+import {
+  attachmentName,
+  attachmentType,
+  MAX_ATTACHMENT_BYTES,
+  MAX_ATTACHMENTS,
+} from '@product/feedback-shared/attachments';
+import {
+  DAILY_BUG_REPORT_LIMIT,
+  type DailyBugReportLimit,
+  readBugReportSubmission,
+} from '@product/feedback-shared/bug-report';
+import type { Screenshot } from '@product/feedback-shared/screenshots';
+import {
+  MAX_SCREENSHOT_BYTES,
+  MAX_SCREENSHOTS,
+  pictureType,
+} from '@product/feedback-shared/screenshots';
+import type {
   BugReport,
   BugReportFiles,
   BugReportRecords,
   BugReportStore,
   BugReportSubmission,
   DailyBugReports,
-  Screenshot,
 } from '@product/feedback-shared/types';
 import { isRecord } from './json-records';
 
@@ -205,7 +211,7 @@ async function storeAttachments(
   );
 }
 
-function refuseOverLimit(
+export function refuseOverLimit(
   limit: DailyBugReportLimit,
   counted: DailyBugReports
 ): IntakeOutcome | null {

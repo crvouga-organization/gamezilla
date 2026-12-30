@@ -1,9 +1,7 @@
 import { expect } from 'bun:test';
-import {
-  readScreenshotMarks,
-  readTeamBugReport,
-  reportBugAbout,
-} from '@product/feedback-harness/feedback';
+import { readTeamBugReport } from '@product/feedback-harness/issue-observations';
+import { reportBugAbout } from '@product/feedback-harness/opening-gestures';
+import { readScreenshotMarks } from '@product/feedback-harness/screenshot-marks';
 import { Given, Then, When } from './world';
 
 Given('Alice has reported a bug about {string}', (w, name: string) =>

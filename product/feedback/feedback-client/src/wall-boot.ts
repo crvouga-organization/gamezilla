@@ -1,7 +1,8 @@
 // @io-wall-ok random platform
 
 import { webCacheStorage } from '@platform/browser-client/web-cache-storage';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import type { HttpClient } from '@platform/http-client-shared/types';
 import { createCacheApiObjectStore } from '@platform/object-store-opfs-shared/impl-cache-api';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
