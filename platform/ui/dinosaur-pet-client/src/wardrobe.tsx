@@ -52,6 +52,10 @@ function ClothHat(p: Painting): JSX.Element {
     </Switch>
   );
 }
+/**
+ * Draws the selected hat in head coordinates so it moves with the head and
+ * uses the chosen accent color.
+ */
 export function Headwear(p: Painting): JSX.Element {
   const accent = () => colors[p.look.accent];
   return (
@@ -93,6 +97,10 @@ export function Headwear(p: Painting): JSX.Element {
   );
 }
 
+/**
+ * Draws the selected neck accessory in the current body transform. An empty
+ * selection leaves the neck bare.
+ */
 export function Collar(p: Painting): JSX.Element {
   const accent = () => colors[p.look.accent];
   return (
@@ -153,6 +161,10 @@ export function Collar(p: Painting): JSX.Element {
   );
 }
 
+/**
+ * Positions the toy beside a portrait. Supply the paw angle in degrees to hold
+ * the toy in a full body pose.
+ */
 export function Toy(p: Painting & { angle?: number }): JSX.Element {
   const held = () => p.angle !== undefined;
   const angle = () => p.angle ?? 0;
@@ -208,6 +220,10 @@ export function Toy(p: Painting & { angle?: number }): JSX.Element {
     </Show>
   );
 }
+/**
+ * Overlays hearts on a portrait while the dinosaur reacts to a pet. The parent
+ * controls when they disappear.
+ */
 export function Delight(): JSX.Element {
   return (
     <g fill={colors.berry} stroke={white} stroke-width="2">

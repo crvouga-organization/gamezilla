@@ -125,6 +125,10 @@ function Chevron(): JSX.Element {
     </svg>
   );
 }
+/**
+ * Controls the current pose and zoom. Reports a request to switch views or
+ * retry 3D when the renderer supports it.
+ */
 export function MotionControls(p: ControlProps): JSX.Element {
   const { label } = usePetSettings();
   const [open, expand] = createSignal(false);
@@ -196,6 +200,10 @@ function useControls() {
       ['tailLength', label('tailLength')],
     ] as const;
 }
+/**
+ * Edits one shape slider at a time. Each change returns the complete look and
+ * preserves the other feature values.
+ */
 export function FineTune(props: {
   look: DinosaurParts;
   disabled?: boolean | undefined;

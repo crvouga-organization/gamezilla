@@ -49,6 +49,10 @@ export type Painting = Portrait & { paint: ReturnType<typeof materials> };
 function shadow(color: string, tone: string) {
   return `color-mix(in srgb, ${color} calc(var(--dino-shade) * 100%), ${tone})`;
 }
+/**
+ * Defines the portrait clip and gradients. Share one paint instance across the
+ * layers of a single SVG.
+ */
 export function Light(p: Painting): JSX.Element {
   const sky = () => backdrops[p.look.backdrop];
   return (
@@ -92,6 +96,10 @@ export function Light(p: Painting): JSX.Element {
     </defs>
   );
 }
+/**
+ * Fills and outlines an SVG path, then shades it with the gradient defined by
+ * Light in the same portrait.
+ */
 export function Enamel(p: {
   paint: Painting['paint'];
   d: string;
@@ -111,6 +119,10 @@ export function Enamel(p: {
     </>
   );
 }
+/**
+ * Paints the selected sky behind the dinosaur. Render this layer inside the
+ * round clip defined by Light.
+ */
 export function Backdrop(p: Painting): JSX.Element {
   return (
     <>

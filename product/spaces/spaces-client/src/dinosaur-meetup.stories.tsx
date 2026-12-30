@@ -19,16 +19,19 @@ const people: SpacePerson[] = [
   { id: 'bao', name: 'Bao', kind: 'person', dinosaur: dinosaurPreset('soft') },
   { id: 'cam', name: 'Cam', kind: 'person', dinosaur: dinosaurPreset('bold') },
 ];
-function ThreeLobbies(props: { twins?: boolean }) {
-  const players: SpacePerson[] = props.twins
-    ? people.map((person) => ({
-        ...person,
-        dinosaur: {
-          ...NEUTRAL_DINOSAUR,
-          personality: person.id === 'ari' ? 'curious' : 'shy',
-        },
-      }))
-    : people;
+
+const newcomers: SpacePerson[] = people.map((person) => ({
+  ...person,
+  dinosaur: {
+    ...NEUTRAL_DINOSAUR,
+    personality: person.id === 'ari' ? 'curious' : 'shy',
+  },
+}));
+
+function renderLobbies({
+  people: players,
+  controls,
+}: ComponentProps<typeof DinosaurLobby>) {
   const listeners = new Map<string, (event: Meetup) => void>();
   const relay = dinosaurMeetups({
     clock: useClock(),
@@ -61,7 +64,7 @@ function ThreeLobbies(props: { twins?: boolean }) {
         return (
           <Section purpose="preference" testId={p.id}>
             <DinosaurLobby
-              controls
+              controls={controls}
               connection={connection}
               people={players.map((other) => ({
                 ...other,
@@ -77,8 +80,11 @@ function ThreeLobbies(props: { twins?: boolean }) {
 const meta = {
   id: 'screens-space-dinosaurs',
   title: 'Screens/Space/Dinosaurs',
-  component: ThreeLobbies,
-} satisfies Meta<typeof ThreeLobbies>;
+  component: DinosaurLobby,
+  args: { people, controls: true, connection: null },
+  parameters: { controls: { exclude: ['connection'] } },
+  render: renderLobbies,
+} satisfies Meta<typeof DinosaurLobby>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const AtRest: Story = {};
@@ -101,7 +107,7 @@ export const Together: Story = {
 };
 
 export const Newcomer: Story = {
-  args: { twins: true },
+  args: { people: newcomers },
   play: async ({ canvasElement }) => {
     const page = within(canvasElement);
     const all = () => page.getAllByTestId('space-dinosaur-pair');

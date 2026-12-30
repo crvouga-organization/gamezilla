@@ -201,6 +201,11 @@ function useStudioSave(p: AvatarEditorScreenViewProps) {
   };
 }
 
+/**
+ * Presents the dinosaur studio for a draft supplied by the caller. Everyone
+ * can preview a look. The caller controls editing, save eligibility and
+ * navigation away from unsaved changes.
+ */
 export function AvatarEditorScreenView(
   p: AvatarEditorScreenViewProps
 ): JSX.Element {

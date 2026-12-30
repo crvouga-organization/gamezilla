@@ -75,6 +75,10 @@ function useRenderer(p: ModelProps) {
   return { attach, status, live: () => status() === 'live' };
 }
 
+/**
+ * Displays the live model when its first frame is ready. Supply an
+ * illustration as children for loading and context loss.
+ */
 export function DinosaurModel(p: ModelProps): JSX.Element {
   const { label } = usePetSettings();
   const { attach, status, live } = useRenderer(p);
@@ -107,6 +111,10 @@ export function DinosaurModel(p: ModelProps): JSX.Element {
   );
 }
 
+/**
+ * Draws one still frame for a visible portrait on capable devices. Keeps the
+ * supplied fallback until the frame is painted.
+ */
 export function DinosaurThumbnail(props: {
   look: DinosaurParts;
   children: JSX.Element;

@@ -11,6 +11,10 @@ import styles from './pet.module.css';
 import type { Status, View } from './renderer';
 import { usePetSettings } from './settings';
 
+/**
+ * Renders a decorative SVG of the current look and pose. Provide an accessible
+ * name on the enclosing control or image.
+ */
 export function DinosaurIllustration(props: {
   cue?: Performance | undefined;
   look: DinosaurParts;
@@ -36,6 +40,10 @@ export function DinosaurIllustration(props: {
     </svg>
   );
 }
+/**
+ * Shows a still portrait by default. Choose a portrait or full pet model for
+ * motion with the same illustrated fallback.
+ */
 export function DinosaurFace(props: {
   cue?: Performance | undefined;
   onReady?: ((ready: boolean) => void) | undefined;
@@ -203,6 +211,10 @@ function Pair(props: PetProps & { partner: DinosaurParts }): JSX.Element {
     </div>
   );
 }
+/**
+ * Shows an interactive pet or a pair performing together. The accessible name
+ * describes the button or both dinosaurs in the scene.
+ */
 export function DinosaurPet(props: PetProps): JSX.Element {
   return (
     <div
@@ -263,6 +275,10 @@ function Sample<K extends Exclude<keyof DinosaurParts, 'features'>>(props: {
   );
 }
 
+/**
+ * Shows a named radio group for one part. The parent applies the selected
+ * value to the look and supplies the updated selection.
+ */
 export function DinosaurOptions<
   K extends Exclude<keyof DinosaurParts, 'features'>,
 >(props: Picker<K>): JSX.Element {

@@ -420,6 +420,10 @@ type Artwork = Portrait & {
   cue?: Performance | undefined;
   fullBody?: boolean | undefined;
 };
+/**
+ * Draws inside a 320 × 320 SVG. Set fullBody to include the pose, feet and
+ * tail in the circular portrait.
+ */
 export function DinosaurArtwork(p: Artwork): JSX.Element {
   const paint = materials();
   const pose = createMemo(() => stillPose(p.look, p.cue ?? idle));

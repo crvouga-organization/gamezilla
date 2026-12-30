@@ -127,6 +127,10 @@ function Raised(p: Painting): JSX.Element {
     </>
   );
 }
+/**
+ * Positions both arms using the current pose and build. The selected toy
+ * follows the right paw.
+ */
 export function Paws(p: Body): JSX.Element {
   const width = () => 43 + tune(p.look, 'build') * 1.5;
   const y = () => (p.pose.action === 'rest' ? 221 : 210);
@@ -146,6 +150,10 @@ export function Paws(p: Body): JSX.Element {
     </>
   );
 }
+/**
+ * Draws the tail, wings, body and feet behind the head. The resting pose
+ * shortens the body while keeping the feet grounded.
+ */
 export function Torso(p: Body): JSX.Element {
   const width = () =>
     1 + (p.look.style === 'bold' ? 0.1 : 0) + tune(p.look, 'build') * 0.04;
@@ -180,6 +188,10 @@ export function Torso(p: Body): JSX.Element {
     </>
   );
 }
+/**
+ * Places the ground shadow beneath a full body in the portrait coordinate
+ * system. Draw it before the moving layers.
+ */
 export function Shadow(): JSX.Element {
   return (
     <ellipse
