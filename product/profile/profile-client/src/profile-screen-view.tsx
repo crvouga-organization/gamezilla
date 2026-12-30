@@ -319,7 +319,7 @@ function ProfileIdentityActions(
     <Section purpose="profileActions">
       <Action
         scope="turn"
-        purpose="primary"
+        purpose={props.status === 'failed' ? 'alternative' : 'primary'}
         label={t`Dinosaur studio`}
         run={() => props.onChangeAvatar()}
         dataSet={{ testid: 'profile-dinosaur-studio' }}

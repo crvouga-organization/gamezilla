@@ -113,6 +113,7 @@ function studio(editable: boolean, initial: ProfilePet = FIRST_PET) {
 test('a guest can explore all the styles but cannot publish a look', async () => {
   const { history, save } = studio(false);
   const portrait = screen.getByTestId('pet-preview');
+  expect(portrait).toHaveAccessibleDescription(/Tap to pet/);
   expect(portrait).toHaveAttribute('data-body', 'stone');
   choose('pet-style-soft');
   expect(history.draft().look.style).toBe('soft');
@@ -403,7 +404,11 @@ test('a viewer loses both cosmetics when profile visibility changes', () => {
       view={{ ...STORY_PROFILE_VIEW, ...CUSTOM, canViewProfile: allowed() }}
     />
   ));
-  expect(screen.getByTestId('profile-pet')).toBeVisible();
+  const pet = screen.getByTestId('profile-pet');
+  expect(pet).toBeVisible();
+  expect(pet).toHaveAccessibleName('Pet Pip');
+  expect(pet).toHaveAccessibleDescription(/Tap to pet/);
+  expect(pet).not.toHaveTextContent('Tap to pet');
   expect(screen.getByText(OFFER_NAME)).toBeVisible();
   setAllowed(false);
   flush();

@@ -23,6 +23,7 @@ import { StateBlock, StateBlockIcon } from '../state-block/index';
 
 export type ErrorStateRetry = {
   agentConfirm?: string | undefined;
+  besideMainAction?: boolean | undefined;
   cue?: 'none' | undefined;
   dataSet?: ComponentDataSet | undefined;
   label?: JSX.Element | undefined;
@@ -168,23 +169,21 @@ function ErrorActionRow(props: {
   );
 }
 
-function PrimaryRecovery(props: {
-  agentConfirm?: string | undefined;
-  cue?: 'none' | undefined;
-  dataSet?: ComponentDataSet | undefined;
+function RetryButton(props: {
+  action: ErrorStateRetry;
   label: JSX.Element;
-  onClick: () => void;
   size: ButtonSize;
 }): JSX.Element {
   return (
     <Button
-      dataSet={props.dataSet}
-      agentConfirm={props.agentConfirm}
+      dataSet={props.action.dataSet}
+      agentConfirm={props.action.agentConfirm}
       title={props.label}
-      cue={props.cue ?? 'retry'}
-      intent="primary"
+      cue={props.action.cue ?? 'retry'}
+      intent={props.action.besideMainAction ? 'neutral' : 'primary'}
+      variant={props.action.besideMainAction ? 'outline' : 'solid'}
       size={props.size}
-      onClick={() => props.onClick()}
+      onClick={() => props.action.onClick()}
     />
   );
 }
@@ -223,15 +222,14 @@ function SpecifiedErrorActions(props: ErrorActionProps): JSX.Element {
   return (
     <Show when={show()}>
       <ErrorActionRow align={props.align} flush={props.flush}>
-        <Show when={props.retry?.label !== undefined}>
-          <PrimaryRecovery
-            dataSet={props.retry?.dataSet}
-            agentConfirm={props.retry?.agentConfirm}
-            cue={props.retry?.cue}
-            label={props.retry?.label ?? ''}
-            onClick={() => props.retry?.onClick()}
-            size={props.size}
-          />
+        <Show when={props.retry?.label !== undefined && props.retry}>
+          {(retry) => (
+            <RetryButton
+              action={retry()}
+              label={retry().label ?? ''}
+              size={props.size}
+            />
+          )}
         </Show>
         <Show when={props.secondary}>
           {(action) => (
@@ -258,12 +256,9 @@ function CatalogErrorActions(props: ErrorActionProps): JSX.Element {
         </Show>
         <Show when={props.retry}>
           {(retry) => (
-            <PrimaryRecovery
-              dataSet={retry().dataSet}
-              agentConfirm={retry().agentConfirm}
-              cue={retry().cue}
+            <RetryButton
+              action={retry()}
               label={retry().label ?? t`Retry`}
-              onClick={() => retry().onClick()}
               size={props.size}
             />
           )}
@@ -482,6 +477,7 @@ export type ReadErrorProps = Pick<
   'title' | 'variant' | 'anchored' | 'dataSet'
 > & {
   readonly retry: () => void;
+  readonly besideMainAction?: boolean | undefined;
   /** No connection caused it. */
   readonly offline?: boolean | undefined;
 };
@@ -500,7 +496,11 @@ export function ReadError(props: ReadErrorProps): JSX.Element {
           ? t`You're offline. Connect to the internet, then try again.`
           : t`Check your connection and try again.`
       }
-      retry={{ label: t`Try again`, onClick: () => props.retry() }}
+      retry={{
+        label: t`Try again`,
+        onClick: () => props.retry(),
+        besideMainAction: props.besideMainAction,
+      }}
       dataSet={props.dataSet}
     />
   );

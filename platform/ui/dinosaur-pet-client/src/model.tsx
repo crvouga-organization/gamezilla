@@ -72,7 +72,7 @@ function useRenderer(p: ModelProps) {
     }),
     ({ model, ...state }) => model?.update(state)
   );
-  return { attach, status, live: () => status() === 'live' };
+  return { attach, live: () => status() === 'live' };
 }
 
 /**
@@ -80,34 +80,20 @@ function useRenderer(p: ModelProps) {
  * illustration as children for loading and context loss.
  */
 export function DinosaurModel(p: ModelProps): JSX.Element {
-  const { label } = usePetSettings();
-  const { attach, status, live } = useRenderer(p);
-
+  const { attach, live } = useRenderer(p);
   return (
-    <>
-      <span
-        data-dinosaur-root=""
-        class={styles['model']}
-        data-portrait={p.portrait ? 'true' : 'false'}
-        data-scene={p.look.backdrop}
-        data-motion={p.cue?.action ?? 'idle'}
-        data-zoom={p.cue?.zoom ?? 1}
-        data-renderer={live() ? '3d' : 'static'}
-      >
-        <canvas ref={attach} aria-hidden="true" />
-        <Show when={!live()}>{p.children}</Show>
-      </span>
-      <Show when={!p.portrait && p.cue?.facing === undefined}>
-        <span class={styles['hint']}>
-          <span aria-hidden={live() ? 'false' : 'true'}>{label('drag')}</span>
-          <span aria-hidden={live() ? 'true' : 'false'}>
-            {status() === 'unavailable' || status() === 'unsupported'
-              ? label('unavailable')
-              : label('tap')}
-          </span>
-        </span>
-      </Show>
-    </>
+    <span
+      data-dinosaur-root=""
+      class={styles['model']}
+      data-portrait={p.portrait ? 'true' : 'false'}
+      data-scene={p.look.backdrop}
+      data-motion={p.cue?.action ?? 'idle'}
+      data-zoom={p.cue?.zoom ?? 1}
+      data-renderer={live() ? '3d' : 'static'}
+    >
+      <canvas ref={attach} aria-hidden="true" />
+      <Show when={!live()}>{p.children}</Show>
+    </span>
   );
 }
 

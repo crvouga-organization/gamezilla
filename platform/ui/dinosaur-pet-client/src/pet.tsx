@@ -115,14 +115,39 @@ function FeaturePanel(props: PetProps): JSX.Element {
     </Show>
   );
 }
-function Turntable(props: PetProps): JSX.Element {
+
+function PetHint(props: { id: string; status: Status }): JSX.Element {
+  const { label } = usePetSettings();
+  const live = () => props.status === 'live';
+  return (
+    <span id={props.id} class={styles['hint']}>
+      <span aria-hidden={live() ? 'false' : 'true'}>{label('drag')}</span>
+      <span aria-hidden={live() ? 'true' : 'false'}>
+        {props.status === 'unavailable' || props.status === 'unsupported'
+          ? label('unavailable')
+          : label('tap')}
+      </span>
+    </span>
+  );
+}
+
+function usePetReaction(props: PetProps) {
   const director = usePerformance();
+  const [petted, respond] = createSignal<DinosaurParts | null>(null);
+  const delighted = () => petted() === props.look;
+  function pet() {
+    director.play('pet');
+    respond(delighted() ? null : props.look);
+  }
+  return { director, delighted, pet };
+}
+
+function Turntable(props: PetProps): JSX.Element {
+  const { director, delighted, pet } = usePetReaction(props);
   const { reducedMotion } = usePetSettings();
   const [view, setView] = createSignal<View>({ preference: 'auto' });
   const [status, setStatus] = createSignal<Status>('loading');
-
-  const [petted, respond] = createSignal<DinosaurParts | null>(null);
-  const delighted = () => petted() === props.look;
+  const hintId = createUniqueId();
   return (
     <div class={styles['turntable']}>
       <div class={styles['viewfinder']}>
@@ -130,15 +155,13 @@ function Turntable(props: PetProps): JSX.Element {
           type="button"
           class={styles['button']}
           aria-label={props.accessibleName}
+          aria-describedby={hintId}
           aria-pressed={delighted() ? 'true' : 'false'}
           data-testid={props.testId}
           data-species={props.look.species}
           data-body={props.look.body}
           data-style={props.look.style}
-          onClick={() => {
-            director.play('pet');
-            respond(delighted() ? null : props.look);
-          }}
+          onClick={pet}
         >
           <span
             class={styles['portrait']}
@@ -156,6 +179,7 @@ function Turntable(props: PetProps): JSX.Element {
             />
           </span>
         </button>
+        <PetHint id={hintId} status={status()} />
       </div>
       <div class={styles['editor']}>
         <div class={styles['tools']}>

@@ -258,11 +258,8 @@ type EmptyProps = ScopedState &
   );
 
 type NothingHereProps = ScopedState &
-  Pick<EmptyStateProps, 'title' | 'body' | 'action' | 'secondaryAction'> & {
-    subject?: keyof typeof topics | undefined;
-    announce?: boolean | undefined;
-    besideMainAction?: boolean | undefined;
-  };
+  Pick<EmptyStateProps, 'title' | 'body' | 'action' | 'secondaryAction'> &
+  Pick<EmptyProps, 'subject' | 'announce' | 'besideMainAction'>;
 
 const emptyPageArt = { ...topics, games: GameTableArt };
 
@@ -301,7 +298,13 @@ export function Empty(props: EmptyProps): JSX.Element {
         when={props.read?.failure}
         fallback={<NothingHere {...props} body={body()} />}
       >
-        {(failure) => <ReadFailure {...failure()} scope={props.scope} />}
+        {(failure) => (
+          <ReadFailure
+            {...failure()}
+            scope={props.scope}
+            besideMainAction={props.besideMainAction}
+          />
+        )}
       </Show>
     </Show>
   );
@@ -315,15 +318,14 @@ type ReadFailureProps =
   | ({ read: 'outdated'; title?: never } & ScopedState &
       Pick<OutdatedNoticeProps, 'retry' | 'asOf'>);
 
-function ReadFailure(props: FailedRead): JSX.Element {
+function ReadFailure(
+  props: FailedRead & Pick<ReadErrorProps, 'besideMainAction'>
+): JSX.Element {
   return (
     <ReadError
+      {...props}
       anchored={props.scope === 'page'}
       variant={statePolicy(props.scope).variant}
-      title={props.title}
-      offline={props.offline}
-      retry={props.retry}
-      dataSet={props.dataSet}
     />
   );
 }

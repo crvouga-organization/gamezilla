@@ -20,6 +20,9 @@ test('storybook integration: dinosaur studio keeps zoom, poses and shape control
   page,
 }) => {
   const model = await studio(page, 1);
+  await expect(page.getByTestId('pet-preview')).toHaveAccessibleDescription(
+    '2D preview · Tap to pet'
+  );
   await expect(page.getByTestId('pet-mode')).toHaveText('Try 3D');
   await expect(model).toHaveAttribute('data-renderer', 'static');
   const drawing = model.locator('svg');
@@ -51,15 +54,19 @@ test('storybook integration: dinosaur studio preserves a draft and pose on conte
   await page.setViewportSize({ width: 844, height: 390 });
   const model = await studio(page, 4);
   await expect(model).toHaveAttribute('data-renderer', '3d');
+  const pet = page.getByTestId('pet-preview');
+  await expect(pet).toHaveAccessibleDescription('Drag to turn · Tap to pet');
   await expect(model.locator('canvas')).toHaveAttribute('width', '320');
   await expect(model).toBeInViewport({ ratio: 0.95 });
   await page.getByTestId('pet-style-bold').tap();
   await page.getByTestId('pet-motion-dance').tap();
   await model.locator('canvas').dispatchEvent('webglcontextlost');
+  await expect(pet).toHaveAccessibleDescription('3D unavailable · Tap to pet');
   await expect(model.locator('svg')).toHaveAttribute('data-style', 'bold');
   await expect(model).toHaveAttribute('data-motion', 'dance');
   await page.getByTestId('pet-mode').tap();
   await expect(model).toHaveAttribute('data-renderer', '3d');
+  await expect(pet).toHaveAccessibleDescription('Drag to turn · Tap to pet');
   await expect(page.getByTestId('pet-preview')).toHaveAttribute(
     'data-style',
     'bold'
