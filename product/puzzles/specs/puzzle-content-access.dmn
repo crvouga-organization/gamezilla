@@ -5,7 +5,7 @@
     <decisionTable id="puzzle-content-access-table" hitPolicy="UNIQUE">
       <input id="person" label="who is asking">
         <inputExpression id="person-expression" typeRef="string"><text>who is asking</text></inputExpression>
-        <inputValues id="person-values"><text>"guest","free account","Plus member"</text></inputValues>
+        <inputValues id="person-values"><text>"guest","free account","subscriber"</text></inputValues>
       </input>
       <input id="choice" label="what they want to do">
         <inputExpression id="choice-expression" typeRef="string"><text>what they want to do</text></inputExpression>

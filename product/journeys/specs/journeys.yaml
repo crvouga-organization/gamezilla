@@ -80,22 +80,22 @@ journeys:
     gherkin:
     - product/app-shell/specs/puzzle-return.feature
     - product/play/specs/puzzle-attempt-resume.feature
-  Membership credit pays before an expired card:
-    description: Unused yearly value becomes membership credit on the monthly plan and a covered renewal remains active.
+  Subscription credit pays before an expired card:
+    description: Unused yearly value becomes subscription credit on the monthly plan and a covered renewal remains active.
     events:
     - SignedIn
     - PaidAccessStarted
     - Opens Settings
     - Opens billing plans
-    - Current billing information shows an active membership
-    - Switches from yearly to monthly and keeps unused membership credit
-    - Membership credit covers renewal despite an expired card
+    - Current billing information shows an active subscription
+    - Switches from yearly to monthly and keeps unused subscription credit
+    - Subscription credit covers renewal despite an expired card
     endsIn:
-    - 'Billing: Active membership'
+    - 'Billing: Active subscription'
     - 'Access: Paid access'
     gherkin:
-    - product/app-shell/specs/membership-return.feature
-    - product/billing/specs/plus-credit.feature
+    - product/app-shell/specs/subscription-return.feature
+    - product/billing/specs/subscription-credit.feature
   Signing out everywhere clears this device's current identity:
     description: The owned device list explains other signed-in devices; signing out everywhere ends the current session too.
     events:
@@ -279,7 +279,7 @@ journeys:
     - product/play/specs/puzzle-review.feature
     tour: true
   A guest keeps solving without signing in:
-    description: A guest can start a new rated puzzle after twenty starts today without signing in or buying a membership.
+    description: A guest can start a new rated puzzle after twenty starts today without signing in or buying a subscription.
     events:
     - Opens Spaces
     - Creates a space online
@@ -384,7 +384,7 @@ journeys:
     - product/play/specs/puzzle-stats.feature
     - product/play/specs/puzzle-review.feature
     tour: true
-  Hosting stays free during an optional membership trial:
+  Hosting stays free during an optional subscription trial:
     description: Alice hosts two spaces for free, starts a trial through Settings and returns to both spaces.
     events:
     - Starts signing in
@@ -401,7 +401,7 @@ journeys:
     - Opens Spaces
     - Opens Settings
     - Opens billing plans
-    - Chooses membership with an account and an available provider
+    - Chooses a subscription with an account and an available provider
     - Provider opens checkout
     - Provider confirms the seven-day trial
     - PaidAccessStarted
@@ -411,7 +411,7 @@ journeys:
     - 'Access: Paid access'
     - 'Spaces: Lobby'
     gherkin:
-    - product/app-shell/specs/membership-return.feature
+    - product/app-shell/specs/subscription-return.feature
     - product/spaces/specs/space-host-limit.feature
     - product/billing/specs/subscribe.feature
     tour: true
@@ -425,11 +425,11 @@ journeys:
     - Returns to their profile after signing in
     - Opens Settings
     - Opens billing plans
-    - Chooses membership with an account and an available provider
+    - Chooses a subscription with an account and an available provider
     - Provider opens checkout
     - Provider confirms the seven-day trial
     - Trial ends with successful payment
-    - Opens membership management
+    - Opens subscription management
     - Provider opens the portal
     - Provider schedules cancellation at period end
     - The paid period ends
@@ -437,8 +437,8 @@ journeys:
     endsIn:
     - 'Billing: Free access'
     gherkin:
-    - product/app-shell/specs/membership-return.feature
-    - product/billing/specs/membership-cancellation.feature
+    - product/app-shell/specs/subscription-return.feature
+    - product/billing/specs/subscription-cancellation.feature
     - product/billing/specs/grace-ends.feature
     tour: true
   Export, expiry and permanent account deletion:
@@ -459,8 +459,8 @@ journeys:
     - Requests deletion with recent proof online
     - Confirms permanent account deletion
     - AccountDeletionConfirmed
-    - Membership cancellation remains pending
-    - Membership cancellation completes
+    - Subscription cancellation remains pending
+    - Subscription cancellation completes
     - Opens the app as a new guest
     endsIn:
     - 'Identity: Guest'
@@ -910,7 +910,7 @@ journeys:
     - Returns to account privacy
     - Opens Settings
     - Opens billing plans
-    - Chooses membership with an account and an available provider
+    - Chooses a subscription with an account and an available provider
     - Provider opens checkout
     - Provider confirms the seven-day trial
     - PaidAccessStarted

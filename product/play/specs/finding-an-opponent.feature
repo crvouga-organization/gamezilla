@@ -47,10 +47,10 @@ Feature: Finding an opponent in every game
       And Alice is not waiting for an opponent
 
   Rule: Paid access does not govern finding an opponent
-    No counter-example: free accounts and Plus members seek an opponent alike, so paid access refuses nothing here.
+    No counter-example: free accounts and subscribers seek an opponent alike, so paid access refuses nothing here.
 
-    Scenario: A Plus member can seek an opponent
-      Given Alice is a Plus member
+    Scenario: A subscriber can seek an opponent
+      Given Alice is a subscriber
       When Alice seeks an opponent for the game
       Then Alice can stop seeking an opponent
 

@@ -18,7 +18,7 @@ Feature: How many spaces a person can host
         | kind             |
         | is a guest       |
         | is signed in     |
-        | is a Plus member |
+        | is a subscriber |
 
   Rule: A configured hosting limit counts open spaces
 
@@ -43,7 +43,7 @@ Feature: How many spaces a person can host
     No counter-example: paid access is not required for hosting.
 
     Scenario: A host keeps two spaces when paid access ends
-      Given Alice is a Plus member
+      Given Alice is a subscriber
       And Alice is hosting 2 spaces
       And Alice's paid access has ended
       When Alice returns to their space
@@ -51,7 +51,7 @@ Feature: How many spaces a person can host
       And Alice hosts 2 spaces
 
     Scenario: A host can create a third space after paid access ends
-      Given Alice is a Plus member
+      Given Alice is a subscriber
       And Alice is hosting 2 spaces
       And Alice's paid access has ended
       When Alice starts another space
@@ -59,7 +59,7 @@ Feature: How many spaces a person can host
       And Alice hosts 3 spaces
 
     Scenario: An offline host keeps using a space after paid access ends
-      Given Alice is a Plus member
+      Given Alice is a subscriber
       And Alice is hosting 2 spaces
       And Alice's paid access has ended
       And Alice is offline
@@ -67,7 +67,7 @@ Feature: How many spaces a person can host
       Then Alice is in the space
 
     Scenario: Someone still joins a retained space after its host's paid access ends
-      Given Alice is a Plus member
+      Given Alice is a subscriber
       And Alice is hosting 2 spaces
       And Alice's paid access has ended
       When Bob joins the space from the link

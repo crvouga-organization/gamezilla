@@ -757,7 +757,7 @@ terms:
       game, whichever game it is. Before seeking an opponent again, the
       person finishes it, and any game session under way they are a
       participant of. A matched game that is over no longer counts. Guests,
-      free accounts and Plus members have the same allowance.
+      free accounts and subscribers have the same allowance.
 
   - term: pairing
     definition: >-
@@ -1600,10 +1600,10 @@ terms:
   - term: paid access
     from: billing
 
-  - term: Plus member
+  - term: subscriber
     from: billing
 
-  - term: Plus
+  - term: subscription offer
     from: billing
 
   - term: block someone

@@ -42,7 +42,7 @@ Feature: A space created with no connection meets the account's other device
       And Alice is told their hosting limit is reached
       And Alice's other device is in the space her phone created
 
-    Scenario: A Plus member keeps both spaces created offline
-      Given Alice is a Plus member hosting a space created offline on her phone and a later space created offline on her other device
+    Scenario: A subscriber keeps both spaces created offline
+      Given Alice is a subscriber hosting a space created offline on her phone and a later space created offline on her other device
       When the connection comes back
       Then Alice hosts 2 spaces

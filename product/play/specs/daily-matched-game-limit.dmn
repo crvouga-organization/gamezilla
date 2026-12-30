@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="daily-matched-game-limit-decisions" name="The daily matched game limit" namespace="urn:product:decisions">
   <decision id="daily-matched-game-limit" name="May this person start another matched game today?">
-    <description>Guests, free accounts and Plus members can start matched games without a daily limit by default.</description>
+    <description>Guests, free accounts and subscribers can start matched games without a daily limit by default.</description>
     <decisionTable id="daily-matched-game-limit-table" hitPolicy="UNIQUE">
       <input id="who" label="who is asking">
         <inputExpression id="who-expression" typeRef="string"><text>who is asking</text></inputExpression>
-        <inputValues id="who-values"><text>"guest","free account","Plus member"</text></inputValues>
+        <inputValues id="who-values"><text>"guest","free account","subscriber"</text></inputValues>
       </input>
       <input id="today" label="matched games begun today">
         <inputExpression id="today-expression" typeRef="number"><text>matched games begun today</text></inputExpression>
@@ -22,7 +22,7 @@
         <outputValues id="reason-values"><text>"none","daily matched game limit reached"</text></outputValues>
       </output>
       <rule id="unlimited">
-        <description>Guests, free accounts and Plus members can start matched games without a daily limit by default.</description>
+        <description>Guests, free accounts and subscribers can start matched games without a daily limit by default.</description>
         <inputEntry id="unlimited-in-1"><text>-</text></inputEntry>
         <inputEntry id="unlimited-in-2"><text>-</text></inputEntry>
         <inputEntry id="unlimited-in-3"><text>-</text></inputEntry>

@@ -5,7 +5,7 @@
     <decisionTable id="friend-request-roles-table" hitPolicy="UNIQUE">
       <input id="who" label="who is asking">
         <inputExpression id="who-expression" typeRef="string"><text>who is asking</text></inputExpression>
-        <inputValues id="who-values"><text>"guest","free account","Plus member"</text></inputValues>
+        <inputValues id="who-values"><text>"guest","free account","subscriber"</text></inputValues>
       </input>
       <input id="part" label="their part in the request">
         <inputExpression id="part-expression" typeRef="string"><text>their part in the request</text></inputExpression>
@@ -31,7 +31,7 @@
       </rule>
       <rule id="sender-cancels">
         <description>The sender may cancel their request.</description>
-        <inputEntry id="sender-cancels-in-1"><text>"free account","Plus member"</text></inputEntry>
+        <inputEntry id="sender-cancels-in-1"><text>"free account","subscriber"</text></inputEntry>
         <inputEntry id="sender-cancels-in-2"><text>"sent it"</text></inputEntry>
         <inputEntry id="sender-cancels-in-3"><text>"cancel a friend request"</text></inputEntry>
         <outputEntry id="sender-cancels-out-1"><text>"yes"</text></outputEntry>
@@ -39,7 +39,7 @@
       </rule>
       <rule id="sender-does-not-answer">
         <description>The sender may not answer their own request.</description>
-        <inputEntry id="sender-does-not-answer-in-1"><text>"free account","Plus member"</text></inputEntry>
+        <inputEntry id="sender-does-not-answer-in-1"><text>"free account","subscriber"</text></inputEntry>
         <inputEntry id="sender-does-not-answer-in-2"><text>"sent it"</text></inputEntry>
         <inputEntry id="sender-does-not-answer-in-3"><text>"answer a friend request"</text></inputEntry>
         <outputEntry id="sender-does-not-answer-out-1"><text>"no"</text></outputEntry>
@@ -47,7 +47,7 @@
       </rule>
       <rule id="recipient-answers">
         <description>The person a request was sent to may accept or decline it.</description>
-        <inputEntry id="recipient-answers-in-1"><text>"free account","Plus member"</text></inputEntry>
+        <inputEntry id="recipient-answers-in-1"><text>"free account","subscriber"</text></inputEntry>
         <inputEntry id="recipient-answers-in-2"><text>"received it"</text></inputEntry>
         <inputEntry id="recipient-answers-in-3"><text>"answer a friend request"</text></inputEntry>
         <outputEntry id="recipient-answers-out-1"><text>"yes"</text></outputEntry>
@@ -55,7 +55,7 @@
       </rule>
       <rule id="recipient-does-not-cancel">
         <description>The person a request was sent to may not cancel it.</description>
-        <inputEntry id="recipient-does-not-cancel-in-1"><text>"free account","Plus member"</text></inputEntry>
+        <inputEntry id="recipient-does-not-cancel-in-1"><text>"free account","subscriber"</text></inputEntry>
         <inputEntry id="recipient-does-not-cancel-in-2"><text>"received it"</text></inputEntry>
         <inputEntry id="recipient-does-not-cancel-in-3"><text>"cancel a friend request"</text></inputEntry>
         <outputEntry id="recipient-does-not-cancel-out-1"><text>"no"</text></outputEntry>
@@ -63,7 +63,7 @@
       </rule>
       <rule id="others-do-nothing">
         <description>Nobody else may act on the request.</description>
-        <inputEntry id="others-do-nothing-in-1"><text>"free account","Plus member"</text></inputEntry>
+        <inputEntry id="others-do-nothing-in-1"><text>"free account","subscriber"</text></inputEntry>
         <inputEntry id="others-do-nothing-in-2"><text>"neither"</text></inputEntry>
         <inputEntry id="others-do-nothing-in-3"><text>-</text></inputEntry>
         <outputEntry id="others-do-nothing-out-1"><text>"no"</text></outputEntry>

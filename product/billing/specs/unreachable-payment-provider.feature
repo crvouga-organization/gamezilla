@@ -1,21 +1,21 @@
 @domain:billing
 Feature: Paid access while the payment provider cannot be reached
-  When the payment provider cannot be reached, a Plus member wants to keep
-  what they paid for and the team wants nobody to get Plus without paying,
+  When the payment provider cannot be reached, a subscriber wants to keep
+  what they paid for and the team wants nobody to subscribe without paying,
   so a short time out of reach never takes paid access away and a long one
   never gives it away.
 
   Rule: Paid access lasts 7 days past the period end while the payment provider cannot be reached
 
     Scenario: Six days past the period end without reaching the payment provider, access is still paid
-      Given Alice has subscribed to Plus
+      Given Alice has subscribed to the offer
       And Alice's billing period has run out while the payment provider cannot be reached
       When 6 days pass
       Then Alice has paid access
-      And Alice is told their membership could not be confirmed yet
+      And Alice is told their subscription could not be confirmed yet
 
-    Scenario: Eight days past the period end without reaching the payment provider, access is free but the membership is kept
-      Given Alice has subscribed to Plus
+    Scenario: Eight days past the period end without reaching the payment provider, access is free but the subscription is kept
+      Given Alice has subscribed to the offer
       And Alice's billing period has run out while the payment provider cannot be reached
       When 8 days pass
       Then Alice has free access
@@ -24,7 +24,7 @@ Feature: Paid access while the payment provider cannot be reached
   Rule: Paid access comes back as soon as the payment provider can be reached again
     No counter-example: while it still cannot be reached, the first rule applies.
 
-    Scenario: A Plus member whose paid access stopped has it again once the payment provider can be reached
+    Scenario: A subscriber whose paid access stopped has it again once the payment provider can be reached
       Given Alice's paid access has stopped after 8 days past the period end without reaching the payment provider
       And the payment provider can be reached again
       When Alice views the billing plans

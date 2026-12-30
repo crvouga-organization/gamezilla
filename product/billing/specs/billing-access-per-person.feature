@@ -1,7 +1,7 @@
 @domain:billing
 Feature: Paid access belongs to one person
-  When someone else uses a Plus member's device, as a guest or signed in with
-  their own account, the Plus member wants their membership to stay theirs,
+  When someone else uses a subscriber's device, as a guest or signed in with
+  their own account, the subscriber wants their subscription to stay theirs,
   so paid access goes only to the person who paid for it.
 
   Rule: Paid access follows the person signed in, across their devices
@@ -13,8 +13,8 @@ Feature: Paid access belongs to one person
       And Bob is asked to sign in before subscribing
 
     @regression:browser-sign-out-success-blocks-sign-in
-    Scenario: Alice's membership does not carry over to Bob on her device
-      Given Alice has subscribed to Plus
+    Scenario: Alice's subscription does not carry over to Bob on her device
+      Given Alice has subscribed to the offer
       And Alice has signed out
       When Bob signs in with Google on Alice's device
       Then Bob has free access on Alice's device

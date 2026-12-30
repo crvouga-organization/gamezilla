@@ -5,7 +5,7 @@
     <decisionTable id="friend-request-reach-table" hitPolicy="UNIQUE">
       <input id="who" label="who is asking">
         <inputExpression id="who-expression" typeRef="string"><text>who is asking</text></inputExpression>
-        <inputValues id="who-values"><text>"guest","free account","Plus member"</text></inputValues>
+        <inputValues id="who-values"><text>"guest","free account","subscriber"</text></inputValues>
       </input>
       <input id="relation" label="who they are to the person">
         <inputExpression id="relation-expression" typeRef="string"><text>who they are to the person</text></inputExpression>
@@ -41,7 +41,7 @@
       </rule>
       <rule id="not-to-themselves">
         <description>Nobody sends a friend request to themselves.</description>
-        <inputEntry id="not-to-themselves-in-1"><text>"free account","Plus member"</text></inputEntry>
+        <inputEntry id="not-to-themselves-in-1"><text>"free account","subscriber"</text></inputEntry>
         <inputEntry id="not-to-themselves-in-2"><text>"themselves"</text></inputEntry>
         <inputEntry id="not-to-themselves-in-3"><text>-</text></inputEntry>
         <inputEntry id="not-to-themselves-in-4"><text>-</text></inputEntry>
@@ -51,7 +51,7 @@
       </rule>
       <rule id="not-to-a-friend">
         <description>Nobody sends a friend request to someone who is already their friend.</description>
-        <inputEntry id="not-to-a-friend-in-1"><text>"free account","Plus member"</text></inputEntry>
+        <inputEntry id="not-to-a-friend-in-1"><text>"free account","subscriber"</text></inputEntry>
         <inputEntry id="not-to-a-friend-in-2"><text>"a friend"</text></inputEntry>
         <inputEntry id="not-to-a-friend-in-3"><text>-</text></inputEntry>
         <inputEntry id="not-to-a-friend-in-4"><text>-</text></inputEntry>
@@ -61,7 +61,7 @@
       </rule>
       <rule id="not-across-a-block">
         <description>Nobody sends a friend request across a block.</description>
-        <inputEntry id="not-across-a-block-in-1"><text>"free account","Plus member"</text></inputEntry>
+        <inputEntry id="not-across-a-block-in-1"><text>"free account","subscriber"</text></inputEntry>
         <inputEntry id="not-across-a-block-in-2"><text>"blocked"</text></inputEntry>
         <inputEntry id="not-across-a-block-in-3"><text>-</text></inputEntry>
         <inputEntry id="not-across-a-block-in-4"><text>-</text></inputEntry>
@@ -71,7 +71,7 @@
       </rule>
       <rule id="open-to-everyone">
         <description>Someone who takes friend requests from everyone may be asked.</description>
-        <inputEntry id="open-to-everyone-in-1"><text>"free account","Plus member"</text></inputEntry>
+        <inputEntry id="open-to-everyone-in-1"><text>"free account","subscriber"</text></inputEntry>
         <inputEntry id="open-to-everyone-in-2"><text>"someone else"</text></inputEntry>
         <inputEntry id="open-to-everyone-in-3"><text>"everyone"</text></inputEntry>
         <inputEntry id="open-to-everyone-in-4"><text>-</text></inputEntry>
@@ -81,7 +81,7 @@
       </rule>
       <rule id="friends-of-friends-in-common">
         <description>Someone who takes friend requests from friends of friends may be asked by someone with a friend in common.</description>
-        <inputEntry id="friends-of-friends-in-common-in-1"><text>"free account","Plus member"</text></inputEntry>
+        <inputEntry id="friends-of-friends-in-common-in-1"><text>"free account","subscriber"</text></inputEntry>
         <inputEntry id="friends-of-friends-in-common-in-2"><text>"someone else"</text></inputEntry>
         <inputEntry id="friends-of-friends-in-common-in-3"><text>"friends of friends"</text></inputEntry>
         <inputEntry id="friends-of-friends-in-common-in-4"><text>"yes"</text></inputEntry>
@@ -91,7 +91,7 @@
       </rule>
       <rule id="friends-of-friends-strangers">
         <description>Someone who takes friend requests from friends of friends may not be asked by someone with no friend in common.</description>
-        <inputEntry id="friends-of-friends-strangers-in-1"><text>"free account","Plus member"</text></inputEntry>
+        <inputEntry id="friends-of-friends-strangers-in-1"><text>"free account","subscriber"</text></inputEntry>
         <inputEntry id="friends-of-friends-strangers-in-2"><text>"someone else"</text></inputEntry>
         <inputEntry id="friends-of-friends-strangers-in-3"><text>"friends of friends"</text></inputEntry>
         <inputEntry id="friends-of-friends-strangers-in-4"><text>"no"</text></inputEntry>
@@ -101,7 +101,7 @@
       </rule>
       <rule id="closed">
         <description>Someone who takes friend requests from nobody may not be asked.</description>
-        <inputEntry id="closed-in-1"><text>"free account","Plus member"</text></inputEntry>
+        <inputEntry id="closed-in-1"><text>"free account","subscriber"</text></inputEntry>
         <inputEntry id="closed-in-2"><text>"someone else"</text></inputEntry>
         <inputEntry id="closed-in-3"><text>"nobody"</text></inputEntry>
         <inputEntry id="closed-in-4"><text>-</text></inputEntry>

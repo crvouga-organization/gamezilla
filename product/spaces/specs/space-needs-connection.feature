@@ -58,8 +58,8 @@ Feature: Use your own space without a connection
       Then Alice is told their hosting limit is reached
       And Alice hosts 1 space
 
-    Scenario: An offline Plus member can host another space
-      Given Alice is a Plus member
+    Scenario: An offline subscriber can host another space
+      Given Alice is a subscriber
       And Alice is hosting a space
       And Alice is offline
       When Alice starts another space

@@ -336,9 +336,9 @@ terms:
     from: profile
   - term: sign in
     from: profile
-  - term: Plus
+  - term: subscription offer
     from: billing
-  - term: Plus member
+  - term: subscriber
     from: billing
   - term: free account
     from: billing

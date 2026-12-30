@@ -103,11 +103,11 @@ Feature: The daily matched game allowance
       When Alice seeks an opponent for the game
       Then Alice can stop seeking an opponent
 
-  Rule: Free accounts and Plus members have the same daily allowance
+  Rule: Free accounts and subscribers have the same daily allowance
 
     Scenario: A member at the daily limit cannot start another search
       Given Alice plays with a daily matched game allowance of 10 for guests and 15 for signed-in players
-      And Alice is a Plus member
+      And Alice is a subscriber
       And Alice has started 15 matched games today
       When Alice seeks an opponent for the game
       Then Alice is told no new matched game can start because today's matched game allowance is used

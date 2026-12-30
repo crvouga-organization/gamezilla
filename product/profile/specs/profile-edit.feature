@@ -46,12 +46,12 @@ Feature: Edit a profile
       Given Alice is a guest
       When Alice previews the Aurora theme in Edit profile
       Then Alice sees an Aurora preview and a sample badge
-      And Alice's profile still uses the default theme without a membership badge
+      And Alice's profile still uses the default theme without a profile badge
 
     Scenario: A member's saved choices follow them to another device
       Given Alice is signed in
-      And Alice starts a membership to customize their profile
+      And Alice starts a subscription to customize their profile
       When Alice previews the Aurora theme in Edit profile
-      And Alice applies Aurora and turns on their membership badge
+      And Alice applies Aurora and turns on their profile badge
       And Alice's account opens on another device
-      Then Alice's other device shows Aurora and their membership badge
+      Then Alice's other device shows Aurora and their profile badge

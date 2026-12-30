@@ -2,16 +2,16 @@
 Feature: What the billing plans offer
   When a person looks at the billing plans, they want to be offered the next
   sensible step, so they never pay twice. Someone who can subscribe sees an
-  invitation to become a Supporter. Existing members can manage their
-  membership even when new sales are paused. Leaving checkout without
+  invitation to become a Supporter. Existing subscribers can manage their
+  subscription even when new sales are paused. Leaving checkout without
   paying changes nothing.
 
-  Rule: The billing plans offer subscribing or managing the membership according to paid access
+  Rule: The billing plans offer subscribing or managing the subscription according to paid access
 
-    Scenario: A Plus member is offered to manage their membership, not to subscribe again
-      Given Alice has subscribed to Plus
+    Scenario: A subscriber is offered to manage their subscription, not to subscribe again
+      Given Alice has subscribed to the offer
       When Alice views the billing plans
-      Then Alice is offered to manage their membership
+      Then Alice is offered to manage their subscription
       And Alice is not offered to subscribe
 
     Scenario: Leaving checkout without paying keeps free access
@@ -23,7 +23,7 @@ Feature: What the billing plans offer
     Scenario: Subscribing on one device gives paid access on the other
       Given Alice is signed in with Google
       And Alice is also signed in on another device
-      When Alice subscribes to Plus
+      When Alice subscribes to the offer
       Then Alice's other device has paid access within 30 seconds
 
     Scenario: Subscribing needs a connection and says so
@@ -32,26 +32,26 @@ Feature: What the billing plans offer
       When Alice views the billing plans
       Then Alice is told subscribing needs a connection
 
-  Rule: Back from paying at checkout, the billing plans say the payment is still being confirmed until the membership shows, and never offer to subscribe again meanwhile
+  Rule: Back from paying at checkout, the billing plans say the payment is still being confirmed until the subscription shows, and never offer to subscribe again meanwhile
 
-    @regression:billing-checkout-return-shows-no-membership
+    @regression:billing-checkout-return-shows-no-subscription
     Scenario: A person back from checkout before the payment is confirmed is told it is still being confirmed
       Given Alice is signed in with Google
       And the payment provider is slow to confirm payments
-      When Alice subscribes to Plus
+      When Alice subscribes to the offer
       Then Alice is told their payment is still being confirmed
       And Alice is not offered to subscribe
 
     Scenario: A person whose payment is still not confirmed minutes later is told to check again before paying again
       Given the payment provider is slow to confirm payments
-      And Alice has subscribed to Plus
+      And Alice has subscribed to the offer
       When 5 minutes pass
       Then Alice is told to check again before paying again
 
     @regression:billing-checkout-reopen-forgets-pending-payment
-    Scenario: Reopening the app while a payment is being confirmed never offers another membership
+    Scenario: Reopening the app while a payment is being confirmed never offers another subscription
       Given the payment provider is slow to confirm payments
-      And Alice has subscribed to Plus
+      And Alice has subscribed to the offer
       When Alice closes and reopens the app
       Then Alice is told their payment is still being confirmed
       And Alice is not offered to subscribe
@@ -59,7 +59,7 @@ Feature: What the billing plans offer
     @regression:billing-checkout-reopen-elsewhere-forgets-pending-payment
     Scenario: Leaving the billing plans before reopening the app still says the payment is being confirmed
       Given the payment provider is slow to confirm payments
-      And Alice has subscribed to Plus
+      And Alice has subscribed to the offer
       And Alice has left the billing plans
       When Alice closes and reopens the app
       And Alice views the billing plans
@@ -68,7 +68,7 @@ Feature: What the billing plans offer
 
     Scenario: Once the payment is confirmed, a person back from checkout has paid access
       Given the payment provider is slow to confirm payments
-      And Alice has subscribed to Plus
+      And Alice has subscribed to the offer
       When the payment provider confirms Alice's payment
       Then Alice has paid access within 60 seconds
       And Alice is not told their payment is still being confirmed

@@ -11,7 +11,7 @@ terms:
     from: billing
   - term: solve
     from: chess
-  - term: Plus member
+  - term: subscriber
     from: billing
   - term: game
     from: play

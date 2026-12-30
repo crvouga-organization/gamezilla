@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="access-decisions" name="What each kind of person may do" namespace="urn:product:decisions">
   <decision id="access" name="May this person do this?">
-    <description>Guests edit their profile, play puzzles, host and join spaces, and wait for a match and play it. Social activity, the puzzle feed and paying need an account. Plus members are not offered another subscription. While payments are not offered, nobody sees the billing plans, subscribes or uses the billing portal.</description>
+    <description>Guests edit their profile, play puzzles, host and join spaces, and wait for a match and play it. Social activity, the puzzle feed and paying need an account. subscribers are not offered another subscription. While payments are not offered, nobody sees the billing plans, subscribes or uses the billing portal.</description>
     <decisionTable id="access-table" hitPolicy="UNIQUE">
       <input id="who" label="who is asking">
         <inputExpression id="who-expression" typeRef="string"><text>who is asking</text></inputExpression>
-        <inputValues id="who-values"><text>"guest","free account","Plus member"</text></inputValues>
+        <inputValues id="who-values"><text>"guest","free account","subscriber"</text></inputValues>
       </input>
       <input id="capability" label="what they want to do">
         <inputExpression id="capability-expression" typeRef="string"><text>what they want to do</text></inputExpression>
@@ -54,8 +54,8 @@
         <outputEntry id="guest-no-plans-without-payments-out-2"><text>"not offered"</text></outputEntry>
       </rule>
       <rule id="accounts-do-everything">
-        <description>Free accounts and Plus members may do everything else.</description>
-        <inputEntry id="accounts-do-everything-in-1"><text>"free account","Plus member"</text></inputEntry>
+        <description>Free accounts and subscribers may do everything else.</description>
+        <inputEntry id="accounts-do-everything-in-1"><text>"free account","subscriber"</text></inputEntry>
         <inputEntry id="accounts-do-everything-in-2"><text>"edit their profile","react to activity","keep a friends list","use people search","get notifications","wait for a match","see their matchmaking wait","stop waiting for a match","change their matchmaking range","play multiplayer chess","resign multiplayer chess","customize the puzzle feed","play puzzles","start a space","join a space"</text></inputEntry>
         <inputEntry id="accounts-do-everything-in-3"><text>-</text></inputEntry>
         <outputEntry id="accounts-do-everything-out-1"><text>"yes"</text></outputEntry>
@@ -78,8 +78,8 @@
         <outputEntry id="free-no-payments-out-2"><text>"not offered"</text></outputEntry>
       </rule>
       <rule id="plus-manages-while-offered">
-        <description>A Plus member sees the billing plans and uses the billing portal while payments are offered.</description>
-        <inputEntry id="plus-manages-while-offered-in-1"><text>"Plus member"</text></inputEntry>
+        <description>A subscriber sees the billing plans and uses the billing portal while payments are offered.</description>
+        <inputEntry id="plus-manages-while-offered-in-1"><text>"subscriber"</text></inputEntry>
         <inputEntry id="plus-manages-while-offered-in-2"><text>"see the billing plans","use the billing portal"</text></inputEntry>
         <inputEntry id="plus-manages-while-offered-in-3"><text>"yes"</text></inputEntry>
         <outputEntry id="plus-manages-while-offered-out-1"><text>"yes"</text></outputEntry>
@@ -87,15 +87,15 @@
       </rule>
       <rule id="plus-no-payments">
         <description>Nobody sees the billing plans or uses the billing portal while payments are not offered.</description>
-        <inputEntry id="plus-no-payments-in-1"><text>"Plus member"</text></inputEntry>
+        <inputEntry id="plus-no-payments-in-1"><text>"subscriber"</text></inputEntry>
         <inputEntry id="plus-no-payments-in-2"><text>"see the billing plans","use the billing portal"</text></inputEntry>
         <inputEntry id="plus-no-payments-in-3"><text>"no"</text></inputEntry>
         <outputEntry id="plus-no-payments-out-1"><text>"no"</text></outputEntry>
         <outputEntry id="plus-no-payments-out-2"><text>"not offered"</text></outputEntry>
       </rule>
       <rule id="plus-already-subscribed">
-        <description>A Plus member is not offered to subscribe again.</description>
-        <inputEntry id="plus-already-subscribed-in-1"><text>"Plus member"</text></inputEntry>
+        <description>A subscriber is not offered to subscribe again.</description>
+        <inputEntry id="plus-already-subscribed-in-1"><text>"subscriber"</text></inputEntry>
         <inputEntry id="plus-already-subscribed-in-2"><text>"subscribe"</text></inputEntry>
         <inputEntry id="plus-already-subscribed-in-3"><text>-</text></inputEntry>
         <outputEntry id="plus-already-subscribed-out-1"><text>"no"</text></outputEntry>

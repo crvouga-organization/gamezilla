@@ -20,7 +20,7 @@ Feature: Serving people
       The current rules give everyone unlimited games, puzzles, hints
       and hosted spaces. Everyone may have just one unfinished matched
       game. Only a free account may subscribe when payments are offered.
-      A live membership cannot be bought twice.
+      A live subscription cannot be bought twice.
       Then the app receives every required setting and the current version of the permission rules
 
   Rule: What is the same for everyone comes with the app itself

@@ -1,17 +1,17 @@
 @domain:billing
 Feature: Trial and renewal
-  When a billing period ends, a Plus member wants their membership to carry
+  When a billing period ends, a subscriber wants their subscription to carry
   on by itself, so paid access is never interrupted: a free trial turns into
-  an active membership, and each renewal moves the renewal date later.
+  an active subscription, and each renewal moves the renewal date later.
 
-  Rule: A paid renewal keeps the membership active and moves the renewal date later
+  Rule: A paid renewal keeps the subscription active and moves the renewal date later
 
     Background:
-      Given Alice has subscribed to Plus
+      Given Alice has subscribed to the offer
 
     Scenario: The trial becomes active at the period end
       When Alice's billing period ends
-      Then Alice's membership is active on the monthly plan
+      Then Alice's subscription is active on the monthly plan
       And Alice has paid access
 
     Scenario: A monthly renewal moves the renewal date on and stays paid

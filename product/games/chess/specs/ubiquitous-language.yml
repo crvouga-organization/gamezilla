@@ -39,9 +39,9 @@ terms:
     from: profile
   - term: control
     from: app-shell
-  - term: Plus
+  - term: subscription offer
     from: billing
-  - term: Plus member
+  - term: subscriber
     from: billing
   - term: free account
     from: billing
@@ -581,8 +581,7 @@ terms:
 
   - term: daily puzzle limit
     definition: >-
-      The 20 rated puzzles a guest may start in a day; free accounts and Plus
-      members have none. A puzzle under way when it is reached can still be
+      The 20 rated puzzles a guest may start in a day; signed-in accounts have none. A puzzle under way when it is reached can still be
       finished; the next does not start, and the guest is invited to sign in.
       It holds the same offline, and a new day brings a fresh allowance.
     forms: [puzzle limit, daily limit, limit, allowance, daily allowance]

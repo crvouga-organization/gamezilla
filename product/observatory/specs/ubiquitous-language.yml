@@ -8,7 +8,7 @@ terms:
       The administration pages inside the app, where a person signed in
       with an account marked as an administrator can use the dashboard,
       observe activity, load chess puzzles and review, publish or restore
-      membership rules globally or for one account. An administrator inspecting
+      access rules globally or for one account. An administrator inspecting
       an account sees its current decisions, the applicable rule and revision,
       any expiry and the remaining allowance before the next action. A space
       theme is evaluated for a host controlling their own space.

@@ -18,7 +18,7 @@ Feature: Rated puzzles online and offline
         | kind                   |
         | is a guest             |
         | is signed in           |
-        | is a Plus member       |
+        | is a subscriber       |
 
   Rule: The daily puzzle limit counts a guest's puzzle starts online and offline and starts again each day
 

@@ -1,15 +1,15 @@
 @domain:billing
 Feature: Stop charging a deleted account
-  When a person deletes their account, they want future membership charges
+  When a person deletes their account, they want future subscription charges
   to stop, so giving up the account does not keep a recurring payment running.
 
   Rule: Confirmed account deletion stops future charges and paid access
 
-    Scenario: Deletion cancels future membership charges
-      Given Alice has subscribed to Plus
+    Scenario: Deletion cancels future subscription charges
+      Given Alice has subscribed to the offer
       And Alice has a recently proven account
       When Alice confirms account deletion
-      Then Alice's membership cannot renew because the account was deleted
+      Then Alice's subscription cannot renew because the account was deleted
       And Alice no longer has paid access
 
     @regression:billing-deletion-outcome-harness-waits-for-action
@@ -18,18 +18,18 @@ Feature: Stop charging a deleted account
       And the payment provider has not yet confirmed cancellation
       When Alice views the account deletion outcome
       Then Alice is told cancellation is still being completed
-      And Alice is not told the membership cancellation has completed
+      And Alice is not told the subscription cancellation has completed
 
     Scenario: A charge after confirmed deletion is refunded
       Given Alice's account deletion has been confirmed
-      When Alice's payment provider takes another membership payment
+      When Alice's payment provider takes another subscription payment
       Then that payment is refunded in full because account deletion had already been confirmed
 
   Rule: Retained payment records do not preserve the deleted account
 
     Scenario: Minimum payment evidence remains available for accounting
       Given Alice's account deletion has completed
-      And Alice made a membership payment less than 7 years ago
+      And Alice made a subscription payment less than 7 years ago
       When the team reviews that payment record for accounting
       Then the team can see its minimum payment evidence
 
@@ -38,7 +38,7 @@ Feature: Stop charging a deleted account
       And Alice's payment record is still retained for accounting
       When Alice signs in with Google
       Then Alice has free access
-      And Alice's payment record cannot restore the deleted account's membership
+      And Alice's payment record cannot restore the deleted account's subscription
 
     @regression:payment-retention-fixture-renewals
     Scenario: Ordinary payment retention expires after seven years

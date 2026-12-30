@@ -7,7 +7,7 @@ purpose: >-
   quiet as the connection changes.
 
 terms:
-  - term: membership
+  - term: subscription
     from: billing
 
   - term: opening screen
@@ -347,7 +347,7 @@ terms:
     from: friends
 
   # Borrowed from Billing.
-  - term: Plus
+  - term: subscription offer
     from: billing
 
   # Borrowed from Games.
@@ -382,7 +382,7 @@ terms:
   - term: terms of service
     definition: >-
       The public rules for using the app, including acceptable conduct,
-      paid membership and the person's and the team's responsibilities.
+      paid subscription and the person's and the team's responsibilities.
     forms: [Terms of Service]
 
   - term: legal documents

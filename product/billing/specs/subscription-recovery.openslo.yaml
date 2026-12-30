@@ -3,11 +3,11 @@
 apiVersion: openslo/v1
 kind: SLI
 metadata:
-  name: membership-changes-shown-within-fifteen-minutes
-  displayName: Membership changes shown within fifteen minutes
+  name: subscription-changes-shown-within-fifteen-minutes
+  displayName: Subscription changes shown within fifteen minutes
 spec:
   description: >-
-    Each change to a membership at the payment company, such as a payment,
+    Each change to a subscription at the payment company, such as a payment,
     a renewal or a cancellation, the time until the app shows it. The app
     finds every change by checking with the payment company itself, so this
     holds even when the payment company's own messages never arrive. This
@@ -19,20 +19,20 @@ spec:
         type: product
         spec:
           measures: >-
-            Membership changes the app showed within fifteen minutes of the
+            Subscription changes the app showed within fifteen minutes of the
             payment company making them.
     total:
       metricSource:
         type: product
         spec:
           measures: >-
-            Every membership change the app showed.
+            Every subscription change the app showed.
 ---
 apiVersion: openslo/v1
 kind: SLO
 metadata:
-  name: memberships-follow-the-payment-company
-  displayName: Memberships follow the payment company
+  name: subscriptions-follow-the-payment-company
+  displayName: Subscriptions follow the payment company
   labels:
     tier: "1"
 spec:
@@ -43,7 +43,7 @@ spec:
     counts, and an outcome that could not be measured counts as bad;
     missing evidence cannot establish that the promise is kept.
   service: billing
-  indicatorRef: membership-changes-shown-within-fifteen-minutes
+  indicatorRef: subscription-changes-shown-within-fifteen-minutes
   timeWindow:
     - duration: 7d
       isRolling: true
@@ -55,11 +55,11 @@ spec:
 apiVersion: openslo/v1
 kind: SLI
 metadata:
-  name: minutes-with-no-membership-change-waiting-over-fifteen-minutes
-  displayName: Minutes with no membership change waiting long
+  name: minutes-without-subscription-changes-over-15m
+  displayName: Minutes with no subscription change waiting long
 spec:
   description: >-
-    Each minute, the longest any membership change the app already knows
+    Each minute, the longest any subscription change the app already knows
     about has waited to be shown. This is the share of minutes in which
     nothing had waited more than fifteen minutes.
   ratioMetric:
@@ -69,30 +69,30 @@ spec:
         type: product
         spec:
           measures: >-
-            Minutes in which no known membership change had waited more
+            Minutes in which no known subscription change had waited more
             than fifteen minutes to be shown.
     total:
       metricSource:
         type: product
         spec:
           measures: >-
-            Every minute the app reported its waiting membership changes.
+            Every minute the app reported its waiting subscription changes.
 ---
 apiVersion: openslo/v1
 kind: SLO
 metadata:
-  name: no-membership-change-waits-long
-  displayName: No membership change waits long
+  name: no-subscription-change-waits-long
+  displayName: No subscription change waits long
   labels:
     evidence-schedule: every-slice
     tier: "1"
 spec:
   description: >-
-    A membership change the app knows about never waits long to be shown.
+    A subscription change the app knows about never waits long to be shown.
     At least 99.9% of minutes meet this promise over the last seven days.
     A minute with no report is not a pass.
   service: billing
-  indicatorRef: minutes-with-no-membership-change-waiting-over-fifteen-minutes
+  indicatorRef: minutes-without-subscription-changes-over-15m
   timeWindow:
     - duration: 7d
       isRolling: true
@@ -111,7 +111,7 @@ metadata:
 spec:
   description: >-
     Each minute, how long ago the app last finished checking every
-    membership with the payment company. This is the share of minutes in
+    subscription with the payment company. This is the share of minutes in
     which that was at most half an hour ago.
   ratioMetric:
     counter: false
@@ -120,7 +120,7 @@ spec:
         type: product
         spec:
           measures: >-
-            Minutes in which the app had checked every membership with the
+            Minutes in which the app had checked every subscription with the
             payment company within the last half hour.
     total:
       metricSource:
@@ -128,19 +128,19 @@ spec:
         spec:
           measures: >-
             Every minute the app reported when it last checked every
-            membership.
+            subscription.
 ---
 apiVersion: openslo/v1
 kind: SLO
 metadata:
-  name: memberships-are-rechecked-regularly
-  displayName: Memberships are rechecked regularly
+  name: subscriptions-are-rechecked-regularly
+  displayName: Subscriptions are rechecked regularly
   labels:
     evidence-schedule: every-slice
     tier: "1"
 spec:
   description: >-
-    The app checks every membership with the payment company at least every
+    The app checks every subscription with the payment company at least every
     half hour. At least 99.9% of minutes meet this promise over the last
     seven days. A minute with no report is not a pass.
   service: billing
@@ -158,11 +158,11 @@ spec:
 apiVersion: openslo/v1
 kind: SLI
 metadata:
-  name: membership-rechecks-finishing
-  displayName: Membership rechecks that finish
+  name: subscription-rechecks-finishing
+  displayName: Subscription rechecks that finish
 spec:
   description: >-
-    Each round in which the app rechecks memberships with the payment
+    Each round in which the app rechecks subscriptions with the payment
     company, whether it finished. A round that found the payment company
     unreachable is not counted here: the app tries again on its own, and
     the time it waits shows in the promises above.
@@ -173,29 +173,29 @@ spec:
         type: product
         spec:
           measures: >-
-            Rounds of membership rechecks that finished.
+            Rounds of subscription rechecks that finished.
     total:
       metricSource:
         type: product
         spec:
           measures: >-
-            Every round of membership rechecks that reached the payment
+            Every round of subscription rechecks that reached the payment
             company.
 ---
 apiVersion: openslo/v1
 kind: SLO
 metadata:
-  name: membership-rechecks-finish
-  displayName: Membership rechecks finish
+  name: subscription-rechecks-finish
+  displayName: Subscription rechecks finish
   labels:
     tier: "1"
 spec:
   description: >-
-    Membership rechecks finish. At least 99.9% of eligible outcomes meet this
+    Subscription rechecks finish. At least 99.9% of eligible outcomes meet this
     promise over the last seven days. Every bad outcome counts; missing
     evidence cannot establish that the promise is kept.
   service: billing
-  indicatorRef: membership-rechecks-finishing
+  indicatorRef: subscription-rechecks-finishing
   timeWindow:
     - duration: 7d
       isRolling: true

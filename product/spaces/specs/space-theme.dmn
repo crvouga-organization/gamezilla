@@ -5,7 +5,7 @@
     <decisionTable id="space-theme-table" hitPolicy="UNIQUE">
       <input id="who" label="who is asking">
         <inputExpression id="who-expression" typeRef="string"><text>who is asking</text></inputExpression>
-        <inputValues id="who-values"><text>"guest","free account","Plus member"</text></inputValues>
+        <inputValues id="who-values"><text>"guest","free account","subscriber"</text></inputValues>
       </input>
       <input id="place" label="their place in the space">
         <inputExpression id="place-expression" typeRef="string"><text>their place in the space</text></inputExpression>
@@ -42,7 +42,7 @@
         <outputEntry id="free-reason"><text>"not offered"</text></outputEntry>
       </rule>
       <rule id="not-host">
-        <inputEntry id="not-host-who"><text>"Plus member"</text></inputEntry>
+        <inputEntry id="not-host-who"><text>"subscriber"</text></inputEntry>
         <inputEntry id="not-host-place"><text>"joined","not in it"</text></inputEntry>
         <inputEntry id="not-host-control"><text>-</text></inputEntry>
         <inputEntry id="not-host-capability"><text>-</text></inputEntry>
@@ -50,7 +50,7 @@
         <outputEntry id="not-host-reason"><text>"not offered"</text></outputEntry>
       </rule>
       <rule id="other-device">
-        <inputEntry id="other-device-who"><text>"Plus member"</text></inputEntry>
+        <inputEntry id="other-device-who"><text>"subscriber"</text></inputEntry>
         <inputEntry id="other-device-place"><text>"host"</text></inputEntry>
         <inputEntry id="other-device-control"><text>"no"</text></inputEntry>
         <inputEntry id="other-device-capability"><text>-</text></inputEntry>
@@ -58,7 +58,7 @@
         <outputEntry id="other-device-reason"><text>"not offered"</text></outputEntry>
       </rule>
       <rule id="eligible-host">
-        <inputEntry id="eligible-host-who"><text>"Plus member"</text></inputEntry>
+        <inputEntry id="eligible-host-who"><text>"subscriber"</text></inputEntry>
         <inputEntry id="eligible-host-place"><text>"host"</text></inputEntry>
         <inputEntry id="eligible-host-control"><text>"yes"</text></inputEntry>
         <inputEntry id="eligible-host-capability"><text>-</text></inputEntry>
