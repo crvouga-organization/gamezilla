@@ -1,4 +1,3 @@
-// @io-wall-ok clock timers
 import { expect, mock, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { browserCallDiagnostics } from '@platform/ui-testing-bun-webview-server/browser-call-diagnostics';
@@ -22,7 +21,7 @@ async function chooserRead(
   };
   const driver = new BunWebviewDriver({
     view,
-    timers: createHarnessClock().timers,
+    ...createHarnessClock(),
     ...(readDocumentVisibility && { readDocumentVisibility }),
   });
   const replies: unknown[] = [];

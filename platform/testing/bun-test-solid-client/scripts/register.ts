@@ -1,24 +1,15 @@
-// @io-wall-ok filesystem process environment build dynamic
+// @io-wall-ok filesystem build dynamic
 
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
-import { threadId } from 'node:worker_threads';
 import { transformSync } from '@babel/core';
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 import { plugin } from 'bun';
-
-import { publishCacheFile } from '../src/cache-file';
 import { compileCssModule } from '../src/css-module';
 import { rememberNativeEvent } from '../src/native-event';
+import { createTransformCache } from './transform-cache';
 
-process.env.NODE_ENV = process.env.NODE_ENV ?? 'test';
+process.env.NODE_ENV ??= 'test';
 
 const configFile = require.resolve('../src/babel.config.cjs');
 
@@ -31,10 +22,6 @@ const LINGUI_ACTIVATE =
   'if (__gzLingui.locale == null || __gzLingui.locale === "") { ' +
   '__gzLingui.loadAndActivate({ locale: "en", messages: {} }); } ';
 
-const CACHE_DIR = join(
-  import.meta.dirname,
-  '../node_modules/.cache/bun-test-solid'
-);
 const TRANSFORM_MANIFESTS = [
   require.resolve('@babel/core/package.json'),
   require.resolve('@babel/preset-typescript/package.json'),
@@ -45,32 +32,16 @@ const TRANSFORM_MANIFESTS = [
   require.resolve('@solidjs/babel-plugin/package.json'),
 ] as const;
 const workspaceRoot = findWorkspaceRoot(import.meta.dirname);
-const CACHE_SALT = [
-  readFileSync(configFile, 'utf8'),
-  readFileSync(import.meta.filename, 'utf8'),
-  readFileSync(join(workspaceRoot, 'lingui.config.ts'), 'utf8'),
-  ...TRANSFORM_MANIFESTS.map((path) => readFileSync(path, 'utf8')),
-  process.env.NODE_ENV ?? '',
-  process.env['VITE_TEST_HOOKS'] ?? '',
-].join('\0');
-
-function cachedTransform(path: string, source: string): string {
-  const key = Bun.hash(`${CACHE_SALT}\0${path}\0${source}`).toString(36);
-  const file = join(CACHE_DIR, `${key}.js`);
-  try {
-    return readFileSync(file, 'utf8');
-  } catch {
-    const code = transformSolidTsx(path, source);
-    mkdirSync(CACHE_DIR, { recursive: true });
-    publishCacheFile(
-      { writeFileSync, renameSync, rmSync },
-      file,
-      `${file}.${process.pid}.${threadId}.tmp`,
-      code
-    );
-    return code;
-  }
-}
+const cachedTransform = createTransformCache(
+  transformSolidTsx,
+  process.env.NODE_ENV,
+  [
+    configFile,
+    import.meta.filename,
+    join(workspaceRoot, 'lingui.config.ts'),
+    ...TRANSFORM_MANIFESTS,
+  ]
+);
 
 function transformSolidTsx(path: string, source: string): string {
   const result = transformSync(source, {

@@ -1,11 +1,10 @@
-// @io-wall-ok clock timers
 import { describe, expect, it, mock } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { BunWebviewDriver } from '@platform/ui-testing-bun-webview-shared/bun-webview-driver';
 import type { BunWebView } from '@platform/ui-testing-bun-webview-shared/bun-webview-host';
 
-const timers = createHarnessClock().timers;
+const { clock, timers } = createHarnessClock();
 
 type PointerCounts = { down: number; up: number; click?: number };
 
@@ -74,7 +73,7 @@ describe('BunWebviewDriver Google sign-in press', () => {
         acknowledged = true;
       return result;
     });
-    const tap = new BunWebviewDriver({ view, timers })
+    const tap = new BunWebviewDriver({ view, clock, timers })
       .get('auth-method-google')
       .tap();
     try {
@@ -114,7 +113,7 @@ describe('BunWebviewDriver Google press errors', () => {
         return '[data-testid="auth-method-google"]';
       return evaluate(script);
     });
-    const tap = new BunWebviewDriver({ view, timers })
+    const tap = new BunWebviewDriver({ view, clock, timers })
       .get('auth-method-google')
       .tap()
       .catch((error: Error) => error);
@@ -150,7 +149,9 @@ describe('BunWebviewDriver off-target clicks', () => {
       return fallback?.(script);
     });
     await expect(
-      new BunWebviewDriver({ view, timers }).get('content-start-attempt').tap()
+      new BunWebviewDriver({ view, clock, timers })
+        .get('content-start-attempt')
+        .tap()
     ).rejects.toThrow(
       'trusted click missed the selected control; hit BUTTON[data-testid=other-action]'
     );
@@ -164,19 +165,25 @@ describe('BunWebviewDriver enabled state', () => {
     const view = createFakeView();
     const fallback = view.evaluate.getMockImplementation();
     let disabled = true;
-    let observe: (() => void) | undefined;
-    const observed = new Promise<void>((resolve) => {
-      observe = resolve;
-    });
+    const scheduled = Promise.withResolvers<number>();
+    const time = createHarnessClock();
     view.evaluate.mockImplementation((script: string) => {
-      if (script.includes('controlIsEnabled')) {
-        const value = !disabled;
-        present(observe, 'observe')();
-        return Promise.resolve(value);
-      }
+      if (script.includes('controlIsEnabled'))
+        return Promise.resolve(!disabled);
       return fallback?.(script);
     });
-    const driver = new BunWebviewDriver({ view, timers });
+    const driver = new BunWebviewDriver({
+      view,
+      clock: time.clock,
+      timers: {
+        ...time.timers,
+        setTimeout: (run, ms) => {
+          const handle = time.timers.setTimeout(run, ms);
+          scheduled.resolve(ms);
+          return handle;
+        },
+      },
+    });
     let ready = false;
     const waiting = driver
       .get('pending')
@@ -184,10 +191,12 @@ describe('BunWebviewDriver enabled state', () => {
       .then(() => {
         ready = true;
       });
-    await observed;
+    const delay = await scheduled.promise;
     expect(ready).toBe(false);
     disabled = false;
+    time.clock.advance(delay);
     await waiting;
+    expect(time.clock.pendingOneShotCount()).toBe(0);
     expect(ready).toBe(true);
     expect(view.click).not.toHaveBeenCalled();
   });
@@ -217,7 +226,7 @@ describe('BunWebviewDriver delivered clicks', () => {
       view.pointer.click = 0;
       return Promise.resolve();
     });
-    await new BunWebviewDriver({ view, timers })
+    await new BunWebviewDriver({ view, clock, timers })
       .get('oauth-mock-account-alice-add25969-gmail-com')
       .tapAt({ xRatio: 0.5, yRatio: 0.5 });
     expect(view.click).toHaveBeenCalledTimes(1);
@@ -236,7 +245,7 @@ describe('BunWebviewDriver delivered clicks', () => {
       view.pointer.click = (view.pointer.click ?? 0) + 1;
       return Promise.resolve();
     });
-    await new BunWebviewDriver({ view, timers })
+    await new BunWebviewDriver({ view, clock, timers })
       .get('status-current-user')
       .tap();
     expect(view.click).toHaveBeenCalledTimes(1);
@@ -271,7 +280,9 @@ describe('BunWebviewDriver late clicks', () => {
           view.pointer.click = (view.pointer.click ?? 0) + 1;
         return Promise.resolve();
       });
-      await new BunWebviewDriver({ view, timers }).get('find-opponent').tap();
+      await new BunWebviewDriver({ view, clock, timers })
+        .get('find-opponent')
+        .tap();
       expect(view.click).toHaveBeenCalledTimes(1);
     }
   );
@@ -298,7 +309,7 @@ describe('BunWebviewDriver menu presses and attributes', () => {
       if (next.up > 0) view.pointer.click = (view.pointer.click ?? 0) + 1;
       return Promise.resolve();
     });
-    await new BunWebviewDriver({ view, timers })
+    await new BunWebviewDriver({ view, clock, timers })
       .get('global-menu-account')
       .tap();
     expect(view.pointer).toEqual({ down: 1, up: 1, click: 1 });
@@ -312,7 +323,9 @@ describe('BunWebviewDriver menu presses and attributes', () => {
         ? Promise.resolve(script.includes('data-fen') ? 'position' : null)
         : evaluate?.(script)
     );
-    const node = new BunWebviewDriver({ view, timers }).get('multiplayer-game');
+    const node = new BunWebviewDriver({ view, clock, timers }).get(
+      'multiplayer-game'
+    );
     expect(await node.attribute('data-fen')).toBe('position');
     expect(await node.attribute('missing')).toBeNull();
   });
@@ -332,7 +345,9 @@ describe('BunWebviewDriver attribute script literal', () => {
     const name = 'a</script>\u2028\u2029"\\b';
     const testId = 'row</script>';
     expect(
-      await new BunWebviewDriver({ view, timers }).get(testId).attribute(name)
+      await new BunWebviewDriver({ view, clock, timers })
+        .get(testId)
+        .attribute(name)
     ).toBe('kept');
     const script = scripts[0] ?? '';
     expect(script.includes('</script>')).toBe(false);
@@ -355,6 +370,7 @@ describe('BunWebviewDriver Bun.WebView API mapping', () => {
     const driver = new BunWebviewDriver({
       view,
       baseUrl: 'http://localhost:3000',
+      clock,
       timers,
     });
 
@@ -402,7 +418,7 @@ describe('BunWebviewDriver Bun.WebView API mapping', () => {
 describe('BunWebviewDriver secondary and pointer completion', () => {
   it('secondary tapAt is a native right click', async () => {
     const view = createFakeView();
-    const driver = new BunWebviewDriver({ view, timers });
+    const driver = new BunWebviewDriver({ view, clock, timers });
     await driver
       .get('board')
       .tapAt({ xRatio: 0.5, yRatio: 0.5 }, { button: 'secondary' });
@@ -414,7 +430,7 @@ describe('BunWebviewDriver secondary and pointer completion', () => {
       view.pointer.down += 1;
       return Promise.resolve();
     });
-    const driver = new BunWebviewDriver({ view, timers });
+    const driver = new BunWebviewDriver({ view, clock, timers });
     await driver
       .get('board')
       .tapAt({ xRatio: 0.5, yRatio: 0.5 }, { button: 'secondary' });
@@ -431,7 +447,7 @@ describe('BunWebviewDriver secondary and pointer completion', () => {
       }
       return deliver?.(...args) ?? Promise.resolve();
     });
-    const driver = new BunWebviewDriver({ view, timers });
+    const driver = new BunWebviewDriver({ view, clock, timers });
     await driver.get('board').tapAt({ xRatio: 0.5, yRatio: 0.5 });
     expect(view.click).toHaveBeenCalledTimes(2);
   });
@@ -450,7 +466,7 @@ describe('BunWebviewDriver resent presses and nested targets', () => {
       view.pointer.up += next.up;
       return Promise.resolve();
     });
-    const driver = new BunWebviewDriver({ view, timers });
+    const driver = new BunWebviewDriver({ view, clock, timers });
     await driver.get('board').tapAt({ xRatio: 0.5, yRatio: 0.5 });
     expect(view.click).toHaveBeenCalledTimes(2);
   });
@@ -466,13 +482,13 @@ describe('BunWebviewDriver resent presses and nested targets', () => {
       view.pointer.up += next.up;
       return Promise.resolve();
     });
-    const driver = new BunWebviewDriver({ view, timers });
+    const driver = new BunWebviewDriver({ view, clock, timers });
     await driver.get('board').tapAt({ xRatio: 0.5, yRatio: 0.5 });
     expect(view.click).toHaveBeenCalledTimes(3);
   });
   it('chains nested get via descendant data-testid selectors', async () => {
     const view = createFakeView();
-    const driver = new BunWebviewDriver({ view, timers });
+    const driver = new BunWebviewDriver({ view, clock, timers });
 
     await driver.get('parent').get('child').tap();
     expect(view.click).toHaveBeenCalledWith(
