@@ -74,6 +74,38 @@ function previewTheme(theme: string) {
   );
 }
 
+// regression: edit-profile-moves-when-badge-and-theme-arrive
+test('badge and theme arrive below everything that is already on the screen', () => {
+  const [isKnown, setKnown] = createSignal(false);
+  mount(() => (
+    <ProfileEditScreenView
+      status="ready"
+      identity={STORY_IDENTITY}
+      preferences={
+        isKnown()
+          ? {
+              saved: DEFAULT_PROFILE_APPEARANCE,
+              canShowBadge: false,
+              canApplyTheme: false,
+              save: async () => undefined,
+            }
+          : undefined
+      }
+      onRetry={() => undefined}
+      onNavigate={() => undefined}
+    />
+  ));
+  const shown = screen.getAllByRole('link');
+  expect(screen.queryByTestId('profile-theme-preview')).toBeNull();
+  setKnown(true);
+  flush();
+  const late = screen.getByTestId('profile-theme-preview');
+  for (const row of shown)
+    expect(
+      row.compareDocumentPosition(late) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+});
+
 test('anyone can preview every preset and the badge without applying either', () => {
   const { save } = editor(false, false);
   for (const theme of ['twilight', 'aurora', 'default']) previewTheme(theme);

@@ -153,7 +153,8 @@ function PrivacyChoices(
 /**
  * The edit menu: how the person appears (name, picture, place and play
  * style) with the current name and picture on their rows, then who may see
- * them and what happens to their data.
+ * them and what happens to their data. Badge and theme are known last, so
+ * they come last: nothing already shown moves when they arrive.
  */
 export function ProfileEditScreenView(
   props: ProfileEditScreenViewProps
@@ -168,6 +169,7 @@ export function ProfileEditScreenView(
       ]}
     >
       <AppearanceChoices profile={props} />
+      <PrivacyChoices onNavigate={props.onNavigate} />
       <Show when={props.status === 'ready' && props.identity} keyed>
         {(identity) => (
           <Show when={props.preferences}>
@@ -180,7 +182,6 @@ export function ProfileEditScreenView(
           </Show>
         )}
       </Show>
-      <PrivacyChoices onNavigate={props.onNavigate} />
       <Show when={props.status === 'failed'}>
         <Failure
           read="absent"
