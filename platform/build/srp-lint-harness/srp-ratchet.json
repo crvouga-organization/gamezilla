@@ -542,7 +542,7 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/db/db-schema-harness": {
-    "SRP-MOD-EXPORTS": 1,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-COHESION": 1
   },
   "platform/db/db-schema-shared": {
