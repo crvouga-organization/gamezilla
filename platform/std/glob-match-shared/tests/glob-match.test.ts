@@ -1,7 +1,24 @@
-import { expect, test } from 'bun:test';
-import glob from '@platform/glob-match-shared';
+import { expect, expectTypeOf, test } from 'bun:test';
+import glob, { any, capture, makeRe } from '@platform/glob-match-shared';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
+import type matcher from '../src/index.d.ts';
+
+test('the CommonJS surface accepts readonly patterns and distinguishes a missing capture', () => {
+  expectTypeOf<typeof matcher.capture>().returns.toEqualTypeOf<
+    string[] | null
+  >();
+  expectTypeOf<typeof matcher.makeRe>().returns.toEqualTypeOf<RegExp>();
+  expectTypeOf<typeof matcher.any>().returns.toEqualTypeOf<boolean>();
+  const patterns = ['*.json', '*.ts'] as const;
+  expect(any('index.ts', patterns, { nocase: true })).toBe(true);
+  expect(capture('*.json', 'index.ts')).toBeNull();
+  expect(makeRe('*.json', { nocase: true }).test('index.JSON')).toBe(true);
+});
+
+test('named ESM imports expose the CommonJS matcher functions', () => {
+  expect(glob).toEqual({ any, capture, makeRe });
+});
 
 test('catalog locales are captured and source exclusions match braces and globstars', () => {
   expect(

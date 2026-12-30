@@ -1,17 +1,16 @@
-// @io-wall-ok timers filesystem process
-import { realpathSync } from 'node:fs';
-import { stopDevResources } from './dev-owner-resources';
+// @io-wall-ok timers process
+
+import { attemptReporting, type Report } from './dev-owner-log';
+import { ownerRoot } from './dev-owner-paths';
 import {
-  attemptReporting,
   bootAttended,
   type OwnedProcess,
   type OwnerBoot,
-  ownerBootRecords,
-  ownerProcessRecords,
   processSnapshot,
-  type Report,
   sameProcess,
-} from './dev-owner-state';
+} from './dev-owner-process';
+import { stopDevResources } from './dev-owner-resources';
+import { ownerBootRecords, ownerProcessRecords } from './dev-owner-state';
 
 const toStdout: Report = (line) => {
   process.stdout.write(line);
@@ -257,7 +256,7 @@ export async function gcDevOwner(
   } = {}
 ): Promise<void> {
   const { onlyBoot, report = toStdout, stopFirst } = options;
-  const root = realpathSync(checkout);
+  const root = ownerRoot(checkout);
   const snapshot = processSnapshot();
   const rows = selectOwned(root, snapshot, intentional, onlyBoot);
   const boots = ownerBootRecords(root);

@@ -1,6 +1,6 @@
-import { Assert } from '@platform/assert-shared/assert';
 import { hotAssert } from '@platform/assert-shared/hot-asserts';
 import { present } from '@platform/assert-shared/present';
+import { validation } from '@platform/assert-shared/singleton';
 import type {
   Message,
   MessageNamespace,
@@ -8,8 +8,6 @@ import type {
   MessageTag,
 } from './message';
 import { assertMessageEnvelope } from './message';
-
-const validation: Assert = Assert.validation();
 
 type Handler<TState, TCtx, TOutput, P = unknown> = (
   state: TState,
