@@ -1,10 +1,20 @@
 import { expect, test } from 'bun:test';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   RENAME_ATTEMPTS,
   renameReplacing,
+  replacePrivateTextFile,
 } from '@platform/fs-server/rename-replacing';
 
 function failure(code: string): Error {
@@ -52,4 +62,32 @@ test('a real file replaces the one at its destination', () => {
   renameReplacing(join(root, 'a.tmp'), join(root, 'a'));
   expect(readFileSync(join(root, 'a'), 'utf8')).toBe('new');
   expect(existsSync(join(root, 'a.tmp'))).toBe(false);
+});
+
+test('replacing local development settings restricts the new file to its owner', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'api-vars-'));
+  try {
+    const path = join(directory, 'settings');
+    writeFileSync(path, 'old', { mode: 0o644 });
+    replacePrivateTextFile(path, 'replacement');
+    expect(readFileSync(path, 'utf8')).toBe('replacement');
+    if (process.platform !== 'win32')
+      expect(statSync(path).mode & 0o777).toBe(0o600);
+    expect(readdirSync(directory)).toEqual(['settings']);
+  } finally {
+    removeTree(directory);
+  }
+});
+
+test('failed replacement removes only the temporary settings file', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'api-vars-'));
+  try {
+    const path = join(directory, 'existing');
+    mkdirSync(path);
+    expect(() => replacePrivateTextFile(path, 'replacement')).toThrow();
+    expect(readdirSync(directory)).toEqual(['existing']);
+    expect(statSync(path).isDirectory()).toBe(true);
+  } finally {
+    removeTree(directory);
+  }
 });

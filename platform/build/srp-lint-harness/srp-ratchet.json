@@ -550,7 +550,7 @@
   },
   "platform/build/dev-owner-server": {
     "SRP-MOD-EXPORTS": 1,
-    "SRP-MOD-IO-CAPS": 8
+    "SRP-MOD-IO-CAPS": 1
   },
   "platform/device/device-shared": {
     "SRP-PKG-COHESION": 1
@@ -593,7 +593,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/std/keyword-shared": {
-    "SRP-MOD-EXPORTS": 1
+    "SRP-MOD-EXPORTS": 0
   },
   "platform/matchmaking/matchmaking-harness": {
     "SRP-MOD-EXPORTS": 2
@@ -631,7 +631,7 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/system/os-shared": {
-    "SRP-PKG-COHESION": 1
+    "SRP-PKG-COHESION": 0
   },
   "platform/outbox/outbox-shared": {
     "SRP-PKG-COHESION": 1

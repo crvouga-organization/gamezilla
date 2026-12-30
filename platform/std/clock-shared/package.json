@@ -22,6 +22,7 @@
   "category": "shared",
   "language": "typescript",
   "wallModules": {
-    "src/wall.ts": "The wall Clock and Timers adapters composition roots wire in."
+    "src/wall.ts": "Supplies real time and monotonic clocks to composition roots.",
+    "src/wall-timers.ts": "Supplies host timeout and interval scheduling to composition roots."
   }
 }

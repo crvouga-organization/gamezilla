@@ -1,3 +1,4 @@
+import { sleep } from '@platform/clock-shared/sleep';
 import type { Timers } from '@platform/clock-shared/types';
 import type { HttpFetch } from '@platform/http-client-shared/types';
 
@@ -28,53 +29,32 @@ export async function fetchWithRetry(
   const shouldRetry = options.shouldRetry ?? defaultShouldRetry;
   const fetchFn = options.fetch;
 
-  let lastError: unknown;
   for (let attempt = 1; attempt <= attempts; attempt++) {
-    const outcome = await attemptFetch(fetchFn, input, init, shouldRetry);
-    if (outcome.kind === 'response') return outcome.response;
-    lastError = outcome.error;
-    const isFinalAttempt = attempt >= attempts;
-    if (isFinalAttempt) return finalizeOutcome(outcome);
+    let response: Response;
+    try {
+      response = await fetchFn(input, init);
+    } catch (error) {
+      if (attempt === attempts) throw error;
+      await sleep(delayMs * attempt, options.timers);
+      continue;
+    }
+    if (!retryResponse(response, shouldRetry, attempts - attempt))
+      return response;
     await sleep(delayMs * attempt, options.timers);
   }
-
-  throw lastError;
+  throw new Error('fetchWithRetry: no attempt made');
 }
 
-function finalizeOutcome(
-  outcome: Exclude<AttemptOutcome, { kind: 'response' }>
-): Response {
-  if (outcome.kind === 'thrown') throw outcome.error;
-  return outcome.response;
-}
-
-type AttemptOutcome =
-  | { kind: 'response'; response: Response }
-  | { kind: 'retryable'; response: Response; error: unknown }
-  | { kind: 'thrown'; error: unknown };
-
-async function attemptFetch(
-  fetchFn: HttpFetch,
-  input: string | URL | Request,
-  init: RequestInit | undefined,
-  shouldRetry: (res: Response) => boolean
-): Promise<AttemptOutcome> {
-  let response: Response;
+function retryResponse(
+  response: Response,
+  shouldRetry: (res: Response) => boolean,
+  remaining: number
+): boolean {
+  let keep = false;
   try {
-    response = await fetchFn(input, init);
-  } catch (err) {
-    return { kind: 'thrown', error: err };
+    keep = !shouldRetry(response) || remaining === 0;
+    return !keep;
+  } finally {
+    if (!keep) void response.body?.cancel().catch(() => undefined);
   }
-  if (!shouldRetry(response)) return { kind: 'response', response };
-  return {
-    kind: 'retryable',
-    response,
-    error: new Error(`fetchWithRetry: retryable status ${response.status}`),
-  };
-}
-
-function sleep(ms: number, timers: Timers): Promise<void> {
-  return new Promise((resolve) => {
-    timers.setTimeout(resolve, ms);
-  });
 }

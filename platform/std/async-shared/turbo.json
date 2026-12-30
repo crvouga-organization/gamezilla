@@ -6,8 +6,7 @@
       "dependsOn": [
         "@platform/assert-shared#src",
         "@platform/clock-shared#src",
-        "@platform/http-client-shared#src",
-        "@platform/logger-shared#src"
+        "@platform/http-client-shared#src"
       ]
     }
   }
