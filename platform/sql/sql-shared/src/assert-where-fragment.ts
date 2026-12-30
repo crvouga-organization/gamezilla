@@ -1,4 +1,8 @@
 import { assert } from '@platform/assert-shared/singleton';
+import {
+  assertBalancedSqlParens,
+  assertNoSqlStatementBoundary,
+} from './assert-sql-fragment';
 
 const STRING_LITERAL = /'(?:[^']|'')*'?|"(?:[^"]|"")*"?/g;
 
@@ -46,51 +50,6 @@ function assertNoBadListShape(
   );
 }
 
-function assertNoStatementBoundary(
-  stripped: string,
-  sql: string,
-  context?: Record<string, unknown>
-): void {
-  assert.ok(
-    !stripped.includes(';'),
-    'WhereFragment: semicolons forbidden in interpolated fragment',
-    { ...context, sql }
-  );
-  assert.ok(
-    !stripped.includes('--'),
-    'WhereFragment: line comments forbidden in interpolated fragment',
-    { ...context, sql }
-  );
-  assert.ok(
-    !stripped.includes('/*'),
-    'WhereFragment: block comments forbidden in interpolated fragment',
-    { ...context, sql }
-  );
-}
-
-function assertBalancedParens(
-  stripped: string,
-  sql: string,
-  context?: Record<string, unknown>
-): void {
-  let depth = 0;
-  for (let i = 0; i < stripped.length; i++) {
-    const c = stripped[i];
-    if (c === '(') depth++;
-    else if (c === ')') depth--;
-    assert.ok(
-      depth >= 0,
-      'WhereFragment: unbalanced parentheses (extra closing paren)',
-      { ...context, sql, position: i }
-    );
-  }
-  assert.ok(
-    depth === 0,
-    'WhereFragment: unbalanced parentheses (unclosed open paren)',
-    { ...context, sql, unclosed: depth }
-  );
-}
-
 export function assertWhereFragment(
   fragment: WhereFragment,
   context?: Record<string, unknown>
@@ -124,6 +83,7 @@ export function assertWhereFragment(
 
   const stripped = stripStringLiterals(sql);
   assertNoBadListShape(stripped, sql, context);
-  assertNoStatementBoundary(stripped, sql, context);
-  assertBalancedParens(stripped, sql, context);
+  const details = { ...context, sql };
+  assertNoSqlStatementBoundary(stripped, 'WhereFragment', details);
+  assertBalancedSqlParens(stripped, 'WhereFragment', details);
 }

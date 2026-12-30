@@ -10,22 +10,24 @@ import type {
   VectorInput,
 } from './conformance';
 import {
-  booleanField,
   expectBoolean,
   expectLiteral,
   expectNumber,
   expectRecord,
   expectString,
+  listOf,
+  pairOf,
+  shapeError,
+} from './json-shape';
+import {
+  booleanField,
   fieldOf,
   listField,
-  listOf,
   literalField,
   numberField,
   optionalFieldOf,
-  pairOf,
-  shapeError,
   stringField,
-} from './json-shape';
+} from './record-fields';
 
 const EXPR_KINDS: readonly ExprJson['k'][] = ['const', 'col', 'app1', 'app2'];
 const OP_KINDS: readonly OpJson['op'][] = [

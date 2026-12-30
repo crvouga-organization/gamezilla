@@ -2,7 +2,7 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
 import { drainOutbox } from '@platform/outbox-shared/drain';
 import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
-import sql, { retypeSql } from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
@@ -112,7 +112,7 @@ function openDevice(
         {
           db: {
             query: (query) =>
-              db.query(retypeSql<Record<string, unknown>>(query)),
+              db.query(Sql.retype<Record<string, unknown>>(query)),
           },
           env,
         },
