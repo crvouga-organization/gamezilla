@@ -28,7 +28,6 @@ import {
   SPACES_TARGET,
 } from '../src/targets';
 import { INNOCENT } from './app-defects';
-import { lookWhenEveryStepWasPossible } from './defect-checks';
 
 async function journeySites(
   target: ScenarioTarget,
