@@ -299,16 +299,13 @@
         padding-block: 0;
       }
       @container game-column (width < 550px) {
-        &
-          [data-component="SpeakingAvatar"]
-          > :first-child
-          > [data-component="P"] {
+        & [data-component="SpeakingAvatar"] > :first-child > p {
           display: none;
         }
-        & [data-component="SpeechBubble"] {
+        & [data-speech-room] {
           --speech-lines: 3;
           --speech-leading: 1rem;
-          & [role="status"] {
+          & p {
             font-size: var(--ui-font-size-xs);
           }
         }
