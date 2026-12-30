@@ -189,10 +189,10 @@ test('withdrawal schedules owned cancellations once and remains pending through 
   await f.insert('b', 'paddle', 'trialing');
   await f.insert('c', 'paddle', 'active', 'other');
   const ctx = { tx: wrapMutationDb(f.db, f.env).tx, env: f.env };
-  expect(await BILLING_PRIVACY.withdrawalStatus?.(ctx)).toBe('complete');
+  expect(await BILLING_PRIVACY.withdrawalStatus(ctx)).toBe('complete');
   await BILLING_PRIVACY.withdraw(ctx);
   await BILLING_PRIVACY.withdraw(ctx);
-  expect(await BILLING_PRIVACY.withdrawalStatus?.(ctx)).toBe('pending');
+  expect(await BILLING_PRIVACY.withdrawalStatus(ctx)).toBe('pending');
   const events = await f.db.query(
     sql<{
       payload: string;
@@ -220,7 +220,7 @@ test('withdrawal schedules owned cancellations once and remains pending through 
     await f.db.run(
       sql`UPDATE billing_account_closures SET cancellation_status=${'complete'} WHERE subscription_id=${id}`
     );
-    expect(await BILLING_PRIVACY.withdrawalStatus?.(ctx)).toBe(
+    expect(await BILLING_PRIVACY.withdrawalStatus(ctx)).toBe(
       id === 'b' ? 'complete' : 'pending'
     );
   }

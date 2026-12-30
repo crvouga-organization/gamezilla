@@ -103,9 +103,14 @@ export type QueryDefInput<
   Row extends Record<string, unknown> = Record<string, unknown>,
 > = Omit<
   QueryDef<P, Row>,
-  'hydrates' | 'limitIsDefault' | 'storage' | 'authority'
+  | 'limitIsDefault'
+  | 'storage'
+  | 'authority'
+  | 'sharedCacheTopic'
+  | 'sharedCacheTopicFor'
 > & {
-  readonly run: QueryRun<P>;
+  readonly sharedCacheTopic?: never;
+  readonly sharedCacheTopicFor?: never;
 };
 
 export type ReadableQueryDef<

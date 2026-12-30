@@ -5,6 +5,7 @@ import type { Sql } from '@platform/sql-shared/sql';
 import type { EngineBlobRuntime } from '@platform/sync-engine-snapshots-client/engine-blobs';
 import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import {
+  loadMutationModules,
   type ResolvedLocalSyncEngineOptions,
   withFrameworkOptions,
 } from './framework-options';
@@ -33,7 +34,6 @@ import {
 } from '@platform/sync-engine-snapshots-client/recovery-observation';
 import { detachPush } from './attach-configured-push';
 import { mutationCanceller } from './cancel-unaccepted-mutation';
-import { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE } from './framework-options';
 import {
   emptyLocalCache,
   initializeLocalSchema,
@@ -496,8 +496,7 @@ export async function createLocalSyncEngine(
   const bus = createTableChangeBus();
   const [needsReplay] = await Promise.all([
     initializeLocalSchema(merged, bus),
-    LOCAL_WRITE_CAPTURE.load().catch(() => undefined),
-    AST_MUTATION_SQL.load().catch(() => undefined),
+    Promise.allSettled(loadMutationModules()),
   ]);
   if (needsReplay)
     await reapplyPendingAfterWipe(

@@ -22,6 +22,7 @@ const EntitySnapshotBody = z.object({
 });
 
 const notes = defineQuery({
+  hydrates: ['notes'],
   name: 'truncationNotes',
   limit: 2,
   params: z.object({}),

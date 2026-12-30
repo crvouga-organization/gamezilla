@@ -32,6 +32,7 @@ const TABLES = ['first_notes', 'first_labels'];
 
 const readNotes = {
   ...defineQuery({
+    hydrates: ['first_notes'],
     name: 'firstNotes',
     run: async () => ({ first_notes: [] }),
   }),

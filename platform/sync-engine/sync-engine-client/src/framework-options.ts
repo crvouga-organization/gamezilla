@@ -8,12 +8,23 @@ import {
 } from '@platform/sync-engine-snapshots-client/server-demand';
 import type { CreateLocalSyncEngineOptions } from './sync-engine-port';
 
+export const QUEUED_MUTATION = deferredModule(
+  () => import('./apply-queued-mutation')
+);
 export const LOCAL_WRITE_CAPTURE = deferredModule(
   () => import('@platform/sync-engine-shared/write-capture')
 );
 export const AST_MUTATION_SQL = deferredModule(
   () => import('@platform/sync-engine-shared/wrap-mutation-db')
 );
+
+export function loadMutationModules() {
+  return [
+    LOCAL_WRITE_CAPTURE.load(),
+    AST_MUTATION_SQL.load(),
+    QUEUED_MUTATION.load(),
+  ] as const;
+}
 
 export type MutationRegistrySource =
   | MutationRegistry
