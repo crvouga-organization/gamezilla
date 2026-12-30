@@ -1,7 +1,8 @@
 // @io-wall-ok random process
 import { fileURLToPath } from 'node:url';
 import { assert } from '@platform/assert-shared/singleton';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
 import { createRepoTreeObjectStore } from '@platform/object-store-node-fs-server/repo-tree-store';

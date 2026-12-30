@@ -8001,14 +8001,10 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/database-url-policy-server": "workspace:*",
-        "@platform/http-client-shared": "workspace:*",
-        "@platform/logger-shared": "workspace:*",
         "@platform/sql-client-postgres-server": "workspace:*",
-        "@platform/sql-shared": "workspace:*",
         "@product/infra-storage-shared": "workspace:*",
       },
       "devDependencies": {
-        "@platform/fs-server": "workspace:*",
         "@types/bun": "catalog:",
         "@types/node": "catalog:",
         "@types/pg": "catalog:",
@@ -8091,11 +8087,11 @@
       "dependencies": {
         "@aws-sdk/client-s3": "catalog:",
         "@platform/assert-shared": "workspace:*",
-        "@platform/database-url-policy-shared": "workspace:*",
+        "@platform/clock-shared": "workspace:*",
+        "@platform/database-url-policy-server": "workspace:*",
         "@platform/logger-shared": "workspace:*",
         "@platform/os-server": "workspace:*",
         "@platform/payments-providers-server": "workspace:*",
-        "@platform/payments-shared": "workspace:*",
         "@platform/sql-client-postgres-server": "workspace:*",
         "@product/app-root-server": "workspace:*",
         "@product/infra-observability-shared": "workspace:*",

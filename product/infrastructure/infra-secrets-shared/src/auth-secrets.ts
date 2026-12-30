@@ -1,6 +1,5 @@
-// @io-wall-ok clock timers random network environment
-
-import { cliCreateId, cliHttp } from './cli-io';
+// @io-wall-ok random network
+import { cliHttp } from './cli-io';
 import {
   exchangeUnissuedGoogleCode,
   googleRedirectUri,
@@ -10,24 +9,15 @@ import { requireNonEmpty, Secret } from './secret';
 
 const MIN_AUTH_SECRET_LENGTH = 32;
 
-async function validateAuthSecret(input: SecretInput): Promise<void> {
-  const v = input.secretValue.trim();
-  requireNonEmpty(v, 'AUTH_SECRET');
-  if (v.length < MIN_AUTH_SECRET_LENGTH) {
-    throw new Error(
-      `AUTH_SECRET must be at least ${String(MIN_AUTH_SECRET_LENGTH)} characters`
-    );
-  }
-}
-
-async function validateSyntheticMonitorToken(
-  input: SecretInput
+async function validateSigningSecret(
+  input: SecretInput,
+  name: string
 ): Promise<void> {
-  const v = input.secretValue.trim();
-  requireNonEmpty(v, 'SYNTHETIC_MONITOR_TOKEN');
-  if (v.length < MIN_AUTH_SECRET_LENGTH) {
+  const value = input.secretValue.trim();
+  requireNonEmpty(value, name);
+  if (value.length < MIN_AUTH_SECRET_LENGTH) {
     throw new Error(
-      `SYNTHETIC_MONITOR_TOKEN must be at least ${String(MIN_AUTH_SECRET_LENGTH)} characters`
+      `${name} must be at least ${String(MIN_AUTH_SECRET_LENGTH)} characters`
     );
   }
 }
@@ -49,7 +39,7 @@ async function validateGoogleClientSecret(input: SecretInput): Promise<void> {
       clientId,
       clientSecret,
       redirectUri: googleRedirectUri(input.env),
-      code: `unissued-${cliCreateId()}`,
+      code: `unissued-${crypto.randomUUID()}`,
     });
   } catch (e) {
     throw new Error(
@@ -64,7 +54,7 @@ export const AUTH_SECRET = new Secret({
   hint: 'IdP signing secret (≥32 chars)',
   pushToApiWorker: true,
   managedBy: 'tofu',
-  validate: validateAuthSecret,
+  validate: (input) => validateSigningSecret(input, 'AUTH_SECRET'),
 });
 
 export const SYNTHETIC_MONITOR_TOKEN = new Secret({
@@ -72,7 +62,7 @@ export const SYNTHETIC_MONITOR_TOKEN = new Secret({
   hint: 'Synthetic-monitor sign-in bearer (≥32 chars)',
   pushToApiWorker: true,
   managedBy: 'tofu',
-  validate: validateSyntheticMonitorToken,
+  validate: (input) => validateSigningSecret(input, 'SYNTHETIC_MONITOR_TOKEN'),
 });
 
 export const WEB_CLIENT_GOOGLE_CLIENT_ID = new Secret({
