@@ -7,7 +7,7 @@ import { OutlineDialog } from '../heading/index';
 import { ModalTitleIdProvider } from '../modal-title-id/index';
 import { OnColorReset } from '../on-color-context/index';
 import type { PresenceCues } from '../presence';
-import { createPresence, endingStyleAttr } from '../presence';
+import { createPresence } from '../presence';
 import { SurfaceStackSlot, useIsTopSurface } from '../surface-stack/index';
 
 export type ModalRootProps = {
@@ -69,7 +69,7 @@ export function ModalRoot(props: ModalRootProps): JSX.Element {
           class="box absolute inset-0 flex-1"
           {...dataAttrs({ component: 'ModalRoot', ...props.dataSet })}
           ref={presence.ref}
-          data-ending-style={endingStyleAttr(presence.ending())}
+          data-ending-style={presence.endingStyle()}
           inert={presence.ending()}
         >
           <OnColorReset>

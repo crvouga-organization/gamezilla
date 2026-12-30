@@ -48,12 +48,14 @@ describe('nextTabStop', () => {
   const el = (id: string) => ({ id });
   const list = [el('a'), el('b'), el('c')];
   test('wraps at the ends and enters from outside', () => {
-    expect(nextTabStop(list, null, false)).toBe(list[0] ?? null);
-    expect(nextTabStop(list, null, true)).toBe(list[2] ?? null);
-    expect(nextTabStop(list, list[2] ?? null, false)).toBe(list[0] ?? null);
-    expect(nextTabStop(list, list[0] ?? null, true)).toBe(list[2] ?? null);
-    expect(nextTabStop(list, list[1] ?? null, false)).toBeNull();
-    expect(nextTabStop([], null, false)).toBeNull();
+    expect(nextTabStop(list, null, 'forward')).toBe(list[0] ?? null);
+    expect(nextTabStop(list, null, 'backward')).toBe(list[2] ?? null);
+    expect(nextTabStop(list, list[2] ?? null, 'forward')).toBe(list[0] ?? null);
+    expect(nextTabStop(list, list[0] ?? null, 'backward')).toBe(
+      list[2] ?? null
+    );
+    expect(nextTabStop(list, list[1] ?? null, 'forward')).toBeNull();
+    expect(nextTabStop([], null, 'forward')).toBeNull();
   });
   test('collectTabbable is exported', () => {
     expect(typeof collectTabbable).toBe('function');

@@ -1,9 +1,8 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { ChevronRightIcon, CopyIcon } from '@platform/ui-client/icons';
-import type {
-  JsonPath,
-  JsonValueKind,
-} from '@platform/ui-devtools-shared/json-view-logic';
+import type { JsonPath } from '@platform/ui-devtools-shared/expansion-state';
+import { formatPathLabel } from '@platform/ui-devtools-shared/expansion-state';
+import type { JsonValueKind } from '@platform/ui-devtools-shared/json-view-logic';
 import {
   classifyValue,
   containerBrackets,
@@ -11,7 +10,6 @@ import {
   entriesOf,
   formatContainerSummary,
   formatLeafPreview,
-  formatPathLabel,
   isContainer,
   stringifyForCopy,
 } from '@platform/ui-devtools-shared/json-view-logic';

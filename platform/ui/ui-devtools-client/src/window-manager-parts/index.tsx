@@ -1,5 +1,5 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { windowOfPanel } from '@platform/ui-devtools-shared/window-layout';
+import { windowOfPanel } from '@platform/ui-devtools-shared/layout-tree';
 import type {
   WindowFrame,
   WindowRect,

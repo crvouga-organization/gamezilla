@@ -1,10 +1,12 @@
 import {
-  applyWindowLayoutCommand,
-  pruneWindowLayout,
   type WindowLayout,
-  type WindowLayoutCommand,
   windowById,
   windowOfPanel,
+} from '@platform/ui-devtools-shared/layout-tree';
+import {
+  applyWindowLayoutCommand,
+  pruneWindowLayout,
+  type WindowLayoutCommand,
 } from '@platform/ui-devtools-shared/window-layout';
 import { serializeWindowLayout } from '@platform/ui-devtools-shared/window-layout-codec';
 import {

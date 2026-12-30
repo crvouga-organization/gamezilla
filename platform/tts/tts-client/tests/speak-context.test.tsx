@@ -4,7 +4,7 @@ import { HttpClientProvider } from '@platform/http-context-client/solid';
 import { ObjectStoreProvider } from '@platform/object-store-client/solid';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import { ObjectStorePrefix } from '@platform/object-store-shared/prefixes';
-import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
+import { AudioPlaybackProvider } from '@platform/sounds-client/contexts';
 import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
 import type {
   AudioPlaybackPort,

@@ -23,6 +23,7 @@ export type PresenceCues = {
 export type Presence = {
   readonly mounted: Accessor<boolean>;
   readonly ending: Accessor<boolean>;
+  readonly endingStyle: Accessor<'' | undefined>;
   readonly ref: (el: HTMLElement) => void;
 };
 
@@ -115,12 +116,9 @@ export function createPresence(
   return {
     mounted,
     ending,
+    endingStyle: () => (ending() ? '' : undefined),
     ref: (node) => {
       el = node;
     },
   };
-}
-
-export function endingStyleAttr(ending: boolean): '' | undefined {
-  return ending ? '' : undefined;
 }
