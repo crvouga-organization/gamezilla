@@ -362,7 +362,7 @@
       "trust": "proven"
     },
     "matched-command.answer-says-what-happened": {
-      "contract": "A person is told what happened: a confirmed command took effect or changed nothing because it was repeated, a refused one did not, and the refusal names a reason that was true between the command and its answer. The same command is answered alike however often it arrives.",
+      "contract": "A person is told what happened: a confirmed command took effect or changed nothing because it was repeated, a refused one did not, and the refusal names a reason that was true between the command and its answer. The same command is answered alike however often it arrives. Only a move that arrives again after its game is over may find the room of the game emptied, and is then told that the game is unavailable.",
       "domain": "multiplayer",
       "guarantee": "transaction",
       "scope": "every answered command, from any device",
@@ -849,6 +849,18 @@
       "invariant": "matched-command.answer-says-what-happened",
       "replays": "2d14ff0b347a1757",
       "minimumSteps": 2
+    },
+    "a-move-arrived-again-after-its-finished-game-left-the-room": {
+      "target": "matches/pairs",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "134c44190eda765a",
+      "minimumSteps": 5
+    },
+    "a-move-in-a-group-game-arrived-again-after-the-game-left-the-room": {
+      "target": "matches/groups",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "c1881ffeb6ee54d0",
+      "minimumSteps": 3
     },
     "a-rematch-offer-was-credited-to-a-delivery": {
       "target": "matches/pairs",
