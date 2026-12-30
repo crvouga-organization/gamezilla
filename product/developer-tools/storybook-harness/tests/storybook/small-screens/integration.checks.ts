@@ -151,6 +151,10 @@ test('storybook integration: Hearts keeps full touch targets on phones while pas
     [390, 480],
     [390, 664],
     [414, 714],
+    [599, 360],
+    [640, 360],
+    [667, 331],
+    [740, 360],
   ] as const) {
     await show(page, `${HEARTS}pass-three-cards`, screen);
     const targets = page.locator(
@@ -161,6 +165,7 @@ test('storybook integration: Hearts keeps full touch targets on phones while pas
       const box = await boxOf(target);
       expect(box.height).toBeGreaterThanOrEqual(44);
       expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.y + box.height).toBeLessThanOrEqual(screen[1]);
     }
   }
 });

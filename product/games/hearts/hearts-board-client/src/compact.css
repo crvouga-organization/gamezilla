@@ -188,10 +188,21 @@
   }
 }
 
-@container arena-room (width < 31.5rem) and (height < 19rem) {
+@container arena-room ((width < 25.5rem) and (height < 20.5rem)) or (
+  (25.5rem <= width < 31.5rem) and (height < 21.5rem)
+) {
   [data-game-fixed="true"] [data-hearts-table]:has([data-pass-tray]) {
     & section[data-position][data-player] {
       gap: 0;
+    }
+    & [role="toolbar"] > button[data-card] {
+      --beside-hand: 12.75rem;
+      @container card-table (width >= 20rem) {
+        height: clamp(44px, (100cqb - var(--beside-hand)) / 2, 64px);
+      }
+      @container card-table (width >= 25rem) {
+        --beside-hand: 11.5rem;
+      }
     }
     & [data-component="GameTableSeat"] span:last-child:empty {
       display: none;
@@ -214,6 +225,9 @@
       }
     }
   }
+}
+
+@container arena-room (width < 31.5rem) and (height < 19rem) {
   [data-game-fixed="true"] [data-hearts-table]:has([data-trick="true"]) {
     & [data-table-felt][role="group"] {
       --felt-edge: calc((100cqb - 17.25rem) / 2);
