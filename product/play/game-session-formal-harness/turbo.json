@@ -3,7 +3,7 @@
   "extends": ["//"],
   "tasks": {
     "src": {
-      "dependsOn": []
+      "dependsOn": ["@platform/formal-tools-server#src"]
     }
   }
 }

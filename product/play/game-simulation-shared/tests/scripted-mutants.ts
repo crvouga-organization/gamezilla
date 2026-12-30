@@ -1,6 +1,7 @@
 import {
   type Mutant,
   runMutations,
+  type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
 const file = 'product/play/game-simulation-shared/src/simulation-inputs.ts';
@@ -68,7 +69,9 @@ const mutants: readonly Mutant[] = [
   },
 ];
 
-export const simulationCampaign = { entry: import.meta, mutants };
-runMutations(simulationCampaign);
-
-export const poolId = 'game-simulation-shared-ts';
+export const campaign = {
+  poolId: 'game-simulation-shared-ts',
+  entry: import.meta,
+  mutants,
+} satisfies ScriptedCampaign;
+runMutations(campaign);

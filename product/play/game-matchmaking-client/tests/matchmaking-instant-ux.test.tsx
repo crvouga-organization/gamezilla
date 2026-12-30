@@ -21,7 +21,7 @@ import {
   createOptimisticMatchmaking,
   type OptimisticSearchRow,
 } from '@product/game-matchmaking-client/optimistic-matchmaking';
-import type { MultiplayerPrivateSetup } from '@product/game-matchmaking-client/use-multiplayer-private-setup';
+import type { MultiplayerPrivateSetup } from '@product/game-matchmaking-client/use-multiplayer-private-data';
 import { opponentSearchId } from '@product/game-matchmaking-search-shared/search-config';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';

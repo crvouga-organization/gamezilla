@@ -369,7 +369,7 @@
     .compactFixed:is([data-component="PlayBotsContent"], [data-bot-result]) {
     --rail-min: 13.5rem;
     --rail-share: 38cqb;
-    @container game-column (height >= 440px) and (aspect-ratio > 0.58) {
+    @container game-column (height >= 440px) {
       &[data-component="PlayBotsContent"]:has([data-game-players]):has(
           [data-component="CompanionLine"]
         ) {
@@ -420,7 +420,7 @@
       ):not(:has([data-game-slot="companion"])) {
       --rail-limit: 11rem;
     }
-    &:has([data-board-workspace]):not(
+    &:not([data-puzzle-attempt]):has([data-board-workspace]):not(
         :has([data-game-players], [data-game-slot="companion"])
       ) {
       --rail-limit: 8rem;

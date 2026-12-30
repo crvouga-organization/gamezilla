@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { verifyMutations } from '@platform/property-shared/mutation-runner';
-import { matchmakingCampaign } from './scripted-mutants';
+import { campaign } from './scripted-mutants';
 
 test('multiplayer clock and rating properties kill every scripted mutation', () => {
-  expect(verifyMutations(matchmakingCampaign)).toEqual(
+  expect(verifyMutations(campaign)).toEqual(
     new Set([
       'allow-move-at-deadline',
       'credit-negative-elapsed-time',

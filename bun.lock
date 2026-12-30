@@ -6407,7 +6407,6 @@
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
-        "fast-check": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -9405,6 +9404,7 @@
       "name": "@product/game-session-formal-harness",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/formal-tools-server": "workspace:*",
         "@platform/room-shared": "workspace:*",
         "@product/game-session-shared": "workspace:*",
       },
