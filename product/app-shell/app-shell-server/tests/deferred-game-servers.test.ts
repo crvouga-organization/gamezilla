@@ -417,7 +417,6 @@ test('cold match query runners transparently fall back to TURN_GAMES for legacy 
   expect(moduleLoads()).toBe(1);
 });
 
-// regression: deferred-matchmaking-consumer-dropped-erases
 test('deferred chess.form-opponent-match keeps erases under the mutation guard', async () => {
   const nowMs = Date.parse('2026-12-30T12:00:00.000Z');
   const oldIso = new Date(nowMs - REQUESTS_KEPT_MS - 1_000).toISOString();
