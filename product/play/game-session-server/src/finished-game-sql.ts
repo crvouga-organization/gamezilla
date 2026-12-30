@@ -180,7 +180,7 @@ function overallCtes(): Sql<unknown> {
 function gameCtes(): Sql<unknown> {
   return sql`game_counts AS (
     SELECT game_key, fallback_fen, person, COUNT(*) AS games, SUM(won) AS wins
-    FROM seats WHERE game_key <> '' OR fallback_fen <> ''
+    FROM seats WHERE (game_key || fallback_fen) <> ''
     GROUP BY game_key, fallback_fen, person
   ),
   game_totals AS (
@@ -229,23 +229,27 @@ export function finishedSummarySql(
       CAST(NULL AS TEXT) AS f, CAST(NULL AS TEXT) AS res, CAST(person AS TEXT) AS p,
       CAST(wins AS BIGINT) AS w, CAST(games AS BIGINT) AS n, CAST(rnk AS BIGINT) AS d,
       CAST(total AS BIGINT) AS t, CAST(NULL AS TEXT) AS g, CAST(NULL AS TEXT) AS sp, 'o' AS k
-    FROM overall_ranked WHERE rn <= ${PROFILE_BOARD_LIMIT} OR person = ${userId}
+    FROM overall_ranked WHERE CASE WHEN rn <= ${PROFILE_BOARD_LIMIT} THEN 1 WHEN person = ${userId} THEN 1 ELSE 0 END = 1
     UNION ALL
     SELECT CAST(NULL AS TEXT) AS id, CAST(NULL AS TEXT) AS ts, CAST(NULL AS TEXT) AS tc,
       CAST(fallback_fen AS TEXT) AS f, CAST(NULL AS TEXT) AS res, CAST(person AS TEXT) AS p,
       CAST(wins AS BIGINT) AS w, CAST(games AS BIGINT) AS n, CAST(rnk AS BIGINT) AS d,
       CAST(total AS BIGINT) AS t, CAST(game_key AS TEXT) AS g, CAST(NULL AS TEXT) AS sp, 'g' AS k
     FROM game_ranked INNER JOIN game_shape ON 1 = 1
-    WHERE game_shape.fallback_count > 0
-      OR ((game_shape.game_count >= 2 OR game_shape.speed_count >= 2)
-          AND game_ranked.game_key <> ''
-          AND (game_ranked.rn <= ${PROFILE_BOARD_LIMIT} OR game_ranked.person = ${userId}))
+    WHERE CASE
+      WHEN game_shape.fallback_count > 0 THEN 1
+      WHEN game_shape.game_count < 2 AND game_shape.speed_count < 2 THEN 0
+      WHEN game_ranked.game_key = '' THEN 0
+      WHEN game_ranked.rn <= ${PROFILE_BOARD_LIMIT} THEN 1
+      WHEN game_ranked.person = ${userId} THEN 1
+      ELSE 0
+    END = 1
     UNION ALL
     SELECT DISTINCT CAST(NULL AS TEXT) AS id, CAST(NULL AS TEXT) AS ts, CAST(NULL AS TEXT) AS tc,
       CAST(fallback_fen AS TEXT) AS f, CAST(NULL AS TEXT) AS res, CAST(NULL AS TEXT) AS p,
       CAST(NULL AS BIGINT) AS w, CAST(NULL AS BIGINT) AS n, CAST(NULL AS BIGINT) AS d,
       CAST(NULL AS BIGINT) AS t, CAST(game_key AS TEXT) AS g, CAST(speed_key AS TEXT) AS sp, 'p' AS k
-    FROM classified WHERE speed_key <> '' OR game_key <> '' OR fallback_fen <> ''`;
+    FROM classified WHERE (speed_key || game_key || fallback_fen) <> ''`;
 }
 
 export function filteredBoardSql(
@@ -284,7 +288,7 @@ export function filteredBoardSql(
         total_rows.t
       FROM counts INNER JOIN total_rows ON 1 = 1
     )
-    SELECT p, w, n, d, t FROM ranked WHERE rn <= ${PROFILE_BOARD_LIMIT} OR p = ${userId} ORDER BY rn ASC`;
+    SELECT p, w, n, d, t FROM ranked WHERE CASE WHEN rn <= ${PROFILE_BOARD_LIMIT} THEN 1 WHEN p = ${userId} THEN 1 ELSE 0 END = 1 ORDER BY rn ASC`;
 }
 
 export function keptSummarySql(userId: string): Sql<unknown> {
