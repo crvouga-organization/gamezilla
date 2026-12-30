@@ -1,9 +1,15 @@
 import { expect, test } from 'bun:test';
 import { dailyPuzzleLimitApplicationLayer } from '@product/permissions-harness/application';
 
-test('the rated puzzle quota reads starts at the daily boundary', async () => {
+import { buildPermissionPolicy } from '@product/permissions-shared/permission-policy';
+
+test('the configured rated puzzle quota reads starts at the daily boundary', async () => {
   // regression: puzzle-quota-start-count-binding
-  const decision = dailyPuzzleLimitApplicationLayer();
+  const decision = dailyPuzzleLimitApplicationLayer(
+    buildPermissionPolicy({
+      usageLimits: { ratedPuzzles: { guest: 20, account: null } },
+    })
+  );
   const context = {
     decisionId: 'daily-puzzle-limit',
     caseId: 'literal-boundary',

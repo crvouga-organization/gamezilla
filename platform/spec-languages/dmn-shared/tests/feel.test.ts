@@ -27,8 +27,12 @@ describe('unary tests', () => {
   });
 
   test('a literal matches itself and nothing of another type', () => {
-    expect(matched('"plus"', ['plus', 'free'])).toEqual(['plus']);
-    expect(matched('= "plus"', ['plus', 'free'])).toEqual(['plus']);
+    expect(matched('"subscriber"', ['subscriber', 'account'])).toEqual([
+      'subscriber',
+    ]);
+    expect(matched('= "subscriber"', ['subscriber', 'account'])).toEqual([
+      'subscriber',
+    ]);
     expect(matched('20', [20, '20', 21])).toEqual([20]);
     expect(matched('-1.5', [-1.5, 1.5])).toEqual([-1.5]);
     expect(matched('true', [true, false, 'true'])).toEqual([true]);
@@ -54,14 +58,13 @@ describe('unary tests', () => {
   });
 
   test('a list matches when any member does; not(…) when none does', () => {
-    expect(matched('"guest", "free"', ['guest', 'free', 'plus'])).toEqual([
-      'guest',
-      'free',
-    ]);
+    expect(
+      matched('"guest", "account"', ['guest', 'account', 'subscriber'])
+    ).toEqual(['guest', 'account']);
     expect(matched('< 0, [10..11], 21', NUMBERS)).toEqual([-1, 10, 11, 21]);
-    expect(matched('not("guest", "free")', ['guest', 'free', 'plus'])).toEqual([
-      'plus',
-    ]);
+    expect(
+      matched('not("guest", "account")', ['guest', 'account', 'subscriber'])
+    ).toEqual(['subscriber']);
     expect(matched('not ( < 20 )', NUMBERS)).toEqual([20, 21]);
   });
 

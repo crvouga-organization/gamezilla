@@ -31,12 +31,12 @@ function lateSubscriptionProvider(): SubscriptionBilling {
     listSubscriptions: async () => ({ subscriptions: [], cursor: null }),
     readPaidCheckout: async () => null,
     readCallback: async () => ({
-      kind: 'membership',
+      kind: 'subscription',
       provider: 'stub',
       customerId: 'cus_alice',
       subscriptionId: 'sub_late',
       offerPriceKey: null,
-      membership: {
+      subscription: {
         status: 'active',
         periodEndMs: null,
         endsAtPeriodEnd: false,
@@ -49,7 +49,7 @@ function lateSubscriptionProvider(): SubscriptionBilling {
 }
 
 test('deletion committed after a callback reads the account prevents revival', async () => {
-  // regression: deleted-membership-callback-race
+  // regression: deleted-subscription-callback-race
   const db = SqlClientImplBunSqlite.open(':memory:');
   await db.connect();
   try {

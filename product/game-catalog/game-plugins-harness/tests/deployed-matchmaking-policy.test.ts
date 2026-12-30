@@ -11,6 +11,7 @@ import {
 import { publishDeploymentPolicy } from '@product/permissions-server/publish-deployment-policy';
 import { decideMatchedGameAllowance } from '@product/permissions-shared/matched-game-allowance';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
 import { readPermissionPolicy } from '@product/permissions-shared/read-access';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
@@ -20,14 +21,14 @@ import { present } from './present-value';
 const prior = {
   version: '2026-10-23.1',
   roles: {
-    'plan:free': {
-      when: { auth: 'verified', membership: 'none' },
+    'identity:account': {
+      when: { auth: 'verified', entitlement: 'none' },
       permissions: ['matchmaking:use'],
       quotas: { 'puzzle.rated.solve': { limit: null, window: 'day' } },
     },
   },
 };
-const facts = { auth: 'verified', membership: 'none' } as const;
+const facts = { auth: 'verified', entitlement: 'none' } as const;
 const upgrade = scenarioAction({
   name: 'deployWithPriorMatchmakingPolicy',
   act: async ({ harness }) => {
@@ -53,7 +54,7 @@ const upgrade = scenarioAction({
       db,
       harness.clock,
       present(harness.server.events, 'harness.server.events'),
-      ['staff']
+      permissionPolicyForAdmins(['staff'])
     );
     const current = await readPermissionPolicy(db);
     for (const accountId of ['player', 'staff']) {

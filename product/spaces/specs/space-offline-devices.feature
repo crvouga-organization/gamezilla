@@ -26,16 +26,23 @@ Feature: A space created with no connection meets the account's other device
       Then Alice's other device is in the same space
       And Alice hosts 1 space
 
-  Rule: Two spaces created offline on a free account become one when both devices have a connection
+  Rule: Both spaces created offline stay open unless a hosting limit is set
 
-    Scenario: The later offline space stops and that device is invited to Plus
+    Scenario: An account without a subscription keeps both spaces created offline
       Given Alice is hosting a space created offline on her phone and a later space created offline on her other device
       When the connection comes back
+      Then Alice hosts 2 spaces
+      And Alice is not shown a hosting limit
+
+    Scenario: A hosting limit of one keeps the earlier space
+      Given Alice has a hosting limit of 1 space
+      And Alice is hosting a space created offline on her phone and a later space created offline on her other device
+      When the connection comes back
       Then Alice hosts 1 space
-      And Alice is told their hosting limit is reached and invited to get Plus
+      And Alice is told their hosting limit is reached
       And Alice's other device is in the space her phone created
 
-    Scenario: A Plus member keeps both spaces created offline
-      Given Alice is a Plus member hosting a space created offline on her phone and a later space created offline on her other device
+    Scenario: A subscriber keeps both spaces created offline
+      Given Alice is a subscriber hosting a space created offline on her phone and a later space created offline on her other device
       When the connection comes back
       Then Alice hosts 2 spaces

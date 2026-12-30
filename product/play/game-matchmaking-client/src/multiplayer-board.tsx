@@ -8,7 +8,6 @@ import { awaitingSetups } from '@product/game-matchmaking-shared/game-state';
 import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import {
   MULTIPLAYER_SIDES,
-  multiplayerOwner,
   multiplayerSideOf,
   multiplayerSides,
 } from '@product/game-matchmaking-shared/multiplayer-roster';
@@ -29,7 +28,7 @@ import type { SimulationReport } from './use-matched-cues';
 import { useMatchedSimulation } from './use-matched-simulation';
 import { useMultiplayerViewer } from './use-multiplayer-viewer';
 import type { OwnBoard } from './use-own-board';
-import { useShownName } from './use-shown-name';
+import { shownProfileId, useShownName } from './use-shown-name';
 
 const otherSide = (side: MultiplayerSide): MultiplayerSide =>
   side === 'white' ? 'black' : 'white';
@@ -134,7 +133,7 @@ function useStageBoardProps(
   const names = new Map(
     MULTIPLAYER_SIDES.map((side) => [
       side,
-      useShownName(() => multiplayerOwner(props.game, side)),
+      useShownName(() => shownProfileId(props.game, side)),
     ])
   );
   return {

@@ -10,7 +10,7 @@ import {
   type DiscoveryWorld,
   MINUTE_MS,
   openDiscoveryWorld,
-} from './membership-discovery-fixture';
+} from './subscription-discovery-fixture';
 
 const CLOSED_AT_MS = DISCOVERY_NOW_MS - 3 * DAY_MS;
 
@@ -18,7 +18,7 @@ function latePayment(id: string, paidAtMs: number): SubscriptionPayment {
   return { id, paidAtMs, amountMinor: 700, currency: 'usd', refundedMinor: 0 };
 }
 
-async function closedWithEndedMembership(
+async function closedWithEndedSubscription(
   w: DiscoveryWorld,
   name: string,
   confirmedAtMs = CLOSED_AT_MS
@@ -40,11 +40,11 @@ async function closedWithEndedMembership(
 }
 
 describe('a payment taken after an account closure completed', () => {
-  test('is refunded on a membership that is no longer live, with every notification lost', async () => {
+  test('is refunded on a subscription that is no longer live, with every notification lost', async () => {
     // regression: billing-closed-customer-payment-needs-webhook
     const w = await openDiscoveryWorld();
     try {
-      await closedWithEndedMembership(w, 'gone');
+      await closedWithEndedSubscription(w, 'gone');
       w.provider.payments = [
         latePayment('pay_before', CLOSED_AT_MS - DAY_MS),
         latePayment('pay_late', DISCOVERY_NOW_MS - MINUTE_MS),
@@ -63,7 +63,7 @@ describe('a payment taken after an account closure completed', () => {
   test('is refunded once however often the provider is asked again', async () => {
     const w = await openDiscoveryWorld();
     try {
-      await closedWithEndedMembership(w, 'once');
+      await closedWithEndedSubscription(w, 'once');
       w.provider.payments = [latePayment('pay_late', DISCOVERY_NOW_MS)];
       await w.tick();
       await w.ticksFor(CLOSED_CUSTOMER_PAYMENT_RECHECK_MS - 5 * MINUTE_MS);
@@ -85,7 +85,7 @@ describe('a payment taken after an account closure completed', () => {
   test('a later payment is still found days after the first check', async () => {
     const w = await openDiscoveryWorld();
     try {
-      await closedWithEndedMembership(w, 'later');
+      await closedWithEndedSubscription(w, 'later');
       await w.tick();
       expect(w.provider.refunded).toEqual([]);
 
@@ -104,7 +104,7 @@ describe('a payment taken after an account closure completed', () => {
   test('a closure past the watch window is no longer read', async () => {
     const w = await openDiscoveryWorld();
     try {
-      await closedWithEndedMembership(
+      await closedWithEndedSubscription(
         w,
         'old',
         DISCOVERY_NOW_MS - CLOSED_CUSTOMER_PAYMENT_WATCH_MS - DAY_MS
@@ -121,8 +121,8 @@ describe('a payment taken after an account closure completed', () => {
       limits: { closedCustomersPerRun: 1 },
     });
     try {
-      await closedWithEndedMembership(w, 'a', CLOSED_AT_MS - DAY_MS);
-      await closedWithEndedMembership(w, 'b');
+      await closedWithEndedSubscription(w, 'a', CLOSED_AT_MS - DAY_MS);
+      await closedWithEndedSubscription(w, 'b');
       w.provider.unreadableCustomers.add('cus_a');
       w.provider.payments = [latePayment('pay_b', DISCOVERY_NOW_MS)];
 

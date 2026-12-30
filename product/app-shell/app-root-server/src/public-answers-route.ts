@@ -22,7 +22,7 @@ type PublicAnswersArgs = {
   readonly database: ApiMiddleware;
 };
 
-const PUBLIC_ANSWER_KEPT_SECONDS = 5 * 60;
+const PUBLIC_ANSWER_KEPT_SECONDS = 10;
 
 const ROUTE = '/answers';
 

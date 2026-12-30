@@ -83,7 +83,7 @@ test('the production program respects cross-table grants and returns only affect
   }
 });
 
-test('cold and warm startup use the same shipped program as membership refresh and revocation', async () => {
+test('cold and warm startup use the same shipped program as subscription refresh and revocation', async () => {
   const harness = await harnessClientEnv();
   try {
     const db = await harness.env.openSqlClient();

@@ -104,8 +104,8 @@
 | Desktop use of space | ahead | [present 4/5](../OURS.md#ourswide-layout) | [board-game-arena.wide-layout](../rivals/BOARD_GAME_ARENA.md#board-game-arenawide-layout) 3/5 | 1 |
 | Installable or native app | unmatched | [partial 3/5](../OURS.md#oursnative-app) |  | 1 |
 | Advertising load | unmatched | [present 5/5](../OURS.md#oursad-interruption) |  | 1 |
-| Paid plan | unrated | [present 3/5](../OURS.md#ourspaid-tier) | [board-game-arena.paid-tier](../rivals/BOARD_GAME_ARENA.md#board-game-arenapaid-tier) | 1 |
-| Limits and upsell timing | behind | [present 2/5](../OURS.md#ourspaywall-timing) | [board-game-arena.paywall-timing](../rivals/BOARD_GAME_ARENA.md#board-game-arenapaywall-timing) 4/5 | 1 |
+| Paid plan | unrated | [present 4/5](../OURS.md#ourspaid-tier) | [board-game-arena.paid-tier](../rivals/BOARD_GAME_ARENA.md#board-game-arenapaid-tier) | 1 |
+| Limits and upsell timing | level | [present 4/5](../OURS.md#ourspaywall-timing) | [board-game-arena.paywall-timing](../rivals/BOARD_GAME_ARENA.md#board-game-arenapaywall-timing) 4/5 | 1 |
 | Direct manipulation | unrated | [present 4/5](../OURS.md#oursboard-direct-manipulationquoridor) | [board-game-arena.board-direct-manipulation](../rivals/BOARD_GAME_ARENA.md#board-game-arenaboard-direct-manipulation) | 1 |
 | Legal move guidance | unrated | [present 5/5](../OURS.md#ourslegal-move-guidancequoridor) | [board-game-arena.legal-move-guidance](../rivals/BOARD_GAME_ARENA.md#board-game-arenalegal-move-guidance) | 1 |
 | Slip prevention | unrated | [present 4/5](../OURS.md#oursmove-confirmationquoridor) | [board-game-arena.move-confirmation](../rivals/BOARD_GAME_ARENA.md#board-game-arenamove-confirmation) | 1 |

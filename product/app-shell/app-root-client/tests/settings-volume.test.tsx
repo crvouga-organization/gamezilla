@@ -95,7 +95,7 @@ test('Billing can become available without inserting a Settings row', () => {
   expect(billing.getAttribute('data-billing-available')).toBe('false');
   expect(billing.getAttribute('aria-disabled')).toBe('true');
   expect(screen.getByText('Unavailable right now')).toBeTruthy();
-  expect(screen.queryByText('Plan and subscription')).toBeNull();
+  expect(screen.queryByText('Subscription and payments')).toBeNull();
 
   setAllowed(true);
   flush();
@@ -103,6 +103,6 @@ test('Billing can become available without inserting a Settings row', () => {
   expect(screen.getByRole('link', { name: /Billing/ })).toBe(billing);
   expect(billing.getAttribute('data-billing-available')).toBe('true');
   expect(billing.getAttribute('aria-disabled')).toBeNull();
-  expect(screen.getByText('Plan and subscription')).toBeTruthy();
+  expect(screen.getByText('Subscription and payments')).toBeTruthy();
   expect(screen.queryByText('Unavailable right now')).toBeNull();
 });

@@ -10,12 +10,15 @@ purpose: >-
   with Google or Apple, and never lose their way back into.
 
 terms:
+  - term: subscription
+    from: billing
+
   - term: personal data
     definition: >-
       Information about an identifiable person that the app keeps: their
       profile and sign-in methods, devices, preferences, friendships,
       requests and blocks, spaces, puzzle attempts and progress, inbox
-      items, and membership and payment history. It includes information
+      items, and subscription and payment history. It includes information
       observed from their use of the app as well as what they supplied.
     forms: [personal data's]
     published: true
@@ -418,9 +421,11 @@ terms:
     from: spaces
   - term: payment record
     from: billing
-  - term: Plus
+  - term: subscription offer
     from: billing
-  - term: Plus credit
+  - term: subscriber
+    from: billing
+  - term: subscription credit
     from: billing
 
   - term: progress

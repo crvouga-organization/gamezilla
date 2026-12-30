@@ -16,14 +16,15 @@
   },
   "dependencies": {
     "@platform/clock-shared": "workspace:*",
+    "@platform/policy-shared": "workspace:*",
     "@platform/pubsub-shared": "workspace:*",
+    "@platform/sign-in-shared": "workspace:*",
     "@platform/sql-client-shared": "workspace:*",
     "@platform/sql-shared": "workspace:*",
     "@platform/sync-engine-server": "workspace:*",
     "@product/app-config-server": "workspace:*",
     "@product/app-config-shared": "workspace:*",
-    "@product/permissions-shared": "workspace:*",
-    "zod": "catalog:"
+    "@product/permissions-shared": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

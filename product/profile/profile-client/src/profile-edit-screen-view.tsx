@@ -15,6 +15,10 @@ import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import { AccountPrivacyEntry } from './account-privacy-entry';
 import { DeviceAvatar } from './device-avatar';
+import {
+  ProfileAppearanceEditor,
+  type ProfileAppearanceSettings,
+} from './profile-appearance-editor';
 import { ProfileAvatarFigure } from './profile-avatar-figure';
 import type {
   ProfileIdentity,
@@ -25,6 +29,7 @@ import { UserUsernameView } from './user-username-view';
 export type ProfileEditScreenViewProps = {
   readonly identity: ProfileIdentity | null;
   readonly status: ProfileScreenStatus;
+  readonly preferences?: ProfileAppearanceSettings | undefined;
   readonly onRetry: () => void;
   readonly onNavigate: (href: string) => void;
 };
@@ -148,7 +153,8 @@ function PrivacyChoices(
 /**
  * The edit menu: how the person appears (name, picture, place and play
  * style) with the current name and picture on their rows, then who may see
- * them and what happens to their data.
+ * them and what happens to their data. Badge and theme are known last, so
+ * they come last: nothing already shown moves when they arrive.
  */
 export function ProfileEditScreenView(
   props: ProfileEditScreenViewProps
@@ -164,6 +170,18 @@ export function ProfileEditScreenView(
     >
       <AppearanceChoices profile={props} />
       <PrivacyChoices onNavigate={props.onNavigate} />
+      <Show when={props.status === 'ready' && props.identity} keyed>
+        {(identity) => (
+          <Show when={props.preferences}>
+            {(settings) => (
+              <ProfileAppearanceEditor
+                identity={identity}
+                settings={settings()}
+              />
+            )}
+          </Show>
+        )}
+      </Show>
       <Show when={props.status === 'failed'}>
         <Failure
           read="absent"

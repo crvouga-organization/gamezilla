@@ -105,6 +105,8 @@
         "@product/auth-shared#src",
         "@product/infra-storage-shared#src",
         "@product/moderation-shared#src",
+        "@product/permissions-client#src",
+        "@product/permissions-server#src",
         "@product/permissions-shared#src",
         "@product/product-identity-shared#src",
         "@product/room-app-shared#src",

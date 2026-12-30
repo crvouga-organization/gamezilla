@@ -1,0 +1,4 @@
+{
+  "summary": "The puzzles of a feed reach a new guest's device in several parts. Each part changed which puzzle was next, and while the device looked again the button that starts a puzzle switched off for about 150 ms and on again. A tap that landed in between was lost, and production Health failed the journey of a guest's first puzzle. A puzzle that was offered now stays on offer while the device looks again for the same feed, because the start waits for the new answer anyway.",
+  "regressionTest": "product/play/game-puzzle-client/tests/puzzle-pool-arrival.test.tsx"
+}

@@ -102,8 +102,9 @@ async function seedMultiplayerSessionDb() {
     VALUES ('player-1', 'alice', 'game-1', ${SESSION_STAMP}, ${SESSION_STAMP})
   `);
   await db.run(sql`
-    INSERT INTO chess_opponent_searches (id, owner_id, search_id, standing, joined_at_ms, created_at, updated_at)
-    VALUES ('search-1', 'alice', 's-1', 'waiting', ${100}, ${SESSION_STAMP}, ${SESSION_STAMP})
+    INSERT INTO chess_opponent_searches (id, owner_id, search_id, standing, joined_at_ms, formulas, created_at, updated_at)
+    VALUES ('search-1', 'alice', 's-1', 'waiting', ${100},
+      ${'[{"numeric": [{"path": "player/rating", "weight": 1}]}]'}, ${SESSION_STAMP}, ${SESSION_STAMP})
   `);
   await db.run(sql`
     INSERT INTO chess_multiplayer_ratings (id, owner_id, speed, rating, rating_deviation, volatility_micros, games, created_at, updated_at)
@@ -152,6 +153,7 @@ test('chessMultiplayerSession returns all five owner tables from one combined st
         owner_id: 'alice',
         search_id: 's-1',
         joined_at_ms: 100,
+        formulas: [{ numeric: [{ path: 'player/rating', weight: 1 }] }],
       },
     ]);
     expect(tables['chess_multiplayer_ratings']).toMatchObject([
@@ -188,14 +190,19 @@ test('only the waiting space sees a live search, but both spaces receive its tom
       (await multiplayerSpaceQuery.run(ctx, { spaceId }))[
         'chess_opponent_searches'
       ];
-    expect(await searches('first')).toMatchObject([{ id: 'search-1' }]);
+    expect(await searches('first')).toMatchObject([
+      {
+        id: 'search-1',
+        formulas: [{ numeric: [{ path: 'player/rating', weight: 1 }] }],
+      },
+    ]);
     expect(await searches('second')).toEqual([]);
     await db.run(
-      sql`UPDATE chess_opponent_searches SET deleted_at = ${SESSION_STAMP} WHERE id = 'search-1'`
+      sql`UPDATE chess_opponent_searches SET deleted_at = ${SESSION_STAMP}, formulas = NULL WHERE id = 'search-1'`
     );
     for (const spaceId of ['first', 'second']) {
       expect(await searches(spaceId)).toMatchObject([
-        { id: 'search-1', deleted_at: SESSION_STAMP },
+        { id: 'search-1', deleted_at: SESSION_STAMP, formulas: null },
       ]);
     }
   } finally {

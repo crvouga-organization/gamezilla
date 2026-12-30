@@ -191,6 +191,7 @@ export class ListChecks {
   }
 
   check(scopes: 'all' | readonly string[]): void {
+    if (scopes.length === 0) return;
     const wanted = scopes === 'all' ? null : new Set(scopes);
     const { ask, leaveUnasked, settle, wait } = this.judgeAll(wanted);
     this.keepWaiting(wanted, wait);

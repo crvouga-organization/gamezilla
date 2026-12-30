@@ -291,8 +291,8 @@ What is paid, how is it asked for, and what does it interrupt?
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Advertising load | ahead | [present 5/5](OURS.md#oursad-interruption) | [fleet-battle.ad-interruption](rivals/FLEET_BATTLE.md#fleet-battlead-interruption) 4/5 | 37 |
-| Paid plan | behind | [present 3/5](OURS.md#ourspaid-tier) | [colonist.paid-tier](rivals/COLONIST.md#colonistpaid-tier) 4/5 | 38 |
-| Limits and upsell timing | behind | [present 2/5](OURS.md#ourspaywall-timing) | [board-game-arena.paywall-timing](rivals/BOARD_GAME_ARENA.md#board-game-arenapaywall-timing) 4/5 | 37 |
+| Paid plan | level | [present 4/5](OURS.md#ourspaid-tier) | [colonist.paid-tier](rivals/COLONIST.md#colonistpaid-tier) 4/5 | 38 |
+| Limits and upsell timing | level | [present 4/5](OURS.md#ourspaywall-timing) | [board-game-arena.paywall-timing](rivals/BOARD_GAME_ARENA.md#board-game-arenapaywall-timing) 4/5 | 37 |
 
 ## Board interaction
 

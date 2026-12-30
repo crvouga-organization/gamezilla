@@ -12,6 +12,7 @@ import {
 import { changesTo } from '@platform/sync-engine-shared/owner-changes';
 import type { ClientConfigKeyId } from '@product/app-config-shared/client-config-keys';
 import {
+  ACCESS_RULES_ACTIVE,
   CLIENT_CONFIG_KEYS,
   ClientConfigKey,
 } from '@product/app-config-shared/client-config-keys';
@@ -184,6 +185,7 @@ export class EnsureClientConfigMaterialized {
       )
     );
     const stored = all.filter((row) => {
+      if (row.id === ACCESS_RULES_ACTIVE) return false;
       if (desired.kind === 'admin')
         return row.id === ClientConfigKey.permissionPolicy;
       if (desired.kind === 'product')

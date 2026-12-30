@@ -22,7 +22,7 @@ function answer(input: DecisionInput): DecisionOutput {
     resolveSubject(policy, {
       auth: signedIn ? 'verified' : 'anonymous',
       accountId: signedIn ? MANAGER_ID : null,
-      membership: 'none',
+      entitlement: 'none',
       subscription: 'none',
       billing: 'off',
     }),

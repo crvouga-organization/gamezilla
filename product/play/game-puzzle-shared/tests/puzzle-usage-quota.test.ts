@@ -8,7 +8,11 @@ import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import { startPuzzleAttemptMutation } from '@product/game-puzzle-shared/start-attempt-mutation';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
-import { openConformanceDb } from '@product/permissions-shared/world';
+import { buildPermissionPolicy } from '@product/permissions-shared/permission-policy';
+import {
+  openConformanceDb,
+  uniformTestLimit,
+} from '@product/permissions-shared/world';
 import { pileContent } from './pile-game';
 
 const NOW_ISO = '2026-12-21T12:00:00.000Z';
@@ -39,6 +43,15 @@ async function seedLedgerCharges(
   quota: string,
   count: number
 ): Promise<void> {
+  const policy = buildPermissionPolicy({
+    usageLimits: {
+      puzzleHints: uniformTestLimit(5),
+      puzzlesPlayed: uniformTestLimit(25),
+    },
+  });
+  await db.run(
+    sql`INSERT INTO client_config (id, value) VALUES ('permission_policy', ${JSON.stringify(policy)})`
+  );
   for (let i = 0; i < count; i += 1) {
     const key = `seed-${quota}-${String(i)}`;
     await db.run(sql`

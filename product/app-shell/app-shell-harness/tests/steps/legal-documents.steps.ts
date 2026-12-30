@@ -23,8 +23,12 @@ Then('{actor} can read the {string}', async (w, actor: Actor, name: string) => {
   expect(text).toContain(
     name === 'Privacy Policy'
       ? 'Information we use'
-      : 'Paid membership and cancellation'
+      : 'Paid subscription and cancellation'
   );
-  expect(text).toContain('Effective December 20, 2026');
+  expect(text).toContain(
+    name === 'Privacy Policy'
+      ? 'Effective December 29, 2026'
+      : 'Effective December 20, 2026'
+  );
   expect(text).toContain('Contact');
 });

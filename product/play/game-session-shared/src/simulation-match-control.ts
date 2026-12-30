@@ -2,7 +2,7 @@ import { assert } from '@platform/assert-shared/singleton';
 import type { Message } from '@platform/message-shared/message';
 import type { LiveRoomPorts } from '@platform/room-shared/runtime';
 import type { RoomState } from '@platform/room-shared/types';
-import { decideResourceGrant } from '@product/permissions-shared/decide-resource-grant';
+import { decideResourceGrant } from '@product/permissions-shared/decide-for-actor';
 import type { SpacePresenceRole } from '@product/permissions-shared/permission-catalog';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';

@@ -21,7 +21,6 @@ function operation(
 }
 
 const mobile: readonly Entry[] = [
-  operation('ads', 'Google ads'),
   operation('ios', 'TestFlight'),
   operation('android', 'Android and Play'),
   operation('links', 'App links'),
@@ -134,7 +133,6 @@ async function selectTool(id: string) {
   return entry[2]();
 }
 const descriptions: Record<string, string> = {
-  ads: 'Connect AdSense and AdMob, check seller files and review changes.',
   ios: 'Set up signing, invite testers or start an iPhone build.',
   android: 'Prepare an upload key and a signed Android bundle.',
   links: 'Connect your production website to a published Android app.',

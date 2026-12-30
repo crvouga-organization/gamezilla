@@ -16,7 +16,7 @@ export type SubscriptionChange = {
   readonly customerId: string;
   readonly subscriptionId: string;
   readonly offerPriceKey: string | null;
-  readonly membership: Subscription;
+  readonly subscription: Subscription;
   readonly creditCents?: number;
   readonly currency?: string | null;
   readonly unitAmountMinor?: number | null;
@@ -49,7 +49,7 @@ export type StartCheckoutResult =
       readonly url: string;
     }
   | {
-      readonly kind: 'live_membership';
+      readonly kind: 'live_subscription';
       readonly customerId: string;
       readonly change: SubscriptionChange;
     };
@@ -84,7 +84,7 @@ export type CallbackResult =
       readonly eventId?: string;
     }
   | ({
-      readonly kind: 'membership';
+      readonly kind: 'subscription';
       readonly eventId?: string;
     } & SubscriptionChange);
 

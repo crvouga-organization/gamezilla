@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { verifyMutations } from '@platform/property-shared/mutation-runner';
 import { campaign } from './scripted-mutants';
 
-test('paid access rejects every scripted mutation', () => {
+test('subscription entitlement rejects every scripted mutation', () => {
   expect(verifyMutations(campaign)).toEqual(
     new Set([
       'invert-priority',

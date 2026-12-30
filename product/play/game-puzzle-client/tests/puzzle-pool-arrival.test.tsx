@@ -7,7 +7,8 @@ import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-key
 import { PuzzleFeedContext } from '@product/game-puzzle-client/puzzle-feed-context';
 import { PuzzleGameProvider } from '@product/game-puzzle-client/puzzle-feed-game-context';
 import { useNextPuzzleId } from '@product/game-puzzle-client/use-next-puzzle-id';
-import { resolvePuzzlePickState } from '@product/game-puzzle-shared/pick-state';
+import { usePuzzleOffer } from '@product/game-puzzle-client/use-puzzle-offer';
+import type { PuzzlePickState } from '@product/game-puzzle-shared/pick-state';
 import { DEFAULT_PUZZLE_FEED_CONFIG } from '@product/game-puzzle-shared/puzzle-feed-config';
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup } from '@solidjs/testing-library';
@@ -26,11 +27,18 @@ function renderPick() {
   );
   const [poolReady, setPoolReady] = createSignal(false);
   let next: ReturnType<typeof useNextPuzzleId> | undefined;
+  let offer: () => PuzzlePickState = () => 'loading';
   function Probe() {
     next = useNextPuzzleId({
       currentPuzzleId: () => null,
       seed: () => 'guest-0',
       poolReady,
+    });
+    offer = usePuzzleOffer({
+      request: () => 'automatic',
+      next,
+      online: () => true,
+      limitReached: () => false,
     });
     return null;
   }
@@ -57,14 +65,6 @@ function renderPick() {
       </TurnGamesProvider>
     </SecureStorageStoreProvider>
   ));
-  const pickState = () =>
-    resolvePuzzlePickState({
-      nextPuzzleId: next?.puzzleId() ?? null,
-      loading: next?.loading() ?? true,
-      localPuzzleTotal: next?.localPuzzleTotal() ?? 0,
-      online: true,
-      limitReached: false,
-    });
   const arrivePool = (): void => {
     setPoolReady(true);
     flush();
@@ -72,7 +72,7 @@ function renderPick() {
   return {
     local,
     arrivePool,
-    pickState,
+    pickState: () => offer(),
     puzzleId: () => next?.puzzleId() ?? null,
   };
 }
@@ -108,4 +108,18 @@ test('a puzzle already on the device stays ready while the pool arrives', () => 
 
   pick.arrivePool();
   expect(pick.pickState()).toBe('ready');
+});
+
+// regression: puzzle-start-switches-off-while-more-puzzles-arrive
+test('a puzzle offered to start stays offered while more of the pool arrives', () => {
+  const pick = renderPick();
+  pick.local.arrive();
+  pick.arrivePool();
+  pick.local.answer();
+  expect(pick.pickState()).toBe('ready');
+
+  const shown = new Set<PuzzlePickState>();
+  pick.local.arrive(2, 200);
+  pick.local.answer(() => shown.add(pick.pickState()));
+  expect([...shown]).toEqual(['ready']);
 });

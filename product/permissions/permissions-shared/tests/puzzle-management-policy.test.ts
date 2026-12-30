@@ -9,7 +9,7 @@ function mayManage(accountId: string | null, allowlist: readonly string[]) {
   const subject = resolveSubject(policy, {
     auth: accountId === null ? 'anonymous' : 'verified',
     accountId,
-    membership: 'none',
+    entitlement: 'none',
     subscription: 'none',
     billing: 'off',
   });

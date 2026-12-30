@@ -138,36 +138,36 @@ export const CommandRefused: Story = {
 };
 
 /**
- * A guest near today's allowance: how many free matched games are left, and
- * the way to unlimited, over the search that is still on offer.
+ * A guest near today's allowance: how many matched games are left, and
+ * a link to usage above the search.
  */
 export const GuestFewGamesLeft: Story = {
   args: {
     ...TIMED,
-    gamesLeft: { left: 2, action: { label: 'Sign in', onPress: fn() } },
+    gamesLeft: { left: 2, action: { label: 'View usage', onPress: fn() } },
   },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
       await canvas.findByTestId('multiplayer-games-left')
-    ).toHaveTextContent('2 free games left today');
+    ).toHaveTextContent('2 matched games left today');
     await expect(canvas.getByTestId('multiplayer-find')).toBeVisible();
     await userEvent.click(
-      await canvas.findByRole('button', { name: 'Sign in' })
+      await canvas.findByRole('button', { name: 'View usage' })
     );
     await expect(args.gamesLeft?.action?.onPress).toHaveBeenCalled();
   },
 };
 
-/** A guest who used today's allowance is invited to sign in to keep playing. */
+/** A guest who used the configured allowance can check usage. */
 export const GuestAllowanceUsed: Story = {
   args: {
     ...TIMED,
     commandDenial: {
       subject: 'quota',
-      title: "You've used today's free games",
-      body: 'Sign in for 15 daily games and keep your rating, or come back at midnight UTC.',
-      action: { label: 'Sign in', onPress: fn() },
+      title: "You've used today's matched games",
+      body: 'Come back at midnight UTC.',
+      action: { label: 'View usage', onPress: fn() },
       dataSet: {
         testid: 'multiplayer-command-denial',
         reason: 'quota_exhausted',
@@ -176,8 +176,8 @@ export const GuestAllowanceUsed: Story = {
   },
 };
 
-/** J13: the modal's Sign in is the way back to ranked play. */
-export const GuestAllowanceSignIn: Story = {
+/** The limit notice opens Usage. */
+export const GuestAllowanceUsage: Story = {
   args: GuestAllowanceUsed.args ?? {},
   play: async ({ args, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);

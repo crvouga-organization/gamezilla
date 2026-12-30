@@ -7,8 +7,9 @@ import sql from '@platform/sql-shared/sql';
 import { accountWithdrawalChanged } from '@product/app-module-shared/account-privacy';
 import {
   closeAccountCheckouts,
-  closeAccountMembership,
+  closeAccountSubscription,
 } from '@product/billing-shared/account-privacy';
+import { SUBSCRIPTION_DELIVERY } from '@product/billing-shared/durable-billing-ids';
 import {
   eraseExpiredPaymentEvidence,
   paymentRetentionEnded,
@@ -39,12 +40,12 @@ function warnIfStoreManaged(
       store,
       accountId: payload.accountId,
       subscriptionId: payload.subscriptionId,
-      userActionRequired: `User must also cancel subscription in ${store}`,
+      userActionRequired: `User must also cancel their subscription in ${store}`,
     }
   );
 }
 
-async function endMembershipPaidBeforeClosing(
+async function endSubscriptionPaidBeforeClosing(
   ctx: OutboxConsumerCtx,
   paid: {
     readonly accountId: string;
@@ -65,7 +66,7 @@ async function endMembershipPaidBeforeClosing(
     env: { now: () => new Date(ctx.clock.now()), createId: ctx.createId },
   }).send({
     id: ctx.createId(),
-    message: closeAccountMembership({
+    message: closeAccountSubscription({
       accountId,
       provider,
       subscriptionId,
@@ -85,11 +86,11 @@ function registerCheckoutClosing(
       const provider = providers?.byId.get(payload.provider);
       if (provider === undefined)
         throw new Error(
-          'The membership provider is unavailable; open checkouts can still be paid.'
+          'The subscription provider is unavailable; open checkouts can still be paid.'
         );
       const live = await provider.closeCheckouts(payload.customerId);
       if (live === null) return;
-      await endMembershipPaidBeforeClosing(ctx, {
+      await endSubscriptionPaidBeforeClosing(ctx, {
         ...payload,
         subscriptionId: live.subscriptionId,
       });
@@ -112,13 +113,13 @@ export function registerBillingPrivacyConsumers(
   });
   registerCheckoutClosing(registry, providers);
   registry.register({
-    id: 'billing-close-deleted-membership',
-    on: closeAccountMembership,
+    id: SUBSCRIPTION_DELIVERY.close,
+    on: closeAccountSubscription,
     handler: async (ctx, payload) => {
       const provider = providers?.byId.get(payload.provider);
       if (provider === undefined)
         throw new Error(
-          'The membership provider is unavailable; cancellation is still pending.'
+          'The subscription provider is unavailable; cancellation is still pending.'
         );
       const rows = await ctx.tx.query(
         sql<{
@@ -131,7 +132,7 @@ export function registerBillingPrivacyConsumers(
       await provider.cancelSubscription(payload.subscriptionId);
       if (payload.customerId === null)
         throw new Error(
-          'Membership customer link missing; payments cannot be checked, so cancellation is still pending.'
+          'Subscription customer link missing; payments cannot be checked, so cancellation is still pending.'
         );
       await settleDeletedAccountPayments({
         tx: ctx.tx,

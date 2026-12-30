@@ -16,9 +16,9 @@ import {
 } from '@product/account-privacy-harness/privacy-reads';
 import {
   cancellationPending,
-  membershipCannotRenew,
   pauseCancellation,
   resumeCancellation,
+  subscriptionCannotRenew,
 } from '@product/billing-harness/account-privacy';
 import { openBilling } from '@product/billing-harness/billing-actions';
 import { Handles as H } from '@product/test-ids-shared/handles';
@@ -30,9 +30,9 @@ import {
 } from '@product/test-world-harness/shell-actions';
 import { existing } from './journey-account';
 import { type Device, device } from './journey-app';
-import { checkout } from './journey-membership-return';
 import type { AppWorld, Path, Transition } from './journey-route';
 import { via } from './journey-route';
+import { checkout } from './journey-subscription-return';
 
 async function readCopy(d: Device, account: string) {
   const data = await d.w.s.until((s) => downloadedExport(s, d.id), {
@@ -55,7 +55,7 @@ async function readCopy(d: Device, account: string) {
     'game history and preferences',
     'puzzle progress and preferences',
     'notifications',
-    'payments and membership',
+    'payments and subscription',
     'usage',
   ])
     expect(categories[name], name).toBeDefined();
@@ -106,7 +106,10 @@ export function exportSteps(d: Device, account: string): Transition[] {
     }),
   ];
 }
-function deleteWithPendingMembership(d: Device, account: string): Transition[] {
+function deleteWithPendingSubscription(
+  d: Device,
+  account: string
+): Transition[] {
   const w = d.w;
   return [
     via(
@@ -136,7 +139,7 @@ function deleteWithPendingMembership(d: Device, account: string): Transition[] {
       }
     ),
     via(
-      'Membership cancellation remains pending',
+      'Subscription cancellation remains pending',
       'Privacy: Cancellation pending',
       async () => {
         await d.text('privacy-cancellation-outcome', 'still being completed');
@@ -160,13 +163,13 @@ export async function closeAccount(w: AppWorld): Promise<Path> {
         await d.see(H.settingsBilling);
       }),
       ...exportSteps(d, account).slice(1),
-      ...deleteWithPendingMembership(d, account),
+      ...deleteWithPendingSubscription(d, account),
       via(
-        'Membership cancellation completes',
+        'Subscription cancellation completes',
         'Privacy: Cancellation complete',
         async () => {
           await w.s.apply(resumeCancellation);
-          await w.s.until((s) => membershipCannotRenew(s, account), {
+          await w.s.until((s) => subscriptionCannotRenew(s, account), {
             maxMs: 30000,
             pred: (x) => x,
           });
@@ -193,7 +196,7 @@ export async function closeAccount(w: AppWorld): Promise<Path> {
       },
       'Spaces: Lobby': async () => {
         await fresh.see(H.spaceStart);
-        expect(await membershipCannotRenew(d.s, account)).toBe(true);
+        expect(await subscriptionCannotRenew(d.s, account)).toBe(true);
       },
     },
   };

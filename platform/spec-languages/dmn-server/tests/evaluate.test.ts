@@ -20,7 +20,7 @@ describe('UNIQUE', () => {
   test('the one matching rule answers', () => {
     expect(
       evaluateDecision(access, {
-        tier: 'guest',
+        identity: 'guest',
         capability: 'game.play',
         'plays today': 19,
       })
@@ -31,7 +31,7 @@ describe('UNIQUE', () => {
     });
     expect(
       evaluateDecision(access, {
-        tier: 'free',
+        identity: 'account',
         capability: 'game.play',
         'plays today': 20,
       })
@@ -149,7 +149,7 @@ describe('PRIORITY', () => {
 });
 
 describe('inputs the spec does not cover', () => {
-  const ok = { tier: 'guest', capability: 'game.play', 'plays today': 0 };
+  const ok = { identity: 'guest', capability: 'game.play', 'plays today': 0 };
   const errors: readonly [
     string,
     Record<string, string | number | boolean | null>,
@@ -157,7 +157,7 @@ describe('inputs the spec does not cover', () => {
   ][] = [
     [
       'a missing input',
-      { tier: 'guest', capability: 'game.play' },
+      { identity: 'guest', capability: 'game.play' },
       'input "plays today" is missing',
     ],
     [
@@ -167,8 +167,8 @@ describe('inputs the spec does not cover', () => {
     ],
     [
       'a value outside the listed values',
-      { ...ok, tier: 'gold' },
-      'tier="gold" is outside the declared values ("guest", "free", "plus")',
+      { ...ok, identity: 'gold' },
+      'identity="gold" is outside the declared values ("guest", "account", "subscriber")',
     ],
     [
       'a number outside the range',
@@ -187,8 +187,8 @@ describe('inputs the spec does not cover', () => {
     ],
     [
       'null where the domain has none',
-      { ...ok, tier: null },
-      'tier=null is outside',
+      { ...ok, identity: null },
+      'identity=null is outside',
     ],
   ];
   for (const [what, input, message] of errors) {

@@ -23,14 +23,19 @@ import {
 } from '@platform/ui-semantic-client/semantic-state';
 import type { UserWritten } from '@product/moderation-shared/user-written';
 import type { AvatarConfig } from '@product/profile-shared/avatar-config';
+import type { ProfileAppearance } from '@product/profile-shared/profile-appearance';
 import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';
+import {
+  ProfileAppearanceCard,
+  visibleAppearance,
+} from './profile-appearance-card';
 import { ProfileAvatarFigure } from './profile-avatar-figure';
-import { ProfileBioMetaView } from './profile-bio-meta-view';
+import { ProfileBioFacts } from './profile-bio-meta-view';
 import type { ProfileTabKey } from './social-profile-tabs-view';
 import { UserUsernameView } from './user-username-view';
 import {
@@ -72,6 +77,7 @@ export type ProfileScreenViewProps = {
   readonly matchActivity?: JSX.Element;
   readonly leaderboard?: JSX.Element;
   readonly profileView?: UserProfileViewResult | null | undefined;
+  readonly preferences?: ProfileAppearance;
   readonly tabsContent?: JSX.Element | undefined;
   readonly onSelectTab?: ((tab: ProfileTabKey) => void) | undefined;
   readonly onOpenFriends?: (() => void) | undefined;
@@ -363,6 +369,21 @@ function ProfileScreenRail(props: {
   );
 }
 
+function useOwnerAppearance(props: ProfileScreenViewProps) {
+  return createMemo((): ProfileAppearance => {
+    if (props.status !== 'ready' || !props.identity)
+      return visibleAppearance(null);
+    return (
+      props.preferences ??
+      visibleAppearance(
+        props.profileView?.userId === props.identity.profileId
+          ? props.profileView
+          : null
+      )
+    );
+  });
+}
+
 /**
  * The player's identity card (picture, name, facts, Edit profile and Share)
  * leads into what they shared about themselves and their numbers, then the
@@ -375,6 +396,7 @@ export function ProfileScreenView(props: ProfileScreenViewProps): JSX.Element {
   const tabs = createMemo(() => props.tabsContent);
   const friendsCount = createMemo(() => props.friendsCount);
   const tabbed = () => tabs() !== undefined;
+  const preferences = useOwnerAppearance(props);
   return (
     <Profile
       subject="self"
@@ -387,12 +409,14 @@ export function ProfileScreenView(props: ProfileScreenViewProps): JSX.Element {
         />
       }
       identity={
-        <ProfileIdentityWords
-          status={props.status}
-          identity={props.identity}
-          friendsCount={friendsCount()}
-          onOpenFriends={tabbed() ? props.onOpenFriends : undefined}
-        />
+        <ProfileAppearanceCard preferences={preferences()}>
+          <ProfileIdentityWords
+            status={props.status}
+            identity={props.identity}
+            friendsCount={friendsCount()}
+            onOpenFriends={tabbed() ? props.onOpenFriends : undefined}
+          />
+        </ProfileAppearanceCard>
       }
       actions={
         <ProfileIdentityActions
@@ -426,7 +450,7 @@ function ProfileSummary(props: {
   readonly hasFriendsCount: boolean;
 }): JSX.Element {
   return (
-    <ProfileBioMetaView
+    <ProfileBioFacts
       reserveStats
       view={props.profile.profileView ?? null}
       hideFriendsCount={props.hasFriendsCount}

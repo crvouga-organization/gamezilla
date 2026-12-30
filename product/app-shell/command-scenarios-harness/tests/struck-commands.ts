@@ -1,10 +1,13 @@
+import { expect, test } from 'bun:test';
 import { createRng } from '@platform/test-runtime-shared/rng';
 import { oneOf, recipeFor } from '../src/arguments';
 import { COMMANDS, type Command } from '../src/commands';
 import { hasRight, LEAVING } from '../src/rights';
 import { ask, type Commands, openCommands, signInAll } from './command-script';
 
-export type Strike = (script: Commands) => Promise<void>;
+export const DURING_SAVE = 8;
+
+type Strike = (script: Commands) => Promise<void>;
 
 async function survives(
   command: Command,
@@ -34,12 +37,11 @@ async function survives(
   return struck && (verdicts.size > 0 || deleted);
 }
 
-export async function commandsMissedBy(
-  label: string,
-  strike: Strike
-): Promise<readonly string[]> {
-  const missed: string[] = [];
-  for (const command of COMMANDS.values())
-    if (!(await survives(command, label, strike))) missed.push(command.name);
-  return missed;
+export function testCommandFault(label: string, strike: Strike): void {
+  test(`every command survives a ${label}`, async () => {
+    const missed: string[] = [];
+    for (const command of COMMANDS.values())
+      if (!(await survives(command, label, strike))) missed.push(command.name);
+    expect(missed).toEqual([]);
+  });
 }

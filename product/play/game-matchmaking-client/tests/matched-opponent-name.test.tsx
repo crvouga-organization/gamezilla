@@ -102,6 +102,7 @@ test('the opponent name alone never determines whether a Bot badge appears', () 
 // regression: deleted-opponent-nameless-on-result
 test.each([
   ['bob', { alice: 'Alice', bob: null }],
+  ['bob', { alice: 'Alice', bob: 'Cached name' }],
   ['deleted:match:black', { alice: 'Alice' }],
 ])('the result names %s as a deleted account', (opponent, profiles) => {
   const view = renderMatchFrame(
@@ -124,6 +125,7 @@ test.each([
   const card = view.getByTestId('multiplayer-announcement').textContent;
   expect(card).toContain('Alice');
   expect(card).toContain('Deleted account');
+  expect(card).not.toContain('Cached name');
   view.unmount();
 });
 

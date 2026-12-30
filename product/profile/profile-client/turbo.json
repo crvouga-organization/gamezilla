@@ -90,6 +90,8 @@
         "@product/auth-shared#src",
         "@product/moderation-client#src",
         "@product/moderation-shared#src",
+        "@product/permissions-client#src",
+        "@product/permissions-shared#src",
         "@product/profile-shared#src",
         "@product/test-ids-shared#src",
         "@product/ui-records-client#src"

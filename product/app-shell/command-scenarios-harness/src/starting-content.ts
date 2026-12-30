@@ -399,7 +399,7 @@ async function subscribe(desk: Desk): Promise<void> {
       (id, created_at, updated_at, user_id, provider, external_id)
     VALUES (${id()}, ${isoIn(0)}, ${isoIn(0)}, ${memberOf('ben')},
       ${`billing:${LEAVING_MEMBER.provider}`}, ${LEAVING_MEMBER.customerId})`);
-  await send('ben', 'refreshMembership', {});
+  await send('ben', 'refreshSubscription', {});
   await background();
 }
 

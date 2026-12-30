@@ -1,0 +1,205 @@
+# live
+# Reliability is judged from observed outcomes; missing evidence is not a pass.
+apiVersion: openslo/v1
+kind: SLI
+metadata:
+  name: subscription-changes-shown-within-fifteen-minutes
+  displayName: Subscription changes shown within fifteen minutes
+spec:
+  description: >-
+    Each change to a subscription at the payment company, such as a payment,
+    a renewal or a cancellation, the time until the app shows it. The app
+    finds every change by checking with the payment company itself, so this
+    holds even when the payment company's own messages never arrive. This
+    is the share shown within fifteen minutes.
+  ratioMetric:
+    counter: true
+    good:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Subscription changes the app showed within fifteen minutes of the
+            payment company making them.
+    total:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Every subscription change the app showed.
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: subscriptions-follow-the-payment-company
+  displayName: Subscriptions follow the payment company
+  labels:
+    tier: "1"
+spec:
+  description: >-
+    What people pay for shows in the app within fifteen minutes, whether or
+    not the payment company's messages arrive. At least 99.9% of eligible
+    outcomes meet this promise over the last seven days. Every bad outcome
+    counts, and an outcome that could not be measured counts as bad;
+    missing evidence cannot establish that the promise is kept.
+  service: billing
+  indicatorRef: subscription-changes-shown-within-fifteen-minutes
+  timeWindow:
+    - duration: 7d
+      isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+    - displayName: At least 99.9% meet this promise
+      target: 0.999
+---
+apiVersion: openslo/v1
+kind: SLI
+metadata:
+  name: minutes-without-subscription-changes-over-15m
+  displayName: Minutes with no subscription change waiting long
+spec:
+  description: >-
+    Each minute, the longest any subscription change the app already knows
+    about has waited to be shown. This is the share of minutes in which
+    nothing had waited more than fifteen minutes.
+  ratioMetric:
+    counter: false
+    good:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Minutes in which no known subscription change had waited more
+            than fifteen minutes to be shown.
+    total:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Every minute the app reported its waiting subscription changes.
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: no-subscription-change-waits-long
+  displayName: No subscription change waits long
+  labels:
+    evidence-schedule: every-slice
+    tier: "1"
+spec:
+  description: >-
+    A subscription change the app knows about never waits long to be shown.
+    At least 99.9% of minutes meet this promise over the last seven days.
+    A minute with no report is not a pass.
+  service: billing
+  indicatorRef: minutes-without-subscription-changes-over-15m
+  timeWindow:
+    - duration: 7d
+      isRolling: true
+  budgetingMethod: Timeslices
+  objectives:
+    - displayName: At least 99.9% of minutes meet this promise
+      target: 0.999
+      timeSliceTarget: 1
+      timeSliceWindow: 1m
+---
+apiVersion: openslo/v1
+kind: SLI
+metadata:
+  name: minutes-within-half-an-hour-of-a-full-recheck
+  displayName: Minutes within half an hour of a full recheck
+spec:
+  description: >-
+    Each minute, how long ago the app last finished checking every
+    subscription with the payment company. This is the share of minutes in
+    which that was at most half an hour ago.
+  ratioMetric:
+    counter: false
+    good:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Minutes in which the app had checked every subscription with the
+            payment company within the last half hour.
+    total:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Every minute the app reported when it last checked every
+            subscription.
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: subscriptions-are-rechecked-regularly
+  displayName: Subscriptions are rechecked regularly
+  labels:
+    evidence-schedule: every-slice
+    tier: "1"
+spec:
+  description: >-
+    The app checks every subscription with the payment company at least every
+    half hour. At least 99.9% of minutes meet this promise over the last
+    seven days. A minute with no report is not a pass.
+  service: billing
+  indicatorRef: minutes-within-half-an-hour-of-a-full-recheck
+  timeWindow:
+    - duration: 7d
+      isRolling: true
+  budgetingMethod: Timeslices
+  objectives:
+    - displayName: At least 99.9% of minutes meet this promise
+      target: 0.999
+      timeSliceTarget: 1
+      timeSliceWindow: 1m
+---
+apiVersion: openslo/v1
+kind: SLI
+metadata:
+  name: subscription-rechecks-finishing
+  displayName: Subscription rechecks that finish
+spec:
+  description: >-
+    Each round in which the app rechecks subscriptions with the payment
+    company, whether it finished. A round that found the payment company
+    unreachable is not counted here: the app tries again on its own, and
+    the time it waits shows in the promises above.
+  ratioMetric:
+    counter: true
+    good:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Rounds of subscription rechecks that finished.
+    total:
+      metricSource:
+        type: product
+        spec:
+          measures: >-
+            Every round of subscription rechecks that reached the payment
+            company.
+---
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: subscription-rechecks-finish
+  displayName: Subscription rechecks finish
+  labels:
+    tier: "1"
+spec:
+  description: >-
+    Subscription rechecks finish. At least 99.9% of eligible outcomes meet this
+    promise over the last seven days. Every bad outcome counts; missing
+    evidence cannot establish that the promise is kept.
+  service: billing
+  indicatorRef: subscription-rechecks-finishing
+  timeWindow:
+    - duration: 7d
+      isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+    - displayName: At least 99.9% meet this promise
+      target: 0.999

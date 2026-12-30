@@ -1,4 +1,7 @@
+import sql from '@platform/sql-shared/sql';
+import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
 import { markWritten } from '@product/moderation-shared/user-written';
+import { buildPermissionPolicy } from '@product/permissions-shared/permission-policy';
 import type { RecommendedSpace } from '@product/spaces-shared/recommended-spaces-query';
 import { Handles } from '@product/test-ids-shared/handles';
 import { expect, userEvent, within } from 'storybook/test';
@@ -133,9 +136,26 @@ export const ReportSpace: Story = {
   },
 };
 
-/** Hosting one space already, New space explains the limit and the plans. */
+/** A configured hosting limit directs the host to Usage. */
 export const HostingLimitReached: Story = {
-  render: () => spacesApp({ synced: [seedPeople, seedSpace(MY_SPACE)] })(),
+  render: () =>
+    spacesApp({
+      synced: [
+        seedPeople,
+        seedSpace(MY_SPACE),
+        async (db, now) => {
+          const policy = buildPermissionPolicy({
+            usageLimits: { hostedSpaces: { guest: 1, account: 1 } },
+          });
+          const stamp = new Date(now).toISOString();
+          await db.run(sql`
+          INSERT INTO client_config (id, value, created_at, updated_at)
+          VALUES (${ClientConfigKey.permissionPolicy}, ${JSON.stringify(policy)}, ${stamp}, ${stamp})
+          ON CONFLICT (id) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+        `);
+        },
+      ],
+    })(),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await canvas.findByText('Chess with friends', undefined, LOADED);
@@ -147,5 +167,8 @@ export const HostingLimitReached: Story = {
       LOADED
     );
     await expect(shown).toBeVisible();
+    await expect(
+      page.getByTestId(`${Handles.spacesHostingLimit}-action`)
+    ).toHaveTextContent('View usage');
   },
 };
