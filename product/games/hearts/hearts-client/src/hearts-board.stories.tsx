@@ -7,21 +7,21 @@ import {
   boardArgs,
   type GameTableStory,
 } from '@product/game-session-client/game-frame-table.example';
-import {
-  type Card,
-  cardLabel,
-  writeCards,
-} from '@product/hearts-shared/hearts-cards';
+import { cardLabel } from '@product/hearts-shared/card-values';
+import { type Card, writeCards } from '@product/hearts-shared/hearts-cards';
 import { twoOfClubsSeat } from '@product/hearts-shared/hearts-hidden';
 import {
   encodeHearts,
   type HeartsPosition,
   INITIAL_HEARTS,
+} from '@product/hearts-shared/hearts-position';
+import { seatToPlay } from '@product/hearts-shared/hearts-tricks';
+import { legalCards } from '@product/hearts-shared/legal-play';
+import {
   seatAfter,
   seatOfSide,
   sideOfSeat,
-} from '@product/hearts-shared/hearts-position';
-import { legalCards, seatToPlay } from '@product/hearts-shared/hearts-tricks';
+} from '@product/hearts-shared/seating';
 import { createSignal } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
