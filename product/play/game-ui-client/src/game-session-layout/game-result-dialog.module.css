@@ -270,7 +270,27 @@
 }
 
 @container game-column (width >= 550px) and (height < 20.5rem) {
-  :where([data-game-column]:has(> [data-game-fixed] [data-player-rail]))
+  [data-game-column]:has([data-has-primary="true"])
+    > [data-game-fixed]
+    [data-game-players]
+    :where([data-player-rail])
+    > [data-seat-item] {
+    flex-basis: 6.5rem;
+  }
+  [data-game-column]
+    > [data-game-fixed]
+    [data-game-players]
+    :where([data-player-rail])[data-seats-3plus="true"]
+    > [data-seat-item] {
+    flex-basis: 40%;
+  }
+}
+@container game-column (width >= 550px) and (height < 19rem) {
+  :where(
+      [data-game-column]:has(> [data-game-fixed] [data-player-rail]):not(
+        :has([data-scrolls="true"])
+      )
+    )
     > :is([data-game-fixed], [data-game-heading], [data-screen-intro]) {
     --game-side-width: clamp(16rem, 100cqi - 120cqb, 20rem);
   }
@@ -278,7 +298,10 @@
     > :is([data-game-fixed], [data-game-heading], [data-screen-intro]) {
     --game-side-width: clamp(16rem, 100cqi - 34rem, 20rem);
   }
-  [data-game-column] > [data-game-fixed]:has([data-player-rail]) {
+  [data-game-column]
+    > [data-game-fixed]:has([data-player-rail]):not(
+      :has([data-scrolls="true"])
+    ) {
     & [data-game-players] :where([data-player-rail]) > [data-seat-item] {
       flex-basis: 6.5rem;
     }
@@ -294,7 +317,9 @@
   }
 }
 @container game-column (width >= 550px) and (height < 23rem) {
-  [data-game-column]:has([data-component="BattleshipWholeBoard"])
+  [data-game-column]:has(
+      [data-component="BattleshipWholeBoard"][data-scrolls="false"]
+    )
     [data-game-players]
     :where([data-player-rail])
     > [data-seat-item] {
@@ -315,6 +340,14 @@
   }
 }
 @container game-column (width >= 550px) and (height < 17rem) {
+  [data-game-column]:has([data-scrolls="true"]) {
+    & > :is([data-game-fixed], [data-game-heading], [data-screen-intro]) {
+      --game-side-width: clamp(16rem, 100cqi - 30rem, 20rem);
+    }
+    & [data-game-players] :where([data-player-rail]) > [data-seat-item] {
+      flex-basis: 6.5rem;
+    }
+  }
   [data-game-column]:has(
     > [data-game-fixed] [data-player-rail][data-seats-3plus="true"]
   ) {
