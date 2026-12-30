@@ -85,7 +85,7 @@ test('only a change the person makes is timed as their own change', async () => 
     const queuedBehind = client.mutate(registerDevice, {});
     expect((await client.mutate(makeMove, {})).ok).toBe(true);
     await queuedBehind;
-    expect(outcomes).toEqual(['good', 'bad']);
+    expect(outcomes).toEqual(['good', 'good']);
   } finally {
     uninstall();
     await db.disconnect();

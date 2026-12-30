@@ -366,11 +366,10 @@ function isNotStorageFull(result: MutateResult): boolean {
   );
 }
 
-function createMutationTurnQueue() {
+export function createMutationTurnQueue() {
   let foregroundTail: Promise<unknown> = Promise.resolve();
   let automaticTail: Promise<unknown> = Promise.resolve();
   let foregroundPending = 0;
-  let automaticActive = 0;
   let foregroundIdle: PromiseWithResolvers<void> | null = null;
 
   const waitForForegroundIdle = (): Promise<void> => {
@@ -388,9 +387,7 @@ function createMutationTurnQueue() {
     }
   };
 
-  const finishAutomatic = (): void => {
-    automaticActive -= 1;
-  };
+  const finishAutomatic = (): void => undefined;
 
   return {
     enqueue<T>(
@@ -403,11 +400,8 @@ function createMutationTurnQueue() {
         foregroundTail = run.then(finishForeground, finishForeground);
         return run;
       }
-      const startImmediately = automaticActive === 0 && foregroundPending === 0;
-      automaticActive += 1;
-      const startAutomatic = startImmediately
-        ? work
-        : (): Promise<T> => waitForForegroundIdle().then(work);
+      const startAutomatic = (): Promise<T> =>
+        foregroundPending === 0 ? work() : waitForForegroundIdle().then(work);
       const run = automaticTail.then(startAutomatic, startAutomatic);
       automaticTail = run.then(finishAutomatic, finishAutomatic);
       return run;
