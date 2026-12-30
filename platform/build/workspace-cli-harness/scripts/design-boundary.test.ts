@@ -38,7 +38,7 @@ describe('the design system owns every aesthetic', () => {
 
   test.each([
     'product/brand/product-brand-shared/src/synthetic-identity.ts',
-    'product/games/chess/chess-board-harness/src/options-model.ts',
+    'product/games/chess/chess-board-harness/src/options-reads.ts',
     'product/developer-tools/storybook-harness/storybook/account-face.ts',
     'platform/sync-engine/sync-engine-harness/scripts/fault-evidence.ts',
     'product/developer-tools/release-gate-harness/scripts/proof-bundle.ts',

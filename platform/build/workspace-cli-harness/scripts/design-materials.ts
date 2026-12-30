@@ -2,7 +2,7 @@ import { pairingAllowed } from '@platform/ui-shared/shadows';
 
 export type MaterialProfile = 'design-system' | 'component';
 
-export type CssDeclaration = {
+type CssDeclaration = {
   readonly property: string;
   readonly value: string;
   readonly line: number;
