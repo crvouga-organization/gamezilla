@@ -10,6 +10,7 @@ import {
 } from './localhost-pubsub-bridge';
 import { localhostRoomBridge } from './localhost-room-bridge';
 import { forwardHarnessRoomRequest } from './localhost-room-upgrade';
+import { installHarnessApiOrigin } from './mode';
 
 const DEFAULT_PORT = 8787;
 const ACTOR_HEADER = 'x-harness-actor';
@@ -157,10 +158,11 @@ export async function listenHarnessHttpServer(
     websocket: harnessSocketHandlers(bridge, pubsubBridge),
   });
   const apiUrl = server.url.origin;
-  process.env['VITE_API_URL'] = apiUrl;
+  const restoreApiOrigin = installHarnessApiOrigin(apiUrl);
   return {
     apiUrl,
     async stop() {
+      restoreApiOrigin();
       pubsubBridge.dispose();
       bridge.dispose();
       harness.setPubSubNamespace(undefined);

@@ -1,9 +1,9 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { oauthNavigation } from '@platform/sign-in-inhouse-shared/oauth-navigation';
 import type {
   OpenAuthSession,
   OpenAuthSessionResult,
-} from '@platform/sign-in-inhouse-client/auth-client-oauth';
-import { oauthNavigation } from '@platform/sign-in-inhouse-shared/oauth-navigation';
+} from '@platform/sign-in-shared/auth-client-port';
 import type { OpenExternalUrl } from '@platform/ui-semantic-client/semantic-navigation';
 import { HARNESS_SERVER_URL } from '@product/app-module-shared/harness-constants';
 import type { ServerHttp } from '@product/app-module-shared/sync';

@@ -35,9 +35,6 @@
     "product/games/chess/chess-puzzle-harness/src/chess-module.ts": {
       "exploredAs": "puzzle-chess"
     },
-    "product/games/chess/chess-puzzle-harness/src/chess-system.ts": {
-      "exploredAs": "puzzle-chess"
-    },
     "product/play/game-matchmaking-shared/src/match-room.ts": {
       "exploredAs": "matches.pairs"
     },
