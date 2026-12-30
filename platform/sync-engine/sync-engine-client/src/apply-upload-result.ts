@@ -60,6 +60,7 @@ export async function applyUploadResult(
       db: options.db,
       clearIds,
       statements: [...(fence?.statements ?? []), ...statements],
+      read: fence?.read,
     });
   } catch (error) {
     fence?.failed();
