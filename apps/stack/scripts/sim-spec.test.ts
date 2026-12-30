@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 
-import { reconcileAction } from './reconcile-sim';
 import { isProjectSimName, SIM_PROJECT_SLUG } from './sim-project';
 import { SIM_SPEC } from './sim-spec';
-import type { SimDeviceRecord } from './simctl';
+import { readDeviceList, selectDevice } from './simctl';
 
 describe('SIM_SPEC', () => {
   test('ids are unique', () => {
@@ -47,46 +46,59 @@ describe('listProjectDevices', () => {
   });
 });
 
-describe('reconcileAction', () => {
+describe('selectDevice', () => {
   const iphone = present(SIM_SPEC[0], 'the first project simulator spec');
+  const phone = {
+    udid: '04CD5CB3-7A12-4437-AE51-8844D97F59B0',
+    state: 'Shutdown',
+    name: iphone.name,
+    deviceTypeIdentifier: iphone.deviceType,
+  };
 
-  test('create when missing', () => {
-    expect(reconcileAction(iphone, undefined)).toBe('create');
-  });
-
-  test('reuse when name matches type and runtime', () => {
-    const existing: SimDeviceRecord = {
-      udid: 'abc',
-      name: iphone.name,
-      state: 'Shutdown',
-      deviceTypeIdentifier: iphone.deviceType,
-      runtimeIdentifier: iphone.runtime,
-    };
-    expect(reconcileAction(iphone, existing)).toBe('reuse');
-  });
-
-  test('recreate when type or runtime drifted', () => {
-    const existing: SimDeviceRecord = {
-      udid: 'abc',
-      name: iphone.name,
-      state: 'Shutdown',
-      deviceTypeIdentifier:
-        'com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro',
-      runtimeIdentifier: iphone.runtime,
-    };
-    expect(reconcileAction(iphone, existing)).toBe('recreate');
-  });
-
-  test('recreate when device data is missing on disk', () => {
-    const existing: SimDeviceRecord = {
-      udid: 'abc',
-      name: iphone.name,
-      state: 'Shutdown',
-      deviceTypeIdentifier: iphone.deviceType,
-      runtimeIdentifier: iphone.runtime,
-    };
-    expect(reconcileAction(iphone, existing, { dataPresent: false })).toBe(
-      'recreate'
+  function select(...rows: unknown[]) {
+    return selectDevice(
+      iphone,
+      readDeviceList({ devices: { [iphone.runtime]: rows } })
     );
+  }
+
+  test('a device must exist in the requested runtime', () => {
+    expect(select()).toBeUndefined();
+    const devices = readDeviceList({ devices: { other: [phone] } });
+    expect(selectDevice(iphone, devices)).toBeUndefined();
+  });
+
+  test('the selected device matches both the name and runtime', () => {
+    const devices = readDeviceList({
+      devices: {
+        other: [{ ...phone, state: 'Booted' }],
+        [iphone.runtime]: [phone],
+      },
+    });
+    expect(selectDevice(iphone, devices)).toEqual(phone);
+  });
+
+  test('the type and name must both match the project simulator', () => {
+    expect(
+      select({ ...phone, deviceTypeIdentifier: 'different' })
+    ).toBeUndefined();
+    expect(select({ ...phone, name: 'foreign' })).toBeUndefined();
+  });
+
+  test('an ambiguous selection or invalid identifier cannot be booted', () => {
+    expect(
+      select(phone, { ...phone, udid: '9551B656-8BEB-4E3D-AEFB-023DD5951402' })
+    ).toBeUndefined();
+    expect(select({ ...phone, udid: '-'.repeat(36) })).toBeUndefined();
+  });
+
+  test('simctl input with a missing device type fails during decoding', () => {
+    expect(() =>
+      readDeviceList({
+        devices: {
+          [iphone.runtime]: [{ ...phone, deviceTypeIdentifier: null }],
+        },
+      })
+    ).toThrow();
   });
 });

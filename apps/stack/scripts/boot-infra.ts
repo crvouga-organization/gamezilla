@@ -73,7 +73,7 @@ export async function startS3(args: { readonly port: number }): Promise<{
 
 const BUG_REPORT_REPOSITORY = { owner: 'localhost', name: 'bug-reports' };
 
-export async function startGitHub(args: { readonly port: number }) {
+async function startGitHub(args: { readonly port: number }) {
   const { createServer: createGitHubServer } = await import(
     'emulates/github/server'
   );
@@ -102,7 +102,7 @@ async function startOutsideServices() {
   };
 }
 
-export type InfraAddresses = {
+type InfraAddresses = {
   readonly databaseUrl: string;
   readonly gitHubUrl: string | null;
   readonly s3Endpoint: string | null;

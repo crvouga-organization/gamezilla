@@ -41,7 +41,7 @@ const FORBIDDEN_COLD = [
 ] as const;
 const FORBIDDEN_ENTRY = [
   'platform/room/room-shared/src/wire.ts',
-  'platform/std/keyword-shared/src/keyword.ts',
+  'platform/std/keyword-shared/src/',
   'product/feedback/feedback-shared/src/bug-report.ts',
   'apps/stack/src/retained-asset-store.ts',
 ] as const;

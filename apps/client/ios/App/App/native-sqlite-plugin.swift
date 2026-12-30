@@ -112,7 +112,11 @@ public final class NativeSqlitePlugin: CAPPlugin, CAPBridgedPlugin {
         )
         var resourceValues = URLResourceValues()
         resourceValues.isExcludedFromBackup = true
-        try? dir.setResourceValues(resourceValues)
+        try dir.setResourceValues(resourceValues)
+        let protection = try dir.resourceValues(forKeys: [.isExcludedFromBackupKey])
+        guard protection.isExcludedFromBackup == true else {
+            throw NativeSqliteError.sqlite("SQLite directory backup exclusion failed")
+        }
         return dir.appendingPathComponent("\(dbName).sqlite3")
     }
 

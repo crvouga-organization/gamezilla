@@ -1,4 +1,6 @@
-// @io-wall-ok clock timers platform
+// @io-wall-ok clock platform
+import { sampleOpeningFrames } from './screen-opening-frames';
+
 export type OpeningControls = {
   readonly settings: string;
   readonly menu: string;
@@ -171,22 +173,10 @@ function sampleOpeningFrame(state: OpeningState): void {
   sampleTarget(state);
 }
 
-function nextAnimationFrame(): Promise<void> {
-  return new Promise<void>((resolve) => {
-    requestAnimationFrame(() => resolve());
-  });
-}
-
-async function runOpeningSampler(state: OpeningState): Promise<void> {
-  const maxFrames = 216_000;
-  for (let frame = 0; frame < maxFrames; frame++) {
-    await nextAnimationFrame();
-    sampleOpeningFrame(state);
-    if (state.result.runtimeSettingsVisible) return;
-  }
-}
-
-function observeOpening(controls: OpeningControls): void {
+function observeOpening(
+  controls: OpeningControls,
+  sampleFrames: typeof sampleOpeningFrames
+): void {
   if (window.top !== window) return;
   const state: OpeningState = {
     controls,
@@ -210,7 +200,10 @@ function observeOpening(controls: OpeningControls): void {
     target: state.target,
     result: state.result,
   }));
-  void runOpeningSampler(state);
+  void sampleFrames(() => {
+    sampleOpeningFrame(state);
+    return state.result.runtimeSettingsVisible;
+  });
 }
 
 function markOpening(): void {
@@ -241,13 +234,11 @@ const INJECTED_IN_PAGE = [
   findOpeningTarget,
   sampleTarget,
   sampleOpeningFrame,
-  nextAnimationFrame,
-  runOpeningSampler,
 ];
 
 export function openingObserverScript(controls: OpeningControls): string {
   const helpers = INJECTED_IN_PAGE.map((helper) => helper.toString()).join(
     '\n'
   );
-  return `(() => {\n${helpers}\n(${observeOpening.toString()})(${JSON.stringify(controls)});\n})();(${markOpening.toString()})()`;
+  return `(() => {\n${helpers}\n(${observeOpening.toString()})(${JSON.stringify(controls)}, ${sampleOpeningFrames.toString()});\n})();(${markOpening.toString()})()`;
 }

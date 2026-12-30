@@ -1,12 +1,3 @@
-import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
-import sql from '@platform/sql-shared/sql';
-import { exportPreparationConsumer } from '@product/account-privacy-server/privacy-consumers';
-import { prepareExport } from '@product/account-privacy-shared/messages';
-import { drainAndNotifyOutbox } from '@product/app-root-server/outbox-drain';
-import {
-  requireVirtualTime,
-  sleepThroughTime,
-} from '@product/test-world-harness/actions';
 import {
   actorUi,
   ensureActor,
@@ -18,16 +9,9 @@ import {
   signInWithGoogleAsAccount,
   signOut,
 } from '@product/test-world-harness/auth-actions';
-import { failNextHarnessObjectWrite } from '@product/test-world-harness/emulates-object-store';
 import type { ProductHarness } from '@product/test-world-harness/harness';
-import {
-  signedInAccountOf as readAccount,
-  signedInAccountOf,
-} from '@product/test-world-harness/identity';
-import {
-  partitioned,
-  shownText,
-} from '@product/test-world-harness/observations';
+import { signedInAccountOf } from '@product/test-world-harness/identity';
+import { shownText } from '@product/test-world-harness/observations';
 import { openAccount } from '@product/test-world-harness/shell-actions';
 import { openAccountScreen } from '@product/test-world-harness/sign-in-method-actions';
 
@@ -169,111 +153,5 @@ export const requestExport = scenarioAction({
     const ui = await actorUi(s, actor);
     if (await ui.get('privacy-export-replace-confirm').isVisible())
       await Promise.resolve(confirmExportReplacement.act(s, actor));
-  },
-});
-
-export const runPrivacyJobs = scenarioAction({
-  name: 'runPrivacyJobs',
-  act: async (
-    s,
-    prepareExports: boolean = true,
-    eventIds?: readonly string[]
-  ) => {
-    const consumerRegistry = new OutboxConsumerRegistry();
-    for (const consumer of s.harness.outboxConsumers().all()) {
-      if (prepareExports || consumer.id !== 'profile-prepare-export')
-        consumerRegistry.register(consumer);
-    }
-    if (
-      prepareExports &&
-      consumerRegistry.get('profile-prepare-export') === undefined
-    )
-      consumerRegistry.register(
-        exportPreparationConsumer(
-          s.harness.composition.app.accountPrivacy,
-          s.harness.roomNode.services
-        )
-      );
-    await drainAndNotifyOutbox({
-      db: s.harness.serverSql.sqlClient,
-      clock: s.harness.clock,
-      createId: s.session.ports.createId,
-      pubsub: s.harness.server.events,
-      objectStore: s.harness.server.blob,
-      consumerRegistry,
-      ...(eventIds === undefined ? {} : { eventIds }),
-    });
-    for (const actor of s.actors.keys()) {
-      if (partitioned(s).some((pair) => pair.split('|').includes(actor)))
-        continue;
-      const env = await s.harness.client(actor);
-      await env.createAuthClient(env.server).session.refresh();
-    }
-  },
-});
-
-export const proofAges = scenarioAction({
-  name: 'proofAges',
-  act: async (s, ms: number) => {
-    requireVirtualTime(s);
-    await s.session.advanceTime(ms);
-  },
-});
-
-export const privacyTimePasses = scenarioAction({
-  name: 'privacyTimePasses',
-  act: async (s, ms: number, prepareExports: boolean = true) => {
-    requireVirtualTime(s);
-    await s.session.waitForIdle();
-    await sleepThroughTime(s, Math.max(0, ms - 2_000));
-    await s.session.advanceTime(Math.min(ms, 2_000));
-    await Promise.resolve(runPrivacyJobs.act(s, prepareExports));
-  },
-});
-
-export const completeExport = scenarioAction({
-  name: 'completeExport',
-  act: async (s, actor: string, fail: boolean = false) => {
-    const accountId = await readAccount(s, actor);
-    const events = await s.harness.serverSql.sqlClient.query(
-      sql<{
-        id: string;
-        payload: unknown;
-      }>`SELECT id, payload FROM outbox_events WHERE type = ${prepareExport.type} AND deleted_at IS NULL`
-    );
-    const eventIds = events
-      .filter((event) => {
-        const payload =
-          typeof event.payload === 'string'
-            ? JSON.parse(event.payload)
-            : event.payload;
-        return (
-          payload !== null &&
-          typeof payload === 'object' &&
-          'accountId' in payload &&
-          payload.accountId === accountId
-        );
-      })
-      .map((event) => event.id);
-    if (fail) {
-      failNextHarnessObjectWrite(s.harness.server.blob);
-    }
-    await s.session.advanceTime(1_001);
-    await Promise.resolve(runPrivacyJobs.act(s, true, eventIds));
-    await s.session.waitForIdle();
-    await Promise.resolve(openPrivacy.act(s, actor));
-  },
-});
-
-export const openExportAddress = scenarioAction({
-  name: 'openExportAddress',
-  act: async (s, actor: string, ownerId: string) => {
-    await ensureActor(s, actor);
-    const handle = s.actors.get(actor);
-    if (handle === undefined) throw new Error('Export actor missing');
-    await handle.openLink(
-      `/profile/privacy/export/${encodeURIComponent(ownerId)}`
-    );
-    await s.session.waitForIdle();
   },
 });
