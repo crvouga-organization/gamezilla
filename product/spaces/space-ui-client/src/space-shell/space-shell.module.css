@@ -252,7 +252,7 @@
   }
 }
 
-.shell:has([data-action="focus-board"][aria-pressed="true"])
+.shell[data-layout]:has([data-action="focus-board"][aria-pressed="true"])
   [data-game-column]
   > [data-game-fixed] {
   --rail-room: 0px;
@@ -459,6 +459,9 @@
   }
   & > .spaceBarTools {
     min-block-size: var(--ui-bar-height);
+    @media (max-height: 440px) {
+      min-block-size: var(--ui-control-size-md);
+    }
   }
 }
 

@@ -3,12 +3,14 @@ import {
   addFiles,
   deviceTakesNoScreenshot,
   haveScreenshots,
-  readNotice,
-  readScreenshotShowsBugReport,
-  readScreenshots,
-  readTeamBugReport,
   removeScreenshot,
-} from '@product/feedback-harness/feedback';
+} from '@product/feedback-harness/attachments';
+import { readTeamBugReport } from '@product/feedback-harness/issue-observations';
+import {
+  readNotice,
+  readScreenshots,
+} from '@product/feedback-harness/report-observations';
+import { readScreenshotShowsBugReport } from '@product/feedback-harness/screenshot-marks';
 import { Given, Then, When } from './world';
 
 Given("Alice's device cannot take a screenshot", (w) =>

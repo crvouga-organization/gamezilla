@@ -6,7 +6,6 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  onCleanup,
   type ParentProps,
 } from 'solid-js';
 import { beginPostPaintFrame, tryClaimPostPaintTurn } from './post-paint-turn';
@@ -50,6 +49,10 @@ export function ClockProvider(props: ClockProviderProps): JSX.Element {
 
 export function useClockContext(): ClockContextValue {
   return ClockContext.use();
+}
+
+export function useOptionalClockContext(): ClockContextValue | undefined {
+  return ClockContext.useOptional();
 }
 
 export function useClock(): Clock {
@@ -230,49 +233,19 @@ export function afterPaint(
   };
 }
 
-export function useShownChoice() {
-  const frame = useOptionalFramePort();
-  const timers = useOptionalTimers();
-  const [opening, setOpening] = createSignal<string | undefined>(undefined);
-  let pendingChoice: string | undefined;
-  let stop = (): void => undefined;
-  onCleanup(() => {
-    pendingChoice = undefined;
-    stop();
-  });
-  const openAfterShowing = (choice: string, open: () => void): void => {
-    if (pendingChoice === choice) return;
-    stop();
-    if (timers === undefined) {
-      pendingChoice = undefined;
-      open();
-      return;
-    }
-    pendingChoice = choice;
-    setOpening(choice);
-    stop = afterPaint(frame, timers, () => {
-      pendingChoice = undefined;
-      setOpening(undefined);
-      open();
-    });
-  };
-  return { opening, openAfterShowing };
-}
-
 export function createTimedValue<T>(
   compute: (nowMs: number) => T,
   changesAt: (value: T, nowMs: number) => number | null
 ): Accessor<T> {
-  const clock = useClock();
-  const timers = useTimers();
+  const time = useClockContext();
   const [tick, setTick] = createSignal(0);
   const reading = createMemo(() => {
     tick();
-    const nowMs = clock.now();
+    const nowMs = time.clock.now();
     const value = compute(nowMs);
-    return { value, nowMs, at: changesAt(value, nowMs) };
+    return { value, nowMs, at: changesAt(value, nowMs), timers: time.timers };
   });
-  createEffect(reading, ({ at, nowMs }) => {
+  createEffect(reading, ({ at, nowMs, timers }) => {
     if (at === null) return;
     const handle = timers.setTimeout(
       () => setTick((n) => n + 1),

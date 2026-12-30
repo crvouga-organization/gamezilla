@@ -1,13 +1,13 @@
 import { expect } from 'bun:test';
+import { applicationCondition } from '@product/feedback-harness/app-controls';
 import {
-  applicationCondition,
   chooseToReport,
   closeBugReport,
   holdFingersStill,
   liftFingersEarly,
-  readOpenBugReports,
   threeFingerPress,
-} from '@product/feedback-harness/feedback';
+} from '@product/feedback-harness/opening-gestures';
+import { readOpenBugReports } from '@product/feedback-harness/report-observations';
 import { Given, Then, When } from './world';
 
 Given("Alice's app is working", (w) =>

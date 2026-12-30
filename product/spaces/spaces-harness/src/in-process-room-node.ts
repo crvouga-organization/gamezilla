@@ -10,7 +10,6 @@ import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
 import type { ClientTransport } from '@platform/room-shared/transport';
 import type { RoomModule, RoomState } from '@platform/room-shared/types';
-import type { EnvTime } from '@product/app-module-shared/sync';
 import {
   leftWhileConnecting,
   matchRoomAdmits,
@@ -21,10 +20,12 @@ import type { GameDefinition } from '@product/spaces-shared/game';
 import { composeRoomModules } from '@product/spaces-shared/load-game-plugins';
 import { createSpaceRoomAuthorizer } from '@product/spaces-shared/space-room-authorize';
 import type {
+  HarnessComposition,
   HarnessRoomGateway,
   HarnessRoomNode,
 } from '@product/test-world-harness/composition';
 
+type EnvTime = Parameters<NonNullable<HarnessComposition['roomNode']>>[0];
 type SpaceModule = RoomModule<RoomState, Message, Message, string>;
 type RoomModules = ReturnType<typeof composeRoomModules>;
 type TransportArgs = Parameters<CreateRoomTransport>[0];
