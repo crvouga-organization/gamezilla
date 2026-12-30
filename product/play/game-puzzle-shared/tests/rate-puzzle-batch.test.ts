@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import sql from '@platform/sql-shared/sql';
 import {
   joinPuzzleRatings,
@@ -313,7 +314,7 @@ test('batched rating updates existing profile and detects concurrent profile cha
   }
 });
 
-test('batched readAhead skips single-entry prefetch and single chargeQuota handles an unrated solve', async () => {
+test('batched readAhead uses batched IN lookups instead of single-entry prefetch and single chargeQuota handles an unrated solve', async () => {
   const db = await openDb();
   try {
     const asked: string[] = [];
@@ -327,7 +328,8 @@ test('batched readAhead skips single-entry prefetch and single chargeQuota handl
       },
       { ...toArgs(FIVE_PUZZLES[1] ?? SOLVED_P1), earlier: [toArgs(SOLVED_P1)] }
     );
-    expect(asked).toHaveLength(0);
+    expect(asked).toHaveLength(5);
+    expect(asked.every((q) => q.includes(' IN ('))).toBe(true);
 
     await seedCatalogue(db, 'p1', 1500);
     await seedPlayerMoves(db, 'p1');
@@ -476,6 +478,48 @@ test('batched rating skips missing-profile conflict when inserted concurrently a
         }
       )
     ).rejects.toThrow('Puzzle rating changed while this result was recorded.');
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('batched readAhead reuses all five lookups and handles aborted transactions safely', async () => {
+  const db = await openDb();
+  try {
+    await seedFive(db, true);
+    const meter = countingDb(db);
+    const scoped = attachRequestReadScope(meter.db);
+    const earlier = FIVE_PUZZLES.slice(0, -1).map((attempt) => toArgs(attempt));
+    const last = FIVE_PUZZLES[FIVE_PUZZLES.length - 1] ?? SOLVED_P1;
+    const args: RatePuzzleAttemptArgs = { ...toArgs(last), earlier };
+    const auth = {
+      actorId: OWNER,
+      accountId: OWNER,
+      deviceId: 'dev-1',
+      isAnon: false,
+    };
+    ratePuzzleAttemptMutation.readAhead?.(scoped, args, auth);
+    await ratePuzzleAttemptMutation.run(
+      { tx: scoped, env: env(last.atMs) },
+      args
+    );
+    expect(meter.count()).toBe(12);
+
+    let refused = 0;
+    const reject = (): Promise<never> => {
+      refused += 1;
+      return Promise.reject(new Error('transaction aborted'));
+    };
+    const aborted = attachRequestReadScope<SqlClient>({
+      ...db,
+      query: reject,
+      run: reject,
+    });
+    ratePuzzleAttemptMutation.readAhead?.(aborted, args, auth);
+    await new Promise((done) => {
+      setImmediate(done);
+    });
+    expect(refused).toBe(5);
   } finally {
     await db.disconnect();
   }

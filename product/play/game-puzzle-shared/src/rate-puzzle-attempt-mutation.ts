@@ -26,6 +26,7 @@ import { ratedStartKeyPrefix } from './rated-start-key';
 import type { PuzzleRatingState } from './rating';
 import { applyPuzzleAttemptRating, readPuzzleRatingState } from './rating';
 import { puzzleOutcomeId, puzzleRatingEventId } from './rating-event';
+import { readBatchPuzzleRatingsAhead } from './read-puzzle-batch';
 import {
   type RecordedPlay,
   readRecordedMoveRows,
@@ -447,7 +448,10 @@ async function orderAfterWinner(tx: MutationDb, args: RatePuzzleAttemptArgs) {
 }
 
 function readRateAttemptAhead(tx: MutationDb, args: RatePuzzleAttemptArgs) {
-  if (args.earlier !== undefined && args.earlier.length > 0) return;
+  if (args.earlier !== undefined && args.earlier.length > 0) {
+    readBatchPuzzleRatingsAhead(tx, args);
+    return;
+  }
   const eventId = puzzleRatingEventId(args.ownerId, args.puzzleId);
   const profileId = puzzleOwnerKey(
     puzzleNamespaceOf(args.puzzleId),
@@ -468,44 +472,21 @@ const BATCH_DEPS = {
   isValidScore: isPuzzleAttemptScoreValid,
 };
 
-type SingleCommit = {
-  readonly args: RatePuzzleAttemptArgs;
+type SingleWrite = {
   readonly catalogue: CatalogueLine;
   readonly rated: boolean;
   readonly recorded: RecordedPlay;
-  readonly existingOutcome: OutcomeRow | undefined;
   readonly profile: {
     readonly exists: boolean;
     readonly state: PuzzleRatingState;
   };
+  readonly shouldInsertOutcome: boolean;
 };
 
-async function commitSinglePuzzleRating(
-  ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
-  commit: SingleCommit
-): Promise<void> {
-  const { args, catalogue, rated, recorded, existingOutcome, profile } = commit;
-  const shouldInsertOutcome = assertOutcomeAvailable(existingOutcome, args);
-  const at = ctx.env.now().toISOString();
-  if (rated) {
-    if (!shouldInsertOutcome) return;
-    await finishWriteWave(
-      ctx.tx,
-      recordOutcome(ctx, args, { catalogue, recorded, at })
-    );
-    return;
-  }
-  const created = shouldInsertOutcome
-    ? await recordOutcome(ctx, args, { catalogue, recorded, at })
-    : false;
-  const won = await applyNewRating(ctx, args, { catalogue, profile, at });
-  if (created && !won) await orderAfterWinner(ctx.tx, args);
-}
-
-async function runSinglePuzzleRating(
+async function loadSinglePuzzleRating(
   ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
   args: RatePuzzleAttemptArgs
-): Promise<void> {
+) {
   const { tx, env } = ctx;
   if (args.ownerId !== env.actorId) {
     throw new MutationError(
@@ -539,18 +520,29 @@ async function runSinglePuzzleRating(
     readOutcomeRows(tx, puzzleOutcomeId(args.ownerId, args.attemptKey)),
     readProfile(tx, key),
   ]);
-  if (!rated) {
-    assertAttemptLine(args, recorded.moves, catalogue);
-    await (args.chargeQuota === true ? verifySingleQuota(ctx, args) : chargedP);
+  return { catalogue, rated, recorded, outcomeRows, profile, chargedP };
+}
+
+async function writeSinglePuzzleRating(
+  ctx: { readonly tx: MutationDb; readonly env: MutationEnv },
+  args: RatePuzzleAttemptArgs,
+  commit: SingleWrite
+): Promise<void> {
+  const { catalogue, rated, recorded, profile, shouldInsertOutcome } = commit;
+  const at = ctx.env.now().toISOString();
+  if (rated) {
+    if (!shouldInsertOutcome) return;
+    await finishWriteWave(
+      ctx.tx,
+      recordOutcome(ctx, args, { catalogue, recorded, at })
+    );
+    return;
   }
-  await commitSinglePuzzleRating(ctx, {
-    args,
-    catalogue,
-    rated,
-    recorded,
-    existingOutcome: outcomeRows[0],
-    profile,
-  });
+  const created = shouldInsertOutcome
+    ? await recordOutcome(ctx, args, { catalogue, recorded, at })
+    : false;
+  const won = await applyNewRating(ctx, args, { catalogue, profile, at });
+  if (created && !won) await orderAfterWinner(ctx.tx, args);
 }
 
 export const ratePuzzleAttemptMutation = defineMutation({
@@ -564,6 +556,21 @@ export const ratePuzzleAttemptMutation = defineMutation({
       await runBatchedPuzzleRatings(ctx, args, BATCH_DEPS);
       return;
     }
-    await runSinglePuzzleRating(ctx, args);
+    const { catalogue, rated, recorded, outcomeRows, profile, chargedP } =
+      await loadSinglePuzzleRating(ctx, args);
+    if (!rated) {
+      assertAttemptLine(args, recorded.moves, catalogue);
+      await (args.chargeQuota === true
+        ? verifySingleQuota(ctx, args)
+        : chargedP);
+    }
+    const shouldInsertOutcome = assertOutcomeAvailable(outcomeRows[0], args);
+    await writeSinglePuzzleRating(ctx, args, {
+      catalogue,
+      rated,
+      recorded,
+      profile,
+      shouldInsertOutcome,
+    });
   },
 });

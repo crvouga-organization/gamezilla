@@ -1,5 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
-import sql, { bulk, join } from '@platform/sql-shared/sql';
+import sql, { bulk } from '@platform/sql-shared/sql';
 import type {
   MutationDb,
   MutationEnv,
@@ -21,6 +21,12 @@ import {
   readPuzzleRatingState,
 } from './rating';
 import { puzzleOutcomeId, puzzleRatingEventId } from './rating-event';
+import {
+  type CatalogueRow,
+  type MoveWithPuzzleRow,
+  type ProfileWithIdRow,
+  readBatchInputs,
+} from './read-puzzle-batch';
 import {
   type RecordedMoveRow,
   type RecordedPlay,
@@ -58,25 +64,6 @@ export type BatchDeps = {
 };
 
 type BatchCtx = { readonly tx: MutationDb; readonly env: MutationEnv };
-type CatalogueRow = {
-  readonly id: string;
-  readonly fen: unknown;
-  readonly rating: unknown;
-  readonly rating_deviation: unknown;
-  readonly moves: unknown;
-};
-type MoveWithPuzzleRow = RecordedMoveRow & { readonly puzzle_id: string };
-type OutcomeWithIdRow = {
-  readonly id: string;
-  readonly puzzle_id: string;
-  readonly kind: string;
-};
-type ProfileWithIdRow = {
-  readonly id: string;
-  readonly rating: number | null;
-  readonly rating_deviation: number | null;
-  readonly volatility_micros: number | null;
-};
 type ProfileTracker = {
   readonly id: string;
   readonly ownerId: string;
@@ -114,62 +101,6 @@ type DailyEntry = {
   readonly play: RecordedPlay;
   readonly catalogue: BatchCatalogueLine;
 };
-
-function unique(values: readonly string[]): string[] {
-  return [...new Set(values)];
-}
-
-function readBatchInputs(
-  tx: MutationDb,
-  ownerId: string,
-  entries: readonly SinglePuzzleRatingArgs[]
-) {
-  const puzzleIds = unique(entries.map((entry) => entry.puzzleId));
-  const eventIds = unique(
-    entries.map((entry) => puzzleRatingEventId(ownerId, entry.puzzleId))
-  );
-  const outcomeIds = unique(
-    entries.map((entry) => puzzleOutcomeId(ownerId, entry.attemptKey))
-  );
-  const profileIds = unique(
-    entries.map((entry) =>
-      puzzleOwnerKey(puzzleNamespaceOf(entry.puzzleId), ownerId)
-    )
-  );
-  return Promise.all([
-    tx.query(sql<CatalogueRow>`
-      SELECT id, fen, rating, rating_deviation, moves
-      FROM chess_puzzles
-      WHERE id IN (${join(puzzleIds.map((id) => sql`${id}`))}) AND deleted_at IS NULL
-    `),
-    tx.query(sql<{ readonly id: string }>`
-      SELECT id FROM chess_puzzle_rating_events
-      WHERE id IN (${join(eventIds.map((id) => sql`${id}`))})
-    `),
-    tx.query(sql<MoveWithPuzzleRow>`
-      SELECT puzzle_id, kind, uci, "at"
-      FROM chess_puzzle_interactions
-      WHERE owner_id = ${ownerId}
-        AND puzzle_id IN (${join(puzzleIds.map((id) => sql`${id}`))})
-        AND deleted_at IS NULL
-      ORDER BY activity_order ASC NULLS LAST, id ASC
-    `),
-    tx.query(sql<OutcomeWithIdRow>`
-      SELECT id, puzzle_id, kind FROM chess_puzzle_interactions
-      WHERE id IN (${join(outcomeIds.map((id) => sql`${id}`))})
-    `),
-    tx.query(sql<ProfileWithIdRow>`
-      SELECT id, rating, rating_deviation, volatility_micros
-      FROM chess_puzzle_profiles
-      WHERE id IN (${join(profileIds.map((id) => sql`${id}`))}) AND deleted_at IS NULL
-    `),
-    tx.query(sql<{ readonly max_order: number | bigint | string | null }>`
-      SELECT COALESCE(MAX(activity_order), 0) AS max_order
-      FROM chess_puzzle_interactions
-      WHERE owner_id = ${ownerId}
-    `),
-  ]);
-}
 
 function extractRecordedPlay(rows: readonly RecordedMoveRow[]): RecordedPlay {
   let playStart = -1;
