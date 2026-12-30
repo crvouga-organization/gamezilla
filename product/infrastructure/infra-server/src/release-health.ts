@@ -131,12 +131,17 @@ function manifestRetryDelayMs(options: {
   if (
     delayMs === undefined ||
     !Number.isFinite(options.remainingMs) ||
-    options.remainingMs <= delayMs + MANIFEST_RETRY_MIN_REMAINING_MS ||
     !isReleaseManifestBytes(options.bytes)
   ) {
     return undefined;
   }
-  return delayMs;
+  if (options.remainingMs > delayMs + MANIFEST_RETRY_MIN_REMAINING_MS)
+    return delayMs;
+  const shorterDelayMs = Math.floor(options.remainingMs / 2);
+  return shorterDelayMs >= MANIFEST_PROPAGATION_RETRY_DELAYS_MS[0] &&
+    options.remainingMs - shorterDelayMs > MANIFEST_RETRY_MIN_REMAINING_MS
+    ? shorterDelayMs
+    : undefined;
 }
 
 export type ProbeContext = {
