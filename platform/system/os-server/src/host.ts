@@ -1,7 +1,10 @@
 // @io-wall-ok process platform
-import { homedir } from 'node:os';
+import { availableParallelism, homedir } from 'node:os';
 
 export const hostRuntime = Object.freeze({
+  get availableParallelism() {
+    return availableParallelism();
+  },
   get homeDirectory() {
     return homedir();
   },
