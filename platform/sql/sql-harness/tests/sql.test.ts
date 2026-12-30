@@ -249,9 +249,9 @@ function defineRaw(): void {
       expect(() => raw('SELECT 1; DROP TABLE t')).toThrow(
         'Sql: raw(): semicolons forbidden (statement boundary)'
       );
-      expect(() => raw('a -- b')).toThrow('Sql: raw() forbids line comments');
+      expect(() => raw('a -- b')).toThrow('Sql: raw(): line comments forbidden');
       expect(() => raw('a /* b */')).toThrow(
-        'Sql: raw() forbids block comments'
+        'Sql: raw(): block comments forbidden'
       );
     });
   });
