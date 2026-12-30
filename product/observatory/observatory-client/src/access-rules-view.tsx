@@ -25,13 +25,13 @@ import {
   Change,
   Confirmation,
 } from '@platform/ui-semantic-client/semantic-surface';
+import type { publishAccessRules } from '@product/permissions-shared/manage-access-rules';
+import { ACTION } from '@product/permissions-shared/permission-catalog';
 import {
   type AccessRules,
   type accessRulePreview,
   accessRulesSchema,
-  type publishAccessRules,
-} from '@product/permissions-shared/manage-access-rules';
-import { ACTION } from '@product/permissions-shared/permission-catalog';
+} from '@product/permissions-shared/queries';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,

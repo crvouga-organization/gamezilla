@@ -19,10 +19,6 @@ import {
   unitsSince,
 } from '@product/permissions-shared/ledger-time';
 import {
-  type AccessRules,
-  parseRules,
-} from '@product/permissions-shared/manage-access-rules';
-import {
   begunGamesSql,
   decideMatchedGameAllowance,
 } from '@product/permissions-shared/matched-game-allowance';
@@ -34,6 +30,10 @@ import {
   PERMISSION,
 } from '@product/permissions-shared/permission-catalog';
 import { readAccessRules } from '@product/permissions-shared/permission-rules-query';
+import {
+  type AccessRules,
+  parseRules,
+} from '@product/permissions-shared/queries';
 import {
   type AccessReader,
   readAccess,

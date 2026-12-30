@@ -10,10 +10,7 @@ import {
   decideForActor,
   decideLimitForActor,
 } from '@product/permissions-shared/decide-for-actor';
-import {
-  accessRulesSchema,
-  publishAccessRules,
-} from '@product/permissions-shared/manage-access-rules';
+import { publishAccessRules } from '@product/permissions-shared/manage-access-rules';
 import {
   CASE_NOW_MS,
   identityFor,
@@ -31,6 +28,7 @@ import {
   readAccessRules,
 } from '@product/permissions-shared/permission-rules-query';
 import {
+  accessRulesSchema,
   PERMISSIONS_TOPIC_MAP,
   permissionQuotaLedgerQuery,
 } from '@product/permissions-shared/queries';

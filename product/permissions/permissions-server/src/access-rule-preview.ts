@@ -4,7 +4,7 @@ import { ruleOwnerKey } from '@product/permissions-shared/access-rules';
 import {
   accessRulePreview,
   parseRules,
-} from '@product/permissions-shared/manage-access-rules';
+} from '@product/permissions-shared/queries';
 import { canAdminister } from './decide-on-server';
 import { inspectAccess } from './inspect-access';
 

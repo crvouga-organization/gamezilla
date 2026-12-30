@@ -11,11 +11,9 @@ import {
 } from '@product/observatory-shared/observatory-routes';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { useCan, useDecision } from '@product/permissions-client/use-can';
-import {
-  accessRulePreview,
-  publishAccessRules,
-} from '@product/permissions-shared/manage-access-rules';
+import { publishAccessRules } from '@product/permissions-shared/manage-access-rules';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { accessRulePreview } from '@product/permissions-shared/queries';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { AccessRulesView } from './access-rules-view';

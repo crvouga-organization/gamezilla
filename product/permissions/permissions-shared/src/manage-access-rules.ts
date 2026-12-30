@@ -1,89 +1,20 @@
 import sql from '@platform/sql-shared/sql';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
-import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import {
   type MutationDb,
   MutationError,
 } from '@platform/sync-engine-shared/mutations-types';
 import { ACCESS_RULES_ACTIVE } from '@product/app-config-shared/client-config-keys';
 import * as z from 'zod';
-import { ACCESS_SOURCES } from './access-facts';
 import { ruleOwnerKey } from './access-rules';
 import { requireInMutation } from './mutation-permission';
-import { ACTION, LIMIT, PERMISSION } from './permission-catalog';
-
-const expiry = z.number().int().min(1).optional();
-const switchRule = z.strictObject({ value: z.boolean(), expiresAtMs: expiry });
-const capRule = z.strictObject({
-  value: z.number().int().min(0).max(2147483647).nullable(),
-  expiresAtMs: expiry,
-});
-
-export const accessRulesSchema = z.strictObject({
-  [PERMISSION.profileShowBadge]: switchRule.optional(),
-  [PERMISSION.profileApplyTheme]: switchRule.optional(),
-  [PERMISSION.spacesApplyTheme]: switchRule.optional(),
-  [PERMISSION.billingSubscribe]: switchRule.optional(),
-  [LIMIT.hostedSpaces]: capRule.optional(),
-  [ACTION.matchedGameStart]: capRule.optional(),
-  [ACTION.onlineGameStart]: capRule.optional(),
-  [ACTION.puzzlePlayStart]: capRule.optional(),
-  [ACTION.puzzleRatedSolve]: capRule.optional(),
-  [ACTION.puzzleHintUse]: capRule.optional(),
-});
-
-export type AccessRules = z.infer<typeof accessRulesSchema>;
-export function parseRules(value: unknown): AccessRules {
-  return accessRulesSchema.parse(
-    typeof value === 'string' ? JSON.parse(value) : value
-  );
-}
-
-const target = z.strictObject({
-  accountId: z.string().trim().min(1).max(128).nullable(),
-});
-const revision = z.number().int().nonnegative();
-export const accessRulePreview = defineQuery({
-  name: 'accessRulePreview',
-  entryChannel: false,
-  sources: [
-    ...ACCESS_SOURCES,
-    'permissions_rule_changes',
-    'permissions_quota_ledger',
-    'spaces',
-    'chess_multiplayer_games',
-  ],
-  params: target,
-  sampleParams: { accountId: null },
-  staleAfterMs: 15_000,
-  result: z.object({
-    revision,
-    settings: accessRulesSchema,
-    decisions: z.array(
-      z.object({
-        action: accessRulesSchema.keyof(),
-        allowed: z.boolean(),
-        reason: z.string().optional(),
-        policyVersion: z.string(),
-        source: z.enum(['default', 'global', 'account']),
-        revision: revision.optional(),
-        expiresAtMs: z.number().optional(),
-        limit: z.number().optional(),
-        remaining: z.number().optional(),
-      })
-    ),
-    history: z
-      .array(
-        z.object({
-          revision,
-          reason: z.string(),
-          changedBy: z.string(),
-          createdAt: z.string(),
-        })
-      )
-      .max(20),
-  }),
-});
+import { PERMISSION } from './permission-catalog';
+import {
+  accessRuleRevision,
+  accessRulesSchema,
+  accessRuleTarget,
+  parseRules,
+} from './queries';
 
 async function previousRules(db: MutationDb, id: string, restore: number) {
   if (restore === 0) return {};
@@ -123,12 +54,12 @@ export const publishAccessRules = defineMutation({
   name: 'publishAccessRules',
   requiresOnline: true,
   pendingUx: 'pending',
-  args: target.extend({
-    expectedRevision: revision,
+  args: accessRuleTarget.extend({
+    expectedRevision: accessRuleRevision,
     reason: z.string().trim().min(1).max(240),
     change: z.union([
       z.strictObject({ rules: accessRulesSchema }),
-      z.strictObject({ restoreRevision: revision }),
+      z.strictObject({ restoreRevision: accessRuleRevision }),
     ]),
   }),
   async run(ctx, { accountId, expectedRevision, change, reason }) {

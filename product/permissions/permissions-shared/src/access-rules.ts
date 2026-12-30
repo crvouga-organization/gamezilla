@@ -4,7 +4,6 @@ import type {
   RoleSpec,
 } from '@platform/policy-shared/policy';
 import { ENTITLEMENT } from './access-facts';
-import type { AccessRules } from './manage-access-rules';
 import {
   ACTION,
   type AppLimit,
@@ -14,6 +13,7 @@ import {
   PERMISSION,
   ROLE,
 } from './permission-catalog';
+import type { AccessRules } from './queries';
 
 type Policy = PermissionPolicy<AppPolicyKey, AppLimit>;
 type Version = PolicyVersion<AppPolicyKey, AppLimit>;
