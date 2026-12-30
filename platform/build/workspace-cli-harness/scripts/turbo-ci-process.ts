@@ -1,5 +1,9 @@
-// @io-wall-ok clock timers process environment platform
+// @io-wall-ok process environment
+
 import { type ChildProcess, spawn } from 'node:child_process';
+import { monotonicClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
+import { hostRuntime } from '@platform/os-server/host';
 import { killProcessTree } from './kill-process-tree';
 import { describeRunningTasks } from './running-tasks';
 import { DEADLINE_FLUSH_MS, gateExitCode } from './verify-budget';
@@ -12,14 +16,12 @@ const HEARTBEAT_MS = 120_000;
 
 export function startHeartbeat(): () => void {
   if (!inGithubActions()) return () => undefined;
-  const started = process.hrtime.bigint();
-  const timer = setInterval(() => {
-    const seconds = Number(
-      (process.hrtime.bigint() - started) / 1_000_000_000n
-    );
+  const started = monotonicClock.now();
+  const timer = wallTimers.setInterval(() => {
+    const seconds = Math.floor((monotonicClock.now() - started) / 1000);
     process.stdout.write(`turbo-ci-run: still running (${String(seconds)}s)\n`);
   }, HEARTBEAT_MS);
-  return () => clearInterval(timer);
+  return () => wallTimers.clearInterval(timer);
 }
 
 export type RunTurboOptions = {
@@ -35,7 +37,7 @@ export function runTurbo(
   const child = spawn('turbo', args, {
     stdio: 'inherit',
     env,
-    detached: process.platform !== 'win32',
+    detached: hostRuntime.platform !== 'win32',
     windowsHide: true,
   });
   const deadline = armDeadline(child, options);
@@ -74,7 +76,7 @@ function armDeadline(
   process.on('SIGINT', onInt);
   process.on('SIGTERM', onTerm);
   const termAt = Number.isFinite(deadlineSeconds)
-    ? setTimeout(() => {
+    ? wallTimers.setTimeout(() => {
         deadlineHit = true;
         console.error(
           `turbo-ci-run: hard deadline of ${String(deadlineSeconds)}s reached; asking turbo to flush finished cache uploads.`
@@ -86,7 +88,7 @@ function armDeadline(
       }, deadlineSeconds * 1000)
     : undefined;
   const killAt = Number.isFinite(deadlineSeconds)
-    ? setTimeout(
+    ? wallTimers.setTimeout(
         () => {
           deadlineHit = true;
           console.error(
@@ -105,8 +107,8 @@ function armDeadline(
   return {
     deadlineHit: () => deadlineHit,
     disarm: () => {
-      clearTimeout(termAt);
-      clearTimeout(killAt);
+      wallTimers.clearTimeout(termAt);
+      wallTimers.clearTimeout(killAt);
       process.off('SIGINT', onInt);
       process.off('SIGTERM', onTerm);
     },
