@@ -1,0 +1,4 @@
+{
+  "summary": "A device counted a live message it could not understand as received, so it kept the old note until something else loaded the list again.",
+  "regressionTest": "platform/sync-engine/sync-engine-harness/tests/damaged-live-message.test.ts"
+}

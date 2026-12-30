@@ -27,7 +27,7 @@ import type {
   MergeFullInput,
 } from './merge-upsert';
 import {
-  assertCompleteNewRowImages,
+  assertUsableRowImages,
   bindTxToDb,
   filterRowImageTables,
   pendingForegroundWrites,
@@ -293,11 +293,9 @@ async function validateRowImages(
   const checks: Promise<unknown>[] = [];
   for (const [table, rows] of nonEmptyEntries) {
     checks.push(
-      observeSync(
-        'validate',
-        () => assertCompleteNewRowImages(tx, table, rows),
-        { [ATTR.APP_SYNC_BATCH_SIZE]: rows.length }
-      )
+      observeSync('validate', () => assertUsableRowImages(tx, table, rows), {
+        [ATTR.APP_SYNC_BATCH_SIZE]: rows.length,
+      })
     );
   }
   await Promise.all(checks);
