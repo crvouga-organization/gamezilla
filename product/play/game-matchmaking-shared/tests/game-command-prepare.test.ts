@@ -354,7 +354,7 @@ const COMMANDS = {
   resign: resignMultiplayerMutation,
 } as const;
 
-type AskedBeforeTheEnd = {
+type AskedEarlier = {
   readonly asks: keyof typeof COMMANDS;
   readonly roomSays: Partial<MatchRoomGame> | { readonly refuses: string };
   readonly recorded: Pick<
@@ -363,10 +363,7 @@ type AskedBeforeTheEnd = {
   >;
 };
 
-function roomAnswering(
-  actorId: string,
-  roomSays: AskedBeforeTheEnd['roomSays']
-) {
+function roomAnswering(actorId: string, roomSays: AskedEarlier['roomSays']) {
   const sent: string[] = [];
   const shown =
     'refuses' in roomSays
@@ -396,11 +393,7 @@ function roomAnswering(
   return { rooms, isEmptied: () => sent.includes('match:game-1:over') };
 }
 
-async function answerAfterTheEnd({
-  asks,
-  roomSays,
-  recorded,
-}: AskedBeforeTheEnd) {
+async function answerOnceRecorded({ asks, roomSays, recorded }: AskedEarlier) {
   const { db, env } = await openFixture();
   try {
     const { rooms, isEmptied } = roomAnswering(env.actorId, roomSays);
@@ -442,7 +435,7 @@ const AGREED = { outcome: 'draw', reason: 'agreement' } as const;
 const CALLED_OFF = { outcome: 'aborted', reason: 'abort' } as const;
 const MATED = { outcome: 'white', reason: 'checkmate' } as const;
 
-test.each<AskedBeforeTheEnd & { readonly what: string }>([
+test.each<AskedEarlier & { readonly what: string }>([
   {
     what: 'a move that the game went on from',
     asks: 'move',
@@ -462,14 +455,14 @@ test.each<AskedBeforeTheEnd & { readonly what: string }>([
     recorded: { ...RESIGNED, pgn: '1. e4', revision: 1 },
   },
 ])('a finished game confirms $what', async ({ what: _, ...asked }) => {
-  expect(await answerAfterTheEnd(asked)).toEqual({
+  expect(await answerOnceRecorded(asked)).toEqual({
     answer: 'accepted',
     remembered: [asked.asks],
     isEmptied: false,
   });
 });
 
-test.each<AskedBeforeTheEnd & { readonly what: string }>([
+test.each<AskedEarlier & { readonly what: string }>([
   {
     what: 'a move after the game was called off',
     asks: 'move',
@@ -503,7 +496,7 @@ test.each<AskedBeforeTheEnd & { readonly what: string }>([
 ])(
   'a finished game refuses $what, and empties a room that knows nothing of the end',
   async ({ what: _, ...asked }) => {
-    expect(await answerAfterTheEnd(asked)).toEqual({
+    expect(await answerOnceRecorded(asked)).toEqual({
       answer: 'CHESS_GAME_OVER',
       remembered: [],
       isEmptied: true,
@@ -513,7 +506,7 @@ test.each<AskedBeforeTheEnd & { readonly what: string }>([
 
 test('a drawn game takes a late yes to the draw as done, whatever a room without the end says', async () => {
   expect(
-    await answerAfterTheEnd({
+    await answerOnceRecorded({
       asks: 'accept-draw',
       roomSays: { refuses: 'CHESS_NO_DRAW_OFFER' },
       recorded: { ...AGREED, pgn: '1. e4', revision: 1 },
@@ -522,5 +515,19 @@ test('a drawn game takes a late yes to the draw as done, whatever a room without
     answer: 'accepted',
     remembered: ['accept-draw'],
     isEmptied: true,
+  });
+});
+
+test('a game that goes on passes the refusal of its room on', async () => {
+  expect(
+    await answerOnceRecorded({
+      asks: 'accept-draw',
+      roomSays: { refuses: 'CHESS_NO_DRAW_OFFER' },
+      recorded: { outcome: 'ongoing', reason: null, pgn: '1. e4', revision: 1 },
+    })
+  ).toEqual({
+    answer: 'CHESS_NO_DRAW_OFFER',
+    remembered: [],
+    isEmptied: false,
   });
 });
