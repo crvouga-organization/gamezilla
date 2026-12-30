@@ -21,7 +21,13 @@ import {
   type Manifest,
   type ModuleFile,
 } from './package-manifest';
-import { CATEGORIES, type Category } from './package-names';
+import {
+  CATEGORIES,
+  type Category,
+  FAMILY_RULES,
+  type FamilyRule,
+  familyOf,
+} from './package-names';
 import { platformLoadViolation } from './package-platform-loads';
 import { privatePackageImports } from './private-package-imports';
 import { isProductionSource } from './production-source';
@@ -45,102 +51,13 @@ const ALLOWED: Readonly<Record<Category, readonly Category[]>> = {
   harness: CATEGORIES,
 };
 
-const PLATFORM = ['auth', 'app-config', 'permissions', 'test-ids'] as const;
-
-const SUBS = [
-  'battleship',
-  'billing',
-  'chess',
-  'connect-four',
-  'friends',
-  'games',
-  'hearts',
-  'light-cycles',
-  'notifications',
-  'numberlink',
-  'pong',
-  'profile',
-  'quoridor',
-  'search',
-  'sokoban',
-  'spaces',
-  'user-search',
-  'word-tiles',
-] as const;
-
-const COMPOSITION_ROOT = 'runtime';
-
-const SHELLS = ['app', 'harness'] as const;
-
-const FAMILIES = [
-  ...PLATFORM,
-  ...SUBS,
-  COMPOSITION_ROOT,
-  ...SHELLS,
-  'sub',
-].sort((a, b) => b.length - a.length);
-
-const PRODUCT_FAMILIES = [
-  [/^app-shell-(?:client|harness|server|shared)$/, COMPOSITION_ROOT],
-  [/^app-shell-/, undefined],
-  [/^app-module-/, 'sub'],
-  [/^game-plugins-/, 'games'],
-  [/^test-world-/, 'harness'],
-] as const;
-
-function startsFamily(name: string, family: string): boolean {
-  return name === family || name.startsWith(family + '-');
-}
-
-export function familyOf(name: string): string | undefined {
-  const [scope, family = ''] = name.split('/');
-  if (scope === '@product') {
-    const mapped = PRODUCT_FAMILIES.find(([pattern]) => pattern.test(family));
-    if (mapped) return mapped[1];
-  } else if (scope !== '@libs') return undefined;
-  return FAMILIES.find((prefix) => startsFamily(family, prefix));
-}
-
-type Rule = {
-  readonly forbidden: ReadonlySet<string>;
-  readonly why: string;
-};
-
-const SHELL_RULE: Rule = {
-  forbidden: new Set([...SUBS, COMPOSITION_ROOT]),
-  why: "the shell is what a sub's own spec boots; naming a sub here puts every sub in every sub's build graph. Contribute through the SubClient / SubServer fold instead, or declare a port the composition root fills.",
-};
-
-const SUB_RULE: Rule = {
-  forbidden: new Set([COMPOSITION_ROOT]),
-  why: 'a sub must not import the composition root — that inverts the fold and drags every other sub in with it.',
-};
-
-const RULES: ReadonlyMap<string, Rule> = new Map([
-  ...SHELLS.map((f) => [f, SHELL_RULE] as const),
-  ...[...SUBS, ...PLATFORM].map((f) => [f, SUB_RULE] as const),
-  [
-    'sub',
-    {
-      forbidden: new Set([...SUBS, COMPOSITION_ROOT, ...SHELLS]),
-      why: 'the manifest algebra is generic over what subs declare; it may not know a product sub, nor the shells that fold them.',
-    },
-  ],
-]);
-
-export function familyMayDependOn(family: string, dependency: string): boolean {
-  const rule = RULES.get(family);
-  if (rule === undefined) return true;
-  return !rule.forbidden.has(dependency);
-}
-
 const MAX_PACKAGE_ENTRIES = 1_000_000;
 
 type ImportContext = {
   readonly packageName: string;
   readonly path: string;
   readonly category: Category;
-  readonly rule: Rule | undefined;
+  readonly rule: FamilyRule | undefined;
   readonly workspace: ReadonlyMap<string, Manifest>;
 };
 
@@ -205,7 +122,7 @@ const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies'] as const;
 
 function forbiddenDeclarationViolation(
   dep: string,
-  rule: Rule | undefined
+  rule: FamilyRule | undefined
 ): string | undefined {
   if (!rule?.forbidden.has(familyOf(dep) ?? '')) return undefined;
   return `package.json declares ${dep}: ${rule.why}`;
@@ -213,7 +130,7 @@ function forbiddenDeclarationViolation(
 
 type CategoryContext = {
   readonly category: Category;
-  readonly rule: Rule | undefined;
+  readonly rule: FamilyRule | undefined;
   readonly workspace: ReadonlyMap<string, Manifest>;
   readonly neutral: ReadonlySet<string> | undefined;
 };
@@ -305,7 +222,7 @@ export function categoryViolations(
   }
   const context: CategoryContext = {
     category,
-    rule: RULES.get(familyOf(manifest.name ?? '') ?? ''),
+    rule: FAMILY_RULES.get(familyOf(manifest.name ?? '') ?? ''),
     neutral: options.neutral,
     workspace: options.workspace ?? new Map(),
   };

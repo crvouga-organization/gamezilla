@@ -11,8 +11,11 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import { jsonArrayField, jsonField, requiredString } from './json-fields';
 import { workspaceGlobs } from './workspace-globs';
+
+isolateGitFixtures();
 
 const ROOT = join(import.meta.dirname, '../../../..');
 const UI = 'product/app-shell/ui-semantic-client-swift';
