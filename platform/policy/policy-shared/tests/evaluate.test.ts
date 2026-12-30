@@ -17,9 +17,9 @@ const LIMIT = defineCatalog({
   hostedSpaces: 'spaces:hosted',
 });
 const ROLE = defineCatalog({
-  planGuest: 'plan:guest',
-  planFree: 'plan:free',
-  planPaid: 'plan:paid',
+  guest: 'identity:guest',
+  account: 'identity:account',
+  withEntitlement: 'identity:entitled',
 });
 
 const POLICY = definePolicy<
@@ -27,11 +27,11 @@ const POLICY = definePolicy<
   (typeof LIMIT)[keyof typeof LIMIT]
 >({
   roles: {
-    [ROLE.planGuest]: {
+    [ROLE.guest]: {
       permissions: [PERMISSION.puzzlesPlay],
       limits: { [LIMIT.puzzlesPerDay]: 20, [LIMIT.hostedSpaces]: null },
     },
-    [ROLE.planFree]: {
+    [ROLE.account]: {
       permissions: [
         PERMISSION.friendsUse,
         PERMISSION.puzzlesPlay,
@@ -39,7 +39,7 @@ const POLICY = definePolicy<
       ],
       limits: { [LIMIT.puzzlesPerDay]: null, [LIMIT.hostedSpaces]: 1 },
     },
-    [ROLE.planPaid]: {
+    [ROLE.withEntitlement]: {
       permissions: [
         PERMISSION.friendsUse,
         PERMISSION.puzzlesPlay,
@@ -55,15 +55,15 @@ const EVERY_ROLE: readonly RoleId[] = Object.values(ROLE);
 describe('can', () => {
   test('grants and denies per role, additively', () => {
     expect(
-      can(POLICY, createSubject([ROLE.planGuest]), PERMISSION.friendsUse)
+      can(POLICY, createSubject([ROLE.guest]), PERMISSION.friendsUse)
     ).toEqual({ allowed: false, grantedBy: [] });
     expect(
-      can(POLICY, createSubject([ROLE.planFree]), PERMISSION.friendsUse)
-    ).toEqual({ allowed: true, grantedBy: [ROLE.planFree] });
+      can(POLICY, createSubject([ROLE.account]), PERMISSION.friendsUse)
+    ).toEqual({ allowed: true, grantedBy: [ROLE.account] });
   });
 
   test('a different role changes the answer with no engine change', () => {
-    const subject = createSubject([ROLE.planGuest]);
+    const subject = createSubject([ROLE.guest]);
     expect(can(POLICY, subject, PERMISSION.puzzlesPlay).allowed).toBe(true);
     expect(can(POLICY, subject, PERMISSION.puzzlesCustomizeFeed).allowed).toBe(
       false
@@ -73,10 +73,10 @@ describe('can', () => {
   test('grantedBy lists only the roles that declare it directly', () => {
     const decision = can(
       POLICY,
-      createSubject([ROLE.planFree]),
+      createSubject([ROLE.account]),
       PERMISSION.friendsUse
     );
-    expect(decision.grantedBy).toEqual([ROLE.planFree]);
+    expect(decision.grantedBy).toEqual([ROLE.account]);
   });
 
   test('adding roles never removes a permission (monotonicity)', () => {
@@ -93,20 +93,10 @@ describe('can', () => {
 describe('checkLimit', () => {
   test('a counted cap is exclusive', () => {
     expect(
-      checkLimit(
-        POLICY,
-        createSubject([ROLE.planGuest]),
-        LIMIT.puzzlesPerDay,
-        19
-      )
+      checkLimit(POLICY, createSubject([ROLE.guest]), LIMIT.puzzlesPerDay, 19)
     ).toEqual({ allowed: true, limit: 20, remaining: 1 });
     expect(
-      checkLimit(
-        POLICY,
-        createSubject([ROLE.planGuest]),
-        LIMIT.puzzlesPerDay,
-        20
-      )
+      checkLimit(POLICY, createSubject([ROLE.guest]), LIMIT.puzzlesPerDay, 20)
     ).toEqual({ allowed: false, limit: 20, remaining: 0 });
   });
 
@@ -114,7 +104,7 @@ describe('checkLimit', () => {
     expect(
       checkLimit(
         POLICY,
-        createSubject([ROLE.planPaid]),
+        createSubject([ROLE.withEntitlement]),
         LIMIT.puzzlesPerDay,
         1_000_000
       )
@@ -126,7 +116,7 @@ describe('checkLimit usage bounds', () => {
   test('remaining never goes negative', () => {
     const verdict = checkLimit(
       POLICY,
-      createSubject([ROLE.planGuest]),
+      createSubject([ROLE.guest]),
       LIMIT.puzzlesPerDay,
       1_000
     );
@@ -136,7 +126,7 @@ describe('checkLimit usage bounds', () => {
 
   test('an undeclared limit key is unlimited', () => {
     expect(
-      checkLimit(POLICY, createSubject([ROLE.planFree]), 'nothing:here', 99)
+      checkLimit(POLICY, createSubject([ROLE.account]), 'nothing:here', 99)
     ).toEqual({ allowed: true, limit: null, remaining: null });
   });
 });
@@ -145,13 +135,13 @@ describe('checkLimit determinism', () => {
   test('the same inputs always give the same verdict (purity)', () => {
     const first = checkLimit(
       POLICY,
-      createSubject([ROLE.planFree]),
+      createSubject([ROLE.account]),
       LIMIT.hostedSpaces,
       1
     );
     const second = checkLimit(
       POLICY,
-      createSubject([ROLE.planFree]),
+      createSubject([ROLE.account]),
       LIMIT.hostedSpaces,
       1
     );
@@ -163,18 +153,18 @@ describe('checkLimit determinism', () => {
     const changed: PermissionPolicy = {
       roles: {
         ...POLICY.roles,
-        [ROLE.planFree]: {
-          ...POLICY.roles[ROLE.planFree],
+        [ROLE.account]: {
+          ...POLICY.roles[ROLE.account],
           limits: { [LIMIT.hostedSpaces]: 5 },
         },
       },
     };
     expect(
-      checkLimit(changed, createSubject([ROLE.planFree]), LIMIT.hostedSpaces, 4)
+      checkLimit(changed, createSubject([ROLE.account]), LIMIT.hostedSpaces, 4)
         .allowed
     ).toBe(true);
     expect(
-      checkLimit(POLICY, createSubject([ROLE.planFree]), LIMIT.hostedSpaces, 4)
+      checkLimit(POLICY, createSubject([ROLE.account]), LIMIT.hostedSpaces, 4)
         .allowed
     ).toBe(false);
   });

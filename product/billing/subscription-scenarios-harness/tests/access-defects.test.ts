@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 import { knownDefectSuite } from '@platform/exploratory-testing-shared/exploratory-suite';
 import { DEFECT_SEARCH } from '@platform/exploratory-testing-shared/find-defect';
-import { MEMBERSHIP_TARGET } from '../src/membership-target';
-import { ACCESS_DEFECTS, MEMBERSHIP_DEFECTS } from './membership-defects';
+import { SUBSCRIPTION_TARGET } from '../src/subscription-target';
+import { ACCESS_DEFECTS, SUBSCRIPTION_DEFECTS } from './subscription-defects';
 
-test('every contract about membership has a controlled defect', () => {
-  const broken = new Set(MEMBERSHIP_DEFECTS.map(({ breaks }) => breaks));
+test('every contract about subscription has a controlled defect', () => {
+  const broken = new Set(SUBSCRIPTION_DEFECTS.map(({ breaks }) => breaks));
   expect([...broken].sort()).toEqual(
-    MEMBERSHIP_TARGET.invariants.map(({ id }) => id).sort()
+    SUBSCRIPTION_TARGET.invariants.map(({ id }) => id).sort()
   );
 });
 

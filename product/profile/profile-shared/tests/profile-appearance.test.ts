@@ -1,0 +1,94 @@
+import { expect, test } from 'bun:test';
+import { registerTables } from '@platform/db-schema-shared/register-tables';
+import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
+import {
+  attachRequestReadScope,
+  requestReadSharing,
+} from '@platform/sql-client-shared/statement-cache';
+import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import sql from '@platform/sql-shared/sql';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
+import { ownProfileDetails } from '@product/profile-shared/own-profile-details-query';
+import {
+  DEFAULT_PROFILE_APPEARANCE,
+  savedProfileAppearance,
+} from '@product/profile-shared/profile-appearance';
+import { profileDetailsByOwnerSql } from '@product/profile-shared/social-row-sql';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import { updateProfileAppearanceMutation } from '@product/profile-shared/update-profile-appearance-mutation';
+
+test('only one approved choice may be changed and callers cannot supply an owner', async () => {
+  for (const change of [
+    {},
+    { profileTheme: 'custom' },
+    { showBadge: '1' },
+    { profileTheme: 'default', showBadge: true },
+    { ownerId: 'bob', profileTheme: 'aurora' },
+    { actorId: 'bob', showBadge: false },
+  ]) {
+    expect(
+      (await parseStandardSchema(updateProfileAppearanceMutation.args, change))
+        .ok
+    ).toBe(false);
+  }
+  expect(savedProfileAppearance(undefined)).toEqual(DEFAULT_PROFILE_APPEARANCE);
+  expect(
+    savedProfileAppearance({
+      show_badge: 'true',
+      profile_theme: 'unknown',
+    })
+  ).toEqual(DEFAULT_PROFILE_APPEARANCE);
+});
+
+test('only the owner syncs saved preferences, including when the profile reads are batched at startup', async () => {
+  const db = SqlClientImplEmulatesSqlite.open();
+  await db.connect();
+  try {
+    await reconcileSqliteSchema(db, registerTables(PROFILE_TABLES));
+    await db.run(sql`
+      INSERT INTO profile_details (id, owner_id, city, profile_theme, show_badge)
+      VALUES ('alice', 'alice', 'Paris', 'aurora', TRUE)
+    `);
+    const ctx: QueryCtx = {
+      db: attachRequestReadScope({
+        query: (q) => db.query(sql<Record<string, unknown>>`${q}`),
+      }),
+      env: {
+        actorId: 'alice',
+        deviceId: 'phone',
+        accountId: 'alice',
+        isAnon: false,
+        now: () => new Date('2026-12-01T12:00:00.000Z'),
+      },
+    };
+    const standalone = await ownProfileDetails.run(ctx, {});
+    requestReadSharing.setBatchQueryNames(
+      ctx.db,
+      new Set(['ownProfile', 'ownProfileDetails'])
+    );
+    const batched = await ownProfileDetails.run(ctx, {});
+    expect(batched).toEqual(standalone);
+    const [local] = await db.query(profileDetailsByOwnerSql('alice'));
+    for (const row of [batched['profile_details']?.[0], local]) {
+      expect(savedProfileAppearance(row)).toEqual({
+        showBadge: true,
+        profileTheme: 'aurora',
+      });
+    }
+    const other = await ownProfileDetails.run(
+      { ...ctx, env: { ...ctx.env, actorId: 'bob', accountId: 'bob' } },
+      {}
+    );
+    expect(other['profile_details']).toEqual([]);
+    await updateProfileAppearanceMutation.run(
+      { tx: db, env: { ...ctx.env, createId: () => 'unused' } },
+      { profileTheme: 'default' }
+    );
+    expect(await db.query(profileDetailsByOwnerSql('alice'))).toMatchObject([
+      { city: 'Paris', show_badge: 1, profile_theme: 'default' },
+    ]);
+  } finally {
+    await db.disconnect();
+  }
+});

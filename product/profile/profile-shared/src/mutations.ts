@@ -4,6 +4,7 @@ import { claimUsernameMutation } from './claim-username-mutation';
 import { ensureProfileMutation } from './ensure-profile-mutation';
 import { patchAvatarMutation } from './patch-avatar-mutation';
 import { updatePrivacySettingsMutation } from './update-privacy-settings-mutation';
+import { updateProfileAppearanceMutation } from './update-profile-appearance-mutation';
 import { updateProfileDetailsMutation } from './update-profile-details-mutation';
 
 export const PROFILE_MUTATIONS = [
@@ -12,6 +13,7 @@ export const PROFILE_MUTATIONS = [
   claimUsernameMutation,
   patchAvatarMutation,
   updateProfileDetailsMutation,
+  updateProfileAppearanceMutation,
   updatePrivacySettingsMutation,
   toggleActivityReactionMutation,
 ] as const;

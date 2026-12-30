@@ -119,6 +119,6 @@ export async function refundPaddlePayment(
     action: 'refund',
     transaction_id: paymentId,
     ...plan,
-    reason: 'Membership payment after confirmed account deletion',
+    reason: 'Subscription payment after confirmed account deletion',
   });
 }

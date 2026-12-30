@@ -76,7 +76,7 @@ function mayJoin(input: SpaceAccessInput): boolean {
   return decideGrant({
     actorId: input.viewerDeviceId,
     policy: DEFAULT_PERMISSION_POLICY,
-    facts: { auth: 'verified', membership: 'none' },
+    facts: { auth: 'verified', entitlement: 'none' },
     key: PERMISSION.spacesJoin,
     scope: scopeOf(input),
   }).allowed;

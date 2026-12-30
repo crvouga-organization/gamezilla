@@ -2,21 +2,21 @@ import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import sql from '@platform/sql-shared/sql';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
-import { payAt, startCheckout } from '../src/membership-actions';
+import { readProviders } from '../src/provider-record';
+import { payAt, startCheckout } from '../src/subscription-actions';
 import {
   ACCOUNTS,
-  type MembershipWorld,
   passTime,
-  startMembership,
-} from '../src/membership-world';
-import { readProviders } from '../src/provider-record';
+  type SubscriptionWorld,
+  startSubscription,
+} from '../src/subscription-world';
 
 const { ann, ben } = ACCOUNTS;
 const DAY_MS = 86_400_000;
 
 async function afterPayment(
   run: (
-    world: MembershipWorld,
+    world: SubscriptionWorld,
     paid: { sessionId: string; provider: string }
   ) => Promise<void>
 ) {
@@ -24,7 +24,7 @@ async function afterPayment(
     startTime: 1_700_000_000_000,
   }).open('billing');
   try {
-    const world = await startMembership(session, {});
+    const world = await startSubscription(session, {});
     await startCheckout(world, 'ann');
     const page = present(world.pages[0], 'Ann has a checkout page');
     await payAt(world, page);
@@ -36,7 +36,7 @@ async function afterPayment(
   }
 }
 
-test('an unreachable provider cannot confirm a new checkout, a paid return or a membership refresh', async () => {
+test('an unreachable provider cannot confirm a new checkout, a paid return or a subscription refresh', async () => {
   await afterPayment(async ({ server, calls, nodes }, paid) => {
     calls.down.add(nodes.checkout().netNode);
     const unavailable = {
@@ -62,7 +62,7 @@ test('an unreachable provider cannot confirm a new checkout, a paid return or a 
 
 type Row = Record<string, unknown>;
 
-async function stored({ db }: MembershipWorld) {
+async function stored({ db }: SubscriptionWorld) {
   return {
     subscriptions: await db.query(
       sql<Row>`SELECT * FROM billing_subscriptions ORDER BY id`
@@ -76,7 +76,7 @@ async function stored({ db }: MembershipWorld) {
   };
 }
 
-test('old membership and payment notices leave the renewed membership and the original charge intact', async () => {
+test('old subscription and payment notices leave the renewed subscription and the original charge intact', async () => {
   await afterPayment(async (world) => {
     const { notices, nodes } = world;
     const created = present(notices.waiting[0], 'new subscription');

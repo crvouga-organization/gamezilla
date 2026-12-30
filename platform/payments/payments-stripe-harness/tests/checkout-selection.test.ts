@@ -36,7 +36,7 @@ async function shop() {
     return await Promise.all(
       open.data.map(async ({ id, url }) => {
         const items = await stripe.stripe.checkout.sessions.listLineItems(id);
-        return { url, plan: items.data[0]?.price?.lookup_key };
+        return { url, catalogPriceId: items.data[0]?.price?.lookup_key };
       })
     );
   };
@@ -44,17 +44,17 @@ async function shop() {
 }
 
 // regression: checkout-reopens-other-price
-test('picking another plan after leaving checkout opens that plan and closes the old one', async () => {
+test('picking another price after leaving checkout opens a checkout for that price and closes the old one', async () => {
   const { pick, payable } = await shop();
   for (const priceKey of [YEARLY, MONTHLY, YEARLY]) {
     const url = await pick({ priceKey });
     expect(await payable()).toEqual([
-      { url, plan: CONTRACT_OFFER.prices[priceKey]?.catalogPriceId },
+      { url, catalogPriceId: CONTRACT_OFFER.prices[priceKey]?.catalogPriceId },
     ]);
   }
 });
 
-test('picking the same plan again continues the same checkout', async () => {
+test('picking the same price again continues the same checkout', async () => {
   const { pick, payable } = await shop();
   const url = await pick({ priceKey: MONTHLY });
   expect(await pick({ priceKey: MONTHLY })).toBe(url);

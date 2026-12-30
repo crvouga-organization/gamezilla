@@ -1,6 +1,6 @@
 import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
-import { MEMBERSHIP_TARGET } from './membership-target';
+import { SUBSCRIPTION_TARGET } from './subscription-target';
 
-export const MEMBERSHIP_TARGETS: readonly ScenarioTarget[] = [
-  MEMBERSHIP_TARGET,
+export const SUBSCRIPTION_TARGETS: readonly ScenarioTarget[] = [
+  SUBSCRIPTION_TARGET,
 ];

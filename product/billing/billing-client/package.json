@@ -41,7 +41,6 @@
     "@product/permissions-client": "workspace:*",
     "@product/permissions-shared": "workspace:*",
     "@product/product-identity-shared": "workspace:*",
-    "@product/spaces-client": "workspace:*",
     "@product/test-ids-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"

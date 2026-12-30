@@ -30,7 +30,6 @@
         "@product/permissions-client#src",
         "@product/permissions-shared#src",
         "@product/product-identity-shared#src",
-        "@product/spaces-client#src",
         "@product/test-ids-shared#src"
       ]
     }

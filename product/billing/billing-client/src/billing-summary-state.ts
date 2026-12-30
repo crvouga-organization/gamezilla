@@ -1,15 +1,15 @@
 import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
 import type { BillingSummaryValue } from '@product/billing-shared/billing-summary-query';
 import { governingRow } from '@product/billing-shared/governing-row';
-import type { MembershipRow } from '@product/billing-shared/membership-row';
+import type { SubscriptionRow } from '@product/billing-shared/subscription-row';
 
-export function membershipRowOf(
+export function subscriptionRowOf(
   state: QueryState<BillingSummaryValue>
-): MembershipRow | null {
+): SubscriptionRow | null {
   switch (state.availability) {
     case 'available': {
-      const { membership } = state.value;
-      return governingRow(membership === null ? [] : [membership]);
+      const { subscription } = state.value;
+      return governingRow(subscription === null ? [] : [subscription]);
     }
     case 'reading':
     case 'not_downloaded':

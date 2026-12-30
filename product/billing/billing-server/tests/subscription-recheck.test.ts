@@ -17,9 +17,9 @@ import sql from '@platform/sql-shared/sql';
 import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
-import { applyMembershipChange } from '@product/billing-server/apply-membership-change';
-import { registerMembershipRecheck } from '@product/billing-server/membership-recheck-consumer';
-import { MEMBERSHIP_RECHECK_AFTER_PERIOD_END_MS } from '@product/billing-shared/membership-recheck';
+import { applySubscriptionChange } from '@product/billing-server/apply-subscription-change';
+import { registerSubscriptionRecheck } from '@product/billing-server/subscription-recheck-consumer';
+import { SUBSCRIPTION_RECHECK_AFTER_PERIOD_END_MS } from '@product/billing-shared/subscription-recheck';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 
 const ACCOUNT = '11111111-1111-4111-8111-111111111301';
@@ -28,14 +28,14 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 function change(
   periodEndMs: number,
-  status: SubscriptionChange['membership']['status'] = 'active'
+  status: SubscriptionChange['subscription']['status'] = 'active'
 ): SubscriptionChange {
   return {
     provider: 'stub',
     customerId: 'cus_ada',
     subscriptionId: 'sub_ada',
     offerPriceKey: 'subscription_monthly',
-    membership: { status, periodEndMs, endsAtPeriodEnd: false },
+    subscription: { status, periodEndMs, endsAtPeriodEnd: false },
   };
 }
 
@@ -89,7 +89,7 @@ async function storedPeriodEnd(db: SqlClient): Promise<string | null> {
   return rows[0]?.current_period_end ?? null;
 }
 
-describe('a membership whose renewal news never arrived', () => {
+describe('a subscription whose renewal news never arrived', () => {
   test('is brought up to date by its re-check after the period end', async () => {
     // regression: billing-subscription-never-reconciled
     const { db, time, clock } = await openWorld();
@@ -98,12 +98,12 @@ describe('a membership whose renewal news never arrived', () => {
       const renewedEnd = firstEnd + 30 * DAY_MS;
       const { provider, reads } = stubProvider(() => change(renewedEnd));
       const registry = new OutboxConsumerRegistry();
-      registerMembershipRecheck(
+      registerSubscriptionRecheck(
         registry,
         createSubscriptionProviders({ all: [provider], checkout: 'stub' })
       );
       await syncOutboxSubscriptions(db, { clock, registry });
-      await applyMembershipChange({
+      await applySubscriptionChange({
         sql: db,
         clock,
         readAtMs: clock.now(),
@@ -114,11 +114,11 @@ describe('a membership whose renewal news never arrived', () => {
       const drain = () =>
         drainOutbox({ db, clock, createId: ports.createId, registry });
 
-      time.now = firstEnd + MEMBERSHIP_RECHECK_AFTER_PERIOD_END_MS - 1;
+      time.now = firstEnd + SUBSCRIPTION_RECHECK_AFTER_PERIOD_END_MS - 1;
       await drain();
       expect(reads).toEqual([]);
 
-      time.now = firstEnd + MEMBERSHIP_RECHECK_AFTER_PERIOD_END_MS;
+      time.now = firstEnd + SUBSCRIPTION_RECHECK_AFTER_PERIOD_END_MS;
       const result = await drain();
       expect(reads).toEqual(['sub_ada']);
       expect(result.notifyUserIds).toEqual([ACCOUNT]);
@@ -134,11 +134,11 @@ describe('a membership whose renewal news never arrived', () => {
   });
 });
 
-describe('a membership whose renewal news never arrived', () => {
-  test('an ended membership is never asked about again', async () => {
+describe('a subscription whose renewal news never arrived', () => {
+  test('an ended subscription is never asked about again', async () => {
     const { db, time, clock } = await openWorld();
     try {
-      await applyMembershipChange({
+      await applySubscriptionChange({
         sql: db,
         clock,
         readAtMs: clock.now(),
@@ -147,7 +147,7 @@ describe('a membership whose renewal news never arrived', () => {
       });
       const { provider, reads } = stubProvider(() => change(NOW, 'ended'));
       const registry = new OutboxConsumerRegistry();
-      registerMembershipRecheck(
+      registerSubscriptionRecheck(
         registry,
         createSubscriptionProviders({ all: [provider], checkout: 'stub' })
       );
@@ -168,7 +168,7 @@ async function recheckWorld(
   const world = await openWorld();
   const { provider, reads } = stubProvider(current, payments);
   const registry = new OutboxConsumerRegistry();
-  registerMembershipRecheck(
+  registerSubscriptionRecheck(
     registry,
     createSubscriptionProviders({ all: [provider], checkout: 'stub' })
   );
@@ -184,20 +184,20 @@ async function recheckWorld(
   return { ...world, reads, drain };
 }
 
-describe('a membership the provider cannot confirm', () => {
+describe('a subscription the provider cannot confirm', () => {
   test('keeps its standing and is asked about again the next day', async () => {
     // regression: billing-recheck-ends-on-unverifiable-reading
     const periodEnd = NOW + DAY_MS;
     const { db, time, clock, reads, drain } = await recheckWorld(() => null);
     try {
-      await applyMembershipChange({
+      await applySubscriptionChange({
         sql: db,
         clock,
         readAtMs: clock.now(),
         accountId: ACCOUNT,
         change: change(periodEnd),
       });
-      time.now = periodEnd + MEMBERSHIP_RECHECK_AFTER_PERIOD_END_MS;
+      time.now = periodEnd + SUBSCRIPTION_RECHECK_AFTER_PERIOD_END_MS;
       await drain();
       expect(reads).toEqual(['sub_ada']);
       expect(await storedPeriodEnd(db)).toBe(new Date(periodEnd).toISOString());
@@ -211,7 +211,7 @@ describe('a membership the provider cannot confirm', () => {
   });
 });
 
-describe('a membership whose provider is not configured when its re-check runs', () => {
+describe('a subscription whose provider is not configured when its re-check runs', () => {
   test('keeps its re-check chain and is read once the provider is back', async () => {
     // regression: billing-recheck-chain-ends-without-provider
     const periodEnd = NOW + DAY_MS;
@@ -219,16 +219,16 @@ describe('a membership whose provider is not configured when its re-check runs',
     try {
       const ports = createHarnessAdapters({ seed: 14 });
       const withoutProvider = new OutboxConsumerRegistry();
-      registerMembershipRecheck(withoutProvider, null);
+      registerSubscriptionRecheck(withoutProvider, null);
       await syncOutboxSubscriptions(db, { clock, registry: withoutProvider });
-      await applyMembershipChange({
+      await applySubscriptionChange({
         sql: db,
         clock,
         readAtMs: clock.now(),
         accountId: ACCOUNT,
         change: change(periodEnd),
       });
-      time.now = periodEnd + MEMBERSHIP_RECHECK_AFTER_PERIOD_END_MS;
+      time.now = periodEnd + SUBSCRIPTION_RECHECK_AFTER_PERIOD_END_MS;
       await drainOutbox({
         db,
         clock,
@@ -239,7 +239,7 @@ describe('a membership whose provider is not configured when its re-check runs',
       const renewedEnd = periodEnd + 30 * DAY_MS;
       const { provider, reads } = stubProvider(() => change(renewedEnd));
       const restored = new OutboxConsumerRegistry();
-      registerMembershipRecheck(
+      registerSubscriptionRecheck(
         restored,
         createSubscriptionProviders({ all: [provider], checkout: 'stub' })
       );
@@ -277,14 +277,14 @@ describe('a payment whose news never arrived', () => {
       [renewal]
     );
     try {
-      await applyMembershipChange({
+      await applySubscriptionChange({
         sql: db,
         clock,
         readAtMs: clock.now(),
         accountId: ACCOUNT,
         change: change(firstEnd),
       });
-      time.now = firstEnd + MEMBERSHIP_RECHECK_AFTER_PERIOD_END_MS;
+      time.now = firstEnd + SUBSCRIPTION_RECHECK_AFTER_PERIOD_END_MS;
       await drain();
       expect(
         await db.query(

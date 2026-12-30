@@ -12,7 +12,7 @@ import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import {
   PERMISSION_QUOTA_LEDGER_LIMIT,
   permissionQuotaLedgerQuery,
-} from '@product/permissions-shared/permission-quota-ledger-query';
+} from '@product/permissions-shared/queries';
 import { PERMISSIONS_TABLES } from '@product/permissions-shared/tables';
 
 const OWNER = 'user_1';

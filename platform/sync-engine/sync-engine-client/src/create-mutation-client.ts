@@ -34,7 +34,7 @@ import {
   writeQueuedMutation,
 } from './apply-queued-mutation';
 import { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE } from './framework-options';
-import { bindTxToDb } from './merge-upsert';
+import { bindTxToDb, trackForegroundWrite } from './merge-upsert';
 import { OFFLINE_REFUSAL } from './online-only-refusal';
 
 export { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE };
@@ -332,7 +332,8 @@ async function queueParsedMutation<A>(
 
 async function applyMutation<A>(
   options: CreateMutationClientOptions,
-  call: MutateCall<A>
+  call: MutateCall<A>,
+  onValidatedWrite: () => void
 ): Promise<MutateResult> {
   const parsed = await parseStandardSchema(call.mutation.args, call.args);
   if (call.mutation.requiresOnline === true && !call.online) {
@@ -356,6 +357,7 @@ async function applyMutation<A>(
       failures: schemaIssuesToFailures(parsed.issues, call.mutation.name),
     };
   }
+  onValidatedWrite();
   return queueParsedMutation(options, call, parsed.value);
 }
 
@@ -434,13 +436,23 @@ export function createMutationClient(
     ): Promise<MutateResult> {
       const call = captureMutateCall(env, connectivity, m, args);
       const priority = m.startedByApp === true ? 'automatic' : 'foreground';
+      const onValidatedWrite = () => {
+        if (priority === 'foreground') trackForegroundWrite(db, localResult);
+      };
       const apply = () =>
-        queue.enqueue(priority, () => applyMutation(options, call));
-      const run =
+        queue.enqueue(priority, () =>
+          applyMutation(options, call, onValidatedWrite)
+        );
+      const localResult: Promise<MutateResult> =
         m.startedByApp === true
           ? withSpan('sync.work.automatic', apply)
           : observeSync('local-write', apply, undefined, isNotStorageFull);
-      return withServerVerdict(m, await run, options.awaitVerdict, retryWhile);
+      return withServerVerdict(
+        m,
+        await localResult,
+        options.awaitVerdict,
+        retryWhile
+      );
     },
   };
 }

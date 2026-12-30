@@ -1,7 +1,7 @@
 @domain:app-shell @synthetic
 Feature: Outside services
   When a company the app relies on, such as Google for signing in or the
-  company that takes payments for Plus, stops letting the app use that
+  company that takes payments for the subscription, stops letting the app use that
   outside service, the team wants to find out between releases, so people
   never run into it first.
 

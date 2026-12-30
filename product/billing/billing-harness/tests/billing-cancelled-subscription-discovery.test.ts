@@ -7,7 +7,7 @@ import { settledOutcome } from './billing-convergence-outcome';
 import type { BillingStep } from './billing-convergence-steps';
 
 // regression: billing-cancelled-subscription-never-discovered
-test('a membership cancelled before the app ever heard of it still earns its grace', async () => {
+test('a subscription cancelled before the app ever heard of it still earns its grace', async () => {
   const schedule: readonly BillingStep[] = [
     { kind: 'start-checkout' },
     { kind: 'pay-at-provider' },
@@ -21,7 +21,7 @@ test('a membership cancelled before the app ever heard of it still earns its gra
   const silent = await settledOutcome(0, SUPPRESS_EVERY_NOTIFICATION, schedule);
   expect(silent.divergences).toEqual([]);
   expect(silent.effects).toEqual(delivered.effects);
-  expect(silent.effects.memberships.map((row) => row.status)).toEqual([
+  expect(silent.effects.subscriptions.map((row) => row.status)).toEqual([
     'ended',
   ]);
   expect(silent.entitled).toBe(delivered.entitled);

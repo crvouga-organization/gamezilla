@@ -16,15 +16,15 @@ import {
 } from '@product/billing-shared/billing-operations';
 import { recordPendingCheckout } from '@product/billing-shared/checkout-settlement';
 import { CustomerLinks } from '@product/billing-shared/customer-links';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { decideForActor } from '@product/permissions-shared/decide-for-actor';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
-import { applyCurrentMembership } from './apply-membership-change';
+import { applyCurrentSubscription } from './apply-subscription-change';
 import {
   CUSTOMER_TABLES,
   customerChange,
-  MEMBERSHIP_TABLES,
   NO_CHANGE,
+  SUBSCRIPTION_TABLES,
   transactWith,
 } from './billing-changes';
 import type { BillingRun, BillingServices } from './billing-execution';
@@ -37,35 +37,35 @@ import {
 import {
   nullableChangeSchema,
   startCheckoutResultSchema,
-} from './membership-change-schema';
+} from './subscription-change-schema';
 import { isTrialEligible } from './trial-eligibility';
 
 const REFUSALS = BILLING_OPERATION_REJECTIONS;
 const SWITCHABLE_PRICE_KEYS: ReadonlySet<string> = new Set(
-  PLUS_MEMBERSHIP_OFFER.switchablePriceKeys
+  SUBSCRIPTION_OFFER.switchablePriceKeys
 );
 
 function resolvePriceKey(priceKey: string | undefined): string {
-  if (priceKey === undefined) return PLUS_MEMBERSHIP_OFFER.defaultPriceKey;
+  if (priceKey === undefined) return SUBSCRIPTION_OFFER.defaultPriceKey;
   if (!SWITCHABLE_PRICE_KEYS.has(priceKey))
     throw rejectOperation(
       'invalid_price_key',
-      'Requested billing plan is not available.'
+      'Requested billing interval is not available.'
     );
   return priceKey;
 }
 
-async function projectLiveMembership(
+async function projectLiveSubscription(
   run: BillingRun,
   at: SubscriptionBilling,
-  checkout: Extract<StartCheckoutResult, { kind: 'live_membership' }>,
+  checkout: Extract<StartCheckoutResult, { kind: 'live_subscription' }>,
   readAtMs: number
 ): Promise<never> {
   const { change } = checkout;
   if (
     change.provider === at.provider &&
     change.customerId === checkout.customerId &&
-    (await applyCurrentMembership({
+    (await applyCurrentSubscription({
       transact: transactWith(run.deps.getSqlClient(), () =>
         run.deps.clock.now()
       ),
@@ -78,12 +78,12 @@ async function projectLiveMembership(
   )
     await run.deps.notifyUser(
       run.accountId,
-      'billing:membership',
-      MEMBERSHIP_TABLES
+      'billing:subscription',
+      SUBSCRIPTION_TABLES
     );
   throw refuse(
-    REFUSALS.membershipPending,
-    'A membership payment is still being confirmed.'
+    REFUSALS.subscriptionPending,
+    'A subscription payment is still being confirmed.'
   );
 }
 
@@ -103,11 +103,11 @@ async function settleOtherProviders(
       call: () => other.closeCheckouts(customerId),
     });
     if (closed.value !== null)
-      await projectLiveMembership(
+      await projectLiveSubscription(
         run,
         other,
         {
-          kind: 'live_membership',
+          kind: 'live_subscription',
           customerId,
           change: closed.value,
         },
@@ -200,10 +200,15 @@ async function refuseUnlessSubscribable(
     nowMs,
     clientAtMs: nowMs,
   });
+  if (decision.reason === 'restricted')
+    throw rejectOperation(
+      decision.reason,
+      'New subscriptions are unavailable.'
+    );
   if (!decision.allowed)
     throw refuse(
-      REFUSALS.hasMembership,
-      'This account already has a membership.'
+      REFUSALS.hasSubscription,
+      'This account already has a subscription.'
     );
 }
 
@@ -232,8 +237,13 @@ export function checkoutExecutor(services: BillingServices) {
         existing === null
           ? await linkFirstCustomer(run, provider, input, started)
           : started;
-      if (checkout.kind === 'live_membership')
-        return projectLiveMembership(run, provider, checkout, reading.readAtMs);
+      if (checkout.kind === 'live_subscription')
+        return projectLiveSubscription(
+          run,
+          provider,
+          checkout,
+          reading.readAtMs
+        );
       if (checkout.url.length === 0)
         throw refuse(REFUSALS.providerNoUrl, 'Billing checkout URL missing.');
       const startedAtMs = run.deps.clock.now();

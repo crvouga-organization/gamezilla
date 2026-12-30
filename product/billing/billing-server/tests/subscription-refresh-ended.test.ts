@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { SubscriptionChange } from '@platform/payments-shared/subscription';
-import { applyMembershipChange } from '@product/billing-server/apply-membership-change';
-import { refreshMembership } from '@product/billing-shared/billing-operations';
+import { applySubscriptionChange } from '@product/billing-server/apply-subscription-change';
+import { refreshSubscription } from '@product/billing-shared/billing-operations';
 import { engineScope, NOW_MS } from './billing-engine';
 import {
   linkCustomer,
-  membershipStatuses,
   stubProvider,
+  subscriptionStatuses,
 } from './stub-provider';
 
 const TRIALING: SubscriptionChange = {
@@ -14,7 +14,7 @@ const TRIALING: SubscriptionChange = {
   customerId: 'cus_paid',
   subscriptionId: 'sub_paid',
   offerPriceKey: 'subscription_monthly',
-  membership: {
+  subscription: {
     status: 'trialing',
     periodEndMs: 1_900_000_000_000,
     endsAtPeriodEnd: false,
@@ -23,7 +23,7 @@ const TRIALING: SubscriptionChange = {
 
 const ENDED: SubscriptionChange = {
   ...TRIALING,
-  membership: { ...TRIALING.membership, status: 'ended' },
+  subscription: { ...TRIALING.subscription, status: 'ended' },
 };
 
 const engines = engineScope();
@@ -40,7 +40,7 @@ async function open(current: () => SubscriptionChange) {
     ],
   });
   await linkCustomer(engine.db, 'stub', 'cus_paid');
-  await applyMembershipChange({
+  await applySubscriptionChange({
     sql: engine.db,
     clock: { now: () => NOW_MS },
     accountId: 'acc_1',
@@ -50,34 +50,34 @@ async function open(current: () => SubscriptionChange) {
   return engine;
 }
 
-test('a membership the provider ended without telling anyone ends when the app asks', async () => {
+test('a subscription the provider ended without telling anyone ends when the app asks', async () => {
   // regression: billing-refresh-keeps-ended-subscription
   const world = await open(() => ENDED);
-  const result = await world.run(refreshMembership, {});
+  const result = await world.run(refreshSubscription, {});
   expect(result.outcome).toEqual({
     phase: 'succeeded',
     result: { confirmed: false },
   });
-  expect(await membershipStatuses(world.db)).toEqual(['ended']);
+  expect(await subscriptionStatuses(world.db)).toEqual(['ended']);
   expect(world.notified).toEqual([
-    'acc_1:billing:membership:billing_subscriptions',
+    'acc_1:billing:subscription:billing_subscriptions',
   ]);
 });
 
-test('a known membership the provider cannot confirm is left as it was', async () => {
+test('a known subscription the provider cannot confirm is left as it was', async () => {
   const world = await open(() => {
     throw new Error('provider down');
   });
-  const result = await world.run(refreshMembership, {});
+  const result = await world.run(refreshSubscription, {});
   expect(result.outcome).toMatchObject({
     phase: 'rejected',
     code: 'provider_unavailable',
   });
-  expect(await membershipStatuses(world.db)).toEqual(['trialing']);
+  expect(await subscriptionStatuses(world.db)).toEqual(['trialing']);
   expect(world.notified).toEqual([]);
 });
 
-test('refresh reads a newly listed membership before recording its current status', async () => {
+test('refresh reads a newly listed subscription before recording its current status', async () => {
   const world = await engines.open({
     adapters: [
       stubProvider({
@@ -87,7 +87,7 @@ test('refresh reads a newly listed membership before recording its current statu
               subscriptionId: TRIALING.subscriptionId,
               customerId: TRIALING.customerId,
               accountId: 'acc_1',
-              subscription: TRIALING.membership,
+              subscription: TRIALING.subscription,
             },
           ],
           cursor: null,
@@ -98,10 +98,10 @@ test('refresh reads a newly listed membership before recording its current statu
     ],
   });
   await linkCustomer(world.db, 'stub', TRIALING.customerId);
-  const result = await world.run(refreshMembership, {});
+  const result = await world.run(refreshSubscription, {});
   expect(result.outcome).toEqual({
     phase: 'succeeded',
     result: { confirmed: false },
   });
-  expect(await membershipStatuses(world.db)).toEqual(['ended']);
+  expect(await subscriptionStatuses(world.db)).toEqual(['ended']);
 });

@@ -26,7 +26,7 @@ const LIVE: SubscriptionChange = {
   customerId: 'cus_paid',
   subscriptionId: 'sub_paid',
   offerPriceKey: 'subscription_monthly',
-  membership: {
+  subscription: {
     status: 'trialing',
     periodEndMs: NOW + 86_400_000,
     endsAtPeriodEnd: false,
@@ -130,7 +130,7 @@ describe('billingSummary', () => {
     expect([response.status, asked]).toEqual(['denied', []]);
   });
 
-  test('a confirmed membership is answered from the materialized row without a provider read', async () => {
+  test('a confirmed subscription is answered from the materialized row without a provider read', async () => {
     const { value, asOf, asked } = await summarize({
       reading: null,
       linked: true,
@@ -138,7 +138,7 @@ describe('billingSummary', () => {
     });
     expect(value).toMatchObject({
       confirmedBy: 'materialized',
-      membership: { status: 'active' },
+      subscription: { status: 'active' },
     });
     expect(asOf).toBeNull();
     expect(asked).toEqual([]);
@@ -151,7 +151,7 @@ describe('billingSummary', () => {
     });
     expect(value).toMatchObject({
       confirmedBy: 'provider',
-      membership: { status: 'trialing', price_key: 'subscription_monthly' },
+      subscription: { status: 'trialing', price_key: 'subscription_monthly' },
       trialEligible: false,
     });
     expect(asOf).toBe(new Date(NOW).toISOString());
@@ -168,7 +168,7 @@ describe('billingSummary', () => {
   test('an account that never reached checkout costs the provider nothing', async () => {
     const { value, asked } = await summarize({ reading: LIVE, linked: false });
     expect(value).toEqual({
-      membership: null,
+      subscription: null,
       confirmedBy: 'materialized',
       trialEligible: true,
     });
@@ -205,7 +205,7 @@ describe('billingSummary, reading the provider repeatedly or not at all', () => 
   test('a provider outage falls back to the materialized state instead of failing', async () => {
     const { value, asOf } = await summarize({ reading: 'down', linked: true });
     expect(value).toEqual({
-      membership: null,
+      subscription: null,
       confirmedBy: 'materialized',
       trialEligible: true,
     });
@@ -252,7 +252,7 @@ function roundsReading(
 
 describe('billingSummary, round trips', () => {
   // regression: billing-summary-asks-providers-one-at-a-time
-  test('every provider link is read at once, alongside the stored membership', async () => {
+  test('every provider link is read at once, alongside the stored subscription', async () => {
     const db = await dbs.open();
     await offerBilling(db, true);
     await linkCustomer(db, 'third', 'cus_third');
@@ -295,7 +295,7 @@ describe('billingSummary, round trips', () => {
   });
 
   test.each([
-    ['a member', { linked: true, stored: 'active' }, 0],
+    ['a subscriber', { linked: true, stored: 'active' }, 0],
     ['someone who never reached checkout', { linked: false }, 0],
     ['someone who left checkout without paying', { linked: true }, 1],
   ])(
@@ -387,7 +387,7 @@ test('startup batch shares billing_subscriptions and auth_external_accounts read
     result: {
       value: {
         confirmedBy: 'materialized',
-        membership: expect.objectContaining({
+        subscription: expect.objectContaining({
           provider: 'stub',
           status: 'active',
           credit_cents: 500,
@@ -398,7 +398,7 @@ test('startup batch shares billing_subscriptions and auth_external_accounts read
 });
 
 // regression: payment-dispute-warning-never-shown
-test('a member with an open payment dispute is told about it, in the currency they pay', async () => {
+test('a subscriber with an open payment dispute is told about it, in the currency they pay', async () => {
   const args = { reading: LIVE, linked: true, stored: 'active' };
   const { db, time, providers, external } = await seeded(args);
   const disputedAt = '2026-12-01T10:00:00.000Z';
@@ -410,7 +410,7 @@ test('a member with an open payment dispute is told about it, in the currency th
     status: 'ok',
     result: {
       value: {
-        membership: {
+        subscription: {
           currency: 'eur',
           credit_cents: 500,
           disputed_at: disputedAt,

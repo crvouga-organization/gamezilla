@@ -4,8 +4,8 @@ import {
   governingSubscription,
   readSubscriptionSnapshot,
 } from '@product/permissions-shared/access-facts';
-import { resolvePlanRole } from '@product/permissions-shared/access-model';
 import { ROLE } from '@product/permissions-shared/permission-catalog';
+import { resolveIdentityRole } from './resolve-identity-role';
 
 const GRACE_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -29,7 +29,7 @@ describe('governingSubscription', () => {
     confirmed_at: null,
   });
 
-  test('a live membership at one provider outranks a newer ended one at another', () => {
+  test('a live entitlement at one provider outranks a newer ended one at another', () => {
     const snapshot = governingSubscription([
       row('ended', '2026-12-01T00:00:00.000Z'),
       row('active', '2026-10-01T00:00:00.000Z'),
@@ -49,7 +49,7 @@ describe('governingSubscription', () => {
     ).toBe('trialing');
   });
 
-  test('no rows, no membership', () => {
+  test('no rows, no entitlement', () => {
     expect(governingSubscription([])).toBeNull();
   });
 });
@@ -105,10 +105,10 @@ describe('readSubscriptionSnapshot', () => {
   });
 });
 
-describe('resolvePlanRole', () => {
+describe('resolveIdentityRole', () => {
   test('signed out is always a guest', () => {
     expect(
-      resolvePlanRole(
+      resolveIdentityRole(
         facts({
           signedIn: false,
           subscription: {
@@ -119,17 +119,19 @@ describe('resolvePlanRole', () => {
           },
         })
       )
-    ).toBe(ROLE.planGuest);
+    ).toBe(ROLE.guest);
   });
 
-  test('signed in without a plan is free', () => {
-    expect(resolvePlanRole(facts({ subscription: null }))).toBe(ROLE.planFree);
+  test('signed in without a subscription has the account role', () => {
+    expect(resolveIdentityRole(facts({ subscription: null }))).toBe(
+      ROLE.account
+    );
   });
 
-  test('an active or trialing plan is paid', () => {
+  test('an active or trialing subscription grants an entitlement', () => {
     for (const status of ['active', 'trialing'] as const) {
       expect(
-        resolvePlanRole(
+        resolveIdentityRole(
           facts({
             subscription: {
               status,
@@ -139,17 +141,17 @@ describe('resolvePlanRole', () => {
             },
           })
         )
-      ).toBe(ROLE.planPaid);
+      ).toBe(ROLE.entitled);
     }
   });
 });
 
-describe('resolvePlanRole', () => {
+describe('resolveIdentityRole', () => {
   // regression: offline-entitlement-never-expired
-  test('a member offline six days is paid; eight days, free; back online, paid', () => {
+  test('a subscriber keeps the entitlement for six offline days, loses it after eight and regains it online', () => {
     const day = 24 * 60 * 60 * 1000;
     const offlineSince = 1_000;
-    const member = facts({
+    const subscriber = facts({
       subscription: {
         status: 'trialing',
         currentPeriodEndMs: offlineSince + 7 * day,
@@ -158,24 +160,24 @@ describe('resolvePlanRole', () => {
       },
       confirmedAtMs: offlineSince,
     });
-    expect(resolvePlanRole({ ...member, nowMs: offlineSince + 6 * day })).toBe(
-      ROLE.planPaid
-    );
-    expect(resolvePlanRole({ ...member, nowMs: offlineSince + 8 * day })).toBe(
-      ROLE.planFree
-    );
     expect(
-      resolvePlanRole({
-        ...member,
+      resolveIdentityRole({ ...subscriber, nowMs: offlineSince + 6 * day })
+    ).toBe(ROLE.entitled);
+    expect(
+      resolveIdentityRole({ ...subscriber, nowMs: offlineSince + 8 * day })
+    ).toBe(ROLE.account);
+    expect(
+      resolveIdentityRole({
+        ...subscriber,
         nowMs: offlineSince + 8 * day,
         confirmedAtMs: offlineSince + 8 * day,
       })
-    ).toBe(ROLE.planPaid);
+    ).toBe(ROLE.entitled);
   });
 });
 
-describe('resolvePlanRole', () => {
-  test('an ended plan keeps paid access through the grace window', () => {
+describe('resolveIdentityRole', () => {
+  test('an ended subscription keeps the subscription entitlement through the grace window', () => {
     const subscription = {
       status: 'ended',
       currentPeriodEndMs: 1_000,
@@ -183,17 +185,17 @@ describe('resolvePlanRole', () => {
       verifiedAtMs: null,
     } as const;
     expect(
-      resolvePlanRole(facts({ subscription, nowMs: 1_000 + GRACE_MS }))
-    ).toBe(ROLE.planPaid);
+      resolveIdentityRole(facts({ subscription, nowMs: 1_000 + GRACE_MS }))
+    ).toBe(ROLE.entitled);
     expect(
-      resolvePlanRole(facts({ subscription, nowMs: 1_000 + GRACE_MS + 1 }))
-    ).toBe(ROLE.planFree);
+      resolveIdentityRole(facts({ subscription, nowMs: 1_000 + GRACE_MS + 1 }))
+    ).toBe(ROLE.account);
   });
 
-  test('a delinquent plan gets the same grace window as an ended one', () => {
+  test('a delinquent subscription gets the same grace window as an ended one', () => {
     for (const status of ['delinquent', 'ended'] as const) {
       expect(
-        resolvePlanRole(
+        resolveIdentityRole(
           facts({
             subscription: {
               status,
@@ -204,15 +206,15 @@ describe('resolvePlanRole', () => {
             nowMs: 1_000 + GRACE_MS,
           })
         )
-      ).toBe(ROLE.planPaid);
+      ).toBe(ROLE.entitled);
     }
   });
 });
 
-describe('resolvePlanRole', () => {
-  test('an ended plan without a period end is free', () => {
+describe('resolveIdentityRole', () => {
+  test('an ended subscription without a period end grants no entitlement', () => {
     expect(
-      resolvePlanRole(
+      resolveIdentityRole(
         facts({
           subscription: {
             status: 'ended',
@@ -222,12 +224,12 @@ describe('resolvePlanRole', () => {
           },
         })
       )
-    ).toBe(ROLE.planFree);
+    ).toBe(ROLE.account);
   });
 
-  test('an incomplete plan is free even inside its period', () => {
+  test('an incomplete subscription grants no entitlement even inside its period', () => {
     expect(
-      resolvePlanRole(
+      resolveIdentityRole(
         facts({
           subscription: {
             status: 'incomplete',
@@ -237,6 +239,6 @@ describe('resolvePlanRole', () => {
           },
         })
       )
-    ).toBe(ROLE.planFree);
+    ).toBe(ROLE.account);
   });
 });

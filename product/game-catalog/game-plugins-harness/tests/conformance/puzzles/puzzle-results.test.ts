@@ -21,7 +21,7 @@ import {
 import { forEveryTurnGame } from '../game-suite';
 import { puzzleCase } from './puzzle-room';
 
-const PERSON = 'free account';
+const PERSON = 'account without a subscription';
 
 async function open(): Promise<ServerCase> {
   const input = { [DMN_INPUT.who]: PERSON };

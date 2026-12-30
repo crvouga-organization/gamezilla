@@ -420,6 +420,8 @@ async function reconcilePortalConfiguration(args: {
   }
   if (
     featuresMatchLive(live.features, wanted) &&
+    live.business_profile.headline ===
+      args.offer.portal.businessProfileHeadline &&
     live.default_return_url === params.default_return_url
   ) {
     args.log.info(`[${TAG}] portal configuration ${live.id} unchanged`);

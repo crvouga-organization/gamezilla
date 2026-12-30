@@ -119,7 +119,7 @@ function useStoppedHostedIds(): Read<ReadonlySet<string>> {
 
 /**
  * The device whose later space was the one too many follows the earlier
- * space, and the account is invited to Plus.
+ * space and sees the configured hosting limit.
  */
 export function MeetHostedSpaces(): JSX.Element {
   const path = usePathname();

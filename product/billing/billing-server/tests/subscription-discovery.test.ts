@@ -3,7 +3,7 @@ import { present } from '@platform/assert-shared/present';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
-import { MEMBERSHIP_FULL_SCAN_INTERVAL_MS } from '@product/billing-shared/membership-discovery';
+import { SUBSCRIPTION_FULL_SCAN_INTERVAL_MS } from '@product/billing-shared/subscription-discovery';
 import fc from 'fast-check';
 import {
   DAY_MS,
@@ -11,14 +11,14 @@ import {
   type DiscoveryWorld,
   MINUTE_MS,
   openDiscoveryWorld,
-} from './membership-discovery-fixture';
+} from './subscription-discovery-fixture';
 
 const PERIOD_END_MS = DISCOVERY_NOW_MS + 30 * DAY_MS;
 
 const ignoreRejection = (): void => undefined;
 
-function subscriptionIdsOf(memberships: number): string[] {
-  return expectedProjections(memberships).map(
+function subscriptionIdsOf(subscriptions: number): string[] {
+  return expectedProjections(subscriptions).map(
     (row) => row.provider_subscription_id
   );
 }
@@ -94,7 +94,7 @@ test('reconciliation samples the backlog after committing discovery', async () =
   }
 });
 
-describe('a paid membership the app never recorded', () => {
+describe('a paid subscription the app never recorded', () => {
   test('is found and granted with every provider notification lost', async () => {
     // regression: billing-paid-subscription-never-discovered
     const w = await openDiscoveryWorld();
@@ -151,7 +151,7 @@ describe('a paid membership the app never recorded', () => {
   });
 });
 
-describe('a paid membership the app never recorded', () => {
+describe('a paid subscription the app never recorded', () => {
   test('is never granted to an account that no longer exists', async () => {
     const w = await openDiscoveryWorld();
     try {
@@ -172,7 +172,7 @@ describe('a paid membership the app never recorded', () => {
   });
 });
 
-describe('a paid membership the app never recorded', () => {
+describe('a paid subscription the app never recorded', () => {
   test('paid after its account was deleted is refunded, not granted', async () => {
     const w = await openDiscoveryWorld();
     try {
@@ -227,7 +227,7 @@ describe('a paid membership the app never recorded', () => {
   });
 });
 
-describe('a paid membership the app never recorded', () => {
+describe('a paid subscription the app never recorded', () => {
   test('a stale record is corrected and a current one is left alone', async () => {
     const w = await openDiscoveryWorld();
     try {
@@ -242,7 +242,7 @@ describe('a paid membership the app never recorded', () => {
         ),
         status: 'delinquent',
       });
-      w.time.now += MEMBERSHIP_FULL_SCAN_INTERVAL_MS;
+      w.time.now += SUBSCRIPTION_FULL_SCAN_INTERVAL_MS;
       await w.tick();
       expect(w.provider.reads).toEqual(['sub_00', 'sub_01', 'sub_01']);
       expect((await w.projections()).map((row) => row.status)).toEqual([
@@ -264,22 +264,22 @@ describe('the discovery scan', () => {
         fc.integer({ min: 1, max: 80 }),
         fc.integer({ min: 1, max: 3 }),
         fc.integer({ min: 1, max: 2 }),
-        async (memberships, crashAt, pageSize, pagesPerRun) => {
+        async (subscriptions, crashAt, pageSize, pagesPerRun) => {
           const w = await openDiscoveryWorld({
             limits: { pageSize, pagesPerRun },
           });
           try {
-            for (let n = 0; n < memberships; n += 1)
+            for (let n = 0; n < subscriptions; n += 1)
               await paidWithoutRecord(w, n, n % 2 === 0 ? 'linked' : 'tagged');
             await w.scheduleTick();
             await w.drain(w.crashingAfter(crashAt)).catch(ignoreRejection);
             await w.ticksFor(60 * MINUTE_MS);
             expect(await w.projections()).toEqual(
-              expectedProjections(memberships)
+              expectedProjections(subscriptions)
             );
             expect((await w.progress())?.last_full_scan_at).not.toBeNull();
             const reads = w.provider.reads.length;
-            await w.ticksFor(2 * MEMBERSHIP_FULL_SCAN_INTERVAL_MS);
+            await w.ticksFor(2 * SUBSCRIPTION_FULL_SCAN_INTERVAL_MS);
             expect(w.provider.reads.length).toBe(reads);
           } finally {
             await w.db.disconnect();
@@ -292,18 +292,18 @@ describe('the discovery scan', () => {
 });
 
 describe('the discovery scan', () => {
-  test('two runs started together apply each membership once', async () => {
+  test('two runs started together apply each subscription once', async () => {
     await assertProperty(
       'concurrent runs are idempotent',
       fc.asyncProperty(
         fc.integer({ min: 1, max: 6 }),
         fc.integer({ min: 2, max: 4 }),
-        async (memberships, runs) => {
+        async (subscriptions, runs) => {
           const w = await openDiscoveryWorld({
             limits: { pageSize: 2, pagesPerRun: 5 },
           });
           try {
-            for (let n = 0; n < memberships; n += 1)
+            for (let n = 0; n < subscriptions; n += 1)
               await paidWithoutRecord(w, n, 'tagged');
             let release = (): void => undefined;
             w.provider.pause = new Promise<void>((resolve) => {
@@ -317,10 +317,10 @@ describe('the discovery scan', () => {
             release();
             await Promise.all(started);
             expect(await w.projections()).toEqual(
-              expectedProjections(memberships)
+              expectedProjections(subscriptions)
             );
             expect([...w.provider.reads].sort()).toEqual(
-              subscriptionIdsOf(memberships)
+              subscriptionIdsOf(subscriptions)
             );
           } finally {
             await w.db.disconnect();

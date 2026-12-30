@@ -5,13 +5,13 @@ import type {
 } from '@platform/payments-shared/store-billing-port';
 import {
   billingReturnOrigin,
-  manageMembership,
-} from '@product/billing-client/manage-membership';
+  manageSubscription,
+} from '@product/billing-client/manage-subscription';
 import { openBillingPortal } from '@product/billing-shared/billing-operations';
 
 async function opened(args: {
   readonly store: StoreBillingProvider | null;
-  readonly membershipProvider: string | null;
+  readonly subscriptionProvider: string | null;
 }): Promise<readonly string[]> {
   const pages: string[] = [];
   const storeBilling: StoreBillingPort | undefined =
@@ -28,10 +28,10 @@ async function opened(args: {
             return Promise.resolve();
           },
         };
-  await manageMembership({
+  await manageSubscription({
     storeBilling,
     hostedBillingAvailable: args.store === null,
-    membershipProvider: args.membershipProvider,
+    subscriptionProvider: args.subscriptionProvider,
     openPortal: () => {
       pages.push('portal');
       return Promise.resolve();
@@ -40,40 +40,40 @@ async function opened(args: {
   return pages;
 }
 
-describe('managing a membership', () => {
+describe('managing a subscription', () => {
   // regression: billing-native-app-cannot-manage-web-subscription
-  test('a membership bought on the web opens its portal from the iOS and Android apps', async () => {
+  test('a subscription bought on the web opens its portal from the iOS and Android apps', async () => {
     for (const store of ['apple', 'google'] as const) {
       expect(
-        await opened({ store, membershipProvider: 'stripe' })
+        await opened({ store, subscriptionProvider: 'stripe' })
       ).toStrictEqual(['portal']);
     }
   });
 
-  test('a membership bought in this store opens the store', async () => {
+  test('a subscription bought in this store opens the store', async () => {
     expect(
-      await opened({ store: 'apple', membershipProvider: 'apple' })
+      await opened({ store: 'apple', subscriptionProvider: 'apple' })
     ).toStrictEqual(['store']);
     expect(
-      await opened({ store: 'google', membershipProvider: 'google' })
+      await opened({ store: 'google', subscriptionProvider: 'google' })
     ).toStrictEqual(['store']);
   });
 
-  test('a membership bought in the other store opens the portal', async () => {
+  test('a subscription bought in the other store opens the portal', async () => {
     expect(
-      await opened({ store: 'apple', membershipProvider: 'google' })
+      await opened({ store: 'apple', subscriptionProvider: 'google' })
     ).toStrictEqual(['portal']);
   });
 
   test('with no known provider a native app opens its store', async () => {
     expect(
-      await opened({ store: 'apple', membershipProvider: null })
+      await opened({ store: 'apple', subscriptionProvider: null })
     ).toStrictEqual(['store']);
   });
 
   test('the web always opens the portal', async () => {
     expect(
-      await opened({ store: null, membershipProvider: 'apple' })
+      await opened({ store: null, subscriptionProvider: 'apple' })
     ).toStrictEqual(['portal']);
   });
 

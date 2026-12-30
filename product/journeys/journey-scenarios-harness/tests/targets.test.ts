@@ -28,6 +28,7 @@ import {
   SPACES_TARGET,
 } from '../src/targets';
 import { INNOCENT } from './app-defects';
+import { lookWhenEveryStepWasPossible } from './defect-checks';
 
 async function journeySites(
   target: ScenarioTarget,
@@ -236,4 +237,22 @@ test('a host is only hosting a space from devices that have opened that space', 
   expect(isHosting(world, space)).toBe(false);
   space.openOn.add('bob');
   expect(isHosting(world, space)).toBe(true);
+});
+
+test('a guest can try a second space and return to friends in the first', async () => {
+  const target = appTarget({ look: lookWhenEveryStepWasPossible });
+  const steps = [
+    { action: 'stepOutOfSpace', args: ['alice'] },
+    { action: 'startAnotherSpace', args: ['alice'] },
+    { action: 'joinSpace', args: ['carol', 0] },
+    { action: 'returnToSpace', args: ['alice', 0] },
+    { action: 'startGame', args: ['alice', 'bob', 0] },
+  ];
+  const result = await replayScenario(
+    target,
+    { ...INNOCENT.space, steps },
+    null
+  );
+  expect(result.failure).toBeNull();
+  expect(result.commands.applied).toBe(steps.length);
 });

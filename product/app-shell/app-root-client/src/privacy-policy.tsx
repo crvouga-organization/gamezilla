@@ -1,11 +1,11 @@
 import { msg } from '@lingui/core/macro';
 
-export const PRIVACY_DATE = msg`Effective December 20, 2026`;
+export const PRIVACY_DATE = msg`Effective December 29, 2026`;
 
 export const RETENTION = {
   heading: msg`Retention and your choices`,
   paragraphs: [
-    msg`Account data stays available while you keep your account; inactivity alone does not erase saved progress. In Account you can request a personal-data export or confirm permanent account deletion after proving your sign-in again. An export is available for seven days. Deletion ends account access and future membership charges; it does not automatically refund prior charges.`,
+    msg`Account data stays available while you keep your account; inactivity alone does not erase saved progress. In Account you can request a personal-data export or confirm permanent account deletion after proving your sign-in again. An export is available for seven days. Deletion ends account access and future subscription charges; it does not automatically refund prior charges.`,
     msg`We erase ordinary personal data within 30 days of confirmed account deletion, including recovery copies. Routine diagnostic trails expire after 30 days. Records kept for a specific legal obligation, such as financial records or a legal preservation requirement, may remain for that obligation's required period or until its stated end condition. They are not used to restore a deleted account.`,
     msg`Depending on your location, you may have rights to access, correct, erase, restrict or object to processing, obtain a portable copy, withdraw consent, or complain to your local data-protection authority. Use the account controls where available, or the contact link below. We may need to verify your identity before acting. We do not penalize people for exercising privacy rights.`,
   ],
@@ -25,7 +25,6 @@ export const PRIVACY_POLICY = [
       msg`We keep the information you create while using the app, including spaces, invitations, friendships, blocks, game moves, results, ratings, puzzle progress, preferences and notifications. Other people can see the profile and activity that the app makes available to them, such as a shared game or space. Do not put private information into a public name or shared content.`,
       msg`Authorized staff can see when you are online, which area of the app you are using, whether you are browsing, looking for a game or playing, and the game name. We use this information to monitor service operation. The live activity view for a person does not include a copy of their screen. Automated players can appear in games and shared spaces. Their game views may include information visible to other players, such as your public name and moves.`,
       msg`Friend suggestions may use mutual friends, past games, shared spaces, play style and location information where available. When you report a player, we process identifiers, the reason, details, evidence and review decisions. Authorized reviewers can see the report. Reports are scheduled for cleanup seven days after submission or the most recent review, whichever is later. Avoid including unrelated personal details.`,
-      msg`Google supplies optional rewarded ads through AdMob and AdSense. Google may process IP addresses, device identifiers, interactions and diagnostic data to deliver and measure ads and prevent fraud. We use an offer identifier to match a completed ad to your extra games. Where available, you can change your mobile ad consent in Settings under Ad privacy choices.`,
       msg`We process subscription status, purchases, invoices and billing-provider references. Payment providers process payment details under their own privacy policies; we do not need your full payment-card number to provide the app.`,
       msg`When your device connects, our hosting and security providers process connection information such as IP addresses. We record device and app identifiers, actions, errors and diagnostic information to operate the app, prevent abuse and investigate failures. A bug report may include your description, diagnostics and attachments you choose to send.`,
     ],

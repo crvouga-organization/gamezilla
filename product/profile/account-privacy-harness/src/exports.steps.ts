@@ -171,7 +171,7 @@ Then(
       'game history and preferences',
       'puzzle progress and preferences',
       'notifications',
-      'payments and membership',
+      'payments and subscription',
       'usage',
     ]) {
       expect(categories[category], category).toBeDefined();

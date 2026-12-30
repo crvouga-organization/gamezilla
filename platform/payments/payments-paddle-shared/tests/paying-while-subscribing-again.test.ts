@@ -82,7 +82,7 @@ test.each([
   async (_when, at) => {
     const { answer, written } = await subscribesAgain(at);
     expect(answer).toMatchObject({
-      kind: 'live_membership',
+      kind: 'live_subscription',
       customerId: CUSTOMER,
       change: { subscriptionId: 'sub_paid' },
     });

@@ -5,12 +5,12 @@ Feature: Choose a clock choice when finding an opponent
   Rule: Seeking an opponent needs one of the offered clock choices
 
     Scenario: A person seeks an opponent at the clock choice they chose
-      Given Alice has a free account and a connection
+      Given Alice has an account without a subscription and a connection
       When Alice seeks an opponent for the game at 3+2
       Then Alice is waiting for an opponent at 3+2
 
     Scenario: A clock choice that is not offered is refused
-      Given Alice has a free account and a connection
+      Given Alice has an account without a subscription and a connection
       When Alice seeks an opponent for the game at 4+0
       Then Alice is told 4+0 is not an offered clock choice
       And Alice is not waiting for an opponent

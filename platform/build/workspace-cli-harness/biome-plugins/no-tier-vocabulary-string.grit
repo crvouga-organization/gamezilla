@@ -1,9 +1,12 @@
 language js
 
 file($body) where {
-  $body <: includes "plan:",
+  $body <: or {
+    includes "identity:",
+    includes "plan:"
+  },
   $body <: contains bubble JsStringLiteralExpression() as $s where {
-    $s <: r"^['\"]plan:.*",
-    register_diagnostic(span=$s, message="Plan role literal outside the policy package (§22.11). Roles are assigned by policy predicates, never named in code.", severity="error")
+    $s <: r"^['\"](plan:.*|identity:(guest|account|entitled)['\"]$)",
+    register_diagnostic(span=$s, message="Identity role literal outside the policy package (§22.11). Ask the permissions API which actions are allowed.", severity="error")
   }
 }

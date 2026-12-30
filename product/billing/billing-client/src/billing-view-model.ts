@@ -5,7 +5,7 @@ import type {
   SubscriptionOffer,
   TaxBehavior,
 } from '@platform/payments-shared/offer';
-import { paidAccessEndsAtMs } from '@platform/payments-shared/precedence';
+import { entitlementEndsAtMs } from '@platform/payments-shared/precedence';
 import {
   computeSavingsPercent,
   currencyMinorUnitExponent,
@@ -13,15 +13,15 @@ import {
 } from '@platform/payments-shared/regional-pricing';
 import {
   rowConfirmationChangesAtMs,
-  rowGrantsMembership,
-  rowMembershipConfirmation,
-  rowMembershipLapsesAtMs,
+  rowEntitlementEndsAtMs,
+  rowGrantsEntitlement,
+  rowSubscriptionConfirmation,
 } from '@product/billing-shared/governing-row';
-import type { MembershipRow } from '@product/billing-shared/membership-row';
+import type { SubscriptionRow } from '@product/billing-shared/subscription-row';
 
-export type BillingTier = 'free' | 'paid';
+export type SubscriptionEntitlement = 'none' | 'active';
 
-export type MembershipState =
+export type SubscriptionState =
   | 'loading'
   | 'none'
   | 'incomplete'
@@ -48,7 +48,7 @@ export type BillingViewInput = {
   readonly canManage: boolean;
   readonly subscribeUnlockLabel: string | null;
   readonly hasCustomer: boolean;
-  readonly row: MembershipRow | null;
+  readonly row: SubscriptionRow | null;
   readonly trialEligible: boolean;
   readonly nowMs: number;
   readonly graceMs: number;
@@ -59,11 +59,11 @@ export type BillingViewInput = {
 };
 
 export type BillingView = {
-  readonly tier: BillingTier;
-  readonly state: MembershipState;
+  readonly entitlement: SubscriptionEntitlement;
+  readonly state: SubscriptionState;
   readonly online: boolean;
   readonly periodEndMs: number | null;
-  readonly accessEndsMs: number | null;
+  readonly entitlementEndsMs: number | null;
   readonly daysLeft: number | null;
   readonly priceKey: string | null;
   readonly currency: string | null;
@@ -83,23 +83,22 @@ const DAY_MS = 86_400_000;
 
 export const CHECKOUT_CONFIRMING_MS = 2 * 60_000;
 
-const NOT_RENEWING: ReadonlySet<MembershipState> = new Set<MembershipState>([
-  'canceling',
-  'delinquent',
-  'ended',
-]);
+export const HELD_SUBSCRIPTION: ReadonlySet<SubscriptionState> =
+  new Set<SubscriptionState>(['trialing', 'active', 'canceling', 'delinquent']);
 
-const NO_DATE: ReadonlySet<MembershipState> = new Set<MembershipState>([
+const NOT_RENEWING: ReadonlySet<SubscriptionState> = new Set<SubscriptionState>(
+  ['canceling', 'delinquent', 'ended']
+);
+
+const NO_DATE: ReadonlySet<SubscriptionState> = new Set<SubscriptionState>([
   'loading',
   'none',
   'incomplete',
 ]);
-const NO_PLAN: ReadonlySet<MembershipState> = new Set<MembershipState>([
-  'loading',
-  'none',
-]);
+const NO_SUBSCRIPTION: ReadonlySet<SubscriptionState> =
+  new Set<SubscriptionState>(['loading', 'none']);
 
-function membershipStateOf(row: MembershipRow | null): MembershipState {
+function subscriptionStateOf(row: SubscriptionRow | null): SubscriptionState {
   const canceling =
     row?.cancel_at_period_end === true || row?.cancel_at_period_end === 1;
   switch (row?.status) {
@@ -118,13 +117,13 @@ function membershipStateOf(row: MembershipRow | null): MembershipState {
   }
 }
 
-function periodEndOf(row: MembershipRow | null): number | null {
+function periodEndOf(row: SubscriptionRow | null): number | null {
   if (row === null || row.current_period_end === null) return null;
   const parsed = Date.parse(row.current_period_end);
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-function creditCentsOf(row: MembershipRow | null): number {
+function creditCentsOf(row: SubscriptionRow | null): number {
   const raw = row?.credit_cents;
   if (raw === null || raw === undefined || raw === '') return 0;
   const parsed = typeof raw === 'number' ? raw : Number(raw);
@@ -136,7 +135,7 @@ type CheckoutReturn = 'confirming' | 'unconfirmed' | null;
 
 function checkoutReturnOf(
   input: BillingViewInput,
-  state: MembershipState
+  state: SubscriptionState
 ): CheckoutReturn {
   const returnedAt = input.checkoutReturnedAtMs;
   if (returnedAt === null || !input.canView || !input.canManage) return null;
@@ -146,12 +145,12 @@ function checkoutReturnOf(
     : 'unconfirmed';
 }
 
-const UNCONFIRMED_STATES: ReadonlySet<MembershipState> =
-  new Set<MembershipState>(['none', 'incomplete', 'ended']);
+const UNCONFIRMED_STATES: ReadonlySet<SubscriptionState> =
+  new Set<SubscriptionState>(['none', 'incomplete', 'ended']);
 
 function asksProvider(
   input: BillingViewInput,
-  state: MembershipState,
+  state: SubscriptionState,
   unverified: boolean
 ): boolean {
   return (
@@ -164,30 +163,30 @@ function asksProvider(
 
 function providerUnverified(
   input: BillingViewInput,
-  row: MembershipRow | null
+  row: SubscriptionRow | null
 ): boolean {
-  const confirmation = rowMembershipConfirmation(row, input);
+  const confirmation = rowSubscriptionConfirmation(row, input);
   return confirmation === 'stale' || confirmation === 'unverified';
 }
 
 function primaryOf(
   input: BillingViewInput,
-  state: MembershipState,
-  tier: BillingTier,
+  state: SubscriptionState,
+  entitlement: SubscriptionEntitlement,
   checkout: CheckoutReturn
 ): BillingPrimaryAction {
   if (!input.canView || state === 'loading') return 'none';
   if (checkout === 'confirming') return 'none';
   const open =
     state === 'ended' ||
-    (tier === 'free' && (state === 'none' || state === 'incomplete'));
+    (entitlement === 'none' && (state === 'none' || state === 'incomplete'));
   if (!open) return 'none';
   if (input.canSubscribe) return 'subscribe';
   return input.subscribeUnlockLabel === null ? 'none' : 'unlock';
 }
 
 type NoticeFacts = {
-  readonly state: MembershipState;
+  readonly state: SubscriptionState;
   readonly primary: BillingPrimaryAction;
   readonly checkout: CheckoutReturn;
   readonly unverified: boolean;
@@ -203,17 +202,17 @@ function noticeOf(
   if (primary === 'subscribe' && !input.online) return 'offline';
   if (facts.unverified) return 'unverified';
   if (state === 'delinquent') return 'delinquent';
-  if (state === 'incomplete') return 'incomplete';
+  if (state === 'incomplete' && primary === 'subscribe') return 'incomplete';
   return null;
 }
 
-function accessEndsOf(
+function entitlementEndsOf(
   input: BillingViewInput,
-  state: MembershipState,
+  state: SubscriptionState,
   periodEndMs: number | null
 ): number | null {
   if (periodEndMs === null || !NOT_RENEWING.has(state)) return null;
-  const endsMs = paidAccessEndsAtMs(periodEndMs, input.graceMs);
+  const endsMs = entitlementEndsAtMs(periodEndMs, input.graceMs);
   return endsMs < input.nowMs ? null : endsMs;
 }
 
@@ -226,7 +225,7 @@ function confirmingEndsAtMs(input: BillingViewInput): number | null {
 export function billingViewChangesAtMs(input: BillingViewInput): number | null {
   const row = input.canManage ? input.row : null;
   const changes = [
-    rowMembershipLapsesAtMs(row, input),
+    rowEntitlementEndsAtMs(row, input),
     rowConfirmationChangesAtMs(row, input),
     confirmingEndsAtMs(input),
   ].filter((changeMs): changeMs is number => changeMs !== null);
@@ -237,7 +236,7 @@ const ISO_CURRENCY = /^[a-z]{3}$/;
 
 function loadingOf(
   input: BillingViewInput,
-  row: MembershipRow | null
+  row: SubscriptionRow | null
 ): boolean {
   return input.canManage && input.loading && row === null;
 }
@@ -248,22 +247,22 @@ function daysLeftOf(periodEndMs: number | null, nowMs: number): number | null {
 }
 
 function priceKeyOf(
-  state: MembershipState,
-  row: MembershipRow | null
+  state: SubscriptionState,
+  row: SubscriptionRow | null
 ): string | null {
-  return NO_PLAN.has(state) ? null : (row?.price_key ?? null);
+  return NO_SUBSCRIPTION.has(state) ? null : (row?.price_key ?? null);
 }
 
-function currencyOf(row: MembershipRow | null): string | null {
+function currencyOf(row: SubscriptionRow | null): string | null {
   const raw = row?.currency?.trim().toLowerCase();
   return raw !== undefined && ISO_CURRENCY.test(raw) ? raw : null;
 }
 
 function disputedOf(
-  state: MembershipState,
-  row: MembershipRow | null
+  state: SubscriptionState,
+  row: SubscriptionRow | null
 ): boolean {
-  if (NO_PLAN.has(state)) return false;
+  if (NO_SUBSCRIPTION.has(state)) return false;
   const raw = row?.disputed_at;
   return typeof raw === 'string' && raw.trim().length > 0;
 }
@@ -272,22 +271,42 @@ function manageOf(input: BillingViewInput, loading: boolean): boolean {
   return !loading && input.canView && input.canManage && input.hasCustomer;
 }
 
+function offerFor(
+  input: BillingViewInput,
+  state: SubscriptionState,
+  primary: BillingPrimaryAction
+): Pick<BillingView, 'showPricing' | 'trialOffered'> {
+  return {
+    showPricing:
+      input.canView &&
+      (input.canSubscribe ||
+        primary === 'unlock' ||
+        HELD_SUBSCRIPTION.has(state)),
+    trialOffered:
+      primary === 'unlock' || (primary === 'subscribe' && input.trialEligible),
+  };
+}
+
 export function buildBillingView(input: BillingViewInput): BillingView {
   const row = input.canManage ? input.row : null;
   const loading = loadingOf(input, row);
-  const state: MembershipState = loading ? 'loading' : membershipStateOf(row);
-  const tier: BillingTier = rowGrantsMembership(row, input) ? 'paid' : 'free';
+  const state: SubscriptionState = loading
+    ? 'loading'
+    : subscriptionStateOf(row);
+  const entitlement: SubscriptionEntitlement = rowGrantsEntitlement(row, input)
+    ? 'active'
+    : 'none';
   const periodEndMs = NO_DATE.has(state) ? null : periodEndOf(row);
   const checkout = checkoutReturnOf(input, state);
-  const primary = primaryOf(input, state, tier, checkout);
+  const primary = primaryOf(input, state, entitlement, checkout);
   const unverified = !loading && providerUnverified(input, row);
   const askProvider = asksProvider(input, state, unverified);
   return {
-    tier,
+    entitlement,
     state,
     online: input.online,
     periodEndMs,
-    accessEndsMs: accessEndsOf(input, state, periodEndMs),
+    entitlementEndsMs: entitlementEndsOf(input, state, periodEndMs),
     daysLeft: daysLeftOf(periodEndMs, input.nowMs),
     priceKey: priceKeyOf(state, row),
     currency: currencyOf(row),
@@ -298,8 +317,7 @@ export function buildBillingView(input: BillingViewInput): BillingView {
     checkAgain: askProvider && (checkout === 'unconfirmed' || unverified),
     askProvider,
     notice: noticeOf(input, { state, primary, checkout, unverified }),
-    showPricing: input.canView,
-    trialOffered: !input.canManage || input.trialEligible,
+    ...offerFor(input, state, primary),
     creditCents: creditCentsOf(row),
   };
 }

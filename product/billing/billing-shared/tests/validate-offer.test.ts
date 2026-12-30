@@ -4,8 +4,12 @@ import type {
   CancellationReason,
   SubscriptionOffer,
 } from '@platform/payments-shared/offer';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
-import { validatePlusMembershipOffer } from '@product/billing-shared/validate-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
+import { validateSubscriptionOffer } from '@product/billing-shared/validate-offer';
+import {
+  OFFER_NAME,
+  PRODUCT_NAME,
+} from '@product/product-identity-shared/product-identity';
 
 type Draft = {
   product: { catalogProductId: string; name: string; description: string };
@@ -33,18 +37,44 @@ type Draft = {
 };
 
 function offer(patch: (draft: Draft) => void): SubscriptionOffer {
-  const draft: Draft = structuredClone(PLUS_MEMBERSHIP_OFFER);
+  const draft: Draft = structuredClone(SUBSCRIPTION_OFFER);
   patch(draft);
   return draft;
 }
 
 test('the shipped offer is sound', () => {
-  expect(validatePlusMembershipOffer(PLUS_MEMBERSHIP_OFFER)).toEqual([]);
+  expect(validateSubscriptionOffer(SUBSCRIPTION_OFFER)).toEqual([]);
+});
+
+test('subscription branding keeps the original catalog, price versions and trial terms', () => {
+  const { product, portal, prices } = SUBSCRIPTION_OFFER;
+  expect(product.catalogProductId).toBe('subscription');
+  expect(SUBSCRIPTION_OFFER.callbackDescription).toBe(
+    `${PRODUCT_NAME} ${OFFER_NAME} payment updates`
+  );
+  expect(product.name).toBe(OFFER_NAME);
+  expect(portal.businessProfileHeadline).toBe(`${PRODUCT_NAME} ${OFFER_NAME}`);
+  expect(product.description).not.toMatch(/unlimited|servers/i);
+  for (const [key, unitAmount] of [
+    ['subscription_monthly', 700],
+    ['subscription_yearly', 6000],
+  ] as const) {
+    expect(prices[key]).toMatchObject({
+      key,
+      catalogPriceId: key,
+      unitAmount,
+      currency: 'usd',
+      version: '2026-12',
+      trialPeriodDays: 7,
+      taxBehavior: 'exclusive',
+      migrationPolicy: 'keep_existing',
+    });
+  }
 });
 
 describe('things that would produce a broken provider catalogue', () => {
   test('a default price that is not on the menu', () => {
-    const problems = validatePlusMembershipOffer(
+    const problems = validateSubscriptionOffer(
       offer((d) => {
         d.defaultPriceKey = 'nope';
       })
@@ -53,7 +83,7 @@ describe('things that would produce a broken provider catalogue', () => {
   });
 
   test('a switchable key that is not a declared price', () => {
-    const problems = validatePlusMembershipOffer(
+    const problems = validateSubscriptionOffer(
       offer((d) => {
         d.switchablePriceKeys = [...d.switchablePriceKeys, 'ghost'];
       })
@@ -62,7 +92,7 @@ describe('things that would produce a broken provider catalogue', () => {
   });
 
   test('a default nobody can switch back to', () => {
-    const problems = validatePlusMembershipOffer(
+    const problems = validateSubscriptionOffer(
       offer((d) => {
         d.switchablePriceKeys = ['subscription_yearly'];
       })
@@ -71,7 +101,7 @@ describe('things that would produce a broken provider catalogue', () => {
   });
 
   test('two prices sharing one provider lookup key', () => {
-    const problems = validatePlusMembershipOffer(
+    const problems = validateSubscriptionOffer(
       offer((d) => {
         present(
           d.prices['subscription_yearly'],
@@ -85,7 +115,7 @@ describe('things that would produce a broken provider catalogue', () => {
 
 describe('things that would produce a broken provider catalogue: prices', () => {
   test('a price stored under a key it does not claim', () => {
-    const problems = validatePlusMembershipOffer(
+    const problems = validateSubscriptionOffer(
       offer((d) => {
         present(
           d.prices['subscription_monthly'],
@@ -98,7 +128,7 @@ describe('things that would produce a broken provider catalogue: prices', () => 
 
   test('an amount that is not positive minor units', () => {
     for (const bad of [0, -700, 7.5]) {
-      const problems = validatePlusMembershipOffer(
+      const problems = validateSubscriptionOffer(
         offer((d) => {
           present(
             d.prices['subscription_monthly'],
@@ -111,7 +141,7 @@ describe('things that would produce a broken provider catalogue: prices', () => 
   });
 
   test('a currency override repeating the price currency', () => {
-    const problems = validatePlusMembershipOffer(
+    const problems = validateSubscriptionOffer(
       offer((d) => {
         present(
           d.prices['subscription_monthly'],
@@ -125,7 +155,7 @@ describe('things that would produce a broken provider catalogue: prices', () => 
   });
 
   test('a malformed currency code', () => {
-    const problems = validatePlusMembershipOffer(
+    const problems = validateSubscriptionOffer(
       offer((d) => {
         present(
           d.prices['subscription_monthly'],
@@ -139,7 +169,7 @@ describe('things that would produce a broken provider catalogue: prices', () => 
 
 describe('things that would produce a broken provider catalogue: callbacks and portal', () => {
   test('an origin where a path belongs', () => {
-    const problems = validatePlusMembershipOffer(
+    const problems = validateSubscriptionOffer(
       offer((d) => {
         d.callbackPath = 'https://api.example.com/api/billing/callback';
       })
@@ -148,7 +178,7 @@ describe('things that would produce a broken provider catalogue: callbacks and p
   });
 
   test('a portal with no cancellation reasons', () => {
-    const problems = validatePlusMembershipOffer(
+    const problems = validateSubscriptionOffer(
       offer((d) => {
         d.portal.cancellationReasons = ['other', 'other'];
       })
@@ -158,7 +188,7 @@ describe('things that would produce a broken provider catalogue: callbacks and p
 });
 
 test('catalogue validation reports invalid product, trial and alternative currency details together', () => {
-  const problems = validatePlusMembershipOffer(
+  const problems = validateSubscriptionOffer(
     offer((d) => {
       d.product.catalogProductId = '';
       const monthly = present(

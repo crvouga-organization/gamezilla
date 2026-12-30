@@ -1,35 +1,35 @@
 @domain:billing
-Feature: Learn why people cancel Plus
-  When a Plus member cancels, they want to share cancellation feedback only
+Feature: Learn why people cancel a subscription
+  When a subscriber cancels, they want to share cancellation feedback only
   if they choose, so the team can understand what to improve without making
   canceling harder.
 
   Rule: Cancellation feedback is optional and never changes a cancellation
 
     Scenario: A person can cancel without sharing cancellation feedback
-      Given Alice has subscribed to Plus
-      When Alice cancels the membership in the billing portal
-      Then Alice's membership is set to end at the period end
+      Given Alice has subscribed to the offer
+      When Alice cancels the subscription in the billing portal
+      Then Alice's subscription is set to end at the period end
       And Alice has not shared cancellation feedback
 
-    Scenario: A person without a canceled membership is not asked for cancellation feedback
-      Given Alice has subscribed to Plus
-      When Alice views the billing plans
+    Scenario: A person without a canceled subscription is not asked for cancellation feedback
+      Given Alice has subscribed to the offer
+      When Alice views the subscription offer
       Then Alice is not offered to share cancellation feedback
 
     @regression:billing-feedback-offered-beside-new-subscription
     Scenario: A person who subscribed again is not asked why they canceled before
-      Given Alice has subscribed to Plus
-      And Alice has canceled the membership in the billing portal
+      Given Alice has subscribed to the offer
+      And Alice has canceled the subscription in the billing portal
       And Alice's billing period has ended
-      When Alice subscribes to Plus
+      When Alice subscribes to the offer
       Then Alice is not offered to share cancellation feedback
 
     @regression:billing-feedback-asked-after-renewed-subscription-ends
-    Scenario: A person who renewed their canceled membership is not asked why they canceled when a payment later fails
-      Given Alice has subscribed to Plus
-      And Alice has canceled the membership in the billing portal
-      And Alice has renewed the membership in the billing portal
+    Scenario: A person who renewed their canceled subscription is not asked why they canceled when a payment later fails
+      Given Alice has subscribed to the offer
+      And Alice has canceled the subscription in the billing portal
+      And Alice has renewed the subscription in the billing portal
       And Alice's payment has failed
       When the payment provider gives up on Alice's payment
       Then Alice is not offered to share cancellation feedback
@@ -38,17 +38,17 @@ Feature: Learn why people cancel Plus
     No counter-example: every part of cancellation feedback is optional.
 
     Background:
-      Given Alice has subscribed to Plus
-      And Alice has canceled the membership in the billing portal
+      Given Alice has subscribed to the offer
+      And Alice has canceled the subscription in the billing portal
 
     Scenario Outline: Sharing cancellation feedback preserves the cancellation
       When Alice shares cancellation feedback with reason <reason> and comment <comment>
       Then Alice sees their cancellation feedback with reason <reason> and comment <comment>
-      And Alice's membership is set to end at the period end
+      And Alice's subscription is set to end at the period end
 
       Examples:
         | reason             | comment                            |
-        | "price"            | "Plus is too expensive this month." |
+        | "price"            | "The subscription is too expensive this month." |
         | "missing features" | ""                                 |
         | ""                 | "Taking a break from games."       |
 
@@ -58,10 +58,10 @@ Feature: Learn why people cancel Plus
       Then Alice sees their cancellation feedback with reason "low usage" and comment "Less time to play."
 
     Scenario: A person can change their earlier cancellation feedback
-      Given Alice has shared cancellation feedback with reason "price" and comment "Plus is too expensive this month."
+      Given Alice has shared cancellation feedback with reason "price" and comment "The subscription is too expensive this month."
       When Alice shares cancellation feedback with reason "low usage" and comment "Less time to play."
       Then Alice sees their cancellation feedback with reason "low usage" and comment "Less time to play."
-      And Alice's membership is set to end at the period end
+      And Alice's subscription is set to end at the period end
 
     Scenario: Sharing cancellation feedback offline preserves the answer
       Given Alice is offline
@@ -69,7 +69,7 @@ Feature: Learn why people cancel Plus
       Then Alice sees their cancellation feedback with reason "other" and comment "Taking a break from games."
 
     @regression:billing-feedback-lost-after-canceled-period
-    Scenario: Feedback saved offline is shared even after the canceled membership ends
+    Scenario: Feedback saved offline is shared even after the canceled subscription ends
       Given Alice is offline
       And Alice has shared cancellation feedback with reason "low usage" and comment "Less time to play."
       And Alice's billing period has ended
@@ -80,14 +80,14 @@ Feature: Learn why people cancel Plus
   Rule: Cancellation feedback is private from other people
 
     Scenario: The team can see cancellation feedback to understand why people cancel
-      Given Alice has subscribed to Plus
-      And Alice has canceled the membership in the billing portal
+      Given Alice has subscribed to the offer
+      And Alice has canceled the subscription in the billing portal
       When Alice shares cancellation feedback with reason "difficulty using the app" and comment "The games were hard to find."
       Then the team can see Alice's cancellation feedback with reason "difficulty using the app" and comment "The games were hard to find."
 
     Scenario: Another person cannot see cancellation feedback
       Given Alice has shared cancellation feedback with reason "switching products" and comment "My friends play elsewhere."
       And Bob is signed in with Google
-      When Bob views the billing plans
+      When Bob views the subscription offer
       Then Bob cannot see Alice's cancellation feedback
-      And Bob has free access
+      And Bob has no subscription entitlement

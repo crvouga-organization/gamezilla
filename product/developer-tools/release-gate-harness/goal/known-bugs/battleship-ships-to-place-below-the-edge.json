@@ -1,4 +1,4 @@
 {
-  "summary": "Placing the Battleship fleet on a phone held sideways showed only the empty sea: the five ships, the hint and the tools Rotate ship, Undo and Clear fleet all lay below the edge of the screen. The browser regression opens a half placed fleet on ten sideways phones and requires every ship, the hint and, from 331 pixels of height, the whole sea on the screen, and every tool where the side of the board has room for them.",
+  "summary": "Placing the Battleship fleet on a phone held sideways showed only the empty sea: the five ships, the hint and the tools Rotate ship, Undo and Clear fleet all lay below the edge of the screen. The browser regression opens a half placed fleet on ten sideways phones and requires every ship still to place, the hint and, from 331 pixels of height, the whole sea on the screen, and every tool where the side of the board has room for them.",
   "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/sideways-phones/integration.checks.ts"
 }

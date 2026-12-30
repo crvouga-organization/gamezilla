@@ -70,7 +70,7 @@ async function openFixture(stakes: 'casual' | 'rated' = 'casual') {
   ]);
   await reconcileOutbox(db);
   const env = {
-    ...mutationEnvFor('free account', CASE_NOW_MS),
+    ...mutationEnvFor('account without a subscription', CASE_NOW_MS),
     turnGames: GAMES,
   };
   const nowIso = env.now().toISOString();

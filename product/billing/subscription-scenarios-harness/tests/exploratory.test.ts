@@ -1,7 +1,7 @@
 import { exploratorySuite } from '@platform/exploratory-testing-shared/exploratory-suite';
-import { MEMBERSHIP_TARGETS } from '../src/targets';
+import { SUBSCRIPTION_TARGETS } from '../src/targets';
 
-exploratorySuite(MEMBERSHIP_TARGETS, {
+exploratorySuite(SUBSCRIPTION_TARGETS, {
   seed: 'pull-request',
   batches: 12,
   scenariosPerBatch: 12,
