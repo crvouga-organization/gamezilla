@@ -1,31 +1,13 @@
 import type { Decision } from '@platform/policy-shared/decision';
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
-import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
-import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
-import { useIsSignedIn } from '@product/auth-client/access-facts';
-import { useSignInModal } from '@product/auth-client/auth-modals-context';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
-import {
-  ACTION,
-  LIMIT,
-  PERMISSION,
-} from '@product/permissions-shared/permission-catalog';
+import { ACTION, LIMIT } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal } from 'solid-js';
-import { type RewardOffer, useRewardRequests } from './reward-transport';
-import {
-  type UsageQuotaRow,
-  type UsageRechargeState,
-  UsageScreenView,
-} from './usage-screen-view';
-import {
-  useCanEarnMatchedGames,
-  useDecision,
-  useLimitRead,
-  useMatchedGameAllowance,
-} from './use-can';
+import { createMemo } from 'solid-js';
+import { type UsageQuotaRow, UsageScreenView } from './usage-screen-view';
+import { useLimitRead, useMatchedGameAllowance } from './use-can';
 import { usePermissions } from './use-permissions';
 
 type HostedCountRow = { readonly hosted: number | string };
@@ -38,54 +20,6 @@ function quotaRowFromDecision(decision: Decision): UsageQuotaRow {
     ? (decision.remaining ?? 0) + 1
     : (decision.remaining ?? 0);
   return { remaining, limit: decision.limit };
-}
-
-function useUsageOffer(args: {
-  readonly enabled: () => boolean;
-  readonly owner: () => string;
-  readonly load: (owner: string) => Promise<RewardOffer | null>;
-  readonly play: (offer: RewardOffer) => Promise<void>;
-}) {
-  const [offer, setOffer] = createSignal<RewardOffer | null>(null);
-  const [busy, setBusy] = createSignal(false);
-  const [failed, setFailed] = createSignal(false);
-  const [nonce, setNonce] = createSignal(0);
-
-  createEffect(
-    () => (args.enabled() ? `${args.owner()}:${nonce()}` : false),
-    (key) => {
-      setOffer(null);
-      setFailed(false);
-      if (!key) return;
-      const owner = args.owner();
-      let active = true;
-      void args.load(owner).then((next) => {
-        if (active) setOffer(next);
-      });
-      return () => {
-        active = false;
-      };
-    }
-  );
-
-  const onWatchAd = (): void => {
-    const current = offer();
-    if (!current || busy() || current.owner !== args.owner()) return;
-    setFailed(false);
-    setBusy(true);
-    void args
-      .play(current)
-      .then(() => {
-        if (current === offer()) {
-          setOffer(null);
-          setNonce((count) => count + 1);
-        }
-      })
-      .catch(() => setFailed(true))
-      .finally(() => setBusy(false));
-  };
-
-  return { offer, busy, failed, onWatchAd };
 }
 
 type LedgerUsageQuota =
@@ -163,50 +97,16 @@ function useUsageQuotas(me: () => string) {
 }
 
 export function UsageScreen(): JSX.Element {
-  const me = useMyId();
-  const signedIn = useIsSignedIn();
-  const signIn = useSignInModal();
-  const router = useRouter();
-  const engine = useSyncEngine();
-  const canEarn = useCanEarnMatchedGames();
-  const subscribe = useDecision(PERMISSION.billingSubscribe);
-  const { load, play } = useRewardRequests();
-  const quotas = useUsageQuotas(me);
-
-  const online = (): boolean => engine.status().online;
-  const offerState = useUsageOffer({
-    enabled: () => canEarn() && online() && Boolean(me()),
-    owner: me,
-    load,
-    play,
-  });
-
-  const recharge = createMemo((): UsageRechargeState | null => {
-    if (!canEarn()) return null;
-    const current = offerState.offer();
-    return {
-      available: current !== null && current.owner === me(),
-      busy: offerState.busy(),
-      failed: offerState.failed(),
-      onWatchAd: offerState.onWatchAd,
-    };
-  });
-
+  const quotas = useUsageQuotas(useMyId());
   return (
     <UsageScreenView
       isLoading={quotas.isLoading()}
-      online={online()}
       matchedGames={quotas.matchedGames()}
       onlineGames={quotas.onlineGames()}
       puzzlesPlayed={quotas.puzzlesPlayed()}
       ratedPuzzles={quotas.ratedPuzzles()}
       puzzleHints={quotas.puzzleHints()}
       hostedSpaces={quotas.hostedSpaces()}
-      recharge={recharge()}
-      canSubscribe={subscribe().allowed}
-      canSignIn={!signedIn()}
-      onOpenBilling={() => router.push('/more/billing')}
-      onSignIn={() => signIn.open()}
     />
   );
 }

@@ -1,7 +1,7 @@
 import type { Sql } from '@platform/sql-shared/sql';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { IdProvider } from '@platform/uuid-client/solid';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { awaitingSetups } from '@product/game-matchmaking-shared/game-state';
@@ -112,7 +112,6 @@ function storyEngine(online: boolean): SyncEngine {
     unheardRefusals: unused,
     pendingMutationCount: unused,
     wakeUploads: () => undefined,
-    notifyLocalMutation: () => undefined,
     ensurePush: () => undefined,
     openOperation: unused,
     blobs: { put: unused },

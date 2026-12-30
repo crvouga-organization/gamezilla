@@ -10,7 +10,6 @@
         "@platform/clock-shared#src",
         "@platform/db-schema-shared#src",
         "@platform/db-schema-sqlite-shared#src",
-        "@platform/equal-shared#src",
         "@platform/http-client-shared#src",
         "@platform/observability-shared#src",
         "@platform/outbox-shared#src",

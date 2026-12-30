@@ -4,7 +4,7 @@ import { decideGrant } from '@product/permissions-shared/decide-for-actor';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
 
-const GUEST = { auth: 'anonymous', membership: 'none' } as const;
+const GUEST = { auth: 'anonymous', entitlement: 'none' } as const;
 
 function mayJoin(scope?: AccessScope): boolean {
   return decideGrant({

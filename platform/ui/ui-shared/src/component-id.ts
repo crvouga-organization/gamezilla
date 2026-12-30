@@ -1,6 +1,5 @@
 // @io-wall-ok build
 export const OBSERVATION_FIELDS = [
-  'access-end',
   'action',
   'alive',
   'answering',
@@ -15,6 +14,8 @@ export const OBSERVATION_FIELDS = [
   'debugger-client',
   'documentid',
   'draws',
+  'entitlement',
+  'entitlement-end',
   'harness-part',
   'inbox-answer',
   'inbox-state',
@@ -53,7 +54,6 @@ export const OBSERVATION_FIELDS = [
   'steering',
   'target',
   'testid',
-  'tier',
   'tool',
   'unshared',
   'view-id',

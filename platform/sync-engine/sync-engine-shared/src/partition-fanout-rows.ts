@@ -103,7 +103,6 @@ function addRowToTopics(
 }
 
 export async function partitionFanoutRowsByTopic(args: {
-  readonly restrictCompanionsToPrimaryTopics?: boolean;
   readonly topicMap: TopicMap;
   readonly ctx: TopicMapCtx;
   readonly rows: Readonly<Record<string, readonly QueryRow[]>>;
@@ -129,10 +128,6 @@ export async function partitionFanoutRowsByTopic(args: {
     for (const [index, row] of tableRows.entries())
       addRowToTopics(out, table, row, present(topics[index], 'row topics'));
   }
-  const primary = args.restrictCompanionsToPrimaryTopics
-    ? new Set(out.keys())
-    : undefined;
-  if (primary?.size === 0) return out;
   await appendCompanionFanoutRows({
     entries: entries.map(({ entry, tableRows }) => ({
       entry,
@@ -142,8 +137,5 @@ export async function partitionFanoutRowsByTopic(args: {
     ctx: args.ctx,
     ...(args.db === undefined ? {} : { db: args.db }),
   });
-  if (primary) {
-    for (const topic of out.keys()) if (!primary.has(topic)) out.delete(topic);
-  }
   return out;
 }

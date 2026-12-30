@@ -30,6 +30,7 @@ import {
   assertCompleteNewRowImages,
   bindTxToDb,
   filterRowImageTables,
+  pendingForegroundWrites,
   prefetchTableColumns,
   startMergeTables,
 } from './merge-upsert';
@@ -209,6 +210,8 @@ async function mergeChunkedLocal(
       changed
     );
     if (applied === 'stale') return 'stale';
+    const writes = pendingForegroundWrites(deps.db);
+    if (writes !== undefined) await writes;
   }
   const finished = await applyLocalMerge(
     deps,
@@ -416,7 +419,8 @@ export async function denyScope(
         ),
         tx.run(sql`
           UPDATE sync_engine_scope_meta
-          SET deleted_at = ${nowIso}, updated_at = ${nowIso}
+          SET deleted_at = ${nowIso}, updated_at = ${nowIso},
+              last_positions = NULL, last_bookmark = NULL
           WHERE scope_hash = ${args.scopeHash} AND deleted_at IS NULL
         `),
       ]);

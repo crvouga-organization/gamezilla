@@ -80,7 +80,7 @@ async function openServerMoveFixture() {
   ]);
   await reconcileOutbox(db);
   const env = {
-    ...mutationEnvFor('free account', CASE_NOW_MS),
+    ...mutationEnvFor('account without a subscription', CASE_NOW_MS),
     turnGames: GAMES,
   };
   const nowIso = env.now().toISOString();
@@ -221,6 +221,17 @@ function stubRooms(
   };
 }
 
+function movedInRoom(actorId: string): Record<string, unknown> {
+  const moved: MatchRoomGame = {
+    ...liveRoomGameFor(actorId),
+    fen: 'stub:1',
+    pgn: '1. e4',
+    revision: 1,
+    turn: 'bob',
+  };
+  return { [MATCH_GAME_KEY]: moved };
+}
+
 test('playMultiplayerMove overlaps room device-control read with space membership check and reuses readAhead cache', async () => {
   const { db, env } = await openServerMoveFixture();
   try {
@@ -240,11 +251,14 @@ test('playMultiplayerMove overlaps room device-control read with space membershi
       },
       run: (q) => db.run(q),
     });
-    const rooms = stubRooms(async () => {
-      roomReadStartedBeforeSpaceResolved = !spaceResolved;
-      spaceGate.resolve();
-      return {};
-    });
+    const rooms = stubRooms(
+      async () => {
+        roomReadStartedBeforeSpaceResolved = !spaceResolved;
+        spaceGate.resolve();
+        return {};
+      },
+      async () => ({ ok: true, state: movedInRoom(env.actorId) })
+    );
     const moveArgs = {
       spaceId: 'space-1',
       gameId: 'game-1',

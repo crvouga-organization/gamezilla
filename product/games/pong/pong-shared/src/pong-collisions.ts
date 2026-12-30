@@ -1,5 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import {
+  arenaRests,
   PORTAL_WARP_COOLDOWN_TICKS,
   type PongArena,
   type PongArenaGeometry,
@@ -43,6 +44,7 @@ type PaddleMotion = {
   readonly arena?: PongArena | undefined;
   readonly arenaTick?: number | undefined;
   readonly warpCooldown?: number | undefined;
+  readonly contacts?: number | undefined;
 };
 
 type CollisionTiming = { elapsed: number; remaining: number; seconds: number };
@@ -131,6 +133,7 @@ type CollisionQuery = {
   readonly timing: CollisionTiming;
   readonly geometry: PongArenaGeometry;
   readonly warpCooldown: number;
+  readonly resting: boolean;
 };
 
 function firstBoundary(query: CollisionQuery): Collision | null {
@@ -148,9 +151,10 @@ function upcomingCollision(query: CollisionQuery): Collision | null {
   const { ball, config, timing, geometry, warpCooldown } = query;
   let first = firstBoundary(query);
   if (
-    !geometry.bumpers.length &&
-    !geometry.portals.length &&
-    !geometry.barriers.length
+    query.resting ||
+    (!geometry.bumpers.length &&
+      !geometry.portals.length &&
+      !geometry.barriers.length)
   )
     return first;
   for (const hit of arenaObstacleCollisions(
@@ -312,6 +316,7 @@ export function movePongBall(
       timing: { elapsed: seconds - remaining, remaining, seconds },
       geometry,
       warpCooldown: state.warpCooldown,
+      resting: arenaRests((motion.contacts ?? 0) + state.obstacles),
     });
     const travel = collision?.after ?? remaining;
     state.ball = {

@@ -14,20 +14,18 @@ import {
 import {
   Details,
   Narrative,
-  Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
 import type { Href } from '@platform/ui-semantic-client/semantic-navigation';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
-import { Subject } from '@platform/ui-semantic-client/semantic-state';
 import type { Availability } from '@platform/ui-semantic-client/semantic-status';
 import { ValueExplanation } from '@platform/ui-semantic-client/semantic-status';
+import { useAccessContent } from '@product/permissions-client/access-content';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, Show } from 'solid-js';
 import { useConnectivityStatusLabel } from './connection-copy';
 
 export type SettingsScreenViewProps = {
-  readonly onOpenAdPrivacy?: (() => Promise<void>) | undefined;
   readonly connectivity: Availability;
   readonly offlinePlay?: 'ready' | 'preparing' | 'unavailable' | undefined;
   readonly offline: boolean;
@@ -46,10 +44,11 @@ export type SettingsScreenViewProps = {
 function AccountSection(props: {
   readonly settings: Pick<
     SettingsScreenViewProps,
-    'onNavigate' | 'canViewBilling' | 'onOpenAdPrivacy'
+    'onNavigate' | 'canViewBilling'
   >;
 }): JSX.Element {
   const { t } = useLingui();
+  const copy = useAccessContent();
   return (
     <Collection
       scope="topic"
@@ -65,15 +64,12 @@ function AccountSection(props: {
         navigate={props.settings.onNavigate}
         dataSet={{ testid: 'settings-account' }}
       />
-      <Show when={props.settings.onOpenAdPrivacy}>
-        {(open) => <PrivacyChoices open={open()} />}
-      </Show>
       <Entry
         behavior="visit"
         title={t`Billing`}
         description={
           props.settings.canViewBilling
-            ? t`Plan and subscription`
+            ? copy.billingDescription()
             : t`Unavailable right now`
         }
         topic="billing"
@@ -88,7 +84,7 @@ function AccountSection(props: {
       <Entry
         behavior="visit"
         title={t`Usage`}
-        description={t`Daily limits and resets`}
+        description={t`Games, puzzles and spaces`}
         topic="ratedPlay"
         href="/more/usage"
         navigate={props.settings.onNavigate}
@@ -327,44 +323,5 @@ export function SettingsScreenView(
         {props.notices}
       </Show>
     </Page>
-  );
-}
-
-function PrivacyChoices(props: {
-  readonly open: () => Promise<void>;
-}): JSX.Element {
-  const { t } = useLingui();
-  const [state, setState] = createSignal<'idle' | 'opening' | 'failed'>('idle');
-  async function openChoices(): Promise<void> {
-    if (state() === 'opening') return;
-    setState('opening');
-    try {
-      await props.open();
-      setState('idle');
-    } catch {
-      setState('failed');
-    }
-  }
-  return (
-    <Entry
-      behavior="open"
-      identity={<Subject subject="locked" />}
-      title={t`Ad privacy choices`}
-      description={
-        <Phrase
-          purpose="citation"
-          update="event"
-          meaning={state() === 'failed' ? 'failure' : undefined}
-        >
-          {state() === 'opening'
-            ? t`Opening your choices…`
-            : state() === 'failed'
-              ? t`Could not open your choices. Try again.`
-              : t`Manage consent for Google ads`}
-        </Phrase>
-      }
-      disabled={state() === 'opening'}
-      run={() => void openChoices()}
-    />
   );
 }

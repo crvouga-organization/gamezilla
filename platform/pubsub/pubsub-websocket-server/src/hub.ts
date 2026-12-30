@@ -6,12 +6,14 @@ import {
   type HubFrame,
   parseClientFrame,
 } from '@platform/pubsub-websocket-shared/wire';
+import { type PositionsSource, SharedReading } from './shared-reading';
 
 export type HubStore = {
   get(key: string): Promise<unknown>;
   put(entries: Readonly<Record<string, unknown>>): Promise<void>;
   delete(keys: readonly string[]): Promise<void>;
   keys(prefix: string): Promise<readonly string[]>;
+  connections(): Promise<number>;
 };
 
 export type HubSocket = {
@@ -23,9 +25,18 @@ export type HubDeps = {
   readonly store: HubStore;
   readonly socket: (connId: string) => HubSocket | null;
   readonly logger: Logger;
+  readonly positions?: PositionsSource | undefined;
 };
 
-const connectionKey = (connId: string) => `conn|${connId}`;
+type Reply = () => Promise<void>;
+
+const GATHER_FOR_MS = 10;
+const GATHER_PATIENTLY_FOR_MS = 1_000;
+const RETURNS_PER_SECOND = 50;
+const RETURNS_ANYWAY_WITHIN_MS = 500;
+
+export const CONNECTION_PREFIX = 'conn|';
+const connectionKey = (connId: string) => `${CONNECTION_PREFIX}${connId}`;
 const subscriberPrefix = (topic: Topic) => `sub|${topic}|`;
 const subscriberKey = (topic: Topic, connId: string) =>
   `${subscriberPrefix(topic)}${connId}`;
@@ -47,15 +58,29 @@ function isStoredConnection(value: unknown): value is StoredConnection {
 
 export class PubSubHub {
   private tail: Promise<unknown> = Promise.resolve();
+  private readonly soon: SharedReading | null;
+  private readonly later: SharedReading | null;
 
-  constructor(private readonly deps: HubDeps) {}
+  constructor(private readonly deps: HubDeps) {
+    crash(typeof deps.socket === 'function', 'a hub reaches its connections');
+    const { positions } = deps;
+    this.soon =
+      positions === undefined
+        ? null
+        : new SharedReading(positions, GATHER_FOR_MS);
+    this.later =
+      positions === undefined
+        ? null
+        : new SharedReading(positions, GATHER_PATIENTLY_FOR_MS);
+  }
 
   open(connId: string, grants: readonly Topic[] | null): Promise<void> {
     return this.serially(() => this.admit(connId, grants));
   }
 
-  message(connId: string, raw: string): Promise<void> {
-    return this.serially(() => this.handle(connId, raw));
+  async message(connId: string, raw: string): Promise<void> {
+    const reply = await this.serially(() => this.handle(connId, raw));
+    await reply?.();
   }
 
   close(connId: string): Promise<void> {
@@ -85,46 +110,82 @@ export class PubSubHub {
   ): Promise<void> {
     const stored: StoredConnection = { grants };
     await this.deps.store.put({ [connectionKey(connId)]: stored });
-    this.sendTo(connId, { op: 'grants', topics: grants });
+    this.sendTo(connId, {
+      op: 'grants',
+      topics: grants,
+      ...(this.soon === null ? {} : { answersLooks: true }),
+      ...(await this.returning()),
+    });
   }
 
-  private async handle(connId: string, raw: string): Promise<void> {
+  private async returning(): Promise<{ readonly returnWithinMs?: number }> {
+    const connections = await this.deps.store.connections();
+    const returnWithinMs = (connections / RETURNS_PER_SECOND) * 1_000;
+    return returnWithinMs > RETURNS_ANYWAY_WITHIN_MS ? { returnWithinMs } : {};
+  }
+
+  private async handle(connId: string, raw: string): Promise<Reply | null> {
     const frame = parseClientFrame(raw);
-    if (frame === null) return;
+    if (frame === null) return null;
     const grants = await this.grantsOf(connId);
     if (grants === undefined) {
       this.deps.socket(connId)?.close(1011, 'unknown connection');
-      return;
+      return null;
     }
+    if (frame.op === 'look') return this.look(connId, frame.patiently);
     const granted = grants === null || grants.has(frame.topic);
     if (frame.op === 'unsub') {
       await this.deps.store.delete([
         subscriberKey(frame.topic, connId),
         ownedKey(connId, frame.topic),
       ]);
-      return;
+      return null;
     }
     if (frame.op === 'sub') {
-      if (!granted) {
-        this.sendTo(connId, { op: 'refused', topic: frame.topic });
-        return;
-      }
-      await this.deps.store.put({
-        [subscriberKey(frame.topic, connId)]: 1,
-        [ownedKey(connId, frame.topic)]: 1,
-      });
-      this.sendTo(connId, { op: 'suback', topic: frame.topic });
-      return;
+      if (granted) return this.subscribe(connId, frame.topic);
+      this.sendTo(connId, { op: 'refused', topic: frame.topic });
+      return null;
     }
     if (granted) await this.fanOut(frame.topic, frame.data);
+    return null;
+  }
+
+  private async subscribe(connId: string, topic: Topic): Promise<Reply> {
+    await this.deps.store.put({
+      [subscriberKey(topic, connId)]: 1,
+      [ownedKey(connId, topic)]: 1,
+    });
+    const reading = this.soon?.positionsOf([topic]);
+    return async () => {
+      const position = (await reading)?.[topic];
+      this.sendTo(connId, {
+        op: 'suback',
+        topic,
+        ...(position === undefined ? {} : { position }),
+      });
+    };
+  }
+
+  private async look(connId: string, patiently: boolean): Promise<Reply> {
+    const topics = await this.topicsOf(connId);
+    const returning = await this.returning();
+    const reading = (patiently ? this.later : this.soon)?.positionsOf(topics);
+    return async () => {
+      const positions = (await reading) ?? {};
+      this.sendTo(connId, { op: 'seen', positions, ...returning });
+    };
+  }
+
+  private async topicsOf(connId: string): Promise<readonly Topic[]> {
+    const owned = await this.deps.store.keys(ownedPrefix(connId));
+    return owned.map((key) => key.slice(ownedPrefix(connId).length));
   }
 
   private async forget(connId: string): Promise<void> {
-    const owned = await this.deps.store.keys(ownedPrefix(connId));
-    const topics = owned.map((key) => key.slice(ownedPrefix(connId).length));
+    const topics = await this.topicsOf(connId);
     await this.deps.store.delete([
       connectionKey(connId),
-      ...owned,
+      ...topics.map((topic) => ownedKey(connId, topic)),
       ...topics.map((topic) => subscriberKey(topic, connId)),
     ]);
   }

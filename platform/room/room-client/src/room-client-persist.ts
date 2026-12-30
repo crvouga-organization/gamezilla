@@ -4,9 +4,13 @@ import type {
   QueuedCommand,
 } from '@platform/room-shared/core-storage';
 import type { LogEntry } from '@platform/room-shared/types';
+import type { Unsaved } from '@platform/room-shared/unsaved';
 
 export type RoomClientPersist = {
-  readonly appendCommitted: (entries: readonly LogEntry[]) => void;
+  readonly appendCommitted: (
+    entries: readonly LogEntry[],
+    unsaved: Unsaved | null
+  ) => void;
   readonly resetCommitted: () => void;
   readonly queueChanged: () => void;
   readonly flush: () => Promise<void>;
@@ -27,6 +31,7 @@ type PersistState = {
   scheduled: boolean;
   resetPending: boolean;
   appendPending: LogEntry[];
+  unsaved: Unsaved | null;
   queueDirty: boolean;
   failure: Error | null;
   writeFailure: Error | null;
@@ -35,6 +40,7 @@ type PersistState = {
 type PendingBatch = {
   readonly reset: boolean;
   readonly entries: LogEntry[];
+  readonly unsaved: Unsaved | null;
   readonly queue: boolean;
 };
 
@@ -50,6 +56,7 @@ function createPersistState(): PersistState {
     scheduled: false,
     resetPending: false,
     appendPending: [],
+    unsaved: null,
     queueDirty: false,
     failure: null,
     writeFailure: null,
@@ -60,6 +67,7 @@ function takePendingBatch(state: PersistState): PendingBatch {
   const batch: PendingBatch = {
     reset: state.resetPending,
     entries: state.appendPending,
+    unsaved: state.unsaved,
     queue: state.queueDirty,
   };
   state.scheduled = false;
@@ -75,7 +83,7 @@ async function writePending(
 ): Promise<void> {
   if (batch.reset) await env.storage.resetCommitted();
   if (batch.entries.length > 0)
-    await env.storage.appendCommitted(batch.entries);
+    await env.storage.appendCommitted(batch.entries, batch.unsaved);
   if (batch.queue) await env.storage.saveQueued(env.readQueue().slice());
 }
 
@@ -165,9 +173,10 @@ export function createRoomClientPersist(args: {
   };
   const state = createPersistState();
   return {
-    appendCommitted: (entries) => {
+    appendCommitted: (entries, unsaved) => {
       for (let i = 0; i < entries.length; i++)
         state.appendPending.push(present(entries[i], 'entries[i]'));
+      state.unsaved = unsaved;
       scheduleWrite(env, state);
     },
     resetCommitted: () => {

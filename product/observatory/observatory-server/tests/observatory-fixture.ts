@@ -19,13 +19,9 @@ export async function observatoryFixture() {
     db,
     registerTables([...OBSERVATORY_TABLES, ...PROFILE_TABLES])
   );
-  const notices: string[] = [];
   const ports: ObservatoryPorts = {
     clock,
     createId,
-    presenceChanged: async () => {
-      notices.push('presence');
-    },
     askForPlace: async () => undefined,
   };
   return {
@@ -34,6 +30,5 @@ export async function observatoryFixture() {
     createId,
     ports,
     onlineNow: () => listOnlineNow(db, clock.now()),
-    notices: () => [...notices],
   };
 }

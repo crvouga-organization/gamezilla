@@ -1,5 +1,11 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { Rng } from '@platform/test-runtime-shared/rng';
+import type {
+  Contents,
+  Row,
+  Trace,
+} from '@product/command-contents-harness/database';
+import { plain } from '@product/command-contents-harness/database';
 import { oneOf, weighted } from './arguments';
 import {
   atEveryMoment,
@@ -10,8 +16,6 @@ import {
   firstOf,
 } from './cases';
 import { fieldsIn } from './commands';
-import type { Contents, Row, Trace } from './database';
-import { plain } from './database';
 import type { Moment } from './moments';
 import { ordersOf } from './moments';
 import type { Asked, World } from './world';

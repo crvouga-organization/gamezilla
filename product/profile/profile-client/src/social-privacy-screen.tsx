@@ -157,7 +157,7 @@ function ProfileVisibility(props: VisibilityGroupProps): JSX.Element {
     >
       <VisibilityRow
         title={t`Profile details`}
-        description={t`Who sees your location and play style`}
+        description={t`Who sees your location, play style, badge and theme`}
         value={s().profileVisibility}
         change={set('profileVisibility')}
       />

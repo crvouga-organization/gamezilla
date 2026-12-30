@@ -5,7 +5,7 @@ product/billing/specs/access.dmn	d2fa26d3de458ce8ecc2a98f9523a9a02a5bfa636e227b3
 product/billing/specs/access.dmn	d2fa26d3de458ce8ecc2a98f9523a9a02a5bfa636e227b396026605011ff4d8d	specification	consistent:access		0	0	PASS	
 product/billing/specs/access.dmn	d2fa26d3de458ce8ecc2a98f9523a9a02a5bfa636e227b396026605011ff4d8d	implementation	agree:access:application decision	answer, reason	108	108	PASS	
 product/billing/specs/access.dmn	d2fa26d3de458ce8ecc2a98f9523a9a02a5bfa636e227b396026605011ff4d8d	implementation	agree:access:client gating	answer, reason	108	108	PASS	
-product/billing/specs/access.dmn	d2fa26d3de458ce8ecc2a98f9523a9a02a5bfa636e227b396026605011ff4d8d	implementation	agree:access:server enforcement	answer	108	102	FAIL	missing 6 including who is asking=guest/what they want to do=see the billing plans/payments are offered=yes
+product/billing/specs/access.dmn	d2fa26d3de458ce8ecc2a98f9523a9a02a5bfa636e227b396026605011ff4d8d	implementation	agree:access:server enforcement	answer	108	102	FAIL	missing 6 including who is asking=guest/what they want to do=see the subscription offer/payments are offered=yes
 product/games/chess/specs/assistant-observation.dmn	ff32346ba6d3e93750685b6666bf60a0ab68a8ace6e24471b79ccaee7e20cdc6	specification	valid		0	0	PASS	
 product/games/chess/specs/assistant-observation.dmn	ff32346ba6d3e93750685b6666bf60a0ab68a8ace6e24471b79ccaee7e20cdc6	implementation	bound		0	0	PASS	
 product/games/chess/specs/assistant-observation.dmn	ff32346ba6d3e93750685b6666bf60a0ab68a8ace6e24471b79ccaee7e20cdc6	specification	complete:assistant-observation		0	0	PASS	

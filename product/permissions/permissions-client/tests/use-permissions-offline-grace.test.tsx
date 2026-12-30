@@ -10,7 +10,7 @@ import type { MutationClient } from '@platform/sync-engine-client/create-mutatio
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
 import { usePermissions } from '@product/permissions-client/use-permissions';
@@ -36,7 +36,7 @@ const OFFLINE_GRACE_QUOTA_POLICY = {
       },
     },
     signed_in_active: {
-      when: { auth: 'verified' as const, membership: 'active' as const },
+      when: { auth: 'verified' as const, entitlement: 'active' as const },
       quotas: {
         [ACTION.puzzleRatedSolve]: { limit: null, window: 'day' as const },
       },
@@ -143,7 +143,6 @@ function fakeSyncEngine(lastSyncedAtMs: number | null): SyncEngine {
     unheardRefusals: unused,
     pendingMutationCount: unused,
     wakeUploads: () => undefined,
-    notifyLocalMutation: () => undefined,
     ensurePush: () => undefined,
     openOperation: unused,
     blobs: { put: unused },

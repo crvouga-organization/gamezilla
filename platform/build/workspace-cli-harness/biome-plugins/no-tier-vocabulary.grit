@@ -12,6 +12,7 @@ file($body) where {
     includes "entitled",
     includes "premium",
     includes "PlanRole",
+    includes "IdentityRole",
     includes "planGuest",
     includes "planFree",
     includes "planPaid"
@@ -34,11 +35,14 @@ file($body) where {
       "premium",
       "usePlanRole",
       "PlanRole",
+      "IdentityRole",
+      "resolveIdentityRole",
+      "useIdentityRole",
       "planGuest",
       "planFree",
       "planPaid",
       "resolvePlanRole"
     },
-    register_diagnostic(span=$n, message="Tier vocabulary outside the policy package (§22.11). Gate with usePermissions().can/consume and a catalogued ACTION; tiers live only in policy config.", severity="error")
+    register_diagnostic(span=$n, message="Identity or entitlement check outside the policy package (§22.11). Use usePermissions().can/consume and a catalogued ACTION.", severity="error")
   }
 }

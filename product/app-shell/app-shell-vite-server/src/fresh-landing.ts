@@ -20,6 +20,7 @@ const FRESH_LANDING_STYLE =
 export const RETURNING_STAGE = 'returning';
 
 const MODULE_PRELOAD_PATTERN = /\s*<link\s+rel="modulepreload"[^>]*>\n?/g;
+const APP_START_PATTERN = /<script\b[^>]*\btype="module"[^>]*>\s*<\/script>/;
 const STYLE_PRELOAD_PATTERN = /\s*<link\s+rel="preload"\s+as="style"[^>]*>\n?/g;
 const LATE_FONTS = 'data-late-fonts';
 const DOCUMENT_FONTS = 'data-document-fonts';
@@ -88,8 +89,15 @@ const FRESH_LANDING_BOOT_SCRIPT = [
   'if(s.parentNode)replaced.observe(s.parentNode,{childList:true});',
   `setTimeout(show,${LANDING_FONT_WAIT_MS});`,
   `try{var fs=document.querySelector("style[${DOCUMENT_FONTS}]");`,
-  'if(fs)fs.textContent=fs.textContent.replace(/font-display:\\s*optional/g,"font-display:block");',
-  'document.fonts.forEach(function(f){loading.push(f.load());});',
+  `if(fs){var first=+fs.getAttribute("${DOCUMENT_FONTS}");`,
+  '[].forEach.call(fs.sheet.cssRules,function(rule,i){',
+  'var of=function(name){return rule.style.getPropertyValue(name);},',
+  'f=new FontFace(of("font-family").replace(/["\']/g,""),of("src"),{',
+  'style:of("font-style")||"normal",weight:of("font-weight")||"normal",',
+  'unicodeRange:of("unicode-range")||"U+0-10FFFF",',
+  'display:i<first?"block":of("font-display")||"optional"});',
+  'document.fonts.add(f);if(i<first)loading.push(f.load());',
+  '});fs.remove();}',
   'Promise.all(loading).then(function(){show(true);},show);}catch(_){show();}',
   'var q=window.__freshLandingClicks=[];',
   's.addEventListener("click",function(e){',
@@ -157,22 +165,22 @@ export type FreshLandingMarkup = {
   readonly wide: string;
 };
 
-function appPreloadTags(
+function withAppPreloadAfterStart(
   html: string,
   modulePreloads: readonly string[]
-): HtmlTagDescriptor[] {
+): string {
   const staged = RETURNING_STAGE_PATTERN.exec(html)?.[1] ?? '';
   const hrefs = [
     ...new Set([...modulePreloads, ...staged.split(/[ ,]/).filter(Boolean)]),
   ];
-  if (hrefs.length === 0) return [];
-  return [
-    {
-      tag: 'script',
-      children: scriptPreloadingAppUnlessFreshLanding(hrefs),
-      injectTo: 'head-prepend',
-    },
-  ];
+  if (hrefs.length === 0) return html;
+  if (!APP_START_PATTERN.test(html))
+    throw new Error('Missing the script that starts the app');
+  const preload = scriptPreloadingAppUnlessFreshLanding(hrefs);
+  return html.replace(
+    APP_START_PATTERN,
+    (start) => `${start}\n  <script>${preload}</script>`
+  );
 }
 
 function freshLandingBodyTags(
@@ -254,6 +262,7 @@ export function transformFreshLandingDocument(
   const modules = takeLinks(styles.html, MODULE_PRELOAD_PATTERN);
   const fonts = takeLinks(modules.html, FONT_PRELOAD_PATTERN);
   const printed = landingStyles(rendered, styles.hrefs.map(readStylesheet));
+  const fontFaces = [...printed.fonts.faces, ...printed.fonts.others];
   const styleTag: HtmlTagDescriptor = {
     tag: 'style',
     children: FRESH_LANDING_STYLE + printed.fonts.without,
@@ -261,8 +270,8 @@ export function transformFreshLandingDocument(
   };
   const fontFaceTag: HtmlTagDescriptor = {
     tag: 'style',
-    attrs: { [DOCUMENT_FONTS]: true },
-    children: rewriteSwapFontDisplay(printed.fonts.faces.join('')),
+    attrs: { [DOCUMENT_FONTS]: String(printed.fonts.faces.length) },
+    children: rewriteSwapFontDisplay(fontFaces.join('')),
     injectTo: 'head',
   };
   const fontTags: HtmlTagDescriptor[] = [
@@ -279,16 +288,18 @@ export function transformFreshLandingDocument(
     injectTo: 'head',
   }));
   return {
-    html: fonts.html.replace(/<meta charset="utf-8"\s*\/?>/i, ''),
+    html: withAppPreloadAfterStart(fonts.html, [
+      ...styles.hrefs,
+      ...modules.hrefs,
+    ]).replace(/<meta charset="utf-8"\s*\/?>/i, ''),
     tags: [
       { tag: 'meta', attrs: { charset: 'UTF-8' }, injectTo: 'head-prepend' },
       styleTag,
       fontFaceTag,
       ...fontTags,
       ...freshLandingBodyTags(rendered, printed),
-      ...appPreloadTags(fonts.html, [...styles.hrefs, ...modules.hrefs]),
     ],
-    fontFaces: printed.fonts.faces,
+    fontFaces,
   };
 }
 

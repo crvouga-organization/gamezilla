@@ -10,6 +10,8 @@ export const spaces = defineTable({
     stopped_at: { type: 'timestamp', renamedFrom: 'ended_at' },
     visibility: 'text',
     discoverable: 'boolean',
+    theme: 'text',
+    theme_host_id: 'text',
     host_account_id: 'text',
     host_member_id: 'text',
     hosting_limit_reached: {
@@ -17,7 +19,11 @@ export const spaces = defineTable({
       backfill: { sql: 'FALSE' },
     },
   },
-  indexes: ['host_id'],
+  indexes: [
+    'host_id',
+    ['host_member_id', 'stopped_at', 'ended_at'],
+    ['host_account_id', 'stopped_at', 'ended_at'],
+  ],
   partialIndexes: [
     { columns: ['updated_at'], whereNull: ['deleted_at', 'stopped_at'] },
   ],

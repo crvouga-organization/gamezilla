@@ -29,7 +29,6 @@ async function run(
       target: SYNC_TARGET.id,
       input: {
         atAppPace: false,
-        bufferOutboundLive: false,
         clientCount: 2,
         liveResendOnReconnect: false,
         rowImageFanout: false,

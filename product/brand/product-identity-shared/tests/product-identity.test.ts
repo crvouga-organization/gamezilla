@@ -5,7 +5,12 @@ import {
   parseProductIdentity,
   productIdentitySchema,
 } from '@product/product-identity-shared/identity-schema';
-import { PRODUCT } from '@product/product-identity-shared/product-identity';
+import {
+  OFFER_NAME,
+  offerNameOf,
+  PRODUCT,
+  PRODUCT_NAME,
+} from '@product/product-identity-shared/product-identity';
 import * as z from 'zod';
 import { mobileAssociations } from '../src/mobile-identity';
 
@@ -74,6 +79,21 @@ function shapeFrame(frame: Frame, entries: Entry[]): Frame[] {
 }
 
 describe('the product identity', () => {
+  test('the offer label can change independently of the product and namespace', () => {
+    const identity = (offerName: string | undefined) =>
+      parseProductIdentity({
+        ...PRODUCT,
+        access: { copy: { name: offerName } },
+      });
+    expect(OFFER_NAME).toBe(offerNameOf(PRODUCT));
+    expect(offerNameOf(identity(undefined))).toBe('Supporter');
+    const renamed = identity('Patron');
+    expect(offerNameOf(renamed)).toBe('Patron');
+    expect(renamed.brand.name).toBe(PRODUCT_NAME);
+    expect(renamed.technical).toEqual(PRODUCT.technical);
+    expect(() => identity('  ')).toThrow('access.copy.name');
+  });
+
   test('the repository file satisfies the neutral schema the TypeScript reader enforces', () => {
     const fromZod = jsonSchema.parse(z.toJSONSchema(productIdentitySchema));
     expect(shape(fromZod)).toEqual(shape(SCHEMA));

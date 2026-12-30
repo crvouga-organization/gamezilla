@@ -5,9 +5,13 @@ import { spaceOpenSessionEntityId } from './participation-ids';
 import { spaceIdArgs } from './space-mutation-helpers';
 export const markSpaceJoinAnnouncedMutation = defineMutation({
   name: 'markSpaceJoinAnnounced',
+  concerns: 'owner',
   startedByApp: true,
   sealsAtWrite: true,
   args: spaceIdArgs,
+  prefetchTopics: (_args, auth) => [
+    { table: 'spaces_open_sessions', row: { device_id: auth.deviceId } },
+  ],
   async run({ tx, env }, { spaceId }) {
     await finishWriteWave(
       tx,

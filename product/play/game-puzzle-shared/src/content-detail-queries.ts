@@ -194,6 +194,7 @@ async function onlyTables<P, T>(
 
 export const puzzleContentEditions = defineQuery({
   name: 'puzzleContentEditions',
+  changesWith: 'followed',
   params: contentEditionParams,
   sampleParams: { ids: ['edition'] },
   limit: CONTENT_PAGE_SIZE * 2,
@@ -210,6 +211,8 @@ export const puzzleContentEditions = defineQuery({
 
 export const puzzleContentDraftCopies = defineQuery({
   name: 'puzzleContentDraftCopies',
+  changesWith: 'owner',
+  heldByNewOwner: true,
   params: contentCopyParams,
   sampleParams: { documentId: 'document', afterId: '' },
   limit: CONTENT_PAGE_SIZE,
@@ -228,6 +231,7 @@ export const puzzleContentDraftCopies = defineQuery({
 
 export const puzzleContentPackItems = defineQuery({
   name: 'puzzleContentPackItems',
+  changesWith: 'followed',
   params: z.object({ revisionId: contentId }).strict(),
   sampleParams: { revisionId: 'edition' },
   limit: 1_000,

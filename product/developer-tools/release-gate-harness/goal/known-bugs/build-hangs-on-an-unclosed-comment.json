@@ -1,0 +1,4 @@
+{
+  "summary": "The build reads the app's stylesheets and its printed start page to keep only the styles that page needs. An unclosed comment, address or tag made it search the rest of the text again from every following place: a hundred thousand of them held it for 7 to 25 seconds. It also ended a quoted address at a bracket inside the quotes. Both readers now go through the text once.",
+  "regressionTest": "platform/build/vite-exports-server/tests/printed-page-styles.test.ts"
+}

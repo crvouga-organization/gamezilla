@@ -1,4 +1,4 @@
-import { LIVE_REPORTING_CLIENT } from '@product/observatory-client/reporting-client';
+import { LIVE_REPORTING_CLIENT } from '@product/observatory-client/live-session-reporter';
 import { OBSERVATORY_CLIENT } from '@product/observatory-client/sub-client';
 import { createObservatoryServer } from '@product/observatory-server/observatory-server';
 import { createLiveReportingServer } from '@product/observatory-server/sub-server';

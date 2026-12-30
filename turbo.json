@@ -28,9 +28,6 @@
     "LOCAL_SECRETS",
     "PADDLE_*",
     "STRIPE_*",
-    "ADSENSE_*",
-    "ADMOB_ANDROID_UNIT",
-    "ADMOB_IOS_UNIT",
     "CLOUDFLARE_*",
     "PLANETSCALE_*",
     "S3_*",
@@ -226,7 +223,7 @@
         "$TURBO_ROOT$/platform/kv/kv-shared/src/tables.ts",
         "$TURBO_ROOT$/platform/matchmaking/matchmaking-sql-shared/src/tables.ts",
         "$TURBO_ROOT$/platform/outbox/outbox-shared/src/tables.ts",
-        "$TURBO_ROOT$/platform/sync-engine/sync-engine-client/src/local-schema.ts",
+        "$TURBO_ROOT$/platform/sync-engine/sync-engine-snapshots-client/src/local-schema.ts",
         "$TURBO_ROOT$/platform/sync-engine/sync-engine-shared/src/tables.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/storybook-source-comments.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/stylesheet-config-comments.ts",
@@ -2796,6 +2793,39 @@
       "outputLogs": "errors-only",
       "outputs": []
     },
+    "test:unit:7": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/turbo-platform-key.json"
+      ],
+      "env": ["HARNESS_FIDELITY", "PBT_NUM_RUNS", "PBT_RANDOM", "FC_SEED"],
+      "outputLogs": "errors-only",
+      "outputs": []
+    },
+    "test:unit:8": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/turbo-platform-key.json"
+      ],
+      "env": ["HARNESS_FIDELITY", "PBT_NUM_RUNS", "PBT_RANDOM", "FC_SEED"],
+      "outputLogs": "errors-only",
+      "outputs": []
+    },
+    "test:unit:9": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/turbo-platform-key.json"
+      ],
+      "env": ["HARNESS_FIDELITY", "PBT_NUM_RUNS", "PBT_RANDOM", "FC_SEED"],
+      "outputLogs": "errors-only",
+      "outputs": []
+    },
     "test:spec:95": {
       "dependsOn": ["^src"],
       "inputs": [
@@ -4415,6 +4445,26 @@
       ],
       "outputLogs": "errors-only",
       "outputs": [".cache/harness-report/part-175/**"]
+    },
+    "test:spec:176": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
+        ".cache/spec-inputs/part-176.json"
+      ],
+      "env": [
+        "HARNESS_MODE",
+        "HARNESS_WITH_DOM",
+        "HARNESS_FIDELITY",
+        "PBT_NUM_RUNS",
+        "PBT_RANDOM",
+        "FC_SEED",
+        "QUINT_REPLAY_TRACES"
+      ],
+      "outputLogs": "errors-only",
+      "outputs": [".cache/harness-report/part-176/**"]
     },
     "//#task:alerts": {
       "cache": false,

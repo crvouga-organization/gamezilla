@@ -5,7 +5,7 @@ import type { OpenRecording, TtsClient } from './tts-client';
 
 type Loader = Pick<
   TtsClient,
-  'preloadRecording' | 'localRecordings' | 'savedRecordings'
+  'availableRecordings' | 'preloadRecording' | 'savedRecordings'
 >;
 export type CompanionDownload = {
   readonly saved: number;
@@ -23,9 +23,9 @@ async function download(
   update: (text: string, open: OpenRecording | null) => void
 ) {
   const available = await runtime
-    .localRecordings(signal)
+    .availableRecordings(signal)
     .catch(() => undefined);
-  if (available?.size === 0) return;
+  if (!available?.size) return;
   const remaining = missing.values();
   async function worker() {
     for (const text of remaining) {

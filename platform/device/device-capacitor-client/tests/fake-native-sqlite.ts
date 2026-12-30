@@ -73,6 +73,7 @@ function executeOnDb(
 export function createFakeNativePlugin(): NativeSqlitePlugin {
   const dbs = new Map<string, Database>();
   const failed = new Set<Database>();
+  const closed = new Set<string>();
   const openDb = (dbName: string): Database => {
     const existing = dbs.get(dbName);
     if (existing !== undefined) return existing;
@@ -84,22 +85,24 @@ export function createFakeNativePlugin(): NativeSqlitePlugin {
   return {
     async open({ dbName }) {
       openDb(dbName);
+      closed.delete(dbName);
       return { ok: true };
     },
     async close({ dbName }) {
-      dbs.get(dbName)?.close();
-      dbs.delete(dbName);
+      if (dbs.has(dbName)) closed.add(dbName);
       return { ok: true };
     },
     async reset({ dbName }) {
       dbs.get(dbName)?.close();
       dbs.delete(dbName);
+      closed.delete(dbName);
       openDb(dbName);
       return { ok: true };
     },
     async execute({ dbName, sql: statement, paramsJson, mode }) {
       const db = dbs.get(dbName);
-      if (db === undefined) throw new Error(`Database not open: ${dbName}`);
+      if (db === undefined || closed.has(dbName))
+        throw new Error(`Database not open: ${dbName}`);
       const isUndone = statement === 'COMMIT' && failed.has(db);
       if (['BEGIN', 'COMMIT', 'ROLLBACK'].includes(statement))
         failed.delete(db);

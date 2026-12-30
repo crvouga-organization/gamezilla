@@ -45,29 +45,28 @@ const HELD_BY_EVERYONE_WHO_CAN_ASK: ReadonlySet<AppPermission> = new Set([
 
 const refs = DEFAULT_PERMISSION_POLICY.unlockRefs ?? {};
 
-describe('usage guidance', () => {
-  const policy = buildPermissionPolicy({
-    usageLimits: {
-      ratedPuzzles: { guest: 1, free: 2, paid: null },
-      matchedGames: { guest: 10, free: 15, paid: 20 },
-    },
-  });
-  const free = resolveSubject(policy, { auth: 'verified', membership: 'none' });
-  const paid = resolveSubject(policy, {
-    auth: 'verified',
-    membership: 'active',
-  });
-  const unlock = createUnlockResolver(
-    () => policy,
-    () => true
-  );
+const policy = buildPermissionPolicy({
+  usageLimits: {
+    ratedPuzzles: { guest: 1, account: 2 },
+    puzzleHints: { guest: 5, account: 15 },
+    hostedSpaces: { guest: 1, account: 1 },
+    matchedGames: { guest: 10, account: 15 },
+  },
+});
+const free = resolveSubject(policy, { auth: 'verified', entitlement: 'none' });
+const paid = resolveSubject(policy, {
+  auth: 'verified',
+  entitlement: 'active',
+});
+const unlock = createUnlockResolver(() => policy);
 
-  test('a configured limit on rated puzzles or paid matches never asks an account to sign in', () => {
+describe('usage guidance', () => {
+  test('a configured puzzle or match limit never asks an account to sign in', () => {
     renderWithI18n(() => null);
     for (const decision of [
       decideQuota(policy, free, ACTION.puzzleRatedSolve, { used: 2, nowMs: 0 }),
       decideQuota(policy, paid, ACTION.matchedGameStart, {
-        used: 20,
+        used: 15,
         nowMs: 0,
       }),
     ]) {
@@ -78,7 +77,7 @@ describe('usage guidance', () => {
     }
   });
 
-  test('usage limits keep their plan guidance and the hosting cap still links to billing', () => {
+  test('configured hint and hosting limits point to usage without an upgrade', () => {
     renderWithI18n(() => null);
     const hints = decideQuota(policy, free, ACTION.puzzleHintUse, {
       used: 15,
@@ -86,11 +85,40 @@ describe('usage guidance', () => {
     });
     const entry = unlock(hints);
     expect(unlockCtaLabel(entry?.ctaTarget)).toBe('View usage');
-    expect(unlockCopy(entry?.bodyKey)).toContain(
-      'Get Plus for unlimited hints'
-    );
+    expect(unlockCopy(entry?.bodyKey)).toContain('midnight UTC');
+    expect(unlockCopy(entry?.bodyKey)).not.toMatch(/Plus|sign in|recharge/i);
     const hosting = decideLimit(policy, free, LIMIT.hostedSpaces, 1);
-    expect(unlock(hosting)?.ctaTarget).toBe('billing');
+    expect(unlock(hosting)?.ctaTarget).toBe('usage');
+    expect(unlockCopy(unlock(hosting)?.bodyKey)).not.toMatch(
+      /Plus|sign in|recharge/i
+    );
+  });
+
+  test('cached quota and hosting prompts cannot send players to sign-up or billing', () => {
+    renderWithI18n(() => null);
+    expect(unlockCtaLabel('billing')).toBeUndefined();
+    const legacy = createUnlockResolver(() => ({
+      ...policy,
+      unlockRefs: {
+        [ACTION.matchedGameStart]: {
+          quota_exhausted: { titleKey: 'limit', ctaTarget: 'signup' },
+        },
+        [LIMIT.hostedSpaces]: {
+          limit_reached: { titleKey: 'hosting', ctaTarget: 'billing' },
+        },
+      },
+    }));
+    expect(
+      legacy(
+        decideQuota(policy, free, ACTION.matchedGameStart, {
+          used: 15,
+          nowMs: 0,
+        })
+      )?.ctaTarget
+    ).toBe('usage');
+    expect(
+      legacy(decideLimit(policy, free, LIMIT.hostedSpaces, 1))?.ctaTarget
+    ).toBe('usage');
   });
 });
 

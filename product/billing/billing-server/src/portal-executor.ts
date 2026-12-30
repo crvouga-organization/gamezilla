@@ -7,10 +7,10 @@ import {
   openBillingPortal,
 } from '@product/billing-shared/billing-operations';
 import { CustomerLinks } from '@product/billing-shared/customer-links';
-import { MembershipRepository } from '@product/billing-shared/membership-repository';
+import { SubscriptionRepository } from '@product/billing-shared/subscription-repository';
 import type { BillingServices } from './billing-execution';
 import { billingRun, providerStep, refuse } from './billing-execution';
-import { portalSchema } from './membership-change-schema';
+import { portalSchema } from './subscription-change-schema';
 
 const REFUSALS = BILLING_OPERATION_REJECTIONS;
 
@@ -31,7 +31,7 @@ async function findCustomer(
   providers: SubscriptionProviders,
   accountId: string
 ): Promise<{ readonly provider: string; readonly customerId: string } | null> {
-  const governing = await new MembershipRepository(sql).governing(accountId);
+  const governing = await new SubscriptionRepository(sql).governing(accountId);
   const links = new CustomerLinks(sql);
   for (const provider of portalOrder(providers, governing?.provider ?? null)) {
     const customerId = await links.customerOf(accountId, provider);

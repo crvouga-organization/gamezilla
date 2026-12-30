@@ -1,11 +1,12 @@
 import { useTimers } from '@platform/clock-client/solid';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Show } from 'solid-js';
 import { GamesMainMenu } from './games-main-menu';
-import { useSpaceAdmissionsInFlight } from './space-admissions-in-flight';
+import { useSpaceStartedHere } from './space-admissions-in-flight';
 import {
   type SpaceOpenRoomEntry,
   useSpaceOpenRoomEntry,
@@ -54,18 +55,6 @@ function ActiveSpaceEffects(props: { spaceId: string }): JSX.Element {
   return null;
 }
 
-function useStartedHere(
-  spaceId: () => string,
-  entry: () => SpaceOpenRoomEntry | null
-): () => boolean {
-  const admissions = useSpaceAdmissionsInFlight();
-  return () => {
-    if (admissions?.startedHere(spaceId()) !== true) return false;
-    const room = entry()?.room;
-    return room === undefined || room.diagnostics.sequence() === 0;
-  };
-}
-
 export const HOST_SYNC_GRACE_MS = 5_000;
 
 function useHostLocalReady(args: {
@@ -100,7 +89,10 @@ function useSpaceStageStatus(
   const entry = useSpaceOpenRoomEntry(() => props.spaceId);
   const hasSyncedState = useSpaceRoomStatusField('hasSyncedState');
   const isSynced = useSpaceRoomStatusField('isSynced');
-  const startedHere = useStartedHere(() => props.spaceId, entry);
+  const startedHere = useSpaceStartedHere(
+    () => props.spaceId,
+    () => entry()?.room
+  );
   const [shownRoom, setShownRoom] = createSignal<
     SpaceOpenRoomEntry['room'] | null
   >(null);
@@ -124,7 +116,7 @@ function useSpaceStageStatus(
       props.live &&
       roomHydrated() &&
       browse.ready() &&
-      engine.status().online &&
+      reachesServer(engine.status()) &&
       !startedHere() &&
       (!hasSyncedState() || !roomCurrent()),
   });
@@ -133,7 +125,7 @@ function useSpaceStageStatus(
       live: props.live,
       roomHydrated: roomHydrated(),
       roomCurrent: roomCurrent(),
-      online: engine.status().online,
+      online: reachesServer(engine.status()),
       hasSyncedState: hasSyncedState(),
       startedHere: startedHere(),
       browseReady: browse.ready(),

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { waitForLinkedPuzzle } from '@product/game-puzzle-client/puzzle-link-answer';
 
 function openLink() {

@@ -62,7 +62,7 @@ type ServerArgs = {
 function environmentOf({ ports }: Session, person: string): MutationEnv {
   const now = (): Date => new Date(ports.clock.now());
   return {
-    ...identityFor('free account'),
+    ...identityFor('account without a subscription'),
     actorId: person,
     accountId: person,
     deviceId: phoneOf(person),

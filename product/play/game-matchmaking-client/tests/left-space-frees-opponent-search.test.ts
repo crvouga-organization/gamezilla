@@ -1,11 +1,7 @@
 import { expect, test } from 'bun:test';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
-import {
-  canResumeSession,
-  seatedGameSql,
-} from '@product/game-matchmaking-client/use-unfinished-game';
-import { newGameSession } from '@product/game-session-shared/game-session-state';
+import { seatedGameSql } from '@product/game-matchmaking-client/use-unfinished-game';
 
 const AT = '2026-12-22T10:00:00.000Z';
 
@@ -60,30 +56,4 @@ test('a lingering seat and membership cannot offer a stopped or missing space', 
   expect(await unfinishedFor('bob')).toEqual([]);
   await db.run(sql`DELETE FROM spaces`);
   expect(await unfinishedFor('bob')).toEqual([]);
-});
-
-test('only the current active game with the player seated can be resumed', () => {
-  const game = newGameSession({
-    id: 'game',
-    creator: 'alice',
-    position: 'start',
-  });
-  const active = { ...game, status: 'active' as const };
-  const games = { current: active, history: [] };
-  expect(canResumeSession(games, 'game', 'alice')).toBe(true);
-  expect(canResumeSession(games, 'game', 'bob')).toBe(false);
-  expect(canResumeSession(games, 'previous', 'alice')).toBe(false);
-  expect(canResumeSession({ ...games, current: null }, 'game', 'alice')).toBe(
-    false
-  );
-  expect(canResumeSession({ ...games, current: game }, 'game', 'alice')).toBe(
-    false
-  );
-  expect(
-    canResumeSession(
-      { ...games, current: { ...active, status: 'completed' } },
-      'game',
-      'alice'
-    )
-  ).toBe(false);
 });

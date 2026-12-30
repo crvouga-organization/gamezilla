@@ -3,10 +3,10 @@ import type { Sql } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 import { loadBootGamePlugins } from '@product/app-shell-shared/boot-game-plugins';
-import type { Row } from './database';
+import type { Row } from '@product/command-contents-harness/database';
 import { markOf } from './recipes';
 import { LEAVING } from './rights';
-import { LEAVING_CUSTOMER, PROVIDER } from './surroundings';
+import { LEAVING_MEMBER } from './surroundings';
 
 export type Desk = {
   readonly send: (
@@ -30,8 +30,29 @@ export const FORMER = 'dora';
 const HOUR_MS = 3_600_000;
 const NAMES_CAN_CHANGE_AFTER_MS = 25 * HOUR_MS;
 const ERASED_AFTER_MS = 31 * 24 * HOUR_MS;
+const EARLIER_MATCHES = [
+  [
+    ['ada', 'ben'],
+    ['cleo', 'moderator'],
+  ],
+  [
+    ['ada', 'cleo'],
+    ['ben', 'moderator'],
+  ],
+  [
+    ['ada', 'moderator'],
+    ['ben', 'cleo'],
+  ],
+  [
+    ['ada', 'ben'],
+    ['cleo', 'moderator'],
+  ],
+] as const;
 export const PREPARED_BEFORE_MS =
-  NAMES_CAN_CHANGE_AFTER_MS + ERASED_AFTER_MS + HOUR_MS;
+  NAMES_CAN_CHANGE_AFTER_MS +
+  EARLIER_MATCHES.length * HOUR_MS +
+  ERASED_AFTER_MS +
+  HOUR_MS;
 const SLOW_CHESS = '3d';
 const SLOW_BATTLESHIP = 'battleship/3d';
 const CHESS_POSITION =
@@ -273,7 +294,9 @@ async function meet(
   const people = [memberOf(one), memberOf(other)].sort().join();
   const game = find(
     'chess_multiplayer_games',
-    (row) => [row['white_id'], row['black_id']].sort().join() === people
+    (row) =>
+      row['outcome'] === 'ongoing' &&
+      [row['white_id'], row['black_id']].sort().join() === people
   );
   const [white, black] =
     game['white_id'] === memberOf(one) ? [one, other] : [other, one];
@@ -299,6 +322,24 @@ async function openChess(
       uci,
     });
   return match;
+}
+
+async function playEarlierMatches(desk: Desk): Promise<void> {
+  for (const pairs of EARLIER_MATCHES) {
+    for (const [one, other] of pairs) {
+      const { gameId, white, black } = await openChess(desk, { one, other });
+      for (const [host, command] of [
+        [white, 'offerMultiplayerDraw'],
+        [black, 'acceptMultiplayerDraw'],
+      ] as const)
+        await desk.send(host, command, {
+          spaceId: SPACES[host],
+          gameId,
+          requestId: desk.id(),
+        });
+    }
+    await desk.wait(HOUR_MS);
+  }
 }
 
 async function playMatches(desk: Desk): Promise<void> {
@@ -357,8 +398,8 @@ async function subscribe(desk: Desk): Promise<void> {
     INSERT INTO auth_external_accounts
       (id, created_at, updated_at, user_id, provider, external_id)
     VALUES (${id()}, ${isoIn(0)}, ${isoIn(0)}, ${memberOf('ben')},
-      ${`billing:${PROVIDER}`}, ${LEAVING_CUSTOMER})`);
-  await send('ben', 'refreshMembership', {});
+      ${`billing:${LEAVING_MEMBER.provider}`}, ${LEAVING_MEMBER.customerId})`);
+  await send('ben', 'refreshSubscription', {});
   await background();
 }
 
@@ -422,6 +463,7 @@ export async function addStartingContent(desk: Desk): Promise<void> {
   await introduce(desk);
   await desk.wait(NAMES_CAN_CHANGE_AFTER_MS);
   await openSpaces(desk);
+  await playEarlierMatches(desk);
   await knowSomebodyWhoLeft(desk);
   await makeFriends(desk);
   await publishPuzzles(desk);

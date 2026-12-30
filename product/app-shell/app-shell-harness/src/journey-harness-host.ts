@@ -15,6 +15,7 @@ import type {
   SimulatedScreenOpening,
 } from '@product/app-shell-harness/journey-types';
 import { spaceLinkFromLocation } from '@product/app-shell-harness/journey-types';
+import { takeSpaceLink } from '@product/spaces-harness/take-space-link';
 import { Handles } from '@product/test-ids-shared/handles';
 import {
   partition,
@@ -77,7 +78,11 @@ async function actorSpaceLink(
 ): Promise<string> {
   const actor = s.actors.get(actorId);
   if (actor === undefined) throw new Error(`${actorId} has no app open`);
-  return spaceLinkFromLocation(await actor.currentPath());
+  return takeSpaceLink(
+    s,
+    actorId,
+    spaceLinkFromLocation(await actor.currentPath())
+  );
 }
 
 type HostState = {

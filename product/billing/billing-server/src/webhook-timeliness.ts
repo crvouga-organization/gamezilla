@@ -24,9 +24,9 @@ export async function isAlreadyShown(
   return (
     local !== undefined &&
     local.price_key === change.offerPriceKey &&
-    local.status === change.membership.status &&
-    periodEndOf(local.current_period_end) === change.membership.periodEndMs &&
-    Boolean(local.cancel_at_period_end) === change.membership.endsAtPeriodEnd
+    local.status === change.subscription.status &&
+    periodEndOf(local.current_period_end) === change.subscription.periodEndMs &&
+    Boolean(local.cancel_at_period_end) === change.subscription.endsAtPeriodEnd
   );
 }
 

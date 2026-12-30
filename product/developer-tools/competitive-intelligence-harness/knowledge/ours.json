@@ -60,39 +60,31 @@
       "feature": "ad-interruption",
       "game": null,
       "status": "present",
-      "statement": "No banner or full-screen ad is shown during play or navigation. The only ad is one that a free account may choose to watch, after using up its 15 matched games, to get 3 more. It uses Google H5 ads on the web and AdMob on phones, and an operator setting can switch it off.",
+      "statement": "Games, results and navigation are ad-free for everyone. Players never need to watch a video to keep playing.",
       "quality": {
         "rating": 5,
-        "reason": "Nothing ever interrupts play and the only ad is asked for, which beats almost every free rival except donation-funded ones."
+        "reason": "Guests and members can play and start another game without any advertising or ad consent prompts."
       },
       "proof": [
         {
-          "kind": "source",
-          "path": "product/permissions/permissions-shared/src/matched-game-allowance.ts"
-        },
-        {
-          "kind": "source",
-          "path": "product/app-shell/app-root-server/src/reward-route.ts"
-        },
-        {
-          "kind": "source",
-          "path": "platform/device/device-client/src/wall-h5-reward.ts"
-        },
-        {
-          "kind": "source",
-          "path": "platform/device/device-capacitor-client/src/wall-rewards.ts"
+          "kind": "spec",
+          "path": "product/billing/specs/subscription-offer-details.feature"
         },
         {
           "kind": "test",
-          "path": "product/permissions/permissions-client/tests/h5-reward.test.ts"
+          "path": "product/developer-tools/release-gate-harness/scripts/ads-only-on-request.test.ts"
         },
         {
           "kind": "test",
-          "path": "product/app-shell/app-root-server/tests/reward-route.test.ts"
+          "path": "apps/stack/tests/worker-adsense.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/app-shell/app-root-client/tests/settings-ad-privacy.test.tsx"
         }
       ],
       "limitations": [
-        "Searched for banner, interstitial, adsense and admob; all product uses belong to the rewarded offer."
+        "The checks cover the source and mobile dependencies. They do not inspect installed store builds."
       ]
     },
     {
@@ -979,7 +971,7 @@
       "feature": "clubs-or-groups",
       "game": null,
       "status": "absent",
-      "statement": "No lasting group exists. A space gathers people only while its host is online, has no membership list of its own as a club would, and offers no shared calendar, page or forum.",
+      "statement": "No lasting group exists. A space gathers people only while its host is online, has no subscription list of its own as a club would, and offers no shared calendar, page or forum.",
       "quality": {
         "rating": 1,
         "reason": "People who play together every week have to rebuild their circle from the friends list each time."
@@ -1462,7 +1454,7 @@
       "proof": [
         {
           "kind": "source",
-          "path": "platform/sync-engine/sync-engine-client/src/local-schema.ts"
+          "path": "platform/sync-engine/sync-engine-snapshots-client/src/local-schema.ts"
         },
         {
           "kind": "source",
@@ -2772,10 +2764,10 @@
       "feature": "guest-play",
       "game": null,
       "status": "present",
-      "statement": "A visitor gets an anonymous guest identity and can host one shared room, play bots, solve puzzles, play a friend by link and enter matchmaking without giving an email. Guest daily allowances are 10 matched games, 10 online games, 25 puzzles, 20 rated puzzles and 5 hints per UTC day.",
+      "statement": "Guests can host spaces, play bots or friends, enter matchmaking and solve puzzles without giving an email address. By default there is no cap on hosted spaces and no daily limit on games, puzzles or hints.",
       "quality": {
         "rating": 4,
-        "reason": "Even hosting and rated matchmaking work for guests, which many rivals reserve for accounts; the tight daily caps and the need to open a space first hold it back."
+        "reason": "Guests can host and use rated matchmaking. They still have to open a space before searching for an opponent."
       },
       "proof": [
         {
@@ -2803,8 +2795,8 @@
           "path": "product/play/specs/puzzle-guest-play.feature"
         },
         {
-          "kind": "observed",
-          "path": "ours.guest-record-desktop.limits"
+          "kind": "test",
+          "path": "product/permissions/permissions-shared/tests/usage-limits-config.test.ts"
         },
         {
           "kind": "observed",
@@ -4834,7 +4826,7 @@
       "feature": "native-app",
       "game": null,
       "status": "partial",
-      "statement": "The web app can be installed through its manifest and icons, though it never invites the person to do so. Capacitor projects for iOS and Android and a separate Swift client exist in source with haptics, sharing and rewarded ads. None has push notifications.",
+      "statement": "The web app can be installed through its manifest and icons, though it never invites the person to do so. Capacitor projects for iOS and Android and a separate Swift client exist in source with haptics and sharing. None has push notifications.",
       "quality": {
         "rating": 3,
         "reason": "Installable web and two mobile projects are a sound base, but without push a mobile app loses much of its point."
@@ -4958,15 +4950,15 @@
       "feature": "paid-tier",
       "game": null,
       "status": "present",
-      "statement": "One membership costs 7 US dollars a month or 60 a year plus tax, with a 7-day trial and prices in 13 other currencies. It removes the daily limits and allows any number of hosted spaces. It adds no exclusive features and cannot be bought where the app disables hosted billing on phones.",
+      "statement": "The optional subscription is named Supporter by default and costs 7 US dollars per month or 60 per year plus applicable tax. Eligible players get a seven-day trial. It offers an opt-in profile badge and two visual themes for profiles and hosted spaces. Guests see a host’s theme for free.",
       "quality": {
-        "rating": 3,
-        "reason": "The offer is simple and fair, but it sells the removal of limits rather than something to look forward to, and the price is close to rivals with far more content."
+        "rating": 4,
+        "reason": "The offer keeps play and shared history open to everyone. The badge is private by default and the theme collection is small."
       },
       "proof": [
         {
           "kind": "source",
-          "path": "product/billing/billing-shared/src/plus-membership-offer.ts"
+          "path": "product/billing/billing-shared/src/subscription-offer.ts"
         },
         {
           "kind": "source",
@@ -4986,11 +4978,15 @@
         },
         {
           "kind": "spec",
-          "path": "product/billing/specs/billing-plans-details.feature"
+          "path": "product/billing/specs/subscription-offer-details.feature"
         },
         {
-          "kind": "observed",
-          "path": "ours.guest-record-desktop.plans"
+          "kind": "test",
+          "path": "product/billing/billing-client/tests/subscription-benefits.test.ts"
+        },
+        {
+          "kind": "spec",
+          "path": "product/spaces/specs/space-theme.feature"
         }
       ],
       "limitations": [
@@ -5180,10 +5176,10 @@
       "feature": "paywall-timing",
       "game": null,
       "status": "present",
-      "statement": "Limits reset at midnight UTC. A free account gets 15 matched games, 25 online games, 50 puzzles and 15 hints a day; a guest gets 10, 10, 25 and 5. The matched-game count appears once 3 or fewer are left. A usage screen shows all allowances, and a game in progress is not cut off.",
+      "statement": "Default access includes hosting, games, puzzles and hints without daily commercial limits, ads or upgrade prompts. The account menu and appearance settings let people discover the optional subscription.",
       "quality": {
-        "rating": 2,
-        "reason": "A keen free player hits a wall in ordinary play with friends, puzzles and hints, while the strongest rivals leave live play unlimited."
+        "rating": 4,
+        "reason": "Friends can keep playing together. Explicitly configured limits lead to Usage and leave games in progress open."
       },
       "proof": [
         {
@@ -5216,15 +5212,11 @@
         },
         {
           "kind": "observed",
-          "path": "ours.guest-record-desktop.limits"
-        },
-        {
-          "kind": "observed",
-          "path": "ours.guest-record-desktop.second-space"
-        },
-        {
-          "kind": "observed",
           "path": "ours.chess-puzzle-desktop.puzzle"
+        },
+        {
+          "kind": "test",
+          "path": "product/permissions/permissions-shared/tests/hosting-limit.test.ts"
         }
       ],
       "limitations": [
@@ -6493,7 +6485,7 @@
       "feature": "puzzle-hints",
       "game": "numberlink",
       "status": "partial",
-      "statement": "One hint draws a complete correct path for the next unsolved pair and costs a star. \"Check paths\" is a lighter help that names a blocked pair, a path to redraw, a trapped square or uncovered squares. Guests get 5 hints a day and free accounts 15.",
+      "statement": "One hint draws a complete correct path for the next unsolved pair and costs a star. \"Check paths\" is a lighter help that names a blocked pair, a path to redraw, a trapped square or uncovered squares. Hints have no daily limit by default.",
       "quality": {
         "rating": 3,
         "reason": "The checker leaves the solving to the player, but the hint itself has no smaller step than a whole finished path."
@@ -6520,8 +6512,8 @@
           "path": "product/games/numberlink/numberlink-client/src/numberlink-replay.tsx"
         },
         {
-          "kind": "source",
-          "path": "product/permissions/permissions-shared/src/permission-catalog.ts"
+          "kind": "test",
+          "path": "product/permissions/permissions-shared/tests/usage-limits-config.test.ts"
         },
         {
           "kind": "test",
@@ -8179,7 +8171,7 @@
       "feature": "shared-room",
       "game": null,
       "status": "present",
-      "statement": "A space keeps people together while the host switches among ten games without inviting again; watchers, seats, bots and results stay in the room. Guests and free accounts can host 1 space at a time, Plus members any number. Only the host chooses the game.",
+      "statement": "The host can switch among ten games while everyone stays in the same space. Seats, bots and results stay with the group. Guests, free accounts and members can host any number of spaces by default.",
       "quality": {
         "rating": 4,
         "reason": "One room for ten different games with bots filling seats is a real distinction; depending on the host device being online is the weak point."
@@ -8216,6 +8208,10 @@
         {
           "kind": "observed",
           "path": "ours.friend-link-desktop.host-sees-join"
+        },
+        {
+          "kind": "test",
+          "path": "product/permissions/permissions-shared/tests/hosting-limit.test.ts"
         }
       ],
       "limitations": []

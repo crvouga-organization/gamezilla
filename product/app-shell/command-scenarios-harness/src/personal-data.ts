@@ -1,11 +1,18 @@
 import { APP_ACCOUNT_PRIVACY } from '@product/app-shell-server/app-sub-servers-core';
+import {
+  connectionTo,
+  NO_TROUBLE,
+} from '@product/command-contents-harness/connection';
+import type {
+  Contents,
+  Trace,
+} from '@product/command-contents-harness/database';
+import { contentsOf, plain } from '@product/command-contents-harness/database';
+import type { Device } from '@product/command-contents-harness/people';
 import { mutationEnvFor } from '@product/permissions-shared/world';
 import type { Breach } from './cases';
-import type { Contents, Trace } from './database';
-import { connectionTo, contentsOf, NO_TROUBLE, plain } from './database';
 import type { Moment } from './moments';
 import { sendQuietly, workInBackground } from './moments';
-import type { Device } from './people';
 import { APPLIED, inVirtualTime } from './product-server';
 import { markOf } from './recipes';
 import { LEAVING } from './rights';
@@ -66,7 +73,7 @@ function copiesFor(
   const client = connection(connectionTo(place.database).client);
   const rooms = roomServiceOver(() => place.rooms);
   const env = {
-    ...mutationEnvFor('free account', clock.now()),
+    ...mutationEnvFor('account without a subscription', clock.now()),
     actorId: member,
     accountId: member,
     deviceId: '',

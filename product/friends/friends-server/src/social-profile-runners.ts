@@ -10,6 +10,7 @@ import {
   type QueryCtx,
 } from '@platform/sync-engine-shared/queries-types';
 import { writtenText } from '@product/moderation-shared/user-written';
+import { accountAccessIdentity } from '@product/permissions-shared/access-facts';
 import type { PersonScope } from '@product/permissions-shared/access-scope';
 import { decideGrantsForActor } from '@product/permissions-shared/decide-for-actor';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
@@ -17,6 +18,7 @@ import {
   hasCachedAccess,
   readAccess,
 } from '@product/permissions-shared/read-access';
+import { effectiveProfileAppearance } from '@product/profile-shared/profile-appearance';
 import {
   type UserProfileViewResult,
   userProfileView,
@@ -50,7 +52,7 @@ function asPlayStyle(raw: unknown): PlayStyle | null {
 function profileRowCte(userId: string) {
   return sql`profile_row AS (
       SELECT p.username, p.created_at,
-        d.city, d.region, d.country, d.play_style,
+        d.city, d.region, d.country, d.play_style, d.show_badge, d.profile_theme,
         ps.account_private, ps.profile_visibility, ps.location_visibility,
         ps.activity_visibility, ps.friends_visibility, ps.matches_visibility,
         ps.stats_visibility, ps.presence_visibility, ps.friend_requests_policy,
@@ -290,6 +292,8 @@ function wonByUser(row: Record<string, unknown>, userId: string): boolean {
 
 const SHARED_PROFILE_KEYS = ['username', 'created_at'] as const;
 const SHARED_DETAILS_KEYS = [
+  'show_badge',
+  'profile_theme',
   'city',
   'region',
   'country',
@@ -580,11 +584,16 @@ function personScopeFromProfileRow(
 
 export const userProfileViewRunner = implementQuery(userProfileView, {
   singleStatement: true,
-  async authorize({ db, env }) {
+  async authorize({ db, env }, { userId }) {
     if (env.actorId.length === 0) return false;
-    if (!hasCachedAccess(db, env)) {
-      await readAccess(db, env, env.now().getTime());
-    }
+    const identities =
+      userId === env.actorId ? [env] : [env, accountAccessIdentity(userId)];
+    const nowMs = env.now().getTime();
+    await Promise.all(
+      identities
+        .filter((identity) => !hasCachedAccess(db, identity))
+        .map((identity) => readAccess(db, identity, nowMs))
+    );
     return true;
   },
   async run({ db, env }, { userId }) {
@@ -592,15 +601,22 @@ export const userProfileViewRunner = implementQuery(userProfileView, {
     const { row, matchCounts } = await loadProfileViewRow(db, viewerId, userId);
     const privacy = privacyFromRow(row);
     const person = personScopeFromProfileRow(viewerId, userId, row, privacy);
-    return buildProfileView({
+    const flags = await decideProfileFlags({ db, env }, person);
+    const profile = buildProfileView({
       userId,
       relation: person.relation === 'blocked' ? 'other' : person.relation,
       blocked: person.relation === 'blocked',
-      flags: await decideProfileFlags({ db, env }, person),
+      flags,
       privacy,
       row,
       counts: { ...matchCounts, friendsCount: wireCount(row?.['cnt'] ?? 0) },
       mutual: wireCount(row?.['mutual_count'] ?? 0),
     });
+    const appearance = await effectiveProfileAppearance(
+      { db, env },
+      userId,
+      flags.canViewProfile && person.relation !== 'blocked' ? row : undefined
+    );
+    return { ...profile, ...appearance };
   },
 });

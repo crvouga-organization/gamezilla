@@ -1,14 +1,14 @@
 import sql from '@platform/sql-shared/sql';
 import {
   governingRow,
-  rowGrantsMembership,
+  rowGrantsEntitlement,
 } from '@product/billing-shared/governing-row';
 import { providerSubscriptionsOf } from './billing-convergence-steps';
-import { type BillingWorld, MEMBER_ACCOUNT } from './billing-world';
+import { type BillingWorld, SUBSCRIBER_ACCOUNT } from './billing-world';
 
 const GRACE_MS = 7 * 24 * 60 * 60 * 1000;
 
-export type MembershipRow = {
+export type SubscriptionRow = {
   readonly subscriptionId: string;
   readonly status: string;
   readonly priceKey: string | null;
@@ -24,14 +24,14 @@ type StoredRow = {
   readonly cancel_at_period_end: number | boolean | null;
 };
 
-export async function localMemberships(
+export async function localSubscriptions(
   world: BillingWorld
-): Promise<readonly MembershipRow[]> {
+): Promise<readonly SubscriptionRow[]> {
   const rows = await world.db.query(sql<StoredRow>`
     SELECT provider_subscription_id, status, price_key, current_period_end,
       cancel_at_period_end
     FROM billing_subscriptions
-    WHERE account_id = ${MEMBER_ACCOUNT} AND deleted_at IS NULL
+    WHERE account_id = ${SUBSCRIBER_ACCOUNT} AND deleted_at IS NULL
     ORDER BY provider_subscription_id`);
   return rows.map((row) => ({
     subscriptionId: row.provider_subscription_id,
@@ -46,19 +46,19 @@ export async function localMemberships(
   }));
 }
 
-async function providerMemberships(
+async function providerSubscriptions(
   world: BillingWorld
-): Promise<readonly MembershipRow[]> {
-  const rows: MembershipRow[] = [];
+): Promise<readonly SubscriptionRow[]> {
+  const rows: SubscriptionRow[] = [];
   for (const subscription of await providerSubscriptionsOf(world)) {
     const change = await world.observer.readSubscription(subscription.id);
     if (change === null) continue;
     rows.push({
       subscriptionId: change.subscriptionId,
-      status: change.membership.status,
+      status: change.subscription.status,
       priceKey: change.offerPriceKey,
-      periodEndMs: change.membership.periodEndMs,
-      endsAtPeriodEnd: change.membership.endsAtPeriodEnd,
+      periodEndMs: change.subscription.periodEndMs,
+      endsAtPeriodEnd: change.subscription.endsAtPeriodEnd,
     });
   }
   return rows.sort((a, b) => a.subscriptionId.localeCompare(b.subscriptionId));
@@ -69,8 +69,8 @@ const LIVE: ReadonlySet<string> = new Set(['trialing', 'active', 'delinquent']);
 export async function divergences(
   world: BillingWorld
 ): Promise<readonly string[]> {
-  const local = await localMemberships(world);
-  const remote = await providerMemberships(world);
+  const local = await localSubscriptions(world);
+  const remote = await providerSubscriptions(world);
   const found: string[] = [];
   for (const row of local) {
     const truth = remote.find((r) => r.subscriptionId === row.subscriptionId);
@@ -96,8 +96,8 @@ export async function entitled(world: BillingWorld): Promise<boolean> {
     readonly confirmed_at: string | null;
   }>`
     SELECT status, current_period_end, confirmed_at FROM billing_subscriptions
-    WHERE account_id = ${MEMBER_ACCOUNT} AND deleted_at IS NULL`);
-  return rowGrantsMembership(governingRow(rows), {
+    WHERE account_id = ${SUBSCRIBER_ACCOUNT} AND deleted_at IS NULL`);
+  return rowGrantsEntitlement(governingRow(rows), {
     nowMs: world.session.ports.clock.now(),
     graceMs: GRACE_MS,
     confirmedAtMs: null,
@@ -105,7 +105,7 @@ export async function entitled(world: BillingWorld): Promise<boolean> {
 }
 
 export type BillingEffects = {
-  readonly memberships: readonly MembershipRow[];
+  readonly subscriptions: readonly SubscriptionRow[];
   readonly customerLinks: number;
   readonly providerCustomers: number;
   readonly providerSubscriptions: number;
@@ -117,10 +117,10 @@ export async function billingEffects(
 ): Promise<BillingEffects> {
   const links = await world.db.query(sql<{ readonly n: number }>`
     SELECT COUNT(*) AS n FROM auth_external_accounts
-    WHERE user_id = ${MEMBER_ACCOUNT}`);
+    WHERE user_id = ${SUBSCRIBER_ACCOUNT}`);
   const stripe = world.provider.stripe;
   return {
-    memberships: await localMemberships(world),
+    subscriptions: await localSubscriptions(world),
     customerLinks: Number(links[0]?.n ?? 0),
     providerCustomers: (await stripe.customers.list({ limit: 100 })).data
       .length,

@@ -15,7 +15,7 @@ const routes = [
 
 test('every route the API mounts has a route group of its own, so no new route is counted by default', () => {
   const answering = routes.filter((route) => route !== '/api/*');
-  expect(answering.length).toBeGreaterThanOrEqual(28);
+  expect(answering.length).toBeGreaterThanOrEqual(25);
   expect(
     answering.filter((route) => explicitRouteGroup(route) === null)
   ).toEqual([]);
@@ -24,10 +24,9 @@ test('every route the API mounts has a route group of its own, so no new route i
 test('machines are kept apart from people on the routes only machines call', () => {
   const machine = routes.filter((route) => routeGroupOf(route) === 'machine');
   expect(machine).toContain('/api/health');
-  expect(machine).toContain('/api/rewards/ready');
-  expect(machine).toContain('/api/rewards/callback');
-  expect(routeGroupOf('/api/rewards/start')).toBe('billing');
-  expect(routeGroupOf('/api/rewards/web')).toBe('billing');
+  expect(routes.filter((route) => route.startsWith('/api/rewards'))).toEqual(
+    []
+  );
   expect(routes.filter((r) => routeGroupOf(r) === 'telemetry')).toEqual([
     '/api/observability/v1/:signal',
     '/api/observatory-live/*',

@@ -15,7 +15,7 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Failure } from '@platform/ui-semantic-client/semantic-state';
 import { ArcadeEffects, PaddlePlay } from '@product/game-board-ui-client/rally';
 import { paddleSize } from '@product/pong-shared/pong-arcade';
-import { pongArenaGeometry } from '@product/pong-shared/pong-arena';
+import { arenaRests, pongArenaGeometry } from '@product/pong-shared/pong-arena';
 import { pongConfig } from '@product/pong-shared/pong-config';
 import type { PongSide, PongState } from '@product/pong-shared/pong-state';
 import { effectivePongConfig } from '@product/pong-shared/pong-variant';
@@ -278,6 +278,20 @@ function SharedRallyReview(props: PongSceneProps): JSX.Element {
   );
 }
 
+function createObstacles(
+  variant: () => PongState['variant'],
+  rules: () => typeof config
+) {
+  const arena = createMemo(() => variant()?.arena);
+  const tick = createMemo(() => variant()?.arenaTick ?? 0);
+  const resting = createMemo(() => arenaRests(variant()?.obstacles ?? 0));
+  return createMemo(() => {
+    const name = arena();
+    if (name === undefined || name === 'classic') return undefined;
+    return { ...pongArenaGeometry(name, rules(), tick()), resting: resting() };
+  });
+}
+
 function PongScene(props: PongSceneProps): JSX.Element {
   const enabled = createMemo(() =>
     canMovePaddles(props.board.simulation, props.state.phase)
@@ -309,13 +323,7 @@ function PongScene(props: PongSceneProps): JSX.Element {
       },
     };
   });
-  const arena = createMemo(() => props.state.variant?.arena);
-  const arenaTick = createMemo(() => props.state.variant?.arenaTick ?? 0);
-  const obstacles = createMemo(() => {
-    const name = arena();
-    if (name === undefined || name === 'classic') return undefined;
-    return pongArenaGeometry(name, rules(), arenaTick());
-  });
+  const obstacles = createObstacles(() => props.state.variant, rules);
   return (
     <PaddlePlay
       rules={rules()}

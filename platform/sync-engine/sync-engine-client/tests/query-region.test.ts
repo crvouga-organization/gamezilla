@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   queryRegion,
   queryRegionPair,
-} from '@platform/sync-engine-client/query-region';
+} from '@platform/sync-engine-snapshots-client/query-region';
 import type {
   QueryState,
   SyncState,

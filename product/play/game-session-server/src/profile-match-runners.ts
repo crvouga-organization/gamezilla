@@ -16,7 +16,7 @@ import {
   type TurnGames,
 } from '@platform/turn-game-shared/game-rules';
 import {
-  MULTIPLAYER_SESSION_GAMES_LIMIT,
+  MULTIPLAYER_SESSION_ROWS_LIMIT,
   readSharedUserMultiplayerGames,
 } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import {
@@ -208,7 +208,7 @@ async function resolveFinishedGames(
   const sessionGames = readSharedUserMultiplayerGames(db, userId);
   if (sessionGames !== undefined) {
     const shared = await sessionGames;
-    if (shared.length <= MULTIPLAYER_SESSION_GAMES_LIMIT) {
+    if (shared.length <= MULTIPLAYER_SESSION_ROWS_LIMIT) {
       return finishedGamesFromSession(shared);
     }
   }

@@ -3,7 +3,7 @@ import {
   emulateOffline,
   type LiveTarget,
   openDevice,
-  readLocation,
+  takeAddress,
 } from '@apps/stack/live-browser';
 import {
   actOnLiveDevice,
@@ -52,7 +52,7 @@ export function liveJourneyPeerDevice(
   return {
     open,
     spaceLink: async () =>
-      spaceLinkFromLocation(await readLocation(current().view)),
+      spaceLinkFromLocation(await takeAddress(current().view)),
     reopen: () => navigateLiveDevice(devices, current()),
     offline: () => emulateOffline(current().view),
     online: async () => {

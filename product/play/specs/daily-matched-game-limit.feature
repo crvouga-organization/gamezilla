@@ -1,43 +1,64 @@
 @domain:play
 Feature: The daily matched game allowance
-  When a person wants another opponent, they want to play freely and know
-  before the limit how to keep playing, so the limit never costs them a game
-  they began. The limit is one matched game allowance for every game offering matched
-  games, so its rule about another game applies when at least two games offer
-  them.
+  Players can keep finding opponents across games without a daily limit.
+  Where a daily allowance is set, players can see how many starts remain
+  and finish any game session already under way.
 
-  Rule: A guest begins at most 10 matched games a day
+  Rule: Guests and accounts have unlimited matched games by default
+    No counter-example: prior starts alone never block the next search.
 
-    Scenario: A guest's tenth matched game of the day can still be sought
-      Given Alice is a guest who has started 9 matched games today
+    Scenario: A guest can seek after many matched games
+      Given Alice is a guest who has started 25 matched games today
       When Alice seeks an opponent for the game
       Then Alice can stop seeking an opponent
 
-    Scenario: A guest past today's matched game allowance is invited to sign in
-      Given Alice is a guest who has started 10 matched games today
+    Scenario: An account without a subscription can seek after many matched games
+      Given Alice has an account without a subscription that started 25 matched games today
+      When Alice seeks an opponent for the game
+      Then Alice can stop seeking an opponent
+
+    Scenario: A guest has no countdown after seven matched games
+      Given Alice is a guest who has started 7 matched games today
+      When Alice opens finding an opponent
+      Then Alice is not shown how many matched games remain today
+
+  Rule: A configured matched game allowance applies when a game session starts
+
+    Scenario: A guest's tenth matched game of the day can still be sought
+      Given Alice plays with a daily matched game allowance of 10 for guests and 15 for signed-in players
+      And Alice is a guest who has started 9 matched games today
+      When Alice seeks an opponent for the game
+      Then Alice can stop seeking an opponent
+
+    Scenario: A guest past today's matched game allowance is offered usage details
+      Given Alice plays with a daily matched game allowance of 10 for guests and 15 for signed-in players
+      And Alice is a guest who has started 10 matched games today
       When Alice seeks an opponent for the game
       Then Alice is told no new matched game can start because today's matched game allowance is used
-      And Alice is invited to sign in
+      And Alice is offered their matched game usage
       And Alice is not waiting for an opponent
 
   Rule: Matched games of every game count toward the same daily matched game allowance
 
     Scenario: A guest's tenth matched game of the day can be sought after matched games of another game
-      Given Alice is a guest who has started 9 matched games of another game today
+      Given Alice plays with a daily matched game allowance of 10 for guests and 15 for signed-in players
+      And Alice is a guest who has started 9 matched games of another game today
       When Alice seeks an opponent for the game
       Then Alice can stop seeking an opponent
 
     Scenario: A guest who used today's matched game allowance in another game cannot seek an opponent for the game
-      Given Alice is a guest who has started 10 matched games of another game today
+      Given Alice plays with a daily matched game allowance of 10 for guests and 15 for signed-in players
+      And Alice is a guest who has started 10 matched games of another game today
       When Alice seeks an opponent for the game
       Then Alice is told no new matched game can start because today's matched game allowance is used
       And Alice is not waiting for an opponent
 
   Rule: Only matched games that got under way use the matched game allowance
-    No counter-example: a matched game under way is counted, which is the first rule's refusal.
+    No counter-example: a matched game under way is counted, as shown by the refusal at ten starts.
 
     Background:
-      Given Alice is a guest who has started 9 matched games today
+      Given Alice plays with a daily matched game allowance of 10 for guests and 15 for signed-in players
+      And Alice is a guest who has started 9 matched games today
 
     Scenario: A matched game aborted before it was under way uses none of the matched game allowance
       Given Alice's matched game with Bob was aborted before it was under way
@@ -53,7 +74,8 @@ Feature: The daily matched game allowance
     No counter-example: the matched game allowance only refuses a new matched game, never one already begun.
 
     Scenario: A guest's tenth matched game of the day goes on
-      Given Alice is a guest who has started 9 matched games today
+      Given Alice plays with a daily matched game allowance of 10 for guests and 15 for signed-in players
+      And Alice is a guest who has started 9 matched games today
       And Alice has an unfinished matched game with Bob
       When Alice opens finding an opponent
       Then Alice keeps her matched game with Bob
@@ -61,58 +83,45 @@ Feature: The daily matched game allowance
   Rule: A person is shown how many matched games remain today only when 3 or fewer do
 
     Scenario: A guest with 3 matched games left today is shown them
-      Given Alice is a guest who has started 7 matched games today
+      Given Alice plays with a daily matched game allowance of 10 for guests and 15 for signed-in players
+      And Alice is a guest who has started 7 matched games today
       When Alice opens finding an opponent
       Then Alice can read that 3 matched games remain today
 
     Scenario: A guest with 4 matched games left today is not shown a count
-      Given Alice is a guest who has started 6 matched games today
+      Given Alice plays with a daily matched game allowance of 10 for guests and 15 for signed-in players
+      And Alice is a guest who has started 6 matched games today
       When Alice opens finding an opponent
       Then Alice is not shown how many matched games remain today
 
   Rule: A new day brings a fresh matched game allowance
-    No counter-example: matched games started today are the first rule's refusal.
+    No counter-example: matched games started today count toward the configured limit.
 
     Scenario: Matched games started before today do not count
-      Given Alice is a guest who started 10 matched games before today
+      Given Alice plays with a daily matched game allowance of 10 for guests and 15 for signed-in players
+      And Alice is a guest who started 10 matched games before today
       When Alice seeks an opponent for the game
       Then Alice can stop seeking an opponent
 
-  Rule: Free accounts get 15 matched games each UTC day before ad rewards
+  Rule: Accounts without subscriptions and subscribers have the same daily allowance
 
-    Scenario: A free account at the daily limit cannot start another search
-      Given Alice has a free account that started 15 matched games today
+    Scenario: A member at the daily limit cannot start another search
+      Given Alice plays with a daily matched game allowance of 10 for guests and 15 for signed-in players
+      And Alice is a subscriber
+      And Alice has started 15 matched games today
       When Alice seeks an opponent for the game
       Then Alice is told no new matched game can start because today's matched game allowance is used
       And Alice is not waiting for an opponent
 
-    Scenario: A free account seeks an opponent after many matched games today
-      Given Alice has a free account that started 14 matched games today
-      When Alice seeks an opponent for the game
-      Then Alice can stop seeking an opponent
-
-  Rule: Each ad reward adds three matched games until midnight UTC
-    A free account can choose another ad whenever the last start is used.
-    Every device shares the same allowance across all games. The day of
-    the original offer and the confirmed completion must be the same.
-    An ad reward never changes puzzle starts or the unfinished game limit.
-
-    Scenario: One ad reward covers the eighteenth matched game
-      Given Alice has a free account that started 17 matched games today
-      And Alice earned an ad reward today
-      When Alice seeks an opponent for the game
-      Then Alice can stop seeking an opponent
-
-    Scenario: A second ad reward is needed after eighteen matched games
-      Given Alice has a free account that started 18 matched games today
-      And Alice earned an ad reward today
+    Scenario: An account without a subscription at the daily limit cannot start another search
+      Given Alice plays with a daily matched game allowance of 10 for guests and 15 for signed-in players
+      And Alice has an account without a subscription that started 15 matched games today
       When Alice seeks an opponent for the game
       Then Alice is told no new matched game can start because today's matched game allowance is used
       And Alice is not waiting for an opponent
 
-    Scenario: Unused ad rewards expire at midnight
-      Given Alice has a free account that started 15 matched games today
-      And Alice earned an ad reward just before today
+    Scenario: An account without a subscription seeks an opponent after many matched games today
+      Given Alice plays with a daily matched game allowance of 10 for guests and 15 for signed-in players
+      And Alice has an account without a subscription that started 14 matched games today
       When Alice seeks an opponent for the game
-      Then Alice is told no new matched game can start because today's matched game allowance is used
-      And Alice is not waiting for an opponent
+      Then Alice can stop seeking an opponent

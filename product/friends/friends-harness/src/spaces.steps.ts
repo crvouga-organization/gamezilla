@@ -2,7 +2,7 @@ import { expect } from 'bun:test';
 
 import {
   openBilling,
-  subscribeToPlus,
+  subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
 import {
   nameEveryoneSeesOf,
@@ -59,8 +59,12 @@ import {
   otherDevice,
 } from '@product/test-world-harness/platform';
 import { focusActor } from '@product/test-world-harness/shell-actions';
-import type { HarnessWorld } from '@product/test-world-harness/spec-world';
-import { remember } from '@product/test-world-harness/spec-world';
+import {
+  type HarnessWorld,
+  remember,
+} from '@product/test-world-harness/spec-world';
+import { configureUsageLimits } from '@product/test-world-harness/usage-policy';
+import { expectJoinOffered } from './join-offer';
 import { recalledActors, recalledText } from './recalled-values';
 
 const SECOND_MS = 1_000;
@@ -128,7 +132,10 @@ function lobbyWaitElapsed(error: unknown): boolean {
   );
 }
 
-async function shareLink(w: HarnessWorld, host: Actor): Promise<string> {
+export async function shareSpaceLink(
+  w: HarnessWorld,
+  host: Actor
+): Promise<string> {
   const link = await w.s.read(readSpaceLink, host);
   if (link === null) throw new Error(`${host} is not in a space`);
   remember(w, SPACE_HOST, host);
@@ -159,13 +166,13 @@ async function untilPresence(
 async function hostSpace(w: HarnessWorld, host: Actor): Promise<void> {
   await w.s.apply(focusActor, host);
   await w.s.apply(startSpace, host);
-  await shareLink(w, host);
+  await shareSpaceLink(w, host);
 }
 
-Given('{actor} is a Plus member', async (w, actor: Actor) => {
+Given('{actor} is a subscriber', async (w, actor: Actor) => {
   await w.s.apply(signInWithGoogle, actor);
   await w.s.apply(openBilling, actor);
-  await w.s.apply(subscribeToPlus, actor);
+  await w.s.apply(subscribeToOffer, actor);
 });
 
 Given('{actor} is hosting a space', async (w, actor: Actor) => {
@@ -176,7 +183,7 @@ Given('{actor} is hosting a space', async (w, actor: Actor) => {
     return;
   }
   await w.s.apply(returnToOwnSpace, actor);
-  await shareLink(w, actor);
+  await shareSpaceLink(w, actor);
 });
 
 Given(
@@ -201,7 +208,13 @@ Given('{actor} has hosted a space and stopped it', async (w, actor: Actor) => {
   await w.s.apply(stopSpace, actor);
 });
 
-async function hostingInviteVisible(
+Given('{actor} has a hosting limit of 1 space', async (w, actor: Actor) => {
+  await w.s.apply(configureUsageLimits, actor, {
+    hostedSpaces: { guest: 1, account: 1 },
+  });
+});
+
+async function hostingLimitVisible(
   s: Parameters<typeof hostingLimitShown>[0],
   actor: Actor
 ): Promise<boolean> {
@@ -212,16 +225,16 @@ async function hostingInviteVisible(
 }
 
 Then(
-  '{actor} is told their hosting limit is reached and invited to get Plus',
+  '{actor} is told their hosting limit is reached',
   async (w, actor: Actor) => {
-    await w.s.until((surf) => hostingInviteVisible(surf, actor), {
+    await w.s.until((surf) => hostingLimitVisible(surf, actor), {
       maxMs: PRESENCE_SETTLES_MS,
     });
   }
 );
 
-Then('{actor} is not invited to get Plus', async (w, actor: Actor) => {
-  expect(await w.s.read(hostingLimitShown, actor)).toBe(false);
+Then('{actor} is not shown a hosting limit', async (w, actor: Actor) => {
+  expect(await w.s.read(hostingLimitVisible, actor)).toBe(false);
 });
 
 Then('{actor} hosts {int} space(s)', async (w, actor: Actor, count: number) => {
@@ -352,7 +365,7 @@ Given(
   '{actor} is hosting a space that {actor} joined from the link',
   async (w, host: Actor, guest: Actor) => {
     await w.s.apply(startSpace, host);
-    await w.s.apply(joinViaLink, guest, await shareLink(w, host));
+    await w.s.apply(joinViaLink, guest, await shareSpaceLink(w, host));
     rememberSpaceGuest(w, guest);
     await untilPresence(w, host, 2, PRESENCE_SETTLES_MS);
   }
@@ -548,13 +561,6 @@ Then('{actor} cannot rename the space', async (w, actor: Actor) => {
   expect(await w.s.read(renameOffered, actor)).toBe(false);
 });
 
-Then('{actor} is offered to join', async (w, actor: Actor) => {
-  try {
-    await w.s.until((s) => joinOffered(s, actor), {
-      maxMs: PRESENCE_SETTLES_MS,
-    });
-  } catch (error) {
-    const detail = await w.s.read(spacePresenceDiagnostics);
-    throw new Error(`${String(error)}; ${detail}`, { cause: error });
-  }
-});
+Then('{actor} is offered to join', (w, actor: Actor) =>
+  expectJoinOffered(w, actor, PRESENCE_SETTLES_MS)
+);

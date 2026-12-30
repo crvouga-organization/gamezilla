@@ -52,6 +52,16 @@ function parsePersonNumbers(v: unknown): PersonNumbers {
 
 export type SpaceAwayMap = PersonNumbers;
 
+type ArrivedPeople = Readonly<Record<string, true>>;
+
+function parseArrived(v: unknown): ArrivedPeople {
+  if (!isPlainRecord(v)) return {};
+  const out: Record<string, true> = {};
+  for (const [memberId, arrived] of Object.entries(v))
+    if (isNonEmptyString(memberId) && arrived === true) out[memberId] = true;
+  return out;
+}
+
 export type SpaceRestrictions = readonly (readonly [string, string])[];
 
 function isPair(v: unknown): v is readonly [string, string] {
@@ -89,6 +99,7 @@ export const SpaceMembersRoomAttr = {
   revisions: seatsNs.json('revisions', parsePersonNumbers),
   stopped: seatsNs.boolean('ended', (value) => value === true),
   away: seatsNs.json('away', parsePersonNumbers),
+  arrived: seatsNs.json('arrived', parseArrived),
   restrictions: seatsNs.array('restrictions', parseRestrictions),
 } as const;
 
@@ -133,6 +144,29 @@ function readSeats(state: RoomState): SpaceSeatsMap {
   return SpaceMembersRoomAttr.seats.from(state);
 }
 
+export function spaceMemberArrived(
+  state: RoomState,
+  memberId: string
+): RoomState {
+  const arrived = SpaceMembersRoomAttr.arrived.from(state);
+  return Object.hasOwn(arrived, memberId)
+    ? state
+    : {
+        ...state,
+        ...SpaceMembersRoomAttr.arrived({ ...arrived, [memberId]: true }),
+      };
+}
+
+export function spaceMemberDeparted(
+  state: RoomState,
+  memberId: string
+): RoomState {
+  const arrived = { ...SpaceMembersRoomAttr.arrived.from(state) };
+  if (!Object.hasOwn(arrived, memberId)) return state;
+  delete arrived[memberId];
+  return { ...state, ...SpaceMembersRoomAttr.arrived(arrived) };
+}
+
 function knownRevision(
   state: RoomState,
   { memberId, revision }: SeatChange
@@ -175,7 +209,7 @@ export function createSpaceMembersEventReducer(
       const wasAway = Object.hasOwn(away, evt.payload.memberId);
       delete away[evt.payload.memberId];
       return {
-        ...state,
+        ...spaceMemberDeparted(state, evt.payload.memberId),
         ...SpaceMembersRoomAttr.seats(seats),
         ...SpaceDeviceControlAttr.controls(controls),
         ...SpaceDeviceControlAttr.roster(

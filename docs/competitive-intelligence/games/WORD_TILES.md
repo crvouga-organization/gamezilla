@@ -98,8 +98,8 @@
 | Desktop use of space | level | [present 4/5](../OURS.md#ourswide-layout) | [scrabble-go.wide-layout](../rivals/SCRABBLE_GO.md#scrabble-gowide-layout) 4/5 | 5 |
 | Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [classic-words.native-app](../rivals/CLASSIC_WORDS.md#classic-wordsnative-app) | 5 |
 | Advertising load | unrated | [present 5/5](../OURS.md#oursad-interruption) | [classic-words.ad-interruption](../rivals/CLASSIC_WORDS.md#classic-wordsad-interruption) | 5 |
-| Paid plan | unrated | [present 3/5](../OURS.md#ourspaid-tier) | [classic-words.paid-tier](../rivals/CLASSIC_WORDS.md#classic-wordspaid-tier) | 5 |
-| Limits and upsell timing | unrated | [present 2/5](../OURS.md#ourspaywall-timing) | [classic-words.paywall-timing](../rivals/CLASSIC_WORDS.md#classic-wordspaywall-timing) | 5 |
+| Paid plan | unrated | [present 4/5](../OURS.md#ourspaid-tier) | [classic-words.paid-tier](../rivals/CLASSIC_WORDS.md#classic-wordspaid-tier) | 5 |
+| Limits and upsell timing | unrated | [present 4/5](../OURS.md#ourspaywall-timing) | [classic-words.paywall-timing](../rivals/CLASSIC_WORDS.md#classic-wordspaywall-timing) | 5 |
 | Direct manipulation | level | [present 4/5](../OURS.md#oursboard-direct-manipulationword-tiles) | [scrabble-go.board-direct-manipulation](../rivals/SCRABBLE_GO.md#scrabble-goboard-direct-manipulation) 4/5 | 5 |
 | Legal move guidance | unrated | [present 4/5](../OURS.md#ourslegal-move-guidanceword-tiles) | [classic-words.legal-move-guidance](../rivals/CLASSIC_WORDS.md#classic-wordslegal-move-guidance) | 5 |
 | Slip prevention | behind | [present 3/5](../OURS.md#oursmove-confirmationword-tiles) | [scrabble-go.move-confirmation](../rivals/SCRABBLE_GO.md#scrabble-gomove-confirmation) 4/5 | 5 |

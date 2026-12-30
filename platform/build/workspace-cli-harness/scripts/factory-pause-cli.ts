@@ -9,7 +9,10 @@ import {
   resumeFactory,
 } from './factory-pause';
 
-const USAGE = `Usage: bun run factory <command> [options]
+const USAGE = `The software factory runs in .github/workflows/factory.yml. It turns agent-ready issues
+into pull requests, merges armed ones and wakes overdue monitors.
+
+Usage: bun run factory <command> [options]
 
   status                      Is the factory paused, and which PRs could still land?
   pause --reason "<why>"      Stop dispatch, the merge lane, releases and infra applies,
@@ -19,7 +22,17 @@ const USAGE = `Usage: bun run factory <command> [options]
   resume                      Close the pause issue(s); the next sweep (<= 5 min) restarts work.
 
 Options for every command: --repo owner/name (default: this checkout's repository).
-Workers already running finish their current turn; they do not arm auto-merge while paused.`;
+A sweep that is running stops before its next write.
+
+Setup:
+  Secret FACTORY_GITHUB_TOKEN in the "factory" environment: a fine-grained token with write
+  access to Contents, Issues, Pull requests and Workflows. Then set the repository variable
+  FACTORY_ENABLED=true. Until then only the clock runs.
+  The "factory-clock" environment needs a wait timer of 5 minutes: it paces the sweeps.
+Model:
+  Variables INFERENCE_PROTOCOL (chat-completions or ollama), INFERENCE_ENDPOINT (HTTPS) and
+  INFERENCE_MODEL, plus the optional secret INFERENCE_TOKEN in "factory".
+Work waits in GitHub during an outage. Factory pull requests wait for a person to arm them.`;
 
 const gh: Gh = (args) => {
   const run = spawnSync('gh', [...args], {

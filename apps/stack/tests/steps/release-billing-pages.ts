@@ -1,6 +1,6 @@
 // @io-wall-ok network
 
-import { viewBillingPlans } from '@product/app-shell-harness/billing-gestures';
+import { viewSubscriptionOffer } from '@product/app-shell-harness/billing-gestures';
 import {
   expectVisible,
   JOURNEY_WAIT_MS,
@@ -98,9 +98,9 @@ async function arrive(
 
 export function registerReleaseBillingPages(providerOrigin: string): void {
   registerBillingPages<LiveWorld>({
-    showPlans: async (w) => {
+    showOffer: async (w) => {
       await w.journey.open('signed-in');
-      await w.journey.act('open billing plans', viewBillingPlans);
+      await w.journey.act('open subscription offer', viewSubscriptionOffer);
       await showAction(w, Handles.billingSubscribe);
     },
     leaveCheckout: async (w) => {

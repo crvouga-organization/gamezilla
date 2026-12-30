@@ -5,6 +5,7 @@ import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-m
 import { RecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
 import { createRequestDbMiddleware } from '@product/app-root-server/request-db-middleware';
@@ -120,6 +121,7 @@ test('cold non-clientConfig POST /api/query defers client_config materialization
   await db.connect();
   try {
     await reconcileSqliteSchema(db, registerTables(CLIENT_CONFIG_TABLES));
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
     const body = JSON.stringify({
       queries: [{ name: 'onlineSpaceHosts', params: { spaceIds: ['s-1'] } }],
     });
@@ -152,6 +154,7 @@ test('cold /api/blobs defers client_config materialization while non-worker POST
   await db.connect();
   try {
     await reconcileSqliteSchema(db, registerTables(CLIENT_CONFIG_TABLES));
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
     const blobRun = await runColdRequest({
       db,
       path: '/api/blobs/blob-1',
@@ -194,6 +197,7 @@ test('cold /api/room and /api/room/ticket defer client_config materialization to
   await db.connect();
   try {
     await reconcileSqliteSchema(db, registerTables(CLIENT_CONFIG_TABLES));
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
     const roomRun = await runColdRequest({
       db,
       path: '/api/room?topic=space%3Athe-space',

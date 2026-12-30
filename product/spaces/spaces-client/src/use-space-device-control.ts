@@ -1,6 +1,5 @@
 import { useNamedRoomRoster } from '@platform/room-client/room-clients-context';
 import type { RoomActor } from '@platform/room-shared/types';
-import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import {
@@ -19,6 +18,7 @@ import { useSpaceDeviceTakeover } from './use-space-device-takeover';
 import { useSpacePeople } from './use-space-people';
 import {
   SPACE_ROOM_NAME,
+  useSpaceReachesServer,
   useSpaceRoomSelector,
   useSpaceRoomStatusField,
 } from './use-space-room-selector';
@@ -89,9 +89,8 @@ export function useSpaceDeviceControl() {
   const roster = useNamedRoomRoster(SPACE_ROOM_NAME);
   const spaceId = useSpaceRoomSessionId();
   const entry = useSpaceOpenRoomEntry(() => spaceId() ?? '');
-  const engine = useSyncEngine();
   const hasRoster = useSpaceRoomStatusField('hasRoster');
-  const network = () => engine.status().online;
+  const network = useSpaceReachesServer();
   const viewing = () => {
     const id = clientId();
     return id !== null && isViewingSpaceClient(id);

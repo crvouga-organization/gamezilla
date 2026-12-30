@@ -14,8 +14,8 @@ import {
 } from '@platform/payments-shared/regional-pricing';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { mySubscription } from '@product/billing-shared/my-subscription-query';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
-import { validatePlusMembershipOffer } from '@product/billing-shared/validate-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
+import { validateSubscriptionOffer } from '@product/billing-shared/validate-offer';
 import { ACCOUNT_SUBSCRIPTIONS_CACHE_LIMIT } from '@product/permissions-shared/read-access';
 import fc from 'fast-check';
 
@@ -49,13 +49,13 @@ type MutableOffer = {
 };
 
 function cloneOffer(patch?: (draft: MutableOffer) => void): SubscriptionOffer {
-  const draft: MutableOffer = structuredClone(PLUS_MEMBERSHIP_OFFER);
+  const draft: MutableOffer = structuredClone(SUBSCRIPTION_OFFER);
   if (patch) patch(draft);
   return draft;
 }
 
 const REGIONAL_CURRENCIES = Object.keys(
-  PLUS_MEMBERSHIP_OFFER.prices.subscription_monthly.currencyOptions
+  SUBSCRIPTION_OFFER.prices.subscription_monthly.currencyOptions
 );
 
 function withBasePrices(
@@ -121,14 +121,14 @@ function withRegionScaleError(
   });
 }
 
-describe('shipped PLUS_MEMBERSHIP_OFFER invariants', () => {
-  test('validatePlusMembershipOffer(PLUS_MEMBERSHIP_OFFER) returns []', () => {
-    expect(validatePlusMembershipOffer(PLUS_MEMBERSHIP_OFFER)).toEqual([]);
+describe('shipped SUBSCRIPTION_OFFER invariants', () => {
+  test('validateSubscriptionOffer(SUBSCRIPTION_OFFER) returns []', () => {
+    expect(validateSubscriptionOffer(SUBSCRIPTION_OFFER)).toEqual([]);
   });
 
   test('every monthly currency option has a matching yearly option with positive savings and valid minor-unit scaling', () => {
-    const monthly = PLUS_MEMBERSHIP_OFFER.prices.subscription_monthly;
-    const yearly = PLUS_MEMBERSHIP_OFFER.prices.subscription_yearly;
+    const monthly = SUBSCRIPTION_OFFER.prices.subscription_monthly;
+    const yearly = SUBSCRIPTION_OFFER.prices.subscription_yearly;
     const monthlyKeys = Object.keys(monthly.currencyOptions).sort();
     const yearlyKeys = Object.keys(yearly.currencyOptions).sort();
     expect(yearlyKeys).toEqual(monthlyKeys);
@@ -168,7 +168,7 @@ describe('pricing changes: increases and decreases', () => {
         fc.integer({ min: 2, max: 11 }),
         (newMonthly, yearlyMultiplier) => {
           const updated = withBasePrices(newMonthly, yearlyMultiplier);
-          expect(validatePlusMembershipOffer(updated)).toEqual([]);
+          expect(validateSubscriptionOffer(updated)).toEqual([]);
         }
       ),
       { seed: 20_261_301, numRuns: 200 }
@@ -190,7 +190,7 @@ describe('pricing changes: regional and independent updates', () => {
             nextMonthly,
             multiplier
           );
-          expect(validatePlusMembershipOffer(updated)).toEqual([]);
+          expect(validateSubscriptionOffer(updated)).toEqual([]);
           const updatedMonthly = present(
             updated.prices['subscription_monthly'],
             'monthly'
@@ -202,7 +202,7 @@ describe('pricing changes: regional and independent updates', () => {
             if (other === currency) continue;
             expect(resolveOfferPrice(updatedMonthly, other).unitAmount).toBe(
               resolveOfferPrice(
-                PLUS_MEMBERSHIP_OFFER.prices.subscription_monthly,
+                SUBSCRIPTION_OFFER.prices.subscription_monthly,
                 other
               ).unitAmount
             );
@@ -226,7 +226,7 @@ describe('pricing changes: regional and independent updates', () => {
             nextMonthly,
             nextYearly
           );
-          expect(validatePlusMembershipOffer(updated)).toEqual([]);
+          expect(validateSubscriptionOffer(updated)).toEqual([]);
         }
       ),
       { seed: 20_261_303, numRuns: 200 }
@@ -245,7 +245,7 @@ describe('pricing versioning: effectiveFrom and rollback', () => {
         }),
         (ts) => {
           const valid = withEffectiveFrom(new Date(ts).toISOString());
-          expect(validatePlusMembershipOffer(valid)).toEqual([]);
+          expect(validateSubscriptionOffer(valid)).toEqual([]);
         }
       ),
       { seed: 20_261_304, numRuns: 100 }
@@ -253,7 +253,7 @@ describe('pricing versioning: effectiveFrom and rollback', () => {
 
     for (const bad of ['', 'not-a-date', '2026-13-45T00:00:00Z']) {
       expect(
-        validatePlusMembershipOffer(withEffectiveFrom(bad)).join('\n')
+        validateSubscriptionOffer(withEffectiveFrom(bad)).join('\n')
       ).toContain('effectiveFrom');
     }
   });
@@ -263,27 +263,27 @@ describe('pricing versioning: effectiveFrom and rollback', () => {
       '100x minor-unit error detection and rollback',
       fc.property(fc.constantFrom(...REGIONAL_CURRENCIES), (currency) => {
         const baseline = cloneOffer();
-        expect(validatePlusMembershipOffer(baseline)).toEqual([]);
+        expect(validateSubscriptionOffer(baseline)).toEqual([]);
 
         const inflatedYearly = withRegionScaleError(
           currency,
           'subscription_yearly',
           100
         );
-        expect(
-          validatePlusMembershipOffer(inflatedYearly).join('\n')
-        ).toContain('exceeds 12x monthly');
+        expect(validateSubscriptionOffer(inflatedYearly).join('\n')).toContain(
+          'exceeds 12x monthly'
+        );
 
         const inflatedMonthly = withRegionScaleError(
           currency,
           'subscription_monthly',
           100
         );
-        expect(
-          validatePlusMembershipOffer(inflatedMonthly).join('\n')
-        ).toContain('must exceed monthly');
+        expect(validateSubscriptionOffer(inflatedMonthly).join('\n')).toContain(
+          'must exceed monthly'
+        );
 
-        expect(validatePlusMembershipOffer(baseline)).toEqual([]);
+        expect(validateSubscriptionOffer(baseline)).toEqual([]);
       }),
       { seed: 20_261_305, numRuns: 50 }
     );
@@ -301,7 +301,7 @@ describe('pricing versioning: legacyCatalogPriceIds', () => {
       ];
       m.version = '2027-03';
     });
-    expect(validatePlusMembershipOffer(versioned)).toEqual([]);
+    expect(validateSubscriptionOffer(versioned)).toEqual([]);
     const spec = present(versioned.prices['subscription_monthly'], 'monthly');
     expect(matchesOfferPriceHandle(spec, 'subscription_monthly_v2')).toBe(true);
     expect(matchesOfferPriceHandle(spec, 'subscription_monthly')).toBe(true);
@@ -316,7 +316,7 @@ describe('pricing versioning: legacyCatalogPriceIds', () => {
         'monthly'
       ).legacyCatalogPriceIds = ['subscription_monthly'];
     });
-    expect(validatePlusMembershipOffer(colliding).join('\n')).toContain(
+    expect(validateSubscriptionOffer(colliding).join('\n')).toContain(
       'repeats catalogPriceId'
     );
 
@@ -326,7 +326,7 @@ describe('pricing versioning: legacyCatalogPriceIds', () => {
         'monthly'
       ).legacyCatalogPriceIds = ['old_v1', 'old_v1'];
     });
-    expect(validatePlusMembershipOffer(duplicate).join('\n')).toContain(
+    expect(validateSubscriptionOffer(duplicate).join('\n')).toContain(
       'listed twice'
     );
 
@@ -336,14 +336,14 @@ describe('pricing versioning: legacyCatalogPriceIds', () => {
         'monthly'
       ).legacyCatalogPriceIds = ['  '];
     });
-    expect(validatePlusMembershipOffer(emptyLegacy).join('\n')).toContain(
+    expect(validateSubscriptionOffer(emptyLegacy).join('\n')).toContain(
       'must not contain empty IDs'
     );
 
     const emptyVersion = cloneOffer((d) => {
       present(d.prices['subscription_monthly'], 'monthly').version = '   ';
     });
-    expect(validatePlusMembershipOffer(emptyVersion).join('\n')).toContain(
+    expect(validateSubscriptionOffer(emptyVersion).join('\n')).toContain(
       'version: must not be empty'
     );
   });
@@ -356,21 +356,21 @@ describe('pricing validation: effectiveFrom and interval sanity', () => {
         'not-a-date';
     });
     expect(
-      validatePlusMembershipOffer(invalidEffectiveFrom).join('\n')
+      validateSubscriptionOffer(invalidEffectiveFrom).join('\n')
     ).toContain('effectiveFrom: must be a valid ISO timestamp');
 
     const monthlyOnly = cloneOffer((d) => {
       delete d.prices['subscription_yearly'];
       d.switchablePriceKeys = ['subscription_monthly'];
     });
-    expect(validatePlusMembershipOffer(monthlyOnly)).toEqual([]);
+    expect(validateSubscriptionOffer(monthlyOnly)).toEqual([]);
 
     const cheapYearly = cloneOffer((d) => {
       const m = present(d.prices['subscription_monthly'], 'monthly');
       const y = present(d.prices['subscription_yearly'], 'yearly');
       y.unitAmount = m.unitAmount;
     });
-    expect(validatePlusMembershipOffer(cheapYearly).join('\n')).toContain(
+    expect(validateSubscriptionOffer(cheapYearly).join('\n')).toContain(
       'must exceed monthly'
     );
 
@@ -379,7 +379,7 @@ describe('pricing validation: effectiveFrom and interval sanity', () => {
       const y = present(d.prices['subscription_yearly'], 'yearly');
       y.unitAmount = m.unitAmount * 12 + 1;
     });
-    expect(validatePlusMembershipOffer(expensiveYearly).join('\n')).toContain(
+    expect(validateSubscriptionOffer(expensiveYearly).join('\n')).toContain(
       'exceeds 12x monthly'
     );
 
@@ -387,7 +387,7 @@ describe('pricing validation: effectiveFrom and interval sanity', () => {
       const y = present(d.prices['subscription_yearly'], 'yearly');
       delete y.currencyOptions['eur'];
     });
-    expect(validatePlusMembershipOffer(partialYearlyOptions)).toEqual([]);
+    expect(validateSubscriptionOffer(partialYearlyOptions)).toEqual([]);
   });
 });
 

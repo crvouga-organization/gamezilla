@@ -5,7 +5,7 @@ import type {
   SyncEngine,
   WatchSubscription,
 } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import type { JSX } from '@solidjs/web';
 import { flush } from 'solid-js';
 import { PUZZLE_NAMESPACE } from './puzzle-turn-games';
@@ -142,17 +142,19 @@ export function arrivingPoolEngine() {
     Provider: (props: { readonly children: JSX.Element }): JSX.Element => (
       <SyncEngineProvider value={engine}>{props.children}</SyncEngineProvider>
     ),
-    arrive: (): void => {
-      db.run(
-        `INSERT INTO chess_puzzles VALUES ('${PUZZLE_NAMESPACE}p1', 1500, 100, 1000, '[]', '', NULL)`
-      );
+    arrive: (from = 1, to = from): void => {
+      for (let id = from; id <= to; id++)
+        db.run(
+          `INSERT INTO chess_puzzles VALUES ('${PUZZLE_NAMESPACE}p${id}', 1500, 100, 1000, '[]', '', NULL)`
+        );
       for (const read of reads) unread.add(read);
     },
-    answer: (): void => {
+    answer: (afterEachRead?: () => void): void => {
       for (const read of unread) {
         unread.delete(read);
         read();
         flush();
+        afterEachRead?.();
       }
     },
   };

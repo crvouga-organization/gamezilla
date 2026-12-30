@@ -40,6 +40,7 @@
     "@platform/outbox-shared": "workspace:*",
     "@platform/payments-shared": "workspace:*",
     "@platform/postgres-sqlite-compat-shared": "workspace:*",
+    "@platform/room-server": "workspace:*",
     "@platform/room-shared": "workspace:*",
     "@platform/secret-store-shared": "workspace:*",
     "@platform/secrets-config-server": "workspace:*",
@@ -78,6 +79,7 @@
     "@product/notifications-shared": "workspace:*",
     "@product/observatory-server": "workspace:*",
     "@product/observatory-shared": "workspace:*",
+    "@product/permissions-server": "workspace:*",
     "@product/permissions-shared": "workspace:*",
     "@product/profile-shared": "workspace:*",
     "@product/puzzle-catalogue-server": "workspace:*",
@@ -87,7 +89,10 @@
   },
   "devDependencies": {
     "@platform/database-url-policy-shared": "workspace:*",
+    "@platform/db-schema-sqlite-shared": "workspace:*",
     "@platform/postgres-emulates-server": "workspace:*",
+    "@platform/sql-client-sqlite-shared": "workspace:*",
+    "@platform/sync-engine-server": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"

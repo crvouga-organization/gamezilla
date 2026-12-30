@@ -69,13 +69,14 @@ export function simulationMatchEffects(
     : [CancelScheduleEffect({ id: SIMULATION_DISCONNECT_SCHEDULE })];
 }
 
+const UNCHANGED: HandleResult = { ok: true, events: [] };
+
 function ongoingCheckpointRefusal(
   game: MatchRoomGame,
   checkpoint: SimulationCheckpoint
 ): HandleResult | null {
-  if (game.outcome !== 'ongoing') return retainMatchSimulation(game);
-  if (staleSimulationCheckpoint(game.execution, checkpoint))
-    return retainMatchSimulation(game);
+  if (game.outcome !== 'ongoing') return UNCHANGED;
+  if (staleSimulationCheckpoint(game.execution, checkpoint)) return UNCHANGED;
   if (!validSimulationCheckpoint(game.execution, checkpoint))
     return refuseMatchSimulation('this live state belongs to an earlier game');
   return null;
@@ -128,16 +129,8 @@ export function checkpointMatchSimulation(
     simulationCommandKey(simulation, game.fen) !==
     simulationCommandKey(simulation, checkpoint.position)
   )
-    return retainMatchSimulation(game);
+    return UNCHANGED;
   return advanceMatchSimulation(game, checkpoint, simulation.result(decoded));
-}
-
-function retainMatchSimulation(game: MatchRoomGame): HandleResult {
-  return {
-    ok: true,
-    events: [MultiplayerGameChanged(game)],
-    effects: simulationMatchEffects(game),
-  };
 }
 
 function awaitedAbsenceExpiry(
@@ -172,7 +165,7 @@ export function expireMatchSimulation(
   if (current === null)
     return refuseMatchSimulation('this game is unavailable');
   const due = awaitedAbsenceExpiry(current, expiry, now);
-  if (due === null) return retainMatchSimulation(current);
+  if (due === null) return UNCHANGED;
   const { game, execution } = due;
   const roster = multiplayerGameFromRoom(game);
   const winner = simulationAbsenceWinner(

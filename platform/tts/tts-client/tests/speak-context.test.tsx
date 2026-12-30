@@ -23,6 +23,7 @@ import {
 } from '@platform/tts-shared/tts-voice';
 import { render } from '@solidjs/testing-library';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { answerRecording, isRecordingsIndex } from './recordings-folder';
 
 const ORIGIN = 'https://example.test';
 const atOnce = (start: () => void): void => start();
@@ -51,7 +52,7 @@ function mountCompanion(
     >
       <ObjectStoreProvider value={store}>
         <AudioPlaybackProvider value={audio}>
-          <TtsProvider apiUrl="https://example.test">
+          <TtsProvider recordingsUrl="https://example.test">
             <Companion args={args} />
           </TtsProvider>
         </AudioPlaybackProvider>
@@ -165,7 +166,7 @@ function mountSpeech(store: ObjectStoreImplInMemory, audio: AudioPlaybackPort) {
     >
       <ObjectStoreProvider value={store}>
         <AudioPlaybackProvider value={audio}>
-          <TtsProvider apiUrl="https://example.test">
+          <TtsProvider recordingsUrl="https://example.test">
             <Probe />
           </TtsProvider>
         </AudioPlaybackProvider>
@@ -248,19 +249,18 @@ test('preloading never starts playback and early cues cannot arrive late', async
   const mounted = render(() => (
     <HttpClientProvider
       value={{
-        fetch: async () => {
+        fetch: async (url: RequestInfo | URL) => {
+          if (isRecordingsIndex(url)) return answerRecording(url);
           requests++;
           if (requests === 4) firstBatch.resolve();
           await pending.promise;
-          return new Response('audio', {
-            headers: { 'Content-Type': 'audio/mpeg' },
-          });
+          return answerRecording(url);
         },
       }}
     >
       <ObjectStoreProvider value={store}>
         <AudioPlaybackProvider value={audio}>
-          <TtsProvider apiUrl={ORIGIN} preloadCompanionAfter={atOnce}>
+          <TtsProvider recordingsUrl={ORIGIN} preloadCompanionAfter={atOnce}>
             <Companion args={args} />
           </TtsProvider>
         </AudioPlaybackProvider>
@@ -360,12 +360,10 @@ async function mountOpeningApp() {
   const scanned = Promise.withResolvers<void>();
   const requested = Promise.withResolvers<void>();
   let requests = 0;
-  const fetch = async () => {
+  const fetch = async (url: RequestInfo | URL) => {
     requests += 1;
     requested.resolve();
-    return new Response('audio', {
-      headers: { 'Content-Type': 'audio/mpeg' },
-    });
+    return answerRecording(url);
   };
   const [args, setArgs] = createSignal<SpeakArgs>({ text: '', enabled: false });
   const mounted = render(() => (
@@ -373,7 +371,7 @@ async function mountOpeningApp() {
       <ObjectStoreProvider value={store}>
         <AudioPlaybackProvider value={audio}>
           <TtsProvider
-            apiUrl="https://example.test"
+            recordingsUrl="https://example.test"
             preloadCompanionAfter={(start) => starts.push(start)}
           >
             <CacheProbe onSaved={scanned.resolve} />
@@ -440,7 +438,7 @@ test('a saved line plays before the check for saved lines has started', async ()
       <ObjectStoreProvider value={store}>
         <AudioPlaybackProvider value={port}>
           <TtsProvider
-            apiUrl={ORIGIN}
+            recordingsUrl={ORIGIN}
             checkCompanionAfter={() => undefined}
             preloadCompanionAfter={() => undefined}
           >

@@ -4,7 +4,7 @@ import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import sql, { bulk } from '@platform/sql-shared/sql';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import * as user from '@product/auth-client/use-current-user';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { keptSessionId } from '@product/game-session-app-module-shared/finished-sessions';

@@ -1,7 +1,11 @@
-import { createOriginAvailabilitySnapshot } from '@platform/http-context-client/solid';
+import {
+  createOriginAvailabilitySnapshot,
+  mayAnswer,
+} from '@platform/http-context-client/solid';
 import { useLogger } from '@platform/logger-client/solid';
 import { useSecureStorageStore } from '@platform/secure-storage-client/solid';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { SelectedGameId } from '@product/spaces-shared/games';
@@ -78,7 +82,9 @@ function usePromoteStoredBrowse(
     () => ({
       choice: stored.local(),
       online:
-        engine.status().online && !session?.readOnly && !session?.checking,
+        reachesServer(engine.status()) &&
+        !session?.readOnly &&
+        !session?.checking,
       selected: selectedGame(),
       ready: stored.ready(),
       following: session?.following ?? false,
@@ -122,7 +128,7 @@ export function useOfflineGameBrowse(
   const synced = useSpaceRoomStatusField('isSynced');
   const chooseGame = (game: SelectedGameId): void => {
     if (session?.readOnly) return;
-    const online = engine.status().online;
+    const online = reachesServer(engine.status());
     if (online && synced()) {
       if (!stored.ready() || local().kind !== 'room') choose({ kind: 'room' });
     } else {
@@ -153,9 +159,8 @@ export function useGameDownloads(opening: () => boolean): {
   const origin = createOriginAvailabilitySnapshot();
   const outlines = useGameOutlines();
   const offline = (): boolean =>
-    !engine.status().online || origin().phase !== 'available';
-  const canDownload = (): boolean =>
-    !offline() || (engine.status().online && origin().notAskedYet === true);
+    !engine.status().online || !mayAnswer(origin());
+  const canDownload = (): boolean => !offline();
   createEffect(
     () => canDownload() && opening(),
     (wanted) => {

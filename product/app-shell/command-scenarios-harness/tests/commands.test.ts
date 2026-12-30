@@ -13,16 +13,19 @@ import type { JsonValue } from '@platform/test-runtime-shared/json';
 import type { Rng } from '@platform/test-runtime-shared/rng';
 import { createRng } from '@platform/test-runtime-shared/rng';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
-import { acceptsStep, COMMAND_STEPS } from '../src/actions';
+import { connectionTo } from '@product/command-contents-harness/connection';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { acceptsStep } from '../src/accepted-steps';
+import { COMMAND_STEPS } from '../src/actions';
 import { oneOf, recipeFor } from '../src/arguments';
 import { HOUSEKEEPING } from '../src/cases';
 import type { Command } from '../src/commands';
 import { COMMANDS, commandNamed } from '../src/commands';
-import { connectionTo } from '../src/database';
 import { COMMAND_INVARIANTS } from '../src/invariants';
 import { OTHERS_DECIDE } from '../src/moments';
 import { inVirtualTime } from '../src/product-server';
 import { decisionOn, hasRight, RIGHTS, ROLES } from '../src/rights';
+import { START_MS } from '../src/starting-point';
 import { NEWEST_ONE_IS_THE_STATE } from '../src/surroundings';
 import type { World } from '../src/world';
 import { deviceNamed } from '../src/world';
@@ -36,13 +39,14 @@ const ALWAYS_REFUSED: ReadonlyMap<string, string> = new Map([
   ['applyEnsuredUsername', 'USERNAME_CHANGE_DISABLED'],
   ['toggleActivityReaction', 'REACTIONS_DISABLED'],
 ]);
-const ACCEPTED_IN_MATCH_TESTS: ReadonlyMap<string, string> = new Map([
+const ACCEPTED_IN_ROOM_TESTS: ReadonlyMap<string, string> = new Map([
   ['claimMultiplayerWin', 'CHESS_OPPONENT_MAY_RETURN'],
+  ['setSpaceTheme', 'SPACE_PERMISSION_DENIED'],
   ['takeMultiplayerSeatBack', 'CHESS_SEAT_NOT_TAKEN'],
 ]);
 const REFUSED_HERE: ReadonlyMap<string, string> = new Map([
   ...ALWAYS_REFUSED,
-  ...ACCEPTED_IN_MATCH_TESTS,
+  ...ACCEPTED_IN_ROOM_TESTS,
 ]);
 const OPEN_TO_ALL = {
   accountPrivate: false,
@@ -172,6 +176,58 @@ test('somebody with the right can still be refused by the person concerned', asy
   expect(answer.text).toContain(
     String(OTHERS_DECIDE.get('addSpaceUser')?.right)
   );
+});
+
+test('appearance changes require the relevant grant except when restoring defaults', async () => {
+  await using script = await openCommands();
+  await signInAll(script);
+  const change = (device: string, recipe: JsonValue) =>
+    answerTo(script, device, { name: 'updateProfileAppearance', recipe });
+  for (const device of ['ada', 'ada-tablet', 'guest', 'ben']) {
+    const expected =
+      device === 'ben'
+        ? 'applied'
+        : device === 'guest'
+          ? 'requires_account'
+          : 'not_granted';
+    expect(await change(device, { showBadge: true })).toBe(expected);
+    expect(await change(device, { profileTheme: 'aurora' })).toBe(expected);
+    expect(await change(device, { showBadge: false })).toBe('applied');
+    expect(await change(device, { profileTheme: 'default' })).toBe('applied');
+  }
+});
+
+test('a published badge grant applies across devices without granting themes', async () => {
+  await using script = await openCommands();
+  await signInAll(script);
+  const change = (device: string, recipe: JsonValue) =>
+    answerTo(script, device, { name: 'updateProfileAppearance', recipe });
+  const expiresAtMs = START_MS + 60_000;
+  const publish = (accountId: string | null, value: boolean) =>
+    answerTo(script, 'moderator', {
+      name: 'publishAccessRules',
+      recipe: {
+        accountId,
+        expectedRevision: 0,
+        reason: 'Temporary access',
+        change: {
+          rules: { [PERMISSION.profileShowBadge]: { value, expiresAtMs } },
+        },
+      },
+    });
+  const badge = { showBadge: true };
+  expect(await change('ada', badge)).toBe('not_granted');
+  expect(await publish(null, true)).toBe('applied');
+  expect(await change('ada-tablet', badge)).toBe('applied');
+  expect(await change('ada', { profileTheme: 'aurora' })).toBe('not_granted');
+  const { member } = await script.read((world) => deviceNamed(world, 'ada'));
+  expect(await publish(member, false)).toBe('applied');
+  expect(await change('ada', badge)).toBe('not_granted');
+  expect(await change('cleo', badge)).toBe('applied');
+  expect(await change('guest', badge)).toBe('requires_account');
+  await script.advanceTime(60_000);
+  expect(await change('cleo', badge)).toBe('not_granted');
+  expect(await change('cleo', { showBadge: false })).toBe('applied');
 });
 
 const RETURN_URL = 'https://app.example.test/';
@@ -336,6 +392,7 @@ test('a batched role check drops only the role refusal when another command in t
   requests.set(requestId, { ...target, status: 'declined' });
   declined.set('friends_requests', requests);
   const base = {
+    nowMs: START_MS,
     before: pending,
     device: ada,
     command: 'acceptFriendRequest',

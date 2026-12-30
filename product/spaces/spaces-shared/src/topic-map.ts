@@ -19,6 +19,19 @@ function hostTopics(row: Record<string, unknown>): Topic[] {
   return out;
 }
 
+async function spaceHostTopics(
+  db: MutationDb,
+  spaceId: string
+): Promise<Topic[]> {
+  const [host] = await db.query(
+    sql<{
+      readonly host_member_id: string | null;
+      readonly host_account_id: string | null;
+    }>`SELECT host_member_id,host_account_id FROM spaces WHERE id=${spaceId} LIMIT 1`
+  );
+  return host === undefined ? [] : hostTopics(host);
+}
+
 async function partyUserTopics(
   db: MutationDb,
   spaceId: string
@@ -29,21 +42,12 @@ async function partyUserTopics(
         readonly user_id: string | null;
       }>`SELECT DISTINCT user_id FROM spaces_users WHERE space_id=${spaceId}`
     ),
-    db.query(
-      sql<{
-        readonly host_member_id: string | null;
-        readonly host_account_id: string | null;
-      }>`SELECT host_member_id,host_account_id FROM spaces WHERE id=${spaceId} LIMIT 1`
-    ),
+    spaceHostTopics(db, spaceId),
   ]);
-  const host = hosts[0];
   return [
-    ...rows.map((r) => r.user_id ?? ''),
-    host?.host_member_id ?? '',
-    host?.host_account_id ?? '',
-  ]
-    .filter((id) => id.length > 0)
-    .map((id) => `user:${id}`);
+    ...rows.flatMap(({ user_id: id }): Topic[] => (id ? [`user:${id}`] : [])),
+    ...hosts,
+  ];
 }
 
 async function hostFriendTopics(
@@ -128,16 +132,21 @@ export const SPACES_TOPIC_MAP = {
       );
       return member ? [`room:${id}`] : [];
     },
+    reachesBehindBookmarks: (row) =>
+      row['host_member_id'] === null && row['host_account_id'] === null,
   },
   spaces_users: {
-    topics(row) {
+    async topics(row, _ctx, db) {
       const spaceId = String(row['space_id'] ?? '');
       const userId = String(row['user_id'] ?? '');
       const out: Topic[] = [];
       if (spaceId.length > 0) out.push(`room:${spaceId}`);
       if (userId.length > 0) out.push(`user:${userId}`);
+      else if (db !== undefined && spaceId.length > 0)
+        out.push(...(await spaceHostTopics(db, spaceId)));
       return out;
     },
+    reachesBehindBookmarks: (row) => row['user_id'] === null,
     subscribeTopics(row, ctx, held) {
       if (row['user_id'] !== ctx.actorId) return [];
       const spaceId = String(row['space_id'] ?? '');
@@ -146,12 +155,8 @@ export const SPACES_TOPIC_MAP = {
     },
   },
   spaces_open_sessions: {
-    topics() {
-      return [];
-    },
-    fallbackTopics() {
-      return [];
-    },
+    topics: (row, ctx) =>
+      row['device_id'] === ctx.deviceId ? [`user:${ctx.actorId}`] : [],
   },
 } satisfies TopicMap;
 

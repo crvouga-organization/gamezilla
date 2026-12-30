@@ -39,6 +39,7 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
   ],
   'read by the handler as one of a closed set, or refused': [
     'changePuzzleAttempt command.action',
+    'changePuzzleAttempt earlier.*.command.action',
     'createPuzzleContent body.difficulty',
     'createPuzzleFromPack body.difficulty',
     'savePuzzleContentDraft body.difficulty',
@@ -66,6 +67,7 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
     'updateProfileDetails timezone',
   ],
   'read only by the team': [
+    'publishAccessRules reason',
     'shareCancellationFeedback comment',
     'startPuzzleImport filename',
     'startPuzzleImport source',

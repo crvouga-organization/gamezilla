@@ -5,10 +5,14 @@ import type { SubscriptionBilling } from '@platform/payments-shared/subscription
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { BillingRouteDeps } from '@product/billing-shared/billing-route-deps';
 import { CustomerLinks } from '@product/billing-shared/customer-links';
+import { applyCurrentSubscription } from './apply-subscription-change';
 import {
-  applyCurrentMembership,
+  CUSTOMER_TABLES,
+  customerChange,
+  NO_CHANGE,
+  SUBSCRIPTION_TABLES,
   transactWith,
-} from './apply-membership-change';
+} from './billing-changes';
 
 export type ConfirmPaidCheckoutResult =
   | { readonly kind: 'confirmed' }
@@ -47,7 +51,7 @@ function screenPaid(
   if (paid.accountId !== null && paid.accountId !== accountId) {
     return { kind: 'taken' };
   }
-  if (!isSubscriptionLive(paid.change.membership.status)) {
+  if (!isSubscriptionLive(paid.change.subscription.status)) {
     return { kind: 'unknown' };
   }
   return null;
@@ -71,14 +75,17 @@ async function linkNewCustomer(args: {
   readonly customerId: string;
 }): Promise<boolean> {
   const { sql, deps, provider, accountId, customerId } = args;
-  const outcome = await sql.transaction((tx) =>
-    new CustomerLinks(tx).link({
-      accountId,
-      provider,
-      customerId,
-      now: () => deps.clock.now(),
-      createId: deps.createId,
-    })
+  const now = () => deps.clock.now();
+  const outcome = await transactWith(sql, now)(
+    (tx) =>
+      new CustomerLinks(tx).link({
+        accountId,
+        provider,
+        customerId,
+        now,
+        createId: deps.createId,
+      }),
+    ({ kind }) => (kind === 'linked' ? customerChange(accountId) : NO_CHANGE)
   );
   if (outcome.kind === 'taken') return true;
   return outcome.kind === 'already' && outcome.customerId !== customerId;
@@ -93,8 +100,8 @@ async function applyAndNotify(args: {
   readonly readAtMs: number;
 }): Promise<void> {
   const { deps, sql, provider, accountId, paid, readAtMs } = args;
-  const applied = await applyCurrentMembership({
-    transact: transactWith(sql),
+  const applied = await applyCurrentSubscription({
+    transact: transactWith(sql, () => deps.clock.now()),
     clock: deps.clock,
     accountId,
     change: paid.change,
@@ -102,9 +109,11 @@ async function applyAndNotify(args: {
     read: () => provider.readSubscription(paid.change.subscriptionId),
   });
   if (applied) {
-    await deps.notifyUser(accountId, 'billing:membership', [
-      'billing_subscriptions',
-    ]);
+    await deps.notifyUser(
+      accountId,
+      'billing:subscription',
+      SUBSCRIPTION_TABLES
+    );
   }
 }
 
@@ -157,21 +166,20 @@ async function ensureCustomerLink(args: {
       customerId,
     });
     if (taken) return 'taken';
-    await deps.notifyUser(accountId, 'billing:customer', [
-      'auth_external_accounts',
-    ]);
+    await deps.notifyUser(accountId, 'billing:customer', CUSTOMER_TABLES);
   } else if (rebindState === 'rebind') {
-    await sql.transaction((tx) =>
-      new CustomerLinks(tx).rebind({
-        accountId,
-        provider: provider.provider,
-        customerId,
-        now: () => deps.clock.now(),
-      })
+    const now = () => deps.clock.now();
+    await transactWith(sql, now)(
+      (tx) =>
+        new CustomerLinks(tx).rebind({
+          accountId,
+          provider: provider.provider,
+          customerId,
+          now,
+        }),
+      () => customerChange(accountId)
     );
-    await deps.notifyUser(accountId, 'billing:customer', [
-      'auth_external_accounts',
-    ]);
+    await deps.notifyUser(accountId, 'billing:customer', CUSTOMER_TABLES);
   }
   return 'ok';
 }

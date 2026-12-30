@@ -8,13 +8,13 @@ import {
 } from '@product/test-world-harness/identity';
 import { bringToFront } from '@product/test-world-harness/observations';
 import { openSpaceLink, startSpace } from './space-actions';
-import { readSpaceLink } from './spaces-ui-reads';
+import { shownSpaceLink } from './take-space-link';
 
 export const prepareOwnSpace = scenarioAction({
   name: 'prepareOwnSpace',
   act: async (s, actorId: string, sharedLink: string) => {
     await Promise.resolve(startSpace.act(s, actorId));
-    const ownLink = await readSpaceLink(s, actorId);
+    const ownLink = await shownSpaceLink(s, actorId);
     if (ownLink === null) throw new Error('The new space did not open');
     await Promise.resolve(openSpaceLink.act(s, actorId, sharedLink));
   },

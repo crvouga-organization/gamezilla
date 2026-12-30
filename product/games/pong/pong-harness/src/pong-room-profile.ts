@@ -22,6 +22,7 @@ import { PongRoomTraffic } from './pong-room-traffic';
 
 type Peer = {
   readonly replica: SimulationReplica;
+  readonly ask: () => void;
   snapshot: SimulationSnapshotPayload | null;
 };
 type Profile = {
@@ -52,7 +53,10 @@ function addPeer(session: Session, kit: RoomHarnessRuntime, id: string): Peer {
     send: room.live.send.bind(room),
     measure: () => {},
   });
-  const peer: Peer = { replica, snapshot: null };
+  const ask = () => {
+    room.live.send(RequestSimulationSnapshot({ version: 1 }));
+  };
+  const peer: Peer = { replica, ask, snapshot: null };
   const unsubscribe = room.live.watch((message) => {
     if (!SimulationStateChanged.is(message)) return;
     peer.snapshot = message.payload;
@@ -62,7 +66,7 @@ function addPeer(session: Session, kit: RoomHarnessRuntime, id: string): Peer {
     unsubscribe();
     replica.reset();
   });
-  room.live.send(RequestSimulationSnapshot({ version: 1 }));
+  ask();
   return peer;
 }
 
@@ -108,6 +112,8 @@ async function createProfile(
     await kit.drain();
     peers.set(id, addPeer(session, kit, id));
   }
+  await kit.drain();
+  for (const peer of peers.values()) peer.ask();
   await kit.drain();
   return {
     session,

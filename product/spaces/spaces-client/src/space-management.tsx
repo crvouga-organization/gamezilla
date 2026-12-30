@@ -1,8 +1,13 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import { useServerNeed } from '@product/app-env-client/server-need';
+import type { AppearanceTheme } from '@product/permissions-shared/appearance-themes';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { setSpaceThemeMutation } from '@product/spaces-shared/space-settings-mutations';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { RemoveSpacePersonModal } from './remove-space-person-modal';
@@ -17,7 +22,9 @@ import { SpaceSharingPanel } from './space-sharing-panel';
 import { useSpaceCan } from './use-space-can';
 import { useSpaceDiscovery } from './use-space-discovery';
 import { useSpaceHostMembershipDisplay } from './use-space-host-membership-display';
+import { useSpaceMutationControl } from './use-space-mutation-control';
 import { useSpacePeople } from './use-space-people';
+import { useSpaceTheme } from './use-space-theme';
 import { useSpaceUserEntries } from './use-space-user-entries';
 
 type Props = Pick<
@@ -94,6 +101,28 @@ function SpacePeopleActions(props: {
   );
 }
 
+function useThemeSettings(props: Props) {
+  const spaceId = () => props.spaceId;
+  const current = useSpaceTheme(spaceId);
+  const canApply = useSpaceCan(spaceId, PERMISSION.spacesApplyTheme);
+  const capture = useSpaceMutationControl();
+  const sync = useSyncEngine();
+  const client = useMutationClient();
+  const save = async (theme: AppearanceTheme) => {
+    const args = await capture(
+      { spaceId: spaceId(), theme },
+      sync.status().online
+    );
+    const result = await client.mutate(setSpaceThemeMutation, args);
+    if (!result.ok) throw new Error(result.failures[0]?.message);
+  };
+  return () => ({
+    current: current(),
+    canApply: canApply(),
+    save: props.canManage ? save : undefined,
+  });
+}
+
 /**
  * The shared People and Settings pages with live space data. Removing a
  * person asks in a dialog of its own, over the page.
@@ -101,10 +130,13 @@ function SpacePeopleActions(props: {
 export function SpaceManagement(props: Props): JSX.Element {
   const session = useSpaceSessionStatus();
   const presenceOnly = () => session?.following === true;
+  const showsPeople = () => props.page.tab === 'people';
+  useServerNeed('space-people', () => props.visible !== false && showsPeople());
   const { entries, isLoading } = useSpaceUserEntries(() => props.spaceId);
   const accessPeople = useSpacePeople(() => entries().map((e) => e.userId));
   const listedIds = createMemo(() => new Set(entries().map((e) => e.userId)));
   const host = useSpaceHostMembershipDisplay(() => props.spaceId);
+  const theme = useThemeSettings(props);
   const [removing, setRemoving] = createSignal<SpacePerson | null>(null);
   return (
     <>
@@ -117,11 +149,12 @@ export function SpaceManagement(props: Props): JSX.Element {
         onRename={props.onRename}
         onActivity={props.onActivity}
         canManage={props.canManage}
+        themeSettings={theme()}
         people={
           <SpaceMemberRoster
             onInvited={props.onClose}
             spaceId={props.spaceId}
-            visible={props.page.tab === 'people'}
+            visible={showsPeople()}
             accessPeople={accessPeople()}
             hostId={host()?.profileId ?? null}
             loading={

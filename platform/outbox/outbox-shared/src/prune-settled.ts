@@ -2,7 +2,7 @@ import { assert } from '@platform/assert-shared/singleton';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql, { join } from '@platform/sql-shared/sql';
 
-export const OUTBOX_RETENTION_MS = 30 * 86_400_000;
+export const OUTBOX_RETENTION_MS = 7 * 86_400_000;
 
 export async function pruneSettledOutbox(
   db: SqlClient,

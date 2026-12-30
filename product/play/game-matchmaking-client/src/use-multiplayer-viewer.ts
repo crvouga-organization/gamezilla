@@ -11,7 +11,7 @@ import {
 import { sideNames } from '@product/game-session-client/side-names';
 import { type Accessor, createMemo } from 'solid-js';
 import type { MultiplayerViewer } from './multiplayer-seat';
-import { useShownName } from './use-shown-name';
+import { shownProfileId, useShownName } from './use-shown-name';
 
 const WINNER_SLOTS = [0, 1, 2] as const;
 
@@ -31,7 +31,7 @@ export function useMultiplayerViewer(
   const participant = (): boolean => multiplayerSideOf(game(), myId()) !== null;
   const other = (): MultiplayerSide =>
     multiplayerSides(game()).find((side) => side !== ownSide()) ?? 'black';
-  const opponentName = useShownName(() => multiplayerOwner(game(), other()));
+  const opponentName = useShownName(() => shownProfileId(game(), other()));
   const winners = createMemo(() => namedWinners(game(), myId()));
   const names = WINNER_SLOTS.map((slot) =>
     useShownName(() => winners()[slot] ?? '')

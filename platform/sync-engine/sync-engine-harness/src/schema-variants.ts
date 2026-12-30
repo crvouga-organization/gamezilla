@@ -1,5 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { SCHEMA_EPOCH } from '@platform/sync-engine-client/local-schema';
+import { SCHEMA_EPOCH } from '@platform/sync-engine-snapshots-client/local-schema';
 import {
   exampleLocalSchemaExtraColumn,
   exampleLocalSchemaExtraTable,

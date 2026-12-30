@@ -2,11 +2,15 @@ import { describe, expect, test } from 'bun:test';
 import type { DmnDecision } from '@platform/dmn-shared/model';
 import { decide } from '@platform/policy-shared/decision';
 import { resolveSubject } from '@platform/policy-shared/resolve';
+import { resolveAccessFacts } from '@product/permissions-shared/access-facts';
+import type { AccessScope } from '@product/permissions-shared/access-scope';
 import {
   CAPABILITY_KEYS,
   capabilityKey,
   catalogKeys,
+  grantKeyOf,
 } from '@product/permissions-shared/capabilities';
+import { decideGrant } from '@product/permissions-shared/decide-for-actor';
 import { MUTATION_ACTIONS } from '@product/permissions-shared/mutation-actions';
 import { DMN_INPUT } from '@product/permissions-shared/people';
 import {
@@ -76,10 +80,10 @@ describe('closed world: capability keys', () => {
         reason: 'requires_account',
         unlockRef: `${key}#requires_account`,
       });
-      for (const membership of ['none', 'active']) {
+      for (const entitlement of ['none', 'active']) {
         const account = resolveSubject(DEFAULT_PERMISSION_POLICY, {
           auth: 'verified',
-          membership,
+          entitlement,
         });
         expect(decide(DEFAULT_PERMISSION_POLICY, account, key).allowed).toBe(
           true
@@ -106,6 +110,67 @@ describe('closed world: capability keys', () => {
         catalogKeys().filter((key) => !DEPRECATED_ALIAS_KEYS.includes(key))
       )
     );
+  });
+});
+
+describe('closed world: offer benefits', () => {
+  test('appearance choices have distinct grants', () => {
+    expect(grantKeyOf('show their profile badge')).toBe(
+      PERMISSION.profileShowBadge
+    );
+    expect(grantKeyOf('apply an exclusive profile theme')).toBe(
+      PERMISSION.profileApplyTheme
+    );
+    expect(grantKeyOf('apply an exclusive space theme')).toBe(
+      PERMISSION.spacesApplyTheme
+    );
+  });
+});
+
+describe('closed world: benefit lifecycle', () => {
+  test('default appearance access lasts through trial and the last instant of grace', () => {
+    const periodEnd = 10_000;
+    const graceMs = 1_000;
+    for (const [status, nowMs, paid] of [
+      ['trialing', periodEnd - 1, true],
+      ['ended', periodEnd + graceMs, true],
+      ['ended', periodEnd + graceMs + 1, false],
+    ] as const) {
+      const facts = resolveAccessFacts({
+        signedIn: true,
+        nowMs,
+        confirmedAtMs: nowMs,
+        graceMs,
+        billingEnabled: false,
+        subscription: {
+          status,
+          currentPeriodEndMs: periodEnd,
+          cancelAtPeriodEnd: false,
+          verifiedAtMs: null,
+        },
+      });
+      const can = (id: string, scope?: AccessScope) =>
+        decideGrant({
+          actorId: 'member',
+          policy: DEFAULT_PERMISSION_POLICY,
+          facts,
+          key: grantKeyOf(id),
+          scope,
+        }).allowed;
+      expect(can('show their profile badge')).toBe(paid);
+      expect(can('apply an exclusive profile theme')).toBe(paid);
+      const spaceTheme = 'apply an exclusive space theme';
+      expect(
+        can(spaceTheme, { spacePresence: 'host', spaceInControl: true })
+      ).toBe(paid);
+      expect(
+        can(spaceTheme, { spacePresence: 'host', spaceInControl: false })
+      ).toBe(false);
+      expect(
+        can(spaceTheme, { spacePresence: 'guest', spaceInControl: true })
+      ).toBe(false);
+      expect(can(spaceTheme)).toBe(false);
+    }
   });
 });
 

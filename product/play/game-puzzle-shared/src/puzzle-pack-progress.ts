@@ -107,6 +107,13 @@ export function packDefinition(pack: ContentRevision) {
   return definition;
 }
 
+function isSolved(
+  completed: PackIndex['completed'],
+  item: PackDefinition['items'][number]
+): boolean {
+  return item.revisionId !== null && completed.has(item.revisionId);
+}
+
 export function indexedPackProgress(index: PackIndex, packRevisionId: string) {
   const { revisions, completed, latestBySource } = index;
   const pack = revisions.get(packRevisionId);
@@ -136,11 +143,12 @@ export function indexedPackProgress(index: PackIndex, packRevisionId: string) {
   let next: PackPuzzleProgress | null = null;
   let completedCount = 0;
   for (const item of definition.items) {
+    if (isSolved(completed, item)) completedCount++;
     const puzzle = progressOf(item);
     if (!puzzle) continue;
     items.push(puzzle);
-    if (puzzle.status === 'completed') completedCount++;
-    else if (!next || active?.source_id === puzzle.revisionId) next = puzzle;
+    if (puzzle.status === 'completed') continue;
+    if (!next || active?.source_id === puzzle.revisionId) next = puzzle;
   }
   return {
     items,

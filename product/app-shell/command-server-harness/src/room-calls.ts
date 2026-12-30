@@ -74,12 +74,9 @@ export function createRoomCalls(args: {
   return {
     rooms: {
       ...rooms,
-      send: (topic, commandId, command) =>
-        carry(() => rooms.send(topic, commandId, command)),
-      sendAndDisconnect: (topic, commandId, command, identity) =>
-        carry(() =>
-          rooms.sendAndDisconnect(topic, commandId, command, identity)
-        ),
+      send: (...message) => carry(() => rooms.send(...message)),
+      sendAndDisconnect: (...message) =>
+        carry(() => rooms.sendAndDisconnect(...message)),
     },
     expect: (trouble, at) => slot.expect(trouble, callChoice(trouble), at),
     expected: () => slot.pending()?.kind ?? null,

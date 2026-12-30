@@ -1,6 +1,6 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { queryRegion } from '@platform/sync-engine-client/query-region';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
@@ -14,6 +14,7 @@ import {
   SocialProfileTabs,
 } from './social-profile-tabs-view';
 import { useOwnProfile } from './use-own-profile';
+import { useOwnProfileAppearance } from './use-profile-appearance';
 import { useUserActivityFeed, useUserProfileView } from './use-social-profile';
 import { useUsernameChange } from './use-username-change';
 
@@ -59,6 +60,7 @@ export function ProfileScreen(): JSX.Element {
   const router = useRouter();
   const engine = useSyncEngine();
   const { profileId, status, identity, standInName } = useOwnProfile();
+  const appearance = useOwnProfileAppearance();
   const usernameChange = useUsernameChange();
   const [activeTab, setActiveTab] = createSignal<ProfileTabKey>('activity');
   const myId = () => identity()?.profileId ?? '';
@@ -71,6 +73,7 @@ export function ProfileScreen(): JSX.Element {
     <ProfileScreenView
       status={status()}
       identity={identity()}
+      preferences={appearance.visible()}
       standInName={standInName()}
       usernameChange={usernameChange()}
       notice={<AvatarRefusedChangeNotice />}

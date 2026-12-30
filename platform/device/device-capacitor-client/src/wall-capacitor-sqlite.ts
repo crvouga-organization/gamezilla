@@ -156,6 +156,7 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
   private readonly statements: NativeStatements;
   private activeTxLane: NativeSqlLane | undefined;
   private running: NativeTransaction | null = null;
+  private opened = false;
 
   constructor(
     private readonly dbName: string,
@@ -204,12 +205,16 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
   }
 
   connect(): Promise<void> {
+    assert.defined(this.plugin, 'NativeSqliteClient plugin must be defined');
     return this.runExclusive(async () => {
       await this.plugin.open({ dbName: this.dbName });
+      this.opened = true;
     });
   }
 
   disconnect(): Promise<void> {
+    assert.defined(this.plugin, 'NativeSqliteClient plugin must be defined');
+    this.opened = false;
     this.order.letGo(new Error('Native SQLite database closed'));
     return this.runExclusive(async () => {
       await this.plugin.close({ dbName: this.dbName });
@@ -217,10 +222,20 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
   }
 
   resetDatabase(): Promise<void> {
+    assert.defined(this.plugin, 'NativeSqliteClient plugin must be defined');
+    this.opened = false;
     this.order.letGo(new Error('Native SQLite database reset'));
     return this.runExclusive(async () => {
       await this.plugin.reset({ dbName: this.dbName });
+      this.opened = true;
     });
+  }
+
+  private async ensureOpenLocked(): Promise<void> {
+    assert.defined(this.plugin, 'NativeSqliteClient plugin must be defined');
+    if (this.opened) return;
+    await this.plugin.open({ dbName: this.dbName });
+    this.opened = true;
   }
 
   query<T extends Record<string, unknown>>(q: Sql<T>): Promise<T[]> {
@@ -242,15 +257,18 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
     q: Sql<T>,
     values: readonly Value[]
   ): Promise<T[]> {
-    return this.runExclusive(
-      () => this.execQuery<T>(q.sql, values),
-      laneOfSql(q.sql)
-    );
+    return this.runExclusive(async () => {
+      await this.ensureOpenLocked();
+      return this.execQuery<T>(q.sql, values);
+    }, laneOfSql(q.sql));
   }
 
   private save(q: Sql<unknown>, values: readonly Value[]): Promise<RunResult> {
     return this.order.inOrder(writeKindOf(q), () =>
-      this.runExclusive(() => this.execRun(q.sql, values), laneOfSql(q.sql))
+      this.runExclusive(async () => {
+        await this.ensureOpenLocked();
+        return this.execRun(q.sql, values);
+      }, laneOfSql(q.sql))
     );
   }
 
@@ -263,6 +281,7 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
         this.activeTxLane === undefined,
         'native SQLite transactions must not overlap on one connection'
       );
+      await this.ensureOpenLocked();
       const transaction = new NativeTransaction(this.statements);
       this.activeTxLane = lane;
       this.running = transaction;

@@ -103,7 +103,7 @@ test.each([
   ['matchmakingStats', false],
   ['userProfileView', true],
 ])(
-  'membership is read while signing in only for a query that uses it: %s',
+  'subscription is read while signing in only for a query that uses it: %s',
   async (name, used) => {
     const statements: string[] = [];
     const db = withScopedRequestCache(emptyDatabase(statements));

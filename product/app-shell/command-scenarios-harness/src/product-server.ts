@@ -18,6 +18,8 @@ import { createServerHosts } from '@product/app-root-server/server-hosts';
 import { APP_AUTH_PROVIDER } from '@product/app-shell-server/app-auth-provider';
 import { appSubServers } from '@product/app-shell-server/app-sub-servers';
 import { APP } from '@product/app-shell-shared/app-subs';
+import { PUBLIC_QUESTIONS } from '@product/app-shell-shared/public-questions';
+import type { Answer } from '@product/command-contents-harness/phones';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import type {
   FileStore,
@@ -36,12 +38,6 @@ type Surroundings = {
   readonly files: FileStore;
   readonly payments: Payments;
   readonly moderators: readonly string[];
-};
-
-export type Answer = {
-  readonly status: number;
-  readonly text: string;
-  readonly failures: readonly string[];
 };
 
 export type Verdict = {
@@ -182,6 +178,7 @@ async function openProduct(
     servers,
     rooms,
     hosts,
+    publicQuestions: PUBLIC_QUESTIONS,
   });
   const { clock, createId } = ports;
   return {

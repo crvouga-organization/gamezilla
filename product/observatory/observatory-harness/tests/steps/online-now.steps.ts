@@ -3,8 +3,12 @@ import {
   closePersonApp,
   onlineNowRow,
   openPersonApp,
+  othersOnlineNow,
 } from '@product/observatory-actions-harness/user-observatory-actions';
-import { lookForOpponent } from '@product/observatory-harness/person-activity-actions';
+import {
+  lookForOpponent,
+  stayAloneAsGuest,
+} from '@product/observatory-harness/person-activity-actions';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
 import { openSettings } from '@product/test-world-harness/shell-actions';
@@ -19,6 +23,19 @@ Given(
   }
 );
 
+Given(
+  '{actor} has played alone as a guest for {int} minutes',
+  async (w, actor: Actor, minutes: number) => {
+    await w.s.apply(stayAloneAsGuest, actor, minutes);
+  }
+);
+
+When(
+  '{actor} plays alone as a guest for {int} minutes',
+  async (w, actor: Actor, minutes: number) => {
+    await w.s.apply(stayAloneAsGuest, actor, minutes);
+  }
+);
 When('{actor} opens the app', async (w, actor: Actor) => {
   await w.s.apply(openPersonApp, actor);
 });
@@ -49,6 +66,9 @@ Then(
     });
   }
 );
+Then('{actor} sees nobody else online now', async (w, observer: Actor) => {
+  expect(await w.s.read(othersOnlineNow, observer)).toEqual([]);
+});
 Then(
   '{actor} does not see {actor} online now',
   async (w, observer: Actor, person: Actor) => {

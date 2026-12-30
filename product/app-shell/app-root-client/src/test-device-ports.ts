@@ -1,10 +1,10 @@
 // @io-wall-ok build dynamic
 import { deferredModule } from '@platform/async-shared/deferred';
-import type { WebShareLink } from '@platform/device-client/wall-web-device';
 import {
   controllableWebMotionPreference,
-  wallWebMotionPreference,
-} from '@platform/device-client/wall-web-motion-preference';
+  type WebShareLink,
+} from '@platform/device-client/wall-web-device';
+import { wallWebMotionPreference } from '@platform/device-client/wall-web-motion-preference';
 import {
   type ClipboardPort,
   recordClipboard,

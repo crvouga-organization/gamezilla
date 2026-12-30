@@ -28,6 +28,13 @@ const MONETIZATION_CHECKS: readonly MonetizationCheck[] = [
     minDistinctStates: 1000,
   },
   {
+    id: 'monetization-capped',
+    config: 'monetization-capped.cfg',
+    kind: 'safety',
+    expect: 'pass',
+    minDistinctStates: 1000,
+  },
+  {
     id: 'monetization-liveness',
     config: 'monetization-liveness.cfg',
     kind: 'liveness',
@@ -48,11 +55,18 @@ const MONETIZATION_CHECKS: readonly MonetizationCheck[] = [
     violatedInvariant: 'PriceVersionImmutability',
   },
   {
-    id: 'mutant-ad-for-paid',
-    config: 'monetization-mutant-ad-for-paid.cfg',
+    id: 'mutant-ad-on-entry',
+    config: 'monetization-mutant-ad-on-entry.cfg',
     kind: 'mutant',
     expect: 'violation',
     violatedInvariant: 'AdFreeGuarantee',
+  },
+  {
+    id: 'mutant-entitlement-quota',
+    config: 'monetization-mutant-entitlement-quota.cfg',
+    kind: 'mutant',
+    expect: 'violation',
+    violatedInvariant: 'QuotaBoundInvariant',
   },
   {
     id: 'mutant-interrupt-game',
@@ -96,7 +110,7 @@ function assertCheckResult(check: MonetizationCheck, result: TlcResult): void {
   );
 }
 
-test('monetization lifecycle TLC suite passes safety and liveness and catches all four mutants', async () => {
+test('monetization lifecycle TLC suite passes safety and liveness and catches all five mutants', async () => {
   const results = await runModuleTlcPool(
     MONETIZATION_MODULE,
     MONETIZATION_CHECKS.map((check) => check.config),
@@ -109,8 +123,8 @@ test('monetization lifecycle TLC suite passes safety and liveness and catches al
   }
 }, 60_000);
 
-test('all six monetization TLC configurations and invariants exist in the module', () => {
-  expect(MONETIZATION_CHECKS).toHaveLength(6);
+test('all eight monetization TLC configurations and invariants exist in the module', () => {
+  expect(MONETIZATION_CHECKS).toHaveLength(8);
   for (const check of MONETIZATION_CHECKS) {
     const configPath = join(RECONCILIATION_TLA_DIR, check.config);
     expect(existsSync(configPath), check.config).toBe(true);

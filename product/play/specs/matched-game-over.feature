@@ -52,7 +52,7 @@ Feature: A matched game that is over stays that way
       Then Alice cannot resign, abort or offer a draw
 
     Scenario: A person who has never had a matched game has nothing to act on
-      Given Alice has a free account and has never had a matched game
+      Given Alice has an account without a subscription and has never had a matched game
       When Alice opens finding an opponent
       Then Alice cannot resign, abort or offer a draw
       And Alice cannot find a new opponent or offer a rematch

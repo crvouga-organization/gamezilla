@@ -22,6 +22,7 @@
     "@platform/sign-in-shared": "workspace:*",
     "@platform/sql-client-shared": "workspace:*",
     "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-server": "workspace:*",
     "@platform/sync-engine-shared": "workspace:*",
     "@platform/uuid-shared": "workspace:*",
     "@product/app-module-shared": "workspace:*",
@@ -33,6 +34,7 @@
     "@platform/db-schema-sqlite-shared": "workspace:*",
     "@platform/property-shared": "workspace:*",
     "@platform/sql-client-sqlite-server": "workspace:*",
+    "@product/permissions-server": "workspace:*",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
     "typescript": "catalog:"

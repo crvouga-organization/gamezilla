@@ -320,7 +320,7 @@ export function Milestone(props: {
     <ModalRoot
       visible={props.visible}
       onRequestClose={props.onContinue}
-      stackId="plus-welcome"
+      stackId="offer-welcome"
       dataSet={props.dataSet}
     >
       <ModalBackdrop onClick={props.onContinue}>

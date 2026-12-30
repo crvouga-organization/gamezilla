@@ -121,7 +121,7 @@ test('the daily report projects growth and says which assumptions no longer hold
   expect(
     projectionReport({
       ...MEASURED_PRODUCTION_WEEK,
-      objectRequests: MEASURED_PRODUCTION_WEEK.objectRequests * 5,
+      workerCpuMs: MEASURED_PRODUCTION_WEEK.workerCpuMs * 3,
     })
   ).toContain('UPDATE THE MODEL');
   expect(projectionReport({ ...MEASURED_PRODUCTION_WEEK, days: 0 })).toBe('');

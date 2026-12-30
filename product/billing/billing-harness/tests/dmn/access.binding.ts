@@ -41,8 +41,8 @@ bindDecisions({
         'use people search': queryGuardOperation(PERMISSION.peopleSearch),
       },
       ungoverned: {
-        'see the billing plans':
-          'no server boundary: the plans are app data, not served',
+        'see the subscription offer':
+          'no server boundary: the app supplies the offer',
       },
     }),
     'client gating': accessClientLayer({ tables: BILLING_TABLES }),

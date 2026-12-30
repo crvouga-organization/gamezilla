@@ -1,28 +1,27 @@
-# The ubiquitous language of Billing: Plus and the memberships that pay for
-# it. Upstream of Spaces, Chess and Journeys, which borrow Plus, Plus member,
-# free account and paid access (see the context map in “Product behavior and evidence”).
+# Billing, subscriptions and the language shared with other contexts.
+
 context: Billing
 purpose: >-
-  A signed-in person can pay for Plus, keeps exactly the paid access they paid
-  for (plus a short grace, online or offline), and manages their own
-  membership without ever asking the team.
+  Everyone can play for free without ads. A signed-in person can support the
+  product with a subscription, keep their benefits through grace and manage
+  their own subscription.
 
 terms:
   - term: game
     from: play
-  - term: ad reward
-    definition: >-
-      Three extra matched game starts shared across a free account's devices
-      and games until midnight UTC. Mobile rewards require a signed
-      confirmation. A web reward relies on the device and is limited
-      to the first offer each day. Each offer pays at most once.
-    forms: [ad rewards]
-    published: true
+  - term: profile
+    from: profile
+  - term: space
+    from: spaces
+  - term: host
+    from: spaces
+  - term: puzzle
+    from: puzzles
 
   - term: cancellation feedback
     definition: >-
       An optional reason and optional comment a person shares after canceling
-      Plus, to help the team understand why they are leaving. Reasons are
+      the subscription, to help the team understand why they are leaving. Reasons are
       price, missing features, difficulty using the app, low usage, switching
       products, and other. A person may share either part, both, or neither.
       Sharing again replaces their earlier answer. Other people cannot see
@@ -46,74 +45,71 @@ terms:
     from: profile
   # --- Published language -------------------------------------------------
 
-  - term: Plus
+  - term: subscription offer
     definition: >-
-      What a signed-in person pays for to lift the free account's limits.
-      Subscribing for the first time starts a monthly free trial.
-    avoid: [premium, pro, subscription tier]
+      The name, price options, description and actions presented for a
+      subscription. The permission system determines which features the
+      entitlement would add for this person. An offer may have no exclusive
+      features. The current offer leaves game, puzzle and hosting limits alone.
     published: true
 
-  - term: Plus member
+  - term: subscription
     definition: >-
-      A person with paid access: their newest membership is live, or ended
-      recently enough to be within grace.
-    forms: [Plus members, Plus member's]
-    avoid: [subscriber, paying user, premium user]
+      A recurring payment agreement for one account, with a billing interval,
+      renewal settings and a status. The newest subscription determines the
+      entitlement from billing. Devices keep the last confirmed information
+      while offline.
+    forms: [subscriptions, subscription's, recurring subscription]
     published: true
 
-  - term: free account
+  - term: subscriber
     definition: >-
-      The account of a signed-in person without paid access. Everything a
-      guest may do, a free account may do; Plus lifts its limits.
-    forms: [free accounts]
+      The person who holds a subscription, including during a trial.
+    forms: [subscribers, subscriber's]
     published: true
 
-  - term: paid access
+  - term: account without a subscription
     definition: >-
-      What a Plus member has on every device they are signed in on, whether
-      or not it has a connection. It lasts while their newest membership is
-      live and through grace after that; a refund takes it away at once.
-      Without it a person has free access.
-    avoid: [tier, billing tier, entitlement, premium access]
+      A signed-in account with no subscription. Permissions may still grant
+      the account specific features. Playing and hosting are free.
+    forms: [accounts without subscriptions]
     published: true
 
-  # --- Billing's own language ---------------------------------------------
-
-  - term: free access
+  - term: entitlement
     definition: >-
-      What a guest or a free account has: everything but what Plus adds.
-    avoid: [free plan, free tier]
+      A fact the permission system uses to decide which features a person
+      may use. Each feature can also be available to every account or
+      through an explicit grant.
+    forms: [entitlements]
+    published: true
 
-  - term: membership
+  - term: subscription entitlement
     definition: >-
-      One run of Plus for one person, from subscribing until it ends: its
-      membership status, its Plus plan, and whether it is set to end at the
-      period end. A person may have several over time; the newest is the one
-      that counts, and every older one has ended. Each device a person is
-      signed in on knows their memberships, and one without a connection
-      keeps what it last knew.
-    forms: [memberships, membership's, Plus membership]
-    avoid: [subscription, plan record]
+      The entitlement a confirmed subscription supplies across devices.
+      It can remain active through grace after the subscription ends. A
+      refund removes it immediately. The billing screen reports this
+      entitlement independently of feature permissions.
+    published: true
 
-  - term: membership status
+  - term: subscription status
     definition: >-
-      Where a membership stands: in its free trial (trialing), paid and
+      Where a subscription stands: in its free trial (trialing), paid and
       current (active), its last payment failed and is still being put right
       (delinquent), or over (ended).
-    forms: [membership statuses, trialing, delinquent]
+    forms: [subscription statuses, trialing, delinquent]
 
-  - term: live membership
+  - term: live subscription
     definition: >-
-      A membership that is trialing or active. Nobody has two at once: the
-      billing plans never offer a second one on top of a live one.
-    forms: [live memberships, live one]
+      A subscription that is trialing or active. Nobody has two at once: the
+      subscription offer never lets someone buy a second live subscription.
+    forms: [live subscriptions, live one]
 
   - term: subscribe
     definition: >-
-      A signed-in person with no live membership paying for Plus at checkout.
-      It starts a new membership on the monthly plan, on its free trial the
-      first time; a person whose membership ended may subscribe again, and is
-      charged from the start.
+      A signed-in person with no live subscription paying for the subscription at checkout.
+      A person can choose monthly or yearly billing. The first subscription
+      starts with a seven-day free trial. A returning subscriber pays from the
+      first day.
     forms: [subscribes, subscribed, subscribing, subscribe again]
     avoid: [purchase, buy, sign up, upgrade]
 
@@ -126,196 +122,179 @@ terms:
       the first.
     forms: [checkouts, paid at checkout]
 
-  - term: billing plans
-    definition: >-
-      Where the app shows what Plus offers: the Plus plans and a way to
-      subscribe to someone without a live membership, a way to manage it to a
-      Plus member, and to a guest, that they need to sign in first.
-      Subscribing there needs a connection, and it says so.
-    avoid: [pricing page, paywall, plans screen]
-    published: true
-
   - term: asked to sign in before subscribing
     definition: >-
-      What the billing plans tell a guest instead of letting them subscribe:
-      Plus belongs to an account, so they sign in first.
+      Guests see an invitation to sign in before they can subscribe.
 
-  - term: Plus plan
+  - term: billing interval
     definition: >-
-      How often a membership is paid for: the monthly plan or the yearly
-      plan. A Plus member may switch between them in the billing portal.
-    forms: [Plus plans, monthly plan, yearly plan]
-    avoid: [billing interval, interval, billing cycle]
-
-  - term: current plan
-    definition: >-
-      The Plus plan a Plus member's newest membership is on, as the billing
-      plans mark it. The other Plus plan is not marked.
-    forms: [current plans]
+      How often a subscription renews. The current offer includes a monthly
+      option and a yearly option. A subscriber can change the interval in
+      the billing portal.
+    forms: [billing intervals, current billing interval, monthly option, yearly option]
 
   - term: free trial
     definition: >-
-      The first 7 days of a person's first membership, which are not charged.
+      The first 7 days of a person's first subscription, which are not charged.
       Each person has one, so subscribing again starts without it.
-      When it ends the membership becomes active on its first paid renewal.
+      When it ends the subscription becomes active on its first paid renewal.
     forms: [free trials, trial, trials, trial's, trial has ended, free trial has ended, free trial ends, days left in the free trial]
 
   - term: billing period
     definition: >-
-      The span a membership has paid (or, in the free trial, not paid) for:
-      the free trial, a month, or a year. At its period end the membership
+      The span a subscription has paid (or, in the free trial, not paid) for:
+      the free trial, a month, or a year. At its period end the subscription
       renews, or ends if it is set to end at the period end.
     forms: [billing periods, period end, period ends, billing period ends, billing period has ended, billing period has run out, period has ended]
 
   - term: renewal
     definition: >-
-      The payment provider charging a membership for its next billing period
+      The payment provider charging a subscription for its next billing period
       at the period end: credit pays first, the card the rest. A paid renewal
-      leaves the membership active and moves its renewal date later; a
+      leaves the subscription active and moves its renewal date later; a
       declined one leaves it delinquent.
     forms: [renewals, renewal date, renewal dates]
 
-  - term: Plus credit
+  - term: subscription credit
     definition: >-
-      Money a Plus member has left over from switching Plus plans, which pays
+      Money a subscriber has left over from changing the billing interval, which pays
       their next renewals before their card is charged. It is never below
       nothing.
     published: true
 
   - term: card
     definition: >-
-      The payment card a Plus member pays with. A card may be declined, for
+      The payment card a subscriber pays with. A card may be declined, for
       example once it has expired, and then cannot pay a renewal; a new card
       can.
     forms: [cards, new card, expired card, card has expired, declined card]
 
   - term: failed payment
     definition: >-
-      A renewal the card could not pay. The membership becomes delinquent and
-      keeps paid access within grace while the payment is put right: the
-      payment provider tries the card again for a while, and the Plus member
+      A renewal the card could not pay. The subscription becomes delinquent and
+      keeps the subscription entitlement within grace while the payment is put right: the
+      payment provider tries the card again for a while, and the subscriber
       may pay with a new card.
     forms: [failed payments, payment fails, payment failed, payment has failed]
 
   - term: recovered payment
     definition: >-
       A failed payment later paid, when the payment provider tries the card
-      again or with a new card: the membership is active again.
+      again or with a new card: the subscription is active again.
     forms: [payment recovers, payment recovered]
 
   - term: give up on a payment
     definition: >-
       The payment provider stopping trying to take a failed payment, after
-      its last try at the card also fails. The membership ends.
+      its last try at the card also fails. The subscription ends.
     forms: [gives up on, gave up on, gives up on the payment]
     avoid: [last retry, gives up retrying, exhausted retries, dunning]
 
   - term: grace
     definition: >-
-      The 7 days after a delinquent or ended membership's period end during
-      which its Plus member keeps paid access. A device without a connection
-      also keeps paid access for 7 days, and so does a live membership the
+      The 7 days after a delinquent or ended subscription's period end during
+      which its subscriber keeps the subscription entitlement. A device without a connection
+      also keeps the subscription entitlement for 7 days, and so does a live subscription the
       payment provider cannot be reached to confirm after its period end;
-      its paid access comes back as soon as the payment provider can be
+      its subscription entitlement comes back as soon as the payment provider can be
       reached again. A refund has no grace.
     forms: [offline grace, days pass]
     avoid: [grace window, buffer]
 
   - term: refund
     definition: >-
-      A Plus member's payment given back to them. The membership ends at
-      once and paid access goes with it, with no grace.
+      A subscriber's payment given back to them. The subscription ends at
+      once and subscription entitlement goes with it, with no grace.
     forms: [refunds, refunded]
 
   - term: billing portal
     definition: >-
-      Where a Plus member manages their own membership, at the payment
-      provider the membership started at: cancel it, renew it after
-      canceling, switch Plus plans, or pay with a new card. Every change there
+      Where a subscriber manages their own subscription, at the payment
+      provider the subscription started at: cancel it, renew it after
+      canceling, change the billing interval, or pay with a new card. Every change there
       reaches their devices. A person's billing portal is the one of their
-      newest membership, wherever the team switches payment provider to.
+      newest subscription, wherever the team switches payment provider to.
     forms:
       - billing portals
       - portal
-      - manage their membership
+      - manage their subscription
       - billing portal is the first payment provider's
       - billing portal is the second payment provider's
     avoid: [customer portal, account page, dashboard]
 
   - term: cancel
     definition: >-
-      A Plus member deciding, in the billing portal, that their membership
-      ends at the period end instead of renewing. It stays live, with paid
-      access, until then.
+      A subscriber deciding, in the billing portal, that their subscription
+      ends at the period end instead of renewing. The entitlement stays active until then.
     forms: [cancels, canceled, canceling, set to end at the period end]
     avoid: [unsubscribe, cancelled, cancelling]
 
   - term: renew in the billing portal
     definition: >-
-      A Plus member taking back a cancel before the period end: the
-      membership is no longer set to end and carries on as it was.
-    forms: [renews the membership in the billing portal, renewing in the portal]
+      A subscriber taking back a cancel before the period end: the
+      subscription is no longer set to end and carries on as it was.
+    forms: [renews the subscription in the billing portal, renewing in the portal]
 
-  - term: end of a membership
+  - term: end of a subscription
     definition: >-
-      A membership being over: at the period end after a cancel, at once when
+      A subscription being over: at the period end after a cancel, at once when
       canceled immediately or refunded, or when the payment provider gives up
       on a failed payment. An ended
-      membership never becomes live again; subscribing again starts a new
-      one. Paid access lasts through its grace, unless it was refunded.
+      subscription never becomes live again; subscribing again starts a new
+      one. Subscription entitlement lasts through its grace, unless it was refunded.
     forms:
-      - membership ends
-      - ended membership
-      - membership ended
-      - membership has ended
-      - memberships have ended
-      - membership is ending
-      - ends the membership
+      - subscription ends
+      - ended subscription
+      - subscription ended
+      - subscription has ended
+      - subscriptions have ended
+      - subscription is ending
+      - ends the subscription
       - ends it at once
       - ends right away
 
   - term: leave checkout
     definition: >-
       Going back from checkout without paying. Nothing changes: the person
-      still has free access and is still offered to subscribe.
+      still has no subscription entitlement and is still offered to subscribe.
     forms: [leaves checkout, leaving checkout, has left checkout]
 
-  - term: leave the billing plans
+  - term: leave the subscription offer
     definition: >-
-      Going from the billing plans to somewhere else in the app. Nothing
+      Going from the subscription offer to somewhere else in the app. Nothing
       changes: a payment still being confirmed is still being confirmed.
-    forms: [leaves the billing plans, leaving the billing plans, has left the billing plans]
+    forms: [leaves the subscription offer, leaving the subscription offer, has left the subscription offer]
 
   - term: cancel immediately
     definition: >-
-      Ending a membership at once rather than at the period end.
+      Ending a subscription at once rather than at the period end.
     forms: [canceled immediately, canceling now]
 
   - term: payment provider
     definition: >-
-      The company that takes Plus payments for the product: it runs checkout
+      The company that takes subscription payments for the product: it runs checkout
       and the billing portal, charges renewals, and tries the card again
       after a failed payment. There may be more than one: the team decides
-      which one new memberships start at, and each keeps looking after the
-      memberships that started there.
+      which one new subscriptions start at, and each keeps looking after the
+      subscriptions that started there.
     forms: [payment providers, both payment providers, the provider, provider, provider's]
 
   - term: first payment provider
     definition: >-
-      The payment provider new memberships start at until the team switches
+      The payment provider new subscriptions start at until the team switches
       payment provider, and again once the team switches back.
     forms: [first payment provider's]
 
   - term: second payment provider
     definition: >-
-      The payment provider new memberships start at once the team switches
+      The payment provider new subscriptions start at once the team switches
       payment provider away from the first payment provider.
     forms: [second payment provider's]
 
   - term: switch payment provider
     definition: >-
-      The team deciding that new memberships start at the other payment
-      provider. Nothing changes for anyone's live membership: it stays at the
+      The team deciding that new subscriptions start at the other payment
+      provider. Nothing changes for anyone's live subscription: it stays at the
       payment provider it started at, renews and ends there, and its billing
       portal is still there. Only the next person to subscribe starts at the
       other one. The team may switch back whenever it likes.
@@ -326,14 +305,14 @@ terms:
       - switches back
       - switched back
       - switched back to the first payment provider
-      - new memberships start at
+      - new subscriptions start at
     avoid: [migrate, migration, cut over]
 
   - term: real payments
     definition: >-
       Money people actually pay. Only a production environment takes real
       payments; every other environment only pretends to.
-    forms: [real money, payments in this environment are real, payments are real, pay for Plus, can pay for Plus]
+    forms: [real money, payments in this environment are real, payments are real, pay for the subscription, can pay for the subscription]
     avoid: [live mode, test mode]
 
   # --- Borrowed -----------------------------------------------------------

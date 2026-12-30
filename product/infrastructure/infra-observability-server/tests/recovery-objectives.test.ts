@@ -22,17 +22,17 @@ const START = Date.UTC(2026, 10, 1);
 const ENV = 'prd';
 
 const RECOVERY = readRepoFile(
-  'product/billing/specs/membership-recovery.openslo.yaml'
+  'product/billing/specs/subscription-recovery.openslo.yaml'
 );
 const BACKGROUND = readRepoFile(
   'product/app-shell/specs/background-work.openslo.yaml'
 );
 
 const GAUGE_SLIS = [
-  'minutes-with-no-membership-change-waiting-over-fifteen-minutes',
+  'minutes-without-subscription-changes-over-15m',
   'minutes-within-half-an-hour-of-a-full-recheck',
 ];
-const ROUNDS_SLI = 'membership-rechecks-finishing';
+const ROUNDS_SLI = 'subscription-rechecks-finishing';
 
 type Outage = { readonly fromMs: number; readonly toMs: number };
 
@@ -151,7 +151,7 @@ function sentEarlyOrLate(samples: readonly MetricPoint[]): MetricPoint[] {
 const NOW = START + WEEK;
 const STALL: Outage = { fromMs: NOW - 2 * HOUR, toMs: NOW - 30 * MINUTE };
 
-describe('membership recovery with webhooks down', () => {
+describe('subscription recovery with webhooks down', () => {
   test('keeps every objective when reconciliation keeps up on its own', async () => {
     const results = await verdicts(
       {
@@ -163,15 +163,15 @@ describe('membership recovery with webhooks down', () => {
       RECOVERY
     );
     for (const name of [
-      'no-membership-change-waits-long',
-      'memberships-are-rechecked-regularly',
-      'membership-rechecks-finish',
+      'no-subscription-change-waits-long',
+      'subscriptions-are-rechecked-regularly',
+      'subscription-rechecks-finish',
     ])
       expect(results[name]?.met, results[name]?.detail).toBe(true);
   });
 });
 
-describe('membership recovery: reports sent a little early or late', () => {
+describe('subscription recovery: reports sent a little early or late', () => {
   test('keeps the minute objectives whichever second they are judged at', async () => {
     const jittered = sentEarlyOrLate(recoverySamples(NOW));
     for (const second of [7, 15, 23, 46]) {
@@ -184,15 +184,15 @@ describe('membership recovery: reports sent a little early or late', () => {
         RECOVERY
       );
       for (const name of [
-        'no-membership-change-waits-long',
-        'memberships-are-rechecked-regularly',
+        'no-subscription-change-waits-long',
+        'subscriptions-are-rechecked-regularly',
       ])
         expect(results[name]?.met, results[name]?.detail).toBe(true);
     }
   });
 });
 
-describe('membership recovery: stalls', () => {
+describe('subscription recovery: stalls', () => {
   test('breaks when reconciliation stalls long enough for paid changes to wait', async () => {
     const results = await verdicts(
       {
@@ -202,8 +202,8 @@ describe('membership recovery: stalls', () => {
       },
       RECOVERY
     );
-    expect(results['no-membership-change-waits-long']?.met).toBe(false);
-    expect(results['memberships-are-rechecked-regularly']?.met).toBe(false);
+    expect(results['no-subscription-change-waits-long']?.met).toBe(false);
+    expect(results['subscriptions-are-rechecked-regularly']?.met).toBe(false);
   });
 
   test('a stall pages while it lasts and the page clears once reconciliation catches up', async () => {
@@ -214,7 +214,7 @@ describe('membership recovery: stalls', () => {
         slis: GAUGE_SLIS,
       },
       RECOVERY,
-      'no-membership-change-waits-long'
+      'no-subscription-change-waits-long'
     );
     expect(during.ok).toBe(false);
     const recovered = NOW + 2 * HOUR;
@@ -225,13 +225,13 @@ describe('membership recovery: stalls', () => {
         slis: GAUGE_SLIS,
       },
       RECOVERY,
-      'no-membership-change-waits-long'
+      'no-subscription-change-waits-long'
     );
     expect(after.ok, after.detail).toBe(true);
   });
 });
 
-describe('membership recovery: provider outages', () => {
+describe('subscription recovery: provider outages', () => {
   test('a provider outage is not a failed recheck', async () => {
     const results = await verdicts(
       {
@@ -242,7 +242,7 @@ describe('membership recovery: provider outages', () => {
       },
       RECOVERY
     );
-    expect(results['membership-rechecks-finish']?.met).toBe(true);
+    expect(results['subscription-rechecks-finish']?.met).toBe(true);
     const failing = await verdicts(
       {
         nowMs: NOW,
@@ -252,7 +252,7 @@ describe('membership recovery: provider outages', () => {
       },
       RECOVERY
     );
-    expect(failing['membership-rechecks-finish']?.met).toBe(false);
+    expect(failing['subscription-rechecks-finish']?.met).toBe(false);
   });
 });
 
@@ -355,13 +355,13 @@ test('a silent reconciler is the one recovery signal that pages', () => {
     r.key.startsWith('slo-')
   );
   const rechecks = quiet.filter((r) =>
-    r.covers.includes('memberships-are-rechecked-regularly')
+    r.covers.includes('subscriptions-are-rechecked-regularly')
   );
   expect(rechecks.map((r) => r.severity).sort()).toEqual(['page', 'ticket']);
   expect(rechecks.every((r) => r.productionOnly)).toBe(true);
   expect([...(rechecks[0]?.covers ?? [])].sort()).toEqual([
-    'membership-rechecks-finish',
-    'memberships-are-rechecked-regularly',
-    'no-membership-change-waits-long',
+    'no-subscription-change-waits-long',
+    'subscription-rechecks-finish',
+    'subscriptions-are-rechecked-regularly',
   ]);
 });
