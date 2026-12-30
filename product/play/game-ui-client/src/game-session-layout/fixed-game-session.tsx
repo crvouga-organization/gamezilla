@@ -227,6 +227,9 @@ function StageInformation(props: StageInformationProps): JSX.Element {
       props.source.statusSpokenOnly !== true &&
       status.present()) ||
     (props.outcome.present() && !props.dialog.open());
+  const reserveStatus = () =>
+    showStatus() ||
+    (props.source.activity === 'match' && props.outcome.present());
   const hasHistory = (): boolean =>
     history.present() || props.source.allMoves !== undefined;
   return (
@@ -234,7 +237,7 @@ function StageInformation(props: StageInformationProps): JSX.Element {
       class={`${styles['information']} ${layoutStyles['band']}`}
       data-game-information
       data-has-history={hasHistory() ? 'true' : undefined}
-      data-has-status={showStatus() ? 'true' : undefined}
+      data-has-status={reserveStatus() ? 'true' : undefined}
     >
       <HistoryStrip
         history={history.content()}
@@ -356,7 +359,8 @@ function StageControls(props: StageControlsProps): JSX.Element {
       data-bar=""
       data-controls-covered={
         props.source.controlsCovered ||
-        (props.source.detailsOnly && props.covered)
+        ((props.source.detailsOnly || props.source.activity === 'match') &&
+          props.covered)
           ? ''
           : undefined
       }

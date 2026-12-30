@@ -1,3 +1,4 @@
+import { validation } from '@platform/assert-shared/singleton';
 import type { HarnessGame } from './harness-game';
 
 export type GameLaw = { readonly name: string; readonly check: () => void };
@@ -19,11 +20,7 @@ export function law(
   };
 }
 
-export function must(holds: boolean, problem: string): void {
-  if (!holds) throw new Error(problem);
-}
-
 export function mustBe<Value>(value: Value | null, problem: string): Value {
-  if (value === null) throw new Error(problem);
+  validation.ok(value !== null, problem);
   return value;
 }

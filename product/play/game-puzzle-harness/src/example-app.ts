@@ -88,5 +88,3 @@ export function createContentExampleApp(content: PuzzlePacks): SyncApp {
     { id: 'other-counting', content, sample: 'target:2' },
   ]);
 }
-
-export const contentExampleApp = createContentExampleApp(examplePuzzlePacks);

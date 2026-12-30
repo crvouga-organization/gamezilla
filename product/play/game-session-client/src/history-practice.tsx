@@ -1,4 +1,4 @@
-import { useClock, useTimers } from '@platform/clock-client/solid';
+import { useClockContext } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import { useKvOptional } from '@platform/kv-client/solid';
@@ -70,11 +70,32 @@ type PracticeGameProps = {
   exit: () => void;
 };
 
-function PracticeGame(props: PracticeGameProps) {
-  const { scope, record } = untrack(() => props);
+function usePracticeSource(scope: Scope, record: GameHistoryRecord) {
   const games = useTurnGames();
   const presentation = useGamePresentation();
-  const clock = useClock();
+  return createMemo((): AnalysisSource | undefined => {
+    const rules = games.turnsForPosition(record.position);
+    if (!rules || rules.id !== scope.gameId || rules.hands || rules.setup)
+      return undefined;
+    return {
+      rules,
+      moves: record.moves,
+      game: presentation(record.position),
+      viewer:
+        record.participants.find((seat) => seat.person === scope.owner)?.side ??
+        null,
+      suggest: () => null,
+    };
+  });
+}
+
+function PracticeGame(props: PracticeGameProps) {
+  const { scope, record } = untrack(() => ({
+    scope: props.scope,
+    record: props.record,
+  }));
+  const source = usePracticeSource(scope, record);
+  const time = useClockContext();
   const book = useAnalysisNotebook(
     scope.owner,
     JSON.stringify([scope.gameId, record.id])
@@ -85,44 +106,36 @@ function PracticeGame(props: PracticeGameProps) {
       props.saving(pending);
     }
   );
-  const rules = games.turnsForPosition(record.position);
-  if (!rules || rules.id !== scope.gameId || rules.hands || rules.setup)
-    return <Unavailable exit={props.exit} />;
-  const source: AnalysisSource = {
-    rules,
-    moves: record.moves,
-    game: presentation(record.position),
-    viewer:
-      record.participants.find((seat) => seat.person === scope.owner)?.side ??
-      null,
-    suggest: () => null,
-  };
   return (
-    <>
-      <NotebookError book={book} />
-      <Show when={!book.error() && !book.ready()}>
-        <Loading scope="page" />
-      </Show>
-      <Show when={book.ready()}>
-        {(_ready) => {
-          const round = untrack(() =>
-            nextRehearsal(source, book, () => clock.now())
-          );
-          return round ? (
-            <PracticeRound
-              source={source}
-              round={round}
-              exit={props.exit}
-              book={book}
-              scope={scope}
-              start={props.start}
-            />
-          ) : (
-            <Unavailable exit={props.exit} />
-          );
-        }}
-      </Show>
-    </>
+    <Show when={source()} keyed fallback={<Unavailable exit={props.exit} />}>
+      {(active) => (
+        <>
+          <NotebookError book={book} />
+          <Show when={!book.error() && !book.ready()}>
+            <Loading scope="page" />
+          </Show>
+          <Show when={book.ready()}>
+            {(_ready) => {
+              const round = untrack(() =>
+                nextRehearsal(active, book, () => time.clock.now())
+              );
+              return round ? (
+                <PracticeRound
+                  source={active}
+                  round={round}
+                  exit={props.exit}
+                  book={book}
+                  scope={scope}
+                  start={props.start}
+                />
+              ) : (
+                <Unavailable exit={props.exit} />
+              );
+            }}
+          </Show>
+        </>
+      )}
+    </Show>
   );
 }
 
@@ -144,38 +157,40 @@ function Unavailable(props: { exit: () => void }) {
 }
 
 function useQueue(scope: Scope) {
-  const clock = useClock();
-  const timers = useTimers();
+  const time = useClockContext();
   const [refresh, change] = createSignal(0);
   const [queue, update] = createSignal<Queue>();
   const retry = () => change((version) => version + 1);
-  createSteadyEffect(refresh, () => {
-    let cancelled = false;
-    let clear = () => {};
-    update(undefined);
-    const ids = scope.records.map((record) => record.id);
-    void readDueGames(scope.kv, {
-      timers,
-      owner: scope.owner,
-      gameId: scope.gameId,
-      ids,
-      now: clock.now(),
-      cancelled: () => cancelled,
-    }).then((result) => {
-      if (cancelled) return;
-      update(result);
-      if (!Number.isFinite(result.next)) return;
-      const timer = timers.setTimeout(
-        retry,
-        Math.max(1, Math.min(result.next - clock.now(), 86_400_000))
-      );
-      clear = () => timers.clearTimeout(timer);
-    });
-    return () => {
-      cancelled = true;
-      clear();
-    };
-  });
+  createSteadyEffect(
+    () => ({ refresh: refresh(), clock: time.clock, timers: time.timers }),
+    ({ clock, timers }) => {
+      let cancelled = false;
+      let clear = () => {};
+      update(undefined);
+      const ids = scope.records.map((record) => record.id);
+      void readDueGames(scope.kv, {
+        timers,
+        owner: scope.owner,
+        gameId: scope.gameId,
+        ids,
+        now: clock.now(),
+        cancelled: () => cancelled,
+      }).then((result) => {
+        if (cancelled) return;
+        update(result);
+        if (!Number.isFinite(result.next)) return;
+        const timer = timers.setTimeout(
+          retry,
+          Math.max(1, Math.min(result.next - clock.now(), 86_400_000))
+        );
+        clear = () => timers.clearTimeout(timer);
+      });
+      return () => {
+        cancelled = true;
+        clear();
+      };
+    }
+  );
   return { queue, retry };
 }
 

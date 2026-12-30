@@ -9,6 +9,7 @@ import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   matchDrawn,
+  matchedResult,
   matchWinners,
 } from '@product/game-matchmaking-shared/match-winners';
 import { multiplayerNotices } from '@product/game-matchmaking-shared/multiplayer-notices';
@@ -22,6 +23,15 @@ import { rateFinishedGame } from '@product/game-matchmaking-shared/rate-finished
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { MULTISEAT_RULES, multiseatGame } from './multiseat-fixture';
 import { seedMultiplayerGame } from './seed-multiplayer-game';
+
+test('a matched result cannot award a win to a missing seat', () => {
+  const sides = ['white', 'black'] as const;
+  expect(() => matchedResult('blue', sides)).toThrow('only seats');
+  expect(matchedResult('white', sides)).toEqual({
+    outcome: 'white',
+    winners: null,
+  });
+});
 
 function endsWith(winner: GameWinner): MultiplayerGame {
   const rules: GameRules = {

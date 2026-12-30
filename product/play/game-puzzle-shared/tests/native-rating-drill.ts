@@ -1,7 +1,8 @@
 // @io-wall-ok clock timers
 
 import { lstatSync } from 'node:fs';
-import { monotonicClock, wallTimers } from '@platform/clock-shared/wall';
+import { monotonicClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { openPgClient } from '@platform/sql-client-postgres-server/connect';
 import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import { verifyRatingTransactions } from './native-rating-concurrency';

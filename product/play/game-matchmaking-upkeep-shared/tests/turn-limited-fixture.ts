@@ -14,6 +14,7 @@ import {
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { openConformanceDb } from '@product/permissions-shared/world';
+import * as z from 'zod';
 
 const SIDES = ['white', 'black', 'red', 'blue'] as const;
 const PLAYS = 8;
@@ -26,9 +27,15 @@ type Hands = readonly (readonly string[])[];
 
 const PREFIX = 'card-table:';
 const tableOf = (position: string): Table =>
-  JSON.parse(position.slice(PREFIX.length));
+  z
+    .object({
+      ply: z.number().int().nonnegative(),
+      scores: z.array(z.number()),
+    })
+    .parse(JSON.parse(position.slice(PREFIX.length)));
 const positionOf = (table: Table): string => PREFIX + JSON.stringify(table);
-const handsOf = (hidden: string): Hands => JSON.parse(hidden);
+const handsOf = (hidden: string): Hands =>
+  z.array(z.array(z.string())).parse(JSON.parse(hidden));
 
 function lowest(table: Table, sides: readonly GameSide[]): readonly GameSide[] {
   const score = (side: GameSide) =>

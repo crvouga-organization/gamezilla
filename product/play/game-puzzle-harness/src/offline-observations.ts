@@ -1,4 +1,4 @@
-import { puzzleAvailabilityMessage } from '@product/game-puzzle-shared/attempt-availability';
+import { puzzleStartNotice } from '@product/game-puzzle-client/content-sync-error';
 import { readAttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import {
   readPuzzlePacksLibrary,
@@ -24,10 +24,12 @@ export function unavailableAttemptNotice(
   clientId: string
 ): string | null {
   const result = s.lastResult.get(clientId);
-  return result?.ok === false &&
-    result.failures[0]?.code === 'PUZZLE_UNAVAILABLE'
-    ? puzzleAvailabilityMessage(!s.offline.has(clientId))
-    : null;
+  if (result?.ok !== false) return null;
+  return (
+    puzzleStartNotice(result.failures[0], {
+      online: !s.offline.has(clientId),
+    })?.message ?? null
+  );
 }
 
 export async function completionRecordCount(
