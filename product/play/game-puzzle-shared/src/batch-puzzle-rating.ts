@@ -55,9 +55,13 @@ const singlePuzzleRatingArgs = z.object({
 
 export type SinglePuzzleRatingArgs = z.infer<typeof singlePuzzleRatingArgs>;
 
+const earlierPuzzleRatingArgs = singlePuzzleRatingArgs.omit({
+  ownerId: true,
+});
+
 export const ratePuzzleAttemptArgs = singlePuzzleRatingArgs.extend({
   earlier: z
-    .array(singlePuzzleRatingArgs)
+    .array(earlierPuzzleRatingArgs)
     .min(1)
     .max(MAX_BATCHED_PUZZLE_RATINGS - 1)
     .optional(),
@@ -86,7 +90,12 @@ export function flattenPuzzleRatingArgs(
   args: RatePuzzleAttemptArgs
 ): readonly SinglePuzzleRatingArgs[] {
   const latest = stripEarlier(args);
-  return args.earlier === undefined ? [latest] : [...args.earlier, latest];
+  return args.earlier === undefined
+    ? [latest]
+    : [
+        ...args.earlier.map((item) => ({ ...item, ownerId: args.ownerId })),
+        latest,
+      ];
 }
 
 export function joinPuzzleRatings(
@@ -102,9 +111,11 @@ export function joinPuzzleRatings(
   ) {
     return null;
   }
-  const earlier = flattenPuzzleRatingArgs(waiting);
+  const earlier = flattenPuzzleRatingArgs(waiting).map(
+    ({ ownerId: _ownerId, ...rest }) => rest
+  );
   if (earlier.length >= MAX_BATCHED_PUZZLE_RATINGS) return null;
-  const joined: RatePuzzleAttemptArgs = { ...next, earlier: [...earlier] };
+  const joined: RatePuzzleAttemptArgs = { ...next, earlier };
   return JSON.stringify(joined).length <= MAX_JOINED_BATCH_CHARS
     ? joined
     : null;

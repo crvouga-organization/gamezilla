@@ -175,7 +175,8 @@ test('joinPuzzleRatings folds consecutive ratings within namespace, cap, and siz
   const first = toArgs(SOLVED_P1, { startedAt: SEEDED_AT, chargeQuota: true });
   const second = toArgs(FIVE_PUZZLES[1] ?? SOLVED_P1);
   const folded = joinPuzzleRatings(first, second, 5_000);
-  expect(folded?.earlier).toEqual([first]);
+  const { ownerId: _ownerId, ...firstEarlier } = first;
+  expect(folded?.earlier).toEqual([firstEarlier]);
 
   expect(
     joinPuzzleRatings(first, toArgs({ ...SOLVED_P1, puzzleId: 'other/p1' }), 0)
