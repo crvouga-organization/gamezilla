@@ -13,6 +13,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
+import { clearGitRepositoryPaths } from '@platform/fs-server/isolated-git';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { readWorkspaces } from '@platform/fs-server/workspaces';
 import { syntheticIdentity } from '@product/product-brand-shared/synthetic-identity';
@@ -62,10 +63,12 @@ const SUITES: readonly (readonly [string, readonly string[]])[] = [
 ];
 
 function run(cwd: string, command: readonly string[], label: string): void {
+  const env = { ...process.env };
+  clearGitRepositoryPaths(env);
   const result = spawnSync(command[0] ?? 'bun', command.slice(1), {
     cwd,
     env: {
-      ...process.env,
+      ...env,
       MISE_TRUSTED_CONFIG_PATHS: COPY_ROOT.path,
       TURBO_CACHE: 'local:rw',
       TURBO_TOKEN: '',

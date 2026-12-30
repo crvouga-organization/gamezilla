@@ -48,7 +48,7 @@ function enqueueDependencies(
   }
 }
 
-export function reachableTasks(
+function reachableTasks(
   tasks: TurboTasks,
   scripts: PackageScripts,
   root: string

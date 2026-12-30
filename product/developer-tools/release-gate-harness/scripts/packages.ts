@@ -15,7 +15,7 @@ import {
   type WorkspacePackage,
 } from '@platform/workspace-cli-harness/workspace-model';
 
-export type Tier = NonNullable<WorkspacePackage['tier']>;
+type Tier = NonNullable<WorkspacePackage['tier']>;
 
 export type PackagePlan = {
   readonly name: string;
@@ -42,7 +42,7 @@ const WALK_SKIP = new Set([
   '__snapshots__',
 ]);
 
-export function splitScriptSegments(script: string): string[] {
+function splitScriptSegments(script: string): string[] {
   return script
     .split('&&')
     .map((segment) => segment.trim())
