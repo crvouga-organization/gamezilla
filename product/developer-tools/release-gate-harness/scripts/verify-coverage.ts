@@ -1,9 +1,11 @@
 #!/usr/bin/env bun
-// @io-wall-ok clock filesystem process environment platform
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join, relative, sep } from 'node:path';
+// @io-wall-ok filesystem process environment
+import { monotonicClock } from '@platform/clock-shared/wall';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { hostRuntime, scriptShellArgv } from '@platform/os-server/host';
 import { testConcurrency } from '@platform/os-server/test-concurrency';
 import { slashPath } from '@platform/os-shared/slash-path';
 import { parseJunit } from '@platform/test-runtime-shared/junit-cases';
@@ -174,15 +176,6 @@ export function coverageWorkerEnv(
   };
 }
 
-export function scriptShellArgv(
-  command: string,
-  platform: NodeJS.Platform = process.platform
-): readonly string[] {
-  return platform === 'win32'
-    ? [process.execPath, 'exec', command]
-    : ['sh', '-c', command];
-}
-
 export function mutationEvidenceFailures(reports: readonly string[]): string[] {
   const cases = reports.flatMap(parseJunit);
   const errors: string[] = [];
@@ -240,13 +233,13 @@ async function runSpec(
   const cwd = shared ? REPO_ROOT : spec.plan.dir;
   mkdirSync(coverageDir, { recursive: true });
   const argv = shared
-    ? [process.execPath, ...sharedBatchArgs(batch, report), ...flags]
+    ? [hostRuntime.execPath, ...sharedBatchArgs(batch, report), ...flags]
     : scriptShellArgv(
         spec.command +
           ' --coverage --coverage-reporter=lcov --coverage-dir=' +
           JSON.stringify(slashPath(coverageDir))
       );
-  const startedAt = Date.now();
+  const startedAt = monotonicClock.now();
   const proc = Bun.spawn([...argv], {
     cwd,
     env,
@@ -268,7 +261,7 @@ async function runSpec(
     coverageDir,
     cwd,
     exitCode: missing.length ? 1 : exitCode,
-    durationMs: Date.now() - startedAt,
+    durationMs: monotonicClock.now() - startedAt,
     output:
       `${stdout}${stderr}` +
       (missing.length ? 'Missing tests for ' + missing.join(', ') : ''),
@@ -484,7 +477,7 @@ async function main(): Promise<void> {
     ? criticalSession(selected.map((plan) => plan.name))
     : undefined;
   const snapshot = session?.snapshot;
-  const startedAt = Date.now();
+  const startedAt = monotonicClock.now();
   let done = 0;
   const baseline = (jobs: number) =>
     runSpecs(specs, jobs, (result) => {
@@ -514,7 +507,7 @@ async function main(): Promise<void> {
     failed: failed.map(
       (result) => `${result.label} (exit ${String(result.exitCode)})`
     ),
-    durationMs: Date.now() - startedAt,
+    durationMs: monotonicClock.now() - startedAt,
     artifactDir: ARTIFACT_LABEL,
   };
   const belowFloor = [
