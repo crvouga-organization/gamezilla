@@ -1,6 +1,5 @@
-// @io-wall-ok network filesystem process environment
+// @io-wall-ok network process environment
 import { execFileSync, spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { specFolder } from '@platform/conformance-server/spec-locations';
@@ -114,10 +113,6 @@ function serveRelease(origin: string): ReturnType<typeof Bun.serve> {
   });
 }
 
-function scenarioCount(spec: string): number {
-  return (readFileSync(spec, 'utf8').match(/^\s*Scenario/gm) ?? []).length;
-}
-
 function specsToRun(): readonly string[] {
   const all = process.argv.includes('--game-table')
     ? releaseSpecs().filter(
@@ -127,7 +122,10 @@ function specsToRun(): readonly string[] {
       )
     : releaseSpecs();
   if (part === null) return all;
-  return splitReleaseSpecs(all, part.parts, scenarioCount)[part.part] ?? [];
+  if (part.part >= all.length) return [];
+  return (
+    splitReleaseSpecs(all, Math.min(part.parts, all.length))[part.part] ?? []
+  );
 }
 
 function journeyStubs(): readonly string[] {

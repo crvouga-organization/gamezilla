@@ -1,5 +1,5 @@
+import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
-import { present } from './present-value';
 export type TlaValue =
   | number
   | boolean
@@ -224,7 +224,8 @@ class Reader {
   }
 
   private finish(stack: Frame[]): TlaValue | undefined {
-    const value = completedValue(present(stack.pop(), 'open TLA container'));
+    const frame = stack.pop();
+    const value = completedValue(present(frame, 'open TLA container'));
     if (stack.length === 0) return value;
     this.deliver(stack, value);
     return undefined;

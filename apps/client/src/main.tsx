@@ -2,7 +2,8 @@
 
 import { browserSyncFetch } from '@platform/browser-client/sync-post';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
-import { monotonicClock, wallTimers } from '@platform/clock-shared/wall';
+import { monotonicClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { installBrowserActors } from '@product/app-actors-client/actor-host';
 import { preloadAfterTap } from '@product/app-root-client/after-first-screen-idle';
 import { bootBrowserObservability } from '@product/app-root-client/boot-browser-observability';

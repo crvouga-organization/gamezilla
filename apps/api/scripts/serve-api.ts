@@ -2,7 +2,8 @@
 
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { monotonicClock } from '@platform/clock-shared/wall';
+import { wallSleep, wallTimers } from '@platform/clock-shared/wall-timers';
 
 const API_DIR = join(import.meta.dirname, '..');
 const API_PORT = 8788;
@@ -43,7 +44,42 @@ function killGroup(pid: number, signal: NodeJS.Signals): void {
     });
     return;
   }
-  process.kill(-pid, signal);
+  try {
+    process.kill(-pid, signal);
+  } catch (error) {
+    if (!(error instanceof Error && 'code' in error && error.code === 'ESRCH'))
+      throw error;
+  }
+}
+
+export type OwnedGroup = {
+  readonly exited: Promise<number>;
+  readonly stop: () => Promise<void>;
+};
+
+export function ownGroup(child: ChildProcess): OwnedGroup {
+  const exited = new Promise<number>((resolve) => {
+    child.once('error', () => resolve(1));
+    child.once('exit', (code) => resolve(code ?? 1));
+  });
+  return {
+    exited,
+    stop: async () => {
+      const pid = child.pid;
+      if (pid === undefined) return;
+      killGroup(pid, 'SIGTERM');
+      let timeout: unknown;
+      try {
+        const grace = new Promise<void>((resolve) => {
+          timeout = wallTimers.setTimeout(resolve, 3000);
+        });
+        await Promise.race([exited, grace]);
+      } finally {
+        wallTimers.clearTimeout(timeout);
+      }
+      if (process.platform !== 'win32') killGroup(pid, 'SIGKILL');
+    },
+  };
 }
 
 function killChild(child: ChildProcess, signal: NodeJS.Signals): void {
@@ -71,21 +107,6 @@ function shutdown(exitCode: number): void {
     for (const child of children) killChild(child, 'SIGKILL');
     process.exit(exitCode);
   }, 2_000);
-}
-
-for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
-  process.on(sig, () => {
-    const codes: Record<string, number> = {
-      SIGHUP: 129,
-      SIGINT: 130,
-      SIGTERM: 143,
-    };
-    shutdown(codes[sig] ?? 1);
-  });
-}
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => wallTimers.setTimeout(resolve, ms));
 }
 
 function countTcpTimeWait(): number {
@@ -124,8 +145,8 @@ type WranglerRun = {
 };
 
 function runWranglerOnce(): Promise<WranglerRun> {
-  const startedAt = wallClock.now();
-  return new Promise((resolve) => {
+  const startedAt = monotonicClock.now();
+  return new Promise((resolve, reject) => {
     const child = spawn(
       'wrangler',
       [
@@ -142,7 +163,8 @@ function runWranglerOnce(): Promise<WranglerRun> {
       }
     );
     children.push(child);
-    child.on('exit', (code) => {
+    child.once('error', reject);
+    child.once('exit', (code) => {
       const pid = child.pid;
       if (pid !== undefined && !inVerificationGroup) {
         try {
@@ -153,22 +175,35 @@ function runWranglerOnce(): Promise<WranglerRun> {
           );
         }
       }
-      resolve({ code: code ?? 1, elapsedMs: wallClock.now() - startedAt });
+      resolve({ code: code ?? 1, elapsedMs: monotonicClock.now() - startedAt });
     });
   });
 }
 
-assertEphemeralPortsAvailable();
+if (import.meta.main) {
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
+    process.on(sig, () => {
+      const codes: Record<string, number> = {
+        SIGHUP: 129,
+        SIGINT: 130,
+        SIGTERM: 143,
+      };
+      shutdown(codes[sig] ?? 1);
+    });
+  }
 
-for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-  if (shutdownLatch.isStarted()) process.exit(1);
-  const { code, elapsedMs } = await runWranglerOnce();
-  if (code === 0 || shutdownLatch.isStarted()) process.exit(code);
-  const retryable = elapsedMs < FAST_FAIL_MS && attempt < MAX_ATTEMPTS;
-  if (!retryable) process.exit(code);
-  process.stderr.write(
-    `[serve-api] wrangler exited in ${String(elapsedMs)}ms (code ${String(code)}); retry ${String(attempt)}/${String(MAX_ATTEMPTS)}…\n`
-  );
   assertEphemeralPortsAvailable();
-  await sleep(RETRY_MS);
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    if (shutdownLatch.isStarted()) process.exit(1);
+    const { code, elapsedMs } = await runWranglerOnce();
+    if (code === 0 || shutdownLatch.isStarted()) process.exit(code);
+    const retryable = elapsedMs < FAST_FAIL_MS && attempt < MAX_ATTEMPTS;
+    if (!retryable) process.exit(code);
+    process.stderr.write(
+      `[serve-api] wrangler exited in ${String(elapsedMs)}ms (code ${String(code)}); retry ${String(attempt)}/${String(MAX_ATTEMPTS)}…\n`
+    );
+    assertEphemeralPortsAvailable();
+    await wallSleep(RETRY_MS);
+  }
 }
