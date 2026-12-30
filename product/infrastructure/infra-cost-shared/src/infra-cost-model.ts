@@ -160,7 +160,7 @@ const METERS = {
   },
 } as const satisfies Readonly<Record<string, Meter>>;
 
-export type MeterId = keyof typeof METERS;
+type MeterId = keyof typeof METERS;
 export type MonthlyUsage = Readonly<Record<MeterId, number>>;
 
 function isMeterId(id: string): id is MeterId {
@@ -185,7 +185,7 @@ export const NO_USAGE: MonthlyUsage = {
   databaseSentGb: 0,
 };
 
-export type BillLine = {
+type BillLine = {
   readonly id: MeterId | 'cloudflarePlan' | 'databasePlan';
   readonly name: string;
   readonly used: number;
