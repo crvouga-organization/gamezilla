@@ -26,7 +26,7 @@ function optionalStringField(
   );
 }
 
-export function stepOf(value: unknown, what: string): WorkflowStep {
+function stepOf(value: unknown, what: string): WorkflowStep {
   const record = requireRecord(value, what);
   return {
     name: optionalStringField(record, 'name', what),

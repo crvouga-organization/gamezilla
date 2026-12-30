@@ -18,19 +18,20 @@ import {
   rulesFromTsconfigPaths,
 } from '../naming/workspace-resolver';
 
+test('only the published audit links use lower-case report filenames', () => {
+  expect(convertPath('docs/audits/bdd/REMEDIATION_PLAN.md')).toBe(
+    'docs/audits/bdd/remediation-plan.md'
+  );
+  expect(convertPath('docs/audits/bdd/summary.md')).toBe(
+    'docs/audits/bdd/summary.md'
+  );
+  expect(convertPath('docs/audits/bdd/other.md')).toBe(
+    'docs/audits/bdd/OTHER.md'
+  );
+  expect(convertPath('docs/summary.md')).toBe('docs/SUMMARY.md');
+});
+
 describe('naming rules', () => {
-  test('only the published audit links use lower-case report filenames', () => {
-    expect(convertPath('docs/audits/bdd/REMEDIATION_PLAN.md')).toBe(
-      'docs/audits/bdd/remediation-plan.md'
-    );
-    expect(convertPath('docs/audits/bdd/summary.md')).toBe(
-      'docs/audits/bdd/summary.md'
-    );
-    expect(convertPath('docs/audits/bdd/other.md')).toBe(
-      'docs/audits/bdd/OTHER.md'
-    );
-    expect(convertPath('docs/summary.md')).toBe('docs/SUMMARY.md');
-  });
   test.each([
     ['src/foo-bar.ts', true],
     ['src/foo-bar.test.ts', true],
@@ -48,6 +49,12 @@ describe('naming rules', () => {
       'apps/client/android/app/src/androidTest/java/app/product/mobile/NumberlinkDragTest.java',
       true,
     ],
+    [
+      'apps/client/android/app/src/test/java/app/product/mobile/StoreBillingPluginTest.java',
+      true,
+    ],
+    ['apps/client/android/app/src/test/java/Bad/Foo.java', false],
+    ['apps/client/android/app/src/test/java/app/Foo.ts', false],
     ['apps/client/android/app/src/androidTest/Foo.ts', false],
     ['src/androidTest/Foo.java', false],
     ['src/fooBar.ts', false],

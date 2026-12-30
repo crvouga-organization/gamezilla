@@ -1,9 +1,11 @@
-// @io-wall-ok clock timers filesystem process
+// @io-wall-ok filesystem process
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { arch, cpus, platform, totalmem } from 'node:os';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallSleep } from '@platform/clock-shared/wall-timers';
 import { buildHistory, type HistoryStats, type Window } from './ci-stats-build';
 import type { JobRecord, RunRecord } from './ci-stats-history';
 import {
@@ -59,7 +61,7 @@ async function gh(args: readonly string[]): Promise<string> {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       if (!TRANSIENT.test(message)) throw error;
-      await Bun.sleep(BACKOFF_MS * attempt);
+      await wallSleep(BACKOFF_MS * attempt);
     }
   }
   return ghOnce(args);
@@ -284,7 +286,7 @@ async function main(): Promise<void> {
   const days = Number(values.days);
   if (!Number.isSafeInteger(days) || days < 1)
     throw new Error('--days must be a positive integer');
-  const now = new Date();
+  const now = new Date(wallClock.now());
   const window: Window = {
     from: new Date(now.getTime() - days * MS_PER_DAY).toISOString(),
     to: now.toISOString(),
