@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { sloStubFileName } from '@platform/openslo-shared/stubs';
+import { sloStubFileName } from '@platform/openslo-shared/check';
 
 test('a generated test keeps the spec context and replaces the OpenSLO extension once', () => {
   for (const extension of ['yaml', 'yml']) {
