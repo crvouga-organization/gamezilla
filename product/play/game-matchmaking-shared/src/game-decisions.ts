@@ -32,7 +32,7 @@ export function resignGame(
   const winner = wonWithout(game, actorId);
   if (game.reason === RESIGNATION && game.outcome === winner) return game;
   requireUnfinished(game);
-  if (matchActions(game, started).leave !== 'resign')
+  if (matchActions(game, started || bothHaveMoved(game)).leave !== 'resign')
     throw new MutationError(
       'CHESS_ABORT_INSTEAD',
       'Abort the multiplayer game instead: resigning waits until play begins.'
