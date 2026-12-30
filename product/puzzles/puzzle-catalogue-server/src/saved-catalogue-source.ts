@@ -7,7 +7,7 @@ import {
   type SavedCatalogueSource,
   savedCatalogueSourceKey,
   savedCatalogueSourceSchema,
-} from '@product/puzzle-import-shared/catalogue-load';
+} from '@product/puzzle-import-shared/source-storage';
 
 export class SavedCatalogueSourceStore {
   constructor(

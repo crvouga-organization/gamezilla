@@ -35,7 +35,7 @@ const puzzleContentPositions = defineTable({
   indexes: ['attempt_id'],
 });
 
-export const puzzleContentCompletions = defineTable({
+const puzzleContentCompletions = defineTable({
   domain: 'puzzle_content',
   name: 'puzzle_content_completions',
   columns: {

@@ -1,5 +1,6 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useCreateId } from '@platform/uuid-client/solid';
 import { chooseAttemptOpening } from '@product/game-puzzle-shared/attempt-library';
 import { startPuzzleAttemptMutation } from '@product/game-puzzle-shared/start-attempt-mutation';
@@ -12,6 +13,24 @@ import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useContentGame } from '@product/puzzle-draft-client/game-context';
 import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import { type Accessor, createSignal } from 'solid-js';
+
+import { puzzleStartNotice } from './content-sync-error';
+
+type StartRefusal = Refusal & { readonly code: string };
+
+export function usePuzzleStartWords() {
+  const { i18n, t } = useLingui();
+  const sync = useSyncEngine();
+  const refusalWords = useRefusalWords();
+  return (refusal: StartRefusal | undefined): string => {
+    const notice = puzzleStartNotice(refusal, sync.getStatus());
+    if (notice !== null) return i18n()._(notice);
+    return (
+      refusalWords(refusal) ??
+      t`The attempt could not be saved. Try starting again.`
+    );
+  };
+}
 
 type ContentPlayFailure = {
   readonly revisionId: string;
@@ -38,7 +57,7 @@ type StartPorts = {
   readonly game: ReturnType<typeof useContentGame>;
   readonly mutations: ReturnType<typeof useMutationClient>;
   readonly createId: ReturnType<typeof useCreateId>;
-  readonly words: (refusal: Refusal | undefined) => string;
+  readonly words: ReturnType<typeof usePuzzleStartWords>;
   readonly setStarting: (revisionId: string | null) => void;
   readonly setFailure: (failure: ContentPlayFailure | null) => void;
 };
@@ -75,12 +94,11 @@ async function startAttempt(
 }
 
 export function useContentPlay(): ContentPlay {
-  const { t } = useLingui();
+  const words = usePuzzleStartWords();
   const game = useContentGame();
   const data = usePuzzlePacksLibraryState();
   const mutations = useMutationClient();
   const createId = useCreateId();
-  const refusalWords = useRefusalWords();
   const decision = useDecision(PERMISSION.puzzlesPlay);
   const [starting, setStarting] = createSignal<string | null>(null);
   const [failure, setFailure] = createSignal<ContentPlayFailure | null>(null);
@@ -90,9 +108,7 @@ export function useContentPlay(): ContentPlay {
         game,
         mutations,
         createId,
-        words: (refusal) =>
-          refusalWords(refusal) ??
-          t`The attempt could not be saved. Try starting again.`,
+        words,
         setStarting,
         setFailure,
       },

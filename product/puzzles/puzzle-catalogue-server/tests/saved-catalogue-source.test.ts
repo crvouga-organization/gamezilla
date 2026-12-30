@@ -5,7 +5,7 @@ import { SavedCatalogueSourceStore } from '@product/puzzle-catalogue-server/save
 import {
   catalogueSourcePartKey,
   savedCatalogueSourceKey,
-} from '@product/puzzle-import-shared/catalogue-load';
+} from '@product/puzzle-import-shared/source-storage';
 import { pileSource } from './pile-catalogue-game';
 
 test('an incomplete file is not published and a completed file can be reused by another environment', async () => {

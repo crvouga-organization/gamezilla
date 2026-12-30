@@ -36,7 +36,7 @@ const puzzleFeedProfilesTable = defineTable({
   },
 });
 
-export const puzzleFeedRatingEventsTable = defineTable({
+const puzzleFeedRatingEventsTable = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
   name: 'chess_puzzle_rating_events',
   columns: {
@@ -104,7 +104,3 @@ export const PUZZLE_TABLES = [
   puzzleFeedRatingEventsTable,
   puzzleFeedInteractionsTable,
 ] as const;
-
-export const puzzleStores = {
-  ratingEvents: puzzleFeedRatingEventsTable.name,
-} as const;

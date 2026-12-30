@@ -1,4 +1,4 @@
-import { isTurnRules } from '@platform/turn-game-shared/game-rules';
+import { isTurnRules } from '@platform/turn-game-shared/game-capabilities';
 import { useContentGame } from '@product/puzzle-draft-client/game-context';
 import { useHasSpaceRoomSession } from '@product/spaces-client/space-room-context';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';

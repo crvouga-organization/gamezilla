@@ -46,6 +46,8 @@ function interruptibleMutations(
     query: db.query.bind(db),
     drain: () => Promise.resolve(),
     mutate: async (mutation, args) => {
+      if (mutation.execution === 'server')
+        throw new Error('The device fixture requires a replicated mutation');
       if (failBeforeRating(mutation.name))
         throw new Error('interrupted before rating');
       await db.transaction((tx) =>
