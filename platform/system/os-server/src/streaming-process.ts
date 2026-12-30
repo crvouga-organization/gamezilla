@@ -1,6 +1,10 @@
 // @io-wall-ok process
 import { spawn } from 'node:child_process';
 import type { Readable } from 'node:stream';
+import {
+  type ChildProcessContext,
+  childProcessOptions,
+} from './process-lifecycle';
 
 export interface StreamingProcess {
   readonly stdout: Readable;
@@ -10,12 +14,10 @@ export interface StreamingProcess {
   terminate(): void;
 }
 
-export interface ProcessRequest {
+export interface ProcessRequest extends ChildProcessContext {
   readonly command: string;
   readonly args: readonly string[];
   readonly signal?: AbortSignal;
-  readonly env?: Readonly<Record<string, string | undefined>>;
-  readonly cwd?: string;
 }
 
 export function startProcess(request: ProcessRequest): StreamingProcess {
@@ -23,8 +25,7 @@ export function startProcess(request: ProcessRequest): StreamingProcess {
   const child = spawn(request.command, [...request.args], {
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,
-    ...(request.env === undefined ? {} : { env: request.env }),
-    ...(request.cwd === undefined ? {} : { cwd: request.cwd }),
+    ...childProcessOptions(request),
   });
   const stop = () => {
     child.kill('SIGKILL');
