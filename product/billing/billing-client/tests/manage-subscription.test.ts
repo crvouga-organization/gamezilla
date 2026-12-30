@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import type {
   StoreBillingPort,
   StoreBillingProvider,
-} from '@platform/payments-shared/store-billing-port';
+} from '@platform/payments-shared/offer';
 import {
   billingReturnOrigin,
   manageSubscription,

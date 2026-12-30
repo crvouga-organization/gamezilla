@@ -1,4 +1,4 @@
-import type { StoreBillingPort } from '@platform/payments-shared/store-billing-port';
+import type { StoreBillingPort } from '@platform/payments-shared/offer';
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 
