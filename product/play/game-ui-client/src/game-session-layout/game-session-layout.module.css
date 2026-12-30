@@ -114,7 +114,6 @@
       padding-inline: var(--ui-space-1);
       & [data-stage-status] [data-shown-position] {
         flex-direction: column;
-        & > :first-child,
         & p {
           line-height: var(--ui-space-4);
         }
