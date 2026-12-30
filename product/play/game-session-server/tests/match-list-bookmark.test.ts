@@ -170,10 +170,30 @@ test('matches finished long ago stay behind the bookmark', async () => {
     db,
     await bookmarkNaming(db, DAILY)
   );
-  const told = [DAILY, ...LATER.slice(1)].sort();
+  const told = [DAILY, ...LATER.slice(3)].sort();
   expect([...games.keys()].sort()).toEqual(told);
   expect([...setups].sort()).toEqual(told);
   expect([...hands].sort()).toEqual(told);
+});
+
+test('a finished match behind the bookmark with an active rematch offer stays open', async () => {
+  await using db = await openHistory();
+  await db.run(sql`UPDATE chess_multiplayer_games
+    SET rematch_offer_by = 'bob'
+    WHERE id = ${LONG_FINISHED}`);
+  const open = await multiplayerSessionQuery.bookmark?.open(
+    {
+      db: { query: (statement) => db.query(retypeSql<QueryRow>(statement)) },
+      env: ALICE,
+    },
+    {}
+  );
+  expect(open).toEqual([DAILY, LONG_FINISHED]);
+  const held = await bookmarkNaming(db, ...(open ?? []));
+  const { games, hands, setups } = await ask(db, held);
+  expect(games.get(LONG_FINISHED)).toBe('black');
+  expect(setups).toContain(LONG_FINISHED);
+  expect(hands).toContain(LONG_FINISHED);
 });
 
 test('a match that starts later is told', async () => {

@@ -52,27 +52,27 @@ export const MEASURED_ACTIONS = {
   openAfterPlay: {
     name: 'Opening the app after a match',
     before: [12, 75, 0, 367_794, 2, 1, 7, 0, 0, 0, 0, 0, 0],
-    now: [3, 13, 16, 22_922, 1, 1, 1, 0, 0, 0, 0, 0, 0],
+    now: [3, 13, 16, 17_237, 1, 1, 1, 0, 0, 0, 0, 0, 0],
   },
   openAfterGame: {
     name: 'Opening the app after a game against the computer',
     before: [9, 50, 0, 205_149, 1, 2, 8, 0, 0, 233, 0, 249, 0],
-    now: [0, 6, 9, 4377, 1, 1, 1, 0, 0, 0, 0, 0, 0],
+    now: [0, 6, 9, 4110, 1, 1, 1, 0, 0, 0, 0, 0, 0],
   },
   openAfterPuzzles: {
     name: 'Opening the app after puzzles',
     before: [9, 49, 0, 227_138, 1, 1, 8, 0, 0, 234, 0, 249, 0],
-    now: [1, 9, 9, 5021, 1, 1, 1, 0, 0, 0, 0, 0, 0],
+    now: [1, 9, 9, 4334, 1, 1, 1, 0, 0, 0, 0, 0, 0],
   },
   openAfterFriend: {
     name: 'Opening the app after a game with a friend',
     before: [10, 70, 0, 315_614, 2, 3, 5, 0, 0, 237, 0, 253, 0],
-    now: [1, 11, 12, 7960, 2, 2, 5, 0, 4, 0, 0, 0, 0],
+    now: [1, 11, 12, 7724, 2, 2, 5, 0, 4, 0, 0, 0, 0],
   },
   openAgain: {
     name: 'Opening the app again',
     before: [10, 70, 0, 315_614, 2, 3, 5, 0, 0, 237, 0, 253, 0],
-    now: [1, 12, 10, 7500, 2, 2, 6, 0, 5, 0, 0, 0, 0],
+    now: [1, 12, 10, 6106, 2, 2, 6, 0, 5, 0, 0, 0, 0],
   },
   openUnchanged: {
     name: 'Opening the app when nothing changed',
@@ -102,12 +102,12 @@ export const MEASURED_ACTIONS = {
   puzzle: {
     name: 'A solved puzzle',
     before: [21, 72, 0, 221_354, 0, 0, 6, 10, 0, 2824, 0, 2145, 0],
-    now: [1, 23, 6, 6778, 0, 0, 1, 1, 1, 552, 1086, 645, 193],
+    now: [1, 23, 6, 5812, 0, 0, 1, 1, 1, 552, 1086, 645, 193],
   },
   onlineMatch: {
     name: 'An online match, per person',
     before: [11, 68, 0, 312_284, 1, 6.5, 6, 6, 0, 2157.5, 0, 4499.5, 0],
-    now: [4.5, 38.5, 2, 45_949, 1, 6.5, 7.5, 6, 6, 728.5, 3927, 430, 0],
+    now: [4.5, 38.5, 2, 40_507, 1, 6.5, 7.5, 6, 6, 728.5, 3927, 430, 0],
   },
   joinFriend: {
     name: 'Joining a friend',
