@@ -276,7 +276,8 @@ function registerDeferredOutboxConsumers(
   const consumers = new Map<string, OutboxConsumerDef>();
   for (const consumer of staged.all()) {
     consumers.set(consumer.id, consumer);
-    if (!eagerConsumerIds.has(consumer.id)) registry.register(consumer);
+    if (eagerConsumerIds.has(consumer.id)) registry.replace(consumer);
+    else registry.register(consumer);
   }
   return consumers;
 }
