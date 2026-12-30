@@ -86,7 +86,7 @@ Feature: Permanently delete an account
       And Alice sees that hosted spaces and future membership charges will end
       And Alice sees that Plus ends at once without refunding the remaining paid time or Plus credit
 
-    @regression:deletion-omits-plus-loss
+    @regression:deletion-omits-subscription-loss
     Scenario: The final confirmation repeats what a Plus member loses
       Given Alice has a recently proven account
       When Alice asks for account deletion

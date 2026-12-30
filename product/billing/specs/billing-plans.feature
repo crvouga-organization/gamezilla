@@ -34,7 +34,7 @@ Feature: What the billing plans offer
 
   Rule: Back from paying at checkout, the billing plans say the payment is still being confirmed until the membership shows, and never offer to subscribe again meanwhile
 
-    @regression:billing-checkout-return-shows-no-membership
+    @regression:billing-checkout-return-shows-no-subscription
     Scenario: A person back from checkout before the payment is confirmed is told it is still being confirmed
       Given Alice is signed in with Google
       And the payment provider is slow to confirm payments
