@@ -3,7 +3,7 @@
   "extends": ["//"],
   "tasks": {
     "src": {
-      "dependsOn": ["@platform/fs-server#src"]
+      "dependsOn": ["@platform/formal-tools-server#src"]
     },
     "formal-nightly": {
       "cache": false

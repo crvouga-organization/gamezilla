@@ -1,4 +1,3 @@
-// @io-wall-ok clock timers
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { BunWebviewDriver } from '@platform/ui-testing-bun-webview-shared/bun-webview-driver';
@@ -48,7 +47,7 @@ for (const { button, found } of BUTTONS)
     test(`a press on ${button} that goes away gives up after ${givesUpAfterMs} ms`, async () => {
       const { view, clock, timers, sent } = pageWhoseButtonGoesAway(found);
       let outcome = 'waiting';
-      const press = new BunWebviewDriver({ view, timers })
+      const press = new BunWebviewDriver({ view, clock, timers })
         .get('nav-back')
         .tap(limit)
         .catch((error: Error) => {

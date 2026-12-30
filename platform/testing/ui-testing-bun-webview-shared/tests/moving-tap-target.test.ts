@@ -1,4 +1,3 @@
-// @io-wall-ok clock timers
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -67,7 +66,7 @@ async function tapReplacedButton(control: string, frames: boolean) {
     },
   };
   try {
-    await new BunWebviewDriver({ view, timers: createHarnessClock().timers })
+    await new BunWebviewDriver({ view, ...createHarnessClock() })
       .get(control)
       .tap({ timeoutMs: 15_000 });
     expect(clicks).toBe(1);
@@ -166,7 +165,7 @@ async function tapReplacedDuplicateControl(options: {
   try {
     const error = await new BunWebviewDriver({
       view,
-      timers: createHarnessClock().timers,
+      ...createHarnessClock(),
     })
       .get('tab-spaces')
       .tap({ timeoutMs: 10_000 })
@@ -302,7 +301,7 @@ test('a late offline notice cannot redirect a draft creation tap', async () => {
     },
   };
   try {
-    await new BunWebviewDriver({ view, timers: createHarnessClock().timers })
+    await new BunWebviewDriver({ view, ...createHarnessClock() })
       .get('content-create-pack')
       .tap();
     expect({ created, unintended, clicks }).toEqual({

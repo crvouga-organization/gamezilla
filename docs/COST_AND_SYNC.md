@@ -6,6 +6,14 @@ The app must cost its flat plans up to 1,000 people a month and only a little mo
 
 `bun apps/stack/scripts/cost-report-data.ts` recomputes the forecast for 1 to 1,000,000,000 monthly users from [the model](../product/infrastructure/infra-cost-shared/src/infra-cost-actions.ts). The review console shows it. Run it after every change to the model.
 
+## Funding free play
+
+The [monetization strategy](../product/billing/specs/monetization-strategy.yaml) pairs one optional subscription with equal play, hosting and history for everyone. Everybody starts with a neutral dinosaur and can try the 3D studio. Supporters can save a custom look and opt into using it as their public avatar. The last shared portrait stays until reset, even after a subscription ends. A group can keep playing together even if its last subscriber cancels.
+
+Budget for people as well as infrastructure. At the current US web prices, a hypothetical even mix of monthly and yearly subscribers yields $6 per month on average. Allowing 15% for fees and losses leaves $5.10. At 100,000 monthly players the model projects $37.19 of infrastructure. Eight subscriptions would cover that alone. Funding another $5,000 of work would take 988 subscriptions. Replace these assumptions with actual costs and net settlements before committing to recurring work.
+
+## Cost checks
+
 | Guard | What it holds |
 | --- | --- |
 | [Cost tests](../product/app-shell/app-shell-harness/tests/costs-online.test.ts) `costs-*.test.ts` | The whole app plays each everyday action. Requests, database statements, looks and bytes must match the model. Doing less also fails, so that the model stays true. Room rows and room calls are not counted. |

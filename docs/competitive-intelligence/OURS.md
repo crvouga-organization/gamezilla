@@ -1616,13 +1616,13 @@ Proof: [source](../../product/play/how-to-play-client/src/tour.tsx), [source](..
 
 present · 4/5
 
-The optional subscription is named Supporter by default and costs 7 US dollars per month or 60 per year plus applicable tax. Eligible players get a seven-day trial. It offers an opt-in profile badge and two visual themes for profiles and hosted spaces. Guests see a host’s theme for free.
+The optional subscription is named Supporter by default and costs 7 US dollars per month or 60 per year plus applicable tax. Eligible players get a seven-day trial. Everyone gets a neutral dinosaur avatar and free previews in Dinosaur studio, including illustrated poses and shape editing on devices without 3D. Supporters can save a custom dinosaur, use its look publicly and opt into a badge separately. Play and hosting stay free without ads.
 
-**Why.** The offer keeps play and shared history open to everyone. The badge is private by default and the theme collection is small.
+**Why.** Play and shared history remain open to everyone. People can try the dinosaur designer before paying and save a pet without displaying a badge.
 
-**Limits.** Members still have the limit of one unfinished matched game.
+**Limits.** Each profile has one dinosaur. When access expires, editing stops and the last public portrait stays until reset. The same limit of one unfinished matched game applies to everyone.
 
-Proof: [source](../../product/billing/billing-shared/src/subscription-offer.ts), [source](../../product/billing/billing-client/src/billing-screen.tsx), [source](../../product/billing/billing-client/src/billing-offer-sections.tsx), [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [test](../../product/billing/billing-client/tests/billing-screen-offer.test.tsx), [spec](../../product/billing/specs/subscription-offer-details.feature), [test](../../product/billing/billing-client/tests/subscription-benefits.test.ts), [spec](../../product/spaces/specs/space-theme.feature)
+Proof: [source](../../product/billing/billing-shared/src/subscription-offer.ts), [source](../../product/billing/billing-client/src/billing-screen.tsx), [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [test](../../product/billing/billing-client/tests/billing-screen-offer.test.tsx), [spec](../../product/billing/specs/subscription-offer-details.feature), [test](../../product/billing/billing-client/tests/offer-benefits.test.ts), [source](../../product/permissions/permissions-shared/src/dinosaur.ts), [source](../../product/profile/profile-client/src/avatar-editor-screen-view.tsx), [test](../../product/profile/profile-harness/tests/profile-appearance.test.ts), [test](../../product/profile/profile-client/tests/profile-appearance.test.tsx), [spec](../../product/profile/specs/profile-edit.feature), [test](../../product/developer-tools/storybook-harness/tests/storybook/dinosaur-studio/integration.checks.ts)
 
 #### ours.pass-and-play
 

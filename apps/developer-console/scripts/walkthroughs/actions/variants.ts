@@ -1,10 +1,10 @@
 import { expect } from '@playwright/test';
 import {
-  expectAvatarSeed,
+  expectDefaultDinosaur,
   expectNoSearchResults,
-  saveAvatar,
   searchPeople,
   signOut,
+  tryDinosaur,
 } from '@product/app-shell-harness/account-gestures';
 import { expectOfferPrices } from '@product/app-shell-harness/billing-gestures';
 import {
@@ -247,7 +247,7 @@ export const variants: Plan[] = [
       id: 'account',
       title: 'A returning player',
       description:
-        'Choose a name and avatar, reload the signed-in profile, then sign out on a phone.',
+        'Choose a name and preview a dinosaur, reload the signed-in profile, then sign out on a phone.',
       features: ['auth', 'account'],
       roles: ['Returning player'],
       states: ['consent', 'empty', 'avatar', 'saved', 'reload', 'signed out'],
@@ -271,11 +271,11 @@ export const variants: Plan[] = [
       );
       await d.step(
         ['avatar', 'Profile', 'A'],
-        'Choose a distinctive avatar',
-        'The seed is saved in the profile editor',
+        'Try a dinosaur look',
+        'The preview stays private and the default dinosaur is unchanged',
         async () => {
-          await saveAvatar('alice-orchid')(p.ui);
-          await expectAvatarSeed('alice-orchid')(p.ui);
+          await tryDinosaur()(p.ui);
+          await expectDefaultDinosaur()(p.ui);
           await p.see(H.profileAvatarSave);
         }
       );

@@ -19,6 +19,7 @@
     "@platform/assert-shared": "workspace:*",
     "@platform/conformance-server": "workspace:*",
     "@platform/conformance-shared": "workspace:*",
+    "@platform/formal-tools-server": "workspace:*",
     "@platform/fs-server": "workspace:*",
     "@platform/os-shared": "workspace:*",
     "@platform/quint-shared": "workspace:*"

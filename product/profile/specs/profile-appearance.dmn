@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="profile-appearance-decisions" name="Profile appearance" namespace="urn:product:decisions">
-  <decision id="profile-appearance" name="May this person show a profile badge or apply an exclusive profile theme?">
-    <description>By default, subscription entitlement lets someone choose each benefit independently. Trial and grace periods count as subscription entitlement. Hiding the badge and restoring the default theme remain free.</description>
+  <decision id="profile-appearance" name="May this person show a profile badge or customize their dinosaur?">
+    <description>By default, subscription entitlement lets someone choose each benefit independently. Trial and grace periods count as subscription entitlement. Hiding the badge and removing the pet remain free.</description>
     <decisionTable id="profile-appearance-table" hitPolicy="UNIQUE">
       <input id="who" label="who is asking">
         <inputExpression id="who-expression" typeRef="string"><text>who is asking</text></inputExpression>
@@ -9,7 +9,7 @@
       </input>
       <input id="capability" label="what they want to do">
         <inputExpression id="capability-expression" typeRef="string"><text>what they want to do</text></inputExpression>
-        <inputValues id="capability-values"><text>"show their profile badge","apply an exclusive profile theme"</text></inputValues>
+        <inputValues id="capability-values"><text>"show their profile badge","customize their dinosaur"</text></inputValues>
       </input>
       <output id="answer" name="answer" typeRef="string">
         <outputValues id="answer-values"><text>"yes","no"</text></outputValues>

@@ -82,15 +82,14 @@ Then(
 );
 
 Then(
-  '{actor} sees that play is free without ads and the subscription adds an optional profile badge and exclusive themes',
+  '{actor} sees that play is free without ads and the subscription adds a customizable dinosaur and an optional badge',
   async (w, actor: Actor) => {
     const benefits = await w.s.read(shownText, actor, [
       Handles.billingBenefits,
     ]);
     expect(benefits).toContain('free without ads');
     expect(benefits).toContain('optional profile badge');
-    expect(benefits).toContain('Exclusive themes for your profile');
-    expect(benefits).toContain('spaces you host');
+    expect(benefits).toContain('Make your dinosaur avatar your own');
   }
 );
 

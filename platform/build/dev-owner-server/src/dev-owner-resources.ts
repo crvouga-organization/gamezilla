@@ -1,15 +1,16 @@
 // @io-wall-ok process
 import { execFileSync } from 'node:child_process';
+import { attemptReporting, type Report } from './dev-owner-log';
 import {
-  attemptReporting,
   isRecord,
   type OwnerBoot,
-  ownerBootRecords,
   ownerProcess,
-  ownerRecords,
   processSnapshot,
-  type Report,
   sameProcess,
+} from './dev-owner-process';
+import {
+  ownerBootRecords,
+  ownerRecords,
   writeOwnerRecord,
 } from './dev-owner-state';
 

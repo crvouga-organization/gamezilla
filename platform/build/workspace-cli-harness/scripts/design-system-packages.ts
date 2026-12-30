@@ -8,6 +8,7 @@ export const DESIGN_SYSTEM_PACKAGES: ReadonlySet<string> = new Set([
   'product/developer-tools/ui-identity-harness',
   'platform/ui/ui-evidence-shared',
   'platform/ui/colors-shared',
+  'platform/ui/dinosaur-pet-client',
   'platform/ui/ui-client',
   'product/app-shell/ui-records-client',
   'platform/ui/ui-semantic-client',

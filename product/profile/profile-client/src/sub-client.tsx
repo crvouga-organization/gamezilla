@@ -2,7 +2,6 @@ import { deferredComponent } from '@platform/async-client/deferred-component';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { defineSubClient } from '@product/app-module-client/client';
 import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
-import { prefetchAvatarStyles } from './avatar-style';
 import SessionProvider from './session-provider';
 
 function profileTabLabel(): string {
@@ -50,7 +49,6 @@ export const PROFILE_CLIENT = defineSubClient({
   session: SessionProvider,
   prefetch: () =>
     Promise.all([
-      prefetchAvatarStyles(),
       ProfileScreen.preload().then(() => ProfileEditScreen.preload()),
     ]),
 });

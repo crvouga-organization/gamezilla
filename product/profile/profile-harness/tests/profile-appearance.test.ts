@@ -9,10 +9,14 @@ import { ACCESS_RULES_ACTIVE } from '@product/app-config-shared/client-config-ke
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { userProfileViewRunner } from '@product/friends-server/social-profile-runners';
 import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { ruleOwnerKey } from '@product/permissions-shared/access-rules';
+import { FIRST_PET } from '@product/permissions-shared/dinosaur';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { openConformanceDb } from '@product/permissions-shared/world';
+import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
 import { ownProfileDetails } from '@product/profile-shared/own-profile-details-query';
+import { patchAvatarMutation } from '@product/profile-shared/patch-avatar-mutation';
 import {
   DEFAULT_PROFILE_APPEARANCE,
   savedProfileAppearance,
@@ -30,13 +34,19 @@ import {
 const START = Date.parse('2026-12-01T12:00:00.000Z');
 const EXPIRY = START + 60_000;
 const LATER = START + 100 * 86_400_000;
-const CUSTOM = { showBadge: true, profileTheme: 'twilight' } as const;
+const CUSTOM = {
+  showBadge: true,
+  pet: { ...FIRST_PET, shared: true },
+} as const;
 
 function actor(actorId: string, serverMs = START) {
   return {
     actorId,
     accountId: actorId,
     isAnon: false,
+    contentRules: shippedModerationRules().at(
+      Date.parse('2026-12-01T12:00:00.000Z')
+    ),
     deviceId: 'phone',
     now: () => new Date(START),
     serverNow: () => new Date(serverMs),
@@ -111,10 +121,18 @@ test('the owner opts in, a free viewer sees only permitted choices and expiry pr
   await using w = await world();
   await subscribe(w.db, 'alice');
   expect(await w.view()).toMatchObject(DEFAULT_PROFILE_APPEARANCE);
-  await w.save({ profileTheme: 'twilight' });
+  await expect(
+    w.save({ pet: { ...FIRST_PET, name: 'player1488' } })
+  ).rejects.toBeInstanceOf(MutationError);
+  await w.save({ pet: { ...FIRST_PET, name: 'Secret' } });
+  await w.save({ showBadge: true });
+  expect(await w.view()).toMatchObject({ showBadge: true, pet: null });
+  expect(JSON.stringify(await w.view())).not.toContain('Secret');
+  await w.save({ showBadge: false });
+  await w.save({ pet: { ...FIRST_PET, shared: true } });
   expect(await w.view()).toMatchObject({
     showBadge: false,
-    profileTheme: 'twilight',
+    pet: { ...FIRST_PET, shared: true },
   });
   await w.save({ showBadge: true });
   const shared = await w.view();
@@ -123,7 +141,7 @@ test('the owner opts in, a free viewer sees only permitted choices and expiry pr
   expect(await w.view(START, 'alice')).toMatchObject(CUSTOM);
   expect(await w.view(LATER)).toMatchObject(DEFAULT_PROFILE_APPEARANCE);
   await expect(
-    w.save({ profileTheme: 'aurora' }, LATER)
+    w.save({ pet: { ...FIRST_PET, shared: true, name: 'Mochi' } }, LATER)
   ).rejects.toBeInstanceOf(MutationError);
   const alice = await ownProfileDetails.run(query(w.db, 'alice', LATER), {});
   expect(savedProfileAppearance(alice['profile_details']?.[0])).toEqual(CUSTOM);
@@ -134,9 +152,9 @@ test('the owner opts in, a free viewer sees only permitted choices and expiry pr
   );
   expect(savedProfileAppearance(withoutBadge['profile_details']?.[0])).toEqual({
     showBadge: false,
-    profileTheme: 'twilight',
+    pet: { ...FIRST_PET, shared: true },
   });
-  await w.save({ profileTheme: 'default' }, LATER);
+  await w.save({ pet: null }, LATER);
   expect(await w.view()).toMatchObject(DEFAULT_PROFILE_APPEARANCE);
 });
 
@@ -144,15 +162,15 @@ test('another account cannot enable or clear these choices and a private or bloc
   await using w = await world();
   await subscribe(w.db, 'alice');
   await w.save({ showBadge: true });
-  await w.save({ profileTheme: 'twilight' });
+  await w.save({ pet: { ...FIRST_PET, shared: true } });
   await expect(
     w.save({ showBadge: true }, START, 'bob')
   ).rejects.toBeInstanceOf(MutationError);
-  await w.save({ profileTheme: 'default' }, START, 'bob');
+  await w.save({ pet: null }, START, 'bob');
   expect(await w.view()).toMatchObject(CUSTOM);
   const visitor = query(w.db, 'bob');
   const publicRows = await profilesByIds.run(visitor, { ids: ['alice'] });
-  expect(publicRows['profile']?.[0]).not.toHaveProperty('profile_theme');
+  expect(publicRows['profile']?.[0]).not.toHaveProperty('profile_pet');
   expect(publicRows['profile']?.[0]).not.toHaveProperty('show_badge');
   await updatePrivacySettingsMutation.run(
     { tx: w.db, env: actor('alice') },
@@ -178,11 +196,11 @@ test('another account cannot enable or clear these choices and a private or bloc
   });
 });
 
-test('a theme-only grant cannot enable a badge, expires on server time and never borrows the viewer’s subscription', async () => {
+test('a pet-only grant cannot enable a badge, expires on server time and never borrows the viewer’s subscription', async () => {
   await using w = await world();
   await subscribe(w.db, 'bob');
   const settings = {
-    [PERMISSION.profileApplyTheme]: { value: true, expiresAtMs: EXPIRY },
+    [PERMISSION.profileCustomizePet]: { value: true, expiresAtMs: EXPIRY },
   };
   await w.db.run(
     sql`INSERT INTO client_config (id, value) VALUES (${ACCESS_RULES_ACTIVE}, 'true')`
@@ -191,17 +209,57 @@ test('a theme-only grant cannot enable a badge, expires on server time and never
     INSERT INTO permissions_rules (id, owner_id, revision, settings)
     VALUES (${ruleOwnerKey('alice')}, 'alice', 1, ${JSON.stringify(settings)})
   `);
-  await w.save({ profileTheme: 'aurora' });
+  await w.save({ pet: { ...FIRST_PET, shared: true, name: 'Mochi' } });
   await expect(w.save({ showBadge: true })).rejects.toBeInstanceOf(
     MutationError
   );
   expect(await w.view()).toMatchObject({
-    profileTheme: 'aurora',
+    pet: { ...FIRST_PET, shared: true, name: 'Mochi' },
     showBadge: false,
   });
   expect(await w.view(EXPIRY)).toMatchObject(DEFAULT_PROFILE_APPEARANCE);
   await expect(
-    w.save({ profileTheme: 'twilight' }, EXPIRY)
+    w.save({ pet: { ...FIRST_PET, shared: true } }, EXPIRY)
   ).rejects.toBeInstanceOf(MutationError);
-  await w.save({ profileTheme: 'default' }, EXPIRY);
+  await w.save({ pet: null }, EXPIRY);
+});
+
+test('a shared avatar publishes only the look, survives expiry and can always be reset', async () => {
+  await using w = await world();
+  const get = async () => {
+    const [row] = await w.db.query(
+      sql<{
+        avatar_config: string | null;
+      }>`SELECT avatar_config FROM profile WHERE id='alice'`
+    );
+    return row?.avatar_config;
+  };
+  const look = {
+    ...FIRST_PET.look,
+    style: 'soft',
+    species: 'triceratops',
+    personality: 'shy',
+    features: { eyeGap: 3, headSize: -2 },
+    body: 'mint',
+  } as const;
+  const pet = { name: 'Petal', look, shared: true };
+  const avatar = { style: 'dinosaur', seed: '', options: look };
+  await expect(
+    patchAvatarMutation.run(
+      { tx: w.db, env: actor('alice') },
+      { avatarConfig: avatar }
+    )
+  ).rejects.toBeInstanceOf(MutationError);
+  await expect(w.save({ pet })).rejects.toBeInstanceOf(MutationError);
+  await subscribe(w.db, 'alice');
+  await w.save({ pet });
+  expect(parseAvatarConfig(await get())).toEqual(avatar);
+  expect(JSON.stringify(await get())).not.toContain('Petal');
+  await w.save({ pet: { ...pet, shared: false } });
+  expect(await get()).toBeNull();
+  await w.save({ pet });
+  expect(await w.view(LATER)).toMatchObject({ pet: null });
+  expect(parseAvatarConfig(await get())).toEqual(avatar);
+  await w.save({ pet: null }, LATER);
+  expect(await get()).toBeNull();
 });

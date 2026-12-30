@@ -1,7 +1,7 @@
 import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
-import { setAvatarSeed } from '@product/profile-harness/profile-actions';
+import { chooseDinosaur } from '@product/profile-harness/profile-actions';
 import {
   openProfileAddress,
   pressProfileControl,
@@ -34,7 +34,7 @@ for (const { address, control } of WAYS_OUT) {
 test('discarding avatar changes leaves a directly opened avatar editor for Edit profile', async () => {
   await using s = await openHarness();
   await s.apply(openProfileAddress, 'alice', '/profile/avatar');
-  await s.apply(setAvatarSeed, 'alice', 'never-saved-seed');
+  await s.apply(chooseDinosaur, 'alice', 'triceratops');
   await s.apply(pressProfileControl, 'alice', Handles.profileAvatarCancel);
   expect(await s.read(profileAddress, 'alice')).toBe('/profile/avatar');
   await s.apply(

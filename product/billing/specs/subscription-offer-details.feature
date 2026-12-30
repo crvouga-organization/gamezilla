@@ -6,8 +6,11 @@ Feature: What the subscription offer includes
 
   Rule: When new subscriptions are offered, someone without a live subscription sees both prices and any free trial they can use
 
-    The default offer adds an optional profile
-    badge and exclusive themes for the person and the spaces they host.
+    Everyone can play and host the same games without ads. Subscribing
+    helps keep them free. People can try a dinosaur in Billing without
+    changing their profile, the price or their trial.
+    During access, Billing links to Edit profile to name, customize and
+    save a dinosaur. Sharing the dinosaur and showing a badge are separate choices.
     When new subscriptions are unavailable, current subscribers can still manage
     their subscription, cancel it or restore the subscription entitlement through their provider.
 
@@ -17,7 +20,7 @@ Feature: What the subscription offer includes
       Then Alice sees the monthly option at $7.00 a month
       And Alice sees the yearly option at $60.00 a year, $5.00 a month, saving 29%
       And Alice is offered a 7-day free trial
-      And Alice sees that play is free without ads and the subscription adds an optional profile badge and exclusive themes
+      And Alice sees that play is free without ads and the subscription adds a customizable dinosaur and an optional badge
 
     @regression:billing-promises-second-free-trial
     Scenario: A person whose subscription ended is told what subscribing again costs from the first day

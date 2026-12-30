@@ -1,4 +1,4 @@
-// @io-wall-ok clock timers platform
+// @io-wall-ok platform
 import { assert } from '@platform/assert-shared/singleton';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import { readDomInventoryScript } from '@platform/ui-testing-shared/dom-inventory';
@@ -30,7 +30,7 @@ export type BunWebviewDriverOptions = {
   readonly drawnBoxes?: boolean;
   readonly popupOptions?: PopupViewOptions;
   readonly logger?: PopupLogger;
-  readonly clock?: Clock;
+  readonly clock: Clock;
   readonly timers: Timers;
 };
 
@@ -49,7 +49,7 @@ function isActiveFocus(value: unknown): value is ActiveFocus {
 }
 
 export class BunWebviewDriver implements Driver, BunWebviewHost {
-  readonly clock?: Clock;
+  readonly clock: Clock;
   readonly timers: Timers;
   readonly kind = 'bun-webview';
   readonly drawnBoxes: boolean;
@@ -64,13 +64,14 @@ export class BunWebviewDriver implements Driver, BunWebviewHost {
   constructor(options: BunWebviewDriverOptions) {
     assert.defined(options.view, 'bun webview driver requires a webview');
     assert.defined(options.timers, 'bun webview driver requires timers');
-    if (options.clock !== undefined) this.clock = options.clock;
+    assert.defined(options.clock, 'bun webview driver requires a clock');
+    this.clock = options.clock;
     this.timers = options.timers;
     this.view = options.view;
     this.drawnBoxes = options.drawnBoxes === true;
     this.activateView = options.activateView;
     this.documentHost = {
-      ...(options.clock !== undefined ? { clock: options.clock } : {}),
+      clock: options.clock,
       timers: options.timers,
       drawnBoxes: this.drawnBoxes,
       nextPressId: this.nextPressId,

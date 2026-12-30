@@ -1,6 +1,5 @@
-// @io-wall-ok clock timers platform
+// @io-wall-ok platform
 
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
 import { controlIsEnabled } from '@platform/ui-testing-shared/control-is-enabled';
 import type {
   DriverNode,
@@ -322,8 +321,8 @@ export class BunWebviewDriverNode implements DriverNode {
       await waitUntil(() => this.checkWaitCondition(state, options), {
         timeoutMs,
         description,
-        now: this.host.clock ? this.host.clock.now : wallClock.now,
-        timers: this.host.clock ? this.host.timers : wallTimers,
+        now: this.host.clock.now,
+        timers: this.host.timers,
       });
     } catch (err) {
       if (err instanceof TimeoutError) throw err;
