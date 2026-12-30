@@ -1,5 +1,5 @@
 export type Scripts = Readonly<Record<string, string>>;
-export type TurboTask = {
+type TurboTask = {
   readonly cache?: boolean;
   readonly inputs?: readonly string[];
   readonly outputs?: readonly string[];
@@ -19,7 +19,7 @@ export const ROOT_TERMINAL_COMMANDS: Readonly<Record<string, string>> = {
   'on-stack': 'runs a command it is handed against a real local stack',
 };
 
-export const TURBO_ENTRY_PROGRAMS = [
+const TURBO_ENTRY_PROGRAMS = [
   'platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts',
   'platform/build/workspace-cli-harness/scripts/verify-local.ts',
   'apps/stack/scripts/dev-run.ts',

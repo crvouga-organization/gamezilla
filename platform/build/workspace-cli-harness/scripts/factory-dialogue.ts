@@ -1,3 +1,4 @@
+import { isObjectValue, parseChecked } from './checked-shape';
 import type { Message } from './factory-inference';
 
 const HISTORY = 70_000;
@@ -22,7 +23,11 @@ export function parseAnswer(answer: string): Readonly<Record<string, unknown>> {
   if (start < 0 || end < start)
     throw new Mistake('Reply with one JSON object and nothing else.');
   try {
-    return JSON.parse(text.slice(start, end + 1));
+    return parseChecked(
+      isObjectValue,
+      text.slice(start, end + 1),
+      'Factory answer'
+    );
   } catch {
     throw new Mistake(
       'That is not one valid JSON object. Escape quotes and newlines inside strings, and shorten long edits.'

@@ -1,4 +1,13 @@
 import { expect, test } from 'bun:test';
+import {
+  arrayOf,
+  isBoolean,
+  isSafeInteger,
+  isString,
+  objectOf,
+  optional,
+  parseChecked,
+} from './checked-shape';
 import { edits, propose } from './factory-agent';
 import { retryChat, Unavailable } from './factory-availability';
 import { assemble, type Components, defaults } from './factory-components';
@@ -359,12 +368,22 @@ for (const protocol of ['chat-completions', 'ollama']) {
       expect(url.href).toBe(endpoint);
       expect(request.redirect).toBe('error');
       expect(new Headers(request.headers).has('Authorization')).toBeFalse();
-      const body = JSON.parse(String(request.body));
+      const body = parseChecked(
+        objectOf({
+          model: isString,
+          stream: isBoolean,
+          messages: arrayOf(objectOf({ role: isString })),
+          options: optional(objectOf({ num_predict: isSafeInteger })),
+          max_tokens: optional(isSafeInteger),
+        }),
+        String(request.body),
+        'inference request'
+      );
       expect(body.model).toBe('local');
       expect(body.stream).toBeFalse();
-      expect(body.messages[0].role).toBe('system');
+      expect(body.messages[0]?.role).toBe('system');
       expect(
-        protocol === 'ollama' ? body.options.num_predict : body.max_tokens
+        protocol === 'ollama' ? body.options?.num_predict : body.max_tokens
       ).toBe(8192);
       const message = { content };
       return Response.json(

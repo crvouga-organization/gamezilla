@@ -45,12 +45,14 @@
     "./step-registration-globs": "./scripts/step-registration-globs.ts",
     "./sync-agent-commands": "./scripts/sync-agent-commands.ts",
     "./sync-agent-mcp": "./scripts/sync-agent-mcp.ts",
+    "./test-git": "./reorg/test-git.ts",
     "./test-parts": "./scripts/test-parts.ts",
     "./test-scripts": "./scripts/test-scripts.ts",
     "./toolchain-policy": "./scripts/toolchain-policy.ts",
     "./ts-node-walk": "./scripts/ts-node-walk.ts",
     "./turbo-ci-catalog": "./scripts/turbo-ci-catalog.ts",
     "./turbo-ci-run": "./scripts/turbo-ci-run.ts",
+    "./turbo-ci-threads": "./scripts/turbo-ci-threads.ts",
     "./turbo-config": "./scripts/turbo-config.ts",
     "./turbo-preflight": "./scripts/turbo-preflight.ts",
     "./verification-stage": "./scripts/verification-stage.ts",
@@ -103,6 +105,7 @@
     "@platform/conformance-shared": "workspace:*"
   },
   "devDependencies": {
+    "@platform/clock-shared": "workspace:*",
     "@platform/conformance-server": "workspace:*",
     "@platform/dev-owner-server": "workspace:*",
     "@platform/fs-server": "workspace:*",
@@ -124,7 +127,6 @@
     "postcss": "8.5.31",
     "resolve-pkg-maps": "catalog:",
     "typescript": "catalog:",
-    "wrangler": "catalog:",
     "yaml": "2.9.1"
   },
   "category": "harness",
