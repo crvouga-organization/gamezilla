@@ -162,9 +162,7 @@
         "$TURBO_ROOT$/platform/build/srp-lint-harness/src/evaluate.ts",
         "$TURBO_ROOT$/platform/build/srp-lint-harness/src/module-cohesion.ts",
         "$TURBO_ROOT$/platform/build/srp-lint-harness/src/package-cohesion.ts",
-        "$TURBO_ROOT$/platform/build/srp-lint-harness/src/ratchet.ts",
         "$TURBO_ROOT$/platform/build/srp-lint-harness/src/rules.ts",
-        "$TURBO_ROOT$/platform/build/srp-lint-harness/srp-ratchet.json",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/agent-text.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/json-narrow.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/lint-package-inputs.ts",
@@ -1755,8 +1753,12 @@
     "//#task:dbc:coverage": {
       "cache": false
     },
-    "//#task:deps:cycles": {
+    "//#task:debt:check": {
       "cache": false
+    },
+    "//#task:deps:cycles": {
+      "inputs": ["$TURBO_DEFAULT$"],
+      "outputs": []
     },
     "//#task:p10:coverage": {
       "cache": false
@@ -1765,7 +1767,8 @@
       "cache": false
     },
     "//#task:deps:unused": {
-      "cache": false
+      "inputs": ["$TURBO_DEFAULT$"],
+      "outputs": [".cache/architecture/unused.json"]
     },
     "//#task:deps:graph": {
       "cache": false,

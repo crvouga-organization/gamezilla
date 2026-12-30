@@ -3,10 +3,16 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import { verifyRuntimeCycles } from './verify-runtime-cycles';
 import { REPO_ROOT } from './workspace-package-import-graph';
 
-function check(files: Record<string, string>): string {
+isolateGitFixtures();
+
+function check(
+  files: Record<string, string>,
+  untracked: Record<string, string> = {}
+): string {
   const cache = join(REPO_ROOT, '.cache');
   mkdirSync(cache, { recursive: true });
   const root = mkdtempSync(join(cache, 'runtime-cycles-'));
@@ -27,11 +33,26 @@ function check(files: Record<string, string>): string {
     }
     execFileSync('git', ['init', '--quiet'], { cwd: root });
     execFileSync('git', ['add', '.'], { cwd: root });
+    for (const [path, text] of Object.entries(untracked)) {
+      writeFileSync(join(root, path), text);
+    }
     return verifyRuntimeCycles(root);
   } finally {
     removeTree(root, { whenLocked: 'leave' });
   }
 }
+
+test('a new module closes a cycle before staging while ignored files stay out', () => {
+  const files = {
+    '.gitignore': 'generated.ts\n',
+    'apps/a/src/a.ts': "import './b'; import './generated';",
+  };
+  const ignored = { 'apps/a/src/generated.ts': "import './a';" };
+  expect(check(files, ignored)).toContain('0 module cycle groups');
+  expect(() =>
+    check(files, { ...ignored, 'apps/a/src/b.ts': "import './a';" })
+  ).toThrow(/1 module cycle groups/);
+});
 
 test('a fixture can close a package cycle through different, individually acyclic modules', () => {
   expect(() =>

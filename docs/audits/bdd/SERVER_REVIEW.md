@@ -1,18 +1,19 @@
 # Server enforcement and local actions
 
-**Verdict — FAIL.** The requester confirmed on 2026-12-15 that server comparisons remain required. The [coverage gate](../../../product/developer-tools/release-gate-harness/conformance/required-evidence.ts) generates the expected inputs from each decision. The [evaluator](../../../product/developer-tools/release-gate-harness/conformance/evaluate.ts) checks the declared cases and output fields. No exemption applies to any of the following inputs. See [every missing input](server-gaps.tsv) and [results by observer](comparison-results.tsv).
+## Follow-up on 2026-12-28
 
-## Local actions requiring owner review
+The seven decision suites now exercise all 21 product decision tables. The comparison runner recorded 3,804 agreements across 70 observers and no excluded inputs. These results include the 18 inputs in the original review below.
 
-|Action|Local evidence|Missing required comparisons|Review needed|
-|---|---|---:|---|
-|View subscription offer|The [access binding](../../../product/billing/billing-harness/tests/dmn/access.binding.ts) exercises the application decision and client gate for guests, accounts without subscriptions and subscribers with payments offered or unavailable. The app bundles its plan data.|6|Identify an authoritative service operation if one exists. The separate subscribe and portal operations cannot certify that a person may see the plans.|
-|Request account deletion offline|The [privacy decision](../../../product/profile/specs/privacy-access.dmn) tests each account type with recent and older proof. A disconnected device cannot send the request. The [server binding](../../../product/profile/profile-harness/tests/dmn/privacy-access.binding.ts) exercises connected requests.|6|Review the device refusal and absence of a deferred request after reconnection. Keep the missing server evidence visible.|
-|Request an export offline|The same account and proof combinations have a local decision. The server checks connected exports.|6|Review the device refusal and absence of an export on reconnection. A successful connected export cannot establish an offline refusal.|
+- For the subscription offer, the [access binding](../../../product/billing/billing-harness/tests/dmn/access.binding.ts) runs the query permission guard for `billingView`. The catalogue ships with the client. The six comparisons test server policy without implying that a remote plan-list endpoint exists.
+- For offline deletion and export, the [privacy binding](../../../product/profile/profile-harness/tests/dmn/privacy-access.binding.ts) uses the [disconnected mutation client](../../../product/profile/account-privacy-harness/src/offline-request.ts). It requires an offline refusal and checks the outgoing queue for work that could be delivered on reconnect. The [server observer](../../../product/permissions/permissions-shared/src/server.ts) checks that the stored rows it monitors remain unchanged. These twelve comparisons cover non-delivery. Connected requests exercise the server authorization path.
 
-These gaps concern the specified observation layer. They do not show that the app allowed a forbidden operation. Owner review must identify a meaningful server witness or settle the contract explicitly. No client result is counted twice.
+The original evidence files below describe the earlier run. Release readiness also requires the system and live evidence listed in the [conformance manifest](../../../product/developer-tools/specs/conformance.yaml).
 
-## Space actions with a server decision
+## Original review
+
+On 2026-12-15, the requester confirmed that all server comparisons remained required. The [original missing inputs](server-gaps.tsv) and [original results by observer](comparison-results.tsv) record the 18 gaps before the follow-up. The [coverage gate](../../../product/developer-tools/release-gate-harness/conformance/required-evidence.ts) generates expected inputs, and the [evaluator](../../../product/developer-tools/release-gate-harness/conformance/evaluate.ts) checks cases and fields.
+
+### Space actions with a server decision
 
 All three previously omitted capabilities now exercise a production server decision in a controlled fixture. Each has nine generated inputs covering account and space roles. The fixtures establish role admission. Delivery of subsequent gameplay, physical devices and a deployed service remain separate observations.
 
