@@ -1,4 +1,4 @@
-import { wallTimers } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import type { Sqlite3Static } from '@platform/sql-client-sqlite-web-shared/oo1-sql-client';
 import { OpfsSahPoolBackend } from './opfs-sah-pool-backend';
 

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { defineTable } from '@platform/db-schema-shared/define-table';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import {
   type ComputedResult,
@@ -97,7 +97,7 @@ function plain<R>(output: R | ComputedResult<R>): R {
 }
 
 function rowStatement(statement: Sql<unknown>): Sql<Record<string, unknown>> {
-  return retypeSql<Record<string, unknown>>(statement);
+  return Sql.retype<Record<string, unknown>>(statement);
 }
 
 function ctx(db: SqlClient, actorId: string): QueryCtx {

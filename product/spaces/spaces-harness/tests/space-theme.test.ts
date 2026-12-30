@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import sql, { type Sql } from '@platform/sql-shared/sql';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { isComputedResult } from '@platform/sync-engine-shared/result-query';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
@@ -81,7 +81,7 @@ async function world() {
       {
         db: {
           query: (q: Sql<unknown>) =>
-            db.query(retypeSql<Record<string, unknown>>(q)),
+            db.query(sql<Record<string, unknown>>`${q}`),
         },
         env,
       },
@@ -98,7 +98,7 @@ test('only participants get a hint to check the effective theme, never the saved
     const ctx = {
       db: {
         query: (q: Sql<unknown>) =>
-          db.query(retypeSql<Record<string, unknown>>(q)),
+          db.query(sql<Record<string, unknown>>`${q}`),
       },
       env,
     };
