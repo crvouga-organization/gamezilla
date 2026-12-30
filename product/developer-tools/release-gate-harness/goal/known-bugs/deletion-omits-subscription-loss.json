@@ -1,0 +1,4 @@
+{
+  "summary": "Account deletion ends a subscription at once and keeps no refund for the remaining paid time or subscription credit, but the consequences and the final confirmation only said future subscription charges would stop. Both now state that a subscription ends at once and what is not refunded.",
+  "regressionTest": "product/profile/specs/account-deletion.feature"
+}

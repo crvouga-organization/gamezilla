@@ -225,7 +225,7 @@ describe('billing screen: which plan is held', () => {
     expect(pricing).toContain('cancel anytime from Manage subscription');
   });
 
-  // regression: returning-member-promised-free-trial
+  // regression: returning-subscriber-promised-free-trial
   test('an ended membership holds no plan and is quoted the price from today, not a second trial', () => {
     renderView(
       buildBillingView(
