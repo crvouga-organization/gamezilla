@@ -94,12 +94,28 @@ describe('window bounds', () => {
     );
   });
 
-  test('a duration that does not parse is refused', () => {
+  test('a time zone other than UTC is refused', () => {
     expect(() =>
       timeWindowBounds(
-        { duration: '28', isRolling: true, calendar: null },
+        {
+          ...weekly,
+          calendar: {
+            startTime: '2026-01-05 00:00:00',
+            timeZone: 'Asia/Tokyo',
+          },
+        },
         now
       )
+    ).toThrow('not supported');
+  });
+});
+
+describe('window bounds reject bad input', () => {
+  const now = Date.UTC(2026, 8, 28, 12);
+
+  test('a duration that does not parse is refused', () => {
+    expect(() =>
+      timeWindowBounds({ duration: '28', isRolling: true, calendar: null }, now)
     ).toThrow('bad window duration');
   });
 
@@ -114,20 +130,5 @@ describe('window bounds', () => {
         now
       )
     ).toThrow('bad calendar startTime');
-  });
-
-  test('a time zone other than UTC is refused', () => {
-    expect(() =>
-      timeWindowBounds(
-        {
-          ...weekly,
-          calendar: {
-            startTime: '2026-01-05 00:00:00',
-            timeZone: 'Asia/Tokyo',
-          },
-        },
-        now
-      )
-    ).toThrow('not supported');
   });
 });
