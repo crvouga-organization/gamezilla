@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { parseDistinctStates } from '@platform/matchmaking-formal-harness/tlc';
+import { parseDistinctStates } from '@platform/formal-tools-server/tlc-output';
 
 test('the state count is the final total, not an earlier progress report', () => {
   const output = [

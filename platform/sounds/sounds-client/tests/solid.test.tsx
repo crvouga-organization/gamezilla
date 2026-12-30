@@ -3,12 +3,14 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   AudioPlaybackProvider,
+  SoundsPreferenceProvider,
+  useSoundsPreference,
+} from '@platform/sounds-client/contexts';
+import {
   createAudioPlayer,
   createAudioPlayerStatus,
   SoundEngineProvider,
-  SoundsPreferenceProvider,
   useSoundEngine,
-  useSoundsPreference,
 } from '@platform/sounds-client/solid';
 import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
 import { resolveWebAudioSource } from '@platform/sounds-shared/web-audio-playback-port';

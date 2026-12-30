@@ -1,4 +1,4 @@
-import { Assert } from '@platform/assert-shared/assert';
+import { validation } from '@platform/assert-shared/singleton';
 import type {
   TtsProvider,
   TtsSynthesizeInput,
@@ -7,8 +7,6 @@ import type {
 import { TtsProviderError } from '@platform/tts-shared/tts-provider';
 
 const ELEVEN_LABS_BASE_URL = 'https://api.elevenlabs.io/v1';
-
-const assert: Assert = Assert.validation();
 
 type FetchFn = (
   input: RequestInfo | URL,
@@ -51,7 +49,7 @@ export class ElevenLabsTtsProvider implements TtsProvider {
   private readonly baseUrl: string;
 
   constructor(options: ElevenLabsTtsProviderOptions) {
-    assert.nonEmptyString(
+    validation.nonEmptyString(
       options.apiKey.trim(),
       'ElevenLabsTtsProvider: apiKey must be non-empty'
     );
@@ -114,7 +112,7 @@ export class ElevenLabsTtsProvider implements TtsProvider {
   }
 
   async synthesize(input: TtsSynthesizeInput): Promise<TtsSynthesizeOutput> {
-    assert.equals(
+    validation.equals(
       input.voice.provider,
       'eleven-labs',
       'ElevenLabsTtsProvider only handles eleven-labs voices',
@@ -128,7 +126,7 @@ export class ElevenLabsTtsProvider implements TtsProvider {
       !response.headers.get('content-type')?.startsWith('audio/')
     )
       throw new TtsProviderError('Invalid audio response', this.id);
-    assert.positiveInteger(
+    validation.positiveInteger(
       buffer.byteLength,
       'ElevenLabs audio response byteLength must be a positive integer'
     );

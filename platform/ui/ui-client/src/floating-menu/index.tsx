@@ -40,7 +40,7 @@ import {
 import { OnColorReset } from '../on-color-context/index';
 import type { LayoutRect } from '../portal-host-frame';
 import { measureHostFrame, windowRectToHostLocal } from '../portal-host-frame';
-import { createPresence, endingStyleAttr } from '../presence';
+import { createPresence } from '../presence';
 import {
   SurfaceStackSlot,
   useIsTopSurface,
@@ -373,7 +373,7 @@ export function FloatingMenu(props: FloatingMenuProps): JSX.Element {
             class="box absolute inset-0 flex-1"
             {...dataAttrs({ component: 'FloatingMenu', ...props.dataSet })}
             ref={presence.ref}
-            data-ending-style={endingStyleAttr(presence.ending())}
+            data-ending-style={presence.endingStyle()}
             inert={presence.ending()}
           >
             <div

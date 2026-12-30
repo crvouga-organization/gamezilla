@@ -60,6 +60,34 @@ function openPlan(device: ReturnType<typeof deviceThatSleeps>) {
 }
 
 describe('createTimedValue', () => {
+  test('replacing the clock moves a pending deadline to the new timers', () => {
+    const first = createHarnessClock({ startMs: 0 });
+    const next = createHarnessClock({ startMs: LAPSE_MS - 1 });
+    const [time, replace] = createSignal(first);
+    function Probe() {
+      const phase = createTimedValue(
+        (now) => (now < LAPSE_MS ? 'waiting' : 'ready'),
+        (value) => (value === 'waiting' ? LAPSE_MS : null)
+      );
+      return <Observation testId="phase">{phase()}</Observation>;
+    }
+    const view = render(() => (
+      <ClockProvider clock={time().clock} timers={time().timers}>
+        <Probe />
+      </ClockProvider>
+    ));
+    expect(first.clock.pendingOneShotCount()).toBe(1);
+    replace(next);
+    flush();
+    expect(first.clock.pendingOneShotCount()).toBe(0);
+    expect(next.clock.pendingOneShotCount()).toBe(1);
+    next.clock.advance(1);
+    flush();
+    expect(view.getByTestId('phase')).toHaveTextContent('ready');
+    expect(next.clock.pendingOneShotCount()).toBe(0);
+    view.unmount();
+  });
+
   test('a value that lapses at a known instant updates then, without a nudge', () => {
     const { clock, timers } = createHarnessClock({ startMs: 0 });
     let read: Accessor<string> = () => 'unset';
