@@ -10,7 +10,7 @@ import {
 
 const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
 
-export const OTLP_ARCHIVE_ORIGIN = 'https://telemetry-archive.invalid';
+const OTLP_ARCHIVE_ORIGIN = 'https://telemetry-archive.invalid';
 
 export const OTLP_ARCHIVE_URLS: Readonly<Record<TelemetrySignal, string>> = {
   traces: `${OTLP_ARCHIVE_ORIGIN}/v1/traces`,
@@ -18,7 +18,7 @@ export const OTLP_ARCHIVE_URLS: Readonly<Record<TelemetrySignal, string>> = {
   metrics: `${OTLP_ARCHIVE_ORIGIN}/v1/metrics`,
 };
 
-export function isOtlpArchiveUrl(url: string): boolean {
+function isOtlpArchiveUrl(url: string): boolean {
   return url.startsWith(`${OTLP_ARCHIVE_ORIGIN}/`);
 }
 

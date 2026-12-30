@@ -1,15 +1,17 @@
 import { expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import {
-  applyWindowLayoutCommand,
-  createWindowLayout,
   WINDOW_EDGES,
   type WindowLayout,
-  type WindowLayoutCommand,
-  type WindowLayoutSpec,
   windowGroups,
   windowPanels,
   windowSplits,
+} from '@platform/ui-devtools-shared/layout-tree';
+import {
+  applyWindowLayoutCommand,
+  createWindowLayout,
+  type WindowLayoutCommand,
+  type WindowLayoutSpec,
 } from '@platform/ui-devtools-shared/window-layout';
 import {
   parseWindowLayout,

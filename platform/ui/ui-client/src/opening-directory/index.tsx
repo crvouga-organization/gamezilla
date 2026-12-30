@@ -40,7 +40,7 @@ type OpeningNavItem = {
 
 export type OpeningTopic = TabItem;
 
-export type OpeningPart = 'body' | 'panel' | 'action' | 'navigation';
+type OpeningPart = 'body' | 'panel' | 'action' | 'navigation';
 
 export type DrawOpeningPart = (
   part: OpeningPart,

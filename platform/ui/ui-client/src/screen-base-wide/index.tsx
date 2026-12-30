@@ -110,7 +110,7 @@ function WidePageHeader(
 function WideBodyContent(props: BodyProps): JSX.Element {
   return (
     <>
-      {props.content(buildBodyContentProps(props.scroll, undefined))}
+      {props.content(buildBodyContentProps({ scroll: props.scroll }))}
       <Show when={props.footer}>
         {(footer) => (
           <ScreenFooter measure={props.measure} safeBottom={false}>

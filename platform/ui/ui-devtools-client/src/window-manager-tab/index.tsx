@@ -1,7 +1,7 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { iconPixels } from '@platform/ui-client/create-icon';
 import { XIcon } from '@platform/ui-client/icons';
-import { windowPanels } from '@platform/ui-devtools-shared/window-layout';
+import { windowPanels } from '@platform/ui-devtools-shared/layout-tree';
 import {
   WINDOW_TAB_KEYSHORTCUTS,
   windowFlatTabKeyCommand,
