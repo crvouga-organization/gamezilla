@@ -8,7 +8,7 @@ import {
   toolDeadline,
   toolProcessEnv,
 } from '@product/infra-shared/tofu-process-policy';
-import { writeLine } from './stdout-line';
+import { writeLine } from './cli-runtime';
 
 export type ToolResult = {
   readonly status: number;

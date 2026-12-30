@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util';
 import { command } from '@platform/os-server/setup-command';
 import { field, SetupError } from '@platform/os-server/tool-form';
 import { ENV_FILES } from '@product/infra-shared/envs';
+import { writeLine } from './cli-runtime';
 import type {
   EnvBundle,
   PgVars,
@@ -22,7 +23,6 @@ import {
   s3ChildEnv,
   wireS3,
 } from './inspect-sql.ts';
-import { writeLine } from './stdout-line';
 
 const SECRET_KEY_RE = /secret|password|token|key/i;
 
