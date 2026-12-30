@@ -43,6 +43,11 @@ export function SpaceOpenRoomsProvider(props: {
   );
 }
 
+/**
+ * A tab keeps one device id for as long as it shows a space, also while the
+ * person leaves and joins again. A second id would look like another device,
+ * and the room could give control to the one that is about to disconnect.
+ */
 function SpaceRoomCandidates(props: {
   readonly spaceIds: readonly string[];
 }): JSX.Element {
@@ -50,18 +55,30 @@ function SpaceRoomCandidates(props: {
   const clearPending = useSpaceOpenRoomsPendingClear();
   const deviceId = useMyDeviceId();
   let previousIds = new Set<string>();
+  const leftIds = new Set<string>();
   const viewedIds = createMemo(() =>
     Array.from(new Set([...props.spaceIds, ...rooms.viewingIds()]))
   );
   createEffect(
-    () => ({ currentIds: new Set(props.spaceIds), device: deviceId() }),
+    () => ({
+      currentIds: new Set(props.spaceIds),
+      viewingIds: rooms.viewingIds(),
+      device: deviceId(),
+    }),
     (now) => {
       for (const spaceId of previousIds) {
         if (now.currentIds.has(spaceId)) continue;
         clearPending?.(spaceId);
-        rooms.clearClientId(spaceId, now.device);
+        rooms.history.forget(spaceId);
+        leftIds.add(spaceId);
       }
       previousIds = now.currentIds;
+      for (const spaceId of leftIds) {
+        const isBack = now.currentIds.has(spaceId);
+        if (!isBack && now.viewingIds.has(spaceId)) continue;
+        leftIds.delete(spaceId);
+        if (!isBack) rooms.clearClientId(spaceId, now.device);
+      }
     }
   );
   return (
