@@ -1,7 +1,8 @@
 // @io-wall-ok random
 
 import { crash } from '@platform/assert-shared/crash';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import { createLogger } from '@platform/logger-shared/logger';
 import type { createMetricsAggregator } from '@platform/observability-server/metrics-aggregate-handler';

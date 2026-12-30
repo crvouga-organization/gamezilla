@@ -1,7 +1,11 @@
 // @io-wall-ok network
 import { describe, expect, test } from 'bun:test';
 import type { AppWorkerEnv } from '@apps/stack/worker';
-import worker, { RoomServer, RoomStorageArchive } from '@apps/stack/worker';
+import worker, {
+  PubSubHub,
+  RoomServer,
+  RoomStorageArchive,
+} from '@apps/stack/worker';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import {
   S3_ACCESS_KEY_ID,
@@ -138,7 +142,8 @@ describe('application Worker dispatch', () => {
   });
 
   // regression: room-server-stale-game-registry-export
-  test('exports the room class and scheduled handler in the application entrypoint', () => {
+  test('exports the durable objects and scheduled handler in the application entrypoint', () => {
+    expect(typeof PubSubHub).toBe('function');
     expect(typeof RoomServer).toBe('function');
     expect(typeof worker.scheduled).toBe('function');
   });

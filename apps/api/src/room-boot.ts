@@ -1,7 +1,8 @@
 // @io-wall-ok random
 
 import { present } from '@platform/assert-shared/present';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import type { RoomNamespace } from '@product/app-root-shared/env';
 import { createRoomServerDurableObject } from '@product/room-app-server/create-room-server-durable-object';
@@ -35,7 +36,7 @@ function unpredictableRandom(): number {
   );
 }
 
-const roomEnv: RoomServerEnv = {
+export const roomEnv: RoomServerEnv = {
   clock: wallClock,
   timers: wallTimers,
   createId: () => crypto.randomUUID(),
@@ -51,10 +52,6 @@ function createRoomServerClass(
 
 export function createRoomServerWithTelemetry() {
   return createRoomServerClass((env) =>
-    ensureRoomTelemetry(
-      env,
-      () => crypto.randomUUID(),
-      createGlobalHttpClient()
-    )
+    ensureRoomTelemetry(env, roomEnv.createId, createGlobalHttpClient())
   );
 }

@@ -1,4 +1,5 @@
-import { wallTimers } from '@platform/clock-shared/wall';
+import { monotonicClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { watchChromeFrames } from '@platform/ui-testing-bun-webview-server/chrome-frame-watch';
 import { watchChromeLayout } from '@platform/ui-testing-bun-webview-server/chrome-layout-watch';
 import {
@@ -156,6 +157,7 @@ export async function openBrowserTab(
       await runCdp('Page.bringToFront', {});
     },
     popupOptions: { dataStore, backend: CHROME_BACKEND },
+    clock: monotonicClock,
     timers: wallTimers,
   });
   return {
