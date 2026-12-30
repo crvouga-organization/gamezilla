@@ -86,7 +86,7 @@ test('the offline warning stays with the disabled checkout on a phone', () => {
 });
 
 describe('billing screen: before the membership is known', () => {
-  // regression: billing-free-plan-flash-before-membership-loads
+  // regression: billing-inactive-entitlement-flash-before-subscription-loads
   test('a Plus member whose row has not loaded is never shown the free plan or a checkout', () => {
     const view = buildBillingView(account({ row: null, loading: true }));
     expect(view.state).toBe('loading');

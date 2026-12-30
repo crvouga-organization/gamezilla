@@ -25,7 +25,7 @@ const related: Record<string, string[]> = {
   'offline-request': ['friends/social-needs-connection'],
   volume: ['app-shell/interface-sound'],
   handoff: ['spaces/space-lifecycle', 'profile/devices'],
-  plans: ['billing/billing-plans-details'],
+  plans: ['billing/subscription-offer-details'],
   loading: ['app-shell/reaching-the-app'],
   'bot-review': [
     'play/game-history',

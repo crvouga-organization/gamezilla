@@ -60,9 +60,9 @@
           "tests": [
             "product/billing/billing-server/tests/billing-lifecycle.test.ts",
             "product/billing/billing-server/tests/billing-portal-operation.test.ts",
-            "product/billing/billing-server/tests/membership-recheck.test.ts",
-            "product/billing/billing-server/tests/membership-refresh-ended.test.ts",
-            "product/billing/billing-harness/tests/billing-cancelled-membership-discovery.test.ts",
+            "product/billing/billing-server/tests/subscription-recheck.test.ts",
+            "product/billing/billing-server/tests/subscription-refresh-ended.test.ts",
+            "product/billing/billing-harness/tests/billing-cancelled-subscription-discovery.test.ts",
             "product/billing/billing-harness/tests/outage-after-period-end.test.ts",
             "platform/payments/payments-stripe-harness/tests/stripe-membership.contract.test.ts",
             "platform/payments/payments-paddle-harness/tests/paddle-membership.contract.test.ts"

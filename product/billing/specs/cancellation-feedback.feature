@@ -17,7 +17,7 @@ Feature: Learn why people cancel Plus
       When Alice views the billing plans
       Then Alice is not offered to share cancellation feedback
 
-    @regression:billing-feedback-offered-beside-new-membership
+    @regression:billing-feedback-offered-beside-new-subscription
     Scenario: A person who subscribed again is not asked why they canceled before
       Given Alice has subscribed to Plus
       And Alice has canceled the membership in the billing portal
@@ -25,7 +25,7 @@ Feature: Learn why people cancel Plus
       When Alice subscribes to Plus
       Then Alice is not offered to share cancellation feedback
 
-    @regression:billing-feedback-asked-after-renewed-membership-ends
+    @regression:billing-feedback-asked-after-renewed-subscription-ends
     Scenario: A person who renewed their canceled membership is not asked why they canceled when a payment later fails
       Given Alice has subscribed to Plus
       And Alice has canceled the membership in the billing portal

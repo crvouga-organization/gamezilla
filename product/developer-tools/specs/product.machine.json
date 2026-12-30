@@ -3146,7 +3146,7 @@
                       "docs/BDD.md#model-boundaries",
                       "product/billing/specs/billing-access-per-person.feature",
                       "product/billing/specs/billing-offline-grace.feature",
-                      "product/billing/specs/billing-plans-details.feature",
+                      "product/billing/specs/subscription-offer-details.feature",
                       "product/billing/specs/billing-plans.feature",
                       "product/billing/specs/billing-portal.feature",
                       "product/billing/specs/cancellation-feedback.feature",
@@ -3179,10 +3179,10 @@
                         "snapshot": "Monthly and yearly Plus plans show their price and trial before purchase.",
                         "confidence": "assumed",
                         "source": [
-                          "product/billing/specs/billing-plans-details.feature#rule-someone-without-a-live-membership-sees-what-each-plus-plan-costs-and-is-offered-a-free-trial-unless-they-have-had-one",
-                          "product/billing/specs/billing-plans-details.feature#rule-while-a-membership-is-trialing-the-billing-plans-show-the-day-its-free-trial-ends",
-                          "product/billing/specs/billing-plans-details.feature#rule-a-plus-member-sees-the-plus-plan-they-are-on-marked-as-their-current-plan-and-only-that-one",
-                          "product/billing/specs/billing-plans-details.feature#rule-a-plus-member-whose-payment-failed-is-told-so-and-offered-to-pay-with-a-new-card",
+                          "product/billing/specs/subscription-offer-details.feature#rule-someone-without-a-live-membership-sees-what-each-plus-plan-costs-and-is-offered-a-free-trial-unless-they-have-had-one",
+                          "product/billing/specs/subscription-offer-details.feature#rule-while-a-membership-is-trialing-the-billing-plans-show-the-day-its-free-trial-ends",
+                          "product/billing/specs/subscription-offer-details.feature#rule-a-plus-member-sees-the-plus-plan-they-are-on-marked-as-their-current-plan-and-only-that-one",
+                          "product/billing/specs/subscription-offer-details.feature#rule-a-plus-member-whose-payment-failed-is-told-so-and-offered-to-pay-with-a-new-card",
                           "product/billing/specs/billing-plans.feature#rule-the-billing-plans-offer-subscribing-or-managing-the-membership-according-to-paid-access",
                           "product/billing/specs/expired-card.feature#rule-a-renewal-with-an-expired-card-stays-delinquent-until-a-new-card-pays",
                           "product/billing/specs/membership-interval-switch.feature#rule-switching-plus-plans-after-the-free-trial-starts-the-chosen-billing-period-at-once",
@@ -3263,7 +3263,7 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
                           "product/billing/specs/billing-plans.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
@@ -3300,7 +3300,7 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
                           "product/billing/specs/billing-plans.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
@@ -3340,7 +3340,7 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
                           "product/billing/specs/billing-plans.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
@@ -3374,7 +3374,7 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
                           "product/billing/specs/billing-plans.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
@@ -3521,7 +3521,7 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
                           "product/billing/specs/billing-plans.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
@@ -3555,7 +3555,7 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
                           "product/billing/specs/billing-plans.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
@@ -3592,7 +3592,7 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
                           "product/billing/specs/billing-plans.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
@@ -3653,7 +3653,7 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
                           "product/billing/specs/billing-plans.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
@@ -3710,7 +3710,7 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
                           "product/billing/specs/billing-plans.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
@@ -3747,7 +3747,7 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
                           "product/billing/specs/billing-plans.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
@@ -3781,7 +3781,7 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
                           "product/billing/specs/billing-plans.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
@@ -3818,7 +3818,7 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
                           "product/billing/specs/billing-plans.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
@@ -3855,7 +3855,7 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
                           "product/billing/specs/billing-plans.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",

@@ -49,7 +49,7 @@ function lateSubscriptionProvider(): SubscriptionBilling {
 }
 
 test('deletion committed after a callback reads the account prevents revival', async () => {
-  // regression: deleted-membership-callback-race
+  // regression: deleted-subscription-callback-race
   const db = SqlClientImplBunSqlite.open(':memory:');
   await db.connect();
   try {
