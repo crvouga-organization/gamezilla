@@ -77,7 +77,7 @@ export type ProfileScreenViewProps = {
   readonly matchActivity?: JSX.Element;
   readonly leaderboard?: JSX.Element;
   readonly profileView?: UserProfileViewResult | null | undefined;
-  readonly preferences?: ProfileAppearance;
+  readonly preferences?: ProfileAppearance | undefined;
   readonly tabsContent?: JSX.Element | undefined;
   readonly onSelectTab?: ((tab: ProfileTabKey) => void) | undefined;
   readonly onOpenFriends?: (() => void) | undefined;
@@ -246,18 +246,29 @@ function ProfileFacts(props: {
 }
 
 function ProfileAvatarButton(
-  props: Pick<ProfileScreenViewProps, 'identity' | 'onChangeAvatar'>
+  props: Pick<
+    ProfileScreenViewProps,
+    'identity' | 'onChangeAvatar' | 'preferences'
+  >
 ): JSX.Element {
   const { t } = useLingui();
   return (
     <EditPortrait
-      name={t`Change avatar`}
+      name={t`Customize your dinosaur`}
       onChange={() => props.onChangeAvatar()}
       testId="profile-change-avatar"
     >
       <ProfileAvatarFigure>
         <DeviceAvatar
-          avatarConfig={props.identity?.avatarConfig ?? null}
+          avatarConfig={
+            props.preferences?.pet
+              ? {
+                  style: 'dinosaur',
+                  seed: '',
+                  options: props.preferences.pet.look,
+                }
+              : (props.identity?.avatarConfig ?? null)
+          }
           seedFallback={props.identity?.profileId ?? 'pending'}
           purpose="profile"
         />
@@ -297,13 +308,24 @@ function ProfileIdentityWords(
 function ProfileIdentityActions(
   props: Pick<
     ProfileScreenViewProps,
-    'status' | 'identity' | 'onEditProfile' | 'onShareProfile'
+    | 'status'
+    | 'identity'
+    | 'onEditProfile'
+    | 'onShareProfile'
+    | 'onChangeAvatar'
   >
 ): JSX.Element {
   const { t } = useLingui();
   const shareable = () => props.status === 'ready' && props.identity !== null;
   return (
     <Section purpose="profileActions">
+      <Action
+        scope="turn"
+        purpose="primary"
+        label={t`Dinosaur studio`}
+        run={() => props.onChangeAvatar()}
+        dataSet={{ testid: 'profile-dinosaur-studio' }}
+      />
       <Action
         scope="turn"
         purpose="alternative"
@@ -405,11 +427,12 @@ export function ProfileScreenView(props: ProfileScreenViewProps): JSX.Element {
       portrait={
         <ProfileAvatarButton
           identity={props.identity}
+          preferences={preferences()}
           onChangeAvatar={props.onChangeAvatar}
         />
       }
       identity={
-        <ProfileAppearanceCard preferences={preferences()}>
+        <ProfileAppearanceCard owner preferences={preferences()}>
           <ProfileIdentityWords
             status={props.status}
             identity={props.identity}
@@ -420,6 +443,7 @@ export function ProfileScreenView(props: ProfileScreenViewProps): JSX.Element {
       }
       actions={
         <ProfileIdentityActions
+          onChangeAvatar={props.onChangeAvatar}
           status={props.status}
           identity={props.identity}
           onEditProfile={props.onEditProfile}

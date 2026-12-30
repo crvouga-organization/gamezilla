@@ -15,14 +15,11 @@ import {
 import { ageUsername } from './age-username';
 import {
   cancelAvatarEdits,
-  leaveAvatarEditor,
+  chooseDinosaur,
   leaveUsernameEditor,
   openAvatarEditor,
   openProfileEdit,
   openUsernameEditor,
-  saveAvatar,
-  setAvatarSeed,
-  setAvatarStyle,
   setUsername,
   submitUsername,
   typeUsernameDraft,
@@ -49,20 +46,6 @@ import {
 import { usernameRefusalShown } from './username-refusal-read';
 
 const SECOND_MS = 1_000;
-
-async function saveAvatarAs(
-  w: HarnessWorld,
-  actor: Actor,
-  seed: string,
-  style: string
-): Promise<void> {
-  await w.s.apply(openProfileEdit, actor);
-  await w.s.apply(openAvatarEditor, actor);
-  await w.s.apply(setAvatarSeed, actor, seed);
-  await w.s.apply(setAvatarStyle, actor, style);
-  await w.s.apply(saveAvatar, actor);
-  await w.s.apply(leaveAvatarEditor, actor);
-}
 
 async function tryUsername(
   w: HarnessWorld,
@@ -183,28 +166,12 @@ Then(
   }
 );
 
-When(
-  '{actor} saves an avatar with seed {string} and style {string}',
-  async (w, actor: Actor, seed: string, style: string) => {
-    await saveAvatarAs(w, actor, seed, style);
-  }
-);
-
-Given(
-  '{actor} has saved an avatar with seed {string} and style {string}',
-  async (w, actor: Actor, seed: string, style: string) => {
-    await saveAvatarAs(w, actor, seed, style);
-  }
-);
-
-When(
-  '{actor} changes the avatar seed to {string} and leaves without saving',
-  async (w, actor: Actor, seed: string) => {
-    await w.s.apply(openAvatarEditor, actor);
-    await w.s.apply(setAvatarSeed, actor, seed);
-    await w.s.apply(cancelAvatarEdits, actor, true);
-  }
-);
+When('{actor} discards a new dinosaur look', async (w, actor: Actor) => {
+  await w.s.apply(openProfileEdit, actor);
+  await w.s.apply(openAvatarEditor, actor);
+  await w.s.apply(chooseDinosaur, actor, 'triceratops');
+  await w.s.apply(cancelAvatarEdits, actor, true);
+});
 
 Then(
   "{actor}'s profile (still )shows {username}",
@@ -265,23 +232,11 @@ Then(
   }
 );
 
-Then(
-  "{actor}'s saved avatar has seed {string}",
-  async (w, actor: Actor, seed: string) => {
-    await w.s.until((harness) => readSavedAvatar(harness, actor), {
-      pred: (avatar) => avatar?.seed === seed,
-    });
-  }
-);
-
-Then(
-  "{actor}'s saved avatar uses style {string}",
-  async (w, actor: Actor, style: string) => {
-    const avatar = await w.s.read(readSavedAvatar, actor);
-    expect(avatar?.styleLabel).toContain(style);
-    expect(avatar?.traitShown).toBe(true);
-  }
-);
+Then('{actor} has the default dinosaur', async (w, actor: Actor) => {
+  await w.s.until((s) => readSavedAvatar(s, actor), {
+    pred: (avatar) => avatar?.species === 'rex' && avatar.body === 'stone',
+  });
+});
 
 Then(
   '{actor} and {actor} have different usernames',
@@ -301,7 +256,7 @@ Then(
 Then('{actor} already has an avatar', async (w, actor: Actor) => {
   await w.s.apply(focusActor, actor);
   await w.s.until((harness) => readSavedAvatar(harness, actor), {
-    pred: (avatar) => avatar !== null && (avatar.seed ?? '') !== '',
+    pred: (avatar) => avatar !== null && (avatar.species ?? '') !== '',
   });
 });
 

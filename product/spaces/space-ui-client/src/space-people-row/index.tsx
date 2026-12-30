@@ -1,5 +1,6 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Avatar, avatarInitials } from '@platform/ui-client/avatar';
+import { DinosaurFace } from '@platform/ui-client/dinosaur-pet';
 import {
   CheckIcon,
   CrownIcon,
@@ -137,6 +138,11 @@ function CellAvatar(props: {
       tintKey={props.person.kind === 'person' ? props.person.id : undefined}
       uri={props.person.uri}
       svg={props.person.svg}
+      artwork={
+        props.person.dinosaur ? (
+          <DinosaurFace look={props.person.dinosaur} />
+        ) : undefined
+      }
       seatColor={props.phase === 'inGame' ? props.seat?.color : undefined}
       accentRing={props.phase !== 'inGame' && props.person.host === true}
     />

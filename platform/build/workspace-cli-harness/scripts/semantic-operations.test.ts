@@ -7,6 +7,22 @@ function errors(text: string, path = 'src/widget.tsx') {
   return contractViolations('product/auth/auth-client', [{ text, path }]);
 }
 
+test('screens use pet data directly and render through the semantic components', () => {
+  expect(
+    errors(
+      "import { dinosaurPreset, sameDinosaurLook } from '@platform/dinosaur-pet-client/catalog'; sameDinosaurLook(dinosaurPreset('soft'), dinosaurPreset('bold'))"
+    )
+  ).toEqual([]);
+  expect(
+    errors("import { DinosaurPet } from '@platform/dinosaur-pet-client/solid'")
+  ).toHaveLength(1);
+  expect(
+    errors(
+      "import { mountDinosaur } from '@platform/dinosaur-pet-client/renderer'"
+    )
+  ).toHaveLength(1);
+});
+
 test.each(['keyHint', 'shortcuts', 'shortcutDescription', 'shortcutRepeat'])(
   'custom keyboard binding %s cannot be forwarded',
   (key) => {

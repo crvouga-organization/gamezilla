@@ -4056,6 +4056,25 @@
         "typescript": "catalog:",
       },
     },
+    "platform/ui/dinosaur-pet-client": {
+      "name": "@platform/dinosaur-pet-client",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@solidjs/web": "catalog:",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "solid-js": "catalog:",
+        "typescript": "catalog:",
+      },
+      "peerDependencies": {
+        "@solidjs/web": "catalog:",
+        "solid-js": "catalog:",
+      },
+      "optionalPeers": [
+        "@solidjs/web",
+        "solid-js",
+      ],
+    },
     "platform/ui/solid-context-client": {
       "name": "@platform/solid-context-client",
       "version": "0.0.0",
@@ -4134,6 +4153,7 @@
         "@platform/cache-shared": "workspace:*",
         "@platform/clock-client": "workspace:*",
         "@platform/clock-shared": "workspace:*",
+        "@platform/dinosaur-pet-client": "workspace:*",
         "@platform/i18n-shared": "workspace:*",
         "@platform/intl-format-client": "workspace:*",
         "@platform/keyword-shared": "workspace:*",
@@ -4596,8 +4616,6 @@
         "web-vitals": "catalog:",
       },
       "devDependencies": {
-        "@dicebear/collection": "catalog:",
-        "@dicebear/core": "catalog:",
         "@opentelemetry/sdk-trace-base": "catalog:",
         "@platform/a11y-shared": "workspace:*",
         "@platform/bun-test-solid-client": "workspace:*",
@@ -5313,6 +5331,7 @@
         "@platform/cache-shared": "workspace:*",
         "@platform/clock-client": "workspace:*",
         "@platform/clock-shared": "workspace:*",
+        "@platform/dinosaur-pet-client": "workspace:*",
         "@platform/intl-format-client": "workspace:*",
         "@platform/keyword-shared": "workspace:*",
         "@platform/kv-client": "workspace:*",
@@ -9846,11 +9865,12 @@
       "version": "0.0.0",
       "dependencies": {
         "@lingui/core": "catalog:",
-        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
         "@platform/async-client": "workspace:*",
         "@platform/cache-shared": "workspace:*",
         "@platform/clock-client": "workspace:*",
+        "@platform/dinosaur-pet-client": "workspace:*",
+        "@platform/i18n-shared": "workspace:*",
         "@platform/intl-format-client": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/secure-storage-client": "workspace:*",
@@ -9859,7 +9879,6 @@
         "@platform/sync-engine-shared": "workspace:*",
         "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
-        "@platform/uuid-client": "workspace:*",
         "@product/app-env-client": "workspace:*",
         "@product/app-module-client": "workspace:*",
         "@product/auth-client": "workspace:*",
@@ -10407,6 +10426,7 @@
         "@platform/design-system-client": "workspace:*",
         "@platform/device-client": "workspace:*",
         "@platform/device-shared": "workspace:*",
+        "@platform/dinosaur-pet-client": "workspace:*",
         "@platform/http-context-client": "workspace:*",
         "@platform/intl-format-client": "workspace:*",
         "@platform/kv-client": "workspace:*",
@@ -11465,6 +11485,8 @@
     "@platform/device-client": ["@platform/device-client@workspace:platform/device/device-client"],
 
     "@platform/device-shared": ["@platform/device-shared@workspace:platform/device/device-shared"],
+
+    "@platform/dinosaur-pet-client": ["@platform/dinosaur-pet-client@workspace:platform/ui/dinosaur-pet-client"],
 
     "@platform/dmn-server": ["@platform/dmn-server@workspace:platform/spec-languages/dmn-server"],
 

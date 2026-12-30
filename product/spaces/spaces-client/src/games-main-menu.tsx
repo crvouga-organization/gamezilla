@@ -30,6 +30,7 @@ import {
   Show,
   untrack,
 } from 'solid-js';
+import { SpaceDinosaurMeetup } from './dinosaur-meetup';
 import { useGameOutlines } from './game-registry-source';
 import { GameSetupModeContext } from './game-setup-mode';
 import { useGamesRegistry } from './games-registry-context';
@@ -411,6 +412,7 @@ export function GamesMainMenu(props: {
         showingHome={showingHome}
         home={() => (
           <SpaceHomeScreenView
+            companions={<SpaceDinosaurMeetup active={showingHome()} />}
             games={early.homeGames()}
             offline={offline()}
             canDownload={canDownload()}

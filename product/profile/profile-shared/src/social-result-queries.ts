@@ -1,8 +1,8 @@
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { userWritten } from '@product/moderation-shared/user-written';
 import { ACCESS_SOURCES } from '@product/permissions-shared/access-facts';
-import { APPEARANCE_THEMES } from '@product/permissions-shared/appearance-themes';
 import * as z from 'zod';
+import { profilePet } from './profile-appearance';
 import { playStyleSchema, reactionEmojiSchema } from './social-types';
 
 const count = z.number().int().min(0);
@@ -18,7 +18,7 @@ const userProfileViewResultSchema = z.object({
   locationLabel: userWritten('placeName').nullable(),
   playStyle: playStyleSchema.nullable(),
   showBadge: z.boolean().optional(),
-  profileTheme: z.enum(APPEARANCE_THEMES).optional(),
+  pet: profilePet.nullable().optional(),
   joinedAt: z.string().nullable(),
   friendsCount: count.nullable(),
   mutualFriendsCount: count,

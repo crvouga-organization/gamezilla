@@ -19,7 +19,7 @@ export function useOwnProfileAppearance() {
   const myId = useMyId();
   const details = createQuery(() => profileDetailsByOwnerSql(myId()));
   const canShowBadge = useCan(PERMISSION.profileShowBadge);
-  const canApplyTheme = useCan(PERMISSION.profileApplyTheme);
+  const canCustomizePet = useCan(PERMISSION.profileCustomizePet);
   const saved = createMemo(() => {
     const row = details.rows()[0];
     return row?.['owner_id'] === myId()
@@ -29,14 +29,14 @@ export function useOwnProfileAppearance() {
   const visible = createMemo(
     (): ProfileAppearance => ({
       showBadge: saved().showBadge && canShowBadge(),
-      profileTheme: canApplyTheme() ? saved().profileTheme : 'default',
+      pet: canCustomizePet() ? saved().pet : null,
     })
   );
   return {
     saved,
     visible,
     canShowBadge,
-    canApplyTheme,
+    canCustomizePet,
     isLoading: details.isLoading,
   };
 }

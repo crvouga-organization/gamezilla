@@ -105,7 +105,7 @@ function AppearanceChoices(props: {
       />
       <Entry
         behavior="visit"
-        title={t`Avatar`}
+        title={t`Dinosaur studio`}
         identity={<Subject subject="theme" />}
         valueKind="pending"
         value={
@@ -170,17 +170,10 @@ export function ProfileEditScreenView(
     >
       <AppearanceChoices profile={props} />
       <PrivacyChoices onNavigate={props.onNavigate} />
-      <Show when={props.status === 'ready' && props.identity} keyed>
-        {(identity) => (
-          <Show when={props.preferences}>
-            {(settings) => (
-              <ProfileAppearanceEditor
-                identity={identity}
-                settings={settings()}
-              />
-            )}
-          </Show>
-        )}
+      <Show
+        when={props.status === 'ready' && props.identity && props.preferences}
+      >
+        {(settings) => <ProfileAppearanceEditor settings={settings()} />}
       </Show>
       <Show when={props.status === 'failed'}>
         <Failure

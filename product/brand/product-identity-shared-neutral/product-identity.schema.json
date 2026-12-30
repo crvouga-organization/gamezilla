@@ -150,16 +150,12 @@
               "type": "string",
               "pattern": "^(account|entitled|manual)$"
             },
-            "profileTheme": {
-              "type": "string",
-              "pattern": "^(account|entitled|manual)$"
-            },
-            "spaceTheme": {
+            "pet": {
               "type": "string",
               "pattern": "^(account|entitled|manual)$"
             }
           },
-          "description": "Each feature defaults to entitled. Use account for all signed-in accounts, entitled for accounts with an entitlement, or manual to require an explicit grant. Only the controlling host can edit a space theme."
+          "description": "Each feature defaults to entitled. Use account for all signed-in accounts, entitled for accounts with an entitlement, or manual to require an explicit grant."
         },
         "copy": {
           "type": "object",
@@ -243,31 +239,7 @@
               "maxLength": 500,
               "pattern": "\\S"
             },
-            "profileThemeBenefit": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 500,
-              "pattern": "\\S"
-            },
-            "spaceThemeBenefit": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 500,
-              "pattern": "\\S"
-            },
-            "defaultTheme": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 500,
-              "pattern": "\\S"
-            },
-            "twilightTheme": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 500,
-              "pattern": "\\S"
-            },
-            "auroraTheme": {
+            "petBenefit": {
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
@@ -367,13 +339,12 @@
           "checkout": false,
           "grants": {
             "badge": "manual",
-            "profileTheme": "account",
-            "spaceTheme": "account"
+            "pet": "account"
           },
           "copy": {
             "badge": "Contributor",
             "badgeToggle": "Show my {badge} badge",
-            "twilightTheme": "Dusk"
+            "petBenefit": "Customize a dinosaur companion"
           }
         },
         {

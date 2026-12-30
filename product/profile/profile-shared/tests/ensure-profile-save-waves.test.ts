@@ -84,11 +84,13 @@ test('ensureProfile creates a new profile in 2 waves and skips auth_users lookup
     const [row] = await db.query(
       sql<{
         id: string;
+        avatar_config: string | null;
         username: string;
         username_norm: string;
-      }>`SELECT id, username, username_norm FROM profile WHERE id = ${'alice'}`
+      }>`SELECT id, username, username_norm, avatar_config FROM profile WHERE id = ${'alice'}`
     );
     expect(row?.id).toBe('alice');
+    expect(row?.avatar_config).toBeNull();
     expect(row?.username.length).toBeGreaterThan(0);
     expect(row?.username_norm).toBe(row?.username.toLowerCase());
   } finally {
@@ -170,6 +172,12 @@ test('claimUsername completes in at most 2 waves for both existing and new profi
     );
     expect(first.waveCount()).toBeLessThanOrEqual(2);
     expect(firstAst).toBe(false);
+    const [created] = await db.query(
+      sql<{
+        avatar_config: string | null;
+      }>`SELECT avatar_config FROM profile WHERE id = ${'alice'}`
+    );
+    expect(created?.avatar_config).toBeNull();
 
     const laterEnv = {
       ...aliceEnv,

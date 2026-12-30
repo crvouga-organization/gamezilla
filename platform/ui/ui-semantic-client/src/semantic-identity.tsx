@@ -2,6 +2,10 @@ import { deferredModule } from '@platform/async-shared/deferred';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Badge } from '@platform/ui-client/badge';
 import { type IconProps, iconEdge } from '@platform/ui-client/create-icon';
+import {
+  DinosaurFace,
+  type DinosaurParts,
+} from '@platform/ui-client/dinosaur-pet';
 import { PlacedHeading } from '@platform/ui-client/heading';
 import {
   CircleAlertIcon,
@@ -136,6 +140,7 @@ type PortraitProps = { purpose: PortraitPurpose } & (
       name?: string | null | undefined;
       id?: string | undefined;
     }
+  | { subject: 'dinosaur'; look: DinosaurParts }
   | { subject: 'artwork'; artwork: (resolution: number) => string | undefined }
   | { subject: 'unassigned' | 'self' | 'guest' | 'bot' | 'vacancy' }
   | { subject: 'random'; purpose: 'variantChoice' }
@@ -188,6 +193,14 @@ export function Portrait(props: PortraitProps): JSX.Element {
       }
       icon={props.subject === 'random' ? ShuffleIcon : undefined}
       svg={artwork()}
+      artwork={
+        props.subject === 'dinosaur' ? (
+          <DinosaurFace
+            model={props.purpose === 'profile' ? 'portrait' : undefined}
+            look={props.look}
+          />
+        ) : undefined
+      }
     />
   );
 }
@@ -348,21 +361,4 @@ export const topics = {
   quota: ClockIcon,
   failure: CircleAlertIcon,
 } as const;
-
-/** A cosmetic accent around content. Text keeps the reader's own contrast settings. */
-export function ThemeBanner(props: {
-  readonly children: JSX.Element;
-  readonly testId?: string;
-  readonly purpose?: 'preview' | 'identity';
-  readonly palette: 'default' | 'twilight' | 'aurora';
-}): JSX.Element {
-  return (
-    <div
-      data-theme-banner={props.palette}
-      data-banner-purpose={props.purpose}
-      data-testid={props.testId}
-    >
-      {props.children}
-    </div>
-  );
-}
+export { DinosaurPet } from '@platform/ui-client/dinosaur-pet';

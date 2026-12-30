@@ -7,9 +7,12 @@ import {
   type RoomState,
 } from '@platform/room-shared/types';
 import { spaceDeviceClientId } from '@product/spaces-device-shared/space-presence-client-id';
+import { dinosaurMeetups } from './dinosaur-meetup';
 import {
   PreviewPuzzlePath,
   SpaceDeviceCommand,
+  SpaceDeviceControlAttr,
+  spaceDeviceControlFor,
   UseSpaceDevice,
   unwrapSpaceDeviceCommand,
 } from './space-device-control';
@@ -24,6 +27,7 @@ type Factory = NonNullable<
 export function deviceControlledRuntime(create?: Factory): Factory {
   return (ports) => {
     const runtime = create?.(ports);
+    const meetup = dinosaurMeetups(ports);
     let state: RoomState = {};
     const guarded: LiveRoomRuntime<RoomState, Message, string> = {
       ...(runtime?.recoverCommand === undefined
@@ -39,16 +43,29 @@ export function deviceControlledRuntime(create?: Factory): Factory {
               runtime?.projectState?.(current) ?? current,
           }),
       stateChanged(current) {
+        const key = SpaceDeviceControlAttr.controls.key;
+        if (state[key] !== current[key])
+          meetup.controlsChanged(
+            (id) => spaceDeviceControlFor(current, id)?.clientId
+          );
         state = current;
         runtime?.stateChanged(current);
       },
-      presenceChanged: (actors) => runtime?.presenceChanged?.(actors),
-      dispose: () => runtime?.dispose(),
+      presenceChanged(actors) {
+        meetup.presence(actors);
+        runtime?.presenceChanged?.(actors);
+      },
+      dispose() {
+        meetup.dispose();
+        runtime?.dispose();
+      },
       receiveSignal(command, identity, actor) {
         const checked = unwrapSpaceDeviceCommand(state, command, identity, {
           actor,
         });
         if (checked.error !== null) return checked.error;
+        if (meetup.handle(identity, checked.command.payload, actor?.clientId))
+          return null;
         if (PreviewPuzzlePath.is(checked.command.payload)) {
           ports.broadcast(checked.command.payload, [identity]);
           return null;

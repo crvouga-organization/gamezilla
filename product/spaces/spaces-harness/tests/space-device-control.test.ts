@@ -1,10 +1,24 @@
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { Message } from '@platform/message-shared/message';
+import type { ClientTransport } from '@platform/room-shared/transport';
+import {
+  parseServerToClientWire,
+  ROOM_WIRE_KIND,
+  WIRE_VERSION,
+} from '@platform/room-shared/wire';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
 import { answerOfRoomCommand } from '@product/spaces-harness/room-command-probe';
 import { CounterRoomAttr, Increment } from '@product/spaces-shared/counter';
+import {
+  AnswerDinosaur,
+  DinosaurMoment,
+  dinosaurMeetups,
+  InviteDinosaur,
+  LobbyDinosaur,
+  type Meetup,
+} from '@product/spaces-shared/dinosaur-meetup';
 import {
   SpaceDeviceCommand,
   SpaceDeviceControlAttr,
@@ -258,3 +272,171 @@ test.each([
     node.dispose();
   }
 );
+
+function trackMeetups(transport: ClientTransport) {
+  const seen: Meetup[] = [];
+  transport.subscribe((raw) => {
+    const frame = parseServerToClientWire(
+      typeof raw === 'string' ? JSON.parse(raw) : raw
+    );
+    if (
+      frame?.kind === ROOM_WIRE_KIND.signal &&
+      DinosaurMoment.is(frame.payload)
+    )
+      seen.push(frame.payload.payload);
+  });
+  return seen;
+}
+
+function dinosaurRig() {
+  const { node, clock, timers, commandId } = createDeviceNode();
+  const topic = 'space:dinosaur-lobby';
+  const state = () => node.services.read(topic);
+  function player(identity: string) {
+    const clientId = identity + '-device';
+    const transport = node.createTransport({
+      topic,
+      module: 'space',
+      identity,
+      installId: clientId,
+      clientId,
+      apiUrl: '',
+      getSessionToken: () => null,
+      clock,
+      timers,
+      random: () => 0.5,
+    });
+    const seen = trackMeetups(transport);
+    const control = async () =>
+      SpaceDeviceControlAttr.controls.from(await state())[identity];
+    return {
+      seen,
+      async join() {
+        await transport.connect();
+        await waitUntil(async () => (await control())?.clientId === clientId);
+      },
+      async send(command: Message) {
+        const token = (await control())?.token;
+        if (!token) throw new Error('No active device');
+        transport.sendJson({
+          v: WIRE_VERSION,
+          kind: ROOM_WIRE_KIND.signal,
+          id: 'signal:' + commandId(),
+          ts: clock.now(),
+          payload: SpaceDeviceCommand({ clientId, token, command }),
+        });
+      },
+      close: () => transport.destroy(),
+    };
+  }
+  const a = player('al'),
+    b = player('bob'),
+    c = player('cam');
+  return {
+    a,
+    b,
+    c,
+    state,
+    clock,
+    [Symbol.dispose]() {
+      a.close();
+      b.close();
+      c.close();
+      node.dispose();
+    },
+  };
+}
+
+test('three room transports deliver a private invitation and the same accepted dance to both players and a spectator', async () => {
+  using lobby = dinosaurRig();
+  const { a, b, c } = lobby;
+  await a.join();
+  await b.join();
+  await c.join();
+  for (const member of [a, b, c])
+    await member.send(LobbyDinosaur({ ready: true }));
+  const before = await lobby.state();
+  await a.send(InviteDinosaur({ to: 'bob', activity: 'dance' }));
+  await waitUntil(async () => {
+    await lobby.state();
+    return b.seen.length === 1;
+  });
+  const invitation = b.seen[0];
+  if (!invitation) throw new Error('Missing invitation');
+  expect(invitation.from).toBe('al');
+  expect(invitation.phase).toBe('asked');
+  expect(a.seen).toEqual(b.seen);
+  expect(c.seen).toEqual([]);
+  await b.send(AnswerDinosaur({ request: invitation.request, accept: true }));
+  await waitUntil(async () => {
+    await lobby.state();
+    return c.seen.length === 1;
+  });
+  expect(c.seen[0]).toEqual({ ...invitation, phase: 'playing' });
+  expect(a.seen[1]).toEqual(c.seen[0]);
+  expect(b.seen[1]).toEqual(c.seen[0]);
+  expect(await lobby.state()).toEqual(before);
+});
+
+test('only available lobby players approach, take a break and stop when one leaves', async () => {
+  using lobby = dinosaurRig();
+  const { a, b, c, clock } = lobby;
+  for (const member of [a, b, c]) {
+    await member.join();
+    await member.send(LobbyDinosaur({ ready: true }));
+  }
+  await b.send(LobbyDinosaur({ ready: false }));
+  await lobby.state();
+  clock.advance(3000);
+  await waitUntil(async () => {
+    await lobby.state();
+    return a.seen.length === 1;
+  });
+  expect(a.seen).toEqual(c.seen);
+  expect(a.seen[0]?.phase).toBe('ambient');
+  expect(b.seen).toEqual([]);
+  expect([a.seen[0]?.from, a.seen[0]?.to].sort()).toEqual(['al', 'cam']);
+  clock.advance(20000);
+  expect(a.seen).toHaveLength(1);
+  clock.advance(14000);
+  await waitUntil(async () => {
+    await lobby.state();
+    return a.seen.length === 2;
+  });
+  expect(a.seen).toEqual(c.seen);
+  expect(a.seen[0]?.from).toBe(a.seen[1]?.to);
+  c.close();
+  await waitUntil(async () => {
+    await lobby.state();
+    return a.seen.at(-1)?.phase === 'ended';
+  });
+  clock.advance(180000);
+  expect(a.seen).toHaveLength(3);
+  expect(b.seen).toEqual([]);
+});
+
+test('ambient greetings rotate through all available pairs and sleep until the next encounter', () => {
+  const { clock, timers } = createHarnessClock({ startMs: 0 });
+  const roster = ['a', 'b', 'c', 'd'].map((id) => ({ id, clientId: id }));
+  const pairs = new Set<string>();
+  const relay = dinosaurMeetups({
+    clock,
+    timers,
+    broadcast(payload) {
+      if (!DinosaurMoment.is(payload)) return;
+      const { from, to, repeat } = payload.payload;
+      expect(from).not.toBe(to);
+      expect(repeat).toBe(0);
+      pairs.add(from + to);
+    },
+  });
+  relay.presence(roster);
+  for (const { id } of roster) relay.handle(id, LobbyDinosaur({ ready: true }));
+  clock.advance(3000);
+  expect(clock.nextDueAt()).toBeGreaterThan(30000);
+  for (let i = 1; i < 12; i++) clock.advance(65000);
+  expect(pairs.size).toBe(12);
+  relay.presence(roster.slice(0, 1));
+  expect(clock.nextDueAt()).toBeNull();
+  relay.dispose();
+});
