@@ -41,14 +41,15 @@ export function newSpace(d: Device): Transition[] {
       await d.tab(H.tabSpaces);
       await d.see(H.spaceStart);
     }),
-    via(
-      'Creates below the hosting limit online',
-      'Spaces: Starting a space',
-      async () => {
-        await d.hit(H.spaceStart);
-        await d.see(H.spaceClose);
-      }
-    ),
+    ...createSpace(d),
+  ];
+}
+export function createSpace(d: Device): Transition[] {
+  return [
+    via('Creates a space online', 'Spaces: Starting a space', async () => {
+      await d.hit(H.spaceStart);
+      await d.see(H.spaceClose);
+    }),
     via('SpaceOpened', 'Spaces: Hosting a space', async () => {
       await d.see(H.spaceStop);
       await d.see(H.gameMenu('chess'));

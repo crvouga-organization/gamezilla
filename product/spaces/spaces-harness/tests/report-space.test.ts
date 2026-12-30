@@ -1,52 +1,16 @@
 import '@product/test-world-harness/preload';
 import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
-import { BILLING_TABLES } from '@product/billing-shared/tables';
-import { FRIENDS_BLOCK_RELATION } from '@product/friends-shared/block-relation';
-import { FRIENDS_SUB } from '@product/friends-shared/sub';
-import { PROFILE_SUB } from '@product/profile-shared/sub';
 import { turnSpaceDiscovery } from '@product/spaces-harness/space-actions';
-import { spacesHarnessSlice } from '@product/spaces-harness/spaces-harness-slice';
 import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
 import { Handles } from '@product/test-ids-shared/handles';
 import { actorPage } from '@product/test-world-harness/actor-page';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
-import { defineProductSystem } from '@product/test-world-harness/define-product-system';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { accountIdOf } from '@product/test-world-harness/identity';
 import { openHarness } from '@product/test-world-harness/open-harness';
-import { composeHarnessSlices } from '@product/test-world-harness/slices';
-
-const system = defineProductSystem(
-  composeHarnessSlices('spaces', [
-    { name: 'profile', sub: PROFILE_SUB },
-    spacesHarnessSlice({
-      games: [],
-      clients: [],
-      blocks: FRIENDS_BLOCK_RELATION,
-    }),
-    {
-      name: 'friends',
-      sub: {
-        ...FRIENDS_SUB,
-        queries: FRIENDS_SUB.queries.filter((query) =>
-          FRIENDS_SUB.sessionQueries?.includes(query.name)
-        ),
-      },
-    },
-    {
-      name: 'billing',
-      sub: {
-        name: 'billing',
-        tables: BILLING_TABLES,
-        queries: [],
-        topicMap: {},
-        mutations: async () => [],
-      },
-    },
-  ])
-);
+import { spacesSystem } from './spaces-system';
 
 function reports(s: ProductHarness) {
   return s.harness.serverSql.sqlClient.query(sql<{
@@ -108,7 +72,7 @@ async function discover(s: ProductHarness) {
 }
 
 test('reporting a recommended space blocks the host and sends the exact space for review', async () => {
-  await using s = await openHarness(system, { mode: 'fast' });
+  await using s = await openHarness(spacesSystem, { mode: 'fast' });
   await s.apply(signInWithGoogle, 'alice');
   const { host, id } = await s.read(hostSpace);
   await s.apply(turnSpaceDiscovery, 'alice');

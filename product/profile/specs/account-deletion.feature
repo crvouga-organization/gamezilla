@@ -83,14 +83,14 @@ Feature: Permanently delete an account
       When Alice reviews account deletion
       Then Alice sees that account deletion is permanent and signs out every device
       And Alice sees the personal-data export choice and the retention exceptions
-      And Alice sees that hosted spaces and future membership charges will end
-      And Alice sees that Plus ends at once without refunding the remaining paid time or Plus credit
+      And Alice sees that hosted spaces and future subscription charges will end
+      And Alice sees that subscription ends at once without refunding the remaining paid time or subscription credit
 
-    @regression:deletion-omits-plus-loss
-    Scenario: The final confirmation repeats what a Plus member loses
+    @regression:deletion-omits-subscription-loss
+    Scenario: The final confirmation repeats what a subscriber loses
       Given Alice has a recently proven account
       When Alice asks for account deletion
-      Then Alice is asked to confirm that Plus ends at once without refunding the remaining paid time or Plus credit
+      Then Alice is asked to confirm that subscription ends at once without refunding the remaining paid time or subscription credit
 
   Rule: Export and deletion can be found from account settings
     No counter-example: a guest has no account to delete, and a guest asking for deletion is the first rule's refusal.

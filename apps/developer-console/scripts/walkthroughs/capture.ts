@@ -135,7 +135,10 @@ export async function run(plan: Plan, opts: Options) {
     await record(d, plan, opts);
   };
   try {
-    await isolated(launch, plan.spec.features.includes('catalogue'), plan.env);
+    const team =
+      plan.spec.features.includes('catalogue') ||
+      plan.spec.routes.includes('/admin');
+    await isolated(launch, team);
   } catch (e) {
     m.diagnostics.push({
       kind: 'environment',

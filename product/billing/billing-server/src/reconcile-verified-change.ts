@@ -12,8 +12,8 @@ import { recordPaymentEvidence } from '@product/billing-shared/payment-evidence'
 import { transactWith } from './billing-changes';
 import {
   notifyReconciled,
-  reconcileMembershipChange,
-} from './reconcile-membership-change';
+  reconcileSubscriptionChange,
+} from './reconcile-subscription-change';
 import { countWebhookTimeliness } from './reconciliation-metrics';
 import { settleClosedCustomer } from './settle-deleted-payments';
 import { webhookTimeliness } from './webhook-timeliness';
@@ -22,7 +22,7 @@ export type VerifiedReconciliation =
   | 'settled'
   | 'unlinked'
   | 'payments'
-  | 'membership';
+  | 'subscription';
 
 function settleIfClosed(
   sql: SqlClient,
@@ -71,29 +71,32 @@ async function reconcilePayments(
 
 export type VerifiedChange = {
   readonly provider: SubscriptionBilling;
-  readonly change: Extract<CallbackResult, { kind: 'membership' | 'payments' }>;
+  readonly change: Extract<
+    CallbackResult,
+    { kind: 'subscription' | 'payments' }
+  >;
   readonly readAtMs: number;
-  readonly readMembership: () => Promise<SubscriptionChange | null>;
+  readonly readSubscription: () => Promise<SubscriptionChange | null>;
 };
 
-async function reconcileMembershipCallback(
+async function reconcileSubscriptionCallback(
   deps: BillingRouteDeps,
   log: Logger,
   verified: VerifiedChange & {
-    readonly change: Extract<CallbackResult, { kind: 'membership' }>;
+    readonly change: Extract<CallbackResult, { kind: 'subscription' }>;
   }
 ): Promise<VerifiedReconciliation> {
-  const { provider, change, readAtMs, readMembership } = verified;
+  const { provider, change, readAtMs, readSubscription } = verified;
   const sql = deps.getSqlClient();
   const timeliness = await webhookTimeliness(sql, change);
-  const reconciliation = await reconcileMembershipChange({
+  const reconciliation = await reconcileSubscriptionChange({
     transact: transactWith(sql, () => deps.clock.now()),
     clock: deps.clock,
     createId: deps.createId,
     provider,
     change,
     readAtMs,
-    read: readMembership,
+    read: readSubscription,
     accountHint: null,
   });
   if (reconciliation.kind === 'settled') return 'settled';
@@ -106,7 +109,7 @@ async function reconcileMembershipCallback(
   }
   countWebhookTimeliness(timeliness);
   await notifyReconciled(deps.notifyUser, reconciliation);
-  return 'membership';
+  return 'subscription';
 }
 
 export async function reconcileVerifiedChange(
@@ -115,8 +118,8 @@ export async function reconcileVerifiedChange(
   verified: VerifiedChange
 ): Promise<VerifiedReconciliation> {
   const { provider, change } = verified;
-  if (change.kind === 'membership')
-    return await reconcileMembershipCallback(deps, log, {
+  if (change.kind === 'subscription')
+    return await reconcileSubscriptionCallback(deps, log, {
       ...verified,
       change,
     });

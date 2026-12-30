@@ -379,29 +379,11 @@
       "decidedAt": "2026-12-22"
     },
     {
-      "feature": "paid-tier",
-      "game": null,
-      "choice": "leave",
-      "reason": "The offer is fair and simple. What to add to it is a decision about income.",
-      "revisit": "When the owner reviews prices.",
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
       "feature": "pass-and-play",
       "game": null,
       "choice": "fix",
       "reason": "Battleship and Word Tiles are popular around one table and only need a screen that hides the hand between turns.",
       "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
-      "feature": "paywall-timing",
-      "game": null,
-      "choice": "leave",
-      "reason": "Unlimited live play would be kinder, but the limits are what membership sells. That is a decision about income and not about design.",
-      "revisit": "When the owner reviews prices, with the share of people who reach each limit.",
       "pullRequests": [],
       "decidedAt": "2026-12-22"
     },

@@ -19,7 +19,7 @@ traces; trace, span, mutation, test, diff, find and schema look back 24h.
   slow [--since 1h] [--p 95]           slowest traces
   diff <trace-a> <trace-b>             structural/timing comparison
   tail [--user <identity>] [--window 1m] bounded follow snapshot; rerun to follow
-  platform --service <worker-name>     retained Cloudflare runtime failures [--window 1h]
+  platform --service <worker-name>     retained Cloudflare runtime failures and logged warnings [--window 1h]
   schema                               live span/event/attribute vocabulary
 
 --all lifts the search limit (last, errors, find, user, tail, slow) and prints

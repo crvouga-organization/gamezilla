@@ -66,7 +66,7 @@ async function openFixture() {
     matchmakingOwners,
   ]);
   await reconcileOutbox(db);
-  const baseEnv = mutationEnvFor('free account', CASE_NOW_MS);
+  const baseEnv = mutationEnvFor('account without a subscription', CASE_NOW_MS);
   const actorId = baseEnv.actorId;
   await seedMultiplayerGame(db, {
     id: 'live-game-1',

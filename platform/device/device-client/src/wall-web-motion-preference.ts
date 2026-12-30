@@ -1,7 +1,6 @@
 // @io-wall-ok platform
 
 import type { MotionPreferencePort } from '@platform/device-shared/motion-preference';
-import { createMotionPreference } from '@platform/device-shared/motion-preference';
 
 export function wallWebMotionPreference(): MotionPreferencePort {
   const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -13,11 +12,4 @@ export function wallWebMotionPreference(): MotionPreferencePort {
       return () => query.removeEventListener('change', changed);
     },
   };
-}
-
-export function controllableWebMotionPreference() {
-  const source = wallWebMotionPreference();
-  const preference = createMotionPreference(source.reduced());
-  source.subscribe(preference.setReduced);
-  return preference;
 }

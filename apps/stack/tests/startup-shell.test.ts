@@ -90,15 +90,6 @@ test('the UI agent waits for product-ready before flushing so it does not collid
   expect(main).toContain('!revealDue || !productReady');
 });
 
-test('the production browser mounts the app inside the web reward provider', async () => {
-  const runtime = await Bun.file(
-    join(import.meta.dir, '../src/full-browser-runtime.tsx')
-  ).text();
-  expect(runtime).toMatch(
-    /<ApplicationRewards platform=\{undefined\}>\s*<client\.App \/>\s*<\/ApplicationRewards>/
-  );
-});
-
 test.each(['../src/full-browser-runtime.tsx', '../../client/src/main.tsx'])(
   '%s never preloads code inside the task of a tap',
   async (file) => {

@@ -98,8 +98,8 @@
 | Desktop use of space | ahead | [present 4/5](../OURS.md#ourswide-layout) | [board-game-arena.wide-layout](../rivals/BOARD_GAME_ARENA.md#board-game-arenawide-layout) 3/5 | 5 |
 | Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [cardgames-io.native-app](../rivals/CARDGAMES_IO.md#cardgames-ionative-app) | 7 |
 | Advertising load | ahead | [present 5/5](../OURS.md#oursad-interruption) | [cardgames-io.ad-interruption](../rivals/CARDGAMES_IO.md#cardgames-ioad-interruption) 3/5 | 7 |
-| Paid plan | unrated | [present 3/5](../OURS.md#ourspaid-tier) | [board-game-arena.paid-tier](../rivals/BOARD_GAME_ARENA.md#board-game-arenapaid-tier) | 7 |
-| Limits and upsell timing | behind | [present 2/5](../OURS.md#ourspaywall-timing) | [board-game-arena.paywall-timing](../rivals/BOARD_GAME_ARENA.md#board-game-arenapaywall-timing) 4/5 | 7 |
+| Paid plan | unrated | [present 4/5](../OURS.md#ourspaid-tier) | [board-game-arena.paid-tier](../rivals/BOARD_GAME_ARENA.md#board-game-arenapaid-tier) | 7 |
+| Limits and upsell timing | level | [present 4/5](../OURS.md#ourspaywall-timing) | [board-game-arena.paywall-timing](../rivals/BOARD_GAME_ARENA.md#board-game-arenapaywall-timing) 4/5 | 7 |
 | Direct manipulation | behind | [present 3/5](../OURS.md#oursboard-direct-manipulationhearts) | [cardgames-io.board-direct-manipulation](../rivals/CARDGAMES_IO.md#cardgames-ioboard-direct-manipulation) 4/5 | 3 |
 | Legal move guidance | ahead | [present 4/5](../OURS.md#ourslegal-move-guidancehearts) | [cardgames-io.legal-move-guidance.hearts](../rivals/CARDGAMES_IO.md#cardgames-iolegal-move-guidancehearts) 2/5 | 5 |
 | Slip prevention | behind | [partial 2/5](../OURS.md#oursmove-confirmationhearts) | [cardgames-io.move-confirmation](../rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 2 |

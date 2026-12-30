@@ -207,6 +207,6 @@ export function usePermissions(): Permissions {
     },
     treatment: (action) =>
       treatmentOf(policy(), action, isQuotaAction(action) ? 'quota' : 'grant'),
-    unlock: createUnlockResolver(policy, signedIn),
+    unlock: createUnlockResolver(policy),
   };
 }

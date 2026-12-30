@@ -4,6 +4,7 @@ import {
 } from '@platform/message-shared/message';
 import { Outbox } from '@platform/outbox-shared/outbox';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { PREVIOUS_SUBSCRIPTION_KEY } from './durable-billing-ids';
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -36,7 +37,7 @@ function validStart(value: unknown): value is number {
 
 export const checkoutSettlementDue = createMessageNamespace(
   'billing',
-  'membership'
+  PREVIOUS_SUBSCRIPTION_KEY
 )(
   'checkout-settlement-due',
   (value): value is PendingCheckout =>

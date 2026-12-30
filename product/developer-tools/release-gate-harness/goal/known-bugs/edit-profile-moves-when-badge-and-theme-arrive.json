@@ -1,0 +1,4 @@
+{
+  "summary": "On Edit profile the badge and theme section arrived a moment later than the rest and pushed the privacy rows down by about half a screen, so a person could tap the wrong row.",
+  "regressionTest": "product/profile/profile-client/tests/profile-appearance.test.tsx"
+}

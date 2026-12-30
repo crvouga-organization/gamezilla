@@ -23,6 +23,6 @@ export async function readHubPositions(
   try {
     return await readTopicPositions(sqlClient, topics);
   } finally {
-    await sqlClient.disconnect();
+    void sqlClient.disconnect().catch(() => undefined);
   }
 }

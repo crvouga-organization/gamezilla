@@ -6,7 +6,11 @@ import {
 import sql, { join, type Sql } from '@platform/sql-shared/sql';
 import { friendIdsForMemberIncludingTombstonesSql } from '@product/spaces-shared/actor-visible-spaces-sql';
 import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
-import { spaceByLink } from '@product/spaces-shared/space-by-link-query';
+import {
+  spaceByLink,
+  spaceThemeHostSql,
+  spaceThemeViewerSql,
+} from '@product/spaces-shared/space-queries';
 import {
   type SpaceActor,
   type SpacePresenceRow,
@@ -164,17 +168,15 @@ export const serverSpaceByLink: typeof spaceByLink = {
       )
       SELECT
         s.id, s.title, s.host_id, s.created_at, s.stopped_at, s.ended_at, s.visibility,
-        s.host_account_id, s.host_member_id, s.deleted_at
+        s.host_account_id, s.host_member_id, s.deleted_at, ${spaceThemeHostSql(actor)}
       FROM spaces AS s
+      ${spaceThemeViewerSql(actor)}
       WHERE s.id = ${spaceId}
         AND (
           s.visibility = 'public'
           OR s.host_member_id = ${actor}
           OR s.host_account_id = ${actor}
-          OR EXISTS (
-            SELECT 1 FROM spaces_users AS su
-            WHERE su.space_id = s.id AND su.user_id = ${actor}
-          )
+          OR viewer.user_id IS NOT NULL
           OR EXISTS (
             SELECT 1 FROM friends AS f
             WHERE f.friend_id = s.host_account_id OR f.friend_id = s.host_member_id

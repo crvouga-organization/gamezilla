@@ -24,7 +24,7 @@ import {
   expectGoogleHandOff,
   startGoogleSignIn,
 } from './anonymous-gestures';
-import { expectPlusPrices, viewBillingPlans } from './billing-gestures';
+import { expectOfferPrices, viewSubscriptionOffer } from './billing-gestures';
 import { expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 import { hostDeferringStop, stopHostedSpace } from './journey-space';
 import type { JourneyBrowser, JourneyWorld } from './journey-types';
@@ -237,13 +237,16 @@ Then('the search finishes with no results', async (w) => {
   await w.journey.act('expectNoSearchResults', expectNoSearchResults);
 });
 
-When('they look at the billing plans', async (w) => {
-  await w.journey.act('viewBillingPlans', viewBillingPlans);
+When('they look at the subscription offer', async (w) => {
+  await w.journey.act('viewSubscriptionOffer', viewSubscriptionOffer);
 });
 
-Then('Plus is offered at its monthly and yearly prices', async (w) => {
-  await w.journey.act('expectPlusPrices', expectPlusPrices);
-});
+Then(
+  'the optional subscription shows monthly and yearly prices and explains that play is free without ads',
+  async (w) => {
+    await w.journey.act('expectOfferPrices', expectOfferPrices);
+  }
+);
 
 When('a guest follows its stopped link and returns to Spaces', async (w) => {
   const link = await w.journey.spaceLink();

@@ -10,7 +10,13 @@ import { StackVertical } from '@platform/ui-client/stack';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, For, Show } from 'solid-js';
 
-import { libraryPlan, publicationPolicy } from './listing-policy';
+import {
+  libraryPlan,
+  PUBLICATION_GAP,
+  type PublicationStanding,
+  publicationPolicy,
+  publicationsExtent,
+} from './listing-policy';
 
 export type PublicationKind = 'puzzle' | 'pack';
 
@@ -79,9 +85,11 @@ type LibraryProps<T extends Work> = {
 };
 
 const GROUP_SIZE = 6;
+const PREVIEW_ROW_EXTENT = 96;
 
 export function Catalogue<T>(props: {
   readonly items: readonly T[];
+  readonly standing?: ((item: T) => PublicationStanding) | undefined;
   readonly children: (
     items: Accessor<readonly T[]>,
     first: boolean,
@@ -97,9 +105,15 @@ export function Catalogue<T>(props: {
     return ends;
   });
   const estimate = createMemo(() => {
-    const length = props.items.length;
-    return (index: number) =>
-      Math.min(GROUP_SIZE, length - index * GROUP_SIZE) * 96;
+    const items = props.items;
+    const standing = props.standing;
+    return (index: number) => {
+      const end = (index + 1) * GROUP_SIZE;
+      const group = items.slice(end - GROUP_SIZE, end);
+      if (standing === undefined) return group.length * PREVIEW_ROW_EXTENT;
+      const space = end < items.length ? PUBLICATION_GAP : 0;
+      return publicationsExtent(group.map(standing)) + space;
+    };
   });
   return (
     <InlineVirtualList

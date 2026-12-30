@@ -69,22 +69,24 @@ function SpacesAndPayments(): JSX.Element {
   return (
     <Collection
       scope="directory"
-      title={<Trans>Spaces and membership payments</Trans>}
+      title={<Trans>Spaces and subscription payments</Trans>}
     >
       <Consequences>
         <Consequence outcome={<Trans>Hosted spaces will stop</Trans>} />
-        <Consequence outcome={<Trans>Plus ends without a refund</Trans>}>
+        <Consequence
+          outcome={<Trans>Subscription ends without a refund</Trans>}
+        >
           <Trans>
-            If you have Plus, Plus ends at once: the remaining paid time and
-            Plus credit are not refunded.
+            Your subscription ends at once. The remaining paid time and
+            subscription credit are not refunded.
           </Trans>
         </Consequence>
         <Consequence
-          outcome={<Trans>Future membership charges will stop</Trans>}
+          outcome={<Trans>Future subscription charges will stop</Trans>}
         >
           <Trans>
             If the payment provider has not confirmed cancellation yet, we will
-            say so. Any membership payment taken after confirmed deletion will
+            say so. Any subscription payment taken after confirmed deletion will
             be refunded in full.
           </Trans>
         </Consequence>
@@ -139,7 +141,7 @@ function RetentionNotices(props: {
           <Trans>
             We retain only minimum payment evidence for accounting and disputes
             for 7 years after payment. It cannot restore your account or
-            membership.
+            subscription.
           </Trans>
         </Consequence>
         <Consequence

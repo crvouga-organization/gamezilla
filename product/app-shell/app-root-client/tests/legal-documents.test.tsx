@@ -90,8 +90,9 @@ test('public documents work without scripts, sign-in or browser storage', () => 
     expect(doc.querySelector('a[href="/delete-account"]')).toBeTruthy();
   }
   expect(docs['privacy.html']).toContain('Authorized staff can see');
-  expect(docs['privacy.html']).toContain('Effective December 20, 2026');
-  expect(docs['terms.html']).toContain('Paid membership and cancellation');
+  expect(docs['privacy.html']).toContain('Effective December 29, 2026');
+  expect(docs['privacy.html']).not.toMatch(/AdMob|AdSense|Ad privacy choices/i);
+  expect(docs['terms.html']).toContain('Paid subscription and cancellation');
   expect(docs['delete-account.html']).toContain('Confirm permanent deletion');
   expect(docs['delete-account.html']).toContain('within 30 days');
 });

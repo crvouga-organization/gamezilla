@@ -1,3 +1,4 @@
+import type { AppearanceTheme } from '@product/permissions-shared/appearance-themes';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal } from 'solid-js';
 import {
@@ -100,18 +101,23 @@ export function SharingExample(props: SharingExampleProps): JSX.Element {
   );
 }
 
-export function PeopleExample(
-  props: SpaceMemberRosterViewProps & {
-    readonly onClose: () => void;
-    readonly settings?: boolean | undefined;
-    readonly guest?: boolean | undefined;
-    readonly presenceOnly?: boolean | undefined;
-    readonly onRename?: (() => void) | undefined;
-  }
-): JSX.Element {
+type PeopleExampleProps = SpaceMemberRosterViewProps & {
+  readonly onClose: () => void;
+  readonly settings?: boolean | undefined;
+  readonly canApplyTheme?: boolean | undefined;
+  readonly guest?: boolean | undefined;
+  readonly presenceOnly?: boolean | undefined;
+  readonly onRename?: (() => void) | undefined;
+};
+
+export function PeopleExample(props: PeopleExampleProps): JSX.Element {
   const manages = () => props.guest !== true;
   const discovery = useDiscoveryExample();
   const settingsManager = () => props.settings === true && manages();
+  const [theme, setTheme] = createSignal<AppearanceTheme>('default');
+  const save = async (next: AppearanceTheme) => {
+    setTheme(next);
+  };
   const [page, navigate] = createSignal<SpaceManagementPage>(
     (): SpaceManagementPage =>
       props.settings
@@ -126,6 +132,11 @@ export function PeopleExample(
       spaceName={HOSTED_SPACE.title}
       onRename={props.onRename}
       canManage={settingsManager()}
+      themeSettings={{
+        current: theme(),
+        canApply: props.canApplyTheme === true,
+        save: settingsManager() ? save : undefined,
+      }}
       presenceOnly={props.presenceOnly}
       people={
         <SpaceMemberRosterView

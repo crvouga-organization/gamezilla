@@ -152,7 +152,7 @@ function checkPaths(offer: SubscriptionOffer, out: string[]): void {
   }
 }
 
-export function validatePlusMembershipOffer(
+export function validateSubscriptionOffer(
   offer: SubscriptionOffer
 ): readonly string[] {
   const out: string[] = [];

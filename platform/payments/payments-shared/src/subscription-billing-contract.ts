@@ -45,7 +45,7 @@ async function changeOf(
       signature: 'valid',
     })
   );
-  if (result.kind !== 'membership') {
+  if (result.kind !== 'subscription') {
     throw new Error(`expected a subscription change, got ${result.kind}`);
   }
   return result;
@@ -56,6 +56,10 @@ function opened(result: StartCheckoutResult) {
     throw new Error(`expected a checkout, got ${result.kind}`);
   }
   return result;
+}
+
+async function firstCheckout({ billing }: SubscriptionBillingContractHarness) {
+  return opened(await billing.startCheckout(checkoutInput('acct-1', null)));
 }
 
 function describeSessions(
@@ -119,9 +123,7 @@ function describeOneCheckout(
 
   test('checkout for a customer with a live subscription opens none', async () => {
     const harness = await open();
-    const first = await harness.billing.startCheckout(
-      checkoutInput('acct-1', null)
-    );
+    const first = await firstCheckout(harness);
     harness.setSubscription({
       ...SUBSCRIPTION,
       id: 'sub_paid_unconfirmed',
@@ -131,21 +133,21 @@ function describeOneCheckout(
     const again = await harness.billing.startCheckout(
       checkoutInput('acct-1', first.customerId)
     );
-    if (again.kind !== 'live_membership') throw new Error(again.kind);
-    expect(again.customerId).toBe(first.customerId);
-    expect(again.change).toMatchObject({
-      provider: harness.billing.provider,
+    expect(again).toMatchObject({
+      kind: 'live_subscription',
       customerId: first.customerId,
-      subscriptionId: 'sub_paid_unconfirmed',
-      membership: CONTRACT_EXPECTED.trialing,
+      change: {
+        provider: harness.billing.provider,
+        customerId: first.customerId,
+        subscriptionId: 'sub_paid_unconfirmed',
+        subscription: CONTRACT_EXPECTED.trialing,
+      },
     });
   });
 
   test('an ended subscription does not stop a new checkout', async () => {
     const harness = await open();
-    const first = await harness.billing.startCheckout(
-      checkoutInput('acct-1', null)
-    );
+    const first = await firstCheckout(harness);
     harness.setSubscription({
       ...SUBSCRIPTION,
       id: 'sub_ended',
@@ -179,9 +181,7 @@ function describeClosingCheckouts(
 
   test('closing checkouts reports a live subscription the app may not know', async () => {
     const harness = await open();
-    const first = await harness.billing.startCheckout(
-      checkoutInput('acct-1', null)
-    );
+    const first = await firstCheckout(harness);
     harness.setSubscription({
       ...SUBSCRIPTION,
       id: 'sub_paid_elsewhere',
@@ -194,15 +194,13 @@ function describeClosingCheckouts(
       provider: harness.billing.provider,
       customerId: first.customerId,
       subscriptionId: 'sub_paid_elsewhere',
-      membership: CONTRACT_EXPECTED.active,
+      subscription: CONTRACT_EXPECTED.active,
     });
   });
 
   test('closing checkouts at an unreachable provider throws', async () => {
     const harness = await open();
-    const first = await harness.billing.startCheckout(
-      checkoutInput('acct-1', null)
-    );
+    const first = await firstCheckout(harness);
     harness.setUnavailable(true);
     await expect(
       harness.billing.closeCheckouts(first.customerId)
@@ -215,9 +213,7 @@ function describeLiveSubscription(
 ): void {
   test('a customer with a live subscription reads it without any notification', async () => {
     const harness = await open();
-    const first = await harness.billing.startCheckout(
-      checkoutInput('acct-1', null)
-    );
+    const first = await firstCheckout(harness);
     harness.setSubscription({
       ...SUBSCRIPTION,
       id: 'sub_paid_unannounced',
@@ -230,15 +226,13 @@ function describeLiveSubscription(
       provider: harness.billing.provider,
       customerId: first.customerId,
       subscriptionId: 'sub_paid_unannounced',
-      membership: CONTRACT_EXPECTED.trialing,
+      subscription: CONTRACT_EXPECTED.trialing,
     });
   });
 
   test('a customer whose subscription ended reads none', async () => {
     const harness = await open();
-    const first = await harness.billing.startCheckout(
-      checkoutInput('acct-1', null)
-    );
+    const first = await firstCheckout(harness);
     harness.setSubscription({
       ...SUBSCRIPTION,
       id: 'sub_over',
@@ -264,9 +258,7 @@ function describeLiveSubscription(
 
   test('reading a live subscription at an unreachable provider throws', async () => {
     const harness = await open();
-    const first = await harness.billing.startCheckout(
-      checkoutInput('acct-1', null)
-    );
+    const first = await firstCheckout(harness);
     harness.setUnavailable(true);
     await expect(
       harness.billing.readLiveSubscription(first.customerId)
@@ -337,7 +329,7 @@ function describeSituationProjection(
     expect(change.customerId).toBe(SUBSCRIPTION.customerId);
     expect(change.subscriptionId).toBe(SUBSCRIPTION.id);
     expect(change.offerPriceKey).toBe('subscription_monthly');
-    expect(change.membership).toEqual(CONTRACT_EXPECTED[situation]);
+    expect(change.subscription).toEqual(CONTRACT_EXPECTED[situation]);
   });
 }
 
@@ -361,7 +353,7 @@ function describeCallbackProjection(
       { ...SUBSCRIPTION, situation: 'paused' },
       'subscription_paused'
     );
-    expect(change.membership).toEqual(CONTRACT_EXPECTED.paused);
+    expect(change.subscription).toEqual(CONTRACT_EXPECTED.paused);
   });
 
   test('a resumed-subscription callback reports it live', async () => {
@@ -371,7 +363,7 @@ function describeCallbackProjection(
       { ...SUBSCRIPTION, situation: 'active' },
       'subscription_resumed'
     );
-    expect(change.membership).toEqual(CONTRACT_EXPECTED.active);
+    expect(change.subscription).toEqual(CONTRACT_EXPECTED.active);
   });
 
   test('an ended-subscription callback reports it ended', async () => {
@@ -381,7 +373,7 @@ function describeCallbackProjection(
       { ...SUBSCRIPTION, situation: 'canceled_immediately' },
       'subscription_ended'
     );
-    expect(change.membership).toEqual(CONTRACT_EXPECTED.canceled_immediately);
+    expect(change.subscription).toEqual(CONTRACT_EXPECTED.canceled_immediately);
   });
 
   test('a switched price reports its offer key', async () => {
@@ -423,8 +415,12 @@ function describeLateDelivery(
       situation: 'canceled_immediately',
     });
     const result = await harness.billing.readCallback(stale);
-    if (result.kind !== 'membership') throw new Error(result.kind);
-    expect(result.membership).toEqual(CONTRACT_EXPECTED.canceled_immediately);
+    expect(result).toEqual(
+      expect.objectContaining({
+        kind: 'subscription',
+        subscription: CONTRACT_EXPECTED.canceled_immediately,
+      })
+    );
   });
 
   test('an ended callback is final even when a re-read still reads live', async () => {
@@ -434,7 +430,7 @@ function describeLateDelivery(
       { ...SUBSCRIPTION, situation: 'active' },
       'subscription_ended'
     );
-    expect(change.membership).toEqual({
+    expect(change.subscription).toEqual({
       status: 'ended',
       periodEndMs: CONTRACT_PERIOD_END_MS,
       endsAtPeriodEnd: false,
@@ -469,7 +465,7 @@ function describeRetriedDelivery(
     await expect(harness.billing.readCallback(callback)).rejects.toThrow();
     harness.setUnavailable(false);
     const retried = await harness.billing.readCallback(callback);
-    expect(retried.kind).toBe('membership');
+    expect(retried.kind).toBe('subscription');
   });
 
   test('a duplicate delivery reports the same change', async () => {

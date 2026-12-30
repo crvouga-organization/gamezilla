@@ -95,8 +95,8 @@
 | Desktop use of space | ahead | [present 4/5](../OURS.md#ourswide-layout) | [crazygames.wide-layout](../rivals/CRAZYGAMES.md#crazygameswide-layout) 3/5 | 3 |
 | Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [crazygames.native-app](../rivals/CRAZYGAMES.md#crazygamesnative-app) | 4 |
 | Advertising load | ahead | [present 5/5](../OURS.md#oursad-interruption) | [poki.ad-interruption](../rivals/POKI.md#pokiad-interruption) 3/5 | 4 |
-| Paid plan | unrated | [present 3/5](../OURS.md#ourspaid-tier) | [crazygames.paid-tier](../rivals/CRAZYGAMES.md#crazygamespaid-tier) | 4 |
-| Limits and upsell timing | unmatched | [present 2/5](../OURS.md#ourspaywall-timing) |  | 2 |
+| Paid plan | unrated | [present 4/5](../OURS.md#ourspaid-tier) | [crazygames.paid-tier](../rivals/CRAZYGAMES.md#crazygamespaid-tier) | 4 |
+| Limits and upsell timing | unmatched | [present 4/5](../OURS.md#ourspaywall-timing) |  | 2 |
 | Direct manipulation | unrated | [present 4/5](../OURS.md#oursboard-direct-manipulationpong) | [two-player-games.board-direct-manipulation](../rivals/TWO_PLAYER_GAMES.md#two-player-gamesboard-direct-manipulation) | 2 |
 | Legal move guidance | unknown | [partial 3/5](../OURS.md#ourslegal-move-guidancepong) |  | 0 |
 | Slip prevention | unknown | [partial](../OURS.md#oursmove-confirmationpong) |  | 0 |

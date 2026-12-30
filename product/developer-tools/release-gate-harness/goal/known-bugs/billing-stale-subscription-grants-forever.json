@@ -1,0 +1,4 @@
+{
+  "summary": "The server treated every stored subscription as freshly confirmed, so an active or trialing subscription the payment provider could no longer confirm (provider unreachable, readings unverifiable, notifications lost) kept granting subscription entitlement with no time limit. Each provider reading now records when the subscription was last confirmed; past its period end an unconfirmed live subscription keeps the subscription entitlement only through grace, then pauses it without deleting the subscription, and the next confirmation restores it at once.",
+  "regressionTest": "product/billing/billing-server/tests/unverifiable-subscription.test.ts"
+}

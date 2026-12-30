@@ -86,7 +86,7 @@ function live(provider: string, customerId: string): SubscriptionChange {
     customerId,
     subscriptionId: provider + '-subscription',
     offerPriceKey: 'monthly',
-    membership: {
+    subscription: {
       status: 'active',
       periodEndMs: 1_900_000_000_000,
       endsAtPeriodEnd: false,
@@ -111,7 +111,7 @@ function discoveryFixture() {
               subscriptionId: change.subscriptionId,
               customerId: change.customerId,
               accountId: 'account',
-              subscription: change.membership,
+              subscription: change.subscription,
             },
           ],
           cursor: null,

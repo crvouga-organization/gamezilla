@@ -154,7 +154,6 @@ function createSpaceOpenRoomsApi(deps: ApiDeps): SpaceOpenRoomsApi {
     },
     clearClientId: (spaceId, installId) => {
       void sessionRef.current?.clear(spaceId, installId).catch(() => undefined);
-      history.forget(spaceId);
     },
     viewingIds: deps.viewingIds,
     view: (spaceId) => {

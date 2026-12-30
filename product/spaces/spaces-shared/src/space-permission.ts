@@ -125,7 +125,11 @@ export async function readSpacePermissionState(
 async function decideSpacePermission(
   tx: MutationDb,
   env: MutationEnv,
-  args: { readonly spaceId: string; readonly permission: AppPermission }
+  args: {
+    readonly spaceId: string;
+    readonly permission: AppPermission;
+    readonly spaceInControl?: boolean;
+  }
 ): Promise<ReturnType<typeof decideInMutationSnapshot>> {
   const { permissions, presence } = await readSpacePermissionState(
     tx,
@@ -134,6 +138,7 @@ async function decideSpacePermission(
   );
   return decideInMutationSnapshot(permissions, args.permission, {
     spacePresence: presence,
+    spaceInControl: args.spaceInControl ?? true,
   });
 }
 
@@ -143,6 +148,7 @@ export async function requireSpacePermission(
   args: {
     readonly spaceId: string;
     readonly permission: AppPermission;
+    readonly spaceInControl?: boolean;
     readonly message: string;
   }
 ): Promise<void> {

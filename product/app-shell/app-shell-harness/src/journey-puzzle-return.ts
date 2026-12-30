@@ -50,16 +50,7 @@ import {
   stopSpace,
 } from '@product/spaces-harness/space-actions';
 import { Handles as H } from '@product/test-ids-shared/handles';
-import {
-  dismissSignedIn,
-  signedInToastShown,
-  signInWithGoogle,
-} from '@product/test-world-harness/auth-actions';
-import {
-  actorEmail,
-  signedInAccountOf,
-} from '@product/test-world-harness/identity';
-import { completeProviderSignIn } from '@product/test-world-harness/provider-walk';
+import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { existing } from './journey-account';
 import { chess, type Device, device, newSpace } from './journey-app';
 import { openPuzzles, solve, solving } from './journey-play';
@@ -244,23 +235,7 @@ function reviewAndReturn(d: Device, reached: () => string | null) {
   ];
 }
 
-async function signInAtLimit(d: Device) {
-  await d.hit(H.puzzleFeedLimit + '-action');
-  await d.hit(H.authMethodGoogle);
-  await completeProviderSignIn({
-    s: d.s,
-    ui: d.ui,
-    actorId: d.id,
-    answers: { provider: 'google', email: actorEmail(d.s, d.id) },
-    done: () => signedInToastShown(d.ui),
-  });
-  await dismissSignedIn(d.ui);
-  await d.hidden(H.puzzleFeedLimit);
-  await d.w.s.advanceTime(1000);
-  if (await d.ui.get(H.puzzleFeedStart).isVisible())
-    await d.hit(H.puzzleFeedStart);
-}
-export async function limit(w: AppWorld): Promise<Path> {
+export async function keepSolving(w: AppWorld): Promise<Path> {
   const d = await device(w);
   let last = '';
   return {
@@ -274,33 +249,23 @@ export async function limit(w: AppWorld): Promise<Path> {
         expect(await starts(d)).toHaveLength(20);
       }),
       solve(d),
-      via(
-        'Requests another rated puzzle past the guest allowance',
-        'Puzzles: Daily allowance reached',
-        async () => {
-          await d.hit(H.puzzleFeedSummaryNext);
-          await d.see(H.puzzleFeedLimit);
-          await d.guest();
-          expect(await starts(d)).toHaveLength(20);
-        }
-      ),
-      via(
-        'SignedIn',
-        ['Identity: Account signed in', 'Puzzles: Opening puzzles'],
-        async () => {
-          await signInAtLimit(d);
-        }
-      ),
+      via('Moves to another puzzle', 'Puzzles: Opening puzzles', async () => {
+        await d.hit(H.puzzleFeedSummaryNext);
+        await d.hidden(H.puzzleFeedSummary);
+      }),
       via('The puzzle becomes ready', 'Puzzles: Solving', async () => {
         await solving(d);
+        await d.hidden(H.puzzleFeedLimit);
+        await d.hidden(H.authMethodGoogle);
+        await d.hidden(H.billingScreen);
       }),
     ],
     ends: {
-      'Identity: Account signed in': async () => {
-        expect(await signedInAccountOf(d.s, d.id)).toBeTruthy();
-      },
+      'Identity: Guest': d.guest,
       'Puzzles: Solving': async () => {
         expect(await solving(d)).not.toBe(last);
+        expect(await isPuzzleAttemptRated(d.s, d.id)).toBe(true);
+        expect(await starts(d)).toHaveLength(21);
       },
     },
   };

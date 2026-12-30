@@ -5,15 +5,15 @@ import { privacyText } from '@product/account-privacy-harness/privacy-reads';
 import {
   agePaymentRetention,
   cancellationPending,
-  membershipCannotRenew,
   minimumPayments,
   newestPaymentRefund,
   paymentAfterDeletion,
   paymentHasLegalHold,
   resumeCancellation,
+  subscriptionCannotRenew,
 } from '@product/billing-harness/account-privacy';
 import { openBilling } from '@product/billing-harness/billing-actions';
-import { billingTier } from '@product/billing-harness/billing-reads';
+import { subscriptionEntitlement } from '@product/billing-harness/billing-reads';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
 import {
@@ -22,20 +22,23 @@ import {
 } from '@product/test-world-harness/spec-world';
 
 Then(
-  "{actor}'s membership cannot renew because the account was deleted",
+  "{actor}'s subscription cannot renew because the account was deleted",
   async (w, actor: Actor) => {
     expect(
       await w.s.read(
-        membershipCannotRenew,
+        subscriptionCannotRenew,
         String(recall(w, signedInAccountKey(actor)))
       )
     ).toBe(true);
   }
 );
-Then('{actor} no longer has paid access', async (w, actor: Actor) => {
-  await w.s.apply(openBilling, actor);
-  expect(await w.s.read(billingTier, actor)).not.toBe('paid');
-});
+Then(
+  '{actor} no longer has a subscription entitlement',
+  async (w, actor: Actor) => {
+    await w.s.apply(openBilling, actor);
+    expect(await w.s.read(subscriptionEntitlement, actor)).not.toBe('active');
+  }
+);
 When('{actor} views the account deletion outcome', async (w, actor: Actor) => {
   await w.s.apply(openPrivacy, actor);
 });
@@ -48,7 +51,7 @@ Then(
   }
 );
 Then(
-  '{actor} is not told the membership cancellation has completed',
+  '{actor} is not told the subscription cancellation has completed',
   async (w, actor: Actor) => {
     expect(
       await w.s.read(privacyText, actor, 'privacy-cancellation-outcome')
@@ -65,7 +68,7 @@ Given('the payment provider has not yet confirmed cancellation', async (w) => {
   ).toBe(true);
 });
 When(
-  "{actor}'s payment provider takes another membership payment",
+  "{actor}'s payment provider takes another subscription payment",
   async (w, actor: Actor) => {
     await w.s.apply(resumeCancellation);
     await w.s.apply(
@@ -90,7 +93,7 @@ Then(
   }
 );
 Given(
-  '{actor} made a membership payment less than 7 years ago',
+  '{actor} made a subscription payment less than 7 years ago',
   async (w, actor: Actor) => {
     expect(
       (
@@ -137,11 +140,11 @@ Then('the team can see its minimum payment evidence', async (w) => {
   });
 });
 Then(
-  "{actor}'s payment record cannot restore the deleted account's membership",
+  "{actor}'s payment record cannot restore the deleted account's subscription",
   async (w, actor: Actor) => {
     expect(
       await w.s.read(
-        membershipCannotRenew,
+        subscriptionCannotRenew,
         String(recall(w, signedInAccountKey(actor)))
       )
     ).toBe(true);

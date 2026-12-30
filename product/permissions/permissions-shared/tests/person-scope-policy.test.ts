@@ -7,7 +7,7 @@ import { decideGrant } from '@product/permissions-shared/decide-for-actor';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
 
-const ACCOUNT = { auth: 'verified', membership: 'none' } as const;
+const ACCOUNT = { auth: 'verified', entitlement: 'none' } as const;
 
 function seesActivity(
   audience: AudienceLevel,

@@ -14,6 +14,10 @@ function HostedSpaceFixture(props: {
   const [ready, setReady] = createSignal(false);
   const seed = async (): Promise<void> => {
     await engine.db.run(sql`
+      INSERT INTO permissions_rules (id, settings, revision)
+      VALUES (${'global'}, ${JSON.stringify({ 'spaces:hosted': { value: 1 } })}, ${1})
+    `);
+    await engine.db.run(sql`
       INSERT INTO spaces (
         id, host_id, host_member_id, host_account_id, visibility,
         created_at, ended_at, hosting_limit_reached, deleted_at
