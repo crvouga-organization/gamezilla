@@ -1,9 +1,4 @@
-import {
-  fileAt,
-  rankAt,
-  squareOf,
-  toDisplayFileRank,
-} from '@product/chess-board-core-shared/geometry';
+import { squareFromDisplayCell } from '@product/chess-board-core-shared/geometry';
 import type {
   BoardOrientation,
   Square,
@@ -105,6 +100,5 @@ export function squareAt(
 ): Square | null {
   const cell = cellAt(box, point);
   if (cell === null) return null;
-  const { file, rank } = toDisplayFileRank(orientation, cell.row, cell.col);
-  return squareOf(fileAt(file), rankAt(rank));
+  return squareFromDisplayCell(orientation, cell.row, cell.col);
 }

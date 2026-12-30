@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
+import { AudioPlaybackProvider } from '@platform/sounds-client/contexts';
 import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
 import { chessBoardSoundNameForUrl } from '@platform/sounds-shared/sound-evidence';
 import { flush as settle } from 'solid-js';
