@@ -18,7 +18,7 @@ test('renders targets, conditions and policies with every optional field', () =>
         displayName: 'Fast burn',
         description: 'Burning fast',
         severity: 'critical',
-        op: '>',
+        op: 'gt',
         threshold: 14.4,
         lookbackWindow: '1h',
         alertAfter: '5m',
@@ -60,7 +60,7 @@ test('omits optional fields and annotations when they are absent', () => {
         displayName: null,
         description: null,
         severity: 'warning',
-        op: '>=',
+        op: 'gte',
         threshold: 6,
         lookbackWindow: '6h',
         alertAfter: null,
@@ -85,5 +85,5 @@ test('omits optional fields and annotations when they are absent', () => {
   expect(rendered).not.toContain('alertAfter:');
   expect(rendered).not.toContain('annotations:');
   expect(rendered).not.toContain('labels:');
-  expect(rendered).toContain('op: ">="');
+  expect(rendered).toContain('op: gte');
 });
