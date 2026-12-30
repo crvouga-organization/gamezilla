@@ -9,6 +9,7 @@ import {
 } from '@platform/fs-server/workspaces';
 import { slashPath } from '@platform/os-shared/slash-path';
 import { build, type Plugin } from 'vite';
+import type * as framework from './isolated-game-framework';
 
 const CLIENT = realpathSync(join(import.meta.dir, '..'));
 const ROOT = realpathSync(findWorkspaceRoot(import.meta.dir));
@@ -113,8 +114,14 @@ test('the shared game screens compile with the production web toolchain and no g
       modules.some((id) => id.endsWith(screen)),
       screen
     ).toBe(true);
-  expect(chunks.flatMap((chunk) => chunk.exports)).toContain('GameMenu');
-  expect(chunks.flatMap((chunk) => chunk.exports)).toContain('games');
+  const api: Record<keyof typeof framework, true> = {
+    GameMenu: true,
+    defineGameClient: true,
+    games: true,
+  };
+  expect(chunks.find((chunk) => chunk.isEntry)?.exports.toSorted()).toEqual(
+    Object.keys(api).sort()
+  );
 }, 120_000);
 
 test('the production web build rejects a game implementation without going through a registry', async () => {

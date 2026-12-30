@@ -28,6 +28,7 @@ import {
 } from '@product/walkthrough-harness/director';
 import { createPlayer } from '@product/walkthrough-harness/driver';
 import { watchInputs } from '@product/walkthrough-harness/inputs';
+import * as z from 'zod';
 import { isolated, type Stack, storage } from './environment';
 import { saveResult } from './library';
 import { version } from './repository';
@@ -265,10 +266,26 @@ async function finish(d: Director, { b, contexts, marks, events }: Session) {
     }
   }
 }
+const traceEntry = z.object({
+  type: z.enum(['context-options', 'before', 'after', 'input']),
+  version: z.number().optional(),
+  origin: z.string().optional(),
+  browserName: z.string().optional(),
+  platform: z.string().optional(),
+  wallTime: z.number().optional(),
+  monotonicTime: z.number().optional(),
+  callId: z.string().optional(),
+  startTime: z.number().optional(),
+  endTime: z.number().optional(),
+  pageId: z.string().optional(),
+  class: z.string().optional(),
+  method: z.string().optional(),
+  title: z.string().optional(),
+});
 function sanitizedAction(line: string) {
-  const entry = JSON.parse(line);
-  if (!['context-options', 'before', 'after', 'input'].includes(entry.type))
-    return [];
+  const parsed = traceEntry.safeParse(JSON.parse(line));
+  if (!parsed.success) return [];
+  const entry = parsed.data;
   const {
     type,
     version,

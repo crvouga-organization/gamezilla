@@ -1,15 +1,14 @@
 import { expect } from 'bun:test';
-
-import {
-  holdPaymentConfirmations,
-  leaveBilling,
-  releasePaymentConfirmations,
-} from '@product/billing-harness/billing-actions';
+import { leaveBilling } from '@product/billing-harness/billing-actions';
 import {
   billingButtonVisible,
   billingNotice,
   subscriptionShown,
 } from '@product/billing-harness/billing-reads';
+import {
+  holdPaymentConfirmations,
+  releasePaymentConfirmations,
+} from '@product/billing-harness/provider-scenarios';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
 
