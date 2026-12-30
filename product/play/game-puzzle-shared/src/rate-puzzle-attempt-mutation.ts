@@ -16,6 +16,7 @@ import {
   puzzleRatingRules,
   type RatePuzzleAttemptArgs,
   ratePuzzleAttemptArgs,
+  readBatchPuzzleRatingsAhead,
   verifySingleQuota,
 } from './batch-puzzle-rating';
 
@@ -26,7 +27,6 @@ import { ratedStartKeyPrefix } from './rated-start-key';
 import type { PuzzleRatingState } from './rating';
 import { applyPuzzleAttemptRating, readPuzzleRatingState } from './rating';
 import { puzzleOutcomeId, puzzleRatingEventId } from './rating-event';
-import { readBatchPuzzleRatingsAhead } from './read-puzzle-batch';
 import {
   type RecordedPlay,
   readRecordedMoveRows,

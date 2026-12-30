@@ -7,9 +7,13 @@ import type {
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
 import {
+  type CatalogueRow,
   flattenPuzzleRatingArgs,
+  type MoveWithPuzzleRow,
+  type ProfileWithIdRow,
   type QuotaChargeInsert,
   type RatePuzzleAttemptArgs,
+  readBatchInputs,
   resolveBatchQuota,
   type SinglePuzzleRatingArgs,
 } from './batch-puzzle-rating';
@@ -21,12 +25,6 @@ import {
   readPuzzleRatingState,
 } from './rating';
 import { puzzleOutcomeId, puzzleRatingEventId } from './rating-event';
-import {
-  type CatalogueRow,
-  type MoveWithPuzzleRow,
-  type ProfileWithIdRow,
-  readBatchInputs,
-} from './read-puzzle-batch';
 import {
   type RecordedMoveRow,
   type RecordedPlay,

@@ -3,6 +3,7 @@ import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { SharedGameModule } from '@product/spaces-shared/game';
+import type { PuzzleGameLookup } from './play-attr';
 import {
   ClearPuzzleRecommendation,
   puzzlePlayCmdNs,
@@ -11,7 +12,6 @@ import {
 } from './play-messages';
 import { puzzlePlayEventReducer, puzzlePlayInitialAttrs } from './play-reducer';
 import { createPuzzlePlayCommandRouter } from './play-router';
-import type { PuzzleGameLookup } from './puzzle-game-lookup';
 import {
   puzzleReviewCmdNs,
   puzzleReviewCommandRouter,

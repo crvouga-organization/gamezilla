@@ -10,7 +10,12 @@ import {
   commandMadeAt,
   type GameCommandContext,
 } from '@product/spaces-shared/game';
-import { PUZZLE_PLAY_STATUS, PuzzlePlayAttr } from './play-attr';
+import {
+  gameInPlay,
+  PUZZLE_PLAY_STATUS,
+  type PuzzleGameLookup,
+  PuzzlePlayAttr,
+} from './play-attr';
 import { handleRequestHint, handleRevealSolution } from './play-hint-handlers';
 import {
   ClearPuzzlePlay,
@@ -42,8 +47,6 @@ import {
 import { PuzzleResultAttr } from './play-result';
 import { handleSeek, handleStepSeek } from './play-seek-handlers';
 import { handleShowSolution, handleSkip } from './play-terminal-handlers';
-import type { PuzzleGameLookup } from './puzzle-game-lookup';
-import { gameInPlay } from './puzzle-game-lookup';
 import {
   advancePuzzleMove,
   judgePuzzleAction,
