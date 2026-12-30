@@ -1,4 +1,15 @@
 import { createHash } from 'node:crypto';
+import {
+  arrayOf,
+  type Guard,
+  type GuardedType,
+  isAny,
+  isSafeInteger,
+  isString,
+  objectOf,
+  optional,
+  parseChecked,
+} from './checked-shape';
 import type { Command } from './factory-command';
 import {
   InvalidProposal,
@@ -10,21 +21,33 @@ import {
 } from './factory-core';
 import { plain } from './factory-dialogue';
 
-type Issue = {
-  number: number;
-  title: string;
-  body: string | null;
-  state: string;
-  labels: { name: string }[];
-  pull_request?: unknown;
-};
-type Pull = {
-  number?: number;
-  body: string | null;
-  head: { ref: string; repo?: { full_name: string } | null };
-  user?: { id: number };
-  base?: { ref: string };
-};
+const nullableText = (x: unknown): x is string | null =>
+  x === null || isString(x);
+const isIssue = objectOf({
+  number: isSafeInteger,
+  title: isString,
+  body: nullableText,
+  state: isString,
+  labels: arrayOf(objectOf({ name: isString })),
+  pull_request: optional(isAny),
+});
+type Issue = GuardedType<typeof isIssue>;
+const isRepository = objectOf({ full_name: isString });
+const isPull = objectOf({
+  number: optional(isSafeInteger),
+  body: nullableText,
+  head: objectOf({
+    ref: isString,
+    repo: optional(
+      (x: unknown): x is GuardedType<typeof isRepository> | null =>
+        x === null || isRepository(x)
+    ),
+  }),
+  user: optional(objectOf({ id: isSafeInteger })),
+  base: optional(objectOf({ ref: isString })),
+});
+type Pull = GuardedType<typeof isPull>;
+const hasSha = objectOf({ sha: isString });
 const ready = 'agent-ready';
 const blocked = new Set([
   'claimed',
@@ -95,11 +118,17 @@ export function task(i: Issue): Task {
     close: issueLink(i) === 'Closes',
   };
 }
-type Api = <T>(path: string, data?: object, method?: string) => T;
-type List = <T>(path: string) => T[];
+type Api = <T>(
+  guard: Guard<T>,
+  path: string,
+  data?: object,
+  method?: string
+) => T;
+type List = <T>(guard: Guard<T>, path: string) => T[];
 
 function client(command: Command, repository: string) {
   const api: Api = <T>(
+    guard: Guard<T>,
     path: string,
     data?: object,
     method = data ? 'POST' : 'GET'
@@ -107,16 +136,18 @@ function client(command: Command, repository: string) {
     const args = ['api', `repos/${repository}/${path}`, '--method', method];
     if (data) args.push('--input', '-');
     const raw = command('gh', args, data && JSON.stringify(data));
-    return JSON.parse(raw || 'null');
+    return parseChecked(guard, raw || 'null', 'GitHub ' + path);
   };
-  const list: List = <T>(path: string): T[] => {
-    const pages: T[][] = JSON.parse(
+  const list: List = <T>(guard: Guard<T>, path: string): T[] => {
+    const pages = parseChecked(
+      arrayOf(arrayOf(guard)),
       command('gh', [
         'api',
         '--paginate',
         '--slurp',
         `repos/${repository}/${path}${path.includes('?') ? '&' : '?'}per_page=100`,
-      ])
+      ]),
+      'GitHub pages ' + path
     );
     return pages.flat();
   };
@@ -126,27 +157,30 @@ function client(command: Command, repository: string) {
 function issueQueue(api: Api, list: List): Queue {
   return {
     list: () =>
-      list<Issue>(
+      list(
+        isIssue,
         'issues?state=open&labels=agent-ready&sort=created&direction=asc'
       )
         .toSorted((a, b) => rank(a) - rank(b))
         .map(task),
-    get: (id) => task(api<Issue>(`issues/${id}`)),
-    done: (id) => api(`issues/${id}/labels/agent-ready`, undefined, 'DELETE'),
+    get: (id) => task(api(isIssue, `issues/${id}`)),
+    done: (id) =>
+      api(isAny, `issues/${id}/labels/agent-ready`, undefined, 'DELETE'),
     triage: (id, reason) => {
-      api(`issues/${id}/labels`, { labels: ['triage'] });
-      return api(`issues/${id}/comments`, {
+      api(isAny, `issues/${id}/labels`, { labels: ['triage'] });
+      return api(isAny, `issues/${id}/comments`, {
         body: `The software factory could not fix this, so it needs a person.\n\n> ${plain(reason).replaceAll('@', '')}`,
       });
     },
   };
 }
 
-type Commit = {
-  parents: { sha: string }[];
-  commit: { message: string };
-  files: { filename: string; status: string }[];
-};
+const isCommit = objectOf({
+  parents: arrayOf(hasSha),
+  commit: objectOf({ message: isString }),
+  files: arrayOf(objectOf({ filename: isString, status: isString })),
+});
+type Commit = GuardedType<typeof isCommit>;
 const commitTitle = (id: number) => `Factory change for #${id}`;
 
 function expected(
@@ -174,8 +208,8 @@ function branches(
 ): Storage {
   return {
     async save({ task: { number }, base, key: ref }, changes) {
-      const tree = api<{ sha: string }>('git/trees', {
-        base_tree: api<{ tree: { sha: string } }>(`git/commits/${base}`).tree
+      const tree = api(hasSha, 'git/trees', {
+        base_tree: api(objectOf({ tree: hasSha }), `git/commits/${base}`).tree
           .sha,
         tree: changes.map((change) => ({
           ...change,
@@ -183,21 +217,22 @@ function branches(
           type: 'blob',
         })),
       });
-      const commit = api<{ sha: string }>('git/commits', {
+      const commit = api(hasSha, 'git/commits', {
         message: commitTitle(number),
         parents: [base],
         tree: tree.sha,
       });
       if (await stop()) return undefined;
-      api('git/refs', { ref: `refs/heads/${ref}`, sha: commit.sha });
+      api(isAny, 'git/refs', { ref: `refs/heads/${ref}`, sha: commit.sha });
       return ref;
     },
     existing(job) {
-      const found = list<{ ref: string; object: { sha: string } }>(
+      const found = list(
+        objectOf({ ref: isString, object: hasSha }),
         `git/matching-refs/heads/${job.key}`
       ).find((item) => item.ref === `refs/heads/${job.key}`);
       if (!found) return undefined;
-      if (!expected(job, api<Commit>(`commits/${found.object.sha}`), allow))
+      if (!expected(job, api(isCommit, `commits/${found.object.sha}`), allow))
         throw new InvalidProposal('Unexpected branch contents');
       return job.key;
     },
@@ -210,15 +245,19 @@ function pullReviews(
   repository: string
 ): Reviews {
   const account = (): number =>
-    JSON.parse(command('gh', ['api', 'user', '--jq', '.id']));
+    parseChecked(
+      isSafeInteger,
+      command('gh', ['api', 'user', '--jq', '.id']),
+      'GitHub user ID'
+    );
   return {
     async checkSaved(ref) {
       const [owner] = repository.split('/');
-      if (list<Pull>(`pulls?state=closed&head=${owner}:${ref}`).length > 0)
+      if (list(isPull, `pulls?state=closed&head=${owner}:${ref}`).length > 0)
         throw new InvalidProposal('Prior PR was closed');
     },
     publish({ task: issue }, ref) {
-      const pull = api<{ number: number }>('pulls', {
+      const pull = api(objectOf({ number: isSafeInteger }), 'pulls', {
         base: 'main',
         head: ref,
         title: commitTitle(issue.number),
@@ -226,9 +265,10 @@ function pullReviews(
       });
       return pull.number;
     },
-    mark: (id) => api(`issues/${id}/labels`, { labels: ['agent-generated'] }),
+    mark: (id) =>
+      api(isAny, `issues/${id}/labels`, { labels: ['agent-generated'] }),
     snapshot: (owners = false) => {
-      const open = list<Pull>('pulls?state=open');
+      const open = list(isPull, 'pulls?state=open');
       let owner: number | undefined;
       return (issue) => {
         const pull = open.find((item) => saved(item, issue, repository));
@@ -252,7 +292,7 @@ export function github(command: Command, repository: string) {
       branches(hub, allow, stop),
     paused: () =>
       hub
-        .list<Issue>('issues?state=open&labels=factory-paused')
+        .list(isIssue, 'issues?state=open&labels=factory-paused')
         .some((issue) => !issue.pull_request),
   };
 }
