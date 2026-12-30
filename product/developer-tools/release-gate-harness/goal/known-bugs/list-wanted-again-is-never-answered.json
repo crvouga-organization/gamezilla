@@ -1,0 +1,4 @@
+{
+  "summary": "A screen let go of a list and wanted it again while the server was still answering. The answer went to the list that was let go, and the new one took the open question for its own and never asked. A host on a slow connection saw a friend who joined from the link as \"Guest\", without a name or picture, until somebody else joined.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/list-wanted-again.test.ts"
+}

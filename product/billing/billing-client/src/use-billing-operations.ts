@@ -7,12 +7,12 @@ import { useOptionalClientEnv } from '@product/app-env-client/client-env-context
 import {
   confirmCheckoutReturn,
   openBillingPortal,
-  refreshMembership,
+  refreshSubscription,
   startCheckout,
 } from '@product/billing-shared/billing-operations';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { webOrigin } from '@product/product-identity-shared/brand-hosts';
-import { billingReturnOrigin } from './manage-membership';
+import { billingReturnOrigin } from './manage-subscription';
 import type { BillingOperationDeps } from './run-billing-operation';
 import { runConfirmation, runProviderHandoff } from './run-billing-operation';
 
@@ -53,7 +53,7 @@ export function useManageSubscription(): (
       webOrigin: webOrigin(),
     });
     const url = await runProviderHandoff(deps, openBillingPortal, {
-      returnUrl: `${origin}${PLUS_MEMBERSHIP_OFFER.portal.defaultReturnUrlPath}`,
+      returnUrl: `${origin}${SUBSCRIPTION_OFFER.portal.defaultReturnUrlPath}`,
     });
     allowDeparture();
     await openExternalUrl(url);
@@ -72,7 +72,7 @@ export function useConfirmCheckout(): (
     });
 }
 
-export function useRefreshMembership(): () => Promise<boolean> {
+export function useRefreshSubscription(): () => Promise<boolean> {
   const deps = useBillingOperationDeps();
-  return () => runConfirmation(deps, refreshMembership, {});
+  return () => runConfirmation(deps, refreshSubscription, {});
 }

@@ -1,0 +1,4 @@
+{
+  "summary": "A guest who has not needed the server yet reads the list of community puzzles from a copy that everybody near them shares. The copy was kept for five minutes, so a pack stayed hidden from guests for up to five minutes after its author published it, whenever somebody nearby had opened the list shortly before. The author did exactly that on the way to publishing. The copy is now kept for ten seconds, which still limits each place to six reads of the database a minute for each list.",
+  "regressionTest": "product/app-shell/app-root-server/tests/public-answers-route.test.ts"
+}

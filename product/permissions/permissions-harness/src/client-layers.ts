@@ -2,8 +2,10 @@ import type { TableDef } from '@platform/db-schema-shared/define-table';
 import type { DecisionLayer } from '@platform/dmn-shared/registry';
 import { useDecision } from '@product/permissions-client/use-can';
 import { usePermissions } from '@product/permissions-client/use-permissions';
+import type { AccessScope } from '@product/permissions-shared/access-scope';
 import { grantKeyOf } from '@product/permissions-shared/capabilities';
 import {
+  type CaseInput,
   capabilityOf,
   identityFor,
   personOf,
@@ -26,12 +28,17 @@ type ClientOptions = {
   readonly policy?: AppPolicy;
 };
 
-export function accessClientLayer(options: ClientOptions): DecisionLayer {
+export function accessClientLayer(
+  options: ClientOptions,
+  scopeOf?: (input: CaseInput) => AccessScope
+): DecisionLayer {
   return clientGatingLayer({
     ...options,
     observes: ['answer', 'reason'],
     probe: (input) => {
-      const decision = useDecision(grantKeyOf(capabilityOf(input)));
+      const decision = useDecision(grantKeyOf(capabilityOf(input)), () =>
+        scopeOf?.(input)
+      );
       return () => tableAnswer(decision(), ACCESS_REASONS);
     },
   });

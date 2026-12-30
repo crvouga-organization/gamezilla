@@ -12,7 +12,7 @@ import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-
 import sql from '@platform/sql-shared/sql';
 import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
-import { projectMembershipChange } from '@product/billing-server/apply-membership-change';
+import { projectSubscriptionChange } from '@product/billing-server/apply-subscription-change';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import fc from 'fast-check';
 
@@ -43,7 +43,7 @@ function changeOf(reading: Pick<Reading, 'status' | 'periodEndMs'>) {
     customerId: 'cus_fence',
     subscriptionId: 'sub_fence',
     offerPriceKey: 'subscription_monthly',
-    membership: {
+    subscription: {
       status: reading.status,
       periodEndMs: reading.periodEndMs,
       endsAtPeriodEnd: false,
@@ -86,7 +86,7 @@ async function stored(store: Store) {
 
 function project(store: Store, reading: Reading): Promise<boolean> {
   return store.db.transaction((tx) =>
-    projectMembershipChange({
+    projectSubscriptionChange({
       tx,
       clock: store.clock,
       accountId: ACCOUNT,
@@ -123,7 +123,7 @@ const providerHistory = fc
     });
   });
 
-describe('a membership reading', () => {
+describe('a subscription reading', () => {
   test('taken before a newer one never overwrites it, whatever order the writes commit in', async () => {
     await assertProperty(
       'projection keeps the newest reading',

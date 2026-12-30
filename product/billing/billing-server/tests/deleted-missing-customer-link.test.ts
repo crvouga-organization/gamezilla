@@ -13,8 +13,9 @@ import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { registerBillingPrivacyConsumers } from '@product/billing-server/account-privacy-consumers';
 import {
   BILLING_PRIVACY,
-  closeAccountMembership,
+  closeAccountSubscription,
 } from '@product/billing-shared/account-privacy';
+import { SUBSCRIPTION_DELIVERY } from '@product/billing-shared/durable-billing-ids';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 
 function provider(canceled: string[]): SubscriptionBilling {
@@ -63,7 +64,7 @@ async function closeEventPayload(db: SqlClient): Promise<unknown> {
   const events = await db.query(
     sql<{
       payload: unknown;
-    }>`SELECT payload FROM outbox_events WHERE type = ${closeAccountMembership.type}`
+    }>`SELECT payload FROM outbox_events WHERE type = ${closeAccountSubscription.type}`
   );
   expect(events).toHaveLength(1);
   const raw = events[0]?.payload;
@@ -79,10 +80,10 @@ function closeConsumer(canceled: string[]) {
       checkout: 'stub',
     })
   );
-  return registry.get('billing-close-deleted-membership');
+  return registry.get(SUBSCRIPTION_DELIVERY.close);
 }
 
-test('a membership without its customer link never blocks account deletion', async () => {
+test('a subscription without its customer link never blocks account deletion', async () => {
   // regression: deletion-blocked-by-missing-customer-link
   const db = SqlClientImplBunSqlite.open(':memory:');
   await db.connect();
@@ -109,7 +110,7 @@ test('a membership without its customer link never blocks account deletion', asy
     const canceled: string[] = [];
     const close = closeConsumer(canceled);
     const payload = await closeEventPayload(db);
-    expect(closeAccountMembership.validatePayload(payload)).toBe(true);
+    expect(closeAccountSubscription.validatePayload(payload)).toBe(true);
     expect(payload).toMatchObject({
       subscriptionId: 'sub_alice',
       customerId: null,

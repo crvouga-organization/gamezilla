@@ -5,7 +5,7 @@ Feature: Daily games
   Rule: Finding an opponent offers three daily clock choices: 1 day, 3 days and 7 days per move
 
     Background:
-      Given Alice has a free account and a connection
+      Given Alice has an account without a subscription and a connection
 
     Scenario: A person seeks an opponent at the shortest daily clock choice
       When Alice seeks an opponent for the game at 1 day per move

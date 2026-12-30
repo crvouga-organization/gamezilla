@@ -36,4 +36,18 @@ export const publicationPolicy = {
   library: 'fill',
 } as const;
 
+export const PUBLICATION_GAP = 8;
+const publicationExtents = { waiting: 120, started: 128 } as const;
+export type PublicationStanding = keyof typeof publicationExtents;
+
+export function publicationsExtent(
+  group: readonly PublicationStanding[]
+): number {
+  const gaps = Math.max(0, group.length - 1) * PUBLICATION_GAP;
+  return group.reduce(
+    (total, standing) => total + publicationExtents[standing],
+    gaps
+  );
+}
+
 export const libraryPlan = { attempts: 'rows', creations: 'cards' } as const;

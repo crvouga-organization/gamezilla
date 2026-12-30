@@ -6,7 +6,7 @@ import fc from 'fast-check';
 const refusedCreate = '7d1f0c2e-5b7a-4f4e-9a51-1c0b8e2f9a10';
 
 // regression: phantom-hosting-invite-on-boot
-test('an old refused create does not invite someone who hosts no space to Plus', () => {
+test('an old refused create does not invite someone who hosts no space to the offer', () => {
   expect(
     hostingOverLimit({
       live: [],
@@ -31,7 +31,7 @@ test('an old refused create does not invite someone hosting one allowed space', 
   ).toBe(false);
 });
 
-test('a refused create still present as a live space invites to Plus', () => {
+test('a refused create still present as a live space invites to the offer', () => {
   expect(
     hostingOverLimit({
       live: ['0b6c1a9e-8d3f-4c2a-b7e5-9f1d2c3b4a50', refusedCreate],

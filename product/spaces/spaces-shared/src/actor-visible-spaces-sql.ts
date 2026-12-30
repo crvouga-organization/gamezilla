@@ -55,7 +55,7 @@ export function actorVisibleSpacesPredicateSql(
   actorId: string
 ): Sql<Record<string, unknown>> {
   return sql<Record<string, unknown>>`
-    id IN (${actorVisibleSpaceIdsSql(actorId)})
+    s.id IN (${actorVisibleSpaceIdsSql(actorId)})
   `;
 }
 

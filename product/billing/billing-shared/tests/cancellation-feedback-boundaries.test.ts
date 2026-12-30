@@ -26,9 +26,12 @@ import {
 
 async function fixture() {
   const db = await openConformanceDb(BILLING_TABLES);
-  const env = mutationEnvFor('free account', CASE_NOW_MS);
+  const env = mutationEnvFor('account without a subscription', CASE_NOW_MS);
   await seedAccess(db, {
-    input: { [DMN_INPUT.who]: 'free account', [DMN_INPUT.payments]: 'yes' },
+    input: {
+      [DMN_INPUT.who]: 'account without a subscription',
+      [DMN_INPUT.payments]: 'yes',
+    },
     nowMs: CASE_NOW_MS,
   });
   for (const [id, owner] of [
@@ -165,7 +168,10 @@ test('changing feedback dates it to the change, so reports by time see it', asyn
       comment: '',
     };
     await shareCancellationFeedbackMutation.run(ctx, answer);
-    const later = mutationEnvFor('free account', CASE_NOW_MS + 86_400_000);
+    const later = mutationEnvFor(
+      'account without a subscription',
+      CASE_NOW_MS + 86_400_000
+    );
     await shareCancellationFeedbackMutation.run(
       { tx: wrapMutationDb(db, later).tx, env: later },
       { ...answer, reason: 'low usage' }

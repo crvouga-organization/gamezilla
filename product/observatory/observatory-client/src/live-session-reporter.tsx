@@ -5,6 +5,7 @@ import {
 } from '@platform/clock-client/solid';
 import { useClientEnv } from '@product/app-env-client/client-env-context';
 import { useServerIsNeeded } from '@product/app-env-client/server-need';
+import { defineSubClient } from '@product/app-module-client/client';
 import { userTopic } from '@product/app-module-shared/sync';
 import { useAccountIdRead } from '@product/auth-client/use-current-account-id';
 import { useGuestIntroduced } from '@product/auth-client/use-guest-introduced';
@@ -220,3 +221,9 @@ export function LiveSessionReporter(props: {
   useLiveSessionReport();
   return props.children;
 }
+
+export const LIVE_REPORTING_CLIENT = defineSubClient({
+  name: 'observatory',
+  routes: [],
+  session: LiveSessionReporter,
+});

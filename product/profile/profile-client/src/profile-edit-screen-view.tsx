@@ -15,6 +15,10 @@ import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import { AccountPrivacyEntry } from './account-privacy-entry';
 import { DeviceAvatar } from './device-avatar';
+import {
+  ProfileAppearanceEditor,
+  type ProfileAppearanceSettings,
+} from './profile-appearance-editor';
 import { ProfileAvatarFigure } from './profile-avatar-figure';
 import type {
   ProfileIdentity,
@@ -25,6 +29,7 @@ import { UserUsernameView } from './user-username-view';
 export type ProfileEditScreenViewProps = {
   readonly identity: ProfileIdentity | null;
   readonly status: ProfileScreenStatus;
+  readonly preferences?: ProfileAppearanceSettings | undefined;
   readonly onRetry: () => void;
   readonly onNavigate: (href: string) => void;
 };
@@ -163,6 +168,18 @@ export function ProfileEditScreenView(
       ]}
     >
       <AppearanceChoices profile={props} />
+      <Show when={props.status === 'ready' && props.identity} keyed>
+        {(identity) => (
+          <Show when={props.preferences}>
+            {(settings) => (
+              <ProfileAppearanceEditor
+                identity={identity}
+                settings={settings()}
+              />
+            )}
+          </Show>
+        )}
+      </Show>
       <PrivacyChoices onNavigate={props.onNavigate} />
       <Show when={props.status === 'failed'}>
         <Failure

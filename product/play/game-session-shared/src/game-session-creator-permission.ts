@@ -1,4 +1,4 @@
-import { decideResourceGrant } from '@product/permissions-shared/decide-resource-grant';
+import { decideResourceGrant } from '@product/permissions-shared/decide-for-actor';
 import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { GameSession } from './game-session-state';

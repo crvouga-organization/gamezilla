@@ -19,7 +19,7 @@ export const shareCancellationFeedbackMutation = defineMutation({
   name: 'shareCancellationFeedback',
   args: cancellationFeedbackArgsSchema,
   async run(ctx, args) {
-    const [, [membership]] = await Promise.all([
+    const [, [subscription]] = await Promise.all([
       requireInMutation(ctx, PERMISSION.billingManage),
       ctx.tx.query(sql<{ id: string }>`
         SELECT id FROM billing_subscriptions
@@ -28,10 +28,10 @@ export const shareCancellationFeedbackMutation = defineMutation({
           AND (cancel_at_period_end = ${true} OR canceled_at IS NOT NULL)
       `),
     ]);
-    if (membership === undefined) {
+    if (subscription === undefined) {
       throw new MutationError(
         'CANCELLATION_REQUIRED',
-        'Feedback is available after canceling your membership. Your cancellation is unchanged.'
+        'Feedback is available after canceling your subscription. Your cancellation is unchanged.'
       );
     }
     await ctx.tx.run(sql`

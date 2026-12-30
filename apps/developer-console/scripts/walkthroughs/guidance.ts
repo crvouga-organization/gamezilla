@@ -246,35 +246,46 @@ async function results(d: Director, a: Player) {
     }
   );
 }
-async function allowance(d: Director) {
+const remaining = 'puzzle-feed-remaining-today';
+
+async function guestResume(d: Director) {
   const a = await setup(d);
   await d.step(
-    ['unused', 'Guest allowance', 'A'],
-    'Check today’s allowance',
-    'A fresh guest begins with twenty rated puzzles at the initial target',
+    ['ready', 'Guest puzzles', 'A'],
+    'Check the initial difficulty',
+    'The guest can start at the initial target without a daily countdown',
     async () => {
-      await a.see('puzzle-feed-remaining-today', '20');
       await a.see(H.puzzleFeedTarget, '1500');
+      await a.see(H.puzzleFeedStart);
+      await a.absent(remaining);
     }
   );
+  let id = '';
   await d.step(
-    ['started', 'Guest allowance', 'A'],
-    'Start one rated puzzle',
-    'Starting a rated attempt consumes one puzzle',
+    ['started', 'Guest puzzles', 'A'],
+    'Start a rated puzzle',
+    'The board is playable without a daily countdown',
     async () => {
       await a.hit(H.puzzleFeedStart);
       await a.see(H.puzzleFeedBoard);
-      await a.see('puzzle-feed-remaining-today', '19');
+      await a.see(H.puzzleFeedActionSkip);
+      await a.absent(remaining);
+      id = await puzzleId(a);
+      expect(await unratedAttempt(a)).toBe(false);
     }
   );
   await d.step(
-    ['reopen', 'Guest allowance', 'A'],
-    'Return to the ongoing attempt',
-    'Reloading the same board does not charge a second puzzle',
+    ['reopen', 'Guest puzzles', 'A'],
+    'Reload the ongoing attempt',
+    'The same rated puzzle remains playable without signing in',
     async () => {
       await a.page.reload();
       await a.see(H.puzzleFeedBoard);
-      await a.see('puzzle-feed-remaining-today', '19');
+      await a.attribute(assistant, 'data-puzzle', id);
+      await a.see(H.puzzleFeedActionSkip);
+      await a.absent(remaining);
+      await a.absent(H.puzzleFeedLimit);
+      expect(await unratedAttempt(a)).toBe(false);
     }
   );
 }
@@ -292,14 +303,14 @@ guidance.push(
   ),
   training(
     {
-      id: 'guest-allowance',
-      title: 'Count a puzzle only once',
+      id: 'guest-resume',
+      title: 'Resume a rated puzzle as a guest',
       description:
-        'Check the allowance before and after starting a rated attempt, then reload.',
-      states: ['unused', 'started', 'reopened'],
-      sources: ['play/puzzle-quota', 'play/puzzle-limits-by-kind'],
+        'Start a rated puzzle and reload the same attempt without a daily countdown.',
+      states: ['ready', 'started', 'reopened'],
+      sources: ['play/puzzle-attempt-resume', 'play/puzzle-guest-play'],
     },
-    allowance
+    guestResume
   )
 );
 async function carry(d: Director) {
@@ -340,85 +351,60 @@ async function carry(d: Director) {
   );
   await results(d, a);
 }
-const remaining = 'puzzle-feed-remaining-today';
-async function skip(a: Player, seen: Set<string>, left: number) {
-  await expect(a.loc(remaining)).toHaveText(
-    new RegExp('^' + left + ' rated puzzles? remaining today'),
-    { timeout: 15000 }
-  );
-  await a.see(H.puzzleFeedActionSkip);
-  const id = await a.loc(assistant).getAttribute('data-puzzle');
+async function puzzleId(a: Player) {
+  const panel = a.loc(assistant);
+  await expect(panel).toHaveAttribute('data-puzzle', /.+/, { timeout: 15000 });
+  const id = await panel.getAttribute('data-puzzle');
   if (!id) throw Error('Missing puzzle identifier');
+  return id;
+}
+async function unratedAttempt(a: Player) {
+  return /\bUnrated\b/.test(await a.page.locator('body').innerText());
+}
+async function checkAttempt(a: Player, seen: Set<string>) {
+  await a.see(H.puzzleFeedActionSkip);
+  const id = await puzzleId(a);
   const unrated = await unratedAttempt(a);
   await a.verify('Only an unrated attempt can repeat a puzzle', async () => {
     if (!unrated && seen.has(id)) throw Error('Repeated rated puzzle ' + id);
     seen.add(id);
     return id + (unrated ? ' · unrated' : ' · rated');
   });
-  await a.hit(H.puzzleFeedActionSkip);
-  await a.see(H.puzzleFeedSummary, 'skipped');
-  await a.hit(H.puzzleFeedSummaryNext);
-  return id;
+  return { id, unrated };
 }
-async function nextPuzzle(a: Player, previous: string, left: number) {
-  const panel = a.loc(assistant);
-  await expect(panel).toHaveAttribute('data-puzzle', /.+/, { timeout: 15000 });
-  await expect(panel).not.toHaveAttribute('data-puzzle', previous);
-  await a.see(H.puzzleFeedActionSkip);
-  let expected = left;
-  await expect
-    .poll(
-      async () => {
-        expected = (await unratedAttempt(a)) ? left : left - 1;
-        return (
-          (await a.loc(remaining).innerText()).match(
-            /^([0-9]+) rated puzzles? remaining today/
-          )?.[1] === String(expected)
-        );
-      },
-      { timeout: 15000, message: 'Only a rated puzzle spends a slot' }
-    )
-    .toBe(true);
-  return expected;
-}
-async function unratedAttempt(a: Player) {
-  return /\bUnrated\b/.test(await a.page.locator('body').innerText());
-}
-async function quota(d: Director) {
+async function keepPlaying(d: Director) {
   const a = await start(d);
   const seen = new Set<string>();
-  let left = 19;
-  for (let i = 1; left > 0 && i <= 35; i++) {
+  let rated = 0;
+  for (let i = 1; rated < 20 && i <= 35; i++) {
     await d.step(
-      ['skip-' + i, 'Allowance', 'A'],
+      ['skip-' + i, 'Guest puzzles', 'A'],
       'Skip attempt ' + i + ' and open the next',
-      'Only a new rated attempt consumes a puzzle',
+      'The next puzzle opens without a countdown or a sign-in prompt',
       async () => {
-        const id = await skip(a, seen, left);
-        left = await nextPuzzle(a, id, left);
+        const { id, unrated } = await checkAttempt(a, seen);
+        if (!unrated) rated++;
+        await a.hit(H.puzzleFeedActionSkip);
+        await a.see(H.puzzleFeedSummary, 'skipped');
+        await a.hit(H.puzzleFeedSummaryNext);
+        await a.see(H.puzzleFeedActionSkip);
+        await expect(a.loc(assistant)).not.toHaveAttribute('data-puzzle', id);
+        await a.absent(remaining);
+        await a.absent(H.puzzleFeedLimit);
       }
     );
   }
-  expect(left).toBe(0);
+  expect(rated).toBe(20);
   await d.step(
-    ['limit', 'Allowance', 'A'],
-    'Finish the last rated attempt',
-    'The guest sees a sign-in invitation and an option to come back tomorrow',
+    ['continue', 'Guest puzzles', 'A'],
+    'Inspect the board after twenty rated puzzles',
+    'A different puzzle is playable as a guest without signing in or paying',
     async () => {
-      await skip(a, seen, 0);
-      await a.see('puzzle-feed-limit', 'come back tomorrow');
-      await a.see('puzzle-feed-limit-action', 'Sign in');
-      await a.absent(H.puzzleFeedBoard);
-    }
-  );
-  await d.step(
-    ['signin', 'Sign in', 'A'],
-    'Open the invitation',
-    'Sign-in choices appear without a payment screen',
-    async () => {
-      await a.hit('puzzle-feed-limit-action');
-      await a.see(H.authMethodGoogle);
-      await a.see(H.authMethodApple);
+      await a.see(H.puzzleFeedBoard);
+      await checkAttempt(a, seen);
+      await a.absent(H.authMethodGoogle);
+      await a.absent(H.billingScreen);
+      await a.absent(H.puzzleFeedLimit);
     }
   );
 }
@@ -476,14 +462,18 @@ guidance.push(
   ),
   training(
     {
-      id: 'guest-limit',
-      title: 'Twenty rated puzzles',
+      id: 'guest-puzzles',
+      title: 'Keep playing after twenty rated puzzles',
       description:
-        'Play through a full guest allowance using Skip, check for repeated puzzles and open the sign-in invitation.',
-      states: ['unplayed', 'skipped', 'daily limit', 'sign in'],
-      sources: ['play/puzzle-exhaust', 'play/puzzle-limit-upgrade'],
+        'Skip twenty rated puzzles as a guest, check for repeats and continue without signing in.',
+      states: ['unplayed', 'skipped', 'next puzzle'],
+      sources: [
+        'play/puzzle-exhaust',
+        'play/puzzle-limits-by-kind',
+        'app-shell/puzzle-return',
+      ],
     },
-    quota
+    keepPlaying
   ),
   training(
     {

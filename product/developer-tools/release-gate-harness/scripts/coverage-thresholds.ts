@@ -377,7 +377,7 @@ export const mandatoryCases = [
   ],
   [
     'platform/payments/payments-shared/tests/mutation.test.ts',
-    'paid access rejects every scripted mutation',
+    'subscription entitlement rejects every scripted mutation',
   ],
   [
     'product/games/connect-four/connect-four-shared/tests/mutation.test.ts',

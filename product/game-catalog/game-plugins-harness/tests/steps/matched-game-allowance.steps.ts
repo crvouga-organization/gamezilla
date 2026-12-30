@@ -6,7 +6,6 @@ import {
 } from '@product/game-matchmaking-harness/multiplayer-reads';
 import { stopSeekingOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
 import {
-  givenAdReward,
   givenStartedMatchedGames,
   startOfToday,
 } from '@product/game-matchmaking-harness/started-matched-games';
@@ -16,9 +15,19 @@ import {
   type HarnessWorld,
   rememberGuest,
 } from '@product/test-world-harness/spec-world';
+import { configureUsageLimits } from '@product/test-world-harness/usage-policy';
 import { notWaiting, seeking } from './finding-an-opponent-world';
 import { anotherGame, gameOf } from './game-world';
 import { actingDevice, readyPeople } from './matched-game';
+
+Given(
+  '{actor} plays with a daily matched game allowance of 10 for guests and 15 for signed-in players',
+  async (w, actor: string) => {
+    await w.s.apply(configureUsageLimits, actor, {
+      matchedGames: { guest: 10, account: 15 },
+    });
+  }
+);
 
 async function started(
   w: HarnessWorld,
@@ -65,12 +74,15 @@ Given(
     });
   }
 );
+async function startedToday(w: HarnessWorld, actor: string, count: number) {
+  await started(w, actor, gameOf(w), { count, atMs: await today(w) });
+}
+
 Given(
-  '{actor} has a free account that started {int} matched games today',
-  async (w, actor: string, count: number) => {
-    await started(w, actor, gameOf(w), { count, atMs: await today(w) });
-  }
+  '{actor} has an account without a subscription that started {int} matched games today',
+  startedToday
 );
+Given('{actor} has started {int} matched games today', startedToday);
 
 Then(
   "{actor} is told no new matched game can start because today's matched game allowance is used",
@@ -105,15 +117,5 @@ Then(
   async (w, actor: string) => {
     await w.s.until((s) => findOffered(s, actor), { pred: Boolean });
     expect(await w.s.read(matchedGamesLeftShown, actor)).toBeNull();
-  }
-);
-
-Given('{actor} earned an ad reward today', async (w, actor: string) => {
-  await w.s.apply(givenAdReward, actor, await today(w));
-});
-Given(
-  '{actor} earned an ad reward just before today',
-  async (w, actor: string) => {
-    await w.s.apply(givenAdReward, actor, (await today(w)) - 1);
   }
 );

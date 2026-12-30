@@ -72,6 +72,7 @@ const idsIn = async (response: Response) =>
     ({ id }) => id
   );
 
+// regression: new-community-puzzles-stayed-hidden-from-guests-for-minutes
 test('anyone gets the rows with a fingerprint, without saying who they are', async () => {
   const server = await openServer();
   await server.publish('pack-1');
@@ -80,7 +81,7 @@ test('anyone gets the rows with a fingerprint, without saying who they are', asy
   const response = await server.ask(publicAnswerPath(QUESTION));
 
   expect(response.status).toBe(200);
-  expect(response.headers.get('Cache-Control')).toBe('public, max-age=300');
+  expect(response.headers.get('Cache-Control')).toBe('public, max-age=10');
   expect(decodePublicAnswer(await response.text())).toEqual({
     hash: hashQueryTables({ packs: [{ id: 'pack-1' }] }),
     tables: { packs: [{ id: 'pack-1' }] },

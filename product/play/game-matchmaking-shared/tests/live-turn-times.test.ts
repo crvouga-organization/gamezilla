@@ -31,7 +31,7 @@ async function savedLiveGame() {
     matchmakingOwners,
   ]);
   await reconcileOutbox(db);
-  const env = mutationEnvFor('free account', CASE_NOW_MS);
+  const env = mutationEnvFor('account without a subscription', CASE_NOW_MS);
   await seedMultiplayerGame(db, {
     id: GAME_ID,
     white_id: env.actorId,

@@ -2,7 +2,7 @@ import { describe, expect, mock, test } from 'bun:test';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import type { SubscriptionProviderModule } from '@platform/payments-shared/provider-module';
 import { subscriptionCallbackPath } from '@platform/payments-shared/providers';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import type { SyncBillingOfferOptions } from '@product/billing-shared/sync-billing-offer';
 import { syncBillingOffer } from '@product/billing-shared/sync-billing-offer';
 
@@ -56,8 +56,8 @@ describe('billing deployment', () => {
     expect(f.createSecretReader).toHaveBeenCalledTimes(1);
     expect(f.reconcile).toHaveBeenCalledWith({
       readSecret: expect.any(Function),
-      offer: PLUS_MEMBERSHIP_OFFER,
-      callbackUrl: `https://api.example.com${subscriptionCallbackPath(PLUS_MEMBERSHIP_OFFER, 'test')}`,
+      offer: SUBSCRIPTION_OFFER,
+      callbackUrl: `https://api.example.com${subscriptionCallbackPath(SUBSCRIPTION_OFFER, 'test')}`,
       now,
       fetch: f.fetch,
       log,

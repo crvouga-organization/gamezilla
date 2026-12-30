@@ -37,6 +37,15 @@ export function sweepTargets(
   return sweepEntries(entries, pending);
 }
 
+export function wantedAgain(
+  entries: Entries,
+  asked: readonly SweepEntry[]
+): readonly string[] {
+  return asked
+    .filter((entry) => (entries.get(entry.scope) ?? entry) !== entry)
+    .map(({ scope }) => scope);
+}
+
 export function activeSubscriptions(
   entries: Entries
 ): readonly ActiveSubscription[] {

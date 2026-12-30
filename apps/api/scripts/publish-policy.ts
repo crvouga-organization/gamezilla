@@ -16,10 +16,8 @@ import {
   secretsEnv,
 } from '@product/infra-shared/envs';
 import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
-import {
-  type PublishDeploymentPolicyConfig,
-  publishDeploymentPolicy,
-} from '@product/permissions-server/publish-deployment-policy';
+import { publishDeploymentPolicy } from '@product/permissions-server/publish-deployment-policy';
+import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
 
 export type PublishPolicySession = {
   readonly sqlClient: SqlClient;
@@ -30,7 +28,7 @@ export type PublishPolicyDeps = {
   readonly openSession: () => PublishPolicySession;
   readonly clock: Clock;
   readonly timers: Pick<Timers, 'setTimeout'>;
-  readonly config: PublishDeploymentPolicyConfig;
+  readonly adminAccountIds: readonly string[];
 };
 
 async function closeAfterFailure(
@@ -56,7 +54,7 @@ export async function runPublishPolicy(deps: PublishPolicyDeps): Promise<void> {
         session.sqlClient,
         deps.clock,
         null,
-        deps.config
+        permissionPolicyForAdmins(deps.adminAccountIds)
       );
     } catch (error: unknown) {
       await closeAfterFailure(session, error);
@@ -94,15 +92,11 @@ async function main(): Promise<void> {
       surface: 'publish-permission-policy',
       secretsEnv: env.env,
     });
-  const usageLimitsJson = process.env['USAGE_LIMITS_JSON']?.trim();
   await runPublishPolicy({
     openSession: () => openPostgresPolicySession(url),
     clock: wallClock,
     timers: wallTimers,
-    config: {
-      adminAccountIds: ENV_FILES[env.env]?.worker.admin_account_ids ?? [],
-      ...(usageLimitsJson ? { usageLimitsJson } : {}),
-    },
+    adminAccountIds: ENV_FILES[env.env]?.worker.admin_account_ids ?? [],
   });
 }
 

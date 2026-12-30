@@ -39,7 +39,7 @@ function canceledGoverning(
     : null;
 }
 
-/** Reads only the acting person's canceled membership and optional answer. */
+/** Reads only the acting person's canceled subscription and optional answer. */
 export function CancellationFeedbackSection(): JSX.Element {
   const { t } = useLingui();
   const myId = useMyId();
@@ -48,14 +48,14 @@ export function CancellationFeedbackSection(): JSX.Element {
   const mutations = useMutationClient();
   const { rows, isLoading } = createQuery(
     () => sql<FeedbackQueryRow>`
-    SELECT membership.id, membership.status, membership.current_period_end,
-      membership.cancel_at_period_end, membership.canceled_at,
+    SELECT subscription.id, subscription.status, subscription.current_period_end,
+      subscription.cancel_at_period_end, subscription.canceled_at,
       feedback.reason, feedback.comment
-    FROM billing_subscriptions AS membership
+    FROM billing_subscriptions AS subscription
     LEFT JOIN billing_cancellation_feedback AS feedback
-      ON feedback.subscription_id = membership.id AND feedback.deleted_at IS NULL
-    WHERE membership.account_id = ${myId()} AND membership.deleted_at IS NULL
-    ORDER BY membership.updated_at DESC, membership.id ASC, feedback.id ASC LIMIT 50
+      ON feedback.subscription_id = subscription.id AND feedback.deleted_at IS NULL
+    WHERE subscription.account_id = ${myId()} AND subscription.deleted_at IS NULL
+    ORDER BY subscription.updated_at DESC, subscription.id ASC, feedback.id ASC LIMIT 50
   `
   );
   const row = createMemo(() =>

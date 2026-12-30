@@ -133,6 +133,263 @@
         "type": "string",
         "minLength": 3
       }
+    },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "checkout": {
+          "type": "boolean",
+          "description": "Allow checkout even if the offer has no exclusive benefits. Defaults to true. False prevents new purchases and keeps management for live subscriptions."
+        },
+        "grants": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "badge": {
+              "type": "string",
+              "pattern": "^(account|entitled|manual)$"
+            },
+            "profileTheme": {
+              "type": "string",
+              "pattern": "^(account|entitled|manual)$"
+            },
+            "spaceTheme": {
+              "type": "string",
+              "pattern": "^(account|entitled|manual)$"
+            }
+          },
+          "description": "Each feature defaults to entitled. Use account for all signed-in accounts, entitled for accounts with an entitlement, or manual to require an explicit grant. Only the controlling host can edit a space theme."
+        },
+        "copy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "\\S"
+            },
+            "badge": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "\\S"
+            },
+            "action": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "headline": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "welcomeTitle": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "welcomeBody": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "billingDescription": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "pricingTitle": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "monthly": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "yearly": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "badgeBenefit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "profileThemeBenefit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "spaceThemeBenefit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "defaultTheme": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "twilightTheme": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "auroraTheme": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "noEntitlementLabel": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "noSubscriptionTitle": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "trialAction": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "pausedTitle": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "badgeToggle": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "badgePreview": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "badgeHint": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "badgeHidden": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "badgePreviewHint": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "offerUnavailable": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "appearanceUnavailable": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "appearanceFallback": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "portalHeadline": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "callbackDescription": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            }
+          },
+          "description": "Plain-text overrides for localized defaults. Use {product}, {name}, {badge} or {days} in messages. The badge label defaults to the offer name. Copy does not change prices, cancellation terms or grants."
+        }
+      },
+      "description": "Deployment defaults for the permission API. Client and server use the same PRODUCT_IDENTITY_JSON. Explicit access rules can add features for individual accounts, with optional expiry. Gameplay and hosting limits are independent of purchase status.",
+      "examples": [
+        {
+          "checkout": false,
+          "grants": {
+            "badge": "manual",
+            "profileTheme": "account",
+            "spaceTheme": "account"
+          },
+          "copy": {
+            "badge": "Contributor",
+            "badgeToggle": "Show my {badge} badge",
+            "twilightTheme": "Dusk"
+          }
+        },
+        {
+          "copy": {
+            "name": "Backer",
+            "badge": "Patron",
+            "action": "Become a {name}",
+            "headline": "What you get",
+            "summary": "Help keep {product} running.",
+            "trialAction": "Try it for {days} days",
+            "description": "Support {product}",
+            "welcomeTitle": "Thank you!",
+            "welcomeBody": "Your support helps us keep the games available."
+          }
+        }
+      ]
     }
   }
 }

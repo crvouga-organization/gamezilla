@@ -11,6 +11,10 @@ export {
   outlastLoadingDelay,
 } from '@platform/ui-client/story-time';
 
+export function themeBannerPalette(banner: Element): string | null {
+  return banner.getAttribute('data-theme-banner');
+}
+
 function AccountContext(props: { children: JSX.Element }): JSX.Element {
   return (
     <StackVertical minHeight="screen" align="end" paddingX="md" paddingTop="sm">

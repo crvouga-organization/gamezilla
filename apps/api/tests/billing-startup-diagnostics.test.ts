@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { Logger } from '@platform/logger-shared/logger';
 import { createApiSecretStore } from '@product/app-root-shared/secret-store';
-import { createMembershipBilling } from '../src/product-server';
+import { createSubscriptionBilling } from '../src/product-server';
 
 function captureLogger(): {
   readonly log: Logger;
@@ -26,10 +26,10 @@ function captureLogger(): {
   return { log, errors };
 }
 
-describe('createMembershipBilling startup diagnostics', () => {
+describe('createSubscriptionBilling startup diagnostics', () => {
   test('logs kind, message, and configuredProvider on ConfigurationError without secrets', async () => {
     const { log, errors } = captureLogger();
-    const billing = await createMembershipBilling({
+    const billing = await createSubscriptionBilling({
       env: { BILLING_PROVIDER: 'stripe' },
       secretStore: createApiSecretStore({}, () => 0),
       now: () => 0,
@@ -49,7 +49,7 @@ describe('createMembershipBilling startup diagnostics', () => {
   test('logs kind, message, and configuredProvider on SubscriptionProviderConfigError without leaking secret values', async () => {
     const { log, errors } = captureLogger();
     const secretValue = 'apple_private_key_super_secret_do_not_log';
-    const billing = await createMembershipBilling({
+    const billing = await createSubscriptionBilling({
       env: {
         APPLE_IAP_PRIVATE_KEY: secretValue,
       },

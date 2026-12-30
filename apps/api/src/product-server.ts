@@ -73,7 +73,6 @@ import {
   readDeploymentProtection,
   readOptionalApiUrlOverride,
   readOptionalDatabaseUrlOverride,
-  readUsageLimitsJson,
   resolveCheckoutProvider,
   workerEnvToSecretRecord,
 } from '@product/app-root-shared/env';
@@ -87,7 +86,7 @@ import type {
 } from '@product/app-root-shared/worker-handler';
 import { APP_AUTH_PROVIDER } from '@product/app-shell-server/app-auth-provider';
 import { PUBLIC_QUESTIONS } from '@product/app-shell-shared/public-questions';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 
@@ -115,7 +114,7 @@ type BootedApp = {
 
 const bootStore = createBootStore<BootedApp>(mintWallSeed);
 
-export async function createMembershipBilling(args: {
+export async function createSubscriptionBilling(args: {
   readonly env: ApiWorkerEnv;
   readonly secretStore: ReturnType<typeof createApiSecretStore>;
   readonly now: () => number;
@@ -129,7 +128,7 @@ export async function createMembershipBilling(args: {
     return await createConfiguredSubscriptionProviders({
       env: {
         readSecret: subscriptionSecretReader(args.secretStore),
-        offer: PLUS_MEMBERSHIP_OFFER,
+        offer: SUBSCRIPTION_OFFER,
         now: args.now,
         fetch: args.fetch,
       },
@@ -198,7 +197,6 @@ function buildServerEnv(args: {
     serverUrl,
     databaseUrlOverride,
   } = args;
-  const usageLimitsJson = readUsageLimitsJson(env);
   return {
     clock: wallClock,
     timers: wallTimers,
@@ -223,7 +221,6 @@ function buildServerEnv(args: {
     moderation: shippedModerationRules(),
     protection: readDeploymentProtection(env),
     adminAccountIds: readAdminAccountIds(env),
-    ...(usageLimitsJson === undefined ? {} : { usageLimitsJson }),
     featureFlags: readFeatureFlagOverrides(env),
     serverUrl,
     ...telemetryEndpointOptions(env, workerHttp, () => crypto.randomUUID()),
@@ -251,7 +248,7 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
   const dbScope = appPostgresDbScope();
   const serverUrl = readOptionalApiUrlOverride(env);
   const databaseUrlOverride = readOptionalDatabaseUrlOverride(env);
-  const billing = await createMembershipBilling({
+  const billing = await createSubscriptionBilling({
     env,
     secretStore,
     now: wallClock.now,

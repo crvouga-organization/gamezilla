@@ -38,6 +38,18 @@ export function useSpaceAdmissionsInFlight(): SpaceAdmissionsInFlight | null {
   return useContext(SpaceAdmissionsInFlightContext);
 }
 
+type RoomNews = { readonly diagnostics: { readonly sequence: () => number } };
+
+export function useSpaceStartedHere(
+  spaceId: () => string,
+  room: () => RoomNews | undefined
+): () => boolean {
+  const admissions = useSpaceAdmissionsInFlight();
+  return () =>
+    admissions?.startedHere(spaceId()) === true &&
+    (room()?.diagnostics.sequence() ?? 0) === 0;
+}
+
 type MutationOutcomes = {
   readonly mutationOutcome: (
     mutationId: string

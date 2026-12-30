@@ -10,10 +10,10 @@ const ACCESS = readFileSync(
   'utf8'
 );
 
-const TIER = {
-  name: 'tier',
+const IDENTITY = {
+  name: 'identity',
   typeRef: 'string',
-  values: '"guest","free","plus"',
+  values: '"guest","account","subscriber"',
 };
 const PLAYS = { name: 'plays today', typeRef: 'number', values: '[0..1000]' };
 const DECISION = {
@@ -37,7 +37,11 @@ describe('reading a DMN file', () => {
     expect(decision?.hitPolicy).toBe('UNIQUE');
     expect(decision?.description).toStartWith('What a player may do');
     expect(decision?.inputs.map((i) => [i.name, i.typeRef, i.domain])).toEqual([
-      ['tier', 'string', { kind: 'values', values: ['guest', 'free', 'plus'] }],
+      [
+        'identity',
+        'string',
+        { kind: 'values', values: ['guest', 'account', 'subscriber'] },
+      ],
       [
         'capability',
         'string',
@@ -54,7 +58,7 @@ describe('reading a DMN file', () => {
     ]);
     expect(decision?.rules).toHaveLength(6);
     expect(decision?.rules[0]?.description).toBe(
-      'Guests and free players play up to 20 games a day.'
+      'Guests and players with accounts play up to 20 games a day.'
     );
     expect(decision?.rules[1]?.inputEntries[2]).toEqual({
       kind: 'compare',
@@ -67,7 +71,7 @@ describe('reading a DMN file', () => {
     const parsed = parseDmn(
       dmnTable({
         hitPolicy: 'FIRST',
-        inputs: [TIER],
+        inputs: [IDENTITY],
         outputs: [DECISION],
         rules: [{ id: 'r1', in: ['-'], out: ['"allow"'] }],
       })
@@ -98,7 +102,7 @@ describe('reading a DMN file: domains', () => {
 });
 
 const base: TableSpec = {
-  inputs: [TIER, PLAYS],
+  inputs: [IDENTITY, PLAYS],
   outputs: [DECISION],
   rules: [{ id: 'r1', in: ['-', '-'], out: ['"allow"'] }],
 };
@@ -106,8 +110,8 @@ const base: TableSpec = {
 const issueCases: readonly [string, TableSpec, string][] = [
   [
     'an input without its domain',
-    { ...base, inputs: [{ name: 'tier', typeRef: 'string' }, PLAYS] },
-    'input tier must declare its domain in <inputValues>',
+    { ...base, inputs: [{ name: 'identity', typeRef: 'string' }, PLAYS] },
+    'input identity must declare its domain in <inputValues>',
   ],
   [
     'a rule with too few input entries',
@@ -130,17 +134,20 @@ const issueCases: readonly [string, TableSpec, string][] = [
   [
     'unparseable FEEL',
     { ...base, rules: [{ id: 'r1', in: ['guest', '-'], out: ['"allow"'] }] },
-    'rule r1, tier: FEEL "guest": expected a value',
+    'rule r1, identity: FEEL "guest": expected a value',
   ],
   [
     'a literal outside the input domain (a typo)',
-    { ...base, rules: [{ id: 'r1', in: ['"plsu"', '-'], out: ['"allow"'] }] },
-    '"plsu" is outside the declared values ("guest", "free", "plus")',
+    {
+      ...base,
+      rules: [{ id: 'r1', in: ['"subscribre"', '-'], out: ['"allow"'] }],
+    },
+    '"subscribre" is outside the declared values ("guest", "account", "subscriber")',
   ],
   [
     'a string compared by order',
     { ...base, rules: [{ id: 'r1', in: ['< 3', '-'], out: ['"allow"'] }] },
-    'compares by order, but tier is a string',
+    'compares by order, but identity is a string',
   ],
   [
     'a duplicate id',
@@ -157,14 +164,17 @@ const issueCases: readonly [string, TableSpec, string][] = [
   ],
   [
     'an unknown type',
-    { ...base, inputs: [TIER, { name: 'n', typeRef: 'date', values: '1' }] },
+    {
+      ...base,
+      inputs: [IDENTITY, { name: 'n', typeRef: 'date', values: '1' }],
+    },
     'typeRef must be string, number or boolean (got date)',
   ],
   [
     'a range that is not whole numbers',
     {
       ...base,
-      inputs: [TIER, { name: 'n', typeRef: 'number', values: '[0..1.5]' }],
+      inputs: [IDENTITY, { name: 'n', typeRef: 'number', values: '[0..1.5]' }],
     },
     'a range domain is whole numbers',
   ],
@@ -172,7 +182,7 @@ const issueCases: readonly [string, TableSpec, string][] = [
     'an unbounded domain',
     {
       ...base,
-      inputs: [TIER, { name: 'n', typeRef: 'number', values: '>= 0' }],
+      inputs: [IDENTITY, { name: 'n', typeRef: 'number', values: '>= 0' }],
     },
     'list literals ("a","b") or give a range',
   ],
@@ -180,14 +190,17 @@ const issueCases: readonly [string, TableSpec, string][] = [
     'a domain value of the wrong type',
     {
       ...base,
-      inputs: [{ name: 'tier', typeRef: 'string', values: '"a", 1' }, PLAYS],
+      inputs: [
+        { name: 'identity', typeRef: 'string', values: '"a", 1' },
+        PLAYS,
+      ],
     },
     'domain value 1 is not a string',
   ],
   [
     'two columns with one name',
-    { ...base, inputs: [TIER, { ...TIER }] },
-    '"tier" names two columns',
+    { ...base, inputs: [IDENTITY, { ...IDENTITY }] },
+    '"identity" names two columns',
   ],
   [
     'PRIORITY without ranked outputs',
@@ -211,9 +224,9 @@ describe('issues', () => {
   test('an issue names the line and column of the element', () => {
     const issues = issuesOf({
       ...base,
-      rules: [{ id: 'r1', in: ['"plsu"', '-'], out: ['"allow"'] }],
+      rules: [{ id: 'r1', in: ['"subscribre"', '-'], out: ['"allow"'] }],
     });
-    expect(issues[0]).toMatch(/^\d+:\d+: decision table: rule r1, tier: /);
+    expect(issues[0]).toMatch(/^\d+:\d+: decision table: rule r1, identity: /);
   });
 
   test('XML errors, a missing table and an empty file are issues too', () => {

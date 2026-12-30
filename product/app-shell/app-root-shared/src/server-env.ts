@@ -47,7 +47,6 @@ export type ServerEnv = {
   readonly moderation: ModerationRules;
   readonly protection: DeploymentProtection;
   readonly adminAccountIds?: readonly string[];
-  readonly usageLimitsJson?: string;
   readonly featureFlags?: FeatureFlagOverrides;
   readonly serverUrl: string | null;
   readonly telemetryExport?: TelemetryExport;

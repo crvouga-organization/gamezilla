@@ -360,7 +360,7 @@ export class StripeSubscriptionBilling implements SubscriptionBilling {
     return change === null
       ? { kind: 'ignored' }
       : {
-          kind: 'membership',
+          kind: 'subscription',
           ...change,
           ...disputePatch(event, this.now()),
           ...changedAt([event.created * 1000]),
@@ -397,7 +397,7 @@ export class StripeSubscriptionBilling implements SubscriptionBilling {
     if (subscription === null) return null;
     const change = await this.changeOf(subscription, false);
     if (change === null) return null;
-    if (!isSubscriptionLive(change.membership.status)) return null;
+    if (!isSubscriptionLive(change.subscription.status)) return null;
     return {
       accountId: session.client_reference_id,
       change,
@@ -417,7 +417,7 @@ export class StripeSubscriptionBilling implements SubscriptionBilling {
       customerId,
       subscriptionId,
       offerPriceKey: readOfferPriceKey(subscription, this.offer),
-      membership: await this.subscriptionOf(subscription, deleted),
+      subscription: await this.subscriptionOf(subscription, deleted),
       ...readPriceFields(subscription),
       ...stripeChangedAt(subscription),
       ...(creditCents === undefined ? {} : { creditCents }),

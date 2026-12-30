@@ -21,9 +21,9 @@ import {
   type TlaState,
   type TlaValue,
 } from '@product/billing-harness/tla-trace';
-import { applyCurrentMembership } from '@product/billing-server/apply-membership-change';
+import { applyCurrentSubscription } from '@product/billing-server/apply-subscription-change';
 import { transactWith } from '@product/billing-server/billing-changes';
-import { reconcileAccountMembership } from '@product/billing-server/reconcile-account-membership';
+import { reconcileAccountSubscription } from '@product/billing-server/reconcile-account-subscription';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { clientConfigFixture } from './client-config-fixture';
 
@@ -97,7 +97,7 @@ function changeOf(entry: Content): SubscriptionChange | null {
     customerId: CUSTOMER,
     subscriptionId: SUBSCRIPTION,
     offerPriceKey: 'subscription_monthly',
-    membership: {
+    subscription: {
       status: entry.st === 'active' ? 'active' : 'ended',
       periodEndMs: BASE_MS + (entry.period + 1) * PERIOD_MS,
       endsAtPeriodEnd: false,
@@ -198,15 +198,15 @@ async function openWorld(world: ProviderWorld, time: { now: number }) {
     sql`INSERT INTO auth_external_accounts (id, user_id, provider, external_id) VALUES (${`billing:${PROVIDER}:${CUSTOMER}`}, ${ACCOUNT}, ${`billing:${PROVIDER}`}, ${CUSTOMER})`
   );
   const clock = { now: () => time.now };
-  const membership = providerOf(world);
+  const subscription = providerOf(world);
   const billing = createSubscriptionProviders({
-    all: [membership],
+    all: [subscription],
     checkout: PROVIDER,
   });
   return {
     db,
     clock,
-    membership,
+    subscription,
     deps: {
       getSqlClient: () => db,
       billing,
@@ -232,19 +232,19 @@ async function applyReading(
   if (change === null) return true;
   try {
     provider.pending = reading;
-    const outcome = await reconcileAccountMembership({
+    const outcome = await reconcileAccountSubscription({
       deps: world.deps,
       accountId: ACCOUNT,
     });
     if (provider.pending === null) return outcome.kind !== 'unavailable';
     provider.pending = null;
-    await applyCurrentMembership({
+    await applyCurrentSubscription({
       transact: transactWith(world.db, () => world.clock.now()),
       clock: world.clock,
       accountId: ACCOUNT,
       change,
       readAtMs: taken.readAtMs,
-      read: () => world.membership.readSubscription(SUBSCRIPTION),
+      read: () => world.subscription.readSubscription(SUBSCRIPTION),
     });
     return true;
   } catch {

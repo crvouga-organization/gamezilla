@@ -386,13 +386,13 @@ describe('FloatingMenu header badge', () => {
   }
 
   test('renders the badge on its own row under the header title', () => {
-    renderHeader(<span data-testid="tier-chip">{'Plus'}</span>);
+    renderHeader(<span data-testid="tier-chip">{'Sample offer'}</span>);
     const header = mustQuery('[data-component="FloatingMenuHeader"]');
     const chip = screen.getByTestId('tier-chip');
     expect(header.contains(chip)).toBe(true);
-    expect(chip.textContent).toBe('Plus');
+    expect(chip.textContent).toBe('Sample offer');
     expect(chip.parentElement?.parentElement === header).toBe(true);
-    expect(chip.parentElement?.textContent).toBe('Plus');
+    expect(chip.parentElement?.textContent).toBe('Sample offer');
   });
 
   test('renders no badge slot without one', () => {
