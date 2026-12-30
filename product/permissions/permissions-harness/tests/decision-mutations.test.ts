@@ -88,10 +88,10 @@ function withoutPermission(key: string): (spec: Spec) => Spec {
 const UNGOVERNED = {
   subscribe: 'the checkout route lives in billing',
   'use the billing portal': 'the portal route lives in billing',
-  'see the subscription offer': 'no server boundary: the plans are app data',
 };
 
 const ROUTES = {
+  'see the subscription offer': queryGuardOperation(PERMISSION.billingView),
   'get notifications': routeGuardOperation(PERMISSION.notificationsReceive),
   'wait for a match': routeGuardOperation(PERMISSION.matchmakingUse),
   'see their matchmaking wait': queryGuardOperation(PERMISSION.matchmakingView),

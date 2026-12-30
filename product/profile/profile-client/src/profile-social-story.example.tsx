@@ -79,7 +79,7 @@ export function storyActivityItem(
   };
 }
 
-export function storyActivity(): readonly ActivityFeedItem[] {
+function storyActivity(): readonly ActivityFeedItem[] {
   return [
     storyActivityItem({
       id: 'match:0f6a0000-0000-4000-8000-000000000002',
@@ -131,7 +131,7 @@ export const STORY_ACTIVITY_ART: ActivityArt = {
   ),
 };
 
-export function storyProfileFriends(mutual: boolean): UserFriendEntry[] {
+function storyProfileFriends(mutual: boolean): UserFriendEntry[] {
   return STORY_FRIENDS.map((friend, index) => ({
     userId: friend.id,
     username: writtenText('username', friend.name),

@@ -7,7 +7,6 @@ import type { DecisionLayer } from '@platform/dmn-shared/registry';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
 import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
 import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
-import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 import sql from '@platform/sql-shared/sql';
 import type { LocalDomainSchema } from '@platform/sync-engine-client/local-schema-migrate';
 import { migrateLocalSchema } from '@platform/sync-engine-client/local-schema-migrate';
@@ -42,7 +41,6 @@ import {
   seedAccess,
   uniqueTables,
 } from '@product/permissions-shared/world';
-import type { JSX } from '@solidjs/web';
 import {
   children,
   createComponent,
@@ -148,7 +146,7 @@ function mount(
   const { clock, timers } = createHarnessClock({ startMs: c.nowMs });
   const ids = createHarnessIds(20_260_919);
   let read: ClientProbe | null = null;
-  const probe = (): JSX.Element => {
+  const probe = (): null => {
     read = device.options.probe(c.input);
     return null;
   };
@@ -237,7 +235,9 @@ export function clientGatingLayer(options: ClientLayerOptions): DecisionLayer {
   };
 }
 
-function caseAuthClient(c: ServerCase): AuthClientPort {
+function caseAuthClient(
+  c: ServerCase
+): Parameters<typeof AuthClientProvider>[0]['port'] {
   const outsideFixture = () =>
     Promise.reject(new Error('Auth flows are outside this decision fixture'));
   const snapshot = {

@@ -1,6 +1,6 @@
 import { PaddleApiError } from './paddle-api-error';
-import type { Guard } from './paddle-guards';
-import { acceptAnyValue, arrayOf, isRecord } from './paddle-guards';
+import type { Guard } from './value-guards';
+import { acceptAnyValue, arrayOf, isRecord } from './value-guards';
 import type { PaddleEnvelope } from './wire';
 import {
   PADDLE_API_VERSION,

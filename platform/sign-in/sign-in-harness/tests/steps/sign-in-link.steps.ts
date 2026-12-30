@@ -2,7 +2,7 @@ import { expect } from 'bun:test';
 import {
   openEmailLinkNumber,
   requestEmailLink,
-} from '@platform/sign-in-harness/sign-in-actions';
+} from '@platform/sign-in-harness/authentication-attempts';
 import {
   mailWorks,
   startSigningIn,

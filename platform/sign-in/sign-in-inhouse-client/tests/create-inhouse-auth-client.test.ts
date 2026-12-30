@@ -4,7 +4,6 @@ import {
   AUTH_SSO_CANCELLED_ERROR,
   AUTH_SSO_POPUP_BLOCKED_ERROR,
 } from '@platform/sign-in-inhouse-client/auth-client-http';
-import type { OpenAuthSession } from '@platform/sign-in-inhouse-client/auth-client-oauth';
 import {
   clearBearerOnUnauthorizedSession,
   createInhouseAuthClient,
@@ -13,6 +12,7 @@ import {
   createBearerTokenStore,
   createInMemoryAuthClientStorage,
 } from '@platform/sign-in-inhouse-shared/bearer-token-store';
+import type { OpenAuthSession } from '@platform/sign-in-shared/auth-client-port';
 
 const BASE_URL = 'http://auth.test';
 const CALLBACK = 'myapp://sso-callback';

@@ -71,7 +71,15 @@ function serverMeetingGuests() {
     if (doors.refuses) return answer(500, { error: 'not today' });
     if (path !== '/api/identity/anon/ensure')
       return answer(200, { accountId: MEMBER });
-    const { userId }: { userId: string } = JSON.parse(String(init?.body));
+    const request = JSON.parse(String(init?.body));
+    if (
+      typeof request !== 'object' ||
+      request === null ||
+      !('userId' in request) ||
+      typeof request.userId !== 'string'
+    )
+      throw new Error('Expected a guest user ID');
+    const { userId } = request;
     const deviceId = new Headers(init?.headers).get('x-anon-id') ?? '';
     introduced.push({ deviceId, accountId: userId });
     return answer(200, { userId, isAnon: true });

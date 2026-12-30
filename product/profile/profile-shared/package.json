@@ -18,7 +18,6 @@
     "@dicebear/collection": "catalog:",
     "@dicebear/core": "catalog:",
     "@platform/assert-shared": "workspace:*",
-    "@platform/attribute-shared": "workspace:*",
     "@platform/db-schema-shared": "workspace:*",
     "@platform/sql-client-shared": "workspace:*",
     "@platform/sql-shared": "workspace:*",
