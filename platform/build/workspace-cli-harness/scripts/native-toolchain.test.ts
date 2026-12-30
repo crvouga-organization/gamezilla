@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { arrayOf, checked, isString, objectOf } from './checked-shape';
 import {
   normalizeVersion,
   parsePins,
@@ -16,17 +17,16 @@ import {
   workspaceManifests,
 } from './package-hosts';
 import { countTestCases } from './swift-task';
-import {
-  ciVerifyArgs,
-  hostVerifyArgs,
-  MAIN_VERIFY_TASKS,
-} from './turbo-ci-run';
+import { MAIN_VERIFY_TASKS } from './turbo-ci-catalog';
+import { ciVerifyArgs, hostVerifyArgs } from './turbo-ci-run';
 import { summaryProblem } from './xcode-task';
 
 const ROOT = join(import.meta.dirname, '../../../..');
 
-const rootManifest: { readonly workspaces: readonly string[] } = JSON.parse(
-  readFileSync(join(ROOT, 'package.json'), 'utf8')
+const rootManifest = checked(
+  objectOf({ workspaces: arrayOf(isString) }),
+  JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')),
+  'workspace manifest'
 );
 const everyWorkspace = rootManifest.workspaces.map(
   (glob) => `--filter=./${glob}`
