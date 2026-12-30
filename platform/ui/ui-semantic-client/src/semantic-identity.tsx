@@ -1,5 +1,4 @@
 import { deferredModule } from '@platform/async-shared/deferred';
-import type { DinosaurParts } from '@platform/dinosaur-pet-client/solid';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Badge } from '@platform/ui-client/badge';
 import { type IconProps, iconEdge } from '@platform/ui-client/create-icon';
@@ -35,7 +34,6 @@ import {
   peoplePolicy,
   portraitPolicy,
 } from './content-policy';
-import { DinosaurFace } from './profile-identity';
 
 const identities = {
   mention: { variant: 'body' },
@@ -138,7 +136,6 @@ type PortraitProps = { purpose: PortraitPurpose } & (
       name?: string | null | undefined;
       id?: string | undefined;
     }
-  | { subject: 'dinosaur'; look: DinosaurParts }
   | { subject: 'artwork'; artwork: (resolution: number) => string | undefined }
   | { subject: 'unassigned' | 'self' | 'guest' | 'bot' | 'vacancy' }
   | { subject: 'random'; purpose: 'variantChoice' }
@@ -170,8 +167,6 @@ export function portraitArtwork(
   return draw(portraitPolicy(purpose) === 'xs' ? 48 : 96);
 }
 
-export { DinosaurFace, type DinosaurParts };
-
 export function Portrait(props: PortraitProps): JSX.Element {
   const artwork = createMemo(() =>
     props.subject === 'artwork'
@@ -193,14 +188,6 @@ export function Portrait(props: PortraitProps): JSX.Element {
       }
       icon={props.subject === 'random' ? ShuffleIcon : undefined}
       svg={artwork()}
-      artwork={
-        props.subject === 'dinosaur' ? (
-          <DinosaurFace
-            model={props.purpose === 'profile' ? 'portrait' : undefined}
-            look={props.look}
-          />
-        ) : undefined
-      }
     />
   );
 }

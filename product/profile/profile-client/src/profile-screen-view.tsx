@@ -9,10 +9,8 @@ import {
   Narrative,
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
-import {
-  EditPortrait,
-  Profile,
-} from '@platform/ui-semantic-client/semantic-profile';
+import { EditPortrait } from '@platform/ui-semantic-client/semantic-portrait';
+import { Profile } from '@platform/ui-semantic-client/semantic-profile';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   Alert,

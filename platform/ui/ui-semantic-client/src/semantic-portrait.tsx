@@ -4,28 +4,26 @@ import { createDisplayLoader } from '@platform/dinosaur-pet-client/renderer';
 import {
   DinosaurDesigner as Designer,
   type DesignerProps,
+  type DinosaurParts,
   DinosaurFace as Face,
   DinosaurPet as Pet,
   type PetLabels,
   type PetProps,
   PetSettings,
 } from '@platform/dinosaur-pet-client/solid';
-import { useOptionalReducedMotion } from '@platform/ui-client/theme-context';
-import './private-dinosaur.css';
-import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Avatar } from '@platform/ui-client/avatar';
 import { AvatarHero } from '@platform/ui-client/avatar-hero';
-import { Combobox } from '@platform/ui-client/combobox';
-import {
-  HighlightedText,
-  rangesOfMatch,
-} from '@platform/ui-client/highlighted-text';
 import { SquarePenIcon } from '@platform/ui-client/icons';
-import type { ComboboxOption } from '@platform/ui-shared/combobox-types';
+import { Layer } from '@platform/ui-client/layer';
+import { useOptionalReducedMotion } from '@platform/ui-client/theme-context';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
 import { type PortraitPurpose, portraitPolicy } from './content-policy';
-import { Action, Activate } from './semantic-action';
+import { Activate } from './semantic-action';
 import { Section } from './semantic-section';
+import './private-dinosaur.css';
+
+export type { DinosaurParts };
 
 /** Preview the portrait currently being considered. */
 export function PortraitPreview(props: { children: JSX.Element }): JSX.Element {
@@ -33,8 +31,6 @@ export function PortraitPreview(props: { children: JSX.Element }): JSX.Element {
     <AvatarHero size={portraitPolicy('editor')}>{props.children}</AvatarHero>
   );
 }
-
-import { Layer } from '@platform/ui-client/layer';
 
 /** Identify whose portrait will change and provide the action that starts editing. */
 export function EditPortrait(props: {
@@ -59,137 +55,6 @@ export function EditPortrait(props: {
         </Layer>
       </Section>
     </Activate>
-  );
-}
-
-/** A person's name as a list row title, the typed part of it emphasised. */
-export function MatchedParticipant(props: {
-  readonly label: string;
-  readonly query: string | undefined;
-}): JSX.Element {
-  const ranges = createMemo(() =>
-    rangesOfMatch(props.label, props.query ?? '')
-  );
-  return (
-    <Show when={ranges().length > 0} fallback={props.label}>
-      <HighlightedText
-        text={props.label}
-        ranges={ranges()}
-        variant="rowTitle"
-        boldVariant="label"
-        numberOfLines={1}
-      />
-    </Show>
-  );
-}
-
-type Candidate = { id: string; name: string; searchText: string };
-
-function MemberSearchTrigger(props: {
-  readonly adding: boolean;
-  readonly disabled: boolean;
-  readonly expanded: boolean;
-  readonly controls: string;
-  readonly testId: string;
-  readonly onPress: () => void;
-}): JSX.Element {
-  return (
-    <Action
-      scope="choice"
-      purpose="alternative"
-      task="invite"
-      label={<Trans>Add person</Trans>}
-      pending={props.adding}
-      pendingLabel={<Trans>Adding…</Trans>}
-      disabled={props.disabled}
-      run={props.onPress}
-      opens="dialog"
-      expanded={props.expanded}
-      controls={props.controls}
-      dataSet={{ testid: props.testId }}
-    />
-  );
-}
-
-type MemberSearchProps<T extends Candidate> = {
-  results: Pick<readonly T[], 'length' | 'at'>;
-  onOpenChange?: ((open: boolean) => void) | undefined;
-  query: string;
-  change: (value: string) => void;
-  select: (person: T) => void;
-  portrait: (person: T, purpose: PortraitPurpose) => JSX.Element;
-  state: 'searching' | 'adding' | 'ready';
-  identify: (id: string) => string;
-  testId: string;
-  queryId: string;
-};
-
-function memberResults<T extends Candidate>(props: MemberSearchProps<T>) {
-  const options = new WeakMap<T, ComboboxOption<number>>();
-  return {
-    get length() {
-      return props.results.length;
-    },
-    at(index: number) {
-      const person = props.results.at(index);
-      if (!person) return undefined;
-      const previous = options.get(person);
-      if (previous?.value === index) return previous;
-      const option = {
-        value: index,
-        label: person.name,
-        get dataSet() {
-          return { testid: props.identify(person.id) };
-        },
-        get preview() {
-          return props.portrait(person, 'candidate');
-        },
-      };
-      options.set(person, option);
-      return option;
-    },
-  };
-}
-
-export function MemberSearch<T extends Candidate>(
-  props: MemberSearchProps<T>
-): JSX.Element {
-  const { t } = useLingui();
-  const results = memberResults(props);
-  function select(index: number) {
-    const member = props.results.at(index);
-    if (member) props.select(member);
-  }
-  return (
-    <Combobox
-      label={t`Add person`}
-      surfaceTitle={<Trans>Add person</Trans>}
-      results={results}
-      onOpenChange={props.onOpenChange}
-      onValueChange={select}
-      query={props.query}
-      onQueryChange={props.change}
-      placeholder={t`Search by username`}
-      searchPlaceholder={t`Search by username`}
-      loading={props.state === 'searching' && results.length === 0}
-      disabled={props.state === 'adding'}
-      emptyMessage={
-        props.query.trim().length > 0 && props.state === 'ready' ? (
-          <Trans>No people found</Trans>
-        ) : undefined
-      }
-      renderTrigger={(trigger) => (
-        <MemberSearchTrigger
-          adding={props.state === 'adding'}
-          disabled={trigger.disabled}
-          expanded={trigger.expanded}
-          controls={trigger.controls}
-          testId={props.testId}
-          onPress={trigger.onPress}
-        />
-      )}
-      searchDataSet={{ testid: props.queryId }}
-    />
   );
 }
 
@@ -236,6 +101,7 @@ function useStyleLabels() {
     night: () => t`Night`,
   };
 }
+
 function usePartLabels() {
   const { t } = useLingui();
   return {
@@ -285,6 +151,7 @@ function usePartLabels() {
     die: () => t`Die`,
   };
 }
+
 function usePetLabels(): PetLabels {
   const { t } = useLingui();
   return {
@@ -339,6 +206,25 @@ export function DinosaurFace(props: Parameters<typeof Face>[0]): JSX.Element {
   );
 }
 
+/** Shows a player's dinosaur at the size and level of motion suited to the surface. */
+export function DinosaurPortrait(props: {
+  purpose: PortraitPurpose;
+  look: DinosaurParts;
+}): JSX.Element {
+  return (
+    <Avatar
+      kind="person"
+      size={portraitPolicy(props.purpose)}
+      artwork={
+        <DinosaurFace
+          model={props.purpose === 'profile' ? 'portrait' : undefined}
+          look={props.look}
+        />
+      }
+    />
+  );
+}
+
 function DinosaurSettings(props: { children: JSX.Element }): JSX.Element {
   const labels = usePetLabels();
   const reducedMotion = useOptionalReducedMotion();
@@ -355,6 +241,7 @@ function DinosaurSettings(props: { children: JSX.Element }): JSX.Element {
     </PetSettings>
   );
 }
+
 export function DinosaurPet(props: PetProps): JSX.Element {
   return (
     <DinosaurSettings>
@@ -362,6 +249,7 @@ export function DinosaurPet(props: PetProps): JSX.Element {
     </DinosaurSettings>
   );
 }
+
 export function DinosaurDesigner(props: DesignerProps): JSX.Element {
   return (
     <DinosaurSettings>

@@ -1,6 +1,6 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { DinosaurDesigner as PetDesigner } from '@platform/ui-semantic-client/semantic-profile';
+import { DinosaurDesigner as PetDesigner } from '@platform/ui-semantic-client/semantic-portrait';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { useOptionalRandom } from '@platform/uuid-client/solid';

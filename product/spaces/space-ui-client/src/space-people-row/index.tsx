@@ -13,7 +13,7 @@ import {
   SlidersHorizontalIcon,
 } from '@platform/ui-client/icons';
 import { useUiCue } from '@platform/ui-client/theme-context';
-import { DinosaurFace } from '@platform/ui-semantic-client/semantic-identity';
+import { DinosaurFace } from '@platform/ui-semantic-client/semantic-portrait';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { GameSeatSwatch } from '@product/game-ui-client/game-seat-swatch';

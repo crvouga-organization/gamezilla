@@ -1,4 +1,7 @@
-import { isDeferredDownloadError } from '@platform/async-client/deferred-component';
+import {
+  deferredComponent,
+  isDeferredDownloadError,
+} from '@platform/async-client/deferred-component';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { createDisplaySubscription } from '@platform/solid-context-client/subscription-signal';
 import {
@@ -30,7 +33,6 @@ import {
   Show,
   untrack,
 } from 'solid-js';
-import { SpaceDinosaurMeetup } from './dinosaur-meetup';
 import { useGameOutlines } from './game-registry-source';
 import { GameSetupModeContext } from './game-setup-mode';
 import { useGamesRegistry } from './games-registry-context';
@@ -56,6 +58,12 @@ import {
   useSpaceRoomSelector,
 } from './use-space-room-selector';
 import { useSpaceViewerCan } from './use-space-viewer-can';
+
+const SpaceDinosaurMeetup = deferredComponent(
+  () => import('./dinosaur-meetup'),
+  'SpaceDinosaurMeetup',
+  { fallback: () => null, optional: true }
+);
 
 function useOpenLinkedGame(args: {
   readonly games: readonly GameClientDefinition[];

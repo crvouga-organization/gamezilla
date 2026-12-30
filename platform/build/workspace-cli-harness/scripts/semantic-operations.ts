@@ -48,7 +48,7 @@ const SEMANTIC: ReadonlyMap<string, RegExp> = new Map([
   ],
   [
     '@platform/ui-semantic-client',
-    /^semantic-(?:action|navigation|page|content|collection|profile|section|session|identity|field|selection|state|status|surface)$/,
+    /^semantic-(?:action|navigation|page|content|collection|portrait|profile|section|session|identity|field|selection|state|status|surface)$/,
   ],
 ]);
 

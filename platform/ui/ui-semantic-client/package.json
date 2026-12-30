@@ -14,6 +14,7 @@
     "./semantic-identity": "./src/semantic-identity.tsx",
     "./semantic-navigation": "./src/semantic-navigation.ts",
     "./semantic-page": "./src/semantic-page.tsx",
+    "./semantic-portrait": "./src/semantic-portrait.tsx",
     "./semantic-profile": "./src/semantic-profile.tsx",
     "./semantic-section": "./src/semantic-section.tsx",
     "./semantic-selection": "./src/semantic-selection.tsx",

@@ -10,6 +10,11 @@ function errors(text: string, path = 'src/widget.tsx') {
 test('screens use pet data directly and render through the semantic components', () => {
   expect(
     errors(
+      "import { DinosaurPortrait } from '@platform/ui-semantic-client/semantic-portrait'; const avatar = <DinosaurPortrait purpose='account' look={look} />"
+    )
+  ).toEqual([]);
+  expect(
+    errors(
       "import { dinosaurPreset, sameDinosaurLook } from '@platform/dinosaur-pet-client/catalog'; sameDinosaurLook(dinosaurPreset('soft'), dinosaurPreset('bold'))"
     )
   ).toEqual([]);
