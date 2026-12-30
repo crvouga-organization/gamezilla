@@ -31,7 +31,7 @@ async function openMoveFixture() {
     billingSubscriptions,
   ]);
   const { serverNow: _ignored, ...identity } = mutationEnvFor(
-    'free account',
+    'account without a subscription',
     CASE_NOW_MS
   );
   const nowIso = identity.now().toISOString();

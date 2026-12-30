@@ -13,7 +13,6 @@ import {
 import { puzzleNamespaceOfGame } from '@product/game-session-harness/puzzle-pool';
 import { dailyPuzzleLimitApplicationLayer } from '@product/permissions-harness/application';
 import { dailyPuzzleLimitClientLayer } from '@product/permissions-harness/client-layers';
-import { PERMISSIONS_MUTATIONS } from '@product/permissions-shared/mutations';
 import type { CaseInput } from '@product/permissions-shared/people';
 import { identityFor, personOf } from '@product/permissions-shared/people';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
@@ -25,6 +24,7 @@ import {
   serverEnforcementLayer,
 } from '@product/permissions-shared/server';
 import { dailyPuzzleLimitServerLayer } from '@product/permissions-shared/server-layers';
+import { PERMISSIONS_MUTATIONS } from '@product/permissions-shared/sub';
 import { turnGamesHeldTo } from '../conformance-world';
 import { gamesSharingAllowance } from './shared-allowance';
 

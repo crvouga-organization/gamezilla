@@ -27,11 +27,19 @@ import {
 } from '@product/auth-shared/auth-storage-keys';
 import { DenialSurface } from '@product/permissions-client/denial-surface';
 import { Gated } from '@product/permissions-client/gated';
-import { useMatchedGameAllowance } from '@product/permissions-client/use-can';
+import {
+  useCan,
+  useMatchedGameAllowance,
+} from '@product/permissions-client/use-can';
 import { usePermissions } from '@product/permissions-client/use-permissions';
 import { usePrivacyDecision } from '@product/permissions-client/use-privacy-decision';
 import { useRefusalWords } from '@product/permissions-client/use-refusal-words';
-import { ACTION } from '@product/permissions-shared/permission-catalog';
+import type { RuleRow } from '@product/permissions-shared/access-rules';
+import {
+  ACTION,
+  PERMISSION,
+} from '@product/permissions-shared/permission-catalog';
+import { buildPermissionPolicy } from '@product/permissions-shared/permission-policy';
 import { ACCOUNT_PROOF_MAX_AGE_MS } from '@product/permissions-shared/privacy-permission';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { type Component, flush } from 'solid-js';
@@ -110,15 +118,37 @@ function fakeMutationClient(): MutationClient {
   };
 }
 
-function slowLocalDatabase() {
+function isRowsOf<T extends Record<string, unknown>>(
+  rows: Record<string, unknown>[]
+): rows is T[] {
+  return rows.every((row) => typeof row === 'object');
+}
+
+function slowLocalDatabase(
+  policy?: ReturnType<typeof buildPermissionPolicy>,
+  rules: RuleRow[] = []
+) {
   let hydrated = false;
   let asked = false;
   const listeners = new Set<() => void>();
   const engine = fakeSyncEngine({
-    watch: () => {
+    watch: <T extends Record<string, unknown>>(query: { sql: string }) => {
       asked = true;
+      const rows =
+        policy && query.sql.includes('FROM client_config')
+          ? [
+              {
+                id: 'permission_policy',
+                value: JSON.stringify(policy),
+                deleted_at: null,
+              },
+            ]
+          : query.sql.includes('FROM permissions_rules')
+            ? rules
+            : [];
+      if (!isRowsOf<T>(rows)) throw new TypeError('expected records');
       return {
-        getSnapshot: () => [],
+        getSnapshot: () => (hydrated ? rows : []),
         getHydrated: () => hydrated,
         subscribe: (listener: () => void) => {
           listeners.add(listener);
@@ -226,8 +256,12 @@ function MatchedLimit() {
   );
 }
 
-test('a matched game limit offers guests sign-in and signed-in players their usage and reset', async () => {
-  const device = slowLocalDatabase();
+test('a configured matched game limit offers guests and signed-in players their usage and reset', async () => {
+  const device = slowLocalDatabase(
+    buildPermissionPolicy({
+      usageLimits: { matchedGames: { guest: 10, account: 15 } },
+    })
+  );
   const push = mock(() => undefined);
   const storage = mount(device.engine, () => (
     <TaskContext
@@ -251,10 +285,9 @@ test('a matched game limit offers guests sign-in and signed-in players their usa
   await waitFor(() =>
     expect(screen.getByTestId('limit').textContent).toBe('10')
   );
-  expect(screen.getByRole('button', { name: 'Sign in' })).toBeDefined();
-  expect(screen.getByTestId('refusal').textContent).toContain(
-    'Sign in for 15 daily games'
-  );
+  expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'View usage' })).toBeDefined();
+  expect(screen.getByTestId('refusal').textContent).toContain('midnight UTC');
 
   storage.setValue(
     LAST_LOCAL_ACCOUNT_ID_KEY,
@@ -362,4 +395,44 @@ test('a privacy decision expires while the same screen stays open', () => {
   expect(screen.getByTestId('access').textContent).toBe(
     'requires_recent_proof'
   );
+});
+
+test('a cached private theme grant follows its owner and expires on an open screen', async () => {
+  const time = createHarnessClock({ startMs: 0 });
+  const alice = '0b8f6c52-6a0b-4d9e-9c3e-2f1f5d0a7c11';
+  const bob = '2d9e28fb-06a6-4eef-975f-6bd11c9634c1';
+  const device = slowLocalDatabase(undefined, [
+    {
+      id: 'grant',
+      owner_id: alice,
+      revision: 1,
+      settings: {
+        [PERMISSION.profileApplyTheme]: { value: true, expiresAtMs: 1000 },
+      },
+    },
+  ]);
+  function ThemeProbe() {
+    const apply = useCan(PERMISSION.profileApplyTheme);
+    return <Observation testId="can-apply">{String(apply())}</Observation>;
+  }
+  const storage = mount(device.engine, ThemeProbe, time);
+  const canApply = () => screen.getByTestId('can-apply').textContent;
+  device.answer();
+  storage.setValue(LAST_LOCAL_ACCOUNT_ID_KEY, alice);
+  storage.setValue(SESSION_TOKEN_KEY, 'session-token');
+  await waitFor(() => expect(canApply()).toBe('true'));
+  storage.setValue(SESSION_TOKEN_KEY, null);
+  flush();
+  expect(canApply()).toBe('false');
+  storage.setValue(LAST_LOCAL_ACCOUNT_ID_KEY, bob);
+  storage.setValue(SESSION_TOKEN_KEY, 'session-token');
+  flush();
+  expect(canApply()).toBe('false');
+  storage.setValue(LAST_LOCAL_ACCOUNT_ID_KEY, alice);
+  time.clock.advance(999);
+  flush();
+  expect(canApply()).toBe('true');
+  time.clock.advance(1);
+  flush();
+  expect(canApply()).toBe('false');
 });

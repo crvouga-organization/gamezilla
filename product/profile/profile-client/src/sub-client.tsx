@@ -16,9 +16,13 @@ const ProfileScreen = deferredComponent(
 );
 const ProfileEditScreen = deferredComponent(() => import('./profile-edit'));
 const ProfileDetailsScreen = deferredComponent(
-  () => import('./profile-details')
+  () => import('./profile-details-screen'),
+  'ProfileDetailsScreen'
 );
-const SocialPrivacyScreen = deferredComponent(() => import('./social-privacy'));
+const SocialPrivacyScreen = deferredComponent(
+  () => import('./social-privacy-screen'),
+  'SocialPrivacyScreen'
+);
 const ProfileHandleScreen = deferredComponent(() => import('./profile-handle'));
 const ProfileAvatarScreen = deferredComponent(() => import('./profile-avatar'));
 

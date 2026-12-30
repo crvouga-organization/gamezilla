@@ -2,12 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import type { BillingViewInput } from '@product/billing-client/billing-view-model';
 import { buildBillingView } from '@product/billing-client/billing-view-model';
-import type { MembershipRow } from '@product/billing-shared/membership-row';
+import type { SubscriptionRow } from '@product/billing-shared/subscription-row';
 import fc from 'fast-check';
 import { DAY, NOW, UNLOCK_LABEL } from './billing-matrix';
 
 const FC = { numRuns: 300, seed: 424_242 } as const;
-const arbRow: fc.Arbitrary<MembershipRow | null> = fc.option(
+const arbRow: fc.Arbitrary<SubscriptionRow | null> = fc.option(
   fc.record({
     status: fc.option(
       fc.oneof(
@@ -77,13 +77,13 @@ const arbInput: fc.Arbitrary<BillingViewInput> = fc.record({
 });
 
 describe('billing view: which grants show and offer', () => {
-  test('without the manage grant no membership is shown or managed', () => {
+  test('without the manage grant no subscription is shown or managed', () => {
     assertProperty(
-      'without the manage grant no membership is shown or managed',
+      'without the manage grant no subscription is shown or managed',
       fc.property(arbInput, (input) => {
         const view = buildBillingView({ ...input, canManage: false });
         expect(view.state).toBe('none');
-        expect(view.tier).toBe('free');
+        expect(view.entitlement).toBe('none');
         expect(view.manage).toBe(false);
         expect(view.creditCents).toBe(0);
       }),
@@ -133,10 +133,10 @@ describe('billing view: which grants show and offer', () => {
   });
 });
 
-describe('billing view: membership states', () => {
-  test('a live membership is never offered a second checkout', () => {
+describe('billing view: subscription states', () => {
+  test('a live subscription is never offered a second checkout', () => {
     assertProperty(
-      'a live membership is never offered a second checkout',
+      'a live subscription is never offered a second checkout',
       fc.property(arbInput, (input) => {
         const view = buildBillingView(input);
         const live = ['trialing', 'active', 'canceling', 'delinquent'];
@@ -146,12 +146,12 @@ describe('billing view: membership states', () => {
     );
   });
 
-  test('a paying member is offered a checkout only once their membership ended', () => {
+  test('a paying subscriber is offered a checkout only once their subscription ended', () => {
     assertProperty(
-      'a paying member is offered a checkout only once their membership ended',
+      'a paying subscriber is offered a checkout only once their subscription ended',
       fc.property(arbInput, (input) => {
         const view = buildBillingView(input);
-        if (view.tier === 'paid' && view.primary !== 'none') {
+        if (view.entitlement === 'active' && view.primary !== 'none') {
           expect(view.state).toBe('ended');
         }
       }),
@@ -159,9 +159,9 @@ describe('billing view: membership states', () => {
     );
   });
 
-  test('an ended membership may always start again', () => {
+  test('an ended subscription may always start again', () => {
     assertProperty(
-      'an ended membership may always start again',
+      'an ended subscription may always start again',
       fc.property(arbInput, (input) => {
         const view = buildBillingView(input);
         const confirmingCheckout = view.notice === 'confirming';
@@ -194,9 +194,9 @@ describe('billing view: failed payments and unreadable statuses', () => {
     );
   });
 
-  test('an unreadable status reads as no membership', () => {
+  test('an unreadable status reads as no subscription', () => {
     assertProperty(
-      'an unreadable status reads as no membership',
+      'an unreadable status reads as no subscription',
       fc.property(arbInput, (input) => {
         const view = buildBillingView(input);
         const known = [

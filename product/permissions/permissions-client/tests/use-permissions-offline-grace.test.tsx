@@ -40,7 +40,7 @@ const OFFLINE_GRACE_QUOTA_POLICY = {
       },
     },
     signed_in_active: {
-      when: { auth: 'verified' as const, membership: 'active' as const },
+      when: { auth: 'verified' as const, entitlement: 'active' as const },
       quotas: {
         [ACTION.puzzleRatedSolve]: { limit: null, window: 'day' as const },
       },

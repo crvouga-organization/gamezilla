@@ -3,7 +3,7 @@ import {
   feed,
   help,
   history,
-  limit,
+  keepSolving,
   practice,
   savedWrong,
 } from '@product/app-shell-harness/journey-puzzle-return';
@@ -36,11 +36,12 @@ Then(
   async (w) => finish(w, 'Hints, wrong moves and review keep one attempt')
 );
 When(
-  'a guest solves their twentieth puzzle of the day, asks for another and signs in at the limit',
-  async (w) => start(w, 'Signing in lifts the guest puzzle limit', limit)
+  'a guest solves their twentieth rated puzzle of the day and asks for another',
+  async (w) => start(w, 'A guest keeps solving without signing in', keepSolving)
 );
-Then('the account can play another puzzle immediately', async (w) =>
-  finish(w, 'Signing in lifts the guest puzzle limit')
+Then(
+  'the guest can play a different rated puzzle immediately without signing in',
+  async (w) => finish(w, 'A guest keeps solving without signing in')
 );
 When(
   'a spectator disconnects during a puzzle, catches up with the host’s move and sees the host stop the space',

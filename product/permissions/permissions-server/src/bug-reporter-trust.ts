@@ -1,15 +1,12 @@
-import {
-  decideGrantsForActor,
-  quotaLimitForActor,
-  quotaLimitForRole,
-} from '@product/permissions-shared/decide-for-actor';
+import { quotaLimitForActor } from '@product/permissions-shared/decide-for-actor';
 import {
   ACTION,
   type AppRole,
-  PERMISSION,
   ROLE,
 } from '@product/permissions-shared/permission-catalog';
+import { quotaLimitForRole } from '@product/permissions-shared/permission-policy';
 import type { AccessReader } from '@product/permissions-shared/read-access';
+import { canAdminister } from './decide-on-server';
 
 export type BugReporterTrust = 'guest' | 'member' | 'developer';
 
@@ -20,8 +17,8 @@ export type BugReporter = {
 };
 
 const TRUST_ROLE: Readonly<Record<BugReporterTrust, AppRole>> = {
-  guest: ROLE.planGuest,
-  member: ROLE.planFree,
+  guest: ROLE.guest,
+  member: ROLE.account,
   developer: ROLE.admin,
 };
 
@@ -56,15 +53,10 @@ export async function bugReporterTrustOnServer(
   const { actor } = args;
   if (actor === null || actor.isAnon || actor.accountId === null)
     return 'guest';
-  const granted = await decideGrantsForActor(db, {
-    identity: {
-      actorId: actor.deviceId,
-      accountId: actor.accountId,
-      isAnon: false,
-    },
-    keys: [PERMISSION.adminAccess],
-    nowMs: args.nowMs,
-    clientAtMs: args.nowMs,
-  });
-  return granted.includes(PERMISSION.adminAccess) ? 'developer' : 'member';
+  const admin = await canAdminister(
+    db,
+    { actorId: actor.deviceId, accountId: actor.accountId, isAnon: false },
+    args.nowMs
+  );
+  return admin ? 'developer' : 'member';
 }

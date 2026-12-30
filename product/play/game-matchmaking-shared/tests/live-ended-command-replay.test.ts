@@ -90,7 +90,7 @@ async function openEndedTurnGame(ending: Ending) {
   ]);
   await reconcileOutbox(db);
   const env = {
-    ...mutationEnvFor('free account', CASE_NOW_MS),
+    ...mutationEnvFor('account without a subscription', CASE_NOW_MS),
     turnGames: GAMES,
   };
   const nowIso = env.now().toISOString();
@@ -239,7 +239,10 @@ async function acceptDrawOnEndedTurnGame(args: {
 }
 
 test('retrying a draw acceptance whose room end was already stored remembers the receipt without rejecting as game over', async () => {
-  const actorId = mutationEnvFor('free account', CASE_NOW_MS).actorId;
+  const actorId = mutationEnvFor(
+    'account without a subscription',
+    CASE_NOW_MS
+  ).actorId;
   expect(
     await acceptDrawOnEndedTurnGame({
       room: { outcome: 'draw', reason: 'agreement', revision: 2 },
@@ -254,7 +257,10 @@ test('retrying a draw acceptance whose room end was already stored remembers the
 });
 
 test('a fresh draw acceptance after a DO-authoritative turn game ended in the room is still refused as game over', async () => {
-  const actorId = mutationEnvFor('free account', CASE_NOW_MS).actorId;
+  const actorId = mutationEnvFor(
+    'account without a subscription',
+    CASE_NOW_MS
+  ).actorId;
   expect(
     await acceptDrawOnEndedTurnGame({
       room: { outcome: 'draw', reason: 'agreement', revision: 2 },

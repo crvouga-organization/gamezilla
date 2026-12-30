@@ -23,7 +23,7 @@ import {
   TOFU_STATE_PASSPHRASE,
   TOFU_STATE_SECRET_ACCESS_KEY,
 } from '@product/infra-secrets-shared/infra-secrets';
-import { Secret } from '@product/infra-secrets-shared/secret';
+import type { Secret } from '@product/infra-secrets-shared/secret';
 import { SHARED_DATA_SECRETS } from '@product/infra-secrets-shared/shared-data-credentials';
 import { ELEVEN_LABS_API_KEY } from '@product/infra-secrets-shared/tts-secrets';
 import { TURBO_TOKEN } from '@product/infra-secrets-shared/turbo-token';
@@ -42,38 +42,8 @@ import {
   S3_SECRET_ACCESS_KEY,
 } from './s3-credentials';
 
-const ADSENSE_CLIENT_ID = new Secret({
-  name: 'ADSENSE_CLIENT_ID',
-  hint: 'AdSense publisher ID in ca-pub format',
-  optional: true,
-  pushToApiWorker: true,
-  validate: async ({ secretValue }) => {
-    if (!/^ca-pub-\d{16}$/.test(secretValue.trim())) {
-      throw new Error('ADSENSE_CLIENT_ID must be a ca-pub publisher ID.');
-    }
-  },
-});
-
 export const SECRETS: readonly Secret[] = [
   PRODUCT_IDENTITY_JSON,
-  ADSENSE_CLIENT_ID,
-  ...['ADSENSE_H5_ENABLED', 'ADMOB_ANDROID_UNIT', 'ADMOB_IOS_UNIT'].map(
-    (name) =>
-      new Secret({
-        name,
-        optional: true,
-        pushToApiWorker: true,
-        hint: 'Google rewarded games configuration',
-        validate: async ({ secretValue }) => {
-          if (
-            name === 'ADSENSE_H5_ENABLED'
-              ? !['true', 'false'].includes(secretValue)
-              : !/^ca-app-pub-\d{16}\/\d{10}$/.test(secretValue)
-          )
-            throw new Error('Invalid Google reward configuration.');
-        },
-      })
-  ),
   CLOUDFLARE_API_TOKEN,
   CLOUDFLARE_ANALYTICS_TOKEN,
   CLOUDFLARE_ACCOUNT_ID,

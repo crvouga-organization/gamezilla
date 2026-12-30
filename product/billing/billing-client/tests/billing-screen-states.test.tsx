@@ -4,7 +4,6 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
-import type { BillingActions } from '@product/billing-client/billing-plan-actions';
 import { BillingRequestError } from '@product/billing-client/billing-request-error';
 import { BillingScreenView } from '@product/billing-client/billing-screen-view';
 import type {
@@ -16,8 +15,10 @@ import {
   buildBillingView,
   CHECKOUT_CONFIRMING_MS,
 } from '@product/billing-client/billing-view-model';
-import { PlusWelcomeModal } from '@product/billing-client/plus-welcome-modal';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { OfferWelcomeModal } from '@product/billing-client/offer-welcome-modal';
+import type { BillingActions } from '@product/billing-client/subscription-actions';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
+import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import {
@@ -28,7 +29,14 @@ import {
   waitFor,
 } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { DAY, inputFor, NOW, PERIOD_END, row } from './billing-matrix';
+import {
+  BENEFITS,
+  DAY,
+  inputFor,
+  NOW,
+  PERIOD_END,
+  row,
+} from './billing-matrix';
 
 const GRACE_MS = 7 * DAY;
 
@@ -52,7 +60,8 @@ function renderView(
         <TaskContext scope="conversation" viewport={viewport}>
           <BillingScreenView
             view={typeof view === 'function' ? view() : view}
-            offer={PLUS_MEMBERSHIP_OFFER}
+            benefits={BENEFITS}
+            offer={SUBSCRIPTION_OFFER}
             locale="en-US"
             formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
             actions={actions}
@@ -73,6 +82,29 @@ function statusText(): string {
 
 const PHONE = { width: 390, height: 844 };
 
+test('a sales pause withdraws the offer from an open page and keeps restoration available', () => {
+  const [canSubscribe, setCanSubscribe] = createSignal(true);
+  const restore = mock(async () => undefined);
+  renderView(
+    () => buildBillingView(account({ canSubscribe: canSubscribe() })),
+    { ...NO_ACTIONS, restore },
+    PHONE
+  );
+  try {
+    expect(screen.getByTestId(Handles.billingSubscribe)).toBeEnabled();
+    setCanSubscribe(false);
+    flush();
+    expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
+    expect(screen.queryByTestId(Handles.billingSubscribeTerms)).toBeNull();
+    expect(screen.queryByTestId(Handles.billingPricing)).toBeNull();
+    expect(screen.queryByTestId(Handles.billingBenefits)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Restore purchases' }));
+    expect(restore).toHaveBeenCalledTimes(1);
+  } finally {
+    cleanup();
+  }
+});
+
 test('the offline warning stays with the disabled checkout on a phone', () => {
   renderView(buildBillingView(account({ online: false })), NO_ACTIONS, PHONE);
   const notice = screen.getByTestId(Handles.billingNotice);
@@ -85,19 +117,19 @@ test('the offline warning stays with the disabled checkout on a phone', () => {
   cleanup();
 });
 
-describe('billing screen: before the membership is known', () => {
-  // regression: billing-free-plan-flash-before-membership-loads
-  test('a Plus member whose row has not loaded is never shown the free plan or a checkout', () => {
+describe('billing screen: before the subscription is known', () => {
+  // regression: billing-inactive-entitlement-flash-before-subscription-loads
+  test('a subscriber whose row has not loaded is never shown the subscription offer or a checkout', () => {
     const view = buildBillingView(account({ row: null, loading: true }));
     expect(view.state).toBe('loading');
     expect(view.primary).toBe('none');
     expect(view.manage).toBe(false);
     renderView(view);
-    expect(screen.queryByText('Free plan')).toBeNull();
-    expect(screen.queryByTestId(Handles.billingTier)).toBeNull();
+    expect(screen.queryByText('No subscription')).toBeNull();
+    expect(screen.queryByTestId(Handles.subscriptionEntitlement)).toBeNull();
     expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
-    expect(statusText()).not.toContain('No membership yet.');
-    expect(statusText()).toContain('Checking your membership');
+    expect(statusText()).not.toContain('No subscription yet.');
+    expect(statusText()).toContain('Checking your subscription');
     cleanup();
   });
 
@@ -106,7 +138,7 @@ describe('billing screen: before the membership is known', () => {
       account({ row: row('active'), loading: true })
     );
     expect(view.state).toBe('active');
-    expect(view.tier).toBe('paid');
+    expect(view.entitlement).toBe('active');
   });
 
   test('loading says nothing to someone who may not manage billing', () => {
@@ -122,9 +154,9 @@ describe('billing screen: before the membership is known', () => {
 function expectCheckBeforeCheckout(): void {
   const check = screen.getByTestId(Handles.billingCheckAgain);
   const subscribe = screen.getByTestId(Handles.billingSubscribe);
-  const plan = subscribe.closest('[data-component="Card"]');
-  expect(plan?.contains(check)).toBe(true);
-  expect(plan?.contains(screen.getByTestId(Handles.billingNotice))).toBe(true);
+  const card = subscribe.closest('[data-component="Card"]');
+  expect(card?.contains(check)).toBe(true);
+  expect(card?.contains(screen.getByTestId(Handles.billingNotice))).toBe(true);
   expect(
     check.compareDocumentPosition(subscribe) & Node.DOCUMENT_POSITION_FOLLOWING
   ).toBeTruthy();
@@ -179,7 +211,7 @@ test('an offline checkout return keeps the warning until checking is possible ag
 });
 
 describe('billing screen: back from paying at checkout', () => {
-  test('before the membership shows, the payment is being confirmed and no second checkout is offered', () => {
+  test('before the subscription shows, the payment is being confirmed and no second checkout is offered', () => {
     const view = buildBillingView(account({ checkoutReturnedAtMs: NOW }));
     expect(view.state).toBe('none');
     expect(view.notice).toBe('confirming');
@@ -218,7 +250,7 @@ describe('billing screen: back from paying at checkout', () => {
     );
   });
 
-  test('a new membership ends the wait', () => {
+  test('a new subscription ends the wait', () => {
     const view = buildBillingView(
       account({ checkoutReturnedAtMs: NOW, row: row('trialing') })
     );
@@ -226,7 +258,7 @@ describe('billing screen: back from paying at checkout', () => {
     expect(view.state).toBe('trialing');
   });
 
-  test('an ended member subscribing again waits for the new membership too', () => {
+  test('an ended subscriber subscribing again waits for the new subscription too', () => {
     const view = buildBillingView({
       ...inputFor('account', 'ended', true, true),
       checkoutReturnedAtMs: NOW,
@@ -236,8 +268,8 @@ describe('billing screen: back from paying at checkout', () => {
   });
 });
 
-describe('billing screen: welcome to Plus', () => {
-  test('a new membership welcomes the person once, then stays dismissed', () => {
+describe('billing screen: subscription welcome', () => {
+  test('a new subscription welcomes the person once, then stays dismissed', () => {
     let open = true;
     const harness = createHarnessClock();
     const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
@@ -248,12 +280,14 @@ describe('billing screen: welcome to Plus', () => {
           <TaskContext viewport={{ width: 1024, height: 768 }}>
             <BillingScreenView
               view={view}
-              offer={PLUS_MEMBERSHIP_OFFER}
+              benefits={BENEFITS}
+              offer={SUBSCRIPTION_OFFER}
               locale="en-US"
               formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
               actions={NO_ACTIONS}
               welcome={
-                <PlusWelcomeModal
+                <OfferWelcomeModal
+                  benefits={BENEFITS}
                   open={open}
                   onClose={() => {
                     open = false;
@@ -266,9 +300,9 @@ describe('billing screen: welcome to Plus', () => {
       </I18nProvider>
     ));
     expect(
-      screen.getByTestId(Handles.billingPlusWelcome).textContent
-    ).toContain('Welcome to Plus');
-    fireEvent.click(screen.getByTestId(Handles.billingPlusWelcomeContinue));
+      screen.getByTestId(Handles.billingOfferWelcome).textContent
+    ).toContain(`Welcome, ${OFFER_NAME}!`);
+    fireEvent.click(screen.getByTestId(Handles.billingOfferWelcomeContinue));
     expect(open).toBe(false);
     cleanup();
   });
@@ -279,7 +313,7 @@ test.each([
   ['active', false, 'Active · renewal date unavailable'],
   ['active', true, 'Canceled · end date unavailable'],
 ] as const)(
-  'missing membership date for %s, canceling=%s',
+  'missing subscription date for %s, canceling=%s',
   (status, cancel, words) => {
     renderView(
       buildBillingView(
@@ -315,67 +349,73 @@ describe('billing screen: the free trial', () => {
   });
 });
 
-describe('billing screen: the last day of paid access', () => {
-  const accessEnd = Date.parse(PERIOD_END) + GRACE_MS;
-  const accessDay = new Date(accessEnd).toISOString().slice(0, 10);
+describe('billing screen: the last day of the subscription entitlement', () => {
+  const entitlementEnd = Date.parse(PERIOD_END) + GRACE_MS;
+  const entitlementDay = new Date(entitlementEnd).toISOString().slice(0, 10);
 
-  test('a canceled membership keeps paid access through grace, and says so', () => {
+  test('a canceled subscription keeps the subscription entitlement through grace, and says so', () => {
     const view = buildBillingView(
       account({ row: row('active', true), graceMs: GRACE_MS })
     );
-    expect(view.accessEndsMs).toBe(accessEnd);
+    expect(view.entitlementEndsMs).toBe(entitlementEnd);
     renderView(view);
-    expect(statusText()).toContain(`Plus access until ${accessDay}`);
+    expect(statusText()).toContain(
+      `Subscription entitlement until ${entitlementDay}`
+    );
     expect(
-      screen.getByTestId(Handles.billingStatus).getAttribute('data-access-end')
-    ).toBe(new Date(accessEnd).toISOString());
+      screen
+        .getByTestId(Handles.billingStatus)
+        .getAttribute('data-entitlement-end')
+    ).toBe(new Date(entitlementEnd).toISOString());
     cleanup();
   });
 
-  test('a failed payment keeps paid access through grace, and says so', () => {
+  test('a failed payment keeps the subscription entitlement through grace, and says so', () => {
     const view = buildBillingView(
       account({ row: row('delinquent'), graceMs: GRACE_MS })
     );
     renderView(view);
     expect(statusText()).toContain(
-      `Payment failed · Plus access until ${accessDay}`
+      `Payment failed · Subscription entitlement until ${entitlementDay}`
     );
     cleanup();
   });
 
-  test('an ended membership inside grace says when its paid access stops', () => {
+  test('an ended subscription inside grace says when its subscription entitlement stops', () => {
     const endedYesterday = new Date(NOW - DAY).toISOString();
     const view = buildBillingView(
       account({ row: row('ended', false, endedYesterday), graceMs: GRACE_MS })
     );
-    expect(view.tier).toBe('paid');
+    expect(view.entitlement).toBe('active');
     renderView(view);
     const day = new Date(NOW - DAY + GRACE_MS).toISOString().slice(0, 10);
-    expect(statusText()).toContain(`Plus access until ${day}`);
+    expect(statusText()).toContain(`Subscription entitlement until ${day}`);
     cleanup();
   });
+});
 
+describe('billing screen: no entitlement end date', () => {
   test('past grace, or renewing, no last day is told', () => {
     const longAgo = new Date(NOW - 30 * DAY).toISOString();
-    for (const membership of [row('ended', false, longAgo), row('active')]) {
+    for (const subscription of [row('ended', false, longAgo), row('active')]) {
       const view = buildBillingView(
-        account({ row: membership, graceMs: GRACE_MS })
+        account({ row: subscription, graceMs: GRACE_MS })
       );
-      expect(view.accessEndsMs).toBeNull();
+      expect(view.entitlementEndsMs).toBeNull();
       renderView(view);
-      expect(statusText()).not.toContain('access until');
+      expect(statusText()).not.toContain('entitlement until');
       cleanup();
     }
   });
 
-  test('a refunded membership with no period end says only that it ended', () => {
+  test('a refunded subscription with no period end says only that it ended', () => {
     const view = buildBillingView(
       account({
         row: { ...row('ended', false), current_period_end: null },
       })
     );
     renderView(view);
-    expect(statusText()).toBe('Membership ended');
+    expect(statusText()).toBe('Subscription ended');
     cleanup();
   });
 });
@@ -414,14 +454,17 @@ describe('billing screen: why opening checkout failed', () => {
     cleanup();
   });
 
-  test('an account that already has a membership is told so', async () => {
+  test('an account that already has a subscription is told so', async () => {
     const failure = await failedWith(
-      new BillingRequestError('has_membership', 'billing checkout failed (409)')
+      new BillingRequestError(
+        'has_subscription',
+        'billing checkout failed (409)'
+      )
     );
-    expect(failure.textContent).toContain('already have a membership');
+    expect(failure.textContent).toContain('already have a subscription');
     expect(
       screen.getByTestId(Handles.billingSubscribe).textContent
-    ).not.toContain('already have a membership');
+    ).not.toContain('already have a subscription');
     cleanup();
   });
 });

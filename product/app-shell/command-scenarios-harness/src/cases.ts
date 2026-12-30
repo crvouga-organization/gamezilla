@@ -156,6 +156,7 @@ export function casesIn(moment: Moment): readonly Case[] {
         isApplied: verdict?.status === APPLIED,
         told: toldAs(verdict, answer),
         decision: decisionOn({
+          nowMs: fromMs,
           before,
           ...(together ? { after } : {}),
           device,

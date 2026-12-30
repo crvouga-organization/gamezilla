@@ -47,7 +47,7 @@ function expectInvitationDetails(): void {
     'data-component',
     'DenialModal'
   );
-  expect(screen.getAllByRole('button', { name: 'See plans' })).toHaveLength(1);
+  expect(screen.getAllByRole('button', { name: 'View usage' })).toHaveLength(1);
 }
 
 async function expectRouteShows(screenId: string): Promise<void> {
@@ -87,7 +87,7 @@ test.each([false, true])(
       fireEvent.click(
         screen.getByTestId(`${Handles.spacesHostingLimit}-action`)
       );
-      await expectRouteShows('billing');
+      await expectRouteShows('usage');
       expect(modals()).toHaveLength(0);
       history.set({ value: '/more' });
       await expectRouteShows('more');

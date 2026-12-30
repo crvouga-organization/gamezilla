@@ -9,7 +9,7 @@ import type {
 } from '@platform/payments-shared/precedence';
 import {
   outranksSubscription,
-  subscriptionGrantsAccess,
+  subscriptionGrantsEntitlement,
 } from '@platform/payments-shared/precedence';
 import {
   COUNTRY_TO_CURRENCY,
@@ -169,21 +169,21 @@ function checkBoundaryTriple(
   deadlineMs: number
 ): void {
   expect(
-    subscriptionGrantsAccess(reading, {
+    subscriptionGrantsEntitlement(reading, {
       nowMs: deadlineMs - 1,
       graceMs,
       confirmedAtMs,
     })
   ).toBe(true);
   expect(
-    subscriptionGrantsAccess(reading, {
+    subscriptionGrantsEntitlement(reading, {
       nowMs: deadlineMs,
       graceMs,
       confirmedAtMs,
     })
   ).toBe(true);
   expect(
-    subscriptionGrantsAccess(reading, {
+    subscriptionGrantsEntitlement(reading, {
       nowMs: deadlineMs + 1,
       graceMs,
       confirmedAtMs,
@@ -389,7 +389,7 @@ describe('entitlement precedence invariants', () => {
           };
           checkBoundaryTriple(reading, graceMs, null, periodEndMs + graceMs);
           expect(
-            subscriptionGrantsAccess(
+            subscriptionGrantsEntitlement(
               { status, periodEndMs: null, verifiedAtMs: null },
               { nowMs: periodEndMs + graceMs, graceMs, confirmedAtMs: null }
             )
@@ -485,7 +485,7 @@ describe('entitlement grace boundary invariants: non-granting statuses', () => {
           10_000;
         for (const delta of [-1, 0, 1]) {
           expect(
-            subscriptionGrantsAccess(reading, {
+            subscriptionGrantsEntitlement(reading, {
               nowMs: pivot + delta,
               graceMs: input.graceMs,
               confirmedAtMs: input.confirmedAtMs,

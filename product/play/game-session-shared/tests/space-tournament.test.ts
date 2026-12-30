@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import { decideResourceGrant } from '@product/permissions-shared/decide-resource-grant';
+import { decideResourceGrant } from '@product/permissions-shared/decide-for-actor';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { gameSessionCommandPermission } from '../src/game-session-permissions';
 import { ChangeTournament, tournamentRevision } from '../src/space-tournament';

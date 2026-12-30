@@ -43,7 +43,7 @@ type ConformanceDb = Awaited<ReturnType<typeof openConformanceDb>>;
 
 function findEnv(input: FindLocalCase) {
   const { serverNow, ...identity } = mutationEnvFor(
-    'free account',
+    'account without a subscription',
     CASE_NOW_MS
   );
   return {

@@ -1,4 +1,5 @@
 import type { HttpClient } from '@platform/http-client-shared/types';
+import { ensureAnonAuth } from './ensure-anon-auth-fetch';
 
 export const SYNTHETIC_DEVICE_PATH = '/identity/anon/synthetic';
 export const SYNTHETIC_MONITOR_TOKEN_HEADER = 'x-synthetic-monitor-token';
@@ -27,4 +28,16 @@ export async function markSyntheticDevice(
       `marking the device synthetic was refused: HTTP ${String(res.status)}`
     );
   return 'marked';
+}
+
+export async function introduceSyntheticGuest(
+  args: MarkSyntheticDeviceArgs & { readonly userId: string }
+): Promise<'marked' | 'unbound'> {
+  await ensureAnonAuth({
+    apiUrl: args.apiOrigin,
+    deviceId: args.deviceId,
+    userId: args.userId,
+    fetchFn: args.http.fetch,
+  });
+  return markSyntheticDevice(args);
 }

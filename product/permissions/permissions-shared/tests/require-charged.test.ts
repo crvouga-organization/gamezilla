@@ -11,6 +11,7 @@ import {
 import type { Person } from '@product/permissions-shared/people';
 import { CASE_NOW_MS, DMN_INPUT } from '@product/permissions-shared/people';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
+import { buildPermissionPolicy } from '@product/permissions-shared/permission-policy';
 import {
   mutationEnvFor,
   openConformanceDb,
@@ -46,6 +47,9 @@ async function world(person: Person): Promise<SqlClient> {
   const db = await openConformanceDb([billingSubscriptionsFixture]);
   await seedAccess(db, {
     input: { [DMN_INPUT.who]: person },
+    policy: buildPermissionPolicy({
+      usageLimits: { ratedPuzzles: { guest: LIMIT, account: null } },
+    }),
     nowMs: CASE_NOW_MS,
   });
   return db;
@@ -141,7 +145,9 @@ describe('requireChargedInMutation', () => {
   });
 
   test('someone with no limit needs no charge', async () => {
-    expect((await verdict('free account', [])).code).toBeNull();
-    expect((await verdict('Plus member', [])).code).toBeNull();
+    expect(
+      (await verdict('account without a subscription', [])).code
+    ).toBeNull();
+    expect((await verdict('subscriber', [])).code).toBeNull();
   });
 });

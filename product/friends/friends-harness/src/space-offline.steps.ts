@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
 import {
   openBilling,
-  subscribeToPlus,
+  subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
 import {
   openSpacesTab,
@@ -99,7 +99,7 @@ async function hostOfflineOnBothDevices(
   await w.s.apply(signInWithGoogle, actor);
   if (plus) {
     await w.s.apply(openBilling, actor);
-    await w.s.apply(subscribeToPlus, actor);
+    await w.s.apply(subscribeToOffer, actor);
   }
   await w.s.apply(signInWithGoogleAsAccount, otherDevice(actor), actor);
   await w.s.apply(returnToTabs, otherDevice(actor));
@@ -121,7 +121,7 @@ Given(
 );
 
 Given(
-  '{actor} is a Plus member hosting a space created offline on her phone and a later space created offline on her other device',
+  '{actor} is a subscriber hosting a space created offline on her phone and a later space created offline on her other device',
   async (w, actor: Actor) => {
     await hostOfflineOnBothDevices(w, actor, true);
   }

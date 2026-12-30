@@ -6,7 +6,7 @@ import { APP } from '@product/app-shell-shared/app-subs';
 import { PUBLIC_QUESTIONS } from '@product/app-shell-shared/public-questions';
 import { RELEASED_QUESTIONS } from '@product/app-shell-shared/released-questions';
 import { BILLING_HARNESS_ACTIONS } from '@product/billing-harness/billing-actions';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { CHESS_HARNESS_ACTIONS } from '@product/chess-puzzle-harness/chess-actions';
 import { seedChessPuzzlesForHarness } from '@product/chess-puzzle-harness/chess-harness-seed';
 import { nextPuzzleDifferent } from '@product/chess-puzzle-harness/chess-properties';
@@ -72,7 +72,7 @@ export const APP_COMPOSITION: HarnessComposition = {
       STARTER_PACKS.find((set) => set.gameId === gameId)
     ),
   },
-  billingOffer: PLUS_MEMBERSHIP_OFFER,
+  billingOffer: SUBSCRIPTION_OFFER,
   properties: [searchDoesNotHang, nextPuzzleDifferent],
   actions: [
     preparePuzzleModelPool,

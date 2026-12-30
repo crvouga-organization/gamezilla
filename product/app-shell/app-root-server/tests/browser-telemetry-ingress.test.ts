@@ -36,7 +36,7 @@ const LOG_BODY = JSON.stringify({
         {
           logRecords: [
             {
-              eventName: 'membership.payment.reconciled',
+              eventName: 'billing.payment.reconciled',
               body: { stringValue: 'sensitive content' },
               attributes: [
                 {
@@ -98,7 +98,7 @@ test('browser diagnostics go only to the configured telemetry export after priva
   expect(serialized).toContain(serviceName('client'));
   expect(serialized).toContain('[redacted]');
   expect(serialized).not.toContain('sensitive content');
-  expect(serialized).not.toContain('membership.payment');
+  expect(serialized).not.toContain('subscription.payment');
   expect(
     await postStatus(
       app,

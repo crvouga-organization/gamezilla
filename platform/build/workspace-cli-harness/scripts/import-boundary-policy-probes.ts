@@ -63,18 +63,18 @@ export const POLICY_PROBES: readonly Probe[] = [
   {
     path: 'product/probe/zz-shared/src/act-mutation.ts',
     source: 'export const guest = (env: { isAnon: boolean }) => env.isAnon;',
-    message: 'Sign-in state and membership are read only by auth, billing',
+    message: 'Sign-in state and subscription are read only by auth, billing',
   },
   {
     path: 'product/probe/zz-client/src/banner.tsx',
     source: 'export const show = (signedIn: boolean) => !signedIn;',
-    message: 'Sign-in state and membership are read only by auth, billing',
+    message: 'Sign-in state and subscription are read only by auth, billing',
   },
   {
     path: 'product/probe/zz-client/src/member-query.ts',
     source:
       'export const q = `\n  SELECT status\n  FROM billing_subscriptions\n`;',
-    message: 'Sign-in state and membership are read only by auth, billing',
+    message: 'Sign-in state and subscription are read only by auth, billing',
   },
   {
     path: 'product/auth/auth-client/src/session.ts',

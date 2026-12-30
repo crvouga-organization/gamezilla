@@ -139,7 +139,7 @@ export class StripeTestMode {
   }
 
   async seedPrices(lookupKeys: readonly string[]): Promise<void> {
-    const product = await this.stripe.products.create({ name: 'Plus' });
+    const product = await this.stripe.products.create({ name: 'Sample offer' });
     for (const lookupKey of lookupKeys) {
       await this.stripe.prices.create({
         product: product.id,

@@ -41,6 +41,12 @@ function telemetryQuery(args: Pick<ReadArgs, 'service' | 'range'>) {
               type: 'string',
               value: 'ok,canceled',
             },
+            {
+              key: 'level',
+              operation: 'in',
+              type: 'string',
+              value: 'warn,error',
+            },
           ],
         },
       ],
@@ -92,6 +98,19 @@ function eventsOf(
   };
 }
 
+const ANY_ID = /\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b/gi;
+
+function loggedProblem(event: Fields): string | undefined {
+  const logged = fieldsOf(event['source']) ?? {};
+  const said = textOf(logged['msg']);
+  if (said === undefined) return undefined;
+  const cause = textOf(fieldsOf(logged['error'])?.['message']);
+  return [textOf(logged['name']), said, cause]
+    .filter((part) => part !== undefined)
+    .join(': ')
+    .replace(ANY_ID, '[id]');
+}
+
 function nativeDiagnostic(event: Fields): unknown {
   const metadata = fieldsOf(event['$metadata']) ?? {};
   const workers = fieldsOf(event['$workers']) ?? {};
@@ -105,6 +124,7 @@ function nativeDiagnostic(event: Fields): unknown {
     outcome: textOf(workers['outcome']),
     diagnostic: allowlistedAttributes({
       [ATTR.EXCEPTION_MESSAGE]:
+        loggedProblem(event) ??
         textOf(metadata['error']) ??
         textOf(metadata['message']) ??
         textOf(workers['outcome']) ??

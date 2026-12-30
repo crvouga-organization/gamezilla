@@ -16,6 +16,10 @@ import type { PlayStyle } from '@product/profile-shared/social-types';
 
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
+import {
+  ProfileAppearanceCard,
+  visibleAppearance,
+} from './profile-appearance-card';
 
 export type ProfileStatTab = 'friends' | 'matches' | 'stats';
 
@@ -207,17 +211,19 @@ function ProfileStatTiles(props: StatTilesProps): JSX.Element {
   );
 }
 
+type ProfileBioProps = {
+  readonly view: UserProfileViewResult | null;
+  readonly reserveStats?: boolean;
+  readonly hideFriendsCount?: boolean | undefined;
+  readonly onSelectTab?: ((tab: ProfileStatTab) => void) | undefined;
+};
+
 /**
  * What a person shares about themselves (place and play style), then their
  * numbers as tiles that open the tab each counts. The person's own profile
  * names the record that has not started yet instead of counting zeros.
  */
-export function ProfileBioMetaView(props: {
-  readonly view: UserProfileViewResult | null;
-  readonly reserveStats?: boolean;
-  readonly hideFriendsCount?: boolean | undefined;
-  readonly onSelectTab?: ((tab: ProfileStatTab) => void) | undefined;
-}): JSX.Element {
+export function ProfileBioFacts(props: ProfileBioProps): JSX.Element {
   return (
     <Show when={props.view || props.reserveStats}>
       <Section purpose="chapter">
@@ -244,5 +250,19 @@ export function ProfileBioMetaView(props: {
         </Show>
       </Section>
     </Show>
+  );
+}
+
+/** Another player's summary is the first card below their identity and friend actions. */
+export function ProfileBioMetaView(props: ProfileBioProps): JSX.Element {
+  return (
+    <ProfileAppearanceCard preferences={visibleAppearance(props.view)}>
+      <ProfileBioFacts
+        view={props.view}
+        reserveStats={props.reserveStats === true}
+        hideFriendsCount={props.hideFriendsCount}
+        onSelectTab={props.onSelectTab}
+      />
+    </ProfileAppearanceCard>
   );
 }

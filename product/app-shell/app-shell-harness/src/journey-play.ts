@@ -60,14 +60,10 @@ export async function firstPuzzle(w: AppWorld): Promise<Path> {
         initial = await solving(d);
       }),
       solve(d),
-      via(
-        'Moves to another puzzle within the allowance',
-        'Puzzles: Opening puzzles',
-        async () => {
-          await d.hit(H.puzzleFeedSummaryNext);
-          await d.hidden(H.puzzleFeedSummary);
-        }
-      ),
+      via('Moves to another puzzle', 'Puzzles: Opening puzzles', async () => {
+        await d.hit(H.puzzleFeedSummaryNext);
+        await d.hidden(H.puzzleFeedSummary);
+      }),
       via('The puzzle becomes ready', 'Puzzles: Solving', async () => {
         await solving(d);
       }),

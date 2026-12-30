@@ -318,7 +318,7 @@
   },
   "reliance": {
     "delivery-reliance-handler-reruns.cfg": "With every guard in place a handler can be invoked more than once for one delivery: a serialization failure rolls the attempt back and the in-place retry (or the rescheduled retry) runs it again. Only one invocation ever commits (AtMostOnce), so database effects inside ctx.tx happen once; anything a handler does outside its transaction (HTTP calls, object-store writes, metrics) must be safe to repeat.",
-    "delivery-reliance-prepare-reruns.cfg": "prepareAndBind runs outside the delivery transaction and before the lock, so it can run again on retry, and two drainers can both prepare one delivery when a lease expires mid-prepare. Only one of them passes the lock. A consumer's prepare step must be safe to run more than once; membership discovery's prepare calls payment providers and settles closed customers this way."
+    "delivery-reliance-prepare-reruns.cfg": "prepareAndBind runs outside the delivery transaction and before the lock, so it can run again on retry, and two drainers can both prepare one delivery when a lease expires mid-prepare. Only one of them passes the lock. A consumer's prepare step must be safe to run more than once; subscription discovery's prepare calls payment providers and settles closed customers this way."
   },
   "bounds": [
     "delivery: two drainers and two deliveries, one with a prepared consumer. The faults config allows one crash, one stall past the lease, one handler failure and one serialization failure with one in-place retry. The release config allows two stalls, a failure, a conflict, a failed reschedule transaction and an afterDelivery throw. Both use drainer symmetry.",

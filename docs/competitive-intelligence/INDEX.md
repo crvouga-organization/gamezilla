@@ -34,10 +34,10 @@ One verdict per feature, or per feature and game where our audit went game by ga
 | Verdict | Features |
 | --- | --- |
 | unrated | 44 |
-| behind | 41 |
 | unknown | 40 |
+| behind | 39 |
 | incomplete | 36 |
-| level | 28 |
+| level | 30 |
 | missing | 15 |
 | ahead | 9 |
 | unmatched | 5 |
@@ -48,9 +48,9 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 
 | Rival | Behind | Level | Ahead | Only ours | Unproven |
 | --- | --- | --- | --- | --- | --- |
-| [Board Game Arena](rivals/BOARD_GAME_ARENA.md) | 29 | 4 | 4 | 12 | 100 |
+| [Board Game Arena](rivals/BOARD_GAME_ARENA.md) | 28 | 5 | 4 | 12 | 100 |
 | [CardGames.io](rivals/CARDGAMES_IO.md) | 34 | 7 | 10 | 33 | 34 |
-| [Chess.com](rivals/CHESS_COM.md) | 44 | 7 | 8 | 3 | 28 |
+| [Chess.com](rivals/CHESS_COM.md) | 44 | 6 | 9 | 3 | 28 |
 | [Flow Free](rivals/FLOW_FREE.md) | 12 | 0 | 1 | 3 | 49 |
 | [Lichess](rivals/LICHESS.md) | 30 | 0 | 0 | 6 | 54 |
 | [NYT Crossplay](rivals/NYT_CROSSPLAY.md) | 0 | 0 | 0 | 58 | 29 |
@@ -62,16 +62,16 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | [Plato](rivals/PLATO.md) | 21 | 3 | 3 | 7 | 95 |
 | [PlayOK](rivals/PLAYOK.md) | 16 | 8 | 17 | 33 | 31 |
 | [2 Player Games : Offline Games](rivals/TWO_PLAYER_GAMES.md) | 5 | 0 | 0 | 15 | 94 |
-| [CrazyGames](rivals/CRAZYGAMES.md) | 21 | 5 | 13 | 22 | 64 |
-| [GeoGuessr](rivals/GEOGUESSR.md) | 12 | 3 | 4 | 2 | 29 |
+| [CrazyGames](rivals/CRAZYGAMES.md) | 20 | 5 | 14 | 22 | 64 |
+| [GeoGuessr](rivals/GEOGUESSR.md) | 10 | 4 | 5 | 2 | 29 |
 | [NYT Games](rivals/NYT_GAMES.md) | 7 | 0 | 0 | 18 | 25 |
-| [Poki](rivals/POKI.md) | 31 | 11 | 11 | 24 | 48 |
+| [Poki](rivals/POKI.md) | 30 | 12 | 11 | 24 | 48 |
 | [skribbl.io](rivals/SKRIBBL.md) | 12 | 5 | 5 | 23 | 5 |
 | [Unblock Me](rivals/UNBLOCK_ME.md) | 9 | 0 | 0 | 3 | 54 |
-| [Fleet Battle](rivals/FLEET_BATTLE.md) | 25 | 11 | 7 | 16 | 25 |
+| [Fleet Battle](rivals/FLEET_BATTLE.md) | 24 | 12 | 7 | 16 | 25 |
 | [GamePigeon](rivals/GAME_PIGEON.md) | 5 | 0 | 0 | 21 | 88 |
 | [Classic Words](rivals/CLASSIC_WORDS.md) | 8 | 0 | 0 | 40 | 39 |
-| [Colonist](rivals/COLONIST.md) | 17 | 2 | 3 | 8 | 20 |
+| [Colonist](rivals/COLONIST.md) | 15 | 4 | 3 | 8 | 20 |
 | [Dot Knot](rivals/DOT_KNOT.md) | 8 | 0 | 0 | 3 | 54 |
 | [Dot Link](rivals/DOT_LINK.md) | 3 | 0 | 0 | 4 | 58 |
 | [Learn Chess with Dr. Wolf](rivals/DR_WOLF.md) | 6 | 0 | 0 | 6 | 78 |
@@ -85,7 +85,7 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | [Chess Universe](rivals/CHESS_UNIVERSE.md) | 13 | 0 | 0 | 6 | 71 |
 | [Real Chess 3D](rivals/REAL_CHESS_3D.md) | 6 | 0 | 0 | 9 | 75 |
 | [Connect Balls](rivals/CONNECT_BALLS.md) | 3 | 0 | 0 | 6 | 56 |
-| [papergames.io](rivals/PAPERGAMES.md) | 28 | 20 | 13 | 19 | 34 |
+| [papergames.io](rivals/PAPERGAMES.md) | 27 | 20 | 14 | 19 | 34 |
 
 ## First opportunities
 

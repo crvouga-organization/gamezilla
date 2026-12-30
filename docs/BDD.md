@@ -11,7 +11,7 @@ Each context folder holds its `specs/` and packages. Its glossary owns local mea
 |[App shell](../product/app-shell/specs/ubiquitous-language.yml)|recovery copy, Settings, work offline|billing, chess, connect-four, developer-tools, friends, play, profile, puzzles, sokoban, spaces|
 |[Auth](../product/auth/specs/ubiquitous-language.yml)|outside account, provider, email address|kernel, profile|
 |[Battleship](../product/games/battleship/specs/ubiquitous-language.yml)|Battleship, player, board|play, kernel, app-shell, spaces|
-|[Billing](../product/billing/specs/ubiquitous-language.yml)|cancellation feedback, payment record, Plus|profile|
+|[Billing](../product/billing/specs/ubiquitous-language.yml)|cancellation feedback, payment record, subscription offer|profile|
 |[Chess](../product/games/chess/specs/ubiquitous-language.yml)|game, chess, chessboard, space view|billing, friends, play, kernel, matchmaking, profile, app-shell, spaces|
 |[Connect Four](../product/games/connect-four/specs/ubiquitous-language.yml)|Connect Four, disc, column|play, kernel, app-shell, spaces|
 |[Database](../platform/db/specs/ubiquitous-language.yml)|database operator, database, migration|Shared kernel only|
@@ -48,7 +48,7 @@ A deterministic simulation provides repeatable examples. A field objective requi
 The [chart](../product/developer-tools/specs/product.machine.json) and [routes](../product/journeys/specs/journeys.yaml) describe candidate paths. Each event must apply in an active region and the final states must hold. A feature fragment identifies a heading by its lower-case words joined with hyphens. The verifier checks those references. A route check establishes consistency of the chart. It does not establish product parity or turn assumptions into product requirements.
 
 * A [completed puzzle](../product/play/specs/puzzle-attempt-resume.feature) may wait for a manual request. Selected delay governs automatic advancement; having another puzzle and showing it differ.
-* [Membership grace](../product/billing/specs/grace-ends.feature) and [refunds](../product/billing/specs/refunds.feature) have distinct triggers; [billing decisions](../product/billing/specs/access.dmn) govern capabilities.
+* [Subscription grace](../product/billing/specs/grace-ends.feature) and [refunds](../product/billing/specs/refunds.feature) have distinct triggers; [billing decisions](../product/billing/specs/access.dmn) govern capabilities.
 * [Feed settings](../product/play/specs/puzzle-feed.feature) separate preview, saved choice and next-puzzle effect. A local choice does not prove another device received it.
 * A [declined request](../product/friends/specs/friend-request-decline-cancel.feature) and a blocked person have different recovery paths.
 * [Game choices](../product/play/specs/game-choices.feature) vary by game; check supported modes before assuming matchmaking. [Stand-ins](../product/play/specs/multi-seat-stand-ins.feature) depend on seats and elapsed time, separately from shown connection status.

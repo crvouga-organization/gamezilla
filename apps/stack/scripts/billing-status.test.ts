@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { envFile } from '@product/infra-shared/envs';
 import { billingStatusTool, collectBillingStatus } from './billing-status';
 
@@ -10,20 +10,18 @@ describe('billing:status', () => {
       ok: true,
       offerProblems: [],
       provider: 'stripe',
-      adsenseEnabled: true,
     });
   });
 
   test('reports offer validation problems when the offer is invalid', () => {
     const broken = {
-      ...PLUS_MEMBERSHIP_OFFER,
+      ...SUBSCRIPTION_OFFER,
       defaultPriceKey: 'missing_price',
     };
     const report = collectBillingStatus(broken, envFile('prd'));
     expect(report.ok).toBe(false);
     expect(report.offerProblems.length).toBeGreaterThan(0);
     expect(report.provider).toBe('stripe');
-    expect(report.adsenseEnabled).toBe(true);
   });
 
   test('exposes a read-only agent tool returning structured JSON', async () => {
@@ -36,7 +34,6 @@ describe('billing:status', () => {
       ok: true,
       offerProblems: [],
       provider: 'stripe',
-      adsenseEnabled: true,
     });
   });
 });
