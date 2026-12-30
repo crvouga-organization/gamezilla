@@ -1,0 +1,4 @@
+{
+  "summary": "The statistics over a finished Pong court kept 18 px letters and part of the court's width at every size, so on short phones (320x454, 390x480) their first and last lines were cut off at the court's edges. A small court now gives them its whole width and smaller letters.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/pong-small-court/integration.checks.ts"
+}
