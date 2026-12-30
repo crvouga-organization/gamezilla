@@ -4,7 +4,6 @@ import type { GameStudyProps } from '@platform/turn-game-shared/game-presentatio
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
-  CONNECT_FOUR_ID,
   type ConnectFour,
   decodeConnectFour,
   encodeConnectFour,
@@ -12,7 +11,10 @@ import {
   playStep,
 } from '@product/connect-four-shared/connect-four';
 import { chooseConnectFourStep } from '@product/connect-four-shared/connect-four-bot';
-import { isDefaultConfig } from '@product/connect-four-shared/connect-four-config';
+import {
+  CONNECT_FOUR_ID,
+  isDefaultConfig,
+} from '@product/connect-four-shared/connect-four-config';
 import { connectFourCues } from '@product/connect-four-shared/connect-four-cues';
 import { analyzeThreats } from '@product/connect-four-shared/connect-four-parity';
 import {

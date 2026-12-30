@@ -1,11 +1,11 @@
 import { expect } from 'bun:test';
 import { packProgressOnDevice } from '@product/game-puzzle-harness/content-game-reads';
 import { titleText } from '@product/game-puzzle-harness/title-text';
+import { playedPosition } from '@product/sokoban-harness/play-controls';
 import type { LayoutTable } from '@product/sokoban-harness/sokoban-layout';
 import {
   completeSokobanPuzzle,
   moveSokobanWorker,
-  playedPosition,
   playOwnSokobanBoard,
   playSokobanPackPuzzle,
   redoSokobanMove,
@@ -18,10 +18,10 @@ import {
   deviceLibrary,
   devicePlay,
 } from '@product/sokoban-harness/sokoban-screen';
+import { parseSquareName } from '@product/sokoban-shared/coordinates';
 import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
 import {
   type Cell,
-  parseSquareName,
   type SokobanDirection,
   sameCell,
 } from '@product/sokoban-shared/sokoban-types';

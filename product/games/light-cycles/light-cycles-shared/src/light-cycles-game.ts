@@ -39,9 +39,9 @@ import {
 
 const config = lightCyclesConfig();
 
-export const LIGHT_CYCLES_GRACE_MS = 3000;
+const LIGHT_CYCLES_GRACE_MS = 3000;
 
-export function lightCyclesSideLabel(side: GameSide): string {
+function lightCyclesSideLabel(side: GameSide): string {
   return LIGHT_CYCLES_RIDERS[side].name;
 }
 

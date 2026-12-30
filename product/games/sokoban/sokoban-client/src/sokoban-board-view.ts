@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { squareName } from '@product/sokoban-shared/coordinates';
 import { walkingRoute } from '@product/sokoban-shared/sokoban-position';
 import type { sokobanReplay } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import {
@@ -6,7 +7,6 @@ import {
   isStandable,
   type SokobanBoard,
   sameCell,
-  squareName,
 } from '@product/sokoban-shared/sokoban-types';
 
 export function cellOf(board: SokobanBoard, index: number): Cell {
