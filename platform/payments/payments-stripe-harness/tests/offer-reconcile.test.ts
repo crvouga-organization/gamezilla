@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 import { StripeTestMode } from '@platform/payments-stripe-harness/stripe-test-mode';
@@ -129,6 +130,83 @@ describe('reconcileStripeOffer', () => {
     );
     expect(first.newWebhookSecret).toMatch(/^whsec_/);
     expect(second).toEqual({ ...first, newWebhookSecret: null });
+  });
+});
+
+describe('reconcileStripeOffer portal drift', () => {
+  test('a stray monthly price added to the portal in the dashboard is dropped from the portal, not offered twice, and stays active', async () => {
+    const stripe = new StripeTestMode({ nowMs: 1_800_000_000_000 });
+    const first = await reconcileStripeOffer(stripe.stripe, offer, ctx, log);
+    const productId = present(first.products[0]?.productId, 'first product');
+    const stray = await stripe.stripe.prices.create({
+      product: productId,
+      currency: 'usd',
+      unit_amount: 700,
+      recurring: { interval: 'month', trial_period_days: 7 },
+    });
+    await stripe.stripe.billingPortal.configurations.update(
+      first.portalConfigurationId,
+      {
+        features: {
+          customer_update: { enabled: false, allowed_updates: [] },
+          invoice_history: { enabled: true },
+          payment_method_update: { enabled: true },
+          subscription_cancel: {
+            enabled: true,
+            mode: 'at_period_end',
+            proration_behavior: 'none',
+            cancellation_reason: {
+              enabled: true,
+              options: ['too_expensive', 'missing_features', 'other'],
+            },
+          },
+          subscription_update: {
+            enabled: true,
+            default_allowed_updates: ['price'],
+            proration_behavior: 'create_prorations',
+            products: [
+              {
+                product: productId,
+                prices: [...first.prices.map((p) => p.priceId), stray.id],
+              },
+            ],
+          },
+        },
+      }
+    );
+    const second = await reconcileStripeOffer(stripe.stripe, offer, ctx, log);
+    const { prices, portals } = await catalogOf(stripe);
+    const portal = portals.find((c) => c.id === second.portalConfigurationId);
+    const offered = portal?.features.subscription_update?.products;
+    expect(offered).toHaveLength(1);
+    expect(offered?.[0]).toMatchObject({
+      product: productId,
+      prices: second.prices.map((p) => p.priceId),
+    });
+    expect(second.prices.map((p) => p.priceId)).toEqual(
+      first.prices.map((p) => p.priceId)
+    );
+    expect(prices.find((p) => p.id === stray.id)?.active).toBe(true);
+  });
+});
+
+describe('reconcileStripeOffer dashboard drift', () => {
+  test('a product whose wording drifted in the dashboard is restored to the offer wording without churning prices', async () => {
+    const stripe = new StripeTestMode({ nowMs: 1_800_000_000_000 });
+    const first = await reconcileStripeOffer(stripe.stripe, offer, ctx, log);
+    const productId = present(first.products[0]?.productId, 'first product');
+    await stripe.stripe.products.update(productId, {
+      name: 'Unlimited',
+      description: 'Support Acme. Play is free without ads.',
+    });
+    const second = await reconcileStripeOffer(stripe.stripe, offer, ctx, log);
+    const { products, prices } = await catalogOf(stripe);
+    expect(products[0]?.name).toBe(offer.product.name);
+    expect(products[0]?.description).toBe(offer.product.description);
+    expect(second.prices.map((p) => p.priceId)).toEqual(
+      first.prices.map((p) => p.priceId)
+    );
+    expect(prices.filter((p) => p.active)).toHaveLength(2);
   });
 
   test('a moved callback path moves our endpoint, keeping its secret', async () => {

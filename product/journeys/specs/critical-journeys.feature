@@ -34,10 +34,10 @@ Feature: Critical journeys
       When they start a chess puzzle in the space
       Then a puzzle board is laid out and ready to play
 
-    Scenario: A person changes their avatar and the change is kept
+    Scenario: A person can preview a different dinosaur before subscribing
       Given a person is signed in on a fresh device
-      When they save a new avatar
-      Then editing their avatar again shows the new one
+      When they try a dinosaur look without saving
+      Then opening the studio again shows their default dinosaur
 
     Scenario: Searching for people finishes with an answer
       Given a person is signed in on a fresh device

@@ -150,18 +150,20 @@ export const FirstVisit: Story = {
     await expect(
       page.getByTestId('profile-leaderboard-empty')
     ).toBeInTheDocument();
-    const edit = page.getByRole('button', { name: 'Edit profile' });
-    const avatar = page.getByRole('button', { name: 'Change avatar' });
-    await expect(avatar).toBeEnabled();
     await expect(
       page.queryByRole('heading', { name: 'Quick actions' })
     ).toBeNull();
     const stats = page.getByRole('heading', { name: 'Match stats' });
-    await expect(edit.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-      stats.getBoundingClientRect().top
-    );
-    await expect(avatar.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-      stats.getBoundingClientRect().top
-    );
+    for (const name of [
+      'Customize your dinosaur',
+      'Dinosaur studio',
+      'Edit profile',
+    ]) {
+      const action = page.getByRole('button', { name });
+      await expect(action).toBeEnabled();
+      await expect(action.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        stats.getBoundingClientRect().top
+      );
+    }
   },
 };

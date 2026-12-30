@@ -4,9 +4,7 @@ import { expect, spyOn, test } from 'bun:test';
 import { i18n } from '@lingui/core';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import meta, { LiveRally } from '@product/pong-client/pong-board-view.stories';
-import { loadAllAvatarStyles } from '@product/profile-shared/dicebear-styles';
-
-import { fireEvent, waitFor } from '@solidjs/testing-library';
+import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { renderOnDevice } from './render';
 
@@ -45,7 +43,9 @@ function rallyElements(view: ReturnType<typeof renderOnDevice>) {
     courtScore: view.getByTestId('game-session-board-court-score-first'),
     portraits: () =>
       ['white', 'black'].map((side) =>
-        view.getByTestId(`game-session-${side}`).querySelector('img')
+        view
+          .getByTestId(`game-session-${side}`)
+          .querySelector('svg[data-dinosaur]')
       ),
   };
 }
@@ -68,10 +68,7 @@ function playToScore(
   }
 }
 
-async function playUntilPoint(layout: {
-  width: number;
-  height: number;
-}): Promise<void> {
+function playUntilPoint(layout: { width: number; height: number }): void {
   const frames = manualFrames();
   const view = renderOnDevice(() => (
     <TaskContext scope="content" viewport={layout}>
@@ -81,10 +78,8 @@ async function playUntilPoint(layout: {
   const format = spyOn(i18n, '_');
   try {
     const rally = rallyElements(view);
-    await waitFor(() => {
-      expect(rally.portraits().every((image) => image !== null)).toBe(true);
-    });
     const beforePoint = rally.portraits();
+    for (const portrait of beforePoint) expect(portrait).not.toBeNull();
     const activity = view.getByTestId('game-session-board-activity');
     expect(activity.textContent).toContain('Rally 0');
     expect(rally.courtScore.textContent).toBe('0');
@@ -106,9 +101,10 @@ async function playUntilPoint(layout: {
     expect(scoreText(rally)).not.toEqual(initialScores);
     expect(view.getByTestId('game-session-board-activity')).toBe(activity);
     expect(rally.courtScore.textContent).toBe('1');
-    expect(
-      rally.portraits().every((image, side) => image === beforePoint[side])
-    ).toBe(true);
+    const afterPoint = rally.portraits();
+    for (const [side, portrait] of beforePoint.entries()) {
+      expect(afterPoint[side]).toBe(portrait);
+    }
     expect(view.getByTestId('game-session-board-status').textContent).toContain(
       'scored'
     );
@@ -126,8 +122,5 @@ test.each([
   { width: 844, height: 390 },
 ])(
   'a live rally at $width by $height moves the paddle and updates the score in place',
-  async (layout) => {
-    await loadAllAvatarStyles();
-    await playUntilPoint(layout);
-  }
+  playUntilPoint
 );

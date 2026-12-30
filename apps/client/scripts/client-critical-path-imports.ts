@@ -106,7 +106,11 @@ export function loadPathAliases(tsconfigAbs: string): PathAlias[] {
   return aliases.sort((a, b) => b.pattern.length - a.pattern.length);
 }
 
-const EAGER_AVATAR_ART = '@dicebear/collection';
+const EAGER_AVATAR_ART: ReadonlySet<string> = new Set([
+  '@dicebear/collection',
+  '@platform/dinosaur-pet-client/solid',
+  '@platform/dinosaur-pet-client/renderer',
+]);
 const SCHEMA_LIBRARY = 'zod';
 
 const SEEDED_CATALOG_MODULES: ReadonlySet<string> = new Set([
@@ -133,7 +137,7 @@ export function isDeniedSpecifier(specifier: string): boolean {
     specifier.startsWith(
       '@product/test-console-client/product-harness-screen'
     ) ||
-    specifier === EAGER_AVATAR_ART ||
+    EAGER_AVATAR_ART.has(specifier) ||
     specifier.split('/')[0] === SCHEMA_LIBRARY ||
     isSeededCatalogSpecifier(specifier)
   );

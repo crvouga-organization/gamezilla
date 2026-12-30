@@ -89,10 +89,7 @@ export function offerBenefits(
       policy,
       actorId,
       key,
-      scope:
-        key === PERMISSION.spacesApplyTheme
-          ? { spacePresence: 'host' }
-          : { person: { relation: 'self' } },
+      scope: { person: { relation: 'self' } },
       facts: {
         ...facts,
         auth: 'verified',

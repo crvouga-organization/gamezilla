@@ -1,5 +1,5 @@
-import { themeBannerPalette } from '@platform/ui-semantic-client/testing/examples';
 import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
+import { FIRST_PET } from '@product/permissions-shared/dinosaur';
 import { expect, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ProfileBioMetaView } from './profile-bio-meta-view';
@@ -15,7 +15,7 @@ const meta = {
     view: {
       ...STORY_PROFILE_VIEW,
       showBadge: true,
-      profileTheme: 'aurora',
+      pet: { ...FIRST_PET, shared: true },
     },
   },
 } satisfies Meta<typeof ProfileBioMetaView>;
@@ -27,8 +27,6 @@ export const SharedAppearance: Story = {
   play: async ({ canvasElement }) => {
     const page = within(canvasElement);
     await expect(await page.findByTestId('profile-badge')).toBeVisible();
-    await expect(
-      themeBannerPalette(page.getByTestId('profile-appearance'))
-    ).toBe('aurora');
+    await expect(page.getByRole('button', { name: 'Pet Pip' })).toBeVisible();
   },
 };

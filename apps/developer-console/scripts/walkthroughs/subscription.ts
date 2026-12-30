@@ -47,10 +47,7 @@ export function subscription([
         '/more/billing',
         ...(id === 'subscription-spaces' ? spaceRoutes : []),
       ],
-      sources: [
-        ...sources.map((s) => 'billing/' + s),
-        ...(id === 'subscription-spaces' ? ['spaces/space-theme'] : []),
-      ],
+      sources: [...sources.map((s) => 'billing/' + s)],
     }),
     perform,
   };
@@ -298,21 +295,6 @@ async function freeHosting(d: Director) {
       await a.absent(H.spacesHostingLimit);
     }
   );
-  await d.step(
-    ['theme', 'Hosting', 'A'],
-    'Choose Twilight in the first space’s settings',
-    'The host can apply Twilight and see it on the space home',
-    async () => {
-      const first = spaces[0];
-      if (!first) throw new Error('The first space is missing');
-      await a.hit(H.spaceLobbyCard(first), H.spaceSettings);
-      await a.page.getByRole('tab', { name: 'Theme' }).click();
-      await a.page.getByRole('radio', { name: 'Twilight' }).click();
-      await a.page.getByRole('button', { name: 'Apply to space' }).click();
-      await a.hit(H.spaceMembersClose);
-      await a.see(H.spaceHomeTheme('twilight'));
-    }
-  );
 }
 subscriptionWalkthroughs.push(
   subscription([
@@ -327,14 +309,7 @@ subscriptionWalkthroughs.push(
     'subscription-spaces',
     'Host two spaces before starting a subscription',
     'Host both spaces for free, choose a trial through Settings and return to the same two spaces.',
-    [
-      'two free spaces',
-      'pricing',
-      'checkout',
-      'trial',
-      'retained spaces',
-      'theme',
-    ],
+    ['two free spaces', 'pricing', 'checkout', 'trial', 'retained spaces'],
     ['subscription-offer-details', 'free-trial'],
     freeHosting,
   ])
