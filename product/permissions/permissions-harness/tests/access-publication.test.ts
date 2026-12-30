@@ -24,7 +24,7 @@ import { billingSubscriptionsFixture } from './billing-fixture';
 const nowMs = CASE_NOW_MS;
 const alice = accountAccessIdentity('alice');
 const rules = {
-  [PERMISSION.profileApplyTheme]: { value: true },
+  [PERMISSION.profileCustomizePet]: { value: true },
   [ACTION.puzzleHintUse]: { value: 5, expiresAtMs: Date.UTC(2100, 0, 1) },
 };
 const env = mutationEnvFor('account without a subscription', nowMs);
@@ -84,7 +84,7 @@ test('private access history is restricted to administrators and survives policy
       (
         await decideForActor(db, {
           identity: alice,
-          key: PERMISSION.profileApplyTheme,
+          key: PERMISSION.profileCustomizePet,
           nowMs,
           clientAtMs: nowMs,
         })
@@ -122,7 +122,7 @@ test('account erasure removes private settings, target identifiers and audit not
   }
 });
 
-test('the preview attributes an account’s play limits to the rule and their theme to the entitlement', async () => {
+test('the preview attributes an account’s play limits to the rule and their pet to the entitlement', async () => {
   const { db, preview } = await deployment();
   try {
     const end = new Date(nowMs + 86_400_000).toISOString();
@@ -142,7 +142,7 @@ test('the preview attributes an account’s play limits to the rule and their th
           remaining: 5,
         }),
         expect.objectContaining({
-          action: PERMISSION.profileApplyTheme,
+          action: PERMISSION.profileCustomizePet,
           source: 'default',
           allowed: true,
         }),
@@ -166,7 +166,7 @@ test('the account preview explains feature and quota decisions using current usa
     expect(response.result.value).toMatchObject({
       decisions: expect.arrayContaining([
         expect.objectContaining({
-          action: PERMISSION.profileApplyTheme,
+          action: PERMISSION.profileCustomizePet,
           source: 'account',
           allowed: true,
           revision: 1,
@@ -178,12 +178,6 @@ test('the account preview explains feature and quota decisions using current usa
           remaining: 3,
           limit: 5,
           expiresAtMs: Date.UTC(2100, 0, 1),
-        }),
-        expect.objectContaining({
-          action: PERMISSION.spacesApplyTheme,
-          source: 'default',
-          allowed: false,
-          reason: 'not_granted',
         }),
       ]),
     });

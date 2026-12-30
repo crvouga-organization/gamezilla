@@ -13,7 +13,8 @@ import {
   type PortraitPurpose,
 } from '@platform/ui-semantic-client/semantic-identity';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Subject } from '@platform/ui-semantic-client/semantic-state';
+import { Alerts, Subject } from '@platform/ui-semantic-client/semantic-state';
+import { RefusedChangeCard } from '@product/app-env-client/refused-change-card';
 import { markWritten } from '@product/moderation-shared/user-written';
 import { createDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
@@ -21,14 +22,12 @@ import { For } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';
 import type { ProfileIdentity } from './profile-screen-view';
 
-export const STORY_PROFILE_ID = '7d3e5c1a-0000-4000-8000-000000000001';
-
-const STORY_AVATAR_SEED = '5a1e0000-0000-4000-8000-000000000001';
+const STORY_PROFILE_ID = '7d3e5c1a-0000-4000-8000-000000000001';
 
 export const STORY_IDENTITY: ProfileIdentity = {
   profileId: STORY_PROFILE_ID,
   username: markWritten('username', 'avery'),
-  avatarConfig: createDefaultAvatarConfig(STORY_AVATAR_SEED),
+  avatarConfig: null,
   isBot: false,
   joinedAt: '2023-11-02T18:00:00.000Z',
 };
@@ -215,5 +214,22 @@ export function StoryStandings(): JSX.Element {
         )}
       </For>
     </Collection>
+  );
+}
+
+export function StoryRefusedAvatar() {
+  return (
+    <Alerts scope="page" lifetime="event">
+      <RefusedChangeCard
+        refusal={{
+          mutationId: '3b9f0c2e-0000-4000-8000-000000000001',
+          mutationName: 'updateProfileAppearance',
+          code: 'FORBIDDEN',
+          message: 'Forbidden',
+          meta: null,
+        }}
+        onDismiss={() => undefined}
+      />
+    </Alerts>
   );
 }

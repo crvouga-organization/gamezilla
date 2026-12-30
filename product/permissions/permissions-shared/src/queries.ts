@@ -40,8 +40,7 @@ const capRule = z.strictObject({
 
 export const accessRulesSchema = z.strictObject({
   [PERMISSION.profileShowBadge]: switchRule.optional(),
-  [PERMISSION.profileApplyTheme]: switchRule.optional(),
-  [PERMISSION.spacesApplyTheme]: switchRule.optional(),
+  [PERMISSION.profileCustomizePet]: switchRule.optional(),
   [PERMISSION.billingSubscribe]: switchRule.optional(),
   [LIMIT.hostedSpaces]: capRule.optional(),
   [ACTION.matchedGameStart]: capRule.optional(),

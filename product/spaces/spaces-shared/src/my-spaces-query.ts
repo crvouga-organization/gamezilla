@@ -58,7 +58,7 @@ function visibleSpacesSql(
         SELECT s.id FROM spaces AS s INNER JOIN friends AS fm ON s.host_member_id = fm.friend_id ${onlyLiveSql(among)}
         ${among === undefined ? sql`` : believedLiveSql(actor, ids)}
       )
-      ${idsOnly ? sql`SELECT s.id FROM spaces AS s` : spaceDetailsSql(actor)}
+      ${idsOnly ? sql`SELECT s.id FROM spaces AS s` : spaceDetailsSql()}
       JOIN visible ON s.id = visible.id
       ORDER BY CASE WHEN (s.stopped_at IS NULL AND s.ended_at IS NULL) THEN 0
         ${ids.length === 0 ? sql`` : sql`WHEN s.id IN (${join([...ids])}) THEN 1`}

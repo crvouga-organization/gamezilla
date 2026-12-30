@@ -121,63 +121,73 @@ async function ensureProduct(
   return created;
 }
 
-async function archiveOrphanPricesForLookup(
+async function listPricesForLookup(
   stripe: Stripe,
-  catalogPriceId: string,
-  canonicalProductId: string,
-  log: Logger
-): Promise<void> {
+  catalogPriceId: string
+): Promise<Stripe.Price[]> {
   const listed = await stripe.prices.list({
     lookup_keys: [catalogPriceId],
     active: true,
     limit: 20,
   });
-  for (const p of listed.data) {
+  return listed.data.filter((p) => p.lookup_key === catalogPriceId);
+}
+
+async function archiveNonKeeperPricesForLookup(args: {
+  readonly stripe: Stripe;
+  readonly catalogPriceId: string;
+  readonly canonicalProductId: string;
+  readonly keeperId: string | null;
+  readonly listed: readonly Stripe.Price[];
+  readonly log: Logger;
+}): Promise<void> {
+  for (const p of args.listed) {
     const pid = priceProductId(p.product);
-    if (
-      p.lookup_key !== catalogPriceId ||
-      pid === null ||
-      pid === canonicalProductId
-    )
-      continue;
-    await stripe.prices.update(p.id, { active: false });
-    log.info(
-      `[${TAG}] archived orphan price ${p.id} (${catalogPriceId} on ${pid}, canonical product is ${canonicalProductId})`
+    if (pid === null || p.id === args.keeperId) continue;
+    await args.stripe.prices.update(p.id, { active: false });
+    args.log.info(
+      pid === args.canonicalProductId
+        ? `[${TAG}] archived duplicate price ${p.id} (${args.catalogPriceId} on canonical product ${pid}, keeper is ${args.keeperId ?? 'none'})`
+        : `[${TAG}] archived orphan price ${p.id} (${args.catalogPriceId} on ${pid}, canonical product is ${args.canonicalProductId})`
     );
   }
 }
 
-async function findLivePriceForLookup(
-  stripe: Stripe,
-  catalogPriceId: string,
-  productId: string
-): Promise<{
+async function resolveLivePrice(args: {
+  readonly stripe: Stripe;
+  readonly spec: OfferPriceSpec;
+  readonly productId: string;
+  readonly log: Logger;
+}): Promise<{
   readonly live: Stripe.Price | null;
   readonly liveDetail: Stripe.Price | null;
 }> {
-  const listed = await stripe.prices.list({
-    lookup_keys: [catalogPriceId],
-    active: true,
-    limit: 20,
-  });
+  const { stripe, spec, productId, log } = args;
+  const listed = await listPricesForLookup(stripe, spec.catalogPriceId);
   const live =
-    listed.data.find(
-      (p) =>
-        p.lookup_key === catalogPriceId &&
-        priceProductId(p.product) === productId
-    ) ?? null;
-  if (live === null) return { live: null, liveDetail: null };
-  const liveDetail = await stripe.prices.retrieve(live.id, {
-    expand: ['currency_options'],
+    listed.find((p) => priceProductId(p.product) === productId) ?? null;
+  let liveDetail: Stripe.Price | null = null;
+  if (live !== null) {
+    liveDetail = await stripe.prices.retrieve(live.id, {
+      expand: ['currency_options'],
+    });
+    if (
+      liveDetail.id !== live.id ||
+      liveDetail.lookup_key !== spec.catalogPriceId ||
+      priceProductId(liveDetail.product) !== productId
+    )
+      throw new Error(
+        'stripe: price identity changed during offer reconciliation'
+      );
+  }
+  await archiveNonKeeperPricesForLookup({
+    stripe,
+    catalogPriceId: spec.catalogPriceId,
+    canonicalProductId: productId,
+    keeperId: live?.id ?? null,
+    listed,
+    log,
   });
-  if (
-    liveDetail.id !== live.id ||
-    liveDetail.lookup_key !== catalogPriceId ||
-    priceProductId(liveDetail.product) !== productId
-  )
-    throw new Error(
-      'stripe: price identity changed during offer reconciliation'
-    );
   return { live, liveDetail };
 }
 
@@ -190,18 +200,12 @@ async function reconcileOnePrice(args: {
 }): Promise<string> {
   const { stripe, priceKey, spec, productId, log } = args;
 
-  const { live, liveDetail } = await findLivePriceForLookup(
+  const { live, liveDetail } = await resolveLivePrice({
     stripe,
-    spec.catalogPriceId,
-    productId
-  );
-
-  await archiveOrphanPricesForLookup(
-    stripe,
-    spec.catalogPriceId,
+    spec,
     productId,
-    log
-  );
+    log,
+  });
 
   const liveSnap = liveDetail === null ? null : toLivePriceSnapshot(liveDetail);
   const action = decidePriceReconcile(

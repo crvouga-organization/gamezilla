@@ -1,5 +1,5 @@
-import { themeBannerPalette } from '@platform/ui-semantic-client/testing/examples';
 import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
+import { FIRST_PET } from '@product/permissions-shared/dinosaur';
 import { DEFAULT_PROFILE_APPEARANCE } from '@product/profile-shared/profile-appearance';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -19,7 +19,7 @@ const meta = {
     preferences: {
       saved: DEFAULT_PROFILE_APPEARANCE,
       canShowBadge: false,
-      canApplyTheme: false,
+      canCustomizePet: false,
       save: fn(async () => {}),
     },
     onRetry: fn(),
@@ -90,60 +90,33 @@ export const OpenSocialProfile: Story = {
   },
 };
 
-/** Everyone can see each preset without changing their profile. */
-export const PreviewOnly: Story = {
+export const OpenStudio: Story = {
   play: async ({ args, canvasElement }) => {
     const page = within(canvasElement);
-    await userEvent.click(await page.findByText('Aurora'));
-    await expect(
-      themeBannerPalette(page.getByTestId('profile-theme-preview'))
-    ).toBe('aurora');
-    await expect(
-      page.queryByRole('button', { name: 'Apply theme' })
-    ).toBeNull();
-    await expect(args.preferences?.save).not.toHaveBeenCalled();
+    await userEvent.click(await page.findByText('Dinosaur studio'));
+    await expect(args.onNavigate).toHaveBeenCalledWith('/profile/avatar');
   },
 };
 
-/** A preview is private until the person applies the new theme. */
-export const ChooseAppearance: Story = {
-  args: {
-    preferences: {
-      saved: DEFAULT_PROFILE_APPEARANCE,
-      canShowBadge: true,
-      canApplyTheme: true,
-      save: fn(async () => {}),
-    },
-  },
-  play: async ({ args, canvasElement }) => {
-    const page = within(canvasElement);
-    await expect(await page.findByRole('switch')).not.toBeChecked();
-    await userEvent.click(page.getByText('Twilight'));
-    await expect(args.preferences?.save).not.toHaveBeenCalled();
-    await userEvent.click(page.getByRole('button', { name: 'Apply theme' }));
-    await expect(args.preferences?.save).toHaveBeenCalledWith({
-      profileTheme: 'twilight',
-    });
-  },
-};
-
-/** Losing access keeps a way to clear both saved choices. */
 export const SavedAppearanceHidden: Story = {
   args: {
     preferences: {
-      saved: { showBadge: true, profileTheme: 'twilight' },
+      saved: { showBadge: true, pet: FIRST_PET },
       canShowBadge: false,
-      canApplyTheme: false,
+      canCustomizePet: false,
       save: fn(async () => {}),
     },
   },
   play: async ({ args, canvasElement }) => {
     const page = within(canvasElement);
     await userEvent.click(
-      await page.findByRole('button', { name: 'Restore default theme' })
+      await page.findByRole('button', { name: 'Reset to the default dinosaur' })
     );
-    await expect(args.preferences?.save).toHaveBeenCalledWith({
-      profileTheme: 'default',
-    });
+    await expect(args.preferences?.save).not.toHaveBeenCalled();
+    const dialog = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await dialog.findByRole('button', { name: 'Reset dinosaur' })
+    );
+    await expect(args.preferences?.save).toHaveBeenCalledWith({ pet: null });
   },
 };

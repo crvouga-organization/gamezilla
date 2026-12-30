@@ -7,6 +7,7 @@ import type {
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { validateSubscriptionOffer } from '@product/billing-shared/validate-offer';
 import {
+  ACCESS_CONTENT,
   OFFER_NAME,
   PRODUCT_NAME,
 } from '@product/product-identity-shared/product-identity';
@@ -46,7 +47,7 @@ test('the shipped offer is sound', () => {
   expect(validateSubscriptionOffer(SUBSCRIPTION_OFFER)).toEqual([]);
 });
 
-test('subscription branding keeps the original catalog, price versions and trial terms', () => {
+test('provider catalogs use the shared description and preserve prices and trial terms', () => {
   const { product, portal, prices } = SUBSCRIPTION_OFFER;
   expect(product.catalogProductId).toBe('subscription');
   expect(SUBSCRIPTION_OFFER.callbackDescription).toBe(
@@ -54,6 +55,7 @@ test('subscription branding keeps the original catalog, price versions and trial
   );
   expect(product.name).toBe(OFFER_NAME);
   expect(portal.businessProfileHeadline).toBe(`${PRODUCT_NAME} ${OFFER_NAME}`);
+  expect(product.description).toBe(ACCESS_CONTENT.description);
   expect(product.description).not.toMatch(/unlimited|servers/i);
   for (const [key, unitAmount] of [
     ['subscription_monthly', 700],

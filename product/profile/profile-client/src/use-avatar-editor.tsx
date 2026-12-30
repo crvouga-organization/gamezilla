@@ -1,110 +1,119 @@
+import { sameDinosaurLook } from '@platform/dinosaur-pet-client/catalog';
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
-import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import { useNavigationState } from '@platform/ui-semantic-client/semantic-navigation';
-import { useRandom } from '@platform/uuid-client/solid';
-import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
-import { useDeviceId } from '@product/auth-client/use-device-id';
+import { useModeration } from '@product/moderation-client/moderation-context';
+import { FIRST_PET } from '@product/permissions-shared/dinosaur';
 import {
-  AvatarSeedGenerator,
-  createDefaultAvatarConfig,
-  parseAvatarConfig,
-  resolveAvatarSeed,
-  serializeAvatarConfig,
-} from '@product/profile-shared/avatar-config';
-import { patchAvatarMutation } from '@product/profile-shared/patch-avatar-mutation';
-import { type Accessor, createMemo } from 'solid-js';
-import { createAvatarDraft } from './avatar-draft';
+  type ProfilePet,
+  petName,
+} from '@product/profile-shared/profile-appearance';
+import { createMemo, createSignal } from 'solid-js';
 import type { AvatarEditorScreenViewProps } from './avatar-editor-screen-view';
-import { useMyProfileId } from './public-use-my-profile-id';
-import { useProfileRow } from './public-use-profile-row';
 import { useAvatarEditorNavigation } from './use-leave-profile-editor';
+import {
+  useOwnProfileAppearance,
+  useSaveProfileAppearance,
+} from './use-profile-appearance';
 
-function usePersistedConfig() {
-  const profileId = useMyProfileId();
-  const deviceId = useDeviceId();
-  const { row, isLoading } = useProfileRow(profileId);
-  const needsRow = createMemo(() => {
-    const id = profileId();
-    return id !== null && id.length > 0;
-  });
-  const ready = createMemo(() => !needsRow() || !isLoading());
-  const persisted = createMemo(() => {
-    const parsed = parseAvatarConfig(row()?.avatar_config ?? null);
-    if (parsed !== null) {
-      return parsed;
-    }
-    const id = profileId() ?? deviceId();
-    return createDefaultAvatarConfig(id ?? '');
-  });
-  const seedFallback = createMemo(() => profileId() ?? deviceId() ?? '');
-  return { seedFallback, profileId, persisted, ready };
+function usePetNameError() {
+  const { t } = useLingui();
+  const moderation = useModeration();
+  return (name: string) => {
+    const parsed = petName.safeParse(name);
+    if (!parsed.success)
+      return t`Start with a letter or number and use up to 20 characters.`;
+    if (!moderation().checkWrite('username', parsed.data).allowed)
+      return t`Choose another name for your dinosaur.`;
+    return undefined;
+  };
 }
 
-function useSeedCopy(seed: Accessor<string>) {
-  const env = useOptionalClientEnv();
-  const report = useOutcome();
-  const { t } = useLingui();
-  return () => {
-    void (env?.clipboard.writeText(seed()) ?? Promise.resolve()).then(
-      () => report({ result: 'completed', message: t`Seed copied` }),
-      () => report({ result: 'failed', message: t`Couldn't copy the seed` })
-    );
+function samePet(a: ProfilePet, b: ProfilePet): boolean {
+  return (
+    a.name === b.name &&
+    a.shared === b.shared &&
+    sameDinosaurLook(a.look, b.look)
+  );
+}
+
+export function dinosaurHistory(original: () => ProfilePet) {
+  const [edits, record] = createSignal<readonly ProfilePet[]>([]);
+  const [position, move] = createSignal(0);
+  const draft = createMemo(() => edits()[position() - 1] ?? original());
+  const changed = createMemo(() => !samePet(draft(), original()));
+  const update = (next: ProfilePet) => {
+    if (samePet(draft(), next)) return;
+    const history = [...edits().slice(0, position()), next].slice(-60);
+    record(history);
+    move(history.length);
+  };
+  return {
+    draft,
+    update,
+    changed,
+    canUndo: () => position() > 0,
+    canRedo: () => position() < edits().length,
+    undo: () => move((previous) => Math.max(0, previous - 1)),
+    redo: () => move((previous) => Math.min(edits().length, previous + 1)),
+    reset: () => update(original()),
+    committed: () => {
+      record([]);
+      move(0);
+    },
   };
 }
 
 export function useAvatarEditor(): Omit<AvatarEditorScreenViewProps, 'notice'> {
-  const { seedFallback, profileId, persisted, ready } = usePersistedConfig();
-  const mutationClient = useMutationClient();
-  const { draft, setDraft, dirty, save } = createAvatarDraft({
-    persisted,
-    ready,
-    async write(config) {
-      const result = await mutationClient.mutate(patchAvatarMutation, {
-        avatarConfig: serializeAvatarConfig(config),
-      });
-      if (!result.ok) throw new Error(result.failures[0]?.message);
-    },
-  });
-  const effectiveSeed = createMemo(() =>
-    resolveAvatarSeed(draft(), seedFallback())
-  );
-  const random = useRandom();
+  const appearance = useOwnProfileAppearance();
+  const save = useSaveProfileAppearance();
   const source = useNavigationState('from');
   const fromProfile = () => source.value() === 'profile';
-  const discard = useAvatarEditorNavigation(dirty, fromProfile);
-  const seedCopy = useSeedCopy(effectiveSeed);
+  const error = usePetNameError();
+  const history = dinosaurHistory(() => appearance.saved().pet ?? FIRST_PET);
+  const discard = useAvatarEditorNavigation(history.changed, fromProfile);
+  const nameError = () => error(history.draft().name);
   return {
+    get status() {
+      return appearance.isLoading() ? 'loading' : 'ready';
+    },
     get fromProfile() {
       return fromProfile();
     },
-    get status() {
-      return ready() ? 'ready' : 'loading';
-    },
     get draft() {
-      return draft();
+      return history.draft();
     },
-    get seedFallback() {
-      return seedFallback();
+    get editable() {
+      return appearance.canCustomizePet();
     },
     get canSave() {
-      return dirty() && profileId() !== null;
+      return appearance.canCustomizePet() && history.changed() && !nameError();
+    },
+    get canReset() {
+      return history.changed();
+    },
+    get nameError() {
+      return nameError();
+    },
+    get canUndo() {
+      return history.canUndo();
+    },
+    get canRedo() {
+      return history.canRedo();
     },
     get confirmingDiscard() {
       return discard.confirming();
     },
-    onDraftChange: setDraft,
-    onRandomizeSeed: () =>
-      setDraft((d) => ({
-        ...d,
-        seed: new AvatarSeedGenerator(random).generate(),
-      })),
-    onCopySeed: seedCopy,
+    onUndo: history.undo,
+    onRedo: history.redo,
+    onReset: history.reset,
+    onDraftChange: history.update,
     onBack: discard.onBack,
     onConfirmDiscard: discard.onConfirmDiscard,
     onKeepEditing: discard.onKeepEditing,
     onSave: async () => {
-      if (profileId() !== null) await save();
+      const pet = history.draft();
+      await save({ pet: { ...pet, name: pet.name.trim() } });
+      history.committed();
     },
   };
 }

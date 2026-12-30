@@ -10,10 +10,10 @@ Feature: Sign in and out
   Scenario: A guest keeps their profile when signing in
     Given Alice is a guest
     And Alice's username is @alice_guest
-    And Alice has saved an avatar with seed "harbor" and style "Bottts"
+    And Alice has the default dinosaur
     When Alice signs in with Google
     Then Alice's profile shows @alice_guest
-    And Alice's saved avatar has seed "harbor"
+    And Alice has the default dinosaur
 
   Scenario: Signing out signs this device out
     Given Alice is signed in with Google

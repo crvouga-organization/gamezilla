@@ -53,7 +53,7 @@ product:
     - { id: take a personal-data export, context: profile, decided by: privacy-access }
     - { id: edit their profile, context: profile, decided by: access }
     - { id: show their profile badge, context: profile, decided by: profile-appearance }
-    - { id: apply an exclusive profile theme, context: profile, decided by: profile-appearance }
+    - { id: customize their dinosaur, context: profile, decided by: profile-appearance }
     - { id: react to activity, context: profile, decided by: access }
     - { id: see a profile, context: profile, decided by: profile-audience }
     - { id: "see a profile's activity", context: profile, decided by: profile-audience }
@@ -111,7 +111,6 @@ product:
     - { id: leave the space, context: spaces, decided by: space-roles }
     - { id: take part in the space, context: spaces, decided by: space-roles }
     - { id: rename a space, context: spaces, decided by: space-roles }
-    - { id: apply an exclusive space theme, context: spaces, decided by: space-theme }
     - { id: stop a space, context: spaces, decided by: space-roles }
     - { id: manage who is in the space, context: spaces, decided by: space-roles }
     - { id: make the game choice, context: spaces, decided by: space-roles }

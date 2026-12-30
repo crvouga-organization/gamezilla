@@ -36,6 +36,7 @@ function NoActivityShown(props: { readonly feed: FeedViewProps }): JSX.Element {
   return (
     <Empty
       scope="section"
+      besideMainAction={props.feed.isOwnProfile}
       read={{
         pending: props.feed.loading,
         failure:

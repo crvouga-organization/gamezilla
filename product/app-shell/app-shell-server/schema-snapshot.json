@@ -1,5 +1,5 @@
 {
-  "release": 53,
+  "release": 54,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -475,6 +475,7 @@
         "owner_id": "text",
         "play_style": "text",
         "postal_code": "text",
+        "profile_pet": "text",
         "profile_theme": "text",
         "region": "text",
         "show_badge": "boolean",

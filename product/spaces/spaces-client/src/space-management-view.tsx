@@ -13,18 +13,12 @@ import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import type { SpaceManagementPage } from './space-management-context';
-import {
-  SpaceThemePicker,
-  type SpaceThemeSettings,
-} from './space-theme-picker';
-
 export type SpaceManagementViewProps = {
   readonly visible?: boolean | undefined;
   readonly page: SpaceManagementPage;
   readonly onNavigate: (next: SpaceManagementPage) => void;
   readonly onClose: () => void;
   readonly people: JSX.Element;
-  readonly themeSettings?: SpaceThemeSettings | undefined;
   readonly onActivity?: (() => void) | undefined;
   readonly presenceOnly?: boolean | undefined;
   readonly spaceName: string;
@@ -69,7 +63,6 @@ function GeneralSettings(props: {
 
 function ManagementTabBody(props: {
   readonly tab: ManagementTab;
-  readonly themeSettings?: SpaceThemeSettings | undefined;
   readonly spaceName: string;
   readonly onRename?: (() => void) | undefined;
   readonly people: JSX.Element;
@@ -87,12 +80,6 @@ function ManagementTabBody(props: {
           <Preferences scope="space" />
         </Match>
         <Match when={props.tab === 'people'}>{props.people}</Match>
-        <Match when={props.tab === 'theme'}>
-          <SpaceThemePicker
-            spaceName={props.spaceName}
-            settings={props.themeSettings}
-          />
-        </Match>
       </Switch>
     </Section>
   );
@@ -130,7 +117,6 @@ export function SpaceManagementView(
       : []),
     { value: 'sound' as const, label: t`Sound` },
     { value: 'people' as const, label: t`People` },
-    { value: 'theme' as const, label: t`Theme` },
   ];
   const navigateTab = (tab: ManagementTab): void => {
     if (settings()) props.onNavigate({ area: 'settings', tab });
@@ -161,7 +147,6 @@ export function SpaceManagementView(
           {(tab) => (
             <ManagementTabBody
               tab={tab}
-              themeSettings={props.themeSettings}
               spaceName={props.spaceName}
               onRename={props.onRename}
               people={props.people}

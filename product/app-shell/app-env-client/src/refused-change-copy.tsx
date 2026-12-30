@@ -16,7 +16,6 @@ export function useRefusedChangeCopy(): RefusedChangeCopy {
   const whatWasNotSaved = (name: string): string | undefined => {
     const copy: Readonly<Record<RefusedChangeToldInContext, () => string>> = {
       renameSpace: () => t`Your space wasn't renamed`,
-      setSpaceTheme: () => t`Your space theme wasn't changed`,
       setSpaceDiscoverable: () => t`Who can find your space wasn't changed`,
       stopSpace: () => t`Your space wasn't ended`,
       leaveSpace: () => t`You didn't leave the space`,
@@ -28,6 +27,7 @@ export function useRefusedChangeCopy(): RefusedChangeCopy {
       removeFriend: () => t`That friend wasn't removed`,
       cancelFriendRequest: () => t`Your friend request wasn't cancelled`,
       declineFriendRequest: () => t`That friend request wasn't declined`,
+      updateProfileAppearance: () => t`Your profile changes weren't saved`,
       patchAvatar: () => t`Your avatar change wasn't saved`,
       savePuzzleFeedSettings: () => t`Your puzzle settings weren't saved`,
       publishPuzzleContent: () => t`Publication did not go ahead`,

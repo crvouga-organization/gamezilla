@@ -311,10 +311,12 @@ const startupImportChecks: readonly {
     forbiddenStaticImport: /from ['"]\.\/app-commands['"]/,
   },
   {
-    file: 'product/profile/profile-client/src/public-profile-dicebear-avatar.tsx',
-    forbiddenStaticImport: staticImportOf(
-      '@product/profile-shared/profile-dicebear'
-    ),
+    file: 'platform/ui/dinosaur-pet-client/src/model.tsx',
+    forbiddenStaticImport: /from ['"]\.\/(?:display|stage|thumbnail)['"]/,
+  },
+  {
+    file: 'platform/ui/dinosaur-pet-client/src/renderer.ts',
+    forbiddenStaticImport: /from ['"]\.\/(?:display|stage|thumbnail)['"]/,
   },
   {
     file: 'product/spaces/spaces-client/src/space-screen-chrome.tsx',
