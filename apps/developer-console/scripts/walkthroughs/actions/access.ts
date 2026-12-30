@@ -488,7 +488,10 @@ access.push(
       roles: ['Guest host'],
       routes: [...spaceRoutes, '/more/billing'],
       states: ['retained space', 'hosting limit', 'upgrade offer'],
-      sources: ['spaces/space-host-limit', 'billing/subscription-offer-details'],
+      sources: [
+        'spaces/space-host-limit',
+        'billing/subscription-offer-details',
+      ],
     }),
     perform: limit,
   }
