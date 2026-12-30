@@ -354,14 +354,14 @@ export const variants: Plan[] = [
   },
   {
     spec: journey({
-      id: 'plans',
-      title: 'Compare subscription plans',
+      id: 'offer-prices',
+      title: 'Compare billing intervals',
       description: 'Inspect the advertised prices without starting a purchase.',
       features: ['account'],
       roles: ['Guest'],
-      states: ['plans', 'pricing'],
+      states: ['offer', 'pricing'],
       routes: ['/more/billing'],
-      sources: ['billing/billing-plans'],
+      sources: ['billing/subscription-offer'],
       device: 'desktop',
     }),
     async perform(d) {
@@ -373,14 +373,14 @@ export const variants: Plan[] = [
         'Billing is available',
         async () => {
           await chooseGlobalMenuItem(a.ui, H.globalMenuSettings, 12000);
-          await a.see(H.settingsBilling, 'Plan and subscription');
+          await a.see(H.settingsBilling);
           await a.ui.get(H.settingsBilling).wait('enabled');
         }
       );
       await d.step(
-        ['plans', 'Subscription', 'A'],
-        'View plan options',
-        'Both plan prices agree with the product offer',
+        ['offer', 'Subscription', 'A'],
+        'View the subscription offer',
+        'Both prices match the offer',
         async () => {
           await a.loc(H.settingsBilling).press('Enter');
           await a.see(H.billingPricing);

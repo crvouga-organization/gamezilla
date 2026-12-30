@@ -24,7 +24,7 @@ import {
   expectGoogleHandOff,
   startGoogleSignIn,
 } from './anonymous-gestures';
-import { expectOfferPrices, viewBillingPlans } from './billing-gestures';
+import { expectOfferPrices, viewSubscriptionOffer } from './billing-gestures';
 import { expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 import { hostDeferringStop, stopHostedSpace } from './journey-space';
 import type { JourneyBrowser, JourneyWorld } from './journey-types';
@@ -237,8 +237,8 @@ Then('the search finishes with no results', async (w) => {
   await w.journey.act('expectNoSearchResults', expectNoSearchResults);
 });
 
-When('they look at the billing plans', async (w) => {
-  await w.journey.act('viewBillingPlans', viewBillingPlans);
+When('they look at the subscription offer', async (w) => {
+  await w.journey.act('viewSubscriptionOffer', viewSubscriptionOffer);
 });
 
 Then(

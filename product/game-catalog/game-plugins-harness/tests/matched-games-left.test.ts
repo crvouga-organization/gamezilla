@@ -19,7 +19,7 @@ const actor = 'alice';
 
 test.each([
   { person: 'a guest', signedIn: false, started: 8 },
-  { person: 'a free account', signedIn: true, started: 13 },
+  { person: 'an account without a subscription', signedIn: true, started: 13 },
 ])(
   'only a configured limit shows a usage link for $person',
   async ({ signedIn, started }) => {

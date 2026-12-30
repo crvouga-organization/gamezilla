@@ -20,7 +20,7 @@ function look(args: {
     id: 'sub_1',
     account: ANN,
     endsAtPeriodEnd: false,
-    plan: null,
+    priceKey: null,
   };
   return {
     atMs: args.atMs,

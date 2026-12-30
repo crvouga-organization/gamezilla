@@ -68,7 +68,7 @@
       "proof": [
         {
           "kind": "spec",
-          "path": "product/billing/specs/billing-plans-details.feature"
+          "path": "product/billing/specs/subscription-offer-details.feature"
         },
         {
           "kind": "test",
@@ -4950,7 +4950,7 @@
       "feature": "paid-tier",
       "game": null,
       "status": "present",
-      "statement": "One optional Supporter subscription costs 7 US dollars per month or 60 per year plus applicable tax. Eligible players get a seven-day trial. It offers an opt-in profile badge and two visual themes for profiles and hosted spaces. Guests see a host’s theme for free.",
+      "statement": "The optional subscription is named Supporter by default and costs 7 US dollars per month or 60 per year plus applicable tax. Eligible players get a seven-day trial. It offers an opt-in profile badge and two visual themes for profiles and hosted spaces. Guests see a host’s theme for free.",
       "quality": {
         "rating": 4,
         "reason": "The offer keeps play and shared history open to everyone. The badge is private by default and the theme collection is small."
@@ -4978,7 +4978,7 @@
         },
         {
           "kind": "spec",
-          "path": "product/billing/specs/billing-plans-details.feature"
+          "path": "product/billing/specs/subscription-offer-details.feature"
         },
         {
           "kind": "test",

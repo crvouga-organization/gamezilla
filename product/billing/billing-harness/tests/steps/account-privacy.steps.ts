@@ -13,7 +13,7 @@ import {
   subscriptionCannotRenew,
 } from '@product/billing-harness/account-privacy';
 import { openBilling } from '@product/billing-harness/billing-actions';
-import { billingTier } from '@product/billing-harness/billing-reads';
+import { subscriptionEntitlement } from '@product/billing-harness/billing-reads';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
 import {
@@ -32,10 +32,13 @@ Then(
     ).toBe(true);
   }
 );
-Then('{actor} no longer has paid access', async (w, actor: Actor) => {
-  await w.s.apply(openBilling, actor);
-  expect(await w.s.read(billingTier, actor)).not.toBe('paid');
-});
+Then(
+  '{actor} no longer has a subscription entitlement',
+  async (w, actor: Actor) => {
+    await w.s.apply(openBilling, actor);
+    expect(await w.s.read(subscriptionEntitlement, actor)).not.toBe('active');
+  }
+);
 When('{actor} views the account deletion outcome', async (w, actor: Actor) => {
   await w.s.apply(openPrivacy, actor);
 });

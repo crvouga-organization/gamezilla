@@ -19,7 +19,7 @@ Given('the payment provider is slow to confirm payments', async (w) => {
   await w.s.apply(holdPaymentConfirmations);
 });
 
-Given('{actor} has left the billing plans', async (w, actor: Actor) => {
+Given('{actor} has left the subscription offer', async (w, actor: Actor) => {
   await w.s.apply(leaveBilling, actor);
 });
 

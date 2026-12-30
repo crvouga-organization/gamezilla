@@ -7,7 +7,7 @@ import { subscriptionStatusOf } from '@platform/payments-stripe-shared/subscript
 import Stripe from 'stripe';
 
 const product = {
-  id: 'prod_plus',
+  id: 'prod_offer',
   created: 100,
   metadata: { catalog_product_id: 'subscription' },
   name: CONTRACT_OFFER.product.name,
@@ -41,7 +41,7 @@ const price = {
 };
 const products = [{ product: product.id, prices: [price.id] }];
 const portal = {
-  id: 'portal_plus',
+  id: 'portal_offer',
   metadata: { catalog_portal_configuration_id: 'default' },
   default_return_url: 'https://api.test/more/billing',
   features: {
@@ -67,7 +67,7 @@ const portal = {
   },
 };
 const webhook = {
-  id: 'we_plus',
+  id: 'we_offer',
   description: offer.callbackDescription,
   status: 'enabled',
   url: ctx.callbackUrl,
@@ -197,7 +197,7 @@ test('a renamed portal headline updates in place without replacing any price', a
   expect(result.prices).toEqual([{ key: 'monthly', priceId: price.id }]);
   expect(result.portalConfigurationId).toBe(portal.id);
   expect(client.writes.map((entry) => entry.path)).toEqual([
-    '/v1/billing_portal/configurations/portal_plus',
+    '/v1/billing_portal/configurations/portal_offer',
   ]);
   expect(client.writes[0]?.data.get('business_profile[headline]')).toBe(
     offer.portal.businessProfileHeadline
@@ -217,7 +217,7 @@ for (const [reason, detail] of Object.entries({
     expect(client.writes.map((entry) => entry.path)).toEqual([
       '/v1/prices/price_paid',
       '/v1/prices',
-      '/v1/billing_portal/configurations/portal_plus',
+      '/v1/billing_portal/configurations/portal_offer',
     ]);
     expect(client.writes[0]?.data.get('active')).toBe('false');
     expect(client.writes[1]?.data.get('transfer_lookup_key')).toBe('true');
@@ -245,7 +245,7 @@ test('portal comparison detects substituted and extra products even with matchin
     const client = provider({ products: entries });
     await client.reconcile();
     expect(client.writes.map((entry) => entry.path)).toEqual([
-      '/v1/billing_portal/configurations/portal_plus',
+      '/v1/billing_portal/configurations/portal_offer',
     ]);
     expect(
       client.writes[0]?.data.get(
@@ -271,7 +271,7 @@ test('only the orphan for the requested lookup is archived and a disabled subscr
   await client.reconcile();
   expect(client.writes.map((entry) => entry.path)).toEqual([
     '/v1/prices/price_orphan',
-    '/v1/webhook_endpoints/we_plus',
+    '/v1/webhook_endpoints/we_offer',
   ]);
   expect(client.writes[1]?.data.get('disabled')).toBe('false');
 });
@@ -296,7 +296,7 @@ test('the portal retains no previous product when an offer stops allowing price 
   const client = provider();
   await client.reconcile([]);
   expect(client.writes.map((entry) => entry.path)).toEqual([
-    '/v1/billing_portal/configurations/portal_plus',
+    '/v1/billing_portal/configurations/portal_offer',
   ]);
   const empty = provider({ products: [] });
   await empty.reconcile([]);

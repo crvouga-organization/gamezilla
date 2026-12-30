@@ -124,7 +124,7 @@ State the first observation precisely, for example “When Alice reopens the fee
 |synthetic-population-access|51–55|10|No server agreement, visible to coverage check|
 |observatory-access|56–58|6|Same|
 |privacy-access|59–60|24|Same|
-|access|75|6|102/108 compared, seeing billing plans omitted|
+|access|75|6|102/108 compared, seeing subscription offer omitted|
 |space-roles|87–88, 121|27|81/108 compared, opponent search, matched control and running the space omitted|
 
 `product/permissions/permissions-shared/src/server.ts:126–141` filters cases without a mapped operation. `platform/spec-languages/dmn-shared/src/compare.ts:41` respects applicability. `product/developer-tools/release-gate-harness/conformance/evaluate.ts:292–323` looks for a server agreement at decision scope. One covered capability can therefore mask four uncovered ones across the last two tables. Generate an obligation for every required capability, applicable input and observation. Keep application-only checks. Resolve genuinely client-only scope with the owner and document the boundary. A supported decision needs an independent demonstration at its actual enforcement point.

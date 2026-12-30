@@ -12,7 +12,7 @@ import type {
 } from '@product/walkthrough-harness/director';
 import { open } from './actions/people';
 import { hosting } from './actions/variants';
-import { checkout } from './subscription';
+import { checkout, expectEntitlement } from './subscription';
 
 async function profile(p: Player) {
   await openTab(p.ui, H.tabProfile);
@@ -433,29 +433,29 @@ async function graceDeadline(d: Director) {
   const started = await a.page.evaluate(() => Date.now());
   await d.step(
     ['disconnect', 'Offline', 'A'],
-    'Disconnect the member during the trial',
-    'The device has paid access when it loses its connection',
+    'Disconnect the subscriber during the trial',
+    'The device has a subscription entitlement when it loses its connection',
     async () => {
       await a.page.context().setOffline(true);
       await a.see(H.statusConnectionMissing);
-      await a.attribute(H.billingTier, 'data-tier', 'paid');
+      await expectEntitlement(a, 'active');
     }
   );
-  for (const [days, tier] of [
-    [6, 'paid'],
-    [8, 'free'],
+  for (const [days, entitlement] of [
+    [6, 'active'],
+    [8, 'none'],
   ] as const) {
     await d.step(
       ['day-' + String(days), 'Offline', 'A'],
       'Reopen billing after advancing only the offline device clock by ' +
         String(days) +
         ' days from checkout',
-      'The cached subscription grants ' + tier + ' access',
+      'The cached subscription entitlement is ' + entitlement,
       async () => {
         await a.page.clock.setFixedTime(started + days * 86400000);
         await a.page.reload();
         await a.see(H.statusConnectionMissing);
-        await a.attribute(H.billingTier, 'data-tier', tier);
+        await expectEntitlement(a, entitlement);
       }
     );
   }
@@ -469,7 +469,7 @@ firstUse.push({
     roles: ['Subscriber'],
     features: ['account', 'billing', 'recovery'],
     routes: ['/more/account', '/more/billing'],
-    states: ['trial', 'offline', 'paid', 'free'],
+    states: ['trial', 'offline', 'active', 'none'],
     sources: ['billing/grace-ends'],
   }),
   perform: graceDeadline,

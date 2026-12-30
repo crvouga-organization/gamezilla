@@ -6,3 +6,7 @@ export const SUBSCRIPTION_DELIVERY = {
   close: 'billing-close-deleted-membership',
   closeMessage: 'close-membership',
 } as const;
+export const OFFER_WELCOME_STORAGE = {
+  codec: 'billing.plus-welcome/value',
+  seen: 'billing.plus-welcome/seen',
+} as const;

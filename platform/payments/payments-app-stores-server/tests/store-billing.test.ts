@@ -5,7 +5,7 @@ import { AppleSubscriptionBilling } from '@platform/payments-app-stores-server/a
 import { GoogleSubscriptionBilling } from '@platform/payments-app-stores-server/google-subscription';
 import { timingSafeEqualStrings } from '@platform/payments-app-stores-server/store-jwt';
 import { CONTRACT_OFFER } from '@platform/payments-shared/contract-fixtures';
-import { subscriptionGrantsAccess } from '@platform/payments-shared/precedence';
+import { subscriptionGrantsEntitlement } from '@platform/payments-shared/precedence';
 
 const { privateKey: ecPrivateKey } = generateKeyPairSync('ec', {
   namedCurve: 'P-256',
@@ -253,7 +253,7 @@ test('AppleSubscriptionBilling handles ASSN v2 lifecycle callbacks and rejects f
     expect(refunded.subscription.status).toBe('ended');
     expect(refunded.subscription.periodEndMs).toBeNull();
     expect(
-      subscriptionGrantsAccess(
+      subscriptionGrantsEntitlement(
         { ...refunded.subscription, verifiedAtMs: NOW_MS },
         {
           nowMs: NOW_MS,

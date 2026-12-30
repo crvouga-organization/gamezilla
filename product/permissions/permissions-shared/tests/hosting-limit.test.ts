@@ -34,7 +34,7 @@ function hosting(
 }
 
 describe('hosting limit', () => {
-  test('guests, free accounts and members can host more spaces by default', () => {
+  test('guests, accounts without subscriptions and members can host more spaces by default', () => {
     for (const facts of [GUEST, FREE, ENTITLED]) {
       for (const held of [0, 1, 2, 100]) {
         expect(hosting(facts, held)).toEqual({

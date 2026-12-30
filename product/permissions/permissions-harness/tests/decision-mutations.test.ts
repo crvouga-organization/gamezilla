@@ -88,7 +88,7 @@ function withoutPermission(key: string): (spec: Spec) => Spec {
 const UNGOVERNED = {
   subscribe: 'the checkout route lives in billing',
   'use the billing portal': 'the portal route lives in billing',
-  'see the billing plans': 'no server boundary: the plans are app data',
+  'see the subscription offer': 'no server boundary: the plans are app data',
 };
 
 const ROUTES = {
@@ -213,7 +213,7 @@ describe('seeded faults: a changed quota or limit', () => {
     expect(client.mismatched).toBeGreaterThan(0);
   });
 
-  test('a free account is incorrectly limited to two open spaces', async () => {
+  test('an account without a subscription is incorrectly limited to two open spaces', async () => {
     const twoSpaces = (spec: Spec): Spec => ({
       ...spec,
       limits: { 'spaces:hosted': 2 },

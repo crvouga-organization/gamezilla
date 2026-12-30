@@ -39,7 +39,7 @@ export async function verifyFreePlay(
         await a.see('usage-' + row, 'Unlimited');
       }
       await a.absent('usage-watch-ad');
-      await a.absent('usage-see-plans');
+      await a.absent('usage-see-offer');
       await expect(a.page.getByText(/midnight UTC/i)).toHaveCount(0);
     }
   );
@@ -126,7 +126,7 @@ export const usageLimitsPlans: Plan[] = [
       roles: ['Guest', 'Administrator'],
       routes: [...spaceRoutes, '/more/usage', '/admin'],
       states: ['configure', 'puzzle-limit', 'usage'],
-      sources: ['play/puzzle-limit-upgrade', 'play/puzzle-quota'],
+      sources: ['play/puzzle-limit-usage', 'play/puzzle-quota'],
     }),
     async perform(d) {
       await hosting(d, 'A', publishPuzzleLimit);
@@ -150,7 +150,7 @@ export const usageLimitsPlans: Plan[] = [
         async () => {
           await a.hit('puzzle-feed-limit-action');
           await a.see('usage-puzzles-played', '0 / 0');
-          await a.absent('usage-see-plans');
+          await a.absent('usage-see-offer');
         }
       );
     },

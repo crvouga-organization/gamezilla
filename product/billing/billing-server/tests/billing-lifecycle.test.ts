@@ -110,12 +110,12 @@ test('startCheckout rejects an invalid priceKey without calling the provider', a
   const { engine, inputs } = await openCapturingCheckoutEngine();
   const result = await engine.run(startCheckout, {
     ...RETURN,
-    priceKey: 'nonexistent_plan',
+    priceKey: 'nonexistent_price',
   });
   expect(result.outcome).toEqual({
     phase: 'rejected',
     code: 'invalid_price_key',
-    message: 'Requested billing plan is not available.',
+    message: 'Requested billing interval is not available.',
   });
   expect(inputs).toEqual([]);
 });

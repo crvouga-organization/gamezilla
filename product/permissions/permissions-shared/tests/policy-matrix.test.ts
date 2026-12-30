@@ -15,20 +15,23 @@ import {
 } from '@product/permissions-shared/permission-catalog';
 import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
 
-const PLANS: Readonly<Record<'guest' | 'free' | 'paid', Facts>> = {
+const IDENTITIES: Readonly<Record<'guest' | 'account' | 'entitled', Facts>> = {
   guest: { auth: 'anonymous', entitlement: 'none' },
-  free: { auth: 'verified', entitlement: 'none' },
-  paid: { auth: 'verified', entitlement: 'active', subscription: 'live' },
+  account: { auth: 'verified', entitlement: 'none' },
+  entitled: { auth: 'verified', entitlement: 'active', subscription: 'live' },
 };
 
-const PAID_IN_GRACE: Facts = {
+const ENTITLEMENT_IN_GRACE: Facts = {
   auth: 'verified',
   entitlement: 'active',
   subscription: 'none',
 };
 
-function cell(plan: keyof typeof PLANS, key: string): string {
-  const subject = resolveSubject(DEFAULT_PERMISSION_POLICY, PLANS[plan]);
+function cell(identity: keyof typeof IDENTITIES, key: string): string {
+  const subject = resolveSubject(
+    DEFAULT_PERMISSION_POLICY,
+    IDENTITIES[identity]
+  );
   if (isQuotaAction(key)) {
     const grant = quotasOf(DEFAULT_PERMISSION_POLICY, subject).get(key);
     if (grant === undefined) return 'deny';
@@ -41,8 +44,11 @@ function cell(plan: keyof typeof PLANS, key: string): string {
     : 'deny';
 }
 
-function limitCell(plan: keyof typeof PLANS, key: string): string {
-  const subject = resolveSubject(DEFAULT_PERMISSION_POLICY, PLANS[plan]);
+function limitCell(identity: keyof typeof IDENTITIES, key: string): string {
+  const subject = resolveSubject(
+    DEFAULT_PERMISSION_POLICY,
+    IDENTITIES[identity]
+  );
   const cap = limitsOf(DEFAULT_PERMISSION_POLICY, subject).get(key);
   if (cap === undefined) return 'unset';
   return cap === null ? 'unlimited' : String(cap);
@@ -135,47 +141,47 @@ describe('shipped policy matrix', () => {
     expect(listed).toEqual(catalogued);
   });
 
-  test('every plan × key resolves as pinned', () => {
+  test('every identity × key resolves as pinned', () => {
     const actual = EXPECTED.map(([key]) => [
       key,
       cell('guest', key),
-      cell('free', key),
-      cell('paid', key),
+      cell('account', key),
+      cell('entitled', key),
     ]);
     expect(actual).toEqual(EXPECTED.map((row) => [...row]));
   });
 });
 
 describe('shipped policy matrix', () => {
-  test('every plan × limit resolves as pinned', () => {
+  test('every identity × limit resolves as pinned', () => {
     expect(Object.values(LIMIT)).toEqual([
       LIMIT.hostedSpaces,
       LIMIT.unfinishedMultiplayerGames,
     ]);
     expect(
-      (['guest', 'free', 'paid'] as const).map((plan) =>
-        limitCell(plan, LIMIT.unfinishedMultiplayerGames)
+      (['guest', 'account', 'entitled'] as const).map((identity) =>
+        limitCell(identity, LIMIT.unfinishedMultiplayerGames)
       )
     ).toEqual(['1', '1', '1']);
     expect([
       limitCell('guest', LIMIT.hostedSpaces),
-      limitCell('free', LIMIT.hostedSpaces),
-      limitCell('paid', LIMIT.hostedSpaces),
+      limitCell('account', LIMIT.hostedSpaces),
+      limitCell('entitled', LIMIT.hostedSpaces),
     ]).toEqual(['unlimited', 'unlimited', 'unlimited']);
   });
 
-  test('each fact combination resolves to exactly one plan role', () => {
+  test('each fact combination resolves to exactly one identity role', () => {
     for (const auth of ['anonymous', 'verified', undefined]) {
       for (const entitlement of ['none', 'active', undefined]) {
         const facts: Facts = {
           ...(auth === undefined ? {} : { auth }),
           ...(entitlement === undefined ? {} : { entitlement }),
         };
-        const plans = resolveSubject(
+        const identities = resolveSubject(
           DEFAULT_PERMISSION_POLICY,
           facts
-        ).roles.filter((role) => role.startsWith('plan:'));
-        expect({ facts, n: plans.length }).toEqual({
+        ).roles.filter((role) => role.startsWith('identity:'));
+        expect({ facts, n: identities.length }).toEqual({
           facts,
           n:
             auth === 'anonymous' ||
@@ -200,11 +206,11 @@ describe('shipped policy matrix', () => {
     };
     const row = (key: string) => [
       key,
-      reason({ ...PLANS.guest, billing: 'on' }, key),
-      reason({ ...PLANS.free, billing: 'on' }, key),
-      reason({ ...PLANS.paid, billing: 'on' }, key),
-      reason({ ...PAID_IN_GRACE, billing: 'on' }, key),
-      reason({ ...PLANS.free, billing: 'off' }, key),
+      reason({ ...IDENTITIES.guest, billing: 'on' }, key),
+      reason({ ...IDENTITIES.account, billing: 'on' }, key),
+      reason({ ...IDENTITIES.entitled, billing: 'on' }, key),
+      reason({ ...ENTITLEMENT_IN_GRACE, billing: 'on' }, key),
+      reason({ ...IDENTITIES.account, billing: 'off' }, key),
     ];
     const A = 'allow';
     const ACCOUNT = 'requires_account';
@@ -238,7 +244,7 @@ describe('shipped policy matrix', () => {
     for (const key of Object.values(PERMISSION)) {
       const decision = decide(
         DEFAULT_PERMISSION_POLICY,
-        resolveSubject(DEFAULT_PERMISSION_POLICY, PLANS.guest),
+        resolveSubject(DEFAULT_PERMISSION_POLICY, IDENTITIES.guest),
         key
       );
       if (decision.reason !== 'requires_account') continue;

@@ -38,7 +38,7 @@ When(
     start(w, 'Cancellation keeps access through the period and grace', cancel)
 );
 Then(
-  'Alice keeps offer benefits until the paid period and its seven days of grace end, then returns to free access',
+  'Alice keeps offer benefits until the paid period and its seven days of grace end, then loses the subscription entitlement',
   async (w) =>
     finish(w, 'Cancellation keeps access through the period and grace')
 );

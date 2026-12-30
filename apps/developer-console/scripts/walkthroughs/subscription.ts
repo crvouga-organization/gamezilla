@@ -17,6 +17,9 @@ import { hostTwoSpaces } from './actions/access';
 import { authenticate, open } from './actions/people';
 import { deletion } from './continuity';
 
+export const expectEntitlement = (player: Player, value: 'active' | 'none') =>
+  player.attribute(H.subscriptionEntitlement, 'data-entitlement', value);
+
 export function subscription([
   id,
   title,
@@ -34,7 +37,7 @@ export function subscription([
       features: [
         'account',
         'billing',
-        ...(id === 'supporter-spaces' ? ['spaces'] : []),
+        ...(id === 'subscription-spaces' ? ['spaces'] : []),
       ],
       roles: [id === 'guest-pricing' ? 'Guest' : 'Subscriber'],
       routes: [
@@ -42,22 +45,21 @@ export function subscription([
         '/sso-callback',
         '/more/settings',
         '/more/billing',
-        ...(id === 'supporter-spaces' ? spaceRoutes : []),
+        ...(id === 'subscription-spaces' ? spaceRoutes : []),
       ],
       sources: [
         ...sources.map((s) => 'billing/' + s),
-        ...(id === 'supporter-spaces' ? ['spaces/space-theme'] : []),
+        ...(id === 'subscription-spaces' ? ['spaces/space-theme'] : []),
       ],
     }),
     perform,
   };
 }
 async function pricing(d: Director, guest = false) {
-  if (guest) await open(d);
-  else await authenticate(d);
-  return reviewPlans(d, guest);
+  await (guest ? open(d) : authenticate(d));
+  return reviewOffer(d, guest);
 }
-async function reviewPlans(d: Director, guest = false) {
+async function reviewOffer(d: Director, guest = false) {
   const a = d.actor('A');
   await d.step(
     ['settings', 'Subscription', 'A'],
@@ -65,20 +67,20 @@ async function reviewPlans(d: Director, guest = false) {
     'Billing is available for this account',
     async () => {
       await chooseGlobalMenuItem(a.ui, H.globalMenuSettings, 20000);
-      await a.see(H.settingsBilling, 'Plan and subscription');
+      await a.see(H.settingsBilling);
       await a.ui.get(H.settingsBilling).wait('enabled');
     }
   );
   await d.step(
     ['pricing', 'Subscription', 'A'],
-    'Compare plans',
+    'Compare billing intervals',
     'The optional subscription shows both prices, the trial and free play without ads',
     async () => {
       await a.loc(H.settingsBilling).press('Enter');
       await a.see(H.billingPricing);
       await expectOfferPrices(a.ui);
       await a.see(H.billingPricing, '7-day free trial');
-      await a.attribute(H.billingTier, 'data-tier', 'free');
+      await expectEntitlement(a, 'none');
       await a.see(guest ? H.billingUnlock : H.billingSubscribe);
     }
   );
@@ -117,11 +119,11 @@ export async function subscribe(d: Director, a: Player) {
   );
   await d.step(
     ['trial', 'Subscription', 'A'],
-    'Continue to the plan',
-    'The subscriber has paid access during the trial and can open the portal',
+    'Continue to the subscription',
+    'The trial activates the entitlement and opens portal access',
     async () => {
       await a.hit(H.billingOfferWelcomeContinue);
-      await a.attribute(H.billingTier, 'data-tier', 'paid');
+      await expectEntitlement(a, 'active');
       await a.attribute(H.billingStatus, 'data-state', 'trialing');
       await a.see(H.billingManage);
       await a.absent(H.billingSubscribe);
@@ -133,10 +135,10 @@ async function portal(d: Director, a: Player, key = 'portal') {
   await d.step(
     [key, 'Portal', 'A'],
     'Manage this subscription',
-    'The local portal offers plan changes and cancellation',
+    'The local portal offers billing interval changes and cancellation',
     async () => {
-      await provider(d, a, H.billingManage, stripe.portalCancelPlan);
-      await a.see(stripe.portalUpdatePlan);
+      await provider(d, a, H.billingManage, stripe.portalCancelSubscription);
+      await a.see(stripe.portalChangeInterval);
     }
   );
 }
@@ -148,7 +150,7 @@ async function cancel(d: Director) {
     'Ask to cancel renewal',
     'The provider asks for confirmation',
     async () => {
-      await a.hit(stripe.portalCancelPlan);
+      await a.hit(stripe.portalCancelSubscription);
       const reason = a.page
         .locator('[data-testid^="stripe-mock-portal-reason-"]:visible')
         .first();
@@ -168,12 +170,12 @@ async function cancel(d: Director) {
   );
   await d.step(
     ['return', 'Subscription', 'A'],
-    'Return without sending product feedback',
+    'Return without feedback',
     'Renewal is off but the subscriber keeps offer benefits',
     async () => {
       await a.hit(stripe.portalReturn);
       await a.attribute(H.billingStatus, 'data-state', 'canceling');
-      await a.attribute(H.billingTier, 'data-tier', 'paid');
+      await expectEntitlement(a, 'active');
       await a.see('billing-cancellation-feedback');
     }
   );
@@ -192,7 +194,7 @@ async function guest(d: Director) {
     }
   );
 }
-export const subscriptionPlans: Plan[] = [
+export const subscriptionWalkthroughs: Plan[] = [
   {
     spec: journey({
       id: 'guest-spaces',
@@ -213,7 +215,7 @@ export const subscriptionPlans: Plan[] = [
     'guest-pricing',
     'Guest subscription gate',
     'Review prices before signing in and inspect the guest restriction.',
-    ['free', 'sign-in required'],
+    ['guest', 'sign-in required'],
     ['billing-access-per-person'],
     guest,
   ]),
@@ -222,7 +224,7 @@ export const subscriptionPlans: Plan[] = [
     'Start a trial and stop renewal',
     'Complete local Stripe checkout, cancel renewal, and return with offer benefits intact.',
     [
-      'free',
+      'no subscription',
       'checkout',
       'trial',
       'portal',
@@ -241,7 +243,7 @@ export const subscriptionPlans: Plan[] = [
     cancel,
   ]),
 ];
-async function changePlan(d: Director) {
+async function changeBillingInterval(d: Director) {
   const a = await checkout(d);
   await interval(d, a, 'yearly');
 }
@@ -250,11 +252,11 @@ async function interval(d: Director, a: Player, target: 'yearly' | 'monthly') {
   await portal(d, a, second ? 'revisit' : 'portal');
   await d.step(
     [target, 'Portal', 'A'],
-    'Choose the ' + target + ' plan',
+    'Choose the ' + target + ' option',
     'The local provider asks for confirmation before changing the interval',
     async () => {
       await a.hit(
-        stripe.portalUpdatePlan,
+        stripe.portalChangeInterval,
         stripe.portalPriceOption('subscription_' + target),
         stripe.portalContinue
       );
@@ -274,17 +276,17 @@ async function interval(d: Director, a: Player, target: 'yearly' | 'monthly') {
   await d.step(
     [second ? 'balance' : 'return', 'Subscription', 'A'],
     'Return to billing',
-    'The member keeps their benefits and can still manage the subscription',
+    'The subscriber keeps their benefits and can still manage the subscription',
     async () => {
       await a.hit(stripe.portalReturn);
-      await a.attribute(H.billingTier, 'data-tier', 'paid');
+      await expectEntitlement(a, 'active');
       await a.see(H.billingManage);
     }
   );
 }
 async function freeHosting(d: Director) {
   const spaces = await hostTwoSpaces(d, authenticate);
-  const a = await reviewPlans(d);
+  const a = await reviewOffer(d);
   await subscribe(d, a);
   await d.step(
     ['retained', 'Hosting', 'A'],
@@ -312,17 +314,17 @@ async function freeHosting(d: Director) {
     }
   );
 }
-subscriptionPlans.push(
+subscriptionWalkthroughs.push(
   subscription([
-    'switch-plan',
+    'change-billing-interval',
     'Change billing interval',
     'Change to annual billing in the local provider during the trial. Post-trial renewal is a separate case.',
     ['monthly', 'confirmation', 'annual'],
     ['subscription-interval-switch'],
-    changePlan,
+    changeBillingInterval,
   ]),
   subscription([
-    'supporter-spaces',
+    'subscription-spaces',
     'Host two spaces before starting a subscription',
     'Host both spaces for free, choose a trial through Settings and return to the same two spaces.',
     [
@@ -333,7 +335,7 @@ subscriptionPlans.push(
       'retained spaces',
       'theme',
     ],
-    ['billing-plans-details', 'free-trial'],
+    ['subscription-offer-details', 'free-trial'],
     freeHosting,
   ])
 );
@@ -345,12 +347,12 @@ async function providerState(a: Player, provider: Provider, state: string) {
     return state;
   });
 }
-async function paid(a: Player, state: string) {
+async function checkEntitlement(a: Player, state: string) {
   await expect(a.loc(H.billingStatus)).toHaveAttribute('data-state', state, {
     timeout: 30000,
   });
   await a.attribute(H.billingStatus, 'data-state', state);
-  await a.attribute(H.billingTier, 'data-tier', 'paid');
+  await expectEntitlement(a, 'active');
 }
 export async function activateTrial(d: Director, a: Player) {
   const billing = await localSubscriber(d.stack.billing);
@@ -361,7 +363,7 @@ export async function activateTrial(d: Director, a: Player) {
     async () => {
       await billing.endTrial();
       await providerState(a, billing, 'active');
-      await paid(a, 'active');
+      await checkEntitlement(a, 'active');
     }
   );
   return { a, billing };
@@ -376,9 +378,9 @@ async function credit(d: Director) {
   await d.step(
     ['credit', 'Subscription', 'A'],
     'Review the remaining balance',
-    'The active monthly plan lists a positive subscription credit',
+    'The active monthly option lists a positive subscription credit',
     async () => {
-      await paid(a, 'active');
+      await checkEntitlement(a, 'active');
       await a.see(H.billingCredit, 'Subscription credit');
       await expect(a.loc(H.billingCredit)).toHaveAttribute(
         'data-credit-cents',
@@ -392,11 +394,11 @@ async function renewal(d: Director) {
   await d.step(
     ['refund', 'Subscription', 'A'],
     'Refund the captured payment and cancel through the simulator',
-    'Refunded access ends and the member can subscribe again',
+    'Refunded access ends and the subscriber can subscribe again',
     async () => {
       await billing.refund();
       await providerState(a, billing, 'canceled');
-      await a.attribute(H.billingTier, 'data-tier', 'free');
+      await expectEntitlement(a, 'none');
       await a.attribute(H.billingStatus, 'data-state', 'ended');
       await a.see(H.billingSubscribe);
     }
@@ -410,21 +412,21 @@ async function failedRenewal(d: Director, expired: boolean) {
     expired
       ? 'Renew with an expired test card'
       : 'Renew with a declining test card',
-    'The provider shows an unpaid invoice and the member retains access during grace',
+    'The provider shows an unpaid invoice and the subscriber retains access during grace',
     async () => {
       await billing.endTrial(expired ? 'expired' : 'chargeCustomerFail');
       await providerState(a, billing, 'past_due');
-      await paid(a, 'delinquent');
+      await checkEntitlement(a, 'delinquent');
     }
   );
   await d.step(
     ['grace', 'Offline access', 'A'],
-    'Disconnect the member during grace',
-    'The offline member retains paid access despite the failed payment',
+    'Disconnect the subscriber during grace',
+    'The entitlement survives a failed payment during grace',
     async () => {
       await a.page.context().setOffline(true);
       await a.see(H.statusConnectionMissing);
-      await paid(a, 'delinquent');
+      await checkEntitlement(a, 'delinquent');
     }
   );
   await d.step(
@@ -436,7 +438,7 @@ async function failedRenewal(d: Director, expired: boolean) {
       await a.absent(H.statusConnectionMissing);
       await billing.recover();
       await providerState(a, billing, 'active');
-      await paid(a, 'active');
+      await checkEntitlement(a, 'active');
     }
   );
 }
@@ -454,7 +456,7 @@ async function withdrawn(d: Director) {
     }
   );
 }
-subscriptionPlans.push(
+subscriptionWalkthroughs.push(
   subscription([
     'subscription-credit',
     'Keep credit when switching back',
@@ -466,7 +468,7 @@ subscriptionPlans.push(
   subscription([
     'trial-refund',
     'Activate a subscription and refund the charge',
-    'End the trial, verify paid access and follow a simulated refund back to free access.',
+    'Check the entitlement when the trial ends and after a refund.',
     ['trial', 'active', 'refunded', 'ended'],
     ['subscription-renewal', 'refunds'],
     renewal,
@@ -475,7 +477,7 @@ subscriptionPlans.push(
     'payment-grace',
     'Keep access after a declined payment',
     'Observe grace while offline and recover the failed renewal.',
-    ['trial', 'delinquent', 'paid offline', 'active'],
+    ['trial', 'delinquent', 'offline entitlement', 'active'],
     ['billing-offline-grace', 'payment-failures'],
     (d) => failedRenewal(d, false),
   ]),

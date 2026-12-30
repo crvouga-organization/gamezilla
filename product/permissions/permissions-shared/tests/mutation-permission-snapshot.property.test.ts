@@ -25,7 +25,11 @@ const operation = fc.record({
   spacePresence: fc.constantFrom('host', 'guest', null),
 });
 const input = fc.record({
-  person: fc.constantFrom('guest', 'free account', 'subscriber'),
+  person: fc.constantFrom(
+    'guest',
+    'account without a subscription',
+    'subscriber'
+  ),
   payments: fc.boolean(),
   atMs: fc.constantFrom(CASE_NOW_MS - 1, CASE_NOW_MS, CASE_NOW_MS + 1),
   denied: fc.subarray(keys),
@@ -84,7 +88,7 @@ test('new snapshots read changed policy while captured snapshots retain their ow
     'permission snapshots have no cross-call database cache',
     fc.asyncProperty(operation, async ({ key, spacePresence }) => {
       const { db, env } = await snapshotWorld({
-        person: 'free account',
+        person: 'account without a subscription',
         payments: true,
         atMs: CASE_NOW_MS,
         policy: snapshotPolicy([]),

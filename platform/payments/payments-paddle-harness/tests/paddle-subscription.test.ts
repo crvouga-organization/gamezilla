@@ -190,8 +190,8 @@ describe('PaddleSubscriptionBilling checkout', () => {
   });
 });
 
-// regression: paddle-checkout-reopens-other-plan
-test('picking another plan after leaving checkout opens that plan and closes the old one', async () => {
+// regression: paddle-checkout-reopens-other-price
+test('picking another price after leaving checkout opens a checkout for that price and closes the old one', async () => {
   const { paddle, billing } = open();
   const urls: string[] = [];
   const keys = Object.keys(CONTRACT_OFFER.prices);

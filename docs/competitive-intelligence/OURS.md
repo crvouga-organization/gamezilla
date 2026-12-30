@@ -42,7 +42,7 @@ Games, results and navigation are ad-free for everyone. Players never need to wa
 
 **Limits.** The checks cover the source and mobile dependencies. They do not inspect installed store builds.
 
-Proof: [spec](../../product/billing/specs/billing-plans-details.feature), [test](../../product/developer-tools/release-gate-harness/scripts/ads-only-on-request.test.ts), [test](../../apps/stack/tests/worker-adsense.test.ts), [test](../../product/app-shell/app-root-client/tests/settings-ad-privacy.test.tsx)
+Proof: [spec](../../product/billing/specs/subscription-offer-details.feature), [test](../../product/developer-tools/release-gate-harness/scripts/ads-only-on-request.test.ts), [test](../../apps/stack/tests/worker-adsense.test.ts), [test](../../product/app-shell/app-root-client/tests/settings-ad-privacy.test.tsx)
 
 #### ours.arcade-controls.light-cycles
 
@@ -1616,13 +1616,13 @@ Proof: [source](../../product/play/how-to-play-client/src/tour.tsx), [source](..
 
 present · 4/5
 
-One optional Supporter subscription costs 7 US dollars per month or 60 per year plus applicable tax. Eligible players get a seven-day trial. It offers an opt-in profile badge and two visual themes for profiles and hosted spaces. Guests see a host’s theme for free.
+The optional subscription is named Supporter by default and costs 7 US dollars per month or 60 per year plus applicable tax. Eligible players get a seven-day trial. It offers an opt-in profile badge and two visual themes for profiles and hosted spaces. Guests see a host’s theme for free.
 
 **Why.** The offer keeps play and shared history open to everyone. The badge is private by default and the theme collection is small.
 
 **Limits.** Members still have the limit of one unfinished matched game.
 
-Proof: [source](../../product/billing/billing-shared/src/subscription-offer.ts), [source](../../product/billing/billing-client/src/billing-screen.tsx), [source](../../product/billing/billing-client/src/billing-offer-sections.tsx), [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [test](../../product/billing/billing-client/tests/billing-screen-offer.test.tsx), [spec](../../product/billing/specs/billing-plans-details.feature), [test](../../product/billing/billing-client/tests/subscription-benefits.test.ts), [spec](../../product/spaces/specs/space-theme.feature)
+Proof: [source](../../product/billing/billing-shared/src/subscription-offer.ts), [source](../../product/billing/billing-client/src/billing-screen.tsx), [source](../../product/billing/billing-client/src/billing-offer-sections.tsx), [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [test](../../product/billing/billing-client/tests/billing-screen-offer.test.tsx), [spec](../../product/billing/specs/subscription-offer-details.feature), [test](../../product/billing/billing-client/tests/subscription-benefits.test.ts), [spec](../../product/spaces/specs/space-theme.feature)
 
 #### ours.pass-and-play
 

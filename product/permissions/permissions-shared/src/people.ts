@@ -20,7 +20,7 @@ export const DMN_INPUT = {
 
 export type CaseInput = Readonly<Record<string, unknown>>;
 
-export type Person = 'guest' | 'free account' | 'subscriber';
+export type Person = 'guest' | 'account without a subscription' | 'subscriber';
 
 export const CASE_NOW_MS = Date.parse('2026-09-19T12:00:00.000Z');
 
@@ -50,7 +50,11 @@ export function countInput(input: CaseInput, name: string): number {
 
 export function personOf(input: CaseInput): Person {
   const who = stringInput(input, DMN_INPUT.who);
-  if (who === 'guest' || who === 'free account' || who === 'subscriber') {
+  if (
+    who === 'guest' ||
+    who === 'account without a subscription' ||
+    who === 'subscriber'
+  ) {
     return who;
   }
   throw new Error(`conformance: unknown person "${who}"`);

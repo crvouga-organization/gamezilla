@@ -9,6 +9,7 @@ import { DevicePortsProvider } from '@product/app-root-client/device-ports-conte
 import { OfflinePreferenceProvider } from '@product/app-root-client/offline-preference';
 import { waitsForOpening } from '@product/app-root-client/opening-route';
 import { SyncStatusRoot } from '@product/app-root-client/sync-status-context';
+import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
 import { Handles } from '@product/test-ids-shared/handles';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
@@ -92,7 +93,7 @@ test('a signed-in account opens Account from its menu', () => {
   expect(navigate).toHaveBeenCalledWith('/more/account');
 });
 
-test('shows a Supporter menu item navigating to /more/billing when canViewBilling is true', () => {
+test('shows the configured offer in the menu navigating to /more/billing when canViewBilling is true', () => {
   const navigate = mock();
   renderChrome(() => (
     <AppHeaderGlobalMenuView
@@ -107,7 +108,7 @@ test('shows a Supporter menu item navigating to /more/billing when canViewBillin
     />
   ));
   fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Supporter' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: OFFER_NAME }));
   expect(navigate).toHaveBeenCalledWith('/more/billing');
   expect(waitsForOpening('/more/billing')).toBe(true);
   expect(waitsForOpening('/profile/billing')).toBe(false);

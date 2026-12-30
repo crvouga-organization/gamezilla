@@ -17,7 +17,7 @@ import {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type PlanShown = {
+export type OfferPriceShown = {
   readonly amount: string;
   readonly per: 'month' | 'year' | null;
   readonly perMonth: string | null;
@@ -25,17 +25,17 @@ export type PlanShown = {
   readonly current: boolean;
 };
 
-function perOf(terms: string | null): PlanShown['per'] {
+function perOf(terms: string | null): OfferPriceShown['per'] {
   if (terms?.startsWith('per month') === true) return 'month';
   if (terms?.startsWith('per year') === true) return 'year';
   return null;
 }
 
-export async function planShown(
+export async function offerPriceShown(
   s: ProductHarness,
   actorId: string,
   priceKey: string
-): Promise<PlanShown | null> {
+): Promise<OfferPriceShown | null> {
   const tile = Handles.billingPrice(priceKey);
   const amount = await nodeText(s, actorId, [tile, Handles.billingPriceAmount]);
   if (amount === null) return null;
@@ -69,13 +69,13 @@ export async function freeTrialPromised(
   s: ProductHarness,
   actorId: string
 ): Promise<boolean | null> {
-  const plans = await shownText(s, actorId, [Handles.billingScreen]);
-  return plans === null ? null : /free trial/i.test(plans);
+  const offerText = await shownText(s, actorId, [Handles.billingScreen]);
+  return offerText === null ? null : /free trial/i.test(offerText);
 }
 
 type SubscribePrice = {
   readonly amount: string;
-  readonly per: PlanShown['per'];
+  readonly per: OfferPriceShown['per'];
   readonly from: 'first day' | 'end of the free trial';
 };
 
@@ -130,12 +130,12 @@ export async function freeTrialEndDay(
   return endMs === null ? null : dayOf(endMs);
 }
 
-export async function paidAccessLastDayShown(
+export async function entitlementLastDayShown(
   s: ProductHarness,
   actorId: string
 ): Promise<string | null> {
   const status = await nodeText(s, actorId, [Handles.billingStatus]);
-  const shown = /Subscription access until (.+)$/.exec(
+  const shown = /Subscription entitlement until (.+)$/.exec(
     status?.trim() ?? ''
   )?.[1];
   if (shown === undefined) return null;

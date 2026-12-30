@@ -21,7 +21,7 @@ import { present } from './present-value';
 const prior = {
   version: '2026-10-23.1',
   roles: {
-    'plan:free': {
+    'identity:account': {
       when: { auth: 'verified', entitlement: 'none' },
       permissions: ['matchmaking:use'],
       quotas: { 'puzzle.rated.solve': { limit: null, window: 'day' } },

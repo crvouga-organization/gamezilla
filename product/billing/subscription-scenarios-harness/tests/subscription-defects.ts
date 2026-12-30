@@ -312,7 +312,7 @@ export const RECOVERY_DEFECTS = defects(
   ],
   ['access that never ends', 'access-follows-payment', neverTakesAccessBack],
   [
-    'billing plans that show no subscription',
+    'subscription offer that show no subscription',
     'shown-agrees-with-granted',
     showsNoSubscription,
   ],

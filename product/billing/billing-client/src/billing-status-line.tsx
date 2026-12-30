@@ -12,8 +12,8 @@ function marksOf(view: BillingView): Record<string, string> {
   if (view.periodEndMs !== null) {
     marks['period-end'] = new Date(view.periodEndMs).toISOString();
   }
-  if (view.accessEndsMs !== null) {
-    marks['access-end'] = new Date(view.accessEndsMs).toISOString();
+  if (view.entitlementEndsMs !== null) {
+    marks['entitlement-end'] = new Date(view.entitlementEndsMs).toISOString();
   }
   return marks;
 }
@@ -28,17 +28,20 @@ function NotRenewingLine(props: LineProps): JSX.Element {
     props.view.periodEndMs === null
       ? ''
       : props.formatDate(props.view.periodEndMs);
-  const access = (): string =>
-    props.view.accessEndsMs === null
+  const entitlementEnd = (): string =>
+    props.view.entitlementEndsMs === null
       ? ''
-      : props.formatDate(props.view.accessEndsMs);
-  const hasAccess = (): boolean => props.view.accessEndsMs !== null;
+      : props.formatDate(props.view.entitlementEndsMs);
+  const hasEntitlementEnd = (): boolean =>
+    props.view.entitlementEndsMs !== null;
   const hasDate = (): boolean => props.view.periodEndMs !== null;
   const state = (): BillingView['state'] => props.view.state;
   return (
     <Switch>
-      <Match when={state() === 'canceling' && hasAccess()}>
-        <Trans>Canceled · Subscription access until {access()}</Trans>
+      <Match when={state() === 'canceling' && hasEntitlementEnd()}>
+        <Trans>
+          Canceled · Subscription entitlement until {entitlementEnd()}
+        </Trans>
       </Match>
       <Match when={state() === 'canceling' && !hasDate()}>
         <Trans>Canceled · end date unavailable</Trans>
@@ -46,15 +49,18 @@ function NotRenewingLine(props: LineProps): JSX.Element {
       <Match when={state() === 'canceling'}>
         <Trans>Canceled · ends {date()}</Trans>
       </Match>
-      <Match when={state() === 'delinquent' && hasAccess()}>
-        <Trans>Payment failed · Subscription access until {access()}</Trans>
+      <Match when={state() === 'delinquent' && hasEntitlementEnd()}>
+        <Trans>
+          Payment failed · Subscription entitlement until {entitlementEnd()}
+        </Trans>
       </Match>
       <Match when={state() === 'delinquent'}>
         <Trans>Payment failed</Trans>
       </Match>
-      <Match when={hasAccess()}>
+      <Match when={hasEntitlementEnd()}>
         <Trans>
-          Subscription ended {date()} · Subscription access until {access()}
+          Subscription ended {date()} · Subscription entitlement until{' '}
+          {entitlementEnd()}
         </Trans>
       </Match>
       <Match when={hasDate()}>

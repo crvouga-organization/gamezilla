@@ -41,7 +41,7 @@ import {
   runBillingPeriodOn,
   runOutBillingPeriod,
 } from './billing-provider-driver';
-import { billingTier, subscriptionShown } from './billing-reads';
+import { subscriptionEntitlement, subscriptionShown } from './billing-reads';
 import { CHECKOUT_HARNESS_ACTIONS } from './checkout-actions';
 
 const WAIT_MS = BILLING_WAIT_MS;
@@ -133,9 +133,14 @@ export const subscribeToOffer = scenarioAction({
       async () => {
         const state = (await subscriptionShown(s, actorId))?.state;
         if (state !== 'trialing' && state !== 'active') return null;
-        return (await billingTier(s, actorId)) === 'paid' ? true : null;
+        return (await subscriptionEntitlement(s, actorId)) === 'active'
+          ? true
+          : null;
       },
-      { maxMs: WAIT_MS, description: 'the new subscription and paid access' }
+      {
+        maxMs: WAIT_MS,
+        description: 'the new subscription and subscription entitlement',
+      }
     );
     await dismissOfferWelcome(s, actorId);
   },
@@ -184,7 +189,9 @@ export const cancelSubscription = scenarioAction({
   name: 'cancelSubscription',
   act: async (s, actorId: string) => {
     await inPortal(s, actorId, async (ui) => {
-      await ui.get(STRIPE_PAGE.portalCancelPlan).tap({ timeoutMs: WAIT_MS });
+      await ui
+        .get(STRIPE_PAGE.portalCancelSubscription)
+        .tap({ timeoutMs: WAIT_MS });
       const [reason] = SUBSCRIPTION_OFFER.portal.cancellationReasons;
       if (reason !== undefined) {
         await ui
@@ -245,7 +252,9 @@ export const switchSubscriptionInterval = scenarioAction({
   act: async (s, actorId: string, priceKey: string) => {
     const lookupKey = catalogPriceIdOf(priceKey);
     await inPortal(s, actorId, async (ui) => {
-      await ui.get(STRIPE_PAGE.portalUpdatePlan).tap({ timeoutMs: WAIT_MS });
+      await ui
+        .get(STRIPE_PAGE.portalChangeInterval)
+        .tap({ timeoutMs: WAIT_MS });
       await ui
         .get(STRIPE_PAGE.portalPriceOption(lookupKey))
         .tap({ timeoutMs: WAIT_MS });

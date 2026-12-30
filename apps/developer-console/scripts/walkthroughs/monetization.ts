@@ -3,7 +3,12 @@ import { Handles as H } from '@product/test-ids-shared/handles';
 import { openGlobalMenu } from '@product/test-world-harness/driver-gestures';
 import type { Director } from '@product/walkthrough-harness/director';
 import { authenticate } from './actions/people';
-import { activateTrial, subscribe, subscription } from './subscription';
+import {
+  activateTrial,
+  expectEntitlement,
+  subscribe,
+  subscription,
+} from './subscription';
 import { verifyFreePlay } from './usage-limits';
 
 async function selectAndActivatePlan(d: Director): Promise<void> {
@@ -19,7 +24,7 @@ async function selectAndActivatePlan(d: Director): Promise<void> {
       await a.hit(H.globalMenuOffer);
       await a.see(H.billingPricing);
       await expectOfferPrices(a.ui);
-      await a.attribute(H.billingTier, 'data-tier', 'free');
+      await expectEntitlement(a, 'none');
       await a.see(H.billingPricing, 'Applicable tax is extra.');
       await a.see(H.billingSubscribeTerms, 'per month');
       await a.see(H.billingSubscribe);
@@ -27,7 +32,7 @@ async function selectAndActivatePlan(d: Director): Promise<void> {
   );
   await d.step(
     ['interval', 'Subscription', 'A'],
-    'Switch between Monthly and Yearly plans before checkout',
+    'Switch between monthly and yearly billing before checkout',
     'The subscribe terms update with the selected billing interval',
     async () => {
       await a.hit(H.billingPrice('subscription_yearly'));
@@ -40,23 +45,23 @@ async function selectAndActivatePlan(d: Director): Promise<void> {
   );
   await subscribe(d, a);
   await activateTrial(d, a);
-  await verifyFreePlay(d, 'usage-member');
+  await verifyFreePlay(d, 'usage-subscriber');
 }
 
-export const monetizationPlans = [
+export const offerWalkthroughs = [
   subscription([
-    'monetization-plans',
+    'subscription-pricing',
     'Check free play before and after starting a subscription',
     'Check unlimited access, compare monthly and yearly prices with tax disclosure, complete checkout and verify play stays unlimited.',
     [
       'usage-free',
       'menu',
-      'free',
+      'no subscription',
       'yearly',
       'checkout',
       'trial',
       'active',
-      'usage-member',
+      'usage-subscriber',
     ],
     ['subscribe', 'open-provider-pages', 'free-trial', 'subscription-renewal'],
     selectAndActivatePlan,

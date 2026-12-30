@@ -6,16 +6,16 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
-import type {
-  BillingActions,
-  SubscribeOptions,
-} from '@product/billing-client/billing-plan-actions';
 import {
   BillingScreenBody,
   BillingScreenView,
 } from '@product/billing-client/billing-screen-view';
 import type { BillingView } from '@product/billing-client/billing-view-model';
 import { buildBillingView } from '@product/billing-client/billing-view-model';
+import type {
+  BillingActions,
+  SubscribeOptions,
+} from '@product/billing-client/subscription-actions';
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -95,9 +95,9 @@ describe('billing screen: every caller × row × switch × customer', () => {
         inputFor(caller, kind, enabled, hasCustomer)
       );
       renderView(view);
-      expect(screen.getByTestId(Handles.billingTier).textContent).toBe(
-        view.tier === 'paid' ? OFFER_NAME : 'Free'
-      );
+      expect(
+        screen.getByTestId(Handles.subscriptionEntitlement).textContent
+      ).toBe(view.entitlement === 'active' ? OFFER_NAME : 'Free');
       expect(present(Handles.billingSubscribe)).toBe(
         view.primary === 'subscribe'
       );
@@ -117,8 +117,8 @@ describe('billing screen: every caller × row × switch × customer', () => {
   }
 });
 
-describe('billing screen: plus credit', () => {
-  test('shows the credit left from the yearly plan', () => {
+describe('billing screen: subscription credit', () => {
+  test('shows the credit left from the yearly option', () => {
     const view = buildBillingView({
       ...inputFor('account', 'active', true, true),
       row: { ...row('active'), credit_cents: 5300 },
@@ -128,7 +128,7 @@ describe('billing screen: plus credit', () => {
     const credit = screen.getByTestId(Handles.billingCredit);
     expect(credit.getAttribute('data-credit-cents')).toBe('5300');
     expect(credit.textContent).toContain('Subscription credit');
-    expect(credit.textContent).toContain('yearly plan');
+    expect(credit.textContent).toContain('yearly option');
     expect(credit.textContent).toContain('$53.00');
     cleanup();
   });
@@ -172,7 +172,7 @@ describe('billing screen: actions', () => {
 });
 
 describe('billing screen layout', () => {
-  test('the whole body scrolls, so a short phone never clips the plans', () => {
+  test('the whole body scrolls, so a short phone never clips the offer', () => {
     // regression: billing-screen-clips-on-short-phone
     const harness = createHarnessClock();
     const i18n = setupI18n({ locale: 'en', messages: { en: {} } });
@@ -250,7 +250,7 @@ test('renders store-localized display prices when storePrices override catalog p
   cleanup();
 });
 
-test('selecting yearly plan updates terms and passes selected priceKey and currency to subscribe', () => {
+test('selecting yearly option updates terms and passes selected priceKey and currency to subscribe', () => {
   let received: SubscribeOptions | undefined;
   renderView(buildBillingView(inputFor('account', 'none', true, false)), {
     ...NO_ACTIONS,

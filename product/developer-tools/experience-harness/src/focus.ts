@@ -116,7 +116,7 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
   'billing/billing-offline-grace': point(
     'payment-grace',
     'grace',
-    'The member retains paid access while disconnected immediately after a failed renewal.'
+    'The member retains the subscription entitlement while disconnected immediately after a failed renewal.'
   ),
   'billing/payment-failures': point(
     'payment-grace',
@@ -214,7 +214,7 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'The guest loses the active board and sees the space stop after host deletion. New account history is separate.'
   ),
   'billing/subscription-interval-switch': point(
-    'switch-plan',
+    'change-billing-interval',
     'confirm',
     'Interval selection in the trial portal. Post-trial dates require billing clock control.'
   ),
@@ -349,7 +349,7 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'A guest can host two spaces at once and see both in the lobby.'
   ),
   'app-shell/subscription-return': point(
-    'supporter-spaces',
+    'subscription-spaces',
     'retained',
     'Both free spaces remain available after the host starts an optional trial through Settings.'
   ),

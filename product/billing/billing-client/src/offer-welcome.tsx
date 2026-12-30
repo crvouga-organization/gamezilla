@@ -2,6 +2,7 @@ import { asKeyword } from '@platform/keyword-shared/keyword';
 import { createKvState } from '@platform/kv-client/solid';
 import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import { useMyAccountId } from '@product/auth-client/use-current-user';
+import { OFFER_WELCOME_STORAGE } from '@product/billing-shared/durable-billing-ids';
 import {
   type Accessor,
   createContext,
@@ -16,7 +17,7 @@ type Welcomed = { readonly accountId: string };
 const NONE: Welcomed = { accountId: '' };
 
 const WELCOMED_CODEC = jsonKvCodec<Welcomed>(
-  asKeyword('billing.plus-welcome/value'),
+  asKeyword(OFFER_WELCOME_STORAGE.codec),
   (value): value is Welcomed =>
     typeof jsonField(value, 'accountId') === 'string'
 );
@@ -29,7 +30,7 @@ export type OfferWelcome = {
 function createOfferWelcome(): OfferWelcome {
   const accountId = useMyAccountId();
   const [stored, setStored] = createKvState<Welcomed>({
-    key: asKeyword('billing.plus-welcome/seen'),
+    key: asKeyword(OFFER_WELCOME_STORAGE.seen),
     default: NONE,
     codec: WELCOMED_CODEC,
   });

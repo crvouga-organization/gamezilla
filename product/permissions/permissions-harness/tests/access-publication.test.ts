@@ -27,7 +27,7 @@ const rules = {
   [PERMISSION.profileApplyTheme]: { value: true },
   [ACTION.puzzleHintUse]: { value: 5, expiresAtMs: Date.UTC(2100, 0, 1) },
 };
-const env = mutationEnvFor('free account', nowMs);
+const env = mutationEnvFor('account without a subscription', nowMs);
 const adminAccountIds = [env.actorId];
 
 async function deployment() {

@@ -1,4 +1,4 @@
 {
-  "summary": "Manage subscription in the iOS and Android apps opened the device store's subscription page even for a subscription bought on the web, so a Stripe member found nothing to manage. Fixed by opening the portal of the provider that bills the subscription, with a web return address the server accepts.",
+  "summary": "Manage subscription in the iOS and Android apps opened the device store's subscription page even for a subscription bought on the web, so a Stripe subscriber found nothing to manage. Fixed by opening the portal of the provider that bills the subscription, with a web return address the server accepts.",
   "regressionTest": "product/billing/billing-client/tests/manage-subscription.test.ts"
 }

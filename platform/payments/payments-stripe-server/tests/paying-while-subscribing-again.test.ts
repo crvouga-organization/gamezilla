@@ -111,7 +111,7 @@ async function subscribesAgain(paysBeforeRequest: number) {
   return { first, answer: await subscribe(), requests, written };
 }
 
-const MEMBER = {
+const LIVE_SUBSCRIPTION = {
   kind: 'live_subscription',
   customerId: 'cus_1',
   change: { subscriptionId: 'sub_paid' },
@@ -124,7 +124,7 @@ test.each([
   'subscribing again shows the subscription that was paid %s',
   async (_when, at) => {
     const { answer, written } = await subscribesAgain(at);
-    expect(answer).toMatchObject(MEMBER);
+    expect(answer).toMatchObject(LIVE_SUBSCRIPTION);
     expect(written).toEqual([]);
   }
 );

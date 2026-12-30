@@ -123,7 +123,7 @@ async function storedSubscriptions(db: SqlClient): Promise<number> {
 }
 
 describe('a live subscription the payment provider cannot confirm', () => {
-  test('stops paid access after grace, keeps the subscription, and gets it back on the next reading', async () => {
+  test('stops subscription entitlement after grace, keeps the subscription, and gets it back on the next reading', async () => {
     // regression: billing-stale-subscription-grants-forever
     const world = await openWorld(21);
     try {
@@ -184,9 +184,9 @@ describe('a live subscription the payment provider cannot confirm', () => {
 });
 
 describe('a live subscription the payment provider cannot confirm', () => {
-  test('a provider outage within grace never stops paid access, and a longer one always does until it ends', async () => {
+  test('a provider outage within grace never stops subscription entitlement, and a longer one always does until it ends', async () => {
     await assertProperty(
-      'a provider outage within grace never stops paid access, and a longer one always does until it ends',
+      'a provider outage within grace never stops subscription entitlement, and a longer one always does until it ends',
       fc.asyncProperty(
         fc.constantFrom<ProviderAnswer>('unreachable', 'unverifiable'),
         fc.integer({ min: 0, max: 14 * DAY_MS }),

@@ -363,19 +363,25 @@ test('production policy checks reject malformed settings and same-version plan d
     checkPlanPolicy(
       {
         ...policy,
-        roles: { ...policy.roles, 'plan:free': policy.roles['plan:paid'] },
+        roles: {
+          ...policy.roles,
+          'identity:account': policy.roles['identity:entitled'],
+        },
       },
       now
     )
   ).toThrow();
-  const free = present(policy.roles['plan:free'], 'free plan');
+  const free = present(
+    policy.roles['identity:account'],
+    'account without a subscription'
+  );
   expect(() =>
     checkPlanPolicy(
       {
         ...policy,
         roles: {
           ...policy.roles,
-          'plan:free': {
+          'identity:account': {
             ...free,
             quotas: {
               ...free.quotas,

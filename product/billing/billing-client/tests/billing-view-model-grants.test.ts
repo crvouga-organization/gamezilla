@@ -83,7 +83,7 @@ describe('billing view: which grants show and offer', () => {
       fc.property(arbInput, (input) => {
         const view = buildBillingView({ ...input, canManage: false });
         expect(view.state).toBe('none');
-        expect(view.tier).toBe('free');
+        expect(view.entitlement).toBe('none');
         expect(view.manage).toBe(false);
         expect(view.creditCents).toBe(0);
       }),
@@ -151,7 +151,7 @@ describe('billing view: subscription states', () => {
       'a paying subscriber is offered a checkout only once their subscription ended',
       fc.property(arbInput, (input) => {
         const view = buildBillingView(input);
-        if (view.tier === 'paid' && view.primary !== 'none') {
+        if (view.entitlement === 'active' && view.primary !== 'none') {
           expect(view.state).toBe('ended');
         }
       }),

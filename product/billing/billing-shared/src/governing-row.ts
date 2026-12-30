@@ -7,10 +7,10 @@ import type {
 import {
   governingSubscription,
   readSubscriptionStatus,
-  subscriptionAccessLapsesAtMs,
   subscriptionConfirmation,
   subscriptionConfirmationChangesAtMs,
-  subscriptionGrantsAccess,
+  subscriptionEntitlementEndsAtMs,
+  subscriptionGrantsEntitlement,
 } from '@platform/payments-shared/precedence';
 
 export type RankColumns = {
@@ -49,18 +49,20 @@ export function governingRow<T extends RankColumns>(
   return governingSubscription(rows, standingOf);
 }
 
-export function rowGrantsSubscription(
+export function rowGrantsEntitlement(
   row: StandingColumns | null,
   at: AccessMoment
 ): boolean {
-  return row !== null && subscriptionGrantsAccess(readingOf(row), at);
+  return row !== null && subscriptionGrantsEntitlement(readingOf(row), at);
 }
 
-export function rowSubscriptionLapsesAtMs(
+export function rowEntitlementEndsAtMs(
   row: StandingColumns | null,
   at: AccessMoment
 ): number | null {
-  return row === null ? null : subscriptionAccessLapsesAtMs(readingOf(row), at);
+  return row === null
+    ? null
+    : subscriptionEntitlementEndsAtMs(readingOf(row), at);
 }
 
 export function rowSubscriptionConfirmation(

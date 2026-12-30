@@ -16,26 +16,26 @@ import {
 import {
   billingButtonVisible,
   billingNotice,
-  billingTier,
+  subscriptionEntitlement,
 } from './billing-reads';
 
 const SETTLE_MS = 6_000;
-const TIER_WAIT = { maxMs: 20_000, stepMs: 500 } as const;
+const ENTITLEMENT_WAIT = { maxMs: 20_000, stepMs: 500 } as const;
 
 async function subscribe(w: HarnessWorld, actor: Actor): Promise<void> {
   await w.s.apply(openBilling, actor);
   await w.s.apply(subscribeToOffer, actor);
 }
 
-async function expectTier(
+async function expectEntitlement(
   w: HarnessWorld,
   device: Actor,
-  tier: 'free' | 'paid'
+  entitlement: 'none' | 'active'
 ): Promise<void> {
   await w.s.apply(focusActor, device);
-  await w.s.until((harness) => billingTier(harness, device), {
-    ...TIER_WAIT,
-    pred: (shown) => shown === tier,
+  await w.s.until((harness) => subscriptionEntitlement(harness, device), {
+    ...ENTITLEMENT_WAIT,
+    pred: (shown) => shown === entitlement,
   });
 }
 
@@ -48,7 +48,7 @@ When('{actor} subscribes to the offer', async (w, actor: Actor) => {
   await subscribe(w, actor);
 });
 
-When('{actor} views the billing plans', async (w, actor: Actor) => {
+When('{actor} views the subscription offer', async (w, actor: Actor) => {
   await w.s.apply(openBilling, actor);
 });
 
@@ -60,19 +60,22 @@ When(
   }
 );
 
-Then('{actor} has free access', async (w, actor: Actor) => {
+Then('{actor} has no subscription entitlement', async (w, actor: Actor) => {
   await w.s.apply(openBilling, actor);
-  await expectTier(w, actor, 'free');
+  await expectEntitlement(w, actor, 'none');
 });
 
-Then("Bob has free access on {actor}'s device", async (w, device: Actor) => {
-  await w.s.apply(openBilling, device);
-  await expectTier(w, device, 'free');
-});
+Then(
+  "Bob has no subscription entitlement on {actor}'s device",
+  async (w, device: Actor) => {
+    await w.s.apply(openBilling, device);
+    await expectEntitlement(w, device, 'none');
+  }
+);
 
-Then('{actor} has paid access', async (w, actor: Actor) => {
+Then('{actor} has a subscription entitlement', async (w, actor: Actor) => {
   await w.s.advanceTime(SETTLE_MS);
-  await expectTier(w, actor, 'paid');
+  await expectEntitlement(w, actor, 'active');
 });
 
 When('{actor} leaves checkout without paying', async (w, actor: Actor) => {
@@ -86,7 +89,7 @@ Then(
     await w.s.until(
       (harness) => billingButtonVisible(harness, actor, 'manage'),
       {
-        ...TIER_WAIT,
+        ...ENTITLEMENT_WAIT,
         pred: (offered) => offered,
       }
     );
@@ -97,7 +100,7 @@ Then('{actor} is offered to subscribe', async (w, actor: Actor) => {
   await w.s.until(
     (harness) => billingButtonVisible(harness, actor, 'subscribe'),
     {
-      ...TIER_WAIT,
+      ...ENTITLEMENT_WAIT,
       pred: (offered) => offered,
     }
   );
@@ -111,7 +114,7 @@ Then(
   '{actor} is told subscribing needs a connection',
   async (w, actor: Actor) => {
     await w.s.until((harness) => billingNotice(harness, actor), {
-      ...TIER_WAIT,
+      ...ENTITLEMENT_WAIT,
       pred: (notice) => notice === 'offline',
     });
   }

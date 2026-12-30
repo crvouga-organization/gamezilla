@@ -96,16 +96,16 @@ function currentRules(row: RuleRow | undefined, nowMs: number) {
   return { rules, next };
 }
 
-function adjustedPlan(role: Role, rules: AccessRules, plan: string): Role {
+function adjustedRole(role: Role, rules: AccessRules, roleId: string): Role {
   const grants = new Set(role.permissions);
-  if (plan !== ROLE.guest) {
+  if (roleId !== ROLE.guest) {
     for (const key of [
       PERMISSION.profileShowBadge,
       PERMISSION.profileApplyTheme,
     ] as const) {
       const rule = rules[key];
       if (rule?.value === true) grants.add(key);
-      if (rule?.value === false && plan === ROLE.account) grants.delete(key);
+      if (rule?.value === false && roleId === ROLE.account) grants.delete(key);
     }
   }
   const quotas = { ...role.quotas };
@@ -132,7 +132,7 @@ function applyVersion(
   const roles = { ...base.roles };
   for (const id of [ROLE.account, ROLE.entitled, ROLE.guest]) {
     const role = base.roles[id];
-    if (role) roles[id] = adjustedPlan(role, rules, id);
+    if (role) roles[id] = adjustedRole(role, rules, id);
   }
   const spaceTheme = rules[PERMISSION.spacesApplyTheme];
   if (spaceTheme?.value === true) {

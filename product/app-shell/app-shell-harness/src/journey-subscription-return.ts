@@ -15,10 +15,10 @@ import {
 } from '@product/billing-harness/billing-gestures';
 import { paymentFacts } from '@product/billing-harness/billing-payment-facts';
 import {
-  billingTier,
-  currentPlan,
+  currentPriceKey,
   type SubscriptionShown,
   serverSubscriptionRow,
+  subscriptionEntitlement,
   subscriptionShown,
 } from '@product/billing-harness/billing-reads';
 import { returnFromPortal } from '@product/billing-harness/checkout-actions';
@@ -55,20 +55,20 @@ export async function state(
   if (!m) throw new Error('Subscription is missing');
   return m;
 }
-export async function tier(d: Device, expected: string) {
-  await d.w.s.until((s) => billingTier(s, d.id), {
+export async function expectEntitlement(d: Device, expected: string) {
+  await d.w.s.until((s) => subscriptionEntitlement(s, d.id), {
     pred: (x) => x === expected,
     maxMs: 15000,
   });
 }
-export function viewPlans(d: Device): Transition[] {
+export function viewOffer(d: Device): Transition[] {
   return [
     via('Opens Settings', 'App: Settings', async () => {
       await d.w.s.apply(backToTabs, d.id);
       await d.w.s.apply(openSettings, d.id);
       await d.see(H.settingsBilling);
     }),
-    via('Opens billing plans', 'App: Billing', async () => {
+    via('Opens subscription offer', 'App: Billing', async () => {
       await d.hit(H.settingsBilling);
       await d.see(H.billingScreen);
     }),
@@ -80,7 +80,7 @@ export function checkout(d: Device): Transition[] {
       'Chooses a subscription with an account and an available provider',
       'Billing: Opening checkout',
       async () => {
-        await tier(d, 'free');
+        await expectEntitlement(d, 'none');
         await d.text(H.billingBenefits, SUBSCRIPTION_OFFER.product.name);
         await pressBillingButton(d.s, d.id, 'subscribe');
       }
@@ -100,36 +100,42 @@ export function checkout(d: Device): Transition[] {
     }),
   ];
 }
-async function paid(d: Device, owner: string) {
+async function checkSubscription(d: Device, owner: string) {
   await d.w.s.apply(observeSubscription, owner, 'period_end');
   await state(d, 'active');
-  await tier(d, 'paid');
+  await expectEntitlement(d, 'active');
 }
-async function switchPlan(d: Device, plan: string) {
-  await d.w.s.apply(switchSubscriptionInterval, d.id, plan);
-  await d.w.s.until((s) => currentPlan(s, d.id, [monthly, annual]), {
-    pred: (x) => x === plan,
+async function switchBillingInterval(d: Device, priceKey: string) {
+  await d.w.s.apply(switchSubscriptionInterval, d.id, priceKey);
+  await d.w.s.until((s) => currentPriceKey(s, d.id, [monthly, annual]), {
+    pred: (x) => x === priceKey,
     maxMs: 30000,
   });
 }
-function startAnnualPlan(d: Device): Transition[] {
+function startAnnualSubscription(d: Device): Transition[] {
   const w = d.w;
   return [
-    via('PaidAccessStarted', 'Access: Paid access', async () => {
-      await w.s.apply(openBilling, d.id);
-      for (const step of checkout(d)) await step[2]();
-      await paid(d, d.id);
-      await switchPlan(d, annual);
-      await tier(d, 'paid');
-      await w.s.apply(backToTabs, d.id);
-    }),
-    ...viewPlans(d),
+    via(
+      'SubscriptionEntitlementStarted',
+      'Access: Subscription entitlement',
+      async () => {
+        await w.s.apply(openBilling, d.id);
+        for (const step of checkout(d)) await step[2]();
+        await checkSubscription(d, d.id);
+        await switchBillingInterval(d, annual);
+        await expectEntitlement(d, 'active');
+        await w.s.apply(backToTabs, d.id);
+      }
+    ),
+    ...viewOffer(d),
     via(
       'Current billing information shows an active subscription',
       'Billing: Active subscription',
       async () => {
         await state(d, 'active');
-        expect(await currentPlan(d.s, d.id, [monthly, annual])).toBe(annual);
+        expect(await currentPriceKey(d.s, d.id, [monthly, annual])).toBe(
+          annual
+        );
       }
     ),
   ];
@@ -146,12 +152,12 @@ export async function credit(w: AppWorld): Promise<Path> {
         account = (await signedInAccountOf(d.s, d.id)) ?? '';
         expect(account).toBeTruthy();
       }),
-      ...startAnnualPlan(d),
+      ...startAnnualSubscription(d),
       via(
         'Switches from yearly to monthly and keeps unused subscription credit',
         'Billing: Subscription credit available',
         async () => {
-          await switchPlan(d, monthly);
+          await switchBillingInterval(d, monthly);
           const m = await state(d, 'active', (v) => v.creditCents > 0);
           due = m.periodEndMs ?? 0;
           expect(due).toBeGreaterThan(d.s.harness.clock.now());
@@ -174,7 +180,7 @@ export async function credit(w: AppWorld): Promise<Path> {
       ),
     ],
     ends: {
-      'Access: Paid access': () => tier(d, 'paid'),
+      'Access: Subscription entitlement': () => expectEntitlement(d, 'active'),
       'Billing: Active subscription': async () => {
         const m = await state(d, 'active');
         expect(m.periodEndMs).toBeGreaterThan(due);
@@ -207,13 +213,13 @@ export async function freeHosting(w: AppWorld): Promise<Path> {
       minimize(),
       ...createSpace(d),
       minimize(),
-      ...viewPlans(d),
+      ...viewOffer(d),
       ...checkout(d),
       via(
-        'PaidAccessStarted',
-        ['Access: Paid access', 'Billing: Trial'],
+        'SubscriptionEntitlementStarted',
+        ['Access: Subscription entitlement', 'Billing: Trial'],
         async () => {
-          await tier(d, 'paid');
+          await expectEntitlement(d, 'active');
           await state(d, 'trialing');
           await w.s.apply(backToTabs, d.id);
         }
@@ -225,7 +231,7 @@ export async function freeHosting(w: AppWorld): Promise<Path> {
     ],
     ends: {
       'Identity: Account signed in': signed,
-      'Access: Paid access': async () => {
+      'Access: Subscription entitlement': async () => {
         expect((await serverSubscriptionRow(d.s, account))?.status).toBe(
           'trialing'
         );
@@ -243,7 +249,7 @@ function enterBillingPortal(d: Device): Transition[] {
       'Trial ends with successful payment',
       'Billing: Active subscription',
       async () => {
-        await paid(d, original);
+        await checkSubscription(d, original);
       }
     ),
     via(
@@ -255,7 +261,7 @@ function enterBillingPortal(d: Device): Transition[] {
     ),
     via('Provider opens the portal', 'Billing: At the portal', async () => {
       await d.see(stripe.portalReturn);
-      await d.see(stripe.portalCancelPlan);
+      await d.see(stripe.portalCancelSubscription);
     }),
   ];
 }
@@ -282,21 +288,21 @@ function loseAccessAfterGrace(
           'ended'
         );
         await revisit(d, account);
-        await tier(d, 'paid');
+        await expectEntitlement(d, 'active');
       }
     ),
     via(
       'Grace expires after the deadline',
-      'Billing: Free access',
+      'Billing: No subscription entitlement',
       async () => {
         const remaining = periodEnd() + 7 * day - d.s.harness.clock.now();
         expect(remaining).toBeGreaterThan(1);
         await sleepThroughTime(d.s, remaining - 60000);
         await w.s.advanceTime(1000);
-        await tier(d, 'paid');
+        await expectEntitlement(d, 'active');
         await w.s.advanceTime(61000);
         await revisit(d, account);
-        await tier(d, 'free');
+        await expectEntitlement(d, 'none');
       }
     ),
   ];
@@ -308,14 +314,14 @@ export async function cancel(w: AppWorld): Promise<Path> {
   return {
     steps: [
       ...steps,
-      ...viewPlans(d),
+      ...viewOffer(d),
       ...checkout(d),
       ...enterBillingPortal(d),
       via(
         'Provider schedules cancellation at period end',
         'Billing: Scheduled cancellation',
         async () => {
-          await d.hit(stripe.portalCancelPlan);
+          await d.hit(stripe.portalCancelSubscription);
           const reason = SUBSCRIPTION_OFFER.portal.cancellationReasons[0];
           if (reason) await d.hit(stripe.portalCancelReason(reason));
           await d.hit(stripe.portalCancelConfirm);
@@ -324,15 +330,15 @@ export async function cancel(w: AppWorld): Promise<Path> {
           const m = await state(d, 'canceling');
           end = m.periodEndMs ?? 0;
           expect(end).toBeGreaterThan(d.s.harness.clock.now());
-          await tier(d, 'paid');
+          await expectEntitlement(d, 'active');
         }
       ),
       ...loseAccessAfterGrace(d, account, () => end),
     ],
     ends: {
-      'Billing: Free access': async () => {
+      'Billing: No subscription entitlement': async () => {
         expect(d.s.harness.clock.now()).toBeGreaterThan(end + 7 * day);
-        await tier(d, 'free');
+        await expectEntitlement(d, 'none');
       },
     },
   };

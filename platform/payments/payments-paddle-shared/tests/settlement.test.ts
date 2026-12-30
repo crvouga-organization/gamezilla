@@ -244,7 +244,7 @@ test('paging follows a complete customer history, never a truncated result', asy
         data: [
           {
             id: 'ctm_' + String(index),
-            email: 'member@test.invalid',
+            email: 'subscriber@test.invalid',
             custom_data: null,
           },
         ],

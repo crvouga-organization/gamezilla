@@ -22,7 +22,7 @@ export const TERMS_OF_SERVICE = [
     heading: msg`Paid subscription and cancellation`,
     paragraphs: [
       msg`Before you buy, checkout shows the price, currency, billing period and any applicable taxes or renewal terms. A recurring subscription renews and charges the payment method you authorize until cancelled. The payment provider's applicable terms also govern payment processing.`,
-      msg`Manage or cancel your subscription through Billing in the app. Cancellation stops future renewals and normally leaves paid access until the current paid period ends, as shown in Billing. Deleting your account ends access immediately and stops future subscription charges. Deletion does not automatically refund remaining paid time or unused subscription credit.`,
+      msg`Manage or cancel your subscription through Billing in the app. Cancellation stops future renewals and normally leaves subscription entitlement until the current paid period ends, as shown in Billing. Deleting your account ends access immediately and stops future subscription charges. Deletion does not automatically refund remaining paid time or unused subscription credit.`,
       msg`Except where checkout expressly offers a refund or applicable law requires one, charges are not refundable. Nothing in these terms limits mandatory cancellation, withdrawal, refund or other consumer rights. If a charge is disputed, use the contact link below or your payment provider's dispute process. We will give any notice or choice required by law before a price change applies.`,
     ],
   },

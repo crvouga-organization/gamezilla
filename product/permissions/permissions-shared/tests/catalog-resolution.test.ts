@@ -33,8 +33,8 @@ function defined(action: AppAction, facts: Facts): boolean {
     : permissionsOf(DEFAULT_PERMISSION_POLICY, subject).has(action);
 }
 
-function isPlanRole(role: string): boolean {
-  return role.startsWith('plan:');
+function isIdentityRole(role: string): boolean {
+  return role.startsWith('identity:');
 }
 
 describe('catalog resolution under the shipped policy', () => {
@@ -72,7 +72,7 @@ describe('catalog resolution under the shipped policy', () => {
 });
 
 describe('catalog resolution under the shipped policy', () => {
-  test('property: raw inputs → facts → exactly one plan-shaped role, quota always defined', () => {
+  test('property: raw inputs → facts → exactly one identity role, quota always defined', () => {
     const snapshot = fc.option(
       fc.record({
         status: fc.constantFrom(
@@ -91,7 +91,7 @@ describe('catalog resolution under the shipped policy', () => {
       { nil: null }
     );
     assertProperty(
-      'property: raw inputs → facts → exactly one plan-shaped role, quota always defined',
+      'property: raw inputs → facts → exactly one identity role, quota always defined',
       fc.property(fc.boolean(), snapshot, (signedIn, subscription) => {
         const facts = resolveAccessFacts({
           signedIn,
@@ -102,8 +102,8 @@ describe('catalog resolution under the shipped policy', () => {
           billingEnabled: true,
         });
         const subject = resolveSubject(DEFAULT_PERMISSION_POLICY, facts);
-        const planRoles = subject.roles.filter(isPlanRole);
-        expect(planRoles).toHaveLength(1);
+        const identityRoles = subject.roles.filter(isIdentityRole);
+        expect(identityRoles).toHaveLength(1);
         expect(
           quotasOf(DEFAULT_PERMISSION_POLICY, subject).has(
             ACTION.puzzleRatedSolve

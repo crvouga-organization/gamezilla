@@ -5,7 +5,7 @@ import {
   providerEvent,
   subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
-import { billingTier } from '@product/billing-harness/billing-reads';
+import { subscriptionEntitlement } from '@product/billing-harness/billing-reads';
 import {
   drawnByAgreement,
   gameForPairedSearch,
@@ -53,8 +53,9 @@ import {
 import { pairUp } from './matched-game-pairing';
 import { pairedGame } from './paired-game';
 
-Given('{actor} has a free account and a connection', (w, actor: string) =>
-  readyPeople(w, [actor])
+Given(
+  '{actor} has an account without a subscription and a connection',
+  (w, actor: string) => readyPeople(w, [actor])
 );
 Given(
   '{actor} has an account without a connection',
@@ -131,7 +132,7 @@ Given(
   }
 );
 Given(
-  "{actor}'s paid access ended while she was seeking an opponent for the game",
+  "{actor}'s subscription entitlement ended while she was seeking an opponent for the game",
   async (w, actor: string) => {
     await readyPeople(w, [actor]);
     await w.s.apply(openBilling, actor);
@@ -140,8 +141,8 @@ Given(
     await w.s.apply(observeSubscription, actor, 'period_end');
     await w.s.apply(providerEvent, actor, 'refund');
     await w.s.apply(openBilling, actor);
-    await w.s.until((s) => billingTier(s, actor), {
-      pred: (tier) => tier === 'free',
+    await w.s.until((s) => subscriptionEntitlement(s, actor), {
+      pred: (entitlement) => entitlement === 'none',
     });
   }
 );

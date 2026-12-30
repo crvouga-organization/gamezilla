@@ -17,7 +17,7 @@ import { endings } from './endings';
 import { firstUse } from './first-use';
 import { guidance } from './guidance';
 import { matchedPlay } from './matched-play';
-import { monetizationPlans } from './monetization';
+import { offerWalkthroughs } from './monetization';
 import { chessRules } from './motifs';
 import { openings } from './openings';
 import { puzzles } from './puzzles';
@@ -25,14 +25,19 @@ import { quickPlay } from './quick-play';
 import { recovery } from './recovery';
 import { reports } from './reports';
 import { signals } from './signals';
-import { activate, subscription, subscriptionPlans } from './subscription';
+import {
+  activate,
+  expectEntitlement,
+  subscription,
+  subscriptionWalkthroughs,
+} from './subscription';
 import { usageLimitsPlans } from './usage-limits';
 
 const outage = subscription([
   'provider-outage',
   'Subscription during a payment provider outage',
-  'Complete a real local charge and return to plans six and eight days after a simulated period end. Restore the provider and check again.',
-  ['paid', 'unconfirmed', 'grace', 'free', 'recovered'],
+  'Complete a real local charge and return to the offer six and eight days after a simulated period end. Restore the provider and check again.',
+  ['active', 'unconfirmed', 'grace', 'none', 'recovered'],
   ['unreachable-payment-provider'],
   async (d) => {
     const { a } = await activate(d);
@@ -40,20 +45,22 @@ const outage = subscription([
     await fixture.start();
     try {
       for (const day of [6, 8] as const) {
-        const tier = day === 6 ? 'paid' : 'free';
+        const entitlement = day === 6 ? 'active' : 'none';
         await d.step(
           ['day-' + day, 'Provider unavailable', 'A'],
-          'Reopen plans ' +
+          'Reopen the offer ' +
             day +
             ' days after period end with provider reads returning 503',
-          'Access is ' + tier + ' and the existing plan cannot be bought twice',
+          'The subscription entitlement is ' +
+            entitlement +
+            ' and the existing subscription cannot be bought twice',
           async () => {
             const hits = await fixture.hits();
             await fixture.agePeriod(day);
             await a.page.reload();
             await a.attribute(H.billingNotice, 'data-notice', 'unverified');
             await a.see(H.billingCheckAgain);
-            await a.attribute(H.billingTier, 'data-tier', tier);
+            await expectEntitlement(a, entitlement);
             await a.absent(H.billingSubscribe);
             await a.verify(
               'The online app attempted a provider read during the outage',
@@ -72,17 +79,17 @@ const outage = subscription([
     }
     await d.step(
       ['restore', 'Recovery', 'A'],
-      'Restore provider access and check the plan again',
-      'Member benefits return within 30 seconds without a new checkout',
+      'Restore provider access and check the subscription again',
+      'The entitlement returns within 30 seconds without a new checkout',
       async () => {
         const retry = a.loc(H.billingCheckAgain);
         if (await retry.isVisible()) await retry.click();
-        await expect(a.loc(H.billingTier)).toHaveAttribute(
-          'data-tier',
-          'paid',
+        await expect(a.loc(H.subscriptionEntitlement)).toHaveAttribute(
+          'data-entitlement',
+          'active',
           { timeout: 30000 }
         );
-        await a.attribute(H.billingTier, 'data-tier', 'paid');
+        await expectEntitlement(a, 'active');
         await a.attribute(H.billingStatus, 'data-state', 'active');
         await a.see(H.billingManage);
         await a.absent(H.billingCheckAgain);
@@ -224,8 +231,8 @@ export const expansion = [
   ...signals,
   ...matchedPlay,
   ...recovery,
-  ...subscriptionPlans,
-  ...monetizationPlans,
+  ...subscriptionWalkthroughs,
+  ...offerWalkthroughs,
   ...usageLimitsPlans,
   ...competition,
   ...away,

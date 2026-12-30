@@ -21,7 +21,7 @@ const CARDS = {
   fails: 'pm_card_chargeCustomerFail',
 } as const;
 
-const PLANS = ['subscription_monthly', 'subscription_yearly'] as const;
+const PRICE_KEYS = ['subscription_monthly', 'subscription_yearly'] as const;
 
 type AtProvider = (
   world: SubscriptionWorld,
@@ -98,10 +98,15 @@ const newCard: AtProvider = async (_world, { node, subscription }) => {
       });
 };
 
-const switchPlan: AtProvider = async (_world, { node, subscription }) => {
-  const next = PLANS.find((plan) => plan !== subscription.plan);
+const switchBillingInterval: AtProvider = async (
+  _world,
+  { node, subscription }
+) => {
+  const next = PRICE_KEYS.find(
+    (priceKey) => priceKey !== subscription.priceKey
+  );
   const { data } = await node.stripe.prices.list({
-    lookup_keys: [next ?? PLANS[0]],
+    lookup_keys: [next ?? PRICE_KEYS[0]],
     limit: 1,
   });
   const price = data[0]?.id;
@@ -181,7 +186,7 @@ export const AT_PROVIDER_ACTIONS = [
     },
     ({ endsAtPeriodEnd }) => endsAtPeriodEnd
   ),
-  manage('switchPlan', 3, switchPlan),
+  manage('switchBillingInterval', 3, switchBillingInterval),
   manage('cardStopsWorking', 3, async (world, { node, subscription }) => {
     await usesCard(node, subscription, CARDS.fails);
     failingCards(world).add(placeOf(subscription));

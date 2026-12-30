@@ -824,7 +824,7 @@
         "!**/product/billing/billing-harness/src/billing-lifecycle-properties.ts",
         "!**/product/billing/billing-harness/src/billing-lifecycle-stimuli.ts",
         "!**/product/billing/billing-harness/src/billing-payment-facts.ts",
-        "!**/product/billing/billing-harness/src/billing-plans-reads.ts",
+        "!**/product/billing/billing-harness/src/offer-reads.ts",
         "!**/product/billing/billing-harness/src/billing-provider-driver.ts",
         "!**/product/billing/billing-harness/src/billing-reads.ts"
       ]
@@ -868,7 +868,7 @@
         "!**/product/billing/billing-harness/src/billing-lifecycle-properties.ts",
         "!**/product/billing/billing-harness/src/billing-lifecycle-stimuli.ts",
         "!**/product/billing/billing-harness/src/billing-payment-facts.ts",
-        "!**/product/billing/billing-harness/src/billing-plans-reads.ts",
+        "!**/product/billing/billing-harness/src/offer-reads.ts",
         "!**/product/billing/billing-harness/src/billing-provider-driver.ts",
         "!**/product/billing/billing-harness/src/billing-reads.ts"
       ]

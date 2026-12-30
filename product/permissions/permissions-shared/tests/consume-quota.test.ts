@@ -282,8 +282,8 @@ describe('consumeQuota', () => {
       activeFromMs: publishedAt,
       roles: {
         ...DEFAULT_PERMISSION_POLICY.roles,
-        'plan:guest': {
-          ...DEFAULT_PERMISSION_POLICY.roles['plan:guest'],
+        'identity:guest': {
+          ...DEFAULT_PERMISSION_POLICY.roles['identity:guest'],
           quotas: {
             [ACTION.puzzleRatedSolve]: { limit: 1, window: 'day' },
           },

@@ -158,7 +158,7 @@ function Restoring(props: {
   readonly actions: BillingActions;
 }): JSX.Element {
   return (
-    <Show when={props.actions.restore && props.view.tier === 'free'}>
+    <Show when={props.actions.restore && props.view.entitlement === 'none'}>
       {(_) =>
         props.actions.restore ? (
           <RestoreButton view={props.view} restore={props.actions.restore} />
@@ -309,7 +309,7 @@ function SubscribeOffer(props: {
   );
 }
 
-export function BillingPlanActions(props: {
+export function SubscriptionActions(props: {
   readonly view: BillingView;
   readonly trialDays: number;
   readonly actions: BillingActions;
@@ -323,7 +323,7 @@ export function BillingPlanActions(props: {
   return (
     <>
       <Show when={offersAction(props.view, props.actions)}>
-        <PlanActionList
+        <SubscriptionActionList
           view={props.view}
           trialDays={props.trialDays}
           actions={props.actions}
@@ -340,12 +340,12 @@ function offersAction(view: BillingView, actions: BillingActions): boolean {
   return (
     view.checkAgain ||
     view.primary !== 'none' ||
-    (actions.restore !== undefined && view.tier === 'free') ||
+    (actions.restore !== undefined && view.entitlement === 'none') ||
     (view.manage && view.state === 'delinquent')
   );
 }
 
-function PlanActionList(props: {
+function SubscriptionActionList(props: {
   readonly view: BillingView;
   readonly trialDays: number;
   readonly actions: BillingActions;

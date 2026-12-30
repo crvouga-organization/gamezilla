@@ -16,12 +16,6 @@ import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { BillingBenefits, BillingPricing } from './billing-offer-sections';
-import type { BillingActions } from './billing-plan-actions';
-import {
-  BillingManagement,
-  BillingManagementDecision,
-} from './billing-plan-actions';
-import { BillingPlanCard } from './billing-plan-card';
 import type {
   BillingView,
   OfferedPrice,
@@ -29,10 +23,16 @@ import type {
 } from './billing-view-model';
 import {
   formatMinorUnits,
-  HELD_PLAN,
+  HELD_SUBSCRIPTION,
   offeredPrice,
   summarizeOffer,
 } from './billing-view-model';
+import type { BillingActions } from './subscription-actions';
+import {
+  BillingManagement,
+  BillingManagementDecision,
+} from './subscription-actions';
+import { SubscriptionCard } from './subscription-card';
 
 export type BillingScreenViewProps = {
   readonly benefits: readonly OfferBenefit[];
@@ -53,7 +53,7 @@ export type BillingScreenViewProps = {
   readonly onRefresh?: ScreenRefreshHandler | undefined;
   /** Store-localized display prices keyed by offer priceKey on native platforms. */
   readonly storePrices?: Readonly<Record<string, string>> | undefined;
-  /** The store is still quoting these plans, including during a retry. */
+  /** The store is still quoting these prices, including during a retry. */
   readonly storePricesLoading?: boolean | undefined;
   /** True when native store prices failed to load. */
   readonly storePricesError?: boolean | undefined;
@@ -134,16 +134,17 @@ function PaymentsNote(): JSX.Element {
   );
 }
 
-function BillingPlan(props: {
+function SubscriptionPanel(props: {
   readonly billing: BillingScreenViewProps;
   readonly offer: BillingOffer;
 }): JSX.Element {
-  const hasPlan = (): boolean => HELD_PLAN.has(props.billing.view.state);
-  const canChoosePlan = (): boolean =>
-    !hasPlan() && props.billing.view.primary === 'subscribe';
+  const hasSubscription = (): boolean =>
+    HELD_SUBSCRIPTION.has(props.billing.view.state);
+  const canChooseInterval = (): boolean =>
+    !hasSubscription() && props.billing.view.primary === 'subscribe';
   return (
     <Section purpose="document">
-      <BillingPlanCard
+      <SubscriptionCard
         view={props.billing.view}
         trialDays={props.offer.trialDays()}
         formatDate={props.billing.formatDate}
@@ -168,15 +169,17 @@ function BillingPlan(props: {
           <BillingPricing
             prices={props.offer.prices()}
             locale={props.billing.locale}
-            currentPriceKey={hasPlan() ? props.billing.view.priceKey : null}
+            currentPriceKey={
+              hasSubscription() ? props.billing.view.priceKey : null
+            }
             selectedPriceKey={
-              canChoosePlan() ? props.offer.selectedPriceKey() : undefined
+              canChooseInterval() ? props.offer.selectedPriceKey() : undefined
             }
             onSelectPrice={
-              canChoosePlan() ? props.offer.selectPrice : undefined
+              canChooseInterval() ? props.offer.selectPrice : undefined
             }
             trialDays={props.offer.trialDays()}
-            hasPlan={hasPlan()}
+            hasSubscription={hasSubscription()}
             storePrices={props.billing.storePrices}
             storePricesError={
               props.billing.storePricesError ||
@@ -191,7 +194,7 @@ function BillingPlan(props: {
 }
 
 /**
- * The billing screen's body: the plan and its prices, then the subscription
+ * The billing screen's body: the offer and its prices, then the subscription
  * benefits. On a wide screen the two sit side by side. The way to the billing
  * portal comes last, below both.
  */
@@ -210,7 +213,7 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
         }
       >
         <Related relationship="observer">
-          <BillingPlan billing={props} offer={offer} />
+          <SubscriptionPanel billing={props} offer={offer} />
           <Section purpose="document">
             <Show when={props.view.showPricing}>
               <BillingBenefits benefits={props.benefits} />
@@ -227,7 +230,7 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
 
 /**
  * `/more/billing`, presentational: the Settings breadcrumb and a whole-body
- * scroll around the plan, prices and benefits, so they never clip on a short
+ * scroll around the offer, prices and benefits, so they never clip on a short
  * phone. A live subscription is managed from the page's foot. Every subscription
  * state is a `BillingView`; `BillingScreen` builds it from the synced
  * subscription row and the permission system's decisions.

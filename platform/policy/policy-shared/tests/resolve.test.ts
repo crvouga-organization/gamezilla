@@ -146,11 +146,11 @@ describe('subjects', () => {
   });
 
   test('withRoles is an additive union', () => {
-    const base = createSubject(['plan:free']);
-    expect(withRoles(base, ['space:host', 'plan:free']).roles).toEqual([
-      'plan:free',
+    const base = createSubject(['identity:account']);
+    expect(withRoles(base, ['space:host', 'identity:account']).roles).toEqual([
+      'identity:account',
       'space:host',
     ]);
-    expect(base.roles).toEqual(['plan:free']);
+    expect(base.roles).toEqual(['identity:account']);
   });
 });

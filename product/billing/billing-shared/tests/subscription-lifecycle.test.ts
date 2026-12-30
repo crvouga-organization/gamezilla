@@ -17,9 +17,9 @@ import { CustomerLinks } from '@product/billing-shared/customer-links';
 import {
   governingRow,
   rowConfirmationChangesAtMs,
-  rowGrantsSubscription,
+  rowEntitlementEndsAtMs,
+  rowGrantsEntitlement,
   rowSubscriptionConfirmation,
-  rowSubscriptionLapsesAtMs,
 } from '@product/billing-shared/governing-row';
 import { mySubscription } from '@product/billing-shared/my-subscription-query';
 import { SubscriptionRepository } from '@product/billing-shared/subscription-repository';
@@ -53,14 +53,14 @@ test('subscription confirmation ages after the paid period and access ends one m
     expect(rowConfirmationChangesAtMs(row, at(end))).toBe(staleAt);
     expect(rowSubscriptionConfirmation(row, at(staleAt))).toBe('stale');
     expect(rowConfirmationChangesAtMs(row, at(staleAt))).toBe(lapseAt);
-    expect(rowSubscriptionLapsesAtMs(row, at(end))).toBe(lapseAt);
-    expect(rowGrantsSubscription(row, at(lapseAt - 1))).toBe(true);
-    expect(rowGrantsSubscription(row, at(lapseAt))).toBe(false);
+    expect(rowEntitlementEndsAtMs(row, at(end))).toBe(lapseAt);
+    expect(rowGrantsEntitlement(row, at(lapseAt - 1))).toBe(true);
+    expect(rowGrantsEntitlement(row, at(lapseAt))).toBe(false);
     expect(rowSubscriptionConfirmation(row, at(lapseAt))).toBe('unverified');
     expect(rowConfirmationChangesAtMs(row, at(lapseAt))).toBeNull();
-    expect(rowSubscriptionLapsesAtMs(row, at(lapseAt))).toBeNull();
+    expect(rowEntitlementEndsAtMs(row, at(lapseAt))).toBeNull();
     expect(
-      rowGrantsSubscription(row, {
+      rowGrantsEntitlement(row, {
         ...at(lapseAt - 1),
         confirmedAtMs: CASE_NOW_MS,
       })
@@ -71,18 +71,18 @@ test('subscription confirmation ages after the paid period and access ends one m
 test('paid-through access requires a usable end date after termination and never extends to incomplete subscriptions', () => {
   for (const status of ['ended', 'delinquent']) {
     const row = { ...active, status };
-    expect(rowGrantsSubscription(row, at(end))).toBe(true);
-    expect(rowGrantsSubscription(row, at(end + 3 * day + 1))).toBe(false);
+    expect(rowGrantsEntitlement(row, at(end))).toBe(true);
+    expect(rowGrantsEntitlement(row, at(end + 3 * day + 1))).toBe(false);
     expect(
-      rowGrantsSubscription({ ...row, current_period_end: 'invalid' }, at(end))
+      rowGrantsEntitlement({ ...row, current_period_end: 'invalid' }, at(end))
     ).toBe(false);
   }
   expect(
-    rowGrantsSubscription({ ...active, status: 'incomplete' }, at(end))
+    rowGrantsEntitlement({ ...active, status: 'incomplete' }, at(end))
   ).toBe(false);
   for (const row of [null, { ...active, status: 'unsupported' }]) {
-    expect(rowGrantsSubscription(row, at(end))).toBe(false);
-    expect(rowSubscriptionLapsesAtMs(row, at(end))).toBeNull();
+    expect(rowGrantsEntitlement(row, at(end))).toBe(false);
+    expect(rowEntitlementEndsAtMs(row, at(end))).toBeNull();
     expect(rowSubscriptionConfirmation(row, at(end))).toBe('unknown');
     expect(rowConfirmationChangesAtMs(row, at(end))).toBeNull();
   }
@@ -101,7 +101,7 @@ async function fixture() {
     ...OUTBOX_TABLES,
     authExternalAccounts,
   ]);
-  const env = mutationEnvFor('free account', CASE_NOW_MS);
+  const env = mutationEnvFor('account without a subscription', CASE_NOW_MS);
   const links = new CustomerLinks(db);
   const owner = env.actorId;
   const link = (provider: string, customerId: string, accountId = owner) =>

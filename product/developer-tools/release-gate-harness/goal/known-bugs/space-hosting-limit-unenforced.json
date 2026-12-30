@@ -1,4 +1,4 @@
 {
-  "summary": "Guests had no hosting limit and nothing enforced the free account limit of one hosted space. Fixed: guest and free are capped at 1 through the permissions evaluation on device and server; the original paid tier was unlimited.",
+  "summary": "Guests had no hosting limit and nothing enforced the account without a subscription limit of one hosted space. Fixed: guest and free are capped at 1 through the permissions evaluation on device and server; the original subscription entitlement was unlimited.",
   "regressionTest": "product/permissions/permissions-shared/tests/hosting-limit.test.ts"
 }

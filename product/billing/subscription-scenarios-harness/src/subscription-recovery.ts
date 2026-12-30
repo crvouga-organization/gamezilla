@@ -29,7 +29,7 @@ function judgeKept({ facts }: SubscriptionWorld, now: Look): void {
   }
 }
 
-function showsPaid(shown: Shown, atMs: number): boolean {
+function showsEntitlement(shown: Shown, atMs: number): boolean {
   if (shown === null) return false;
   if (shown.status === 'active' || shown.status === 'trialing') return true;
   return Date.parse(shown.current_period_end ?? '') + GRACE_MS >= atMs;
@@ -49,7 +49,7 @@ async function judgeAccess(
       `${account}: access ${String(granted)}, paid ${String(deserved)}`
     );
   const shown = await server.shows(account);
-  if (showsPaid(shown, now.atMs) !== granted)
+  if (showsEntitlement(shown, now.atMs) !== granted)
     report(
       facts,
       'shown-agrees',

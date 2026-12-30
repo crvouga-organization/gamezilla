@@ -6,7 +6,7 @@ import { defineProperty } from '@platform/test-runtime-shared/define-property';
 import type { CheckpointAction } from '@platform/test-runtime-shared/effect';
 import {
   governingRow,
-  rowGrantsSubscription,
+  rowGrantsEntitlement,
 } from '@product/billing-shared/governing-row';
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import type { ProductHarness } from '@product/test-world-harness/harness';
@@ -22,7 +22,7 @@ import {
   billingStimulus,
 } from './billing-lifecycle-stimuli';
 import { subscriptionsEverywhere } from './billing-provider-driver';
-import { billingTier } from './billing-reads';
+import { subscriptionEntitlement } from './billing-reads';
 
 const DEFAULT_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -187,8 +187,8 @@ async function graceMs(db: SqlTx): Promise<number> {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : DEFAULT_GRACE_MS;
 }
 
-const billingTierMatchesSubscription = defineProperty({
-  name: 'billingTierMatchesSubscription',
+const entitlementMatchesSubscription = defineProperty({
+  name: 'entitlementMatchesSubscription',
   check: async (
     s: ProductHarness,
     _model: unknown,
@@ -196,18 +196,18 @@ const billingTierMatchesSubscription = defineProperty({
   ) => {
     if (!walkStep(action)) return;
     for (const actorId of actorIds(s)) {
-      const shown = await billingTier(s, actorId);
+      const shown = await subscriptionEntitlement(s, actorId);
       const local = actorLocalSql(s, actorId);
       if (shown === null || local === null) continue;
       const accountId = await deviceAccount(s, actorId);
       const rows = accountId === null ? [] : await rowsIn(local, accountId);
       const governing = governingRow(rows);
-      const paid = rowGrantsSubscription(governing, {
+      const granted = rowGrantsEntitlement(governing, {
         nowMs: s.session.ports.clock.now(),
         graceMs: await graceMs(local),
         confirmedAtMs: await readLastSyncedAtMs(local),
       });
-      const expected = paid ? 'paid' : 'free';
+      const expected = granted ? 'active' : 'none';
       if (shown !== expected) {
         throw new Error(
           `${actorId} shows "${shown}", subscription says ${expected} for ${JSON.stringify(governing)} at ${new Date(s.session.ports.clock.now()).toISOString()}`
@@ -221,5 +221,5 @@ export const BILLING_LIFECYCLE_PROPERTIES = [
   billingServerAgreesWithProvider,
   billingOneLiveSubscription,
   billingDevicesConverge,
-  billingTierMatchesSubscription,
+  entitlementMatchesSubscription,
 ];

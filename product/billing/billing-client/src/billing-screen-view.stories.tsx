@@ -95,7 +95,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** No subscription yet: the trial offer with what it costs afterwards under the button, then prices and benefits. */
-export const FreePlan: Story = {
+export const NoSubscription: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -119,7 +119,7 @@ export const SalesPaused: Story = {
   },
 };
 
-/** The subscription row has not loaded: no plan is named and nothing is offered. */
+/** The subscription is still loading, so the screen waits to show the offer. */
 export const Loading: Story = {
   args: { view: view({ loading: true }) },
 };
@@ -178,10 +178,10 @@ export const PaymentUnconfirmedOffline: Story = {
 /** On a free trial: the days left and its end date. */
 export const Trialing: Story = { args: { view: subscriptionView('trialing') } };
 
-/** A paying subscriber: renewal date, the held plan named in words, and the portal to manage or cancel it at the page's foot. */
+/** A paying subscriber: renewal date, the selected billing interval in words, and the portal to manage or cancel it at the page's foot. */
 export const Active: Story = { args: { view: subscriptionView('active') } };
 
-/** The payment provider could not confirm the subscription past its period end: paid access lasts through grace while the app keeps checking. */
+/** The payment provider could not confirm the subscription past its period end: subscription entitlement lasts through grace while the app keeps checking. */
 export const SubscriptionUnconfirmed: Story = {
   args: {
     view: buildBillingView({
@@ -199,7 +199,7 @@ export const SubscriptionUnconfirmed: Story = {
   },
 };
 
-/** Grace ran out without a confirmation: the plan is named as paused, the subscription is kept and nothing offers a second payment. */
+/** Grace ran out without a confirmation: the subscription is shown as paused, the subscription is kept and nothing offers a second payment. */
 export const SubscriptionUnconfirmedPastGrace: Story = {
   args: {
     view: buildBillingView({
@@ -217,7 +217,7 @@ export const SubscriptionUnconfirmedPastGrace: Story = {
   },
 };
 
-/** Yearly credit left over from a plan change shows above the actions. */
+/** Yearly credit left over from a change of billing interval shows above the actions. */
 export const ActiveWithCredit: Story = {
   args: {
     view: subscriptionView('active', {
@@ -245,7 +245,7 @@ function FeedbackStory(props: {
   );
 }
 
-/** Canceled but still paid up: the last day of subscription access, with the portal still at the page's foot. */
+/** Canceled but still paid up: the last day of the subscription entitlement, with the portal still at the page's foot. */
 export const Canceling: Story = {
   render: (args) => (
     <FeedbackStory args={args}>
@@ -425,7 +425,7 @@ export const OpeningCheckout: Story = {
   },
 };
 
-/** Back from a paid checkout: a one-time welcome over the plan. */
+/** Back from a paid checkout: a one-time welcome over the offer. */
 export const OfferWelcome: Story = {
   args: { view: subscriptionView('active') },
   render: (args) => (
@@ -444,8 +444,8 @@ export const OfferWelcome: Story = {
   ),
 };
 
-/** In the store-billed app: Restore purchases sits under the free plan's offer. */
-export const FreePlanWithRestore: Story = {
+/** In the store-billed app: Restore purchases sits under the offer. */
+export const NoSubscriptionWithRestore: Story = {
   args: {
     actions: {
       subscribe: fn(async () => undefined),
@@ -516,7 +516,7 @@ export const StorePricesLoading: Story = {
   },
 };
 
-/** In the store-billed app the store's own prices are quoted, under the button and in the plans. */
+/** In the store-billed app the store's own prices are quoted, under the button and in the offer. */
 export const StorePrices: Story = {
   args: {
     storePrices: {
@@ -542,7 +542,7 @@ export const TrialLastDay: Story = {
   },
 };
 
-/** The subscription ended but its paid days are not used up: the last day of subscription access is told. */
+/** The subscription ended but its paid days are not used up: the last day of the subscription entitlement is told. */
 export const EndedWithAccess: Story = {
   args: {
     view: view({
@@ -571,7 +571,7 @@ export const StorePricesFailed: Story = {
   },
 };
 
-/** A payment on the subscription is in dispute: the plan says so and who can settle it. */
+/** A payment on the subscription is in dispute: the subscription card says so and who can settle it. */
 export const PaymentDisputed: Story = {
   args: {
     view: subscriptionView('active', {

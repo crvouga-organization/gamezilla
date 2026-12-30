@@ -44,7 +44,7 @@
         "renewAgain",
         "serverStops",
         "startCheckout",
-        "switchPlan",
+        "switchBillingInterval",
         "teamSwitchesProvider"
       ],
       "faults": [
@@ -88,7 +88,7 @@
       "trust": "proven"
     },
     "subscription.access-follows-payment": {
-      "contract": "After recovery a person has paid access exactly when they paid for the current time, its grace included.",
+      "contract": "After recovery a person has a subscription entitlement exactly when they paid for the current time, its grace included.",
       "domain": "recovery",
       "guarantee": "recovery",
       "scope": "every person after recovery",
@@ -115,7 +115,7 @@
       "contract": "After recovery a person without access can subscribe, pay once and has access.",
       "domain": "recovery",
       "guarantee": "recovery",
-      "scope": "every person without paid access after recovery",
+      "scope": "every person without a subscription entitlement after recovery",
       "timing": "settled",
       "severity": "critical",
       "evidence": "the person and the answer they got",
@@ -127,7 +127,7 @@
       "contract": "Once the server knows a paid period, the person keeps access until seven days after it, whatever else is started, repeated or fails.",
       "domain": "persistence",
       "guarantee": "safety",
-      "scope": "every subscription the server knew and the provider still counts as paid; a period that switching plans replaced counts until the new period end",
+      "scope": "every subscription the server knew and the provider still counts as paid; a period that changing billing intervals replaced counts until the new period end",
       "timing": "step",
       "severity": "critical",
       "evidence": "the person and the paid subscription",
@@ -172,7 +172,7 @@
       "trust": "proven"
     },
     "subscription.only-paid-time-gives-access": {
-      "contract": "A person has paid access only during a period they paid for or their free trial, and for seven days after it.",
+      "contract": "A person has a subscription entitlement only during a period they paid for or their free trial, and for seven days after it.",
       "domain": "persistence",
       "guarantee": "safety",
       "scope": "every person after every step",
@@ -232,14 +232,14 @@
       "trust": "proven"
     },
     "subscription.shown-agrees-with-granted": {
-      "contract": "After recovery the billing plans show paid access exactly when the server grants it.",
+      "contract": "After recovery the subscription offer shows subscription entitlement exactly when the server grants it.",
       "domain": "recovery",
       "guarantee": "recovery",
       "scope": "every person after recovery",
       "timing": "settled",
       "severity": "high",
       "evidence": "what is shown and what is granted",
-      "basis": "product/billing/specs/billing-plans.feature",
+      "basis": "product/billing/specs/subscription-offer.feature",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -306,13 +306,13 @@
     }
   ],
   "regressions": {
-    "a-retried-notice-prolonged-paid-access": {
+    "a-retried-notice-prolonged-entitlement": {
       "target": "services/subscription",
       "invariant": "subscription.only-paid-time-gives-access",
       "replays": "0faa04b694c023f6",
       "minimumSteps": 8
     },
-    "refund-after-a-failed-renewal-kept-paid-access": {
+    "refund-after-a-failed-renewal-kept-entitlement": {
       "target": "services/subscription",
       "invariant": "subscription.refund-ends-access-at-once",
       "replays": "10088e1655858ed1",

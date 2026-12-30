@@ -241,7 +241,7 @@ export function scopedApplicationLayer(
   };
 }
 
-export function dailyPlanQuotaApplicationLayer(args: {
+export function dailyIdentityQuotaApplicationLayer(args: {
   readonly quota: AppQuota;
   readonly countInput: string;
   readonly deniedReason: string;

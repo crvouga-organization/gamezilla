@@ -53,7 +53,10 @@ export async function themeActor(s: ProductHarness, actor: string) {
   const deviceId = await handle?.deviceId();
   if (!id || !deviceId) throw new Error('Missing space participant');
   return {
-    ...mutationEnvFor('free account', s.session.scheduler.clock.now()),
+    ...mutationEnvFor(
+      'account without a subscription',
+      s.session.scheduler.clock.now()
+    ),
     actorId: id,
     accountId: id,
     deviceId,

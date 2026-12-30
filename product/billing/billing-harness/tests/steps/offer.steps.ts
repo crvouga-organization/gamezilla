@@ -4,22 +4,22 @@ import {
   runFreeTrialToDaysLeft,
   switchSubscriptionInterval,
 } from '@product/billing-harness/billing-actions';
-import type { PlanShown } from '@product/billing-harness/billing-plans-reads';
+import {
+  billingNotice,
+  subscriptionShown,
+} from '@product/billing-harness/billing-reads';
+import type { OfferPriceShown } from '@product/billing-harness/offer-reads';
 import {
   dayAfterPeriodEnd,
+  entitlementLastDayShown,
   freeTrialEndDay,
   freeTrialOffered,
   freeTrialPromised,
   freeTrialShown,
   offeredNewCard,
-  paidAccessLastDayShown,
-  planShown,
+  offerPriceShown,
   subscribePriceShown,
-} from '@product/billing-harness/billing-plans-reads';
-import {
-  billingNotice,
-  subscriptionShown,
-} from '@product/billing-harness/billing-reads';
+} from '@product/billing-harness/offer-reads';
 import { Handles } from '@product/test-ids-shared/handles';
 import { Given, Then } from '@product/test-world-harness/define';
 import { shownText } from '@product/test-world-harness/observations';
@@ -30,16 +30,19 @@ const MONTHLY = 'subscription_monthly';
 const YEARLY = 'subscription_yearly';
 const SHOWN_WAIT = { maxMs: 60_000, stepMs: 1_000 } as const;
 
-async function planWhere(
+async function priceWhere(
   w: HarnessWorld,
   actor: Actor,
   priceKey: string,
-  match: (plan: PlanShown) => boolean
-): Promise<PlanShown | null> {
-  return await w.s.until((harness) => planShown(harness, actor, priceKey), {
-    ...SHOWN_WAIT,
-    pred: (plan) => plan !== null && match(plan),
-  });
+  match: (price: OfferPriceShown) => boolean
+): Promise<OfferPriceShown | null> {
+  return await w.s.until(
+    (harness) => offerPriceShown(harness, actor, priceKey),
+    {
+      ...SHOWN_WAIT,
+      pred: (price) => price !== null && match(price),
+    }
+  );
 }
 
 Given(
@@ -50,26 +53,26 @@ Given(
 );
 
 Given(
-  '{actor} has switched the subscription to the yearly plan in the billing portal',
+  '{actor} has switched the subscription to the yearly option in the billing portal',
   async (w, actor: Actor) => {
     await w.s.apply(switchSubscriptionInterval, actor, YEARLY);
   }
 );
 
 Then(
-  '{actor} sees the monthly plan at {word} a month',
+  '{actor} sees the monthly option at {word} a month',
   async (w, actor: Actor, amount: string) => {
-    const plan = await planWhere(w, actor, MONTHLY, () => true);
-    expect(plan).toMatchObject({ amount, per: 'month' });
+    const price = await priceWhere(w, actor, MONTHLY, () => true);
+    expect(price).toMatchObject({ amount, per: 'month' });
   }
 );
 
 Then(
-  '{actor} sees the yearly plan at {word} a year, {word} a month, saving {int}%',
+  '{actor} sees the yearly option at {word} a year, {word} a month, saving {int}%',
   async (w, actor: Actor, ...shown: [string, string, number]) => {
     const [amount, perMonth, savingPercent] = shown;
-    const plan = await planWhere(w, actor, YEARLY, () => true);
-    expect(plan).toMatchObject({
+    const price = await priceWhere(w, actor, YEARLY, () => true);
+    expect(price).toMatchObject({
       amount,
       per: 'year',
       perMonth,
@@ -130,44 +133,44 @@ Then('{actor} sees the day their free trial ends', async (w, actor: Actor) => {
 });
 
 Then(
-  '{actor} sees the monthly plan marked as their current plan',
+  '{actor} sees the monthly option marked as their current billing interval',
   async (w, actor: Actor) => {
-    await planWhere(w, actor, MONTHLY, (plan) => plan.current);
+    await priceWhere(w, actor, MONTHLY, (price) => price.current);
   }
 );
 
 Then(
-  '{actor} sees the yearly plan marked as their current plan',
+  '{actor} sees the yearly option marked as their current billing interval',
   async (w, actor: Actor) => {
-    await planWhere(w, actor, YEARLY, (plan) => plan.current);
+    await priceWhere(w, actor, YEARLY, (price) => price.current);
   }
 );
 
 Then(
-  '{actor} sees the monthly plan not marked as their current plan',
+  '{actor} sees the monthly option not marked as their current billing interval',
   async (w, actor: Actor) => {
-    expect(await w.s.read(planShown, actor, MONTHLY)).toMatchObject({
+    expect(await w.s.read(offerPriceShown, actor, MONTHLY)).toMatchObject({
       current: false,
     });
   }
 );
 
 Then(
-  '{actor} sees the yearly plan not marked as their current plan',
+  '{actor} sees the yearly option not marked as their current billing interval',
   async (w, actor: Actor) => {
-    expect(await w.s.read(planShown, actor, YEARLY)).toMatchObject({
+    expect(await w.s.read(offerPriceShown, actor, YEARLY)).toMatchObject({
       current: false,
     });
   }
 );
 
 Then(
-  '{actor} sees their paid access lasts until {int} days after the period end',
+  '{actor} sees their subscription entitlement lasts until {int} days after the period end',
   async (w, actor: Actor, days: number) => {
     const expected = await w.s.read(dayAfterPeriodEnd, actor, days);
     expect(expected).not.toBeNull();
     const shown = await w.s.until(
-      (harness) => paidAccessLastDayShown(harness, actor),
+      (harness) => entitlementLastDayShown(harness, actor),
       { ...SHOWN_WAIT, pred: (day) => day === expected }
     );
     expect(shown).toBe(expected);
@@ -175,13 +178,13 @@ Then(
 );
 
 Then(
-  '{actor} is not told a last day of paid access',
+  '{actor} is not told a last day of the subscription entitlement',
   async (w, actor: Actor) => {
     await w.s.until((harness) => subscriptionShown(harness, actor), {
       ...SHOWN_WAIT,
       pred: (shown) => shown !== null && shown.state !== 'loading',
     });
-    expect(await w.s.read(paidAccessLastDayShown, actor)).toBeNull();
+    expect(await w.s.read(entitlementLastDayShown, actor)).toBeNull();
   }
 );
 

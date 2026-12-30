@@ -93,7 +93,7 @@ test('OperationRefused and mutationsDeclaring validate detail and list declared 
 
 test('serverEnforcementLayer evaluates allowed, refused, reason-mapped, and unmapped cases', async () => {
   const guest = { [DMN_INPUT.who]: 'guest' };
-  const member = { [DMN_INPUT.who]: 'subscriber' };
+  const subscriber = { [DMN_INPUT.who]: 'subscriber' };
   const byWho: Readonly<Record<string, ServerOperation>> = {
     guest: async () => {
       throw new OperationRefused('blocked');
@@ -109,7 +109,7 @@ test('serverEnforcementLayer evaluates allowed, refused, reason-mapped, and unma
   expect(applies(guest)).toBe(true);
   expect(applies({})).toBe(false);
   expect(await plain.decide(guest, CTX)).toEqual({ answer: 'no' });
-  expect(await plain.decide(member, CTX)).toEqual({ answer: 'yes' });
+  expect(await plain.decide(subscriber, CTX)).toEqual({ answer: 'yes' });
   expect(() => plain.decide({}, CTX)).toThrow('no server operation');
 
   const byMode: Readonly<Record<string, ServerOperation>> = {
@@ -173,7 +173,7 @@ test('replay, scope, authorize, route, query, and composite server operations ex
     args: z.object({ label: z.string() }),
     run: async () => {},
   };
-  const member = { [DMN_INPUT.who]: 'subscriber' };
+  const subscriber = { [DMN_INPUT.who]: 'subscriber' };
   const guest = { [DMN_INPUT.who]: 'guest' };
   const byKind: Readonly<Record<string, ServerOperation>> = {
     'replay-ok': replayOperation(sampleMutation, () => ({ label: 'ok' })),
@@ -191,32 +191,32 @@ test('replay, scope, authorize, route, query, and composite server operations ex
     operationFor: (input) => byKind[String(input['kind'])] ?? null,
   });
 
-  expect(await ops.decide({ ...member, kind: 'replay-ok' }, CTX)).toEqual({
+  expect(await ops.decide({ ...subscriber, kind: 'replay-ok' }, CTX)).toEqual({
     answer: 'yes',
   });
   await expect(
-    ops.decide({ ...member, kind: 'replay-bad' }, CTX)
+    ops.decide({ ...subscriber, kind: 'replay-bad' }, CTX)
   ).rejects.toThrow('bad args');
-  expect(await ops.decide({ ...member, kind: 'scope' }, CTX)).toEqual({
+  expect(await ops.decide({ ...subscriber, kind: 'scope' }, CTX)).toEqual({
     answer: 'yes',
   });
   expect(await ops.decide({ ...guest, kind: 'auth' }, CTX)).toEqual({
     answer: 'no',
   });
-  expect(await ops.decide({ ...member, kind: 'route' }, CTX)).toEqual({
+  expect(await ops.decide({ ...subscriber, kind: 'route' }, CTX)).toEqual({
     answer: 'yes',
   });
   expect(await ops.decide({ ...guest, kind: 'route' }, CTX)).toEqual({
     answer: 'no',
   });
-  expect(await ops.decide({ ...member, kind: 'query' }, CTX)).toEqual({
+  expect(await ops.decide({ ...subscriber, kind: 'query' }, CTX)).toEqual({
     answer: 'yes',
   });
   expect(await ops.decide({ ...guest, kind: 'query' }, CTX)).toEqual({
     answer: 'no',
   });
   await expect(
-    ops.decide({ ...member, kind: 'scope-err' }, CTX)
+    ops.decide({ ...subscriber, kind: 'scope-err' }, CTX)
   ).rejects.toThrow('non-mutation failure');
 });
 

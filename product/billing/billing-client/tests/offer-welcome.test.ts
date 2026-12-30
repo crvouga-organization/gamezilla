@@ -7,7 +7,7 @@ test('a new trialing subscription is welcomed once', () => {
   expect(offerWelcomeDue({ state: 'trialing', welcomed: true })).toBe(false);
 });
 
-test('a free account and a subscription still loading are not welcomed', () => {
+test('an account without a subscription and a subscription still loading are not welcomed', () => {
   expect(offerWelcomeDue({ state: 'none', welcomed: false })).toBe(false);
   expect(offerWelcomeDue({ state: 'loading', welcomed: false })).toBe(false);
   expect(offerWelcomeDue({ state: 'ended', welcomed: false })).toBe(false);

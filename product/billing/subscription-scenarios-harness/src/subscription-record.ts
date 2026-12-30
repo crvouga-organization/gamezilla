@@ -14,7 +14,7 @@ export type KeptSubscription = {
   readonly id: string;
   readonly account: string;
   readonly standing: string;
-  readonly plan: string | null;
+  readonly priceKey: string | null;
   readonly periodEndMs: number | null;
   readonly endsAtPeriodEnd: boolean;
   readonly credit: number;
@@ -67,7 +67,7 @@ export async function readKept(
       id: String(row['provider_subscription_id']),
       account: String(row['account_id']),
       standing: String(row['status']),
-      plan: typeof row['price_key'] === 'string' ? row['price_key'] : null,
+      priceKey: typeof row['price_key'] === 'string' ? row['price_key'] : null,
       periodEndMs: momentMs(row['current_period_end']),
       endsAtPeriodEnd: Number(row['cancel_at_period_end'] ?? 0) === 1,
       credit: Number(row['credit_cents'] ?? 0),
@@ -121,7 +121,7 @@ export function paidUntilMs(
   return endedAtMs === null ? periodEndMs : Math.min(periodEndMs, endedAtMs);
 }
 
-export function hasPaidAccess(
+export function hasSubscriptionEntitlement(
   subscription: ProviderSubscription,
   at: { readonly atMs: number; readonly refunded: ReadonlySet<string> }
 ): boolean {

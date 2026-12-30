@@ -38,8 +38,8 @@ describe('DEFAULT_PERMISSION_POLICY', () => {
   });
 
   test('no allowance counts further back than its uses are kept', () => {
-    for (const plan of [ROLE.guest, ROLE.account, ROLE.entitled]) {
-      const subject = createSubject([ROLE.baseline, plan]);
+    for (const identity of [ROLE.guest, ROLE.account, ROLE.entitled]) {
+      const subject = createSubject([ROLE.baseline, identity]);
       for (const quota of Object.values(ACTION)) {
         const window = quotaWindowOf(
           DEFAULT_PERMISSION_POLICY,

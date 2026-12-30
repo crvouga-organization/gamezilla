@@ -73,7 +73,7 @@ function copiesFor(
   const client = connection(connectionTo(place.database).client);
   const rooms = roomServiceOver(() => place.rooms);
   const env = {
-    ...mutationEnvFor('free account', clock.now()),
+    ...mutationEnvFor('account without a subscription', clock.now()),
     actorId: member,
     accountId: member,
     deviceId: '',

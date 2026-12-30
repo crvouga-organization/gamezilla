@@ -147,7 +147,7 @@ export const Handles = {
 
   settingsBilling: 'settings-billing',
   billingScreen: 'billing-screen',
-  billingTier: 'billing-tier',
+  subscriptionEntitlement: 'subscription-entitlement',
   billingSubscribe: 'billing-subscribe',
   billingSubscribeTerms: 'billing-subscribe-terms',
   billingManage: 'billing-manage',

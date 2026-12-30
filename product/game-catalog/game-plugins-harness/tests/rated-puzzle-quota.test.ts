@@ -249,7 +249,7 @@ describe('rated puzzle results and the daily puzzle limit', () => {
       await startRated(guest, onBoard);
       const account = signedIn(
         guest,
-        mutationEnvFor('free account', guest.nowMs)
+        mutationEnvFor('account without a subscription', guest.nowMs)
       );
       expect(await refusalCode(rateSolved(account, onBoard))).toBeNull();
       expect(await ratedResults(account, onBoard)).toBe(1);

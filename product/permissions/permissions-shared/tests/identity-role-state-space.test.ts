@@ -4,7 +4,7 @@ import {
   readSubscriptionSnapshot,
   resolveAccessFacts,
 } from '@product/permissions-shared/access-facts';
-import { resolvePlanRole } from '@product/permissions-shared/access-model';
+import { resolveIdentityRole } from '@product/permissions-shared/access-model';
 import { ROLE } from '@product/permissions-shared/permission-catalog';
 
 const NOW = Date.parse('2026-09-21T12:00:00.000Z');
@@ -148,7 +148,7 @@ function expectDecodesRow(c: Case): void {
 }
 
 function expectFactsAndRole(c: Case): void {
-  const planFacts = {
+  const identityFacts = {
     signedIn: c.signedIn,
     subscription: readSubscriptionSnapshot({
       status: c.status[0],
@@ -164,8 +164,8 @@ function expectFactsAndRole(c: Case): void {
   const role = expectedRole(c);
   expect<unknown>({
     case: label(c),
-    facts: resolveAccessFacts(planFacts),
-    role: resolvePlanRole(planFacts),
+    facts: resolveAccessFacts(identityFacts),
+    role: resolveIdentityRole(identityFacts),
   }).toEqual({
     case: label(c),
     facts: {
@@ -195,7 +195,7 @@ describe('entitlement state space', () => {
     for (const c of all) expectDecodesRow(c);
   });
 
-  test('resolveAccessFacts and resolvePlanRole agree with the tables', () => {
+  test('resolveAccessFacts and resolveIdentityRole agree with the tables', () => {
     for (const c of all) expectFactsAndRole(c);
   });
 });

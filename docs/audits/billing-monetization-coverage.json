@@ -241,7 +241,7 @@
             "platform/payments/payments-shared/tests/precedence.test.ts",
             "product/permissions/permissions-client/tests/use-permissions-offline-grace.test.tsx",
             "product/permissions/permissions-shared/tests/policy-matrix.test.ts",
-            "product/permissions/permissions-shared/tests/plan-properties.test.ts",
+            "product/permissions/permissions-shared/tests/identity-role-properties.test.ts",
             "product/permissions/permissions-shared/tests/authorization-boundaries.test.ts"
           ]
         }

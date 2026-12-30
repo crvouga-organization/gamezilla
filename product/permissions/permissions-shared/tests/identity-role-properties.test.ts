@@ -6,7 +6,7 @@ import type {
   SubscriptionSnapshot,
 } from '@product/permissions-shared/access-facts';
 import { readSubscriptionSnapshot } from '@product/permissions-shared/access-facts';
-import { resolvePlanRole } from '@product/permissions-shared/access-model';
+import { resolveIdentityRole } from '@product/permissions-shared/access-model';
 import { ROLE } from '@product/permissions-shared/permission-catalog';
 import fc from 'fast-check';
 
@@ -40,23 +40,23 @@ const factsArb: fc.Arbitrary<AccessInputs> = fc.record({
   billingEnabled: fc.boolean(),
 });
 
-describe('plan resolver properties', () => {
+describe('identity role resolver properties', () => {
   test('signed out is always a guest; a guest is always signed out', () => {
     assertProperty(
       'signed out is always a guest; a guest is always signed out',
       fc.property(factsArb, (facts) => {
-        const role = resolvePlanRole(facts);
+        const role = resolveIdentityRole(facts);
         expect(role === ROLE.guest).toBe(!facts.signedIn);
       }),
       PARAMS
     );
   });
 
-  test('paid implies signed in with a readable entitlement', () => {
+  test('the entitlement role requires a signed-in account with a confirmed subscription', () => {
     assertProperty(
-      'paid implies signed in with a readable entitlement',
+      'the entitlement role requires a signed-in account with a confirmed subscription',
       fc.property(factsArb, (facts) => {
-        if (resolvePlanRole(facts) !== ROLE.entitled) return;
+        if (resolveIdentityRole(facts) !== ROLE.entitled) return;
         expect(facts.signedIn).toBe(true);
         expect(facts.subscription).not.toBeNull();
       }),
@@ -69,7 +69,7 @@ describe('plan resolver properties', () => {
       'an incomplete entitlement never grants',
       fc.property(factsArb, snapshotArb, (facts, snapshot) => {
         const subscription = { ...snapshot, status: 'incomplete' as const };
-        expect(resolvePlanRole({ ...facts, subscription })).not.toBe(
+        expect(resolveIdentityRole({ ...facts, subscription })).not.toBe(
           ROLE.entitled
         );
       }),
@@ -78,7 +78,7 @@ describe('plan resolver properties', () => {
   });
 });
 
-describe('plan resolver properties', () => {
+describe('identity role resolver properties', () => {
   test('a status outside our vocabulary reads as no entitlement', () => {
     const known = new Set([
       'incomplete',
@@ -112,18 +112,18 @@ describe('plan resolver properties', () => {
       'for one row, access is monotone in time: once lost, never regained',
       fc.property(factsArb, msArb, msArb, (facts, a, b) => {
         const [early, late] = a <= b ? [a, b] : [b, a];
-        const paidLate =
-          resolvePlanRole({ ...facts, nowMs: late }) === ROLE.entitled;
-        const paidEarly =
-          resolvePlanRole({ ...facts, nowMs: early }) === ROLE.entitled;
-        if (paidLate) expect(paidEarly).toBe(true);
+        const grantedLate =
+          resolveIdentityRole({ ...facts, nowMs: late }) === ROLE.entitled;
+        const grantedEarly =
+          resolveIdentityRole({ ...facts, nowMs: early }) === ROLE.entitled;
+        if (grantedLate) expect(grantedEarly).toBe(true);
       }),
       PARAMS
     );
   });
 });
 
-describe('plan resolver properties', () => {
+describe('identity role resolver properties', () => {
   test('delinquent and ended grant exactly through end + grace, inclusive', () => {
     assertProperty(
       'delinquent and ended grant exactly through end + grace, inclusive',
@@ -146,10 +146,10 @@ describe('plan resolver properties', () => {
             confirmedAtMs: null,
             billingEnabled: true,
           };
-          expect(resolvePlanRole(base)).toBe(ROLE.entitled);
-          expect(resolvePlanRole({ ...base, nowMs: end + graceMs + 1 })).toBe(
-            ROLE.account
-          );
+          expect(resolveIdentityRole(base)).toBe(ROLE.entitled);
+          expect(
+            resolveIdentityRole({ ...base, nowMs: end + graceMs + 1 })
+          ).toBe(ROLE.account);
         }
       ),
       PARAMS
@@ -157,10 +157,10 @@ describe('plan resolver properties', () => {
   });
 });
 
-describe('plan resolver properties', () => {
-  test('a member unconfirmed for longer than grace is free, whatever the row says', () => {
+describe('identity role resolver properties', () => {
+  test('a subscriber unconfirmed for longer than grace grants no entitlement, whatever the row says', () => {
     assertProperty(
-      'a member unconfirmed for longer than grace is free, whatever the row says',
+      'a subscriber unconfirmed for longer than grace grants no entitlement, whatever the row says',
       fc.property(
         fc.constantFrom<SubscriptionStatus>('active', 'trialing'),
         msArb,
@@ -179,9 +179,9 @@ describe('plan resolver properties', () => {
             confirmedAtMs,
             billingEnabled: true,
           };
-          expect(resolvePlanRole(base)).toBe(ROLE.entitled);
+          expect(resolveIdentityRole(base)).toBe(ROLE.entitled);
           expect(
-            resolvePlanRole({ ...base, nowMs: confirmedAtMs + graceMs + 1 })
+            resolveIdentityRole({ ...base, nowMs: confirmedAtMs + graceMs + 1 })
           ).toBe(ROLE.account);
         }
       ),
@@ -190,7 +190,7 @@ describe('plan resolver properties', () => {
   });
 });
 
-describe('plan resolver properties', () => {
+describe('identity role resolver properties', () => {
   test('the cancel flag never changes the role', () => {
     assertProperty(
       'the cancel flag never changes the role',
@@ -203,7 +203,7 @@ describe('plan resolver properties', () => {
           ...facts,
           subscription: { ...snapshot, cancelAtPeriodEnd: false },
         };
-        expect(resolvePlanRole(with_)).toBe(resolvePlanRole(without));
+        expect(resolveIdentityRole(with_)).toBe(resolveIdentityRole(without));
       }),
       PARAMS
     );
@@ -213,9 +213,9 @@ describe('plan resolver properties', () => {
     assertProperty(
       'a longer grace window never takes access away',
       fc.property(factsArb, graceArb, (facts, extra) => {
-        if (resolvePlanRole(facts) !== ROLE.entitled) return;
+        if (resolveIdentityRole(facts) !== ROLE.entitled) return;
         expect(
-          resolvePlanRole({ ...facts, graceMs: facts.graceMs + extra })
+          resolveIdentityRole({ ...facts, graceMs: facts.graceMs + extra })
         ).toBe(ROLE.entitled);
       }),
       PARAMS

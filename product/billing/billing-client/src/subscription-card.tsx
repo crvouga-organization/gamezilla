@@ -14,18 +14,18 @@ import { useAccessContent } from '@product/permissions-client/access-content';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
-import type { BillingActions } from './billing-plan-actions';
-import { BillingPlanActions } from './billing-plan-actions';
 import { BillingStatusLine } from './billing-status-line';
 import type {
   BillingNotice,
-  BillingTier,
   BillingView,
   OfferedPrice,
+  SubscriptionEntitlement,
   SubscriptionState,
 } from './billing-view-model';
+import type { BillingActions } from './subscription-actions';
+import { SubscriptionActions } from './subscription-actions';
 
-type PlanCardProps = {
+type SubscriptionCardProps = {
   readonly view: BillingView;
   readonly trialDays: number;
   readonly formatDate: (ms: number) => string;
@@ -39,21 +39,29 @@ type PlanCardProps = {
   readonly storePricesError?: boolean | undefined;
 };
 
-const TIER_INTENT: Record<BillingTier, StatusMeaning> = {
-  free: 'info',
-  paid: 'badge',
+const ENTITLEMENT_INTENT: Record<SubscriptionEntitlement, StatusMeaning> = {
+  none: 'info',
+  active: 'badge',
 };
 
-function TierChip(props: { readonly tier: BillingTier }): JSX.Element {
+function EntitlementChip(props: {
+  readonly entitlement: SubscriptionEntitlement;
+}): JSX.Element {
   const copy = useAccessContent();
   return (
     <Status
-      subject={props.tier === 'paid' ? 'entitlement' : 'fact'}
-      meaning={TIER_INTENT[props.tier]}
-      dataSet={{ testid: Handles.billingTier, tier: props.tier }}
+      subject={props.entitlement === 'active' ? 'entitlement' : 'fact'}
+      meaning={ENTITLEMENT_INTENT[props.entitlement]}
+      dataSet={{
+        testid: Handles.subscriptionEntitlement,
+        entitlement: props.entitlement,
+      }}
       label={
         <Phrase purpose="subscription">
-          <Show when={props.tier === 'paid'} fallback={copy.freeName()}>
+          <Show
+            when={props.entitlement === 'active'}
+            fallback={copy.noEntitlementLabel()}
+          >
             {copy.name}
           </Show>
         </Phrase>
@@ -67,18 +75,20 @@ const PAUSED: ReadonlySet<SubscriptionState> = new Set<SubscriptionState>([
   'active',
 ]);
 
-function PlanTitle(props: { readonly view: BillingView }): JSX.Element {
+function SubscriptionTitle(props: { readonly view: BillingView }): JSX.Element {
   const copy = useAccessContent();
   return (
     <Switch>
-      <Match when={props.view.tier === 'paid'}>{copy.name}</Match>
+      <Match when={props.view.entitlement === 'active'}>{copy.name}</Match>
       <Match when={PAUSED.has(props.view.state)}>{copy.pausedTitle()}</Match>
       <Match
         when={props.view.trialOffered && props.view.primary === 'subscribe'}
       >
         {copy.action()}
       </Match>
-      <Match when={props.view.tier === 'free'}>{copy.freeTitle()}</Match>
+      <Match when={props.view.entitlement === 'none'}>
+        {copy.noSubscriptionTitle()}
+      </Match>
     </Switch>
   );
 }
@@ -94,7 +104,9 @@ function CreditLine(props: {
       testId={Handles.billingCredit}
       dataSet={{ 'credit-cents': String(props.cents) }}
     >
-      <Trans>Subscription credit · {amount()} left from your yearly plan</Trans>
+      <Trans>
+        Subscription credit · {amount()} left from your yearly option
+      </Trans>
     </Narrative>
   );
 }
@@ -139,7 +151,9 @@ function OfflineNotice(props: { readonly notice: BillingNotice }): JSX.Element {
   );
 }
 
-function PlanNotice(props: { readonly view: BillingView }): JSX.Element {
+function SubscriptionNotice(props: {
+  readonly view: BillingView;
+}): JSX.Element {
   return (
     <Switch>
       <Match when={offlineNotice(props.view)}>
@@ -177,7 +191,8 @@ function PlanNotice(props: { readonly view: BillingView }): JSX.Element {
                 <Trans>
                   We couldn't confirm your subscription with the payment
                   provider yet. We'll keep trying on our own. Your subscription
-                  is kept, and paid access comes back as soon as it's confirmed.
+                  is kept, and subscription entitlement comes back as soon as
+                  it's confirmed.
                 </Trans>
               </Match>
               <Match when={notice() === 'unconfirmed'}>
@@ -207,7 +222,7 @@ function DisputedNotice(props: { readonly disputed: boolean }): JSX.Element {
   );
 }
 
-export function BillingPlanCard(props: PlanCardProps): JSX.Element {
+export function SubscriptionCard(props: SubscriptionCardProps): JSX.Element {
   return (
     <Task>
       <Show
@@ -220,14 +235,14 @@ export function BillingPlanCard(props: PlanCardProps): JSX.Element {
           <Subject subject="rewards" use="reward" />
           <Section purpose="summary">
             <Heading purpose="topic">
-              <PlanTitle view={props.view} />
+              <SubscriptionTitle view={props.view} />
             </Heading>
             <BillingStatusLine
               view={props.view}
               formatDate={props.formatDate}
             />
           </Section>
-          <TierChip tier={props.view.tier} />
+          <EntitlementChip entitlement={props.view.entitlement} />
         </Section>
       </Show>
       <Show when={props.creditAmount}>
@@ -236,8 +251,8 @@ export function BillingPlanCard(props: PlanCardProps): JSX.Element {
         )}
       </Show>
       <DisputedNotice disputed={props.view.disputed} />
-      <PlanNotice view={props.view} />
-      <BillingPlanActions
+      <SubscriptionNotice view={props.view} />
+      <SubscriptionActions
         view={props.view}
         trialDays={props.trialDays}
         actions={props.actions}

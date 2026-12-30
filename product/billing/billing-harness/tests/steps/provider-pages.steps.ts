@@ -16,7 +16,7 @@ import { visible } from '@product/test-world-harness/observations';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 registerBillingPages<HarnessWorld>({
-  showPlans: async (w) => {
+  showOffer: async (w) => {
     await w.s.apply(signInWithGoogle, 'alice');
     await w.s.apply(openBilling, 'alice');
   },

@@ -284,7 +284,7 @@ test('quotaLimitForActor reads live policy quotas and falls back to default poli
     );
 
     const guestRole = DEFAULT_PERMISSION_POLICY.roles[ROLE.guest];
-    if (guestRole === undefined) throw new Error('missing planGuest role');
+    if (guestRole === undefined) throw new Error('missing guest role');
     const { [ACTION.bugReportSubmit]: _omitted, ...remainingQuotas } =
       guestRole.quotas ?? {};
     const customPolicy = {

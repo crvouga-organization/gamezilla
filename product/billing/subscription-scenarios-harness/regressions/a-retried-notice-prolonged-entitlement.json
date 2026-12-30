@@ -1,21 +1,21 @@
 {
   "schema": "regression-case",
   "version": 1,
-  "id": "refund-after-a-failed-renewal-kept-paid-access",
-  "summary": "A person whose renewal could not be charged got their last payment back, and paid access stayed for seven more days instead of ending at once. Only the newest invoice was asked whether its payment had been returned, and that one had no payment.",
-  "invariant": "subscription.refund-ends-access-at-once",
+  "id": "a-retried-notice-prolonged-entitlement",
+  "summary": "While the payment provider could not be reached, a notice that had already been read was tried again and again. Each try kept the old state as confirmed at that moment, so subscription entitlement outlived the seven days after the last paid period.",
+  "invariant": "subscription.only-paid-time-gives-access",
   "issue": null,
   "failedAt": "9b9a9264bf1119c9b404eaa693ea0ee581431923",
-  "minimumSteps": 7,
+  "minimumSteps": 8,
   "supersededBy": null,
   "replay": {
     "schema": "scenario-replay",
     "version": 1,
-    "fingerprint": "8497697ed90ea35a",
+    "fingerprint": "0aba7a3bdd385e89",
     "scenario": {
       "target": "services/subscription",
       "fidelity": "in-process",
-      "seed": 28,
+      "seed": 1,
       "input": null,
       "network": null,
       "steps": [
@@ -28,20 +28,34 @@
           "args": ["ann"]
         },
         {
-          "action": "periodEnds",
+          "action": "callTrouble",
+          "args": [
+            {
+              "kind": "refused",
+              "at": 3
+            }
+          ]
+        },
+        {
+          "action": "noticeArrives",
           "args": [0]
         },
         {
-          "action": "cardStopsWorking",
+          "action": "providerUnreachable",
+          "args": [
+            {
+              "provider": "stripe",
+              "down": true
+            }
+          ]
+        },
+        {
+          "action": "cancelNow",
           "args": ["ann"]
         },
         {
-          "action": "periodEnds",
-          "args": [0]
-        },
-        {
-          "action": "refund",
-          "args": ["ann"]
+          "action": "daysPass",
+          "args": [31]
         },
         {
           "action": "refreshSubscription",

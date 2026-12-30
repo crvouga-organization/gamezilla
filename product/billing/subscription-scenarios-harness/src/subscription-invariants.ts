@@ -49,7 +49,7 @@ const ACCESS: readonly SystemInvariant<SubscriptionWorld>[] = [
   judged('only-paid-time', {
     id: 'subscription.only-paid-time-gives-access',
     contract:
-      'A person has paid access only during a period they paid for or their free trial, and for seven days after it.',
+      'A person has a subscription entitlement only during a period they paid for or their free trial, and for seven days after it.',
     scope: 'every person after every step',
     severity: 'critical',
     evidence: 'the person and how long ago their last paid time ended',
@@ -60,7 +60,7 @@ const ACCESS: readonly SystemInvariant<SubscriptionWorld>[] = [
     contract:
       'Once the server knows a paid period, the person keeps access until seven days after it, whatever else is started, repeated or fails.',
     scope:
-      'every subscription the server knew and the provider still counts as paid; a period that switching plans replaced counts until the new period end',
+      'every subscription the server knew and the provider still counts as paid; a period that changing billing intervals replaced counts until the new period end',
     severity: 'critical',
     evidence: 'the person and the paid subscription',
     basis: `${SPECS}/unreachable-payment-provider.feature; ${SPECS}/grace-ends.feature`,
@@ -182,7 +182,7 @@ const AFTERWARDS: readonly SystemInvariant<SubscriptionWorld>[] = [
   recovered('access-follows-payment', {
     id: 'subscription.access-follows-payment',
     contract:
-      'After recovery a person has paid access exactly when they paid for the current time, its grace included.',
+      'After recovery a person has a subscription entitlement exactly when they paid for the current time, its grace included.',
     scope: 'every person after recovery',
     severity: 'critical',
     evidence: 'the person, their access and whether they paid',
@@ -191,17 +191,17 @@ const AFTERWARDS: readonly SystemInvariant<SubscriptionWorld>[] = [
   recovered('shown-agrees', {
     id: 'subscription.shown-agrees-with-granted',
     contract:
-      'After recovery the billing plans show paid access exactly when the server grants it.',
+      'After recovery the subscription offer shows subscription entitlement exactly when the server grants it.',
     scope: 'every person after recovery',
     severity: 'high',
     evidence: 'what is shown and what is granted',
-    basis: `${SPECS}/billing-plans.feature`,
+    basis: `${SPECS}/subscription-offer.feature`,
   }),
   recovered('subscribes-again', {
     id: 'subscription.everyone-can-subscribe-again',
     contract:
       'After recovery a person without access can subscribe, pay once and has access.',
-    scope: 'every person without paid access after recovery',
+    scope: 'every person without a subscription entitlement after recovery',
     severity: 'critical',
     evidence: 'the person and the answer they got',
     basis: `${SPECS}/subscription-cancellation.feature`,

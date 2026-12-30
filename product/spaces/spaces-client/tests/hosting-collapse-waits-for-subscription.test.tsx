@@ -219,7 +219,7 @@ test('a subscriber who hosts spaces on two devices is not refused, nor has a spa
   expect(hostingLimit()).toHaveLength(0);
 });
 
-test('the default policy keeps both spaces after a free account loads', async () => {
+test('the default policy keeps both spaces after an account without a subscription loads', async () => {
   const db = localDatabase([], BILLING_ON);
   mount(db);
   await settle();

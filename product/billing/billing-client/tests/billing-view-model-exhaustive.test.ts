@@ -107,7 +107,9 @@ function makeRow(
 
 function assertDomainTypes(view: BillingView): void {
   expect(VALID_STATES.has(view.state)).toBe(true);
-  expect(view.tier === 'free' || view.tier === 'paid').toBe(true);
+  expect(view.entitlement === 'none' || view.entitlement === 'active').toBe(
+    true
+  );
   expect(VALID_PRIMARIES.has(view.primary)).toBe(true);
   if (view.notice !== null) {
     expect(VALID_NOTICES.has(view.notice)).toBe(true);
@@ -160,7 +162,7 @@ function assertActionInvariants(
     expect(view.manage).toBe(false);
   }
   expect(view.unlockLabel !== null).toBe(view.primary === 'unlock');
-  if (view.tier === 'paid' && view.state !== 'ended') {
+  if (view.entitlement === 'active' && view.state !== 'ended') {
     expect(view.primary).toBe('none');
   }
 }

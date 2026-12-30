@@ -1,7 +1,7 @@
 import { stepsFor } from '@platform/gherkin-shared/registry';
 
 type BillingPages<W> = {
-  showPlans: (w: W) => Promise<void>;
+  showOffer: (w: W) => Promise<void>;
   leaveCheckout: (w: W) => Promise<void>;
   openCheckout: (w: W) => Promise<void>;
   seeCheckout: (w: W) => Promise<void>;
@@ -11,11 +11,14 @@ type BillingPages<W> = {
 
 export function registerBillingPages<W>(pages: BillingPages<W>): void {
   const { Given, When, Then } = stepsFor<W>();
-  Given('Alice is signed in and looking at the billing plans', pages.showPlans);
   Given(
-    'Alice is back at the billing plans after leaving checkout without paying',
+    'Alice is signed in and looking at the subscription offer',
+    pages.showOffer
+  );
+  Given(
+    'Alice is back at the subscription offer after leaving checkout without paying',
     async (w) => {
-      await pages.showPlans(w);
+      await pages.showOffer(w);
       await pages.leaveCheckout(w);
     }
   );

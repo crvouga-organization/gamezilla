@@ -113,7 +113,7 @@ test('a configured policy shows all six rows and the reset without offering plan
     0
   );
 
-  expect(screen.queryByTestId('usage-see-plans')).toBeNull();
+  expect(screen.queryByTestId('usage-see-offer')).toBeNull();
   expect(screen.queryByTestId('usage-sign-in')).toBeNull();
 });
 
@@ -144,7 +144,7 @@ test('exhausted quotas show a reset without ad, billing or sign-in prompts', () 
   );
   expect(screen.getByText('Resets at midnight UTC')).toBeDefined();
   expect(screen.queryByTestId('usage-watch-ad')).toBeNull();
-  expect(screen.queryByTestId('usage-see-plans')).toBeNull();
+  expect(screen.queryByTestId('usage-see-offer')).toBeNull();
   expect(screen.queryByTestId('usage-sign-in')).toBeNull();
   expect(screen.queryByText(/Recharge|Plus|watch an ad/i)).toBeNull();
 });
@@ -165,7 +165,7 @@ test('unlimited usage displays all six rows and the active hosting count for eve
   expect(screen.getAllByText('Unlimited')).toHaveLength(6);
   expect(screen.queryByText('Resets at midnight UTC')).toBeNull();
   expect(screen.queryByTestId('usage-watch-ad')).toBeNull();
-  expect(screen.queryByTestId('usage-see-plans')).toBeNull();
+  expect(screen.queryByTestId('usage-see-offer')).toBeNull();
   expect(screen.queryByTestId('usage-sign-in')).toBeNull();
 });
 

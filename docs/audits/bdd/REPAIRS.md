@@ -57,7 +57,7 @@ The [report](../../../product/developer-tools/release-gate-harness/scripts/confo
 
 All 18 tables ran in their owning packages. The 140 registered tests passed. Comparing the emitted case IDs and output names with the generated manifest reconciled **3,428 of 3,446 required comparisons**. All 108 space-role inputs reached each of the three observers. The [server review](SERVER_REVIEW.md) lists each local action, all [18 missing comparisons](server-gaps.tsv) and the [140 obligation results](comparison-results.tsv). The requester explicitly retained mandatory server coverage.
 
-* Six server comparisons for viewing billing plans are missing. Plans are bundled application data. The client and application observers exercise them.
+* Six server comparisons for viewing subscription offer are missing. Plans are bundled application data. The client and application observers exercise them.
 * Twelve offline privacy cases lack server comparisons. No request reaches that layer while disconnected. Connected cases exercise the guard. Retain the coverage failure until the owner establishes the enforcement boundary.
 
 A pass on the registered tests cannot substitute for this comparison. The normal conformance report consumes partitioned runs. Targeted runs in the local all-tests bucket do not populate a complete release report.

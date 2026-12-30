@@ -50,7 +50,7 @@ function resolvePriceKey(priceKey: string | undefined): string {
   if (!SWITCHABLE_PRICE_KEYS.has(priceKey))
     throw rejectOperation(
       'invalid_price_key',
-      'Requested billing plan is not available.'
+      'Requested billing interval is not available.'
     );
   return priceKey;
 }

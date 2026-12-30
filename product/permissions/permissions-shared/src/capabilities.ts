@@ -25,7 +25,7 @@ export const CAPABILITY_KEYS = {
   'send a friend request': PERMISSION.friendsSendRequest,
   'cancel a friend request': PERMISSION.friendsCancelRequest,
   'answer a friend request': PERMISSION.friendsAnswerRequest,
-  'see the billing plans': PERMISSION.billingView,
+  'see the subscription offer': PERMISSION.billingView,
   subscribe: PERMISSION.billingSubscribe,
   'use the billing portal': PERMISSION.billingManage,
   'wait for a match': PERMISSION.matchmakingUse,

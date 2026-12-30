@@ -31,7 +31,7 @@ import { PROFILE_SECTIONS, type ProfileSection } from './resource-roles';
 
 export { DEFAULT_USAGE_LIMITS, type UsageLimitsConfig };
 
-export const PERMISSION_POLICY_VERSION = '2026-12-29.4';
+export const PERMISSION_POLICY_VERSION = '2026-12-29.5';
 
 const ADMIN_PERMISSIONS = [
   PERMISSION.adminAccess,
@@ -60,17 +60,17 @@ function dailyQuota(limit: number | null): QuotaGrant {
     : { limit, window: 'day', resetBoundary: 'utcMidnight' };
 }
 
-function buildPlanQuotas(
+function buildIdentityQuotas(
   limits: UsageLimitsConfig,
-  plan: keyof UsageLimitsByIdentity
+  identity: keyof UsageLimitsByIdentity
 ): Readonly<Record<AppQuota, QuotaGrant>> {
   return {
-    [ACTION.puzzleRatedSolve]: dailyQuota(limits.ratedPuzzles[plan]),
-    [ACTION.puzzleHintUse]: dailyQuota(limits.puzzleHints[plan]),
-    [ACTION.puzzlePlayStart]: dailyQuota(limits.puzzlesPlayed[plan]),
-    [ACTION.onlineGameStart]: dailyQuota(limits.onlineGames[plan]),
-    [ACTION.matchedGameStart]: dailyQuota(limits.matchedGames[plan]),
-    [ACTION.bugReportSubmit]: dailyQuota(limits.bugReports[plan]),
+    [ACTION.puzzleRatedSolve]: dailyQuota(limits.ratedPuzzles[identity]),
+    [ACTION.puzzleHintUse]: dailyQuota(limits.puzzleHints[identity]),
+    [ACTION.puzzlePlayStart]: dailyQuota(limits.puzzlesPlayed[identity]),
+    [ACTION.onlineGameStart]: dailyQuota(limits.onlineGames[identity]),
+    [ACTION.matchedGameStart]: dailyQuota(limits.matchedGames[identity]),
+    [ACTION.bugReportSubmit]: dailyQuota(limits.bugReports[identity]),
   };
 }
 
@@ -319,7 +319,7 @@ function buildAccountRoles(
       [LIMIT.hostedSpaces]: limits.hostedSpaces.account,
       [LIMIT.unfinishedMultiplayerGames]: 1,
     },
-    quotas: buildPlanQuotas(limits, 'account'),
+    quotas: buildIdentityQuotas(limits, 'account'),
   };
   return {
     [ROLE.guest]: {
@@ -335,7 +335,7 @@ function buildAccountRoles(
         [LIMIT.hostedSpaces]: limits.hostedSpaces.guest,
         [LIMIT.unfinishedMultiplayerGames]: 1,
       },
-      quotas: buildPlanQuotas(limits, 'guest'),
+      quotas: buildIdentityQuotas(limits, 'guest'),
     },
     [ROLE.account]: {
       when: { auth: 'verified', [ENTITLEMENT]: 'none' },

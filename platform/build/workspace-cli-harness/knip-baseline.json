@@ -593,7 +593,7 @@
   "product/observatory/observatory-harness/tests/dmn/observatory-access.binding.ts files",
   "product/permissions/permissions-harness/src/application.ts exports dailyBugReportLimitApplicationLayer",
   "product/permissions/permissions-harness/src/application.ts exports dailyMatchedGameLimitApplicationLayer",
-  "product/permissions/permissions-harness/src/application.ts exports dailyPlanQuotaApplicationLayer",
+  "product/permissions/permissions-harness/src/application.ts exports dailyIdentityQuotaApplicationLayer",
   "product/permissions/permissions-harness/src/application.ts exports resourceRolesApplicationLayer",
   "product/permissions/permissions-harness/src/person-world.ts exports profileSectionOf",
   "product/permissions/permissions-shared/src/server-layers.ts exports administrationServerLayer",

@@ -12,7 +12,7 @@ import {
 import type { BillingObserveKind } from '@product/billing-harness/billing-provider-driver';
 import type { SubscriptionShown } from '@product/billing-harness/billing-reads';
 import {
-  currentPlan,
+  currentPriceKey,
   serverSubscriptionRow,
   subscriptionShown,
 } from '@product/billing-harness/billing-reads';
@@ -29,7 +29,7 @@ import { recall, remember } from '@product/test-world-harness/spec-world';
 
 const MONTHLY = 'subscription_monthly';
 const YEARLY = 'subscription_yearly';
-const PLANS = [MONTHLY, YEARLY] as const;
+const PRICE_KEYS = [MONTHLY, YEARLY] as const;
 const SHOWN_WAIT = { maxMs: 60_000, stepMs: 1_000 } as const;
 
 const renewalKey = (actor: Actor) => `billing-renewal-before:${actor}`;
@@ -57,15 +57,15 @@ async function shownWhere(
   return shown;
 }
 
-async function expectPlan(
+async function expectPriceKey(
   w: HarnessWorld,
   actor: Actor,
-  plan: (typeof PLANS)[number]
+  priceKey: (typeof PRICE_KEYS)[number]
 ): Promise<void> {
   await onBilling(w, actor);
-  await w.s.until((harness) => currentPlan(harness, actor, PLANS), {
+  await w.s.until((harness) => currentPriceKey(harness, actor, PRICE_KEYS), {
     ...SHOWN_WAIT,
-    pred: (shown) => shown === plan,
+    pred: (shown) => shown === priceKey,
   });
 }
 
@@ -223,7 +223,7 @@ When(
 );
 
 When(
-  '{actor} switches the subscription to the yearly plan in the billing portal',
+  '{actor} switches the subscription to the yearly option in the billing portal',
   async (w, actor: Actor) => {
     await rememberRenewal(w, actor);
     await w.s.apply(switchSubscriptionInterval, actor, YEARLY);
@@ -231,7 +231,7 @@ When(
 );
 
 When(
-  '{actor} switches the subscription to the monthly plan in the billing portal',
+  '{actor} switches the subscription to the monthly option in the billing portal',
   async (w, actor: Actor) => {
     await rememberRenewal(w, actor);
     await w.s.apply(switchSubscriptionInterval, actor, MONTHLY);
@@ -240,18 +240,20 @@ When(
 
 async function renewalCents(w: HarnessWorld, actor: Actor): Promise<number> {
   await onBilling(w, actor);
-  const plan = await w.s.until(
-    (harness) => currentPlan(harness, actor, PLANS),
+  const priceKey = await w.s.until(
+    (harness) => currentPriceKey(harness, actor, PRICE_KEYS),
     {
       ...SHOWN_WAIT,
       pred: (shown) => shown !== null,
     }
   );
   const spec = Object.values(SUBSCRIPTION_OFFER.prices).find(
-    (price) => price.key === plan
+    (price) => price.key === priceKey
   );
   if (spec === undefined) {
-    throw new Error(`${actor}'s billing screen shows no current plan`);
+    throw new Error(
+      `${actor}'s billing screen shows no current billing interval`
+    );
   }
   return spec.unitAmount;
 }
@@ -301,33 +303,33 @@ Then("{actor}'s subscription has ended", async (w, actor: Actor) => {
 });
 
 Then(
-  "{actor}'s subscription is trialing on the monthly plan",
+  "{actor}'s subscription is trialing on the monthly option",
   async (w, actor: Actor) => {
     await shownWhere(w, actor, (shown) => shown.state === 'trialing');
-    await expectPlan(w, actor, MONTHLY);
+    await expectPriceKey(w, actor, MONTHLY);
   }
 );
 
 Then(
-  "{actor}'s subscription is active on the monthly plan",
+  "{actor}'s subscription is active on the monthly option",
   async (w, actor: Actor) => {
     await shownWhere(w, actor, (shown) => shown.state === 'active');
-    await expectPlan(w, actor, MONTHLY);
+    await expectPriceKey(w, actor, MONTHLY);
   }
 );
 
 Then(
-  "{actor}'s subscription is active on the yearly plan",
+  "{actor}'s subscription is active on the yearly option",
   async (w, actor: Actor) => {
     await shownWhere(w, actor, (shown) => shown.state === 'active');
-    await expectPlan(w, actor, YEARLY);
+    await expectPriceKey(w, actor, YEARLY);
   }
 );
 
 Then(
-  "{actor}'s subscription is on the yearly plan",
+  "{actor}'s subscription is on the yearly option",
   async (w, actor: Actor) => {
-    await expectPlan(w, actor, YEARLY);
+    await expectPriceKey(w, actor, YEARLY);
   }
 );
 
@@ -346,18 +348,18 @@ Then(
 );
 
 Step(
-  '{actor} has subscription credit from the yearly plan',
+  '{actor} has subscription credit from the yearly option',
   async (w, actor: Actor) => {
     await onBilling(w, actor);
-    const plan = await w.s.until(
-      (harness) => currentPlan(harness, actor, PLANS),
+    const priceKey = await w.s.until(
+      (harness) => currentPriceKey(harness, actor, PRICE_KEYS),
       {
         ...SHOWN_WAIT,
         pred: (shown) => shown !== null,
       }
     );
     const shown = await shownWhere(w, actor, () => true);
-    if (shown.creditCents <= 0 && plan === YEARLY) {
+    if (shown.creditCents <= 0 && priceKey === YEARLY) {
       await w.s.apply(switchSubscriptionInterval, actor, MONTHLY);
     }
     const next = await shownWhere(
@@ -368,7 +370,7 @@ Step(
     expect(next.creditCents).toBeGreaterThan(0);
     const text = await w.s.read(nodeText, actor, [Handles.billingCredit]);
     expect(text ?? '').toMatch(/Subscription credit/i);
-    expect(text ?? '').toMatch(/yearly plan/i);
+    expect(text ?? '').toMatch(/yearly option/i);
   }
 );
 

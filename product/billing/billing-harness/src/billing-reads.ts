@@ -37,13 +37,17 @@ function normalizeRow(
   };
 }
 
-export async function billingTier(
+export async function subscriptionEntitlement(
   s: ProductHarness,
   actorId: string
 ): Promise<string | null> {
   return (
-    (await nodeAttribute(s, actorId, [Handles.billingTier], 'data-tier')) ??
-    (await nodeText(s, actorId, [Handles.billingTier]))
+    (await nodeAttribute(
+      s,
+      actorId,
+      [Handles.subscriptionEntitlement],
+      'data-entitlement'
+    )) ?? (await nodeText(s, actorId, [Handles.subscriptionEntitlement]))
   );
 }
 
@@ -82,7 +86,7 @@ export async function subscriptionShown(
   if (state === null) return null;
   const [end, accessEnd, creditCents] = await Promise.all([
     nodeAttribute(s, actorId, [Handles.billingStatus], 'data-period-end'),
-    nodeAttribute(s, actorId, [Handles.billingStatus], 'data-access-end'),
+    nodeAttribute(s, actorId, [Handles.billingStatus], 'data-entitlement-end'),
     creditCentsShown(s, actorId),
   ]);
   return {
@@ -93,7 +97,7 @@ export async function subscriptionShown(
   };
 }
 
-export async function currentPlan(
+export async function currentPriceKey(
   s: ProductHarness,
   actorId: string,
   priceKeys: readonly string[]

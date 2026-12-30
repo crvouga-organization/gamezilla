@@ -25,7 +25,6 @@ import { useCan, useDecision } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
-import type { SubscribeOptions } from './billing-plan-actions';
 import { BillingScreenView } from './billing-screen-view';
 import type { BillingView, BillingViewInput } from './billing-view-model';
 import { billingViewChangesAtMs, buildBillingView } from './billing-view-model';
@@ -37,6 +36,7 @@ import { useOfferWelcome } from './offer-welcome';
 import { OfferWelcomeModal } from './offer-welcome-modal';
 import { offerWelcomeDue } from './offer-welcome-state';
 import { openCheckout } from './open-checkout';
+import type { SubscribeOptions } from './subscription-actions';
 import {
   useConfirmCheckout,
   useManageSubscription,
@@ -300,7 +300,9 @@ function useBillingRefresh(
     const current = view();
     const shouldCheckProvider =
       current.online &&
-      (current.askProvider || current.tier === 'paid' || current.manage);
+      (current.askProvider ||
+        current.entitlement === 'active' ||
+        current.manage);
     await Promise.all([
       engine.refreshQueries(),
       shouldCheckProvider

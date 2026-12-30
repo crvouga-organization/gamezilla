@@ -1,7 +1,7 @@
 import sql from '@platform/sql-shared/sql';
 import {
   governingRow,
-  rowGrantsSubscription,
+  rowGrantsEntitlement,
 } from '@product/billing-shared/governing-row';
 import { providerSubscriptionsOf } from './billing-convergence-steps';
 import { type BillingWorld, SUBSCRIBER_ACCOUNT } from './billing-world';
@@ -97,7 +97,7 @@ export async function entitled(world: BillingWorld): Promise<boolean> {
   }>`
     SELECT status, current_period_end, confirmed_at FROM billing_subscriptions
     WHERE account_id = ${SUBSCRIBER_ACCOUNT} AND deleted_at IS NULL`);
-  return rowGrantsSubscription(governingRow(rows), {
+  return rowGrantsEntitlement(governingRow(rows), {
     nowMs: world.session.ports.clock.now(),
     graceMs: GRACE_MS,
     confirmedAtMs: null,

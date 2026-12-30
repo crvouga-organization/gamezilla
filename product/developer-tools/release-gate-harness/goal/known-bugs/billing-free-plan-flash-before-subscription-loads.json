@@ -1,4 +1,0 @@
-{
-  "summary": "On first paint the billing screen read a subscription that had not loaded yet as none, so a subscriber saw \"Free plan · No subscription yet.\" and a free-trial button they could press to start a second checkout. The subscription hook now reports loading, and until the row is known the screen names no plan and offers neither checkout nor the billing portal.",
-  "regressionTest": "product/billing/billing-client/tests/billing-screen-states.test.tsx"
-}

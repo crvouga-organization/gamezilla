@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import type {
   BillingNotice,
   BillingPrimaryAction,
-  BillingTier,
+  SubscriptionEntitlement,
   SubscriptionState,
 } from '@product/billing-client/billing-view-model';
 import { buildBillingView } from '@product/billing-client/billing-view-model';
@@ -21,35 +21,55 @@ import {
 } from './billing-matrix';
 
 type Expected = {
-  readonly tier: BillingTier;
+  readonly entitlement: SubscriptionEntitlement;
   readonly state: SubscriptionState;
   readonly primary: BillingPrimaryAction;
   readonly notice: BillingNotice | null;
 };
 
 const ACCOUNT: Record<RowKind, Expected> = {
-  none: { tier: 'free', state: 'none', primary: 'subscribe', notice: null },
+  none: {
+    entitlement: 'none',
+    state: 'none',
+    primary: 'subscribe',
+    notice: null,
+  },
   incomplete: {
-    tier: 'free',
+    entitlement: 'none',
     state: 'incomplete',
     primary: 'subscribe',
     notice: 'incomplete',
   },
-  trialing: { tier: 'paid', state: 'trialing', primary: 'none', notice: null },
-  active: { tier: 'paid', state: 'active', primary: 'none', notice: null },
+  trialing: {
+    entitlement: 'active',
+    state: 'trialing',
+    primary: 'none',
+    notice: null,
+  },
+  active: {
+    entitlement: 'active',
+    state: 'active',
+    primary: 'none',
+    notice: null,
+  },
   canceling: {
-    tier: 'paid',
+    entitlement: 'active',
     state: 'canceling',
     primary: 'none',
     notice: null,
   },
   delinquent: {
-    tier: 'paid',
+    entitlement: 'active',
     state: 'delinquent',
     primary: 'none',
     notice: 'delinquent',
   },
-  ended: { tier: 'free', state: 'ended', primary: 'subscribe', notice: null },
+  ended: {
+    entitlement: 'none',
+    state: 'ended',
+    primary: 'subscribe',
+    notice: null,
+  },
 };
 
 function expected(
@@ -59,8 +79,13 @@ function expected(
 ): Expected {
   if (caller === 'guest') {
     return billingEnabled
-      ? { tier: 'free', state: 'none', primary: 'unlock', notice: null }
-      : { tier: 'free', state: 'none', primary: 'none', notice: 'unavailable' };
+      ? { entitlement: 'none', state: 'none', primary: 'unlock', notice: null }
+      : {
+          entitlement: 'none',
+          state: 'none',
+          primary: 'none',
+          notice: 'unavailable',
+        };
   }
   const account = ACCOUNT[kind];
   return billingEnabled
@@ -76,7 +101,7 @@ describe('billing view: every caller × row × switch × customer', () => {
         inputFor(caller, kind, enabled, hasCustomer)
       );
       expect({
-        tier: view.tier,
+        entitlement: view.entitlement,
         state: view.state,
         primary: view.primary,
         notice: view.notice,
@@ -93,8 +118,12 @@ describe('billing view: every caller × row × switch × customer', () => {
 describe('billing view: grace', () => {
   test('an ended subscription stays paid through its grace period', () => {
     const input = inputFor('account', 'ended', true, true);
-    expect(buildBillingView({ ...input, graceMs: 4 * DAY }).tier).toBe('paid');
-    expect(buildBillingView({ ...input, graceMs: 2 * DAY }).tier).toBe('free');
+    expect(buildBillingView({ ...input, graceMs: 4 * DAY }).entitlement).toBe(
+      'active'
+    );
+    expect(buildBillingView({ ...input, graceMs: 2 * DAY }).entitlement).toBe(
+      'none'
+    );
   });
 
   test('a subscriber the server has not confirmed for longer than grace reads as free', () => {
@@ -104,11 +133,12 @@ describe('billing view: grace', () => {
         graceMs: 7 * DAY,
       };
       expect(
-        buildBillingView({ ...input, confirmedAtMs: NOW - 7 * DAY }).tier
-      ).toBe('paid');
+        buildBillingView({ ...input, confirmedAtMs: NOW - 7 * DAY }).entitlement
+      ).toBe('active');
       expect(
-        buildBillingView({ ...input, confirmedAtMs: NOW - 7 * DAY - 1 }).tier
-      ).toBe('free');
+        buildBillingView({ ...input, confirmedAtMs: NOW - 7 * DAY - 1 })
+          .entitlement
+      ).toBe('none');
     }
   });
 
@@ -128,16 +158,16 @@ describe('billing view: grace', () => {
   test('an ended subscription in grace is paid and offered a new checkout', () => {
     const input = inputFor('account', 'ended', true, true);
     const view = buildBillingView({ ...input, graceMs: 4 * DAY });
-    expect(view.tier).toBe('paid');
+    expect(view.entitlement).toBe('active');
     expect(view.state).toBe('ended');
     expect(view.primary).toBe('subscribe');
   });
 
   test('every subscriber row reads as paid', () => {
     for (const kind of SUBSCRIBED_STATES) {
-      expect(buildBillingView(inputFor('account', kind, true, true)).tier).toBe(
-        'paid'
-      );
+      expect(
+        buildBillingView(inputFor('account', kind, true, true)).entitlement
+      ).toBe('active');
     }
   });
 });
@@ -163,7 +193,7 @@ describe('billing view: dates', () => {
     expect(view.priceKey).toBe('subscription_monthly');
   });
 
-  test('plus credit is the balance in cents, never below nothing', () => {
+  test('subscription credit is the balance in cents, never below nothing', () => {
     const base = inputFor('account', 'active', true, true);
     expect(
       buildBillingView({

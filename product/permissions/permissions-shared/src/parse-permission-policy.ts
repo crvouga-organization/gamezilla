@@ -69,10 +69,36 @@ function upgradePredicates<T extends { readonly when?: FactPredicate }>(
   );
 }
 
+const PREVIOUS_ROLES = new Map<string, string>([
+  ['plan:guest', ROLE.guest],
+  ['plan:free', ROLE.account],
+  ['plan:paid', ROLE.entitled],
+]);
+
+function upgradeRoles(roles: PolicyVersion<AppPolicyKey, AppLimit>['roles']) {
+  const upgraded = { ...upgradePredicates(roles) };
+  for (const [previous, current] of PREVIOUS_ROLES) {
+    const prior = upgraded[previous];
+    if (prior) {
+      upgraded[current] ??= prior;
+      delete upgraded[previous];
+    }
+  }
+  for (const [name, role] of Object.entries(upgraded)) {
+    if (role.grants) {
+      upgraded[name] = {
+        ...role,
+        grants: role.grants.map((id) => PREVIOUS_ROLES.get(id) ?? id),
+      };
+    }
+  }
+  return upgraded;
+}
+
 function shareAccountLimits(stored: PolicyVersion<AppPolicyKey, AppLimit>) {
   const version = {
     ...stored,
-    roles: upgradePredicates(stored.roles),
+    roles: upgradeRoles(stored.roles),
     ...(stored.restrictions
       ? { restrictions: upgradePredicates(stored.restrictions) }
       : {}),

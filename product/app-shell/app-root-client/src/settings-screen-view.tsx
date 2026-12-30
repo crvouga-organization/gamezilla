@@ -19,6 +19,7 @@ import type { Href } from '@platform/ui-semantic-client/semantic-navigation';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
 import type { Availability } from '@platform/ui-semantic-client/semantic-status';
 import { ValueExplanation } from '@platform/ui-semantic-client/semantic-status';
+import { useAccessContent } from '@product/permissions-client/access-content';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, Show } from 'solid-js';
@@ -47,6 +48,7 @@ function AccountSection(props: {
   >;
 }): JSX.Element {
   const { t } = useLingui();
+  const copy = useAccessContent();
   return (
     <Collection
       scope="topic"
@@ -67,7 +69,7 @@ function AccountSection(props: {
         title={t`Billing`}
         description={
           props.settings.canViewBilling
-            ? t`Plan and subscription`
+            ? copy.billingDescription()
             : t`Unavailable right now`
         }
         topic="billing"

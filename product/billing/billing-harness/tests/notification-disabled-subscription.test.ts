@@ -5,7 +5,7 @@ import {
   openBilling,
   subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
-import { billingTier } from '@product/billing-harness/billing-reads';
+import { subscriptionEntitlement } from '@product/billing-harness/billing-reads';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { setNotificationPolicy } from '@product/test-world-harness/notification-actions';
 import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/test-world-harness/product-harness-timeout';
@@ -19,7 +19,7 @@ test(
     await s.apply(signInWithGoogle, 'alice');
     await s.apply(openBilling, 'alice');
     await s.apply(subscribeToOffer, 'alice');
-    expect(await s.read(billingTier, 'alice')).toBe('paid');
+    expect(await s.read(subscriptionEntitlement, 'alice')).toBe('active');
     const tally = await s.read((world) => world.harness.notifications.tally());
     expect(tally.suppressed).toBeGreaterThan(0);
   },

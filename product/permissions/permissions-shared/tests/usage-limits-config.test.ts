@@ -262,7 +262,7 @@ test('accessFactsChangeAtMs and parsePermissionPolicy handle lapse and malformed
 
 test('evaluateQuota re-queries ledger when quota window starts before today', async () => {
   const guestRole = DEFAULT_PERMISSION_POLICY.roles[ROLE.guest];
-  if (guestRole === undefined) throw new Error('missing planGuest');
+  if (guestRole === undefined) throw new Error('missing guest');
   const weeklyPolicy = {
     ...DEFAULT_PERMISSION_POLICY,
     roles: {

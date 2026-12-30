@@ -90,8 +90,8 @@ The final column links findings through their IDs. “Items” means expanded ex
 |[product/billing/specs/access.dmn](../../../product/billing/specs/access.dmn)|Lower-level functional specification|1|108|FAIL|D01|
 |[product/billing/specs/billing-access-per-person.feature](../../../product/billing/specs/billing-access-per-person.feature)|Story-based behavioral specification|1|2|FAIL|X01|
 |[product/billing/specs/billing-offline-grace.feature](../../../product/billing/specs/billing-offline-grace.feature)|Story-based behavioral specification|1|1|UNVERIFIED||
-|[product/billing/specs/billing-plans-details.feature](../../../product/billing/specs/billing-plans-details.feature)|Story-based behavioral specification|1|10|UNVERIFIED||
-|[product/billing/specs/billing-plans.feature](../../../product/billing/specs/billing-plans.feature)|Story-based behavioral specification|1|10|FAIL|X01|
+|[product/billing/specs/subscription-offer-details.feature](../../../product/billing/specs/subscription-offer-details.feature)|Story-based behavioral specification|1|10|UNVERIFIED||
+|[product/billing/specs/subscription-offer.feature](../../../product/billing/specs/subscription-offer.feature)|Story-based behavioral specification|1|10|FAIL|X01|
 |[product/billing/specs/billing-portal.feature](../../../product/billing/specs/billing-portal.feature)|Story-based behavioral specification|1|3|UNVERIFIED||
 |[product/billing/specs/cancellation-feedback.feature](../../../product/billing/specs/cancellation-feedback.feature)|Story-based behavioral specification|1|13|FAIL|X01|
 |[product/billing/specs/deleted-account-payments.feature](../../../product/billing/specs/deleted-account-payments.feature)|Story-based behavioral specification|1|6|UNVERIFIED||
@@ -294,7 +294,7 @@ The final column links findings through their IDs. “Items” means expanded ex
 |[product/play/specs/puzzle-guest-play.feature](../../../product/play/specs/puzzle-guest-play.feature)|Story-based behavioral specification|1|1|UNVERIFIED||
 |[product/play/specs/puzzle-interruption-recovery.feature](../../../product/play/specs/puzzle-interruption-recovery.feature)|Story-based behavioral specification|1|5|UNVERIFIED||
 |[product/play/specs/puzzle-late-watcher.feature](../../../product/play/specs/puzzle-late-watcher.feature)|Story-based behavioral specification|1|3|UNVERIFIED||
-|[product/play/specs/puzzle-limit-upgrade.feature](../../../product/play/specs/puzzle-limit-upgrade.feature)|Story-based behavioral specification|1|1|UNVERIFIED||
+|[product/play/specs/puzzle-limit-usage.feature](../../../product/play/specs/puzzle-limit-usage.feature)|Story-based behavioral specification|1|1|UNVERIFIED||
 |[product/play/specs/puzzle-limits-by-kind.feature](../../../product/play/specs/puzzle-limits-by-kind.feature)|Story-based behavioral specification|1|5|UNVERIFIED||
 |[product/play/specs/puzzle-link.feature](../../../product/play/specs/puzzle-link.feature)|Story-based behavioral specification|1|10|UNVERIFIED||
 |[product/play/specs/puzzle-load-controls.feature](../../../product/play/specs/puzzle-load-controls.feature)|Story-based behavioral specification|1|24|FAIL|X01|

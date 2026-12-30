@@ -62,7 +62,7 @@ function checkoutDriver(state: CheckoutState) {
         name === 'data-state'
           ? state.subscription
           : null,
-      text: async () => 'paid',
+      text: async () => 'active',
     }),
   };
 }

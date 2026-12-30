@@ -37,12 +37,12 @@ import {
 import { snapshotWorld } from './mutation-snapshot-fixture';
 
 const nowMs = CASE_NOW_MS;
-const actor = identityFor('free account').actorId;
+const actor = identityFor('account without a subscription').actorId;
 const policy = buildPermissionPolicy({ adminAccountIds: [actor] });
 const alice = accountAccessIdentity('alice');
 const bob = accountAccessIdentity('bob');
 
-async function rulesWorld(person: Person = 'free account') {
+async function rulesWorld(person: Person = 'account without a subscription') {
   const { db, env } = await snapshotWorld({
     person,
     payments: true,

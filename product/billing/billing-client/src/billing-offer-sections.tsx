@@ -88,7 +88,7 @@ function PriceMark(props: {
         meaning="current"
         label={
           <Phrase purpose="citation">
-            <Trans>Your plan</Trans>
+            <Trans>Your subscription</Trans>
           </Phrase>
         }
       />
@@ -148,21 +148,23 @@ function PriceRow(props: {
 
 function PricingNote(props: {
   readonly trialDays: number;
-  readonly hasPlan: boolean;
+  readonly hasSubscription: boolean;
   readonly exclusiveTax: boolean;
   readonly needsChoice: boolean;
-  readonly singleStorePlan: boolean;
+  readonly singleStorePrice: boolean;
 }): JSX.Element {
   return (
     <>
       <Switch>
         <Match when={props.needsChoice}>
-          <Trans>Choose an available plan to see what you'll pay.</Trans>
+          <Trans>Choose a billing interval to see what you'll pay.</Trans>
         </Match>
-        <Match when={props.singleStorePlan}>
-          <Trans>Only one plan is available in your store right now.</Trans>
+        <Match when={props.singleStorePrice}>
+          <Trans>
+            Only one billing interval is available in your store right now.
+          </Trans>
         </Match>
-        <Match when={props.hasPlan}>
+        <Match when={props.hasSubscription}>
           <Trans>
             Switch between monthly and yearly or cancel anytime from Manage
             subscription.
@@ -170,8 +172,8 @@ function PricingNote(props: {
         </Match>
         <Match when={props.trialDays > 0}>
           <Trans>
-            Every plan starts with a {props.trialDays}-day free trial. Switch
-            between monthly and yearly or cancel anytime.
+            The subscription starts with a {props.trialDays}-day free trial.
+            Switch between monthly and yearly or cancel anytime.
           </Trans>
         </Match>
       </Switch>
@@ -219,18 +221,18 @@ type BillingPricingProps = {
   readonly selectedPriceKey?: string | undefined;
   readonly onSelectPrice?: ((priceKey: string) => void) | undefined;
   readonly trialDays: number;
-  /** A live subscription: its plan is named and the trial is not offered again. */
-  readonly hasPlan: boolean;
+  /** A live subscription: its billing interval is named and the trial is not offered again. */
+  readonly hasSubscription: boolean;
   readonly storePrices?: Readonly<Record<string, string>> | undefined;
   readonly storePricesError?: boolean | undefined;
   readonly onRetryStorePrices?: (() => void) | undefined;
 };
 
-export function BillingPricing(props: BillingPricingProps): JSX.Element {
+function priceNote(props: BillingPricingProps): JSX.Element {
   const needsChoice = () =>
     props.selectedPriceKey !== undefined &&
     !props.prices.some((price) => price.key === props.selectedPriceKey);
-  const singleStorePlan = () =>
+  const singleStorePrice = () =>
     props.storePrices !== undefined && props.prices.length === 1;
   const exclusiveTax = (): boolean =>
     !props.storePricesError &&
@@ -238,26 +240,29 @@ export function BillingPricing(props: BillingPricingProps): JSX.Element {
     props.prices.some((price) => price.taxBehavior === 'exclusive');
   const hasNote = (): boolean =>
     !props.storePricesError &&
-    (singleStorePlan() ||
+    (singleStorePrice() ||
       needsChoice() ||
-      props.hasPlan ||
+      props.hasSubscription ||
       props.trialDays > 0 ||
       exclusiveTax());
+  return hasNote() ? (
+    <PricingNote
+      trialDays={props.trialDays}
+      hasSubscription={props.hasSubscription}
+      exclusiveTax={exclusiveTax()}
+      needsChoice={needsChoice()}
+      singleStorePrice={singleStorePrice()}
+    />
+  ) : undefined;
+}
+
+export function BillingPricing(props: BillingPricingProps): JSX.Element {
+  const copy = useAccessContent();
   return (
     <Collection
       scope="topic"
-      title={<Trans>Plans</Trans>}
-      note={
-        hasNote() ? (
-          <PricingNote
-            trialDays={props.trialDays}
-            hasPlan={props.hasPlan}
-            exclusiveTax={exclusiveTax()}
-            needsChoice={needsChoice()}
-            singleStorePlan={singleStorePlan()}
-          />
-        ) : undefined
-      }
+      title={copy.pricingTitle()}
+      note={priceNote(props)}
       dataSet={{ testid: Handles.billingPricing }}
     >
       <Show
@@ -270,8 +275,12 @@ export function BillingPricing(props: BillingPricingProps): JSX.Element {
               price={price}
               locale={props.locale}
               current={price.key === props.currentPriceKey}
-              selected={!props.hasPlan && price.key === props.selectedPriceKey}
-              held={props.hasPlan && price.key === props.currentPriceKey}
+              selected={
+                !props.hasSubscription && price.key === props.selectedPriceKey
+              }
+              held={
+                props.hasSubscription && price.key === props.currentPriceKey
+              }
               onSelect={
                 props.onSelectPrice !== undefined
                   ? () => props.onSelectPrice?.(price.key)

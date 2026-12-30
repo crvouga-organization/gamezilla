@@ -18,8 +18,8 @@ import {
 import { billingProviders } from './billing-provider-driver';
 import {
   billingButtonEnabled,
-  billingTier,
   subscribeRefusalShown,
+  subscriptionEntitlement,
 } from './billing-reads';
 
 export const fillTestCheckout = scenarioAction({
@@ -92,7 +92,7 @@ async function appKnowsTheSubscription(
   s: ProductHarness,
   actorId: string
 ): Promise<boolean> {
-  return (await billingTier(s, actorId)) === 'paid';
+  return (await subscriptionEntitlement(s, actorId)) === 'active';
 }
 
 async function waitForSubscribeOffer(

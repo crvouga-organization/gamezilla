@@ -114,7 +114,7 @@ const HISTORIES: readonly History[] = [
 
 describe('one free trial per person', () => {
   for (const { name, seed, trialLeft } of HISTORIES) {
-    test(`the billing plans tell ${name} what checkout then does`, async () => {
+    test(`the subscription offer tells ${name} what checkout then does`, async () => {
       const inputs: StartCheckoutInput[] = [];
       const adapter = stubProvider({
         startCheckout: async (input) => {

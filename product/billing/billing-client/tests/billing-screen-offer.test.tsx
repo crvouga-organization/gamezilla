@@ -9,7 +9,6 @@ import type {
 } from '@platform/payments-shared/store-billing-port';
 import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
-import type { BillingActions } from '@product/billing-client/billing-plan-actions';
 import {
   BillingScreenBody,
   BillingScreenView,
@@ -22,6 +21,7 @@ import {
   buildBillingView,
   CHECKOUT_CONFIRMING_MS,
 } from '@product/billing-client/billing-view-model';
+import type { BillingActions } from '@product/billing-client/subscription-actions';
 import { useNativeStorePrices } from '@product/billing-client/use-native-store-prices';
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
@@ -133,7 +133,7 @@ describe('billing screen: subscription name', () => {
     expect(view.primary).toBe('subscribe');
   });
 
-  test('a localized subscription keeps the same plan, management action and renewal date', () => {
+  test('a localized subscription keeps the same billing interval, management action and renewal date', () => {
     const i18n = setupI18n({
       locale: 'en',
       messages: { en: {}, fr: { 'offer.name': 'Patron' } },
@@ -143,12 +143,14 @@ describe('billing screen: subscription name', () => {
     );
     renderView(view, { i18n });
     const renewal = textOf(Handles.billingStatus);
-    expect(textOf(Handles.billingTier)).toBe(OFFER_NAME);
+    expect(textOf(Handles.subscriptionEntitlement)).toBe(OFFER_NAME);
     i18n.activate('fr');
     flush();
-    expect(textOf(Handles.billingTier)).toBe('Patron');
+    expect(textOf(Handles.subscriptionEntitlement)).toBe('Patron');
     expect(textOf(Handles.billingStatus)).toBe(renewal);
-    expect(priceRow('subscription_monthly')).toHaveTextContent('Your plan');
+    expect(priceRow('subscription_monthly')).toHaveTextContent(
+      'Your subscription'
+    );
     expect(textOf(Handles.billingManage)).toBe('Manage subscription');
     expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
   });
@@ -233,7 +235,7 @@ describe('billing screen: in-app store quotes', () => {
     expect(screen.getByTestId(Handles.billingSubscribe)).toBeEnabled();
   });
 
-  test('a missing default quote requires choosing an available plan before purchase', () => {
+  test('a missing default quote requires choosing a billing interval before purchase', () => {
     renderView(buildBillingView(account({})), {
       storePrices: {
         subscription_monthly: '  ',
@@ -246,12 +248,12 @@ describe('billing screen: in-app store quotes', () => {
       screen.queryByTestId(Handles.billingPrice('subscription_monthly'))
     ).toBeNull();
     expect(textOf(Handles.billingPricing)).toContain(
-      'Choose an available plan'
+      'Choose a billing interval'
     );
     fireEvent.click(priceRow('subscription_yearly'));
     expect(textOf(Handles.billingSubscribeTerms)).toContain('£50.99 per year');
     expect(textOf(Handles.billingPricing)).not.toContain(
-      'Choose an available plan'
+      'Choose a billing interval'
     );
     expect(screen.getByTestId(Handles.billingSubscribe)).toBeEnabled();
   });
@@ -283,12 +285,14 @@ describe('billing screen: access and checkout confirmation', () => {
   });
 });
 
-describe('billing screen: which plan is held', () => {
-  test('a live subscription names its plan in words, not by colour alone', () => {
+describe('selected billing interval', () => {
+  test('a live subscription names the selected billing interval in words', () => {
     renderView(buildBillingView(account({ row: row('active') })));
-    expect(priceRow('subscription_monthly').textContent).toContain('Your plan');
+    expect(priceRow('subscription_monthly').textContent).toContain(
+      'Your subscription'
+    );
     expect(priceRow('subscription_yearly').textContent).not.toContain(
-      'Your plan'
+      'Your subscription'
     );
     expect(priceRow('subscription_yearly').textContent).toContain('Save');
   });
@@ -300,14 +304,14 @@ describe('billing screen: which plan is held', () => {
     expect(pricing).toContain('cancel anytime from Manage subscription');
   });
 
-  // regression: returning-member-promised-free-trial
-  test('an ended subscription holds no plan and is quoted the price from today, not a second trial', () => {
+  // regression: returning-subscriber-promised-free-trial
+  test('an ended subscription shows today’s price without a second trial', () => {
     renderView(
       buildBillingView(
         account({ row: row('ended', false, PAST_END), trialEligible: false })
       )
     );
-    expect(textOf(Handles.billingPricing)).not.toContain('Your plan');
+    expect(textOf(Handles.billingPricing)).not.toContain('Your subscription');
     expect(textOf(Handles.billingPricing)).not.toContain('free trial');
     expect(textOf(Handles.billingSubscribe)).not.toContain('free trial');
     expect(textOf(Handles.billingSubscribeTerms)).toBe(
@@ -326,7 +330,7 @@ describe('billing screen: each person has one free trial', () => {
     expect(textOf(Handles.billingScreen)).not.toContain('free trial');
   });
 
-  test('without a trial the yearly plan and a store price are told from the first day too', () => {
+  test('without a trial the yearly option and a store price are told from the first day too', () => {
     renderView(buildBillingView(inputFor('account', 'ended', true, true)), {
       storePrices: {
         subscription_monthly: '£5.99',
@@ -377,7 +381,7 @@ describe('billing screen: where the subscription is managed', () => {
     ).toBe(false);
   });
 
-  test('a failed payment is fixed from the plan card itself', () => {
+  test('a failed payment is fixed from the subscription card itself', () => {
     renderView(buildBillingView(account({ row: row('delinquent') })));
     const manage = screen.getByTestId(Handles.billingManage);
     expect(manage.textContent).toContain('Update payment method');
@@ -411,18 +415,18 @@ describe('billing screen: where the subscription is managed', () => {
 });
 
 describe('billing screen: a subscription that cannot be confirmed', () => {
-  test('past grace the plan is named as paused, not as never held', () => {
+  test('past grace the subscription is shown as paused, not as never held', () => {
     const view = buildBillingView(
       account({
         graceMs: 2 * DAY,
         row: { ...row('active', false, PAST_END), confirmed_at: PAST_END },
       })
     );
-    expect(view.tier).toBe('free');
+    expect(view.entitlement).toBe('none');
     renderView(view);
     expect(screen.getByText(`${OFFER_NAME} paused`)).toBeTruthy();
-    expect(screen.queryByText('Free plan')).toBeNull();
-    expect(textOf(Handles.billingTier)).toBe('Free');
+    expect(screen.queryByText('No subscription')).toBeNull();
+    expect(textOf(Handles.subscriptionEntitlement)).toBe('Free');
     expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
   });
 });

@@ -60,19 +60,22 @@ Given("{actor} is a subscriber in Alice's space", async (w, person: Actor) => {
   await w.s.apply(subscribeToOffer, person);
   await inSpace(w, person);
 });
-Given("{actor}'s paid access has ended", async (w, person: Actor) => {
-  const settingUp = w.memo.get('game-session-before') !== undefined;
-  const ownSpace = settingUp ? null : await w.s.read(shownSpaceLink, person);
-  await w.s.apply(openBilling, person);
-  await w.s.apply(subscribeToOffer, person);
-  await w.s.apply(observeSubscription, person, 'cancel_now');
-  await w.s.until((s) => subscriptionShown(s, person), {
-    pred: (shown) => shown?.state === 'ended',
-    maxMs: SUBSCRIPTION_MS,
-  });
-  if (ownSpace === null) await backToGameSessions(w, person);
-  else await w.s.apply(openSpaceLink, person, ownSpace);
-});
+Given(
+  "{actor}'s subscription entitlement has ended",
+  async (w, person: Actor) => {
+    const settingUp = w.memo.get('game-session-before') !== undefined;
+    const ownSpace = settingUp ? null : await w.s.read(shownSpaceLink, person);
+    await w.s.apply(openBilling, person);
+    await w.s.apply(subscribeToOffer, person);
+    await w.s.apply(observeSubscription, person, 'cancel_now');
+    await w.s.until((s) => subscriptionShown(s, person), {
+      pred: (shown) => shown?.state === 'ended',
+      maxMs: SUBSCRIPTION_MS,
+    });
+    if (ownSpace === null) await backToGameSessions(w, person);
+    else await w.s.apply(openSpaceLink, person, ownSpace);
+  }
+);
 
 When('{actor} watches the game session', async (w, actor: string) => {
   await w.s.apply(openGameSessions, actor, gameOf(w).shared.id);

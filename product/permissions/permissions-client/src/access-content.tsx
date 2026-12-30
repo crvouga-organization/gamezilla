@@ -89,9 +89,12 @@ export function useAccessContent() {
     action: () => text('action', t`Become a ${name()}`),
     trialAction: (days: number) =>
       text('trialAction', t`Start ${days}-day free trial`, days),
-    freeName: () => text('freeName', t`Free`),
-    freeTitle: () => text('freeTitle', t`Free plan`),
+    noEntitlementLabel: () => text('noEntitlementLabel', t`Free`),
+    noSubscriptionTitle: () => text('noSubscriptionTitle', t`No subscription`),
     pausedTitle: () => text('pausedTitle', t`${name()} paused`),
+    billingDescription: () =>
+      text('billingDescription', t`Subscription and payments`),
+    pricingTitle: () => text('pricingTitle', t`Billing options`),
     monthly: () => text('monthly', t`Monthly`),
     yearly: () => text('yearly', t`Yearly`),
   };

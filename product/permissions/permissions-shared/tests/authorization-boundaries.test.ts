@@ -39,7 +39,7 @@ test('export ownership requires the authenticated owner and an existing grant', 
 test('private mutations enforce server proof age, policy restrictions and declarations', async () => {
   const now = CASE_NOW_MS;
   const { db, env } = await snapshotWorld({
-    person: 'free account',
+    person: 'account without a subscription',
     payments: true,
     atMs: now,
     policy: snapshotPolicy([PERMISSION.profileEdit]),
@@ -79,7 +79,7 @@ test('private mutations enforce server proof age, policy restrictions and declar
 test('query authorization observes a policy change while preserving the caller scope', async () => {
   const key = PERMISSION.profileEdit;
   const { db, env } = await snapshotWorld({
-    person: 'free account',
+    person: 'account without a subscription',
     payments: true,
     atMs: CASE_NOW_MS,
     policy: snapshotPolicy([]),

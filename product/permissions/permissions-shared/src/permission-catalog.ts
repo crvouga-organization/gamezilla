@@ -124,9 +124,9 @@ export const ROLE = defineCatalog({
   admin: 'admin',
   baseline: 'baseline',
 
-  guest: 'plan:guest',
-  account: 'plan:free',
-  entitled: 'plan:paid',
+  guest: 'identity:guest',
+  account: 'identity:account',
+  entitled: 'identity:entitled',
   customHost: 'appearance:host',
   puzzleAuthor: 'puzzle:author',
   puzzlePlayer: 'puzzle:player',
@@ -142,7 +142,7 @@ export const ROLE = defineCatalog({
   gameSessionCreator: 'game-session:creator',
 });
 export type AppRole = (typeof ROLE)[keyof typeof ROLE];
-export type PlanRole =
+export type IdentityRole =
   | typeof ROLE.guest
   | typeof ROLE.account
   | typeof ROLE.entitled;

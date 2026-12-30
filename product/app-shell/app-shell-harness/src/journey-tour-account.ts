@@ -29,9 +29,9 @@ import type { AppWorld, Transition } from './journey-route';
 import { via } from './journey-route';
 import {
   checkout,
+  expectEntitlement,
   state,
-  tier,
-  viewPlans,
+  viewOffer,
 } from './journey-subscription-return';
 
 function link(d: Device): Transition[] {
@@ -141,13 +141,13 @@ export async function beforePlay(w: AppWorld) {
     ...steps,
     ...link(d),
     ...exportSteps(d, account),
-    ...viewPlans(d),
+    ...viewOffer(d),
     ...checkout(d),
     via(
-      'PaidAccessStarted',
-      ['Access: Paid access', 'Billing: Trial'],
+      'SubscriptionEntitlementStarted',
+      ['Access: Subscription entitlement', 'Billing: Trial'],
       async () => {
-        await tier(d, 'paid');
+        await expectEntitlement(d, 'active');
         await state(d, 'trialing');
         await w.s.apply(backToTabs, d.id);
       }

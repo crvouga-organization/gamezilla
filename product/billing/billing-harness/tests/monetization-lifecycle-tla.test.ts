@@ -62,8 +62,8 @@ const MONETIZATION_CHECKS: readonly MonetizationCheck[] = [
     violatedInvariant: 'AdFreeGuarantee',
   },
   {
-    id: 'mutant-member-quota',
-    config: 'monetization-mutant-member-quota.cfg',
+    id: 'mutant-entitlement-quota',
+    config: 'monetization-mutant-entitlement-quota.cfg',
     kind: 'mutant',
     expect: 'violation',
     violatedInvariant: 'QuotaBoundInvariant',

@@ -12,7 +12,7 @@ import {
 
 const emptyOffer: SubscriptionOffer = {
   product: {
-    catalogProductId: 'plus',
+    catalogProductId: 'offer',
     name: 'Sample offer',
     description: 'Sample offer',
   },

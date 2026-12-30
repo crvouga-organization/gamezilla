@@ -23,11 +23,11 @@ export const STRIPE_PAGE = {
   checkoutCancel: 'stripe-mock-cancel',
   portalReturn: 'stripe-mock-portal-return',
   portalNotice: 'stripe-mock-portal-notice',
-  portalCancelPlan: 'stripe-mock-portal-cancel-plan',
+  portalCancelSubscription: 'stripe-mock-portal-cancel-plan',
   portalCancelReason: (reason: string) => `stripe-mock-portal-reason-${reason}`,
   portalCancelConfirm: 'stripe-mock-portal-cancel-confirm',
   portalRenew: 'stripe-mock-portal-renew',
-  portalUpdatePlan: 'stripe-mock-portal-update-plan',
+  portalChangeInterval: 'stripe-mock-portal-update-plan',
   portalPriceOption: (lookupKey: string) =>
     `stripe-mock-portal-price-option-${lookupKey}`,
   portalContinue: 'stripe-mock-portal-continue',

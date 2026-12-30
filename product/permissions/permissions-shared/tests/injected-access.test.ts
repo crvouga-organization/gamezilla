@@ -130,14 +130,18 @@ test('cached policies including historical predicates keep their original scope'
   const legacy = {
     ...current,
     roles: {
-      ...current.roles,
-      [ROLE.entitled]: {
+      'plan:guest': current.roles[ROLE.guest],
+      'plan:free': current.roles[ROLE.account],
+      'plan:paid': {
         when: { auth: 'verified', membership: 'active' },
         permissions: [PERMISSION.profileShowBadge],
       },
     },
   };
   const policy = parsePermissionPolicy({ ...legacy, history: [legacy] });
+  expect(Object.keys(policy.roles).sort()).toEqual(
+    [ROLE.guest, ROLE.account, ROLE.entitled].sort()
+  );
   expect(policy.history?.[0]?.roles[ROLE.entitled]?.when).toEqual({
     auth: 'verified',
     entitlement: 'active',

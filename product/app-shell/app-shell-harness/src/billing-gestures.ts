@@ -10,7 +10,7 @@ import {
   tap,
 } from './journey-gestures';
 
-export async function viewBillingPlans(ui: Driver): Promise<void> {
+export async function viewSubscriptionOffer(ui: Driver): Promise<void> {
   await atTabShell(ui);
   await openGlobalMenu(ui, Handles.globalMenuSettings, JOURNEY_WAIT_MS);
   await tap(ui, Handles.globalMenuSettings);

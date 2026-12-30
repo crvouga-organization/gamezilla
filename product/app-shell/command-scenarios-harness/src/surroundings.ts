@@ -62,7 +62,10 @@ export const THIS_APP: AppOnThePhone = {
   heardAnotherWay: HEARD_ANOTHER_WAY,
   schema: localSchema,
   envOf: ({ id, member, hasAccount }, nowMs) => ({
-    ...mutationEnvFor(hasAccount ? 'free account' : 'guest', nowMs),
+    ...mutationEnvFor(
+      hasAccount ? 'account without a subscription' : 'guest',
+      nowMs
+    ),
     actorId: member,
     accountId: hasAccount ? member : null,
     deviceId: id,

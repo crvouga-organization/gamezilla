@@ -79,7 +79,7 @@ async function startedToday(w: HarnessWorld, actor: string, count: number) {
 }
 
 Given(
-  '{actor} has a free account that started {int} matched games today',
+  '{actor} has an account without a subscription that started {int} matched games today',
   startedToday
 );
 Given('{actor} has started {int} matched games today', startedToday);

@@ -198,14 +198,14 @@ describe('billing view: a subscription the payment provider could not confirm', 
 
   test('a day past the period end it is still confirmed and says nothing', () => {
     const view = buildBillingView(unconfirmedFor(DAY));
-    expect(view.tier).toBe('paid');
+    expect(view.entitlement).toBe('active');
     expect(view.notice).toBeNull();
     expect(view.askProvider).toBe(false);
   });
 
   test('within grace it stays paid, says it could not be confirmed and asks again', () => {
     const view = buildBillingView(unconfirmedFor(6 * DAY));
-    expect(view.tier).toBe('paid');
+    expect(view.entitlement).toBe('active');
     expect(view.notice).toBe('unverified');
     expect(view.askProvider).toBe(true);
     expect(view.checkAgain).toBe(true);
@@ -214,7 +214,7 @@ describe('billing view: a subscription the payment provider could not confirm', 
 
   test('past grace it is free, keeps the subscription and never offers a second checkout', () => {
     const view = buildBillingView(unconfirmedFor(8 * DAY));
-    expect(view.tier).toBe('free');
+    expect(view.entitlement).toBe('none');
     expect(view.state).toBe('active');
     expect(view.notice).toBe('unverified');
     expect(view.primary).toBe('none');
@@ -230,7 +230,7 @@ describe('billing view: a subscription the payment provider could not confirm', 
         confirmed_at: new Date(lapsed.nowMs).toISOString(),
       },
     });
-    expect(reconfirmed.tier).toBe('paid');
+    expect(reconfirmed.entitlement).toBe('active');
     expect(reconfirmed.notice).toBeNull();
   });
 

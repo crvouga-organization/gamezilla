@@ -6,7 +6,11 @@ import type {
   KeptSubscription,
   Look,
 } from './subscription-record';
-import { GRACE_MS, hasPaidAccess, paidUntilMs } from './subscription-record';
+import {
+  GRACE_MS,
+  hasSubscriptionEntitlement,
+  paidUntilMs,
+} from './subscription-record';
 import type { Answer } from './subscription-server';
 
 export type AccessRule =
@@ -84,7 +88,7 @@ export function deservesAccess(
   { refunded }: Pick<Facts, 'refunded'>
 ): boolean {
   return ownOf(look, account).some((one) =>
-    hasPaidAccess(one, { atMs: look.atMs, refunded })
+    hasSubscriptionEntitlement(one, { atMs: look.atMs, refunded })
   );
 }
 
@@ -101,18 +105,18 @@ export function differenceAt(
   { refunded }: Facts
 ): string | null {
   const kept = keptOf(look, subscription);
-  const { id, standing, plan, endsAtPeriodEnd } = subscription;
+  const { id, standing, priceKey, endsAtPeriodEnd } = subscription;
   if (kept === undefined) return `${id} is ${standing}, but nothing is kept`;
   const until = paidUntilMs(subscription, refunded);
   const expected = {
     standing,
-    plan,
+    priceKey,
     until: standing === 'incomplete' ? subscription.periodEndMs : until,
     endsAtPeriodEnd: standing !== 'ended' && endsAtPeriodEnd,
   };
   const found = {
     standing: kept.standing,
-    plan: kept.plan,
+    priceKey: kept.priceKey,
     until: refunded.has(placeOf(subscription)) ? until : kept.periodEndMs,
     endsAtPeriodEnd: kept.endsAtPeriodEnd,
   };
@@ -153,7 +157,10 @@ const knownPaidTime: Judge = ({ before, after, facts }) => {
   for (const subscription of after.truth.subscriptions) {
     const { account } = subscription;
     if (after.granted.has(account)) continue;
-    if (!hasPaidAccess(subscription, { atMs: after.atMs, refunded })) continue;
+    if (
+      !hasSubscriptionEntitlement(subscription, { atMs: after.atMs, refunded })
+    )
+      continue;
     const untilMs = knownPaidUntilMs(before, subscription, facts);
     if (untilMs !== null && after.atMs <= untilMs + GRACE_MS)
       return `${account} paid ${subscription.id} and the server knew, but has no access`;
@@ -179,7 +186,8 @@ function reachable(
   return ownOf(look, account).filter(
     (one) =>
       isLinked(look, one) &&
-      (isLive(one) || hasPaidAccess(one, { atMs: look.atMs, refunded }))
+      (isLive(one) ||
+        hasSubscriptionEntitlement(one, { atMs: look.atMs, refunded }))
   );
 }
 

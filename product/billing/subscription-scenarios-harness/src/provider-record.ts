@@ -27,7 +27,7 @@ export type ProviderSubscription = {
   readonly periodEndMs: number;
   readonly endedAtMs: number | null;
   readonly endsAtPeriodEnd: boolean;
-  readonly plan: string | null;
+  readonly priceKey: string | null;
 };
 
 type ProviderCharge = {
@@ -142,7 +142,7 @@ async function subscriptionsAt({
       periodEndMs: (item?.current_period_end ?? 0) * 1000,
       endedAtMs: one.ended_at === null ? null : one.ended_at * 1000,
       endsAtPeriodEnd: one.cancel_at_period_end,
-      plan: item?.price.lookup_key ?? null,
+      priceKey: item?.price.lookup_key ?? null,
     };
   });
 }

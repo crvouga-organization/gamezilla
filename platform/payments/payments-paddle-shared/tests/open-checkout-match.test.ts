@@ -33,7 +33,7 @@ function openCheckout(price: {
   };
 }
 
-test('an open checkout is used again only when it charges for the chosen plan', () => {
+test('an open checkout is used again only when it charges for the chosen price', () => {
   const pick = { catalogPriceId: MONTHLY, trialEligible: true };
   expect(
     chargesFor(openCheckout({ catalogPriceId: MONTHLY, trial: true }), pick)

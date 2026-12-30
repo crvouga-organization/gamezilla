@@ -6,8 +6,8 @@ import {
   isSubscriptionLive,
   readSubscriptionStatus,
   governingSubscription as selectGoverningSubscription,
-  subscriptionAccessLapsesAtMs,
-  subscriptionGrantsAccess,
+  subscriptionEntitlementEndsAtMs,
+  subscriptionGrantsEntitlement,
 } from '@platform/payments-shared/precedence';
 import type { SubscriptionStatus } from '@platform/payments-shared/subscription';
 import type { Facts } from '@platform/policy-shared/facts';
@@ -109,7 +109,7 @@ export function resolveAccessFacts(inputs: AccessInputs): Facts {
   const subscription = inputs.signedIn ? inputs.subscription : null;
   const entitled =
     subscription !== null &&
-    subscriptionGrantsAccess(readingOf(subscription), momentOf(inputs));
+    subscriptionGrantsEntitlement(readingOf(subscription), momentOf(inputs));
   const live = subscription !== null && isSubscriptionLive(subscription.status);
   return permissionFacts({
     signedIn: inputs.signedIn,
@@ -123,7 +123,7 @@ export function resolveAccessFacts(inputs: AccessInputs): Facts {
 export function accessFactsChangeAtMs(inputs: AccessInputs): number | null {
   const subscription = inputs.subscription;
   if (!inputs.signedIn || subscription === null) return null;
-  return subscriptionAccessLapsesAtMs(
+  return subscriptionEntitlementEndsAtMs(
     readingOf(subscription),
     momentOf(inputs)
   );
