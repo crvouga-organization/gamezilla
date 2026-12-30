@@ -6,8 +6,8 @@ import {
   type RoomModule,
   type RoomState,
 } from '@platform/room-shared/types';
+import { dinosaurMeetups } from '@product/spaces-device-shared/dinosaur-meetup';
 import { spaceDeviceClientId } from '@product/spaces-device-shared/space-presence-client-id';
-import { dinosaurMeetups } from './dinosaur-meetup';
 import {
   PreviewPuzzlePath,
   SpaceDeviceCommand,

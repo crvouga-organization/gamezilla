@@ -12,7 +12,7 @@
   "exports": {
     "./catalog": "./src/catalog.ts",
     "./renderer": "./src/renderer.ts",
-    "./solid": "./src/index.tsx"
+    "./solid": "./src/solid.tsx"
   },
   "scripts": {
     "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts && bun lint --no-script --config=oxlint.config.mts --type-aware --max-warnings=0 --tsconfig=tsconfig.tc.json src tests",

@@ -2,7 +2,10 @@ import { afterEach, expect, mock, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
-import { DINOSAUR_PRESETS } from '@platform/dinosaur-pet-client/catalog';
+import {
+  choices,
+  DINOSAUR_PRESETS,
+} from '@platform/dinosaur-pet-client/catalog';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
@@ -126,6 +129,38 @@ test('a guest can explore all the styles but cannot publish a look', async () =>
   );
   expect(screen.queryByTestId('profile-pet-name')).toBeNull();
   expect(save).not.toHaveBeenCalled();
+});
+
+// regression: avatar-background-picker-never-shown
+test('the studio exposes and applies each backdrop in the dinosaur catalog', () => {
+  const { history } = studio(true);
+  choose('pet-part-backdrop');
+  expect(choices.backdrop.length).toBeGreaterThan(1);
+  for (const backdrop of choices.backdrop) {
+    const option = 'pet-backdrop-' + backdrop;
+    choose(option);
+    expect(screen.getByTestId(option)).toBeChecked();
+    expect(history.draft().look.backdrop).toBe(backdrop);
+  }
+});
+
+// regression: saved-avatar-still-asks-to-discard
+test('a committed look is clean before the query catches up and a new edit survives the refresh', () => {
+  const [row, refresh] = createSignal<ProfilePet>(FIRST_PET);
+  const history = dinosaurHistory(row);
+  const submitted = { ...FIRST_PET, name: 'Mochi' };
+  history.update(submitted);
+  flush();
+  expect(history.changed()).toBe(true);
+  history.committed();
+  flush();
+  expect(history.changed()).toBe(false);
+  expect(history.canUndo()).toBe(false);
+  history.update({ ...submitted, name: 'Pebble' });
+  refresh(submitted);
+  flush();
+  expect(history.changed()).toBe(true);
+  expect(history.draft().name).toBe('Pebble');
 });
 
 test('every part can be changed independently and sharing a look requires an explicit choice', () => {
@@ -293,6 +328,42 @@ test('a refused reset keeps the saved dinosaur and can be retried', async () => 
   await confirmReset();
   await waitFor(() => expect(saved().pet).toBeNull());
   expect(saved().showBadge).toBe(true);
+});
+
+// regression: edit-profile-moves-when-badge-and-theme-arrive
+test('the dinosaur and badge settings load below the existing profile links', () => {
+  const [known, setKnown] = createSignal(false);
+  mount(() => (
+    <ProfileEditScreenView
+      status="ready"
+      identity={STORY_IDENTITY}
+      preferences={
+        known()
+          ? {
+              saved: CUSTOM,
+              canShowBadge: true,
+              canCustomizePet: true,
+              save: async () => undefined,
+            }
+          : undefined
+      }
+      onRetry={() => undefined}
+      onNavigate={() => undefined}
+    />
+  ));
+  const links = screen.getAllByRole('link');
+  const controls = ['profile-remove-pet', 'profile-show-badge'];
+  for (const id of controls) expect(screen.queryByTestId(id)).toBeNull();
+  setKnown(true);
+  flush();
+  for (const link of links) {
+    expect(link.isConnected).toBe(true);
+    for (const id of controls)
+      expect(
+        link.compareDocumentPosition(screen.getByTestId(id)) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+  }
 });
 
 test('the badge starts off and enabling it never applies a draft', async () => {

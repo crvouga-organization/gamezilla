@@ -1,6 +1,5 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Avatar, avatarInitials } from '@platform/ui-client/avatar';
-import { DinosaurFace } from '@platform/ui-client/dinosaur-pet';
 import {
   CheckIcon,
   CrownIcon,
@@ -14,6 +13,7 @@ import {
   SlidersHorizontalIcon,
 } from '@platform/ui-client/icons';
 import { useUiCue } from '@platform/ui-client/theme-context';
+import { DinosaurFace } from '@platform/ui-semantic-client/semantic-identity';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { GameSeatSwatch } from '@product/game-ui-client/game-seat-swatch';

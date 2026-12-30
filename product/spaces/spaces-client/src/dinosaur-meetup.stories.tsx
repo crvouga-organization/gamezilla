@@ -8,7 +8,7 @@ import {
   DinosaurMoment,
   dinosaurMeetups,
   type Meetup,
-} from '@product/spaces-shared/dinosaur-meetup';
+} from '@product/spaces-device-shared/dinosaur-meetup';
 import { type ComponentProps, For, onCleanup } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';

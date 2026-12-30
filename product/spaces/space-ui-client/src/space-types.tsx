@@ -1,6 +1,6 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { AvatarSeatColor } from '@platform/ui-client/avatar';
-import type { DinosaurParts } from '@platform/ui-client/dinosaur-pet';
+import type { DinosaurParts } from '@platform/ui-semantic-client/semantic-identity';
 import type { GameOptionFieldProps } from '@product/game-ui-client/game-option-field';
 import type { GameSeatLook } from '@product/game-ui-client/game-seat-swatch';
 import type { JSX } from '@solidjs/web';

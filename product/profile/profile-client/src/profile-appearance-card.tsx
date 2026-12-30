@@ -1,6 +1,6 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
-import { DinosaurPet } from '@platform/ui-semantic-client/semantic-identity';
+import { DinosaurPet } from '@platform/ui-semantic-client/semantic-profile';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
 import { useModeration } from '@product/moderation-client/moderation-context';

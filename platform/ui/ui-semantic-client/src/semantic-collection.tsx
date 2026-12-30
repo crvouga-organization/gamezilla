@@ -529,4 +529,3 @@ const settingGroups: ReadonlyMap<string, keyof typeof topics> = new Map([
 export function settingTopic(group: string): keyof typeof topics {
   return settingGroups.get(group) ?? 'gameSettings';
 }
-export { DinosaurDesigner } from '@platform/ui-client/dinosaur-pet';

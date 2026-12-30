@@ -3,7 +3,7 @@ import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
-import { DinosaurPet } from '@platform/ui-semantic-client/semantic-identity';
+import { DinosaurPet } from '@platform/ui-semantic-client/semantic-profile';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { NEUTRAL_DINOSAUR } from '@product/permissions-shared/dinosaur';
@@ -19,7 +19,7 @@ import {
   type MeetupAction,
   playWindow,
   responseWindow,
-} from '@product/spaces-shared/dinosaur-meetup';
+} from '@product/spaces-device-shared/dinosaur-meetup';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,

@@ -10,7 +10,7 @@ import {
   type Meetup,
   playWindow,
   responseWindow,
-} from '../src/dinosaur-meetup';
+} from '@product/spaces-device-shared/dinosaur-meetup';
 import {
   SpaceDeviceCommand,
   UseSpaceDevice,

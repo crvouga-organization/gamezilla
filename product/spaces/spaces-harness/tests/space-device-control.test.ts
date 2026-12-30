@@ -8,9 +8,6 @@ import {
   WIRE_VERSION,
 } from '@platform/room-shared/wire';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
-import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
-import { answerOfRoomCommand } from '@product/spaces-harness/room-command-probe';
-import { CounterRoomAttr, Increment } from '@product/spaces-shared/counter';
 import {
   AnswerDinosaur,
   DinosaurMoment,
@@ -18,7 +15,10 @@ import {
   InviteDinosaur,
   LobbyDinosaur,
   type Meetup,
-} from '@product/spaces-shared/dinosaur-meetup';
+} from '@product/spaces-device-shared/dinosaur-meetup';
+import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
+import { answerOfRoomCommand } from '@product/spaces-harness/room-command-probe';
+import { CounterRoomAttr, Increment } from '@product/spaces-shared/counter';
 import {
   SpaceDeviceCommand,
   SpaceDeviceControlAttr,

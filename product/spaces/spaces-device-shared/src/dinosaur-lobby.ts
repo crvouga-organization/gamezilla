@@ -1,6 +1,6 @@
 import type { LiveRoomPorts } from '@platform/room-shared/runtime';
 import type { RoomActor } from '@platform/room-shared/types';
-import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
+import { isViewingSpaceClient } from './space-presence-client-id';
 
 export type LobbyPorts = Pick<LiveRoomPorts, 'clock' | 'timers' | 'broadcast'>;
 type Pair = { from: string; to: string };

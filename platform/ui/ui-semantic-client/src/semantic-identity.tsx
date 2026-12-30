@@ -1,11 +1,15 @@
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import {
+  type DinosaurParts,
+  DinosaurFace as Face,
+  PetSettings,
+} from '@platform/dinosaur-pet-client/solid';
+import { useOptionalReducedMotion } from '@platform/ui-client/theme-context';
+import './private-dinosaur.css';
 import { deferredModule } from '@platform/async-shared/deferred';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Badge } from '@platform/ui-client/badge';
 import { type IconProps, iconEdge } from '@platform/ui-client/create-icon';
-import {
-  DinosaurFace,
-  type DinosaurParts,
-} from '@platform/ui-client/dinosaur-pet';
 import { PlacedHeading } from '@platform/ui-client/heading';
 import {
   CircleAlertIcon,
@@ -170,6 +174,17 @@ export function portraitArtwork(
   draw: (resolution: number) => string | undefined
 ) {
   return draw(portraitPolicy(purpose) === 'xs' ? 48 : 96);
+}
+
+export type { DinosaurParts };
+
+export function DinosaurFace(props: Parameters<typeof Face>[0]): JSX.Element {
+  const reducedMotion = useOptionalReducedMotion();
+  return (
+    <PetSettings value={{ reducedMotion, visibility: webPageLifecycle }}>
+      <Face {...props} />
+    </PetSettings>
+  );
 }
 
 export function Portrait(props: PortraitProps): JSX.Element {
@@ -361,4 +376,3 @@ export const topics = {
   quota: ClockIcon,
   failure: CircleAlertIcon,
 } as const;
-export { DinosaurPet } from '@platform/ui-client/dinosaur-pet';

@@ -9,7 +9,7 @@ import {
   LobbyDinosaur,
   type Meetup,
   responseWindow,
-} from '@product/spaces-shared/dinosaur-meetup';
+} from '@product/spaces-device-shared/dinosaur-meetup';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { type ComponentProps, createSignal, flush } from 'solid-js';
 import { DinosaurLobby } from '../src/dinosaur-meetup';

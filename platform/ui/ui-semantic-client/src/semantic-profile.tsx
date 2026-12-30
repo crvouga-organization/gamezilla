@@ -1,4 +1,4 @@
-import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Icon } from '@platform/ui-client/icon';
 import { ClockIcon, RefreshCwIcon } from '@platform/ui-client/icons';
 import { ProfileScreenLayout } from '@platform/ui-client/profile-screen-layout';
@@ -322,65 +322,7 @@ export function InboxMessage(props: MessageProps) {
 }
 
 import { Combobox } from '@platform/ui-client/combobox';
-import { MultiSelectSwatchGrid } from '@platform/ui-client/multi-select-swatch-grid';
-import { PickerSection } from '@platform/ui-client/picker-section';
 import type { ComboboxOption } from '@platform/ui-shared/combobox-types';
-import { Command } from './semantic-action';
-import { Field } from './semantic-field';
-export function PortraitSeed(props: {
-  /**
-   * The draft's own seed, not the effective one: empty while the person is
-   * retyping it (the avatar falls back to their default look meanwhile).
-   */
-  seed: string;
-  testId: string;
-  onSeedChange: (seed: string) => void;
-  /** Omitted where the page offers its own labelled way to a new look. */
-  onRandomize?: (() => void) | undefined;
-  onCopy: () => void;
-  disabled?: boolean | undefined;
-}): JSX.Element {
-  const { t } = useLingui();
-
-  return (
-    <PickerSection
-      label={<Trans>Seed</Trans>}
-      description={
-        <Trans>The code for this look. Paste one to get the same avatar.</Trans>
-      }
-    >
-      <Section purpose="editor">
-        <Section purpose="field">
-          <Field
-            meaning="seed"
-            value={props.seed}
-            placeholder={t`Your default look`}
-            onEdit={props.onSeedChange}
-            accessibleName={t`Seed`}
-            disabled={props.disabled === true}
-            dataSet={{ testid: props.testId }}
-          />
-        </Section>
-        <Show when={props.onRandomize}>
-          {(randomize) => (
-            <Command
-              intent="randomize-seed"
-              run={randomize()}
-              disabled={props.disabled === true}
-              label={t`Randomize`}
-            />
-          )}
-        </Show>
-        <Command
-          intent="copy-seed"
-          run={() => props.onCopy()}
-          disabled={props.disabled === true}
-          label={t`Copy seed`}
-        />
-      </Section>
-    </PickerSection>
-  );
-}
 
 type ImageSource = (id: string, resolution: number) => string | undefined;
 type StyleChoice = {
@@ -507,38 +449,9 @@ export function PortraitAttribute(props: Attribute): JSX.Element {
   );
 }
 
-const NO_BACKGROUND = 'transparent';
-
-/** One background color, or `null` to let the seed pick it (Random). */
-export function PortraitBackground(props: {
-  name: string;
-  choices: readonly string[];
-  selection: string | null;
-  choose: (value: string | null) => void;
-}): JSX.Element {
-  const selected = () => (props.selection === null ? [] : [props.selection]);
-  const available = createMemo(() =>
-    [...new Set([...props.choices, ...selected()])].filter(
-      (color) => color !== NO_BACKGROUND
-    )
-  );
-  return (
-    <PickerSection label={props.name}>
-      <MultiSelectSwatchGrid
-        label={null}
-        palette={available()}
-        defaultPalette={[]}
-        value={selected()}
-        allowTransparent
-        transparentToken={NO_BACKGROUND}
-        allowCustomEntry={false}
-        onChange={(next) => props.choose(next.at(-1) ?? null)}
-      />
-    </PickerSection>
-  );
-}
-
 export {
+  DinosaurDesigner,
+  DinosaurPet,
   EditPortrait,
   MatchedParticipant,
   MemberSearch,
