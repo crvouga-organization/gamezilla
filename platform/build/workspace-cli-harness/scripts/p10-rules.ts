@@ -33,7 +33,7 @@ export type P10Finding = {
   readonly message: string;
 };
 
-export type P10Assurance = 'proof' | 'approximation';
+type P10Assurance = 'proof' | 'approximation';
 
 export type P10Rule = {
   readonly id: P10RuleId;
