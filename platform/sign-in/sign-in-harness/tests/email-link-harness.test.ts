@@ -7,6 +7,8 @@ import {
   requestEmailLink,
   requestEmailLinkAsProof,
   signIn,
+} from '@platform/sign-in-harness/authentication-attempts';
+import {
   signOut,
   stealBearer,
   unlinkProvider,

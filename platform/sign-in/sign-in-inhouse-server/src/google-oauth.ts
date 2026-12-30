@@ -1,6 +1,6 @@
 import type { HttpClient } from '@platform/http-client-shared/types';
-import type { GoogleOauthEndpoints } from '@platform/sign-in-inhouse-shared/auth-constants';
-import { IDP_PROVIDER_GOOGLE } from '@platform/sign-in-inhouse-shared/auth-constants';
+import type { GoogleOauthEndpoints } from '@platform/sign-in-inhouse-shared/identity-providers';
+import { IDP_PROVIDER_GOOGLE } from '@platform/sign-in-inhouse-shared/identity-providers';
 import { pkceS256Challenge } from '@platform/sign-in-inhouse-shared/pkce';
 import type { ProviderTokenRevocation } from '@platform/sign-in-shared/auth-provider-module';
 import { isRecordLike } from './json-record';

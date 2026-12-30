@@ -4,7 +4,7 @@ import { createAuthApp } from '@platform/sign-in-inhouse-server/create-auth-app'
 import { IdpRepository } from '@platform/sign-in-inhouse-server/idp-repository';
 import { oauthCallbackResponse } from '@platform/sign-in-inhouse-server/oauth-callback-response';
 import { reconcileIdpSqlite } from '@platform/sign-in-inhouse-server/reconcile-idp-sqlite';
-import { GOOGLE_PRODUCTION_ENDPOINTS } from '@platform/sign-in-inhouse-shared/auth-constants';
+import { GOOGLE_PRODUCTION_ENDPOINTS } from '@platform/sign-in-inhouse-shared/identity-providers';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
 

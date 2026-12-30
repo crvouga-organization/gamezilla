@@ -8,6 +8,7 @@ const IS_NAMED = sql`
   AND (their_block.blocker_id IS NULL OR my_block.blocker_id IS NOT NULL)`;
 
 export const profilesByIds = defineQuery({
+  hydrates: ['profile'],
   name: PROFILES_BY_IDS_QUERY_NAME,
   changesWith: 'followed',
   noticesLater: ['friends_blocks'],

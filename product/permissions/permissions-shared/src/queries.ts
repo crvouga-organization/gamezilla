@@ -9,6 +9,7 @@ import { permissionRulesQuery } from './permission-rules-query';
 export const PERMISSION_QUOTA_LEDGER_LIMIT = 5000;
 
 export const permissionQuotaLedgerQuery = defineQuery({
+  hydrates: ['permissions_quota_ledger'],
   name: 'permissionQuotaLedger',
   changesWith: 'owner',
   limit: PERMISSION_QUOTA_LEDGER_LIMIT,
