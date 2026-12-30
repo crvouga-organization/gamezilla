@@ -1,4 +1,4 @@
-import type { StoreBillingPort } from '@platform/payments-shared/store-billing-port';
+import type { StoreBillingPort } from '@platform/payments-shared/offer';
 
 export type ManageSubscriptionDeps = {
   readonly storeBilling: StoreBillingPort | undefined;

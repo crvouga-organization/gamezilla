@@ -6,7 +6,7 @@ import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import type {
   StoreBillingPort,
   StoreProductOffer,
-} from '@platform/payments-shared/store-billing-port';
+} from '@platform/payments-shared/offer';
 import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
