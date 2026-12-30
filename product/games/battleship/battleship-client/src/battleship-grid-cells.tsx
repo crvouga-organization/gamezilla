@@ -2,7 +2,6 @@ import { t } from '@lingui/core/macro';
 import type { Water } from '@product/battleship-board-client/waters';
 import {
   boardFor,
-  cellLabel,
   type ShipId,
 } from '@product/battleship-shared/battleship-board';
 import {
@@ -10,6 +9,7 @@ import {
   type PlacedShip,
   shipAt,
 } from '@product/battleship-shared/battleship-fleet';
+import { cellLabel } from '@product/battleship-shared/battleship-grid';
 import { sunkShipCells } from '@product/battleship-shared/battleship-intel';
 import type { Shot } from '@product/battleship-shared/battleship-position';
 import { shipName } from './battleship-copy';

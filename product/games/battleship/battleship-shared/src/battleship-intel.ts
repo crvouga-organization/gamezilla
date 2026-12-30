@@ -1,11 +1,10 @@
 import {
   boardFor,
-  offsetCell,
   type Ship,
   type ShipId,
   shipLength,
 } from './battleship-board';
-import { ORIENTATIONS, placementCells } from './battleship-fleet';
+import { ORIENTATIONS, offsetCell, placementCells } from './battleship-grid';
 import type { BattleshipPosition, Shot } from './battleship-position';
 import { clearedHaloForShots } from './position-helpers';
 

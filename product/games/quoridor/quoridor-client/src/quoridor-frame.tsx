@@ -12,11 +12,13 @@ import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { quoridorPlayerName } from '@product/quoridor-board-client/position';
 import {
   decodeQuoridor,
+  quoridorMustPass,
+} from '@product/quoridor-shared/quoridor';
+import {
   type QuoridorMode,
   quoridorDefaultWalls,
   quoridorMaxWalls,
-  quoridorMustPass,
-} from '@product/quoridor-shared/quoridor';
+} from '@product/quoridor-shared/quoridor-config';
 import { QUORIDOR_SIDES } from '@product/quoridor-shared/quoridor-rules';
 import type { JSX } from '@solidjs/web';
 
