@@ -10,14 +10,16 @@ import { Assert } from '@platform/assert-shared/assert';
 import type { JoinDot, Keyword } from '@platform/keyword-shared/keyword';
 import {
   asKeyword,
-  CLOJURE_NAMESPACED_KEYWORD_REGEX,
   isNamespacedKeyword,
   joinKeywordSegments,
+} from '@platform/keyword-shared/keyword';
+import {
+  CLOJURE_NAMESPACED_KEYWORD_REGEX,
   KEYWORD_MAX_LENGTH,
   KEYWORD_NAMESPACE_MAX_SEGMENTS,
   KEYWORD_SEGMENT_MAX_LENGTH,
   KEYWORD_SEGMENT_MIN_LENGTH,
-} from '@platform/keyword-shared/keyword';
+} from '@platform/keyword-shared/keyword-grammar';
 
 const testCrashHandler = { dispose: (): void => undefined };
 beforeAll(() => {
