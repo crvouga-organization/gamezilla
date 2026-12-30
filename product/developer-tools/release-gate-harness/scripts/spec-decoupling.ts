@@ -4,12 +4,9 @@ import {
 } from '@platform/conformance-shared/spec-paths';
 import { declaredSourceFolders } from './spec-location';
 
-export const ALLOWED_TAG_PREFIXES: readonly string[] = [
-  '@domain:',
-  '@regression:',
-];
+const ALLOWED_TAG_PREFIXES: readonly string[] = ['@domain:', '@regression:'];
 
-export const ALLOWED_EXACT_TAGS: readonly string[] = ['@synthetic'];
+const ALLOWED_EXACT_TAGS: readonly string[] = ['@synthetic'];
 
 function tagAllowed(tag: string): boolean {
   return (

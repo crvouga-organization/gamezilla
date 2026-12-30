@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 import { closureProblems } from '@platform/conformance-shared/closure';
 import { EVIDENCE_MAP } from '../conformance/evidence-map';
+import { requiredEvidence } from '../conformance/required-evidence';
 import {
   type ConformanceWorld,
   readConformanceWorld,
@@ -60,4 +61,25 @@ describe('conformance evidence', () => {
       )
     ).toMatchObject({ kind: 'behavior', bound: true, harness: true });
   });
+});
+
+test('appearance decisions require evidence from each observable layer', async () => {
+  for (const [context, id, serverOutputs] of [
+    ['profile', 'profile-appearance', ['answer', 'reason']],
+    ['spaces', 'space-theme', ['answer']],
+  ] as const) {
+    const source = await Bun.file(
+      `${import.meta.dir}/../../../${context}/specs/${id}.dmn`
+    ).text();
+    const required = requiredEvidence(
+      { kind: 'decisions', live: false },
+      source,
+      []
+    );
+    const outputs = (observer: string) =>
+      required.find((item) => item.id === `agree:${id}:${observer}`)?.outputs;
+    expect(outputs('application decision')).toEqual(['answer', 'reason']);
+    expect(outputs('client gating')).toEqual(['answer', 'reason']);
+    expect(outputs('server enforcement')).toEqual(serverOutputs);
+  }
 });
