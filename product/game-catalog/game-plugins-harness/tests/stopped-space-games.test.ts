@@ -5,11 +5,13 @@ import {
   parseExportDetail,
 } from '@product/account-privacy-harness/export-detail';
 import {
-  completeExport,
   confirmDeletion,
-  privacyTimePasses,
   requestExport,
 } from '@product/account-privacy-harness/privacy-actions';
+import {
+  completeExport,
+  privacyTimePasses,
+} from '@product/account-privacy-harness/retention-jobs';
 import {
   openGameChoice,
   pickGame,

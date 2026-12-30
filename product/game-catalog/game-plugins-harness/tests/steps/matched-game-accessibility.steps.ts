@@ -14,7 +14,7 @@ import {
   shownMultiplayerText,
 } from '@product/game-matchmaking-harness/multiplayer-reads';
 import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
-import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { nameEveryoneSeesOf } from '@product/profile-harness/identity-reads';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import { actorHtml } from '@product/test-world-harness/observations';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';

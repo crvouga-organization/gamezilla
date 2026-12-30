@@ -137,17 +137,23 @@ function swapped(input: SimulationInput<unknown>): SimulationInput<unknown> {
   };
 }
 
+function flippedTarget(control: object) {
+  if (!('target' in control) || typeof control.target !== 'number')
+    throw new Error('Expected a paddle target');
+  return { kind: 'target', target: 1 - control.target };
+}
+
 function flipped(
   input: SimulationInput<unknown>,
   simulation: RegisteredSimulation
 ): SimulationInput<unknown> {
-  const text = JSON.stringify(input.value);
-  const { direction, target }: { direction?: number; target?: number } =
-    JSON.parse(text);
+  const control = input.value;
+  if (typeof control !== 'object' || control === null)
+    throw new Error('Expected a paddle control');
   const value =
-    direction === undefined
-      ? { kind: 'target', target: 1 - (target ?? 0) }
-      : { kind: 'direction', direction: 0 - direction };
+    'direction' in control && typeof control.direction === 'number'
+      ? { kind: 'direction', direction: 0 - control.direction }
+      : flippedTarget(control);
   return { ...input, value: simulation.parseInput(value) };
 }
 

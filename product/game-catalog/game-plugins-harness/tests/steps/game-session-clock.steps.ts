@@ -13,7 +13,7 @@ import {
 } from '@product/game-session-harness/game-session-clocks';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
-import { gameSessionTimeLeft } from '@product/game-session-shared/game-session-state';
+import { gameSessionTimeLeft } from '@product/game-session-shared/game-session-times';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {

@@ -5,7 +5,7 @@ import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-m
 import { bootMigratedHarnessSqlite } from '@platform/sql-client-harness/boot-harness-sqlite';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
-import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import {
   createPredictedWriteSlot,
   predictedWriteRows,
@@ -56,7 +56,7 @@ function completionEnv(actorId: string, now: () => Date) {
 function lessonDb(handle: CompletionStore) {
   return {
     query: (statement: Sql<unknown>) =>
-      handle.sqlClient.query(retypeSql<Record<string, unknown>>(statement)),
+      handle.sqlClient.query(Sql.retype<Record<string, unknown>>(statement)),
   };
 }
 

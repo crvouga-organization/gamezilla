@@ -7,7 +7,7 @@ import {
   playRemainingGameSessionMoves,
 } from '@product/game-session-harness/game-session-lineup';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
-import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { nameEveryoneSeesOf } from '@product/profile-harness/identity-reads';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';

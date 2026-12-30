@@ -10,6 +10,8 @@ import {
 import type { MatchRoomGame } from '@product/game-matchmaking-shared/match-room';
 import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { useMatchedGameAllowance } from '@product/permissions-client/use-can';
+import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import { useShownInMode } from '@product/spaces-client/use-mode-visit';
@@ -31,7 +33,6 @@ import {
   type OptimisticMatchmaking,
 } from './optimistic-matchmaking';
 import { useMatchRoom } from './use-match-room';
-import { useMatchedGameToday } from './use-matched-game-today';
 
 export type MultiplayerSearchRow = {
   readonly search_id: string;
@@ -291,3 +292,17 @@ export function useMultiplayerData(
 }
 
 export type MultiplayerData = ReturnType<typeof useMultiplayerData>;
+
+export function useMatchedGameToday() {
+  const myId = useMyId();
+  const begun = createQuery(() => begunGamesSql(myId()));
+  const allowance = useMatchedGameAllowance(() =>
+    begun.rows().map((row) => row.created_at)
+  );
+  const isLoading = () => begun.isLoading() || allowance.isLoading();
+  return {
+    decision: allowance.decision,
+    left: () => (isLoading() ? null : allowance.left()),
+    isLoading,
+  };
+}
