@@ -2,6 +2,9 @@ import { present } from '@platform/assert-shared/present';
 import type { Contents, Row } from '@product/command-contents-harness/database';
 import type { Device } from '@product/command-contents-harness/people';
 import { MODERATOR, NOBODY } from '@product/command-contents-harness/people';
+import { accessFromSnapshot } from '@product/permissions-shared/access-snapshot';
+import { decideGrant } from '@product/permissions-shared/decide-for-actor';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { Fields } from './commands';
 import { COMMANDS, commandNamed } from './commands';
 
@@ -206,6 +209,7 @@ export function hasRight(device: Device, command: string): boolean {
 }
 
 export type Asked = {
+  readonly nowMs: number;
   readonly before: Contents;
   readonly after?: Contents;
   readonly device: Device;
@@ -365,15 +369,23 @@ const ownActivity: Role = {
 
 export const ROLES: Readonly<Record<string, Role>> = {
   updateProfileAppearance: {
-    named: 'a member or someone restoring the default appearance',
+    named:
+      'someone with the requested appearance permission or restoring defaults',
     refusal: 'not_granted',
     basis: 'product/profile/specs/profile-appearance.dmn',
-    belongs: ({ device, args }) => {
-      const restoring =
-        args['showBadge'] === false || args['profileTheme'] === 'default';
-      return restoring || device.person === SUBSCRIBER
-        ? 'theirs'
-        : 'not theirs';
+    belongs: ({ before, device, args, nowMs }) => {
+      if (args['showBadge'] === false || args['profileTheme'] === 'default')
+        return 'theirs';
+      const accountId = device.hasAccount ? device.member : null;
+      const decision = decideGrant({
+        ...accessFromSnapshot(before, accountId, nowMs),
+        actorId: device.member,
+        key:
+          args['showBadge'] === true
+            ? PERMISSION.profileShowBadge
+            : PERMISSION.profileApplyTheme,
+      });
+      return decision.allowed ? 'theirs' : 'not theirs';
     },
   },
   renameSpace: byTheHost,

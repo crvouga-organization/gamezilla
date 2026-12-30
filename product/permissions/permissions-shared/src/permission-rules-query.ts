@@ -39,6 +39,12 @@ export async function readAccessRules(
     rulesSlot(accountId),
     () => db.query(rulesFor(accountId))
   );
+  return permissionRuleRows(rows);
+}
+
+export function permissionRuleRows(
+  rows: readonly Record<string, unknown>[]
+): readonly RuleRow[] {
   return rows.flatMap((row) => {
     const id = row['id'];
     const revision = Number(row['revision']);
