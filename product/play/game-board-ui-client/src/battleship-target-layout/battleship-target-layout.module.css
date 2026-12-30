@@ -222,7 +222,7 @@
   [data-component="SpaceShell"][data-layout="compact"]:has(
     [data-paired-panels] .whole
   ) {
-    --fleet-bar-height: calc(var(--ui-space-12) + var(--ui-space-3));
+    --fleet-bar-height: clamp(3.25rem, 18.5dvh, 3.75rem);
     & > :first-child {
       position: absolute;
       inset-block-start: 0;

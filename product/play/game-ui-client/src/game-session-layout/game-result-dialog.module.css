@@ -339,7 +339,7 @@
     }
   }
 }
-@container game-column (width >= 550px) and (height < 17rem) {
+@container game-column (width >= 550px) and (height < 16rem) {
   [data-game-column]:has([data-scrolls="true"]) {
     & > :is([data-game-fixed], [data-game-heading], [data-screen-intro]) {
       --game-side-width: clamp(16rem, 100cqi - 30rem, 20rem);
@@ -348,6 +348,8 @@
       flex-basis: 6.5rem;
     }
   }
+}
+@container game-column (width >= 550px) and (height < 17rem) {
   [data-game-column]:has(
     > [data-game-fixed] [data-player-rail][data-seats-3plus="true"]
   ) {
