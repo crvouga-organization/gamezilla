@@ -1,11 +1,8 @@
-import type { Clock } from '@platform/clock-shared/types';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
 import { roomsWithKept } from '@platform/room-server/kept-rooms';
-import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
-import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
-import { accountMutationEnv } from '@product/auth-shared/account-mutation-env';
+import { type AccountPrivacyPorts, accountContext } from './account-context';
 
 type Preservation = {
   readonly accountId: string;
@@ -13,12 +10,8 @@ type Preservation = {
   readonly endCondition: string;
   readonly category: string;
 };
-type Ports = {
-  readonly rooms: RoomServicePort;
+type Ports = AccountPrivacyPorts & {
   readonly objectStore: ObjectStore;
-  readonly clock: Clock;
-  readonly createId: () => string;
-  readonly contributions: readonly AccountPrivacyContribution[];
 };
 
 export class LegalPreservation {
@@ -37,12 +30,8 @@ export class LegalPreservation {
       throw new Error('The obligation must name the information it covers');
     await this.db.transaction(async (tx) => {
       const now = new Date(this.ports.clock.now()).toISOString();
-      const context = {
-        tx,
-        env: accountMutationEnv(input.accountId, this.ports),
-      };
       const data = await contribution.snapshot(
-        context,
+        accountContext(input.accountId, tx, this.ports),
         roomsWithKept(this.ports.rooms, this.ports.objectStore)
       );
       await tx.run(

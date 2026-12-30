@@ -66,6 +66,8 @@ The repository's 3,278 package-level scenario references include 48 journey exam
 
 The final column links findings through their IDs. “Items” means expanded examples, decision inputs, SLO target checks, transitions, route steps, terms or manifest entries as appropriate. File verdicts aggregate contained issues. Support issues have their own verdicts.
 
+The synthetic population files were retired after this snapshot. To read an archived file, use its path with the snapshot revision, for example `git show e83e29f4f097f8adfc2a796757cfeb17adecd615:specs/synthetic-population/choose-a-game.feature`.
+
 |Path|Role|Units|Items|Verdict|IDs|
 |---|---|---:|---:|---|---|
 |[product/auth/specs/at-google-and-apple.feature](../../../product/auth/specs/at-google-and-apple.feature)|Lower-level functional specification|1|11|UNVERIFIED||
@@ -545,20 +547,20 @@ The final column links findings through their IDs. “Items” means expanded ex
 |[platform/sync-engine/specs/online-only-actions.feature](../../../platform/sync-engine/specs/online-only-actions.feature)|Lower-level functional specification|1|3|UNVERIFIED||
 |[platform/sync-engine/specs/shared-space-membership.feature](../../../platform/sync-engine/specs/shared-space-membership.feature)|Lower-level functional specification|1|7|FAIL|X01|
 |[platform/sync-engine/specs/ubiquitous-language.yml](../../../platform/sync-engine/specs/ubiquitous-language.yml)|Supporting test infrastructure|0|49|FAIL|U03|
-|[choose-a-game.feature](https://github.com/crvouga-organization/gamezilla/blob/e83e29f4f097f8adfc2a796757cfeb17adecd615/specs/synthetic-population/choose-a-game.feature)|Story-based behavioral specification|1|4|UNVERIFIED||
-|[control-panel.feature](https://github.com/crvouga-organization/gamezilla/blob/e83e29f4f097f8adfc2a796757cfeb17adecd615/specs/synthetic-population/control-panel.feature)|Story-based behavioral specification|1|10|FAIL|X01|
-|[daily-rhythm.feature](https://github.com/crvouga-organization/gamezilla/blob/e83e29f4f097f8adfc2a796757cfeb17adecd615/specs/synthetic-population/daily-rhythm.feature)|Story-based behavioral specification|1|9|UNVERIFIED||
-|[finding-opponents.feature](https://github.com/crvouga-organization/gamezilla/blob/e83e29f4f097f8adfc2a796757cfeb17adecd615/specs/synthetic-population/finding-opponents.feature)|Story-based behavioral specification|1|12|FAIL|X01|
-|[human-like-play.feature](https://github.com/crvouga-organization/gamezilla/blob/e83e29f4f097f8adfc2a796757cfeb17adecd615/specs/synthetic-population/human-like-play.feature)|Story-based behavioral specification|1|8|FAIL|X01|
-|[observatory.feature](https://github.com/crvouga-organization/gamezilla/blob/e83e29f4f097f8adfc2a796757cfeb17adecd615/specs/synthetic-population/observatory.feature)|Story-based behavioral specification|1|7|UNVERIFIED||
-|[playing-pong.feature](https://github.com/crvouga-organization/gamezilla/blob/e83e29f4f097f8adfc2a796757cfeb17adecd615/specs/synthetic-population/playing-pong.feature)|Story-based behavioral specification|1|3|FAIL|X01|
-|[recognizing-synthetic-users.feature](https://github.com/crvouga-organization/gamezilla/blob/e83e29f4f097f8adfc2a796757cfeb17adecd615/specs/synthetic-population/recognizing-synthetic-users.feature)|Story-based behavioral specification|1|7|UNVERIFIED||
-|[synthetic-population-access.dmn](https://github.com/crvouga-organization/gamezilla/blob/e83e29f4f097f8adfc2a796757cfeb17adecd615/specs/synthetic-population/synthetic-population-access.dmn)|Lower-level functional specification|1|10|FAIL|D01|
-|[synthetic-user-continuity.feature](https://github.com/crvouga-organization/gamezilla/blob/e83e29f4f097f8adfc2a796757cfeb17adecd615/specs/synthetic-population/synthetic-user-continuity.feature)|Story-based behavioral specification|1|7|FAIL|X01|
-|[synthetic-user-personas.feature](https://github.com/crvouga-organization/gamezilla/blob/e83e29f4f097f8adfc2a796757cfeb17adecd615/specs/synthetic-population/synthetic-user-personas.feature)|Story-based behavioral specification|1|6|FAIL|X01|
-|[synthetic-user-sign-in.feature](https://github.com/crvouga-organization/gamezilla/blob/e83e29f4f097f8adfc2a796757cfeb17adecd615/specs/synthetic-population/synthetic-user-sign-in.feature)|Story-based behavioral specification|1|6|FAIL|X01|
-|[synthetic-users-play-each-other.feature](https://github.com/crvouga-organization/gamezilla/blob/e83e29f4f097f8adfc2a796757cfeb17adecd615/specs/synthetic-population/synthetic-users-play-each-other.feature)|Story-based behavioral specification|1|6|FAIL|X01|
-|[ubiquitous-language.yml](https://github.com/crvouga-organization/gamezilla/blob/e83e29f4f097f8adfc2a796757cfeb17adecd615/specs/synthetic-population/ubiquitous-language.yml)|Supporting test infrastructure|0|52|UNVERIFIED||
+|`specs/synthetic-population/choose-a-game.feature`|Story-based behavioral specification|1|4|UNVERIFIED||
+|`specs/synthetic-population/control-panel.feature`|Story-based behavioral specification|1|10|FAIL|X01|
+|`specs/synthetic-population/daily-rhythm.feature`|Story-based behavioral specification|1|9|UNVERIFIED||
+|`specs/synthetic-population/finding-opponents.feature`|Story-based behavioral specification|1|12|FAIL|X01|
+|`specs/synthetic-population/human-like-play.feature`|Story-based behavioral specification|1|8|FAIL|X01|
+|`specs/synthetic-population/observatory.feature`|Story-based behavioral specification|1|7|UNVERIFIED||
+|`specs/synthetic-population/playing-pong.feature`|Story-based behavioral specification|1|3|FAIL|X01|
+|`specs/synthetic-population/recognizing-synthetic-users.feature`|Story-based behavioral specification|1|7|UNVERIFIED||
+|`specs/synthetic-population/synthetic-population-access.dmn`|Lower-level functional specification|1|10|FAIL|D01|
+|`specs/synthetic-population/synthetic-user-continuity.feature`|Story-based behavioral specification|1|7|FAIL|X01|
+|`specs/synthetic-population/synthetic-user-personas.feature`|Story-based behavioral specification|1|6|FAIL|X01|
+|`specs/synthetic-population/synthetic-user-sign-in.feature`|Story-based behavioral specification|1|6|FAIL|X01|
+|`specs/synthetic-population/synthetic-users-play-each-other.feature`|Story-based behavioral specification|1|6|FAIL|X01|
+|`specs/synthetic-population/ubiquitous-language.yml`|Supporting test infrastructure|0|52|UNVERIFIED||
 |[product/shared-kernel/specs/ubiquitous-language.yml](../../../product/shared-kernel/specs/ubiquitous-language.yml)|Supporting test infrastructure|0|9|UNVERIFIED||
 |[product/games/word-tiles/specs/ubiquitous-language.yml](../../../product/games/word-tiles/specs/ubiquitous-language.yml)|Supporting test infrastructure|0|34|UNVERIFIED||
 |[product/games/word-tiles/specs/word-tiles-challenges.feature](../../../product/games/word-tiles/specs/word-tiles-challenges.feature)|Story-based behavioral specification|1|4|FAIL|X01|
