@@ -132,7 +132,7 @@ export const JoinableOnly: Story = {
   args: { hostedCount: 0, spaces: withLobbyActions([JOINED_SPACE]) },
 };
 
-/** Hosting more than one space (kept after paid access ended). */
+/** Hosting more than one space (kept after subscription entitlement ended). */
 export const HostingSeveral: Story = {
   args: {
     hostedCount: 2,

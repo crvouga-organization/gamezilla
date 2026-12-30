@@ -9,7 +9,6 @@ import {
   matchWinners,
 } from '@product/game-matchmaking-shared/match-winners';
 import {
-  multiplayerOwner,
   multiplayerSideOf,
   multiplayerSides,
 } from '@product/game-matchmaking-shared/multiplayer-roster';
@@ -25,6 +24,7 @@ import {
 } from './multiplayer-status';
 import { MultiplayerRatingChange } from './multiplayer-status-result';
 import { useMultiplayerViewer } from './use-multiplayer-viewer';
+import { shownProfileId } from './use-shown-name';
 
 export function matchVerdict(
   game: Pick<MultiplayerGame, 'outcome' | 'winners' | 'stand_ins'>,
@@ -88,7 +88,7 @@ function resultPlayer(
   game: MultiplayerGame,
   side: MultiplayerSide
 ): Competitor {
-  const person = multiplayerOwner(game, side);
+  const person = shownProfileId(game, side);
   const rating = game[`${side}_rating`];
   return {
     id: side,

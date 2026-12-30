@@ -11,13 +11,19 @@ import { AuthApiRoutes } from '@product/auth-server/auth-routes';
 import { AnonUserService } from '@product/auth-shared/anon-user-service';
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
 import { appAuth } from '@product/auth-shared/auth-context';
+import { ensureAnonAuth } from '@product/auth-shared/ensure-anon-auth-fetch';
 import { SessionAuth } from '@product/auth-shared/session-middleware';
-import { markSyntheticDevice } from '@product/auth-shared/synthetic-device';
+import {
+  introduceSyntheticGuest,
+  type MarkSyntheticDeviceArgs,
+  markSyntheticDevice,
+} from '@product/auth-shared/synthetic-device';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { Hono } from 'hono';
 
 const TOKEN = 'synthetic-monitor-token-0123456789abcdef';
 const DEVICE = '11111111-1111-4111-8111-111111111111';
+const GUEST = '22222222-2222-4222-8222-222222222222';
 const API = 'http://api.test';
 
 const IDP: AuthServerPort = {
@@ -37,6 +43,7 @@ async function withApi(
     readonly db: SqlClient;
     readonly ports: ReturnType<typeof createHarnessAdapters>;
     readonly mark: (token: string) => Promise<'marked' | 'unbound'>;
+    readonly http: MarkSyntheticDeviceArgs['http'];
     readonly synthetic: () => Promise<boolean | undefined>;
   }) => Promise<void>
 ): Promise<void> {
@@ -62,6 +69,7 @@ async function withApi(
       ports,
       mark: (token) =>
         markSyntheticDevice({ http, apiOrigin: API, token, deviceId: DEVICE }),
+      http,
       synthetic: async () =>
         appAuth(
           await new SessionAuth(authServer, ports).resolveAuthContext(
@@ -95,6 +103,28 @@ test("monitoring's credential marks the device's anonymous account, and its writ
         sql<{ synthetic_at: string }>`SELECT synthetic_at FROM auth_users`
       )
     ).toEqual(first);
+  });
+});
+
+test('monitoring introduces a guest the server has never met, and the app later finds the same account', async () => {
+  await withApi(MONITORED, async ({ db, http, synthetic }) => {
+    const guest = { deviceId: DEVICE, userId: GUEST };
+    expect(
+      await introduceSyntheticGuest({
+        ...guest,
+        http,
+        apiOrigin: API,
+        token: TOKEN,
+      })
+    ).toBe('marked');
+    expect(await synthetic()).toBe(true);
+    expect(
+      await ensureAnonAuth({ ...guest, apiUrl: API, fetchFn: http.fetch })
+    ).toEqual({ userId: GUEST, isAnon: true });
+    expect(await synthetic()).toBe(true);
+    expect(
+      await db.query(sql<{ id: string }>`SELECT id FROM auth_users`)
+    ).toEqual([{ id: GUEST }]);
   });
 });
 

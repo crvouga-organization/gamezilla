@@ -78,8 +78,8 @@
 | Desktop use of space | unknown | [present 4/5](../OURS.md#ourswide-layout) |  | 0 |
 | Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [unblock-me.native-app](../rivals/UNBLOCK_ME.md#unblock-menative-app) | 1 |
 | Advertising load | unrated | [present 5/5](../OURS.md#oursad-interruption) | [unblock-me.ad-interruption](../rivals/UNBLOCK_ME.md#unblock-mead-interruption) | 1 |
-| Paid plan | unrated | [present 3/5](../OURS.md#ourspaid-tier) | [unblock-me.paid-tier](../rivals/UNBLOCK_ME.md#unblock-mepaid-tier) | 1 |
-| Limits and upsell timing | unmatched | [present 2/5](../OURS.md#ourspaywall-timing) |  | 1 |
+| Paid plan | unrated | [present 4/5](../OURS.md#ourspaid-tier) | [unblock-me.paid-tier](../rivals/UNBLOCK_ME.md#unblock-mepaid-tier) | 1 |
+| Limits and upsell timing | unmatched | [present 4/5](../OURS.md#ourspaywall-timing) |  | 1 |
 | Direct manipulation | unknown | [present 4/5](../OURS.md#oursboard-direct-manipulationsokoban) |  | 0 |
 | Legal move guidance | unknown | [present 4/5](../OURS.md#ourslegal-move-guidancesokoban) |  | 0 |
 | Slip prevention | unknown | [present 4/5](../OURS.md#oursmove-confirmationsokoban) |  | 0 |

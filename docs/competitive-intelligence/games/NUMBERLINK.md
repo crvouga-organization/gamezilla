@@ -81,8 +81,8 @@
 | Desktop use of space | unknown | [present 4/5](../OURS.md#ourswide-layout) |  | 0 |
 | Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [connect-balls.native-app](../rivals/CONNECT_BALLS.md#connect-ballsnative-app) | 5 |
 | Advertising load | ahead | [present 5/5](../OURS.md#oursad-interruption) | [flow-free.ad-interruption](../rivals/FLOW_FREE.md#flow-freead-interruption) 2/5 | 4 |
-| Paid plan | unrated | [present 3/5](../OURS.md#ourspaid-tier) | [connect-balls.paid-tier](../rivals/CONNECT_BALLS.md#connect-ballspaid-tier) | 5 |
-| Limits and upsell timing | unrated | [present 2/5](../OURS.md#ourspaywall-timing) | [dot-knot.paywall-timing](../rivals/DOT_KNOT.md#dot-knotpaywall-timing) | 4 |
+| Paid plan | unrated | [present 4/5](../OURS.md#ourspaid-tier) | [connect-balls.paid-tier](../rivals/CONNECT_BALLS.md#connect-ballspaid-tier) | 5 |
+| Limits and upsell timing | unrated | [present 4/5](../OURS.md#ourspaywall-timing) | [dot-knot.paywall-timing](../rivals/DOT_KNOT.md#dot-knotpaywall-timing) | 4 |
 | Direct manipulation | unrated | [present 4/5](../OURS.md#oursboard-direct-manipulationnumberlink) | [connect-balls.board-direct-manipulation](../rivals/CONNECT_BALLS.md#connect-ballsboard-direct-manipulation) | 5 |
 | Legal move guidance | unknown | [partial 4/5](../OURS.md#ourslegal-move-guidancenumberlink) |  | 0 |
 | Slip prevention | unrated | [present 4/5](../OURS.md#oursmove-confirmationnumberlink) | [flow-free.move-confirmation](../rivals/FLOW_FREE.md#flow-freemove-confirmation) | 1 |

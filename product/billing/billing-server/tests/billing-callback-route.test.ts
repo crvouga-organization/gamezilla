@@ -19,6 +19,7 @@ import type {
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { BillingCallbackRoutes } from '@product/billing-server/billing-callback-route';
+import { billingEventHandler } from '@product/billing-server/billing-event-handler';
 import { reconcileBillingCallback } from '@product/billing-server/reconcile-billing-callback';
 import type { BillingRouteDeps } from '@product/billing-shared/billing-route-deps';
 import { openBillingDb } from './billing-db';
@@ -131,13 +132,13 @@ async function subscriptionRows(db: SqlClient) {
   );
 }
 
-const CHANGE: Extract<CallbackResult, { kind: 'membership' }> = {
-  kind: 'membership',
+const CHANGE: Extract<CallbackResult, { kind: 'subscription' }> = {
+  kind: 'subscription',
   provider: 'stub',
   customerId: 'cus_1',
   subscriptionId: 'sub_1',
   offerPriceKey: 'subscription_monthly',
-  membership: {
+  subscription: {
     status: 'active',
     periodEndMs: NOW + 1000,
     endsAtPeriodEnd: true,
@@ -184,6 +185,25 @@ describe('BillingCallbackRoutes', () => {
     expect(res.status).toBe(200);
     expect(await eventRows(d.db)).toEqual([]);
   });
+});
+
+it('finishes a verified subscription delivery queued before the rename', async () => {
+  const d = await deps(CHANGE, 'acc_1');
+  const { subscription, ...rest } = CHANGE;
+  const delivered = await billingEventHandler(d)({
+    source: 'billing:stub',
+    eventId: 'old-delivery',
+    orderKey: null,
+    attempts: 2,
+    payload: JSON.stringify({
+      change: { ...rest, kind: 'membership', membership: subscription },
+      readAtMs: NOW,
+    }),
+  });
+  expect(delivered.kind).toBe('done');
+  expect(await subscriptionRows(d.db)).toMatchObject([
+    { id: 'stub:sub_1', account_id: 'acc_1', status: 'active' },
+  ]);
 });
 
 describe('BillingCallbackRoutes, verified deliveries', () => {

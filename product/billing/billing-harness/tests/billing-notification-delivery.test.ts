@@ -4,7 +4,7 @@ import {
   type NotificationPolicy,
   SUPPRESS_EVERY_NOTIFICATION,
 } from '@platform/test-runtime-shared/notification-policy';
-import { localMemberships } from './billing-convergence-reads';
+import { localSubscriptions } from './billing-convergence-reads';
 import {
   billingStep,
   providerRecovers,
@@ -20,12 +20,12 @@ async function statusesAfterPaymentWithoutAsking(
   await run.apply(billingStep, { kind: 'start-checkout' });
   await run.apply(billingStep, { kind: 'pay-at-provider' });
   await run.apply(providerRecovers);
-  const rows = await run.read(localMemberships);
+  const rows = await run.read(localSubscriptions);
   return rows.map((row) => row.status);
 }
 
 // regression: billing-convergence-world-lacks-external-events-table
-test('a delivered payment notification alone records the membership in the billing world', async () => {
+test('a delivered payment notification alone records the subscription in the billing world', async () => {
   expect(
     await statusesAfterPaymentWithoutAsking(DELIVER_EVERY_NOTIFICATION)
   ).toEqual(['trialing']);

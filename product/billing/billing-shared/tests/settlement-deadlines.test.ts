@@ -6,16 +6,16 @@ import {
   checkoutSettlementDue,
   recordPendingCheckout,
 } from '@product/billing-shared/checkout-settlement';
-import { membershipDiscoveryBackoffMs } from '@product/billing-shared/membership-discovery';
-import {
-  membershipRecheckDue,
-  scheduleMembershipRecheck,
-} from '@product/billing-shared/membership-recheck';
 import {
   accessAfterPayment,
   paymentAccessDue,
   schedulePaymentAccessCheck,
 } from '@product/billing-shared/payment-access';
+import { subscriptionDiscoveryBackoffMs } from '@product/billing-shared/subscription-discovery';
+import {
+  scheduleSubscriptionRecheck,
+  subscriptionRecheckDue,
+} from '@product/billing-shared/subscription-recheck';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import { openConformanceDb } from '@product/permissions-shared/world';
@@ -69,36 +69,36 @@ test('a delayed retry cannot postpone either settlement deadline', async () => {
   ]);
 });
 
-test('membership rechecks honor the period end, apply a minimum delay and stop on termination', async () => {
+test('subscription rechecks honor the period end, apply a minimum delay and stop on termination', async () => {
   await using f = await fixture();
   const change: SubscriptionChange = {
     ...checkout,
     subscriptionId: 'renew',
     offerPriceKey: null,
-    membership: {
+    subscription: {
       status: 'active',
       periodEndMs: now + hour,
       endsAtPeriodEnd: false,
     },
   };
-  await scheduleMembershipRecheck(f.db, change, now);
-  await scheduleMembershipRecheck(f.db, change, now);
+  await scheduleSubscriptionRecheck(f.db, change, now);
+  await scheduleSubscriptionRecheck(f.db, change, now);
   for (const [subscriptionId, status, periodEndMs] of [
     ['trial', 'trialing', null],
     ['past', 'delinquent', now - hour],
     ['ended', 'ended', now + hour],
   ] as const) {
-    await scheduleMembershipRecheck(
+    await scheduleSubscriptionRecheck(
       f.db,
       {
         ...change,
         subscriptionId,
-        membership: { ...change.membership, status, periodEndMs },
+        subscription: { ...change.subscription, status, periodEndMs },
       },
       now
     );
   }
-  expect(await f.events(membershipRecheckDue.type)).toEqual([
+  expect(await f.events(subscriptionRecheckDue.type)).toEqual([
     {
       at: now + 24 * hour,
       payload: { provider: 'stripe', subscriptionId: 'past' },
@@ -115,7 +115,7 @@ test('membership rechecks honor the period end, apply a minimum delay and stop o
 });
 
 test('discovery backoff rises to ten minutes and stays bounded', () => {
-  expect([0, 1, 2, 3, 4, 5, 100].map(membershipDiscoveryBackoffMs)).toEqual([
+  expect([0, 1, 2, 3, 4, 5, 100].map(subscriptionDiscoveryBackoffMs)).toEqual([
     60000, 60000, 120000, 300000, 600000, 600000, 600000,
   ]);
 });

@@ -157,7 +157,7 @@ async function runStep(world: BillingWorld, step: BillingStep): Promise<void> {
       await returnFromCheckout(world);
       return;
     case 'app-asks':
-      await ask(world, 'membership/refresh');
+      await ask(world, 'subscription/refresh');
       return;
     case 'provider-fault':
       await world.provider.injectFault(step.fault);
@@ -196,6 +196,6 @@ export const providerRecovers = defineAction({
 export const appReconciles = defineAction({
   name: 'appReconciles',
   act: async (world: BillingWorld) => {
-    await ask(world, 'membership/refresh');
+    await ask(world, 'subscription/refresh');
   },
 });

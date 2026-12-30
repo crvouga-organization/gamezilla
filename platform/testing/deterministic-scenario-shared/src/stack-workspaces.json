@@ -91,7 +91,7 @@
   "product/games/light-cycles/light-cycles-shared": "libs/light-cycles-shared-ts",
   "product/play/live-game-scenarios-harness": "libs/live-game-scenarios-harness-ts",
   "product/game-catalog/match-scenarios-harness": "libs/match-scenarios-harness-ts",
-  "product/billing/membership-scenarios-harness": "libs/membership-scenarios-harness-ts",
+  "product/billing/subscription-scenarios-harness": "libs/subscription-scenarios-harness-ts",
   "product/moderation/moderation-client": "libs/moderation-client-ts",
   "product/moderation/moderation-shared": "libs/moderation-shared-ts",
   "product/notifications/notifications-client": "libs/notifications-client-ts",

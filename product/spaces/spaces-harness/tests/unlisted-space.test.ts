@@ -7,7 +7,7 @@ import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
 import { recommendedSpacesRunner } from '@product/spaces-server/recommended-spaces-runner';
-import { spaceByLink } from '@product/spaces-shared/space-by-link-query';
+import { spaceByLink } from '@product/spaces-shared/space-queries';
 import { setSpaceDiscoverableMutation } from '@product/spaces-shared/space-settings-mutations';
 import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
 import { SPACE_TABLES } from '../src/space-decision-world';

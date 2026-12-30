@@ -1,6 +1,6 @@
 import sql from '@platform/sql-shared/sql';
 import { scopeHash } from '@platform/sync-engine-shared/canonical';
-import { spaceByLink } from '@product/spaces-shared/space-by-link-query';
+import { spaceByLink } from '@product/spaces-shared/space-queries';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 
 export async function describeSpaceLinkOpening(

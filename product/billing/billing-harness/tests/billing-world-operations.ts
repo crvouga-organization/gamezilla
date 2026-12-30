@@ -11,13 +11,13 @@ import { checkoutExecutor } from '@product/billing-server/checkout-executor';
 import {
   confirmReturnExecutor,
   refreshExecutor,
-} from '@product/billing-server/membership-sync-executors';
+} from '@product/billing-server/subscription-sync-executors';
 import { BILLING_OPERATION_REJECTIONS } from '@product/billing-shared/billing-operations';
 
 export type BillingOperationName =
   | 'checkout'
   | 'checkout/return'
-  | 'membership/refresh';
+  | 'subscription/refresh';
 
 type Services = {
   readonly billing: SubscriptionProviders;

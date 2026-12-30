@@ -17,16 +17,6 @@ export const envFileSchema = z
       .object({
         name: slug,
         transfer_rooms_from: slug.optional(),
-        adsense: z
-          .object({
-            publisher_id: z
-              .string()
-              .regex(/^ca-pub-\d{16}$/)
-              .optional(),
-            enabled: z.boolean().default(false),
-          })
-          .strict()
-          .optional(),
         admin_account_ids: z.array(id).default([]),
       })
       .strict(),
@@ -138,20 +128,12 @@ export function oauthCallbackOrigin(env: EnvFile): string {
 }
 
 export function apiWorkerVars(env: EnvFile): Readonly<Record<string, string>> {
-  const adsEnabled = String(env.worker.adsense?.enabled ?? false);
   return {
     API_URL: envOrigins(env).api,
     WEB_CLIENT_ORIGIN: envOrigins(env).web,
     WEB_CLIENT_APEX_ORIGIN: envOrigins(env).apex,
     OAUTH_CALLBACK_ORIGIN: oauthCallbackOrigin(env),
     BILLING_PROVIDER: env.billing.provider,
-    ADS_ENABLED: adsEnabled,
-    ADSENSE_H5_ENABLED: adsEnabled,
-    ...(env.worker.adsense?.publisher_id === undefined
-      ? {}
-      : {
-          ADSENSE_CLIENT_ID: env.worker.adsense.publisher_id,
-        }),
     FEEDBACK_GITHUB_REPOSITORY: GITHUB_REPOSITORY,
     ADMIN_ACCOUNT_IDS: JSON.stringify(env.worker.admin_account_ids),
   };

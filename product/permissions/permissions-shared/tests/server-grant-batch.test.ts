@@ -65,7 +65,7 @@ function reader() {
   };
 }
 
-test('cached policy skips billing_subscriptions for grants independent of membership', async () => {
+test('cached policy skips billing_subscriptions for grants independent of entitlement', async () => {
   const { db: raw, calls, replacePolicy } = reader();
   const scoped = attachRequestReadScope(raw);
   const adminPolicy = {

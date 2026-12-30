@@ -5,7 +5,7 @@ import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scena
 import { MEMBERS } from '@product/command-contents-harness/people';
 import { COMMAND_STEPS } from '../src/actions';
 import { EVERYBODY_TARGET, RIGHTS_TARGET } from '../src/targets';
-import { commandsMissedBy } from './struck-commands';
+import { testCommandFault } from './struck-commands';
 
 const save = { action: 'ensureProfile', args: ['ada', {}] };
 
@@ -135,13 +135,9 @@ test('ordinary redelivery is not a retry and a background stop reaches recovery'
   expect(report).toMatchObject({ fired: 1, failures: [] });
 });
 
-test('every command survives a refused commit', async () => {
-  expect(
-    await commandsMissedBy('refused commit', (script) =>
-      script.apply(COMMAND_STEPS.nextCommitIsRefused)
-    )
-  ).toEqual([]);
-});
+testCommandFault('refused commit', (script) =>
+  script.apply(COMMAND_STEPS.nextCommitIsRefused)
+);
 
 test('the final SQL statement, later commits and a delayed redelivery remain reachable', async () => {
   const target = EVERYBODY_TARGET;

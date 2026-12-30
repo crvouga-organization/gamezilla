@@ -144,8 +144,8 @@ export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
     investigate: `bun obs platform --service ${technicalName(['production'])} --window 1h`,
   },
   {
-    key: 'membership-rechecks',
-    what: "The server's rounds that recheck memberships against the payment provider",
+    key: 'subscription-rechecks',
+    what: "The server's rounds that recheck subscriptions against the payment provider",
     metric: RECONCILIATION_ROUNDS_METRIC.name,
     alsoWrites: [
       RECONCILIATION_OLDEST_AGE_METRIC.name,
@@ -157,7 +157,7 @@ export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
     page: '2h',
     owner: 'billing',
     firstLook:
-      "the Worker's cron trigger, then the `billing reconciliation` logs: with no rounds, a membership the payment provider changed is only reflected if its webhook arrives",
+      "the Worker's cron trigger, then the `billing reconciliation` logs: with no rounds, a subscription the payment provider changed is only reflected if its webhook arrives",
     investigate: 'bun obs last --errors --window 2h --source prod',
   },
 ];

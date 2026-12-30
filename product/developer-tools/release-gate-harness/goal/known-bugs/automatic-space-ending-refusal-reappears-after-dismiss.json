@@ -1,4 +1,4 @@
 {
-  "summary": "The app ended a second space made on another device by itself; when that was refused (space not found) the repair brought the space back, the app tried again, and a warning no one asked for came back after every dismissal. Each space is now tried once and its refusal is put away for the person.",
-  "regressionTest": "product/spaces/spaces-client/tests/take-unattempted.test.ts"
+  "summary": "The app ended a second space made on another device by itself; when that was refused (space not found) the repair brought the space back, the app tried again, and a warning no one asked for came back after every dismissal. Hosting limits now apply to new starts and leave existing spaces open.",
+  "regressionTest": "product/spaces/spaces-client/tests/hosting-collapse-and-invite.test.tsx"
 }

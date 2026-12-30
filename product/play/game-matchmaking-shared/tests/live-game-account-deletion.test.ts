@@ -99,7 +99,7 @@ async function deleteAccountDuring({ moves, answers, ...live }: Live) {
   ]);
   try {
     await reconcileOutbox(db);
-    const env = mutationEnvFor('free account', CASE_NOW_MS);
+    const env = mutationEnvFor('account without a subscription', CASE_NOW_MS);
     const saved = {
       id: GAME_ID,
       white_id: env.actorId,

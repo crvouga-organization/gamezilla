@@ -4,7 +4,7 @@ import sql from '@platform/sql-shared/sql';
 import { subscriptionProjectedEvent } from '@product/billing-shared/telemetry';
 import { telemetrySubjectId } from '@product/infra-observability-shared/domain-event';
 
-export type MembershipProjection = {
+export type SubscriptionProjection = {
   readonly provider: string;
   readonly accountId: string;
   readonly subscriptionId: string;
@@ -21,7 +21,7 @@ export type MembershipProjection = {
   readonly readAtMs: number;
 };
 
-function canceledAtFragment(projection: MembershipProjection) {
+function canceledAtFragment(projection: SubscriptionProjection) {
   if (projection.endsAtPeriodEnd)
     return sql`COALESCE(billing_subscriptions.canceled_at, EXCLUDED.canceled_at)`;
   if (projection.status === 'ended')
@@ -29,7 +29,7 @@ function canceledAtFragment(projection: MembershipProjection) {
   return sql`NULL`;
 }
 
-function disputedAtFragment(projection: MembershipProjection) {
+function disputedAtFragment(projection: SubscriptionProjection) {
   return projection.disputedAtMs === undefined
     ? sql`billing_subscriptions.disputed_at`
     : sql`EXCLUDED.disputed_at`;
@@ -40,7 +40,7 @@ function isoOrNull(ms: number | null | undefined): string | null {
 }
 
 function upsertStatement(
-  projection: MembershipProjection,
+  projection: SubscriptionProjection,
   nowIso: string,
   canceledAt: ReturnType<typeof canceledAtFragment>
 ) {
@@ -100,7 +100,7 @@ function upsertStatement(
   `;
 }
 
-function projectionSubjectId(projection: MembershipProjection): string {
+function projectionSubjectId(projection: SubscriptionProjection): string {
   return telemetrySubjectId(
     JSON.stringify([
       projection.provider,
@@ -120,7 +120,7 @@ function projectionSubjectId(projection: MembershipProjection): string {
   );
 }
 
-function projectionAttributes(projection: MembershipProjection) {
+function projectionAttributes(projection: SubscriptionProjection) {
   return {
     'subscription.id': telemetrySubjectId(
       `${projection.provider}:${projection.subscriptionId}`
@@ -136,7 +136,7 @@ export class BillingSubscriptionRepository {
     private readonly clock: Clock
   ) {}
 
-  async upsert(projection: MembershipProjection): Promise<boolean> {
+  async upsert(projection: SubscriptionProjection): Promise<boolean> {
     const nowIso = new Date(this.clock.now()).toISOString();
     const result = await this.tx.run(
       upsertStatement(projection, nowIso, canceledAtFragment(projection))
@@ -146,7 +146,7 @@ export class BillingSubscriptionRepository {
   }
 
   private async enqueueProjected(
-    projection: MembershipProjection,
+    projection: SubscriptionProjection,
     nowIso: string
   ): Promise<void> {
     await subscriptionProjectedEvent.outbox.enqueue(

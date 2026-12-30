@@ -2,10 +2,6 @@ import api from '@apps/api/server';
 import { wallClock } from '@platform/clock-shared/wall';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import type { ApiWorkerEnv } from '@product/app-root-shared/env';
-import {
-  mobileSeller,
-  webSeller,
-} from '@product/app-root-shared/reward-sellers';
 import type {
   ExecutionContext,
   ExportedHandler,
@@ -38,9 +34,6 @@ export default {
     if (path === '/api' || path.startsWith('/api/')) {
       return api.fetch(request, env, ctx);
     }
-    if (path === '/ads.txt' || path === '/app-ads.txt') {
-      return sellerResponse(path, env);
-    }
     if (path === '/robots.txt') {
       return Promise.resolve(
         new Response('User-agent: *\nAllow: /\n', {
@@ -51,42 +44,12 @@ export default {
         })
       );
     }
-    const result = serveAsset(request, env.ASSETS, (fallbackRequest) =>
+    return serveAsset(request, env.ASSETS, (fallbackRequest) =>
       serveRetainedFallback(fallbackRequest, env)
     );
-    if (!isAdsenseH5Enabled(env) || !webSeller(env.ADSENSE_CLIENT_ID))
-      return result;
-    return result.then((response) => {
-      const policy = response.headers.get('content-security-policy');
-      if (
-        !policy ||
-        !response.headers.get('content-type')?.startsWith('text/html') ||
-        path === '/sso-callback' ||
-        /^\/(?:privacy|terms|delete-account)(?:\.html)?\/?$/i.test(path)
-      )
-        return response;
-      const headers = new Headers(response.headers);
-      const sources =
-        ' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://www.google.com';
-      headers.set(
-        'content-security-policy',
-        policy.replace(
-          /(script|frame|connect|img|media)-src [^;]*/g,
-          (directive) => directive + sources
-        )
-      );
-      return new Response(response.body, { status: response.status, headers });
-    });
   },
   scheduled: api.scheduled,
 } satisfies ExportedHandler<AppWorkerEnv>;
-
-function isAdsenseH5Enabled(env: AppWorkerEnv): boolean {
-  if (env.ADSENSE_H5_ENABLED !== undefined) {
-    return env.ADSENSE_H5_ENABLED === 'true';
-  }
-  return env.ADS_ENABLED === 'true';
-}
 
 async function serveRetainedFallback(
   request: Request,
@@ -100,28 +63,4 @@ async function serveRetainedFallback(
   return store === null
     ? null
     : serveRetainedAsset(request, store, wallClock.now());
-}
-
-function sellerResponse(path: string, env: AppWorkerEnv) {
-  const lines = [
-    ...new Set(
-      (path === '/ads.txt'
-        ? [webSeller(env.ADSENSE_CLIENT_ID)]
-        : [
-            mobileSeller(env.ADMOB_ANDROID_UNIT),
-            mobileSeller(env.ADMOB_IOS_UNIT),
-          ]
-      ).filter(Boolean)
-    ),
-  ];
-  return Promise.resolve(
-    lines.length
-      ? new Response(lines.join('\n') + '\n', {
-          headers: {
-            'content-type': 'text/plain; charset=utf-8',
-            'x-content-type-options': 'nosniff',
-          },
-        })
-      : new Response(null, { status: 404 })
-  );
 }

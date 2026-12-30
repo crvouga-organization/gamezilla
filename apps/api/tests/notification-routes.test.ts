@@ -19,12 +19,6 @@ test('each notification names its reconcile entry point and source capabilities'
     }))
   ).toEqual([
     {
-      method: 'GET',
-      path: '/api/rewards/callback',
-      kind: 'notification',
-      source: 'push-only',
-    },
-    {
       method: 'POST',
       path: '/api/billing/callback/:provider',
       kind: 'notification',

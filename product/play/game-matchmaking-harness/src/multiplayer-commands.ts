@@ -2,7 +2,7 @@ import { resolveUnlockRef } from '@platform/policy-shared/decision';
 import { policyAt } from '@platform/policy-shared/policy';
 import type { MutateResult } from '@platform/sync-engine-shared/mutations-types';
 import { MULTIPLAYER_MUTATIONS } from '@product/game-matchmaking-shared/multiplayer-mutations';
-import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
+import { readPermissionPolicy } from '@product/permissions-shared/read-access';
 import {
   actorUi,
   ensureActor,
@@ -110,7 +110,7 @@ function unlockRefOf(
     : undefined;
 }
 
-export async function multiplayerSignInInvited(
+export async function multiplayerUsageOffered(
   s: ProductHarness,
   actor: string
 ): Promise<boolean> {
@@ -122,14 +122,17 @@ export async function multiplayerSignInInvited(
     if (unlockRef === undefined) return false;
     return (
       resolveUnlockRef(
-        policyAt(DEFAULT_PERMISSION_POLICY, s.harness.clock.now()),
+        policyAt(
+          await readPermissionPolicy(s.harness.serverSql.sqlClient),
+          s.harness.clock.now()
+        ),
         unlockRef
-      )?.ctaTarget === 'signup'
+      )?.ctaTarget === 'usage'
     );
   }
   const denial = (await actorUi(s, actor)).get('multiplayer-command-denial');
   return (
     (await denial.isVisible()) &&
-    ((await denial.text()) ?? '').includes('Sign in')
+    ((await denial.text()) ?? '').includes('View usage')
   );
 }

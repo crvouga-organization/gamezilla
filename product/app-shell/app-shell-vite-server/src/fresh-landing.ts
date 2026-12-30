@@ -20,6 +20,7 @@ const FRESH_LANDING_STYLE =
 export const RETURNING_STAGE = 'returning';
 
 const MODULE_PRELOAD_PATTERN = /\s*<link\s+rel="modulepreload"[^>]*>\n?/g;
+const APP_START_PATTERN = /<script\b[^>]*\btype="module"[^>]*>\s*<\/script>/;
 const STYLE_PRELOAD_PATTERN = /\s*<link\s+rel="preload"\s+as="style"[^>]*>\n?/g;
 const LATE_FONTS = 'data-late-fonts';
 const DOCUMENT_FONTS = 'data-document-fonts';
@@ -164,22 +165,22 @@ export type FreshLandingMarkup = {
   readonly wide: string;
 };
 
-function appPreloadTags(
+function withAppPreloadAfterStart(
   html: string,
   modulePreloads: readonly string[]
-): HtmlTagDescriptor[] {
+): string {
   const staged = RETURNING_STAGE_PATTERN.exec(html)?.[1] ?? '';
   const hrefs = [
     ...new Set([...modulePreloads, ...staged.split(/[ ,]/).filter(Boolean)]),
   ];
-  if (hrefs.length === 0) return [];
-  return [
-    {
-      tag: 'script',
-      children: scriptPreloadingAppUnlessFreshLanding(hrefs),
-      injectTo: 'head-prepend',
-    },
-  ];
+  if (hrefs.length === 0) return html;
+  if (!APP_START_PATTERN.test(html))
+    throw new Error('Missing the script that starts the app');
+  const preload = scriptPreloadingAppUnlessFreshLanding(hrefs);
+  return html.replace(
+    APP_START_PATTERN,
+    (start) => `${start}\n  <script>${preload}</script>`
+  );
 }
 
 function freshLandingBodyTags(
@@ -287,14 +288,16 @@ export function transformFreshLandingDocument(
     injectTo: 'head',
   }));
   return {
-    html: fonts.html.replace(/<meta charset="utf-8"\s*\/?>/i, ''),
+    html: withAppPreloadAfterStart(fonts.html, [
+      ...styles.hrefs,
+      ...modules.hrefs,
+    ]).replace(/<meta charset="utf-8"\s*\/?>/i, ''),
     tags: [
       { tag: 'meta', attrs: { charset: 'UTF-8' }, injectTo: 'head-prepend' },
       styleTag,
       fontFaceTag,
       ...fontTags,
       ...freshLandingBodyTags(rendered, printed),
-      ...appPreloadTags(fonts.html, [...styles.hrefs, ...modules.hrefs]),
     ],
     fontFaces,
   };

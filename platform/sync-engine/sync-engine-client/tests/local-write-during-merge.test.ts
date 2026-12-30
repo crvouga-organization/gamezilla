@@ -11,9 +11,13 @@ import {
   prefetchMutationCapture,
 } from '@platform/sync-engine-client/create-mutation-client';
 import { applyFullMerge } from '@platform/sync-engine-client/merge';
+import { registerMergeProgram } from '@platform/sync-engine-client/merge-preparation';
+import { runMergeProgram } from '@platform/sync-engine-client/run-merge-program';
+import { createTableChangeSqlClient } from '@platform/sync-engine-client/table-change-sql-client';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
 import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
+import { programDb } from './merge-program.fixture';
 
 const notes = defineTable({
   domain: 'budget',
@@ -122,13 +126,17 @@ function startWriteDuringMerge(
     write: Promise<{ ok: boolean }> | undefined;
     startedAt: number;
     endedAt: number;
+    chunksBeforeCompletion: number;
   } = {
     write: undefined,
     startedAt: 0,
     endedAt: 0,
+    chunksBeforeCompletion: 0,
   };
   const wrapped: SqlClient['transaction'] = (fn, mode) =>
     original(async (tx: SqlClient) => {
+      if (mode !== 'foreground-local-write' && timing.endedAt === 0)
+        timing.chunksBeforeCompletion++;
       if (mode !== 'foreground-local-write' && timing.write === undefined) {
         timing.startedAt = performance.now();
         timing.write = client
@@ -212,6 +220,7 @@ async function millisecondsToWriteDuringLargeMerge(): Promise<number> {
     expect(timing.write).toBeDefined();
     const result = await timing.write;
     expect(result?.ok).toBe(true);
+    expect(timing.chunksBeforeCompletion).toBe(1);
     expect(
       await db.query(sql<{ n: number }>`
         SELECT COUNT(*) AS n FROM budget_notes WHERE id LIKE ${'large-%'}
@@ -233,4 +242,55 @@ test('a foreground write that starts during a large merge finishes within 50 ms'
   for (let attempt = 0; attempt < 3 && fastest >= 50; attempt += 1)
     fastest = Math.min(fastest, await millisecondsToWriteDuringLargeMerge());
   expect(fastest).toBeLessThan(50);
+});
+
+test('a merge program yields to a local save without waiting for the server verdict', async () => {
+  const { db, deps } = await openMergeFixture();
+  const verdict = Promise.withResolvers<void>();
+  const order: string[] = [];
+  let saving: Promise<{ ok: boolean }> | undefined;
+  const programmed = programDb(db, (tx, input) => {
+    if (input.work.kind === 'full') {
+      order.push(input.work.input.mergePhase ?? 'single');
+      saving ??= client.mutate(
+        { ...saveNote, pendingUx: 'pending' },
+        { id: 'person-note', body: 'mine' }
+      );
+    }
+    return runMergeProgram(tx, input, deps.env.createId, async () => ({
+      registry: deps.registry,
+      services: {},
+    }));
+  });
+  const client = createMutationClient({
+    db: createTableChangeSqlClient(programmed, deps.bus),
+    env: deps.env,
+    ids: { clientId: deps.clientId },
+    createId: deps.env.createId,
+    connectivity: { isOnline: () => true },
+    async awaitVerdict() {
+      order.push('local save');
+      await verdict.promise;
+      return { status: 'confirmed' };
+    },
+  });
+  registerMergeProgram(deps.env, 'program-test.js', false);
+  try {
+    const result = await applyFullMerge(
+      { ...deps, db: programmed },
+      {
+        scopeHash: 'scope-chunks',
+        queryName: 'notesAndTags',
+        checkpoint: '2',
+        hash: 'hash-chunks',
+        tables: mergeRows(40, 'chunk'),
+      }
+    );
+    expect(result).toBe('applied');
+    expect(order).toEqual(['apply', 'local save', 'apply', 'finish']);
+  } finally {
+    verdict.resolve();
+    await db.disconnect();
+  }
+  expect((await saving)?.ok).toBe(true);
 });

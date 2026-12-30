@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 const requirements = {
   'privacy.html': ['Information we use', 'Retention and your choices'],
-  'terms.html': ['Paid membership and cancellation'],
+  'terms.html': ['Paid subscription and cancellation'],
   'delete-account.html': [
     'Confirm permanent deletion',
     'href="/more/account"',

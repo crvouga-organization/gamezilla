@@ -194,7 +194,7 @@ export const PIPELINE_ALERTS: readonly AlertRule[] = (
       severity: 'ticket',
       owner: 'billing',
       summary:
-        'At least three provider webhooks in an hour failed their signature check or processing. Memberships stay correct because reconciliation rechecks the provider on its own; only the webhook shortcut is lost, so changes show at reconciliation speed. Usually the signing secret no longer matches the endpoint.',
+        'At least three provider webhooks in an hour failed their signature check or processing. Subscriptions stay correct because reconciliation rechecks the provider on its own; only the webhook shortcut is lost, so changes show at reconciliation speed. Usually the signing secret no longer matches the endpoint.',
       investigate: ERRORS_LAST_HOUR,
       metrics: [BILLING_CALLBACKS_METRIC.name],
       firing: countWhen({
@@ -211,7 +211,7 @@ export const PIPELINE_ALERTS: readonly AlertRule[] = (
       severity: 'ticket',
       owner: 'billing',
       summary:
-        'Reconciliation found at least three provider changes in six hours that no webhook delivered, and no webhook brought a change first. The endpoint is likely missing or disabled at the provider. Memberships stay correct through reconciliation; this is a latency degradation.',
+        'Reconciliation found at least three provider changes in six hours that no webhook delivered, and no webhook brought a change first. The endpoint is likely missing or disabled at the provider. Subscriptions stay correct through reconciliation; this is a latency degradation.',
       investigate: 'bun obs last --errors --window 6h --source prod',
       metrics: [WEBHOOK_TIMELINESS_METRIC.name],
       firing: webhooksMissed,
@@ -230,12 +230,12 @@ export const PIPELINE_ALERTS: readonly AlertRule[] = (
     },
     {
       key: 'billing-recheck-backlog',
-      name: 'Membership reconciliation backlog is growing',
+      name: 'Subscription reconciliation backlog is growing',
       window: '15m',
       severity: 'ticket',
       owner: 'billing',
       summary:
-        'The reconciliation backlog stayed above 25 memberships for fifteen minutes, so rounds are not keeping up; each round retries them, and the membership objectives say whether people are kept waiting too long.',
+        'The reconciliation backlog stayed above 25 subscriptions for fifteen minutes, so rounds are not keeping up; each round retries them, and the subscription objectives say whether people are kept waiting too long.',
       investigate: 'bun obs slow --source prod --since 1h',
       metrics: [RECONCILIATION_BACKLOG_METRIC.name],
       firing: gaugeAbove({
@@ -252,7 +252,7 @@ export const PIPELINE_ALERTS: readonly AlertRule[] = (
       severity: 'ticket',
       owner: 'billing',
       summary:
-        'The billing provider has not answered for more than fifteen minutes. Reconciliation keeps retrying and catches up on its own once it answers; people keep the membership the app last confirmed.',
+        'The billing provider has not answered for more than fifteen minutes. Reconciliation keeps retrying and catches up on its own once it answers; people keep the subscription the app last confirmed.',
       investigate: ERRORS_LAST_HOUR,
       metrics: [PROVIDER_UNAVAILABLE_METRIC.name],
       firing: gaugeAbove({

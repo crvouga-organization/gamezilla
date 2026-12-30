@@ -307,6 +307,9 @@ function assertColdApiGraph(
   const api = namedDynamic(outputs, 'worker.js', 'product-server');
   const cold = staticClosure(outputs, api);
   const inputs = inputPaths(outputs, cold);
+  expect(
+    inputs.filter((path) => /\/paddle-(api|subscription)\.ts$/.test(path))
+  ).toEqual([]);
   expect(cold.size).toBeLessThanOrEqual(COLD_API_MODULE_CEILING);
   expect(byteLength(cold)).toBeLessThan(COLD_API_BYTE_CEILING);
   for (const name of cold)

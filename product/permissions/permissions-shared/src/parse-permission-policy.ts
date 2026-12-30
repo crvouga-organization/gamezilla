@@ -1,12 +1,17 @@
+import type { FactPredicate } from '@platform/policy-shared/facts';
 import { parsePolicy } from '@platform/policy-shared/parse';
-import type { PermissionPolicy } from '@platform/policy-shared/policy';
-
+import type {
+  PermissionPolicy,
+  PolicyVersion,
+} from '@platform/policy-shared/policy';
+import { ENTITLEMENT } from './access-facts';
 import {
   ACTION,
   type AppLimit,
   type AppPolicyKey,
   LIMIT,
   PERMISSION,
+  ROLE,
 } from './permission-catalog';
 import { DEFAULT_PERMISSION_POLICY } from './permission-policy';
 
@@ -50,11 +55,82 @@ export function validatePermissionPolicy(raw: unknown) {
   });
 }
 
+function upgradePredicates<T extends { readonly when?: FactPredicate }>(
+  entries: Readonly<Record<string, T>>
+): Readonly<Record<string, T>> {
+  return Object.fromEntries(
+    Object.entries(entries).map(([key, entry]) => {
+      const when = entry.when;
+      if (!when || when === 'always' || !('membership' in when))
+        return [key, entry];
+      const { membership, ...other } = when;
+      return [key, { ...entry, when: { [ENTITLEMENT]: membership, ...other } }];
+    })
+  );
+}
+
+const PREVIOUS_ROLES = new Map<string, string>([
+  ['plan:guest', ROLE.guest],
+  ['plan:free', ROLE.account],
+  ['plan:paid', ROLE.entitled],
+]);
+
+function upgradeRoles(roles: PolicyVersion<AppPolicyKey, AppLimit>['roles']) {
+  const upgraded = { ...upgradePredicates(roles) };
+  for (const [previous, current] of PREVIOUS_ROLES) {
+    const prior = upgraded[previous];
+    if (prior) {
+      upgraded[current] ??= prior;
+      delete upgraded[previous];
+    }
+  }
+  for (const [name, role] of Object.entries(upgraded)) {
+    if (role.grants) {
+      upgraded[name] = {
+        ...role,
+        grants: role.grants.map((id) => PREVIOUS_ROLES.get(id) ?? id),
+      };
+    }
+  }
+  return upgraded;
+}
+
+function shareAccountLimits(stored: PolicyVersion<AppPolicyKey, AppLimit>) {
+  const version = {
+    ...stored,
+    roles: upgradeRoles(stored.roles),
+    ...(stored.restrictions
+      ? { restrictions: upgradePredicates(stored.restrictions) }
+      : {}),
+  };
+  const account = version.roles[ROLE.account];
+  const entitled = version.roles[ROLE.entitled];
+  if (!account || !entitled) return version;
+  return {
+    ...version,
+    roles: {
+      ...version.roles,
+      [ROLE.entitled]: {
+        ...entitled,
+        limits: account.limits ?? {},
+        quotas: account.quotas ?? {},
+      },
+    },
+  };
+}
+
 function parseValidatedOrDefault(
   raw: unknown
 ): PermissionPolicy<AppPolicyKey, AppLimit> {
   const result = validatePermissionPolicy(raw);
-  return result.ok ? result.policy : DEFAULT_PERMISSION_POLICY;
+  if (!result.ok) return DEFAULT_PERMISSION_POLICY;
+  const { policy } = result;
+  return {
+    ...shareAccountLimits(policy),
+    ...(policy.history
+      ? { history: policy.history.map(shareAccountLimits) }
+      : {}),
+  };
 }
 
 function parseCachedStringPolicy(

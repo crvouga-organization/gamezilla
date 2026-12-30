@@ -84,7 +84,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Computer analysis (chess) | behind | [present 3/5](OURS.md#oursgame-analysischess) | [chess-com.game-analysis.chess](rivals/CHESS_COM.md#chess-comgame-analysischess) 4/5 | 12 |
 | Configurable game setup | behind | [present 4/5](OURS.md#oursgame-setup-options) | [fleet-battle.game-setup-options](rivals/FLEET_BATTLE.md#fleet-battlegame-setup-options) 5/5 | 26 |
 | Legal move guidance (chess) | behind | [present 3/5](OURS.md#ourslegal-move-guidancechess) | [cardgames-io.legal-move-guidance.chess](rivals/CARDGAMES_IO.md#cardgames-iolegal-move-guidancechess) 4/5 | 13 |
-| Limits and upsell timing | behind | [present 2/5](OURS.md#ourspaywall-timing) | [board-game-arena.paywall-timing](rivals/BOARD_GAME_ARENA.md#board-game-arenapaywall-timing) 4/5 | 37 |
 | Hints and solutions (chess) | behind | [present 3/5](OURS.md#ourspuzzle-hintschess) | [chess-com.puzzle-hints.chess](rivals/CHESS_COM.md#chess-compuzzle-hintschess) 5/5 | 9 |
 | Rematch | behind | [present 2/5](OURS.md#oursrematch) | [cardgames-io.rematch.hearts](rivals/CARDGAMES_IO.md#cardgames-iorematchhearts) 4/5 | 17 |
 | Replay a finished game | behind | [present 3/5](OURS.md#oursreplay-viewer) | [cardgames-io.replay-viewer.chess](rivals/CARDGAMES_IO.md#cardgames-ioreplay-viewerchess) 4/5 | 18 |
@@ -95,7 +94,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Puzzle library (sokoban) | behind | [present 3/5](OURS.md#ourspuzzle-librarysokoban) | [unblock-me.puzzle-library.sokoban](rivals/UNBLOCK_ME.md#unblock-mepuzzle-librarysokoban) 4/5 | 1 |
 | Clear errors | behind | [present 4/5](OURS.md#ourserror-clarity) | [cardgames-io.error-clarity](rivals/CARDGAMES_IO.md#cardgames-ioerror-clarity) 5/5 | 24 |
 | Slip prevention (word-tiles) | behind | [present 3/5](OURS.md#oursmove-confirmationword-tiles) | [scrabble-go.move-confirmation](rivals/SCRABBLE_GO.md#scrabble-gomove-confirmation) 4/5 | 5 |
-| Paid plan | behind | [present 3/5](OURS.md#ourspaid-tier) | [colonist.paid-tier](rivals/COLONIST.md#colonistpaid-tier) 4/5 | 38 |
 | Player profile | behind | [present 4/5](OURS.md#oursplayer-profile) | [chess-com.player-profile](rivals/CHESS_COM.md#chess-complayer-profile) 5/5 | 23 |
 | Primary navigation | behind | [present 3/5](OURS.md#oursprimary-navigation) | [cardgames-io.primary-navigation](rivals/CARDGAMES_IO.md#cardgames-ioprimary-navigation) 4/5 | 33 |
 | Private game | behind | [present 2/5](OURS.md#oursprivate-game) | [papergames.private-game.connect-four](rivals/PAPERGAMES.md#papergamesprivate-gameconnect-four) 4/5 | 23 |

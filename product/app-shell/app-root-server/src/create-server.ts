@@ -36,7 +36,6 @@ import { registerAuthRevocationPublisher } from '@product/auth-shared/account-pr
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
 import type { AuthContext } from '@product/auth-shared/types';
 import { UnauthorizedError } from '@product/auth-shared/unauthorized-error';
-import { parseUsageLimitsConfig } from '@product/permissions-server/publish-deployment-policy';
 import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
@@ -59,7 +58,6 @@ import {
   createSaveAuthHintCache,
   type SaveAuthHintCache,
 } from './resolve-save-auth';
-import { createRewardApp } from './reward-route';
 import { createRoomApp } from './room-route';
 import type { ServerHosts } from './server-hosts';
 import { createServerHosts } from './server-hosts';
@@ -173,16 +171,11 @@ function buildDesiredClientConfig(args: {
   readonly auth: AuthProvider;
   readonly billingConfigured: boolean;
   readonly adminAccountIds: readonly string[];
-  readonly usageLimitsJson?: string;
   readonly featureFlags: FeatureFlagOverrides;
   readonly hasPublisher: boolean;
 }): DesiredClientConfig {
   const { auth } = args;
   const pubsubUrl = pubsubUrlForClientConfig(args.hasPublisher);
-  const usageLimits =
-    args.usageLimitsJson !== undefined && args.usageLimitsJson.trim() !== ''
-      ? parseUsageLimitsConfig(args.usageLimitsJson)
-      : undefined;
   return {
     google: auth.signInMethods.includes('google'),
     apple: auth.signInMethods.includes('apple'),
@@ -191,10 +184,7 @@ function buildDesiredClientConfig(args: {
     googleWebClientId: null,
     pubsubUrl,
     kind: 'complete',
-    permissionPolicy: permissionPolicyForAdmins(
-      args.adminAccountIds,
-      usageLimits
-    ),
+    permissionPolicy: permissionPolicyForAdmins(args.adminAccountIds),
     billingGracePeriodMs: DEFAULT_BILLING_GRACE_PERIOD_MS,
     featureFlags: args.featureFlags,
   };
@@ -281,7 +271,6 @@ function mountFeatureRouters(
       '/',
       createRoomApp(servers.roomGrants, servers.roomAdmitted, servers.roomEnded)
     )
-    .route('/', createRewardApp())
     .route('/', createBugReporterTrustApp());
 }
 
@@ -467,9 +456,6 @@ function resolveDesiredClientConfig(
     auth: modules.auth,
     billingConfigured: env.billing !== null,
     adminAccountIds: env.adminAccountIds ?? [],
-    ...(env.usageLimitsJson === undefined
-      ? {}
-      : { usageLimitsJson: env.usageLimitsJson }),
     featureFlags: env.featureFlags ?? {},
     hasPublisher: env.events !== null,
   });

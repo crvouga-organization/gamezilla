@@ -10,11 +10,12 @@ import {
 } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 import { ratedStartKey } from '@product/game-puzzle-shared/rated-start-key';
 import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-mutation';
-import { PERMISSIONS_MUTATIONS } from '@product/permissions-shared/mutations';
 import { CASE_NOW_MS, DMN_INPUT } from '@product/permissions-shared/people';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
+import { buildPermissionPolicy } from '@product/permissions-shared/permission-policy';
 import type { ServerCase } from '@product/permissions-shared/server';
 import { replayOperation } from '@product/permissions-shared/server';
+import { PERMISSIONS_MUTATIONS } from '@product/permissions-shared/sub';
 import {
   mutationEnvFor,
   openConformanceDb,
@@ -29,7 +30,15 @@ const TABLES = [...BILLING_TABLES, ...PUZZLE_TABLES];
 async function openGuestServer(): Promise<ServerCase> {
   const input = { [DMN_INPUT.who]: 'guest' };
   const db = await openConformanceDb(TABLES);
-  await seedAccess(db, { input, nowMs: CASE_NOW_MS });
+  await seedAccess(db, {
+    input,
+    nowMs: CASE_NOW_MS,
+    policy: buildPermissionPolicy({
+      usageLimits: {
+        ratedPuzzles: { guest: GUEST_LIMIT, account: null },
+      },
+    }),
+  });
   return {
     db,
     env: mutationEnvFor('guest', CASE_NOW_MS),
@@ -240,7 +249,7 @@ describe('rated puzzle results and the daily puzzle limit', () => {
       await startRated(guest, onBoard);
       const account = signedIn(
         guest,
-        mutationEnvFor('free account', guest.nowMs)
+        mutationEnvFor('account without a subscription', guest.nowMs)
       );
       expect(await refusalCode(rateSolved(account, onBoard))).toBeNull();
       expect(await ratedResults(account, onBoard)).toBe(1);

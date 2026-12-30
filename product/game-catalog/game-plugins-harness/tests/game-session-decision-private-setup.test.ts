@@ -25,7 +25,7 @@ test.each([
   expect(
     await layer.decide(
       {
-        'who is asking': 'free account',
+        'who is asking': 'account without a subscription',
         'their place in the space': 'host',
         'what they want to do': capability,
       },
