@@ -360,6 +360,23 @@ test('reads combined coverage, verdict and shard artifacts and omits untrusted t
       ],
     };
     const meta = { ranPackages: 1, failed: ['untrusted'], durationMs: 4321 };
+    // regression: verify-coverage writes whole milliseconds; a fractional
+    // performance.now() delta must never reach the coverage summary.
+    expect(() =>
+      coverageMetrics({
+        meta: { ...meta, durationMs: 4321.5 },
+        totals: {
+          linesHit: 1,
+          linesFound: 2,
+          functionsHit: 1,
+          functionsFound: 2,
+          branchesHit: 0,
+          branchesFound: 0,
+          filesReached: 1,
+          filesTotal: 1,
+        },
+      })
+    ).toThrow('Expected a nonnegative count or timestamp');
     const totals = {
       linesHit: 1,
       linesFound: 2,
