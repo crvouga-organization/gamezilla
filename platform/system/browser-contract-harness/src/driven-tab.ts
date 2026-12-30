@@ -28,8 +28,12 @@ async function askPage(
   args: readonly JsonValue[]
 ): Promise<JsonValue> {
   const answer: unknown = await page.evaluate(
-    ([name, values]) =>
-      globalThis.answerContract?.(name, JSON.parse(values) ?? []),
+    ([name, values]) => {
+      const params: unknown = JSON.parse(values);
+      if (!Array.isArray(params))
+        throw new Error('Expected a list of contract arguments');
+      return globalThis.answerContract?.(name, params);
+    },
     [step, JSON.stringify(args)] as const
   );
   return assertJsonValue(answer ?? null);

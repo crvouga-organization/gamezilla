@@ -42,10 +42,6 @@ export function useOptionalOriginAvailability():
   return OriginAvailabilityContext.useOptional();
 }
 
-export function useOriginAvailability(): OriginAvailability {
-  return OriginAvailabilityContext.use();
-}
-
 export function createOriginAvailabilitySnapshot(): Accessor<OriginAvailabilitySnapshot> {
   const availability =
     OriginAvailabilityContext.useOptional() ?? alwaysAvailable;
