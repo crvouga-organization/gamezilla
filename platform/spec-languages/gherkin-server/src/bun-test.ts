@@ -7,7 +7,7 @@ import {
   formatScenarioFailure,
   undefinedStepSnippet,
 } from '@platform/gherkin-shared/failure';
-import { takeObservedCases } from '@platform/gherkin-shared/observed-cases';
+import { takeObservedCases } from '@platform/gherkin-shared/failure';
 import type { SpecScenario, SpecStep } from '@platform/gherkin-shared/parse';
 import { parseFeature } from '@platform/gherkin-shared/parse';
 import type {
