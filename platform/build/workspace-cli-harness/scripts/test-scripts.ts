@@ -11,7 +11,7 @@ export const GATE_TEST_SCRIPTS = [
   'test:integration',
 ] as const;
 
-export const POSIX_TEST_SCRIPT = 'test:posix';
+const POSIX_TEST_SCRIPT = 'test:posix';
 
 const SPEC_RUNNER =
   'product/developer-tools/test-world-harness/scripts/test-spec.ts';
@@ -126,10 +126,45 @@ function matchesFilter(file: string, filter: string): boolean {
     : file.includes(filter);
 }
 
+function selectedFiles(
+  parsed: ParsedBunTest,
+  testFiles: readonly string[]
+): readonly string[] {
+  return testFiles.filter(
+    (file) =>
+      !parsed.ignores.some((glob) => new Bun.Glob(glob).match(file)) &&
+      (parsed.filters.length === 0 ||
+        parsed.filters.some((filter) => matchesFilter(file, filter)))
+  );
+}
+
+const COMMAND_SEPARATOR = /\s+&&\s+/;
+
+function chainedTests(
+  commands: readonly string[],
+  testFiles: readonly string[]
+): readonly string[] | null {
+  const files = new Set<string>();
+  for (const command of commands) {
+    const parsed = parseBunTest(command);
+    if (parsed === null || /[;&|`$<>]/.test(command)) return null;
+    const selected = selectedFiles(parsed, testFiles);
+    if (selected.length === 0) return [];
+    for (const file of selected) {
+      if (files.has(file)) return null;
+      files.add(file);
+    }
+  }
+  return [...files];
+}
+
 function filesRunBy(
   script: string,
   testFiles: readonly string[]
 ): readonly string[] | null {
+  const commands = script.split(COMMAND_SEPARATOR);
+  if (commands.length > 1) return chainedTests(commands, testFiles);
+  if (/[;&|]/.test(script)) return null;
   if (script.includes(SPEC_RUNNER)) {
     return testFiles.filter((file) => file.startsWith(HARNESS_DIR));
   }
@@ -137,13 +172,7 @@ function filesRunBy(
     return testFiles.filter((file) => NATIVE_TEST_FILE.test(file));
   }
   const parsed = parseBunTest(script);
-  if (parsed === null) return null;
-  return testFiles.filter(
-    (file) =>
-      !parsed.ignores.some((glob) => new Bun.Glob(glob).match(file)) &&
-      (parsed.filters.length === 0 ||
-        parsed.filters.some((filter) => matchesFilter(file, filter)))
-  );
+  return parsed === null ? null : selectedFiles(parsed, testFiles);
 }
 
 const CONTRACT_PART_SCRIPT = /^test:contract:[0-4]$/;
@@ -303,7 +332,9 @@ export function testScriptViolations(input: {
   const orphans = testFiles.filter((file) => !gate.reached.has(file));
   return [
     ...Object.entries(input.scripts).flatMap(([name, script]) =>
-      scriptViolations(name, script, config)
+      script
+        .split(COMMAND_SEPARATOR)
+        .flatMap((command) => scriptViolations(name, command, config))
     ),
     ...gate.problems,
     ...suitesMissingFromPullRequests(input.scripts, testFiles),
