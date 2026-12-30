@@ -243,3 +243,32 @@ test('storybook integration: the letters of the Battleship columns stand clear o
       .toEqual([]);
   }
 });
+
+const SHIPS = '[data-component="BattleshipShipDock"] > label';
+const HINT = '[data-testid="game-session-setup-guidance"]';
+const CORNERS = ['a1', 'j1', 'a10', 'j10']
+  .map((cell) => `[data-testid="game-session-setup-cell-${cell}"]`)
+  .join(', ');
+const SHIP_TOOLS =
+  '[data-component="BattleshipDeployment"] [data-component="GameActions"] button';
+
+// regression: battleship-ships-to-place-below-the-edge
+test('storybook integration: Battleship shows the ships to place beside the sea on a phone held sideways', async ({
+  page,
+}) => {
+  await openStory(
+    page,
+    'screens-games-battleship-setup--setup-screen-fleet-incomplete'
+  );
+  await expectWhole(page, SIDEWAYS, `${SHIPS}, ${HINT}`);
+  await expectWhole(
+    page,
+    SIDEWAYS.filter(({ height }) => height > 300),
+    CORNERS
+  );
+  await expectWhole(
+    page,
+    [{ width: 844, height: 340 }, { width: 844, height: 390 }, ...LARGE_PHONES],
+    SHIP_TOOLS
+  );
+});
