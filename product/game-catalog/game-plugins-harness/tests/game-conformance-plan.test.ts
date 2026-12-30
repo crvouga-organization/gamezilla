@@ -7,9 +7,9 @@ import {
   emptySuiteProblems,
   enrollmentProblems,
   planConformance,
-  specificationTableProblems,
 } from '@product/game-plugins-harness/game-conformance';
 import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import { specificationTableProblems } from '@product/game-plugins-harness/shared-specifications';
 import { PLAYABLE_GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import { defineGame } from '@product/game-session-shared/game-definition';

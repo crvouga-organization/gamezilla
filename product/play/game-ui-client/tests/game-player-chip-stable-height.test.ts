@@ -101,4 +101,8 @@ test('a name glides to make room for a badge and never changes its place in the 
   expect(rule(sheet, '.chipFacts')).toContain(
     'min-height: var(--ui-space-xl);'
   );
+test('paired names stay on the first row as seat details arrive', () => {
+  const sheet = read(SHEET);
+  expect(sheet).toMatch(/& \.chipNameLine \{\s*grid-area: 1 \/ 2 \/ 2 \/ 4;/);
+  expect(sheet).not.toMatch(/\.chipNameLine\s*\{[^}]*grid-row:\s*1\s*\/\s*3/);
 });

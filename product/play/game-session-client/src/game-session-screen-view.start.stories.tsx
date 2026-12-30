@@ -10,7 +10,7 @@ import {
   PEOPLE,
 } from './game-frame-story.example';
 import { StoryOtherGame } from './game-session-other-game.example';
-import { PlayFriendScreenView } from './play-friend-screen-view';
+import { PlayFriendScreenView } from './session-screen-view';
 import { waitingPeople } from './waiting-friend';
 
 const meta = {

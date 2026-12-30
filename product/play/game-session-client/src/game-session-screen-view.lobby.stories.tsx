@@ -41,7 +41,7 @@ import {
   FriendsNavigationExample,
   GameSessionStartExample,
 } from './game-session-start.example';
-import { PlayFriendScreenView } from './play-friend-screen-view';
+import { PlayFriendScreenView } from './session-screen-view';
 
 const meta = {
   id: 'screens-game-sessions-setup',

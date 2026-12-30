@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 import type { ConformanceRow } from '@product/game-plugins-harness/game-conformance';
+import { planConformance } from '@product/game-plugins-harness/game-conformance';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
 import {
-  planConformance,
   SHARED_SPECIFICATION_KINDS,
   SHARED_SPECIFICATIONS,
-} from '@product/game-plugins-harness/game-conformance';
-import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+} from '@product/game-plugins-harness/shared-specifications';
 import { PLAYABLE_GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import type { GameLaw } from '@product/game-session-harness/game-law-framework';
 import { gameRulesLaws } from '@product/game-session-harness/game-rules-laws';

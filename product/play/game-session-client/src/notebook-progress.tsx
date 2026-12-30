@@ -1,5 +1,5 @@
 import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
-import { useClock } from '@platform/clock-client/solid';
+import { useClockContext } from '@platform/clock-client/solid';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import {
   GAME_SIDES,
@@ -25,7 +25,7 @@ export type PracticeBook = ReturnType<typeof usePracticeBook>;
 export function usePracticeBook(line: AnalysisLine) {
   const scope = line.source.notebook;
   const book = useAnalysisNotebook(scope?.owner ?? '', scope?.record ?? '');
-  const clock = useClock();
+  const time = useClockContext();
   const current = createMemo(
     (): SavedVariation => ({
       index: line.index,
@@ -40,7 +40,7 @@ export function usePracticeBook(line: AnalysisLine) {
     const entry = saved();
     if (!entry) return undefined;
     return (player: GameSide, kind: RehearsalResult) =>
-      book.record(entry, player, kind, clock.now());
+      book.record(entry, player, kind, time.clock.now());
   });
   return { ...book, current, saved, recordResult };
 }
