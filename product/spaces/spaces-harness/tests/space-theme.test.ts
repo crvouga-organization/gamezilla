@@ -15,8 +15,10 @@ import {
   seedAccess,
 } from '@product/permissions-shared/world';
 import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
+import { serverSpaceByLink } from '@product/spaces-server/prefetch-space-memberships';
 import { spaceThemeRunner } from '@product/spaces-server/space-theme-runner';
 import { joinSpaceMutation } from '@product/spaces-shared/join-space-mutation';
+import { mySpaces } from '@product/spaces-shared/my-spaces-query';
 import { spaceByLink } from '@product/spaces-shared/space-queries';
 import { setSpaceThemeMutation } from '@product/spaces-shared/space-settings-mutations';
 import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
@@ -93,20 +95,27 @@ async function world() {
 test('only participants get a hint to check the effective theme, never the saved choice', async () => {
   const { db, apply } = await world();
   async function hint(env: MutationEnv) {
-    const result = await spaceByLink.run(
-      {
-        db: {
-          query: (q: Sql<unknown>) =>
-            db.query(retypeSql<Record<string, unknown>>(q)),
-        },
-        env,
+    const ctx = {
+      db: {
+        query: (q: Sql<unknown>) =>
+          db.query(retypeSql<Record<string, unknown>>(q)),
       },
-      { spaceId }
-    );
-    const row = result['spaces']?.[0];
-    expect(row).toBeDefined();
-    expect(row).not.toHaveProperty('theme');
-    return row?.['theme_host_id'];
+      env,
+    };
+    const linked = await spaceByLink.run(ctx, { spaceId });
+    const server = await serverSpaceByLink.run(ctx, { spaceId });
+    const listed = await mySpaces.run(ctx, {});
+    const rows = [linked, server];
+    if (env.actorId === visitor.actorId) expect(listed['spaces']).toEqual([]);
+    else rows.push(listed);
+    const host = linked['spaces']?.[0]?.['theme_host_id'];
+    for (const result of rows) {
+      expect(result['spaces']).toHaveLength(1);
+      const row = result['spaces']?.[0];
+      expect(row).not.toHaveProperty('theme');
+      expect(row?.['theme_host_id']).toBe(host);
+    }
+    return host;
   }
 
   expect(await hint(alice)).toBeNull();
@@ -116,6 +125,11 @@ test('only participants get a hint to check the effective theme, never the saved
   expect(await hint(visitor)).toBeNull();
   await apply(alice, 'default');
   expect(await hint(bob)).toBeNull();
+  await apply(alice, 'aurora');
+  await db.run(sql`UPDATE spaces_users SET joined = ${false}
+    WHERE space_id = ${spaceId} AND user_id = ${bob.actorId}`);
+  expect(await hint(bob)).toBeNull();
+  expect(await hint(alice)).toBe(alice.accountId);
 });
 
 test('the host publishes just the effective theme to participants, including guests', async () => {

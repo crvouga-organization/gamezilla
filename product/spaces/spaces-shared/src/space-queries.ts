@@ -12,13 +12,22 @@ import { roomTopic } from './space-room-topic';
 
 const spaceParams = z.object({ spaceId: z.string().min(1) });
 
+export function spaceThemeViewerSql(actorId: string) {
+  return sql`LEFT JOIN spaces_users AS viewer
+    ON viewer.space_id = s.id AND viewer.user_id = ${actorId}`;
+}
+
 export function spaceThemeHostSql(actorId: string) {
   return sql`CASE WHEN s.theme_host_id = s.host_account_id
     AND COALESCE(s.host_member_id, s.host_account_id) = s.theme_host_id
-    AND (s.host_account_id = ${actorId} OR EXISTS (
-      SELECT 1 FROM spaces_users AS su
-      WHERE su.space_id = s.id AND su.user_id = ${actorId} AND su.joined = ${true}
-    )) THEN s.theme_host_id END AS theme_host_id`;
+    AND (s.host_account_id = ${actorId} OR viewer.joined = ${true})
+    THEN s.theme_host_id END AS theme_host_id`;
+}
+
+export function spaceDetailsSql(actorId: string) {
+  return sql`SELECT s.id, s.title, s.host_id, s.created_at, s.stopped_at, s.ended_at, s.visibility, s.discoverable,
+      s.host_account_id, s.host_member_id, s.deleted_at, ${spaceThemeHostSql(actorId)}
+    FROM spaces AS s ${spaceThemeViewerSql(actorId)}`;
 }
 
 export const spaceByLink = defineQuery({
@@ -34,19 +43,12 @@ export const spaceByLink = defineQuery({
   limit: 1,
   async run(ctx, { spaceId }) {
     const visible = actorVisibleSpacesPredicateSql(ctx.env.actorId);
+    const details = spaceDetailsSql(ctx.env.actorId);
     const rows = await ctx.db.query(sql`
-      SELECT
-        id, title, host_id, created_at, stopped_at, ended_at, visibility, discoverable,
-        host_account_id, host_member_id, deleted_at, ${spaceThemeHostSql(ctx.env.actorId)}
-      FROM spaces AS s
-      WHERE id = ${spaceId} AND visibility = 'public'
+      ${details} WHERE s.id = ${spaceId} AND s.visibility = 'public'
       UNION
-      SELECT
-        id, title, host_id, created_at, stopped_at, ended_at, visibility, discoverable,
-        host_account_id, host_member_id, deleted_at, ${spaceThemeHostSql(ctx.env.actorId)}
-      FROM spaces AS s
-      WHERE id = ${spaceId} AND ${visible}
-      ORDER BY id`);
+      ${details} WHERE s.id = ${spaceId} AND ${visible}
+      ORDER BY 1`);
     return { spaces: rows };
   },
 });
