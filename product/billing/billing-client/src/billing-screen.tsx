@@ -2,11 +2,11 @@ import { createTimedValue, useClock } from '@platform/clock-client/solid';
 import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useLingui as useLinguiRuntime } from '@platform/lingui-solid-client/runtime';
+import type { StoreBillingPort } from '@platform/payments-shared/offer';
 import {
   CHECKOUT_RETURN_PARAM,
   isPaidCheckoutReturn,
 } from '@platform/payments-shared/providers';
-import type { StoreBillingPort } from '@platform/payments-shared/offer';
 import type { Decision } from '@platform/policy-shared/decision';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import {
