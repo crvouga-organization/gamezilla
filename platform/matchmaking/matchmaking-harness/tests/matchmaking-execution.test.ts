@@ -5,18 +5,73 @@ import {
   readReplay,
   replayScenario,
 } from '@platform/deterministic-scenario-shared/replay';
-import { deviceRange } from '@platform/matchmaking-harness/devices';
+import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
 import {
   answerIsLost,
+  statementFails,
+} from '@platform/matchmaking-harness/database-trouble';
+import { deviceRange } from '@platform/matchmaking-harness/devices';
+import {
   changeRange,
   requestArrivesAgain,
-  statementFails,
   wait,
 } from '@platform/matchmaking-harness/matchmaking-actions';
 import {
   MATCHMAKING_TARGET,
   matchmakingSetup,
 } from '@platform/matchmaking-harness/system';
+
+const invalidSteps: readonly ScenarioStep[] = [
+  { action: 'wait', args: [] },
+  { action: 'wait', args: [{ person: 'alice', range: 10 }] },
+  { action: 'wait', args: [{ person: 'alice', rating: null, range: -2 }] },
+  {
+    action: 'wait',
+    args: [{ person: 'alice', rating: 10, range: 50, via: 'unknown' }],
+  },
+  {
+    action: 'stop',
+    args: [{ person: 'alice', whose: { of: 'nobody', back: 0 } }],
+  },
+  {
+    action: 'stop',
+    args: [{ person: 'bob', whose: { of: 'alice', back: -1 } }],
+  },
+  { action: 'changeRange', args: [{ person: 'bob' }] },
+  { action: 'setAvailable', args: [{ person: 'alice', available: 1 }] },
+  { action: 'setRestriction', args: [{ people: ['alice'], restricted: true }] },
+  { action: 'connection', args: [{ person: 'bob', connected: 'no' }] },
+  { action: 'ready', args: [-1] },
+  { action: 'pairUp', args: [1.5] },
+  { action: 'pairUpEverywhere', args: [0] },
+  { action: 'requestArrivesAgain', args: [1, 0, 'unknown'] },
+  { action: 'httpStatus', args: ['alice'] },
+  { action: 'statementFails', args: [] },
+  { action: 'answerIsLost', args: [0] },
+];
+
+for (const step of invalidSteps) {
+  test(`rejects a malformed matchmaking replay before execution: ${JSON.stringify(step)}`, () => {
+    expect(MATCHMAKING_TARGET.accepts(step)).toBe(false);
+  });
+}
+
+test('replay preserves growing ranges, missing ratings, earlier waits and fault defaults', () => {
+  const steps: readonly ScenarioStep[] = [
+    {
+      action: 'wait',
+      args: [{ person: 'alice', rating: null, range: -1, pool: null }],
+    },
+    {
+      action: 'stop',
+      args: [{ person: 'bob', whose: { of: 'alice', back: 1 } }],
+    },
+    { action: 'requestArrivesAgain', args: [0, 2, 'computer'] },
+    { action: 'answerIsLost', args: [] },
+    { action: 'statementFails', args: [1, 2] },
+  ];
+  for (const step of steps) expect(MATCHMAKING_TARGET.accepts(step)).toBe(true);
+});
 
 test('a lost commit reply, a failed statement and a delayed retry survive JSON replay', async () => {
   await using script = await MATCHMAKING_TARGET.open(

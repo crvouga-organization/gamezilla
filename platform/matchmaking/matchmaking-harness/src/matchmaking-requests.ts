@@ -190,3 +190,22 @@ export async function repeatRequest(
   if (place === undefined || !world.last.offline) world.last.redelivered++;
   await finishAct(world);
 }
+
+export function lastBegin(s: MatchmakingWorld) {
+  return s.last.begin;
+}
+export function lastOffline(s: MatchmakingWorld) {
+  return s.last.offline;
+}
+
+export function lastLeave(s: MatchmakingWorld, person: string) {
+  if (person !== s.last.leavePerson)
+    throw new Error(`No leave result for ${person}`);
+  return s.last.leave;
+}
+
+export function lastUpdate(s: MatchmakingWorld, person: string) {
+  if (person !== s.last.updatePerson)
+    throw new Error(`No update result for ${person}`);
+  return s.last.update;
+}

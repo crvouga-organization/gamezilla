@@ -4,11 +4,11 @@ import { existsSync, mkdtempSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gcDevOwner } from '@platform/dev-owner-server/dev-owner-gc';
-import { spawnOwned } from '@platform/dev-owner-server/dev-owner-spawn';
 import {
   ownerProcess,
   processSnapshot,
-} from '@platform/dev-owner-server/dev-owner-state';
+} from '@platform/dev-owner-server/dev-owner-process';
+import { spawnOwned } from '@platform/dev-owner-server/dev-owner-spawn';
 import { removeTree } from '@platform/fs-server/remove-tree';
 
 const fixture = join(import.meta.dirname, 'dev-owner-node-fixture.cjs');

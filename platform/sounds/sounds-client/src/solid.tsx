@@ -30,31 +30,10 @@ import {
   untrack,
 } from 'solid-js';
 import {
-  AudioPlaybackProvider,
-  type AudioPlaybackProviderProps,
-  readPersistedSoundsOn,
   SoundEngineContext,
-  type SoundsPreference,
-  SoundsPreferenceProvider,
   useAudioPlaybackPort,
-  useOptionalAudioPlaybackPort,
-  useOptionalSoundEngine,
-  useOptionalSoundsPreference,
   useSoundsPreference,
 } from './contexts';
-
-export {
-  AudioPlaybackProvider,
-  type AudioPlaybackProviderProps,
-  readPersistedSoundsOn,
-  type SoundsPreference,
-  SoundsPreferenceProvider,
-  useAudioPlaybackPort,
-  useOptionalAudioPlaybackPort,
-  useOptionalSoundEngine,
-  useOptionalSoundsPreference,
-  useSoundsPreference,
-};
 
 export function createAudioPlayer(source?: unknown): AudioPlayerHandle {
   const port = useAudioPlaybackPort();
@@ -209,11 +188,4 @@ export function useSoundEngine(): SoundEngineApi {
     },
     sounds,
   };
-}
-
-export function useSound(id: SoundId): {
-  readonly play: (options?: PlaySoundOptions) => void;
-} {
-  const { play } = useSoundEngine();
-  return { play: (options) => play(id, options) };
 }
