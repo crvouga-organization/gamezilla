@@ -3,16 +3,14 @@ import { exploreFaults } from '@platform/deterministic-scenario-shared/fault-exp
 import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
 import { knownDefectSuite } from '@platform/exploratory-testing-shared/exploratory-suite';
-import {
-  chooseToReport,
-  describeBug,
-  sendBugReport,
-} from '@product/feedback-harness/feedback';
+import { sendBugReport } from '@product/feedback-harness/delivery';
+import { describeBug } from '@product/feedback-harness/draft-edits';
 import {
   FEEDBACK_TARGET,
   feedbackTarget,
   openFeedback,
 } from '@product/feedback-harness/feedback-target';
+import { chooseToReport } from '@product/feedback-harness/opening-gestures';
 
 const missingSecondIssue = feedbackTarget((records) => {
   let submitted = 0;

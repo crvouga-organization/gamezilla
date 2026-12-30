@@ -1,6 +1,4 @@
-import type { OpenAuthSession } from '@platform/sign-in-shared/open-auth-session';
-
-export type { OpenAuthSession } from '@platform/sign-in-shared/open-auth-session';
+import type { OpenAuthSession } from '@platform/sign-in-shared/auth-client-port';
 
 export function createWallOpenAuthSession(): OpenAuthSession {
   return (authorizationUrl) => {

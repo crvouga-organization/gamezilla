@@ -7,7 +7,7 @@ import {
 import type { GlobalMenuIdentity } from '@product/app-env-client/global-menu-identity-context';
 import type { JSX } from '@solidjs/web';
 
-export function storyAccountFace(purpose: PortraitPurpose): JSX.Element {
+function storyAccountFace(purpose: PortraitPurpose): JSX.Element {
   const svg = createAvatar(funEmoji, {
     seed: '5a1e0000-0000-4000-8000-000000000001',
     size: 96,

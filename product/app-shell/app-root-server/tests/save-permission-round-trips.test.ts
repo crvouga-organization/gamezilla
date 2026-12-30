@@ -24,6 +24,7 @@ import { setOutboxConsumerRegistry } from '@product/app-root-server/outbox-drain
 import { createRequestDbMiddleware } from '@product/app-root-server/request-db-middleware';
 import { createServerHosts } from '@product/app-root-server/server-hosts';
 import { createSyncApp } from '@product/app-root-server/sync-app';
+import { AUTH_PRIVACY } from '@product/auth-shared/account-privacy';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { Hono } from 'hono';
@@ -115,6 +116,7 @@ function saveApp(args: {
     {
       name: 'save',
       tables: AUTH_TABLES,
+      accountPrivacy: AUTH_PRIVACY,
       topicMap: {
         auth_devices: {
           topics: () => ['user:guest'],

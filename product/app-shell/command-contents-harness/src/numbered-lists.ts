@@ -23,7 +23,7 @@ import { plain, rowsOf } from './database';
 
 type Params = Readonly<Record<string, JsonValue>>;
 
-export type HeardAnotherWay = {
+type HeardAnotherWay = {
   readonly list: string;
   readonly table: string;
   readonly reason: string;
@@ -80,7 +80,7 @@ function paramsOf(
   return sampleParams === undefined ? {} : alsoAsked[name];
 }
 
-export function announcedLists(app: AnnouncingApp): readonly AskedList[] {
+function announcedLists(app: AnnouncingApp): readonly AskedList[] {
   const lists = Object.values(app.queries).flatMap((query) => {
     if (isResultQuery(query) || query.changesWith === undefined) return [];
     const params = paramsOf(app, query);
