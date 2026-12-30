@@ -1,5 +1,5 @@
 // @io-wall-ok environment
-export const PROFILE_ENV = 'VERIFY_PROFILE';
+const PROFILE_ENV = 'VERIFY_PROFILE';
 
 export type VerifyProfileName = 'release' | 'nightly';
 
@@ -80,12 +80,9 @@ export const NIGHTLY_SUITES = {
     nightlyScope: 'whole',
   },
   coverage: {
-    summary:
-      'Unit coverage, scripted mutants and workspace architecture reports',
+    summary: 'Unit coverage, scripted mutants and formal verification',
     tasks: [
       '//#task:verify:coverage',
-      '//#task:deps:cycles',
-      '//#task:deps:unused',
       '@platform/db-indexes-shared#mutants',
       '@platform/sync-engine-harness#mutation-evidence',
       '@platform/sync-engine-harness#formal-nightly',
@@ -116,7 +113,7 @@ export const NIGHTLY_SUITES = {
   },
 } as const satisfies Readonly<Record<string, NightlySuite>>;
 
-export type NightlySuiteName = keyof typeof NIGHTLY_SUITES;
+type NightlySuiteName = keyof typeof NIGHTLY_SUITES;
 
 const GATE_AGGREGATOR = 'verify';
 const NIGHTLY_AGGREGATOR = 'verify-nightly';

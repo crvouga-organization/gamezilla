@@ -40,6 +40,7 @@
     "db:migrate": "bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- turbo run @product/app-shell-server#migrate --only --",
     "db:wipe:dev": "SECRETS_ENV=dev bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- turbo run @product/app-shell-server#db:wipe:dev --only --",
     "dbc:coverage": "turbo run //#task:dbc:coverage --",
+    "debt:check": "turbo run //#task:debt:check //#task:deps:cycles //#task:deps:unused --continue=always --",
     "deploy": "turbo run //#task:deploy --",
     "deploy:local": "turbo run //#task:deploy:local --",
     "deps:cycles": "turbo run //#task:deps:cycles --",
@@ -126,6 +127,7 @@
     "task:companion:generate": "bun apps/stack/scripts/generate-companion.ts",
     "task:conformance": "bun run product/developer-tools/release-gate-harness/scripts/conformance-report.ts",
     "task:dbc:coverage": "bun run platform/build/workspace-cli-harness/scripts/dbc-coverage.ts",
+    "task:debt:check": "bun run platform/build/srp-lint-harness/scripts/check-responsibilities.ts",
     "task:deploy": "bun run product/developer-tools/release-gate-harness/scripts/workflow-remote.ts deploy",
     "task:deploy:local": "bun run apps/stack/scripts/release.ts",
     "task:deps:cycles": "bun run platform/build/workspace-cli-harness/scripts/verify-runtime-cycles.ts",
@@ -382,16 +384,24 @@
       ]
     },
     "workspaces": {
+      ".": {
+        "entry": [
+          "docs/audits/bdd/verify.ts"
+        ]
+      },
       "apps/developer-console": {
         "entry": [
-          "tests/walkthroughs/*-smoke.ts"
+          "tests/walkthroughs/*-smoke.ts",
+          "public/emulator-gateway-sw.js"
         ]
       },
       "apps/api": {
         "entry": [
           "tests/cold-options-fast-path.fixture.ts",
           "tests/cold-pubsub-game-plugins.fixture.ts",
-          "tests/cold-readiness-fast-path.fixture.ts"
+          "tests/cold-readiness-fast-path.fixture.ts",
+          "tests/cold-save-game-plugins.fixture.ts",
+          "tests/worker-cron-bootstrap.fixture.ts"
         ]
       },
       "apps/stack": {
@@ -400,7 +410,12 @@
           "scripts/run-on-stack.ts",
           "tests/openslo/*.binding.ts",
           "tests/steps/index.ts",
-          "tests/steps/release-index.ts"
+          "tests/steps/release-index.ts",
+          "public/sw.js",
+          "scripts/browser-version.ts",
+          "scripts/dev-reuse.ts",
+          "scripts/fresh-landing-css-preload.ts",
+          "scripts/serve-max-web.ts"
         ]
       },
       "apps/review-console": {
@@ -414,20 +429,29 @@
       "product/*/*-harness": {
         "entry": [
           "tests/steps/index.ts",
-          "tests/steps/*.steps.ts"
+          "tests/steps/*.steps.ts",
+          "tests/dmn/index.ts",
+          "tests/dmn/*.binding.ts",
+          "tests/openslo/index.ts",
+          "tests/openslo/*.binding.ts"
         ]
       },
       "product/games/*/*-harness": {
         "entry": [
           "tests/steps/index.ts",
-          "tests/steps/*.steps.ts"
+          "tests/steps/*.steps.ts",
+          "tests/dmn/index.ts",
+          "tests/dmn/*.binding.ts",
+          "tests/openslo/index.ts",
+          "tests/openslo/*.binding.ts"
         ]
       },
       "product/friends/friends-harness": {
         "entry": [
           "tests/dmn/*.binding.ts",
           "tests/steps/index.ts",
-          "tests/steps/*.steps.ts"
+          "tests/steps/*.steps.ts",
+          "tests/dmn/index.ts"
         ]
       },
       "product/play/game-puzzle-shared": {
@@ -438,7 +462,9 @@
       "product/developer-tools/test-world-harness": {
         "entry": [
           "scripts/critical-preload.ts",
-          "scripts/factory-coverage-inventory.ts"
+          "scripts/factory-coverage-inventory.ts",
+          "scripts/model-replays.ts",
+          "scripts/prepare-spec.ts"
         ]
       },
       "product/app-shell/app-shell-server": {
@@ -454,7 +480,8 @@
       },
       "product/developer-tools/release-gate-harness": {
         "entry": [
-          "scripts/generation-identity.ts"
+          "scripts/generation-identity.ts",
+          "scripts/workflow-remote-tty-fixture.ts"
         ]
       },
       "platform/build/workspace-cli-harness": {
@@ -462,13 +489,17 @@
           "reorg/gen-registry.ts",
           "scripts/factory/entry/console-worker.ts",
           "scripts/semantic-audit.ts",
-          "scripts/verify-consumers.ts"
+          "scripts/verify-consumers.ts",
+          "scripts/local-verify-process-fixture.ts",
+          "scripts/verify-evidence-tar.ts"
         ]
       },
       "platform/*/*-harness": {
         "entry": [
           "tests/steps/index.ts",
-          "tests/steps/*.steps.ts"
+          "tests/steps/*.steps.ts",
+          "tests/openslo/index.ts",
+          "tests/openslo/*.binding.ts"
         ]
       },
       "platform/db/db-schema-postgres-server": {
@@ -476,11 +507,117 @@
           "tests/native-postgres-drill.ts"
         ]
       },
+      "product/developer-tools/experience-coverage-harness": {
+        "entry": [
+          "src/browser-audit.ts"
+        ]
+      },
       "product/developer-tools/storybook-harness": {
         "playwright": false,
         "entry": [
+          "storybook/preview.tsx",
+          "storybook/layout-stability-reporter.ts",
+          "storybook/play-input.ts",
           "storybook/playwright.config.ts",
-          "tests/storybook/**/*.checks.ts"
+          "tests/storybook/**/*.checks.ts",
+          "storybook/main.ts",
+          "storybook/manager.ts",
+          "storybook/static-server.ts",
+          "tests/storybook-lingui-fixture.ts",
+          "tests/layout-stability-fixtures/*.defect.ts"
+        ]
+      },
+      "apps/client": {
+        "entry": [
+          "public/sw.js"
+        ]
+      },
+      "platform/build/srp-lint-harness": {
+        "entry": [
+          "scripts/check-responsibilities.ts"
+        ]
+      },
+      "platform/build/dev-owner-server": {
+        "entry": [
+          "src/dev-owner-hook.cjs",
+          "tests/dev-owner-*-fixture.{ts,cjs}"
+        ]
+      },
+      "platform/object-store/object-store-node-fs-server": {
+        "entry": [
+          "tests/put-writer.ts"
+        ]
+      },
+      "platform/sign-in/sign-in-inhouse-harness": {
+        "entry": [
+          "tests/ios-oauth-server.ts"
+        ]
+      },
+      "platform/spec-languages/openslo-server": {
+        "entry": [
+          "tests/openslo*/index.ts",
+          "tests/openslo/*.binding.ts"
+        ]
+      },
+      "platform/sql/sql-client-contract-harness": {
+        "entry": [
+          "tests/live-postgres.ts"
+        ]
+      },
+      "platform/ui/ui-client": {
+        "entry": [
+          "src/lingui-augmentation.ts"
+        ]
+      },
+      "platform/std/message-shared": {
+        "entry": [
+          "tests/*.bench.ts"
+        ]
+      },
+      "product/games/chess/chess-match-shared": {
+        "entry": [
+          "tests/*.bench.ts"
+        ]
+      },
+      "platform/ui/tailwind-shared": {
+        "entry": [
+          "tests/build-document/main.js"
+        ]
+      },
+      "product/game-catalog/game-plugins-harness": {
+        "entry": [
+          "tests/independence/test-only-composition.ts",
+          "tests/steps/index.ts",
+          "tests/steps/*.steps.ts",
+          "tests/dmn/index.ts",
+          "tests/dmn/*.binding.ts",
+          "tests/openslo/index.ts",
+          "tests/openslo/*.binding.ts"
+        ]
+      },
+      "product/infrastructure/infra-secrets-server": {
+        "entry": [
+          "scripts/configured-command.ts"
+        ]
+      },
+      "platform/db/db-schema-harness": {
+        "entry": [
+          "scripts/regenerate-vectors.ts"
+        ]
+      },
+      "platform/room/room-formal-harness": {
+        "entry": [
+          "scripts/regenerate-golden.ts"
+        ]
+      },
+      "product/games/word-tiles/word-tiles-shared": {
+        "entry": [
+          "scripts/build-lexicon.ts"
+        ]
+      },
+      "product/infrastructure/infra-server": {
+        "entry": [
+          "scripts/production-catch-up.ts"
         ]
       }
     }

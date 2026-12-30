@@ -27,15 +27,19 @@ function importedPackage(
 
 type Scope = 'src' | 'all' | 'declared';
 
-function trackedModules(
+function workspaceModules(
   root: string,
   model: WorkspaceModel
 ): Map<string, string[]> {
-  const paths = execFileSync('git', ['ls-files', '-z'], {
-    cwd: root,
-    encoding: 'utf8',
-    maxBuffer: 16 * 1024 * 1024,
-  });
+  const paths = execFileSync(
+    'git',
+    ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+    {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 16 * 1024 * 1024,
+    }
+  );
   const byPackage = new Map<string, string[]>();
   for (const file of paths.split('\0')) {
     if (!/\.[cm]?[jt]sx?$/.test(file) || !existsSync(join(root, file)))
@@ -56,10 +60,10 @@ export function workspaceImports(
   scope: 'all' | 'src',
   model = readWorkspaceModel(root)
 ) {
-  const tracked = scope === 'all' ? trackedModules(root, model) : undefined;
+  const modules = scope === 'all' ? workspaceModules(root, model) : undefined;
   const workspace = new Map<string, FileImports>();
   for (const pkg of readGraph(root)) {
-    const files = tracked ? (tracked.get(pkg.dir) ?? []) : pkg.srcFiles;
+    const files = modules ? (modules.get(pkg.dir) ?? []) : pkg.srcFiles;
     const imports = new Map<string, string[]>();
     for (const file of files) {
       if (!/\.[cm]?[jt]sx?$/.test(file) || /\.d\.[cm]?ts$/.test(file)) continue;

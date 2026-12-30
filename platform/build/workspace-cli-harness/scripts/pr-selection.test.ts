@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, posix } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { assertProperty } from '@platform/property-shared/assert-property';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import fc from 'fast-check';
 import {
   type Change,
@@ -15,6 +16,8 @@ import {
   selectPrTasks,
 } from './pr-selection';
 import { projectTurboDryRun } from './turbo-dry-run-projection';
+
+isolateGitFixtures();
 
 type Task = {
   readonly taskId: string;
@@ -166,6 +169,26 @@ function verified(...paths: readonly string[]): string[] {
     (task) => task.taskId
   );
 }
+
+test('deleting a consumer still checks the graph even on a slow runner', () => {
+  const ids = ['//#task:deps:cycles', '//#task:deps:unused'];
+  const tasks = ids.map((taskId) => ({
+    taskId,
+    hash: 'h',
+    command: 'bun run task',
+    directory: '',
+    readsChange: false,
+  }));
+  const selection = selectPrTasks(
+    { tasks },
+    [{ path: 'product/play/a/src/consumer.ts', deleted: true }],
+    {
+      packages: PACKAGES,
+      costs: Object.fromEntries(ids.map((id) => [id, PR_TASK_SECONDS + 1])),
+    }
+  );
+  expect(selection.tasks.map((task) => task.taskId)).toEqual(ids);
+});
 
 test('a source change verifies its package and every dependent, and nothing else', () => {
   expect(verified('product/play/a/src/a.ts')).toEqual([
