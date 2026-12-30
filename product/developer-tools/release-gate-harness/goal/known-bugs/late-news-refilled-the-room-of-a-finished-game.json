@@ -1,0 +1,4 @@
+{
+  "summary": "The first news of a matched game was passed on without a lease, so another worker did it a second time, and when the slow first call arrived after the game and its follow-up failed, the room of the finished game stayed full for good",
+  "regressionTest": "product/app-shell/app-root-server/tests/outbox-follow-up-lease.test.ts"
+}

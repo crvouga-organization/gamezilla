@@ -117,7 +117,7 @@ function reportClaims(deps: DrainOutboxDeps, claims: readonly ClaimRow[]) {
     );
 }
 
-export async function drainOutbox(
+export async function drainOutboxPass(
   deps: DrainOutboxDeps
 ): Promise<DrainOutboxResult> {
   const observe: ObserveOutboxPhase =
@@ -157,11 +157,19 @@ export async function drainOutbox(
       if (unreleased.length > 0) deps.onLeaseReleaseFailed?.(unreleased);
     });
     throw error;
-  } finally {
-    await settleRememberedPassOns();
   }
 
   return { processed, exhausted, notifyUserIds: [...notifyUserIds].sort() };
+}
+
+export async function drainOutbox(
+  deps: DrainOutboxDeps
+): Promise<DrainOutboxResult> {
+  try {
+    return await drainOutboxPass(deps);
+  } finally {
+    await settleRememberedPassOns();
+  }
 }
 
 function deliveryOutcome<T>(delivery: PromiseSettledResult<T>): T {
@@ -435,4 +443,4 @@ async function commitClaim(
 }
 
 export type { DeliveryInfo, DeliveryResult, ObserveDelivery };
-export { kickRememberedPassOns };
+export { kickRememberedPassOns, settleRememberedPassOns };

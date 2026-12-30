@@ -910,6 +910,12 @@
       "replays": "e839e497cfa8f157",
       "minimumSteps": 3
     },
+    "late-news-refilled-the-room-of-a-finished-game": {
+      "target": "matches/pairs",
+      "invariant": "match-room.keeps-nothing-of-a-game-that-is-over",
+      "replays": "c45b49c05e6526c9",
+      "minimumSteps": 10
+    },
     "late-news-took-back-a-vote-for-a-draw": {
       "target": "matches/groups",
       "invariant": "matched-game.old-news-changes-nothing",
