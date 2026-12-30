@@ -145,7 +145,7 @@ describe('resolvePlanRole', () => {
 });
 
 describe('resolvePlanRole', () => {
-  // regression: offline-member-kept-paid-forever
+  // regression: offline-entitlement-never-expired
   test('a member offline six days is paid; eight days, free; back online, paid', () => {
     const day = 24 * 60 * 60 * 1000;
     const offlineSince = 1_000;

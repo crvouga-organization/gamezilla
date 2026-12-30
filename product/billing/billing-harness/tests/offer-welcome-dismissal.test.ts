@@ -27,7 +27,7 @@ function personSeeing(welcomeShown: boolean) {
   return { ui, taps };
 }
 
-// regression: billing-harness-plus-welcome-blocks-taps
+// regression: billing-harness-offer-welcome-blocks-taps
 test('a person presses Continue on the Welcome to Plus modal before anything behind it', async () => {
   const { ui, taps } = personSeeing(true);
   await dismissPlusWelcomeOn(ui);

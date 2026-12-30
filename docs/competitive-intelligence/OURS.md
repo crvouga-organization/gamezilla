@@ -1622,7 +1622,7 @@ One membership costs 7 US dollars a month or 60 a year plus tax, with a 7-day tr
 
 **Limits.** Members still have the limit of one unfinished matched game.
 
-Proof: [source](../../product/billing/billing-shared/src/plus-membership-offer.ts), [source](../../product/billing/billing-client/src/billing-screen.tsx), [source](../../product/billing/billing-client/src/billing-offer-sections.tsx), [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [test](../../product/billing/billing-client/tests/billing-screen-offer.test.tsx), [spec](../../product/billing/specs/billing-plans-details.feature), [ours.guest-record-desktop.plans](OURS.md#oursguest-record-desktopplans)
+Proof: [source](../../product/billing/billing-shared/src/plus-membership-offer.ts), [source](../../product/billing/billing-client/src/billing-screen.tsx), [source](../../product/billing/billing-client/src/billing-offer-sections.tsx), [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [test](../../product/billing/billing-client/tests/billing-screen-offer.test.tsx), [spec](../../product/billing/specs/subscription-offer-details.feature), [ours.guest-record-desktop.plans](OURS.md#oursguest-record-desktopplans)
 
 #### ours.pass-and-play
 
