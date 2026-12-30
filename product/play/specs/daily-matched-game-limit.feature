@@ -12,8 +12,8 @@ Feature: The daily matched game allowance
       When Alice seeks an opponent for the game
       Then Alice can stop seeking an opponent
 
-    Scenario: A free account can seek after many matched games
-      Given Alice has a free account that started 25 matched games today
+    Scenario: An account without a subscription can seek after many matched games
+      Given Alice has an account without a subscription that started 25 matched games today
       When Alice seeks an opponent for the game
       Then Alice can stop seeking an opponent
 
@@ -103,7 +103,7 @@ Feature: The daily matched game allowance
       When Alice seeks an opponent for the game
       Then Alice can stop seeking an opponent
 
-  Rule: Free accounts and subscribers have the same daily allowance
+  Rule: Accounts without subscriptions and subscribers have the same daily allowance
 
     Scenario: A member at the daily limit cannot start another search
       Given Alice plays with a daily matched game allowance of 10 for guests and 15 for signed-in players
@@ -113,15 +113,15 @@ Feature: The daily matched game allowance
       Then Alice is told no new matched game can start because today's matched game allowance is used
       And Alice is not waiting for an opponent
 
-    Scenario: A free account at the daily limit cannot start another search
+    Scenario: An account without a subscription at the daily limit cannot start another search
       Given Alice plays with a daily matched game allowance of 10 for guests and 15 for signed-in players
-      And Alice has a free account that started 15 matched games today
+      And Alice has an account without a subscription that started 15 matched games today
       When Alice seeks an opponent for the game
       Then Alice is told no new matched game can start because today's matched game allowance is used
       And Alice is not waiting for an opponent
 
-    Scenario: A free account seeks an opponent after many matched games today
+    Scenario: An account without a subscription seeks an opponent after many matched games today
       Given Alice plays with a daily matched game allowance of 10 for guests and 15 for signed-in players
-      And Alice has a free account that started 14 matched games today
+      And Alice has an account without a subscription that started 14 matched games today
       When Alice seeks an opponent for the game
       Then Alice can stop seeking an opponent

@@ -40,7 +40,7 @@ product:
   # The kinds of person the product treats differently.
   tiers:
     - guest
-    - free account
+    - account without a subscription
     - subscriber
 
   # Everything a person may or may not be allowed to do. Each is answered by
@@ -67,7 +67,7 @@ product:
     - { id: keep a friends list, context: friends, decided by: access }
     - { id: use people search, context: friends, decided by: access }
     - { id: get notifications, context: friends, decided by: access }
-    - { id: see the billing plans, context: billing, decided by: access }
+    - { id: see the subscription offer, context: billing, decided by: access }
     - { id: subscribe, context: billing, decided by: access }
     - { id: use the billing portal, context: billing, decided by: access }
     - { id: submit a bug report, context: feedback, decided by: daily-bug-report-limit }

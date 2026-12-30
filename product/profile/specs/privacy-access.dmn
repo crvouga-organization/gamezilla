@@ -8,7 +8,7 @@
           <text>who is asking</text>
         </inputExpression>
         <inputValues id="who-values">
-          <text>"guest","free account","subscriber"</text>
+          <text>"guest","account without a subscription","subscriber"</text>
         </inputValues>
       </input>
       <input id="choice" label="what they want to do">
@@ -69,7 +69,7 @@
       <rule id="offline">
         <description>An offline account choice requires a connection.</description>
         <inputEntry id="offline-in-1">
-          <text>"free account","subscriber"</text>
+          <text>"account without a subscription","subscriber"</text>
         </inputEntry>
         <inputEntry id="offline-in-2">
           <text>-</text>
@@ -90,7 +90,7 @@
       <rule id="old-proof">
         <description>A connected account with old proof must sign in again.</description>
         <inputEntry id="old-proof-in-1">
-          <text>"free account","subscriber"</text>
+          <text>"account without a subscription","subscriber"</text>
         </inputEntry>
         <inputEntry id="old-proof-in-2">
           <text>-</text>
@@ -111,7 +111,7 @@
       <rule id="permitted">
         <description>A connected, recently proven account may make either choice.</description>
         <inputEntry id="permitted-in-1">
-          <text>"free account","subscriber"</text>
+          <text>"account without a subscription","subscriber"</text>
         </inputEntry>
         <inputEntry id="permitted-in-2">
           <text>-</text>

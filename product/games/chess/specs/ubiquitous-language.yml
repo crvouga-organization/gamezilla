@@ -43,7 +43,7 @@ terms:
     from: billing
   - term: subscriber
     from: billing
-  - term: free account
+  - term: account without a subscription
     from: billing
   - term: space
     from: spaces

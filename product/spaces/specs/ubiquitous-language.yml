@@ -127,7 +127,7 @@ terms:
   - term: hosting limit
     definition: >-
       How many spaces a person may host at once. By default everyone can
-      host as many as they like, including after paid access ends. When a
+      host as many as they like, including after subscription entitlement ends. When a
       hosting limit is set, stopping an open space frees a place.
     forms: [hosting limits]
     avoid: [space limit, space quota]
@@ -340,9 +340,9 @@ terms:
     from: billing
   - term: subscriber
     from: billing
-  - term: free account
+  - term: account without a subscription
     from: billing
-  - term: paid access
+  - term: subscription entitlement
     from: billing
   - term: friend
     from: friends

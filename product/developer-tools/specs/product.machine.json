@@ -18,10 +18,10 @@
     "context": "system",
     "projection": "Published facts refer to the current person, viewed space or selected relationship. Actor, ownership, clocks and durable data remain governed by the referenced specifications; navigation does not reset them.",
     "eventKinds": {
-      "PaidAccessStarted": "system",
+      "SubscriptionEntitlementStarted": "system",
       "SignedIn": "system",
       "PaidAccessEnded": "system",
-      "The current permission decision confirms free access": "system",
+      "The current permission decision confirms no subscription entitlement": "system",
       "Closes the app": "user",
       "Opens Notifications": "user",
       "Opens Profile": "user",
@@ -53,7 +53,7 @@
       "Opens subscription management": "user",
       "Payments become available": "system",
       "Provider confirms a refund": "system",
-      "Provider confirms paid access": "system",
+      "Provider confirms subscription entitlement": "system",
       "Provider confirms the seven-day trial": "system",
       "Provider opens checkout": "system",
       "Provider opens the portal": "system",
@@ -66,11 +66,11 @@
       "Renewal payment succeeds": "system",
       "Restores renewal before period end": "user",
       "Returns online with a live subscription": "system",
-      "Returns online without paid access": "system",
-      "Returns to billing plans": "user",
+      "Returns online without a subscription entitlement": "system",
+      "Returns to subscription offer": "user",
       "Returns with subscription unchanged": "user",
       "Subscribes again with an account": "user",
-      "Switches to the yearly plan after the trial": "user",
+      "Switches to the yearly option after the trial": "user",
       "Switches from yearly to monthly and keeps unused subscription credit": "user",
       "Subscription credit covers renewal despite an expired card": "system",
       "Subscription credit cannot cover renewal and the card is declined": "system",
@@ -586,7 +586,7 @@
       "Changes the sound preference": "user",
       "Opens About": "user",
       "Opens account privacy": "user",
-      "Opens billing plans": "user",
+      "Opens subscription offer": "user",
       "Opens connected sign-in methods": "user",
       "Opens puzzle import": "user",
       "Returns to Settings": "user",
@@ -936,7 +936,7 @@
           "id": "Current person",
           "meta": {
             "description": "The device keeps its own current person while the person explores the app.",
-            "snapshot": "The guest or deleted account has no paid access; a signed-in account carries its own independently confirmed access.",
+            "snapshot": "The guest or deleted account has no subscription entitlement; a signed-in account carries its own independently confirmed access.",
             "confidence": "assumed",
             "source": [
               "product/profile/specs/devices.feature",
@@ -953,8 +953,8 @@
             "Identity: Guest": {
               "id": "Identity: Guest",
               "meta": {
-                "description": "A guest explores with free access and the guest allowance; an account is needed for paid access.",
-                "snapshot": "A guest explores with free access and the guest allowance; an account is needed for paid access.",
+                "description": "A guest explores with no subscription entitlement and the guest allowance; an account is needed for subscription entitlement.",
+                "snapshot": "A guest explores with no subscription entitlement and the guest allowance; an account is needed for subscription entitlement.",
                 "confidence": "assumed",
                 "source": [
                   "product/profile/specs/profile-defaults.feature#rule-every-newcomer-starts-as-a-guest-with-a-username-and-avatar-of-their-own"
@@ -982,36 +982,36 @@
               },
               "initial": "Access: Access being confirmed",
               "states": {
-                "Access: Free access": {
-                  "id": "Access: Free access",
+                "Access: No subscription entitlement": {
+                  "id": "Access: No subscription entitlement",
                   "meta": {
-                    "description": "The current person has free limits; ordinary multiplayer and Game Sessions are not governed by paid access.",
-                    "snapshot": "The current person has free limits; ordinary multiplayer and Game Sessions are not governed by paid access.",
+                    "description": "The current person has free limits; ordinary multiplayer and Game Sessions are not governed by subscription entitlement.",
+                    "snapshot": "The current person has free limits; ordinary multiplayer and Game Sessions are not governed by subscription entitlement.",
                     "confidence": "assumed",
                     "source": ["product/billing/specs/access.dmn"],
                     "events": []
                   },
                   "on": {
-                    "PaidAccessStarted": {
-                      "target": "#Access: Paid access"
+                    "SubscriptionEntitlementStarted": {
+                      "target": "#Access: Subscription entitlement"
                     },
                     "SignedIn": {
                       "target": "#Access: Access being confirmed"
                     }
                   }
                 },
-                "Access: Paid access": {
-                  "id": "Access: Paid access",
+                "Access: Subscription entitlement": {
+                  "id": "Access: Subscription entitlement",
                   "meta": {
-                    "description": "The current person’s confirmed paid access applies across their permitted features.",
-                    "snapshot": "The current person’s confirmed paid access applies across their permitted features.",
+                    "description": "The current person’s confirmed subscription entitlement applies across their permitted features.",
+                    "snapshot": "The current person’s confirmed subscription entitlement applies across their permitted features.",
                     "confidence": "assumed",
                     "source": ["product/billing/specs/access.dmn"],
                     "events": []
                   },
                   "on": {
                     "PaidAccessEnded": {
-                      "target": "#Access: Free access"
+                      "target": "#Access: No subscription entitlement"
                     },
                     "SignedIn": {
                       "target": "#Access: Access being confirmed"
@@ -1021,21 +1021,21 @@
                 "Access: Access being confirmed": {
                   "id": "Access: Access being confirmed",
                   "meta": {
-                    "description": "The changed account’s own access is being confirmed; another person’s paid access cannot carry over.",
-                    "snapshot": "The changed account’s own access is being confirmed; another person’s paid access cannot carry over.",
+                    "description": "The changed account’s own access is being confirmed; another person’s subscription entitlement cannot carry over.",
+                    "snapshot": "The changed account’s own access is being confirmed; another person’s subscription entitlement cannot carry over.",
                     "confidence": "assumed",
                     "source": ["product/billing/specs/access.dmn"],
                     "events": []
                   },
                   "on": {
-                    "PaidAccessStarted": {
-                      "target": "#Access: Paid access"
+                    "SubscriptionEntitlementStarted": {
+                      "target": "#Access: Subscription entitlement"
                     },
-                    "The current permission decision confirms free access": {
-                      "target": "#Access: Free access"
+                    "The current permission decision confirms no subscription entitlement": {
+                      "target": "#Access: No subscription entitlement"
                     },
                     "PaidAccessEnded": {
-                      "target": "#Access: Free access"
+                      "target": "#Access: No subscription entitlement"
                     },
                     "SignedIn": {
                       "target": "#Access: Access being confirmed"
@@ -1058,8 +1058,8 @@
             "Identity: Deleted account": {
               "id": "Identity: Deleted account",
               "meta": {
-                "description": "The deleted account has no usable identity or paid access and cannot regain its erased personal data.",
-                "snapshot": "The deleted account has no usable identity or paid access and cannot regain its erased personal data.",
+                "description": "The deleted account has no usable identity or subscription entitlement and cannot regain its erased personal data.",
+                "snapshot": "The deleted account has no usable identity or subscription entitlement and cannot regain its erased personal data.",
                 "confidence": "assumed",
                 "source": [
                   "product/profile/specs/sessions.feature#rule-signing-out-everywhere-or-losing-a-sign-in-method-signs-out-the-affected-devices",
@@ -2728,7 +2728,7 @@
                         "Opens account privacy": {
                           "target": "#App: Privacy"
                         },
-                        "Opens billing plans": {
+                        "Opens subscription offer": {
                           "target": "#App: Billing"
                         },
                         "Opens connected sign-in methods": {
@@ -3135,15 +3135,15 @@
                 "App: Billing": {
                   "id": "App: Billing",
                   "meta": {
-                    "description": "Subscription checkout, renewals, cancellation, grace and refunds determine the person’s paid access.",
+                    "description": "Subscription checkout, renewals, cancellation, grace and refunds determine the person’s subscription entitlement.",
                     "snapshot": "Subscription offers and management follow the current permission decision.",
                     "confidence": "assumed",
                     "source": [
                       "docs/BDD.md#model-boundaries",
                       "product/billing/specs/billing-access-per-person.feature",
                       "product/billing/specs/billing-offline-grace.feature",
-                      "product/billing/specs/billing-plans-details.feature",
-                      "product/billing/specs/billing-plans.feature",
+                      "product/billing/specs/subscription-offer-details.feature",
+                      "product/billing/specs/subscription-offer.feature",
                       "product/billing/specs/billing-portal.feature",
                       "product/billing/specs/cancellation-feedback.feature",
                       "product/billing/specs/deleted-account-payments.feature",
@@ -3165,25 +3165,25 @@
                     ],
                     "events": []
                   },
-                  "initial": "Billing: Plans",
+                  "initial": "Billing: Offer",
                   "states": {
-                    "Billing: Plans": {
-                      "id": "Billing: Plans",
+                    "Billing: Offer": {
+                      "id": "Billing: Offer",
                       "meta": {
                         "routes": ["/more/billing"],
-                        "description": "Optional monthly and yearly subscription plans show their price and trial. Everyone can play and host for free without ads.",
-                        "snapshot": "Optional monthly and yearly subscription plans show their price and trial. Everyone can play and host for free without ads.",
+                        "description": "The subscription offer shows monthly and yearly prices and the trial. Everyone can play and host for free without ads.",
+                        "snapshot": "The subscription offer shows monthly and yearly prices and the trial. Everyone can play and host for free without ads.",
                         "confidence": "assumed",
                         "source": [
-                          "product/billing/specs/billing-plans-details.feature#rule-when-new-subscriptions-are-offered-someone-without-a-live-subscription-sees-both-prices-and-any-free-trial-they-can-use",
-                          "product/billing/specs/billing-plans-details.feature#rule-while-a-subscription-is-trialing-the-billing-plans-show-the-day-its-free-trial-ends",
-                          "product/billing/specs/billing-plans-details.feature#rule-a-subscriber-sees-the-plan-they-are-on-marked-as-their-current-plan-and-only-that-one",
-                          "product/billing/specs/billing-plans-details.feature#rule-a-subscriber-whose-payment-failed-is-told-so-and-offered-to-pay-with-a-new-card",
-                          "product/billing/specs/billing-plans.feature#rule-the-billing-plans-offer-subscribing-or-managing-the-subscription-according-to-paid-access",
+                          "product/billing/specs/subscription-offer-details.feature#rule-when-new-subscriptions-are-offered-someone-without-a-live-subscription-sees-both-prices-and-any-free-trial-they-can-use",
+                          "product/billing/specs/subscription-offer-details.feature#rule-while-a-subscription-is-trialing-the-subscription-offer-shows-the-day-its-free-trial-ends",
+                          "product/billing/specs/subscription-offer-details.feature#rule-a-subscriber-sees-the-selected-billing-interval-marked-as-their-current-billing-interval-and-only-that-one",
+                          "product/billing/specs/subscription-offer-details.feature#rule-a-subscriber-whose-payment-failed-is-told-so-and-offered-to-pay-with-a-new-card",
+                          "product/billing/specs/subscription-offer.feature#rule-the-subscription-offer-shows-the-actions-the-person-can-take",
                           "product/billing/specs/expired-card.feature#rule-a-renewal-with-an-expired-card-stays-delinquent-until-a-new-card-pays",
-                          "product/billing/specs/subscription-interval-switch.feature#rule-switching-billing-plans-after-the-free-trial-starts-the-chosen-billing-period-at-once",
+                          "product/billing/specs/subscription-interval-switch.feature#rule-changing-the-billing-interval-after-the-free-trial-starts-the-chosen-billing-period-at-once",
                           "product/billing/specs/subscription-renewal.feature#rule-a-paid-renewal-keeps-the-subscription-active-and-moves-the-renewal-date-later",
-                          "product/billing/specs/subscription-credit.feature#rule-subscription-credit-from-the-yearly-plan-pays-a-renewal-before-the-card-does",
+                          "product/billing/specs/subscription-credit.feature#rule-subscription-credit-from-the-yearly-option-pays-a-renewal-before-the-card-does",
                           "product/billing/specs/refunds.feature#rule-a-refund-ends-the-subscription-at-once-and-the-person-can-subscribe-again",
                           "product/billing/specs/subscribe.feature#rule-a-signed-in-person-without-a-live-subscription-can-subscribe-to-the-offer"
                         ],
@@ -3221,14 +3221,14 @@
                         "snapshot": "Buying a subscription needs an account.",
                         "confidence": "assumed",
                         "source": [
-                          "product/billing/specs/deleted-account-payments.feature#rule-confirmed-account-deletion-stops-future-charges-and-paid-access",
+                          "product/billing/specs/deleted-account-payments.feature#rule-confirmed-account-deletion-stops-future-charges-and-subscription-entitlement",
                           "product/billing/specs/deleted-account-payments.feature#rule-retained-payment-records-do-not-preserve-the-deleted-account"
                         ],
                         "events": []
                       },
                       "on": {
                         "SignedIn": {
-                          "target": "#Billing: Plans"
+                          "target": "#Billing: Offer"
                         }
                       }
                     },
@@ -3239,14 +3239,14 @@
                         "snapshot": "Payments are unavailable here and no charge is claimed.",
                         "confidence": "assumed",
                         "source": [
-                          "product/billing/specs/payment-failures.feature#rule-a-failed-payment-keeps-paid-access-within-grace-until-the-payment-provider-gives-up",
+                          "product/billing/specs/payment-failures.feature#rule-a-failed-payment-keeps-the-subscription-entitlement-within-grace-until-the-payment-provider-gives-up",
                           "product/billing/specs/payments.feature#rule-real-payments-are-taken-only-in-a-production-environment"
                         ],
                         "events": []
                       },
                       "on": {
                         "Payments become available": {
-                          "target": "#Billing: Plans"
+                          "target": "#Billing: Offer"
                         }
                       }
                     },
@@ -3259,8 +3259,8 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
@@ -3296,8 +3296,8 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
@@ -3317,12 +3317,12 @@
                       },
                       "on": {
                         "Abandons checkout": {
-                          "target": "#Billing: Plans"
+                          "target": "#Billing: Offer"
                         },
                         "Provider confirms the seven-day trial": {
                           "target": "#Billing: Trial"
                         },
-                        "Provider confirms paid access": {
+                        "Provider confirms subscription entitlement": {
                           "target": "#Billing: Active subscription"
                         }
                       }
@@ -3336,8 +3336,8 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
@@ -3370,8 +3370,8 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
@@ -3400,7 +3400,7 @@
                         "Opens subscription management": {
                           "target": "#Billing: Opening the portal"
                         },
-                        "PaidAccessStarted": {
+                        "SubscriptionEntitlementStarted": {
                           "target": "#Billing: Trial"
                         }
                       }
@@ -3409,11 +3409,11 @@
                       "id": "Billing: Active subscription",
                       "initial": "Billing: Current payment terms",
                       "meta": {
-                        "description": "The live subscription grants the account paid access on its devices and stays with its original payment provider after the team changes providers.",
-                        "snapshot": "The live subscription grants the account paid access on its devices and stays with its original payment provider after the team changes providers.",
+                        "description": "The live subscription grants the account subscription entitlement on its devices and stays with its original payment provider after the team changes providers.",
+                        "snapshot": "The live subscription grants the account subscription entitlement on its devices and stays with its original payment provider after the team changes providers.",
                         "confidence": "assumed",
                         "source": [
-                          "product/billing/specs/billing-access-per-person.feature#rule-paid-access-follows-the-person-signed-in-across-their-devices",
+                          "product/billing/specs/billing-access-per-person.feature#rule-subscription-entitlement-follows-the-person-signed-in-across-their-devices",
                           "product/billing/specs/free-trial.feature#scenario-seven-days-after-subscribing-the-subscription-is-active",
                           "product/billing/specs/subscription-cancellation.feature#rule-canceling-ends-the-subscription-at-the-chosen-time-and-allows-subscribing-again",
                           "product/billing/specs/payment-provider-switch.feature#rule-a-live-subscription-stays-at-the-payment-provider-it-started-at",
@@ -3426,8 +3426,8 @@
                         "Billing: Current payment terms": {
                           "id": "Billing: Current payment terms",
                           "meta": {
-                            "description": "The active subscription shows the chosen monthly or yearly plan and its current renewal date.",
-                            "snapshot": "The active subscription shows the chosen monthly or yearly plan and its current renewal date.",
+                            "description": "The active subscription shows the chosen monthly or yearly option and its current renewal date.",
+                            "snapshot": "The active subscription shows the chosen monthly or yearly option and its current renewal date.",
                             "confidence": "assumed",
                             "source": [
                               "product/billing/specs/subscription-interval-switch.feature#scenario-switching-to-yearly-after-the-trial-starts-a-paid-year-right-away"
@@ -3472,9 +3472,9 @@
                           "target": "#Billing: Refund confirmed"
                         },
                         "Loses connection after access confirmation": {
-                          "target": "#Billing: Offline paid access"
+                          "target": "#Billing: Offline subscription entitlement"
                         },
-                        "Switches to the yearly plan after the trial": {
+                        "Switches to the yearly option after the trial": {
                           "target": "#Billing: Active subscription"
                         },
                         "Switches from yearly to monthly and keeps unused subscription credit": {
@@ -3483,7 +3483,7 @@
                         "The team switches payment provider for new subscriptions": {
                           "target": "#Billing: Active subscription"
                         },
-                        "PaidAccessStarted": {
+                        "SubscriptionEntitlementStarted": {
                           "target": "#Billing: Active subscription"
                         }
                       }
@@ -3495,7 +3495,7 @@
                         "snapshot": "The provider is opening subscription management.",
                         "confidence": "assumed",
                         "source": [
-                          "product/billing/specs/billing-portal.feature#rule-changes-in-the-billing-portal-keep-the-subscription-on-the-billing-plan-the-person-chose"
+                          "product/billing/specs/billing-portal.feature#rule-changes-in-the-billing-portal-keep-the-subscription-on-the-billing-interval-the-person-chose"
                         ],
                         "events": []
                       },
@@ -3517,8 +3517,8 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
@@ -3551,8 +3551,8 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
@@ -3588,8 +3588,8 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
@@ -3619,12 +3619,12 @@
                     "Billing: Declined renewal": {
                       "id": "Billing: Declined renewal",
                       "meta": {
-                        "description": "Payment is declined and paid access is kept only through the allowed grace.",
-                        "snapshot": "Payment is declined and paid access is kept only through the allowed grace.",
+                        "description": "Payment is declined and subscription entitlement is kept only through the allowed grace.",
+                        "snapshot": "Payment is declined and subscription entitlement is kept only through the allowed grace.",
                         "confidence": "assumed",
                         "source": [
-                          "product/billing/specs/grace-ends.feature#rule-a-canceled-subscription-keeps-paid-access-for-7-days-and-no-longer",
-                          "product/billing/specs/grace-ends.feature#rule-a-subscriber-offline-keeps-paid-access-for-7-days"
+                          "product/billing/specs/grace-ends.feature#rule-a-canceled-subscription-keeps-the-subscription-entitlement-for-7-days-and-no-longer",
+                          "product/billing/specs/grace-ends.feature#rule-a-subscriber-offline-keeps-the-subscription-entitlement-for-7-days"
                         ],
                         "events": []
                       },
@@ -3636,7 +3636,7 @@
                           "target": "#Billing: Ended subscription in grace"
                         },
                         "Grace expires after the deadline": {
-                          "target": "#Billing: Free access"
+                          "target": "#Billing: No subscription entitlement"
                         }
                       }
                     },
@@ -3649,8 +3649,8 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
@@ -3673,41 +3673,41 @@
                       },
                       "on": {
                         "Grace expires after the deadline": {
-                          "target": "#Billing: Free access"
+                          "target": "#Billing: No subscription entitlement"
                         }
                       }
                     },
-                    "Billing: Offline paid access": {
-                      "id": "Billing: Offline paid access",
+                    "Billing: Offline subscription entitlement": {
+                      "id": "Billing: Offline subscription entitlement",
                       "meta": {
-                        "description": "The last known paid access lasts at most the documented offline grace.",
-                        "snapshot": "The last known paid access lasts at most the documented offline grace.",
+                        "description": "The last known subscription entitlement lasts at most the documented offline grace.",
+                        "snapshot": "The last known subscription entitlement lasts at most the documented offline grace.",
                         "confidence": "assumed",
                         "source": [
-                          "product/billing/specs/billing-offline-grace.feature#rule-losing-the-connection-keeps-paid-access-while-grace-lasts"
+                          "product/billing/specs/billing-offline-grace.feature#rule-losing-the-connection-keeps-the-subscription-entitlement-while-grace-lasts"
                         ],
                         "events": []
                       },
                       "on": {
                         "Offline access confirmation is older than seven days": {
-                          "target": "#Billing: Offline free access"
+                          "target": "#Billing: Offline without a subscription entitlement"
                         },
                         "Returns online with a live subscription": {
                           "target": "#Billing: Active subscription"
                         }
                       }
                     },
-                    "Billing: Offline free access": {
-                      "id": "Billing: Offline free access",
+                    "Billing: Offline without a subscription entitlement": {
+                      "id": "Billing: Offline without a subscription entitlement",
                       "meta": {
-                        "description": "Old offline confirmation gives no paid access.",
-                        "snapshot": "Old offline confirmation gives no paid access.",
+                        "description": "Old offline confirmation gives no subscription entitlement.",
+                        "snapshot": "Old offline confirmation gives no subscription entitlement.",
                         "confidence": "assumed",
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
@@ -3729,22 +3729,22 @@
                         "Returns online with a live subscription": {
                           "target": "#Billing: Active subscription"
                         },
-                        "Returns online without paid access": {
-                          "target": "#Billing: Free access"
+                        "Returns online without a subscription entitlement": {
+                          "target": "#Billing: No subscription entitlement"
                         }
                       }
                     },
                     "Billing: Refund confirmed": {
                       "id": "Billing: Refund confirmed",
                       "meta": {
-                        "description": "The refund ends paid access immediately and keeps its payment record.",
-                        "snapshot": "The refund ends paid access immediately and keeps its payment record.",
+                        "description": "The refund ends the subscription entitlement immediately and keeps its payment record.",
+                        "snapshot": "The refund ends the subscription entitlement immediately and keeps its payment record.",
                         "confidence": "assumed",
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
@@ -3764,12 +3764,12 @@
                       },
                       "on": {
                         "PaidAccessEnded": {
-                          "target": "#Billing: Free access"
+                          "target": "#Billing: No subscription entitlement"
                         }
                       }
                     },
-                    "Billing: Free access": {
-                      "id": "Billing: Free access",
+                    "Billing: No subscription entitlement": {
+                      "id": "Billing: No subscription entitlement",
                       "meta": {
                         "description": "Play and hosting remain free. Completed payment records remain owned by the payer.",
                         "snapshot": "Play and hosting remain free. Completed payment records remain owned by the payer.",
@@ -3777,8 +3777,8 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
@@ -3814,8 +3814,8 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
@@ -3834,8 +3834,8 @@
                         "events": []
                       },
                       "on": {
-                        "Returns to billing plans": {
-                          "target": "#Billing: Plans"
+                        "Returns to subscription offer": {
+                          "target": "#Billing: Offer"
                         },
                         "A different person requests payment records": {
                           "target": "#Billing: Payment records refused"
@@ -3851,8 +3851,8 @@
                         "source": [
                           "product/billing/specs/billing-access-per-person.feature",
                           "product/billing/specs/billing-offline-grace.feature",
-                          "product/billing/specs/billing-plans-details.feature",
-                          "product/billing/specs/billing-plans.feature",
+                          "product/billing/specs/subscription-offer-details.feature",
+                          "product/billing/specs/subscription-offer.feature",
                           "product/billing/specs/billing-portal.feature",
                           "product/billing/specs/deleted-account-payments.feature",
                           "product/billing/specs/expired-card.feature",
@@ -3871,8 +3871,8 @@
                         "events": []
                       },
                       "on": {
-                        "Returns to billing plans": {
-                          "target": "#Billing: Plans"
+                        "Returns to subscription offer": {
+                          "target": "#Billing: Offer"
                         }
                       }
                     }
@@ -6630,7 +6630,7 @@
                       "product/play/specs/puzzle-guest-play.feature",
                       "product/play/specs/puzzle-interruption-recovery.feature",
                       "product/play/specs/puzzle-late-watcher.feature",
-                      "product/play/specs/puzzle-limit-upgrade.feature",
+                      "product/play/specs/puzzle-limit-usage.feature",
                       "product/play/specs/puzzle-limits-by-kind.feature",
                       "product/play/specs/puzzle-objective.feature",
                       "product/games/chess/specs/puzzle-objective.feature",
@@ -6835,7 +6835,7 @@
                           "product/play/specs/puzzle-guest-carryover.feature",
                           "product/play/specs/puzzle-guest-play.feature",
                           "product/play/specs/puzzle-late-watcher.feature",
-                          "product/play/specs/puzzle-limit-upgrade.feature",
+                          "product/play/specs/puzzle-limit-usage.feature",
                           "product/play/specs/puzzle-limits-by-kind.feature",
                           "product/play/specs/puzzle-objective.feature",
                           "product/games/chess/specs/puzzle-objective.feature",
@@ -6901,7 +6901,7 @@
                           "product/play/specs/puzzle-guest-carryover.feature",
                           "product/play/specs/puzzle-guest-play.feature",
                           "product/play/specs/puzzle-late-watcher.feature",
-                          "product/play/specs/puzzle-limit-upgrade.feature",
+                          "product/play/specs/puzzle-limit-usage.feature",
                           "product/play/specs/puzzle-limits-by-kind.feature",
                           "product/play/specs/puzzle-objective.feature",
                           "product/games/chess/specs/puzzle-objective.feature",
@@ -7060,7 +7060,7 @@
                           "product/play/specs/puzzle-guest-carryover.feature",
                           "product/play/specs/puzzle-guest-play.feature",
                           "product/play/specs/puzzle-late-watcher.feature",
-                          "product/play/specs/puzzle-limit-upgrade.feature",
+                          "product/play/specs/puzzle-limit-usage.feature",
                           "product/play/specs/puzzle-limits-by-kind.feature",
                           "product/play/specs/puzzle-objective.feature",
                           "product/games/chess/specs/puzzle-objective.feature",
@@ -7135,7 +7135,7 @@
                           "product/play/specs/puzzle-guest-carryover.feature",
                           "product/play/specs/puzzle-guest-play.feature",
                           "product/play/specs/puzzle-late-watcher.feature",
-                          "product/play/specs/puzzle-limit-upgrade.feature",
+                          "product/play/specs/puzzle-limit-usage.feature",
                           "product/play/specs/puzzle-limits-by-kind.feature",
                           "product/play/specs/puzzle-objective.feature",
                           "product/games/chess/specs/puzzle-objective.feature",
@@ -7195,7 +7195,7 @@
                           "product/play/specs/puzzle-guest-carryover.feature",
                           "product/play/specs/puzzle-guest-play.feature",
                           "product/play/specs/puzzle-late-watcher.feature",
-                          "product/play/specs/puzzle-limit-upgrade.feature",
+                          "product/play/specs/puzzle-limit-usage.feature",
                           "product/play/specs/puzzle-limits-by-kind.feature",
                           "product/play/specs/puzzle-objective.feature",
                           "product/games/chess/specs/puzzle-objective.feature",
@@ -7258,7 +7258,7 @@
                           "product/play/specs/puzzle-guest-carryover.feature",
                           "product/play/specs/puzzle-guest-play.feature",
                           "product/play/specs/puzzle-late-watcher.feature",
-                          "product/play/specs/puzzle-limit-upgrade.feature",
+                          "product/play/specs/puzzle-limit-usage.feature",
                           "product/play/specs/puzzle-limits-by-kind.feature",
                           "product/play/specs/puzzle-objective.feature",
                           "product/games/chess/specs/puzzle-objective.feature",
@@ -7302,7 +7302,7 @@
                         "source": [
                           "product/play/specs/puzzle-guest-carryover.feature#rule-a-guest-keeps-every-attempt-when-the-app-closes-and-when-they-sign-in",
                           "product/play/specs/puzzle-guest-play.feature#rule-a-guest-can-solve-puzzles-and-keep-their-game-log",
-                          "product/play/specs/puzzle-limit-upgrade.feature#rule-reaching-the-daily-puzzle-limit-offers-usage-details",
+                          "product/play/specs/puzzle-limit-usage.feature#rule-reaching-the-daily-puzzle-limit-offers-usage-details",
                           "product/play/specs/puzzle-quota.feature#rule-a-guest-can-reach-a-configured-daily-puzzle-limit",
                           "product/play/specs/puzzle-quota.feature#rule-rated-puzzles-of-every-game-offering-puzzles-count-toward-the-same-daily-puzzle-limit",
                           "product/play/specs/puzzle-quota.feature#rule-reaching-the-limit-mid-puzzle-lets-that-puzzle-finish",
@@ -7429,7 +7429,7 @@
                           "product/play/specs/puzzle-guest-carryover.feature",
                           "product/play/specs/puzzle-guest-play.feature",
                           "product/play/specs/puzzle-late-watcher.feature",
-                          "product/play/specs/puzzle-limit-upgrade.feature",
+                          "product/play/specs/puzzle-limit-usage.feature",
                           "product/play/specs/puzzle-limits-by-kind.feature",
                           "product/play/specs/puzzle-objective.feature",
                           "product/games/chess/specs/puzzle-objective.feature",
@@ -7495,7 +7495,7 @@
                           "product/play/specs/puzzle-guest-carryover.feature",
                           "product/play/specs/puzzle-guest-play.feature",
                           "product/play/specs/puzzle-late-watcher.feature",
-                          "product/play/specs/puzzle-limit-upgrade.feature",
+                          "product/play/specs/puzzle-limit-usage.feature",
                           "product/play/specs/puzzle-limits-by-kind.feature",
                           "product/play/specs/puzzle-objective.feature",
                           "product/games/chess/specs/puzzle-objective.feature",
@@ -7572,7 +7572,7 @@
                           "product/play/specs/puzzle-guest-carryover.feature",
                           "product/play/specs/puzzle-guest-play.feature",
                           "product/play/specs/puzzle-late-watcher.feature",
-                          "product/play/specs/puzzle-limit-upgrade.feature",
+                          "product/play/specs/puzzle-limit-usage.feature",
                           "product/play/specs/puzzle-limits-by-kind.feature",
                           "product/play/specs/puzzle-objective.feature",
                           "product/games/chess/specs/puzzle-objective.feature",
@@ -7731,7 +7731,7 @@
                         ],
                         "events": [],
                         "hints": [
-                          "The feed contract requires an account while the whole-product model also requires paid access. This disagreement remains a contract gap."
+                          "The feed contract requires an account while the whole-product model also requires subscription entitlement. This disagreement remains a contract gap."
                         ]
                       },
                       "on": {
@@ -9163,7 +9163,7 @@
                         "source": [
                           "product/play/specs/game-session-access.feature#rule-everyone-already-in-the-space-may-watch-the-same-game-session",
                           "product/play/specs/game-session-access.feature#rule-joining-a-space-follows-that-space-s-rules-before-a-side-can-be-claimed",
-                          "product/play/specs/game-session-access.feature#rule-paid-access-changes-no-game-session-choice",
+                          "product/play/specs/game-session-access.feature#rule-subscription-entitlement-changes-no-game-session-choice",
                           "product/play/specs/game-session-devices.feature#rule-the-participating-account-holds-the-same-side-on-each-connected-device",
                           "product/play/specs/game-session-devices.feature#scenario-only-the-controlling-device-can-make-the-participant-s-move"
                         ],

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="space-role-decisions" name="What each person in a space may do" namespace="urn:product:decisions">
   <decision id="space-roles" name="May this person do this in the space?">
-    <description>The host of a space may do everything in it and leads what it shows; someone who joined takes part, follows along and may leave it; someone who is not in a space may do nothing in it. Being a guest, a free account or a subscriber changes none of this.</description>
+    <description>The host of a space may do everything in it and leads what it shows; someone who joined takes part, follows along and may leave it; someone who is not in a space may do nothing in it. Being a guest, an account without a subscription or a subscriber changes none of this.</description>
     <decisionTable id="space-roles-table" hitPolicy="UNIQUE">
       <input id="who" label="who is asking">
         <inputExpression id="who-expression" typeRef="string"><text>who is asking</text></inputExpression>
-        <inputValues id="who-values"><text>"guest","free account","subscriber"</text></inputValues>
+        <inputValues id="who-values"><text>"guest","account without a subscription","subscriber"</text></inputValues>
       </input>
       <input id="place" label="their place in the space">
         <inputExpression id="place-expression" typeRef="string"><text>their place in the space</text></inputExpression>

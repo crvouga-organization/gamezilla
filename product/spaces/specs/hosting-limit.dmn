@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="hosting-limit-decisions" name="The hosting limit" namespace="urn:product:decisions">
   <decision id="hosting-limit" name="May this person host another open space?">
-    <description>Guests, free accounts and subscribers can host open spaces without a limit by default.</description>
+    <description>Guests, accounts without subscriptions and subscribers can host open spaces without a limit by default.</description>
     <decisionTable id="hosting-limit-table" hitPolicy="UNIQUE">
       <input id="who" label="who is asking">
         <inputExpression id="who-expression" typeRef="string"><text>who is asking</text></inputExpression>
-        <inputValues id="who-values"><text>"guest","free account","subscriber"</text></inputValues>
+        <inputValues id="who-values"><text>"guest","account without a subscription","subscriber"</text></inputValues>
       </input>
       <input id="open" label="open spaces they host">
         <inputExpression id="open-expression" typeRef="number"><text>open spaces they host</text></inputExpression>
@@ -18,7 +18,7 @@
         <outputValues id="reason-values"><text>"none","hosting limit reached"</text></outputValues>
       </output>
       <rule id="unlimited">
-        <description>Guests, free accounts and subscribers can host open spaces without a limit by default.</description>
+        <description>Guests, accounts without subscriptions and subscribers can host open spaces without a limit by default.</description>
         <inputEntry id="unlimited-in-1"><text>-</text></inputEntry>
         <inputEntry id="unlimited-in-2"><text>-</text></inputEntry>
         <outputEntry id="unlimited-out-1"><text>"yes"</text></outputEntry>

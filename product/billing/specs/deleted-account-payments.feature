@@ -3,14 +3,14 @@ Feature: Stop charging a deleted account
   When a person deletes their account, they want future subscription charges
   to stop, so giving up the account does not keep a recurring payment running.
 
-  Rule: Confirmed account deletion stops future charges and paid access
+  Rule: Confirmed account deletion stops future charges and subscription entitlement
 
     Scenario: Deletion cancels future subscription charges
       Given Alice has subscribed to the offer
       And Alice has a recently proven account
       When Alice confirms account deletion
       Then Alice's subscription cannot renew because the account was deleted
-      And Alice no longer has paid access
+      And Alice no longer has a subscription entitlement
 
     @regression:billing-deletion-outcome-harness-waits-for-action
     Scenario: An unfinished cancellation cannot be called complete
@@ -33,11 +33,11 @@ Feature: Stop charging a deleted account
       When the team reviews that payment record for accounting
       Then the team can see its minimum payment evidence
 
-    Scenario: A payment record cannot restore paid access
+    Scenario: A payment record cannot restore the subscription entitlement
       Given Alice's account deletion has completed
       And Alice's payment record is still retained for accounting
       When Alice signs in with Google
-      Then Alice has free access
+      Then Alice has no subscription entitlement
       And Alice's payment record cannot restore the deleted account's subscription
 
     @regression:payment-retention-fixture-renewals

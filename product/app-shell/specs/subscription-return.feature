@@ -14,4 +14,4 @@ Feature: Optional subscription and free hosting
 
     Scenario: Cancellation keeps access through the period and grace
       When Alice cancels through the provider after her trial becomes a paid subscription
-      Then Alice keeps offer benefits until the paid period and its seven days of grace end, then returns to free access
+      Then Alice keeps offer benefits until the paid period and its seven days of grace end, then loses the subscription entitlement

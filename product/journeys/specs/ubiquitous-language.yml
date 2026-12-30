@@ -77,7 +77,7 @@ terms:
   # Borrowed from Billing.
   - term: subscription
     from: billing
-  - term: billing plans
+  - term: subscription offer
     from: billing
 
   - term: multiplayer chess

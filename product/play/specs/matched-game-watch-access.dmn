@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="matched-game-watch-decisions" name="Watching a matched game" namespace="urn:product:decisions">
   <decision id="matched-game-watch-access" name="May this person watch a matched game?">
-    <description>Guests, free accounts and subscribers may watch the host's matched game, in every game that offers finding an opponent, while they are in the space. People outside the space cannot watch it.</description>
+    <description>Guests, accounts without subscriptions and subscribers may watch the host's matched game, in every game that offers finding an opponent, while they are in the space. People outside the space cannot watch it.</description>
     <decisionTable id="matched-game-watch-access-table" hitPolicy="UNIQUE">
       <input id="who-is-asking" label="who is asking">
         <inputExpression id="who-is-asking-expression" typeRef="string"><text>who is asking</text></inputExpression>
-        <inputValues id="who-is-asking-values"><text>"guest","free account","subscriber"</text></inputValues>
+        <inputValues id="who-is-asking-values"><text>"guest","account without a subscription","subscriber"</text></inputValues>
       </input>
       <input id="their-place-in-the-space" label="their place in the space">
         <inputExpression id="their-place-in-the-space-expression" typeRef="string"><text>their place in the space</text></inputExpression>

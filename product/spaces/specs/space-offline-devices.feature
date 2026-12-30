@@ -28,7 +28,7 @@ Feature: A space created with no connection meets the account's other device
 
   Rule: Both spaces created offline stay open unless a hosting limit is set
 
-    Scenario: A free account keeps both spaces created offline
+    Scenario: An account without a subscription keeps both spaces created offline
       Given Alice is hosting a space created offline on her phone and a later space created offline on her other device
       When the connection comes back
       Then Alice hosts 2 spaces

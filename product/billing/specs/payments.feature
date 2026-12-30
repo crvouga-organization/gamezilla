@@ -11,7 +11,7 @@ Feature: Payments
     For each supported way to pay, the team also verifies subscribing, renewal,
     cancellation, expiry, restoration and refund on two devices using
     approved test payments. A subscriber keeps their offer benefits
-    throughout paid access, including grace. A refund ends paid access
+    throughout subscription entitlement, including grace. A refund ends the subscription entitlement
     at once. Games, puzzles, hints and hosting remain free for everyone
     throughout these changes. Nobody needs to see an ad to play.
 

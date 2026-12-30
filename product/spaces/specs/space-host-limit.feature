@@ -39,37 +39,37 @@ Feature: How many spaces a person can host
       And Alice is not shown a hosting limit
       And Alice hosts 1 space
 
-  Rule: Paid access ending leaves existing spaces open and allows new ones
-    No counter-example: paid access is not required for hosting.
+  Rule: Subscription entitlement ending leaves existing spaces open and allows new ones
+    No counter-example: subscription entitlement is not required for hosting.
 
-    Scenario: A host keeps two spaces when paid access ends
+    Scenario: A host keeps two spaces when subscription entitlement ends
       Given Alice is a subscriber
       And Alice is hosting 2 spaces
-      And Alice's paid access has ended
+      And Alice's subscription entitlement has ended
       When Alice returns to their space
       Then Alice is in the space
       And Alice hosts 2 spaces
 
-    Scenario: A host can create a third space after paid access ends
+    Scenario: A host can create a third space after subscription entitlement ends
       Given Alice is a subscriber
       And Alice is hosting 2 spaces
-      And Alice's paid access has ended
+      And Alice's subscription entitlement has ended
       When Alice starts another space
       Then Alice is in the space
       And Alice hosts 3 spaces
 
-    Scenario: An offline host keeps using a space after paid access ends
+    Scenario: An offline host keeps using a space after subscription entitlement ends
       Given Alice is a subscriber
       And Alice is hosting 2 spaces
-      And Alice's paid access has ended
+      And Alice's subscription entitlement has ended
       And Alice is offline
       When Alice returns to their space
       Then Alice is in the space
 
-    Scenario: Someone still joins a retained space after its host's paid access ends
+    Scenario: Someone still joins a retained space after its host's subscription entitlement ends
       Given Alice is a subscriber
       And Alice is hosting 2 spaces
-      And Alice's paid access has ended
+      And Alice's subscription entitlement has ended
       When Bob joins the space from the link
       Then Bob is in the space
       And Alice sees 2 people in the space within 20 seconds

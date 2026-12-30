@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="profile-appearance-decisions" name="Profile appearance" namespace="urn:product:decisions">
   <decision id="profile-appearance" name="May this person show a profile badge or apply an exclusive profile theme?">
-    <description>By default, paid access lets someone choose each benefit independently. Trial and grace periods count as paid access. Hiding the badge and restoring the default theme remain free.</description>
+    <description>By default, subscription entitlement lets someone choose each benefit independently. Trial and grace periods count as subscription entitlement. Hiding the badge and restoring the default theme remain free.</description>
     <decisionTable id="profile-appearance-table" hitPolicy="UNIQUE">
       <input id="who" label="who is asking">
         <inputExpression id="who-expression" typeRef="string"><text>who is asking</text></inputExpression>
-        <inputValues id="who-values"><text>"guest","free account","subscriber"</text></inputValues>
+        <inputValues id="who-values"><text>"guest","account without a subscription","subscriber"</text></inputValues>
       </input>
       <input id="capability" label="what they want to do">
         <inputExpression id="capability-expression" typeRef="string"><text>what they want to do</text></inputExpression>
@@ -24,7 +24,7 @@
         <outputEntry id="guest-reason"><text>"needs an account"</text></outputEntry>
       </rule>
       <rule id="free">
-        <inputEntry id="free-who"><text>"free account"</text></inputEntry>
+        <inputEntry id="free-who"><text>"account without a subscription"</text></inputEntry>
         <inputEntry id="free-capability"><text>-</text></inputEntry>
         <outputEntry id="free-answer"><text>"no"</text></outputEntry>
         <outputEntry id="free-reason"><text>"not offered"</text></outputEntry>

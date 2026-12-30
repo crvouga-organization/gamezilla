@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="space-theme-decisions" name="Shared themes" namespace="urn:product:decisions">
   <decision id="space-theme" name="May this person apply an exclusive theme to the space?">
-    <description>By default only a host with paid access can apply an exclusive theme, from the device in control. Everyone in the space can see the result.</description>
+    <description>By default only a host with a subscription entitlement can apply an exclusive theme, from the device in control. Everyone in the space can see the result.</description>
     <decisionTable id="space-theme-table" hitPolicy="UNIQUE">
       <input id="who" label="who is asking">
         <inputExpression id="who-expression" typeRef="string"><text>who is asking</text></inputExpression>
-        <inputValues id="who-values"><text>"guest","free account","subscriber"</text></inputValues>
+        <inputValues id="who-values"><text>"guest","account without a subscription","subscriber"</text></inputValues>
       </input>
       <input id="place" label="their place in the space">
         <inputExpression id="place-expression" typeRef="string"><text>their place in the space</text></inputExpression>
@@ -34,7 +34,7 @@
         <outputEntry id="guest-reason"><text>"needs an account"</text></outputEntry>
       </rule>
       <rule id="free">
-        <inputEntry id="free-who"><text>"free account"</text></inputEntry>
+        <inputEntry id="free-who"><text>"account without a subscription"</text></inputEntry>
         <inputEntry id="free-place"><text>-</text></inputEntry>
         <inputEntry id="free-control"><text>-</text></inputEntry>
         <inputEntry id="free-capability"><text>-</text></inputEntry>

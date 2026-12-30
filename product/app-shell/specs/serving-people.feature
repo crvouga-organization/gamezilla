@@ -19,7 +19,7 @@ Feature: Serving people
     Scenario: The app has every setting it needs
       The current rules give everyone unlimited games, puzzles, hints
       and hosted spaces. Everyone may have just one unfinished matched
-      game. Only a free account may subscribe when payments are offered.
+      game. Only an account without a subscription may subscribe when payments are offered.
       A live subscription cannot be bought twice.
       Then the app receives every required setting and the current version of the permission rules
 

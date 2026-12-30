@@ -13,7 +13,7 @@ Feature: Be in one space from more than one device
       And Bob sees 2 people in the space within 20 seconds
       And Bob sees Alice once in the space's presence
 
-    Scenario: A second device can host a second space on a free account
+    Scenario: A second device can host a second space on an account without a subscription
       Given Alice is hosting a space
       And Alice is also signed in on another device
       When Alice starts another space on her other device

@@ -22,8 +22,8 @@ Feature: Finding an opponent in every game
 
   Rule: Guests and accounts alike seek an opponent and play their matched game, given a connection
 
-    Scenario: A free account can seek an opponent
-      Given Alice has a free account and a connection
+    Scenario: An account without a subscription can seek an opponent
+      Given Alice has an account without a subscription and a connection
       When Alice seeks an opponent for the game
       Then Alice can stop seeking an opponent
 
@@ -46,16 +46,16 @@ Feature: Finding an opponent in every game
       Then Alice is told finding an opponent needs a connection
       And Alice is not waiting for an opponent
 
-  Rule: Paid access does not govern finding an opponent
-    No counter-example: free accounts and subscribers seek an opponent alike, so paid access refuses nothing here.
+  Rule: Subscription entitlement does not govern finding an opponent
+    No counter-example: accounts without subscriptions and subscribers seek an opponent alike, so subscription entitlement refuses nothing here.
 
     Scenario: A subscriber can seek an opponent
       Given Alice is a subscriber
       When Alice seeks an opponent for the game
       Then Alice can stop seeking an opponent
 
-    Scenario: Losing paid access does not end a search
-      Given Alice's paid access ended while she was seeking an opponent for the game
+    Scenario: Losing subscription entitlement does not end a search
+      Given Alice's subscription entitlement ended while she was seeking an opponent for the game
       When Alice opens finding an opponent
       Then Alice is still waiting with her same search
 
@@ -108,7 +108,7 @@ Feature: Finding an opponent in every game
       And Alice keeps her matched game with Bob
 
     Scenario: A person with no search is told there is nothing to stop
-      Given Alice has a free account and a connection
+      Given Alice has an account without a subscription and a connection
       When Alice stops seeking an opponent
       Then Alice is told she has no search to stop
       And Alice is not waiting for an opponent

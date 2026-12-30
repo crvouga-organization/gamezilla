@@ -81,18 +81,18 @@ journeys:
     - product/app-shell/specs/puzzle-return.feature
     - product/play/specs/puzzle-attempt-resume.feature
   Subscription credit pays before an expired card:
-    description: Unused yearly value becomes subscription credit on the monthly plan and a covered renewal remains active.
+    description: Unused yearly value becomes subscription credit on the monthly option and a covered renewal remains active.
     events:
     - SignedIn
-    - PaidAccessStarted
+    - SubscriptionEntitlementStarted
     - Opens Settings
-    - Opens billing plans
+    - Opens subscription offer
     - Current billing information shows an active subscription
     - Switches from yearly to monthly and keeps unused subscription credit
     - Subscription credit covers renewal despite an expired card
     endsIn:
     - 'Billing: Active subscription'
-    - 'Access: Paid access'
+    - 'Access: Subscription entitlement'
     gherkin:
     - product/app-shell/specs/subscription-return.feature
     - product/billing/specs/subscription-credit.feature
@@ -400,15 +400,15 @@ journeys:
     - SpaceOpened
     - Opens Spaces
     - Opens Settings
-    - Opens billing plans
+    - Opens subscription offer
     - Chooses a subscription with an account and an available provider
     - Provider opens checkout
     - Provider confirms the seven-day trial
-    - PaidAccessStarted
+    - SubscriptionEntitlementStarted
     - Opens Spaces
     endsIn:
     - 'Identity: Account signed in'
-    - 'Access: Paid access'
+    - 'Access: Subscription entitlement'
     - 'Spaces: Lobby'
     gherkin:
     - product/app-shell/specs/subscription-return.feature
@@ -416,7 +416,7 @@ journeys:
     - product/billing/specs/subscribe.feature
     tour: true
   Cancellation keeps access through the period and grace:
-    description: A trial becomes paid, cancellation is scheduled, the period and grace end, and the account returns to free access.
+    description: A trial becomes paid, cancellation is scheduled, the period and grace end, and the account loses the subscription entitlement.
     events:
     - Starts signing in
     - Chooses Google online
@@ -424,7 +424,7 @@ journeys:
     - SignedIn
     - Returns to their profile after signing in
     - Opens Settings
-    - Opens billing plans
+    - Opens subscription offer
     - Chooses a subscription with an account and an available provider
     - Provider opens checkout
     - Provider confirms the seven-day trial
@@ -435,7 +435,7 @@ journeys:
     - The paid period ends
     - Grace expires after the deadline
     endsIn:
-    - 'Billing: Free access'
+    - 'Billing: No subscription entitlement'
     gherkin:
     - product/app-shell/specs/subscription-return.feature
     - product/billing/specs/subscription-cancellation.feature
@@ -909,11 +909,11 @@ journeys:
     - Downloads the owned export with recent proof online
     - Returns to account privacy
     - Opens Settings
-    - Opens billing plans
+    - Opens subscription offer
     - Chooses a subscription with an account and an available provider
     - Provider opens checkout
     - Provider confirms the seven-day trial
-    - PaidAccessStarted
+    - SubscriptionEntitlementStarted
     - Opens people search
     - Searches people with an account online
     - Opens a matching person

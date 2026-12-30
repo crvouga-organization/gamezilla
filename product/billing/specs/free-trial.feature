@@ -11,13 +11,13 @@ Feature: The seven-day free trial
 
     Scenario: Six days after subscribing the subscription is trialing
       When 6 days pass
-      Then Alice's subscription is trialing on the monthly plan
-      And Alice has paid access
+      Then Alice's subscription is trialing on the monthly option
+      And Alice has a subscription entitlement
 
     Scenario: Seven days after subscribing the subscription is active
       When 7 days pass
-      Then Alice's subscription is active on the monthly plan
-      And Alice has paid access
+      Then Alice's subscription is active on the monthly option
+      And Alice has a subscription entitlement
 
   Rule: Each person has one free trial, so a person who subscribes again is charged from the first day
 
@@ -26,11 +26,11 @@ Feature: The seven-day free trial
       And Alice has 5 days left in the free trial
       And Alice's subscription has been canceled immediately
       When Alice subscribes to the offer
-      Then Alice's subscription is active on the monthly plan
-      And Alice has paid access
+      Then Alice's subscription is active on the monthly option
+      And Alice has a subscription entitlement
 
     Scenario: Leaving checkout without paying does not use up the free trial
       Given Alice is signed in with Google
       And Alice has left checkout without paying
       When Alice subscribes to the offer
-      Then Alice's subscription is trialing on the monthly plan
+      Then Alice's subscription is trialing on the monthly option

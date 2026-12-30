@@ -1,21 +1,21 @@
 @domain:billing
 Feature: Subscribe to the offer
-  When a signed-in person decides to pay for the subscription, they want paid access as
+  When a signed-in person decides to pay for the subscription, they want subscription entitlement as
   soon as checkout succeeds, so they can use their benefits right away, starting with a
   monthly free trial.
 
   Rule: A signed-in person without a live subscription can subscribe to the offer
 
-    Scenario: A signed-in person starts with free access
+    Scenario: A signed-in person starts with no subscription entitlement
       Given Alice is signed in with Google
-      When Alice views the billing plans
-      Then Alice has free access
+      When Alice views the subscription offer
+      Then Alice has no subscription entitlement
 
-    Scenario: Subscribing gives paid access with a monthly trial
+    Scenario: Subscribing grants a subscription entitlement with a monthly trial
       Given Alice is signed in with Google
       When Alice subscribes to the offer
-      Then Alice has paid access
-      And Alice's subscription is trialing on the monthly plan
+      Then Alice has a subscription entitlement
+      And Alice's subscription is trialing on the monthly option
 
   Rule: A person is charged for one subscription however often they subscribe
 
@@ -24,7 +24,7 @@ Feature: Subscribe to the offer
       Given Alice is signed in with Google
       And Alice has left checkout without paying
       When Alice subscribes to the offer
-      Then Alice has paid access
+      Then Alice has a subscription entitlement
       And Alice's earlier checkout can no longer take a payment
 
     @regression:billing-second-checkout-before-webhook

@@ -757,7 +757,7 @@ terms:
       game, whichever game it is. Before seeking an opponent again, the
       person finishes it, and any game session under way they are a
       participant of. A matched game that is over no longer counts. Guests,
-      free accounts and subscribers have the same allowance.
+      accounts without subscriptions and subscribers have the same allowance.
 
   - term: pairing
     definition: >-
@@ -1558,7 +1558,7 @@ terms:
   - term: space link
     from: spaces
 
-  - term: free account
+  - term: account without a subscription
     from: billing
 
   - term: guest
@@ -1597,7 +1597,7 @@ terms:
   - term: personal-data export
     from: profile
 
-  - term: paid access
+  - term: subscription entitlement
     from: billing
 
   - term: subscriber

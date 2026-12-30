@@ -14,7 +14,7 @@ Feature: Learn why people cancel a subscription
 
     Scenario: A person without a canceled subscription is not asked for cancellation feedback
       Given Alice has subscribed to the offer
-      When Alice views the billing plans
+      When Alice views the subscription offer
       Then Alice is not offered to share cancellation feedback
 
     @regression:billing-feedback-offered-beside-new-subscription
@@ -48,7 +48,7 @@ Feature: Learn why people cancel a subscription
 
       Examples:
         | reason             | comment                            |
-        | "price"            | "The plan is too expensive this month." |
+        | "price"            | "The subscription is too expensive this month." |
         | "missing features" | ""                                 |
         | ""                 | "Taking a break from games."       |
 
@@ -58,7 +58,7 @@ Feature: Learn why people cancel a subscription
       Then Alice sees their cancellation feedback with reason "low usage" and comment "Less time to play."
 
     Scenario: A person can change their earlier cancellation feedback
-      Given Alice has shared cancellation feedback with reason "price" and comment "The plan is too expensive this month."
+      Given Alice has shared cancellation feedback with reason "price" and comment "The subscription is too expensive this month."
       When Alice shares cancellation feedback with reason "low usage" and comment "Less time to play."
       Then Alice sees their cancellation feedback with reason "low usage" and comment "Less time to play."
       And Alice's subscription is set to end at the period end
@@ -88,6 +88,6 @@ Feature: Learn why people cancel a subscription
     Scenario: Another person cannot see cancellation feedback
       Given Alice has shared cancellation feedback with reason "switching products" and comment "My friends play elsewhere."
       And Bob is signed in with Google
-      When Bob views the billing plans
+      When Bob views the subscription offer
       Then Bob cannot see Alice's cancellation feedback
-      And Bob has free access
+      And Bob has no subscription entitlement

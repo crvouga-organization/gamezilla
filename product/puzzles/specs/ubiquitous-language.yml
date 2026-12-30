@@ -7,7 +7,7 @@ purpose: >-
 terms:
   - term: guest
     from: profile
-  - term: free account
+  - term: account without a subscription
     from: billing
   - term: solve
     from: chess

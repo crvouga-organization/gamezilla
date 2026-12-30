@@ -53,5 +53,5 @@ Feature: Critical journeys
 
     Scenario: A signed-in person can see what subscription offers
       Given a person is signed in on a fresh device
-      When they look at the billing plans
+      When they look at the subscription offer
       Then the optional subscription shows monthly and yearly prices and explains that play is free without ads

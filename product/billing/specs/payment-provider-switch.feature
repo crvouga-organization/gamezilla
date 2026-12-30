@@ -2,7 +2,7 @@
 Feature: Switch payment provider
   When the team switches payment provider, a subscriber wants their
   subscription to carry on where it started, and a person subscribing wants to
-  start at the payment provider the team chose, so nobody loses paid access,
+  start at the payment provider the team chose, so nobody loses subscription entitlement,
   pays twice, or has to look for their billing portal.
 
   Rule: A live subscription stays at the payment provider it started at
@@ -10,7 +10,7 @@ Feature: Switch payment provider
     Scenario: A subscriber keeps their subscription when the team switches payment provider
       Given Alice has subscribed to the offer
       When the team switches payment provider
-      Then Alice has paid access
+      Then Alice has a subscription entitlement
       And Alice is not offered to subscribe
       And Alice's billing portal is the first payment provider's
 
@@ -21,7 +21,7 @@ Feature: Switch payment provider
       And the team has switched payment provider
       When Alice's billing period ends
       Then Alice's subscription is active
-      And Alice has paid access
+      And Alice has a subscription entitlement
 
     Scenario: Canceling immediately at the first payment provider ends the subscription
       Given Alice has subscribed to the offer
@@ -34,7 +34,7 @@ Feature: Switch payment provider
       Given Alice has paid at checkout and the payment provider has not yet confirmed it
       And the team has switched payment provider
       When Alice tries to subscribe to the offer again
-      Then Alice has paid access
+      Then Alice has a subscription entitlement
       And Alice's billing portal is the first payment provider's
 
   Rule: New subscriptions start at the payment provider the team chose
@@ -43,7 +43,7 @@ Feature: Switch payment provider
       Given Alice is signed in with Google
       And the team has switched payment provider
       When Alice subscribes to the offer
-      Then Alice has paid access
+      Then Alice has a subscription entitlement
       And Alice's subscription is trialing
       And Alice's billing portal is the second payment provider's
 
