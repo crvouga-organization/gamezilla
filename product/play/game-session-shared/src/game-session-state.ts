@@ -393,34 +393,6 @@ export function gameSessionAwaitingSetup(game: {
   );
 }
 
-export function gameSessionTimeLeft(
-  game: GameSession,
-  side: GameSessionSide,
-  now: number
-): number {
-  const elapsed =
-    game.status === 'active' &&
-    !gameSessionCommitting(game) &&
-    !gameSessionAwaitingSetup(game) &&
-    game.turn === side &&
-    game.turnStartedAt !== null
-      ? Math.max(0, now - game.turnStartedAt)
-      : 0;
-  return Math.max(0, game.remaining[side] - elapsed);
-}
-
-export function gameSessionRemaining(
-  game: GameSession,
-  now: number
-): GameSession['remaining'] {
-  return {
-    white: gameSessionTimeLeft(game, 'white', now),
-    black: gameSessionTimeLeft(game, 'black', now),
-    red: gameSessionTimeLeft(game, 'red', now),
-    blue: gameSessionTimeLeft(game, 'blue', now),
-  };
-}
-
 export function rotatedGameSessionSide(
   game: GameSession,
   side: GameSessionSide

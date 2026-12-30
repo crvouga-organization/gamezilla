@@ -20,7 +20,7 @@ import {
 } from './game-session-geometry.example';
 import { FourSeats, YourTurn } from './game-session-screen-view.play.stories';
 import { Draw } from './game-session-screen-view.result.stories';
-import { PlayFriendScreenView } from './play-friend-screen-view';
+import { PlayFriendScreenView } from './session-screen-view';
 
 const meta = {
   id: 'screens-game-sessions-stage-board-priority',

@@ -236,28 +236,33 @@ function isCancelOrResign(input: GameSessionInput): boolean {
   return input.operation === 'cancel' || input.operation === 'resign';
 }
 
+async function cancelGameSetup(
+  s: ProductHarness,
+  actor: string,
+  before: number
+): Promise<void> {
+  const ui = await actorUi(s, actor);
+  await backInGame(s, actor);
+  const confirm = ui.get('game-back-confirm');
+  if (await confirm.isVisible()) await confirm.tap();
+  await waitGameSessionSettled(s, actor, before, () =>
+    ui.get(Handles.gameChoices).isVisible()
+  );
+}
+
 async function tapAndSettle(
   s: ProductHarness,
   actor: string,
   input: GameSessionInput,
   probe: GameSessionProbe
 ): Promise<void> {
+  if (input.operation === 'cancel' && probe.current?.status === 'configuring')
+    return cancelGameSetup(s, actor, probe.settled);
   const target = gameSessionControl(input);
   const ui = await actorUi(s, actor);
-  const cancellingSetup =
-    input.operation === 'cancel' && probe.current?.status === 'configuring';
-  if (cancellingSetup) await backInGame(s, actor);
-  else {
-    await ui.get(target).tap();
-    if (isCancelOrResign(input)) await ui.get(`${target}-confirm`).tap();
-  }
-  const refusal = await waitGameSessionSettled(
-    s,
-    actor,
-    probe.settled,
-    cancellingSetup ? () => ui.get(Handles.gameChoices).isVisible() : undefined
-  );
-  if (cancellingSetup) return;
+  await ui.get(target).tap();
+  if (isCancelOrResign(input)) await ui.get(`${target}-confirm`).tap();
+  const refusal = await waitGameSessionSettled(s, actor, probe.settled);
   if (input.operation === 'offer' && refusal === '') {
     await ui.get('game-session-resume').expect.hidden();
     return;

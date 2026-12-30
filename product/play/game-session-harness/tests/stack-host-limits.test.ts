@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { isHostLimit } from '@platform/gherkin-shared/registry';
-import { privacyTimePasses } from '@product/account-privacy-harness/privacy-actions';
+import { isHostLimit } from '@platform/gherkin-shared/failure';
+import { privacyTimePasses } from '@product/account-privacy-harness/retention-jobs';
 import { playGameSessionHistory } from '@product/game-session-harness/game-session-history';
 import { attemptHostPuzzleCommand } from '@product/game-session-harness/puzzle-room-probe';
 import { queueRoomDraws } from '@product/game-session-harness/room-draws';

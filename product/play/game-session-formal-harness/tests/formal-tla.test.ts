@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { field, texts } from '@product/game-session-formal-harness/formal-json';
+import { field, texts } from '@platform/formal-tools-server/formal-json';
 import { TLA_DIR } from '@product/game-session-formal-harness/paths';
 import { checks, manifestJson, runModelChecks } from './model-checks';
 

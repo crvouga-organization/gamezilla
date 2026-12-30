@@ -4,6 +4,7 @@ import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durabl
 import * as z from 'zod';
 import {
   type GameSession,
+  type GameSessionSide,
   GameSessionsAttr,
   gameSessionAwaitingSetup,
   gameSessionCommitting,
@@ -142,4 +143,32 @@ export function trackTurn(
   const updated = { ...times, [before.id]: line };
   known.set(updated, updated);
   return GameSessionTimesAttr(updated);
+}
+
+export function gameSessionTimeLeft(
+  game: GameSession,
+  side: GameSessionSide,
+  now: number
+): number {
+  const elapsed =
+    game.status === 'active' &&
+    !gameSessionCommitting(game) &&
+    !gameSessionAwaitingSetup(game) &&
+    game.turn === side &&
+    game.turnStartedAt !== null
+      ? Math.max(0, now - game.turnStartedAt)
+      : 0;
+  return Math.max(0, game.remaining[side] - elapsed);
+}
+
+export function gameSessionRemaining(
+  game: GameSession,
+  now: number
+): GameSession['remaining'] {
+  return {
+    white: gameSessionTimeLeft(game, 'white', now),
+    black: gameSessionTimeLeft(game, 'black', now),
+    red: gameSessionTimeLeft(game, 'red', now),
+    blue: gameSessionTimeLeft(game, 'blue', now),
+  };
 }

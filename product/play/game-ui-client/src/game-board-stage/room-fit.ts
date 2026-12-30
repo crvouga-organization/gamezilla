@@ -2,8 +2,7 @@ import {
   afterPaint as afterClockPaint,
   type ClockContextValue,
   type FramePort,
-  useOptionalFramePort,
-  useOptionalTimers,
+  useOptionalClockContext,
 } from '@platform/clock-client/solid';
 import {
   createFitObserver,
@@ -123,12 +122,11 @@ export function createStageRoomFit(
     typeof callbacks === 'function' ? callbacks : callbacks?.onNarrowed;
   const onLimit =
     typeof callbacks === 'function' ? undefined : callbacks?.onLimit;
-  const frame = useOptionalFramePort();
-  const timers = useOptionalTimers();
+  const time = useOptionalClockContext();
   const [limit, setLimit] = createSignal<number>();
   createEffect(
-    () => [root(), region(), board()] as const,
-    ([stage, box, surface]) => {
+    () => [root(), region(), board(), time?.frame, time?.timers] as const,
+    ([stage, box, surface, frame, timers]) => {
       const view = stage?.ownerDocument.defaultView;
       if (!stage || !box || !surface || !view) {
         onNarrowed?.(false);

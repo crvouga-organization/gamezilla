@@ -43,7 +43,7 @@ const SPACE_PEOPLE: ReadonlyMap<string, SpacePerson> = new Map([
   [PEOPLE.robin, ROBIN_PERSON],
 ]);
 
-export const STORY_PEOPLE: FramePeople = {
+const STORY_PEOPLE: FramePeople = {
   avatar: (person, purpose) => {
     const known = SPACE_PEOPLE.get(person);
     return known === undefined ? undefined : (
@@ -230,7 +230,7 @@ export const YOUR_TURN_MOVES = [3, 3, 2, 4, 4, 5, 2, 1, 6, 3];
 export const YOUR_TURN_RECORD = columnRecord(YOUR_TURN_MOVES);
 export const WON_MOVES = [3, 2, 3, 2, 3, 2, 3];
 export const WON_LINE = [3, 10, 17, 24];
-export const WON_RECORD = columnRecord(WON_MOVES);
+const WON_RECORD = columnRecord(WON_MOVES);
 
 const resolved = () => fn(() => Promise.resolve());
 
