@@ -22,6 +22,22 @@ export function resolvePuzzlePickState(args: {
   return 'empty';
 }
 
+export type PuzzleOffer = {
+  readonly request: string;
+  readonly state: PuzzlePickState;
+};
+
+export function holdPuzzleOffer(
+  previous: PuzzleOffer | undefined,
+  next: PuzzleOffer
+): PuzzleOffer {
+  const rereads =
+    previous?.state === 'ready' &&
+    next.state === 'loading' &&
+    previous.request === next.request;
+  return rereads ? previous : next;
+}
+
 export type PuzzlePlacementArgs = {
   readonly active: string | null;
   readonly seed: number;

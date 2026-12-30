@@ -1,0 +1,4 @@
+{
+  "summary": "The pack list reserved 96 px for each pack it had not drawn yet, though a card takes 120 px and a gap of 8 px. Scrolling straight to the end drew the last six packs and moved everything below them down by 192 px or more. The list now reserves what the cards take.",
+  "regressionTest": "product/app-shell/ui-records-client/tests/library.test.tsx"
+}
