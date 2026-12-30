@@ -1,4 +1,4 @@
-import { forEachNode } from '@platform/workspace-cli-harness/ts-node-walk';
+import { walkSyntax } from '@platform/workspace-cli-harness/bounded-walk';
 import ts from 'typescript';
 
 function isImportFrom(
@@ -114,7 +114,7 @@ export function boardSoundIssues(file: ts.SourceFile, path: string) {
     'createChessBoardSounds'
   );
   const issues: string[] = [];
-  forEachNode(file, (node) => {
+  walkSyntax(file, (node) => {
     if (
       isChessBoardElement(node) &&
       boards.has(node.tagName.getText(file)) &&

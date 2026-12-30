@@ -9,17 +9,33 @@ import { walkAst } from './p10-walk';
 
 const ASSERT_PKG_PREFIX = 'platform/std/assert-shared/';
 
+function assignmentTarget(node: ts.Node): ts.Expression | undefined {
+  if (
+    ts.isBinaryExpression(node) &&
+    node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+    node.operatorToken.kind <= ts.SyntaxKind.LastAssignment
+  )
+    return node.left;
+  if (
+    (ts.isPrefixUnaryExpression(node) || ts.isPostfixUnaryExpression(node)) &&
+    (node.operator === ts.SyntaxKind.PlusPlusToken ||
+      node.operator === ts.SyntaxKind.MinusMinusToken)
+  )
+    return node.operand;
+  return undefined;
+}
+
 export function bodyMutatesThis(body: ts.Block): boolean {
   let mutates = false;
   walkAst(body, {
     enter: (node) => {
       if (mutates) return;
+      const target = assignmentTarget(node);
       if (
-        ts.isBinaryExpression(node) &&
-        node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
-        node.operatorToken.kind <= ts.SyntaxKind.LastAssignment &&
-        ts.isPropertyAccessExpression(node.left) &&
-        node.left.expression.kind === ts.SyntaxKind.ThisKeyword
+        target &&
+        (ts.isPropertyAccessExpression(target) ||
+          ts.isElementAccessExpression(target)) &&
+        target.expression.kind === ts.SyntaxKind.ThisKeyword
       ) {
         mutates = true;
       }
@@ -50,7 +66,7 @@ export function bodyHasAssert(
 }
 
 export function checkStatefulClass(
-  cls: ts.ClassDeclaration,
+  cls: ts.ClassLikeDeclaration,
   file: ts.SourceFile,
   path: string,
   hasPresentImport: boolean
