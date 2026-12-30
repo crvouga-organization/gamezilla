@@ -14,9 +14,9 @@ import type { CaseInput, Person } from './people';
 import {
   DEVICE_ID,
   identityFor,
-  membershipRowsFor,
   paymentsOfferedOf,
   personOf,
+  subscriptionRowsFor,
 } from './people';
 import type {
   AppLimit,
@@ -65,16 +65,16 @@ async function insertConfig(
   `);
 }
 
-async function insertMemberships(
+async function insertSubscriptions(
   db: SqlClient,
   args: { readonly person: Person; readonly nowMs: number }
 ): Promise<void> {
   const accountId = identityFor(args.person).accountId;
-  const rows = membershipRowsFor(args.person, args.nowMs);
+  const rows = subscriptionRowsFor(args.person, args.nowMs);
   const values = rows.map(
     (row, index) =>
       [
-        `membership-${String(index)}`,
+        `purchase-${String(index)}`,
         accountId,
         'conformance',
         `subscription-${String(index)}`,
@@ -130,7 +130,7 @@ export async function seedAccess(
       value: args.policy,
     });
   }
-  await insertMemberships(db, {
+  await insertSubscriptions(db, {
     person: personOf(args.input),
     nowMs: args.nowMs,
   });

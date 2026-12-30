@@ -1,6 +1,6 @@
 import {
   openBilling,
-  subscribeToPlus,
+  subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
 import { openProfileEdit } from '@product/profile-harness/profile-actions';
 import {
@@ -17,15 +17,15 @@ async function appearance(s: ProductHarness, actor: string, card: string) {
   const ui = await actorUi(s, actor);
   return {
     theme: await ui.get(card).attribute('data-theme-banner'),
-    badge: await ui.get('profile-membership-badge').isVisible(),
+    badge: await ui.get('profile-badge').isVisible(),
   };
 }
 
 Given(
-  '{actor} starts a membership to customize their profile',
+  '{actor} starts a subscription to customize their profile',
   async (w, actor: Actor) => {
     await w.s.apply(openBilling, actor);
-    await w.s.apply(subscribeToPlus, actor);
+    await w.s.apply(subscribeToOffer, actor);
   }
 );
 
@@ -47,7 +47,7 @@ Then(
 );
 
 Then(
-  "{actor}'s profile still uses the default theme without a membership badge",
+  "{actor}'s profile still uses the default theme without a profile badge",
   async (w, actor: Actor) => {
     await w.s.apply(openProfileAddress, actor, '/profile');
     await w.s.until((s) => appearance(s, actor, 'profile-appearance'), {
@@ -57,7 +57,7 @@ Then(
 );
 
 When(
-  '{actor} applies Aurora and turns on their membership badge',
+  '{actor} applies Aurora and turns on their profile badge',
   async (w, actor: Actor) => {
     await w.s.apply(pressProfileControl, actor, 'profile-apply-theme');
     await w.s.apply(pressProfileControl, actor, 'profile-show-badge');
@@ -65,7 +65,7 @@ When(
 );
 
 Then(
-  "{actor}'s other device shows Aurora and their membership badge",
+  "{actor}'s other device shows Aurora and their profile badge",
   async (w, actor: Actor) => {
     const device = otherDevice(actor);
     await w.s.apply(openProfileAddress, device, '/profile');

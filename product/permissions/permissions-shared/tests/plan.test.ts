@@ -29,7 +29,7 @@ describe('governingSubscription', () => {
     confirmed_at: null,
   });
 
-  test('a live membership at one provider outranks a newer ended one at another', () => {
+  test('a live entitlement at one provider outranks a newer ended one at another', () => {
     const snapshot = governingSubscription([
       row('ended', '2026-12-01T00:00:00.000Z'),
       row('active', '2026-10-01T00:00:00.000Z'),
@@ -49,7 +49,7 @@ describe('governingSubscription', () => {
     ).toBe('trialing');
   });
 
-  test('no rows, no membership', () => {
+  test('no rows, no entitlement', () => {
     expect(governingSubscription([])).toBeNull();
   });
 });
@@ -119,11 +119,11 @@ describe('resolvePlanRole', () => {
           },
         })
       )
-    ).toBe(ROLE.planGuest);
+    ).toBe(ROLE.guest);
   });
 
   test('signed in without a plan is free', () => {
-    expect(resolvePlanRole(facts({ subscription: null }))).toBe(ROLE.planFree);
+    expect(resolvePlanRole(facts({ subscription: null }))).toBe(ROLE.account);
   });
 
   test('an active or trialing plan is paid', () => {
@@ -139,7 +139,7 @@ describe('resolvePlanRole', () => {
             },
           })
         )
-      ).toBe(ROLE.planPaid);
+      ).toBe(ROLE.entitled);
     }
   });
 });
@@ -159,10 +159,10 @@ describe('resolvePlanRole', () => {
       confirmedAtMs: offlineSince,
     });
     expect(resolvePlanRole({ ...member, nowMs: offlineSince + 6 * day })).toBe(
-      ROLE.planPaid
+      ROLE.entitled
     );
     expect(resolvePlanRole({ ...member, nowMs: offlineSince + 8 * day })).toBe(
-      ROLE.planFree
+      ROLE.account
     );
     expect(
       resolvePlanRole({
@@ -170,7 +170,7 @@ describe('resolvePlanRole', () => {
         nowMs: offlineSince + 8 * day,
         confirmedAtMs: offlineSince + 8 * day,
       })
-    ).toBe(ROLE.planPaid);
+    ).toBe(ROLE.entitled);
   });
 });
 
@@ -184,10 +184,10 @@ describe('resolvePlanRole', () => {
     } as const;
     expect(
       resolvePlanRole(facts({ subscription, nowMs: 1_000 + GRACE_MS }))
-    ).toBe(ROLE.planPaid);
+    ).toBe(ROLE.entitled);
     expect(
       resolvePlanRole(facts({ subscription, nowMs: 1_000 + GRACE_MS + 1 }))
-    ).toBe(ROLE.planFree);
+    ).toBe(ROLE.account);
   });
 
   test('a delinquent plan gets the same grace window as an ended one', () => {
@@ -204,7 +204,7 @@ describe('resolvePlanRole', () => {
             nowMs: 1_000 + GRACE_MS,
           })
         )
-      ).toBe(ROLE.planPaid);
+      ).toBe(ROLE.entitled);
     }
   });
 });
@@ -222,7 +222,7 @@ describe('resolvePlanRole', () => {
           },
         })
       )
-    ).toBe(ROLE.planFree);
+    ).toBe(ROLE.account);
   });
 
   test('an incomplete plan is free even inside its period', () => {
@@ -237,6 +237,6 @@ describe('resolvePlanRole', () => {
           },
         })
       )
-    ).toBe(ROLE.planFree);
+    ).toBe(ROLE.account);
   });
 });

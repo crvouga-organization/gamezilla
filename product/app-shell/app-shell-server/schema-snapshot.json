@@ -477,7 +477,7 @@
         "postal_code": "text",
         "profile_theme": "text",
         "region": "text",
-        "show_membership_badge": "boolean",
+        "show_badge": "boolean",
         "street_address": "text",
         "timezone": "text"
       },

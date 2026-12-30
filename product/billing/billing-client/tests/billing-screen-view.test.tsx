@@ -16,8 +16,8 @@ import {
 } from '@product/billing-client/billing-screen-view';
 import type { BillingView } from '@product/billing-client/billing-view-model';
 import { buildBillingView } from '@product/billing-client/billing-view-model';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
-import { MEMBERSHIP_NAME } from '@product/product-identity-shared/product-identity';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
+import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
@@ -57,7 +57,7 @@ function renderView(view: BillingView, actions: BillingActions = NO_ACTIONS) {
           <BillingScreenView
             view={view}
             benefits={BENEFITS}
-            offer={PLUS_MEMBERSHIP_OFFER}
+            offer={SUBSCRIPTION_OFFER}
             locale="en-US"
             formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
             actions={actions}
@@ -78,9 +78,7 @@ function expectMarkers(view: BillingView, status: HTMLElement): void {
   );
   const activeKey =
     view.priceKey ??
-    (view.primary === 'subscribe'
-      ? PLUS_MEMBERSHIP_OFFER.defaultPriceKey
-      : null);
+    (view.primary === 'subscribe' ? SUBSCRIPTION_OFFER.defaultPriceKey : null);
   for (const key of ['subscription_monthly', 'subscription_yearly']) {
     const price = screen.queryByTestId(Handles.billingPrice(key));
     expect(price?.getAttribute('aria-current') ?? null).toBe(
@@ -98,7 +96,7 @@ describe('billing screen: every caller × row × switch × customer', () => {
       );
       renderView(view);
       expect(screen.getByTestId(Handles.billingTier).textContent).toBe(
-        view.tier === 'paid' ? MEMBERSHIP_NAME : 'Free'
+        view.tier === 'paid' ? OFFER_NAME : 'Free'
       );
       expect(present(Handles.billingSubscribe)).toBe(
         view.primary === 'subscribe'
@@ -129,7 +127,7 @@ describe('billing screen: plus credit', () => {
     renderView(view);
     const credit = screen.getByTestId(Handles.billingCredit);
     expect(credit.getAttribute('data-credit-cents')).toBe('5300');
-    expect(credit.textContent).toContain('Membership credit');
+    expect(credit.textContent).toContain('Subscription credit');
     expect(credit.textContent).toContain('yearly plan');
     expect(credit.textContent).toContain('$53.00');
     cleanup();
@@ -189,7 +187,7 @@ describe('billing screen layout', () => {
             <BillingScreenView
               view={view}
               benefits={BENEFITS}
-              offer={PLUS_MEMBERSHIP_OFFER}
+              offer={SUBSCRIPTION_OFFER}
               locale="en-US"
               formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
               actions={NO_ACTIONS}
@@ -220,7 +218,7 @@ test('renders store-localized display prices when storePrices override catalog p
           <BillingScreenBody
             view={view}
             benefits={BENEFITS}
-            offer={PLUS_MEMBERSHIP_OFFER}
+            offer={SUBSCRIPTION_OFFER}
             locale="en-US"
             formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
             actions={NO_ACTIONS}
@@ -296,7 +294,7 @@ test('resolves regional currency from locale and formats zero-decimal JPY', () =
           <BillingScreenView
             view={view}
             benefits={BENEFITS}
-            offer={PLUS_MEMBERSHIP_OFFER}
+            offer={SUBSCRIPTION_OFFER}
             locale="ja-JP"
             formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
             actions={{
@@ -322,7 +320,7 @@ test('resolves regional currency from locale and formats zero-decimal JPY', () =
   cleanup();
 });
 
-test('formats credit using membership row currency when present', () => {
+test('formats credit using subscription row currency when present', () => {
   const view = buildBillingView({
     ...inputFor('account', 'active', true, true),
     row: { ...row('active'), currency: 'jpy', credit_cents: 1250 },
@@ -350,7 +348,7 @@ test('surfaces retry UI without USD fallback when native storePrices fail to loa
           <BillingScreenBody
             view={view}
             benefits={BENEFITS}
-            offer={PLUS_MEMBERSHIP_OFFER}
+            offer={SUBSCRIPTION_OFFER}
             locale="en-US"
             formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
             actions={NO_ACTIONS}
@@ -370,7 +368,7 @@ test('surfaces retry UI without USD fallback when native storePrices fail to loa
   cleanup();
 });
 
-test('surfaces a clear notice when membership has an open dispute', () => {
+test('surfaces a clear notice when subscription has an open dispute', () => {
   const view = buildBillingView({
     ...inputFor('account', 'active', true, true),
     row: { ...row('active'), disputed_at: '2026-11-01T00:00:00.000Z' },

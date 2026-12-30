@@ -2,12 +2,12 @@
 EXTENDS Naturals, FiniteSets, TLC
 
 CONSTANTS
-  BaseLimit, LimitEnabled, ExemptMembers, Currencies,
+  BaseLimit, LimitEnabled, ExemptEntitledAccounts, Currencies,
   AllowRepeatTrial, OverwriteContractedPrice, ShowAdOnEntry, InterruptActiveGame
 
 ASSUME BaseLimit \in Nat \ {0}
 ASSUME LimitEnabled \in BOOLEAN
-ASSUME ExemptMembers \in BOOLEAN
+ASSUME ExemptEntitledAccounts \in BOOLEAN
 ASSUME Currencies \subseteq {"usd", "eur", "jpy"} /\ Currencies # {}
 ASSUME AllowRepeatTrial \in BOOLEAN
 ASSUME OverwriteContractedPrice \in BOOLEAN
@@ -407,7 +407,7 @@ LeaveGame ==
 
 ConsumeQuota ==
   /\ ~deleted /\ ~loading
-  /\ (~LimitEnabled \/ used < BaseLimit \/ (ExemptMembers /\ Entitled))
+  /\ (~LimitEnabled \/ used < BaseLimit \/ (ExemptEntitledAccounts /\ Entitled))
   /\ used' = IF LimitEnabled THEN used + 1 ELSE used
   /\ modalInterrupt' = IF inActiveGame THEN FALSE ELSE modalInterrupt
   /\ UNCHANGED <<

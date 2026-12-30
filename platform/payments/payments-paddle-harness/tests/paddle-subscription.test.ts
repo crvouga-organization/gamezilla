@@ -292,11 +292,11 @@ test('customer recovery chooses the governing subscription across every page bef
     periodEndMs: NOW + 1_000,
   });
   expect(await billing.startCheckout(input)).toMatchObject({
-    kind: 'live_membership',
+    kind: 'live_subscription',
     customerId: first.customerId,
     change: {
       subscriptionId: 'sub_active',
-      membership: { status: 'active', periodEndMs: NOW + 1_000 },
+      subscription: { status: 'active', periodEndMs: NOW + 1_000 },
     },
   });
   paddle.setSubscription({

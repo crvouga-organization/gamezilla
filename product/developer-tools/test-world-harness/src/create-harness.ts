@@ -19,7 +19,7 @@ import type { HarnessAppBuilds } from './app-build';
 import { createHarnessAppBuilds } from './app-build';
 import type { HarnessBillingProviders, StackBillingTarget } from './billing';
 import {
-  harnessMembershipBilling,
+  harnessSubscriptionBilling,
   openHarnessBillingProviders,
 } from './billing';
 import type { HarnessBrowser } from './browser';
@@ -215,7 +215,7 @@ function serverEnvBuilder(deps: {
           from: id,
           onUnanswered: deps.egress.record,
         }),
-        billing: harnessMembershipBilling({
+        billing: harnessSubscriptionBilling({
           billing,
           net,
           from: id,

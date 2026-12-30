@@ -130,9 +130,9 @@ export const sections = [
   {
     title: 'Local services and shared outcomes',
     paragraphs: [
-      'Use disposable loopback services and clean browser profiles. Catalogue flows use a local team fixture. provider-recovery uses local sign-in, app-update uses an older sync protocol and retry-step temporarily blocks a guest SQLite write. offline-grace advances only the disconnected browser clock. Compare trial-refund, payment-grace and expired-payment for membership outcomes.',
+      'Use disposable loopback services and clean browser profiles. Catalogue flows use a local team fixture. provider-recovery uses local sign-in, app-update uses an older sync protocol and retry-step temporarily blocks a guest SQLite write. offline-grace advances only the disconnected browser clock. Compare trial-refund, payment-grace and expired-payment for subscription outcomes.',
       'In shared-hearts, compare the four visible hands and the final score of a one-deal game. In change-range, local blitz ratings differ by 50 points. The service narrows the search to five points, replays the earlier request and then widens it. The UI shows automatic widening. Check that both players enter the same game.',
-      'In provider-outage, a local charge succeeds before the simulator returns HTTP 503. The fixture backdates membership and confirmation times while the browser stays online. Compare day six, day eight and provider recovery. Watch for an incorrect second purchase offer.',
+      'In provider-outage, a local charge succeeds before the simulator returns HTTP 503. The fixture backdates subscription and confirmation times while the browser stays online. Compare day six, day eight and provider recovery. Watch for an incorrect second purchase offer.',
       'Only use the database and web, API and billing origins of the same isolated run. For the remaining rules run bun run task:spec --keep-going product/play/specs/shared-victories.feature platform/matchmaking/specs/changing-ranges.feature product/billing/specs/unreachable-payment-provider.feature.',
     ],
   },

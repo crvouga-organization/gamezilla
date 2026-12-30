@@ -65,8 +65,8 @@ for (const viewport of [
       await expect(receipt).not.toContainText('You are signed out.');
       await expect(page.getByTestId('privacy-cancellation-outcome')).toHaveText(
         state.endsWith('cancellation-complete')
-          ? 'Membership cancellation has completed.'
-          : 'Membership cancellation is still being completed. Nothing more is needed from you.'
+          ? 'Subscription cancellation has completed.'
+          : 'Subscription cancellation is still being completed. Nothing more is needed from you.'
       );
     });
 }
@@ -87,8 +87,8 @@ test('storybook integration: privacy tasks precede the complete consequences and
     'including offline devices when they reconnect',
     'Signing in later starts a new account.',
     'will be erased within 30 days',
-    'The remaining paid time and membership credit are not refunded',
-    'Any membership payment taken after confirmed deletion will be refunded in full.',
+    'The remaining paid time and subscription credit are not refunded',
+    'Any subscription payment taken after confirmed deletion will be refunded in full.',
     'for 7 years after payment',
     'Preserved information cannot restore a profile or be used to promote the product.',
   ])
@@ -137,7 +137,7 @@ test('storybook integration: receiving a deletion receipt preserves confirm-firs
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('This cannot be undone.');
   await expect(dialog).toContainText(
-    'The remaining paid time and membership credit are not refunded'
+    'The remaining paid time and subscription credit are not refunded'
   );
   await expect(page.getByTestId('privacy-deletion-outcome')).toHaveCount(0);
   await page.getByTestId('privacy-delete-confirm').click();

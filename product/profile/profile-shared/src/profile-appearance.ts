@@ -1,30 +1,30 @@
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { accountAccessIdentity } from '@product/permissions-shared/access-facts';
-import { decideGrantsForActor } from '@product/permissions-shared/decide-for-actor';
 import {
-  isMembershipTheme,
-  type MembershipTheme,
-} from '@product/permissions-shared/membership-themes';
+  type AppearanceTheme,
+  isAppearanceTheme,
+} from '@product/permissions-shared/appearance-themes';
+import { decideGrantsForActor } from '@product/permissions-shared/decide-for-actor';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 
 export type ProfileAppearance = {
-  readonly showMembershipBadge: boolean;
-  readonly profileTheme: MembershipTheme;
+  readonly showBadge: boolean;
+  readonly profileTheme: AppearanceTheme;
 };
 
 export const DEFAULT_PROFILE_APPEARANCE: ProfileAppearance = {
-  showMembershipBadge: false,
+  showBadge: false,
   profileTheme: 'default',
 };
 
 type Row = Readonly<Record<string, unknown>> | undefined;
 
 export function savedProfileAppearance(row: Row): ProfileAppearance {
-  const badge = row?.['show_membership_badge'];
+  const badge = row?.['show_badge'];
   const theme = row?.['profile_theme'];
   return {
-    showMembershipBadge: badge === true || badge === 1,
-    profileTheme: isMembershipTheme(theme) ? theme : 'default',
+    showBadge: badge === true || badge === 1,
+    profileTheme: isAppearanceTheme(theme) ? theme : 'default',
   };
 }
 
@@ -37,20 +37,18 @@ export async function effectiveProfileAppearance(
     return DEFAULT_PROFILE_APPEARANCE;
   }
   const saved = savedProfileAppearance(row);
-  if (!saved.showMembershipBadge && saved.profileTheme === 'default') {
+  if (!saved.showBadge && saved.profileTheme === 'default') {
     return DEFAULT_PROFILE_APPEARANCE;
   }
   const nowMs = env.now().getTime();
   const grants = await decideGrantsForActor(db, {
     identity: userId === env.actorId ? env : accountAccessIdentity(userId),
-    keys: [PERMISSION.profileShowMembershipBadge, PERMISSION.profileApplyTheme],
+    keys: [PERMISSION.profileShowBadge, PERMISSION.profileApplyTheme],
     nowMs,
     clientAtMs: nowMs,
   });
   return {
-    showMembershipBadge:
-      saved.showMembershipBadge &&
-      grants.includes(PERMISSION.profileShowMembershipBadge),
+    showBadge: saved.showBadge && grants.includes(PERMISSION.profileShowBadge),
     profileTheme: grants.includes(PERMISSION.profileApplyTheme)
       ? saved.profileTheme
       : 'default',

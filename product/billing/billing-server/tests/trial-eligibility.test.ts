@@ -25,7 +25,7 @@ const engines = engineScope();
 
 afterEach(engines.closeAll);
 
-async function storeMembership(db: SqlClient, status: string): Promise<void> {
+async function storeSubscription(db: SqlClient, status: string): Promise<void> {
   await linkCustomer(db, 'stub', 'cus_1');
   await db.run(
     sql`INSERT INTO billing_subscriptions (id, account_id, provider, provider_subscription_id, status, current_period_end)
@@ -96,17 +96,17 @@ const HISTORIES: readonly History[] = [
     trialLeft: true,
   },
   {
-    name: 'someone whose membership ended',
-    seed: (db) => storeMembership(db, 'ended'),
+    name: 'someone whose subscription ended',
+    seed: (db) => storeSubscription(db, 'ended'),
     trialLeft: false,
   },
   {
     name: 'someone whose first payment is unfinished',
-    seed: (db) => storeMembership(db, 'incomplete'),
+    seed: (db) => storeSubscription(db, 'incomplete'),
     trialLeft: false,
   },
   {
-    name: 'someone who paid for a membership that was never recorded',
+    name: 'someone who paid for a subscription that was never recorded',
     seed: storePayment,
     trialLeft: false,
   },

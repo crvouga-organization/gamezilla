@@ -8,14 +8,14 @@ import {
   visible,
 } from '@product/test-world-harness/observations';
 
-type MembershipRowRaw = {
+type SubscriptionRowRaw = {
   readonly status: string;
   readonly price_key: string | null;
   readonly current_period_end: string | null;
   readonly cancel_at_period_end: number | boolean | null;
 };
 
-export type MembershipRowView = {
+export type SubscriptionRowView = {
   readonly status: string;
   readonly price_key: string | null;
   readonly current_period_end: string | null;
@@ -23,8 +23,8 @@ export type MembershipRowView = {
 };
 
 function normalizeRow(
-  row: MembershipRowRaw | undefined
-): MembershipRowView | null {
+  row: SubscriptionRowRaw | undefined
+): SubscriptionRowView | null {
   if (row === undefined) return null;
   return {
     status: row.status,
@@ -62,17 +62,17 @@ async function creditCentsShown(
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-export type MembershipShown = {
+export type SubscriptionShown = {
   readonly state: string;
   readonly periodEndMs: number | null;
   readonly accessEndMs: number | null;
   readonly creditCents: number;
 };
 
-export async function membershipShown(
+export async function subscriptionShown(
   s: ProductHarness,
   actorId: string
-): Promise<MembershipShown | null> {
+): Promise<SubscriptionShown | null> {
   const state = await nodeAttribute(
     s,
     actorId,
@@ -161,11 +161,12 @@ export async function subscribeRefusalShown(
   return (await nodeAttribute(s, actorId, ['toast'], 'data-tone')) === 'error';
 }
 
-export async function serverMembershipRow(
+export async function serverSubscriptionRow(
   s: ProductHarness,
   accountId: string
-): Promise<MembershipRowView | null> {
-  const rows = await s.harness.serverSql.sqlClient.query(sql<MembershipRowRaw>`
+): Promise<SubscriptionRowView | null> {
+  const rows =
+    await s.harness.serverSql.sqlClient.query(sql<SubscriptionRowRaw>`
     SELECT status, price_key, current_period_end, cancel_at_period_end
     FROM billing_subscriptions
     WHERE account_id = ${accountId} AND deleted_at IS NULL

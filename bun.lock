@@ -5266,6 +5266,7 @@
         "@platform/db-schema-sqlite-shared": "workspace:*",
         "@platform/property-shared": "workspace:*",
         "@platform/sql-client-sqlite-server": "workspace:*",
+        "@product/permissions-server": "workspace:*",
         "@typescript/native": "catalog:",
         "fast-check": "catalog:",
         "typescript": "catalog:",
@@ -5333,7 +5334,6 @@
         "@product/permissions-client": "workspace:*",
         "@product/permissions-shared": "workspace:*",
         "@product/product-identity-shared": "workspace:*",
-        "@product/spaces-client": "workspace:*",
         "@product/test-ids-shared": "workspace:*",
         "@solidjs/web": "catalog:",
         "solid-js": "catalog:",
@@ -5485,8 +5485,8 @@
         "typescript": "catalog:",
       },
     },
-    "product/billing/membership-scenarios-harness": {
-      "name": "@product/membership-scenarios-harness",
+    "product/billing/subscription-scenarios-harness": {
+      "name": "@product/subscription-scenarios-harness",
       "version": "0.0.0",
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
@@ -8681,6 +8681,7 @@
         "@platform/clock-shared": "workspace:*",
         "@platform/policy-shared": "workspace:*",
         "@platform/pubsub-shared": "workspace:*",
+        "@platform/sign-in-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-server": "workspace:*",
@@ -8712,6 +8713,7 @@
         "@product/app-module-shared": "workspace:*",
         "@product/auth-shared": "workspace:*",
         "@product/moderation-shared": "workspace:*",
+        "@product/product-identity-shared": "workspace:*",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -12088,8 +12090,6 @@
 
     "@product/match-scenarios-harness": ["@product/match-scenarios-harness@workspace:product/game-catalog/match-scenarios-harness"],
 
-    "@product/membership-scenarios-harness": ["@product/membership-scenarios-harness@workspace:product/billing/membership-scenarios-harness"],
-
     "@product/moderation-client": ["@product/moderation-client@workspace:product/moderation/moderation-client"],
 
     "@product/moderation-shared": ["@product/moderation-shared@workspace:product/moderation/moderation-shared"],
@@ -12227,6 +12227,8 @@
     "@product/spaces-shared": ["@product/spaces-shared@workspace:product/spaces/spaces-shared"],
 
     "@product/storybook-harness": ["@product/storybook-harness@workspace:product/developer-tools/storybook-harness"],
+
+    "@product/subscription-scenarios-harness": ["@product/subscription-scenarios-harness@workspace:product/billing/subscription-scenarios-harness"],
 
     "@product/test-console-client": ["@product/test-console-client@workspace:product/developer-tools/test-console-client"],
 

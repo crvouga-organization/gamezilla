@@ -111,8 +111,8 @@ function expectedLive(grant: Grant, end: PeriodEnd): boolean {
 }
 
 function expectedRole(c: Case): string {
-  if (!c.signedIn) return ROLE.planGuest;
-  return expectedLive(c.status[1], c.end) ? ROLE.planPaid : ROLE.planFree;
+  if (!c.signedIn) return ROLE.guest;
+  return expectedLive(c.status[1], c.end) ? ROLE.entitled : ROLE.account;
 }
 
 function label(c: Case): string {
@@ -170,7 +170,7 @@ function expectFactsAndRole(c: Case): void {
     case: label(c),
     facts: {
       auth: c.signedIn ? 'verified' : 'anonymous',
-      membership: role === ROLE.planPaid ? 'active' : 'none',
+      entitlement: role === ROLE.entitled ? 'active' : 'none',
       subscription: c.signedIn && LIVE.has(c.status[0]) ? 'live' : 'none',
       billing: 'on',
     },
@@ -178,7 +178,7 @@ function expectFactsAndRole(c: Case): void {
   });
 }
 
-describe('membership state space', () => {
+describe('entitlement state space', () => {
   const all = allCases();
 
   test('covers the full cartesian product', () => {

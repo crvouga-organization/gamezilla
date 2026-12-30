@@ -145,8 +145,8 @@ export const SERVICE_TARGETS = [
     unit: 'outcome',
   },
   {
-    id: 'membership-reflected',
-    stage: 'membership-reconciled',
+    id: 'subscription-reflected',
+    stage: 'subscription-reconciled',
     limit: 900_000,
     unit: 'ms',
   },

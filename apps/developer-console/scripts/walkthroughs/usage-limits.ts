@@ -68,7 +68,7 @@ async function publishPuzzleLimit(d: Director) {
   await open(d);
   const admin = d.actor('B');
   await d.step(
-    ['configure', 'Membership rules', 'B'],
+    ['configure', 'Access rules', 'B'],
     'Set a global limit of zero puzzle starts with the local team account',
     'The administrator reviews and publishes the rule',
     async () => {
@@ -80,7 +80,7 @@ async function publishPuzzleLimit(d: Director) {
       const button = (name: string | RegExp) =>
         admin.page.getByRole('button', { name }).click();
       const field = (name: string) => admin.page.getByRole('textbox', { name });
-      await button(/Membership rules/);
+      await button(/Access rules/);
       await button('Inspect global rules');
       await field('Rules (JSON)').fill(
         JSON.stringify({ 'puzzle.play.start': { value: 0 } })
@@ -88,9 +88,7 @@ async function publishPuzzleLimit(d: Director) {
       await button('Review changes');
       await field('Reason for change').fill('Check guest puzzle guidance');
       await button('Publish rules');
-      await expect(
-        admin.page.getByText('Membership rules saved')
-      ).toBeVisible();
+      await expect(admin.page.getByText('Access rules saved')).toBeVisible();
     }
   );
 }

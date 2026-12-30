@@ -10,15 +10,15 @@ import {
   Related,
   Section,
 } from '@platform/ui-semantic-client/semantic-section';
-import { useMembershipName } from '@product/permissions-client/unlock-copy';
+import { useAccessContent } from '@product/permissions-client/access-content';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import { billingFailureIn } from './billing-request-error';
 import type {
   BillingView,
-  MembershipState,
   OfferedPrice,
+  SubscriptionState,
 } from './billing-view-model';
 
 export type SubscribeOptions = {
@@ -47,7 +47,7 @@ function useSubscribeButton(props: {
   readonly storePricesError?: boolean | undefined;
 }): Operation {
   const { t } = useLingui();
-  const name = useMembershipName();
+  const copy = useAccessContent();
   const button: Operation = useOperation({
     operation: (allowDeparture) =>
       props.actions.subscribe(allowDeparture, {
@@ -65,16 +65,16 @@ function useSubscribeButton(props: {
     labels: {
       get idle() {
         return props.trialDays > 0
-          ? t`Start ${props.trialDays}-day free trial`
-          : t`Become a ${name()}`;
+          ? copy.trialAction(props.trialDays)
+          : copy.action();
       },
       get loading() {
         return t`Opening…`;
       },
       get error() {
         const failure = billingFailureIn(button.error());
-        if (failure === 'has_membership')
-          return t`You already have a membership`;
+        if (failure === 'has_subscription')
+          return t`You already have a subscription`;
         if (failure === 'provider_unavailable' || failure === 'expired')
           return t`Couldn't open checkout. Nothing was charged. Try again in a moment.`;
         return t`Couldn't open checkout`;
@@ -95,7 +95,7 @@ function useManageButton(props: {
       get idle() {
         return props.view.state === 'delinquent'
           ? t`Update payment method`
-          : t`Manage membership`;
+          : t`Manage subscription`;
       },
       get loading() {
         return t`Opening…`;
@@ -189,18 +189,15 @@ function ManageButton(props: {
   );
 }
 
-const LIVE_MEMBERSHIP: ReadonlySet<MembershipState> = new Set<MembershipState>([
-  'trialing',
-  'active',
-  'canceling',
-]);
+const LIVE_SUBSCRIPTION: ReadonlySet<SubscriptionState> =
+  new Set<SubscriptionState>(['trialing', 'active', 'canceling']);
 
 function managesFromPageFoot(view: BillingView): boolean {
-  return view.manage && LIVE_MEMBERSHIP.has(view.state);
+  return view.manage && LIVE_SUBSCRIPTION.has(view.state);
 }
 
 /**
- * The way to the billing portal for someone without a live membership, at
+ * The way to the billing portal for someone without a live subscription, at
  * the content's foot. A customer record can arrive after the page does; down
  * here it pushes nothing.
  */
@@ -224,7 +221,7 @@ export function BillingManagement(props: {
 }
 
 /**
- * A live membership's one action, held at the page's foot: in reach and in
+ * A live subscription's one action, held at the page's foot: in reach and in
  * view without scrolling, and its arrival moves nothing.
  */
 export function BillingManagementDecision(props: {

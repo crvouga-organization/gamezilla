@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { subscribeToPlus } from '@product/billing-harness/billing-actions';
+import { subscribeToOffer } from '@product/billing-harness/billing-actions';
 import { TEST_CARD } from '@product/billing-harness/billing-gestures';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { ProductHarness } from '@product/test-world-harness/harness';
@@ -11,7 +11,7 @@ const stripe = 'http://127.0.0.1:34310';
 type CheckoutState = {
   destination: string;
   loaded: string;
-  membership: string;
+  subscription: string;
   readonly values: string[];
 };
 
@@ -60,7 +60,7 @@ function checkoutDriver(state: CheckoutState) {
         shownOnBilling(state, id) &&
         id === Handles.billingStatus &&
         name === 'data-state'
-          ? state.membership
+          ? state.subscription
           : null,
       text: async () => 'paid',
     }),
@@ -91,7 +91,7 @@ function checkoutWorld(state: CheckoutState): ProductHarness {
       scheduler: { virtual: true, starvedAdvances: () => 0 },
       advanceTime: async () => {
         expect(state.loaded).toBe(app + '/more/billing');
-        state.membership = 'trialing';
+        state.subscription = 'trialing';
       },
       waitForIdle: async () => {},
       network: { partitions: () => [] },
@@ -103,15 +103,15 @@ function checkoutWorld(state: CheckoutState): ProductHarness {
 // regression: checkout-input-during-document-replacement
 // regression: billing-resubscribe-completes-on-grace-access
 // regression: billing-checkout-navigation-fake-lacks-node-visibility
-test('a returning subscriber reaches Stripe before typing and waits for the new membership', async () => {
+test('a returning subscriber reaches Stripe before typing and waits for the new subscription', async () => {
   const state: CheckoutState = {
     destination: app,
     loaded: app,
-    membership: 'ended',
+    subscription: 'ended',
     values: [],
   };
-  await Promise.resolve(subscribeToPlus.act(checkoutWorld(state), 'alice'));
-  expect(state.membership).toBe('trialing');
+  await Promise.resolve(subscribeToOffer.act(checkoutWorld(state), 'alice'));
+  expect(state.subscription).toBe('trialing');
   expect(state.values).toEqual([
     TEST_CARD.number,
     TEST_CARD.expiry,

@@ -1,12 +1,10 @@
-import {
-  quotaLimitForActor,
-  quotaLimitForRole,
-} from '@product/permissions-shared/decide-for-actor';
+import { quotaLimitForActor } from '@product/permissions-shared/decide-for-actor';
 import {
   ACTION,
   type AppRole,
   ROLE,
 } from '@product/permissions-shared/permission-catalog';
+import { quotaLimitForRole } from '@product/permissions-shared/permission-policy';
 import type { AccessReader } from '@product/permissions-shared/read-access';
 import { canAdminister } from './decide-on-server';
 
@@ -19,8 +17,8 @@ export type BugReporter = {
 };
 
 const TRUST_ROLE: Readonly<Record<BugReporterTrust, AppRole>> = {
-  guest: ROLE.planGuest,
-  member: ROLE.planFree,
+  guest: ROLE.guest,
+  member: ROLE.account,
   developer: ROLE.admin,
 };
 

@@ -3,7 +3,7 @@ import {
   HARNESS_FIRST_BILLING_PROVIDER,
   HARNESS_SERVER_URL,
 } from '@product/app-module-shared/harness-constants';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { Handles } from '@product/test-ids-shared/handles';
 import { requireVirtualTime } from '@product/test-world-harness/actions';
 import {
@@ -21,7 +21,7 @@ import {
 import {
   BILLING_WAIT_MS,
   backOnBilling,
-  dismissPlusWelcome,
+  dismissOfferWelcome,
   payOnCheckoutPage,
   pressBillingButton,
   STRIPE_PAGE,
@@ -41,7 +41,7 @@ import {
   runBillingPeriodOn,
   runOutBillingPeriod,
 } from './billing-provider-driver';
-import { billingTier, membershipShown } from './billing-reads';
+import { billingTier, subscriptionShown } from './billing-reads';
 import { CHECKOUT_HARNESS_ACTIONS } from './checkout-actions';
 
 const WAIT_MS = BILLING_WAIT_MS;
@@ -121,8 +121,8 @@ export const cutOffPaymentProvider = scenarioAction({
   },
 });
 
-export const subscribeToPlus = scenarioAction({
-  name: 'subscribeToPlus',
+export const subscribeToOffer = scenarioAction({
+  name: 'subscribeToOffer',
   act: async (s, actorId: string) => {
     await pressBillingButton(s, actorId, 'subscribe');
     await payOnCheckoutPage(s, actorId);
@@ -131,13 +131,13 @@ export const subscribeToPlus = scenarioAction({
     await pollUntil(
       s,
       async () => {
-        const state = (await membershipShown(s, actorId))?.state;
+        const state = (await subscriptionShown(s, actorId))?.state;
         if (state !== 'trialing' && state !== 'active') return null;
         return (await billingTier(s, actorId)) === 'paid' ? true : null;
       },
-      { maxMs: WAIT_MS, description: 'the new membership and paid access' }
+      { maxMs: WAIT_MS, description: 'the new subscription and paid access' }
     );
-    await dismissPlusWelcome(s, actorId);
+    await dismissOfferWelcome(s, actorId);
   },
 });
 
@@ -151,8 +151,8 @@ export const leaveCheckout = scenarioAction({
   },
 });
 
-export const managePlus = scenarioAction({
-  name: 'managePlus',
+export const manageSubscription = scenarioAction({
+  name: 'manageSubscription',
   act: async (s, actorId: string) => {
     await pressBillingButton(s, actorId, 'manage');
     const ui = await actorUi(s, actorId);
@@ -180,12 +180,12 @@ async function inPortal(
   await ui.get(Handles.billingScreen).expect.visible({ timeoutMs: WAIT_MS });
 }
 
-export const cancelPlus = scenarioAction({
-  name: 'cancelPlus',
+export const cancelSubscription = scenarioAction({
+  name: 'cancelSubscription',
   act: async (s, actorId: string) => {
     await inPortal(s, actorId, async (ui) => {
       await ui.get(STRIPE_PAGE.portalCancelPlan).tap({ timeoutMs: WAIT_MS });
-      const [reason] = PLUS_MEMBERSHIP_OFFER.portal.cancellationReasons;
+      const [reason] = SUBSCRIPTION_OFFER.portal.cancellationReasons;
       if (reason !== undefined) {
         await ui
           .get(STRIPE_PAGE.portalCancelReason(reason))
@@ -197,8 +197,8 @@ export const cancelPlus = scenarioAction({
   },
 });
 
-export const resumePlus = scenarioAction({
-  name: 'resumePlus',
+export const resumeSubscription = scenarioAction({
+  name: 'resumeSubscription',
   act: async (s, actorId: string) => {
     await inPortal(s, actorId, async (ui) => {
       await ui.get(STRIPE_PAGE.portalRenew).tap({ timeoutMs: WAIT_MS });
@@ -228,20 +228,20 @@ export const payWithNewCard = scenarioAction({
   },
 });
 
-type OfferPriceKey = keyof typeof PLUS_MEMBERSHIP_OFFER.prices;
+type OfferPriceKey = keyof typeof SUBSCRIPTION_OFFER.prices;
 
 function isOfferPriceKey(key: string): key is OfferPriceKey {
-  return Object.hasOwn(PLUS_MEMBERSHIP_OFFER.prices, key);
+  return Object.hasOwn(SUBSCRIPTION_OFFER.prices, key);
 }
 
 function catalogPriceIdOf(priceKey: string): string {
   return isOfferPriceKey(priceKey)
-    ? PLUS_MEMBERSHIP_OFFER.prices[priceKey].catalogPriceId
+    ? SUBSCRIPTION_OFFER.prices[priceKey].catalogPriceId
     : priceKey;
 }
 
-export const switchPlusInterval = scenarioAction({
-  name: 'switchPlusInterval',
+export const switchSubscriptionInterval = scenarioAction({
+  name: 'switchSubscriptionInterval',
   act: async (s, actorId: string, priceKey: string) => {
     const lookupKey = catalogPriceIdOf(priceKey);
     await inPortal(s, actorId, async (ui) => {
@@ -256,8 +256,8 @@ export const switchPlusInterval = scenarioAction({
   },
 });
 
-export const observeMembership = scenarioAction({
-  name: 'observeMembership',
+export const observeSubscription = scenarioAction({
+  name: 'observeSubscription',
   act: async (s, actorId: string, kind: BillingObserveKind) => {
     const accountId = await accountIdOf(s, actorId);
     if (accountId === null) return;
@@ -296,14 +296,13 @@ export const runFreeTrialToDaysLeft = scenarioAction({
   },
 });
 
-export const checkoutPlusAtProvider = scenarioAction({
-  name: 'checkoutPlusAtProvider',
+export const checkoutAtProvider = scenarioAction({
+  name: 'checkoutAtProvider',
   act: async (s, actorId: string) => {
     const accountId = await accountIdOf(s, actorId);
     if (accountId === null) return;
     const provider = billingProviders(s).checkout();
-    const spec =
-      PLUS_MEMBERSHIP_OFFER.prices[PLUS_MEMBERSHIP_OFFER.defaultPriceKey];
+    const spec = SUBSCRIPTION_OFFER.prices[SUBSCRIPTION_OFFER.defaultPriceKey];
     const prices = await provider.stripe.prices.list({
       lookup_keys: [spec.catalogPriceId],
       limit: 1,
@@ -312,7 +311,7 @@ export const checkoutPlusAtProvider = scenarioAction({
     if (price === undefined) {
       throw new Error(`billing: no price ${spec.catalogPriceId}`);
     }
-    const returnUrl = `${HARNESS_SERVER_URL}${PLUS_MEMBERSHIP_OFFER.portal.defaultReturnUrlPath}`;
+    const returnUrl = `${HARNESS_SERVER_URL}${SUBSCRIPTION_OFFER.portal.defaultReturnUrlPath}`;
     const session = await provider.stripe.checkout.sessions.create({
       mode: 'subscription',
       customer: await customerOf(s, accountId, provider),
@@ -373,17 +372,17 @@ const advanceBillingClock = scenarioAction({
 
 export const BILLING_HARNESS_ACTIONS = [
   openBilling,
-  subscribeToPlus,
+  subscribeToOffer,
   leaveCheckout,
-  managePlus,
-  cancelPlus,
+  manageSubscription,
+  cancelSubscription,
   payWithNewCard,
   providerEvent,
   runFreeTrialToDaysLeft,
-  checkoutPlusAtProvider,
-  resumePlus,
-  switchPlusInterval,
-  observeMembership,
+  checkoutAtProvider,
+  resumeSubscription,
+  switchSubscriptionInterval,
+  observeSubscription,
   switchPaymentProvider,
   repeatProviderNews,
   advanceBillingClock,

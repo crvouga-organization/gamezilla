@@ -146,6 +146,6 @@ describe('requireChargedInMutation', () => {
 
   test('someone with no limit needs no charge', async () => {
     expect((await verdict('free account', [])).code).toBeNull();
-    expect((await verdict('Plus member', [])).code).toBeNull();
+    expect((await verdict('subscriber', [])).code).toBeNull();
   });
 });

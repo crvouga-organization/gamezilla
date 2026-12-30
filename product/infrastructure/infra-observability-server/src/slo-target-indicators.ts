@@ -372,8 +372,8 @@ export const JUDGED_TARGET_INDICATORS: readonly CounterRatioIndicator[] = [
     owner: 'billing',
   }),
   serviceTarget({
-    sli: 'membership-changes-shown-within-fifteen-minutes',
-    target: 'membership-reflected',
+    sli: 'subscription-changes-shown-within-fifteen-minutes',
+    target: 'subscription-reflected',
     owner: 'billing',
   }),
   zeroToleranceServiceTarget({

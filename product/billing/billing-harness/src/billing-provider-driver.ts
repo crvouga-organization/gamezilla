@@ -57,7 +57,7 @@ export function billingProviders(s: ProductHarness): HarnessBillingProviders {
   return providers;
 }
 
-export function membershipStripe(
+export function subscriptionStripe(
   s: ProductHarness,
   provider: HarnessBillingProvider
 ): Stripe {
@@ -76,7 +76,7 @@ export async function customerAt(
   ).readExternalAccountId(accountId, billingCustomerLinkProvider(provider.id));
 }
 
-export async function membershipProviderOf(
+export async function subscriptionProviderOf(
   s: ProductHarness,
   accountId: string
 ): Promise<HarnessBillingProvider> {
@@ -85,7 +85,7 @@ export async function membershipProviderOf(
     const customer = await customerAt(s, accountId, provider);
     if (customer === null) continue;
     const latest = (
-      await providerSubscriptions(customer, membershipStripe(s, provider))
+      await providerSubscriptions(customer, subscriptionStripe(s, provider))
     )[0];
     if (latest !== undefined && !ENDED_STATUSES.has(latest.status)) {
       return provider;
@@ -99,7 +99,7 @@ export async function customerOf(
   accountId: string,
   provider?: HarnessBillingProvider
 ): Promise<string> {
-  const at = provider ?? (await membershipProviderOf(s, accountId));
+  const at = provider ?? (await subscriptionProviderOf(s, accountId));
   const customer = await customerAt(s, accountId, at);
   if (customer === null) {
     throw new Error(`billing: ${accountId} has no customer at ${at.id}`);
@@ -136,7 +136,7 @@ export async function subscriptionsEverywhere(
       provider,
       subscriptions: await providerSubscriptions(
         customer,
-        membershipStripe(s, provider)
+        subscriptionStripe(s, provider)
       ),
     });
   }
@@ -282,14 +282,14 @@ const STEPS: Readonly<Record<BillingObserveKind, Step>> = {
   },
 };
 
-async function atMembershipProvider(
+async function atSubscriptionProvider(
   s: ProductHarness,
   accountId: string
 ): Promise<At> {
-  const provider = await membershipProviderOf(s, accountId);
+  const provider = await subscriptionProviderOf(s, accountId);
   return {
     provider,
-    stripe: membershipStripe(s, provider),
+    stripe: subscriptionStripe(s, provider),
     customer: await customerOf(s, accountId, provider),
   };
 }
@@ -299,14 +299,14 @@ export async function driveProvider(
   accountId: string,
   kind: BillingObserveKind
 ): Promise<void> {
-  await STEPS[kind](await atMembershipProvider(s, accountId));
+  await STEPS[kind](await atSubscriptionProvider(s, accountId));
 }
 
 export async function refundLastPayment(
   s: ProductHarness,
   accountId: string
 ): Promise<void> {
-  return refundAndCancel(await atMembershipProvider(s, accountId));
+  return refundAndCancel(await atSubscriptionProvider(s, accountId));
 }
 async function refundAndCancel(at: Subscriber) {
   const intents = await at.stripe.paymentIntents.list({
@@ -328,7 +328,7 @@ export async function expireCardOnFile(
   s: ProductHarness,
   accountId: string
 ): Promise<void> {
-  await useCard(await atMembershipProvider(s, accountId), TEST_CARDS.expired);
+  await useCard(await atSubscriptionProvider(s, accountId), TEST_CARDS.expired);
 }
 
 export async function runBillingPeriodOn(
@@ -336,7 +336,7 @@ export async function runBillingPeriodOn(
   accountId: string,
   leftMs: number
 ): Promise<void> {
-  const at = await atMembershipProvider(s, accountId);
+  const at = await atSubscriptionProvider(s, accountId);
   const endMs = periodEndMs(await latestSubscription(at));
   const gapMs = endMs - at.provider.now() - leftMs;
   if (gapMs > 0) await Promise.resolve(letTimePass.act(s, gapMs));
@@ -355,7 +355,7 @@ export async function providerTrialEndMs(
   accountId: string
 ): Promise<number | null> {
   const { trial_end } = await latestSubscription(
-    await atMembershipProvider(s, accountId)
+    await atSubscriptionProvider(s, accountId)
   );
   return trial_end === null ? null : trial_end * 1000;
 }
@@ -365,7 +365,7 @@ export async function providerPeriodEndMs(
   accountId: string
 ): Promise<number> {
   return periodEndMs(
-    await latestSubscription(await atMembershipProvider(s, accountId))
+    await latestSubscription(await atSubscriptionProvider(s, accountId))
   );
 }
 
@@ -471,7 +471,7 @@ export function providerOutage(stack: LocalFixtureStack) {
        WHERE status='active' AND deleted_at IS NULL AND provider='stripe'
        RETURNING id`);
           if (changed.length !== 1)
-            throw Error('Expected one paid local membership');
+            throw Error('Expected one paid local subscription');
         })
       ),
   };

@@ -2,7 +2,7 @@ import { requestReadSharing } from '@platform/sql-client-shared/statement-cache'
 import sql from '@platform/sql-shared/sql';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { clientConfigTopic } from '@product/app-config-shared/sync-topics';
-import { type RuleRow, ruleOwnerKey } from './membership-rules';
+import { type RuleRow, ruleOwnerKey } from './access-rules';
 import type { AccessReader } from './read-access';
 
 export function rulesFor(accountId: string | null) {
@@ -17,10 +17,10 @@ export function rulesFor(accountId: string | null) {
 }
 
 function rulesSlot(accountId: string | null) {
-  return `membership/${ruleOwnerKey(accountId)}`;
+  return `access/${ruleOwnerKey(accountId)}`;
 }
 
-export function hasCachedMembershipRules(
+export function hasCachedAccessRules(
   db: AccessReader,
   accountId: string | null
 ): boolean {
@@ -29,7 +29,7 @@ export function hasCachedMembershipRules(
   );
 }
 
-export async function readMembershipRules(
+export async function readAccessRules(
   db: AccessReader,
   accountId: string | null
 ): Promise<readonly RuleRow[]> {
@@ -62,6 +62,7 @@ export async function readMembershipRules(
 
 export const permissionRulesQuery = defineQuery({
   name: 'permissionRules',
+  changesWith: 'followed',
   entryChannel: (_, ctx) => [clientConfigTopic(), `user:${ctx.actorId}`],
   async run({ db, env }) {
     const account = env.isAnon ? null : env.accountId;

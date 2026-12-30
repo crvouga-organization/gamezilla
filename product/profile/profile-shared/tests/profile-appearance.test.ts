@@ -22,10 +22,10 @@ test('only one approved choice may be changed and callers cannot supply an owner
   for (const change of [
     {},
     { profileTheme: 'custom' },
-    { showMembershipBadge: '1' },
-    { profileTheme: 'default', showMembershipBadge: true },
+    { showBadge: '1' },
+    { profileTheme: 'default', showBadge: true },
     { ownerId: 'bob', profileTheme: 'aurora' },
-    { actorId: 'bob', showMembershipBadge: false },
+    { actorId: 'bob', showBadge: false },
   ]) {
     expect(
       (await parseStandardSchema(updateProfileAppearanceMutation.args, change))
@@ -35,7 +35,7 @@ test('only one approved choice may be changed and callers cannot supply an owner
   expect(savedProfileAppearance(undefined)).toEqual(DEFAULT_PROFILE_APPEARANCE);
   expect(
     savedProfileAppearance({
-      show_membership_badge: 'true',
+      show_badge: 'true',
       profile_theme: 'unknown',
     })
   ).toEqual(DEFAULT_PROFILE_APPEARANCE);
@@ -47,7 +47,7 @@ test('only the owner syncs saved preferences, including when the profile reads a
   try {
     await reconcileSqliteSchema(db, registerTables(PROFILE_TABLES));
     await db.run(sql`
-      INSERT INTO profile_details (id, owner_id, city, profile_theme, show_membership_badge)
+      INSERT INTO profile_details (id, owner_id, city, profile_theme, show_badge)
       VALUES ('alice', 'alice', 'Paris', 'aurora', TRUE)
     `);
     const ctx: QueryCtx = {
@@ -72,7 +72,7 @@ test('only the owner syncs saved preferences, including when the profile reads a
     const [local] = await db.query(profileDetailsByOwnerSql('alice'));
     for (const row of [batched['profile_details']?.[0], local]) {
       expect(savedProfileAppearance(row)).toEqual({
-        showMembershipBadge: true,
+        showBadge: true,
         profileTheme: 'aurora',
       });
     }
@@ -86,7 +86,7 @@ test('only the owner syncs saved preferences, including when the profile reads a
       { profileTheme: 'default' }
     );
     expect(await db.query(profileDetailsByOwnerSql('alice'))).toMatchObject([
-      { city: 'Paris', show_membership_badge: 1, profile_theme: 'default' },
+      { city: 'Paris', show_badge: 1, profile_theme: 'default' },
     ]);
   } finally {
     await db.disconnect();

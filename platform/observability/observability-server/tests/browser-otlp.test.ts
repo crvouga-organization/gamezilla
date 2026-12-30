@@ -92,7 +92,7 @@ test('browser log ingestion strips business claims, credentials, arbitrary bodie
             },
             logRecords: [
               {
-                eventName: 'membership.payment.reconciled',
+                eventName: 'billing.payment.reconciled',
                 body: { stringValue: 'chat contents' },
                 severityNumber: 17,
                 traceId: '0123456789abcdef0123456789abcdef',
@@ -120,7 +120,7 @@ test('browser log ingestion strips business claims, credentials, arbitrary bodie
   expect(serialized).toContain('0123456789abcdef0123456789abcdef');
   expect(serialized).toContain('Bearer [redacted] [email-redacted]');
   expect(serialized).not.toContain('example-server');
-  expect(serialized).not.toContain('membership.payment');
+  expect(serialized).not.toContain('subscription.payment');
   expect(serialized).not.toContain('chat contents');
   expect(serialized).not.toContain('credential');
 });

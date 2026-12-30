@@ -80,10 +80,10 @@ describe('closed world: capability keys', () => {
         reason: 'requires_account',
         unlockRef: `${key}#requires_account`,
       });
-      for (const membership of ['none', 'active']) {
+      for (const entitlement of ['none', 'active']) {
         const account = resolveSubject(DEFAULT_PERMISSION_POLICY, {
           auth: 'verified',
-          membership,
+          entitlement,
         });
         expect(decide(DEFAULT_PERMISSION_POLICY, account, key).allowed).toBe(
           true
@@ -113,10 +113,10 @@ describe('closed world: capability keys', () => {
   });
 });
 
-describe('closed world: membership benefits', () => {
+describe('closed world: offer benefits', () => {
   test('appearance choices have distinct grants', () => {
-    expect(grantKeyOf('show their membership badge')).toBe(
-      PERMISSION.profileShowMembershipBadge
+    expect(grantKeyOf('show their profile badge')).toBe(
+      PERMISSION.profileShowBadge
     );
     expect(grantKeyOf('apply an exclusive profile theme')).toBe(
       PERMISSION.profileApplyTheme
@@ -157,7 +157,7 @@ describe('closed world: benefit lifecycle', () => {
           key: grantKeyOf(id),
           scope,
         }).allowed;
-      expect(can('show their membership badge')).toBe(paid);
+      expect(can('show their profile badge')).toBe(paid);
       expect(can('apply an exclusive profile theme')).toBe(paid);
       const spaceTheme = 'apply an exclusive space theme';
       expect(

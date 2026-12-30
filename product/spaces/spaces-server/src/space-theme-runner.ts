@@ -2,8 +2,8 @@ import { policyAt } from '@platform/policy-shared/policy';
 import sql from '@platform/sql-shared/sql';
 import { implementQuery } from '@platform/sync-engine-server/implement-query';
 import { accountAccessIdentity } from '@product/permissions-shared/access-facts';
+import { isAppearanceTheme } from '@product/permissions-shared/appearance-themes';
 import { decideGrant } from '@product/permissions-shared/decide-for-actor';
-import { isMembershipTheme } from '@product/permissions-shared/membership-themes';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { readAccess } from '@product/permissions-shared/read-access';
 import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
@@ -35,7 +35,7 @@ export const spaceThemeRunner = implementQuery(spaceTheme, {
     const theme = space?.['theme'];
     const host = space?.['host_account_id'];
     if (
-      !isMembershipTheme(theme) ||
+      !isAppearanceTheme(theme) ||
       theme === 'default' ||
       typeof host !== 'string' ||
       !host

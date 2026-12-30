@@ -1,4 +1,4 @@
-export const MEMBERSHIP_RULES_ACTIVE = 'membership_rules_active';
+export const ACCESS_RULES_ACTIVE = 'access_rules_active';
 
 export const ClientConfigKey = {
   googleEnabled: 'google_enabled',

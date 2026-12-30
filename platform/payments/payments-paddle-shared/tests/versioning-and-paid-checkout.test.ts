@@ -260,7 +260,7 @@ test('Paddle readPaidCheckout resolves transaction -> subscription and populates
       unitAmountMinor: 700,
       priceVersion: '2',
       providerPriceId: 'pri_monthly',
-      membership: { status: 'active' },
+      subscription: { status: 'active' },
     },
   });
   expect(await billing.readPaidCheckout('txn_missing')).toBeNull();

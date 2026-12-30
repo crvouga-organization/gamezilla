@@ -35,7 +35,7 @@
           ]
         },
         {
-          "action": "publishMembershipRules",
+          "action": "publishAccessRules",
           "args": [
             "moderator",
             {

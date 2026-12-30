@@ -18,7 +18,7 @@ import { createMemo } from 'solid-js';
 export function useOwnProfileAppearance() {
   const myId = useMyId();
   const details = createQuery(() => profileDetailsByOwnerSql(myId()));
-  const canShowBadge = useCan(PERMISSION.profileShowMembershipBadge);
+  const canShowBadge = useCan(PERMISSION.profileShowBadge);
   const canApplyTheme = useCan(PERMISSION.profileApplyTheme);
   const saved = createMemo(() => {
     const row = details.rows()[0];
@@ -28,7 +28,7 @@ export function useOwnProfileAppearance() {
   });
   const visible = createMemo(
     (): ProfileAppearance => ({
-      showMembershipBadge: saved().showMembershipBadge && canShowBadge(),
+      showBadge: saved().showBadge && canShowBadge(),
       profileTheme: canApplyTheme() ? saved().profileTheme : 'default',
     })
   );

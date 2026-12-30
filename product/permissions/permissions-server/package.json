@@ -18,6 +18,7 @@
     "@platform/clock-shared": "workspace:*",
     "@platform/policy-shared": "workspace:*",
     "@platform/pubsub-shared": "workspace:*",
+    "@platform/sign-in-shared": "workspace:*",
     "@platform/sql-client-shared": "workspace:*",
     "@platform/sql-shared": "workspace:*",
     "@platform/sync-engine-server": "workspace:*",

@@ -17,7 +17,7 @@ function grace(cause: Cause) {
   };
 }
 Given(
-  'the grace period is {int} days for a canceled membership',
+  'the grace period is {int} days for a canceled subscription',
   grace('canceled')
 );
 Given(
@@ -59,7 +59,7 @@ When(
   'access is checked one millisecond after the seven-day deadline',
   checkAt(1)
 );
-Then('the membership grants {word} access', (w, tier: string) => {
+Then('the subscription grants {word} access', (w, tier: string) => {
   expect(['free', 'paid']).toContain(tier);
   expect(w.memo.get('access')).toBe(tier === 'paid');
   if (w.memo.has('confirmation'))

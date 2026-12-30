@@ -6,7 +6,7 @@
 
 |Action|Local evidence|Missing required comparisons|Review needed|
 |---|---|---:|---|
-|View billing plans|The [access binding](../../../product/billing/billing-harness/tests/dmn/access.binding.ts) exercises the application decision and client gate for guests, free accounts and Plus members with payments offered or unavailable. The app bundles its plan data.|6|Identify an authoritative service operation if one exists. The separate subscribe and portal operations cannot certify that a person may see the plans.|
+|View billing plans|The [access binding](../../../product/billing/billing-harness/tests/dmn/access.binding.ts) exercises the application decision and client gate for guests, free accounts and subscribers with payments offered or unavailable. The app bundles its plan data.|6|Identify an authoritative service operation if one exists. The separate subscribe and portal operations cannot certify that a person may see the plans.|
 |Request account deletion offline|The [privacy decision](../../../product/profile/specs/privacy-access.dmn) tests each account type with recent and older proof. A disconnected device cannot send the request. The [server binding](../../../product/profile/profile-harness/tests/dmn/privacy-access.binding.ts) exercises connected requests.|6|Review the device refusal and absence of a deferred request after reconnection. Keep the missing server evidence visible.|
 |Request an export offline|The same account and proof combinations have a local decision. The server checks connected exports.|6|Review the device refusal and absence of an export on reconnection. A successful connected export cannot establish an offline refusal.|
 

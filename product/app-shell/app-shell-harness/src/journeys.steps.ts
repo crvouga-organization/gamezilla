@@ -24,7 +24,7 @@ import {
   expectGoogleHandOff,
   startGoogleSignIn,
 } from './anonymous-gestures';
-import { expectPlusPrices, viewBillingPlans } from './billing-gestures';
+import { expectOfferPrices, viewBillingPlans } from './billing-gestures';
 import { expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 import { hostDeferringStop, stopHostedSpace } from './journey-space';
 import type { JourneyBrowser, JourneyWorld } from './journey-types';
@@ -242,9 +242,9 @@ When('they look at the billing plans', async (w) => {
 });
 
 Then(
-  'the optional membership shows monthly and yearly prices and explains that play is free without ads',
+  'the optional subscription shows monthly and yearly prices and explains that play is free without ads',
   async (w) => {
-    await w.journey.act('expectPlusPrices', expectPlusPrices);
+    await w.journey.act('expectOfferPrices', expectOfferPrices);
   }
 );
 

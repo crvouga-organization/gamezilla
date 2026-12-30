@@ -98,16 +98,16 @@ The final column links findings through their IDs. “Items” means expanded ex
 |[product/billing/specs/expired-card.feature](../../../product/billing/specs/expired-card.feature)|Story-based behavioral specification|1|2|UNVERIFIED||
 |[product/billing/specs/free-trial.feature](../../../product/billing/specs/free-trial.feature)|Story-based behavioral specification|1|2|UNVERIFIED||
 |[product/billing/specs/grace-ends.feature](../../../product/billing/specs/grace-ends.feature)|Story-based behavioral specification|1|7|FAIL|B05|
-|[product/billing/specs/membership-cancellation.feature](../../../product/billing/specs/membership-cancellation.feature)|Story-based behavioral specification|1|4|UNVERIFIED||
-|[product/billing/specs/membership-interval-switch.feature](../../../product/billing/specs/membership-interval-switch.feature)|Story-based behavioral specification|1|1|UNVERIFIED||
-|[product/billing/specs/membership-recovery.openslo.yaml](../../../product/billing/specs/membership-recovery.openslo.yaml)|Lower-level functional specification|4|4|FAIL|Q01 Q05|
-|[product/billing/specs/membership-renewal.feature](../../../product/billing/specs/membership-renewal.feature)|Story-based behavioral specification|1|2|UNVERIFIED||
+|[product/billing/specs/subscription-cancellation.feature](../../../product/billing/specs/subscription-cancellation.feature)|Story-based behavioral specification|1|4|UNVERIFIED||
+|[product/billing/specs/subscription-interval-switch.feature](../../../product/billing/specs/subscription-interval-switch.feature)|Story-based behavioral specification|1|1|UNVERIFIED||
+|[product/billing/specs/subscription-recovery.openslo.yaml](../../../product/billing/specs/subscription-recovery.openslo.yaml)|Lower-level functional specification|4|4|FAIL|Q01 Q05|
+|[product/billing/specs/subscription-renewal.feature](../../../product/billing/specs/subscription-renewal.feature)|Story-based behavioral specification|1|2|UNVERIFIED||
 |[product/billing/specs/open-provider-pages.feature](../../../product/billing/specs/open-provider-pages.feature)|Story-based behavioral specification|1|2|FAIL|X18|
 |[product/billing/specs/payment-failures.feature](../../../product/billing/specs/payment-failures.feature)|Story-based behavioral specification|1|3|UNVERIFIED||
 |[product/billing/specs/payment-provider-switch.feature](../../../product/billing/specs/payment-provider-switch.feature)|Story-based behavioral specification|1|7|UNVERIFIED||
 |[product/billing/specs/payments.feature](../../../product/billing/specs/payments.feature)|Story-based behavioral specification|1|2|FAIL|B01 X11|
 |[product/billing/specs/payments.openslo.yaml](../../../product/billing/specs/payments.openslo.yaml)|Lower-level functional specification|3|3|FAIL|Q01 Q05|
-|[product/billing/specs/plus-credit.feature](../../../product/billing/specs/plus-credit.feature)|Story-based behavioral specification|1|3|UNVERIFIED||
+|[product/billing/specs/subscription-credit.feature](../../../product/billing/specs/subscription-credit.feature)|Story-based behavioral specification|1|3|UNVERIFIED||
 |[product/billing/specs/refunds.feature](../../../product/billing/specs/refunds.feature)|Story-based behavioral specification|1|3|UNVERIFIED||
 |[product/billing/specs/subscribe.feature](../../../product/billing/specs/subscribe.feature)|Story-based behavioral specification|1|4|UNVERIFIED||
 |[product/billing/specs/ubiquitous-language.yml](../../../product/billing/specs/ubiquitous-language.yml)|Supporting test infrastructure|0|47|FAIL|U03|

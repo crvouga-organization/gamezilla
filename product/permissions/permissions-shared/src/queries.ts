@@ -1,7 +1,7 @@
 import sql from '@platform/sql-shared/sql';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
-import { membershipRulePreview } from './manage-membership-rules';
+import { accessRulePreview } from './manage-access-rules';
 import { permissionRulesQuery } from './permission-rules-query';
 
 export const PERMISSION_QUOTA_LEDGER_LIMIT = 5000;
@@ -32,7 +32,7 @@ export const permissionQuotaLedgerQuery = defineQuery({
 export const PERMISSIONS_QUERIES = [
   permissionQuotaLedgerQuery,
   permissionRulesQuery,
-  membershipRulePreview,
+  accessRulePreview,
 ] as const;
 
 export const PERMISSIONS_TOPIC_MAP = {

@@ -1,7 +1,7 @@
 import sql, { retypeSql } from '@platform/sql-shared/sql';
 import { isComputedResult } from '@platform/sync-engine-shared/result-query';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
-import { ruleOwnerKey } from '@product/permissions-shared/membership-rules';
+import { ruleOwnerKey } from '@product/permissions-shared/access-rules';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { mutationEnvFor } from '@product/permissions-shared/world';
 import { spaceThemeRunner } from '@product/spaces-server/space-theme-runner';
@@ -13,7 +13,7 @@ export async function enableThemes(s: ProductHarness) {
   const db = s.harness.serverSql.sqlClient;
   const now = new Date(s.session.scheduler.clock.now()).toISOString();
   await db.run(sql`INSERT INTO client_config (id, value, created_at, updated_at)
-    VALUES ('membership_rules_active', 'true', ${now}, ${now})`);
+    VALUES ('access_rules_active', 'true', ${now}, ${now})`);
   await db.run(sql`INSERT INTO permissions_rules (id, revision, settings, created_at, updated_at)
     VALUES (${ruleOwnerKey(null)}, 1,
       ${JSON.stringify({ [PERMISSION.spacesApplyTheme]: { value: true } })}, ${now}, ${now})`);

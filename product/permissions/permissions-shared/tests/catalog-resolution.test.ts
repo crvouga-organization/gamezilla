@@ -20,9 +20,9 @@ const NOW = Date.parse('2026-09-19T12:00:00.000Z');
 const DAY = 86_400_000;
 
 const FIXTURES: readonly Facts[] = [
-  { auth: 'anonymous', membership: 'none' },
-  { auth: 'verified', membership: 'none' },
-  { auth: 'verified', membership: 'active' },
+  { auth: 'anonymous', entitlement: 'none' },
+  { auth: 'verified', entitlement: 'none' },
+  { auth: 'verified', entitlement: 'active' },
   {},
 ];
 

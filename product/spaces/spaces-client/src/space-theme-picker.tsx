@@ -7,17 +7,18 @@ import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { ThemeBanner } from '@platform/ui-semantic-client/semantic-identity';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { useAccessContent } from '@product/permissions-client/access-content';
 import {
-  MEMBERSHIP_THEMES,
-  type MembershipTheme,
-} from '@product/permissions-shared/membership-themes';
+  APPEARANCE_THEMES,
+  type AppearanceTheme,
+} from '@product/permissions-shared/appearance-themes';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Match, Switch } from 'solid-js';
 
 export type SpaceThemeSettings = {
-  readonly current: MembershipTheme;
+  readonly current: AppearanceTheme;
   readonly canApply: boolean;
-  readonly save?: ((theme: MembershipTheme) => Promise<void>) | undefined;
+  readonly save?: ((theme: AppearanceTheme) => Promise<void>) | undefined;
 };
 
 type PickerProps = {
@@ -28,12 +29,8 @@ type PickerProps = {
 function useThemePreview(props: PickerProps) {
   const { t } = useLingui();
   const current = () => props.settings?.current ?? 'default';
-  const [preview, choose] = createSignal<MembershipTheme>(current);
-  const names = () => ({
-    default: t`Default`,
-    twilight: t`Twilight`,
-    aurora: t`Aurora`,
-  });
+  const [preview, choose] = createSignal<AppearanceTheme>(current);
+  const { theme } = useAccessContent();
   const reset = () => preview() === 'default';
   const allowed = () => reset() || props.settings?.canApply === true;
   const apply = useOperation({
@@ -55,12 +52,12 @@ function useThemePreview(props: PickerProps) {
       };
     },
   });
-  return { current, names, allowed, apply, preview, choose };
+  return { current, theme, allowed, apply, preview, choose };
 }
 
 export function SpaceThemePicker(props: PickerProps): JSX.Element {
   const { t } = useLingui();
-  const { current, names, allowed, apply, preview, choose } =
+  const { current, theme, allowed, apply, preview, choose } =
     useThemePreview(props);
   return (
     <Section purpose="preference">
@@ -69,14 +66,14 @@ export function SpaceThemePicker(props: PickerProps): JSX.Element {
         accessibleName={t`Preview a theme`}
         value={preview()}
         disabled={apply.phase() === 'loading'}
-        options={MEMBERSHIP_THEMES.map((key) => ({ key, label: names()[key] }))}
+        options={APPEARANCE_THEMES.map((key) => ({ key, label: theme(key) }))}
         change={choose}
       />
       <ThemeBanner purpose="preview" palette={preview()}>
         <Narrative purpose="body">{props.spaceName}</Narrative>
       </ThemeBanner>
       <Narrative purpose="metadata">
-        {t`Current space theme: ${names()[current()]}`}
+        {t`Current space theme: ${theme(current())}`}
       </Narrative>
       <Switch>
         <Match when={!props.settings?.save}>

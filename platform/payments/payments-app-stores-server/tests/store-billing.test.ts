@@ -141,7 +141,7 @@ test('AppleSubscriptionBilling verifies purchase with sandbox fallback', async (
   const paid = await billing.readPaidCheckout('tx_55');
   expect(paid?.accountId).toBe('acc-123');
   expect(paid?.change.offerPriceKey).toBe('subscription_monthly');
-  expect(paid?.change.membership.status).toBe('active');
+  expect(paid?.change.subscription.status).toBe('active');
   expect(calls.some((u) => isAppleSandboxApiUrl(u))).toBe(true);
 });
 
@@ -237,10 +237,10 @@ test('AppleSubscriptionBilling handles ASSN v2 lifecycle callbacks and rejects f
     headers: new Headers(),
     rawBody: JSON.stringify({ signedPayload: 'payload-cancel' }),
   });
-  expect(canceled.kind).toBe('membership');
-  if (canceled.kind === 'membership') {
-    expect(canceled.membership.endsAtPeriodEnd).toBe(true);
-    expect(canceled.membership.periodEndMs).toBe(FUTURE_MS);
+  expect(canceled.kind).toBe('subscription');
+  if (canceled.kind === 'subscription') {
+    expect(canceled.subscription.endsAtPeriodEnd).toBe(true);
+    expect(canceled.subscription.periodEndMs).toBe(FUTURE_MS);
     expect(canceled.offerPriceKey).toBe('subscription_yearly');
   }
 
@@ -248,13 +248,13 @@ test('AppleSubscriptionBilling handles ASSN v2 lifecycle callbacks and rejects f
     headers: new Headers(),
     rawBody: JSON.stringify({ signedPayload: 'payload-refund' }),
   });
-  expect(refunded.kind).toBe('membership');
-  if (refunded.kind === 'membership') {
-    expect(refunded.membership.status).toBe('ended');
-    expect(refunded.membership.periodEndMs).toBeNull();
+  expect(refunded.kind).toBe('subscription');
+  if (refunded.kind === 'subscription') {
+    expect(refunded.subscription.status).toBe('ended');
+    expect(refunded.subscription.periodEndMs).toBeNull();
     expect(
       subscriptionGrantsAccess(
-        { ...refunded.membership, verifiedAtMs: NOW_MS },
+        { ...refunded.subscription, verifiedAtMs: NOW_MS },
         {
           nowMs: NOW_MS,
           graceMs: 7 * 24 * 60 * 60 * 1000,
@@ -268,10 +268,10 @@ test('AppleSubscriptionBilling handles ASSN v2 lifecycle callbacks and rejects f
     headers: new Headers(),
     rawBody: JSON.stringify({ signedPayload: 'payload-expired' }),
   });
-  expect(expired.kind).toBe('membership');
-  if (expired.kind === 'membership') {
-    expect(expired.membership.status).toBe('ended');
-    expect(expired.membership.periodEndMs).toBe(expiredAtMs);
+  expect(expired.kind).toBe('subscription');
+  if (expired.kind === 'subscription') {
+    expect(expired.subscription.status).toBe('ended');
+    expect(expired.subscription.periodEndMs).toBe(expiredAtMs);
   }
 
   const invalid = await billing.readCallback({
@@ -291,7 +291,7 @@ test('GoogleSubscriptionBilling verifies purchase, acknowledges, and handles RTD
   expect(acknowledged).toBe(false);
   expect(paid?.accountId).toBe('acc-999');
   expect(paid?.change.offerPriceKey).toBe('subscription_monthly');
-  expect(paid?.change.membership.status).toBe('active');
+  expect(paid?.change.subscription.status).toBe('active');
   await billing.acknowledgePaidCheckout('tok_abc');
   expect(acknowledged).toBe(true);
 
@@ -308,7 +308,7 @@ test('GoogleSubscriptionBilling verifies purchase, acknowledges, and handles RTD
     headers: new Headers({ Authorization: 'Bearer rtdn-secret-token' }),
     rawBody: JSON.stringify({ message: { data: rtdnData } }),
   });
-  expect(cb.kind).toBe('membership');
+  expect(cb.kind).toBe('subscription');
 
   const badAuth = await billing.readCallback({
     headers: new Headers({ Authorization: 'Bearer wrong-token' }),

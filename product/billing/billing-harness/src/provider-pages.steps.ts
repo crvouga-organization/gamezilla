@@ -21,6 +21,6 @@ export function registerBillingPages<W>(pages: BillingPages<W>): void {
   );
   When('Alice chooses to start the free trial', pages.openCheckout);
   Then('Alice can enter a payment method at checkout', pages.seeCheckout);
-  When('Alice chooses to manage her membership', pages.openPortal);
+  When('Alice chooses to manage her subscription', pages.openPortal);
   Then('Alice can return to the app from the billing portal', pages.seePortal);
 }

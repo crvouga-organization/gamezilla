@@ -31,7 +31,7 @@ import {
 import { usePermissions } from '@product/permissions-client/use-permissions';
 import { usePrivacyDecision } from '@product/permissions-client/use-privacy-decision';
 import { useRefusalWords } from '@product/permissions-client/use-refusal-words';
-import type { RuleRow } from '@product/permissions-shared/membership-rules';
+import type { RuleRow } from '@product/permissions-shared/access-rules';
 import {
   ACTION,
   PERMISSION,

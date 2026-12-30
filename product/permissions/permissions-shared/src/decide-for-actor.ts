@@ -8,17 +8,15 @@ import {
   resolveRoleClosure,
   resolveSubject,
 } from '@platform/policy-shared/resolve';
-import { createSubject } from '@platform/policy-shared/subject';
-
-import { resolveAccessFacts } from './access-facts';
+import { ENTITLEMENT, PURCHASE, resolveAccessFacts } from './access-facts';
 import type { AccessScope } from './access-scope';
 import type {
   AppGrantKey,
   AppLimit,
   AppPolicyKey,
   AppQuota,
-  AppRole,
 } from './permission-catalog';
+import { OFFER_BENEFITS, PERMISSION } from './permission-catalog';
 import { DEFAULT_PERMISSION_POLICY } from './permission-policy';
 import type {
   AccessIdentity,
@@ -29,8 +27,8 @@ import { readAccess, readAccessForPolicy } from './read-access';
 import { resolveScopedSubject } from './resource-roles';
 
 const SUBSCRIPTION_FACT_KEYS: ReadonlySet<string> = new Set([
-  'membership',
-  'subscription',
+  ENTITLEMENT,
+  PURCHASE,
 ]);
 
 function predicateUsesSubscription(when: FactPredicate | undefined): boolean {
@@ -74,6 +72,43 @@ export function decideGrant(args: {
 }
 
 const RESOURCE_POLICY = policyAt(DEFAULT_PERMISSION_POLICY, 0);
+
+export type OfferBenefit = (typeof OFFER_BENEFITS)[number];
+
+export function offerBenefits(
+  policy: PolicyVersion<AppPolicyKey, AppLimit>,
+  facts: Facts = {}
+): readonly OfferBenefit[] {
+  const actorId =
+    typeof facts['accountId'] === 'string' ? facts['accountId'] : '';
+  const preview = (
+    key: OfferBenefit | typeof PERMISSION.billingSubscribe,
+    state: 'active' | 'none'
+  ) =>
+    decideGrant({
+      policy,
+      actorId,
+      key,
+      scope:
+        key === PERMISSION.spacesApplyTheme
+          ? { spacePresence: 'host' }
+          : { person: { relation: 'self' } },
+      facts: {
+        ...facts,
+        auth: 'verified',
+        [ENTITLEMENT]: state,
+        [PURCHASE]: state === 'active' ? 'live' : 'none',
+      },
+    });
+  if (
+    facts['auth'] === 'anonymous' &&
+    !preview(PERMISSION.billingSubscribe, 'none').allowed
+  )
+    return [];
+  return OFFER_BENEFITS.filter(
+    (key) => preview(key, 'active').allowed && !preview(key, 'none').allowed
+  );
+}
 
 export function decideResourceGrant(args: {
   readonly actorId: string;
@@ -177,16 +212,6 @@ export async function decideLimitForActor(
 ): Promise<Decision> {
   const access = await readAccess(db, args.identity, args.nowMs);
   return decideLimitFromAccess(access, args);
-}
-
-export function quotaLimitForRole(
-  role: AppRole,
-  quota: AppQuota
-): number | null {
-  const grant = quotasOf(DEFAULT_PERMISSION_POLICY, createSubject([role])).get(
-    quota
-  );
-  return grant === undefined ? null : grant.limit;
 }
 
 export async function quotaLimitForActor(

@@ -52,7 +52,7 @@ function asPlayStyle(raw: unknown): PlayStyle | null {
 function profileRowCte(userId: string) {
   return sql`profile_row AS (
       SELECT p.username, p.created_at,
-        d.city, d.region, d.country, d.play_style, d.show_membership_badge, d.profile_theme,
+        d.city, d.region, d.country, d.play_style, d.show_badge, d.profile_theme,
         ps.account_private, ps.profile_visibility, ps.location_visibility,
         ps.activity_visibility, ps.friends_visibility, ps.matches_visibility,
         ps.stats_visibility, ps.presence_visibility, ps.friend_requests_policy,
@@ -292,7 +292,7 @@ function wonByUser(row: Record<string, unknown>, userId: string): boolean {
 
 const SHARED_PROFILE_KEYS = ['username', 'created_at'] as const;
 const SHARED_DETAILS_KEYS = [
-  'show_membership_badge',
+  'show_badge',
   'profile_theme',
   'city',
   'region',

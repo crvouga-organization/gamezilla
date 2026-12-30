@@ -10,7 +10,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-identity';
 import type { Availability } from '@platform/ui-semantic-client/semantic-status';
 import type { GlobalMenuIdentity } from '@product/app-env-client/global-menu-identity-context';
-import { useMembershipName } from '@product/permissions-client/unlock-copy';
+import { useAccessContent } from '@product/permissions-client/access-content';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
@@ -75,7 +75,7 @@ function useGlobalMenuActions(
 ): Accessor<readonly Option[]> {
   const { t } = useLingui();
   const connectivityStatusLabel = useConnectivityStatusLabel();
-  const membershipName = useMembershipName();
+  const copy = useAccessContent();
   const preferences = usePreferenceTasks();
   const account = useAccountAction(props);
   const go = (href: string) => () => props.onNavigate(href);
@@ -92,9 +92,9 @@ function useGlobalMenuActions(
           {
             task: 'open' as const,
             panel: 'billing',
-            label: membershipName(),
+            label: copy.name,
             run: go('/more/billing'),
-            dataSet: { testid: Handles.globalMenuMembership },
+            dataSet: { testid: Handles.globalMenuOffer },
           },
         ]
       : []),

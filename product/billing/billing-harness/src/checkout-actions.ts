@@ -88,7 +88,7 @@ const SUBSCRIBE_AGAIN_HOPS = Math.ceil(
   SUBSCRIBE_AGAIN_PATIENCE_MS / SUBSCRIBE_AGAIN_HOP_MS
 );
 
-async function appKnowsTheMembership(
+async function appKnowsTheSubscription(
   s: ProductHarness,
   actorId: string
 ): Promise<boolean> {
@@ -101,7 +101,7 @@ async function waitForSubscribeOffer(
 ): Promise<void> {
   for (let hop = 0; hop < SUBSCRIBE_AGAIN_HOPS; hop += 1) {
     if (await billingButtonEnabled(s, actorId, 'subscribe')) return;
-    if (await appKnowsTheMembership(s, actorId)) return;
+    if (await appKnowsTheSubscription(s, actorId)) return;
     await Promise.resolve(letTimePass.act(s, SUBSCRIBE_AGAIN_HOP_MS));
   }
 }
@@ -111,7 +111,7 @@ export const trySubscribingAgain = scenarioAction({
   act: async (s, actorId: string) => {
     releaseConfirmationLookups(s);
     await waitForSubscribeOffer(s, actorId);
-    if (await appKnowsTheMembership(s, actorId)) return;
+    if (await appKnowsTheSubscription(s, actorId)) return;
     await pressBillingButton(s, actorId, 'subscribe');
     const outcome = await pollUntil(
       s,
@@ -120,7 +120,7 @@ export const trySubscribingAgain = scenarioAction({
         if (await subscribeRefusalShown(s, actorId)) {
           return 'refused';
         }
-        return (await appKnowsTheMembership(s, actorId)) ? 'refused' : null;
+        return (await appKnowsTheSubscription(s, actorId)) ? 'refused' : null;
       },
       {
         maxMs: BILLING_WAIT_MS,

@@ -12,12 +12,13 @@ import {
 import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { useCan, useDecision } from '@product/permissions-client/use-can';
 import {
-  membershipRulePreview,
-  publishMembershipRules,
-} from '@product/permissions-shared/manage-membership-rules';
+  accessRulePreview,
+  publishAccessRules,
+} from '@product/permissions-shared/manage-access-rules';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
+import { AccessRulesView } from './access-rules-view';
 import {
   AdminDashboardScreenView,
   type AdminDashboardScreenViewProps,
@@ -25,7 +26,6 @@ import {
   ReportQueueView,
   type ReportReview,
 } from './admin-dashboard-screen-view';
-import { MembershipRulesView } from './membership-rules-view';
 import { observedRead } from './observed-read';
 import { useOnlineNowGlance } from './use-online-now';
 
@@ -41,7 +41,7 @@ function ObservedDashboard(props: {
   return (
     <AdminDashboardScreenView
       reports={<ReportQueue />}
-      membership={<MembershipRulesPanel />}
+      access={<AccessRulesPanel />}
       online={online()}
       onObservatory={props.tools.onObservatory}
       onPuzzles={props.tools.onPuzzles}
@@ -68,7 +68,7 @@ function AdminDashboardContent(): JSX.Element {
       fallback={
         <AdminDashboardScreenView
           reports={<ReportQueue />}
-          membership={<MembershipRulesPanel />}
+          access={<AccessRulesPanel />}
           onObservatory={tools().onObservatory}
           onPuzzles={tools().onPuzzles}
           onSignOut={tools().onSignOut}
@@ -96,18 +96,18 @@ export function AdminDashboardScreen(): JSX.Element {
   );
 }
 
-export function MembershipRulesPanel(): JSX.Element {
+export function AccessRulesPanel(): JSX.Element {
   const engine = useSyncEngine();
   const client = useMutationClient();
   return (
-    <MembershipRulesView
+    <AccessRulesView
       observe={(target) => {
-        const query = createQuery(membershipRulePreview, () => target);
+        const query = createQuery(accessRulePreview, () => target);
         return createMemo(() => observedRead(query()));
       }}
       onRefresh={() => void engine.refreshQueries()}
       onPublish={async (args) => {
-        const result = await client.mutate(publishMembershipRules, args);
+        const result = await client.mutate(publishAccessRules, args);
         void engine.refreshQueries();
         if (!result.ok) throw new Error(result.failures[0]?.message);
       }}

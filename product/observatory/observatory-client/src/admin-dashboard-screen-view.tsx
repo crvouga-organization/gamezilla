@@ -273,7 +273,7 @@ export function ReportQueueView(props: ReportQueueViewProps): JSX.Element {
 export type AdminDashboardScreenViewProps = {
   /** What is waiting for a decision (the player reports); leads the page. */
   readonly reports?: JSX.Element;
-  readonly membership?: JSX.Element;
+  readonly access?: JSX.Element;
   /** Who is online now, counted, beside the observatory's row when known. */
   readonly online?: OnlineNowGlance | undefined;
   /** Set when the person may not administer; replaces the dashboard. */
@@ -379,7 +379,7 @@ function AdminDashboardMenu(props: {
       <Show when={props.administration.onPuzzles}>
         {(open) => <ContentSection open={() => open()()} />}
       </Show>
-      {props.administration.membership}
+      {props.administration.access}
     </Page>
   );
 }
@@ -405,7 +405,7 @@ export function AdminDashboardScreenView(
   );
 }
 
-export function MembershipTargetPicker(props: {
+export function AccessTargetPicker(props: {
   inspect: (accountId: string | null) => void;
 }): JSX.Element {
   const [account, setAccount] = createSignal('');

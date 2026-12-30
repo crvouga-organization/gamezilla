@@ -10,8 +10,9 @@ import {
   subscriptionGrantsAccess,
 } from '@platform/payments-shared/precedence';
 import type { SubscriptionStatus } from '@platform/payments-shared/subscription';
-
 import type { Facts } from '@platform/policy-shared/facts';
+export const ENTITLEMENT = 'entitlement';
+export const PURCHASE = 'subscription';
 
 export type SubscriptionSnapshot = {
   readonly status: SubscriptionStatus;
@@ -84,21 +85,39 @@ function momentOf(inputs: AccessInputs): AccessMoment {
   };
 }
 
+export function permissionFacts(input: {
+  readonly signedIn: boolean;
+  readonly accountId?: string | null;
+  readonly entitled: boolean;
+  readonly outstandingPurchase: boolean;
+  readonly billingEnabled: boolean;
+}): Facts {
+  return {
+    auth: input.signedIn ? 'verified' : 'anonymous',
+    ...(input.accountId === undefined
+      ? {}
+      : {
+          accountId: input.signedIn ? input.accountId : null,
+        }),
+    [ENTITLEMENT]: input.signedIn && input.entitled ? 'active' : 'none',
+    [PURCHASE]: input.signedIn && input.outstandingPurchase ? 'live' : 'none',
+    billing: input.billingEnabled ? 'on' : 'off',
+  };
+}
+
 export function resolveAccessFacts(inputs: AccessInputs): Facts {
   const subscription = inputs.signedIn ? inputs.subscription : null;
-  const member =
+  const entitled =
     subscription !== null &&
     subscriptionGrantsAccess(readingOf(subscription), momentOf(inputs));
   const live = subscription !== null && isSubscriptionLive(subscription.status);
-  return {
-    auth: inputs.signedIn ? 'verified' : 'anonymous',
-    ...(inputs.accountId === undefined
-      ? {}
-      : { accountId: inputs.signedIn ? inputs.accountId : null }),
-    membership: member ? 'active' : 'none',
-    subscription: live ? 'live' : 'none',
-    billing: inputs.billingEnabled ? 'on' : 'off',
-  };
+  return permissionFacts({
+    signedIn: inputs.signedIn,
+    ...(inputs.accountId === undefined ? {} : { accountId: inputs.accountId }),
+    entitled,
+    outstandingPurchase: live,
+    billingEnabled: inputs.billingEnabled,
+  });
 }
 
 export function accessFactsChangeAtMs(inputs: AccessInputs): number | null {

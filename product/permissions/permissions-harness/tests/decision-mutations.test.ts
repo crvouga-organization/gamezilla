@@ -158,7 +158,7 @@ describe('the shipped permission system agrees with every table', () => {
 describe('seeded faults: a changed permission', () => {
   test('an inverted permission: guests may no longer join a space', async () => {
     const policy = changeRole(
-      ROLE.planGuest,
+      ROLE.guest,
       withoutPermission(PERMISSION.spacesJoin)
     );
     const application = await mismatches(
@@ -186,7 +186,7 @@ describe('seeded faults: a changed permission', () => {
 
 describe('seeded faults: a changed quota or limit', () => {
   test('a guest is incorrectly limited to 21 rated puzzles', async () => {
-    const policy = changeRole(ROLE.planGuest, (spec) => ({
+    const policy = changeRole(ROLE.guest, (spec) => ({
       ...spec,
       quotas: {
         'puzzle.rated.solve': {
@@ -218,7 +218,7 @@ describe('seeded faults: a changed quota or limit', () => {
       ...spec,
       limits: { 'spaces:hosted': 2 },
     });
-    const policy = changeRole(ROLE.planFree, twoSpaces);
+    const policy = changeRole(ROLE.account, twoSpaces);
     const result = await mismatches(
       HOSTING,
       hostingLimitApplicationLayer(policy)

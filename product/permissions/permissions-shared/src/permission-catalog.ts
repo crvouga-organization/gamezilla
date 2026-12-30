@@ -11,7 +11,7 @@ export const PERMISSION = defineCatalog({
   profileDeleteAccount: 'profile:delete-account',
   profileExportData: 'profile:export-data',
   profileEdit: 'profile:edit',
-  profileShowMembershipBadge: 'profile:show-membership-badge',
+  profileShowBadge: 'profile:show-badge',
   profileApplyTheme: 'profile:apply-theme',
   spacesApplyTheme: 'spaces:apply-theme',
   profileReact: 'profile:react',
@@ -73,8 +73,8 @@ export const PERMISSION = defineCatalog({
 });
 export type AppPermission = (typeof PERMISSION)[keyof typeof PERMISSION];
 
-export const MEMBERSHIP_BENEFITS = [
-  PERMISSION.profileShowMembershipBadge,
+export const OFFER_BENEFITS = [
+  PERMISSION.profileShowBadge,
   PERMISSION.profileApplyTheme,
   PERMISSION.spacesApplyTheme,
 ] as const;
@@ -123,10 +123,11 @@ export function isQuotaAction(action: string): action is AppQuota {
 export const ROLE = defineCatalog({
   admin: 'admin',
   baseline: 'baseline',
-  planGuest: 'plan:guest',
-  planFree: 'plan:free',
-  planPaid: 'plan:paid',
-  membershipHost: 'membership:host',
+
+  guest: 'plan:guest',
+  account: 'plan:free',
+  entitled: 'plan:paid',
+  customHost: 'appearance:host',
   puzzleAuthor: 'puzzle:author',
   puzzlePlayer: 'puzzle:player',
   spaceMember: 'space:member',
@@ -142,9 +143,9 @@ export const ROLE = defineCatalog({
 });
 export type AppRole = (typeof ROLE)[keyof typeof ROLE];
 export type PlanRole =
-  | typeof ROLE.planGuest
-  | typeof ROLE.planFree
-  | typeof ROLE.planPaid;
+  | typeof ROLE.guest
+  | typeof ROLE.account
+  | typeof ROLE.entitled;
 export type SpacePresenceRole = 'host' | 'guest';
 
 export type UsageLimitsByIdentity = {
@@ -262,7 +263,7 @@ const STATIC_POLICY_UNLOCK_REFS: NonNullable<
     ...SIGN_UP_UNLOCK,
     ...notGranted('billing-off'),
   },
-  [PERMISSION.profileShowMembershipBadge]: {
+  [PERMISSION.profileShowBadge]: {
     ...SIGN_UP_UNLOCK,
     ...notGranted('appearance'),
   },

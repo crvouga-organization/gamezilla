@@ -28,11 +28,14 @@ const POLICY = policyAt(
   }),
   NOW
 );
-const GUEST = resolveSubject(POLICY, { auth: 'anonymous', membership: 'none' });
-const FREE = resolveSubject(POLICY, { auth: 'verified', membership: 'none' });
+const GUEST = resolveSubject(POLICY, {
+  auth: 'anonymous',
+  entitlement: 'none',
+});
+const FREE = resolveSubject(POLICY, { auth: 'verified', entitlement: 'none' });
 const MEMBER = resolveSubject(POLICY, {
   auth: 'verified',
-  membership: 'active',
+  entitlement: 'active',
 });
 
 function begun(today: number, earlier: number): readonly string[] {
@@ -83,9 +86,9 @@ describe('matched games left today', () => {
     );
   });
 
-  test('membership never changes the daily counter or permission to start a match', () => {
+  test('entitlement never changes the daily counter or permission to start a match', () => {
     assertProperty(
-      'membership never changes the daily counter or permission to start a match',
+      'entitlement never changes the daily counter or permission to start a match',
       fc.property(counts, ({ today, earlier }) => {
         const usage = { startedAt: begun(today, earlier), nowMs: NOW };
         expect(matchedGamesLeftShown(POLICY, MEMBER, usage)).toEqual(

@@ -37,7 +37,7 @@ export async function linkCustomer(
   );
 }
 
-export async function membershipStatuses(
+export async function subscriptionStatuses(
   db: SqlClient,
   accountId = 'acc_1'
 ): Promise<readonly string[]> {

@@ -1,6 +1,6 @@
 import {
   leaveCheckout,
-  managePlus,
+  manageSubscription,
   openBilling,
 } from '@product/billing-harness/billing-actions';
 import { STRIPE_PAGE } from '@product/billing-harness/billing-gestures';
@@ -31,7 +31,7 @@ registerBillingPages<HarnessWorld>({
     await w.s.apply(fillTestCheckout, 'alice');
   },
   openPortal: async (w) => {
-    await w.s.apply(managePlus, 'alice');
+    await w.s.apply(manageSubscription, 'alice');
   },
   seePortal: async (w) => {
     await w.s.until((s) => visible(s, 'alice', [STRIPE_PAGE.portalReturn]), {

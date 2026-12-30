@@ -16,14 +16,14 @@ import {
 import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
 
 const PLANS: Readonly<Record<'guest' | 'free' | 'paid', Facts>> = {
-  guest: { auth: 'anonymous', membership: 'none' },
-  free: { auth: 'verified', membership: 'none' },
-  paid: { auth: 'verified', membership: 'active', subscription: 'live' },
+  guest: { auth: 'anonymous', entitlement: 'none' },
+  free: { auth: 'verified', entitlement: 'none' },
+  paid: { auth: 'verified', entitlement: 'active', subscription: 'live' },
 };
 
 const PAID_IN_GRACE: Facts = {
   auth: 'verified',
-  membership: 'active',
+  entitlement: 'active',
   subscription: 'none',
 };
 
@@ -56,7 +56,7 @@ const EXPECTED: ReadonlyArray<readonly [string, string, string, string]> = [
   [PERMISSION.profileDeleteAccount, 'deny', 'allow', 'allow'],
   [PERMISSION.profileExportData, 'deny', 'allow', 'allow'],
   [PERMISSION.profileEdit, 'allow', 'allow', 'allow'],
-  [PERMISSION.profileShowMembershipBadge, 'deny', 'deny', 'allow'],
+  [PERMISSION.profileShowBadge, 'deny', 'deny', 'allow'],
   [PERMISSION.profileApplyTheme, 'deny', 'deny', 'allow'],
   [PERMISSION.spacesApplyTheme, 'deny', 'deny', 'deny'],
   [PERMISSION.profileReact, 'deny', 'allow', 'allow'],
@@ -166,10 +166,10 @@ describe('shipped policy matrix', () => {
 
   test('each fact combination resolves to exactly one plan role', () => {
     for (const auth of ['anonymous', 'verified', undefined]) {
-      for (const membership of ['none', 'active', undefined]) {
+      for (const entitlement of ['none', 'active', undefined]) {
         const facts: Facts = {
           ...(auth === undefined ? {} : { auth }),
-          ...(membership === undefined ? {} : { membership }),
+          ...(entitlement === undefined ? {} : { entitlement }),
         };
         const plans = resolveSubject(
           DEFAULT_PERMISSION_POLICY,
@@ -179,7 +179,7 @@ describe('shipped policy matrix', () => {
           facts,
           n:
             auth === 'anonymous' ||
-            (auth === 'verified' && membership !== undefined)
+            (auth === 'verified' && entitlement !== undefined)
               ? 1
               : 0,
         });

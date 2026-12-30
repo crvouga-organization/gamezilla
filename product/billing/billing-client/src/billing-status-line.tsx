@@ -38,7 +38,7 @@ function NotRenewingLine(props: LineProps): JSX.Element {
   return (
     <Switch>
       <Match when={state() === 'canceling' && hasAccess()}>
-        <Trans>Canceled · Membership access until {access()}</Trans>
+        <Trans>Canceled · Subscription access until {access()}</Trans>
       </Match>
       <Match when={state() === 'canceling' && !hasDate()}>
         <Trans>Canceled · end date unavailable</Trans>
@@ -47,21 +47,21 @@ function NotRenewingLine(props: LineProps): JSX.Element {
         <Trans>Canceled · ends {date()}</Trans>
       </Match>
       <Match when={state() === 'delinquent' && hasAccess()}>
-        <Trans>Payment failed · Membership access until {access()}</Trans>
+        <Trans>Payment failed · Subscription access until {access()}</Trans>
       </Match>
       <Match when={state() === 'delinquent'}>
         <Trans>Payment failed</Trans>
       </Match>
       <Match when={hasAccess()}>
         <Trans>
-          Membership ended {date()} · Membership access until {access()}
+          Subscription ended {date()} · Subscription access until {access()}
         </Trans>
       </Match>
       <Match when={hasDate()}>
-        <Trans>Membership ended {date()}</Trans>
+        <Trans>Subscription ended {date()}</Trans>
       </Match>
       <Match when={true}>
-        <Trans>Membership ended</Trans>
+        <Trans>Subscription ended</Trans>
       </Match>
     </Switch>
   );
@@ -113,7 +113,7 @@ export function BillingStatusLine(props: LineProps): JSX.Element {
     >
       <Switch>
         <Match when={state() === 'loading'}>
-          <Trans>Checking your membership…</Trans>
+          <Trans>Checking your subscription…</Trans>
         </Match>
         <Match when={props.view.notice === 'confirming'}>
           <Trans>Confirming your payment…</Trans>
@@ -137,7 +137,7 @@ export function BillingStatusLine(props: LineProps): JSX.Element {
           <Trans>Checkout not finished</Trans>
         </Match>
         <Match when={state() === 'none'}>
-          <Trans>No membership yet.</Trans>
+          <Trans>No subscription yet.</Trans>
         </Match>
       </Switch>
     </Narrative>

@@ -5,7 +5,7 @@ export const PRIVACY_DATE = msg`Effective December 29, 2026`;
 export const RETENTION = {
   heading: msg`Retention and your choices`,
   paragraphs: [
-    msg`Account data stays available while you keep your account; inactivity alone does not erase saved progress. In Account you can request a personal-data export or confirm permanent account deletion after proving your sign-in again. An export is available for seven days. Deletion ends account access and future membership charges; it does not automatically refund prior charges.`,
+    msg`Account data stays available while you keep your account; inactivity alone does not erase saved progress. In Account you can request a personal-data export or confirm permanent account deletion after proving your sign-in again. An export is available for seven days. Deletion ends account access and future subscription charges; it does not automatically refund prior charges.`,
     msg`We erase ordinary personal data within 30 days of confirmed account deletion, including recovery copies. Routine diagnostic trails expire after 30 days. Records kept for a specific legal obligation, such as financial records or a legal preservation requirement, may remain for that obligation's required period or until its stated end condition. They are not used to restore a deleted account.`,
     msg`Depending on your location, you may have rights to access, correct, erase, restrict or object to processing, obtain a portable copy, withdraw consent, or complain to your local data-protection authority. Use the account controls where available, or the contact link below. We may need to verify your identity before acting. We do not penalize people for exercising privacy rights.`,
   ],

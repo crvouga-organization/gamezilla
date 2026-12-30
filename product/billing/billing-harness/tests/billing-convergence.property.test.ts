@@ -9,7 +9,7 @@ import { settledOutcome } from './billing-convergence-outcome';
 import {
   billingEffects,
   entitled,
-  localMemberships,
+  localSubscriptions,
 } from './billing-convergence-reads';
 import {
   arbNotificationPolicy,
@@ -29,7 +29,7 @@ import { billingConvergenceSystem } from './billing-convergence-system';
 
 const TIMEOUT_MS = 60_000;
 
-async function endedMembershipIsEndedLocally(): Promise<void> {
+async function endedSubscriptionIsEndedLocally(): Promise<void> {
   const outcome = await settledOutcome(1, SUPPRESS_EVERY_NOTIFICATION, [
     { kind: 'start-checkout' },
     { kind: 'pay-at-provider' },
@@ -37,7 +37,7 @@ async function endedMembershipIsEndedLocally(): Promise<void> {
     { kind: 'cancel-now' },
   ]);
   expect(outcome.divergences).toEqual([]);
-  expect(outcome.effects.memberships.map((row) => row.status)).toEqual([
+  expect(outcome.effects.subscriptions.map((row) => row.status)).toEqual([
     'ended',
   ]);
 }
@@ -48,7 +48,7 @@ async function unrecordedPaymentIsFound(): Promise<void> {
     { kind: 'pay-at-provider' },
   ]);
   expect(outcome.divergences).toEqual([]);
-  expect(outcome.effects.memberships.map((row) => row.status)).toEqual([
+  expect(outcome.effects.subscriptions.map((row) => row.status)).toEqual([
     'trialing',
   ]);
   expect(outcome.entitled).toBe(true);
@@ -115,7 +115,7 @@ async function outageNeitherGrantsNorRevokes(): Promise<void> {
         for (const step of schedule) await run.apply(billingStep, step);
         await run.apply(providerRecovers);
         await run.apply(appReconciles);
-        const before = await run.read(localMemberships);
+        const before = await run.read(localSubscriptions);
         const access = await run.read(entitled);
         await run.apply(billingStep, {
           kind: 'provider-fault',
@@ -129,7 +129,7 @@ async function outageNeitherGrantsNorRevokes(): Promise<void> {
           world.answers.slice(answered)
         );
         expect(answers.every((status) => status === 503)).toBe(true);
-        expect(await run.read(localMemberships)).toEqual(before);
+        expect(await run.read(localSubscriptions)).toEqual(before);
         expect(await run.read(entitled)).toBe(access);
       }
     ),
@@ -179,15 +179,15 @@ async function sameInputsGiveSameResult(): Promise<void> {
 
 describe('billing converges without any notification', () => {
   test(
-    'a membership the provider ended is ended locally once the app asks, with every notification suppressed',
-    endedMembershipIsEndedLocally
+    'a subscription the provider ended is ended locally once the app asks, with every notification suppressed',
+    endedSubscriptionIsEndedLocally
   );
   test(
     'a payment never recorded locally, whose checkout never returned, is found once the app asks',
     unrecordedPaymentIsFound
   );
   test(
-    'after reconciliation the local membership equals what the provider reports',
+    'after reconciliation the local subscription equals what the provider reports',
     localMatchesProvider,
     TIMEOUT_MS
   );
@@ -197,7 +197,7 @@ describe('billing converges without any notification', () => {
     TIMEOUT_MS
   );
   test(
-    'a provider outage neither grants nor revokes a membership',
+    'a provider outage neither grants nor revokes a subscription',
     outageNeitherGrantsNorRevokes,
     TIMEOUT_MS
   );

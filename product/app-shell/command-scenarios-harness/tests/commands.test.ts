@@ -188,11 +188,9 @@ test('appearance changes distinguish member choices from restoring the defaults'
         : device === 'guest'
           ? 'requires_account'
           : 'not_granted';
-    expect(await change(device, { showMembershipBadge: true })).toBe(expected);
+    expect(await change(device, { showBadge: true })).toBe(expected);
     expect(await change(device, { profileTheme: 'aurora' })).toBe(expected);
-    expect(await change(device, { showMembershipBadge: false })).toBe(
-      'applied'
-    );
+    expect(await change(device, { showBadge: false })).toBe('applied');
     expect(await change(device, { profileTheme: 'default' })).toBe('applied');
   }
 });

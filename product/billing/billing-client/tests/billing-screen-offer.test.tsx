@@ -23,8 +23,8 @@ import {
   CHECKOUT_CONFIRMING_MS,
 } from '@product/billing-client/billing-view-model';
 import { useNativeStorePrices } from '@product/billing-client/use-native-store-prices';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
-import { MEMBERSHIP_NAME } from '@product/product-identity-shared/product-identity';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
+import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
@@ -47,6 +47,7 @@ const STILL_ROUTER: AppRouter = {
 
 type Rendering = {
   readonly whole?: boolean;
+  readonly benefits?: typeof BENEFITS;
   readonly i18n?: I18n;
   readonly storePrices?: Readonly<Record<string, string>> | undefined;
   readonly store?: Pick<StoreBillingPort, 'loadProducts'>;
@@ -69,8 +70,8 @@ function renderView(view: BillingView, rendering: Rendering = {}) {
           >
             <Screen
               view={view}
-              benefits={BENEFITS}
-              offer={PLUS_MEMBERSHIP_OFFER}
+              benefits={rendering.benefits ?? BENEFITS}
+              offer={SUBSCRIPTION_OFFER}
               locale="en-US"
               formatDate={(ms) => new Date(ms).toISOString().slice(0, 10)}
               actions={NO_ACTIONS}
@@ -102,17 +103,25 @@ afterEach(() => {
   cleanup();
 });
 
-describe('billing screen: membership name', () => {
-  test('localizing the membership name changes the invitation without changing prices or checkout', () => {
+test('an offer with no exclusive benefits keeps its message and permitted checkout', () => {
+  const view = buildBillingView(account({ trialEligible: false }));
+  renderView(view, { benefits: [] });
+  expect(textOf(Handles.billingSubscribe)).toBe(`Become a ${OFFER_NAME}`);
+  expect(screen.queryByTestId(Handles.billingBenefits)).toBeNull();
+  expect(
+    screen.getByText('Everyone can play and host games for free without ads.')
+  ).toBeTruthy();
+});
+
+describe('billing screen: subscription name', () => {
+  test('localizing the subscription name changes the invitation without changing prices or checkout', () => {
     const i18n = setupI18n({
       locale: 'en',
-      messages: { en: {}, fr: { 'membership.name': 'Patron' } },
+      messages: { en: {}, fr: { 'offer.name': 'Patron' } },
     });
     const view = buildBillingView(account({ trialEligible: false }));
     renderView(view, { i18n });
-    expect(textOf(Handles.billingSubscribe)).toBe(
-      `Become a ${MEMBERSHIP_NAME}`
-    );
+    expect(textOf(Handles.billingSubscribe)).toBe(`Become a ${OFFER_NAME}`);
     const terms = textOf(Handles.billingSubscribeTerms);
     const prices = textOf(Handles.billingPricing);
     i18n.activate('fr');
@@ -124,29 +133,29 @@ describe('billing screen: membership name', () => {
     expect(view.primary).toBe('subscribe');
   });
 
-  test('a localized membership keeps the same plan, management action and renewal date', () => {
+  test('a localized subscription keeps the same plan, management action and renewal date', () => {
     const i18n = setupI18n({
       locale: 'en',
-      messages: { en: {}, fr: { 'membership.name': 'Patron' } },
+      messages: { en: {}, fr: { 'offer.name': 'Patron' } },
     });
     const view = buildBillingView(
       account({ row: row('active'), canSubscribe: false })
     );
     renderView(view, { i18n });
     const renewal = textOf(Handles.billingStatus);
-    expect(textOf(Handles.billingTier)).toBe(MEMBERSHIP_NAME);
+    expect(textOf(Handles.billingTier)).toBe(OFFER_NAME);
     i18n.activate('fr');
     flush();
     expect(textOf(Handles.billingTier)).toBe('Patron');
     expect(textOf(Handles.billingStatus)).toBe(renewal);
     expect(priceRow('subscription_monthly')).toHaveTextContent('Your plan');
-    expect(textOf(Handles.billingManage)).toBe('Manage membership');
+    expect(textOf(Handles.billingManage)).toBe('Manage subscription');
     expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
   });
 });
 
 describe('billing screen: what subscribing costs, beside the button', () => {
-  test('the optional membership offers cosmetics and keeps play free without ads', () => {
+  test('the optional subscription offers cosmetics and keeps play free without ads', () => {
     renderView(buildBillingView(account({})));
     const benefits = textOf(Handles.billingBenefits);
     expect(benefits).toContain('optional profile badge');
@@ -162,7 +171,7 @@ describe('billing screen: what subscribing costs, beside the button', () => {
     expect(screen.queryByTestId(Handles.billingBenefits)).toBeNull();
     expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
     expect(screen.queryByTestId(Handles.billingUnlock)).toBeNull();
-    expect(textOf(Handles.billingManage)).toBe('Manage membership');
+    expect(textOf(Handles.billingManage)).toBe('Manage subscription');
   });
 
   test('the trial button says what is charged after the trial and how often', () => {
@@ -275,7 +284,7 @@ describe('billing screen: access and checkout confirmation', () => {
 });
 
 describe('billing screen: which plan is held', () => {
-  test('a live membership names its plan in words, not by colour alone', () => {
+  test('a live subscription names its plan in words, not by colour alone', () => {
     renderView(buildBillingView(account({ row: row('active') })));
     expect(priceRow('subscription_monthly').textContent).toContain('Your plan');
     expect(priceRow('subscription_yearly').textContent).not.toContain(
@@ -284,15 +293,15 @@ describe('billing screen: which plan is held', () => {
     expect(priceRow('subscription_yearly').textContent).toContain('Save');
   });
 
-  test('a member is not pitched the free trial again', () => {
+  test('a subscriber is not pitched the free trial again', () => {
     renderView(buildBillingView(account({ row: row('active') })));
     const pricing = textOf(Handles.billingPricing);
     expect(pricing).not.toContain('free trial');
-    expect(pricing).toContain('cancel anytime from Manage membership');
+    expect(pricing).toContain('cancel anytime from Manage subscription');
   });
 
   // regression: returning-member-promised-free-trial
-  test('an ended membership holds no plan and is quoted the price from today, not a second trial', () => {
+  test('an ended subscription holds no plan and is quoted the price from today, not a second trial', () => {
     renderView(
       buildBillingView(
         account({ row: row('ended', false, PAST_END), trialEligible: false })
@@ -310,11 +319,9 @@ describe('billing screen: which plan is held', () => {
 describe('billing screen: each person has one free trial', () => {
   const PRICE_FROM_DAY_ONE = '$7.00 per month. Cancel anytime.';
 
-  test('someone whose membership ended is told the price from the first day and no trial anywhere', () => {
+  test('someone whose subscription ended is told the price from the first day and no trial anywhere', () => {
     renderView(buildBillingView(inputFor('account', 'ended', true, true)));
-    expect(textOf(Handles.billingSubscribe)).toBe(
-      `Become a ${MEMBERSHIP_NAME}`
-    );
+    expect(textOf(Handles.billingSubscribe)).toBe(`Become a ${OFFER_NAME}`);
     expect(textOf(Handles.billingSubscribeTerms)).toBe(PRICE_FROM_DAY_ONE);
     expect(textOf(Handles.billingScreen)).not.toContain('free trial');
   });
@@ -338,31 +345,29 @@ describe('billing screen: each person has one free trial', () => {
 
   test('a signed-in person is promised no trial until the server said one is left', () => {
     renderView(buildBillingView(account({ row: null, trialEligible: false })));
-    expect(textOf(Handles.billingSubscribe)).toBe(
-      `Become a ${MEMBERSHIP_NAME}`
-    );
+    expect(textOf(Handles.billingSubscribe)).toBe(`Become a ${OFFER_NAME}`);
     expect(textOf(Handles.billingSubscribeTerms)).toBe(PRICE_FROM_DAY_ONE);
     expect(textOf(Handles.billingScreen)).not.toContain('free trial');
   });
 
-  test('a guest reads the offer for new members and must sign in before subscribing', () => {
+  test('a guest reads the offer for new subscribers and must sign in before subscribing', () => {
     renderView(buildBillingView(inputFor('guest', 'none', true, false)));
     expect(textOf(Handles.billingPricing)).toContain('7-day free trial');
     expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
   });
 });
 
-describe('billing screen: where the membership is managed', () => {
-  test('a live membership is managed from the page foot, outside the scrolling body', () => {
+describe('billing screen: where the subscription is managed', () => {
+  test('a live subscription is managed from the page foot, outside the scrolling body', () => {
     renderView(buildBillingView(account({ row: row('active') })));
     const manage = screen.getByTestId(Handles.billingManage);
-    expect(manage.textContent).toContain('Manage membership');
+    expect(manage.textContent).toContain('Manage subscription');
     expect(screen.getByTestId(Handles.billingScreen).contains(manage)).toBe(
       false
     );
   });
 
-  test('a canceled membership keeps the same way back to the portal', () => {
+  test('a canceled subscription keeps the same way back to the portal', () => {
     renderView(buildBillingView(account({ row: row('active', true) })));
     expect(textOf(Handles.billingStatus)).toContain('Canceled');
     expect(
@@ -396,7 +401,7 @@ describe('billing screen: where the membership is managed', () => {
       ).toBeTruthy();
   });
 
-  test('a former member reaches billing history from the body', () => {
+  test('a former subscriber reaches billing history from the body', () => {
     renderView(
       buildBillingView(account({ row: row('ended', false, PAST_END) })),
       { whole: false }
@@ -405,7 +410,7 @@ describe('billing screen: where the membership is managed', () => {
   });
 });
 
-describe('billing screen: a membership that cannot be confirmed', () => {
+describe('billing screen: a subscription that cannot be confirmed', () => {
   test('past grace the plan is named as paused, not as never held', () => {
     const view = buildBillingView(
       account({
@@ -415,7 +420,7 @@ describe('billing screen: a membership that cannot be confirmed', () => {
     );
     expect(view.tier).toBe('free');
     renderView(view);
-    expect(screen.getByText(`${MEMBERSHIP_NAME} paused`)).toBeTruthy();
+    expect(screen.getByText(`${OFFER_NAME} paused`)).toBeTruthy();
     expect(screen.queryByText('Free plan')).toBeNull();
     expect(textOf(Handles.billingTier)).toBe('Free');
     expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();

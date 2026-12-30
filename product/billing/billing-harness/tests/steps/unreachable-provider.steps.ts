@@ -4,7 +4,7 @@ import {
   openBilling,
   providerEvent,
   releasePaymentConfirmations,
-  subscribeToPlus,
+  subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
 import {
   billingButtonVisible,
@@ -46,7 +46,7 @@ Given(
   async (w, actor: Actor, days: number) => {
     await w.s.apply(signInWithGoogle, actor);
     await w.s.apply(openBilling, actor);
-    await w.s.apply(subscribeToPlus, actor);
+    await w.s.apply(subscribeToOffer, actor);
     await runOutUnreached(w, actor);
     await w.s.apply(letTimePass, days * DAY_MS);
     await w.s.apply(openBilling, actor);
@@ -59,7 +59,7 @@ Given(
 );
 
 Then(
-  '{actor} is told their membership could not be confirmed yet',
+  '{actor} is told their subscription could not be confirmed yet',
   async (w, actor: Actor) => {
     await w.s.apply(openBilling, actor);
     await w.s.until((harness) => billingNotice(harness, actor), {

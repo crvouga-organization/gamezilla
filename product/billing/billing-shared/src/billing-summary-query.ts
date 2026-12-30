@@ -1,10 +1,11 @@
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import * as z from 'zod';
+import { PREVIOUS_SUBSCRIPTION_KEY } from './durable-billing-ids';
 
 export const BILLING_EXTERNAL_SOURCE = 'external:billing';
 const BILLING_SUMMARY_STALE_MS = 60_000;
 
-const membershipRow = z.object({
+const subscriptionRow = z.object({
   provider: z.string().nullable().optional(),
   status: z.string().nullable(),
   price_key: z.string().nullable(),
@@ -16,11 +17,23 @@ const membershipRow = z.object({
   confirmed_at: z.string().nullable(),
 });
 
-export const BillingSummary = z.object({
-  membership: membershipRow.nullable(),
-  confirmedBy: z.enum(['materialized', 'provider']),
-  trialEligible: z.boolean().optional(),
-});
+export const BillingSummary = z.preprocess(
+  (row) => {
+    if (
+      row &&
+      typeof row === 'object' &&
+      !('subscription' in row) &&
+      PREVIOUS_SUBSCRIPTION_KEY in row
+    )
+      return { ...row, subscription: row[PREVIOUS_SUBSCRIPTION_KEY] };
+    return row;
+  },
+  z.object({
+    subscription: subscriptionRow.nullable(),
+    confirmedBy: z.enum(['materialized', 'provider']),
+    trialEligible: z.boolean().optional(),
+  })
+);
 
 export type BillingSummaryValue = z.infer<typeof BillingSummary>;
 

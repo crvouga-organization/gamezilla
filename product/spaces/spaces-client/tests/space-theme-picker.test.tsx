@@ -3,7 +3,7 @@ import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
-import type { MembershipTheme } from '@product/permissions-shared/membership-themes';
+import type { AppearanceTheme } from '@product/permissions-shared/appearance-themes';
 import { SpaceHomeScreenView } from '@product/spaces-client/space-home-screen-view';
 import {
   SPACE_SETTINGS_HOME,
@@ -25,10 +25,10 @@ function openThemes(actor: 'host' | 'free host' | 'guest') {
   const [page, navigate] = createSignal<SpaceManagementPage>(
     SPACE_SETTINGS_HOME[manager ? 'manager' : 'member']
   );
-  const [current, setCurrent] = createSignal<MembershipTheme>(
+  const [current, setCurrent] = createSignal<AppearanceTheme>(
     actor === 'free host' ? 'default' : 'twilight'
   );
-  const save = mock(async (theme: MembershipTheme) => {
+  const save = mock(async (theme: AppearanceTheme) => {
     setCurrent(theme);
   });
   renderWithI18n(() => (
@@ -102,7 +102,7 @@ test('a host who lost access can clear the saved choice while the space already 
 });
 
 test('a guest sees the host theme change and expire without replacing the game picker', () => {
-  const [theme, change] = createSignal<MembershipTheme>('twilight');
+  const [theme, change] = createSignal<AppearanceTheme>('twilight');
   const time = createHarnessClock();
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>

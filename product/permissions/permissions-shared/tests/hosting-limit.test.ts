@@ -12,9 +12,9 @@ import {
   DEFAULT_PERMISSION_POLICY,
 } from '@product/permissions-shared/permission-policy';
 
-const GUEST: Facts = { auth: 'anonymous', membership: 'none' };
-const FREE: Facts = { auth: 'verified', membership: 'none' };
-const PLUS: Facts = { auth: 'verified', membership: 'active' };
+const GUEST: Facts = { auth: 'anonymous', entitlement: 'none' };
+const FREE: Facts = { auth: 'verified', entitlement: 'none' };
+const ENTITLED: Facts = { auth: 'verified', entitlement: 'active' };
 
 const LIMITED = buildPermissionPolicy({
   usageLimits: { hostedSpaces: { guest: 1, account: 1 } },
@@ -35,7 +35,7 @@ function hosting(
 
 describe('hosting limit', () => {
   test('guests, free accounts and members can host more spaces by default', () => {
-    for (const facts of [GUEST, FREE, PLUS]) {
+    for (const facts of [GUEST, FREE, ENTITLED]) {
       for (const held of [0, 1, 2, 100]) {
         expect(hosting(facts, held)).toEqual({
           allowed: true,
@@ -49,7 +49,7 @@ describe('hosting limit', () => {
     for (const [facts, cap] of [
       [GUEST, 1],
       [FREE, 1],
-      [PLUS, 1],
+      [ENTITLED, 1],
     ] as const) {
       expect(hosting(facts, cap - 1, LIMITED).allowed).toBe(true);
       const decision = hosting(facts, cap, LIMITED);

@@ -41,14 +41,14 @@ async function seed(db: SqlClient): Promise<void> {
   `);
 }
 
-async function membership(db: SqlClient): Promise<string> {
+async function entitlement(db: SqlClient): Promise<string> {
   const access = await readAccess(
     db,
     { actorId: ACCOUNT, accountId: ACCOUNT, isAnon: false },
     NOW_MS
   );
-  const value = access.facts['membership'];
-  if (typeof value !== 'string') throw new Error('membership fact missing');
+  const value = access.facts['entitlement'];
+  if (typeof value !== 'string') throw new Error('entitlement fact missing');
   return value;
 }
 
@@ -63,8 +63,8 @@ test('a missing subscription updated_at stays outside the capped governing set o
     await reconcilePostgresSchema(postgres, TABLES, postgres.dbScope);
     await seed(sqlite);
     await seed(postgres);
-    expect(await membership(sqlite)).toBe('none');
-    expect(await membership(postgres)).toBe('none');
+    expect(await entitlement(sqlite)).toBe('none');
+    expect(await entitlement(postgres)).toBe('none');
   } finally {
     await sqlite.disconnect();
     await postgres.disconnect();

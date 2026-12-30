@@ -1,9 +1,9 @@
 import { expect } from 'bun:test';
 import {
-  observeMembership,
+  observeSubscription,
   openBilling,
   providerEvent,
-  subscribeToPlus,
+  subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
 import { billingTier } from '@product/billing-harness/billing-reads';
 import {
@@ -135,9 +135,9 @@ Given(
   async (w, actor: string) => {
     await readyPeople(w, [actor]);
     await w.s.apply(openBilling, actor);
-    await w.s.apply(subscribeToPlus, actor);
+    await w.s.apply(subscribeToOffer, actor);
     await searchFor(w, actor, timeControlFor(w));
-    await w.s.apply(observeMembership, actor, 'period_end');
+    await w.s.apply(observeSubscription, actor, 'period_end');
     await w.s.apply(providerEvent, actor, 'refund');
     await w.s.apply(openBilling, actor);
     await w.s.until((s) => billingTier(s, actor), {

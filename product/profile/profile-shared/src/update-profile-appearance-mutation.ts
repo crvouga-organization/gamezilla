@@ -1,13 +1,13 @@
 import sql from '@platform/sql-shared/sql';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
-import { MEMBERSHIP_THEMES } from '@product/permissions-shared/membership-themes';
+import { APPEARANCE_THEMES } from '@product/permissions-shared/appearance-themes';
 import { requireInMutation } from '@product/permissions-shared/mutation-permission';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import * as z from 'zod';
 
 const args = z.union([
-  z.strictObject({ showMembershipBadge: z.boolean() }),
-  z.strictObject({ profileTheme: z.enum(MEMBERSHIP_THEMES) }),
+  z.strictObject({ showBadge: z.boolean() }),
+  z.strictObject({ profileTheme: z.enum(APPEARANCE_THEMES) }),
 ]);
 
 export type UpdateProfileAppearanceInput = z.infer<typeof args>;
@@ -17,15 +17,15 @@ export const updateProfileAppearanceMutation = defineMutation({
   args,
   async run(ctx, change) {
     const id = ctx.env.actorId;
-    if ('showMembershipBadge' in change) {
-      if (change.showMembershipBadge) {
-        await requireInMutation(ctx, PERMISSION.profileShowMembershipBadge);
+    if ('showBadge' in change) {
+      if (change.showBadge) {
+        await requireInMutation(ctx, PERMISSION.profileShowBadge);
       }
       await ctx.tx.run(sql`
-        INSERT INTO profile_details (id, owner_id, show_membership_badge)
-        VALUES (${id}, ${id}, ${change.showMembershipBadge})
+        INSERT INTO profile_details (id, owner_id, show_badge)
+        VALUES (${id}, ${id}, ${change.showBadge})
         ON CONFLICT (owner_id) DO UPDATE SET
-          show_membership_badge = EXCLUDED.show_membership_badge
+          show_badge = EXCLUDED.show_badge
         WHERE profile_details.deleted_at IS NULL
       `);
       return;

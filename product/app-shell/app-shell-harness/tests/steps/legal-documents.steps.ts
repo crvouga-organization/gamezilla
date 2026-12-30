@@ -23,7 +23,7 @@ Then('{actor} can read the {string}', async (w, actor: Actor, name: string) => {
   expect(text).toContain(
     name === 'Privacy Policy'
       ? 'Information we use'
-      : 'Paid membership and cancellation'
+      : 'Paid subscription and cancellation'
   );
   expect(text).toContain(
     name === 'Privacy Policy'

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { envFile } from '@product/infra-shared/envs';
 import { billingStatusTool, collectBillingStatus } from './billing-status';
 
@@ -15,7 +15,7 @@ describe('billing:status', () => {
 
   test('reports offer validation problems when the offer is invalid', () => {
     const broken = {
-      ...PLUS_MEMBERSHIP_OFFER,
+      ...SUBSCRIPTION_OFFER,
       defaultPriceKey: 'missing_price',
     };
     const report = collectBillingStatus(broken, envFile('prd'));

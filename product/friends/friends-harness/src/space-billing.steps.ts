@@ -1,6 +1,6 @@
 import { expect } from 'bun:test';
 import {
-  observeMembership,
+  observeSubscription,
   openBilling,
   providerEvent,
 } from '@product/billing-harness/billing-actions';
@@ -12,7 +12,7 @@ import type { Actor } from '@product/test-world-harness/parameter-types';
 const DAY_MS = 24 * 60 * 60 * 1_000;
 
 Given("{actor}'s paid access has ended", async (w, actor: Actor) => {
-  await w.s.apply(observeMembership, actor, 'cancel_now');
+  await w.s.apply(observeSubscription, actor, 'cancel_now');
   await w.s.apply(providerEvent, actor, 'run_out_period');
   await w.s.apply(letTimePass, 8 * DAY_MS);
   await w.s.apply(openBilling, actor);

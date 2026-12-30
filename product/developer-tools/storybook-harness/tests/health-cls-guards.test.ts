@@ -24,7 +24,7 @@ test('compact SpaceBar reserves inline room for the session sync indicator so to
   );
 });
 
-test('SpaceBar reserves the destructive end-action footprint while membership permissions load', () => {
+test('SpaceBar reserves the destructive end-action footprint while subscription permissions load', () => {
   const css = readPkgCss(
     '../../../spaces/space-ui-client/src/space-shell/space-shell.module.css'
   );

@@ -4,7 +4,7 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
-import { MEMBERSHIP_NAME } from '@product/product-identity-shared/product-identity';
+import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
 import { ProfileBioMetaView } from '@product/profile-client/profile-bio-meta-view';
 import { ProfileEditScreenView } from '@product/profile-client/profile-edit-screen-view';
 import { ProfileScreenView } from '@product/profile-client/profile-screen-view';
@@ -30,7 +30,7 @@ const router = {
 };
 
 const PHONE = { width: 390, height: 740 };
-const CUSTOM = { showMembershipBadge: true, profileTheme: 'twilight' } as const;
+const CUSTOM = { showBadge: true, profileTheme: 'twilight' } as const;
 
 function mount(view: () => JSX.Element) {
   renderWithI18n(() => (
@@ -77,7 +77,7 @@ function previewTheme(theme: string) {
 test('anyone can preview every preset and the badge without applying either', () => {
   const { save } = editor(false, false);
   for (const theme of ['twilight', 'aurora', 'default']) previewTheme(theme);
-  expect(screen.getByText(MEMBERSHIP_NAME)).toBeVisible();
+  expect(screen.getByText(OFFER_NAME)).toBeVisible();
   expect(screen.queryByTestId('profile-apply-theme')).toBeNull();
   expect(screen.queryByTestId('profile-show-badge')).toBeNull();
   expect(save).not.toHaveBeenCalled();
@@ -127,12 +127,12 @@ test('the badge starts off and enabling it never applies a previewed theme', asy
   const { save, saved } = editor(true, true);
   previewTheme('twilight');
   const badge = screen.getByRole('switch', {
-    name: `Show my ${MEMBERSHIP_NAME} badge`,
+    name: `Show my ${OFFER_NAME} badge`,
   });
   expect(badge).not.toBeChecked();
   badge.click();
   await waitFor(() => expect(badge).toBeChecked());
-  expect(save).toHaveBeenCalledWith({ showMembershipBadge: true });
+  expect(save).toHaveBeenCalledWith({ showBadge: true });
   expect(saved().profileTheme).toBe('default');
 });
 
@@ -146,7 +146,7 @@ test('after expiry either saved choice can be removed independently', async () =
   await waitFor(() =>
     expect(screen.queryByTestId('profile-show-badge')).toBeNull()
   );
-  expect(saved()).toEqual({ ...CUSTOM, showMembershipBadge: false });
+  expect(saved()).toEqual({ ...CUSTOM, showBadge: false });
   const reset = screen.getByRole('button', { name: 'Restore default theme' });
   await waitFor(() => expect(reset).toBeEnabled());
   reset.click();
@@ -165,10 +165,10 @@ test('a viewer loses both cosmetics when profile visibility changes', () => {
     'data-theme-banner',
     'twilight'
   );
-  expect(screen.getByText(MEMBERSHIP_NAME)).toBeVisible();
+  expect(screen.getByText(OFFER_NAME)).toBeVisible();
   setAllowed(false);
   flush();
-  expect(screen.queryByText(MEMBERSHIP_NAME)).toBeNull();
+  expect(screen.queryByText(OFFER_NAME)).toBeNull();
   expect(screen.getByTestId('profile-appearance')).toHaveAttribute(
     'data-theme-banner',
     'default'
@@ -194,5 +194,5 @@ test('the owner sees the theme and a single badge on their profile header', () =
   const header = screen.getByTestId('profile-appearance');
   expect(header).toHaveTextContent('@avery');
   expect(header).toHaveAttribute('data-theme-banner', 'twilight');
-  expect(header.contains(screen.getByText(MEMBERSHIP_NAME))).toBe(true);
+  expect(header.contains(screen.getByText(OFFER_NAME))).toBe(true);
 });

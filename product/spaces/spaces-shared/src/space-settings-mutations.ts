@@ -2,7 +2,7 @@ import sql from '@platform/sql-shared/sql';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { userTextArg } from '@product/moderation-shared/moderated-args';
-import { MEMBERSHIP_THEMES } from '@product/permissions-shared/membership-themes';
+import { APPEARANCE_THEMES } from '@product/permissions-shared/appearance-themes';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { spaceDeviceInControl } from '@product/spaces-device-shared/space-device-in-control';
 import {
@@ -71,7 +71,7 @@ async function inControl(
 export const setSpaceThemeMutation = defineMutation({
   name: 'setSpaceTheme',
   args: spaceIdArgs.extend({
-    theme: z.enum(MEMBERSHIP_THEMES),
+    theme: z.enum(APPEARANCE_THEMES),
     spaceControl: z
       .object({
         clientId: z.string().min(1),

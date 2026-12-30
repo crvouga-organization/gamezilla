@@ -1,9 +1,10 @@
+import type { FactPredicate } from '@platform/policy-shared/facts';
 import { parsePolicy } from '@platform/policy-shared/parse';
 import type {
   PermissionPolicy,
   PolicyVersion,
 } from '@platform/policy-shared/policy';
-
+import { ENTITLEMENT } from './access-facts';
 import {
   ACTION,
   type AppLimit,
@@ -54,16 +55,37 @@ export function validatePermissionPolicy(raw: unknown) {
   });
 }
 
-function shareAccountLimits(version: PolicyVersion<AppPolicyKey, AppLimit>) {
-  const account = version.roles[ROLE.planFree];
-  const member = version.roles[ROLE.planPaid];
-  if (!account || !member) return version;
+function upgradePredicates<T extends { readonly when?: FactPredicate }>(
+  entries: Readonly<Record<string, T>>
+): Readonly<Record<string, T>> {
+  return Object.fromEntries(
+    Object.entries(entries).map(([key, entry]) => {
+      const when = entry.when;
+      if (!when || when === 'always' || !('membership' in when))
+        return [key, entry];
+      const { membership, ...other } = when;
+      return [key, { ...entry, when: { [ENTITLEMENT]: membership, ...other } }];
+    })
+  );
+}
+
+function shareAccountLimits(stored: PolicyVersion<AppPolicyKey, AppLimit>) {
+  const version = {
+    ...stored,
+    roles: upgradePredicates(stored.roles),
+    ...(stored.restrictions
+      ? { restrictions: upgradePredicates(stored.restrictions) }
+      : {}),
+  };
+  const account = version.roles[ROLE.account];
+  const entitled = version.roles[ROLE.entitled];
+  if (!account || !entitled) return version;
   return {
     ...version,
     roles: {
       ...version.roles,
-      [ROLE.planPaid]: {
-        ...member,
+      [ROLE.entitled]: {
+        ...entitled,
         limits: account.limits ?? {},
         quotas: account.quotas ?? {},
       },

@@ -38,7 +38,7 @@ describe('DEFAULT_PERMISSION_POLICY', () => {
   });
 
   test('no allowance counts further back than its uses are kept', () => {
-    for (const plan of [ROLE.planGuest, ROLE.planFree, ROLE.planPaid]) {
+    for (const plan of [ROLE.guest, ROLE.account, ROLE.entitled]) {
       const subject = createSubject([ROLE.baseline, plan]);
       for (const quota of Object.values(ACTION)) {
         const window = quotaWindowOf(
@@ -54,10 +54,10 @@ describe('DEFAULT_PERMISSION_POLICY', () => {
   });
 
   test('guest is the least: no friends, search or notifications', () => {
-    expect(allows(ROLE.planGuest, PERMISSION.friendsUse)).toBe(false);
-    expect(allows(ROLE.planGuest, PERMISSION.peopleSearch)).toBe(false);
-    expect(allows(ROLE.planGuest, PERMISSION.notificationsReceive)).toBe(false);
-    expect(allows(ROLE.planGuest, PERMISSION.puzzlesPlay)).toBe(true);
+    expect(allows(ROLE.guest, PERMISSION.friendsUse)).toBe(false);
+    expect(allows(ROLE.guest, PERMISSION.peopleSearch)).toBe(false);
+    expect(allows(ROLE.guest, PERMISSION.notificationsReceive)).toBe(false);
+    expect(allows(ROLE.guest, PERMISSION.puzzlesPlay)).toBe(true);
   });
 
   test('free adds the account features', () => {
@@ -68,24 +68,24 @@ describe('DEFAULT_PERMISSION_POLICY', () => {
       PERMISSION.billingSubscribe,
       PERMISSION.billingManage,
     ]) {
-      expect(allows(ROLE.planFree, permission)).toBe(true);
+      expect(allows(ROLE.account, permission)).toBe(true);
     }
   });
 });
 
 describe('DEFAULT_PERMISSION_POLICY', () => {
-  test('all plans have unlimited rated play and paid users can manage membership', () => {
-    expect(ratedFor(ROLE.planGuest, 1_000_000).allowed).toBe(true);
-    expect(ratedFor(ROLE.planFree, 1_000_000)).toEqual({
+  test('all plans have unlimited rated play and paid users can manage entitlement', () => {
+    expect(ratedFor(ROLE.guest, 1_000_000).allowed).toBe(true);
+    expect(ratedFor(ROLE.account, 1_000_000)).toEqual({
       allowed: true,
       policyVersion: DEFAULT_PERMISSION_POLICY.version ?? '0',
     });
-    expect(ratedFor(ROLE.planPaid, 1_000_000)).toEqual({
+    expect(ratedFor(ROLE.entitled, 1_000_000)).toEqual({
       allowed: true,
       policyVersion: DEFAULT_PERMISSION_POLICY.version ?? '0',
     });
-    expect(allows(ROLE.planPaid, PERMISSION.billingManage)).toBe(true);
-    expect(allows(ROLE.planPaid, PERMISSION.billingSubscribe)).toBe(true);
+    expect(allows(ROLE.entitled, PERMISSION.billingManage)).toBe(true);
+    expect(allows(ROLE.entitled, PERMISSION.billingSubscribe)).toBe(true);
   });
 
   test('a host role inherits the member role', () => {
@@ -122,8 +122,8 @@ describe('DEFAULT_PERMISSION_POLICY', () => {
     const changed = {
       roles: {
         ...DEFAULT_PERMISSION_POLICY.roles,
-        [ROLE.planFree]: {
-          ...DEFAULT_PERMISSION_POLICY.roles[ROLE.planFree],
+        [ROLE.account]: {
+          ...DEFAULT_PERMISSION_POLICY.roles[ROLE.account],
           quotas: {
             [ACTION.puzzleRatedSolve]: { limit: 3, window: 'day' as const },
           },
@@ -133,7 +133,7 @@ describe('DEFAULT_PERMISSION_POLICY', () => {
     expect(
       decideQuota(
         changed,
-        createSubject([ROLE.planFree]),
+        createSubject([ROLE.account]),
         ACTION.puzzleRatedSolve,
         { used: 3, nowMs: NOON }
       )

@@ -1,23 +1,34 @@
+import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import {
   drawRegion,
   queryRegion,
 } from '@platform/sync-engine-snapshots-client/query-region';
 import { useServerIsNeeded } from '@product/app-env-client/server-need';
-import type { MembershipTheme } from '@product/permissions-shared/membership-themes';
+import type { AppearanceTheme } from '@product/permissions-shared/appearance-themes';
 import { spaceTheme } from '@product/spaces-shared/space-queries';
 import { type Accessor, createMemo } from 'solid-js';
 
 export function useSpaceTheme(
   spaceId: Accessor<string>
-): Accessor<MembershipTheme> {
+): Accessor<AppearanceTheme> {
   const serverIsNeeded = useServerIsNeeded();
+  const selected = createQuery(
+    () => sql<{ readonly id: string }>`
+      SELECT id FROM spaces WHERE id = ${spaceId()} AND deleted_at IS NULL
+        AND theme_host_id IS NOT NULL AND stopped_at IS NULL AND ended_at IS NULL
+    `
+  );
+  const needsTheme = createMemo(
+    () =>
+      serverIsNeeded() && !selected.isLoading() && selected.rows().length > 0
+  );
   const query = createMemo(() =>
-    serverIsNeeded()
+    needsTheme()
       ? createQuery(spaceTheme, () => ({ spaceId: spaceId() }))
       : null
   );
-  const fallback = (): MembershipTheme => 'default';
+  const fallback = (): AppearanceTheme => 'default';
   return createMemo(() => {
     const read = query();
     if (read === null) return fallback();

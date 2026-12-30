@@ -23,7 +23,7 @@ import {
   snapshotWorld,
 } from './mutation-snapshot-fixture';
 
-for (const person of ['guest', 'free account', 'Plus member'] as const) {
+for (const person of ['guest', 'free account', 'subscriber'] as const) {
   test(
     person + ' sees the same unfinished game limit that the mutation enforces',
     async () => {

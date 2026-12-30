@@ -131,7 +131,7 @@ export const ChooseAppearance: Story = {
 export const SavedAppearanceHidden: Story = {
   args: {
     preferences: {
-      saved: { showMembershipBadge: true, profileTheme: 'twilight' },
+      saved: { showBadge: true, profileTheme: 'twilight' },
       canShowBadge: false,
       canApplyTheme: false,
       save: fn(async () => {}),

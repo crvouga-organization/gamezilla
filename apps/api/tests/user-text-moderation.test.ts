@@ -67,7 +67,7 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
     'updateProfileDetails timezone',
   ],
   'read only by the team': [
-    'publishMembershipRules reason',
+    'publishAccessRules reason',
     'shareCancellationFeedback comment',
     'startPuzzleImport filename',
     'startPuzzleImport source',

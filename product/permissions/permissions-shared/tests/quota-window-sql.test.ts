@@ -15,10 +15,7 @@ import {
   catalogKeys,
   grantKeyOf,
 } from '@product/permissions-shared/capabilities';
-import {
-  quotaLimitForActor,
-  quotaLimitForRole,
-} from '@product/permissions-shared/decide-for-actor';
+import { quotaLimitForActor } from '@product/permissions-shared/decide-for-actor';
 import { evaluateQuota } from '@product/permissions-shared/evaluate-quota';
 import { sqlWindowStartIso } from '@product/permissions-shared/ledger-time';
 import {
@@ -32,6 +29,7 @@ import { ACTION, ROLE } from '@product/permissions-shared/permission-catalog';
 import {
   buildPermissionPolicy,
   DEFAULT_PERMISSION_POLICY,
+  quotaLimitForRole,
 } from '@product/permissions-shared/permission-policy';
 import {
   readAccess,
@@ -220,7 +218,7 @@ test('readAccess respects explicit confirmedAtMs and preserves subscription cach
 
     const identity = { actorId: 'alice', accountId: 'alice', isAnon: false };
     const fresh = await readAccess(db, identity, NOW_MS, NOW_MS);
-    expect(fresh.facts['membership']).toBe('active');
+    expect(fresh.facts['entitlement']).toBe('active');
 
     const staleConfirmedAtMs = NOW_MS - 7_200_000;
     const expiredGrace = await readAccess(
@@ -229,7 +227,7 @@ test('readAccess respects explicit confirmedAtMs and preserves subscription cach
       NOW_MS,
       staleConfirmedAtMs
     );
-    expect(expiredGrace.facts['membership']).not.toBe('active');
+    expect(expiredGrace.facts['entitlement']).not.toBe('active');
 
     const scoped = attachRequestReadScope(db);
     const cached = await readActiveAccountSubscriptions(scoped, 'alice');
@@ -262,8 +260,8 @@ test('capabilities catalog helpers map grants and reject unknown or non-grant ke
 });
 
 test('quotaLimitForRole reads configured and unlimited role quotas', () => {
-  expect(quotaLimitForRole(ROLE.planGuest, ACTION.bugReportSubmit)).toBe(20);
-  expect(quotaLimitForRole(ROLE.planFree, ACTION.bugReportSubmit)).toBe(100);
+  expect(quotaLimitForRole(ROLE.guest, ACTION.bugReportSubmit)).toBe(20);
+  expect(quotaLimitForRole(ROLE.account, ACTION.bugReportSubmit)).toBe(100);
   expect(quotaLimitForRole(ROLE.admin, ACTION.bugReportSubmit)).toBeNull();
   expect(quotaLimitForRole(ROLE.baseline, ACTION.bugReportSubmit)).toBeNull();
 });
@@ -285,7 +283,7 @@ test('quotaLimitForActor reads live policy quotas and falls back to default poli
       100
     );
 
-    const guestRole = DEFAULT_PERMISSION_POLICY.roles[ROLE.planGuest];
+    const guestRole = DEFAULT_PERMISSION_POLICY.roles[ROLE.guest];
     if (guestRole === undefined) throw new Error('missing planGuest role');
     const { [ACTION.bugReportSubmit]: _omitted, ...remainingQuotas } =
       guestRole.quotas ?? {};
@@ -294,7 +292,7 @@ test('quotaLimitForActor reads live policy quotas and falls back to default poli
       version: 'v-custom',
       roles: {
         ...DEFAULT_PERMISSION_POLICY.roles,
-        [ROLE.planGuest]: { ...guestRole, quotas: remainingQuotas },
+        [ROLE.guest]: { ...guestRole, quotas: remainingQuotas },
       },
     };
     await db.run(sql`
@@ -318,7 +316,7 @@ test('quotaLimitForActor reads live policy quotas and falls back to default poli
 test('decideMatchedGameAllowance handles invalid counts and unlimited play', () => {
   const freeSubject = resolveSubject(DEFAULT_PERMISSION_POLICY, {
     auth: 'verified',
-    membership: 'none',
+    entitlement: 'none',
   });
   const invalidAmount = decideMatchedGameAllowance(LIMITED, freeSubject, {
     startedAt: [TODAY_ISO],

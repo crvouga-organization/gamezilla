@@ -4,9 +4,10 @@ import type {
   ExternalEventOutcome,
 } from '@platform/sync-engine-results-shared/external-event';
 import type { BillingRouteDeps } from '@product/billing-shared/billing-route-deps';
+import { PREVIOUS_SUBSCRIPTION_KEY } from '@product/billing-shared/durable-billing-ids';
 import * as z from 'zod';
-import { membershipChangeShape } from './membership-change-schema';
 import { reconcileVerifiedChange } from './reconcile-verified-change';
+import { subscriptionChangeShape } from './subscription-change-schema';
 
 export const BILLING_EVENT_SOURCE_PREFIX = 'billing:';
 
@@ -20,17 +21,34 @@ export type BillingEventPayload = {
 };
 
 const billingEventPayloadSchema: z.ZodType<BillingEventPayload> = z.object({
-  change: z.discriminatedUnion('kind', [
-    z.object({ kind: z.literal('unverified') }),
-    z.object({ kind: z.literal('ignored') }),
-    z.object({
-      kind: z.literal('payments'),
-      provider: z.string(),
-      customerId: z.string(),
-      paidAtMs: z.number(),
-    }),
-    membershipChangeShape.extend({ kind: z.literal('membership') }),
-  ]),
+  change: z.preprocess(
+    (value) => {
+      if (
+        !value ||
+        typeof value !== 'object' ||
+        !('kind' in value) ||
+        value.kind !== PREVIOUS_SUBSCRIPTION_KEY ||
+        !(PREVIOUS_SUBSCRIPTION_KEY in value)
+      )
+        return value;
+      return {
+        ...value,
+        kind: 'subscription',
+        subscription: value[PREVIOUS_SUBSCRIPTION_KEY],
+      };
+    },
+    z.discriminatedUnion('kind', [
+      z.object({ kind: z.literal('unverified') }),
+      z.object({ kind: z.literal('ignored') }),
+      z.object({
+        kind: z.literal('payments'),
+        provider: z.string(),
+        customerId: z.string(),
+        paidAtMs: z.number(),
+      }),
+      subscriptionChangeShape.extend({ kind: z.literal('subscription') }),
+    ])
+  ),
   readAtMs: z.number(),
 });
 
@@ -51,8 +69,8 @@ export function billingEventHandler(
       provider,
       change,
       readAtMs,
-      readMembership:
-        change.kind === 'membership'
+      readSubscription:
+        change.kind === 'subscription'
           ? () => provider.readSubscription(change.subscriptionId)
           : async () => null,
     });

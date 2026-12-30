@@ -3,8 +3,8 @@ import type { Subject } from '@platform/policy-shared/subject';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useClientConfig } from '@product/app-config-client/use-client-config';
 import { useMyId } from '@product/auth-client/use-current-user';
+import { effectiveAccessPolicy } from '@product/permissions-shared/access-rules';
 import type { AccessScope } from '@product/permissions-shared/access-scope';
-import { effectiveMembershipPolicy } from '@product/permissions-shared/membership-rules';
 import { rulesFor } from '@product/permissions-shared/permission-rules-query';
 import { resolveScopedSubject } from '@product/permissions-shared/resource-roles';
 import { type Accessor, createMemo } from 'solid-js';
@@ -25,7 +25,7 @@ export function usePermissionInputs(scope?: AccessScopeAccessor) {
   const rules = createQuery(() => rulesFor(accountId()));
   const effective = createTimedValue(
     (nowMs) =>
-      effectiveMembershipPolicy(basePolicy(), rules.rows(), accountId(), nowMs),
+      effectiveAccessPolicy(basePolicy(), rules.rows(), accountId(), nowMs),
     ({ next }, nowMs) =>
       next === null ? null : Math.min(next, nowMs + 86_400_000)
   );

@@ -53,10 +53,10 @@ const policy = buildPermissionPolicy({
     matchedGames: { guest: 10, account: 15 },
   },
 });
-const free = resolveSubject(policy, { auth: 'verified', membership: 'none' });
+const free = resolveSubject(policy, { auth: 'verified', entitlement: 'none' });
 const paid = resolveSubject(policy, {
   auth: 'verified',
-  membership: 'active',
+  entitlement: 'active',
 });
 const unlock = createUnlockResolver(() => policy);
 

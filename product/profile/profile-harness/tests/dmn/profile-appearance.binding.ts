@@ -20,8 +20,7 @@ const changeAppearance = replayOperation(
   updateProfileAppearanceMutation,
   ({ input }): UpdateProfileAppearanceInput => {
     const key = grantKeyOf(capabilityOf(input));
-    if (key === PERMISSION.profileShowMembershipBadge)
-      return { showMembershipBadge: true };
+    if (key === PERMISSION.profileShowBadge) return { showBadge: true };
     if (key === PERMISSION.profileApplyTheme)
       return { profileTheme: 'twilight' };
     throw new Error(`Unknown profile appearance permission: ${key}`);

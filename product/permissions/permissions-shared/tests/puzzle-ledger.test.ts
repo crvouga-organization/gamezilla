@@ -93,12 +93,12 @@ test('OperationRefused and mutationsDeclaring validate detail and list declared 
 
 test('serverEnforcementLayer evaluates allowed, refused, reason-mapped, and unmapped cases', async () => {
   const guest = { [DMN_INPUT.who]: 'guest' };
-  const member = { [DMN_INPUT.who]: 'Plus member' };
+  const member = { [DMN_INPUT.who]: 'subscriber' };
   const byWho: Readonly<Record<string, ServerOperation>> = {
     guest: async () => {
       throw new OperationRefused('blocked');
     },
-    'Plus member': async () => {},
+    subscriber: async () => {},
   };
   const plain = serverEnforcementLayer({
     tables: TABLES,
@@ -173,7 +173,7 @@ test('replay, scope, authorize, route, query, and composite server operations ex
     args: z.object({ label: z.string() }),
     run: async () => {},
   };
-  const member = { [DMN_INPUT.who]: 'Plus member' };
+  const member = { [DMN_INPUT.who]: 'subscriber' };
   const guest = { [DMN_INPUT.who]: 'guest' };
   const byKind: Readonly<Record<string, ServerOperation>> = {
     'replay-ok': replayOperation(sampleMutation, () => ({ label: 'ok' })),

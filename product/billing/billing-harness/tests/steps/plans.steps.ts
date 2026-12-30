@@ -2,7 +2,7 @@ import { expect } from 'bun:test';
 
 import {
   runFreeTrialToDaysLeft,
-  switchPlusInterval,
+  switchSubscriptionInterval,
 } from '@product/billing-harness/billing-actions';
 import type { PlanShown } from '@product/billing-harness/billing-plans-reads';
 import {
@@ -18,7 +18,7 @@ import {
 } from '@product/billing-harness/billing-plans-reads';
 import {
   billingNotice,
-  membershipShown,
+  subscriptionShown,
 } from '@product/billing-harness/billing-reads';
 import { Handles } from '@product/test-ids-shared/handles';
 import { Given, Then } from '@product/test-world-harness/define';
@@ -50,9 +50,9 @@ Given(
 );
 
 Given(
-  '{actor} has switched the membership to the yearly plan in the billing portal',
+  '{actor} has switched the subscription to the yearly plan in the billing portal',
   async (w, actor: Actor) => {
-    await w.s.apply(switchPlusInterval, actor, YEARLY);
+    await w.s.apply(switchSubscriptionInterval, actor, YEARLY);
   }
 );
 
@@ -79,7 +79,7 @@ Then(
 );
 
 Then(
-  '{actor} sees that play is free without ads and the membership adds an optional profile badge and exclusive themes',
+  '{actor} sees that play is free without ads and the subscription adds an optional profile badge and exclusive themes',
   async (w, actor: Actor) => {
     const benefits = await w.s.read(shownText, actor, [
       Handles.billingBenefits,
@@ -177,7 +177,7 @@ Then(
 Then(
   '{actor} is not told a last day of paid access',
   async (w, actor: Actor) => {
-    await w.s.until((harness) => membershipShown(harness, actor), {
+    await w.s.until((harness) => subscriptionShown(harness, actor), {
       ...SHOWN_WAIT,
       pred: (shown) => shown !== null && shown.state !== 'loading',
     });

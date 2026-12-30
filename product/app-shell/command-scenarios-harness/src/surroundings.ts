@@ -282,7 +282,7 @@ export function tableOfFiles(files: Files): Table {
 
 export type Payments = NonNullable<ServerEnv['billing']>;
 type Provider = Payments['checkout'];
-type Membership = NonNullable<
+type Subscription = NonNullable<
   Awaited<ReturnType<Provider['readLiveSubscription']>>
 >;
 
@@ -291,22 +291,22 @@ export const LEAVING_MEMBER = {
   customerId: 'customer-who-is-leaving',
 };
 const PRICE = 'subscription_monthly';
-const LEAVING_MEMBERSHIP = 'membership-that-is-ending';
+const LEAVING_SUBSCRIPTION = 'subscription-that-is-ending';
 const CHECKOUT_PAGE = 'https://pay.example.test/checkout';
 const PORTAL_PAGE = 'https://pay.example.test/portal';
 
-function membershipThatEnds(periodEndMs: number): Membership {
+function subscriptionThatEnds(periodEndMs: number): Subscription {
   return {
     ...LEAVING_MEMBER,
-    subscriptionId: LEAVING_MEMBERSHIP,
+    subscriptionId: LEAVING_SUBSCRIPTION,
     offerPriceKey: PRICE,
-    membership: { periodEndMs, endsAtPeriodEnd: true, status: 'active' },
+    subscription: { periodEndMs, endsAtPeriodEnd: true, status: 'active' },
   };
 }
 
-export function paymentsWithOneMembership(periodEndMs: number): Payments {
-  const ending = membershipThatEnds(periodEndMs);
-  const { customerId, subscriptionId, membership } = ending;
+export function paymentsWithOneSubscription(periodEndMs: number): Payments {
+  const ending = subscriptionThatEnds(periodEndMs);
+  const { customerId, subscriptionId, subscription } = ending;
   const provider: Provider = {
     provider: LEAVING_MEMBER.provider,
     cancelSubscription: () => Promise.resolve(),
@@ -332,7 +332,7 @@ export function paymentsWithOneMembership(periodEndMs: number): Payments {
             subscriptionId,
             customerId,
             accountId: null,
-            subscription: membership,
+            subscription: subscription,
           },
         ],
         cursor: null,

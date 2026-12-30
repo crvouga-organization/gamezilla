@@ -112,7 +112,7 @@ async function subscribesAgain(paysBeforeRequest: number) {
 }
 
 const MEMBER = {
-  kind: 'live_membership',
+  kind: 'live_subscription',
   customerId: 'cus_1',
   change: { subscriptionId: 'sub_paid' },
 };

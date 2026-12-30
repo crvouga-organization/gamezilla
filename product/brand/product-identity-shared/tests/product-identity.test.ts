@@ -6,8 +6,8 @@ import {
   productIdentitySchema,
 } from '@product/product-identity-shared/identity-schema';
 import {
-  MEMBERSHIP_NAME,
-  membershipNameOf,
+  OFFER_NAME,
+  offerNameOf,
   PRODUCT,
   PRODUCT_NAME,
 } from '@product/product-identity-shared/product-identity';
@@ -79,19 +79,19 @@ function shapeFrame(frame: Frame, entries: Entry[]): Frame[] {
 }
 
 describe('the product identity', () => {
-  test('the membership label can change independently of the product and namespace', () => {
-    const identity = (membershipName: string | undefined) =>
+  test('the offer label can change independently of the product and namespace', () => {
+    const identity = (offerName: string | undefined) =>
       parseProductIdentity({
         ...PRODUCT,
-        brand: { ...PRODUCT.brand, membershipName },
+        access: { copy: { name: offerName } },
       });
-    expect(MEMBERSHIP_NAME).toBe(membershipNameOf(PRODUCT));
-    expect(membershipNameOf(identity(undefined))).toBe('Supporter');
+    expect(OFFER_NAME).toBe(offerNameOf(PRODUCT));
+    expect(offerNameOf(identity(undefined))).toBe('Supporter');
     const renamed = identity('Patron');
-    expect(membershipNameOf(renamed)).toBe('Patron');
+    expect(offerNameOf(renamed)).toBe('Patron');
     expect(renamed.brand.name).toBe(PRODUCT_NAME);
     expect(renamed.technical).toEqual(PRODUCT.technical);
-    expect(() => identity('  ')).toThrow('brand.membershipName');
+    expect(() => identity('  ')).toThrow('access.copy.name');
   });
 
   test('the repository file satisfies the neutral schema the TypeScript reader enforces', () => {

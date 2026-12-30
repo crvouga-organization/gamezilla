@@ -11,7 +11,7 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
   'billing/unreachable-payment-provider': point(
     'provider-outage',
     'day-8',
-    'A paid local membership crosses the seven-day grace deadline during real simulator 503 responses. Check again restores the existing membership after recovery.'
+    'A paid local subscription crosses the seven-day grace deadline during real simulator 503 responses. Check again restores the existing subscription after recovery.'
   ),
   'matchmaking/changing-ranges': point(
     'change-range',
@@ -98,10 +98,10 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'flag',
     'On a 3+2 table White retains the queen and runs out of time against a bare king. Reversing which player flags is separate.'
   ),
-  'billing/plus-credit': point(
-    'membership-credit',
+  'billing/subscription-credit': point(
+    'subscription-credit',
     'credit',
-    'Switch a paid term to annual and back to monthly. Check the remaining membership credit. Renewal against a declining card is separate.'
+    'Switch a paid term to annual and back to monthly. Check the remaining subscription credit. Renewal against a declining card is separate.'
   ),
   'billing/deleted-account-payments': point(
     'subscription-deletion',
@@ -128,7 +128,7 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'refund',
     'The simulator refunds the paid intent and cancels the subscription. The UI returns to Free and offers resubscription.'
   ),
-  'billing/membership-renewal': point(
+  'billing/subscription-renewal': point(
     'trial-refund',
     'renew',
     'The local trial ends with a successful first payment. Further monthly renewals are separate.'
@@ -213,7 +213,7 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'stopped',
     'The guest loses the active board and sees the space stop after host deletion. New account history is separate.'
   ),
-  'billing/membership-interval-switch': point(
+  'billing/subscription-interval-switch': point(
     'switch-plan',
     'confirm',
     'Interval selection in the trial portal. Post-trial dates require billing clock control.'
@@ -348,7 +348,7 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'both',
     'A guest can host two spaces at once and see both in the lobby.'
   ),
-  'app-shell/membership-return': point(
+  'app-shell/subscription-return': point(
     'supporter-spaces',
     'retained',
     'Both free spaces remain available after the host starts an optional trial through Settings.'

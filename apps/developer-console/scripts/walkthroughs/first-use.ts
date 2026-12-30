@@ -12,7 +12,7 @@ import type {
 } from '@product/walkthrough-harness/director';
 import { open } from './actions/people';
 import { hosting } from './actions/variants';
-import { checkout } from './membership';
+import { checkout } from './subscription';
 
 async function profile(p: Player) {
   await openTab(p.ui, H.tabProfile);
@@ -450,7 +450,7 @@ async function graceDeadline(d: Director) {
       'Reopen billing after advancing only the offline device clock by ' +
         String(days) +
         ' days from checkout',
-      'The cached membership grants ' + tier + ' access',
+      'The cached subscription grants ' + tier + ' access',
       async () => {
         await a.page.clock.setFixedTime(started + days * 86400000);
         await a.page.reload();
@@ -463,7 +463,7 @@ async function graceDeadline(d: Director) {
 firstUse.push({
   spec: journey({
     id: 'offline-grace',
-    title: 'Membership on an offline device',
+    title: 'Subscription on an offline device',
     description:
       'Disconnect immediately after signup and reopen billing six and eight days later using the browser clock. The local service stays on its own clock.',
     roles: ['Subscriber'],

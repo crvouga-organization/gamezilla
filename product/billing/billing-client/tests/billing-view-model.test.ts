@@ -3,7 +3,7 @@ import type {
   BillingNotice,
   BillingPrimaryAction,
   BillingTier,
-  MembershipState,
+  SubscriptionState,
 } from '@product/billing-client/billing-view-model';
 import { buildBillingView } from '@product/billing-client/billing-view-model';
 import type { Caller, RowKind } from './billing-matrix';
@@ -11,18 +11,18 @@ import {
   DAY,
   inputFor,
   MATRIX_CASES,
-  MEMBER_KINDS,
   matrixCaseName,
   NOW,
   PAST_END,
   PERIOD_END,
   row,
+  SUBSCRIBED_STATES,
   UNLOCK_LABEL,
 } from './billing-matrix';
 
 type Expected = {
   readonly tier: BillingTier;
-  readonly state: MembershipState;
+  readonly state: SubscriptionState;
   readonly primary: BillingPrimaryAction;
   readonly notice: BillingNotice | null;
 };
@@ -91,14 +91,14 @@ describe('billing view: every caller × row × switch × customer', () => {
 });
 
 describe('billing view: grace', () => {
-  test('an ended membership stays paid through its grace period', () => {
+  test('an ended subscription stays paid through its grace period', () => {
     const input = inputFor('account', 'ended', true, true);
     expect(buildBillingView({ ...input, graceMs: 4 * DAY }).tier).toBe('paid');
     expect(buildBillingView({ ...input, graceMs: 2 * DAY }).tier).toBe('free');
   });
 
-  test('a member the server has not confirmed for longer than grace reads as free', () => {
-    for (const kind of MEMBER_KINDS) {
+  test('a subscriber the server has not confirmed for longer than grace reads as free', () => {
+    for (const kind of SUBSCRIBED_STATES) {
       const input = {
         ...inputFor('account', kind, true, true),
         graceMs: 7 * DAY,
@@ -125,7 +125,7 @@ describe('billing view: grace', () => {
     ).toBeNull();
   });
 
-  test('an ended membership in grace is paid and offered a new checkout', () => {
+  test('an ended subscription in grace is paid and offered a new checkout', () => {
     const input = inputFor('account', 'ended', true, true);
     const view = buildBillingView({ ...input, graceMs: 4 * DAY });
     expect(view.tier).toBe('paid');
@@ -133,8 +133,8 @@ describe('billing view: grace', () => {
     expect(view.primary).toBe('subscribe');
   });
 
-  test('every member row reads as paid', () => {
-    for (const kind of MEMBER_KINDS) {
+  test('every subscriber row reads as paid', () => {
+    for (const kind of SUBSCRIBED_STATES) {
       expect(buildBillingView(inputFor('account', kind, true, true)).tier).toBe(
         'paid'
       );

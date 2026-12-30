@@ -27,12 +27,12 @@ export const productRouteFeatures = {
     'product/app-shell/specs/manage.feature',
   'Host, share, rename and stop a space':
     'product/app-shell/specs/manage.feature',
-  'Membership credit pays before an expired card':
-    'product/app-shell/specs/membership-return.feature',
-  'Hosting stays free during an optional membership trial':
-    'product/app-shell/specs/membership-return.feature',
+  'Subscription credit pays before an expired card':
+    'product/app-shell/specs/subscription-return.feature',
+  'Hosting stays free during an optional subscription trial':
+    'product/app-shell/specs/subscription-return.feature',
   'Cancellation keeps access through the period and grace':
-    'product/app-shell/specs/membership-return.feature',
+    'product/app-shell/specs/subscription-return.feature',
   'The User Observatory shows who is online':
     'product/developer-tools/specs/model-administration.feature',
   'Puzzle import refuses a silent failure':

@@ -1,5 +1,7 @@
+import { LINKED_SESSION_SUBSCRIPTION_LIMIT } from '@platform/sign-in-shared/linked-subscription-prefetch';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { getRequestReadScope } from '@platform/sql-client-shared/statement-cache';
+import sql from '@platform/sql-shared/sql';
 import type { AccessScope } from '@product/permissions-shared/access-scope';
 import { decideGrantsForActor } from '@product/permissions-shared/decide-for-actor';
 import {
@@ -66,4 +68,22 @@ export async function canAdminister(
     clientAtMs: nowMs,
   });
   return grants.includes(PERMISSION.adminAccess);
+}
+
+type Row = Record<string, unknown>;
+
+export function prefetchSignInAccess(
+  db: Pick<SqlClient, 'query'>,
+  identity: { readonly isAnon: boolean; readonly accountId: string | null }
+): { readonly id: string; readonly read: Promise<readonly Row[]> } | undefined {
+  if (identity.isAnon || identity.accountId === null) return undefined;
+  const read = db.query(sql<Row>`
+    SELECT *
+    FROM billing_subscriptions
+    WHERE account_id = ${identity.accountId}
+    ORDER BY updated_at DESC NULLS LAST, id ASC
+    LIMIT ${LINKED_SESSION_SUBSCRIPTION_LIMIT}
+  `);
+  void read.catch(() => undefined);
+  return { id: identity.accountId, read };
 }

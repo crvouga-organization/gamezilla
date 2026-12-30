@@ -113,7 +113,7 @@ test('Paddle only requests an outstanding refund once and holds while approval i
         type: 'partial',
         tax_mode: 'internal',
         items: [{ item_id: 'item_1', type: 'partial', amount: '500' }],
-        reason: 'Membership payment after confirmed account deletion',
+        reason: 'Subscription payment after confirmed account deletion',
       },
     },
   ]);
@@ -169,20 +169,20 @@ test('duplicate Paddle deliveries re-read current subscription and preserve canc
   const input = delivery('subscription.updated', subscription);
   const first = await billing.readCallback(input);
   expect(first).toMatchObject({
-    kind: 'membership',
+    kind: 'subscription',
     subscriptionId: 'sub_1',
     customerId: customer,
     changedAtMs: Date.parse(when),
     offerPriceKey: 'subscription_monthly',
-    membership: { status: 'active', endsAtPeriodEnd: false },
+    subscription: { status: 'active', endsAtPeriodEnd: false },
   });
   expect(await billing.readCallback(input)).toEqual(first);
   const replay = fixture({
     subscription: { ...subscription, status: 'paused', paused_at: when },
   });
   expect(await replay.billing.readCallback(input)).toMatchObject({
-    kind: 'membership',
-    membership: { status: 'ended', periodEndMs: Date.parse(when) },
+    kind: 'subscription',
+    subscription: { status: 'ended', periodEndMs: Date.parse(when) },
   });
   const stale = delivery('subscription.updated', subscription, when, 6);
   expect(await billing.readCallback(stale)).toEqual({ kind: 'unverified' });
@@ -283,7 +283,7 @@ test('live subscription, scheduled change, failed renewal and terminated subscri
       },
     });
     const change = await billing.readSubscription(subscription.id);
-    expect(change?.membership).toMatchObject({
+    expect(change?.subscription).toMatchObject({
       status: expected,
       endsAtPeriodEnd: expected !== 'ended',
     });
@@ -474,7 +474,7 @@ test('unrelated events and subscriptions without an ID are ignored before lookup
   expect(reads).toEqual([]);
 });
 
-test('a subscription without a customer cannot change membership', async () => {
+test('a subscription without a customer cannot change subscription', async () => {
   const { billing } = fixture({
     subscription: { ...subscription, customer_id: '' },
   });

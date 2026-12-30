@@ -46,17 +46,17 @@ describe('plan resolver properties', () => {
       'signed out is always a guest; a guest is always signed out',
       fc.property(factsArb, (facts) => {
         const role = resolvePlanRole(facts);
-        expect(role === ROLE.planGuest).toBe(!facts.signedIn);
+        expect(role === ROLE.guest).toBe(!facts.signedIn);
       }),
       PARAMS
     );
   });
 
-  test('paid implies signed in with a readable membership', () => {
+  test('paid implies signed in with a readable entitlement', () => {
     assertProperty(
-      'paid implies signed in with a readable membership',
+      'paid implies signed in with a readable entitlement',
       fc.property(factsArb, (facts) => {
-        if (resolvePlanRole(facts) !== ROLE.planPaid) return;
+        if (resolvePlanRole(facts) !== ROLE.entitled) return;
         expect(facts.signedIn).toBe(true);
         expect(facts.subscription).not.toBeNull();
       }),
@@ -64,13 +64,13 @@ describe('plan resolver properties', () => {
     );
   });
 
-  test('an incomplete membership never grants', () => {
+  test('an incomplete entitlement never grants', () => {
     assertProperty(
-      'an incomplete membership never grants',
+      'an incomplete entitlement never grants',
       fc.property(factsArb, snapshotArb, (facts, snapshot) => {
         const subscription = { ...snapshot, status: 'incomplete' as const };
         expect(resolvePlanRole({ ...facts, subscription })).not.toBe(
-          ROLE.planPaid
+          ROLE.entitled
         );
       }),
       PARAMS
@@ -79,7 +79,7 @@ describe('plan resolver properties', () => {
 });
 
 describe('plan resolver properties', () => {
-  test('a status outside our vocabulary reads as no membership', () => {
+  test('a status outside our vocabulary reads as no entitlement', () => {
     const known = new Set([
       'incomplete',
       'trialing',
@@ -88,7 +88,7 @@ describe('plan resolver properties', () => {
       'ended',
     ]);
     assertProperty(
-      'a status outside our vocabulary reads as no membership',
+      'a status outside our vocabulary reads as no entitlement',
       fc.property(
         fc.string().filter((s) => !known.has(s)),
         fc.option(fc.string(), { nil: null }),
@@ -113,9 +113,9 @@ describe('plan resolver properties', () => {
       fc.property(factsArb, msArb, msArb, (facts, a, b) => {
         const [early, late] = a <= b ? [a, b] : [b, a];
         const paidLate =
-          resolvePlanRole({ ...facts, nowMs: late }) === ROLE.planPaid;
+          resolvePlanRole({ ...facts, nowMs: late }) === ROLE.entitled;
         const paidEarly =
-          resolvePlanRole({ ...facts, nowMs: early }) === ROLE.planPaid;
+          resolvePlanRole({ ...facts, nowMs: early }) === ROLE.entitled;
         if (paidLate) expect(paidEarly).toBe(true);
       }),
       PARAMS
@@ -146,9 +146,9 @@ describe('plan resolver properties', () => {
             confirmedAtMs: null,
             billingEnabled: true,
           };
-          expect(resolvePlanRole(base)).toBe(ROLE.planPaid);
+          expect(resolvePlanRole(base)).toBe(ROLE.entitled);
           expect(resolvePlanRole({ ...base, nowMs: end + graceMs + 1 })).toBe(
-            ROLE.planFree
+            ROLE.account
           );
         }
       ),
@@ -179,10 +179,10 @@ describe('plan resolver properties', () => {
             confirmedAtMs,
             billingEnabled: true,
           };
-          expect(resolvePlanRole(base)).toBe(ROLE.planPaid);
+          expect(resolvePlanRole(base)).toBe(ROLE.entitled);
           expect(
             resolvePlanRole({ ...base, nowMs: confirmedAtMs + graceMs + 1 })
-          ).toBe(ROLE.planFree);
+          ).toBe(ROLE.account);
         }
       ),
       PARAMS
@@ -213,10 +213,10 @@ describe('plan resolver properties', () => {
     assertProperty(
       'a longer grace window never takes access away',
       fc.property(factsArb, graceArb, (facts, extra) => {
-        if (resolvePlanRole(facts) !== ROLE.planPaid) return;
+        if (resolvePlanRole(facts) !== ROLE.entitled) return;
         expect(
           resolvePlanRole({ ...facts, graceMs: facts.graceMs + extra })
-        ).toBe(ROLE.planPaid);
+        ).toBe(ROLE.entitled);
       }),
       PARAMS
     );

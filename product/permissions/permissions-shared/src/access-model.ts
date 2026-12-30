@@ -7,9 +7,9 @@ import { ROLE } from './permission-catalog';
 import { DEFAULT_PERMISSION_POLICY } from './permission-policy';
 
 const PLAN_ROLES: readonly PlanRole[] = [
-  ROLE.planGuest,
-  ROLE.planFree,
-  ROLE.planPaid,
+  ROLE.guest,
+  ROLE.account,
+  ROLE.entitled,
 ];
 
 function isPlanRole(candidate: string): candidate is PlanRole {
@@ -21,5 +21,5 @@ export function resolvePlanRole(inputs: AccessInputs): PlanRole {
     DEFAULT_PERMISSION_POLICY,
     resolveAccessFacts(inputs)
   );
-  return subject.roles.find(isPlanRole) ?? ROLE.planGuest;
+  return subject.roles.find(isPlanRole) ?? ROLE.guest;
 }

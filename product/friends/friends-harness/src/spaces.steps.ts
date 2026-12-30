@@ -2,7 +2,7 @@ import { expect } from 'bun:test';
 
 import {
   openBilling,
-  subscribeToPlus,
+  subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
 import {
   nameEveryoneSeesOf,
@@ -169,10 +169,10 @@ async function hostSpace(w: HarnessWorld, host: Actor): Promise<void> {
   await shareSpaceLink(w, host);
 }
 
-Given('{actor} is a Plus member', async (w, actor: Actor) => {
+Given('{actor} is a subscriber', async (w, actor: Actor) => {
   await w.s.apply(signInWithGoogle, actor);
   await w.s.apply(openBilling, actor);
-  await w.s.apply(subscribeToPlus, actor);
+  await w.s.apply(subscribeToOffer, actor);
 });
 
 Given('{actor} is hosting a space', async (w, actor: Actor) => {

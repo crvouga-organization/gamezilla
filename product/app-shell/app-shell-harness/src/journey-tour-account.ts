@@ -25,9 +25,14 @@ import {
 import { existing, original } from './journey-account';
 import { exportSteps } from './journey-account-closure';
 import type { Device } from './journey-app';
-import { checkout, state, tier, viewPlans } from './journey-membership-return';
 import type { AppWorld, Transition } from './journey-route';
 import { via } from './journey-route';
+import {
+  checkout,
+  state,
+  tier,
+  viewPlans,
+} from './journey-subscription-return';
 
 function link(d: Device): Transition[] {
   const w = d.w;

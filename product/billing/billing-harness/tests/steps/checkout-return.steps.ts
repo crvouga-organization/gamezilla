@@ -8,7 +8,7 @@ import {
 import {
   billingButtonVisible,
   billingNotice,
-  membershipShown,
+  subscriptionShown,
 } from '@product/billing-harness/billing-reads';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
@@ -40,7 +40,7 @@ Then(
 Then(
   '{actor} is not told their payment is still being confirmed',
   async (w, actor: Actor) => {
-    await w.s.until((harness) => membershipShown(harness, actor), {
+    await w.s.until((harness) => subscriptionShown(harness, actor), {
       ...SHOWN_WAIT,
       pred: (shown) => shown !== null && shown.state !== 'loading',
     });

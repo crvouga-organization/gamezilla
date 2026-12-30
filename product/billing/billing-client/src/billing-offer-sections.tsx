@@ -11,26 +11,22 @@ import {
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
-import { useMembershipName } from '@product/permissions-client/unlock-copy';
+import { useAccessContent } from '@product/permissions-client/access-content';
+import type { OfferBenefit } from '@product/permissions-shared/decide-for-actor';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { For, Match, Show, Switch } from 'solid-js';
 import type { PriceSummary } from './billing-view-model';
 import { formatMinorUnits } from './billing-view-model';
-import { MembershipBenefitText } from './membership-benefit-text';
-import type { MembershipBenefit } from './membership-benefits';
 
 function PriceInterval(props: {
   readonly interval: PriceSummary['interval'];
 }): JSX.Element {
+  const copy = useAccessContent();
   return (
     <Switch>
-      <Match when={props.interval === 'month'}>
-        <Trans>Monthly</Trans>
-      </Match>
-      <Match when={props.interval === 'year'}>
-        <Trans>Yearly</Trans>
-      </Match>
+      <Match when={props.interval === 'month'}>{copy.monthly()}</Match>
+      <Match when={props.interval === 'year'}>{copy.yearly()}</Match>
     </Switch>
   );
 }
@@ -152,7 +148,7 @@ function PriceRow(props: {
 
 function PricingNote(props: {
   readonly trialDays: number;
-  readonly member: boolean;
+  readonly hasPlan: boolean;
   readonly exclusiveTax: boolean;
   readonly needsChoice: boolean;
   readonly singleStorePlan: boolean;
@@ -166,10 +162,10 @@ function PricingNote(props: {
         <Match when={props.singleStorePlan}>
           <Trans>Only one plan is available in your store right now.</Trans>
         </Match>
-        <Match when={props.member}>
+        <Match when={props.hasPlan}>
           <Trans>
             Switch between monthly and yearly or cancel anytime from Manage
-            membership.
+            subscription.
           </Trans>
         </Match>
         <Match when={props.trialDays > 0}>
@@ -223,8 +219,8 @@ type BillingPricingProps = {
   readonly selectedPriceKey?: string | undefined;
   readonly onSelectPrice?: ((priceKey: string) => void) | undefined;
   readonly trialDays: number;
-  /** A live membership: its plan is named and the trial is not offered again. */
-  readonly member: boolean;
+  /** A live subscription: its plan is named and the trial is not offered again. */
+  readonly hasPlan: boolean;
   readonly storePrices?: Readonly<Record<string, string>> | undefined;
   readonly storePricesError?: boolean | undefined;
   readonly onRetryStorePrices?: (() => void) | undefined;
@@ -244,7 +240,7 @@ export function BillingPricing(props: BillingPricingProps): JSX.Element {
     !props.storePricesError &&
     (singleStorePlan() ||
       needsChoice() ||
-      props.member ||
+      props.hasPlan ||
       props.trialDays > 0 ||
       exclusiveTax());
   return (
@@ -255,7 +251,7 @@ export function BillingPricing(props: BillingPricingProps): JSX.Element {
         hasNote() ? (
           <PricingNote
             trialDays={props.trialDays}
-            member={props.member}
+            hasPlan={props.hasPlan}
             exclusiveTax={exclusiveTax()}
             needsChoice={needsChoice()}
             singleStorePlan={singleStorePlan()}
@@ -274,8 +270,8 @@ export function BillingPricing(props: BillingPricingProps): JSX.Element {
               price={price}
               locale={props.locale}
               current={price.key === props.currentPriceKey}
-              selected={!props.member && price.key === props.selectedPriceKey}
-              held={props.member && price.key === props.currentPriceKey}
+              selected={!props.hasPlan && price.key === props.selectedPriceKey}
+              held={props.hasPlan && price.key === props.currentPriceKey}
               onSelect={
                 props.onSelectPrice !== undefined
                   ? () => props.onSelectPrice?.(price.key)
@@ -291,28 +287,31 @@ export function BillingPricing(props: BillingPricingProps): JSX.Element {
 }
 
 export function BillingBenefits(props: {
-  readonly benefits: readonly MembershipBenefit[];
+  readonly benefits: readonly OfferBenefit[];
 }): JSX.Element {
-  const name = useMembershipName();
+  const copy = useAccessContent();
   return (
-    <Collection
-      scope="topic"
-      title={<Trans>What {name()} includes</Trans>}
-      note={
-        <Trans>Everyone can play and host games for free without ads.</Trans>
-      }
-      dataSet={{ testid: Handles.billingBenefits }}
+    <Show
+      when={props.benefits.length > 0}
+      fallback={<Narrative purpose="body">{copy.summary()}</Narrative>}
     >
-      <For each={props.benefits}>
-        {(benefit) => (
-          <Entry
-            behavior="read"
-            title={<MembershipBenefitText benefit={benefit} />}
-            benefit
-            topic="entitlement"
-          />
-        )}
-      </For>
-    </Collection>
+      <Collection
+        scope="topic"
+        title={copy.headline()}
+        note={copy.summary()}
+        dataSet={{ testid: Handles.billingBenefits }}
+      >
+        <For each={props.benefits}>
+          {(benefit) => (
+            <Entry
+              behavior="read"
+              title={copy.benefit(benefit)}
+              benefit
+              topic="entitlement"
+            />
+          )}
+        </For>
+      </Collection>
+    </Show>
   );
 }

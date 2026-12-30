@@ -1,6 +1,6 @@
 import { ThemeBanner } from '@platform/ui-semantic-client/semantic-identity';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
-import { useMembershipName } from '@product/permissions-client/unlock-copy';
+import { useAccessContent } from '@product/permissions-client/access-content';
 import {
   DEFAULT_PROFILE_APPEARANCE,
   type ProfileAppearance,
@@ -14,19 +14,19 @@ export function visibleAppearance(
 ): ProfileAppearance {
   if (!view?.canViewProfile) return DEFAULT_PROFILE_APPEARANCE;
   return {
-    showMembershipBadge: view.showMembershipBadge === true,
+    showBadge: view.showBadge === true,
     profileTheme: view.profileTheme ?? 'default',
   };
 }
 
-export function MembershipBadge(): JSX.Element {
-  const name = useMembershipName();
+export function ProfileBadge(): JSX.Element {
+  const copy = useAccessContent();
   return (
     <Status
       subject="identity"
-      meaning="membership"
-      label={name()}
-      dataSet={{ testid: 'profile-membership-badge' }}
+      meaning="badge"
+      label={copy.badge}
+      dataSet={{ testid: 'profile-badge' }}
     />
   );
 }
@@ -41,8 +41,8 @@ export function ProfileAppearanceCard(props: {
       testId="profile-appearance"
     >
       {props.children}
-      <Show when={props.preferences.showMembershipBadge}>
-        <MembershipBadge />
+      <Show when={props.preferences.showBadge}>
+        <ProfileBadge />
       </Show>
     </ThemeBanner>
   );

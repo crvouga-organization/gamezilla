@@ -8,7 +8,11 @@ import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
 import { focusActor } from '@product/test-world-harness/shell-actions';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
-import { leaveCheckout, openBilling, subscribeToPlus } from './billing-actions';
+import {
+  leaveCheckout,
+  openBilling,
+  subscribeToOffer,
+} from './billing-actions';
 import {
   billingButtonVisible,
   billingNotice,
@@ -20,7 +24,7 @@ const TIER_WAIT = { maxMs: 20_000, stepMs: 500 } as const;
 
 async function subscribe(w: HarnessWorld, actor: Actor): Promise<void> {
   await w.s.apply(openBilling, actor);
-  await w.s.apply(subscribeToPlus, actor);
+  await w.s.apply(subscribeToOffer, actor);
 }
 
 async function expectTier(
@@ -35,12 +39,12 @@ async function expectTier(
   });
 }
 
-Given('{actor} has subscribed to Plus', async (w, actor: Actor) => {
+Given('{actor} has subscribed to the offer', async (w, actor: Actor) => {
   await w.s.apply(signInWithGoogle, actor);
   await subscribe(w, actor);
 });
 
-When('{actor} subscribes to Plus', async (w, actor: Actor) => {
+When('{actor} subscribes to the offer', async (w, actor: Actor) => {
   await subscribe(w, actor);
 });
 
@@ -77,7 +81,7 @@ When('{actor} leaves checkout without paying', async (w, actor: Actor) => {
 });
 
 Then(
-  '{actor} is offered to manage their membership',
+  '{actor} is offered to manage their subscription',
   async (w, actor: Actor) => {
     await w.s.until(
       (harness) => billingButtonVisible(harness, actor, 'manage'),

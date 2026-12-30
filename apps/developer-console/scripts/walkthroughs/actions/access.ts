@@ -104,7 +104,7 @@ async function link(d: Director) {
   await d.step(
     ['preview', 'Link', 'B'],
     'Open a public space link twice',
-    'Both visits offer joining. Neither visit grants membership.',
+    'Both visits offer joining. Neither visit grants subscription.',
     async () => {
       await b.goto(url);
       await b.see(H.spaceJoin);
@@ -380,9 +380,9 @@ async function leaveOffline(d: Director) {
     b = d.actor('B');
   await accounts(d);
   await d.step(
-    ['enter', 'Membership', 'AB'],
+    ['enter', 'Subscription', 'AB'],
     'Join a signed-in host',
-    'The guest has membership and can leave',
+    'The guest has subscription and can leave',
     async () => {
       await host(a);
       await join(b, a);
@@ -401,9 +401,9 @@ async function leaveOffline(d: Director) {
     }
   );
   await d.step(
-    ['leave', 'Membership', 'B'],
+    ['leave', 'Subscription', 'B'],
     'Leave while the host is offline',
-    'The decision is confirmed locally and membership ends',
+    'The decision is confirmed locally and subscription ends',
     async () => {
       await b.hit(H.spaceLeave);
       await b.see(H.spaceLeaveConfirm);
@@ -413,7 +413,7 @@ async function leaveOffline(d: Director) {
     }
   );
   await d.step(
-    ['restore', 'Membership', 'A'],
+    ['restore', 'Subscription', 'A'],
     'Bring the host back online',
     'Basil can join again and the host is alone',
     async () => {
@@ -479,7 +479,7 @@ access.push({
     id: 'leave-away',
     title: 'Leave without the host',
     description:
-      'Leave a joined space while the host is offline. Verify membership from both devices after reconnecting.',
+      'Leave a joined space while the host is offline. Verify subscription from both devices after reconnecting.',
     features: ['spaces', 'presence', 'auth'],
     roles: ['Host', 'Guest'],
     routes: spaceRoutes,

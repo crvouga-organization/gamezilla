@@ -19,7 +19,7 @@ const LIVE_PREFIX: ReadonlyArray<readonly [string, string]> = [
 const PAYMENT_KEYS = [StripeSecretKeys.secretKey, PaddleSecretKeys.apiKey];
 
 Then(
-  'the chosen membership payment provider accepts the production account settings',
+  'the chosen subscription payment provider accepts the production account settings',
   async (w) => {
     const secrets = await liveSecrets(w);
     const provider = envFile(w.env.env).billing.provider;

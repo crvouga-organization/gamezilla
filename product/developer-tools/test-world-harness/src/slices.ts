@@ -16,7 +16,7 @@ import type { SubServer } from '@product/app-module-shared/server';
 import type { EnvTime } from '@product/app-module-shared/sync';
 import { AUTH_SUB } from '@product/auth-shared/sub';
 import { PERMISSIONS_CLIENT } from '@product/permissions-client/sub-client';
-import { membershipRulePreviewRunner } from '@product/permissions-server/membership-rule-preview';
+import { accessRulePreviewRunner } from '@product/permissions-server/access-rule-preview';
 import { PERMISSIONS_SUB } from '@product/permissions-shared/sub';
 import { withHome } from './bare-home-client';
 import type {
@@ -91,7 +91,7 @@ const PERMISSIONS_HARNESS_SLICE: HarnessSlice = {
   client: PERMISSIONS_CLIENT,
   server: () => ({
     name: 'permissions',
-    queryRunners: [membershipRulePreviewRunner],
+    queryRunners: [accessRulePreviewRunner],
   }),
 };
 

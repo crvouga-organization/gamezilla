@@ -11,11 +11,10 @@ import {
   Section,
 } from '@platform/ui-semantic-client/semantic-section';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
+import type { OfferBenefit } from '@product/permissions-shared/decide-for-actor';
 import { Handles } from '@product/test-ids-shared/handles';
-
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
-
 import { BillingBenefits, BillingPricing } from './billing-offer-sections';
 import type { BillingActions } from './billing-plan-actions';
 import {
@@ -34,24 +33,23 @@ import {
   offeredPrice,
   summarizeOffer,
 } from './billing-view-model';
-import type { MembershipBenefit } from './membership-benefits';
 
 export type BillingScreenViewProps = {
-  readonly benefits: readonly MembershipBenefit[];
+  readonly benefits: readonly OfferBenefit[];
   /** What to show, from `buildBillingView`. */
   readonly view: BillingView;
   readonly offer: SubscriptionOffer;
   /** Locale for prices and credit. */
   readonly locale: string;
-  /** Formats a membership date for the status line. */
+  /** Formats a subscription date for the status line. */
   readonly formatDate: (ms: number) => string;
   /** Subscribe and manage return promises: their buttons show progress. */
   readonly actions: BillingActions;
-  /** Optional, independent feedback after the membership has been canceled. */
+  /** Optional, independent feedback after the subscription has been canceled. */
   readonly cancellationFeedback?: JSX.Element;
-  /** The one-time welcome, once a live membership is showing. */
+  /** The one-time welcome, once a live subscription is showing. */
   readonly welcome?: JSX.Element;
-  /** Pull-to-refresh handler for membership status. */
+  /** Pull-to-refresh handler for subscription status. */
   readonly onRefresh?: ScreenRefreshHandler | undefined;
   /** Store-localized display prices keyed by offer priceKey on native platforms. */
   readonly storePrices?: Readonly<Record<string, string>> | undefined;
@@ -140,9 +138,9 @@ function BillingPlan(props: {
   readonly billing: BillingScreenViewProps;
   readonly offer: BillingOffer;
 }): JSX.Element {
-  const member = (): boolean => HELD_PLAN.has(props.billing.view.state);
+  const hasPlan = (): boolean => HELD_PLAN.has(props.billing.view.state);
   const canChoosePlan = (): boolean =>
-    !member() && props.billing.view.primary === 'subscribe';
+    !hasPlan() && props.billing.view.primary === 'subscribe';
   return (
     <Section purpose="document">
       <BillingPlanCard
@@ -170,7 +168,7 @@ function BillingPlan(props: {
           <BillingPricing
             prices={props.offer.prices()}
             locale={props.billing.locale}
-            currentPriceKey={member() ? props.billing.view.priceKey : null}
+            currentPriceKey={hasPlan() ? props.billing.view.priceKey : null}
             selectedPriceKey={
               canChoosePlan() ? props.offer.selectedPriceKey() : undefined
             }
@@ -178,7 +176,7 @@ function BillingPlan(props: {
               canChoosePlan() ? props.offer.selectPrice : undefined
             }
             trialDays={props.offer.trialDays()}
-            member={member()}
+            hasPlan={hasPlan()}
             storePrices={props.billing.storePrices}
             storePricesError={
               props.billing.storePricesError ||
@@ -193,7 +191,7 @@ function BillingPlan(props: {
 }
 
 /**
- * The billing screen's body: the plan and its prices, then the membership
+ * The billing screen's body: the plan and its prices, then the subscription
  * benefits. On a wide screen the two sit side by side. The way to the billing
  * portal comes last, below both.
  */
@@ -206,7 +204,7 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
         fallback={
           <Loading
             scope="page"
-            caption={<Trans>Checking your membership…</Trans>}
+            caption={<Trans>Checking your subscription…</Trans>}
             dataSet={{ testid: Handles.billingStatus, state: 'loading' }}
           />
         }
@@ -215,9 +213,7 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
           <BillingPlan billing={props} offer={offer} />
           <Section purpose="document">
             <Show when={props.view.showPricing}>
-              <Show when={props.benefits.length > 0}>
-                <BillingBenefits benefits={props.benefits} />
-              </Show>
+              <BillingBenefits benefits={props.benefits} />
               <PaymentsNote />
             </Show>
             {props.cancellationFeedback}
@@ -232,9 +228,9 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
 /**
  * `/more/billing`, presentational: the Settings breadcrumb and a whole-body
  * scroll around the plan, prices and benefits, so they never clip on a short
- * phone. A live membership is managed from the page's foot. Every membership
+ * phone. A live subscription is managed from the page's foot. Every subscription
  * state is a `BillingView`; `BillingScreen` builds it from the synced
- * membership row and the permission system's decisions.
+ * subscription row and the permission system's decisions.
  */
 export function BillingScreenView(props: BillingScreenViewProps): JSX.Element {
   return (

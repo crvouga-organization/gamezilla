@@ -35,7 +35,7 @@
             "product/billing/billing-server/tests/billing-lifecycle.test.ts",
             "product/billing/billing-server/tests/checkout-settlement.test.ts",
             "product/billing/billing-shared/tests/checkout-settlement.test.ts",
-            "product/billing/billing-shared/tests/membership-lifecycle.test.ts",
+            "product/billing/billing-shared/tests/subscription-lifecycle.test.ts",
             "product/billing/billing-harness/tests/stack-trial.test.ts",
             "platform/payments/payments-stripe-server/tests/checkout-and-events.test.ts",
             "platform/payments/payments-paddle-shared/tests/catalog-checkout.test.ts"
@@ -48,9 +48,9 @@
           "tests": [
             "product/billing/billing-server/tests/billing-lifecycle.test.ts",
             "product/billing/billing-server/tests/billing-portal-operation.test.ts",
-            "product/billing/billing-server/tests/membership-recheck.test.ts",
-            "product/billing/billing-server/tests/membership-refresh-ended.test.ts",
-            "product/billing/billing-harness/tests/billing-cancelled-membership-discovery.test.ts",
+            "product/billing/billing-server/tests/subscription-recheck.test.ts",
+            "product/billing/billing-server/tests/subscription-refresh-ended.test.ts",
+            "product/billing/billing-harness/tests/billing-cancelled-subscription-discovery.test.ts",
             "product/billing/billing-harness/tests/outage-after-period-end.test.ts",
             "platform/payments/payments-stripe-harness/tests/stripe-subscription.contract.test.ts",
             "platform/payments/payments-paddle-harness/tests/paddle-subscription.contract.test.ts"
@@ -193,7 +193,7 @@
             "product/billing/billing-client/tests/cancellation-feedback-form.test.tsx",
             "product/billing/billing-client/tests/checkout-return.test.ts",
             "product/billing/billing-client/tests/confirm-checkout-return.test.ts",
-            "product/billing/billing-client/tests/plus-welcome.test.ts",
+            "product/billing/billing-client/tests/offer-welcome.test.ts",
             "product/spaces/spaces-client/tests/hosting-collapse-and-invite.test.tsx",
             "product/app-shell/app-root-client/tests/account-menu-trigger.test.tsx"
           ]
@@ -202,7 +202,7 @@
     },
     {
       "id": "ad_free_play",
-      "name": "Ad-free play and optional membership",
+      "name": "Ad-free play and optional subscription",
       "scenarios": [
         {
           "id": "ad-free-web-and-mobile",
@@ -214,15 +214,15 @@
           ]
         },
         {
-          "id": "membership-rules",
+          "id": "access-rules",
           "scenario": "Play and hosting are unlimited by default. Published global and account rules govern configured limits and benefits. Prior credits cannot extend a limit.",
           "status": "verified_automated",
           "tests": [
             "product/permissions/permissions-shared/tests/usage-limits-config.test.ts",
-            "product/permissions/permissions-shared/tests/membership-rules.test.ts",
+            "product/permissions/permissions-shared/tests/access-rules.test.ts",
             "product/permissions/permissions-shared/tests/quota-window-sql.test.ts",
-            "product/permissions/permissions-harness/tests/membership-publication.test.ts",
-            "product/billing/billing-client/tests/membership-benefits.test.ts",
+            "product/permissions/permissions-harness/tests/access-publication.test.ts",
+            "product/billing/billing-client/tests/subscription-benefits.test.ts",
             "product/permissions/permissions-client/tests/usage-screen.test.tsx"
           ]
         }

@@ -5,7 +5,7 @@ import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-ses
 import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import { useServerNeed } from '@product/app-env-client/server-need';
-import type { MembershipTheme } from '@product/permissions-shared/membership-themes';
+import type { AppearanceTheme } from '@product/permissions-shared/appearance-themes';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { setSpaceThemeMutation } from '@product/spaces-shared/space-settings-mutations';
 import type { JSX } from '@solidjs/web';
@@ -108,7 +108,7 @@ function useThemeSettings(props: Props) {
   const capture = useSpaceMutationControl();
   const sync = useSyncEngine();
   const client = useMutationClient();
-  const save = async (theme: MembershipTheme) => {
+  const save = async (theme: AppearanceTheme) => {
     const args = await capture(
       { spaceId: spaceId(), theme },
       sync.status().online

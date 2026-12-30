@@ -334,7 +334,7 @@ Proof: [source](../../product/play/game-matchmaking-shared/src/time-control.ts),
 
 absent · 1/5
 
-No lasting group exists. A space gathers people only while its host is online, has no membership list of its own as a club would, and offers no shared calendar, page or forum.
+No lasting group exists. A space gathers people only while its host is online, has no subscription list of its own as a club would, and offers no shared calendar, page or forum.
 
 **Why.** People who play together every week have to rebuild their circle from the friends list each time.
 
@@ -1616,13 +1616,13 @@ Proof: [source](../../product/play/how-to-play-client/src/tour.tsx), [source](..
 
 present · 4/5
 
-One optional Supporter membership costs 7 US dollars per month or 60 per year plus applicable tax. Eligible players get a seven-day trial. It offers an opt-in profile badge and two visual themes for profiles and hosted spaces. Guests see a host’s theme for free.
+One optional Supporter subscription costs 7 US dollars per month or 60 per year plus applicable tax. Eligible players get a seven-day trial. It offers an opt-in profile badge and two visual themes for profiles and hosted spaces. Guests see a host’s theme for free.
 
 **Why.** The offer keeps play and shared history open to everyone. The badge is private by default and the theme collection is small.
 
 **Limits.** Members still have the limit of one unfinished matched game.
 
-Proof: [source](../../product/billing/billing-shared/src/plus-membership-offer.ts), [source](../../product/billing/billing-client/src/billing-screen.tsx), [source](../../product/billing/billing-client/src/billing-offer-sections.tsx), [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [test](../../product/billing/billing-client/tests/billing-screen-offer.test.tsx), [spec](../../product/billing/specs/billing-plans-details.feature), [test](../../product/billing/billing-client/tests/membership-benefits.test.ts), [spec](../../product/spaces/specs/space-theme.feature)
+Proof: [source](../../product/billing/billing-shared/src/subscription-offer.ts), [source](../../product/billing/billing-client/src/billing-screen.tsx), [source](../../product/billing/billing-client/src/billing-offer-sections.tsx), [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [test](../../product/billing/billing-client/tests/billing-screen-offer.test.tsx), [spec](../../product/billing/specs/billing-plans-details.feature), [test](../../product/billing/billing-client/tests/subscription-benefits.test.ts), [spec](../../product/spaces/specs/space-theme.feature)
 
 #### ours.pass-and-play
 
@@ -1696,7 +1696,7 @@ Proof: [source](../../product/games/numberlink/numberlink-shared/src/numberlink-
 
 present · 4/5
 
-Default access includes hosting, games, puzzles and hints without daily commercial limits, ads or upgrade prompts. The account menu and appearance settings let people discover the optional membership.
+Default access includes hosting, games, puzzles and hints without daily commercial limits, ads or upgrade prompts. The account menu and appearance settings let people discover the optional subscription.
 
 **Why.** Friends can keep playing together. Explicitly configured limits lead to Usage and leave games in progress open.
 

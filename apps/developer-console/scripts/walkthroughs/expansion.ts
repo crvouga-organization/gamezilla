@@ -17,7 +17,6 @@ import { endings } from './endings';
 import { firstUse } from './first-use';
 import { guidance } from './guidance';
 import { matchedPlay } from './matched-play';
-import { activate, membership, membershipPlans } from './membership';
 import { monetizationPlans } from './monetization';
 import { chessRules } from './motifs';
 import { openings } from './openings';
@@ -26,11 +25,12 @@ import { quickPlay } from './quick-play';
 import { recovery } from './recovery';
 import { reports } from './reports';
 import { signals } from './signals';
+import { activate, subscription, subscriptionPlans } from './subscription';
 import { usageLimitsPlans } from './usage-limits';
 
-const outage = membership([
+const outage = subscription([
   'provider-outage',
-  'Membership during a payment provider outage',
+  'Subscription during a payment provider outage',
   'Complete a real local charge and return to plans six and eight days after a simulated period end. Restore the provider and check again.',
   ['paid', 'unconfirmed', 'grace', 'free', 'recovered'],
   ['unreachable-payment-provider'],
@@ -224,7 +224,7 @@ export const expansion = [
   ...signals,
   ...matchedPlay,
   ...recovery,
-  ...membershipPlans,
+  ...subscriptionPlans,
   ...monetizationPlans,
   ...usageLimitsPlans,
   ...competition,

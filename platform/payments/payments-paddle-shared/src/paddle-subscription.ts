@@ -279,7 +279,7 @@ export class PaddleSubscriptionBilling implements SubscriptionBilling {
     const customer = input.customerId ?? (await this.mintCustomer(input));
     const change = await this.readLiveSubscription(customer);
     if (change !== null) {
-      return { kind: 'live_membership', customerId: customer, change };
+      return { kind: 'live_subscription', customerId: customer, change };
     }
     const { offer } = this.options;
     const priceKey = input.priceKey ?? offer.defaultPriceKey;
@@ -302,7 +302,7 @@ export class PaddleSubscriptionBilling implements SubscriptionBilling {
     const paidMeanwhile = await this.readLiveSubscription(customer);
     if (paidMeanwhile !== null) {
       return {
-        kind: 'live_membership',
+        kind: 'live_subscription',
         customerId: customer,
         change: paidMeanwhile,
       };
@@ -417,7 +417,7 @@ export class PaddleSubscriptionBilling implements SubscriptionBilling {
     );
     return change === null
       ? { kind: 'ignored' }
-      : { kind: 'membership', ...change };
+      : { kind: 'subscription', ...change };
   }
 
   async readSubscription(subscriptionId: string) {
@@ -461,7 +461,7 @@ export class PaddleSubscriptionBilling implements SubscriptionBilling {
     const subscriptionId = readString(transaction.subscription_id);
     if (subscriptionId === null) return null;
     const change = await this.readSubscription(subscriptionId);
-    if (change === null || !isSubscriptionLive(change.membership.status)) {
+    if (change === null || !isSubscriptionLive(change.subscription.status)) {
       return null;
     }
     if (change.customerId !== transaction.customer_id) {
@@ -488,7 +488,7 @@ export class PaddleSubscriptionBilling implements SubscriptionBilling {
       customerId,
       subscriptionId: subscription.id,
       offerPriceKey: this.offerPriceKey(subscription),
-      membership: toSubscription(subscription, ended),
+      subscription: toSubscription(subscription, ended),
       ...paddlePriceFields(subscription),
       ...paddleChangedAt(subscription),
     };

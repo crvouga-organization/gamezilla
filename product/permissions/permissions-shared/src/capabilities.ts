@@ -13,7 +13,7 @@ export const CAPABILITY_KEYS = {
   'delete their account': PERMISSION.profileDeleteAccount,
   'take a personal-data export': PERMISSION.profileExportData,
   'edit their profile': PERMISSION.profileEdit,
-  'show their membership badge': PERMISSION.profileShowMembershipBadge,
+  'show their profile badge': PERMISSION.profileShowBadge,
   'apply an exclusive profile theme': PERMISSION.profileApplyTheme,
   'react to activity': PERMISSION.profileReact,
   'see a profile': PERMISSION.profileView,

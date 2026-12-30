@@ -22,13 +22,13 @@ const prior = {
   version: '2026-10-23.1',
   roles: {
     'plan:free': {
-      when: { auth: 'verified', membership: 'none' },
+      when: { auth: 'verified', entitlement: 'none' },
       permissions: ['matchmaking:use'],
       quotas: { 'puzzle.rated.solve': { limit: null, window: 'day' } },
     },
   },
 };
-const facts = { auth: 'verified', membership: 'none' } as const;
+const facts = { auth: 'verified', entitlement: 'none' } as const;
 const upgrade = scenarioAction({
   name: 'deployWithPriorMatchmakingPolicy',
   act: async ({ harness }) => {

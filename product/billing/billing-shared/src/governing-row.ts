@@ -49,21 +49,21 @@ export function governingRow<T extends RankColumns>(
   return governingSubscription(rows, standingOf);
 }
 
-export function rowGrantsMembership(
+export function rowGrantsSubscription(
   row: StandingColumns | null,
   at: AccessMoment
 ): boolean {
   return row !== null && subscriptionGrantsAccess(readingOf(row), at);
 }
 
-export function rowMembershipLapsesAtMs(
+export function rowSubscriptionLapsesAtMs(
   row: StandingColumns | null,
   at: AccessMoment
 ): number | null {
   return row === null ? null : subscriptionAccessLapsesAtMs(readingOf(row), at);
 }
 
-export function rowMembershipConfirmation(
+export function rowSubscriptionConfirmation(
   row: StandingColumns | null,
   at: AccessMoment
 ): SubscriptionConfirmation {

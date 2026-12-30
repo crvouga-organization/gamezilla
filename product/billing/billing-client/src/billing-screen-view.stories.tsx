@@ -1,8 +1,9 @@
 import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
-import type { MembershipRow } from '@product/billing-shared/membership-row';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
+import type { SubscriptionRow } from '@product/billing-shared/subscription-row';
+import { offerBenefits } from '@product/permissions-shared/decide-for-actor';
 import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
-import { MEMBERSHIP_NAME } from '@product/product-identity-shared/product-identity';
+import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -15,8 +16,7 @@ import {
 import type { BillingView, BillingViewInput } from './billing-view-model';
 import { buildBillingView } from './billing-view-model';
 import { CancellationFeedbackExample } from './cancellation-feedback.example';
-import { membershipBenefits } from './membership-benefits';
-import { PlusWelcomeModal } from './plus-welcome-modal';
+import { OfferWelcomeModal } from './offer-welcome-modal';
 
 const NOW = Date.parse('2026-11-02T12:00:00.000Z');
 const DAY = 86_400_000;
@@ -44,9 +44,9 @@ function view(patch: Partial<BillingViewInput>): BillingView {
   return buildBillingView({ ...ACCOUNT, trialEligible, ...patch });
 }
 
-function member(
+function subscriptionView(
   status: string,
-  patch: Partial<MembershipRow> = {}
+  patch: Partial<SubscriptionRow> = {}
 ): BillingView {
   return view({
     hasCustomer: true,
@@ -79,8 +79,8 @@ const meta = {
   },
   args: {
     view: view({}),
-    benefits: membershipBenefits(DEFAULT_PERMISSION_POLICY),
-    offer: PLUS_MEMBERSHIP_OFFER,
+    benefits: offerBenefits(DEFAULT_PERMISSION_POLICY),
+    offer: SUBSCRIPTION_OFFER,
     locale: 'en-US',
     formatDate: (ms: number) => DATE_FORMAT.format(new Date(ms)),
     actions: {
@@ -94,7 +94,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No membership yet: the trial offer with what it costs afterwards under the button, then prices and benefits. */
+/** No subscription yet: the trial offer with what it costs afterwards under the button, then prices and benefits. */
 export const FreePlan: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -113,13 +113,13 @@ export const SalesPaused: Story = {
     const canvas = within(canvasElement);
     await expect(
       await canvas.findByTestId(Handles.billingManage)
-    ).toHaveTextContent('Manage membership');
+    ).toHaveTextContent('Manage subscription');
     await expect(canvas.queryByTestId(Handles.billingSubscribe)).toBeNull();
     await expect(canvas.queryByTestId(Handles.billingPricing)).toBeNull();
   },
 };
 
-/** The membership row has not loaded: no plan is named and nothing is offered. */
+/** The subscription row has not loaded: no plan is named and nothing is offered. */
 export const Loading: Story = {
   args: { view: view({ loading: true }) },
 };
@@ -147,10 +147,10 @@ export const Unavailable: Story = {
 
 /** A checkout was started but never finished; it can be completed. */
 export const CheckoutIncomplete: Story = {
-  args: { view: member('incomplete') },
+  args: { view: subscriptionView('incomplete') },
 };
 
-/** Back from paying: the membership has not shown yet, so nothing is offered. */
+/** Back from paying: the subscription has not shown yet, so nothing is offered. */
 export const ConfirmingPayment: Story = {
   args: { view: view({ checkoutReturnedAtMs: NOW - 30_000 }) },
 };
@@ -176,13 +176,13 @@ export const PaymentUnconfirmedOffline: Story = {
 };
 
 /** On a free trial: the days left and its end date. */
-export const Trialing: Story = { args: { view: member('trialing') } };
+export const Trialing: Story = { args: { view: subscriptionView('trialing') } };
 
-/** A paying member: renewal date, the held plan named in words, and the portal to manage or cancel it at the page's foot. */
-export const Active: Story = { args: { view: member('active') } };
+/** A paying subscriber: renewal date, the held plan named in words, and the portal to manage or cancel it at the page's foot. */
+export const Active: Story = { args: { view: subscriptionView('active') } };
 
-/** The payment provider could not confirm the membership past its period end: paid access lasts through grace while the app keeps checking. */
-export const MembershipUnconfirmed: Story = {
+/** The payment provider could not confirm the subscription past its period end: paid access lasts through grace while the app keeps checking. */
+export const SubscriptionUnconfirmed: Story = {
   args: {
     view: buildBillingView({
       ...ACCOUNT,
@@ -199,8 +199,8 @@ export const MembershipUnconfirmed: Story = {
   },
 };
 
-/** Grace ran out without a confirmation: the plan is named as paused, the membership is kept and nothing offers a second payment. */
-export const MembershipUnconfirmedPastGrace: Story = {
+/** Grace ran out without a confirmation: the plan is named as paused, the subscription is kept and nothing offers a second payment. */
+export const SubscriptionUnconfirmedPastGrace: Story = {
   args: {
     view: buildBillingView({
       ...ACCOUNT,
@@ -220,7 +220,7 @@ export const MembershipUnconfirmedPastGrace: Story = {
 /** Yearly credit left over from a plan change shows above the actions. */
 export const ActiveWithCredit: Story = {
   args: {
-    view: member('active', {
+    view: subscriptionView('active', {
       price_key: 'subscription_yearly',
       credit_cents: 1250,
     }),
@@ -245,7 +245,7 @@ function FeedbackStory(props: {
   );
 }
 
-/** Canceled but still paid up: the last day of membership access, with the portal still at the page's foot. */
+/** Canceled but still paid up: the last day of subscription access, with the portal still at the page's foot. */
 export const Canceling: Story = {
   render: (args) => (
     <FeedbackStory args={args}>
@@ -332,16 +332,18 @@ export const CancellationFeedbackFailure: Story = {
 };
 
 /** The last payment failed: an error notice and update-payment as primary. */
-export const PaymentFailed: Story = { args: { view: member('delinquent') } };
+export const PaymentFailed: Story = {
+  args: { view: subscriptionView('delinquent') },
+};
 
-/** The membership ended: it can be started again at once, at its price from the first day, because each person has one free trial. */
+/** The subscription ended: it can be started again at once, at its price from the first day, because each person has one free trial. */
 export const Ended: Story = {
-  args: { view: member('ended', { current_period_end: PAST_END }) },
+  args: { view: subscriptionView('ended', { current_period_end: PAST_END }) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
       await canvas.findByTestId(Handles.billingSubscribe)
-    ).toHaveTextContent(`Become a ${MEMBERSHIP_NAME}`);
+    ).toHaveTextContent(`Become a ${OFFER_NAME}`);
     await expect(
       canvas.getByTestId(Handles.billingSubscribeTerms)
     ).toHaveTextContent(/^\$7\.00 per month\. Cancel anytime\.$/);
@@ -351,7 +353,7 @@ export const Ended: Story = {
   },
 };
 
-/** No membership is on record, but the free trial was used or is not known to be left: no trial is promised. */
+/** No subscription is on record, but the free trial was used or is not known to be left: no trial is promised. */
 export const FreeTrialUsed: Story = {
   args: { view: view({ hasCustomer: true, trialEligible: false }) },
 };
@@ -424,8 +426,8 @@ export const OpeningCheckout: Story = {
 };
 
 /** Back from a paid checkout: a one-time welcome over the plan. */
-export const WelcomeToPlus: Story = {
-  args: { view: member('active') },
+export const OfferWelcome: Story = {
+  args: { view: subscriptionView('active') },
   render: (args) => (
     <BillingScreenView
       view={args.view}
@@ -436,7 +438,7 @@ export const WelcomeToPlus: Story = {
       actions={args.actions}
       cancellationFeedback={args.cancellationFeedback}
       welcome={
-        <PlusWelcomeModal benefits={args.benefits} open onClose={fn()} />
+        <OfferWelcomeModal benefits={args.benefits} open onClose={fn()} />
       }
     />
   ),
@@ -458,7 +460,7 @@ export const FreePlanWithRestore: Story = {
 /** The billing portal is being prepared: the app waits, as for checkout. */
 export const OpeningBillingPortal: Story = {
   args: {
-    view: member('active'),
+    view: subscriptionView('active'),
     actions: {
       subscribe: fn(async () => undefined),
       manage: fn(() => Promise.withResolvers<void>().promise),
@@ -476,7 +478,7 @@ export const OpeningBillingPortal: Story = {
 /** The billing portal cannot be reached: a toast says nothing was charged and offers another try. */
 export const BillingPortalUnavailable: Story = {
   args: {
-    view: member('active'),
+    view: subscriptionView('active'),
     actions: {
       subscribe: fn(async () => undefined),
       manage: fn(async () => {
@@ -534,13 +536,13 @@ export const StorePrices: Story = {
 /** The trial ends tomorrow: one day left, in the singular. */
 export const TrialLastDay: Story = {
   args: {
-    view: member('trialing', {
+    view: subscriptionView('trialing', {
       current_period_end: new Date(NOW + DAY).toISOString(),
     }),
   },
 };
 
-/** The membership ended but its paid days are not used up: the last day of membership access is told. */
+/** The subscription ended but its paid days are not used up: the last day of subscription access is told. */
 export const EndedWithAccess: Story = {
   args: {
     view: view({
@@ -569,10 +571,12 @@ export const StorePricesFailed: Story = {
   },
 };
 
-/** A payment on the membership is in dispute: the plan says so and who can settle it. */
+/** A payment on the subscription is in dispute: the plan says so and who can settle it. */
 export const PaymentDisputed: Story = {
   args: {
-    view: member('active', { disputed_at: '2026-10-31T09:00:00.000Z' }),
+    view: subscriptionView('active', {
+      disputed_at: '2026-10-31T09:00:00.000Z',
+    }),
   },
   play: async ({ canvasElement }) => {
     await expect(

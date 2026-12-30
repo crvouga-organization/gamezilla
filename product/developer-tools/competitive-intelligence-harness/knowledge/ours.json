@@ -971,7 +971,7 @@
       "feature": "clubs-or-groups",
       "game": null,
       "status": "absent",
-      "statement": "No lasting group exists. A space gathers people only while its host is online, has no membership list of its own as a club would, and offers no shared calendar, page or forum.",
+      "statement": "No lasting group exists. A space gathers people only while its host is online, has no subscription list of its own as a club would, and offers no shared calendar, page or forum.",
       "quality": {
         "rating": 1,
         "reason": "People who play together every week have to rebuild their circle from the friends list each time."
@@ -4950,7 +4950,7 @@
       "feature": "paid-tier",
       "game": null,
       "status": "present",
-      "statement": "One optional Supporter membership costs 7 US dollars per month or 60 per year plus applicable tax. Eligible players get a seven-day trial. It offers an opt-in profile badge and two visual themes for profiles and hosted spaces. Guests see a host’s theme for free.",
+      "statement": "One optional Supporter subscription costs 7 US dollars per month or 60 per year plus applicable tax. Eligible players get a seven-day trial. It offers an opt-in profile badge and two visual themes for profiles and hosted spaces. Guests see a host’s theme for free.",
       "quality": {
         "rating": 4,
         "reason": "The offer keeps play and shared history open to everyone. The badge is private by default and the theme collection is small."
@@ -4958,7 +4958,7 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/billing/billing-shared/src/plus-membership-offer.ts"
+          "path": "product/billing/billing-shared/src/subscription-offer.ts"
         },
         {
           "kind": "source",
@@ -4982,7 +4982,7 @@
         },
         {
           "kind": "test",
-          "path": "product/billing/billing-client/tests/membership-benefits.test.ts"
+          "path": "product/billing/billing-client/tests/subscription-benefits.test.ts"
         },
         {
           "kind": "spec",
@@ -5176,7 +5176,7 @@
       "feature": "paywall-timing",
       "game": null,
       "status": "present",
-      "statement": "Default access includes hosting, games, puzzles and hints without daily commercial limits, ads or upgrade prompts. The account menu and appearance settings let people discover the optional membership.",
+      "statement": "Default access includes hosting, games, puzzles and hints without daily commercial limits, ads or upgrade prompts. The account menu and appearance settings let people discover the optional subscription.",
       "quality": {
         "rating": 4,
         "reason": "Friends can keep playing together. Explicitly configured limits lead to Usage and leave games in progress open."

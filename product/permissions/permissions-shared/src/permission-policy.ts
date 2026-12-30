@@ -4,11 +4,17 @@ import type {
 } from '@platform/policy-shared/policy';
 import { definePolicy } from '@platform/policy-shared/policy';
 import type { QuotaGrant } from '@platform/policy-shared/quota-window';
+import { quotasOf } from '@platform/policy-shared/resolve';
+import { createSubject } from '@platform/policy-shared/subject';
+import type { AccessConfiguration } from '@product/product-identity-shared/access-content';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
+import { ENTITLEMENT, PURCHASE } from './access-facts';
 import type {
   AppLimit,
   AppPermission,
   AppPolicyKey,
   AppQuota,
+  AppRole,
   UsageLimitsByIdentity,
   UsageLimitsConfig,
 } from './permission-catalog';
@@ -17,7 +23,7 @@ import {
   buildPolicyUnlockRefs,
   DEFAULT_USAGE_LIMITS,
   LIMIT,
-  MEMBERSHIP_BENEFITS,
+  OFFER_BENEFITS,
   PERMISSION,
   ROLE,
 } from './permission-catalog';
@@ -25,7 +31,7 @@ import { PROFILE_SECTIONS, type ProfileSection } from './resource-roles';
 
 export { DEFAULT_USAGE_LIMITS, type UsageLimitsConfig };
 
-export const PERMISSION_POLICY_VERSION = '2026-12-29.3';
+export const PERMISSION_POLICY_VERSION = '2026-12-29.4';
 
 const ADMIN_PERMISSIONS = [
   PERMISSION.adminAccess,
@@ -69,7 +75,7 @@ function buildPlanQuotas(
 }
 
 const ACCOUNT_ONLY: readonly AppPermission[] = [
-  ...MEMBERSHIP_BENEFITS,
+  ...OFFER_BENEFITS,
   PERMISSION.adminAccess,
   PERMISSION.puzzlesManage,
   PERMISSION.friendsUse,
@@ -271,7 +277,7 @@ const POLICY_RESTRICTIONS: NonNullable<
     reason: 'not_granted',
   },
   alreadySubscribed: {
-    when: { subscription: 'live' },
+    when: { [PURCHASE]: 'live' },
     deny: [PERMISSION.billingSubscribe],
     reason: 'not_granted',
   },
@@ -286,9 +292,28 @@ const POLICY_UNLOCK_REFS = buildPolicyUnlockRefs({
   profileViews: PROFILE_VIEWS,
 });
 
-function buildPlanRoles(
-  limits: UsageLimitsConfig
+function profileGrants(
+  access: AccessConfiguration,
+  audience: 'account' | 'entitled'
+) {
+  const grants: AppPermission[] = [];
+  const includes = (target = 'entitled') =>
+    target === 'account' || (target === 'entitled' && audience === 'entitled');
+  if (includes(access.grants?.badge)) grants.push(PERMISSION.profileShowBadge);
+  if (includes(access.grants?.profileTheme))
+    grants.push(PERMISSION.profileApplyTheme);
+  return grants;
+}
+
+function buildAccountRoles(
+  limits: UsageLimitsConfig,
+  access: AccessConfiguration
 ): Readonly<Record<string, Role>> {
+  const host = access.grants?.spaceTheme ?? 'entitled';
+  const permissions =
+    access.checkout === false
+      ? ACCOUNT_PERMISSIONS
+      : [...ACCOUNT_PERMISSIONS, PERMISSION.billingSubscribe];
   const accountUsage = {
     limits: {
       [LIMIT.hostedSpaces]: limits.hostedSpaces.account,
@@ -297,7 +322,7 @@ function buildPlanRoles(
     quotas: buildPlanQuotas(limits, 'account'),
   };
   return {
-    [ROLE.planGuest]: {
+    [ROLE.guest]: {
       when: { auth: 'anonymous' },
       permissions: [
         PERMISSION.puzzlesPlay,
@@ -312,23 +337,25 @@ function buildPlanRoles(
       },
       quotas: buildPlanQuotas(limits, 'guest'),
     },
-    [ROLE.planFree]: {
-      when: { auth: 'verified', membership: 'none' },
-      permissions: [...ACCOUNT_PERMISSIONS, PERMISSION.billingSubscribe],
+    [ROLE.account]: {
+      when: { auth: 'verified', [ENTITLEMENT]: 'none' },
+      permissions: [...permissions, ...profileGrants(access, 'account')],
       ...accountUsage,
     },
-    [ROLE.membershipHost]: {
-      when: { auth: 'verified', membership: 'active', controlsSpace: true },
-      permissions: [PERMISSION.spacesApplyTheme],
+    [ROLE.customHost]: {
+      when: {
+        auth: 'verified',
+        controlsSpace: true,
+        ...(host === 'account' ? {} : { [ENTITLEMENT]: 'active' }),
+      },
+      permissions:
+        host === 'account' || host === 'entitled'
+          ? [PERMISSION.spacesApplyTheme]
+          : [],
     },
-    [ROLE.planPaid]: {
-      when: { auth: 'verified', membership: 'active' },
-      permissions: [
-        ...ACCOUNT_PERMISSIONS,
-        PERMISSION.billingSubscribe,
-        PERMISSION.profileShowMembershipBadge,
-        PERMISSION.profileApplyTheme,
-      ],
+    [ROLE.entitled]: {
+      when: { auth: 'verified', [ENTITLEMENT]: 'active' },
+      permissions: [...permissions, ...profileGrants(access, 'entitled')],
       ...accountUsage,
     },
   };
@@ -336,7 +363,8 @@ function buildPlanRoles(
 
 function buildRoles(
   limits: UsageLimitsConfig,
-  adminAccountIds: readonly string[]
+  adminAccountIds: readonly string[],
+  access: AccessConfiguration
 ): Readonly<Record<string, Role>> {
   return {
     [ROLE.baseline]: {
@@ -348,7 +376,7 @@ function buildRoles(
         PERMISSION.puzzlesReadOwnContent,
       ],
     },
-    ...buildPlanRoles(limits),
+    ...buildAccountRoles(limits, access),
     [ROLE.puzzleAuthor]: { permissions: PUZZLE_AUTHOR_PERMISSIONS },
     [ROLE.puzzlePlayer]: { permissions: [PERMISSION.puzzlesEditAttempt] },
     ...SOCIAL_ROLES,
@@ -371,6 +399,7 @@ function buildRoles(
 
 export type BuildPermissionPolicyOptions = {
   readonly adminAccountIds?: readonly string[];
+  readonly access?: AccessConfiguration;
   readonly usageLimits?: Partial<UsageLimitsConfig>;
 };
 
@@ -394,11 +423,25 @@ export function buildPermissionPolicy(
   options?: BuildPermissionPolicyOptions
 ): PermissionPolicy<AppPolicyKey, AppLimit> {
   const limits = resolveUsageLimits(options?.usageLimits);
+  const access = options?.access ?? PRODUCT.access ?? {};
   return definePolicy<AppPolicyKey, AppLimit>({
     version: PERMISSION_POLICY_VERSION,
     activeFromMs: 0,
-    roles: buildRoles(limits, options?.adminAccountIds ?? []),
-    restrictions: POLICY_RESTRICTIONS,
+    roles: buildRoles(limits, options?.adminAccountIds ?? [], access),
+    restrictions:
+      access.checkout === false
+        ? {
+            checkoutDisabled: {
+              when: 'always',
+              deny: [PERMISSION.billingSubscribe],
+            },
+            hideInactiveOffer: {
+              when: { [PURCHASE]: 'none' },
+              deny: [PERMISSION.billingView],
+            },
+            ...POLICY_RESTRICTIONS,
+          }
+        : POLICY_RESTRICTIONS,
     unlockRefs: POLICY_UNLOCK_REFS,
   });
 }
@@ -412,4 +455,14 @@ export function permissionPolicyForAdmins(
   accountIds: readonly string[]
 ): PermissionPolicy<AppPolicyKey, AppLimit> {
   return buildPermissionPolicy({ adminAccountIds: accountIds });
+}
+
+export function quotaLimitForRole(
+  role: AppRole,
+  quota: AppQuota
+): number | null {
+  const grant = quotasOf(DEFAULT_PERMISSION_POLICY, createSubject([role])).get(
+    quota
+  );
+  return grant === undefined ? null : grant.limit;
 }

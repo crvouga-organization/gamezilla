@@ -98,6 +98,7 @@ const TABLE_NAMES = [
 ] as const;
 
 const QUERY_NAMES = [
+  'accessRulePreview',
   'billingSummary',
   'chessMultiplayerSession',
   'chessMultiplayerSpace',
@@ -121,7 +122,6 @@ const QUERY_NAMES = [
   'matchLeaderboard',
   'matchRecord',
   'matchmakingStats',
-  'membershipRulePreview',
   'myCancellationFeedback',
   'myLessonCompletions',
   'mySpaceUsers',
@@ -220,10 +220,10 @@ const MUTATION_NAMES = [
   'patchAvatar',
   'performNotificationAction',
   'playMultiplayerMove',
-  'publishMembershipRules',
+  'publishAccessRules',
   'publishPuzzleContent',
   'ratePuzzleAttempt',
-  'refreshMembership',
+  'refreshSubscription',
   'removeFriend',
   'removeSpaceUser',
   'renameSpace',

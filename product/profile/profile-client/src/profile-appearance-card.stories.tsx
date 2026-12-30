@@ -14,7 +14,7 @@ const meta = {
   args: {
     view: {
       ...STORY_PROFILE_VIEW,
-      showMembershipBadge: true,
+      showBadge: true,
       profileTheme: 'aurora',
     },
   },
@@ -26,9 +26,7 @@ type Story = StoryObj<typeof meta>;
 export const SharedAppearance: Story = {
   play: async ({ canvasElement }) => {
     const page = within(canvasElement);
-    await expect(
-      await page.findByTestId('profile-membership-badge')
-    ).toBeVisible();
+    await expect(await page.findByTestId('profile-badge')).toBeVisible();
     await expect(
       themeBannerPalette(page.getByTestId('profile-appearance'))
     ).toBe('aurora');

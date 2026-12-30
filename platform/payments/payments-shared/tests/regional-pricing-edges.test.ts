@@ -13,19 +13,19 @@ import {
 const emptyOffer: SubscriptionOffer = {
   product: {
     catalogProductId: 'plus',
-    name: 'Plus',
-    description: 'Plus',
+    name: 'Sample offer',
+    description: 'Sample offer',
   },
   prices: {},
   defaultPriceKey: 'missing',
   switchablePriceKeys: [],
   portal: {
-    businessProfileHeadline: 'Plus',
+    businessProfileHeadline: 'Sample offer',
     defaultReturnUrlPath: '/more/billing',
     cancellationReasons: [],
   },
   callbackPath: '/api/billing/callback',
-  callbackDescription: 'Plus',
+  callbackDescription: 'Sample offer',
 };
 
 const usdOnlyOffer: SubscriptionOffer = {

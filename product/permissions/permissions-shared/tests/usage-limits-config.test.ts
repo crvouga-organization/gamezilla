@@ -22,9 +22,9 @@ import {
 } from '@product/permissions-shared/permission-policy';
 
 const NOON = Date.UTC(2026, 11, 21, 12);
-const GUEST = createSubject([ROLE.baseline, ROLE.planGuest]);
-const FREE = createSubject([ROLE.baseline, ROLE.planFree]);
-const PAID = createSubject([ROLE.baseline, ROLE.planPaid]);
+const GUEST = createSubject([ROLE.baseline, ROLE.guest]);
+const FREE = createSubject([ROLE.baseline, ROLE.account]);
+const PAID = createSubject([ROLE.baseline, ROLE.entitled]);
 
 const CUSTOM_POLICY = buildPermissionPolicy({
   adminAccountIds: ['admin-b', 'admin-a', 'admin-b'],
@@ -45,7 +45,7 @@ test('cached policies and queued actions use account limits even when an older p
     version: 'old',
     roles: {
       ...CUSTOM_POLICY.roles,
-      [ROLE.planPaid]: DEFAULT_PERMISSION_POLICY.roles[ROLE.planPaid],
+      [ROLE.entitled]: DEFAULT_PERMISSION_POLICY.roles[ROLE.entitled],
     },
   };
   const parsed = parsePermissionPolicy(
@@ -65,8 +65,8 @@ test('cached policies and queued actions use account limits even when an older p
       allowed: false,
       limit: 3,
     });
-    expect(version.roles[ROLE.planPaid]?.permissions).toEqual(
-      DEFAULT_PERMISSION_POLICY.roles[ROLE.planPaid]?.permissions
+    expect(version.roles[ROLE.entitled]?.permissions).toEqual(
+      DEFAULT_PERMISSION_POLICY.roles[ROLE.entitled]?.permissions
     );
   }
 });
@@ -261,13 +261,13 @@ test('accessFactsChangeAtMs and parsePermissionPolicy handle lapse and malformed
 });
 
 test('evaluateQuota re-queries ledger when quota window starts before today', async () => {
-  const guestRole = DEFAULT_PERMISSION_POLICY.roles[ROLE.planGuest];
+  const guestRole = DEFAULT_PERMISSION_POLICY.roles[ROLE.guest];
   if (guestRole === undefined) throw new Error('missing planGuest');
   const weeklyPolicy = {
     ...DEFAULT_PERMISSION_POLICY,
     roles: {
       ...DEFAULT_PERMISSION_POLICY.roles,
-      [ROLE.planGuest]: {
+      [ROLE.guest]: {
         ...guestRole,
         quotas: {
           ...guestRole.quotas,

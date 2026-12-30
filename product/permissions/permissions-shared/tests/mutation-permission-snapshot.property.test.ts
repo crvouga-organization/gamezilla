@@ -25,7 +25,7 @@ const operation = fc.record({
   spacePresence: fc.constantFrom('host', 'guest', null),
 });
 const input = fc.record({
-  person: fc.constantFrom('guest', 'free account', 'Plus member'),
+  person: fc.constantFrom('guest', 'free account', 'subscriber'),
   payments: fc.boolean(),
   atMs: fc.constantFrom(CASE_NOW_MS - 1, CASE_NOW_MS, CASE_NOW_MS + 1),
   denied: fc.subarray(keys),

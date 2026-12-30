@@ -187,11 +187,8 @@ const FEED_SETTINGS = JSON.stringify({
 });
 
 const OTHERS: Readonly<Record<string, Hint>> = {
-  'publishMembershipRules.reason': words(
-    'Temporary access',
-    'Restore settings'
-  ),
-  'publishMembershipRules.expectedRevision': {
+  'publishAccessRules.reason': words('Temporary access', 'Restore settings'),
+  'publishAccessRules.expectedRevision': {
     source: 'numbers',
     numbers: [0, 1, 2],
   },

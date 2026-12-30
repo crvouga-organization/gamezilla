@@ -3,6 +3,7 @@ import type { Bookmark } from '@platform/sync-engine-shared/bookmark';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 
 import { friendIdsForMemberIncludingTombstonesSql } from './actor-visible-spaces-sql';
+import { spaceThemeHostSql } from './space-queries';
 
 export const LIVE_SPACES_KNOWN = 'live-spaces-known';
 
@@ -61,7 +62,7 @@ function visibleSpacesSql(
         idsOnly
           ? sql``
           : sql`, s.title, s.host_id, s.created_at, s.stopped_at, s.ended_at, s.visibility, s.discoverable,
-        s.host_account_id, s.host_member_id, s.deleted_at`
+        s.host_account_id, s.host_member_id, s.deleted_at, ${spaceThemeHostSql(actor)}`
       }
       FROM visible
       JOIN spaces AS s ON s.id = visible.id

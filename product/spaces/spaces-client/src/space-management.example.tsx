@@ -1,4 +1,4 @@
-import type { MembershipTheme } from '@product/permissions-shared/membership-themes';
+import type { AppearanceTheme } from '@product/permissions-shared/appearance-themes';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal } from 'solid-js';
 import {
@@ -114,8 +114,8 @@ export function PeopleExample(props: PeopleExampleProps): JSX.Element {
   const manages = () => props.guest !== true;
   const discovery = useDiscoveryExample();
   const settingsManager = () => props.settings === true && manages();
-  const [theme, setTheme] = createSignal<MembershipTheme>('default');
-  const save = async (next: MembershipTheme) => {
+  const [theme, setTheme] = createSignal<AppearanceTheme>('default');
+  const save = async (next: AppearanceTheme) => {
     setTheme(next);
   };
   const [page, navigate] = createSignal<SpaceManagementPage>(

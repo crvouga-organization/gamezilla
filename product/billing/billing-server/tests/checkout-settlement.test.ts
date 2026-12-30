@@ -24,7 +24,7 @@ import {
   type DiscoveryWorld,
   MINUTE_MS,
   openDiscoveryWorld,
-} from './membership-discovery-fixture';
+} from './subscription-discovery-fixture';
 
 const HOUR_MS = 60 * MINUTE_MS;
 

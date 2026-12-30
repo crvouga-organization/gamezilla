@@ -20,7 +20,7 @@ export const DMN_INPUT = {
 
 export type CaseInput = Readonly<Record<string, unknown>>;
 
-export type Person = 'guest' | 'free account' | 'Plus member';
+export type Person = 'guest' | 'free account' | 'subscriber';
 
 export const CASE_NOW_MS = Date.parse('2026-09-19T12:00:00.000Z');
 
@@ -50,7 +50,7 @@ export function countInput(input: CaseInput, name: string): number {
 
 export function personOf(input: CaseInput): Person {
   const who = stringInput(input, DMN_INPUT.who);
-  if (who === 'guest' || who === 'free account' || who === 'Plus member') {
+  if (who === 'guest' || who === 'free account' || who === 'subscriber') {
     return who;
   }
   throw new Error(`conformance: unknown person "${who}"`);
@@ -76,11 +76,11 @@ export function spacePresenceOf(input: CaseInput): SpacePresenceRole | null {
   throw new Error(`conformance: unknown place "${place}"`);
 }
 
-export function membershipRowsFor(
+export function subscriptionRowsFor(
   person: Person,
   nowMs: number
 ): readonly SubscriptionRow[] {
-  if (person !== 'Plus member') return [];
+  if (person !== 'subscriber') return [];
   return [
     {
       status: 'active',
@@ -103,7 +103,7 @@ function accessInputsFor(
 ): AccessInputs {
   return {
     signedIn: person !== 'guest',
-    subscription: governingSubscription(membershipRowsFor(person, at.nowMs)),
+    subscription: governingSubscription(subscriptionRowsFor(person, at.nowMs)),
     nowMs: at.nowMs,
     graceMs: DEFAULT_BILLING_GRACE_PERIOD_MS,
     confirmedAtMs: at.nowMs,

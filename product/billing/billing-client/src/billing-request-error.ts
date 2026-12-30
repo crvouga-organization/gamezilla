@@ -2,7 +2,7 @@ import { assert } from '@platform/assert-shared/singleton';
 import { BILLING_OPERATION_REJECTIONS } from '@product/billing-shared/billing-operations';
 
 export type BillingRequestFailure =
-  | 'has_membership'
+  | 'has_subscription'
   | 'provider_unavailable'
   | 'expired'
   | 'failed';
@@ -20,10 +20,10 @@ export class BillingRequestError extends Error {
 }
 
 export function billingFailureOfRejection(code: string): BillingRequestFailure {
-  if (code === BILLING_OPERATION_REJECTIONS.hasMembership)
-    return 'has_membership';
+  if (code === BILLING_OPERATION_REJECTIONS.hasSubscription)
+    return 'has_subscription';
   if (
-    code === BILLING_OPERATION_REJECTIONS.membershipPending ||
+    code === BILLING_OPERATION_REJECTIONS.subscriptionPending ||
     code === BILLING_OPERATION_REJECTIONS.providerUnavailable ||
     code === BILLING_OPERATION_REJECTIONS.providerNoUrl
   )

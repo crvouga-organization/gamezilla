@@ -10,16 +10,16 @@ import { ThemeBanner } from '@platform/ui-semantic-client/semantic-identity';
 import { Section, Task } from '@platform/ui-semantic-client/semantic-section';
 import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
-import { useMembershipName } from '@product/permissions-client/unlock-copy';
+import { useAccessContent } from '@product/permissions-client/access-content';
 import {
-  MEMBERSHIP_THEMES,
-  type MembershipTheme,
-} from '@product/permissions-shared/membership-themes';
+  APPEARANCE_THEMES,
+  type AppearanceTheme,
+} from '@product/permissions-shared/appearance-themes';
 import type { ProfileAppearance } from '@product/profile-shared/profile-appearance';
 import type { UpdateProfileAppearanceInput } from '@product/profile-shared/update-profile-appearance-mutation';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
-import { MembershipBadge } from './profile-appearance-card';
+import { ProfileBadge } from './profile-appearance-card';
 import type { ProfileIdentity } from './profile-screen-view';
 import { UserUsernameView } from './user-username-view';
 
@@ -37,32 +37,27 @@ type Controls = {
 };
 
 function BadgeSetting(props: Controls): JSX.Element {
-  const name = useMembershipName();
-  const { t } = useLingui();
+  const copy = useAccessContent();
   return (
     <Show
-      when={
-        props.settings.canShowBadge || props.settings.saved.showMembershipBadge
-      }
+      when={props.settings.canShowBadge || props.settings.saved.showBadge}
       fallback={
         <Entry
           behavior="read"
-          title={t`Badge preview`}
-          description={t`The badge stays hidden until you choose to show it.`}
-          value={<MembershipBadge />}
+          title={copy.badgePreview()}
+          description={copy.badgePreviewHint()}
+          value={<ProfileBadge />}
         />
       }
     >
       <PreferenceToggle
-        title={t`Show my ${name()} badge`}
+        title={copy.badgeToggle()}
         description={
-          props.settings.canShowBadge
-            ? t`Show the badge beside your profile details.`
-            : t`Your badge is hidden. Turn this off to clear your saved choice.`
+          props.settings.canShowBadge ? copy.badgeHint() : copy.badgeHidden()
         }
-        value={props.settings.saved.showMembershipBadge}
+        value={props.settings.saved.showBadge}
         disabled={props.saving}
-        change={(showMembershipBadge) => props.apply({ showMembershipBadge })}
+        change={(showBadge) => props.apply({ showBadge })}
         switchDataSet={{ testid: 'profile-show-badge' }}
       />
     </Show>
@@ -71,7 +66,7 @@ function BadgeSetting(props: Controls): JSX.Element {
 
 function ThemeActions(
   props: Controls & {
-    readonly preview: MembershipTheme;
+    readonly preview: AppearanceTheme;
     readonly reset: () => void;
   }
 ): JSX.Element {
@@ -111,7 +106,7 @@ function ThemeActions(
 
 function ThemePreview(props: {
   readonly identity: ProfileIdentity;
-  readonly selection: MembershipTheme;
+  readonly selection: AppearanceTheme;
   readonly showBadge: boolean;
 }): JSX.Element {
   return (
@@ -128,7 +123,7 @@ function ThemePreview(props: {
           purpose="account"
         />
         <Show when={props.showBadge}>
-          <MembershipBadge />
+          <ProfileBadge />
         </Show>
       </Section>
     </ThemeBanner>
@@ -139,23 +134,19 @@ function ThemeSetting(
   props: Controls & { readonly identity: ProfileIdentity }
 ): JSX.Element {
   const { t } = useLingui();
-  const [preview, setPreview] = createSignal<MembershipTheme | null>(null);
+  const [preview, setPreview] = createSignal<AppearanceTheme | null>(null);
   const saved = () => props.settings.saved.profileTheme;
   const current = () => (props.settings.canApplyTheme ? saved() : 'default');
   const theme = () => preview() ?? current();
-  const label = (key: MembershipTheme) => {
-    if (key === 'twilight') return t`Twilight`;
-    if (key === 'aurora') return t`Aurora`;
-    return t`Default`;
-  };
+  const { theme: label } = useAccessContent();
   return (
     <Task>
       <Section purpose="preference">
-        <Choice<MembershipTheme>
+        <Choice<AppearanceTheme>
           purpose="preference"
           accessibleName={t`Preview theme`}
           value={theme()}
-          options={MEMBERSHIP_THEMES.map((key) => ({
+          options={APPEARANCE_THEMES.map((key) => ({
             key,
             label: label(key),
             testid: `profile-preview-${key}`,
@@ -167,8 +158,7 @@ function ThemeSetting(
           selection={theme()}
           identity={props.identity}
           showBadge={
-            props.settings.saved.showMembershipBadge &&
-            props.settings.canShowBadge
+            props.settings.saved.showBadge && props.settings.canShowBadge
           }
         />
         <Narrative purpose="annotation">

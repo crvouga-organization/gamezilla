@@ -25,7 +25,7 @@ export function checkPlanPolicy(raw: unknown, nowMs: number): void {
     const guest = plan === 'guest';
     const facts = {
       auth: guest ? 'anonymous' : 'verified',
-      membership: plan === 'paid' ? 'active' : 'none',
+      entitlement: plan === 'paid' ? 'active' : 'none',
       subscription: plan === 'paid' ? 'live' : 'none',
     };
     const subject = resolveSubject(policy, { ...facts, billing: 'on' });

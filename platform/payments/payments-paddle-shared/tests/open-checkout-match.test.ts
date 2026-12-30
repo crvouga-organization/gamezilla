@@ -19,7 +19,7 @@ function openCheckout(price: {
         price: {
           id: 'pri_1',
           product_id: 'pro_1',
-          description: 'Plus',
+          description: 'Sample offer',
           name: null,
           status: 'active',
           billing_cycle: { interval: 'month', frequency: 1 },

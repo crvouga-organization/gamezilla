@@ -29,7 +29,7 @@ export const HOST_LIMITS: readonly HostLimit[] = [
   },
   {
     feature: 'product/billing/specs/payments.feature',
-    scenario: 'People can pay for membership in production',
+    scenario: 'People can pay for a subscription in production',
     needs: 'production',
     why: 'only production takes real payments',
   },

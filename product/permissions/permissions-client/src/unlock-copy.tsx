@@ -1,15 +1,21 @@
 import { t } from '@lingui/core/macro';
-import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { DenialReason } from '@platform/policy-shared/policy';
 import { ACCOUNT_PROOF_MAX_AGE_MS } from '@product/permissions-shared/privacy-permission';
-import { MEMBERSHIP_NAME } from '@product/product-identity-shared/product-identity';
-import type { Accessor } from 'solid-js';
+import { ACCESS_CONTENT } from '@product/product-identity-shared/product-identity';
 
 const PROOF_MINUTES = ACCOUNT_PROOF_MAX_AGE_MS / 60_000;
 
 const COPY: Readonly<Record<string, () => string>> = {
-  'unlock.appearance.title': () => t`This customization is unavailable`,
-  'unlock.appearance.body': () => t`You can still use the default appearance.`,
+  'unlock.appearance.title': () =>
+    ACCESS_CONTENT.text(
+      'appearanceUnavailable',
+      t`This customization is unavailable`
+    ),
+  'unlock.appearance.body': () =>
+    ACCESS_CONTENT.text(
+      'appearanceFallback',
+      t`You can still use the default appearance.`
+    ),
   'unlock.host-only.title': () => t`Only the host can do this`,
   'unlock.host-only.body': () => t`Ask the host, or host a space of your own.`,
   'unlock.members-only.title': () => t`Join the space first`,
@@ -41,7 +47,10 @@ const COPY: Readonly<Record<string, () => string>> = {
   'unlock.billing-off.body': () => t`Try again later.`,
   'unlock.subscribe-unavailable.title': () => t`You can't subscribe right now`,
   'unlock.subscribe-unavailable.body': () =>
-    t`You can manage an existing membership in Billing.`,
+    ACCESS_CONTENT.text(
+      'offerUnavailable',
+      t`You can manage an existing subscription in Billing.`
+    ),
   'unlock.puzzle-management.body': () =>
     t`You can still play puzzles and make your own.`,
   'unlock.multiplayer.finish.body': () =>
@@ -122,13 +131,4 @@ export function resetsInLabel(resetsAtMs: number, nowMs: number): string {
   if (minutes < 60) return t`Resets in ${minutes} min`;
   const hours = Math.ceil(minutes / 60);
   return t`Resets in ${hours} h`;
-}
-
-export function useMembershipName(): Accessor<string> {
-  const { t } = useLingui();
-  return () =>
-    t({
-      id: 'membership.name',
-      message: `${MEMBERSHIP_NAME}`,
-    });
 }

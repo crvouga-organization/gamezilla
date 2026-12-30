@@ -10,7 +10,7 @@ import {
   Status,
   type StatusMeaning,
 } from '@platform/ui-semantic-client/semantic-status';
-import { useMembershipName } from '@product/permissions-client/unlock-copy';
+import { useAccessContent } from '@product/permissions-client/access-content';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
@@ -21,8 +21,8 @@ import type {
   BillingNotice,
   BillingTier,
   BillingView,
-  MembershipState,
   OfferedPrice,
+  SubscriptionState,
 } from './billing-view-model';
 
 type PlanCardProps = {
@@ -30,7 +30,7 @@ type PlanCardProps = {
   readonly trialDays: number;
   readonly formatDate: (ms: number) => string;
   readonly actions: BillingActions;
-  /** Formatted membership credit, or `null` when there is none to show. */
+  /** Formatted subscription credit, or `null` when there is none to show. */
   readonly creditAmount: string | null;
   /** The price subscribing starts at, or `null` when the offer has none. */
   readonly price: OfferedPrice | null;
@@ -41,11 +41,11 @@ type PlanCardProps = {
 
 const TIER_INTENT: Record<BillingTier, StatusMeaning> = {
   free: 'info',
-  paid: 'membership',
+  paid: 'badge',
 };
 
 function TierChip(props: { readonly tier: BillingTier }): JSX.Element {
-  const name = useMembershipName();
+  const copy = useAccessContent();
   return (
     <Status
       subject={props.tier === 'paid' ? 'entitlement' : 'fact'}
@@ -53,8 +53,8 @@ function TierChip(props: { readonly tier: BillingTier }): JSX.Element {
       dataSet={{ testid: Handles.billingTier, tier: props.tier }}
       label={
         <Phrase purpose="subscription">
-          <Show when={props.tier === 'paid'} fallback={<Trans>Free</Trans>}>
-            {name()}
+          <Show when={props.tier === 'paid'} fallback={copy.freeName()}>
+            {copy.name}
           </Show>
         </Phrase>
       }
@@ -62,27 +62,23 @@ function TierChip(props: { readonly tier: BillingTier }): JSX.Element {
   );
 }
 
-const PAUSED: ReadonlySet<MembershipState> = new Set<MembershipState>([
+const PAUSED: ReadonlySet<SubscriptionState> = new Set<SubscriptionState>([
   'trialing',
   'active',
 ]);
 
 function PlanTitle(props: { readonly view: BillingView }): JSX.Element {
-  const name = useMembershipName();
+  const copy = useAccessContent();
   return (
     <Switch>
-      <Match when={props.view.tier === 'paid'}>{name()}</Match>
-      <Match when={PAUSED.has(props.view.state)}>
-        <Trans>{name()} paused</Trans>
-      </Match>
+      <Match when={props.view.tier === 'paid'}>{copy.name}</Match>
+      <Match when={PAUSED.has(props.view.state)}>{copy.pausedTitle()}</Match>
       <Match
         when={props.view.trialOffered && props.view.primary === 'subscribe'}
       >
-        <Trans>Become a {name()}</Trans>
+        {copy.action()}
       </Match>
-      <Match when={props.view.tier === 'free'}>
-        <Trans>Free plan</Trans>
-      </Match>
+      <Match when={props.view.tier === 'free'}>{copy.freeTitle()}</Match>
     </Switch>
   );
 }
@@ -98,7 +94,7 @@ function CreditLine(props: {
       testId={Handles.billingCredit}
       dataSet={{ 'credit-cents': String(props.cents) }}
     >
-      <Trans>Membership credit · {amount()} left from your yearly plan</Trans>
+      <Trans>Subscription credit · {amount()} left from your yearly plan</Trans>
     </Narrative>
   );
 }
@@ -121,7 +117,7 @@ function OfflineNotice(props: { readonly notice: BillingNotice }): JSX.Element {
         fallback={
           <Trans>
             Subscribing needs a connection. Connect to the internet to start
-            your membership.
+            your subscription.
           </Trans>
         }
       >
@@ -135,7 +131,7 @@ function OfflineNotice(props: { readonly notice: BillingNotice }): JSX.Element {
         </Match>
         <Match when={props.notice === 'unverified'}>
           <Trans>
-            Reconnect to confirm your membership with the payment provider.
+            Reconnect to confirm your subscription with the payment provider.
           </Trans>
         </Match>
       </Switch>
@@ -159,29 +155,29 @@ function PlanNotice(props: { readonly view: BillingView }): JSX.Element {
               <Match when={notice() === 'delinquent'}>
                 <Trans>
                   Your last payment didn't go through. Update your payment
-                  method to keep your membership.
+                  method to keep your subscription.
                 </Trans>
               </Match>
               <Match when={notice() === 'incomplete'}>
                 <Trans>
                   Your checkout hasn't finished. Complete it to start your
-                  membership.
+                  subscription.
                 </Trans>
               </Match>
               <Match when={notice() === 'unavailable'}>
-                <Trans>Memberships aren't available right now.</Trans>
+                <Trans>Subscriptions aren't available right now.</Trans>
               </Match>
               <Match when={notice() === 'confirming'}>
                 <Trans>
-                  Confirming your payment… Your membership shows here as soon as
-                  the payment provider confirms it.
+                  Confirming your payment… Your subscription shows here as soon
+                  as the payment provider confirms it.
                 </Trans>
               </Match>
               <Match when={notice() === 'unverified'}>
                 <Trans>
-                  We couldn't confirm your membership with the payment provider
-                  yet. We'll keep trying on our own. Your membership is kept,
-                  and paid access comes back as soon as it's confirmed.
+                  We couldn't confirm your subscription with the payment
+                  provider yet. We'll keep trying on our own. Your subscription
+                  is kept, and paid access comes back as soon as it's confirmed.
                 </Trans>
               </Match>
               <Match when={notice() === 'unconfirmed'}>
@@ -203,7 +199,7 @@ function DisputedNotice(props: { readonly disputed: boolean }): JSX.Element {
     <Show when={props.disputed}>
       <Alert severity="error" dataSet={{ notice: 'disputed' }}>
         <Trans>
-          There is an open payment dispute on your membership. Resolve it with
+          There is an open payment dispute on your subscription. Resolve it with
           your bank or card provider.
         </Trans>
       </Alert>

@@ -8,7 +8,7 @@ import { COMMANDS, commandNamed } from './commands';
 type Crowd =
   | 'everybody'
   | 'people with an account'
-  | 'people with an account and no membership'
+  | 'people with an account and no subscription'
   | 'the team';
 
 type Right = {
@@ -124,11 +124,11 @@ export const RIGHTS: Readonly<Record<string, Right>> = {
   'billing:manage': withAnAccount(
     'confirmCheckoutReturn',
     'openBillingPortal',
-    'refreshMembership',
+    'refreshSubscription',
     'shareCancellationFeedback'
   ),
   'billing:subscribe': {
-    crowd: 'people with an account and no membership',
+    crowd: 'people with an account and no subscription',
     basis: ACCESS,
     commands: ['startCheckout'],
   },
@@ -170,17 +170,17 @@ export const RIGHTS: Readonly<Record<string, Right>> = {
   'admin:access': {
     crowd: 'the team',
     basis: 'product/friends/specs/report-player.feature',
-    commands: ['reviewReport', 'publishMembershipRules'],
+    commands: ['reviewReport', 'publishAccessRules'],
   },
 };
 
-const PLUS_MEMBER = 'ben';
+const SUBSCRIBER = 'ben';
 
 const BELONGS_TO: Readonly<Record<Crowd, (device: Device) => boolean>> = {
   everybody: ({ name }) => name !== NOBODY,
   'people with an account': ({ hasAccount }) => hasAccount,
-  'people with an account and no membership': ({ hasAccount, person }) =>
-    hasAccount && person !== PLUS_MEMBER,
+  'people with an account and no subscription': ({ hasAccount, person }) =>
+    hasAccount && person !== SUBSCRIBER,
   'the team': ({ person }) => person === MODERATOR,
 };
 
@@ -370,9 +370,8 @@ export const ROLES: Readonly<Record<string, Role>> = {
     basis: 'product/profile/specs/profile-appearance.dmn',
     belongs: ({ device, args }) => {
       const restoring =
-        args['showMembershipBadge'] === false ||
-        args['profileTheme'] === 'default';
-      return restoring || device.person === PLUS_MEMBER
+        args['showBadge'] === false || args['profileTheme'] === 'default';
+      return restoring || device.person === SUBSCRIBER
         ? 'theirs'
         : 'not theirs';
     },

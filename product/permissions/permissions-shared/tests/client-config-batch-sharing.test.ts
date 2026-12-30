@@ -6,8 +6,8 @@ import {
 } from '@platform/sql-client-shared/statement-cache';
 import type { Sql } from '@platform/sql-shared/sql';
 import {
+  ACCESS_RULES_ACTIVE,
   ClientConfigKey,
-  MEMBERSHIP_RULES_ACTIVE,
 } from '@product/app-config-shared/client-config-keys';
 import { clientConfig } from '@product/app-config-shared/client-config-query';
 import { parsePermissionPolicy } from '@product/permissions-shared/parse-permission-policy';
@@ -110,16 +110,14 @@ test('readAccess and parsePermissionPolicy memoize the parsed permission policy 
   expect(snap1.policy).toBe(snap2.policy);
 });
 
-test('single-statement reads need the applicable membership rules before authorization completes', async () => {
+test('single-statement reads need the applicable access rules before authorization completes', async () => {
   const signedIn = { actorId: 'alice', accountId: 'alice', isAnon: false };
   const guest = { actorId: 'guest', accountId: null, isAnon: true };
   let ruleReads = 0;
   const db = attachRequestReadScope({
     query: async (q: Sql<unknown>) => {
       if (q.sql.includes('client_config')) {
-        return [
-          { id: MEMBERSHIP_RULES_ACTIVE, value: 'true', deleted_at: null },
-        ];
+        return [{ id: ACCESS_RULES_ACTIVE, value: 'true', deleted_at: null }];
       }
       if (q.sql.includes('permissions_rules')) ruleReads += 1;
       return [];

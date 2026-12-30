@@ -15,7 +15,7 @@ const AUDIO = 'streams audio bytes; authorization stays with the caller';
 
 export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
   {
-    path: 'product/billing/billing-shared/src/plus-membership-offer.ts',
+    path: 'product/billing/billing-shared/src/subscription-offer.ts',
     category: 'PROVIDER_INGRESS',
     reason:
       'names the webhook path the provider calls; the callback route is the only ingress',
