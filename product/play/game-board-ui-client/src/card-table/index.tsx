@@ -162,6 +162,8 @@ function CardFace(props: { card: CardTableCard }): JSX.Element {
   );
 }
 
+const STATUS_LINE = 2;
+
 function Seat(props: { seat: () => CardTableSeat; trick: boolean }) {
   const seat = () => props.seat();
   return (
@@ -184,8 +186,11 @@ function Seat(props: { seat: () => CardTableSeat; trick: boolean }) {
       </Show>
       <span data-seat-facts class={[styles['facts'], componentStyles['facts']]}>
         <For keyed={false} each={seat().facts}>
-          {(fact) => (
-            <span class={[styles['fact'], componentStyles['fact']]}>
+          {(fact, line) => (
+            <span
+              class={[styles['fact'], componentStyles['fact']]}
+              data-status={line === STATUS_LINE ? seat().status : undefined}
+            >
               {fact()}
             </span>
           )}
@@ -415,6 +420,7 @@ function PassArea(props: {
   return (
     <div
       class={[styles['pass'], componentStyles['pass']]}
+      data-passed={String(props.table.action === undefined)}
       aria-hidden={props.table.action ? undefined : 'true'}
     >
       <span class={[styles['passLabel'], componentStyles['passLabel']]}>

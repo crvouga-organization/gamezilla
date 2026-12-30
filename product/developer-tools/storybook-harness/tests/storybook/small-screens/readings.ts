@@ -26,6 +26,39 @@ export function splitWords(labels: Element[]): string[] {
     );
 }
 
+export type Place = {
+  readonly name: string;
+  readonly top: number;
+  readonly bottom: number;
+};
+
+export function placesOf(parts: Element[], screen: string): Place[] {
+  return parts.map((part) => {
+    const { top, bottom } = part.getBoundingClientRect();
+    const seat = part
+      .closest('section[data-position]')
+      ?.getAttribute('data-position');
+    const name = part.hasAttribute('data-table-felt')
+      ? 'table'
+      : (seat ?? 'hand');
+    return { name: `${screen} ${name}`, top, bottom };
+  });
+}
+
+export function movedParts(
+  before: readonly Place[],
+  after: readonly Place[]
+): string[] {
+  return before.flatMap((from, index) => {
+    const to = after[index];
+    if (to?.name !== from.name) return [`${from.name} is missing`];
+    const [up, down] = [to.top - from.top, to.bottom - from.bottom];
+    return Math.max(Math.abs(up), Math.abs(down)) > 1
+      ? [`${from.name} moves ${up.toFixed(1)}, ${down.toFixed(1)}`]
+      : [];
+  });
+}
+
 export function coveredCells(cells: Element[]): string[] {
   return cells
     .filter((cell) => {
@@ -61,19 +94,29 @@ export function coveredSeatFacts(seats: Element[]): string[] {
 
 export function seatLabelFaults(seats: Element[]): string[] {
   return seats.flatMap((seat) => {
-    const words = seat.querySelector('[data-seat-event] > *');
+    const badge = seat.querySelector('[data-seat-event] > *');
+    const line = seat.querySelector('[data-status]');
     const felt = seat.closest('[data-table-felt]');
-    if (words === null || felt === null) return ['a label is missing'];
-    const box = words.getBoundingClientRect();
+    if (badge === null || line === null || felt === null)
+      return ['a label is missing'];
+    const drawn = badge.getClientRects().length > 0;
+    const place = drawn ? badge : line;
+    const words = drawn
+      ? badge.textContent
+      : getComputedStyle(line, '::after').content;
+    const box = place.getBoundingClientRect();
     const room = felt.getBoundingClientRect();
-    const name = seat.getAttribute('data-position');
-    return [
-      ...(words.scrollWidth > words.clientWidth + 1 ? ['is cut off'] : []),
-      ...(box.width < 24 ? ['is squeezed'] : []),
-      ...(box.top < room.top || box.bottom > room.bottom
-        ? ['leaves the table']
-        : []),
-    ].map((fault) => `${name}: ${words.textContent} ${fault}`);
+    const faults: [string, boolean][] = [
+      ['does not say it has passed', !/Chosen|Passed/.test(words)],
+      ['is cut off', place.scrollWidth > place.clientWidth + 1],
+      ['is squeezed', box.width < 24],
+      ['leaves the table', box.top < room.top || box.bottom > room.bottom],
+    ];
+    return faults
+      .filter(([, found]) => found)
+      .map(
+        ([fault]) => `${seat.getAttribute('data-position')}: ${words} ${fault}`
+      );
   });
 }
 

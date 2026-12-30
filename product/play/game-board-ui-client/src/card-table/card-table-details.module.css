@@ -46,6 +46,17 @@
   white-space: normal;
   text-align: center;
 }
+.table:has(> .pass[data-passed="true"]) > .trick {
+  grid-area: pass;
+  display: grid;
+  visibility: hidden;
+}
+.pass[data-passed="true"] {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  margin-inline: auto;
+}
 @container card-table not (min-width: 26rem) {
   .table[role="group"] {
     box-sizing: border-box;

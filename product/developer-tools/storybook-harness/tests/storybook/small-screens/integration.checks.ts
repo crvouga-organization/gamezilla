@@ -4,6 +4,9 @@ import {
   coveredCells,
   coveredSeatFacts,
   cutStatusParts,
+  movedParts,
+  type Place,
+  placesOf,
   seatLabelFaults,
   spilledStats,
   splitWords,
@@ -196,6 +199,132 @@ test('storybook integration: Hearts against bots shows the companion and cards a
         expect(box.height).toBeGreaterThanOrEqual(height);
       }
     }
+});
+
+// regression: hearts-table-jumps-when-play-begins
+test('storybook integration: the Hearts table and hand stay where they are when play begins', async ({
+  page,
+}) => {
+  const screens = [
+    [320, 454],
+    [320, 568],
+    [375, 553],
+    [390, 480],
+    [390, 664],
+    [390, 757],
+    [768, 1024],
+    [844, 390],
+    [1280, 720],
+  ] as const;
+  const stages = [
+    'companion-after-passing',
+    'companion-before-first-card',
+    'companion-without-clubs',
+  ];
+  const places: Place[][] = [];
+  for (const stage of stages) {
+    await show(page, `screens-games-hearts-variants--${stage}`, screens[0]);
+    const parts = page.locator(
+      '[data-table-felt], [data-testid="game-session-board-hand"], [data-table-felt] [data-component="GameTableSeat"]'
+    );
+    await expect(parts).toHaveCount(6);
+    const found: Place[] = [];
+    for (const [width, height] of screens) {
+      await page.setViewportSize({ width, height });
+      found.push(...(await parts.evaluateAll(placesOf, `${width}x${height}`)));
+    }
+    places.push(found);
+  }
+  const [waiting = [], ...playing] = places;
+  for (const [index, stage] of playing.entries())
+    expect(movedParts(waiting, stage), stages[index + 1]).toEqual([]);
+});
+
+// regression: hearts-frame-changes-when-its-table-appears
+test('storybook integration: nothing around the Hearts table moves when the table appears', async ({
+  page,
+}) => {
+  for (const screen of [
+    [320, 454],
+    [320, 568],
+    [390, 480],
+    [390, 664],
+    [390, 757],
+  ] as const) {
+    await show(page, `${HEARTS}pass-three-cards`, screen);
+    const line = page.locator('[data-stage-status]');
+    const board = page.locator('[data-game-board]');
+    const drawn = [await boxOf(line), await boxOf(board)];
+    await page
+      .locator('[data-hearts-table]')
+      .evaluate((table) => table.remove());
+    expect([await boxOf(line), await boxOf(board)], screen.join('x')).toEqual(
+      drawn
+    );
+  }
+});
+
+// regression: hearts-hand-jumps-on-the-third-card
+test('storybook integration: choosing cards to pass leaves the Hearts hand and button in place', async ({
+  page,
+}) => {
+  for (const story of [
+    `${HEARTS}passing`,
+    'screens-games-hearts-variants--companion-while-passing',
+  ])
+    for (const screen of [
+      [320, 568],
+      [360, 640],
+      [360, 800],
+      [390, 664],
+      [390, 844],
+    ] as const) {
+      await show(page, story, screen);
+      const hand = page.getByTestId('game-session-board-hand');
+      const pass = page.getByTestId('game-session-board-pass');
+      const cards = hand.getByRole('button');
+      await expect(cards).toHaveCount(13);
+      const before = [await boxOf(hand), await boxOf(pass)];
+      for (const chosen of [1, 2, 3]) {
+        await cards.nth(chosen - 1).click();
+        await expect(page.getByText(`${chosen} of 3 chosen`)).toBeVisible();
+        expect(
+          [await boxOf(hand), await boxOf(pass)],
+          `${story} at ${screen.join('x')}, ${chosen} chosen`
+        ).toEqual(before);
+      }
+    }
+});
+
+// regression: hearts-table-shrunk-on-tall-phones
+test('storybook integration: tall phones show the Hearts table at its full size', async ({
+  page,
+}) => {
+  const screens = [
+    [390, 844],
+    [360, 800],
+    [375, 812],
+    [390, 781],
+    [412, 915],
+    [430, 932],
+  ] as const;
+  for (const story of [
+    'screens-games-hearts-variants--companion-while-passing',
+    'screens-games-hearts-variants--companion-while-playing',
+    'screens-games-hearts-variants--guaranteed-claim',
+    `${HEARTS}pass-three-cards`,
+  ]) {
+    await show(page, story, screens[0]);
+    const felt = page.locator('[data-table-felt]');
+    for (const [width, height] of screens) {
+      await page.setViewportSize({ width, height });
+      await felt.scrollIntoViewIfNeeded();
+      await expect(
+        page.locator('[data-game-board-content]'),
+        `${story} at ${width}x${height}`
+      ).toHaveCSS('zoom', '1');
+    }
+  }
 });
 
 // regression: hearts-trick-points-cover-deal-points

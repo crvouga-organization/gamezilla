@@ -70,6 +70,7 @@ export const CompanionWhilePassing: Story = {
   },
 };
 
+const FIRST_DEAL = { deal: 1, scores: [0, 0, 0, 0], last: null } as const;
 const FIRST_TRICK = playing(3);
 const LAST_TO_PLAY = seatToMove(FIRST_TRICK);
 
@@ -85,6 +86,47 @@ export const CompanionWhilePlaying: Story = {
       'You play last and no points are down. A high club is safe to use up.',
       { turn: LAST_TO_PLAY.side }
     ),
+  },
+};
+
+const FIRST_CARD = playing(0);
+
+/** Against bots, cards passed: the table already has the shape it keeps when play begins. */
+export const CompanionAfterPassing: Story = {
+  args: {
+    interactive: false,
+    commitment: writeCards(heldBy(DEAL.hands, 0).slice(0, 3)),
+    committed: ['white', 'black', 'red'],
+  },
+  parameters: {
+    table: besideCompanion('Passing left. Can you pass away a whole suit?'),
+  },
+};
+
+/** Against bots, before the first card: nothing on the table has moved since the pass. */
+export const CompanionBeforeFirstCard: Story = {
+  args: {
+    position: encodeHearts({ ...FIRST_CARD.position, ...FIRST_DEAL }),
+    interactive: false,
+  },
+  parameters: {
+    table: besideCompanion('Let’s see how they answer.', {
+      turn: seatToMove(FIRST_CARD).side,
+    }),
+  },
+};
+
+/** Against bots, first trick without a club: the longest reason fits under the hand without moving it. */
+export const CompanionWithoutClubs: Story = {
+  args: {
+    position: encodeHearts({ ...FIRST_TRICK.position, ...FIRST_DEAL }),
+    orientation: LAST_TO_PLAY.side,
+    hand: '2D3D4D7DJDKD5S8SQS4H6H9HKH',
+  },
+  parameters: {
+    table: besideCompanion('You have no clubs, so this trick can’t be yours.', {
+      turn: LAST_TO_PLAY.side,
+    }),
   },
 };
 

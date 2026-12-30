@@ -77,6 +77,11 @@
     min-height: 0;
     --guide-h: 0px;
   }
+  [data-game-fixed="true"]
+    [data-hearts-table]:has([data-trick="true"], [data-passed="true"])
+    > :nth-child(2) {
+    --guide-h: clamp(1.25rem, 100cqb - 12.5rem, 2.625rem);
+  }
   [data-game-fixed="true"] [data-hearts-table] [data-table-felt][role="group"] {
     --card-w: 42px;
     min-height: 15rem;
