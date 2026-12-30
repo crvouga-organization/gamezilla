@@ -10,6 +10,7 @@ import {
   SpaceDeviceControlAttr,
   UseSpaceDevice,
 } from '@product/spaces-shared/space-device-control';
+import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
 
 function createDeviceNode() {
   const { clock, timers } = createHarnessClock({ startMs: 100 });
@@ -34,6 +35,11 @@ function createDeviceNode() {
     }
   );
   return { node, clock, timers, commandId: () => `command-${++ids}` };
+}
+
+async function waitUntil(holds: () => Promise<boolean>): Promise<void> {
+  for (let turn = 0; turn < 100; turn++) if (await holds()) return;
+  throw new Error('the room never reached the expected state');
 }
 
 async function deviceRig() {
@@ -196,3 +202,59 @@ test('a mirror cannot forge the controller identity or send an unwrapped shared 
     expect((await rig.send(rig.tablet, payload)).kind).toBe('rejected');
   expect(CounterRoomAttr.count.from(await rig.state())).toBe(0);
 });
+
+test.each([
+  ['after the room heard they left', true],
+  ['while the room is still hearing they left', false],
+])(
+  'a person who rejoins from the same tab %s controls the space again',
+  async (_when, waits) => {
+    const { node, clock, timers } = createDeviceNode();
+    const topic = 'space:device-control';
+    const open = async () => {
+      const tab = node.createTransport({
+        topic,
+        module: 'space',
+        identity: 'alice',
+        installId: 'phone',
+        clientId: 'phone',
+        apiUrl: '',
+        getSessionToken: () => null,
+        clock,
+        timers,
+        random: () => 0.5,
+      });
+      await tab.connect();
+      return tab;
+    };
+    const controller = async () =>
+      SpaceDeviceControlAttr.controls.from(await node.services.read(topic))[
+        'alice'
+      ]?.clientId;
+    const membership = (change: 'joined' | 'left', revision: number) =>
+      ApplySpaceMembership({ memberId: 'alice', change, revision });
+
+    await node.services.send(topic, 'join', membership('joined', 1));
+    const first = await open();
+    await waitUntil(async () => (await controller()) === 'phone');
+    const left = node.services.sendAndDisconnect(
+      topic,
+      'leave',
+      membership('left', 2),
+      'alice'
+    );
+    first.destroy();
+    if (waits) {
+      await left;
+      expect(await controller()).toBeUndefined();
+    }
+    const again = await open();
+    await left;
+    if (!waits) await again.connect();
+    await node.services.send(topic, 'rejoin', membership('joined', 2));
+    await waitUntil(async () => (await controller()) === 'phone');
+    expect(await controller()).toBe('phone');
+    again.destroy();
+    node.dispose();
+  }
+);
