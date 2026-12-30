@@ -16,13 +16,16 @@ import { ageUsername } from './age-username';
 import {
   cancelAvatarEdits,
   leaveAvatarEditor,
-  leaveUsernameEditor,
   openAvatarEditor,
-  openProfileEdit,
-  openUsernameEditor,
   saveAvatar,
   setAvatarSeed,
   setAvatarStyle,
+} from './avatar-actions';
+import { standInNameOf, standInNoticeShown } from './identity-reads';
+import {
+  leaveUsernameEditor,
+  openProfileEdit,
+  openUsernameEditor,
   setUsername,
   submitUsername,
   typeUsernameDraft,
@@ -33,8 +36,6 @@ import {
   readSavedAvatar,
   readUsernameRules,
   readUsernameSaveFace,
-  standInNameOf,
-  standInNoticeShown,
   usernameWaitingToShareShown,
 } from './profile-ui-reads';
 import {

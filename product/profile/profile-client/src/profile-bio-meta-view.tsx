@@ -21,7 +21,7 @@ import {
   visibleAppearance,
 } from './profile-appearance-card';
 
-export type ProfileStatTab = 'friends' | 'matches' | 'stats';
+type ProfileStatTab = 'friends' | 'matches' | 'stats';
 
 function PlayStyleBadge(props: { readonly playStyle: PlayStyle }): JSX.Element {
   const { t } = useLingui();

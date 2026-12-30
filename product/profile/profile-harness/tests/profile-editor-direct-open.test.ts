@@ -1,7 +1,7 @@
 import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
-import { setAvatarSeed } from '@product/profile-harness/profile-actions';
+import { setAvatarSeed } from '@product/profile-harness/avatar-actions';
 import {
   openProfileAddress,
   pressProfileControl,
