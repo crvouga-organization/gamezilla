@@ -107,6 +107,71 @@ describe('the standard policies of an SLO', () => {
       expect(bundleIssues(one, standardAlerts({ slo: one }))).toEqual([]);
     }
   });
+
+  test('names a policy that refers to a missing condition', () => {
+    const one = slo({
+      window: window28,
+      objectives: [objective({ target: 0.999 })],
+    });
+    const issues = bundleIssues(one, {
+      conditions: [],
+      policies: [
+        {
+          name: 'lonely',
+          displayName: null,
+          description: null,
+          alertWhenNoData: false,
+          alertWhenResolved: false,
+          alertWhenBreaching: true,
+          conditions: ['never-declared'],
+          notificationTargets: [],
+          labels: {},
+        },
+      ],
+      targets: [],
+    });
+    expect(issues).toContain(
+      'policy lonely names missing condition never-declared'
+    );
+  });
+
+  test('names a condition whose threshold can never be reached', () => {
+    const one = slo({
+      window: window28,
+      objectives: [objective({ target: 0.999 })],
+    });
+    const issues = bundleIssues(one, {
+      conditions: [
+        {
+          name: 'impossible',
+          displayName: null,
+          description: null,
+          severity: 'critical',
+          op: 'gte',
+          threshold: Number.MAX_SAFE_INTEGER,
+          lookbackWindow: '1h',
+          alertAfter: null,
+        },
+      ],
+      policies: [
+        {
+          name: 'hopeless',
+          displayName: null,
+          description: null,
+          alertWhenNoData: false,
+          alertWhenResolved: false,
+          alertWhenBreaching: true,
+          conditions: ['impossible'],
+          notificationTargets: [],
+          labels: {},
+        },
+      ],
+      targets: [],
+    });
+    expect(
+      issues.some((issue) => issue.includes('can never be reached'))
+    ).toBe(true);
+  });
 });
 
 describe('the standard policies of an SLO', () => {

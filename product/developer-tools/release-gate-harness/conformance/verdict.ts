@@ -3,8 +3,8 @@ import type {
   EvidenceRecord,
   Layer,
 } from '@platform/conformance-shared/evidence';
-import type { ProofTable } from '@platform/conformance-shared/proofs';
 import { checkRelease } from '@platform/conformance-shared/evidence';
+import type { ProofTable } from '@platform/conformance-shared/proofs';
 
 import type { LineResult } from './evaluate';
 import type { VariantCell } from './variant-evidence';

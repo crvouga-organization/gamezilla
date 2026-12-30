@@ -1,5 +1,5 @@
-import { changedAt } from '@platform/payments-shared/subscription';
 import type { Subscription } from '@platform/payments-shared/subscription';
+import { changedAt } from '@platform/payments-shared/subscription';
 import { minorAmount, type RefundAdjustment } from './refund-plan';
 import type {
   PaddleAdjustmentRow,

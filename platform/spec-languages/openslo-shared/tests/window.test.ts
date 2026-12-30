@@ -94,6 +94,28 @@ describe('window bounds', () => {
     );
   });
 
+  test('a duration that does not parse is refused', () => {
+    expect(() =>
+      timeWindowBounds(
+        { duration: '28', isRolling: true, calendar: null },
+        now
+      )
+    ).toThrow('bad window duration');
+  });
+
+  test('a calendar start time that does not parse is refused', () => {
+    expect(() =>
+      timeWindowBounds(
+        {
+          duration: '1w',
+          isRolling: false,
+          calendar: { startTime: '2026-02-30 00:00:00', timeZone: 'UTC' },
+        },
+        now
+      )
+    ).toThrow('bad calendar startTime');
+  });
+
   test('a time zone other than UTC is refused', () => {
     expect(() =>
       timeWindowBounds(

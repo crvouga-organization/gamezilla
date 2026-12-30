@@ -1,5 +1,5 @@
-import { stripePaidCheckoutReturnUrl } from '@platform/payments-shared/providers';
 import { isSubscriptionLive } from '@platform/payments-shared/precedence';
+import { stripePaidCheckoutReturnUrl } from '@platform/payments-shared/providers';
 import { subscriptionStatusOf } from '@platform/payments-stripe-shared/subscription-status';
 import type Stripe from 'stripe';
 
