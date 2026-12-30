@@ -10,7 +10,6 @@ import {
 } from '@product/game-puzzle-shared/interaction-entities';
 import { ratePuzzleAttemptMutation } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 
-import type { AcceptedMove } from './recover-puzzle-moves';
 
 function mutationRejected(
   mutation: string,
@@ -37,7 +36,6 @@ export type FinalizePlayInput = {
   readonly puzzleRating: number;
   readonly puzzleRatingDeviation: number;
   readonly solveIdx: number;
-  readonly missingMoves?: readonly AcceptedMove[];
   readonly terminalKind: PuzzleOutcomeKind;
   readonly scorePermille: 0 | 500 | 1000;
   readonly followedLine?: string | undefined;
@@ -49,21 +47,12 @@ export class PuzzleInteractionDb {
     private readonly createId: CreateId
   ) {}
 
-  async appendRow(
-    args: AppendPuzzleInteractionInput,
-    attemptKey?: string | null
-  ): Promise<void> {
+  async appendRow(args: AppendPuzzleInteractionInput): Promise<void> {
     const result = await this.mutationClient.mutate(
       args.kind === PUZZLE_INTERACTION_KIND.started
         ? recordPuzzleOpened
         : appendPuzzleInteractionMutation,
-      {
-        interactionId:
-          attemptKey && args.kind === 'moved' && args.correct
-            ? [args.ownerId, attemptKey, 'move', args.solveIdx].join('|')
-            : this.createId(),
-        ...args,
-      }
+      { interactionId: this.createId(), ...args }
     );
     if (!result.ok) {
       throw mutationRejected('appendPuzzleInteraction', result.failures);
@@ -92,19 +81,6 @@ export class PuzzleInteractionDb {
 
   async finalizeRatedAttempt(args: FinalizePlayInput): Promise<void> {
     await Promise.resolve();
-    for (const move of args.missingMoves ?? []) {
-      await this.appendRow(
-        {
-          ownerId: args.ownerId,
-          puzzleId: args.puzzleId,
-          puzzleRating: args.puzzleRating,
-          kind: 'moved',
-          correct: true,
-          ...move,
-        },
-        args.attemptKey
-      );
-    }
     await this.#rateAttempt({
       attemptKey: args.attemptKey,
       solveIdx: args.solveIdx,
