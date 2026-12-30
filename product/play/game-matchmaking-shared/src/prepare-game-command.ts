@@ -460,6 +460,13 @@ async function resolveAuthoritativeRoom(input: {
   };
 }
 
+export function preparedErrorToThrow(
+  stored: Pick<MultiplayerGame, 'outcome'>,
+  error: MutationError
+): MutationError | null {
+  return stored.outcome === 'ongoing' ? error : null;
+}
+
 export async function resolvePreparedDecision(input: {
   readonly prepared: PreparedGameCommand | undefined;
   readonly ctx: MutationCtx;
@@ -469,7 +476,11 @@ export async function resolvePreparedDecision(input: {
 }): Promise<CommandDecision | undefined> {
   const roomDecision = input.prepared?.roomDecision;
   if (roomDecision === undefined) return undefined;
-  if (roomDecision.kind === 'error') throw roomDecision.error;
+  if (roomDecision.kind === 'error') {
+    const current = preparedErrorToThrow(input.stored, roomDecision.error);
+    if (current !== null) throw current;
+    return undefined;
+  }
   if (roomDecision.kind === 'decided') {
     const decided = resolveDecidedRoom(roomDecision.decision, input.stored);
     return decided === undefined
