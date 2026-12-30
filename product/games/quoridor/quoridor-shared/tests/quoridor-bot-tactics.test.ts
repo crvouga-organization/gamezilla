@@ -2,16 +2,18 @@ import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import {
   decodeQuoridor,
-  pawnMoves,
   playQuoridor,
-  quoridorDistance,
-  quoridorGoal,
   replayQuoridor,
 } from '@product/quoridor-shared/quoridor';
 import {
   chooseQuoridorAction,
   evaluateQuoridor,
 } from '@product/quoridor-shared/quoridor-bot';
+import {
+  quoridorDistance,
+  quoridorGoal,
+} from '@product/quoridor-shared/quoridor-geometry';
+import { pawnMoves } from '@product/quoridor-shared/quoridor-movement';
 
 test('stronger bots avoid stepping stones that give away a winning jump', () => {
   const game = decodeQuoridor(

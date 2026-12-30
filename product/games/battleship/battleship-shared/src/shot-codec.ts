@@ -1,13 +1,6 @@
 import { present } from '@platform/assert-shared/present';
-import {
-  ALL_CELLS,
-  ALL_IDS,
-  boardFor,
-  cellLabel,
-  isCell,
-  isShipId,
-  type ShipId,
-} from './battleship-board';
+import { boardFor, HULLS, isShipId, type ShipId } from './battleship-board';
+import { ALL_CELLS, cellLabel, isCell } from './battleship-grid';
 import {
   actionMode,
   type BattleMode,
@@ -38,7 +31,7 @@ const SHOTS = new Map<string, Shot>(
     const shots: Shot[] = [
       { cell, outcome: 'miss' },
       { cell, outcome: 'hit' },
-      ...ALL_IDS.map((ship): Shot => ({ cell, outcome: 'sunk', ship })),
+      ...HULLS.map(({ id: ship }): Shot => ({ cell, outcome: 'sunk', ship })),
     ];
     return shots.map((shot): [string, Shot] => [
       shotAction(shot),

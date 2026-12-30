@@ -1,5 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import * as z from 'zod';
+import { stepCell } from './coordinates';
 import { sokobanCorrections } from './sokoban-definition';
 import {
   type Cell,
@@ -11,7 +12,6 @@ import {
   type SokobanPosition,
   sameCell,
   squareAt,
-  stepCell,
   type Validation,
 } from './sokoban-types';
 

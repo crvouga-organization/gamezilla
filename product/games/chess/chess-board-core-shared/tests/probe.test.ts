@@ -2,7 +2,6 @@ import { describe, expect, test } from 'bun:test';
 import { squareFromIndex } from '@product/chess-board-core-shared/geometry';
 import type { ChessBoardProbeInteraction } from '@product/chess-board-core-shared/probe';
 import {
-  buildChessBoardProbe,
   chessBoardPaintToken,
   chessBoardProbeTestId,
   chessBoardSquareTestId,
@@ -31,7 +30,7 @@ describe('probe test ids', () => {
   });
 });
 
-describe('buildChessBoardProbe', () => {
+describe('probeForBoardPosition', () => {
   test('all 64 cursor updates reuse the observed position and retain the current interaction', () => {
     const observe = probeForBoardPosition({
       size: 18.895797344418355,
@@ -48,11 +47,10 @@ describe('buildChessBoardProbe', () => {
   });
 
   test('start position: 32 pieces with pixel centers for the orientation', () => {
-    const probe = buildChessBoardProbe({
+    const probe = probeForBoardPosition({
       size: 320,
       orientation: 'white',
-      interaction: IDLE,
-    });
+    })(IDLE);
     expect(probe.pieces).toHaveLength(32);
     expect(probe.fen).toBe(
       'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
@@ -62,41 +60,37 @@ describe('buildChessBoardProbe', () => {
   });
 
   test('black orientation flips the board', () => {
-    const probe = buildChessBoardProbe({
+    const probe = probeForBoardPosition({
       size: 320,
       orientation: 'black',
-      interaction: IDLE,
-    });
+    })(IDLE);
     const e1 = probe.pieces.find((p) => p.square === 'e1');
     expect(e1).toEqual({ square: 'e1', piece: 'wk', x: 140, y: 20 });
   });
 
   test('custom FEN is honoured and empty FEN falls back to start', () => {
-    const probe = buildChessBoardProbe({
+    const probe = probeForBoardPosition({
       fen: '4k3/8/8/8/8/8/8/4K3 w - - 0 1',
       size: 80,
       orientation: 'white',
-      interaction: IDLE,
-    });
+    })(IDLE);
     expect(probe.pieces.map((p) => p.square).sort()).toEqual(['e1', 'e8']);
     expect(
-      buildChessBoardProbe({
+      probeForBoardPosition({
         fen: '',
         size: 80,
         orientation: 'white',
-        interaction: IDLE,
-      }).pieces
+      })(IDLE).pieces
     ).toHaveLength(32);
   });
 });
 
 describe('parseChessBoardProbe', () => {
   test('round-trips a built probe', () => {
-    const probe = buildChessBoardProbe({
+    const probe = probeForBoardPosition({
       size: 160,
       orientation: 'white',
-      interaction: IDLE,
-    });
+    })(IDLE);
     expect(parseChessBoardProbe(JSON.stringify(probe))).toEqual(probe);
   });
 
@@ -111,24 +105,22 @@ describe('parseChessBoardProbe', () => {
 
 describe('probe status', () => {
   test('reports turn, check and terminal status from the FEN', () => {
-    const mate = buildChessBoardProbe({
+    const mate = probeForBoardPosition({
       fen: 'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3',
       size: 80,
       orientation: 'white',
-      interaction: { ...IDLE, legalTargets: ['e4', 'a3'] },
-    });
+    })({ ...IDLE, legalTargets: ['e4', 'a3'] });
     expect(mate).toMatchObject({
       turn: 'w',
       inCheck: true,
       status: 'checkmate',
       legalTargets: ['a3', 'e4'],
     });
-    const stalemate = buildChessBoardProbe({
+    const stalemate = probeForBoardPosition({
       fen: '7k/5Q2/6K1/8/8/8/8/8 b - - 0 1',
       size: 80,
       orientation: 'white',
-      interaction: IDLE,
-    });
+    })(IDLE);
     expect(stalemate).toMatchObject({ inCheck: false, status: 'stalemate' });
   });
 });

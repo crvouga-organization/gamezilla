@@ -1,6 +1,7 @@
 import {
   type Mutant,
   runMutations,
+  type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
 const file =
@@ -59,7 +60,9 @@ const mutants: readonly Mutant[] = [
   },
 ];
 
-export const variantCampaign = { entry: import.meta, mutants };
-runMutations(variantCampaign);
-
-export const poolId = 'connect-four-shared-ts';
+export const campaign = {
+  poolId: 'connect-four-shared-ts',
+  entry: import.meta,
+  mutants,
+} satisfies ScriptedCampaign;
+runMutations(campaign);

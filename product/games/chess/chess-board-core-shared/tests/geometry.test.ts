@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { isKnightJump } from '@product/chess-board-core-shared/arrow-geometry';
 import {
   indexFromSquare,
-  isKnightJump,
   isSquare,
   squareCenter,
+  squareFromCoordinates,
   squareFromIndex,
   squareToXY,
   xyToSquare,
@@ -19,6 +20,12 @@ describe('geometry', () => {
     expect(squareFromIndex(63)).toBe('h8');
     expect(squareFromIndex(-5)).toBe('a1');
     expect(squareFromIndex(99)).toBe('h8');
+  });
+
+  test('invalid coordinates cannot spill into the next rank or file', () => {
+    expect(() => squareFromCoordinates(8, 1)).toThrow('board file');
+    expect(() => squareFromCoordinates(1, -1)).toThrow('board rank');
+    expect(() => squareFromCoordinates(0, 1.5)).toThrow('board rank');
   });
 
   test('isSquare validates algebraic notation', () => {

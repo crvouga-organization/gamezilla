@@ -11,6 +11,7 @@ import {
   analyzeSokobanDeadlock,
   type SokobanDeadlockReport,
 } from '@product/sokoban-mechanics-shared/sokoban-deadlock';
+import { squareName, stepCell } from './coordinates';
 import {
   sokobanCorrections,
   validateSokobanDefinition,
@@ -38,8 +39,6 @@ import {
   type SokobanIssue,
   type SokobanPosition,
   squareAt,
-  squareName,
-  stepCell,
   type Validation,
 } from './sokoban-types';
 

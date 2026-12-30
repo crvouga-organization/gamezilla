@@ -3,20 +3,22 @@ import {
   type BoardSpec,
   CLASSIC,
   isShipId,
-  offsetCell,
   type ShipId,
-  setupBoard,
   shipLength,
 } from '@product/battleship-shared/battleship-board';
 import {
   FLEET_PREFIX,
-  type Orientation,
   type PlacedShip,
-  type Placement,
-  placementCells,
 } from '@product/battleship-shared/battleship-fleet';
 import {
+  type Orientation,
+  offsetCell,
+  type Placement,
+  placementCells,
+} from '@product/battleship-shared/battleship-grid';
+import {
   isNoTouchPosition,
+  setupBoard,
   shipHalo,
 } from '@product/battleship-shared/battleship-spacing';
 export type Draft = ReadonlyMap<ShipId, PlacedShip> & {

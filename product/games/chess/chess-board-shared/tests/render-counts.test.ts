@@ -7,14 +7,24 @@ import {
 const DEV_FLAG = '__CHESS_BOARD_DEV__';
 
 describe('createRenderCounter', () => {
-  it('no-ops when disabled', () => {
-    const c = createRenderCounter(false);
+  it('checks the active instrumentation setting for each render', () => {
+    let enabled = false;
+    const c = createRenderCounter(() => enabled);
     c.bump('pieces');
     expect(c.snapshot().pieces).toBe(0);
+    enabled = true;
+    c.bump('pieces');
+    const captured = c.snapshot();
+    enabled = false;
+    c.bump('pieces');
+    expect(c.snapshot().pieces).toBe(1);
+    c.reset();
+    expect(c.snapshot().pieces).toBe(0);
+    expect(captured.pieces).toBe(1);
   });
 
   it('counts and resets when enabled', () => {
-    const c = createRenderCounter(true);
+    const c = createRenderCounter(() => true);
     c.bump('squares');
     c.bump('pieces');
     c.bump('pieces');
@@ -33,11 +43,17 @@ describe('createRenderCounter', () => {
 describe('isChessBoardDevInstrumentation', () => {
   it('is false unless the explicit flag is set', () => {
     const prev: unknown = Reflect.get(globalThis, DEV_FLAG);
-    Reflect.deleteProperty(globalThis, DEV_FLAG);
-    expect(isChessBoardDevInstrumentation()).toBe(false);
-    Reflect.set(globalThis, DEV_FLAG, true);
-    expect(typeof isChessBoardDevInstrumentation()).toBe('boolean');
-    if (prev === undefined) Reflect.deleteProperty(globalThis, DEV_FLAG);
-    else Reflect.set(globalThis, DEV_FLAG, prev);
+    try {
+      Reflect.deleteProperty(globalThis, DEV_FLAG);
+      expect(isChessBoardDevInstrumentation()).toBe(false);
+      Reflect.set(globalThis, DEV_FLAG, true);
+      const dev: unknown = Reflect.get(import.meta.env, 'DEV');
+      expect(isChessBoardDevInstrumentation()).toBe(
+        dev === true || dev === 'true'
+      );
+    } finally {
+      if (prev === undefined) Reflect.deleteProperty(globalThis, DEV_FLAG);
+      else Reflect.set(globalThis, DEV_FLAG, prev);
+    }
   });
 });

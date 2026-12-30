@@ -3,18 +3,20 @@ import { present } from '@platform/assert-shared/present';
 import {
   legalQuoridorActions,
   newQuoridor,
-  pawnMoves,
   playQuoridor,
-  type Quoridor,
-  type QuoridorMode,
-  quoridorDistance,
   replayQuoridor,
-  wallRefusal,
 } from '@product/quoridor-shared/quoridor';
+import type { QuoridorMode } from '@product/quoridor-shared/quoridor-config';
+import {
+  type Quoridor,
+  quoridorDistance,
+} from '@product/quoridor-shared/quoridor-geometry';
+import { pawnMoves } from '@product/quoridor-shared/quoridor-movement';
 import {
   quoridorHillRules,
   quoridorRules,
 } from '@product/quoridor-shared/quoridor-rules';
+import { wallRefusal } from '@product/quoridor-shared/quoridor-walls';
 
 const cells = Array.from({ length: 81 }, (_, i) => i);
 const neighbors = cells.map((a) =>

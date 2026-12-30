@@ -13,7 +13,7 @@ import type { Water } from '@product/battleship-board-client/waters';
 import {
   cellCoordinates,
   cellLabel,
-} from '@product/battleship-shared/battleship-board';
+} from '@product/battleship-shared/battleship-grid';
 import {
   availablePowers,
   type BattleshipPosition,

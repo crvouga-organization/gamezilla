@@ -1,13 +1,7 @@
 import { present } from '@platform/assert-shared/present';
-import { legalMoves } from '@product/chess-rules-shared/moves';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
-import {
-  pickUpPuzzlePieceAt,
-  readPuzzleBoardFen,
-} from './chess-puzzle-solve-ui';
 import { stripHtmlTags } from './puzzle-assistant-html';
-import { checkedSquare } from './uci-squares';
 
 const ASSISTANT = 'puzzle-assistant';
 
@@ -130,16 +124,5 @@ export const preferReducedMotion = scenarioAction({
       s.actors.get(actor),
       's.actors.get(actor)'
     ).device.setReducedMotion(true);
-  },
-});
-
-export const chooseMovablePuzzlePiece = scenarioAction({
-  name: 'chooseMovablePuzzlePiece',
-  act: async (s, actor: string) => {
-    const fen = await readPuzzleBoardFen(s, actor);
-    const move = fen === null ? undefined : legalMoves(fen)[0];
-    if (move === undefined)
-      throw new Error('No legal move on the puzzle board');
-    await pickUpPuzzlePieceAt(s, actor, checkedSquare(move.from, move.uci));
   },
 });

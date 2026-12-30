@@ -19,29 +19,17 @@
   }
 }
 @container arena-room (width < 31.5rem) and (height < 26rem) {
-  [data-game-fixed="true"] [data-hearts-table]:has([data-trick="true"]) {
-    gap: var(--ui-space-1);
-    padding-block: 0;
-    & > :nth-child(2) {
-      --guide-h: 1.25rem;
-      min-height: 0;
-    }
-    & [role="toolbar"] {
-      --hand-row-gap: var(--ui-space-2);
-      min-height: 0;
-    }
-    & [data-table-felt][role="group"] {
-      min-height: 12rem;
-      --card-w: 36px;
-    }
-  }
-}
-
-@container arena-room (width < 31.5rem) and (height < 23rem) {
   [data-game-fixed="true"] [data-hearts-table] {
     gap: var(--ui-space-1);
     padding-block: 0;
 
+    &:has([data-trick="true"]) > :nth-child(2) {
+      --guide-h: 1.25rem;
+      & > [role="toolbar"] + div:empty {
+        display: flex;
+        min-height: var(--guide-h);
+      }
+    }
     & > :nth-child(2) {
       min-height: 0;
       gap: var(--ui-space-1);

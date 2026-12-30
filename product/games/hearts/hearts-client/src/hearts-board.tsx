@@ -20,21 +20,20 @@ import {
 import { cardsPerPass } from '@product/hearts-shared/hearts-limits';
 import {
   decodeHearts,
-  passDirection,
   positionRules,
-  seatOfSide,
 } from '@product/hearts-shared/hearts-position';
 import {
   canClaimRemainingTricks,
   legalCards,
-} from '@product/hearts-shared/hearts-tricks';
+} from '@product/hearts-shared/legal-play';
+import { passDirection, seatOfSide } from '@product/hearts-shared/seating';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
 import {
   cardName,
   passActionTo,
-  passHeadingTo,
+  passHeading,
   passWaiting,
 } from './hearts-copy';
 import { guideNotes } from './hearts-guide';
@@ -104,9 +103,9 @@ function passShown(
       : (parseCards(props.commitment) ?? []);
   return {
     size: passSize(props.position),
-    label: passHeadingTo(
+    label: passHeading(
       directionOf(props.position),
-      props.commitment !== null,
+      props.commitment === null ? 'choosing' : 'sent',
       recipientOf(props, table.players)
     ),
     cards: cards.map((card) => tableCard(card)),

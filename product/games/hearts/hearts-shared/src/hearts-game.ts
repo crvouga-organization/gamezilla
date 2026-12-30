@@ -1,18 +1,19 @@
 import { present } from '@platform/assert-shared/present';
-import {
-  type GameRecordMetadata,
-  type GameSide,
-  gameClockTime,
-  winningSides,
+import { gameClockTime } from '@platform/turn-game-shared/game-record';
+import type {
+  GameRecordMetadata,
+  GameSide,
 } from '@platform/turn-game-shared/game-rules';
+import { winningSides } from '@platform/turn-game-shared/game-winner';
 import { defineGame } from '@product/game-session-shared/game-definition';
 import { replayHearts, replayStart } from './hearts-actions';
 import { chooseHeartsDecision, heartsBots } from './hearts-bot';
 import { DECK, parseCards } from './hearts-cards';
 import { selectAndPassHeartsCards } from './hearts-pass-controls';
-import { decodeHearts, HEARTS_SIDES, sideOfSeat } from './hearts-position';
+import { decodeHearts } from './hearts-position';
 import { heartsRules } from './hearts-rules';
 import { seatToPlay } from './hearts-tricks';
+import { HEARTS_SIDES, sideOfSeat } from './seating';
 
 export function heartsSideLabel(side: GameSide): string {
   if (side === 'white') return 'South';
