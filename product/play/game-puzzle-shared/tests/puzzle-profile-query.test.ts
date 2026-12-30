@@ -122,7 +122,7 @@ test('the synced puzzle profile carries rating, deviation and volatility', async
   ]);
 });
 
-test('Puzzle Feed profile and settings share one SQL statement when batched together', async () => {
+test('a standalone settings read returns the same owner data as a batched profile read', async () => {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   await reconcileSqliteSchema(db, registerTables(PUZZLE_TABLES));
@@ -135,8 +135,13 @@ test('Puzzle Feed profile and settings share one SQL statement when batched toge
   await db.run(sql`
     INSERT INTO chess_puzzle_feed_settings (
       id, owner_id, config, created_at, updated_at
-    ) VALUES ('fs-1', ${OWNER}, '{"themes":["fork"]}', ${stamp}, ${stamp})
+    ) VALUES ('fs-1', ${OWNER}, '{"themes":["fork"]}', ${stamp}, ${stamp}),
+             ('fs-2', 'other', '{}', ${stamp}, ${stamp})
   `);
+  const standalone = await puzzleFeedSettingsQuery.run(
+    { db: { query: (q) => db.query(rowQuery(q)) }, env },
+    {}
+  );
   let statements = 0;
   const scoped = attachRequestReadScope({
     query: (q: Parameters<typeof rowQuery>[0]) => {
@@ -153,6 +158,7 @@ test('Puzzle Feed profile and settings share one SQL statement when batched toge
     puzzleFeedSettingsQuery.run({ db: scoped, env }, {}),
   ]);
   expect(statements).toBe(1);
+  expect(standalone).toEqual(settingsRes);
   expect(profileRes['chess_puzzle_profiles']).toEqual([
     expect.objectContaining({ id: 'pp-1', owner_id: OWNER, rating: 1550 }),
   ]);

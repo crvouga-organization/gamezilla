@@ -91,5 +91,5 @@ test('POSIX hosts ask the browser for its version', () => {
 });
 
 test('a browser that disappeared after discovery has no version', () => {
-  expect(chromeVersion('/missing/gamezilla/chromium', 'linux')).toBeNull();
+  expect(chromeVersion('/missing/browser/chromium', 'linux')).toBeNull();
 });
