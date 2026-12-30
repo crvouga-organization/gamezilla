@@ -47,10 +47,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function besideCompanion(message: string, turn?: GameSide): GameTableStory {
+function besideCompanion(
+  message: string,
+  turn: { turn?: GameSide } = {}
+): GameTableStory {
   return {
     mode: 'vs-bot',
-    turn,
+    ...turn,
     companion: {
       line: { message, mood: 'calm' },
       canHint: true,
@@ -80,7 +83,7 @@ export const CompanionWhilePlaying: Story = {
   parameters: {
     table: besideCompanion(
       'You play last and no points are down. A high club is safe to use up.',
-      LAST_TO_PLAY.side
+      { turn: LAST_TO_PLAY.side }
     ),
   },
 };
