@@ -76,6 +76,25 @@ async function expectWhole(
   }
 }
 
+async function expectOneLine(
+  page: Page,
+  sizes: readonly Size[],
+  words: string
+): Promise<void> {
+  const label = page
+    .locator(`${BUTTONS} [data-button-label]`)
+    .filter({ hasText: words });
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    await expect
+      .poll(async () => (await label.boundingBox())?.height, {
+        message: `${words} at ${size.width}x${size.height}`,
+        timeout: 2000,
+      })
+      .toBeLessThan(30);
+  }
+}
+
 async function closeResult(page: Page): Promise<void> {
   const dialog = page.locator(DIALOG);
   await dialog.getByRole('button', { name: 'Close' }).click();
@@ -150,9 +169,15 @@ test('storybook integration: the buttons beside the main one are whole on a phon
     await openStory(page, story);
     await expectWhole(page, SIDEWAYS, BUTTONS);
   }
-  await openStory(page, 'screens-game-sessions-result--you-win');
-  await closeResult(page);
-  await expectWhole(page, SIDEWAYS, BUTTONS);
+  for (const story of [
+    'screens-game-sessions-result--you-win',
+    'screens-games-word-tiles-board-states--game-over-after-scoreless-turns',
+  ]) {
+    await openStory(page, story);
+    await closeResult(page);
+    await expectWhole(page, SIDEWAYS, BUTTONS);
+    await expectOneLine(page, SIDEWAYS, 'Rematch');
+  }
 });
 
 // regression: finished-match-buttons-run-off-the-side

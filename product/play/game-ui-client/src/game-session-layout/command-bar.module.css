@@ -347,7 +347,7 @@
     flex-direction: row;
     gap: var(--ui-space-1);
     & [data-command-part="primary"] {
-      flex: 0 0 min(7.25rem, 100% - 11.25rem);
+      flex: 0 0 clamp(6rem, 100% - 11.25rem, 7.25rem);
       width: auto;
       & :global(.btn) {
         min-width: 0;
