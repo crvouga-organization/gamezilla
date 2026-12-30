@@ -4,6 +4,10 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
+  readRegistry,
+  workspaceMoves,
+} from '../../../platform/build/workspace-cli-harness/reorg/registry';
+import {
   contextSpecPath,
   productSpecFile,
   specTreeFiles,
@@ -16,7 +20,7 @@ import {
 export const HERE = resolve(import.meta.dirname);
 export const ROOT = resolve(HERE, '../../..');
 export const EVIDENCE = join(HERE, 'evidence');
-export const ANCHOR_REVISION = 'e83e29f4f097f8adfc2a796757cfeb17adecd615';
+const ANCHOR_REVISION = 'e83e29f4f097f8adfc2a796757cfeb17adecd615';
 
 export type Row = Readonly<Record<string, string>>;
 
@@ -39,8 +43,12 @@ export function cell(row: Row, column: string): string {
   return row[column] ?? '';
 }
 
-export function readTsv(filePath: string, name: string): Row[] {
-  const text = readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n');
+function readTsv(filePath: string, name: string): Row[] {
+  return parseTsv(readFileSync(filePath, 'utf8'), name);
+}
+
+function parseTsv(input: string, name: string): Row[] {
+  const text = input.replace(/\r\n/g, '\n');
   const lines = text.split('\n');
   if (lines.at(-1) === '') lines.pop();
   check(lines.length > 0, `${name}: empty TSV`);
@@ -52,7 +60,12 @@ export function readTsv(filePath: string, name: string): Row[] {
       `${name}: line ${String(index + 2)}`
     );
     return Object.fromEntries(
-      header.map((col, colIndex) => [col, fields[colIndex] ?? ''])
+      header.map((col, colIndex) => {
+        const field = fields[colIndex] ?? '';
+        const emptyFinding =
+          (col === 'findings' || col === 'finding') && field === '""';
+        return [col, emptyFinding ? '' : field];
+      })
     );
   });
 }
@@ -65,7 +78,7 @@ export function keyOf(row: Row, columns: readonly string[]): string {
   return JSON.stringify(columns.map((column) => row[column] ?? ''));
 }
 
-export function uniqueRows(
+function uniqueRows(
   rows: readonly Row[],
   name: string,
   columns: readonly string[]
@@ -131,7 +144,10 @@ export function readPhysicalHashes(workingTree: boolean): Map<string, string> {
       ])
     );
   }
-  return readGitSpecsHashes(ANCHOR_REVISION);
+  const files = gitFiles(ANCHOR_REVISION, ['specs']);
+  return new Map(
+    [...files].map(([path, source]) => [currentPath(path), sha256(source)])
+  );
 }
 
 const RENAMED_CONTEXTS: Readonly<Record<string, string>> = {
@@ -158,14 +174,18 @@ function currentPath(anchorPath: string): string {
   );
 }
 
-function readGitSpecsHashes(revision: string): Map<string, string> {
+function gitFiles(
+  revision: string,
+  roots: readonly string[],
+  include: (path: string) => boolean = () => true
+): Map<string, Buffer> {
   const listed = spawnSync(
     'git',
-    ['ls-tree', '-r', '--name-only', revision, 'specs'],
+    ['ls-tree', '-r', '--name-only', revision, '--', ...roots],
     { cwd: ROOT, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
   );
   check(listed.status === 0, `git ls-tree failed: ${listed.stderr}`);
-  const paths = listed.stdout.split('\n').filter(Boolean);
+  const paths = listed.stdout.split('\n').filter(Boolean).filter(include);
   const input = paths.map((p) => `${revision}:${p}\n`).join('');
   const batch = spawnSync('git', ['cat-file', '--batch'], {
     cwd: ROOT,
@@ -179,8 +199,8 @@ function readGitSpecsHashes(revision: string): Map<string, string> {
 function parseCatFileBatch(
   paths: readonly string[],
   buf: Buffer
-): Map<string, string> {
-  const out = new Map<string, string>();
+): Map<string, Buffer> {
+  const out = new Map<string, Buffer>();
   let offset = 0;
   for (const path of paths) {
     const nl = buf.indexOf(0x0a, offset);
@@ -189,8 +209,42 @@ function parseCatFileBatch(
     const size = Number(header.split(' ')[2]);
     check(Number.isFinite(size), `invalid size for ${path}: ${header}`);
     const start = nl + 1;
-    out.set(currentPath(path), sha256(buf.subarray(start, start + size)));
+    check(
+      start + size < buf.length && buf[start + size] === 10,
+      `truncated blob for ${path}`
+    );
+    out.set(path, buf.subarray(start, start + size));
     offset = start + size + 1;
   }
   return out;
+}
+
+const REPAIR_REVISION = '54742586f92b6f05334621e19e151c50b801bf08';
+
+function archivedPackageNames(): Map<string, string> {
+  const registry = readRegistry(
+    join(ROOT, 'platform/build/workspace-cli-harness/reorg/registry.json')
+  );
+  return new Map(workspaceMoves(registry).map(({ from, to }) => [from, to]));
+}
+
+export function repairSnapshot() {
+  const specs = new Map<string, Buffer>();
+  const manifests = new Map<string, Buffer>();
+  const names = archivedPackageNames();
+  const files = gitFiles(
+    REPAIR_REVISION,
+    ['specs', 'apps', 'pkgs', 'libs'],
+    (path) =>
+      path.startsWith('specs/') || /^[^/]+\/[^/]+\/package\.json$/.test(path)
+  );
+  for (const [path, source] of files) {
+    if (path.startsWith('specs/')) {
+      specs.set(currentPath(path), source);
+    } else {
+      const owner = path.slice(0, -'/package.json'.length);
+      manifests.set(names.get(owner) ?? owner, source);
+    }
+  }
+  return { specs, manifests };
 }

@@ -2,25 +2,14 @@ import { posix } from 'node:path';
 import ts from 'typescript';
 import {
   BANNED_CATCH_ALL_STEMS,
+  isOwnedProductionModule,
+  SOURCE_EXT_RE,
   SRP_THRESHOLDS,
   type SrpFinding,
   type SrpManifest,
   type SrpPackageInput,
   type SrpSourceFile,
 } from './rules';
-
-const TEST_FILE_RE = /(?:^tests\/|\.test\.[cm]?[jt]sx?$|\.stories\.tsx?$)/;
-const CODE_DIR_RE = /^(?:src|scripts)\//;
-const SOURCE_EXT_RE = /\.[cm]?[jt]sx?$/;
-
-function isOwnedProductionModule(path: string): boolean {
-  return (
-    CODE_DIR_RE.test(path) &&
-    SOURCE_EXT_RE.test(path) &&
-    !TEST_FILE_RE.test(path) &&
-    !path.endsWith('.d.ts')
-  );
-}
 
 function stripExt(path: string): string {
   return path.replace(SOURCE_EXT_RE, '');
@@ -111,7 +100,42 @@ function resolveRelativeTarget(
   return knownKeys.has(indexKey) ? indexKey : undefined;
 }
 
+function selfTargets(
+  manifest: SrpManifest,
+  specifier: string
+): readonly unknown[] {
+  const { name, exports } = manifest;
+  if (
+    !name ||
+    !specifier.startsWith(name + '/') ||
+    typeof exports !== 'object' ||
+    exports === null
+  )
+    return [];
+  const key = '.' + specifier.slice(name.length);
+  const map: Record<string, unknown> = Object.fromEntries(
+    Object.entries(exports)
+  );
+  const value = Object.hasOwn(map, key) ? map[key] : map['./*'];
+  return Array.isArray(value) ? value : [value];
+}
+
+function resolveSelfTarget(
+  manifest: SrpManifest,
+  specifier: string,
+  knownKeys: ReadonlySet<string>
+) {
+  const subpath = specifier.slice((manifest.name?.length ?? 0) + 1);
+  for (const pattern of selfTargets(manifest, specifier)) {
+    if (typeof pattern !== 'string' || !pattern.startsWith('./')) continue;
+    const key = stripExt(pattern.slice(2).replace('*', subpath));
+    if (knownKeys.has(key)) return key;
+  }
+  return undefined;
+}
+
 function buildImportGraph(
+  manifest: SrpManifest,
   files: readonly SrpSourceFile[]
 ): ReadonlyMap<string, Set<string>> {
   const keyByPath = new Map(
@@ -125,8 +149,9 @@ function buildImportGraph(
     if (fromKey === undefined) continue;
     const { importedFiles } = ts.preProcessFile(file.text, true, true);
     for (const { fileName: specifier } of importedFiles) {
-      if (!specifier.startsWith('.')) continue;
-      const toKey = resolveRelativeTarget(file.path, specifier, knownKeys);
+      const toKey = specifier.startsWith('.')
+        ? resolveRelativeTarget(file.path, specifier, knownKeys)
+        : resolveSelfTarget(manifest, specifier, knownKeys);
       if (toKey === undefined || toKey === fromKey) continue;
       adjacency.get(fromKey)?.add(toKey);
       adjacency.get(toKey)?.add(fromKey);
@@ -140,14 +165,16 @@ function walkComponent(
   adjacency: ReadonlyMap<string, Set<string>>,
   visited: Set<string>
 ): void {
-  const maxSteps = Math.max(adjacency.size * 4, 1);
+  const maxSteps = adjacency.size;
+  visited.add(start);
   const stack = [start];
   for (let step = 0; step < maxSteps && stack.length > 0; step += 1) {
     const current = stack.pop();
-    if (current === undefined || visited.has(current)) continue;
-    visited.add(current);
+    if (current === undefined) break;
     for (const neighbor of adjacency.get(current) ?? []) {
-      if (!visited.has(neighbor)) stack.push(neighbor);
+      if (visited.has(neighbor)) continue;
+      visited.add(neighbor);
+      stack.push(neighbor);
     }
   }
 }
@@ -167,13 +194,16 @@ function countConnectedComponents(
 
 function checkInternalCohesion(
   pkg: string,
+  manifest: SrpManifest,
   owned: readonly SrpSourceFile[]
 ): SrpFinding[] {
   const nonBarrel = owned.filter(
     (file) => !/\/index\.[cm]?[jt]sx?$/.test(file.path)
   );
   if (nonBarrel.length < SRP_THRESHOLDS.minFilesForCohesionCheck) return [];
-  const components = countConnectedComponents(buildImportGraph(nonBarrel));
+  const components = countConnectedComponents(
+    buildImportGraph(manifest, nonBarrel)
+  );
   if (components <= SRP_THRESHOLDS.maxDisconnectedComponents) return [];
   return [
     {
@@ -224,7 +254,7 @@ export function packageCohesionFindings(
     ...checkPackageName(input.pkg, input.manifest),
     ...checkFileCount(input.pkg, owned),
     ...checkDependencyFanOut(input.pkg, input.manifest),
-    ...checkInternalCohesion(input.pkg, owned),
+    ...checkInternalCohesion(input.pkg, input.manifest, owned),
     ...checkPrefixClusters(input.pkg, owned),
   ];
 }
