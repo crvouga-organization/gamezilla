@@ -6,6 +6,7 @@ import sql from '@platform/sql-shared/sql';
 import { openBilling } from '@product/billing-harness/billing-actions';
 import { subscriptionShown } from '@product/billing-harness/billing-reads';
 import { billingSummary } from '@product/billing-shared/billing-summary-query';
+import { PREVIOUS_SUBSCRIPTION_KEY } from '@product/billing-shared/durable-billing-ids';
 import { closeApp, partition } from '@product/test-world-harness/actions';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import type { ProductHarness } from '@product/test-world-harness/harness';
@@ -20,9 +21,13 @@ async function holdTheAnswerOfTheVersionBefore(
     s.harness.clientSql(actorId),
     'the stored data of a device'
   ).sqlClient;
+  const answer = {
+    confirmedBy: 'materialized',
+    [PREVIOUS_SUBSCRIPTION_KEY]: null,
+  };
   const { changes } = await device.run(sql`
     UPDATE sync_engine_query_snapshots
-    SET value = ${JSON.stringify({ confirmedBy: 'materialized', membership: null })}
+    SET value = ${JSON.stringify(answer)}
     WHERE query_name = ${billingSummary.name} AND state = 'present'
   `);
   expect(changes).toBe(1);
