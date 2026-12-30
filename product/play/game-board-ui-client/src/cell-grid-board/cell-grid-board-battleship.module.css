@@ -319,7 +319,7 @@
       :not([data-game-replay] *)
     )
     .coordinate[data-corner="column"] {
-    padding: 1px 3px 0 0;
+    padding: var(--ui-space-hairline) calc(var(--ui-space-hairline) * 3) 0 0;
   }
 }
 @container arena-room (width >= 25.5rem) and (height < 360px) {
