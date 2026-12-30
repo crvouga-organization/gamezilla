@@ -72,7 +72,7 @@ describe('exploratory testing of a system with one known defect', () => {
     expect(await needlessSteps(target, finding)).toEqual([]);
     const again = await replayScenario(
       target,
-      JSON.parse(JSON.stringify(minimized.scenario)),
+      structuredClone(minimized.scenario),
       null
     );
     expect(again.failure?.fingerprint).toBe(failure.fingerprint);

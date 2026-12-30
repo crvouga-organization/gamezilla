@@ -4,8 +4,8 @@ import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   verificationTimeLimitsEnabled,
   verifyDeadlineMs,
-  wallDeadline,
-} from '@platform/quint-shared/wall';
+} from '@platform/quint-shared/options';
+import { wallDeadline } from '@platform/quint-shared/wall';
 import fc from 'fast-check';
 
 test('an unlimited deadline never overflows into an immediate cancellation', () => {
