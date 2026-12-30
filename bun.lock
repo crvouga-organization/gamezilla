@@ -464,6 +464,7 @@
         "@platform/factory-server": "workspace:*",
       },
       "devDependencies": {
+        "@platform/clock-shared": "workspace:*",
         "@platform/conformance-server": "workspace:*",
         "@platform/dev-owner-server": "workspace:*",
         "@platform/factory-adapter-agent-shared": "workspace:*",
@@ -486,7 +487,6 @@
         "postcss": "8.5.31",
         "resolve-pkg-maps": "catalog:",
         "typescript": "catalog:",
-        "wrangler": "catalog:",
         "yaml": "2.9.1",
       },
     },
