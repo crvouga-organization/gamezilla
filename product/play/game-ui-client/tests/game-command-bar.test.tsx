@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { Button } from '@platform/ui-client/button';
 import { CheckIcon, RotateCcwIcon } from '@platform/ui-client/icons';
 import { MenuRow } from '@platform/ui-client/menu-row';
@@ -122,7 +123,7 @@ function renderWideCommandBar(
   withInlineCommands: boolean,
   stageHeight = 851
 ) {
-  return render(() => (
+  return renderWithI18n(() => (
     <ThemeProvider fixedLayout={{ width: 1440, height: 900 }}>
       <CommandSpace value={() => 1440}>
         <CommandStageHeight value={() => stageHeight}>
@@ -203,7 +204,7 @@ test('wide sidebar inline commands span full grid width even without dev-only St
 test('a low stage keeps its commands in one row however wide it is', () => {
   renderWideCommandBar([], true, 332);
   expect(screen.queryByTestId('game-session-commands-inline')).toBeNull();
-  expect(screen.getByTestId('game-session-resign')).toBeDefined();
+  expect(screen.getByTestId('game-session-review-moves')).toBeDefined();
 });
 
 test('wide side rail spans lone odd GameActionBar buttons without affecting paired buttons or move steps', () => {

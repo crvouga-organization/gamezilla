@@ -359,9 +359,8 @@
         :is(
           [data-companion-target="opponent"],
           [data-companion-target="accept"]
-        )
-        [data-button-icon] {
-        display: none;
+        ) {
+        --control-icon-display: none;
       }
     }
     & [data-command-part="row"] {
