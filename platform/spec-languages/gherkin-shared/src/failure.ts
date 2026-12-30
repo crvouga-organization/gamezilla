@@ -1,3 +1,5 @@
+import type { SpecStep } from './parse';
+
 const HOST_LIMIT = Symbol.for('gherkin.host-limit');
 
 export function hostLimit(reason: string): Error {
@@ -10,10 +12,7 @@ export function isHostLimit(error: unknown): boolean {
   return typeof error === 'object' && error !== null && HOST_LIMIT in error;
 }
 
-export type StepOutcome = {
-  readonly keyword: string;
-  readonly text: string;
-  readonly line: number;
+export type StepOutcome = Omit<SpecStep, 'type' | 'docString' | 'dataTable'> & {
   readonly status: 'passed' | 'failed' | 'skipped';
 };
 
@@ -79,4 +78,19 @@ export function undefinedStepSnippet(keyword: string, text: string): string {
     : 'Step';
   const escaped = text.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
   return `${kind}('${escaped}', async (w) => {\n  // one harness call, then assert (Then)\n});`;
+}
+
+const observations = new WeakMap<object, Set<string>>();
+
+export function observeCase(world: object, id: string): void {
+  const cases = observations.get(world) ?? new Set<string>();
+  cases.add(id);
+  observations.set(world, cases);
+}
+
+export function takeObservedCases(world: unknown): string[] {
+  if (typeof world !== 'object' || world === null) return [];
+  const cases = observations.get(world);
+  observations.delete(world);
+  return [...(cases ?? [])];
 }
