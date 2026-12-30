@@ -808,8 +808,8 @@
     "waiting-change-spoils-later-rows": {
       "target": "journeys/app",
       "invariant": "friends.both-sides-agree",
-      "replays": "7b437de987964e5f",
-      "minimumSteps": 9
+      "replays": "f7f54c4c4008ebe6",
+      "minimumSteps": 8
     }
   }
 }

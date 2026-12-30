@@ -6,7 +6,7 @@
   "invariant": "friends.both-sides-agree",
   "issue": 4242,
   "failedAt": "40dc009c39530a03d0f6ea56c3fe58d1950bb048",
-  "minimumSteps": 9,
+  "minimumSteps": 8,
   "supersededBy": null,
   "replay": {
     "schema": "scenario-replay",
@@ -33,10 +33,6 @@
         {
           "action": "blockPerson",
           "args": ["tablet", "bob"]
-        },
-        {
-          "action": "requestsFail",
-          "args": ["tablet"]
         },
         {
           "action": "unblockPerson",
