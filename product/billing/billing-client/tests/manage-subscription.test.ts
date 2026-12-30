@@ -41,7 +41,7 @@ async function opened(args: {
 }
 
 describe('managing a membership', () => {
-  // regression: billing-native-app-cannot-manage-web-membership
+  // regression: billing-native-app-cannot-manage-web-subscription
   test('a membership bought on the web opens its portal from the iOS and Android apps', async () => {
     for (const store of ['apple', 'google'] as const) {
       expect(

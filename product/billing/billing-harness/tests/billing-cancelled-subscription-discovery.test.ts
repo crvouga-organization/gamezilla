@@ -6,7 +6,7 @@ import {
 import { settledOutcome } from './billing-convergence-outcome';
 import type { BillingStep } from './billing-convergence-steps';
 
-// regression: billing-cancelled-membership-never-discovered
+// regression: billing-cancelled-subscription-never-discovered
 test('a membership cancelled before the app ever heard of it still earns its grace', async () => {
   const schedule: readonly BillingStep[] = [
     { kind: 'start-checkout' },

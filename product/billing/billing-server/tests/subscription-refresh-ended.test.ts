@@ -51,7 +51,7 @@ async function open(current: () => SubscriptionChange) {
 }
 
 test('a membership the provider ended without telling anyone ends when the app asks', async () => {
-  // regression: billing-refresh-keeps-ended-membership
+  // regression: billing-refresh-keeps-ended-subscription
   const world = await open(() => ENDED);
   const result = await world.run(refreshMembership, {});
   expect(result.outcome).toEqual({

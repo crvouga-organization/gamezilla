@@ -99,7 +99,7 @@ test('each randomized suite selects tests that consume its seed', async () => {
 test('randomized PBT runs enforce at least the sample interrupt timeout without lowering larger package timeouts', () => {
   expect(
     testFileCommand(
-      'product/billing/billing-server/tests/unverifiable-membership.test.ts',
+      'product/billing/billing-server/tests/unverifiable-subscription.test.ts',
       'bun test tests',
       { minTimeoutMs: 120_000 }
     ).argv
@@ -111,7 +111,7 @@ test('randomized PBT runs enforce at least the sample interrupt timeout without 
   ]);
   expect(
     testFileCommand(
-      'product/billing/billing-server/tests/unverifiable-membership.test.ts',
+      'product/billing/billing-server/tests/unverifiable-subscription.test.ts',
       'bun test --timeout 5000 tests',
       { minTimeoutMs: 120_000 }
     ).argv
@@ -123,7 +123,7 @@ test('randomized PBT runs enforce at least the sample interrupt timeout without 
   ]);
   expect(
     testFileCommand(
-      'product/billing/billing-server/tests/unverifiable-membership.test.ts',
+      'product/billing/billing-server/tests/unverifiable-subscription.test.ts',
       'bun test --timeout=5000 tests',
       { minTimeoutMs: 120_000 }
     ).argv

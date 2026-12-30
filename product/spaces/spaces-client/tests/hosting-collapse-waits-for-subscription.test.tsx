@@ -185,7 +185,7 @@ async function settle(): Promise<void> {
   }
 }
 
-// regression: plus-member-denied-hosting-on-boot
+// regression: subscriber-denied-hosting-on-boot
 test('a Plus member who hosts spaces on two devices is not refused, nor has a space ended, before their membership has loaded', async () => {
   const db = localDatabase(PLUS);
   mount(db);

@@ -96,7 +96,7 @@ test('reconciliation samples the backlog after committing discovery', async () =
 
 describe('a paid membership the app never recorded', () => {
   test('is found and granted with every provider notification lost', async () => {
-    // regression: billing-paid-membership-never-discovered
+    // regression: billing-paid-subscription-never-discovered
     const w = await openDiscoveryWorld();
     try {
       await paidWithoutRecord(w, 0, 'linked');

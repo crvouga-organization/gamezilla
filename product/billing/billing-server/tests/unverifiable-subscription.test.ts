@@ -124,7 +124,7 @@ async function storedMemberships(db: SqlClient): Promise<number> {
 
 describe('a live membership the payment provider cannot confirm', () => {
   test('stops paid access after grace, keeps the membership, and gets it back on the next reading', async () => {
-    // regression: billing-stale-membership-grants-forever
+    // regression: billing-stale-subscription-grants-forever
     const world = await openWorld(21);
     try {
       const periodEnd = NOW + DAY_MS;
