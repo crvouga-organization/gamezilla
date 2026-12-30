@@ -4,8 +4,8 @@ import {
   governingSubscription,
   readSubscriptionSnapshot,
 } from '@product/permissions-shared/access-facts';
-import { resolveIdentityRole } from '@product/permissions-shared/access-model';
 import { ROLE } from '@product/permissions-shared/permission-catalog';
+import { resolveIdentityRole } from './resolve-identity-role';
 
 const GRACE_MS = 7 * 24 * 60 * 60 * 1000;
 

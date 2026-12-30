@@ -142,10 +142,6 @@ export const ROLE = defineCatalog({
   gameSessionCreator: 'game-session:creator',
 });
 export type AppRole = (typeof ROLE)[keyof typeof ROLE];
-export type IdentityRole =
-  | typeof ROLE.guest
-  | typeof ROLE.account
-  | typeof ROLE.entitled;
 export type SpacePresenceRole = 'host' | 'guest';
 
 export type UsageLimitsByIdentity = {

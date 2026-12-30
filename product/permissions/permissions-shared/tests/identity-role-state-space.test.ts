@@ -4,8 +4,8 @@ import {
   readSubscriptionSnapshot,
   resolveAccessFacts,
 } from '@product/permissions-shared/access-facts';
-import { resolveIdentityRole } from '@product/permissions-shared/access-model';
 import { ROLE } from '@product/permissions-shared/permission-catalog';
+import { resolveIdentityRole } from './resolve-identity-role';
 
 const NOW = Date.parse('2026-09-21T12:00:00.000Z');
 const DAY = 86_400_000;

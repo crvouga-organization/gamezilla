@@ -6,9 +6,9 @@ import type {
   SubscriptionSnapshot,
 } from '@product/permissions-shared/access-facts';
 import { readSubscriptionSnapshot } from '@product/permissions-shared/access-facts';
-import { resolveIdentityRole } from '@product/permissions-shared/access-model';
 import { ROLE } from '@product/permissions-shared/permission-catalog';
 import fc from 'fast-check';
+import { resolveIdentityRole } from './resolve-identity-role';
 
 const PARAMS = { seed: 424_242, numRuns: 400 } as const;
 const DAY = 86_400_000;
