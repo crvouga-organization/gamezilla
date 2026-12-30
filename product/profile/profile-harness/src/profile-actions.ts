@@ -1,8 +1,3 @@
-import type { StyleKey } from '@product/profile-shared/dicebear-styles';
-import {
-  STYLE_KEYS,
-  styleLabel,
-} from '@product/profile-shared/dicebear-styles';
 import { Handles } from '@product/test-ids-shared/handles';
 import {
   actorUi,
@@ -84,40 +79,16 @@ export const openAvatarEditor = scenarioAction({
   act: async (s, actorId: string) => {
     const ui = await actorUi(s, actorId);
     await ui.get(Handles.profileEditAvatar).tap();
-    await ui.get(Handles.profileAvatarSeed).expect.visible();
-    await ui.get(Handles.profileAvatarStyle).expect.visible();
+    await ui.get('pet-preview').expect.visible();
   },
 });
 
-export const setAvatarSeed = scenarioAction({
-  name: 'setAvatarSeed',
-  act: async (s, actorId: string, seed: string) => {
+export const chooseDinosaur = scenarioAction({
+  name: 'chooseDinosaur',
+  act: async (s, actorId: string, species: string) => {
     const ui = await actorUi(s, actorId);
-    const input = ui.get(Handles.profileAvatarSeed);
-    await input.expect.visible();
-    await input.clear();
-    await input.input(seed);
-  },
-});
-
-function styleKeyForLabel(label: string): StyleKey {
-  const key = STYLE_KEYS.find((candidate) => styleLabel(candidate) === label);
-  if (key === undefined)
-    throw new Error(`no avatar style is labelled "${label}"`);
-  return key;
-}
-
-export const setAvatarStyle = scenarioAction({
-  name: 'setAvatarStyle',
-  act: async (s, actorId: string, label: string) => {
-    const ui = await actorUi(s, actorId);
-    await s.session.waitForIdle();
-    await ui.get(Handles.profileAvatarStyle).tap();
-    await ui.get(Handles.profileAvatarStyleSearch).input(label);
-    await ui
-      .get(Handles.profileAvatarStyleOption(styleKeyForLabel(label)))
-      .tap();
-    await ui.get(Handles.profileAvatarStyle).expect.visible();
+    await ui.get('pet-part-species').tap();
+    await ui.get('pet-species-' + species).tap();
   },
 });
 
@@ -136,7 +107,7 @@ export const openProfileAvatarShortcut = scenarioAction({
     const ui = await actorUi(s, actorId);
     await backToProfileTab(ui);
     await ui.get('profile-change-avatar').tap();
-    await ui.get(Handles.profileAvatarSeed).expect.visible();
+    await ui.get('pet-preview').expect.visible();
   },
 });
 
@@ -163,7 +134,7 @@ export const cancelAvatarEdits = scenarioAction({
     if (!discard) {
       await ui.get(Handles.profileAvatarDiscardKeep).tap();
       await ui.get(Handles.profileAvatarDiscardKeep).expect.hidden();
-      await ui.get(Handles.profileAvatarSeed).expect.visible();
+      await ui.get('pet-preview').expect.visible();
       return;
     }
     await ui.get(Handles.profileAvatarDiscardConfirm).tap();
@@ -246,8 +217,7 @@ export const PROFILE_HARNESS_ACTIONS = [
   cancelAvatarEdits,
   leaveUsernameEditor,
   openAvatarEditor,
-  setAvatarSeed,
-  setAvatarStyle,
+  chooseDinosaur,
   saveAvatar,
   leaveAvatarEditor,
   openProfileAvatarShortcut,

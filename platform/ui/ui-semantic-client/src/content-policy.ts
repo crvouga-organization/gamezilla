@@ -167,7 +167,7 @@ const portraits = {
   seat: 'sm',
   result: 'lg',
   host: 'xs',
-  profile: 'xl',
+  profile: '2xl',
   invitation: 'lg',
   opponent: 'lg',
   editor: '2xl',

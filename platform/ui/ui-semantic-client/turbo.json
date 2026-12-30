@@ -6,7 +6,9 @@
       "dependsOn": [
         "@platform/assert-shared#src",
         "@platform/async-shared#src",
+        "@platform/browser-client#src",
         "@platform/clock-client#src",
+        "@platform/dinosaur-pet-client#src",
         "@platform/i18n-shared#src",
         "@platform/lingui-solid-client#src",
         "@platform/ui-client#src",

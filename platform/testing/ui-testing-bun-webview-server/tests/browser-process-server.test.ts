@@ -247,3 +247,65 @@ test('remoteBrowserDriver forwards inventory, activate, activeFocus and setOffli
   ).toBe(true);
   expect(fixture.offlineCalls).toEqual([true, false]);
 });
+
+test.each(['LayoutStabilityError', 'MainThreadFreezeError'])(
+  'a reported %s permits cleanup gestures and still fails close',
+  async (problem) => {
+    const d = device();
+    const sent: unknown[] = [];
+    let keys = 0;
+    const handler = createBrowserRequestHandler(
+      async () => ({
+        ...d.value,
+        driver: {
+          ...d.value.driver,
+          key: async () => {
+            keys += 1;
+          },
+        },
+        layout:
+          problem === 'LayoutStabilityError'
+            ? { ...stillLayout, problems: () => ['the player moved'] }
+            : stillLayout,
+        frames: {
+          problems: () =>
+            problem === 'MainThreadFreezeError' ? ['the frame froze'] : [],
+          settle: async () => {},
+          summary: () => ({
+            lagging: 1,
+            frozen: 1,
+            worstMs: 101,
+            worstUrl: null,
+          }),
+        },
+      }),
+      (message) => sent.push(message)
+    );
+    const request = async (id: number, method: string) => {
+      await handler.handle({
+        id,
+        call: {
+          target: 'driver',
+          path: [],
+          method,
+          args: method === 'key' ? ['Escape'] : [],
+        },
+      });
+      return messageField(sent.at(-1), 'errorName');
+    };
+    await handler.handle({ id: 1, open: {} });
+    expect(await request(2, 'beginFailureCleanup')).toBeUndefined();
+    expect(await request(3, 'key')).toBe(problem);
+    expect(await request(4, 'key')).toBe(problem);
+    expect(keys).toBe(0);
+    expect(await request(5, 'beginFailureCleanup')).toBeUndefined();
+    expect(await request(6, 'key')).toBeUndefined();
+    expect(keys).toBe(1);
+    expect(await request(7, 'close')).toBe(problem);
+    expect(d.closed()).toBe(1);
+    await handler.handle({ id: 8, open: {} });
+    expect(await request(9, 'key')).toBe(problem);
+    expect(keys).toBe(1);
+    expect(await request(10, 'close')).toBe(problem);
+  }
+);

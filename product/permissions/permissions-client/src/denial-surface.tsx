@@ -94,9 +94,8 @@ export function useDenialView(props: {
 }
 
 /**
- * Says why something is not available and offers the way forward, such as
- * signing in. Every refusal shows this, so no screen words its own. The same
- * content opens as a dialog in `DenialModal`.
+ * Explains why a player cannot continue a task or open a page. Shows when
+ * a limit resets or offers a next step when the access policy provides one.
  */
 export function DenialSurface(props: DenialSurfaceProps): JSX.Element {
   const denial = useDenialView(props);

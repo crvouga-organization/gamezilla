@@ -84,7 +84,6 @@ export const STORY_SPACE_CHROME: SpaceScreenChromeValue = {
 };
 
 type StoryFrameProps = {
-  readonly spaceTheme?: SpaceScreenChromeValue['theme'];
   readonly viewpoint?: SpaceStoryViewpoint | undefined;
   readonly controllerAbsent?: boolean | undefined;
   readonly spaceName?: string | undefined;
@@ -229,7 +228,6 @@ export function StorySpaceFrame(props: StoryFrameProps): JSX.Element {
   const { leave, stop } = storyEndActions(setEnding);
   const value: SpaceScreenChromeValue = {
     ...STORY_SPACE_CHROME,
-    theme: props.spaceTheme,
     onMembers: () => {
       STORY_SPACE_CHROME.onMembers();
       setPeopleOpen(true);
@@ -306,7 +304,6 @@ export function StorySpaceViewpoint(
   return (
     <StorySpaceSession viewpoint={props.viewpoint}>
       <StorySpaceFrame
-        spaceTheme={props.spaceTheme}
         viewpoint={props.viewpoint}
         controllerAbsent={props.controllerAbsent}
         spaceName={props.spaceName}

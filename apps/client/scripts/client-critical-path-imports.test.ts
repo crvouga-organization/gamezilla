@@ -161,6 +161,16 @@ describe('client-critical-path resolution', () => {
 });
 
 describe('client-critical-path denylist', () => {
+  test('the opening can use dinosaur data without loading artwork or a renderer', () => {
+    expect(isDeniedSpecifier('@platform/dinosaur-pet-client/catalog')).toBe(
+      false
+    );
+    expect(isDeniedSpecifier('@platform/dinosaur-pet-client/solid')).toBe(true);
+    expect(isDeniedSpecifier('@platform/dinosaur-pet-client/renderer')).toBe(
+      true
+    );
+  });
+
   test('keeps the puzzle-pack catalogs and seed lists out of every client graph', () => {
     for (const denied of [
       '@product/sokoban-shared/sokoban-seed-packs',

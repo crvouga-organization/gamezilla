@@ -414,6 +414,30 @@ test('storybook integration: top bar and all content maintain exact invariant ma
   }
 });
 
+async function expectNumberlinkHeaderToFit(
+  page: Page,
+  state: 'in-progress' | 'solved-board'
+) {
+  await page.goto(
+    `/iframe.html?id=screens-games-numberlink-puzzle--${state}&viewMode=story&globals=theme:dark`
+  );
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  if (state === 'solved-board') {
+    const result = page.getByRole('dialog', { name: 'Puzzle solved' });
+    await expect(result).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(result).toBeHidden();
+  }
+  const headOverflow = await page
+    .locator('[data-game-column] > :first-child')
+    .first()
+    .evaluate((el) => el.scrollHeight - el.clientHeight);
+  expect(headOverflow).toBeLessThanOrEqual(1);
+}
+
 test('storybook integration: profile edit identity right-aligns with avatar and Numberlink SpeechBubble adapts to dark mode', async ({
   page,
 }) => {
@@ -437,14 +461,9 @@ test('storybook integration: profile edit identity right-aligns with avatar and 
     ).toBeLessThanOrEqual(4);
   }
 
-  await page.goto(
-    '/iframe.html?id=screens-games-numberlink-puzzle--in-progress&viewMode=story&globals=theme:dark'
-  );
-  await expect(page.locator('#storybook-root')).toHaveAttribute(
-    'data-story-ready',
-    'true'
-  );
-  const bubble = page.locator('[data-component="SpeechBubble"]').first();
+  await expectNumberlinkHeaderToFit(page, 'in-progress');
+  await expectNumberlinkHeaderToFit(page, 'solved-board');
+  const bubble = page.locator('[data-component="SpeechBubble"]');
   await expect(bubble).toBeVisible();
   await expect(bubble).not.toHaveAttribute('data-theme', /.*/);
   const bg = await bubble
@@ -458,9 +477,4 @@ test('storybook integration: profile edit identity right-aligns with avatar and 
       expect(channel).toBeLessThan(100);
     }
   }
-  const headOverflow = await page
-    .locator('[data-game-column] > :first-child')
-    .first()
-    .evaluate((el) => el.scrollHeight - el.clientHeight);
-  expect(headOverflow).toBeLessThanOrEqual(1);
 });

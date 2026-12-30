@@ -273,5 +273,15 @@
     "retired": "regression subscribing-again-while-paying-opened-a-second-checkout replays 25ae3c5450944042 for at least 2 steps",
     "reason": "Renaming the service target changes the replay fingerprint. The seed, step sequence and minimum length are unchanged.",
     "evidence": "product/billing/subscription-scenarios-harness/regressions/subscribing-again-while-paying-opened-a-second-checkout.json now replays 6b1683ae766d4f53 for at least 2 steps."
+  },
+  {
+    "retired": "target commands/everybody performs setSpaceTheme",
+    "reason": "Space themes have been removed. A dinosaur is a personal profile choice and no longer changes a shared space.",
+    "evidence": "product/spaces/spaces-shared/src/mutations.ts registers the remaining space commands. product/profile/profile-harness/tests/profile-appearance.test.ts checks private and shared dinosaur choices."
+  },
+  {
+    "retired": "target commands/rights performs setSpaceTheme",
+    "reason": "Removing space themes also removed the permission to apply them. Supporter customization now belongs to the owner of the dinosaur.",
+    "evidence": "product/profile/profile-harness/tests/profile-appearance.test.ts checks that one account cannot change another account’s dinosaur and that a pet grant cannot enable the badge."
   }
 ]

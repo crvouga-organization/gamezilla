@@ -3,6 +3,7 @@ import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { accessApplicationLayer } from '@product/permissions-harness/application';
 import { accessClientLayer } from '@product/permissions-harness/client-layers';
 import { grantKeyOf } from '@product/permissions-shared/capabilities';
+import { FIRST_PET } from '@product/permissions-shared/dinosaur';
 import { capabilityOf } from '@product/permissions-shared/people';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { ACCESS_REASONS } from '@product/permissions-shared/reasons';
@@ -21,8 +22,8 @@ const changeAppearance = replayOperation(
   ({ input }): UpdateProfileAppearanceInput => {
     const key = grantKeyOf(capabilityOf(input));
     if (key === PERMISSION.profileShowBadge) return { showBadge: true };
-    if (key === PERMISSION.profileApplyTheme)
-      return { profileTheme: 'twilight' };
+    if (key === PERMISSION.profileCustomizePet)
+      return { pet: { ...FIRST_PET, shared: true } };
     throw new Error(`Unknown profile appearance permission: ${key}`);
   }
 );

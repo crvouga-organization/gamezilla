@@ -4950,10 +4950,10 @@
       "feature": "paid-tier",
       "game": null,
       "status": "present",
-      "statement": "The optional subscription is named Supporter by default and costs 7 US dollars per month or 60 per year plus applicable tax. Eligible players get a seven-day trial. It offers an opt-in profile badge and two visual themes for profiles and hosted spaces. Guests see a host’s theme for free.",
+      "statement": "The optional subscription is named Supporter by default and costs 7 US dollars per month or 60 per year plus applicable tax. Eligible players get a seven-day trial. Everyone gets a neutral dinosaur avatar and free previews in Dinosaur studio, including illustrated poses and shape editing on devices without 3D. Supporters can save a custom dinosaur, use its look publicly and opt into a badge separately. Play and hosting stay free without ads.",
       "quality": {
         "rating": 4,
-        "reason": "The offer keeps play and shared history open to everyone. The badge is private by default and the theme collection is small."
+        "reason": "Play and shared history remain open to everyone. People can try the dinosaur designer before paying and save a pet without displaying a badge."
       },
       "proof": [
         {
@@ -4963,10 +4963,6 @@
         {
           "kind": "source",
           "path": "product/billing/billing-client/src/billing-screen.tsx"
-        },
-        {
-          "kind": "source",
-          "path": "product/billing/billing-client/src/billing-offer-sections.tsx"
         },
         {
           "kind": "source",
@@ -4982,15 +4978,35 @@
         },
         {
           "kind": "test",
-          "path": "product/billing/billing-client/tests/subscription-benefits.test.ts"
+          "path": "product/billing/billing-client/tests/offer-benefits.test.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/permissions/permissions-shared/src/dinosaur.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/profile/profile-client/src/avatar-editor-screen-view.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/profile/profile-harness/tests/profile-appearance.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/profile/profile-client/tests/profile-appearance.test.tsx"
         },
         {
           "kind": "spec",
-          "path": "product/spaces/specs/space-theme.feature"
+          "path": "product/profile/specs/profile-edit.feature"
+        },
+        {
+          "kind": "test",
+          "path": "product/developer-tools/storybook-harness/tests/storybook/dinosaur-studio/integration.checks.ts"
         }
       ],
       "limitations": [
-        "Members still have the limit of one unfinished matched game."
+        "Each profile has one dinosaur. When access expires, editing stops and the last public portrait stays until reset. The same limit of one unfinished matched game applies to everyone."
       ]
     },
     {

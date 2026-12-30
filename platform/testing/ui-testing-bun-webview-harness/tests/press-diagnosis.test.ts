@@ -1,4 +1,4 @@
-// @io-wall-ok clock timers
+// @io-wall-ok timers
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { runInThisContext } from 'node:vm';
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
@@ -42,7 +42,7 @@ async function tapFailure(
   try {
     const ui = new BunWebviewDriver({
       view,
-      timers: createHarnessClock().timers,
+      ...createHarnessClock(),
     });
     return await ui
       .get('space-stop')
@@ -113,7 +113,7 @@ test('a control buried under a stacked screen names both screens', async () => {
   try {
     const message = await new BunWebviewDriver({
       view,
-      timers: createHarnessClock().timers,
+      ...createHarnessClock(),
     })
       .get('nav-back')
       .tap()
@@ -159,7 +159,7 @@ test('diagnosis names the visible back when a hidden retained copy is first', as
   try {
     const message = await new BunWebviewDriver({
       view,
-      timers: createHarnessClock().timers,
+      ...createHarnessClock(),
     })
       .get('nav-back')
       .tap()
@@ -208,7 +208,7 @@ test('a control under a modal names the modal by its components', async () => {
   try {
     const message = await new BunWebviewDriver({
       view,
-      timers: createHarnessClock().timers,
+      ...createHarnessClock(),
     })
       .get('nav-back')
       .tap()

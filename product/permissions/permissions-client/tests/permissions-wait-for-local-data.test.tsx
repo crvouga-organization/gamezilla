@@ -353,7 +353,7 @@ test('a privacy decision expires while the same screen stays open', () => {
   );
 });
 
-test('a cached private theme grant follows its owner and expires on an open screen', async () => {
+test('a cached private pet grant follows its owner and expires on an open screen', async () => {
   const time = createHarnessClock({ startMs: 0 });
   const alice = '0b8f6c52-6a0b-4d9e-9c3e-2f1f5d0a7c11';
   const bob = '2d9e28fb-06a6-4eef-975f-6bd11c9634c1';
@@ -363,15 +363,15 @@ test('a cached private theme grant follows its owner and expires on an open scre
       owner_id: alice,
       revision: 1,
       settings: {
-        [PERMISSION.profileApplyTheme]: { value: true, expiresAtMs: 1000 },
+        [PERMISSION.profileCustomizePet]: { value: true, expiresAtMs: 1000 },
       },
     },
   ]);
-  function ThemeProbe() {
-    const apply = useCan(PERMISSION.profileApplyTheme);
+  function PetProbe() {
+    const apply = useCan(PERMISSION.profileCustomizePet);
     return <Observation testId="can-apply">{String(apply())}</Observation>;
   }
-  const storage = mount(device.engine, ThemeProbe, time);
+  const storage = mount(device.engine, PetProbe, time);
   const canApply = () => screen.getByTestId('can-apply').textContent;
   device.answer();
   storage.setValue(LAST_LOCAL_ACCOUNT_ID_KEY, alice);
