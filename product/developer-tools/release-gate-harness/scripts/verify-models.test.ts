@@ -199,3 +199,15 @@ function checkModelParts(models: number, count: number): void {
   );
   expect(modelPartVerifications(verifications, null)).toEqual(verifications);
 }
+
+test('model parts use the same path order regardless of the runner locale', () => {
+  const models = ['spec/z.qnt', 'spec/a.qnt', 'spec/Z.qnt', 'spec/_a.qnt'];
+  const ordered = modelVerificationsFromBindings(models, new Map());
+  expect(ordered.map((model) => model.specUri)).toEqual([
+    'spec/Z.qnt',
+    'spec/_a.qnt',
+    'spec/a.qnt',
+    'spec/z.qnt',
+  ]);
+  expect(models[0]).toBe('spec/z.qnt');
+});
