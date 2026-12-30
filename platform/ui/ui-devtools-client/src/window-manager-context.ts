@@ -1,7 +1,5 @@
-import type {
-  WindowLayout,
-  WindowLayoutCommand,
-} from '@platform/ui-devtools-shared/window-layout';
+import type { WindowLayout } from '@platform/ui-devtools-shared/layout-tree';
+import type { WindowLayoutCommand } from '@platform/ui-devtools-shared/window-layout';
 import type { Option } from '@platform/ui-semantic-client/semantic-collection';
 import { type Accessor, createContext, useContext } from 'solid-js';
 import type { WindowDragController } from './window-manager-drag';

@@ -6,10 +6,10 @@ import {
   type ScrollMaxHeight,
   ScrollView,
 } from '@platform/ui-client/scroll-view';
-import type { JsonPath } from '@platform/ui-devtools-shared/json-view-logic';
+import type { JsonPath } from '@platform/ui-devtools-shared/expansion-state';
+import { collectAllContainerPaths } from '@platform/ui-devtools-shared/expansion-state';
 import {
   classifyValue,
-  collectAllContainerPaths,
   isContainer,
   safeStringify,
 } from '@platform/ui-devtools-shared/json-view-logic';

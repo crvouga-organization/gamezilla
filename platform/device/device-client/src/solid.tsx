@@ -42,10 +42,6 @@ export type HapticsProviderProps = ParentProps<{
 export const HapticsProvider: (props: HapticsProviderProps) => JSX.Element =
   HapticsContext.Provider;
 
-export function useHaptics(): HapticsPort {
-  return HapticsContext.use();
-}
-
 export function useOptionalHaptics(): HapticsPort {
   return HapticsContext.useOptional() ?? noopHaptics();
 }
