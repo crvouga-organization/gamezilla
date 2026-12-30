@@ -3,10 +3,10 @@ import { caseValues, generateCases } from '@platform/dmn-shared/cases';
 
 import { decisionOf } from './fixtures/table';
 
-const TIER = {
-  name: 'tier',
+const IDENTITY = {
+  name: 'identity',
   typeRef: 'string',
-  values: '"guest","free","plus"',
+  values: '"guest","account","subscriber"',
 };
 const DECISION = {
   name: 'decision',
@@ -16,36 +16,36 @@ const DECISION = {
 
 const decision = decisionOf({
   inputs: [
-    TIER,
+    IDENTITY,
     { name: 'plays today', typeRef: 'number', values: '[0..1000]' },
   ],
   outputs: [DECISION],
   rules: [
-    { id: 'below', in: ['"guest","free"', '< 20'], out: ['"allow"'] },
-    { id: 'at', in: ['"guest","free"', '>= 20'], out: ['"deny"'] },
-    { id: 'plus', in: ['"plus"', '-'], out: ['"allow"'] },
+    { id: 'below', in: ['"guest","account"', '< 20'], out: ['"allow"'] },
+    { id: 'at', in: ['"guest","account"', '>= 20'], out: ['"deny"'] },
+    { id: 'subscriber', in: ['"subscriber"', '-'], out: ['"allow"'] },
   ],
 });
 
 describe('generated cases', () => {
   test('a limit L is checked at L-1, L and L+1, beside 0, 1 and the domain ends', () => {
     expect(caseValues(decision, 1)).toEqual([0, 1, 19, 20, 21, 1000]);
-    expect(caseValues(decision, 0)).toEqual(['guest', 'free', 'plus']);
+    expect(caseValues(decision, 0)).toEqual(['guest', 'account', 'subscriber']);
   });
 
   test('every listed value crosses every representative, with the reference answer and a stable id', () => {
     const cases = generateCases(decision);
     expect(cases).toHaveLength(3 * 6);
     expect(cases.map((c) => c.id).slice(0, 6)).toEqual([
-      'tier=guest/plays today=0',
-      'tier=guest/plays today=1',
-      'tier=guest/plays today=19',
-      'tier=guest/plays today=20',
-      'tier=guest/plays today=21',
-      'tier=guest/plays today=1000',
+      'identity=guest/plays today=0',
+      'identity=guest/plays today=1',
+      'identity=guest/plays today=19',
+      'identity=guest/plays today=20',
+      'identity=guest/plays today=21',
+      'identity=guest/plays today=1000',
     ]);
-    const at = cases.find((c) => c.id === 'tier=free/plays today=20');
-    expect(at?.input).toEqual({ tier: 'free', 'plays today': 20 });
+    const at = cases.find((c) => c.id === 'identity=account/plays today=20');
+    expect(at?.input).toEqual({ identity: 'account', 'plays today': 20 });
     expect(at?.expected).toEqual({
       ok: true,
       output: { decision: 'deny' },
@@ -82,7 +82,7 @@ describe('generated case boundaries', () => {
 
   test('a table with a gap yields a case whose reference answer is an error', () => {
     const partial = decisionOf({
-      inputs: [TIER],
+      inputs: [IDENTITY],
       outputs: [DECISION],
       rules: [{ id: 'a', in: ['"guest"'], out: ['"deny"'] }],
     });

@@ -1,3 +1,4 @@
+export const PADDLE_PROVIDER = 'paddle';
 export const PADDLE_LIVE_ORIGIN = 'https://api.paddle.com';
 export const PADDLE_SANDBOX_ORIGIN = 'https://sandbox-api.paddle.com';
 export const PADDLE_API_VERSION = '1';

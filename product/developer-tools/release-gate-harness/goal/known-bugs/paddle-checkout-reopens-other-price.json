@@ -1,0 +1,4 @@
+{
+  "summary": "Choosing the yearly option while a Paddle checkout for the monthly option was still open reopened the monthly checkout, so a person could pay a price they had not chosen.",
+  "regressionTest": "platform/payments/payments-paddle-harness/tests/paddle-subscription.test.ts"
+}

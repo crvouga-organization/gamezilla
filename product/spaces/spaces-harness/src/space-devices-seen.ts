@@ -9,7 +9,7 @@ export type ShownSpaceDevices = {
   readonly counted: ReadonlySet<string>;
   readonly idle: ReadonlySet<string>;
   readonly hostedIds: ReadonlySet<string>;
-  readonly invitedToPlus: boolean;
+  readonly hostingLimitShown: boolean;
 };
 
 function matchedIds(html: string, pattern: RegExp): readonly string[] {
@@ -36,7 +36,7 @@ export async function shownSpaceDevices(
   const counted = new Set<string>();
   const idle = new Set<string>();
   const hostedIds = new Set<string>();
-  let invitedToPlus = false;
+  let hostingLimitShown = false;
   for (const actorId of actorIds) {
     if (!s.actors.has(actorId)) continue;
     await bringToFront(s, actorId);
@@ -53,8 +53,8 @@ export async function shownSpaceDevices(
     if (!hosts.has(actorId)) continue;
     for (const id of hostedIdsIn(html)) hostedIds.add(id);
     if (html.includes(`data-testid="${Handles.spacesHostingLimit}"`)) {
-      invitedToPlus = true;
+      hostingLimitShown = true;
     }
   }
-  return { counted, idle, hostedIds, invitedToPlus };
+  return { counted, idle, hostedIds, hostingLimitShown };
 }

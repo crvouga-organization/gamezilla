@@ -31,7 +31,7 @@ const ENDED: Subscription = {
   endsAtPeriodEnd: false,
 };
 
-function membershipProvider(read: () => Subscription): SubscriptionBilling {
+function subscriptionProvider(read: () => Subscription): SubscriptionBilling {
   return {
     provider: 'stub',
     startCheckout: async () => ({
@@ -47,17 +47,17 @@ function membershipProvider(read: () => Subscription): SubscriptionBilling {
       customerId: 'cus_alice',
       subscriptionId: 'sub_alice',
       offerPriceKey: null,
-      membership: read(),
+      subscription: read(),
     }),
     listSubscriptions: async () => ({ subscriptions: [], cursor: null }),
     readPaidCheckout: async () => null,
     readCallback: async () => ({
-      kind: 'membership',
+      kind: 'subscription',
       provider: 'stub',
       customerId: 'cus_alice',
       subscriptionId: 'sub_alice',
       offerPriceKey: null,
-      membership: read(),
+      subscription: read(),
     }),
     closeCheckouts: async () => null,
     readLiveSubscription: async () => null,
@@ -100,7 +100,7 @@ test('a callback read before a newer one committed never overwrites it', async (
       createId: ports.createId,
       log: createNoopLogger(),
       billing: createSubscriptionProviders({
-        all: [membershipProvider(() => current)],
+        all: [subscriptionProvider(() => current)],
         checkout: 'stub',
       }),
       notifyUser: async () => {},

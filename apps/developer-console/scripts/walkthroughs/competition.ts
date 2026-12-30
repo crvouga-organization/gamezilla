@@ -246,7 +246,7 @@ async function searches(d: Director) {
   const a = d.actor('A');
   for (let i = 1; i <= 10; i++) {
     await d.step(
-      ['cancel-' + i, 'Guest allowance', 'A'],
+      ['cancel-' + i, 'Guest matchmaking', 'A'],
       'Stop search ' + i,
       'A cancellation returns the guest to the menu without a game',
       async () => {
@@ -257,11 +257,13 @@ async function searches(d: Director) {
       }
     );
     await d.step(
-      ['restart-' + i, 'Guest allowance', 'A'],
+      ['restart-' + i, 'Guest matchmaking', 'A'],
       'Start another search after ' + i + ' cancellations',
       'The guest can wait again and can still stop',
       async () => {
         await a.hit(H.gameChoice('multiplayer'));
+        await a.see('multiplayer-find');
+        await a.absent('multiplayer-games-left');
         await a.hit('multiplayer-find');
         await a.see('multiplayer-waiting');
         await a.see(H.navBack);
@@ -274,7 +276,7 @@ export const competition: Plan[] = [
   {
     spec: journey({
       id: 'guest-searches',
-      title: 'Ten cancellations without spending a match',
+      title: 'Keep searching as a guest after ten cancellations',
       description:
         'A guest stops ten searches before pairing and can still queue for another.',
       features: ['games', 'chess', 'matchmaking'],

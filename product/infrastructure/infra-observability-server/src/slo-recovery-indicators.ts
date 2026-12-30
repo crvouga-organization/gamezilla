@@ -33,7 +33,7 @@ function ageUnder(input: {
 
 const RECHECK_ROUNDS: CounterRatioIndicator = {
   kind: 'counter-ratio',
-  sli: 'membership-rechecks-finishing',
+  sli: 'subscription-rechecks-finishing',
   evidence: 'schedule',
   owner: 'billing',
   minimumEventsPerHour: 6,
@@ -50,7 +50,7 @@ export const RECOVERY_INDICATORS: readonly (
   | CounterRatioIndicator
 )[] = [
   ageUnder({
-    sli: 'minutes-with-no-membership-change-waiting-over-fifteen-minutes',
+    sli: 'minutes-without-subscription-changes-over-15m',
     owner: 'billing',
     metric: RECONCILIATION_OLDEST_AGE_METRIC.name,
     seconds: 900,

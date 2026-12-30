@@ -77,6 +77,8 @@ function admissionFacts(scope?: AccessScope): Facts {
 function resolveScopeFacts(scope?: AccessScope): Facts {
   return {
     ...admissionFacts(scope),
+    controlsSpace:
+      scope?.spacePresence === 'host' && scope.spaceInControl !== false,
     ...(scope?.spaceInControl === false
       ? { spaceInControl: false, spacePresence: scope.spacePresence ?? null }
       : {}),

@@ -25,9 +25,14 @@ import {
 import { existing, original } from './journey-account';
 import { exportSteps } from './journey-account-closure';
 import type { Device } from './journey-app';
-import { checkout, state, tier, viewPlans } from './journey-membership-return';
 import type { AppWorld, Transition } from './journey-route';
 import { via } from './journey-route';
+import {
+  checkout,
+  expectEntitlement,
+  state,
+  viewOffer,
+} from './journey-subscription-return';
 
 function link(d: Device): Transition[] {
   const w = d.w;
@@ -136,13 +141,13 @@ export async function beforePlay(w: AppWorld) {
     ...steps,
     ...link(d),
     ...exportSteps(d, account),
-    ...viewPlans(d),
+    ...viewOffer(d),
     ...checkout(d),
     via(
-      'PaidAccessStarted',
-      ['Access: Paid access', 'Billing: Trial'],
+      'SubscriptionEntitlementStarted',
+      ['Access: Subscription entitlement', 'Billing: Trial'],
       async () => {
-        await tier(d, 'paid');
+        await expectEntitlement(d, 'active');
         await state(d, 'trialing');
         await w.s.apply(backToTabs, d.id);
       }

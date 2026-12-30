@@ -38,6 +38,7 @@ const CHECK_THE_RIGHT_THEMSELVES: ReadonlySet<string> = new Set(
     'confirmAccountDeletion',
     'declineFriendRequest',
     'removeFriend',
+    'publishAccessRules',
     'requestPersonalDataExport',
     'reviewReport',
     'savePuzzleFeedSettings',
@@ -88,6 +89,7 @@ function drawn(world: World, command: Command, nth: number): Draw {
   );
   const signIn = signInOf(world, device);
   const decision = decisionOn({
+    nowMs: START_MS,
     before: world.memory.contents,
     device,
     command: name,

@@ -1,6 +1,7 @@
 const REFUSED_CHANGES_TOLD_IN_CONTEXT = [
   'renameSpace',
   'setSpaceDiscoverable',
+  'setSpaceTheme',
   'stopSpace',
   'leaveSpace',
   'startSpace',

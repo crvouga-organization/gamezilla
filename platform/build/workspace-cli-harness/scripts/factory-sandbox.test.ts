@@ -89,6 +89,23 @@ test('checks that keep failing send the issue to a person instead of opening a p
   await expect(result).rejects.toThrow('Checks failed 4 times');
 });
 
+test('edits sent on the last turn still get turns to pass the checks', async () => {
+  const looks = Array.from({ length: 34 }, () =>
+    JSON.stringify({ read: path })
+  );
+  const late = talk(
+    [...looks, edit('hello', 'a'), edit('a', 'b'), edit('b', 'c')],
+    ['bad', 'bad', undefined]
+  );
+  expect(await late.result).toEqual([{ path, content: 'c!' }]);
+  expect(late.heard[35]).toStartWith('3 turns left.');
+  const idle = talk(
+    Array.from({ length: 60 }, () => '{"find":"x"}'),
+    []
+  );
+  await expect(idle.result).rejects.toThrow('No valid proposal in 35 turns');
+});
+
 function factory(work: Factory['work'], calls: string[]): Factory {
   const forbidden = (name: string) => () => {
     calls.push(name);
@@ -146,6 +163,25 @@ test('the job that runs the model writes nothing, and the publishing job checks 
   );
   expect(await publish(good, forged)).toBe('Invalid changes');
   expect(calls).toEqual(['triage Invalid changes', 'done']);
+});
+
+test('a monitor rewriting the issue text mid-work does not throw the result away', async () => {
+  const calls: string[] = [];
+  const steady = factory(async () => [{ path, content: 'x' }], calls);
+  const outcome = await prepare({ ...steady, key: (task) => `${task.body}` });
+  const rewritten = {
+    ...steady,
+    key: (task: Task) => `${task.body}`,
+    queue: { ...steady.queue, get: () => ({ ...issue, body: 'New numbers' }) },
+  };
+  expect(await publish(rewritten, outcome)).toBeUndefined();
+  expect(calls).toEqual(['save', 'publish', 'mark', 'done']);
+  calls.length = 0;
+  const forged = { ...outcome, job: { task: issue, base, key: 'other' } };
+  expect(
+    await publish(rewritten, { ...forged, kind: 'saved' })
+  ).toBeUndefined();
+  expect(calls).toEqual([]);
 });
 
 test('a give-up reaches the issue with its reason', async () => {

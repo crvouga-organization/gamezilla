@@ -1,0 +1,4 @@
+{
+  "summary": "A guest whose device had not needed the server yet lost the connection for a moment, and a background upload failed. Back online, the first thing that needed the server was refused for five seconds because of that old failure: the app showed the offline notice, the guest was not registered, nothing was saved and the Twin lanes card left the pack list and came back.",
+  "regressionTest": "platform/system/http-client-shared/tests/origin-proven-by-use.test.ts"
+}

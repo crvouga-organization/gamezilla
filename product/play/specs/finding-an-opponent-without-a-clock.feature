@@ -9,7 +9,7 @@ Feature: Find an opponent without choosing a clock
     No counter-example: opening, waiting and being paired cannot offer a clock choice the game does not have.
 
     Scenario: Opening finding an opponent offers no clock choice
-      Given Alice has a free account and a connection
+      Given Alice has an account without a subscription and a connection
       When Alice opens finding an opponent
       Then Alice is not asked to choose a clock
 

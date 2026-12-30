@@ -10,6 +10,8 @@ import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-
 import sql from '@platform/sql-shared/sql';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { buildPermissionPolicy } from '@product/permissions-shared/permission-policy';
+import { uniformTestLimit } from '@product/permissions-shared/world';
 import { reconcileHostedLimit } from '@product/spaces-shared/reconcile-hosted-limit';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
@@ -40,6 +42,14 @@ function env(): MutationEnv {
 }
 
 async function seed(db: SqlClient): Promise<void> {
+  const policy = buildPermissionPolicy({
+    usageLimits: {
+      hostedSpaces: uniformTestLimit(1),
+    },
+  });
+  await db.run(
+    sql`INSERT INTO client_config (id, value) VALUES ('permission_policy', ${JSON.stringify(policy)})`
+  );
   await db.run(sql`
     INSERT INTO spaces (id, host_member_id, created_at)
     VALUES (${'undated'}, ${ACTOR}, ${null}), (${'dated'}, ${ACTOR}, ${DATED})

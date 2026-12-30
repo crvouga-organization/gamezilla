@@ -81,13 +81,6 @@ const fields = {
   ios: ['team', 'bundle', 'issuer', 'keyId', 'group', 'sign'],
   reuse: ['team'],
   android: ['project', 'key'],
-  ads: [
-    'ADSENSE_CLIENT_ID',
-    'ADMOB_ANDROID_APP_ID',
-    'ADMOB_ANDROID_UNIT',
-    'ADMOB_IOS_APP_ID',
-    'ADMOB_IOS_UNIT',
-  ],
   links: ['fingerprint'],
 } as const;
 type Task = keyof typeof fields;

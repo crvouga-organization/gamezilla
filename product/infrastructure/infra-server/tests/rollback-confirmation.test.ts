@@ -272,6 +272,7 @@ test('a manifest probe with insufficient remaining timeout never sleeps past its
 
 test.each([
   { latency: 250, expectedDelays: [400, 800, 1200, 800] },
+  { latency: 120, expectedDelays: [400, 800, 1200, 800, 600] },
   { latency: 50, expectedDelays: [400, 800, 1200, 800, 1000] },
 ])(
   'a pinned canary catches up after four seconds with $latency ms reads',

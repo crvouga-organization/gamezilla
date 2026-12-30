@@ -6,7 +6,7 @@ type TrialReader = {
   ) => Promise<readonly unknown[]>;
 };
 
-function membershipsOf(
+function subscriptionsOf(
   db: TrialReader,
   accountId: string
 ): Promise<readonly unknown[]> {
@@ -31,9 +31,10 @@ function paymentsOf(
 export async function isTrialEligible(
   db: TrialReader,
   accountId: string,
-  knownMemberships?: readonly unknown[]
+  knownSubscriptions?: readonly unknown[]
 ): Promise<boolean> {
-  const memberships = knownMemberships ?? (await membershipsOf(db, accountId));
-  if (memberships.length > 0) return false;
+  const subscriptions =
+    knownSubscriptions ?? (await subscriptionsOf(db, accountId));
+  if (subscriptions.length > 0) return false;
   return (await paymentsOf(db, accountId)).length === 0;
 }

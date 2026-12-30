@@ -8,7 +8,7 @@ import {
 
 export const paymentReconciledEvent = createDomainEvent(
   defineEvent({
-    name: 'membership.payment.reconciled',
+    name: 'billing.payment.reconciled',
     version: 1,
     owner: 'billing',
     description:
@@ -24,7 +24,7 @@ export const paymentReconciledEvent = createDomainEvent(
 );
 export const subscriptionProjectedEvent = createDomainEvent(
   defineEvent({
-    name: 'membership.subscription.projected',
+    name: 'billing.subscription.projected',
     version: 1,
     owner: 'billing',
     description: 'The authoritative current subscription state was projected.',

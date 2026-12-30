@@ -84,7 +84,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const SUBSCRIPTION_CONFIRMATION_FRESH_MS = 2 * DAY_MS;
 
-export function paidAccessEndsAtMs(
+export function entitlementEndsAtMs(
   periodEndMs: number,
   graceMs: number
 ): number {
@@ -145,11 +145,11 @@ function accessRunsOutAtMs(
   const periodAfter =
     isRenewing(reading.status) || reading.periodEndMs === null
       ? null
-      : paidAccessEndsAtMs(reading.periodEndMs, at.graceMs);
+      : entitlementEndsAtMs(reading.periodEndMs, at.graceMs);
   return earliest([unsyncedAfter, unverifiedAfter, periodAfter]);
 }
 
-export function subscriptionGrantsAccess(
+export function subscriptionGrantsEntitlement(
   reading: SubscriptionReading,
   at: AccessMoment
 ): boolean {
@@ -161,11 +161,11 @@ export function subscriptionGrantsAccess(
   return runsOut === null || at.nowMs <= runsOut;
 }
 
-export function subscriptionAccessLapsesAtMs(
+export function subscriptionEntitlementEndsAtMs(
   reading: SubscriptionReading,
   at: AccessMoment
 ): number | null {
-  if (!subscriptionGrantsAccess(reading, at)) return null;
+  if (!subscriptionGrantsEntitlement(reading, at)) return null;
   const runsOut = accessRunsOutAtMs(reading, at);
   return runsOut === null ? null : runsOut + 1;
 }

@@ -210,14 +210,17 @@ describe('StripeSubscriptionBilling', () => {
       currency: 'usd',
     });
     expect(await read()).toMatchObject({
-      kind: 'membership',
+      kind: 'subscription',
       creditCents: 5300,
     });
     await stripe.stripe.customers.createBalanceTransaction(result.customerId, {
       amount: 5700,
       currency: 'usd',
     });
-    expect(await read()).toMatchObject({ kind: 'membership', creditCents: 0 });
+    expect(await read()).toMatchObject({
+      kind: 'subscription',
+      creditCents: 0,
+    });
   });
 });
 

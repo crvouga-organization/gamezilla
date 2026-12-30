@@ -19,10 +19,14 @@ afterEach(() => {
   for (const availability of running.splice(0)) availability.stop();
 });
 
-function openApp(options?: {
+function openApp({
+  isLooking = true,
+  ...options
+}: {
+  readonly isLooking?: boolean;
   readonly startAfter?: Promise<void>;
   readonly onDeviceReturn?: (returned: () => void) => void;
-}) {
+} = {}) {
   const time = createHarnessClock();
   const calls: string[] = [];
   const server = { isUp: true };
@@ -40,7 +44,7 @@ function openApp(options?: {
     ...options,
   });
   running.push(availability);
-  availability.start();
+  if (isLooking) availability.start();
   return {
     availability,
     calls,
@@ -141,6 +145,36 @@ test('a failure before the server is needed is no verdict on the server', async 
   needed.resolve();
   await app.pass(0);
   await app.pass(PROVEN_WITHIN_MS);
+  expect(app.phase()).toBe('available');
+});
+
+// regression: device-believes-it-is-offline-after-an-old-failure
+test('a failure while nobody looks for the server does not hold back the first requests once someone does', async () => {
+  const app = openApp({ isLooking: false });
+  app.server.isUp = false;
+  await expect(app.send(QUERY)).rejects.toBeInstanceOf(HttpNetworkError);
+  app.server.isUp = true;
+  expect(app.availability.isKnownUnreachable()).toBe(false);
+
+  app.availability.start();
+  expect(app.phase()).toBe('probing');
+  expect((await app.send(QUERY)).status).toBe(200);
+
+  expect(app.phase()).toBe('available');
+  expect(app.calls).toEqual(['/api/query', '/api/query']);
+});
+
+test('looking for the server again starts without the verdict of the last look', async () => {
+  const app = openApp();
+  app.server.isUp = false;
+  await app.send(QUERY).catch(() => undefined);
+  await app.pass(0);
+  expect(app.availability.isKnownUnreachable()).toBe(true);
+  app.availability.stop();
+
+  app.server.isUp = true;
+  app.availability.start();
+  expect((await app.send(QUERY)).status).toBe(200);
   expect(app.phase()).toBe('available');
 });
 

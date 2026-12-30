@@ -4,6 +4,7 @@ import sql from '@platform/sql-shared/sql';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { buildPermissionPolicy } from '@product/permissions-shared/permission-policy';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { reconcileHostedLimit } from '@product/spaces-shared/reconcile-hosted-limit';
 import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
@@ -29,6 +30,12 @@ function serverEnv(): MutationEnv {
 
 async function openSeededDb() {
   const db = await openConformanceDb([...SPACES_TABLES, ...OUTBOX_TABLES]);
+  const policy = buildPermissionPolicy({
+    usageLimits: { hostedSpaces: { guest: 1, account: 1 } },
+  });
+  await db.run(
+    sql`INSERT INTO client_config (id, value) VALUES ('permission_policy', ${JSON.stringify(policy)})`
+  );
   await db.run(sql`
     INSERT INTO spaces (id, host_id, host_member_id, created_at)
     VALUES ('existing-space', 'device_1', ${ACTOR}, ${EXISTING_CREATED_AT})

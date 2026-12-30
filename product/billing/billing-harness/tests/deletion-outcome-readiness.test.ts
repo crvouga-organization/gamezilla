@@ -9,12 +9,12 @@ import {
 } from '@product/account-privacy-harness/privacy-actions';
 import { privacyText } from '@product/account-privacy-harness/privacy-reads';
 import {
-  makeMembershipPayment,
+  makeSubscriptionPayment,
   pauseCancellation,
 } from '@product/billing-harness/account-privacy';
 import {
   openBilling,
-  subscribeToPlus,
+  subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { signedInAccountOf } from '@product/test-world-harness/identity';
@@ -25,10 +25,10 @@ test('the deleted account can reopen its pending cancellation receipt', async ()
   await using s = await openHarness();
   await s.apply(signInWithGoogle, 'alice');
   await s.apply(openBilling, 'alice');
-  await s.apply(subscribeToPlus, 'alice');
+  await s.apply(subscribeToOffer, 'alice');
   await s.apply(privacyTimePasses, 7 * 86_400_000 + 1_000);
   await s.apply(
-    makeMembershipPayment,
+    makeSubscriptionPayment,
     String(await s.read(signedInAccountOf, 'alice'))
   );
   await s.apply(pauseCancellation);

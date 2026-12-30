@@ -59,7 +59,7 @@ async function renew(
   const searchId = rows[0]?.search_id;
   if (!searchId) throw new Error('Expected an existing search');
   const env = {
-    ...mutationEnvFor('free account', nowMs),
+    ...mutationEnvFor('account without a subscription', nowMs),
     actorId: owner,
     accountId: owner,
   };
@@ -79,7 +79,7 @@ async function lobby() {
     kind: 'monitor' | 'person' | 'bot' | 'legacy'
   ) {
     const env = {
-      ...mutationEnvFor('free account', nowMs),
+      ...mutationEnvFor('account without a subscription', nowMs),
       actorId,
       accountId: actorId,
       createId,

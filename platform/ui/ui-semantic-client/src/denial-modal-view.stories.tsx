@@ -33,9 +33,9 @@ const meta = {
     onDismiss: fn(),
     denial: {
       subject: 'permission',
-      title: 'Get Plus to host more spaces',
-      body: 'You can host one space at a time. Stop it to start another, or get Plus to host as many as you like.',
-      action: { label: 'See plans', onPress: signIn },
+      title: 'Your hosting limit is reached',
+      body: 'Check your limit in Usage. Stop an active space to free up a place.',
+      action: { label: 'View usage', onPress: signIn },
       dataSet: { testid: 'hosting-denied', reason: 'limit_reached' },
     },
   },
@@ -76,7 +76,7 @@ export const TakeTheWayForward: Story = {
     signIn.mockClear();
     const canvas = within(canvasElement);
     await userEvent.click(
-      await canvas.findByRole('button', { name: 'See plans' })
+      await canvas.findByRole('button', { name: 'View usage' })
     );
     await expect(args.onDismiss).toHaveBeenCalledTimes(1);
     await expect(signIn).toHaveBeenCalledTimes(1);

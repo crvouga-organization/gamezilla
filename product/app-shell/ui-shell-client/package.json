@@ -34,7 +34,6 @@
     "@platform/async-client": "workspace:*",
     "@platform/browser-client": "workspace:*",
     "@platform/clock-shared": "workspace:*",
-    "@platform/device-client": "workspace:*",
     "@platform/ui-client": "workspace:*",
     "@platform/ui-semantic-client": "workspace:*",
     "@platform/ui-shared": "workspace:*",

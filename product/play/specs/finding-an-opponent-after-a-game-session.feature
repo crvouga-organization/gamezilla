@@ -5,7 +5,7 @@ Feature: Finding an opponent after a game session
   Rule: A participant of a game session under way finishes it before seeking an opponent
 
     Background:
-      Given Alice has a free account and a connection
+      Given Alice has an account without a subscription and a connection
 
     Scenario: A person may seek an opponent once their game session is finished
       Given Alice has a finished game session

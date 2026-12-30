@@ -76,6 +76,7 @@ export function progressOf(
     : {
         completed: progress.completedCount,
         total: progress.total,
+        started: index.byPack.has(edition.id),
         segments:
           sequence &&
           packSegments({

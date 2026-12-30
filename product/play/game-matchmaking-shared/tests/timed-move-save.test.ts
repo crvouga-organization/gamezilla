@@ -23,7 +23,10 @@ import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import { countingRules } from './counting-rules';
 import { sealedTx } from './sealed-tx';
 
-const { actorId: ME, accountId } = mutationEnvFor('free account', CASE_NOW_MS);
+const { actorId: ME, accountId } = mutationEnvFor(
+  'account without a subscription',
+  CASE_NOW_MS
+);
 
 const billing = defineTable({
   domain: 'billing',
@@ -99,7 +102,7 @@ test('a move with the clocks over a minute apart is saved in one go', async () =
     WHERE id = ${'pair'}`);
   const before = await reminders();
   const env = {
-    ...mutationEnvFor('free account', CASE_NOW_MS + 1_000),
+    ...mutationEnvFor('account without a subscription', CASE_NOW_MS + 1_000),
     turnGames: GAMES,
   };
   const { tx, sealed } = sealedTx(db(), env);

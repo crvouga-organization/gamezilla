@@ -40,13 +40,13 @@ export type StatusMeaning =
   | Exclude<BadgeIntent, 'brand'>
   | 'current'
   | 'unread'
-  | 'membership'
+  | 'badge'
   | 'preference'
   | 'available';
 const meaning = {
   current: 'brand',
   unread: 'brand',
-  membership: 'brand',
+  badge: 'brand',
   preference: 'brand',
   available: 'brand',
   neutral: 'neutral',

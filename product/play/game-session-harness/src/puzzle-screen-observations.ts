@@ -78,7 +78,7 @@ export async function isPuzzleLimitShown(
   return ui.get(Handles.puzzleFeedLimit).isVisible();
 }
 
-export async function isPuzzleLimitSignInOffered(
+export async function isPuzzleLimitUsageOffered(
   s: ProductHarness,
   actorId: string
 ): Promise<boolean> {
@@ -86,7 +86,7 @@ export async function isPuzzleLimitSignInOffered(
   const ui = await actorUi(s, actorId);
   const action = ui.get(`${Handles.puzzleFeedLimit}-action`);
   if (!(await action.isVisible())) return false;
-  return (await action.text())?.trim() === 'Sign in';
+  return (await action.text())?.trim() === 'View usage';
 }
 
 export async function readPuzzleControls(s: ProductHarness, actorId: string) {

@@ -2,17 +2,17 @@ import { expect } from 'bun:test';
 
 import {
   FIRST_PAYMENT_PROVIDER,
-  managePlus,
-  observeMembership,
+  manageSubscription,
+  observeSubscription,
   openBilling,
   SECOND_PAYMENT_PROVIDER,
-  subscribeToPlus,
+  subscribeToOffer,
   switchPaymentProvider,
 } from '@product/billing-harness/billing-actions';
 import {
   checkoutProvider,
-  membershipShown,
   providerPageShown,
+  subscriptionShown,
 } from '@product/billing-harness/billing-reads';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { Given, Then, When } from '@product/test-world-harness/define';
@@ -37,12 +37,12 @@ async function subscribe(w: HarnessWorld, actor: Actor): Promise<void> {
     await w.s.apply(signInWithGoogle, actor);
   }
   await w.s.apply(openBilling, actor);
-  await w.s.apply(subscribeToPlus, actor);
+  await w.s.apply(subscribeToOffer, actor);
 }
 
-async function endMembership(w: HarnessWorld, actor: Actor): Promise<void> {
-  await w.s.apply(observeMembership, actor, 'cancel_now');
-  await w.s.until((harness) => membershipShown(harness, actor), {
+async function endSubscription(w: HarnessWorld, actor: Actor): Promise<void> {
+  await w.s.apply(observeSubscription, actor, 'cancel_now');
+  await w.s.until((harness) => subscriptionShown(harness, actor), {
     ...SHOWN_WAIT,
     pred: (shown) => shown?.state === 'ended',
   });
@@ -53,7 +53,7 @@ async function expectPortalAt(
   actor: Actor,
   provider: string
 ): Promise<void> {
-  await w.s.apply(managePlus, actor);
+  await w.s.apply(manageSubscription, actor);
   expect(await w.s.read(providerPageShown, actor)).toBe(provider);
 }
 
@@ -70,13 +70,13 @@ Given('the team has switched back to the first payment provider', async (w) => {
 });
 
 Given(
-  "{actor}'s memberships have ended at both payment providers",
+  "{actor}'s subscriptions have ended at both payment providers",
   async (w, actor: Actor) => {
     await subscribe(w, actor);
-    await endMembership(w, actor);
+    await endSubscription(w, actor);
     await w.s.apply(switchPaymentProvider, SECOND_PAYMENT_PROVIDER);
     await subscribe(w, actor);
-    await endMembership(w, actor);
+    await endSubscription(w, actor);
   }
 );
 

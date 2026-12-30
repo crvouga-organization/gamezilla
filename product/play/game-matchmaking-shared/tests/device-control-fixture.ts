@@ -68,7 +68,10 @@ export async function deviceControlFixture() {
     matchmakingRequests,
     matchmakingWaiting,
   ]);
-  const identity = mutationEnvFor('free account', CASE_NOW_MS);
+  const identity = mutationEnvFor(
+    'account without a subscription',
+    CASE_NOW_MS
+  );
   let control: SpaceDeviceControl = OLD_CONTROL;
   const reads: string[] = [];
   const rooms: RoomServicePort = {

@@ -9,7 +9,7 @@ import {
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { deviceMutationEnv } from '@product/auth-shared/device-mutation-env';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
-import { PERMISSIONS_TOPIC_MAP } from '@product/permissions-shared/topic-map';
+import { PERMISSIONS_TOPIC_MAP } from '@product/permissions-shared/queries';
 import {
   requireVirtualTime,
   sleepThroughTime,

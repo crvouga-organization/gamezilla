@@ -1,5 +1,5 @@
 import { openBilling } from '@product/billing-harness/billing-actions';
-import { billingTier } from '@product/billing-harness/billing-reads';
+import { subscriptionEntitlement } from '@product/billing-harness/billing-reads';
 import { letTimePass } from '@product/test-world-harness/actions';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
@@ -30,23 +30,26 @@ Given(
 );
 
 Then(
-  '{actor} has paid access within {int} seconds',
+  '{actor} has a subscription entitlement within {int} seconds',
   async (w, actor: Actor, seconds: number) => {
     await w.s.apply(focusActor, actor);
-    await w.s.until((harness) => billingTier(harness, actor), {
-      pred: (shown) => shown === 'paid',
+    await w.s.until((harness) => subscriptionEntitlement(harness, actor), {
+      pred: (shown) => shown === 'active',
       maxMs: seconds * SECOND_MS,
     });
   }
 );
 
 Then(
-  "{actor}'s other device has paid access within {int} seconds",
+  "{actor}'s other device has a subscription entitlement within {int} seconds",
   async (w, actor: Actor, seconds: number) => {
     await w.s.apply(openBilling, otherDevice(actor));
-    await w.s.until((harness) => billingTier(harness, otherDevice(actor)), {
-      pred: (shown) => shown === 'paid',
-      maxMs: seconds * SECOND_MS,
-    });
+    await w.s.until(
+      (harness) => subscriptionEntitlement(harness, otherDevice(actor)),
+      {
+        pred: (shown) => shown === 'active',
+        maxMs: seconds * SECOND_MS,
+      }
+    );
   }
 );
