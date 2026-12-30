@@ -5,8 +5,11 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { governanceInvariantViolations } from '@platform/workspace-cli-harness/governance-violations';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import { governanceErrors } from './pr-governance';
 import { readChangedFiles } from './verify-pr-preflight';
+
+isolateGitFixtures();
 
 const original = 'old/required-checks/verify-end.json';
 const moved = 'new/required-checks/verify-end.json';

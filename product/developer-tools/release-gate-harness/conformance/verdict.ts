@@ -9,7 +9,7 @@ import { checkRelease } from '@platform/conformance-shared/release-check';
 import type { LineResult } from './evaluate';
 import type { VariantCell } from './variant-evidence';
 
-export type RequirementResult = {
+type RequirementResult = {
   readonly id: string;
   readonly status: 'pass' | 'fail';
   readonly lines: readonly string[];
