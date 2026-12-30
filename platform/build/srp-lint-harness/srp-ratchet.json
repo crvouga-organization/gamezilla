@@ -681,14 +681,14 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/sql/sql-client-harness": {
-    "SRP-MOD-EXPORTS": 1,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-COHESION": 1
   },
   "platform/sql/sql-client-shared": {
     "SRP-PKG-COHESION": 1
   },
   "platform/sql/sql-client-sqlite-shared": {
-    "SRP-PKG-COHESION": 1
+    "SRP-PKG-COHESION": 0
   },
   "platform/sql/sql-client-sqlite-web-client": {
     "SRP-PKG-COHESION": 1
@@ -700,7 +700,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/sql/sql-shared": {
-    "SRP-MOD-EXPORTS": 1,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-COHESION": 1
   },
   "platform/sync-engine/sync-engine-client": {
