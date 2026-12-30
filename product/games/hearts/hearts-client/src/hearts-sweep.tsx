@@ -7,15 +7,14 @@ import {
 import type { GamePlayerName } from '@platform/turn-game-shared/game-frame';
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
 import type { MoonChoicePrompt } from '@product/hearts-board-client/deal';
-import { dealPoints } from '@product/hearts-shared/hearts-cards';
+import { dealPoints } from '@product/hearts-shared/card-values';
 import {
   decodeHearts,
-  HEARTS_SIDES,
   positionRules,
-  seatOfSide,
 } from '@product/hearts-shared/hearts-position';
 import { moonShot } from '@product/hearts-shared/hearts-tricks';
 import { JACK_OF_DIAMONDS_BONUS } from '@product/hearts-shared/hearts-variants';
+import { HEARTS_SIDES, seatOfSide } from '@product/hearts-shared/seating';
 import { createEffect, onCleanup } from 'solid-js';
 import { heartsSeatName } from './hearts-copy';
 

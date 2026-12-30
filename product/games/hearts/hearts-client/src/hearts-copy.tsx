@@ -3,7 +3,7 @@ import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import type { CardSuit } from '@product/hearts-board-client/deal';
 import type { Card, Suit } from '@product/hearts-shared/hearts-cards';
 import { suitOf } from '@product/hearts-shared/hearts-cards';
-import type { PassDirection } from '@product/hearts-shared/hearts-position';
+import type { PassDirection } from '@product/hearts-shared/seating';
 
 export function heartsSeatName(side: GameSide): string {
   const names: Readonly<Record<GameSide, string>> = {
@@ -114,19 +114,6 @@ export function passActionTo(
   return t`Pass to ${recipient}`;
 }
 
-export function passHeadingTo(
-  direction: PassDirection,
-  passed: boolean,
-  recipient: string | null
-): string {
-  if (recipient === null || direction === 'hold')
-    return passHeading(direction, passed);
-  const side = passSide(direction);
-  return passed
-    ? t`Passed to ${recipient}, ${side}`
-    : t`Passing to ${recipient}, ${side}`;
-}
-
 export function passInstructionTo(
   direction: PassDirection,
   recipient: string | null,
@@ -160,7 +147,17 @@ function passAction(direction: PassDirection): string {
   return actions[direction];
 }
 
-export function passHeading(direction: PassDirection, passed: boolean): string {
+export function passHeading(
+  direction: PassDirection,
+  stage: 'choosing' | 'sent',
+  recipient: string | null = null
+): string {
+  if (recipient !== null && direction !== 'hold') {
+    const side = passSide(direction);
+    return stage === 'sent'
+      ? t`Passed to ${recipient}, ${side}`
+      : t`Passing to ${recipient}, ${side}`;
+  }
   const choosing: Readonly<Record<PassDirection, string>> = {
     left: t`Passing to the left`,
     right: t`Passing to the right`,
@@ -173,5 +170,5 @@ export function passHeading(direction: PassDirection, passed: boolean): string {
     across: t`Passed across`,
     hold: t`No passing this deal`,
   };
-  return (passed ? sent : choosing)[direction];
+  return (stage === 'sent' ? sent : choosing)[direction];
 }

@@ -1,7 +1,7 @@
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
+import { AudioPlaybackProvider } from '@platform/sounds-client/contexts';
 import type {
   AudioPlaybackPort,
   AudioPlayerHandle,

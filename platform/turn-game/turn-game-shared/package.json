@@ -28,6 +28,7 @@
   "gameApi": [
     "daily-puzzles",
     "game-automation",
+    "game-capabilities",
     "game-companion",
     "game-cue",
     "game-frame",
@@ -35,9 +36,12 @@
     "game-puzzle-feed",
     "game-puzzle-packs",
     "game-puzzle-packs-catalog",
+    "game-record",
     "game-rules",
     "game-simulation",
+    "game-winner",
     "hint-area",
+    "matched-turns",
     "simulation"
   ],
   "language": "typescript"

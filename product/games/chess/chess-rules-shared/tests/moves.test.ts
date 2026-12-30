@@ -1,15 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import { parseFen } from '@product/chess-rules-shared/fen';
 import {
-  applyUci,
   castlingFromRookInput,
   castlingRookTargets,
+} from '@product/chess-rules-shared/castling';
+import { parseFen } from '@product/chess-rules-shared/fen';
+import {
+  sanFromUci,
+  uciFromSan,
+} from '@product/chess-rules-shared/move-notation';
+import {
+  applyUci,
   isDrawnPosition,
   legalMoves,
   playUci,
   positionStatus,
-  sanFromUci,
-  uciFromSan,
 } from '@product/chess-rules-shared/moves';
 import { Chess } from 'chess.js';
 
@@ -32,6 +36,15 @@ function castlingRights(fen: string): string {
   if (!parsed.ok) throw new Error(parsed.error.message);
   return parsed.fields.castling;
 }
+
+test('playUci leaves the board intact after an illegal replay or malformed input', () => {
+  const chess = new Chess();
+  expect(playUci(chess, 'e2e4')).toBe('e4');
+  const after = chess.fen();
+  expect(playUci(chess, 'e2e4')).toBeNull();
+  expect(playUci(chess, 'e7')).toBeNull();
+  expect(chess.fen()).toBe(after);
+});
 
 describe('castling', () => {
   const bothSides = 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';

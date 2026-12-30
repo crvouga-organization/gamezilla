@@ -4,8 +4,23 @@ import {
   SOUTH_VICTORY_LABELS,
 } from '@product/hearts-harness/hearts-known-match';
 import { readHeartsRecord } from '@product/hearts-harness/hearts-record-reading';
+import { cardsInDeal } from '@product/hearts-harness/hearts-recorded-deal';
+import { DECK } from '@product/hearts-shared/hearts-cards';
 import { heartsRecord } from '@product/hearts-shared/hearts-game';
 import { heartsRules } from '@product/hearts-shared/hearts-rules';
+
+test('recorded deals preserve play order and reject missing, repeated or partial cards', () => {
+  const deck = DECK.join('');
+  expect(cardsInDeal(DECK.join(' '))).toEqual(DECK);
+  for (const bad of [
+    deck.slice(2),
+    deck + 'A',
+    deck.slice(0, -2) + deck.slice(0, 2),
+  ]) {
+    expect(() => cardsInDeal(bad)).toThrow('every card exactly once');
+  }
+  expect(SOUTH_VICTORY_LABELS).toHaveLength(SOUTH_VICTORY.length);
+});
 
 test('a Hearts record keeps the four participants, clock, outcome and move labels', () => {
   const names = ['Ada', 'Bo', 'Carlos', 'Dee'];

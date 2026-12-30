@@ -6,7 +6,7 @@ import {
   defineGameClient,
   type GameClientPresentation,
 } from '@product/game-menu-client/game-client';
-import type { QuoridorMode } from '@product/quoridor-shared/quoridor';
+import type { QuoridorMode } from '@product/quoridor-shared/quoridor-config';
 import { quoridorCues } from '@product/quoridor-shared/quoridor-cues';
 import {
   quoridorFourGameShared,
@@ -17,6 +17,7 @@ import { quoridorCompanionTip } from './quoridor-companion';
 import { quoridorFrame } from './quoridor-frame';
 import { quoridorLesson } from './quoridor-lesson';
 import { quoridorSettings } from './quoridor-preferences';
+import { quoridorCompanion } from './quoridor-review';
 import { QuoridorStudy } from './quoridor-trials';
 
 const QuoridorBoard = deferredComponent(
@@ -51,8 +52,7 @@ function presentation(mode: QuoridorMode): GameClientPresentation {
       />
     ),
     companionTip: quoridorCompanionTip,
-    companion: async () =>
-      (await import('./quoridor-review')).quoridorCompanion,
+    companion: () => Promise.resolve(quoridorCompanion),
     cues: quoridorCues,
     name: () => modeName(mode),
     ruleReminder: () =>

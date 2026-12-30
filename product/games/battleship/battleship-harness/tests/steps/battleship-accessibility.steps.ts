@@ -5,7 +5,7 @@ import {
   listenToBattleship,
   preferBattleshipReducedMotion,
   shootBattleship,
-} from '@product/battleship-harness/battleship-actions';
+} from '@product/battleship-harness/battle-actions';
 import {
   battleshipHeard,
   shotCells,

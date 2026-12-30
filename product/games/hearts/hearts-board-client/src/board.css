@@ -344,6 +344,7 @@
     }
     & > button {
       flex: 1 1 0;
+      min-height: var(--ui-control-size-lg);
     }
   }
 }

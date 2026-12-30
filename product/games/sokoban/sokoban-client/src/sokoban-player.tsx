@@ -15,6 +15,7 @@ import {
   WarehousePreview,
   WarehouseRun,
 } from '@product/sokoban-board-client/warehouse';
+import { squareName } from '@product/sokoban-shared/coordinates';
 import {
   reviewSokobanDeadlock,
   type SokobanDeadlockReview,
@@ -25,10 +26,9 @@ import {
   sokobanComplete,
 } from '@product/sokoban-shared/sokoban-position';
 import { sokobanReplay } from '@product/sokoban-shared/sokoban-puzzle-packs';
-import {
-  type SokobanBoard,
-  type SokobanPosition,
-  squareName,
+import type {
+  SokobanBoard,
+  SokobanPosition,
 } from '@product/sokoban-shared/sokoban-types';
 
 import type { JSX } from '@solidjs/web';

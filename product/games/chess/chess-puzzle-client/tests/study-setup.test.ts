@@ -53,6 +53,9 @@ test('restoring a home rook makes rights selectable without granting them', () =
 
 test('en passant needs a double push with empty origin and target, even without a capturer', () => {
   expect(availableEnPassant(pushed)).toEqual(['e3']);
+  expect(availableEnPassant({ ...pushed, ep: '-', halfmove: 6 })).toEqual([
+    'e3',
+  ]);
   expect(setupProblem(pushed)).toBeNull();
   expect(setupProblem({ ...pushed, halfmove: 1 })).toBe('en-passant');
   expect(setupProblem({ ...pushed, turn: 'w' })).toBe('en-passant');

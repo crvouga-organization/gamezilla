@@ -2,6 +2,7 @@ import { useOptionalFramePort, useTimers } from '@platform/clock-client/solid';
 import { getLayoutMode } from '@platform/ui-client/layout-props';
 import { useOptionalBreakpoint } from '@platform/ui-client/theme-context';
 import { CSS_VAR_COLORS } from '@platform/ui-shared/css-vars';
+import { isWaitingForTurn } from '@product/chess-board-core-shared/position';
 import type {
   CellHighlight,
   Square,
@@ -198,10 +199,7 @@ function premoveSeat(props: Position, enabled: boolean) {
 
 function acceptsInput(props: Position, player: ReturnType<typeof premoveSeat>) {
   if (props.interactive) return true;
-  return (
-    player !== undefined &&
-    props.fen.split(' ')[1] === (player === 'white' ? 'b' : 'w')
-  );
+  return player !== undefined && isWaitingForTurn(props.fen, player);
 }
 
 function studyHighlights(position: Position) {

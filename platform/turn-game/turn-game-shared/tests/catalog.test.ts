@@ -1,19 +1,21 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
+import { offeredCapabilities } from '@platform/turn-game-shared/game-capabilities';
 import type { PuzzleFeedCapability } from '@platform/turn-game-shared/game-puzzle-feed';
 import {
   createTurnGames,
   type GameRules,
   gameFamily,
   gameSides,
-  offeredCapabilities,
-  plainWinner,
   type RegisteredTurnGame,
   requireTurnGames,
   requireTwoPlayerSide,
   type TurnGameCapabilities,
-  winningSides,
 } from '@platform/turn-game-shared/game-rules';
+import {
+  plainWinner,
+  winningSides,
+} from '@platform/turn-game-shared/game-winner';
 
 const rulesOf = (id: string): GameRules => ({
   id,
@@ -229,6 +231,13 @@ test('a result names one side, every side or joint winners in seat order', () =>
   expect(() => plainWinner([], four)).toThrow('at least one');
   expect(() => plainWinner(['red', 'red'], four)).toThrow('only seats');
   expect(() => plainWinner(['red'], ['white', 'black'])).toThrow('only seats');
+});
+
+test('a single winner must occupy a declared seat just like a shared winner', () => {
+  const sides = ['white', 'black'] as const;
+  expect(() => plainWinner('red', sides)).toThrow('only seats');
+  expect(() => winningSides('blue', sides)).toThrow('only seats');
+  expect(winningSides('draw', sides)).toEqual(sides);
 });
 
 test('matched games refuse turns the rules name', () => {

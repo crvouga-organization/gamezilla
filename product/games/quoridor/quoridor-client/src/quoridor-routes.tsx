@@ -12,13 +12,13 @@ import {
   RouteChart,
   type Square,
 } from '@product/quoridor-board-client/position';
+import { encodeQuoridor } from '@product/quoridor-shared/quoridor';
+import { quoridorCenter } from '@product/quoridor-shared/quoridor-config';
 import {
-  encodeQuoridor,
   type Quoridor,
   quoridorCellName,
-  quoridorCenter,
   quoridorDistance,
-} from '@product/quoridor-shared/quoridor';
+} from '@product/quoridor-shared/quoridor-geometry';
 import {
   type RouteTrial,
   routeMargins,

@@ -2,6 +2,10 @@ import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import {
+  parseSquareName,
+  squareName,
+} from '@product/sokoban-shared/coordinates';
+import {
   applySokobanMove,
   decodeSokobanAction,
   decodeSokobanPosition,
@@ -11,13 +15,11 @@ import {
   SOKOBAN_MOVE_LIMIT,
   sokobanComplete,
 } from '@product/sokoban-shared/sokoban-position';
-import {
-  type Cell,
-  parseSquareName,
-  type SokobanBoard,
-  type SokobanDirection,
-  type SokobanPosition,
-  squareName,
+import type {
+  Cell,
+  SokobanBoard,
+  SokobanDirection,
+  SokobanPosition,
 } from '@product/sokoban-shared/sokoban-types';
 import fc from 'fast-check';
 import {

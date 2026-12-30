@@ -1,4 +1,4 @@
-import { withoutClockTags } from '@product/chess-rules-shared/moves';
+import { withoutClockTags } from '@product/chess-rules-shared/move-notation';
 import type { Entry, StudyPath } from './study-entries';
 
 export const COMMENT_LIMIT = 200;
