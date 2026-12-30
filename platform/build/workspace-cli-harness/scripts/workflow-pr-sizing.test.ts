@@ -55,7 +55,7 @@ const PR_SIZING_CASES = [
   [
     1,
     {
-      filename: 'platform/build/srp-lint-harness/srp-ratchet.json',
+      filename: 'platform/build/srp-lint-harness/src/evaluate.ts',
     },
     16,
   ],
