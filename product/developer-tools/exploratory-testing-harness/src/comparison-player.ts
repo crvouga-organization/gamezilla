@@ -1,7 +1,7 @@
 // @io-wall-ok platform
 import { test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import { wallTimers } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { compareFidelities } from '@platform/exploratory-testing-shared/compare-fidelities';
 import { findingArtifact } from '@platform/exploratory-testing-shared/finding-artifact';
 import { loadTargets } from '@product/scenario-catalog-harness/load-targets';

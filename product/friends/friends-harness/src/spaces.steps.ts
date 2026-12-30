@@ -7,7 +7,7 @@ import {
 import {
   nameEveryoneSeesOf,
   standInNameOf,
-} from '@product/profile-harness/profile-ui-reads';
+} from '@product/profile-harness/identity-reads';
 import {
   closeSpaceMembers,
   closeSpaceScreen,

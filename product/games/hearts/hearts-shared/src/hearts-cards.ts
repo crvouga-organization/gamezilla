@@ -1,9 +1,5 @@
 import { present } from '@platform/assert-shared/present';
-import {
-  type HeartsFormat,
-  type HeartsRulesConfig,
-  JACK_OF_DIAMONDS_BONUS,
-} from './hearts-variants';
+
 export const SUITS = ['C', 'D', 'S', 'H'] as const;
 export type Suit = (typeof SUITS)[number];
 export const RANKS = [
@@ -27,10 +23,6 @@ export type Card = `${Rank}${Suit}`;
 export const DECK: readonly Card[] = SUITS.flatMap((suit) =>
   RANKS.map((rank): Card => `${rank}${suit}`)
 );
-export const TWO_OF_CLUBS: Card = '2C';
-export const QUEEN_OF_SPADES: Card = 'QS';
-export const JACK_OF_DIAMONDS: Card = 'JD';
-export const DEAL_POINTS = 26;
 
 const CODES = 128;
 
@@ -74,43 +66,6 @@ function deckIndex(card: Card): number {
   return suitAt(card) * RANKS.length + rankAt(card);
 }
 
-export function dealPoints(
-  rulesOrFormat: HeartsFormat | HeartsRulesConfig = 'classic'
-): number {
-  const format =
-    typeof rulesOrFormat === 'string' ? rulesOrFormat : rulesOrFormat.format;
-  return format === 'spot' ? 129 : DEAL_POINTS;
-}
-
-export function cardPenaltyPoints(
-  card: Card,
-  rulesOrFormat: HeartsFormat | HeartsRulesConfig = 'classic'
-): number {
-  const format =
-    typeof rulesOrFormat === 'string' ? rulesOrFormat : rulesOrFormat.format;
-  if (format === 'spot')
-    return card === QUEEN_OF_SPADES
-      ? 25
-      : suitOf(card) === 'H'
-        ? rankOf(card) + 2
-        : 0;
-  if (card === QUEEN_OF_SPADES) return 13;
-  return suitOf(card) === 'H' ? 1 : 0;
-}
-
-export function cardPoints(
-  card: Card,
-  rulesOrFormat: HeartsFormat | HeartsRulesConfig = 'classic'
-): number {
-  if (
-    typeof rulesOrFormat !== 'string' &&
-    rulesOrFormat.jackOfDiamonds &&
-    card === JACK_OF_DIAMONDS
-  )
-    return JACK_OF_DIAMONDS_BONUS;
-  return cardPenaltyPoints(card, rulesOrFormat);
-}
-
 function inDeckOrder(cards: readonly Card[]): boolean {
   for (let at = 1; at < cards.length; at += 1)
     if (
@@ -150,16 +105,4 @@ export function distinctCards(cards: readonly Card[]): boolean {
 
 export function writeCards(cards: readonly Card[]): string {
   return sortCards(cards).join('');
-}
-
-const SUIT_SYMBOLS: Readonly<Record<Suit, string>> = {
-  C: '♣',
-  D: '♦',
-  S: '♠',
-  H: '♥',
-};
-
-export function cardLabel(card: Card): string {
-  const rank = card[0] === 'T' ? '10' : present(card[0], 'card[0]');
-  return `${rank}${SUIT_SYMBOLS[suitOf(card)]}`;
 }

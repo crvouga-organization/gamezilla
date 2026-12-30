@@ -1,13 +1,10 @@
-// @io-wall-ok random network platform timers
+// @io-wall-ok network platform
 
 import { deferredModule } from '@platform/async-shared/deferred';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { webTabLocks } from '@platform/browser-client/web-tab-locks';
-import {
-  monotonicClock,
-  wallClock,
-  wallTimers,
-} from '@platform/clock-shared/wall';
+import { createWallFramePort } from '@platform/clock-client/wall';
+import { monotonicClock } from '@platform/clock-shared/wall';
 import {
   wallWebAppLifecycle,
   wallWebClipboard,
@@ -33,6 +30,7 @@ import { createSecureStorageStore } from '@platform/secure-storage-shared/secure
 import { createWebSecureStorage } from '@platform/secure-storage-web-client/impl-web';
 import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
 import { oauthClientCallbackUrl } from '@platform/sign-in-inhouse-shared/oauth-client-callback-url';
+import type { OpenAuthSession } from '@platform/sign-in-shared/auth-client-port';
 import { createLazyWebAudioPlaybackPort } from '@platform/sounds-shared/lazy-web-audio-playback-port';
 import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
 import type { WebAudioPlaybackOptions } from '@platform/sounds-shared/web-audio-playback-port';
@@ -55,7 +53,6 @@ import { openAppAt } from '@product/app-root-shared/reload-app';
 import { createSyncLeasePort } from '@product/app-root-shared/sync-owner-lock';
 import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import { assembleClientEnv } from './assemble-client-env';
-import { createTimerAnimationFramePort } from './in-memory-client-ports';
 import { clearLocalDatabaseReady } from './local-db-boot-marker';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { offlineNetworkError } from './offline-network-http';
@@ -63,12 +60,10 @@ import { onDeviceReturn } from './on-device-return';
 import { holdRequestsUntil } from './server-contact';
 import { webDevicePorts } from './test-device-ports';
 import { afterNextPaint } from './turn-gap';
-import {
-  createWallOpenAuthSession,
-  type OpenAuthSession,
-} from './wall-open-auth-session';
+import { browserRuntime, mintWallSeed } from './wall-io';
+import { createWallOpenAuthSession } from './wall-open-auth-session';
 import { wallSessionIdentity } from './wall-session-identity';
-import { createWallTracedHttp, wallCreateId } from './wall-startup';
+import { createWallTracedHttp } from './wall-startup';
 
 const OBJECT_STORE_BASE_DIR = 'object-store';
 const PROVEN_BY_USE_WITHIN_MS = 5_000;
@@ -115,31 +110,21 @@ export function wallWebAudioPort(
   frame: Pick<
     AnimationFramePort,
     'request' | 'beforePostPaint'
-  > = wallWebAnimationFramePort()
+  > = createWallFramePort(browserRuntime.timers, monotonicClock)
 ): AudioPlaybackPort {
   return createLazyWebAudioPlaybackPort({
     canPlayCues: pageHasBeenActivated,
-    afterLoad: () => afterNextPaint(wallTimers, frame),
+    afterLoad: () => afterNextPaint(browserRuntime.timers, frame),
     loadPort: () =>
       WEB_AUDIO_PLAYBACK_PORT.load().then((mod) =>
         mod.createWebAudioPlaybackPort({
           fetch,
-          now: wallClock.now,
+          now: browserRuntime.clock.now,
           maxEffectVoices: 6,
           shown: () => !webPageLifecycle().isHidden(),
         })
       ),
   });
-}
-
-function mintWallSeed(): bigint {
-  const bytes = new Uint8Array(8);
-  crypto.getRandomValues(bytes);
-  let n = 0n;
-  for (const b of bytes) {
-    n = (n << 8n) | BigInt(b);
-  }
-  return n === 0n ? 1n : n;
 }
 
 function apiHealthUrl(serverUrl: string): string {
@@ -155,37 +140,6 @@ function readBrowserOrigin(): string | undefined {
   if (typeof origin !== 'string') return undefined;
   const trimmed = origin.trim();
   return trimmed.length > 0 ? trimmed : undefined;
-}
-
-function wallWebAnimationFramePort(): AnimationFramePort {
-  const fallback = createTimerAnimationFramePort(wallClock, wallTimers);
-  const beforePostPaintListeners = new Set<() => void>();
-  return {
-    monotonicNow: monotonicClock.now,
-    synchronizedWithPaint:
-      typeof globalThis.requestAnimationFrame === 'function',
-    request: (callback) => {
-      if (typeof globalThis.requestAnimationFrame === 'function') {
-        return globalThis.requestAnimationFrame(callback);
-      }
-      return fallback.request(callback);
-    },
-    cancel: (handle) => {
-      if (typeof globalThis.cancelAnimationFrame === 'function') {
-        globalThis.cancelAnimationFrame(handle);
-      }
-      fallback.cancel(handle);
-    },
-    beforePostPaint: () => {
-      for (const run of beforePostPaintListeners) run();
-    },
-    onBeforePostPaint: (run) => {
-      beforePostPaintListeners.add(run);
-      return () => {
-        beforePostPaintListeners.delete(run);
-      };
-    },
-  };
 }
 
 function wallWebGeolocationPort(): GeolocationPort | undefined {
@@ -244,6 +198,14 @@ function measuredApiFetch(args: WallClientEnvArgs, serverUrl: string) {
     online: () => !args.offline.isOffline() && navigator.onLine,
   });
   return holdRequestsUntil(args.serverAllowed, measured);
+}
+
+function localEvents() {
+  const pubsubLogger = createLogger({
+    name: 'pubsub',
+    now: browserRuntime.clock.now,
+  });
+  return createInMemoryPubSub({ logger: pubsubLogger });
 }
 
 function createWallPubSub(
@@ -333,8 +295,8 @@ async function openWallSqlClient(
         : undefined;
   return openMainSqlClient(
     userId ?? 'pending',
-    wallTimers,
-    createLogger({ name: 'sqlite-web', now: wallClock.now }),
+    browserRuntime.timers,
+    createLogger({ name: 'sqlite-web', now: browserRuntime.clock.now }),
     customFactory
   );
 }
@@ -354,8 +316,8 @@ function wallAuthClientFactory(
   return (http) =>
     createInhouseAuthClient({
       baseURL: serverUrl,
-      clock: wallClock,
-      timers: wallTimers,
+      clock: browserRuntime.clock,
+      timers: browserRuntime.timers,
       fetch: http,
       bearerStore: createAppBearerTokenStore(
         createSecureStoreAuthClientStorage(secureStorage)
@@ -378,8 +340,11 @@ async function resetWallLocalStorage(
   }
   const { runWebOpfsRecoveryAndReload } = await RECOVER_IN_PROCESS.load();
   await runWebOpfsRecoveryAndReload({
-    timers: wallTimers,
-    logger: createLogger({ name: 'local-storage-reset', now: wallClock.now }),
+    timers: browserRuntime.timers,
+    logger: createLogger({
+      name: 'local-storage-reset',
+      now: browserRuntime.clock.now,
+    }),
     wipeChannel: OPFS_WIPE_CHANNEL,
     ...(returnTo === undefined ? {} : { returnTo }),
   });
@@ -394,7 +359,7 @@ function wallSyncLeasePort() {
   return createSyncLeasePort({
     locks: webTabLocks(),
     page: webPageLifecycle(),
-    timers: wallTimers,
+    timers: browserRuntime.timers,
   });
 }
 
@@ -407,8 +372,8 @@ function wallOriginAvailability(
   return createHealthOriginAvailability({
     healthUrl: apiHealthUrl(serverUrl),
     fetch: send,
-    timers: wallTimers,
-    clock: wallClock,
+    timers: browserRuntime.timers,
+    clock: browserRuntime.clock,
     onDeviceReturn: onDeviceReturn(lifecycle),
     provenByUseWithinMs: PROVEN_BY_USE_WITHIN_MS,
     ...(args.serverAllowed === undefined
@@ -420,7 +385,8 @@ function wallOriginAvailability(
 function webPush(args: WallClientEnvArgs): Pick<ClientEnv, 'push'> {
   if (args.platform !== undefined) return {};
   return {
-    push: () => WEB_PUSH.load().then((web) => web.wallWebPush(wallTimers)),
+    push: () =>
+      WEB_PUSH.load().then((web) => web.wallWebPush(browserRuntime.timers)),
   };
 }
 
@@ -435,10 +401,10 @@ export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
     platform.lifecycle
   );
   const server = createOriginAwareFetch({ fetch: innerFetch, availability });
-  const pubsubLogger = createLogger({ name: 'pubsub', now: wallClock.now });
   const kv = new KvImplWeb();
   const geolocation = wallWebGeolocationPort();
-  const frame = args.frame ?? wallWebAnimationFramePort();
+  const frame =
+    args.frame ?? createWallFramePort(browserRuntime.timers, monotonicClock);
   const origin = (): string => readBrowserOrigin() ?? serverUrl;
   return assembleClientEnv({
     ...platform,
@@ -450,14 +416,11 @@ export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
       webShareLink:
         platform.shareLink === undefined ? wallWebShareLink(origin) : undefined,
     }),
-    clock: wallClock,
-    timers: wallTimers,
+    ...browserRuntime,
     frame,
-    createId: wallCreateId,
-    random: () => Math.random(),
     seed: mintWallSeed(),
     server,
-    events: createInMemoryPubSub({ logger: pubsubLogger }),
+    events: localEvents(),
     createPubSub: (options) =>
       provingReach(createWallPubSub(options, serverUrl), availability),
     openSqlClient: (openArgs) =>

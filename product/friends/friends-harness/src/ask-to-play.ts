@@ -7,7 +7,7 @@ import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { accountIdOf } from '@product/test-world-harness/identity';
 import { onInbox } from './inbox-items';
-import { expectPersonScreen } from './person-actions';
+import { expectPersonScreen } from './known-person-view';
 import { presentValue } from './present-value';
 
 const WAIT_MS = 10_000;

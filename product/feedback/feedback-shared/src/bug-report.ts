@@ -15,28 +15,14 @@ import type {
 
 export { BUG_REPORT_PATH } from './bug-report-path';
 export const MAX_DESCRIPTION_LENGTH = 4000;
-export const MAX_SCREENSHOTS = 4;
-export const MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024;
-export const MAX_IMAGE_SOURCE_BYTES = 25 * 1024 * 1024;
-export const SCREENSHOT_TYPE = /^image\/(png|jpeg|webp)$/;
-export const MAX_ATTACHMENTS = 4;
-export const MAX_ATTACHMENT_MB = 25;
-export const MAX_ATTACHMENT_BYTES = MAX_ATTACHMENT_MB * 1024 * 1024;
-export const MAX_VIDEO_SOURCE_BYTES = 250 * 1024 * 1024;
-const MAX_ATTACHMENT_NAME_LENGTH = 120;
 export const MAX_ANNOTATIONS = 8;
 const MAX_ANNOTATION_NOTE = 500;
-export const UNKNOWN_ATTACHMENT_TYPE = 'application/octet-stream';
 const FEEDBACK_CATEGORIES: readonly FeedbackCategory[] = [
   'bug',
   'ui',
   'idea',
   'perf',
 ];
-const VIDEO_EXTENSION = /\.(mp4|mov|webm|m4v|mkv|avi|ogv|3gp)$/i;
-const IMAGE_EXTENSION = /\.(png|jpe?g|webp|heic|heif|avif|gif|bmp|tiff?)$/i;
-const MEDIA_TYPE =
-  /^[a-z0-9][a-z0-9!#$&^_.+-]{0,63}\/[a-z0-9][a-z0-9!#$&^_.+-]{0,63}$/;
 export type BugReporterTrust = 'guest' | 'member' | 'developer';
 
 export function isFeedbackCategory(value: unknown): value is FeedbackCategory {
@@ -61,52 +47,6 @@ export function readBugReporterTrust(value: unknown): BugReporterTrust | null {
   return trust === 'guest' || trust === 'member' || trust === 'developer'
     ? trust
     : null;
-}
-
-const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-const JPEG = [0xff, 0xd8, 0xff];
-const RIFF = [0x52, 0x49, 0x46, 0x46];
-const WEBP = [0x57, 0x45, 0x42, 0x50];
-
-function holds(bytes: Uint8Array, mark: readonly number[], at = 0): boolean {
-  return mark.every((byte, index) => bytes[at + index] === byte);
-}
-
-export function pictureType(bytes: Uint8Array): string | null {
-  if (holds(bytes, PNG)) return 'image/png';
-  if (holds(bytes, JPEG)) return 'image/jpeg';
-  return holds(bytes, RIFF) && holds(bytes, WEBP, 8) ? 'image/webp' : null;
-}
-export function attachmentName(claimed: string): string {
-  const name = Array.from(claimed.split(/[\\/]/).pop() ?? '')
-    .filter((character) => character >= ' ' && character !== '\u007f')
-    .join('')
-    .trim();
-  return name === '' ? 'file' : name.slice(0, MAX_ATTACHMENT_NAME_LENGTH);
-}
-
-export function attachmentType(claimed: string): string {
-  const type = claimed.split(';')[0]?.trim().toLowerCase() ?? '';
-  return MEDIA_TYPE.test(type) ? type : UNKNOWN_ATTACHMENT_TYPE;
-}
-
-export function isVideoAttachment(contentType: string, name: string): boolean {
-  const type = attachmentType(contentType);
-  if (type.startsWith('video/')) return true;
-  return (
-    type === UNKNOWN_ATTACHMENT_TYPE &&
-    VIDEO_EXTENSION.test(attachmentName(name))
-  );
-}
-
-export function isImageCandidate(contentType: string, name: string): boolean {
-  const type = attachmentType(contentType);
-  if (type === 'image/svg+xml') return false;
-  if (type.startsWith('image/')) return true;
-  return (
-    type === UNKNOWN_ATTACHMENT_TYPE &&
-    IMAGE_EXTENSION.test(attachmentName(name))
-  );
 }
 
 export const BUG_REPORT_ID =

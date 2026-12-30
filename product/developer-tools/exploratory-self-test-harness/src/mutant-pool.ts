@@ -44,19 +44,20 @@ function curated(pool: string, mutant: Omit<Mutant, 'kind'>): Mutant {
   };
 }
 
-function listed(value: unknown): readonly unknown[] {
-  if (typeof value !== 'object' || value === null || !('mutants' in value))
-    return [];
-  return Array.isArray(value.mutants) ? value.mutants : [];
-}
+const CAMPAIGN = z.object({
+  mutants: z.array(z.unknown()).min(1),
+  poolId: z.unknown().optional(),
+});
 
 export function scriptedMutants(path: string, module: object): MutantPool {
   const workspace = path.slice(0, -('/' + SCRIPTED).length);
-  const poolId = 'poolId' in module ? module.poolId : undefined;
-  const entries = Object.values(module).flatMap(listed);
-  if (entries.length === 0)
+  const campaign = CAMPAIGN.safeParse(
+    'campaign' in module ? module.campaign : undefined
+  );
+  if (!campaign.success)
     return { mutants: [], problems: [`${path} exports no mutants`] };
-  if (typeof poolId !== 'string' || poolId.length === 0)
+  const { mutants: entries, poolId } = campaign.data;
+  if (typeof poolId !== 'string' || poolId.trim().length === 0)
     return { mutants: [], problems: [`${path} exports no poolId`] };
   const mutants: Mutant[] = [];
   const problems: string[] = [];

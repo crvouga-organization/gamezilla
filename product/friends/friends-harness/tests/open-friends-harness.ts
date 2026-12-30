@@ -1,16 +1,12 @@
-import { ACCOUNT_PRIVACY_HARNESS_SLICE } from '@product/account-privacy-harness/account-privacy-harness-slice';
+import {
+  ACCOUNT_PRIVACY_HARNESS_SLICE,
+  privacyStore,
+} from '@product/account-privacy-harness/account-privacy-harness-slice';
 import { BILLING_HARNESS_SLICE } from '@product/billing-harness/billing-harness-slice';
 import { FRIENDS_HARNESS_SLICE } from '@product/friends-harness/friends-harness-slice';
 import { FRIENDS_BLOCK_RELATION } from '@product/friends-shared/block-relation';
-import { multiplayerGames } from '@product/game-matchmaking-shared/multiplayer-tables';
-import { puzzleContentCompletions } from '@product/game-puzzle-shared/attempt-tables';
-import {
-  puzzleContentPublications,
-  puzzleContentRevisions,
-} from '@product/game-puzzle-shared/content-tables';
-import { puzzleFeedRatingEventsTable } from '@product/game-puzzle-shared/puzzle-tables';
-import { lessonCompletions } from '@product/game-session-app-module-shared/lesson-completions';
-import { finishedSessions } from '@product/game-session-app-module-shared/tables';
+import { GAME_PUZZLE_SUB } from '@product/game-puzzle-shared/sub';
+import { createGameSessionSub } from '@product/game-session-app-module-shared/sub';
 import { NOTIFICATIONS_HARNESS_SLICE } from '@product/notifications-harness/notifications-harness-slice';
 import { PROFILE_HARNESS_SLICE } from '@product/profile-harness/profile-harness-slice';
 import { SEARCH_HARNESS_SLICE } from '@product/search-harness/search-harness-slice';
@@ -35,24 +31,8 @@ export function friendsSystem(notifications: HarnessSlice) {
         blocks: FRIENDS_BLOCK_RELATION,
       }),
       FRIENDS_HARNESS_SLICE,
-      {
-        name: 'game-session',
-        sub: {
-          name: 'profile-activity',
-          tables: [
-            multiplayerGames,
-            finishedSessions,
-            lessonCompletions,
-            puzzleContentCompletions,
-            puzzleContentPublications,
-            puzzleContentRevisions,
-            puzzleFeedRatingEventsTable,
-          ],
-          topicMap: {},
-          queries: [],
-          mutations: async () => [],
-        },
-      },
+      { name: 'game-session', sub: privacyStore(createGameSessionSub([])) },
+      { name: 'game-puzzle', sub: privacyStore(GAME_PUZZLE_SUB) },
       notifications,
       SEARCH_HARNESS_SLICE,
       BILLING_HARNESS_SLICE,

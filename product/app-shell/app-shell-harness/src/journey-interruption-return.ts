@@ -5,17 +5,16 @@ import {
   updateApp,
   updateRequested,
 } from '@product/app-shell-harness/app-lifecycle';
+import { connection, sendBugReport } from '@product/feedback-harness/delivery';
+import { describeBug } from '@product/feedback-harness/draft-edits';
+import { openFeedback } from '@product/feedback-harness/feedback-target';
+import { readTeamBugReportsSaying } from '@product/feedback-harness/issue-observations';
+import { chooseToReport } from '@product/feedback-harness/opening-gestures';
 import {
-  chooseToReport,
-  connection,
-  describeBug,
   readDescription,
   readNotice,
   readOpenBugReports,
-  readTeamBugReportsSaying,
-  sendBugReport,
-} from '@product/feedback-harness/feedback';
-import { openFeedback } from '@product/feedback-harness/feedback-target';
+} from '@product/feedback-harness/report-observations';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import {
   partition,

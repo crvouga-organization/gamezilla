@@ -1,4 +1,5 @@
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { isLayoutStabilityError } from '@platform/layout-stability-shared/layout-stability';
 import { createLogger } from '@platform/logger-shared/logger';
 import {
@@ -34,7 +35,7 @@ import { injectWebViewSnapshotAuth } from './inject-webview-snapshot-auth';
 import type { ProductUi } from './ports';
 import { runningServerIds } from './server-nodes';
 import { solidActorRoot } from './solid-actor-root';
-import { createHarnessWaitPump } from './wait-pump';
+import { createHarnessDomWait } from './wait-pump';
 import {
   type ActorOfflineState,
   type WebviewView,
@@ -63,13 +64,11 @@ async function createSolidDomClientDriver(args: {
   readonly shortcutsActive: () => boolean;
 }): Promise<Driver> {
   const live = await args.harness.spawnClient(args.id);
-  const pump = createHarnessWaitPump({
-    scheduler: args.harness.scheduler,
-    runFor: args.runFor,
-  });
   return createSolidDomDriver({
-    clock: wallClock,
-    pump,
+    ...createHarnessDomWait({
+      scheduler: args.harness.session.scheduler,
+      runFor: args.runFor,
+    }),
     harness: {
       mount: async () => {
         const app = args.session.mountActor(

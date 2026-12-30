@@ -1,6 +1,7 @@
 // @io-wall-ok timers
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
+import { solveFivePairs } from '../numberlink-board/keyboard';
 
 // regression: space-management-stories-document-examples
 test('storybook integration: space management stories document the production components', async ({
@@ -438,13 +439,15 @@ test('storybook integration: profile edit identity right-aligns with avatar and 
   }
 
   await page.goto(
-    '/iframe.html?id=screens-games-numberlink-puzzle--in-progress&viewMode=story&globals=theme:dark'
+    '/iframe.html?id=screens-games-numberlink-puzzle--draw-paths&viewMode=story&globals=theme:dark'
   );
   await expect(page.locator('#storybook-root')).toHaveAttribute(
     'data-story-ready',
     'true'
   );
+  await solveFivePairs(page);
   const bubble = page.locator('[data-component="SpeechBubble"]').first();
+  await expect(bubble).toContainText('Puzzle solved');
   await expect(bubble).toBeVisible();
   await expect(bubble).not.toHaveAttribute('data-theme', /.*/);
   const bg = await bubble
