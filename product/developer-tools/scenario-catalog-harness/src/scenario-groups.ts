@@ -39,7 +39,7 @@ export const SCENARIO_GROUPS: readonly ScenarioGroup[] = [
   },
   {
     name: 'membership',
-    home: 'product/billing/membership-scenarios-harness',
+    home: 'product/billing/subscription-scenarios-harness',
     targets: 'MEMBERSHIP_TARGETS',
     preloads: [],
   },

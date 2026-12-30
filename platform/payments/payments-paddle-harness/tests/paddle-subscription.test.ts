@@ -190,7 +190,7 @@ describe('PaddleSubscriptionBilling checkout', () => {
   });
 });
 
-// regression: paddle-checkout-reopens-other-plan
+// regression: paddle-checkout-reopens-other-price
 test('picking another plan after leaving checkout opens that plan and closes the old one', async () => {
   const { paddle, billing } = open();
   const urls: string[] = [];

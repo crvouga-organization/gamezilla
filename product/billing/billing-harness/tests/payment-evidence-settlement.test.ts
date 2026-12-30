@@ -128,7 +128,7 @@ function replayPayment(capture: CapturedPayment, statuses: number[]) {
 test(
   'a captured payment waits for its own durable evidence after delivery recovers',
   async () => {
-    // regression: membership-payment-evidence-settlement
+    // regression: subscription-payment-evidence-settlement
     await using s = await openHarness();
     const accountId = await payer(s);
     await s.apply(makeMembershipPayment, accountId);
