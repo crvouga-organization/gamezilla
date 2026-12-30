@@ -93,6 +93,10 @@ export function useDenialView(props: {
   });
 }
 
+/**
+ * Explains why a player cannot continue a task or open a page. Shows when
+ * a limit resets or offers a next step when the access policy provides one.
+ */
 export function DenialSurface(props: DenialSurfaceProps): JSX.Element {
   const denial = useDenialView(props);
   return <Restriction denial={denial()} scope={props.scope} />;

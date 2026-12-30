@@ -306,6 +306,11 @@ function Pair(props: {
     </>
   );
 }
+
+/**
+ * Shows two players’ dinosaurs together in a shared space. Players can
+ * invite each other to play, respond to an invitation or mute interactions.
+ */
 export function DinosaurLobby(props: Lobby): JSX.Element {
   const m = useMeetup(props);
   const { t } = useLingui();
