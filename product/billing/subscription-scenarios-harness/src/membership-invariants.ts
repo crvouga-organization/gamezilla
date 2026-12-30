@@ -154,7 +154,7 @@ const NEWS: readonly SystemInvariant<MembershipWorld>[] = [
     evidence:
       'what changed with the repeated notice, and the state at the provider',
     basis:
-      'product/billing/membership-scenarios-harness/tests/provider-outcomes.test.ts',
+      'product/billing/subscription-scenarios-harness/tests/provider-outcomes.test.ts',
   }),
   judged('trouble-is-told', {
     id: 'membership.unreachable-provider-is-told',
@@ -164,7 +164,7 @@ const NEWS: readonly SystemInvariant<MembershipWorld>[] = [
     severity: 'high',
     evidence: 'the request and the person',
     basis:
-      'product/billing/membership-scenarios-harness/tests/provider-outcomes.test.ts',
+      'product/billing/subscription-scenarios-harness/tests/provider-outcomes.test.ts',
   }),
 ];
 

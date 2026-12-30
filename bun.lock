@@ -5489,8 +5489,8 @@
         "typescript": "catalog:",
       },
     },
-    "product/billing/membership-scenarios-harness": {
-      "name": "@product/membership-scenarios-harness",
+    "product/billing/subscription-scenarios-harness": {
+      "name": "@product/subscription-scenarios-harness",
       "version": "0.0.0",
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
@@ -12085,8 +12085,6 @@
 
     "@product/match-scenarios-harness": ["@product/match-scenarios-harness@workspace:product/game-catalog/match-scenarios-harness"],
 
-    "@product/membership-scenarios-harness": ["@product/membership-scenarios-harness@workspace:product/billing/membership-scenarios-harness"],
-
     "@product/moderation-client": ["@product/moderation-client@workspace:product/moderation/moderation-client"],
 
     "@product/moderation-shared": ["@product/moderation-shared@workspace:product/moderation/moderation-shared"],
@@ -12224,6 +12222,8 @@
     "@product/spaces-shared": ["@product/spaces-shared@workspace:product/spaces/spaces-shared"],
 
     "@product/storybook-harness": ["@product/storybook-harness@workspace:product/developer-tools/storybook-harness"],
+
+    "@product/subscription-scenarios-harness": ["@product/subscription-scenarios-harness@workspace:product/billing/subscription-scenarios-harness"],
 
     "@product/test-console-client": ["@product/test-console-client@workspace:product/developer-tools/test-console-client"],
 

@@ -246,7 +246,7 @@ test('twelve-shard PR plans keep shard 1 busy, spread heavy suites, and group we
     '@product/journey-scenarios-harness#test:unit:1',
     '@product/journey-scenarios-harness#test:unit:2',
     '@product/match-scenarios-harness#test',
-    '@product/membership-scenarios-harness#test',
+    '@product/subscription-scenarios-harness#test',
     '@product/command-scenarios-harness#test:unit:1',
   ];
   const filler = Array.from(

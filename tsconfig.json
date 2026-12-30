@@ -809,8 +809,8 @@
       "@product/match-scenarios-harness/*": [
         "./product/game-catalog/match-scenarios-harness/src/*"
       ],
-      "@product/membership-scenarios-harness/*": [
-        "./product/billing/membership-scenarios-harness/src/*"
+      "@product/subscription-scenarios-harness/*": [
+        "./product/billing/subscription-scenarios-harness/src/*"
       ],
       "@product/moderation-client/*": [
         "./product/moderation/moderation-client/src/*"
