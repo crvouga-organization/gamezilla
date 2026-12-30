@@ -15,6 +15,7 @@ async function isPuzzleHere(
 }
 
 export const puzzleFeedByIdQuery = defineQuery({
+  hydrates: ['chess_puzzles'],
   name: 'chessPuzzleById',
   changesWith: 'followed',
   heldByNewOwner: isPuzzleHere,

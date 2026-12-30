@@ -4,6 +4,7 @@ import { changeSpaceRoomMembership } from './space-withdrawal';
 
 export const SPACES_PRIVACY: AccountPrivacyContribution = {
   name: 'spaces',
+  tables: ['spaces', 'spaces_users', 'spaces_open_sessions'],
   snapshot: async ({ tx, env }) => ({
     hosted: await tx.query(
       sql<
@@ -18,6 +19,7 @@ export const SPACES_PRIVACY: AccountPrivacyContribution = {
       >`SELECT space_id, created_at FROM spaces_users WHERE user_id = ${env.actorId}`
     ),
   }),
+  withdrawalStatus: 'immediate',
   withdraw: async ({ tx, env }) => {
     const places = await tx.query(
       sql<{

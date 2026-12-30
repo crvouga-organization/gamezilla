@@ -1,12 +1,10 @@
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
-import type {
-  PuzzleFeedConfig,
-  PuzzlePoolRange,
-} from '@product/game-puzzle-shared/puzzle-feed-config';
+import type { PuzzlePoolRange } from '@product/game-puzzle-shared/pool-ratings';
 import {
   puzzleNearestRating,
   puzzlePoolRangesForRating,
-} from '@product/game-puzzle-shared/puzzle-feed-config';
+} from '@product/game-puzzle-shared/pool-ratings';
+import type { PuzzleFeedConfig } from '@product/game-puzzle-shared/puzzle-feed-config';
 import { puzzlePoolQuestions } from '@product/puzzle-import-shared/puzzle-questions';
 import {
   type Accessor,

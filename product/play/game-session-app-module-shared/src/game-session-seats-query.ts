@@ -11,6 +11,7 @@ export const GAME_SESSION_SEATS_TOPIC_MAP = {
 } as const;
 
 export const gameSessionSeatsQuery = defineQuery({
+  hydrates: ['chess_game_session_seats'],
   name: 'gameSessionSeats',
   changesWith: 'owner',
   async run(ctx) {

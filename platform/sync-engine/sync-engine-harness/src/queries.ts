@@ -6,6 +6,7 @@ import { NOTES_ALL_TOPIC } from './topics';
 export const NOTES_AUTH_GATE_FOLDER_ID = '__auth_gate__';
 
 export const notesAllQuery = defineQuery({
+  hydrates: ['folders', 'notes'],
   name: 'notesAll',
   limit: 500,
   entryChannel: () => [NOTES_ALL_TOPIC],
@@ -35,6 +36,7 @@ export const notesAllQuery = defineQuery({
 });
 
 export const notesLargeAllQuery = defineQuery({
+  hydrates: ['folders', 'notes'],
   name: 'notesLargeAll',
   limit: 2_500,
   entryChannel: () => [NOTES_ALL_TOPIC],
@@ -64,6 +66,7 @@ export const notesLargeAllQuery = defineQuery({
 });
 
 export const notesDeniedQuery = defineQuery({
+  hydrates: ['folders', 'notes'],
   name: 'notesDenied',
   limit: 500,
   entryChannel: () => [NOTES_ALL_TOPIC],
@@ -94,6 +97,7 @@ export const notesDeniedQuery = defineQuery({
 });
 
 export const notesLimitedQuery = defineQuery({
+  hydrates: ['notes'],
   name: 'notesLimited',
   limit: 5,
   entryChannel: () => [NOTES_ALL_TOPIC],
@@ -114,6 +118,7 @@ export const notesLimitedQuery = defineQuery({
 });
 
 export const notesOwnedQuery = defineQuery({
+  hydrates: ['folders', 'notes'],
   name: 'notesOwned',
   limit: 500,
   entryChannel: () => [NOTES_ALL_TOPIC],
@@ -150,6 +155,7 @@ export const notesOwnedQuery = defineQuery({
 });
 
 export const notesOnlyQuery = defineQuery({
+  hydrates: ['notes'],
   name: 'notesOnly',
   limit: 500,
   entryChannel: () => [NOTES_ALL_TOPIC],
@@ -170,6 +176,7 @@ export const notesOnlyQuery = defineQuery({
 });
 
 export const foldersOnlyQuery = defineQuery({
+  hydrates: ['folders'],
   name: 'foldersOnly',
   limit: 500,
   entryChannel: () => [NOTES_ALL_TOPIC],
@@ -188,6 +195,7 @@ export const foldersOnlyQuery = defineQuery({
 });
 
 export const ownProfileQuery = defineQuery({
+  hydrates: ['profile'],
   name: 'ownProfile',
   limit: 1,
   async run({ db, env }) {

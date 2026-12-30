@@ -2,6 +2,7 @@ import sql from '@platform/sql-shared/sql';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 
 export const myCancellationFeedback = defineQuery({
+  hydrates: ['billing_cancellation_feedback'],
   name: 'myCancellationFeedback',
   changesWith: 'owner',
   limit: 100,

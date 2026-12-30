@@ -6,6 +6,7 @@ import {
 } from '@platform/db-schema-shared/register-tables';
 import type { Schema } from '@platform/db-schema-shared/types';
 import type { Topic } from '@platform/pubsub-shared/topic';
+import { assertDomainTablesAvoidFrameworkNames } from '@platform/sync-engine-shared/assert-domain-tables';
 import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
 import type {
   Mutation,
@@ -71,6 +72,7 @@ function collectTables(subs: readonly SubManifest[]): {
       tables.push(table);
     }
   }
+  assertDomainTablesAvoidFrameworkNames([...ownerOfTable.keys()]);
   return { tables, ownerOfTable };
 }
 
@@ -212,14 +214,47 @@ async function loadMutations(
   return mutationRegistry(all);
 }
 
+function verifyPrivacyTables(sub: SubManifest): void {
+  const classified = [
+    ...(sub.accountPrivacy?.tables ?? []),
+    ...Object.keys(sub.privacyExclusions ?? {}),
+  ];
+  const names = new Set(classified);
+  assert.ok(
+    names.size === classified.length &&
+      names.size === sub.tables.length &&
+      sub.tables.every((table) => names.has(table.name)),
+    `composeSubs: declare exactly one privacy disposition per table in '${sub.name}'`
+  );
+}
+
+function collectPrivacy(
+  subs: readonly SubManifest[]
+): readonly AccountPrivacyContribution[] {
+  const accountPrivacy = subs.flatMap((sub) =>
+    sub.accountPrivacy === undefined ? [] : [sub.accountPrivacy]
+  );
+  const categories = new Set<string>();
+  for (const { name } of accountPrivacy) {
+    assert.nonEmptyString(name, 'A privacy category must be named');
+    assert.ok(
+      !categories.has(name),
+      `composeSubs: duplicate privacy category '${name}'`
+    );
+    categories.add(name);
+  }
+  if (subs.some((sub) => sub.accountPrivacyGuard !== undefined)) {
+    for (const sub of subs) verifyPrivacyTables(sub);
+  }
+  return accountPrivacy;
+}
+
 export function composeSubs(roots: readonly SubManifest[]): ComposedSubs {
   const subs = flattenSubs(roots, 'composeSubs');
   const { tables, ownerOfTable } = collectTables(subs);
   const schema = registerTablesOnFirstUse(tables);
   let pending: Promise<MutationRegistry> | null = null;
-  const accountPrivacy = subs.flatMap((sub) =>
-    sub.accountPrivacy === undefined ? [] : [sub.accountPrivacy]
-  );
+  const accountPrivacy = collectPrivacy(subs);
   const guards = subs.flatMap((sub) =>
     sub.accountPrivacyGuard === undefined
       ? []

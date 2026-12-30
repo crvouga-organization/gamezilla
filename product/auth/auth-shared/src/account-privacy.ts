@@ -279,6 +279,14 @@ export const deletedIdentity = createMessageNamespace('auth')(
 
 export const AUTH_PRIVACY: AccountPrivacyContribution = {
   name: 'account and devices',
+  tables: [
+    'auth_users',
+    'auth_devices',
+    'auth_external_accounts',
+    'auth_account_devices',
+    'auth_consumed_room_tickets',
+    'auth_issued_room_tickets',
+  ],
   snapshot: async ({ tx, env }) => ({
     identities: await tx.query(
       sql<
@@ -291,6 +299,7 @@ export const AUTH_PRIVACY: AccountPrivacyContribution = {
       >`SELECT platform, os_name, os_version, device_model_name, device_brand, device_name, app_version, app_build_number, user_agent, first_seen_at, last_seen_at FROM auth_devices WHERE user_id = ${env.actorId} AND deleted_at IS NULL`
     ),
   }),
+  withdrawalStatus: 'immediate',
   withdraw: async (ctx) => {
     const now = (ctx.env.serverNow ?? ctx.env.now)().toISOString();
     const identities = await ctx.tx.query<{ external_id: string }>(

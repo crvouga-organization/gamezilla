@@ -7,8 +7,8 @@ import {
   BLOB_CHUNK_BYTES,
   chunkCountOf,
   MAX_BLOB_BYTES,
-  MAX_STAGED_BLOB_BYTES,
 } from '@platform/sync-engine-results-shared/blob-wire';
+import { MAX_STAGED_BLOB_BYTES } from '@platform/sync-engine-results-shared/storage-limits';
 import { BlobRefusedError } from '@platform/sync-engine-shared/failures';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { BlobSource } from './blob-source';

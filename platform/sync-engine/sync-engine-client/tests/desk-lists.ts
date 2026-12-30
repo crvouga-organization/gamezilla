@@ -8,7 +8,7 @@ import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-ty
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 
 export const MINE = 'user:alice';
-export const BOARD = 'room:board';
+const BOARD = 'room:board';
 const EVERYBODY = 'system:desk-news';
 
 export const TABLES = [
@@ -96,6 +96,7 @@ function readAll(
 ) {
   const { rows, table, topic } = LISTS[name];
   return defineQuery({
+    hydrates: [table],
     name,
     entryChannel: () => [topic],
     noticesLater,
