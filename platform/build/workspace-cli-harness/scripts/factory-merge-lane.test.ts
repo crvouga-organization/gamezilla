@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { arrayOf, checked, isObjectValue, objectOf } from './checked-shape';
 import { FactoryPauseError, readPulls } from './factory-lane-input';
 import {
   type Gh,
@@ -364,7 +365,16 @@ test('refresh before each write catches same-head metadata changes', async () =>
           ok: true,
           text: JSON.stringify({
             pauseCount: 0,
-            pulls: [{ ...JSON.parse(read.text).pulls[0], ...change }],
+            pulls: [
+              {
+                ...checked(
+                  objectOf({ pulls: arrayOf(isObjectValue) }),
+                  JSON.parse(read.text),
+                  'fixture pulls'
+                ).pulls[0],
+                ...change,
+              },
+            ],
           }),
         };
       };
@@ -402,7 +412,14 @@ test('pause evidence is required on discovery and every pre-write refresh', asyn
         if (args.includes('number=1') !== atRefresh) return read;
         return {
           ok: true,
-          text: JSON.stringify({ ...JSON.parse(read.text), pauseCount }),
+          text: JSON.stringify({
+            ...checked(
+              isObjectValue,
+              JSON.parse(read.text),
+              'fixture response'
+            ),
+            pauseCount,
+          }),
         };
       };
       await expect(runLane('owner/repo', { ...io, gh })).rejects.toThrow(
@@ -420,7 +437,11 @@ test('open pull requests are read page by page, so no single query outlasts GitH
     (last: number): Gh =>
     (args) => {
       cursors.push(args.find((arg) => arg.startsWith('after=')));
-      const page = JSON.parse(io.gh(args).text);
+      const page = checked(
+        isObjectValue,
+        JSON.parse(io.gh(args).text),
+        'merge page'
+      );
       const next = cursors.length < last ? `c${cursors.length}` : null;
       return { ok: true, text: JSON.stringify({ ...page, next }) };
     };

@@ -33,7 +33,7 @@ export function optionalString(
   return value === undefined ? undefined : requiredString(value, what);
 }
 
-export function requiredNumber(value: unknown, what: string): number {
+function requiredNumber(value: unknown, what: string): number {
   if (typeof value === 'number') return value;
   throw new TypeError(`${what} must be a number`);
 }
@@ -45,10 +45,7 @@ export function optionalNumber(
   return value === undefined ? undefined : requiredNumber(value, what);
 }
 
-export function optionalBoolean(
-  value: unknown,
-  what: string
-): boolean | undefined {
+function optionalBoolean(value: unknown, what: string): boolean | undefined {
   if (value === undefined || typeof value === 'boolean') return value;
   throw new TypeError(`${what} must be a boolean`);
 }
@@ -62,7 +59,7 @@ export function stringList(value: unknown, what: string): readonly string[] {
   throw new TypeError(`${what} must be a list of strings`);
 }
 
-export function optionalStringList(
+function optionalStringList(
   value: unknown,
   what: string
 ): readonly string[] | undefined {
@@ -83,7 +80,7 @@ export function stringRecord(
   throw new TypeError(`${what} must map names to strings`);
 }
 
-export function taskConfig(value: unknown, what: string): TaskConfig {
+function taskConfig(value: unknown, what: string): TaskConfig {
   const task = jsonObject(value, what);
   return {
     dependsOn: optionalStringList(task['dependsOn'], `${what}.dependsOn`),

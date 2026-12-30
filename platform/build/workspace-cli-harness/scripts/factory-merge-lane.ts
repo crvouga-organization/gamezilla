@@ -2,7 +2,7 @@
 // @io-wall-ok clock process timers
 import { spawnSync } from 'node:child_process';
 
-export type { Gh, LaneCheck, LanePull } from './factory-lane-input';
+export type { Gh, LanePull } from './factory-lane-input';
 
 import {
   FactoryPauseError,
@@ -13,9 +13,9 @@ import {
 } from './factory-lane-input';
 
 const MINUTE = 60_000;
-export const TURN_WINDOW_MS = 60 * MINUTE;
-export const STALL_MS = 20 * MINUTE;
-export const MAX_IN_FLIGHT = 2;
+const TURN_WINDOW_MS = 60 * MINUTE;
+const STALL_MS = 20 * MINUTE;
+const MAX_IN_FLIGHT = 2;
 const HELD_LABEL = 'do-not-merge';
 const FACTORY_BRANCH = 'factory/issue-';
 const FAILED = new Set([
@@ -89,7 +89,7 @@ function headAge(pull: LanePull, now: number): number {
   return times.length === 0 ? 0 : now - Math.max(...times);
 }
 
-export function turnsTaken(pull: LanePull, now: number): number {
+function turnsTaken(pull: LanePull, now: number): number {
   return pull.commits.filter(
     ({ at, headline }) =>
       MAIN_MERGE.test(headline) && now - Date.parse(at) < TURN_WINDOW_MS

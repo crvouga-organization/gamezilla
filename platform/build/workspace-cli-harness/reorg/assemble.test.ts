@@ -11,6 +11,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { commitsInRange, ownershipViolations } from '../scripts/spec-ownership';
+import { isolateGitFixtures } from './test-git';
+
+isolateGitFixtures();
 
 const parents: string[] = [];
 afterEach(() => {

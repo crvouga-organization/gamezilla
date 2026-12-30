@@ -29,10 +29,7 @@ export type Components = Omit<Factory, 'work'> & {
   allow: (path: string) => boolean;
 };
 
-export type Bench = Pick<
-  Parameters<typeof propose>[1],
-  'run' | 'check' | 'tidy'
->;
+type Bench = Pick<Parameters<typeof propose>[1], 'run' | 'check' | 'tidy'>;
 const noBench: Bench = {
   run: () => 'Commands are not available here.',
   check: () => undefined,

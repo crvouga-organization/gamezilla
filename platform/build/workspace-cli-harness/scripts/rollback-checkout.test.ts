@@ -10,6 +10,7 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import {
   optionalOf,
   requireArray,
@@ -17,6 +18,8 @@ import {
   requireString,
 } from './checked-json';
 import { stepsIn } from './workflow-shape';
+
+isolateGitFixtures();
 
 const ROOT = join(import.meta.dirname, '../../../..');
 
