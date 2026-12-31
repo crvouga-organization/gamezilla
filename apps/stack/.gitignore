@@ -4,3 +4,4 @@ public/generated/
 public/sql-workers/**/*.js
 public/sql-workers/**/*.html
 public/sql-workers/*.wasm
+public/assets/chess-book-*.json

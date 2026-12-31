@@ -8,6 +8,7 @@ import type {
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { StudyExplorer } from '@product/chess-study-client/opening-explorer';
 import {
   MAX_PLIES,
   sameLine,
@@ -129,6 +130,16 @@ function BranchControls(
   const train = (replies: boolean) => props.open(s.practiceLine(replies));
   return (
     <>
+      <StudyExplorer
+        position={s.fen()}
+        disabled={!s.interactive()}
+        line={s
+          .moves()
+          .map((move) => move.san)
+          .join(' ')}
+        play={s.attempt}
+        back={() => s.browse('back')}
+      />
       <Action
         purpose="alternative"
         scope="item"

@@ -47,7 +47,7 @@ When('Alice follows the play link for {string}', async (w, game: string) => {
   await w.journey.openLink(`/play/${game}`);
 });
 
-When("Alice presses Play now on the app's icon", async (w) => {
+When("Alice asks to play now from the app's icon", async (w) => {
   await w.journey.openLink('/play');
 });
 

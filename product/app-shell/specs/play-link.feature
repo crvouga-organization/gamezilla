@@ -26,13 +26,13 @@ Feature: Open a board from a link
 
     Scenario: A new guest who has not played gets Chess
       Given Alice has opened the app as a guest
-      When Alice presses Play now on the app's icon
+      When Alice asks to play now from the app's icon
       Then Alice has an untouched chessboard and the first turn
 
     Scenario: A returning player gets a new Connect Four board
       Given Alice has opened the app as a guest
       And Alice has finished a Connect Four game and reopened the app
-      When Alice presses Play now on the app's icon
+      When Alice asks to play now from the app's icon
       Then Alice has an empty Connect Four board and the first turn
 
   Rule: A game under way is shown again, never replaced
@@ -40,7 +40,7 @@ Feature: Open a board from a link
     Scenario: Play now returns to the game that was left
       Given Alice has opened the app as a guest
       And Alice has left a Chess game after playing e4
-      When Alice presses Play now on the app's icon
+      When Alice asks to play now from the app's icon
       Then Alice sees e4 still on the board
 
     Scenario: A link to another game leaves the one under way alone
