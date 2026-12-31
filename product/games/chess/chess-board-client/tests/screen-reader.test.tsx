@@ -20,8 +20,15 @@ function start(props: Parameters<typeof mountBoard>[0] = {}) {
   };
 }
 
+test('a board without move entry retains its keyboard shortcut target', () => {
+  slot.board = mountBoard();
+  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(screen.getByRole('application').tabIndex).toBe(0);
+});
+
 test('a keyboard game ends in mate with one announcement for each move', () => {
   const enter = start();
+  expect(screen.getByRole('application').tabIndex).toBe(-1);
   const grid = within(
     screen.getByRole('grid', { name: 'Chess board squares' })
   );

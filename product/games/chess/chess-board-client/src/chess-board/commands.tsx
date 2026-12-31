@@ -76,6 +76,7 @@ function useCommands(props: CommandProps) {
   return { help, run };
 }
 
+/** Accepts chess notation and position queries. Only legal moves on the player’s turn reach the board controller. */
 export function MatchCommands(props: CommandProps) {
   const { t } = useLingui();
   const { help, run } = useCommands(props);

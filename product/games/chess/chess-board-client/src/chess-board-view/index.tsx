@@ -128,14 +128,14 @@ type BoardBodyArgs = {
   readonly props: ChessBoardProps;
   readonly ctrl: BoardController;
   readonly boardTestId: () => string;
-  readonly message?: Accessor<string> | undefined;
+  readonly commandMessage?: Accessor<string> | undefined;
 };
 
 function BoardVisuals(args: BoardBodyArgs): JSX.Element {
   const game = () => args.ctrl.model.game();
   const ix = () => args.ctrl.model.interaction();
   const liveMessage =
-    untrack(() => args.message) ?? useSpokenLastMove(() => args.ctrl);
+    untrack(() => args.commandMessage) ?? useSpokenLastMove(() => args.ctrl);
   return (
     <>
       <ChessBoardLiveRegion
@@ -332,7 +332,7 @@ function boardKey(
 export function ChessBoardView(args: {
   readonly props: ChessBoardProps;
   readonly ctrl: BoardController;
-  readonly message?: Accessor<string> | undefined;
+  readonly commandMessage?: Accessor<string> | undefined;
 }): JSX.Element {
   const { t } = useLingui();
   const helpId = createUniqueId();
@@ -358,7 +358,8 @@ export function ChessBoardView(args: {
       })}
       ref={args.ctrl.setHost}
       onKeyDown={(event) => boardKey(args, event)}
-      tabindex={-1}
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      tabindex={args.commandMessage === undefined ? 0 : -1}
       role="application"
       aria-describedby={helpId}
       aria-label={
@@ -374,7 +375,7 @@ export function ChessBoardView(args: {
           : ''}
       </span>
       <BoardVisuals
-        message={args.message}
+        commandMessage={args.commandMessage}
         props={args.props}
         ctrl={args.ctrl}
         boardTestId={boardTestId}

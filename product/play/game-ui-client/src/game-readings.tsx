@@ -16,6 +16,7 @@ function readings() {
 }
 
 const Readings = createContext<ReturnType<typeof readings> | null>(null);
+/** Keeps clock readings and move announcements scoped to one game screen. Mounted boards and clocks register for their lifetime. */
 export function GameReadings(props: { children: JSX.Element }) {
   const game = readings();
   return <Readings value={game}>{props.children}</Readings>;

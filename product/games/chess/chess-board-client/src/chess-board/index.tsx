@@ -106,7 +106,7 @@ export function ChessBoard(input: BoardInput): JSX.Element {
         <ChessBoardView
           props={props}
           ctrl={ctrl}
-          message={
+          commandMessage={
             props.showGuidance && props.matchInput !== undefined
               ? message
               : undefined
