@@ -13,6 +13,7 @@ import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-stat
 import { matchRoomGame } from '@product/game-matchmaking-shared/match-room';
 import {
   multiplayerOwner,
+  multiplayerSideOf,
   multiplayerSides,
 } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { createSettledConnectionLoss } from '@product/game-session-client/settled-connection-loss';
@@ -167,6 +168,7 @@ export function useMatchedSimulation(
   };
   const key = createMemo(() =>
     current().outcome === 'ongoing' &&
+    (room() !== null || multiplayerSideOf(current(), myId()) !== null) &&
     registry().simulation(registry().forPosition(current().fen).id) !==
       undefined
       ? current().id
