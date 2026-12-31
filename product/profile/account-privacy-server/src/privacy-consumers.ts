@@ -23,6 +23,7 @@ import {
   privacyRequestOf,
   recordPrivacyRequest,
 } from './privacy-request-outcomes';
+import { inStableOrder } from './snapshot-order';
 
 function accountContext(
   ctx: OutboxConsumerCtx,
@@ -83,9 +84,8 @@ async function buildAndUploadExport(args: {
   const categories: Record<string, unknown> = {};
   const rooms = roomsWithKept(ports.rooms, ctx.objectStore);
   for (const contribution of ports.contributions) {
-    categories[contribution.name] = await contribution.snapshot(
-      accountContext(ctx, accountId),
-      rooms
+    categories[contribution.name] = inStableOrder(
+      await contribution.snapshot(accountContext(ctx, accountId), rooms)
     );
   }
   const detail = JSON.stringify({ accountId, categories }, null, 2);

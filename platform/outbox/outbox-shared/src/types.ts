@@ -60,6 +60,7 @@ export type OutboxConsumerDef<P = unknown> = {
   readonly recurEveryMs?: number;
   readonly erases?: readonly string[];
   readonly writesNothing?: true;
+  readonly unordered?: true;
   readonly prepareAndBind?: (
     ctx: OutboxPrepareCtx,
     payload: unknown

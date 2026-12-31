@@ -1,0 +1,4 @@
+{
+  "summary": "When a Hearts game against other people opened on a phone, the line under the players grew by 8 px as soon as the table appeared, and the table started lower than its place.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}

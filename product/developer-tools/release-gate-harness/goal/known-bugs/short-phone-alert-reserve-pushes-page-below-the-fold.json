@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone held sideways (height 440 px or less) an alert that holds room in the page (Alerts scope initial-blocker: 'We haven't heard back about your join', 'This game starts when the connection returns') was moved from the top to the bottom-left corner, while its reserve still measured down to the alert's new bottom. The page reserved about 250 px of empty space, so the space being joined and the game being set up were pushed below the fold, and the alert lay over the footer's Back to Spaces and I'm ready buttons. From 768 px the reserve was hidden although the layout reserves room until the 1024 px desktop breakpoint, so on tablets the alert lay over the setup page's guide button. Fixed by keeping a reserving alert at the top on short phones (alerts that do not reserve room still move to the corner) and showing its room until the desktop breakpoint.",
+  "regressionTest": "platform/ui/ui-client/tests/toast-clears-dialog-actions.test.ts"
+}

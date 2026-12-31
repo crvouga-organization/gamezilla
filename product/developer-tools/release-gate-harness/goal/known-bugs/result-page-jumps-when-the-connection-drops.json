@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone, the page of a finished game jumped up 56 px when the connection was lost or the host ended the space. The title row lost its place together with the button for the moves. It now keeps its place.",
+  "regressionTest": "product/play/game-ui-client/tests/title-row-keeps-its-room.test.tsx"
+}

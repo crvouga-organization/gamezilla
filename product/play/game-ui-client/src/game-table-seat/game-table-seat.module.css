@@ -139,14 +139,16 @@
   .tags {
     justify-content: center;
   }
-}
-
-@container (max-width: 8rem) {
-  .tags > [data-seat-event] {
-    position: absolute;
-    bottom: calc(100% + var(--ui-leading-sm) + var(--ui-space-2));
-    left: 50%;
-    translate: -50% 0;
-    white-space: nowrap;
+  .tags:has(> [data-component="GameClock"] ~ [data-seat-event]) {
+    & > [data-seat-event][data-intent="success"] {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      translate: -50% -50%;
+      width: max-content;
+    }
+    &:has(> [data-seat-event][data-intent="success"])
+      > [data-component="GameClock"] {
+      clip-path: inset(50%);
+    }
   }
 }

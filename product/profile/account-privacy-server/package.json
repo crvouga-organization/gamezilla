@@ -15,6 +15,7 @@
     "test": "bun test tests"
   },
   "dependencies": {
+    "@platform/assert-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/object-store-shared": "workspace:*",
     "@platform/observability-shared": "workspace:*",

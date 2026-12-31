@@ -1,0 +1,4 @@
+{
+  "summary": "On a 320px phone the main command after a tournament game read “Standing/s”, because the button could shrink below its longest word.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}
