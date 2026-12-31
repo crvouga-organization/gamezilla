@@ -27,12 +27,31 @@ function isRowList<T extends Row>(rows: readonly Row[]): rows is readonly T[] {
   return rows.every((row) => typeof row === 'object' && row !== null);
 }
 
+const FROM_TABLE = /\bFROM\s+(\w+)/i;
+
+function withoutInnerQueries(statement: string): string {
+  let depth = 0;
+  let outer = '';
+  for (const character of statement) {
+    if (character === ')') depth -= 1;
+    if (depth === 0) outer += character;
+    if (character === '(') depth += 1;
+  }
+  return outer;
+}
+
+function tableOf(statement: string): string {
+  const from =
+    FROM_TABLE.exec(withoutInnerQueries(statement)) ??
+    FROM_TABLE.exec(statement);
+  return from?.[1] ?? '';
+}
+
 function foundRows<T extends Row>(
   tables: StoryTables,
   statement: Sql<T>
 ): readonly T[] | null {
-  const table = /\bFROM\s+(\w+)/i.exec(statement.sql)?.[1] ?? '';
-  const read = tables[table];
+  const read = tables[tableOf(statement.sql)];
   const rows = read === undefined ? [] : read(statement.values);
   if (rows === null) return null;
   if (!isRowList<T>(rows)) throw new Error('story rows must be records');

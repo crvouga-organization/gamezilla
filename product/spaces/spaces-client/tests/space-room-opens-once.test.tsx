@@ -20,7 +20,10 @@ const OPEN_SESSIONS = [{ space_id: SPACE_ID }];
 const NO_JOIN: readonly never[] = [];
 const SOMEBODY_ELSE = '44444444-4444-4444-8444-444444444444';
 
-const spaceHostedBy = (host: string) => [
+const spaceHostedBy = (
+  host: string,
+  joins: readonly { readonly status: 'pending' | 'confirmed' }[]
+) => [
   {
     id: SPACE_ID,
     title: 'A space',
@@ -31,7 +34,7 @@ const spaceHostedBy = (host: string) => [
     stopped_at: null,
     deleted_at: null,
     visibility: 'private',
-    is_open: 1,
+    is_open: joins.some(({ status }) => status === 'pending') ? 0 : 1,
     is_member: 1,
   },
 ];
@@ -47,8 +50,8 @@ const join = (status: 'pending' | 'confirmed') => [
 ];
 
 function deviceStillReading(host = USER_ID) {
-  const space = spaceHostedBy(host);
   let joined: readonly ReturnType<typeof join>[number][] = NO_JOIN;
+  let space = spaceHostedBy(host, joined);
   const finished = new Set<Read>();
   const asked = new Set<Read>();
   const listeners = new Set<() => void>();
@@ -98,6 +101,7 @@ function deviceStillReading(host = USER_ID) {
     },
     answerJoin: (status: 'pending' | 'confirmed') => {
       joined = join(status);
+      space = spaceHostedBy(host, joined);
       tellListeners();
     },
   };

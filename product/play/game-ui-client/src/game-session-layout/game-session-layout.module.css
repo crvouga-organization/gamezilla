@@ -74,10 +74,11 @@
   }
 }
 
-@container game-column (width < 550px) and (height < 32rem) {
+@container game-column (width < 550px) and (height < 440px) {
   .compactFixed[data-game-fixed][data-game-replay]:has([data-game-players]):not(
     :has([data-companion-figures])
   ) {
+    --status-room: 4.75rem;
     grid-template-columns: minmax(12.5rem, 60%) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto var(--status-room) var(
         --controls-room
@@ -121,6 +122,12 @@
     & [data-game-information] {
       grid-area: 3 / 2;
       padding-inline: var(--ui-space-1);
+      & [data-stage-status] [data-shown-position] {
+        flex-direction: column;
+        & p {
+          line-height: var(--ui-space-4);
+        }
+      }
     }
     & > [data-game-slot="controls"] {
       grid-area: 4 / 1 / -1 / -1;
@@ -339,13 +346,6 @@
     & :global(.btn) {
       padding-inline: var(--ui-space-2);
     }
-  }
-}
-
-@container game-column (width < 880px) and (aspect-ratio > 0.58) {
-  .compactFixed[data-game-fixed][data-game-replay]:has([data-game-players])
-    > [data-game-slot="companion"]:has(> p) {
-    block-size: auto;
   }
 }
 
