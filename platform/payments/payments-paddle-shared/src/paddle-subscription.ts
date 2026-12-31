@@ -30,6 +30,14 @@ import {
 } from './paddle-api';
 import { PaddleApiError } from './paddle-api-error';
 import {
+  chargesFor,
+  checkoutItemFor,
+  checkReady,
+  isPaddleCheckout,
+  type PaddleCheckout,
+  type PaddlePick,
+} from './paddle-checkout';
+import {
   isPaddleCustomer,
   isPaddleEvent,
   isPaddlePortalSession,
@@ -38,11 +46,7 @@ import {
   isPaddleTransaction,
 } from './paddle-guards';
 import {
-  chargesFor,
-  checkoutItemFor,
-  checkReady,
   PAID_TRANSACTION_STATUSES,
-  type PaddlePick,
   paddleChangedAt,
   paddlePriceFields,
   toSubscription,
@@ -55,6 +59,7 @@ import {
 } from './payment-history';
 import { verifyPaddleSignature } from './signature';
 import { subscriptionStatusOf } from './subscription-status';
+import type { Guard } from './value-guards';
 import {
   PADDLE_CUSTOM_DATA,
   PADDLE_PROVIDER,
@@ -64,8 +69,6 @@ import {
   type PaddleSubscription,
   type PaddleTransaction,
 } from './wire';
-
-export { PADDLE_PROVIDER };
 
 export type PaddleSubscriptionBillingOptions = {
   readonly apiKey: string;
@@ -181,7 +184,7 @@ export class PaddleSubscriptionBilling implements SubscriptionBilling {
     return price;
   }
 
-  private checkoutLink(transaction: PaddleTransaction): string {
+  private checkoutLink(transaction: PaddleCheckout): string {
     const hosted = this.options.checkoutUrl ?? null;
     if (hosted === null) {
       const url = readString(transaction.checkout?.url);
@@ -212,15 +215,15 @@ export class PaddleSubscriptionBilling implements SubscriptionBilling {
       live.filter((subscription) =>
         isSubscriptionLive(subscriptionStatusOf(subscription.status))
       ),
-      (subscription) => toSubscription(subscription, false)
+      toSubscription
     );
   }
 
   private async openCheckout(
     customerId: string,
     pick: PaddlePick
-  ): Promise<PaddleTransaction | null> {
-    const ready = await this.readyCheckouts(customerId);
+  ): Promise<PaddleCheckout | null> {
+    const ready = await this.readyCheckouts(customerId, isPaddleCheckout);
     const kept = ready.find((row) => chargesFor(row, pick)) ?? null;
     await this.cancelCheckouts(ready.filter((row) => row !== kept));
     return kept;
@@ -246,9 +249,10 @@ export class PaddleSubscriptionBilling implements SubscriptionBilling {
     }
   }
 
-  private async readyCheckouts(
-    customerId: string
-  ): Promise<PaddleTransaction[]> {
+  private async readyCheckouts<T extends PaddleTransaction>(
+    customerId: string,
+    guard: Guard<T>
+  ): Promise<T[]> {
     const query = new URLSearchParams({
       customer_id: customerId,
       status: 'ready',
@@ -256,7 +260,7 @@ export class PaddleSubscriptionBilling implements SubscriptionBilling {
     });
     const ready = await this.api.list(
       `/transactions?${query.toString()}`,
-      isPaddleTransaction
+      guard
     );
     requireUniqueRows(ready);
     for (const row of ready) checkReady(row, customerId);
@@ -264,7 +268,9 @@ export class PaddleSubscriptionBilling implements SubscriptionBilling {
   }
 
   async closeCheckouts(customerId: string): Promise<SubscriptionChange | null> {
-    await this.cancelCheckouts(await this.readyCheckouts(customerId));
+    await this.cancelCheckouts(
+      await this.readyCheckouts(customerId, isPaddleTransaction)
+    );
     return await this.readLiveSubscription(customerId);
   }
 
@@ -272,7 +278,7 @@ export class PaddleSubscriptionBilling implements SubscriptionBilling {
     customerId: string
   ): Promise<SubscriptionChange | null> {
     const live = await this.liveSubscription(customerId);
-    return live === null ? null : this.changeOf(live, false);
+    return live === null ? null : this.changeOf(live);
   }
 
   async startCheckout(input: StartCheckoutInput): Promise<StartCheckoutResult> {
@@ -311,7 +317,7 @@ export class PaddleSubscriptionBilling implements SubscriptionBilling {
     const transaction = await this.api.data(
       'POST',
       '/transactions',
-      isPaddleTransaction,
+      isPaddleCheckout,
       {
         items: [checkoutItemFor(price, input.trialEligible)],
         customer_id: customer,
@@ -320,6 +326,8 @@ export class PaddleSubscriptionBilling implements SubscriptionBilling {
       }
     );
     checkReady(transaction, customer);
+    if (!chargesFor(transaction, pick))
+      throw new Error('paddle: checkout does not match the selected plan');
     const kept = (await this.openCheckout(customer, pick)) ?? transaction;
     return {
       kind: 'checkout',
@@ -412,8 +420,9 @@ export class PaddleSubscriptionBilling implements SubscriptionBilling {
     if (reported !== undefined && reported !== subscription.customer_id)
       throw new Error('paddle: callback customer does not match subscription');
     const change = this.changeOf(
-      subscription,
       event.event_type === PADDLE_SUBSCRIPTION_ENDED_EVENT
+        ? { ...subscription, status: 'canceled' }
+        : subscription
     );
     return change === null
       ? { kind: 'ignored' }
@@ -422,7 +431,7 @@ export class PaddleSubscriptionBilling implements SubscriptionBilling {
 
   async readSubscription(subscriptionId: string) {
     const subscription = await this.current(subscriptionId);
-    return subscription === null ? null : this.changeOf(subscription, false);
+    return subscription === null ? null : this.changeOf(subscription);
   }
 
   listSubscriptions(
@@ -478,8 +487,7 @@ export class PaddleSubscriptionBilling implements SubscriptionBilling {
   }
 
   private changeOf(
-    subscription: PaddleSubscription,
-    ended: boolean
+    subscription: PaddleSubscription
   ): SubscriptionChange | null {
     const customerId = readString(subscription.customer_id);
     if (customerId === null) return null;
@@ -488,7 +496,7 @@ export class PaddleSubscriptionBilling implements SubscriptionBilling {
       customerId,
       subscriptionId: subscription.id,
       offerPriceKey: this.offerPriceKey(subscription),
-      subscription: toSubscription(subscription, ended),
+      subscription: toSubscription(subscription),
       ...paddlePriceFields(subscription),
       ...paddleChangedAt(subscription),
     };

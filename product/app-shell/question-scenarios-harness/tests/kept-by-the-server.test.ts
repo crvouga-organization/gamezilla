@@ -11,7 +11,10 @@ test('only what no screen shows stays with the server', () => {
   expect(kept.toSorted()).toEqual([
     'billing_account_closures',
     'billing_payment_evidence',
+    'chess_multiplayer_device_control',
     'chess_multiplayer_hidden',
+    'chess_multiplayer_reports',
+    'chess_multiplayer_thinking_times',
     'notifications_push_devices',
     'permissions_rule_changes',
     'profile_legal_preservations',

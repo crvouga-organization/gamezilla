@@ -2,7 +2,9 @@ import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { Show, useContext } from 'solid-js';
+import { createPlayClock, PlayClock, PlayPosition } from './game-clock/index';
 import { MatchTerms } from './game-facts/index';
+import { ResultScope } from './game-result/index';
 import {
   BoardHelp,
   BoardMoves,
@@ -33,12 +35,9 @@ const chapters = {
 };
 function chapterName(request: Topic): JSX.Element {
   if (request.topic === 'progress') return request.subject;
-  return {
-    standings: <Trans>Match leaderboard</Trans>,
-    'match-moves': <Trans>Moves</Trans>,
-    'session-moves': <Trans>Moves</Trans>,
-    'private-setup': <Trans>Private setups</Trans>,
-  }[request.topic];
+  if (request.topic === 'standings') return <Trans>Match leaderboard</Trans>;
+  if (request.topic === 'private-setup') return <Trans>Private setups</Trans>;
+  return <Trans>Moves</Trans>;
 }
 /** Associate supplemental information with its topic in the current game. */
 export function GameInformation(
@@ -105,7 +104,7 @@ type Play =
       name: JSX.Element;
       clock: string | undefined;
       target: string | undefined;
-      /** Whether the match moves ratings; rated unless it says otherwise. */
+      /** Whether the match moves ratings; only explicit rated games count. */
       stakes?: 'casual' | 'rated' | undefined;
     }
   | { activity: 'study'; name: JSX.Element; finish: () => void }
@@ -130,6 +129,7 @@ function playTitle(req: Play): JSX.Element {
   return req.name;
 }
 function playSource(req: Play) {
+  if (req.activity === 'result') return { activity: 'result' };
   if (req.activity === 'match')
     return { testid: 'multiplayer-screen', stage: req.stage };
   if (req.activity === 'puzzle')
@@ -176,14 +176,25 @@ function nextTask(request: Play): JSX.Element {
   return undefined;
 }
 const MATCH_HELP_STAGES = new Set(['playing', 'finished']);
+type ActivityProps = Play & {
+  children: JSX.Element;
+  boardMenu?: JSX.Element;
+  pending?: JSX.Element;
+};
+
 /** Organize the current activity according to the game and phase of play. */
-export function GameActivity(
-  props: Play & {
-    children: JSX.Element;
-    boardMenu?: JSX.Element;
-    pending?: JSX.Element;
-  }
-): JSX.Element {
+export function GameActivity(props: ActivityProps): JSX.Element {
+  const clock = createPlayClock(() =>
+    props.activity === 'match' ? props.clock : undefined
+  );
+  return (
+    <PlayClock value={clock}>
+      <ActivityScreen {...props} />
+    </PlayClock>
+  );
+}
+
+function ActivityScreen(props: ActivityProps): JSX.Element {
   const game = useContext(CurrentGame);
   const plan = () => playPolicy(props.activity, game?.());
   useOwnReview(() => props.activity === 'record');
@@ -196,6 +207,7 @@ export function GameActivity(
             when={
               props.activity === 'puzzle' ||
               props.activity === 'practice' ||
+              props.activity === 'result' ||
               (props.activity === 'play' && !props.preparing) ||
               (props.activity === 'match' && MATCH_HELP_STAGES.has(props.stage))
             }
@@ -284,7 +296,8 @@ type PlayfieldKind =
   | 'square-grid'
   | 'card-table'
   | 'board-and-rack'
-  | 'board-and-reserves';
+  | 'board-and-reserves'
+  | 'arena';
 type ContestBoard = {
   readonly versus?: VersusRound | undefined;
   participants: number;
@@ -340,6 +353,15 @@ export function Playfield(
   );
   const ready = useBoardReady(() => props.source === 'match');
   const plan = () => playfieldPlan(boardKind(props));
+  const position = {
+    id: () =>
+      props.source === 'session'
+        ? props.state?.roundId
+        : props.source === 'match'
+          ? props.state?.id
+          : undefined,
+    daily: () => props.source === 'match' && props.state?.daily === true,
+  };
   return (
     <GameBoardSurface
       seatCount={'participants' in props ? props.participants : undefined}
@@ -362,7 +384,11 @@ export function Playfield(
     >
       <Show
         when={preparation.present()}
-        fallback={<Show when={ready()}>{props.children}</Show>}
+        fallback={
+          <Show when={ready()}>
+            <PlayPosition value={position}>{props.children}</PlayPosition>
+          </Show>
+        }
       >
         {preparation.content()}
       </Show>
@@ -464,6 +490,14 @@ function resultActions(round: Round): JSX.Element {
 
 /** Coordinate the current task, turn feedback, commands, review and result for one session. */
 export function PlaySession(props: Session): JSX.Element {
+  return (
+    <ResultScope>
+      <SessionBoard {...props} />
+    </ResultScope>
+  );
+}
+
+function SessionBoard(props: Session): JSX.Element {
   const { t } = useLingui();
   return (
     <GameBoardTemplate
@@ -502,6 +536,7 @@ export function PlaySession(props: Session): JSX.Element {
     </GameBoardTemplate>
   );
 }
+
 export { SessionTerms } from './game-facts/index';
 export { PuzzleChallengeIntro, RoomPuzzleStage } from './room-puzzle';
 export { Audience } from './spectator-indicator/index';

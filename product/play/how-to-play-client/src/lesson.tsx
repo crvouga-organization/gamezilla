@@ -25,6 +25,7 @@ export type PracticeBoardProps = {
 
 type StepCopy = {
   readonly id: string;
+  readonly suggest?: (position: string) => boolean;
   readonly objective: () => string;
   readonly title: () => string;
   readonly explanation?: () => string;
@@ -135,6 +136,9 @@ export function turnLessonStep(
 
 export type TurnLessonMove = {
   readonly action: string;
+  readonly alternatives?: readonly string[];
+  readonly mistakes?: Readonly<Record<string, () => string>>;
+  readonly retry?: () => string;
   readonly accepts?: (action: string) => boolean;
   readonly reply?: string;
   readonly prompt?: () => string;
@@ -142,14 +146,30 @@ export type TurnLessonMove = {
   readonly mistakePrompt?: (action: string) => string | null;
 };
 
+export type TurnLessonPlan = StepCopy & {
+  readonly before: readonly string[];
+  readonly startPosition?: string;
+  readonly turns: readonly [TurnLessonMove, ...TurnLessonMove[]];
+};
+
+function acceptsTurn(
+  turn: TurnLessonMove,
+  action: string,
+  last: boolean
+): boolean {
+  if (turn.accepts) return turn.accepts(action);
+  return (
+    action === turn.action ||
+    (last &&
+      turn.reply === undefined &&
+      turn.alternatives?.includes(action) === true)
+  );
+}
+
 export function turnLessonSequence(
   rules: GameRules,
   Board: LessonStep['Board'],
-  step: StepCopy & {
-    readonly before: readonly string[];
-    readonly startPosition?: string;
-    readonly turns: readonly [TurnLessonMove, ...TurnLessonMove[]];
-  }
+  step: TurnLessonPlan
 ): LessonStep {
   const historyBefore = (turnIndex: number): readonly string[] => {
     if (step.startPosition !== undefined) return [];
@@ -170,10 +190,8 @@ export function turnLessonSequence(
     play: (position, action, moveIndex) => {
       const turn = step.turns[moveIndex];
       if (!turn) return null;
-      const accepted = turn.accepts
-        ? turn.accepts(action)
-        : action === turn.action;
-      if (!accepted) return null;
+      if (!acceptsTurn(turn, action, moveIndex === step.turns.length - 1))
+        return null;
       const before = historyBefore(moveIndex);
       const afterPlayer = rules.play(position, action, '', before)?.position;
       if (afterPlayer === undefined) return null;
@@ -191,10 +209,18 @@ export function turnLessonSequence(
       step.turns[moveCount]?.focusPrompt?.(focus) ??
       step.focusPrompt?.(focus, position, moveCount) ??
       step.prompt(),
-    mistakePrompt: (action, position, moveCount) =>
-      step.turns[moveCount]?.mistakePrompt?.(action) ??
-      step.mistakePrompt?.(action, position, moveCount) ??
-      null,
+    mistakePrompt: (action, position, moveCount) => {
+      const turn = step.turns[moveCount];
+      const mistakes = turn?.mistakes;
+      if (mistakes && Object.hasOwn(mistakes, action))
+        return mistakes[action]?.() ?? null;
+      return (
+        turn?.mistakePrompt?.(action) ??
+        turn?.retry?.() ??
+        step.mistakePrompt?.(action, position, moveCount) ??
+        null
+      );
+    },
   };
 }
 

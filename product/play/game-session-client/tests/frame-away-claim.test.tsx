@@ -52,6 +52,9 @@ function mountAway() {
 }
 
 const line = () => screen.queryByTestId('game-session-away')?.textContent;
+const countdown = () =>
+  screen.queryByTestId('game-absence-countdown')?.querySelector('[role=timer]')
+    ?.textContent;
 
 test('an absent player stops blocking the status line once a bot takes over', () => {
   const { fixture, clock, model } = mountAway();
@@ -76,13 +79,16 @@ test('an absent player stops blocking the status line once a bot takes over', ()
 
 test('an earlier absence shows the wait until exactly one minute of play', () => {
   const { clock, setSince } = mountAway();
-  expect(line()).toContain('After a minute');
+  expect(line()).toContain('when the countdown ends');
+  expect(countdown()).toBe('1:00');
   clock.advance(59_999);
   flush();
-  expect(line()).toContain('After a minute');
+  expect(line()).toContain('when the countdown ends');
+  expect(countdown()).toBe('0:01');
   clock.advance(1);
   flush();
   expect(line()).toContain('You may claim the win.');
+  expect(countdown()).toBe('');
   setSince(null);
   flush();
   expect(line()).toBeUndefined();
@@ -99,8 +105,8 @@ test('a pause cancels the timer and a later departure uses its own deadline', ()
   setSince(clock.now());
   setAvailable(true);
   flush();
-  expect(line()).toContain('After a minute');
-  expect(clock.nextDueAt()).toBe(clock.now() + 60_000);
+  expect(line()).toContain('when the countdown ends');
+  expect(countdown()).toBe('1:00');
   setSince(null);
   flush();
   expect(clock.nextDueAt()).toBeNull();

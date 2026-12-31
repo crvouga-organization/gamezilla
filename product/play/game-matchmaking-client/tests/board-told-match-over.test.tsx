@@ -5,14 +5,11 @@ import type { GameFrameBoardProps } from '@platform/turn-game-shared/game-frame'
 import { MultiplayerBoard } from '@product/game-matchmaking-client/multiplayer-board';
 import type { OwnBoard } from '@product/game-matchmaking-client/use-own-board';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
-import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup } from '@solidjs/testing-library';
 import { createMemo, createSignal, flush } from 'solid-js';
-import { fixtureTurnGames } from './fixture-turn-games';
 import {
   frameFixture,
   MATCH,
-  presentationFixture,
   renderMatchFrame,
 } from './multiplayer-presentation-fixture';
 
@@ -33,8 +30,9 @@ function ownView(): OwnBoard {
   };
 }
 
-test('an online match tells its board that the game is over when the rival resigns', () => {
+function mountMatch(myId = 'alice') {
   const [game, setGame] = createSignal<MultiplayerGame>(MATCH);
+  const [moving, setMoving] = createSignal(false);
   const { clock, timers } = createHarnessClock();
   const boards: GameFrameBoardProps[] = [];
   const frame = frameFixture({
@@ -48,33 +46,57 @@ test('an online match tells its board that the game is over when the rival resig
     () => {
       const view = ownView();
       return (
-        <TurnGamesProvider
-          rules={fixtureTurnGames()}
-          presentations={[presentationFixture(frame)]}
-        >
-          <ClockProvider clock={clock} timers={timers}>
-            <MultiplayerBoard
-              game={game()}
-              room={null}
-              myId="alice"
-              connected
-              moving={false}
-              syncKey={0}
-              arrival={null}
-              view={view}
-              ownSetup={null}
-              ownHand={null}
-              onMove={async () => undefined}
-            />
-          </ClockProvider>
-        </TurnGamesProvider>
+        <ClockProvider clock={clock} timers={timers}>
+          <MultiplayerBoard
+            game={game()}
+            room={null}
+            myId={myId}
+            connected
+            moving={moving()}
+            syncKey={0}
+            arrival={null}
+            view={view}
+            ownSetup={null}
+            ownHand={null}
+            onMove={async () => undefined}
+          />
+        </ClockProvider>
       );
     },
     { alice: 'alice', bob: 'bob' }
   );
+  return { boards, setGame, setMoving };
+}
+
+test('an online match tells its board that the game is over when the rival resigns', () => {
+  const { boards, setGame } = mountMatch();
   expect(boards.at(-1)?.finalPosition).toBeUndefined();
   setGame({ ...MATCH, outcome: 'white', reason: 'resignation', turn: '' });
   flush();
   expect(boards.at(-1)?.position).toBe(MATCH.fen);
   expect(boards.at(-1)?.finalPosition).toBe(MATCH.fen);
+});
+
+test('a waiting seat can plan without submitting until the clock runs out', () => {
+  const { boards, setGame } = mountMatch('bob');
+  expect(boards.at(-1)?.interactive).toBe(false);
+  expect(boards.at(-1)?.livePlayer).toBe('black');
+  setGame({ ...MATCH, outcome: 'black', reason: 'timeout', turn: '' });
+  flush();
+  expect(boards.at(-1)?.livePlayer).toBeNull();
+  expect(boards.at(-1)?.interactive).toBe(false);
+});
+
+test('a seat keeps planning, without playing, while its own move is being sent', () => {
+  const { boards, setMoving } = mountMatch();
+  expect(boards.at(-1)?.interactive).toBe(true);
+  setMoving(true);
+  flush();
+  expect(boards.at(-1)?.livePlayer).toBe('white');
+  expect(boards.at(-1)?.interactive).toBe(false);
+});
+
+test('a watcher never receives a planning seat', () => {
+  const { boards } = mountMatch('carol');
+  expect(boards.at(-1)?.livePlayer).toBeNull();
 });

@@ -13,7 +13,7 @@ import '@product/profile-harness/auth.steps';
 import '@product/account-privacy-harness/privacy.steps';
 import '@product/account-privacy-harness/exports.steps';
 import { defineScenarioVariants } from '@platform/gherkin-shared/registry';
-import { sharedSpecificationNeeds } from '@product/game-plugins-harness/game-conformance';
+import { sharedSpecificationNeeds } from '@product/game-plugins-harness/shared-specifications';
 import type { Actor } from '@product/test-world-harness/parameter-types';
 import { useHarnessWorld } from '@product/test-world-harness/spec-world';
 import {

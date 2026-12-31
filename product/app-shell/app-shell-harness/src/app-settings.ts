@@ -57,14 +57,7 @@ export const setWorkOfflineInCommandPalette = scenarioAction({
   name: 'setWorkOfflineInCommandPalette',
   act: async (s, actorId: string, offline: boolean) => {
     await Promise.resolve(openSettings.act(s, actorId));
-    await chooseOfflineCommand(s, actorId, offline);
-  },
-});
-
-export const setWorkOfflineFromCurrentPlace = scenarioAction({
-  name: 'setWorkOfflineFromCurrentPlace',
-  act: async (s, actorId: string, offline: boolean) => {
-    await chooseOfflineCommand(s, actorId, offline);
+    await chooseOfflineCommand(s, actorId, offline ? 'offline' : 'online');
   },
 });
 
@@ -197,4 +190,20 @@ export function withoutConnectionShown(
   actorId: string
 ): Promise<string | null> {
   return nodeText(s, actorId, [Handles.connectionWithoutConnection]);
+}
+
+export const chooseLanguage = scenarioAction({
+  name: 'chooseLanguage',
+  act: async (s, actor: string, choice: 'device' | 'pl' | 'ar') => {
+    const ui = await actorUi(s, actor);
+    await ui.get(`language-${choice}`).tap({ timeoutMs: WAIT_MS });
+    await s.session.waitForIdle();
+  },
+});
+
+export function connectionLink(
+  s: ProductHarness,
+  actor: string
+): Promise<string | null> {
+  return nodeText(s, actor, [Handles.settingsConnection]);
 }

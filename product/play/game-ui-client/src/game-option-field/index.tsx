@@ -52,6 +52,7 @@ type GameOptionChoiceField = GameOptionCommon & {
   options: readonly GameOptionChoice[];
   value: string;
   onChange: (value: string) => void;
+  message?: GameOptionMessage | null | undefined;
 };
 
 type GameOptionCountField = GameOptionCommon & {
@@ -160,7 +161,31 @@ function PreviewChoice(props: { field: GameOptionChoiceField }) {
     </SetupChoice>
   );
 }
-function ChoiceOption(props: { field: GameOptionChoiceField }): JSX.Element {
+function OptionMessage(props: {
+  message: GameOptionMessage | null | undefined;
+  testId: string | undefined;
+  id?: string | undefined;
+}): JSX.Element {
+  return (
+    <Show when={props.message}>
+      {(message) => (
+        <p
+          id={props.id}
+          class={[
+            'text textCaption',
+            { 'text-destructive': message().tone === 'error' },
+          ]}
+          data-tone={message().tone ?? 'hint'}
+          data-testid={props.testId}
+        >
+          {message().text}
+        </p>
+      )}
+    </Show>
+  );
+}
+
+function ChoiceControl(props: { field: GameOptionChoiceField }): JSX.Element {
   const chosen = () =>
     props.field.options.find((option) => option.value === props.field.value)
       ?.label;
@@ -193,6 +218,18 @@ function ChoiceOption(props: { field: GameOptionChoiceField }): JSX.Element {
   );
 }
 
+function ChoiceOption(props: { field: GameOptionChoiceField }): JSX.Element {
+  return (
+    <div class="box gap-1 min-w-0">
+      <ChoiceControl field={props.field} />
+      <OptionMessage
+        message={props.field.message}
+        testId={props.field.testId && `${props.field.testId}-summary`}
+      />
+    </div>
+  );
+}
+
 function CountOption(props: { field: GameOptionCountField }): JSX.Element {
   const messageId = `game-option-message-${createUniqueId()}`;
   return (
@@ -216,25 +253,11 @@ function CountOption(props: { field: GameOptionCountField }): JSX.Element {
           aria-describedby={props.field.message ? messageId : undefined}
           dataSet={testIdSet(props.field.testId)}
         />
-        <Show when={props.field.message}>
-          {(message) => (
-            <p
-              id={messageId}
-              class={[
-                'text textCaption',
-                { 'text-destructive': message().tone === 'error' },
-              ]}
-              data-tone={message().tone ?? 'hint'}
-              data-testid={
-                props.field.testId === undefined
-                  ? undefined
-                  : `${props.field.testId}-range`
-              }
-            >
-              {message().text}
-            </p>
-          )}
-        </Show>
+        <OptionMessage
+          id={messageId}
+          message={props.field.message}
+          testId={props.field.testId && `${props.field.testId}-range`}
+        />
       </div>
     </Show>
   );
@@ -243,7 +266,8 @@ function CountOption(props: { field: GameOptionCountField }): JSX.Element {
 /**
  * `GameOptionField` -- one setting of a game while it is set up.
  *
- * - `kind: 'choice'`: one of a few named values, in a responsive selector.
+ * - `kind: 'choice'`: one of a few named values, in a responsive selector,
+ *   with an optional `message` under it (what the chosen value changes).
  * - `kind: 'count'`: a number in a range, as a `NumberStepper`, with an
  *   optional `message` under it (the range, or why a value is not allowed).
  *
@@ -328,6 +352,7 @@ type GameRuleChoice = {
     preview?: (position: string) => readonly JSX.Element[];
     art?: ChoiceArtwork;
   }[];
+  summary?: ((value: string) => string) | undefined;
   save: ((value: string) => Promise<void>) | undefined;
 };
 type GameRuleCount = {
@@ -360,6 +385,9 @@ function SelectRule(props: { rule: Named & GameRuleChoice }) {
       testId={id()}
       value={draft.value()}
       onChange={draft.change}
+      message={
+        props.rule.summary && { text: props.rule.summary(draft.value()) }
+      }
       options={props.rule.options.map((choice) => ({
         value: choice.value,
         art: choice.art,

@@ -1,6 +1,6 @@
 import { test } from 'bun:test';
 import { readGameSessionTime } from '@product/game-session-harness/game-session-clocks';
-import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { nameEveryoneSeesOf } from '@product/profile-harness/identity-reads';
 import { bringToFront } from '@product/test-world-harness/observations';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';

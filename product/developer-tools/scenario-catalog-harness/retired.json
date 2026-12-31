@@ -293,5 +293,15 @@
     "retired": "regression overlapping-export-keeps-notification-order",
     "reason": "The corpus keeps one active case per fingerprint, and the case overlapping-export-keeps-game-order (issue 3851, regression:returned) has the same fingerprint (250db22e635a2f37) and the same broken contract (commands.overlapping-saves-act-in-turn) on commands/everybody, with a longer history: the export overlaps an account deletion that rewrites a shared matched game.",
     "evidence": "product/app-shell/command-scenarios-harness/regressions/overlapping-export-keeps-notification-order.json is marked superseded by overlapping-export-keeps-game-order. Every table of a personal-data snapshot, notifications included, is now ordered by product/profile/account-privacy-server/src/snapshot-order.ts and checked by product/profile/account-privacy-server/tests/snapshot-order.test.ts. The notifications order itself is still checked by product/notifications/notifications-server/tests/account-privacy-snapshot.test.ts."
+  },
+  {
+    "retired": "regression pong-pause-commit-lost-alone",
+    "reason": "The corpus keeps one active case per fingerprint, and the case pong-spectator-drops-after-a-broken-link has the same fingerprint (34177262d6ac8cc7) and the same broken contract (pong-room.interruptions) on games/pong/room, with a longer history: the same connection faults, and then the spectator drops out too.",
+    "evidence": "product/game-catalog/arcade-scenarios-harness/regressions/pong-pause-commit-lost-alone.json is marked superseded by pong-spectator-drops-after-a-broken-link. The new case fails with the Pong simulation from before #4465 at the step where Bob drops out, which is what the older case caught, and with the simulation after #4465 at the step where Carol drops out."
+  },
+  {
+    "retired": "regression finished-match-room-keeps-nothing",
+    "reason": "Two records for #4259 replay the same failed room call after a game ends. Keep the one linked from the known bug so the suite runs this case once.",
+    "evidence": "product/game-catalog/match-scenarios-harness/regressions/matched-room-emptied-after-failed-call.json retains the same replay b24bed333b2ee52d, all 14 required steps and the match-room.keeps-nothing-of-a-game-that-is-over invariant. Only the original record's ID and summary differed."
   }
 ]

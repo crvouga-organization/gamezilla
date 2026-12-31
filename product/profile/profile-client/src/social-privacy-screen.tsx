@@ -130,7 +130,7 @@ function PlayRecordVisibility(props: VisibilityGroupProps): JSX.Element {
       />
       <VisibilityRow
         title={t`Live spaces & online status`}
-        description={t`Who sees when you are hosting or playing in a space`}
+        description={t`Who can see you online and watch your live matches. Choose Nobody to turn off watching.`}
         value={s().presenceVisibility}
         change={set('presenceVisibility')}
       />
@@ -167,7 +167,7 @@ function ProfileVisibility(props: VisibilityGroupProps): JSX.Element {
       />
       <VisibilityRow
         title={t`Activity feed`}
-        description={t`Who sees your recent matches, new friends and spaces`}
+        description={t`Who sees your games and lessons in Friends and your activity on your profile`}
         value={s().activityVisibility}
         change={set('activityVisibility')}
       />

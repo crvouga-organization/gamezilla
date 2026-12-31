@@ -3,12 +3,15 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import {
   cycleGroups,
   packageEdges,
   packageReport,
   REPO_ROOT,
 } from './workspace-package-import-graph';
+
+isolateGitFixtures();
 
 test('dependency reports separate a shared dependency from mutually dependent packages', () => {
   const graph = new Map([

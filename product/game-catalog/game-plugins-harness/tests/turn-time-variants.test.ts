@@ -193,7 +193,7 @@ function checkLine(
   return expected.map((time) => time?.side);
 }
 
-function checkPawnRotation(rules: GameRules, position: string) {
+function checkTurnRotation(rules: GameRules, position: string) {
   let current = position;
   const sides = gameSides(rules);
   const line: string[] = [];
@@ -225,8 +225,8 @@ function configured(variant: TurnHarnessGame, choices: string[]) {
       sides.map(() => 'pass')
     );
     expect(checkLine(position, line)).toEqual([...sides]);
-  } else if (family === 'quoridor') {
-    checkPawnRotation(rules, position);
+  } else if (family === 'quoridor' || family === 'chess') {
+    checkTurnRotation(rules, position);
   } else if (rules.setup) {
     const shots = ['f2', 'g2', 'a1', 'a2'];
     const sides = checkLine(position, recordedLine(fixture, shots));

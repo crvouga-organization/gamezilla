@@ -64,6 +64,19 @@ async function withdrawFromGames(
   }
 }
 
+export async function eraseFairPlay({
+  tx,
+  env,
+}: Pick<MutationCtx, 'tx' | 'env'>): Promise<void> {
+  await tx.run(sql`UPDATE chess_multiplayer_thinking_times
+    SET game_id = NULL, owner_id = NULL, side = NULL, turns = NULL,
+      median_ms = NULL, spread_permille = NULL, quick_permille = NULL
+    WHERE owner_id = ${env.actorId}`);
+  await tx.run(sql`UPDATE chess_multiplayer_reports
+    SET game_id = NULL, reporter_id = NULL, subject_id = NULL
+    WHERE reporter_id = ${env.actorId} OR subject_id = ${env.actorId}`);
+}
+
 export async function withdrawMultiplayer(
   ctx: MutationCtx,
   loadTurnGames: () => Promise<TurnGames>
@@ -88,6 +101,9 @@ export async function withdrawMultiplayer(
     WHERE owner_id = ${ctx.env.actorId}`);
   await ctx.tx.run(
     sql`UPDATE chess_multiplayer_players SET deleted_at = ${iso} WHERE owner_id = ${ctx.env.actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_device_control SET deleted_at = ${iso} WHERE chess_multiplayer_device_control.owner_id = ${ctx.env.actorId}`
   );
 }
 
@@ -147,6 +163,9 @@ async function scrubPlayerTables(ctx: MutationCtx): Promise<void> {
   await ctx.tx.run(
     sql`UPDATE chess_multiplayer_hands SET owner_id = ${null}, hand = ${''} WHERE owner_id = ${actorId}`
   );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_device_control SET owner_id = ${null}, client_id = ${null}, token_hash = ${null}, epoch = ${0} WHERE chess_multiplayer_device_control.owner_id = ${actorId}`
+  );
 }
 
 export async function eraseMultiplayer(ctx: MutationCtx): Promise<void> {
@@ -180,4 +199,5 @@ export async function eraseMultiplayer(ctx: MutationCtx): Promise<void> {
     }
   }
   await scrubPlayerTables(ctx);
+  await eraseFairPlay(ctx);
 }

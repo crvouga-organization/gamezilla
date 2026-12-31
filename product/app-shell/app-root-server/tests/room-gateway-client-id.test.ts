@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
-import { SPACE_CLIENT_DEVICE_CODES } from '@product/app-module-shared/space-client-id';
+import { SPACE_CLIENT_DEVICE_CODES } from '@product/app-module-shared/room-schema';
 import {
   createRoomApp,
   ROOM_ACTOR_CLIENT_ID_HEADER,
@@ -88,13 +88,33 @@ describe('room gateway: space clientIds that name the kind of device', () => {
     }
   });
 
-  test('drops a kind of device on match rooms', async () => {
-    const result = await upgradeWithClientId({
-      topic: MATCH_TOPIC,
-      grants: ['chess:multiplayer-watch'],
-      queryClientId: `${DEVICE_CLIENT_ID}.c`,
-    });
-    expect(result).toEqual({ status: 200, clientId: null });
+  // regression: match-room-forgets-the-device-of-its-player
+  test('forwards the kind of device on match rooms, so a player stays the device in control', async () => {
+    for (const [, code] of SPACE_CLIENT_DEVICE_CODES) {
+      const clientId = `${DEVICE_CLIENT_ID}.${code}`;
+      const result = await upgradeWithClientId({
+        topic: MATCH_TOPIC,
+        grants: ['chess:multiplayer-watch'],
+        queryClientId: clientId,
+      });
+      expect(result).toEqual({ status: 200, clientId });
+    }
+  });
+
+  test('drops a malformed or unknown kind of device on match rooms', async () => {
+    for (const clientId of [
+      'not-a-uuid.c',
+      `${DEVICE_CLIENT_ID}.x`,
+      `${DEVICE_CLIENT_ID}.c.c`,
+      `away:${DEVICE_CLIENT_ID}.c`,
+    ]) {
+      const result = await upgradeWithClientId({
+        topic: MATCH_TOPIC,
+        grants: ['chess:multiplayer-watch'],
+        queryClientId: clientId,
+      });
+      expect(result).toEqual({ status: 200, clientId: null });
+    }
   });
 });
 

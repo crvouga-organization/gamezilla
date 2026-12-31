@@ -9,7 +9,11 @@ import { isString, objectOf } from './checked-shape';
 import { ciStageTasks, deploymentTasks } from './ci-stage';
 import { PR_DEADLINE_SECONDS } from './factory-limits';
 import { readChecked } from './lint-package-inputs';
-import { runLocalCommand } from './local-verify-command';
+import {
+  localCommandTimeLimits,
+  needsAdmission,
+  runLocalCommand,
+} from './local-verify-command';
 import {
   ciFilters,
   hostFilters,
@@ -35,6 +39,7 @@ import {
   resolveRunMode,
   resolveUi,
   runModeFlags,
+  verifyCacheConcurrency,
 } from './turbo-ci-threads';
 import { writePlatformCacheKey } from './turbo-platform-key';
 import {
@@ -43,32 +48,11 @@ import {
   restoreEveryHit,
 } from './turbo-preflight';
 
-export {
-  MAIN_VERIFY_TASKS,
-  RELEASE_JOURNEY_PARTS,
-  RELEASE_JOURNEY_TASKS,
-  STORYBOOK_GENERAL_PARTS,
-  STORYBOOK_JOURNEY_PARTS,
-  STORYBOOK_PARTS,
-  STORYBOOK_TASKS,
-} from './turbo-ci-catalog';
-export {
-  formatDurations,
-  type PhaseDurations,
-  REPLAY_BUDGET_ENV,
-  type RunMode,
-  resolveCacheFlag,
-  resolveRunMode,
-  resolveUi,
-  runModeFlags,
-} from './turbo-ci-threads';
-
 import {
   RUN_DEADLINE_ENV,
   resolveRunDeadlineSeconds,
   slowCiRunner,
 } from './verify-budget';
-import { verifyCacheConcurrency } from './verify-cache-concurrency';
 import {
   activeProfile,
   applyProfileEnv,
@@ -124,11 +108,14 @@ export function turboChildEnv(
     JVM_GC_ARGS: '-XX:+UseParallelGC -Xmx4096m -Xms128m',
     ...source,
   };
+  if (needsAdmission(source))
+    env['VERIFY_TIME_LIMITS'] = localCommandTimeLimits(source);
   if ((env[REPLAY_BUDGET_ENV]?.trim() ?? '') === '')
     delete env[REPLAY_BUDGET_ENV];
   applyProfileEnv(env, args);
   if (
     env['GITHUB_EVENT_NAME'] === 'pull_request' ||
+    env['GITHUB_EVENT_NAME'] === 'merge_group' ||
     env['VERIFY_CI_STAGE'] === 'pr'
   ) {
     delete env['TURBO_TOKEN'];
@@ -215,6 +202,7 @@ function checkCacheAccess(env: NodeJS.ProcessEnv, remote: boolean): void {
   if (
     remote ||
     env['GITHUB_EVENT_NAME'] === 'pull_request' ||
+    env['GITHUB_EVENT_NAME'] === 'merge_group' ||
     env['VERIFY_CI_STAGE'] === 'pr'
   )
     return;
@@ -345,7 +333,10 @@ export function assertPrRun(
   args: readonly string[]
 ): void {
   const event = env['GITHUB_EVENT_NAME'];
-  const hosted = event === 'pull_request' || event === 'pull_request_target';
+  const hosted =
+    event === 'pull_request' ||
+    event === 'pull_request_target' ||
+    event === 'merge_group';
   if (
     !hosted &&
     !(env['VERIFY_CI_STAGE'] === 'pr' && args.includes(CI_AGGREGATOR))

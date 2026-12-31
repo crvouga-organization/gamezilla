@@ -1,8 +1,13 @@
 import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   MatchmakingCapability,
   TurnGames,
 } from '@platform/turn-game-shared/game-rules';
+import {
+  askedStakes,
+  type PlayStakes,
+} from '@product/game-matchmaking-search-shared/search-stakes';
 import type { MultiplayerRatingPool, TimeControl } from './time-control';
 import {
   ADJUSTABLE_CLOCKS,
@@ -18,26 +23,25 @@ export type MatchChoice = {
   readonly clock: TimeControl | null;
 };
 
-export const OPPONENT_STAKES_KEY = 'matchmaking/stakes';
-export const PLAY_STAKES = ['casual', 'rated'] as const;
-export type PlayStakes = (typeof PLAY_STAKES)[number];
+export {
+  askedStakes,
+  OPPONENT_STAKES_KEY,
+  PLAY_STAKES,
+  type PlayStakes,
+} from '@product/game-matchmaking-search-shared/search-stakes';
 
 export function stakesOf(
   of: { readonly stakes?: string | null | undefined } | null | undefined
 ): PlayStakes {
-  if (of == null || of.stakes === undefined || of.stakes === null)
-    return 'rated';
-  return of.stakes === 'rated' ? 'rated' : 'casual';
-}
-
-export function askedStakes(asked: unknown): PlayStakes {
-  if (asked === undefined) return 'rated';
-  if (typeof asked === 'string') return stakesOf({ stakes: asked });
-  return 'casual';
+  return askedStakes(of?.stakes);
 }
 
 export function agreedStakes(asked: readonly PlayStakes[]): PlayStakes {
-  return asked.every((stakes) => stakes === 'rated') ? 'rated' : 'casual';
+  assert.ok(
+    asked.every((stakes) => stakes === asked[0]),
+    'all seats must choose the same stakes'
+  );
+  return askedStakes(asked[0]);
 }
 
 export function matchChoiceOf(

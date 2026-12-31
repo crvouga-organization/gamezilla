@@ -1,4 +1,5 @@
 import { afterEach, expect, mock, test } from 'bun:test';
+import { CONNECTION_LOSS_SETTLE_MS } from '@product/game-session-client/settled-connection-loss';
 import { games } from '@product/game-ui-client/fixtures/game-ids';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { mountScreen } from './matchmaking-screen-fixture';
@@ -86,7 +87,7 @@ test('what is played opens the screen as one compact card, and the one command i
     expect(screen.getByText('Four in a row wins.')).toBeVisible();
     const note = screen.getByTestId('multiplayer-find-space');
     expect(dock?.contains(note)).toBe(false);
-    expect(note.textContent).toContain('Everyone in this space can watch');
+    expect(note.textContent).toContain('Up to eight people can watch');
     cleanup();
   }
 });
@@ -184,9 +185,10 @@ test('a bigger game says how many players it finds, and names its command so', (
     'Find players'
   );
   expect(screen.getByTestId('multiplayer-find-space')).toHaveTextContent(
-    'Other players'
+    'Only friends of the host can watch rated games.'
   );
   view.set({ online: false });
+  view.advance(CONNECTION_LOSS_SETTLE_MS);
   expect(screen.getByTestId('multiplayer-offline')).toHaveTextContent(
     'Connect to find players.'
   );
@@ -432,8 +434,33 @@ test('holding search while the space room syncs disables Find without flashing t
   expect(dock?.textContent).toBe(said ?? '');
 });
 
+// regression: find-dock-jumps-on-a-connection-blip
+test('a connection that drops for a moment holds Find without adding a line to the dock', () => {
+  const view = mountScreen({ stage: 'idle', width: 390 });
+  const find = screen.getByTestId('multiplayer-find');
+  view.set({ online: false });
+  expect(find).toBeDisabled();
+  expect(screen.queryByTestId('multiplayer-offline')).toBeNull();
+  view.advance(CONNECTION_LOSS_SETTLE_MS - 1);
+  expect(screen.queryByTestId('multiplayer-offline')).toBeNull();
+  view.set({ online: true });
+  view.advance(CONNECTION_LOSS_SETTLE_MS * 2);
+  expect(find).toBeEnabled();
+  expect(screen.queryByTestId('multiplayer-offline')).toBeNull();
+  view.set({ online: false });
+  view.advance(CONNECTION_LOSS_SETTLE_MS);
+  expect(screen.getByTestId('multiplayer-offline')).toBeVisible();
+});
+
+test('Find opened without a connection says at once why it is held', () => {
+  mountScreen({ stage: 'idle', width: 390, props: { online: false } });
+  expect(screen.getByTestId('multiplayer-offline')).toHaveTextContent(
+    'Connect to find an opponent.'
+  );
+});
+
 // regression: matchmaking-dock-too-tall
-test('casual or rated is chosen with the other settings, and setup help says what that means, leaving the dock the one command', () => {
+test('casual or rated is chosen with the other settings, and the choice says what that means, leaving the dock the one command', () => {
   for (const players of [2, 4]) {
     const view = mountScreen({
       stage: 'idle',
@@ -449,15 +476,13 @@ test('casual or rated is chosen with the other settings, and setup help says wha
     expect(dock?.contains(screen.getByTestId('multiplayer-stakes'))).toBe(
       false
     );
-    expect(screen.queryByTestId('multiplayer-stakes-note')).toBeNull();
+    expect(screen.getByTestId('multiplayer-stakes-note')).toBeVisible();
     expect(dock?.textContent).toBe(
       screen.getByTestId('multiplayer-find').textContent
     );
-    screen.getByTestId('multiplayer-guide').click();
     expect(screen.getByTestId('multiplayer-stakes-note').textContent).toBe(
-      'Your rating stays the same, win or lose.'
+      'Only casual opponents. Your rating stays the same.'
     );
-    closeHelp();
     expect(choice('casual').getAttribute('aria-checked')).toBe('true');
     expect(screen.getByTestId('multiplayer-stakes').textContent).toContain(
       'Casual'
@@ -467,11 +492,8 @@ test('casual or rated is chosen with the other settings, and setup help says wha
       'data-value',
       'rated'
     );
-    screen.getByTestId('multiplayer-guide').click();
     expect(screen.getByTestId('multiplayer-stakes-note').textContent).toBe(
-      players === 2
-        ? 'Your rating changes if your opponent also chose Rated.'
-        : 'Your rating changes if everyone else also chose Rated.'
+      'Only rated opponents. The result counts toward your rating.'
     );
     expect(screen.getByTestId('multiplayer-stakes').textContent).toContain(
       'Rated'

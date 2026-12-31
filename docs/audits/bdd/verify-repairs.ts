@@ -1,12 +1,13 @@
 // @io-wall-ok filesystem
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   productSpecFile,
   specTreeFiles,
 } from '../../../platform/spec-languages/conformance-server/src/spec-locations';
 import { isSpecPath } from '../../../platform/spec-languages/conformance-shared/src/spec-paths';
+import { readWorkspaces } from '../../../platform/system/fs-server/src/workspaces';
 import {
   cell,
   check,
@@ -15,6 +16,7 @@ import {
   ROOT,
   type Row,
   repairRows,
+  repairSnapshot,
   sameSet,
   sha256,
   unique,
@@ -38,15 +40,15 @@ function suiteForScript(task: string): string | null {
   return ADDITIONAL_SCRIPTS.has(task) ? 'additional' : null;
 }
 
-function readPackageScripts(manifest: string): readonly string[] {
-  const parsed: unknown = JSON.parse(readFileSync(manifest, 'utf8'));
+function readPackageScripts(manifest: Buffer): readonly string[] {
+  const parsed: unknown = JSON.parse(manifest.toString('utf8'));
   if (!isRecord(parsed) || !isRecord(parsed['scripts'])) return [];
   return Object.keys(parsed['scripts']);
 }
 
 function collectPackageJobs(
   pkg: string,
-  manifest: string,
+  manifest: Buffer,
   expected: Set<string>
 ): void {
   for (const task of readPackageScripts(manifest)) {
@@ -55,18 +57,34 @@ function collectPackageJobs(
   }
 }
 
-function expectedTestJobs(): Set<string> {
+type Snapshot = ReturnType<typeof repairSnapshot>;
+
+function workingSnapshot(): Snapshot {
+  return {
+    specs: new Map(
+      specTreeFiles(ROOT).map((path) => [path, readFileSync(join(ROOT, path))])
+    ),
+    manifests: new Map(
+      readWorkspaces(ROOT).map(({ path }) => [
+        path,
+        readFileSync(join(ROOT, path, 'package.json')),
+      ])
+    ),
+  };
+}
+
+function expectedTestJobs(snapshot: Snapshot): Set<string> {
   const expected = new Set<string>();
-  for (const tier of ['apps', 'libs', 'pkgs']) {
-    const tierDir = join(ROOT, tier);
-    for (const entry of readdirSync(tierDir, { withFileTypes: true })) {
-      const manifest = join(tierDir, entry.name, 'package.json');
-      if (entry.isDirectory() && existsSync(manifest)) {
-        collectPackageJobs(`${tier}/${entry.name}`, manifest, expected);
-      }
-    }
+  for (const [owner, manifest] of snapshot.manifests) {
+    collectPackageJobs(owner, manifest, expected);
   }
   return expected;
+}
+
+function specSource(snapshot: Snapshot, path: string): Buffer {
+  const source = snapshot.specs.get(path);
+  check(source, `missing specification ${path}`);
+  return source;
 }
 
 function checkTestJobRow(key: string, row: Row): number {
@@ -86,10 +104,10 @@ function checkTestJobRow(key: string, row: Row): number {
   return passed;
 }
 
-function verifyTestRun(ledger: string): void {
+function verifyTestRun(ledger: string, snapshot: Snapshot): void {
   const jobs = repairRows('test-run', 'suite', 'package', 'script');
   check(
-    sameSet(new Set(jobs.keys()), expectedTestJobs()),
+    sameSet(new Set(jobs.keys()), expectedTestJobs(snapshot)),
     'runner inventory changed'
   );
   const totals: Record<string, number> = {};
@@ -109,6 +127,7 @@ function verifyTestRun(ledger: string): void {
 const RELEASE_PARTITIONS = new Set(['0', '1', '2']);
 
 function checkReleaseRow(
+  snapshot: Snapshot,
   key: string,
   row: Row
 ): {
@@ -117,9 +136,7 @@ function checkReleaseRow(
 } {
   const path = cell(row, 'feature');
   check(
-    existsSync(join(ROOT, path)) &&
-      isSpecPath(path) &&
-      path.endsWith('.feature'),
+    snapshot.specs.has(path) && isSpecPath(path) && path.endsWith('.feature'),
     path
   );
   const part = cell(row, 'partition');
@@ -133,12 +150,12 @@ function checkReleaseRow(
   return { part, passed: verdict === 'PASS' };
 }
 
-function verifyReleaseRun(): void {
+function verifyReleaseRun(snapshot: Snapshot): void {
   const samples = repairRows('release-run', 'feature', 'example');
   const partitions: Record<string, number> = {};
   let passed = 0;
   for (const [k, row] of samples) {
-    const result = checkReleaseRow(k, row);
+    const result = checkReleaseRow(snapshot, k, row);
     partitions[result.part] = (partitions[result.part] ?? 0) + 1;
     if (result.passed) passed += 1;
   }
@@ -181,7 +198,7 @@ function collectServerGaps(
   return missing;
 }
 
-function verifyDecisionRepairs(): {
+function verifyDecisionRepairs(snapshot: Snapshot): {
   readonly decisions: number;
   readonly gaps: number;
   readonly expected: number;
@@ -189,9 +206,11 @@ function verifyDecisionRepairs(): {
 } {
   const decisions = repairRows('comparison-results', 'path', 'obligation');
   const gaps = repairRows('server-gaps', 'path', 'obligation', 'input');
-  const dmnFiles = specTreeFiles(ROOT).filter((path) => path.endsWith('.dmn'));
+  const dmnFiles = [...snapshot.specs.keys()].filter((path) =>
+    path.endsWith('.dmn')
+  );
   const hashes = new Map(
-    dmnFiles.map((path) => [path, sha256(readFileSync(join(ROOT, path)))])
+    dmnFiles.map((path) => [path, sha256(specSource(snapshot, path))])
   );
   const paths = new Set([...decisions.values()].map((r) => r['path'] ?? ''));
   check(sameSet(new Set(hashes.keys()), paths), 'decision file coverage');
@@ -213,7 +232,12 @@ function verifyDecisionRepairs(): {
   return { decisions: decisions.size, gaps: gaps.size, expected, observed };
 }
 
-function checkRouteRow(name: string, row: Row, model: string): boolean {
+function checkRouteRow(
+  snapshot: Snapshot,
+  name: string,
+  row: Row,
+  model: string
+): boolean {
   check(
     cell(row, 'model_sha256') === model && cell(row, 'chart_replay') === 'PASS',
     name
@@ -235,7 +259,7 @@ function checkRouteRow(name: string, row: Row, model: string): boolean {
     );
     return false;
   }
-  const source = readFileSync(join(ROOT, path));
+  const source = specSource(snapshot, path);
   check(sha256(source) === cell(row, 'feature_sha256'), path);
   const scenario = cell(row, 'observed_scenario').replace(/^scenario:/, '');
   check(
@@ -247,17 +271,15 @@ function checkRouteRow(name: string, row: Row, model: string): boolean {
   return true;
 }
 
-function verifyRouteRepairs(): {
+function verifyRouteRepairs(snapshot: Snapshot): {
   readonly total: number;
   readonly verified: number;
 } {
   const routes = repairRows('route-results', 'route');
   const model = createHash('sha256')
-    .update(
-      readFileSync(join(ROOT, productSpecFile(ROOT, 'product.machine.json')))
-    )
+    .update(specSource(snapshot, productSpecFile(ROOT, 'product.machine.json')))
     .update(Uint8Array.from([0]))
-    .update(readFileSync(join(ROOT, productSpecFile(ROOT, 'journeys.yaml'))))
+    .update(specSource(snapshot, productSpecFile(ROOT, 'journeys.yaml')))
     .digest('hex');
   check(
     sameSet(
@@ -268,17 +290,22 @@ function verifyRouteRepairs(): {
   );
   let verified = 0;
   for (const [name, row] of routes) {
-    if (checkRouteRow(name, row, model)) verified += 1;
+    if (checkRouteRow(snapshot, name, row, model)) verified += 1;
   }
   return { total: routes.size, verified };
 }
 
-export function verifyRepairs(): void {
-  const decisionStats = verifyDecisionRepairs();
-  const routeStats = verifyRouteRepairs();
+export function verifyRepairs(workingTree: boolean): void {
+  const snapshot = workingTree ? workingSnapshot() : repairSnapshot();
+  writeLine(
+    'Checking repairs against',
+    workingTree ? 'the working tree' : 'the archived repair revision'
+  );
+  const decisionStats = verifyDecisionRepairs(snapshot);
+  const routeStats = verifyRouteRepairs(snapshot);
   const ledger = readFileSync(join(HERE, 'REPAIRS.md'), 'utf8');
-  verifyTestRun(ledger);
-  verifyReleaseRun();
+  verifyTestRun(ledger, snapshot);
+  verifyReleaseRun(snapshot);
   const observedText = decisionStats.observed.toLocaleString('en-US');
   const expectedText = decisionStats.expected.toLocaleString('en-US');
   check(

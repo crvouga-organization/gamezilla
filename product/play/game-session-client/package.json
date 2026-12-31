@@ -87,7 +87,8 @@
   "category": "client",
   "gameApi": [
     "companion-review-story.example",
-    "game-frame-table.example"
+    "game-frame-table.example",
+    "game-options.example"
   ],
   "language": "typescript"
 }

@@ -269,7 +269,11 @@ const findNewChessOpponent = defineAction<MatchWorld, [string]>({
     world.devices.command(
       device,
       'findNewChessOpponent',
-      { spaceId: spaceOf(device.person), gameId: truthOf(life).id },
+      {
+        spaceId: spaceOf(device.person),
+        gameId: truthOf(life).id,
+        stakes: 'rated',
+      },
       { kind: 'find', choice: life.choice.id }
     );
   },
@@ -343,6 +347,33 @@ const dismissMultiplayerResultNotice = defineAction<MatchWorld, [string]>({
       'dismissMultiplayerResultNotice',
       { gameId: game },
       { kind: 'dismiss', game }
+    );
+  },
+});
+
+function isOver({ game }: Seat): boolean {
+  return game !== null && game.ending !== null;
+}
+
+const reportMultiplayerOpponent = defineAction<MatchWorld, [string]>({
+  name: 'reportMultiplayerOpponent',
+  enabled: somebodyHasGame,
+  weight: wantedWhen(isOver, 0.5),
+  sample: (world) => someDevice(world, isOver),
+  act: (world, deviceId) => {
+    const device = present(deviceNamed(deviceId), `the device ${deviceId}`);
+    const life = latestLife(world, device.person);
+    if (life === null) return;
+    const { id, seats } = truthOf(life);
+    const opponent = present(
+      seats.find((person) => person !== device.person),
+      'a match has an opponent'
+    );
+    world.devices.command(
+      device,
+      'reportMultiplayerOpponent',
+      { gameId: id, userId: opponent },
+      { kind: 'report', game: id }
     );
   },
 });
@@ -493,6 +524,7 @@ const MATCH_ACTIONS: readonly CatalogAction<MatchWorld>[] = [
   ...GAME_COMMANDS,
   takeMultiplayerSeatBack,
   dismissMultiplayerResultNotice,
+  reportMultiplayerOpponent,
   timePasses,
 ];
 

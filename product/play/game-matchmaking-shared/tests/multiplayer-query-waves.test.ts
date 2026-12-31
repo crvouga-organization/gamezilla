@@ -1,13 +1,19 @@
 import { expect, test } from 'bun:test';
+import { deliverPartsThrough } from '@platform/async-shared/deferred';
 import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import sql, { type Sql } from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
-import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import {
+  multiplayerSessionQuery,
+  readSharedUserMultiplayerGames,
+} from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
+import { billing } from './find-local-fixture';
 
 function createWaveCountingCtx(options?: {
   readonly onQuery?: (db: QueryCtx['db'], q: Sql<unknown>) => void;
@@ -51,9 +57,60 @@ test('chessMultiplayerSession runs all statements including participant profiles
   expect(tracker.getWaves()).toBe(1);
 });
 
+test('a spectator refreshes on both room updates and their own block changes', () => {
+  const { entryChannel } = multiplayerSpaceQuery;
+  if (!entryChannel) throw new Error('Missing spectator channels');
+  expect(entryChannel({ spaceId: 'space-1' }, { actorId: 'alice' })).toEqual([
+    'room:space-1',
+    'user:alice',
+  ]);
+});
+
+test('readSharedUserMultiplayerGames loads via fallback and shares the promise per user', async () => {
+  let gameQueries = 0;
+  const tracker = createWaveCountingCtx({
+    onQuery: (_db, q) => {
+      if (q.sql.includes('chess_multiplayer_games')) gameQueries += 1;
+    },
+  });
+  await multiplayerSessionQuery.authorize?.(tracker.ctx, {});
+  const first = readSharedUserMultiplayerGames(tracker.ctx.db, 'alice');
+  const second = readSharedUserMultiplayerGames(tracker.ctx.db, 'alice');
+  expect(first).toBeDefined();
+  expect(second).toBe(first);
+  expect(await first).toEqual([]);
+  expect(gameQueries).toBe(1);
+});
+
+test('server space reads finish even when the client cannot download app files', async () => {
+  const restore = deliverPartsThrough({
+    bring: () => Promise.reject(new Error('client offline')),
+  });
+  try {
+    const tracker = createWaveCountingCtx();
+    await multiplayerSpaceQuery.run(tracker.ctx, { spaceId: 'space-1' });
+    expect(tracker.getStatementCount()).toBe(4);
+  } finally {
+    restore();
+  }
+});
+
 test('chessMultiplayerSpace runs all statements in a single wave', async () => {
   const tracker = createWaveCountingCtx();
   await multiplayerSpaceQuery.run(tracker.ctx, { spaceId: 'space-1' });
+  expect(tracker.getStatementCount()).toBe(4);
+  expect(tracker.getWaves()).toBe(1);
+});
+
+test('a warm space snapshot joins the current batch of reads', async () => {
+  const params = { spaceId: 'space-1' };
+  await multiplayerSpaceQuery.run(createWaveCountingCtx().ctx, params);
+  const tracker = createWaveCountingCtx();
+  await Promise.all([
+    tracker.ctx.db.query(sql`SELECT 1`),
+    multiplayerSpaceQuery.run(tracker.ctx, params),
+  ]);
+  expect(tracker.getStatementCount()).toBe(5);
   expect(tracker.getWaves()).toBe(1);
 });
 
@@ -87,6 +144,8 @@ async function seedMultiplayerSessionDb() {
     ...MULTIPLAYER_TABLES,
     ...PROFILE_TABLES,
     ...SPACES_TABLES,
+    ...FRIENDS_TABLES,
+    billing,
   ]);
   await db.run(sql`
     INSERT INTO profile (id, username, username_norm, created_at, updated_at)
@@ -102,13 +161,13 @@ async function seedMultiplayerSessionDb() {
     VALUES ('player-1', 'alice', 'game-1', ${SESSION_STAMP}, ${SESSION_STAMP})
   `);
   await db.run(sql`
-    INSERT INTO chess_opponent_searches (id, owner_id, search_id, standing, joined_at_ms, formulas, created_at, updated_at)
-    VALUES ('search-1', 'alice', 's-1', 'waiting', ${100},
+    INSERT INTO chess_opponent_searches (id, owner_id, space_id, search_id, standing, joined_at_ms, stakes, formulas, created_at, updated_at)
+    VALUES ('search-1', 'alice', 'first', 's-1', 'waiting', ${100}, 'rated',
       ${'[{"numeric": [{"path": "player/rating", "weight": 1}]}]'}, ${SESSION_STAMP}, ${SESSION_STAMP})
   `);
   await db.run(sql`
-    INSERT INTO chess_multiplayer_ratings (id, owner_id, speed, rating, rating_deviation, volatility_micros, games, created_at, updated_at)
-    VALUES ('rating-1', 'alice', 'blitz', ${1500}, ${120}, ${60000}, ${3}, ${SESSION_STAMP}, ${SESSION_STAMP})
+    INSERT INTO chess_multiplayer_ratings (id, owner_id, speed, rating, rating_deviation, volatility_micros, games, casual_games, created_at, updated_at)
+    VALUES ('rating-1', 'alice', 'blitz', ${1500}, ${120}, ${60000}, ${3}, ${2}, ${SESSION_STAMP}, ${SESSION_STAMP})
   `);
   await db.run(sql`
     INSERT INTO chess_multiplayer_setups (id, owner_id, game_id, side, setup, created_at, updated_at, deleted_at)
@@ -151,13 +210,21 @@ test('chessMultiplayerSession returns all five owner tables from one combined st
       {
         id: 'search-1',
         owner_id: 'alice',
+        space_id: 'first',
         search_id: 's-1',
         joined_at_ms: 100,
+        stakes: 'rated',
         formulas: [{ numeric: [{ path: 'player/rating', weight: 1 }] }],
       },
     ]);
     expect(tables['chess_multiplayer_ratings']).toMatchObject([
-      { id: 'rating-1', owner_id: 'alice', speed: 'blitz', rating: 1500 },
+      {
+        id: 'rating-1',
+        owner_id: 'alice',
+        speed: 'blitz',
+        rating: 1500,
+        casual_games: 2,
+      },
     ]);
     expect(tables['chess_multiplayer_setups']).toMatchObject([
       { id: 'setup-1', side: 'white', setup: 'kqr', deleted_at: SESSION_STAMP },
@@ -177,9 +244,6 @@ test('only the waiting space sees a live search, but both spaces receive its tom
   try {
     await db.run(sql`INSERT INTO spaces (id, host_id, host_member_id)
       VALUES ('first', 'alice', 'alice'), ('second', 'alice', 'alice')`);
-    await db.run(
-      sql`UPDATE chess_opponent_searches SET space_id = 'first' WHERE id = 'search-1'`
-    );
     const ctx: QueryCtx = {
       env: createWaveCountingCtx().ctx.env,
       db: attachRequestReadScope({
@@ -265,3 +329,50 @@ test('chessMultiplayerSession bookmark keeps only the newest settled game and op
     await db.disconnect();
   }
 });
+
+test.each([
+  ['watcher', 'alice'],
+  ['alice', 'watcher'],
+  ['bob', 'watcher'],
+  ['watcher', 'bob'],
+])(
+  'a space snapshot hides live games after %s blocks %s',
+  async (one, other) => {
+    const db = await seedMultiplayerSessionDb();
+    try {
+      await db.run(
+        sql`INSERT INTO spaces(id,host_id,host_member_id) VALUES ('first','alice','alice')`
+      );
+      const ctx: QueryCtx = {
+        env: {
+          ...createWaveCountingCtx().ctx.env,
+          actorId: 'watcher',
+          accountId: 'watcher',
+        },
+        db: { query: (q) => db.query(sql<Record<string, unknown>>`${q}`) },
+      };
+      await db.run(sql`UPDATE chess_opponent_searches SET space_id='first'`);
+      await db.run(sql`UPDATE chess_multiplayer_games SET stakes='casual'`);
+      await db.run(sql`INSERT INTO spaces_users(id,space_id,user_id,joined)
+        VALUES ('guest','first','watcher',${true})`);
+      const admitted = () =>
+        multiplayerSpaceQuery.authorize?.(ctx, { spaceId: 'first' });
+      const snapshot = () =>
+        multiplayerSpaceQuery.run(ctx, { spaceId: 'first' });
+      expect(await admitted()).toBe(true);
+      expect((await snapshot())['chess_multiplayer_games']).toHaveLength(1);
+      expect((await snapshot())['chess_opponent_searches']).toHaveLength(1);
+      await db.run(
+        sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id) VALUES ('x',${one},${other})`
+      );
+      expect(await admitted()).toBe(false);
+      const hidden = await snapshot();
+      expect(hidden['chess_multiplayer_games']).toEqual([]);
+      expect(hidden['chess_multiplayer_players']).toEqual([]);
+      expect(hidden['profile']).toEqual([]);
+      expect(hidden['chess_opponent_searches']).toEqual([]);
+    } finally {
+      await db.disconnect();
+    }
+  }
+);

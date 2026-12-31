@@ -167,7 +167,7 @@ function join(a: ActionUsage, b: ActionUsage): ActionUsage {
   };
 }
 
-type Play = ActionUsage & { readonly known: number };
+export type Play = ActionUsage & { readonly known: number };
 
 function play(mau: number, values: AssumptionValues, side: MeasuredSide): Play {
   const known = mau * (1 - values.serverFree);
@@ -257,7 +257,10 @@ function positionQuestions(played: Play, values: AssumptionValues): number {
   );
 }
 
-type Load = { readonly usage: MonthlyUsage; readonly statements: number };
+export type Load = {
+  readonly usage: MonthlyUsage;
+  readonly statements: number;
+};
 
 function spaceFileCount(
   known: number,
@@ -305,12 +308,12 @@ function billedObjectMetrics(args: {
   return { objectRequests, objectGbSeconds };
 }
 
-function peopleLoad(
+function peopleLoadFromPlay(
   mau: number,
+  played: Play,
   values: AssumptionValues,
   { side, monthsOfPlay }: ForecastBasis
 ): Load {
-  const played = play(mau, values, side);
   const { known } = played;
   const shards = hubs(known, values);
   const questions = positionQuestions(played, values);
@@ -361,6 +364,14 @@ function peopleLoad(
         BYTES_PER_GB,
     },
   };
+}
+
+function peopleLoad(
+  mau: number,
+  values: AssumptionValues,
+  world: ForecastBasis
+): Load {
+  return peopleLoadFromPlay(mau, play(mau, values, world.side), values, world);
 }
 
 function ownLoad(
@@ -415,15 +426,13 @@ function databaseNeed(
   };
 }
 
-export function forecastAt(
+function rowFromLoads(
   mau: number,
-  values: AssumptionValues = scenarioValues('expected'),
-  world: ForecastBasis = FORECAST_NOW
+  people: Load,
+  own: Load,
+  values: AssumptionValues
 ): ForecastRow {
   assert.positive(mau, 'a forecast needs people');
-  assert.positive(world.monthsOfPlay, 'a forecast needs months of play');
-  const people = peopleLoad(mau, values, world);
-  const own = ownLoad(world, values);
   const usage = addUsage(people.usage, own.usage);
   const database = databaseNeed(
     people.statements + own.statements,
@@ -443,9 +452,29 @@ export function forecastAt(
   };
 }
 
+export function forecastAt(
+  mau: number,
+  values: AssumptionValues = scenarioValues('expected'),
+  world: ForecastBasis = FORECAST_NOW
+): ForecastRow {
+  assert.positive(mau, 'a forecast needs people');
+  assert.positive(world.monthsOfPlay, 'a forecast needs months of play');
+  const people = peopleLoad(mau, values, world);
+  const own = ownLoad(world, values);
+  return rowFromLoads(mau, people, own, values);
+}
+
 export function buildForecast(
   world: ForecastBasis = FORECAST_NOW
 ): readonly ForecastRow[] {
   const expected = scenarioValues('expected');
   return FORECAST_MAU_TIERS.map((mau) => forecastAt(mau, expected, world));
 }
+
+export const FORECAST_INTERNALS = {
+  movesWhenMeasured: MOVES_WHEN_MEASURED,
+  movesPerSavedRow: MOVES_PER_SAVED_ROW,
+  peopleLoadFromPlay,
+  ownLoad,
+  rowFromLoads,
+} as const;

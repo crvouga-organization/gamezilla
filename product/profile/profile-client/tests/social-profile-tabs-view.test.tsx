@@ -80,12 +80,16 @@ function stubRouter(pushed: string[] = []): AppRouter {
 
 function pendingEngine(
   state: Snapshot,
-  refresh: () => Promise<void>
+  refresh: () => Promise<void>,
+  opened: string[]
 ): SyncEngine {
-  const openQuery: SyncEngine['openQuery'] = () => ({
-    getSnapshot: () => state,
-    subscribe: () => () => undefined,
-  });
+  const openQuery: SyncEngine['openQuery'] = (query) => {
+    opened.push(query.name);
+    return {
+      getSnapshot: () => state,
+      subscribe: () => () => undefined,
+    };
+  };
 
   return fakeSyncEngine({
     openQuery,
@@ -94,7 +98,9 @@ function pendingEngine(
 }
 
 function mountTabs(options: {
-  readonly tab: 'activity' | 'friends';
+  readonly tab: 'activity' | 'friends' | 'badges';
+  readonly audience?: 'friend' | 'stranger';
+  readonly profile?: UserProfileViewResult | null;
   readonly state: Snapshot;
   readonly onRefresh?: () => Promise<void>;
   readonly onRetry?: () => Promise<unknown>;
@@ -102,7 +108,8 @@ function mountTabs(options: {
 }) {
   const pushed: string[] = [];
   const refresh = options.onRefresh ?? (async () => undefined);
-  const engine = pendingEngine(options.state, refresh);
+  const opened: string[] = [];
+  const engine = pendingEngine(options.state, refresh, opened);
 
   const view = renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
@@ -115,10 +122,13 @@ function mountTabs(options: {
           <SyncEngineProvider value={engine}>
             <SocialProfileTabs
               userId={PROFILE_ID}
-              isOwnProfile
+              isOwnProfile={options.audience === undefined}
+              isFriend={options.audience === 'friend'}
               activeTab={options.tab}
               onTabChange={() => undefined}
-              profileView={BASE_VIEW}
+              profileView={
+                options.profile === undefined ? BASE_VIEW : options.profile
+              }
               onRetry={options.onRetry}
               onFindFriends={options.onFindFriends}
             />
@@ -128,7 +138,7 @@ function mountTabs(options: {
     </ClockProvider>
   ));
 
-  return { view, pushed };
+  return { view, pushed, opened };
 }
 
 test('shows loading instead of false empty state while friends or activity are reading or downloading', () => {
@@ -147,6 +157,15 @@ test('shows loading instead of false empty state while friends or activity are r
 });
 
 test('shows private notice when query access is denied', () => {
+  mountTabs({
+    tab: 'badges',
+    audience: 'friend',
+    state: { availability: 'denied' },
+  });
+  expect(screen.getByText('Achievements are private')).toBeVisible();
+  expect(screen.queryByText('No achievements yet')).toBeNull();
+  cleanup();
+
   mountTabs({ tab: 'friends', state: { availability: 'denied' } });
   expect(screen.getByText('Friends list is private')).toBeDefined();
   expect(screen.queryByText('No friends yet')).toBeNull();
@@ -248,4 +267,50 @@ test('renders Find friends button in own empty Friends tab and drops duplicate M
 
   expect(screen.getByText('Mutual friend')).toBeDefined();
   expect(screen.queryByText('Mutual')).toBeNull();
+});
+
+test('only the open Badges tab requests facts for the visible player', () => {
+  const state = { availability: 'reading' } as const;
+  expect(mountTabs({ tab: 'activity', state }).opened).not.toContain(
+    'userAchievements'
+  );
+  cleanup();
+  for (const options of [
+    { audience: 'stranger' as const },
+    {
+      audience: 'friend' as const,
+      profile: { ...BASE_VIEW, canViewStats: false },
+    },
+    {
+      audience: 'friend' as const,
+      profile: { ...BASE_VIEW, canViewMatches: false },
+    },
+    { profile: { ...BASE_VIEW, userId: 'previous' } },
+  ]) {
+    expect(
+      mountTabs({ ...options, tab: 'badges', state }).opened
+    ).not.toContain('userAchievements');
+    expect(screen.queryByRole('tab', { name: 'Badges' })).toBeNull();
+    cleanup();
+  }
+  const friend = mountTabs({ audience: 'friend', tab: 'badges', state });
+  expect(friend.opened).toContain('userAchievements');
+  expect(screen.getByRole('status', { busy: true })).toBeVisible();
+  expect(screen.queryByText('No achievements yet')).toBeNull();
+});
+
+// regression: badges-tab-arrives-after-the-profile
+test('the own profile shows all its tabs before the profile numbers are read', () => {
+  const state = { availability: 'reading' } as const;
+  const names = () =>
+    screen.getAllByRole('tab').map((tab) => tab.textContent?.trim());
+  mountTabs({ tab: 'activity', profile: null, state });
+  const before = names();
+  cleanup();
+  mountTabs({ tab: 'activity', state });
+  expect(before).toEqual(names());
+  expect(before).toContain('Badges');
+  cleanup();
+  mountTabs({ audience: 'friend', tab: 'badges', profile: null, state });
+  expect(screen.queryByRole('tab', { name: 'Badges' })).toBeNull();
 });

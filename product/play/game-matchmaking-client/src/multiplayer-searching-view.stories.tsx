@@ -150,7 +150,9 @@ export const NobodyElse: Story = {
   play: async ({ canvasElement }) => {
     await expect(
       await within(canvasElement).findByTestId('multiplayer-waiting-outlook')
-    ).toHaveTextContent('Nobody else is looking for this game right now.');
+    ).toHaveTextContent(
+      'Nobody else is looking for this game with your settings.'
+    );
   },
 };
 
@@ -197,5 +199,33 @@ export const LongDailySearch: Story = {
       rating: '1551',
       range: { radius: 400, maxRadius: 400, widest: true },
     },
+  },
+};
+
+/** The other pool has a player at this clock. Opening the offer keeps the current search. */
+export const QuietPool: Story = {
+  args: {
+    search: { ...meta.args.search, stakes: 'casual' },
+    waitingCrowd: { others: 0, here: 0 },
+    waitingHelp: {
+      otherStakes: {
+        stakes: 'rated',
+        searching: 1,
+        choose: fn(() => Promise.resolve()),
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Try Rated' })
+    );
+    const sheet = within(canvasElement.ownerDocument.body);
+    await expect(
+      await sheet.findByTestId('multiplayer-other-stakes')
+    ).toHaveTextContent('counts toward your rating');
+    await expect(
+      canvas.getByTestId('multiplayer-stakes-shown')
+    ).toHaveTextContent('Casual');
   },
 };

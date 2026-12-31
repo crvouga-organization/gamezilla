@@ -5,7 +5,7 @@ import { opponentSearchPresentation } from '@product/game-matchmaking-harness/mu
 import { multiplayerView } from '@product/game-matchmaking-harness/multiplayer-reads';
 import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
 import { gameSpeed } from '@product/game-matchmaking-shared/time-control';
-import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { nameEveryoneSeesOf } from '@product/profile-harness/identity-reads';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import { accountIdOf } from '@product/test-world-harness/identity';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';

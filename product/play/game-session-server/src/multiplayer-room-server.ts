@@ -8,10 +8,6 @@ import type { RoomServicePort } from '@platform/room-shared/room-service';
 import { emitTamperRefusal } from '@platform/room-shared/types';
 import sql from '@platform/sql-shared/sql';
 import type { RoomGrantsCtx } from '@product/app-module-shared/server';
-import {
-  matchIdForSearch,
-  rematchIdForGame,
-} from '@product/game-matchmaking-shared/durable-names';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import { emptyMatchRoomIfOver } from '@product/game-matchmaking-shared/live-match-command';
 import {
@@ -37,13 +33,17 @@ export async function multiplayerRoomGrants(
   ctx: RoomGrantsCtx
 ): Promise<readonly string[]> {
   if (!ctx.topic.startsWith(`${MATCH_ROOM_MODULE}:`)) return [];
+  if (ctx.actor.accountId !== ctx.actor.memberId) return [];
   const gameId = ctx.topic.slice(MATCH_ROOM_MODULE.length + 1);
   readAccessAhead(ctx.db, ctx);
   const [memberships, blocks] = await Promise.all([
     ctx.db.query(
       spaceMembershipsSql(
         ctx.actor.memberId,
-        sql`s.host_member_id IN (SELECT p.owner_id FROM chess_multiplayer_players AS p WHERE p.game_id = ${gameId} AND p.deleted_at IS NULL)`
+        sql`s.host_member_id IN (SELECT p.owner_id FROM chess_multiplayer_players AS p
+        JOIN chess_multiplayer_games AS g ON g.id = p.game_id
+        WHERE p.game_id = ${gameId} AND p.deleted_at IS NULL AND g.deleted_at IS NULL
+          AND ${ctx.actor.memberId} IN (g.white_id, g.black_id, g.red_id, g.blue_id))`
       )
     ),
     ctx.db.query(sql<{ readonly blocked: number }>`
@@ -69,7 +69,11 @@ export async function multiplayerRoomGrants(
     memberships.map((membership) =>
       decideGrantsOnServer(ctx.db, {
         actor: ctx.actor,
-        keys: [PERMISSION.gameMultiplayerWatch, PERMISSION.gameMultiplayerPlay],
+        keys: [
+          PERMISSION.gameMultiplayerWatch,
+          PERMISSION.gameMultiplayerPlay,
+          PERMISSION.gameMultiplayerResign,
+        ],
         nowMs: ctx.nowMs,
         scope: { spacePresence: membershipRole(membership, ctx.actor) },
       })
@@ -80,20 +84,6 @@ export async function multiplayerRoomGrants(
       grants.includes(PERMISSION.gameMultiplayerWatch)
     ) ?? []
   );
-}
-
-async function openMatchRooms(
-  rooms: RoomServicePort,
-  gameIds: readonly string[]
-): Promise<void> {
-  await Promise.all(gameIds.map((id) => rooms.read(matchRoomTopic(id))));
-}
-
-export async function openWaitingMatchRooms(
-  rooms: RoomServicePort,
-  searchIds: readonly string[]
-): Promise<void> {
-  await openMatchRooms(rooms, searchIds.map(matchIdForSearch));
 }
 
 const endSpaceSearchesConsumer = defineOutboxConsumer({
@@ -157,9 +147,6 @@ export function registerMatchRoomConsumers(
       on: MultiplayerGameChanged,
       passOn: async (ctx, game) => {
         await tellMatchRoom(rooms, ctx, game);
-        if (!game.rematch_offer_by) return;
-        const offered = rematchIdForGame(game.id);
-        return { afterCommit: () => openMatchRooms(rooms, [offered]) };
       },
     })
   );

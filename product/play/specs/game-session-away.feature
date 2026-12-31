@@ -27,6 +27,11 @@ Feature: Claim the win from a participant who stays away
       When Alice claims the win
       Then Alice wins the game session because Bob stayed away
 
+    Scenario: The first side sees the second side's time away counted down
+      Given Alice and Bob have a game session under way
+      And Bob has been away from the game session for 20 seconds
+      Then Alice sees that she may claim the win in 40 seconds
+
     Scenario: A claim after 59 seconds away is refused
       Given Alice and Bob have a game session under way
       And Bob has been away from the game session for 59 seconds

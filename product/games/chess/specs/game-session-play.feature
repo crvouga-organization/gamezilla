@@ -11,6 +11,17 @@ Feature: Play the game session
       Then Black is to move in the game session
       And The game session move list shows e4
 
+  Rule: A waiting player's queued replies are played one at a time, each after the other player's next move
+    No counter-example: choosing an empty square or Escape clears the queue, which the board's own premove rules cover.
+
+    @regression:second-queued-reply-lost-in-a-friends-game
+    Scenario: The second queued reply keeps waiting after the first one is played
+      Given Alice has an active game session between Alice as White and Bob as Black
+      And Bob has queued e7-e5 and then b8-c6 in the game session
+      When Alice plays e2-e4 in the game session
+      Then The game session move list shows e5
+      And Bob still has only b8-c6 queued in the game session
+
   Rule: Checkmate ends the game immediately
     No counter-example: checkmate comes from the moves played, not a choice anyone makes, and the finished game then keeps its result as every game's does.
 

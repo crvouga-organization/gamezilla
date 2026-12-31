@@ -91,3 +91,39 @@ test.each([
     }
   }
 );
+
+test.each([
+  [undefined, undefined, 'off'],
+  ['on', undefined, 'on'],
+  [undefined, '90', 'on'],
+  ['off', '90', 'off'],
+] as const)(
+  'local admission propagates %s with a deadline of %s as %s',
+  async (mode, deadline, expected) => {
+    const home = mkdtempSync(join(tmpdir(), 'verify-limits-'));
+    try {
+      const child = Bun.spawn(
+        [
+          process.execPath,
+          gate,
+          process.execPath,
+          '-e',
+          'console.log(process.env.VERIFY_TIME_LIMITS)',
+        ],
+        {
+          env: {
+            ...localEnv(home),
+            VERIFY_CI_STAGE: undefined,
+            VERIFY_TIME_LIMITS: mode,
+            VERIFY_DEADLINE_SECONDS: deadline,
+          },
+          stdout: 'pipe',
+        }
+      );
+      expect(await child.exited).toBe(0);
+      expect((await new Response(child.stdout).text()).trim()).toBe(expected);
+    } finally {
+      removeTree(home, { whenLocked: 'leave' });
+    }
+  }
+);

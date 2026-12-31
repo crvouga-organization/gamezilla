@@ -8,7 +8,7 @@ import type { PushPort } from '@platform/device-shared/push';
 import type { WindowFocusPort } from '@platform/device-shared/window-focus';
 import type { Kv } from '@platform/kv-shared/interface';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
-import type { StoreBillingPort } from '@platform/payments-shared/store-billing-port';
+import type { StoreBillingPort } from '@platform/payments-shared/offer';
 import type { PubSub } from '@platform/pubsub-shared/interface';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import type { ClientTransport } from '@platform/room-shared/transport';

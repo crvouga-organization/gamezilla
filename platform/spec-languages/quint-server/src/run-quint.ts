@@ -2,7 +2,7 @@
 
 import { execFileSync, spawn } from 'node:child_process';
 import { verificationTimeLimitsEnabled } from '@platform/quint-shared/options';
-import { wallDeadline } from '@platform/quint-shared/wall';
+import { wallDeadline } from '@platform/quint-shared/timers';
 import {
   apalacheServerArgs,
   createSanyTemp,

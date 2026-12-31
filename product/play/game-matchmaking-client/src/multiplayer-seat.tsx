@@ -13,6 +13,7 @@ import {
   awaitingSetups,
   setupReadySides,
 } from '@product/game-matchmaking-shared/game-state';
+import { stakesOf } from '@product/game-matchmaking-shared/match-choice';
 import { standInSides } from '@product/game-matchmaking-shared/match-turn-limit';
 import { PrivateSetupReadiness } from '@product/game-session-client/game-frame-seat-tags';
 import { RatedOpponent } from '@product/game-ui-client/game-subject';
@@ -20,6 +21,10 @@ import { Player } from '@product/game-ui-client/participants';
 import { AccountAutomationLabel } from '@product/profile-client/account-automation-label';
 import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
 import { UserUsername } from '@product/profile-client/user-username';
+import {
+  PlayerSafety,
+  type SafetySubmission,
+} from '@product/spaces-client/player-safety';
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import { useGameSideLabel } from '@product/turn-game-client/use-game-side-label';
 
@@ -67,7 +72,7 @@ function SeatName(props: {
 }): JSX.Element {
   const rating = () => props.game[`${props.side}_rating`] ?? '';
   const diff = () =>
-    props.game.outcome === 'ongoing'
+    props.game.outcome === 'ongoing' || stakesOf(props.game) !== 'rated'
       ? null
       : props.game[`${props.side}_rating_diff`];
   return (
@@ -140,6 +145,8 @@ type SeatProps = {
   readonly near: boolean;
   readonly viewer: MultiplayerViewer;
   readonly connected?: boolean | undefined;
+  readonly onSafety?: SafetySubmission | undefined;
+  readonly seatName?: string | undefined;
 };
 
 export function SetupReadiness(props: {
@@ -160,6 +167,14 @@ function SeatTags(
   const frame = () => useGamePresentation()(props.match.game.fen).frame;
   return (
     <>
+      <Show when={props.profileId !== props.match.viewer.myId}>
+        <PlayerSafety
+          compact
+          userId={props.profileId}
+          name={props.match.seatName || t`Player`}
+          submit={props.match.onSafety}
+        />
+      </Show>
       <Show when={awaitingSetups(props.match.game)}>
         <SetupReadiness
           side={props.match.side}

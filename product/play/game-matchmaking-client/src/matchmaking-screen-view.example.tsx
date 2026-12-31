@@ -8,7 +8,6 @@ import {
 } from '@platform/ui-semantic-client/semantic-status';
 import { ConnectFourStoryBoard } from '@product/game-session-client/connect-four-story-board.example';
 import { Playfield } from '@product/game-ui-client/game-activity';
-import { TurnUpdate } from '@product/game-ui-client/game-command';
 import { GameSubject } from '@product/game-ui-client/game-subject';
 import {
   Player,
@@ -26,6 +25,7 @@ import {
   type MatchmakingScreenViewProps,
 } from './matchmaking-screen-view';
 import type {
+  MatchAbsence,
   MultiplayerConfirm,
   MultiplayerGameCommands,
   MultiplayerGameView,
@@ -33,6 +33,7 @@ import type {
 } from './multiplayer-game-view';
 import type { MultiplayerResultShown } from './multiplayer-result-card';
 import { SetupReadiness } from './multiplayer-seat';
+import { StoryAnnouncement } from './story-announcement.example';
 import { useStoryFind } from './story-find.example';
 import { storyPosition, useStoryReview } from './story-review.example';
 import { type StorySetup, storySetup } from './story-setup.example';
@@ -80,10 +81,11 @@ export const STORY_GAME: MultiplayerGameView = {
   players: 2,
   leave: 'resign',
   seat: 'plain',
-  opponent: 'here',
+  absence: null,
   draw: 'offer',
   rematch: 'none',
   newOpponent: false,
+  reportable: [],
   flip: null,
   moves: storyMoves(),
   record: null,
@@ -95,11 +97,23 @@ export const STORY_FINISHED_GAME: MultiplayerGameView = {
   draw: 'none',
   rematch: 'offer',
   newOpponent: true,
+  reportable: [{ id: 'bob', side: 'black', name: 'Bob' }],
   record: {
     record: '1. 4 4 2. 5 3 3. 5 1-0',
     finalPosition: 'connect-four:3,3,4,2,4',
   },
 };
+
+export function storyAbsence(over: Partial<MatchAbsence> = {}): MatchAbsence {
+  return {
+    who: 'opponent',
+    brings: 'either',
+    name: 'Bob',
+    deadline: 42_000,
+    due: false,
+    ...over,
+  };
+}
 
 export function storyCommands(): MultiplayerGameCommands {
   return {
@@ -110,6 +124,7 @@ export function storyCommands(): MultiplayerGameCommands {
     acceptRematch: resolved(),
     declineRematch: resolved(),
     newOpponent: resolved(),
+    report: resolved(),
     takeSeatBack: resolved(),
     claimWin: resolved(),
     ask: fn(),
@@ -306,28 +321,6 @@ export function StoryStage(props: StoryStageProps): JSX.Element {
   );
 }
 
-export function StoryAnnouncement(props: {
-  readonly title: string;
-  readonly detail?: string | undefined;
-  readonly answer?: boolean | undefined;
-
-  readonly actor?: 'opponent' | 'viewer' | undefined;
-  readonly lowTime?: boolean | undefined;
-}): JSX.Element {
-  return (
-    <TurnUpdate
-      event="match"
-      title={props.title}
-      detail={props.detail}
-      deadline={undefined}
-      actor={props.actor ?? 'viewer'}
-      lowTime={props.lowTime === true}
-      answerRequired={props.answer === true}
-      testId="multiplayer-announcement"
-    />
-  );
-}
-
 export const STORY_PARAMETERS = {
   appRouter: true,
   controls: {
@@ -419,6 +412,7 @@ export function StoryPlaces(
       ratings={props.ratings}
       game={props.game}
       board={props.board}
+      reactions={props.reactions}
       status={props.status}
       setup={props.setup}
       result={props.result}
@@ -508,6 +502,7 @@ export function renderStory(slots: StorySlots = {}) {
                 answer={slots.announcement.answer}
                 actor={slots.announcement.actor}
                 lowTime={slots.lowClock}
+                absence={match.game?.absence}
               />
             )
           }

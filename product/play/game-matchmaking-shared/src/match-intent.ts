@@ -7,13 +7,15 @@ import { playMultiplayerMove } from './game';
 import {
   abortGame,
   acceptDraw,
+  claimDraw,
+  claimWin,
   declineDraw,
   offerDraw,
   resignGame,
   withdrawFromGame,
 } from './game-decisions';
 import type { MultiplayerGame } from './game-state';
-import { claimWin, type MatchPresence } from './match-presence';
+import type { MatchPresence } from './match-presence';
 import type { MatchRoomGame } from './match-room';
 import { multiplayerHandsRules } from './multiplayer-hands';
 import { multiplayerSideOf } from './multiplayer-roster';
@@ -26,6 +28,7 @@ const simpleKinds = z.enum([
   'accept-draw',
   'decline-draw',
   'claim-win',
+  'claim-draw',
   'sync',
 ]);
 const simpleDecision = z.object({ kind: simpleKinds });
@@ -38,12 +41,17 @@ const moveDecision = z.object({
     .strict()
     .nullable(),
 });
-const actor = { gameId: z.string().min(1), actorId: z.string().min(1) };
+const actor = {
+  gameId: z.string().min(1),
+  actorId: z.string().min(1),
+  savedRevision: z.number().int().nonnegative().optional(),
+};
 const intentSchema = z.discriminatedUnion('kind', [
   simpleDecision.extend(actor).strict(),
   moveDecision.extend(actor).strict(),
 ]);
 export const MATCH_NOT_IN_ROOM = 'CHESS_GAME_UNAVAILABLE';
+export const MATCH_ROOM_BEHIND = 'CHESS_ROOM_BEHIND';
 
 export type MatchDecision =
   | z.infer<typeof simpleDecision>
@@ -78,13 +86,21 @@ type MatchIntentContext = {
   readonly presence?: MatchPresence;
 };
 
-function claimWinNow(
+function decideClaim(
   game: MultiplayerGame,
-  actorId: string,
-  { presence = {}, nowMs }: MatchIntentContext
+  { kind, actorId }: Pick<MatchIntent, 'kind' | 'actorId'>,
+  { presence = {}, nowMs, rules }: MatchIntentContext
 ): MultiplayerGame {
-  return claimWin(game, actorId, { presence, nowMs });
+  return kind === 'claim-win'
+    ? claimWin(game, actorId, { presence, nowMs, rules })
+    : claimDraw(game, actorId, { presence, nowMs });
 }
+
+const DRAW_DECISIONS = {
+  'offer-draw': offerDraw,
+  'accept-draw': acceptDraw,
+  'decline-draw': declineDraw,
+} as const;
 
 export function decideMatchIntent(
   game: MultiplayerGame,
@@ -111,16 +127,13 @@ export function decideMatchIntent(
       return withdrawFromGame(game, intent.actorId, context.started);
     case 'abort':
       return abortGame(game, context.started);
-    case 'offer-draw':
-      return offerDraw(game, intent.actorId);
-    case 'accept-draw':
-      return acceptDraw(game, intent.actorId);
-    case 'decline-draw':
-      return declineDraw(game, intent.actorId);
     case 'claim-win':
-      return claimWinNow(game, intent.actorId, context);
+    case 'claim-draw':
+      return decideClaim(game, intent, context);
     case 'sync':
       return game;
+    default:
+      return DRAW_DECISIONS[intent.kind](game, intent.actorId);
   }
 }
 

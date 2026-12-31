@@ -2,6 +2,7 @@ import type { JSX } from '@solidjs/web';
 import { createSignal, createUniqueId, For, Show } from 'solid-js';
 import type { DinosaurParts, Features } from './catalog';
 import type { Activity, Performance } from './performance';
+import { isAtDefaultView } from './performance';
 import styles from './pet.module.css';
 import type { Status, View } from './renderer';
 import { usePetSettings } from './settings';
@@ -48,6 +49,7 @@ function ZoomControls(p: ControlProps): JSX.Element {
         class={styles['button']}
         data-testid="pet-reset-view"
         aria-label={label('resetView') + ' · ' + String(zoom()) + '%'}
+        disabled={isAtDefaultView(p.director.cue())}
         onClick={() => p.director.reset()}
       >
         <span class={styles['move']}>

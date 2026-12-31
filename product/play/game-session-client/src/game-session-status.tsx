@@ -17,8 +17,8 @@ import {
   gameSessionSetupReadySides,
   gameSessionSharesBoard,
   gameSessionStartable,
-  gameSessionTimeLeft,
 } from '@product/game-session-shared/game-session-state';
+import { gameSessionTimeLeft } from '@product/game-session-shared/game-session-times';
 import type { NextActor } from '@product/game-ui-client/game-command';
 import { useModeration } from '@product/moderation-client/moderation-context';
 import { usernameText } from '@product/moderation-shared/display';
@@ -339,6 +339,7 @@ export function useFrameStatus(
       minutes: game.minutes,
       increment: game.increment,
       target: presentation(game.fen).frame.target?.(game.fen),
+      variant: presentation(game.fen).frame.variant?.(game.fen),
     };
   });
 }

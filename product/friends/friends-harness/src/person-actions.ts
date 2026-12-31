@@ -7,27 +7,17 @@ import {
   scenarioAction,
 } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
+import { accountIdOf } from '@product/test-world-harness/identity';
 import { actorUsername } from '@product/test-world-harness/run-scope';
 import { backToTabs } from '@product/test-world-harness/shell-actions';
 import { USER_SEARCH_DEBOUNCE_MS } from '@product/user-search-shared/user-search-types';
-import { showKnownPerson } from './known-person-view';
+import { expectPersonScreen, showKnownPerson } from './known-person-view';
 
 const WAIT_MS = 10_000;
 const HIDDEN_MS = 5_000;
 const OVERFLOW_MENU = 'header-overflow-menu';
 
 type Surface = ProductHarness;
-
-export async function expectPersonScreen(
-  s: Surface,
-  actorId: string,
-  username: string
-): Promise<void> {
-  const ui = await actorUi(s, actorId);
-  await ui
-    .get(Handles.friendUserUsername)
-    .expect.text(`@${actorUsername(s, username)}`, { timeoutMs: WAIT_MS });
-}
 
 export const openPersonFromSearch = scenarioAction({
   name: 'openPersonFromSearch',
@@ -162,6 +152,21 @@ export const followFindFriends = scenarioAction({
   },
 });
 
+export const reportPerson = scenarioAction({
+  name: 'reportPerson',
+  act: async (s, actor: string, other: string, reason: ReportReason) => {
+    const id = await accountIdOf(s, other);
+    const ui = await actorUi(s, actor);
+    await ui.get(`player-safety-${id}`).tap({ timeoutMs: WAIT_MS });
+    await ui
+      .get(Handles.friendReportReason(reason))
+      .tap({ timeoutMs: WAIT_MS });
+    await ui.get('player-safety-submit').tap({ timeoutMs: WAIT_MS });
+    await ui.get('player-safety-done').tap({ timeoutMs: WAIT_MS });
+    await Promise.resolve(backToTabs.act(s, actor));
+  },
+});
+
 export const blockPerson = scenarioAction({
   name: 'blockPerson',
   act: async (s, actorId: string, username: string, report?: ReportReason) => {
@@ -224,5 +229,6 @@ export const PERSON_HARNESS_ACTIONS = [
   followSearchSignIn,
   followFindFriends,
   blockPerson,
+  reportPerson,
   keepFriend,
 ];

@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
+import { AudioPlaybackProvider } from '@platform/sounds-client/contexts';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import {
   chessBoardLayerTestId,
@@ -127,15 +127,23 @@ test('leaving a seat while a piece is picked up keeps the game open and the piec
   }
 });
 
-test('a move prepared during the turn of the other side is played as soon as it may be', () => {
-  const board = mountMatch(WHITE_WENT);
-  try {
-    board.tap('g1');
-    board.tap('f3');
-    expect(board.moves).toEqual([]);
-    board.see({ fen: BLACK_WENT });
-    expect(board.moves).toEqual(['g1f3']);
-  } finally {
-    board.close();
+const chess960 = (fen: string) => `${fen.replace('KQkq', 'HAha')} 960:518`;
+
+test.each([
+  ['standard chess', WHITE_WENT, BLACK_WENT],
+  ['Chess960', chess960(WHITE_WENT), chess960(BLACK_WENT)],
+])(
+  'a move prepared during the turn of the other side is played as soon as it may be in %s',
+  (_, theirTurn, myTurn) => {
+    const board = mountMatch(theirTurn);
+    try {
+      board.tap('g1');
+      board.tap('f3');
+      expect(board.moves).toEqual([]);
+      board.see({ fen: myTurn });
+      expect(board.moves).toEqual(['g1f3']);
+    } finally {
+      board.close();
+    }
   }
-});
+);

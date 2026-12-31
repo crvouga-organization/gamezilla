@@ -6,12 +6,17 @@ import {
   withScopedRequestCache,
 } from '@platform/sql-client-shared/statement-cache';
 import sql from '@platform/sql-shared/sql';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { spaceUserEntityId } from '@product/space-membership-shared/participation-ids';
 import { SPACE_TABLES } from '@product/space-server-harness/space-tables';
+import { serverSpaceByLink } from '@product/spaces-server/prefetch-space-memberships';
 import { tellRoomOfAdmittedSeat } from '@product/spaces-server/space-room-admitted';
 import { spaceRoomGrants } from '@product/spaces-server/space-room-grants';
+import { mySpaceUsers } from '@product/spaces-shared/my-space-users-query';
+import { mySpaces } from '@product/spaces-shared/my-spaces-query';
+import { spaceByLink } from '@product/spaces-shared/space-queries';
 
 const NOW_MS = Date.parse('2026-12-28T12:00:00.000Z');
 const NOW = new Date(NOW_MS).toISOString();
@@ -124,3 +129,97 @@ test('telling the room who was seated asks nothing that the last look already an
     await stored.disconnect();
   }
 });
+
+test.each([
+  [HOST, GUEST],
+  [GUEST, HOST],
+])(
+  'a public link and an old seat cannot override %s blocking %s',
+  async (one, other) => {
+    const db = await openSpace();
+    try {
+      await db.run(sql`UPDATE spaces SET visibility='public'`);
+      await db.run(
+        sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id) VALUES ('block',${one},${other})`
+      );
+      const grants = await rightsOf(db, GUEST);
+      expect(grants).not.toContain(PERMISSION.spacesJoin);
+      expect(grants).not.toContain(PERMISSION.spacesParticipate);
+      expect(await rightsOf(db, HOST)).toContain(PERMISSION.spacesParticipate);
+      await db.run(sql`UPDATE friends_blocks SET deleted_at=${NOW}`);
+      expect(await rightsOf(db, GUEST)).toContain(PERMISSION.spacesJoin);
+    } finally {
+      await db.disconnect();
+    }
+  }
+);
+
+test.each([
+  [HOST, GUEST],
+  [GUEST, HOST],
+])(
+  'stored and public space discovery hides the host when %s blocks %s',
+  async (one, other) => {
+    const db = await openSpace();
+    try {
+      await db.run(sql`UPDATE spaces SET visibility='public'`);
+      const ctx: QueryCtx = {
+        env: {
+          actorId: GUEST,
+          accountId: GUEST,
+          deviceId: 'phone',
+          isAnon: false,
+          now: () => new Date(NOW_MS),
+        },
+        db: { query: (q) => db.query(sql<Record<string, unknown>>`${q}`) },
+      };
+      await db.run(
+        sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id) VALUES ('x',${one},${other})`
+      );
+      for (const query of [spaceByLink, serverSpaceByLink])
+        expect(await query.run(ctx, { spaceId: 'club' })).toEqual({
+          spaces: [],
+        });
+      expect(await mySpaces.run(ctx, {})).toEqual({ spaces: [] });
+      expect(await mySpaceUsers.run(ctx, {})).toEqual({ spaces_users: [] });
+    } finally {
+      await db.disconnect();
+    }
+  }
+);
+
+test.each([
+  [GUEST, FRIEND],
+  [FRIEND, GUEST],
+])(
+  'a shared space keeps the host and hides the roster entry when %s blocks %s',
+  async (one, other) => {
+    const db = await openSpace();
+    try {
+      await db.run(sql`INSERT INTO spaces_users (id,space_id,user_id,joined)
+        VALUES ('other','club',${FRIEND},TRUE)`);
+      await db.run(sql`INSERT INTO friends_friendships(id,user_low,user_high)
+        VALUES ('stale',${FRIEND},${GUEST})`);
+      const ctx: QueryCtx = {
+        env: {
+          actorId: GUEST,
+          accountId: GUEST,
+          deviceId: 'phone',
+          isAnon: false,
+          now: () => new Date(NOW_MS),
+        },
+        db: { query: (q) => db.query(sql<Record<string, unknown>>`${q}`) },
+      };
+      expect((await mySpaceUsers.run(ctx, {}))['spaces_users']).toHaveLength(2);
+      await db.run(
+        sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id) VALUES ('x',${one},${other})`
+      );
+      expect((await mySpaces.run(ctx, {}))['spaces']).toHaveLength(1);
+      expect((await mySpaceUsers.run(ctx, {}))['spaces_users']).toMatchObject([
+        { user_id: GUEST },
+      ]);
+    } finally {
+      await db.disconnect();
+    }
+  }
+);

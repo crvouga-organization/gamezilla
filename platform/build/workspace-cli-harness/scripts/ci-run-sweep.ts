@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
-// @io-wall-ok clock process environment filesystem
 import { spawnSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
+// @io-wall-ok process environment filesystem
 import {
   CI_FAILURE_LABEL,
   failureIssueTitle,
@@ -30,6 +30,7 @@ import {
   requiredNumber,
   requiredString,
 } from './json-fields';
+import { scriptClock } from './script-clock';
 
 export const REPORT_SETTLE_MS = 15 * 60_000;
 
@@ -51,9 +52,6 @@ function printLine(text: string): void {
 }
 
 export const EXCLUDED_FROM_SWEEP: ReadonlySet<string> = new Set([
-  'verify-pr.yml',
-  'factory-scope.yml',
-  'pr-checks.yml',
   'ci-failure-issues.yml',
 ]);
 
@@ -413,7 +411,7 @@ function main(env: NodeJS.ProcessEnv): number {
     repo,
     owner: env['CI_TRIAGE_OWNER'] ?? '',
     runUrl: `${env['GITHUB_SERVER_URL'] ?? 'https://github.com'}/${repo}/actions/runs/${env['GITHUB_RUN_ID'] ?? ''}`,
-    nowMs: Date.now(),
+    nowMs: scriptClock.now(),
   });
   const report = lines.map((line) => `- ${line}`).join('\n');
   printLine(report);

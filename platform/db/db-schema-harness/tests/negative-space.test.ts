@@ -391,6 +391,10 @@ describe('backfill expressions cannot express arbitrary SQL', () => {
     '$1',
     "'\\'",
     "e'\\x41'",
+    "'a;b'",
+    "'a--b'",
+    "'a/*b'",
+    "'$1'",
     '',
   ];
   for (const source of hostile) {

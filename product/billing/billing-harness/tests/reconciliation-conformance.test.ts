@@ -1,10 +1,6 @@
 import { expect, test } from 'bun:test';
-import { simulateTraces } from '@product/billing-harness/reconciliation-tlc';
-import {
-  parseCounterexample,
-  parseSimulationTrace,
-  type TlaState,
-} from '@product/billing-harness/tla-trace';
+import { simulateTraces } from '../scripts/reconciliation-tlc';
+import { parseCounterexample, type TlaState } from '../scripts/tla-trace';
 import { modelSteps, type ReplayReport, replay } from './reconciliation-replay';
 import { manifest, pullRequestRun } from './reconciliation-runs';
 
@@ -41,9 +37,7 @@ test('every TLC witness trace, replayed against the real projection, keeps it wi
 }, 60_000);
 
 test('seeded TLC simulation traces, replayed against the real projection, conform at every step and converge when the model does', async () => {
-  const modules = await simulated;
-  if ('error' in modules) throw new Error(modules.error);
-  const traces = modules.map(parseSimulationTrace);
+  const traces = await simulated;
   expect(traces.length).toBe(manifest.conformance.simulation.traces);
   const reports = await replayAll(traces);
   for (const report of reports) expect(report.findings).toEqual([]);

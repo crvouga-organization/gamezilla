@@ -448,11 +448,11 @@ test('RT-09: createMultiplayerGame refuses active seat and allows stand-in hando
   }
 });
 
-test('RT-11: stakesOf preserves legacy null/undefined and fails closed on unexpected/non-string values', () => {
-  expect(stakesOf(null)).toBe('rated');
-  expect(stakesOf(undefined)).toBe('rated');
-  expect(stakesOf({})).toBe('rated');
-  expect(stakesOf({ stakes: null })).toBe('rated');
+test('RT-11: stakesOf fails closed on absent, unexpected or non-string stakes', () => {
+  expect(stakesOf(null)).toBe('casual');
+  expect(stakesOf(undefined)).toBe('casual');
+  expect(stakesOf({})).toBe('casual');
+  expect(stakesOf({ stakes: null })).toBe('casual');
   expect(stakesOf({ stakes: '' })).toBe('casual');
   expect(stakesOf({ stakes: 'RATED' })).toBe('casual');
   expect(stakesOf({ stakes: 'CASUAL' })).toBe('casual');
@@ -460,7 +460,7 @@ test('RT-11: stakesOf preserves legacy null/undefined and fails closed on unexpe
   expect(stakesOf({ stakes: 'nearby-offline' })).toBe('casual');
   expect(stakesOf({ stakes: 'casual' })).toBe('casual');
   expect(stakesOf({ stakes: 'rated' })).toBe('rated');
-  expect(askedStakes(undefined)).toBe('rated');
+  expect(askedStakes(undefined)).toBe('casual');
   expect(askedStakes(null)).toBe('casual');
   expect(askedStakes(42)).toBe('casual');
   expect(askedStakes(true)).toBe('casual');
@@ -470,7 +470,7 @@ test('RT-11: stakesOf preserves legacy null/undefined and fails closed on unexpe
   expect(askedStakes('rated')).toBe('rated');
 });
 
-test('RT-04/RT-11: settled stakes flips are blocked while legacy null agrees with rated', () => {
+test('RT-04/RT-11: settled stakes flips are blocked while absent stakes agree with casual', () => {
   const legacySettled: MatchRoomGame = { ...SETTLED, stakes: null };
   const agree = matchRoomModule.decide(
     { [MATCH_GAME_KEY]: legacySettled },
@@ -480,7 +480,7 @@ test('RT-04/RT-11: settled stakes flips are blocked while legacy null agrees wit
       payload: MultiplayerGameChanged({
         ...legacySettled,
         revision: 5,
-        stakes: 'rated',
+        stakes: 'casual',
       }),
     },
     ROOM_SERVICE_IDENTITY
@@ -489,7 +489,7 @@ test('RT-04/RT-11: settled stakes flips are blocked while legacy null agrees wit
   for (const [from, to] of [
     ['rated', 'casual'],
     ['casual', 'rated'],
-    [null, 'casual'],
+    [null, 'rated'],
     ['rated', 'unexpected'],
   ] as const) {
     const start: MatchRoomGame = { ...SETTLED, stakes: from };

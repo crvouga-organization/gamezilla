@@ -1,8 +1,10 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { Show, useContext } from 'solid-js';
+import { PlayClock } from '../game-clock/index';
 import styles from '../game-screen/game-screen.module.css';
 
 function GameFacts(props: {
@@ -42,6 +44,7 @@ type Terms = {
   minutes: number;
   increment: number;
   target?: string | undefined;
+  variant?: string | undefined;
 };
 function TimeControlFact(props: { readonly status: Terms }): JSX.Element {
   return (
@@ -68,13 +71,25 @@ function TimeControlFact(props: { readonly status: Terms }): JSX.Element {
 }
 
 /**
- * A table game's terms under its title (`Unrated · Untimed`). The terms are
+ * A table game's terms under its title (`Unrated · Untimed`), naming the rule
+ * variant when there is one (`Unrated · Chess960 · 5+0`). The terms are
  * plain secondary text with a dot between them, never a filled pill, so
  * nothing about them looks pressable.
  */
 export function SessionTerms(props: {
   readonly status: Terms | null;
 }): JSX.Element {
+  const clock = useContext(PlayClock);
+  if (clock)
+    createSteadyEffect(
+      () =>
+        props.status
+          ? `${props.status.minutes}+${props.status.increment}`
+          : undefined,
+      (control) => {
+        clock.setSession(control);
+      }
+    );
   return (
     <Show when={props.status}>
       {(status) => (
@@ -83,6 +98,11 @@ export function SessionTerms(props: {
             label={<Trans>Unrated</Trans>}
             testId="game-session-unrated"
           />
+          <Show when={status().variant}>
+            {(variant) => (
+              <GameFact label={variant()} testId="game-session-variant" />
+            )}
+          </Show>
           <TimeControlFact status={status()} />
         </GameFacts>
       )}
@@ -94,17 +114,14 @@ export function SessionTerms(props: {
 export function MatchTerms(props: {
   readonly clock: string | undefined;
   readonly target: string | undefined;
-  /** Whether the match moves ratings; rated unless it says otherwise. */
+  /** Whether the match moves ratings; only explicit rated games count. */
   readonly stakes?: 'casual' | 'rated' | undefined;
 }): JSX.Element {
   return (
     <GameFacts>
       <GameFact
         label={
-          <Show
-            when={props.stakes === 'casual'}
-            fallback={<Trans>Rated</Trans>}
-          >
+          <Show when={props.stakes !== 'rated'} fallback={<Trans>Rated</Trans>}>
             <Trans>Casual</Trans>
           </Show>
         }

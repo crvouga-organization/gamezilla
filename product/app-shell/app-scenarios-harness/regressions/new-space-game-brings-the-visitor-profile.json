@@ -1,0 +1,105 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "new-space-game-brings-the-visitor-profile",
+  "summary": "apps/everybody breaks apps.show-what-is-true: an app shows something that is not true: chessMultiplayerSpace profile.a row: visitor has for…",
+  "invariant": "apps.show-what-is-true",
+  "issue": 4454,
+  "failedAt": "5230ce0f45c59a50d16864a23a6470e3e1a9d246",
+  "minimumSteps": 11,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "53c8cddb023612a9",
+    "scenario": {
+      "target": "apps/everybody",
+      "fidelity": "in-process",
+      "seed": 20,
+      "input": null,
+      "startsAt": 1704644000000,
+      "network": null,
+      "steps": [
+        {
+          "action": "opensScreen",
+          "args": [
+            "visitor",
+            "chessMultiplayerSpace",
+            {
+              "spaceId": {
+                "#known space_id": 0
+              }
+            }
+          ]
+        },
+        {
+          "action": "nextStatementTakesTooLong",
+          "args": [7]
+        },
+        {
+          "action": "everybodyWaits",
+          "args": []
+        },
+        {
+          "action": "entersRoom",
+          "args": [
+            "visitor",
+            "space",
+            {
+              "#known hosted_space_id": 2
+            },
+            "hosting-from-lobby"
+          ]
+        },
+        {
+          "action": "opensScreen",
+          "args": [
+            "ada",
+            "puzzleContentEditions",
+            {
+              "ids": [
+                {
+                  "#known revision_id": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "action": "everybodyWaits",
+          "args": []
+        },
+        {
+          "action": "everybodyWaits",
+          "args": []
+        },
+        {
+          "action": "everybodyWaits",
+          "args": []
+        },
+        {
+          "action": "meetsForALiveMatch",
+          "args": ["visitor", "moderator"]
+        },
+        {
+          "action": "meetsForALiveMatch",
+          "args": ["ada", "visitor"]
+        },
+        {
+          "action": "everybodyWaits",
+          "args": []
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

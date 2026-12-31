@@ -1,7 +1,9 @@
-// @io-wall-ok process filesystem environment clock
+// @io-wall-ok process filesystem environment
+
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { wallClock } from '@platform/clock-shared/wall';
 import { parseCiBudgets } from './ci-budgets';
 import { jsonField } from './json-fields';
 
@@ -13,7 +15,6 @@ const HEADROOM_WARNING_FRACTION = 0.8;
 const PERCENTILES = [50, 95, 99] as const;
 
 const STAGE_LABELS = {
-  pr: 'Verify PR',
   health: 'Health',
   release: 'Release',
   nightly: 'Verify Nightly',
@@ -25,6 +26,8 @@ export type WorkflowRun = {
   readonly event: string;
   readonly status: string;
   readonly conclusion: string | null;
+  readonly head_sha?: string;
+  readonly head_commit?: { readonly message?: string } | null;
   readonly head_branch?: string;
   readonly display_title?: string;
   readonly created_at: string;
@@ -44,9 +47,10 @@ export type DurationReport = {
   readonly violations: readonly string[];
 };
 
-const STAGES = parseCiBudgets(
+const BUDGETS = parseCiBudgets(
   readFileSync(join(import.meta.dirname, '../ci-budgets.json'), 'utf8')
-).stages;
+);
+const STAGES = BUDGETS.stages;
 
 function durationOf(stage: string): readonly [string, number, number] {
   const budget = STAGES[stage];
@@ -67,7 +71,6 @@ export const WORKFLOW_DURATION_SECONDS: Readonly<
 );
 
 function eligible(stage: string, run: WorkflowRun): boolean {
-  if (stage === 'Verify PR') return run.event === 'pull_request';
   if (stage === 'Health')
     return run.event === 'schedule' || run.event === 'workflow_dispatch';
   if (stage === 'Release')
@@ -78,6 +81,52 @@ function eligible(stage: string, run: WorkflowRun): boolean {
   return ['Verify Nightly · schedule', 'Verify Nightly · manual'].includes(
     run.display_title ?? ''
   );
+}
+
+function successfulSquash(run: WorkflowRun): string | undefined {
+  if (
+    run.event !== 'push' ||
+    !eligible('Release', run) ||
+    run.run_attempt !== 1 ||
+    run.status !== 'completed' ||
+    run.conclusion !== 'success'
+  )
+    return undefined;
+  const message = run.head_commit?.message;
+  if (typeof message !== 'string') return undefined;
+  return message.split('\n', 1)[0]?.match(/\(#(\d+)\)\s*$/)?.[1];
+}
+
+export function mergeThroughput(
+  runs: readonly WorkflowRun[],
+  now: Date
+): string {
+  const hour = 3_600_000;
+  const hours = Array.from({ length: 24 }, () => 0);
+  const merged = new Set<string>();
+  const shas = new Set<string>();
+  for (const run of runs) {
+    const age = now.getTime() - Date.parse(run.created_at);
+    const number = successfulSquash(run);
+    if (
+      !number ||
+      typeof run.head_sha !== 'string' ||
+      !run.head_sha ||
+      !(age >= 0 && age < hours.length * hour) ||
+      merged.has(number) ||
+      shas.has(run.head_sha)
+    )
+      continue;
+    merged.add(number);
+    shas.add(run.head_sha);
+    const index = Math.floor(age / hour);
+    hours[index] = (hours[index] ?? 0) + 1;
+  }
+  const sustained = Math.max(
+    ...hours.slice(2).map((_, i) => Math.min(...hours.slice(i, i + 3)))
+  );
+  const target = BUDGETS.throughput.successfulMergesPerHour;
+  return `Successful merges/hour (green first push Release): ${(merged.size / hours.length).toFixed(2)} over 24h (${merged.size} PRs), best floor across three consecutive hours ${sustained}, target ${target} under load`;
 }
 
 function rankedSeconds(sorted: readonly number[], percentile: number): number {
@@ -160,25 +209,8 @@ function summaryLine(
 
 const MIN_FIRST_ATTEMPT_PERCENT = 99;
 
-function firstAttemptVerdict(
-  stage: string,
-  run: WorkflowRun,
-  now: Date
-): boolean {
-  if ((run.run_attempt ?? 1) !== 1) return false;
-  return (
-    run.conclusion === 'success' ||
-    (stage === STAGE_LABELS.pr &&
-      run.conclusion === 'failure' &&
-      runSeconds(run, now) < (STAGES['pr']?.stopSeconds ?? 0))
-  );
-}
-
-function completedP95(completed: readonly WorkflowRun[], now: Date): number {
-  const feedback = completed
-    .map((run) => runSeconds(run, now))
-    .sort((a, b) => a - b);
-  return rankedSeconds(feedback, 95);
+function passedFirstTime(run: WorkflowRun): boolean {
+  return (run.run_attempt ?? 1) === 1 && run.conclusion === 'success';
 }
 
 function hasRecentSchedule(runs: readonly WorkflowRun[], now: Date): boolean {
@@ -190,21 +222,14 @@ function hasRecentSchedule(runs: readonly WorkflowRun[], now: Date): boolean {
   );
 }
 
-function firstAttemptRate(
-  stage: string,
-  completed: readonly WorkflowRun[],
-  now: Date
-) {
+function firstAttemptRate(stage: string, completed: readonly WorkflowRun[]) {
   const violations: string[] = [];
-  const good = completed.filter((run) =>
-    firstAttemptVerdict(stage, run, now)
-  ).length;
+  const good = completed.filter(passedFirstTime).length;
   const percent = (100 * good) / completed.length;
-  const metric = stage === STAGE_LABELS.pr ? 'verdict' : 'success';
-  const line = `${stage} first-attempt ${metric} rate ${percent.toFixed(2)}% (${good}/${completed.length}, minimum ${MIN_FIRST_ATTEMPT_PERCENT}%)`;
+  const line = `${stage} first-attempt success rate ${percent.toFixed(2)}% (${good}/${completed.length}, minimum ${MIN_FIRST_ATTEMPT_PERCENT}%)`;
   if (percent < MIN_FIRST_ATTEMPT_PERCENT)
     violations.push(
-      `${stage} first-attempt ${metric} rate below ${MIN_FIRST_ATTEMPT_PERCENT}%`
+      `${stage} first-attempt success rate below ${MIN_FIRST_ATTEMPT_PERCENT}%`
     );
   return { line, violations };
 }
@@ -232,31 +257,18 @@ function objectives(
   const violations: string[] = [];
   const lines: string[] = [];
   if (stage === STAGE_LABELS.health) return { lines, violations };
-  const completed = runs.filter(
-    (run) =>
-      run.status === 'completed' &&
-      !(stage === STAGE_LABELS.pr && run.conclusion === 'cancelled')
-  );
+  const completed = runs.filter((run) => run.status === 'completed');
   if (stage === STAGE_LABELS.nightly && !hasRecentSchedule(completed, now))
     violations.push('No completed scheduled Nightly in 48 hours');
   if (!completed.length) {
     lines.push(`${stage} has no eligible completed runs`);
     return { lines, violations };
   }
-  const rate = firstAttemptRate(stage, completed, now);
+  const rate = firstAttemptRate(stage, completed);
   lines.push(rate.line);
   violations.push(...rate.violations);
   const p95 = rankedSeconds(successful, 95);
-  const feedbackP95 = completedP95(completed, now);
-  const observed = stage === STAGE_LABELS.pr ? Math.max(p95, feedbackP95) : p95;
-  lines.push(...headroomLines(stage, target, observed));
-  if (stage === STAGE_LABELS.pr) {
-    lines.push(`${stage} completed p95 ${feedbackP95}s (target ${target}s)`);
-    if (feedbackP95 > target)
-      violations.push(
-        `${stage} completed p95 ${feedbackP95}s exceeds ${target}s`
-      );
-  }
+  lines.push(...headroomLines(stage, target, p95));
   if (p95 > target)
     violations.push(`${stage} successful p95 ${p95}s exceeds ${target}s`);
   return { lines, violations };
@@ -331,19 +343,12 @@ function parseRunPages(text: string): RunPage[] {
   return parsed;
 }
 
-export function historyWindows(workflow: string, now: Date): string[] {
+export function historyWindow(workflow: string, now: Date): string {
   const days = workflow === STAGES['nightly']?.workflows[0]?.file ? 7 : 1;
-  const parts = workflow === STAGES['pr']?.workflows[0]?.file ? 4 : 1;
   const end = Math.floor(now.getTime() / 1000);
-  const width = (days * 86400) / parts;
   const stamp = (seconds: number) =>
     new Date(seconds * 1000).toISOString().replace('.000Z', 'Z');
-  return Array.from({ length: parts }, (_, i) => {
-    const start = end - (parts - i) * width;
-    return (
-      stamp(start) + '..' + stamp(i === parts - 1 ? end : start + width - 1)
-    );
-  });
+  return `${stamp(end - days * 86400)}..${stamp(end)}`;
 }
 
 function fetchRuns(
@@ -363,21 +368,19 @@ function fetchRuns(
 function main(): number {
   const repository = process.env['GITHUB_REPOSITORY'];
   if (repository === undefined) throw new Error('GITHUB_REPOSITORY is unset');
-  const now = new Date();
+  const now = new Date(wallClock.now());
   let missed = 0;
   for (const [stage, [workflow]] of Object.entries(WORKFLOW_DURATION_SECONDS)) {
-    const runs = historyWindows(workflow, now).flatMap((created) => {
-      const pages = fetchRuns(repository, workflow, created);
-      const unique = new Map(
-        pages.flatMap((page) => page.workflow_runs).map((run) => [run.id, run])
-      );
-      if (unique.size !== pages[0]?.total_count)
-        throw new Error(
-          'Incomplete run history for ' + stage + ' in ' + created
-        );
-      return [...unique.values()];
-    });
+    const created = historyWindow(workflow, now);
+    const pages = fetchRuns(repository, workflow, created);
+    const unique = new Map(
+      pages.flatMap((page) => page.workflow_runs).map((run) => [run.id, run])
+    );
+    if (unique.size !== pages[0]?.total_count)
+      throw new Error('Incomplete run history for ' + stage + ' in ' + created);
+    const runs = [...unique.values()];
     const report = durationReport(stage, runs, now);
+    if (stage === STAGE_LABELS.release) printLine(mergeThroughput(runs, now));
     for (const line of report.lines) printLine(line);
     missed += report.missed + report.violations.length;
   }

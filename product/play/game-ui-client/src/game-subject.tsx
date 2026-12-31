@@ -8,6 +8,7 @@ import { createMemo } from 'solid-js';
 import styles from './game-lobby/game-lobby.module.css';
 import { CurrentGame, gameMotif } from './game-tile/index';
 
+export { MoveReview } from './game-action-bar/index';
 export {
   type ReplayPace,
   type ReplaySpeed,
@@ -70,6 +71,7 @@ type OpponentSearchStageProps = {
           | 'card-table'
           | 'board-and-rack'
           | 'board-and-reserves'
+          | 'arena'
           | undefined;
         readonly content: JSX.Element;
       }
@@ -337,7 +339,7 @@ type Conditions =
       timed: boolean;
       phase: 'choice' | 'searching';
       choosingStakes?: boolean;
-      /** A casual match leaves ratings alone; rated unless it says otherwise. */
+      /** A casual match leaves ratings alone; only explicit rated games count. */
       stakes?: 'casual' | 'rated' | undefined;
     }
   | { play: 'bots' | 'friends'; phase: 'entry' }
@@ -391,7 +393,7 @@ function timeTerms(terms: Conditions): JSX.Element {
   );
 }
 const isCasual = (terms: Conditions): boolean =>
-  terms.play === 'ranked' && terms.stakes === 'casual';
+  terms.play === 'ranked' && terms.stakes !== 'rated';
 
 function UnratedStakes(props: {
   readonly keyName: string;

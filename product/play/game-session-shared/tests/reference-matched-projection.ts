@@ -99,6 +99,7 @@ export async function matchedProjection(
       blackId: 'bob',
       rematchOf: null,
       timeControl: defaultMatchChoice(matched),
+      stakes: 'rated',
       nowMs: 0,
       createId,
     },

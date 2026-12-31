@@ -99,9 +99,6 @@ function nightlyMaximum(jobs: JsonRecord): number {
       )
     ) +
     parallelOf(
-      present(jobs['verify-nightly-visual'], "jobs['verify-nightly-visual']")
-    ) +
-    parallelOf(
       present(jobs['verify-nightly-browser'], "jobs['verify-nightly-browser']")
     ) +
     parallelOf(
@@ -138,6 +135,54 @@ test('a full Nightly leaves at least six account runners for Release and pull re
   expect(
     jsonRecordField(jsonField(jobs, 'verify-nightly-gate-start'), 'env')
   ).toMatchObject({ VERIFY_CONCURRENCY: '4', VERIFY_SHARDS: '8' });
+});
+
+function visualWorkflow(): unknown {
+  return Bun.YAML.parse(
+    readFileSync(
+      join(root, '.github/workflows/verify-nightly-visual.yml'),
+      'utf8'
+    )
+  );
+}
+
+function scheduledMinute(workflow: unknown): number {
+  const schedule = listField(jsonField(workflow, 'on'), 'schedule');
+  expect(schedule).toHaveLength(1);
+  const [minute, hour, ...rest] = text(schedule[0], 'cron').split(' ');
+  expect(rest).toEqual(['*', '*', '*']);
+  return Number(hour) * 60 + Number(minute);
+}
+
+// regression: nightly-visual-after-gate-exceeds-mandate
+test('Nightly visual checks leave six account runners and start after Verify Nightly ends', () => {
+  const jobs = present(jsonRecordField(visualWorkflow(), 'jobs'), 'jobs');
+  expect(Object.keys(jobs).sort()).toEqual([
+    'verify-nightly-admission',
+    'verify-nightly-visual',
+  ]);
+  expect(
+    parallelOf(
+      present(jobs['verify-nightly-visual'], "jobs['verify-nightly-visual']")
+    )
+  ).toBeLessThanOrEqual(14);
+  const budgets = JSON.parse(
+    readFileSync(
+      join(root, 'platform/build/workspace-cli-harness/ci-budgets.json'),
+      'utf8'
+    )
+  );
+  const nightlyCeiling = requiredNumber(
+    jsonField(jsonField(budgets, 'stages'), 'nightly'),
+    'ceilingSeconds'
+  );
+  const gap =
+    (scheduledMinute(visualWorkflow()) -
+      scheduledMinute(nightlyWorkflow()) +
+      24 * 60) %
+    (24 * 60);
+  expect(gap * 60).toBeGreaterThanOrEqual(nightlyCeiling);
+  expect(gap * 60).toBeLessThan(2 * nightlyCeiling);
 });
 
 test('Verification enforces read/write after secrets injection', () => {
@@ -236,12 +281,6 @@ test('setup installs with no secret in the environment, restoring generation fro
   expect(
     jsonField(jsonRecordField(steps[generate], 'env'), 'PRODUCT_IDENTITY_MODE')
   ).toBe('fixture');
-  const pr = Bun.YAML.parse(
-    readFileSync(join(root, '.github/workflows/verify-pr.yml'), 'utf8')
-  );
-  expect(jsonField(jsonRecordField(pr, 'env'), 'TURBO_CACHE_DIR')).toBe(
-    jsonField(jsonRecordField(steps[generate], 'env'), 'TURBO_CACHE_DIR')
-  );
   expect(text(steps[generate], 'run')).toContain(
     'turbo run --framework-inference=false'
   );
@@ -284,7 +323,6 @@ test('no workflow calls an external secrets action', () => {
     'health.yml',
     'ops.yml',
     'verify-nightly.yml',
-    'verify-pr.yml',
   ]) {
     const contents = readFileSync(
       join(root, '.github/workflows', file),
@@ -321,7 +359,6 @@ const WORKFLOW_FILES = [
   'health.yml',
   'ops.yml',
   'verify-nightly.yml',
-  'verify-pr.yml',
 ];
 
 function hashedEnvNames(): Set<string> {
@@ -354,7 +391,7 @@ test('no workflow bypasses, redirects or narrows the Turbo remote cache', () => 
   }
 });
 
-test('a workflow sets no hashed env except the pull request range and the profile', () => {
+test('a workflow sets no hashed env except the profile', () => {
   const hashed = [...hashedEnvNames()];
   const matches = (name: string) =>
     hashed.some((entry) =>
@@ -366,11 +403,7 @@ test('a workflow sets no hashed env except the pull request range and the profil
     );
     const env: JsonRecord = jsonRecordField(workflow, 'env') ?? {};
     expect(Object.keys(env).filter(matches), file).toEqual(
-      file === 'verify-pr.yml'
-        ? ['PR_BASE', 'PR_HEAD', 'VERIFY_PROFILE']
-        : file === 'verify-nightly.yml'
-          ? ['VERIFY_PROFILE']
-          : []
+      file === 'verify-nightly.yml' ? ['VERIFY_PROFILE'] : []
     );
   }
 });
@@ -386,7 +419,7 @@ test('hosted coverage runs three suites with a single test worker each', () => {
   });
 });
 
-test('PR checks read only the incremental compiler state published from main', () => {
+test('main publishes the incremental compiler state', () => {
   const workflow = (file: string) =>
     Bun.YAML.parse(readFileSync(join(root, '.github/workflows', file), 'utf8'));
   const warm = workflow('monitors.yml');
@@ -408,16 +441,4 @@ test('PR checks read only the incremental compiler state published from main', (
   expect(prefix).toStartWith('tc-v1-');
   expect(text(withOf(writer), 'key')).toBe(prefix + '${{ github.sha }}');
   expect(text(steps.at(-1), 'run')).toContain('turbo run tc ');
-  const pr = workflow('verify-pr.yml');
-  for (const id of ['verify-shards', 'verify-end']) {
-    const caches = jobSteps(pr, id).filter((step) =>
-      text(step, 'uses').startsWith('actions/cache')
-    );
-    expect(caches).toHaveLength(1);
-    const reader = caches[0];
-    expect(text(reader, 'uses')).toStartWith('actions/cache/restore@');
-    expect(text(withOf(reader), 'path')).toBe(text(withOf(writer), 'path'));
-    expect(text(withOf(reader), 'restore-keys')).toBe(prefix);
-    expect(text(withOf(reader), 'key')).toBe(prefix + '${{ env.PR_BASE }}');
-  }
 });

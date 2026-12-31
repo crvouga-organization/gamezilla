@@ -1,5 +1,5 @@
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
-import { useOptionalTimers } from '@platform/clock-client/solid';
+import { useOptionalClockContext } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import type { WebKeyboardEventLike } from '@platform/ui-shared/match';
@@ -174,7 +174,7 @@ function isBlockedByModal(
 type KeyEntry = {
   held: boolean;
   pulseDone: boolean;
-  timer: unknown;
+  cancelPulse: (() => void) | undefined;
 };
 
 type KeyPressTracker<T extends string = string> = {
@@ -184,24 +184,10 @@ type KeyPressTracker<T extends string = string> = {
   readonly clear: () => void;
 };
 
-function cancelEntryTimer(
-  timers: ReturnType<typeof useOptionalTimers>,
-  entry: KeyEntry | undefined
-): void {
-  if (
-    entry?.timer !== undefined &&
-    entry.timer !== null &&
-    timers !== undefined
-  ) {
-    timers.clearTimeout(entry.timer);
-    entry.timer = null;
-  }
-}
-
 function createKeyPressTracker<
   T extends string = string,
 >(): KeyPressTracker<T> {
-  const timers = useOptionalTimers();
+  const time = useOptionalClockContext();
   const entries = new Map<T, KeyEntry>();
   const [active, setActive] = createSignal<ReadonlySet<T>>(new Set());
 
@@ -212,25 +198,27 @@ function createKeyPressTracker<
   const drop = (id: T): void => {
     const entry = entries.get(id);
     if (entry === undefined) return;
-    cancelEntryTimer(timers, entry);
+    entry.cancelPulse?.();
     entries.delete(id);
     publish();
   };
 
   const press = (id: T): void => {
-    cancelEntryTimer(timers, entries.get(id));
+    entries.get(id)?.cancelPulse?.();
+    const timers = time?.timers;
     const entry: KeyEntry = {
       held: true,
       pulseDone: timers === undefined,
-      timer: null,
+      cancelPulse: undefined,
     };
     entries.set(id, entry);
     if (timers !== undefined) {
-      entry.timer = timers.setTimeout(() => {
-        entry.timer = null;
+      const handle = timers.setTimeout(() => {
+        entry.cancelPulse = undefined;
         entry.pulseDone = true;
         if (!entry.held) drop(id);
       }, KEY_PRESS_PULSE_MS);
+      entry.cancelPulse = () => timers.clearTimeout(handle);
     }
     publish();
   };
@@ -244,7 +232,7 @@ function createKeyPressTracker<
 
   const clear = (): void => {
     if (entries.size === 0) return;
-    for (const entry of entries.values()) cancelEntryTimer(timers, entry);
+    for (const entry of entries.values()) entry.cancelPulse?.();
     entries.clear();
     publish();
   };

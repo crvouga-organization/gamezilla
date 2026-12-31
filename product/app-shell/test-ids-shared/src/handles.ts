@@ -13,6 +13,7 @@ export const Handles = {
   signedOutNotice: 'signed-out-notice',
   signedOutNoticeSignIn: 'signed-out-notice-sign-in',
 
+  settingsAccount: 'settings-account',
   settingsSound: 'settings-sound',
   settingsWorkOffline: 'settings-work-offline',
   settingsWorkOfflineSwitch: 'settings-work-offline-switch',
@@ -168,6 +169,15 @@ export const Handles = {
 
   authMethodGoogle: 'auth-method-google',
   authMethodApple: 'auth-method-apple',
+  authPasskeyCreate: 'auth-passkey-create',
+  authPasskeySignIn: 'auth-passkey-sign-in',
+  authPasskeyElsewhere: 'auth-passkey-elsewhere',
+  authRecoveryCodeUse: 'auth-recovery-code-use',
+  authRecoveryCodeInput: 'auth-recovery-code-input',
+  authRecoveryCodeSubmit: 'auth-recovery-code-submit',
+  authRecoveryCode: 'auth-recovery-code',
+  authRecoveryCodeSaved: 'auth-recovery-code-saved',
+  accountRecoveryCodeRenew: 'account-recovery-code-renew',
   authEmailAddress: 'auth-email-address',
   authEmailRequestLink: 'auth-email-request-link',
   authEmailLink: 'auth-email-link',
@@ -228,6 +238,8 @@ export const Handles = {
   friendLiveSpace: (hostAccountId: string) =>
     `friend-live-space-${hostAccountId}`,
   friendPlay: 'friend-play',
+  friendActivity: (id: string) => `friend-activity-${id}`,
+  friendActivityPlay: (id: string) => `friend-activity-play-${id}`,
   friendsListRow: (username: string) => `friends-list-row-${username}`,
   notificationsFriendRequestCard: (fromUsername: string) =>
     `notifications-friend-request-card-${fromUsername}`,

@@ -239,3 +239,28 @@ test('a missing accepted move reports the chosen action and latest board', async
     completeGameSessionParty(host, QUORIDOR_HILL_PLAYABLE)
   ).rejects.toThrow('Party action e2; chosen');
 });
+
+// regression: party-journey-replays-stale-peer-turn
+test('an accepted party move stays readable when the result replaces the move menu', async () => {
+  const fixture = delayedPartyHost();
+  const host = {
+    ...fixture.host,
+    act: (name: string, gestures: Parameters<typeof fixture.host.act>[1]) =>
+      fixture.host.act(name, (ui) =>
+        gestures({
+          ...ui,
+          get: (id) => {
+            if (
+              name === 'readPartyBoard' &&
+              id.startsWith('game-session-review-move-')
+            )
+              throw new Error('The result replaced the move menu');
+            return ui.get(id);
+          },
+        })
+      ),
+  };
+  const result = await completeGameSessionParty(host, QUORIDOR_HILL_PLAYABLE);
+  expect(result.status).toBe('completed');
+  expect(result.ply).toBe(fixture.moves.length);
+});

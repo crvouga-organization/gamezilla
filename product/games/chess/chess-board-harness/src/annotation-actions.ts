@@ -82,7 +82,19 @@ export const togglePersonalCircle = defineAction({
     w.app.pointer('pointerup', square, 'mouse', 2);
   },
 });
+export const touchMark = defineAction({
+  name: 'touchMark',
+  pool: false,
+  act(w: BoardWorld, square: Square, phase: 'start' | 'finish') {
+    if (phase === 'start') w.app.pointer('pointerdown', square, 'touch');
+    else {
+      w.app.pointer('pointermove', square, 'touch');
+      w.app.pointer('pointerup', square, 'touch');
+    }
+  },
+});
 export const annotationActions = [
+  touchMark,
   supplyActivityArrows,
   supplyActivitySquares,
   clearActivityAnnotations,

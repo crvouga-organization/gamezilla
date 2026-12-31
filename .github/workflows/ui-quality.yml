@@ -1,31 +1,10 @@
 name: UI Quality
 
-run-name: "UI Quality · ${{ github.event_name == 'schedule' && 'schedule' || github.event_name == 'pull_request' && format('pr #{0}', github.event.pull_request.number) || github.event_name == 'merge_group' && format('queue {0}', github.event.merge_group.head_sha) || 'manual' }}"
+run-name: "UI Quality · ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}"
 
 on:
   schedule:
     - cron: '45 11 * * *'
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - 'product/*/*-client/src/**'
-      - 'product/games/*/*-client/src/**'
-      - 'platform/ui/*-client/src/**'
-      - 'platform/ui/*-client/*.css'
-      - 'platform/i18n/*-client/src/**'
-      - 'apps/stack/src/storybook-*.example.tsx'
-      - 'product/developer-tools/storybook-harness/storybook/**'
-      - 'product/developer-tools/storybook-harness/scripts/storybook-*.ts'
-      - 'product/developer-tools/ui-quality-shared/**'
-      - 'platform/ui/ui-shared/src/**'
-      - 'product/developer-tools/ui-quality-harness/**'
-      - '.github/workflows/ui-quality.yml'
-      - '!product/developer-tools/test-console-client/**'
-      - '!**/*.test.ts'
-      - '!**/*.test.tsx'
-  merge_group:
-    types: [checks_requested]
   workflow_dispatch:
     inputs:
       scope:
@@ -51,7 +30,7 @@ on:
         default: ''
 
 concurrency:
-  group: ui-quality-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}-${{ inputs.scope || 'all' }}
+  group: ui-quality-${{ github.event_name }}-${{ github.ref }}-${{ inputs.scope || 'all' }}
   cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 permissions:
@@ -60,9 +39,9 @@ permissions:
 env:
   TURBO_UI: stream
   SECRETS_ENV: dev
-  UICLIP_SCOPE: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'all' || inputs.scope || 'screens' }}
+  UICLIP_SCOPE: ${{ inputs.scope || 'screens' }}
   UICLIP_PATTERN: ${{ inputs.pattern || '' }}
-  UICLIP_MAX_SHARDS: ${{ inputs.max_shards || (github.event_name == 'pull_request' && '6' || '18') }}
+  UICLIP_MAX_SHARDS: ${{ inputs.max_shards || '18' }}
   UICLIP_PAGE_CONCURRENCY: ${{ inputs.page_concurrency || '4' }}
   UICLIP_MODEL_REV: '505d4731'
 
@@ -73,7 +52,6 @@ defaults:
 jobs:
   ui-quality-prepare:
     name: ui-quality:prepare
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -175,19 +153,10 @@ jobs:
         run: bun run storybook:build
       - name: Verify Storybook coverage
         run: |
-          args=()
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            # The first parent of the PR merge commit is the tested base.
-            git diff --name-only -z HEAD^1 HEAD > "$RUNNER_TEMP/ui-changes"
-            args+=(--changed-list "$RUNNER_TEMP/ui-changes")
-          fi
-          bun run product/developer-tools/storybook-harness/scripts/storybook-coverage.ts "${args[@]}"
+          bun run product/developer-tools/storybook-harness/scripts/storybook-coverage.ts
       - name: Precompute UIClip prompt embeddings and manifest
         run: |
           args=(--scope "$UICLIP_SCOPE")
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            args+=(--changed-list product/developer-tools/storybook-harness/.cache/affected-stories.nul)
-          fi
           if [[ -n "$UICLIP_PATTERN" ]]; then
             args+=(--pattern "$UICLIP_PATTERN")
           fi
@@ -292,7 +261,7 @@ jobs:
   ui-quality-report:
     name: ui-quality:report
     needs: [ui-quality-prepare, ui-quality-shard]
-    if: always() && !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    if: always() && !cancelled()
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -341,24 +310,6 @@ jobs:
           set -euo pipefail
           [[ "$PREPARE" == success && "$SHARDS" == success ]]
           test -s product/developer-tools/ui-quality-harness/.cache/uiclip/report/baseline.json
-      - name: Verify all stories for ${{ github.event_name }} at ${{ github.sha }}
-        if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
-        env:
-          EXPECTED: ${{ needs.ui-quality-prepare.outputs.shards }}
-          SCENARIOS: ${{ needs.ui-quality-prepare.outputs.scenarios }}
-        run: |
-          set -euo pipefail
-          [[ "$UICLIP_SCOPE" == all && -z "$UICLIP_PATTERN" ]]
-          [[ "$SCENARIOS" =~ ^[1-9][0-9]*$ && "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
-          total=$(jq -er 'select(type=="array" and length>0 and length<=18 and .==[range(1;length+1)]) | length' <<< "$EXPECTED")
-          cd product/developer-tools/ui-quality-harness/.cache/uiclip/shards-in
-          for ((i=1; i<=total; i++)); do
-            nested="ui-quality-shard-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$i/shard-$i.json"
-            if [[ -s "$nested" ]]; then
-              continue
-            fi
-            [[ "$total" -eq 1 && -s "shard-$i.json" ]]
-          done
       - name: Reject incomplete sweeps and hard UI violations before saving a baseline
         env:
           EXPECTED: ${{ needs.ui-quality-prepare.outputs.scenarios }}

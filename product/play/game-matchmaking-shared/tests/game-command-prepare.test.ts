@@ -23,7 +23,7 @@ import {
 } from '@product/game-matchmaking-shared/multiplayer-draw-mutations';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
-import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/resign-multiplayer-mutation';
+import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/quit-match-mutations';
 import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import {
@@ -282,7 +282,7 @@ test('playMultiplayerMove reuses prepared room decision and device control with 
     }
 
     expect(roomCalls.filter((call) => call.startsWith('tx:'))).toEqual([]);
-    expect(roomCalls.filter((call) => call.startsWith('pre:'))).toHaveLength(3);
+    expect(roomCalls.filter((call) => call.startsWith('pre:'))).toHaveLength(2);
     expect(
       await db.query(
         sql<{ revision: number; fen: string }>`

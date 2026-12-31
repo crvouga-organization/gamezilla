@@ -1,6 +1,7 @@
 // @io-wall-ok platform
 import { present } from '@platform/assert-shared/present';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { writeJsonFile } from '@product/exploratory-testing-harness/json-files';
 import { loadTargets } from '@product/scenario-catalog-harness/load-targets';
 import { playerRequest } from '@product/scenario-player-harness/player-process';

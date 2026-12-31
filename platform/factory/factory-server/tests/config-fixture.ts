@@ -21,6 +21,7 @@ export const config: FactoryConfig = {
       held: 'do-not-merge',
       generated: 'agent-generated',
       keepsOpen: 'keep-open',
+      attempt: 'attempt-',
       blocked: ['claimed'],
       priority: [['bug']],
     },

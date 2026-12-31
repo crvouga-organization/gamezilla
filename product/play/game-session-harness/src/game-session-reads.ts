@@ -4,7 +4,7 @@ import {
   localNameOf,
   nameEveryoneSeesOf,
   standInNameOf,
-} from '@product/profile-harness/profile-ui-reads';
+} from '@product/profile-harness/identity-reads';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { bringToFront } from '@product/test-world-harness/observations';

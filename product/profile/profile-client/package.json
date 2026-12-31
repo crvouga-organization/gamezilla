@@ -27,6 +27,7 @@
     "@platform/lingui-solid-client": "workspace:*",
     "@platform/secure-storage-client": "workspace:*",
     "@platform/solid-context-client": "workspace:*",
+    "@platform/sounds-client": "workspace:*",
     "@platform/sync-engine-client": "workspace:*",
     "@platform/sync-engine-shared": "workspace:*",
     "@platform/sync-engine-snapshots-client": "workspace:*",
@@ -60,5 +61,6 @@
     "typescript": "catalog:"
   },
   "category": "client",
+  "gameNames": true,
   "language": "typescript"
 }

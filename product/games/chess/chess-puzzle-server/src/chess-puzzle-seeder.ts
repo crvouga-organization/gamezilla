@@ -1,4 +1,3 @@
-import { join } from 'node:path';
 import { assert } from '@platform/assert-shared/singleton';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { HttpClient } from '@platform/http-client-shared/types';
@@ -31,8 +30,6 @@ import { PuzzleSeedReporter } from './reporter';
 import type { ResolvedSource } from './streaming';
 import { PuzzleArchiveCache } from './streaming';
 import { resolveToolingDatabaseUrl } from './tooling-database-url';
-
-const REPO_ROOT = join(import.meta.dirname, '../../../../..');
 
 type StreamContext = {
   cli: Cli;
@@ -443,8 +440,6 @@ export class ChessPuzzleSeeder {
     });
     const { databaseUrl } = await resolveToolingDatabaseUrl({
       configStore: this.#stores.configStore,
-      http: this.#http,
-      repoRoot: REPO_ROOT,
       surface: 'chess:seed-puzzles',
     });
     const { db: sqlClient } = await this.#createSqlClient(databaseUrl);

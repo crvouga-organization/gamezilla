@@ -1,5 +1,6 @@
 import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
 import { AuthLinkRequiredError } from '@platform/sign-in-client/auth-link-required-error';
+import { PasskeyRefusedError } from '@platform/sign-in-shared/passkey-client';
 import { NO_SIGN_IN_METHODS_REASON } from '@product/auth-shared/auth-errors';
 import { Handles } from '@product/test-ids-shared/handles';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -37,6 +38,8 @@ const meta = {
     onProveLink: fn(),
     onSeparate: fn(),
     onContinueWithEmail: fn(),
+    passkeys: { create: fn(), signIn: fn() },
+    onUseRecoveryCode: null,
   },
 } satisfies Meta<typeof SignInModalView>;
 export default meta;
@@ -71,10 +74,15 @@ export const WithEmail: Story = {
         onProveLink={args.onProveLink}
         onSeparate={args.onSeparate}
         onContinueWithEmail={args.onContinueWithEmail}
+        passkeys={args.passkeys}
+        onUseRecoveryCode={args.onUseRecoveryCode}
       />
     </SignInCapabilitiesProvider>
   ),
 };
+
+/** A device that cannot use passkeys says so and what to do instead. */
+export const NoPasskeysHere: Story = { args: { passkeys: null } };
 
 /** Email remains available when no external provider is enabled. */
 export const EmailOnly: Story = {
@@ -98,6 +106,15 @@ export const SigningIn: Story = { args: { phase: 'loading' } };
 /** The provider sign-in was cancelled or didn't finish; it can be retried. */
 export const Failed: Story = {
   args: { phase: 'error', error: new AuthFlowError('cancelled') },
+};
+
+/** A passkey did not open the account: the saved recovery code still can. */
+export const PasskeyFailed: Story = {
+  args: {
+    phase: 'error',
+    error: new PasskeyRefusedError('unknown_passkey'),
+    onUseRecoveryCode: fn(),
+  },
 };
 
 /** A sign-in started before a redirect never came back in time. */

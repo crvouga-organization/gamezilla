@@ -8,7 +8,7 @@ import { profileMatchRunners } from '@product/game-session-server/profile-match-
 
 test('profile match runners declare singleStatement to avoid per-query snapshot transactions', () => {
   const runners = profileMatchRunners(createTurnGames([]));
-  expect(runners.length).toBe(4);
+  expect(runners.length).toBe(7);
   for (const runner of runners) {
     expect('singleStatement' in runner && runner.singleStatement).toBe(true);
   }
@@ -76,6 +76,7 @@ function trackAuthorizeWave() {
   const db = {
     async query(statement: Sql<unknown>): Promise<Record<string, unknown>[]> {
       queries.push(statement.sql);
+      if (statement.sql.includes('admitted_people')) return [{ admitted: 1 }];
       inFlight += 1;
       if (inFlight > maxInFlight) maxInFlight = inFlight;
       await Promise.resolve();
@@ -133,7 +134,10 @@ test('profile match runners and multiplayerSpaceQuery pipeline authorize reads i
   expect(allowed).toBe(true);
   expect(spaceAuthTracker.maxInFlight()).toBeGreaterThanOrEqual(2);
   expect(
-    spaceAuthTracker.queries.filter((q) => q.includes('spaces'))
+    spaceAuthTracker.queries.filter((q) => q.includes('joined_id'))
+  ).toHaveLength(1);
+  expect(
+    spaceAuthTracker.queries.filter((q) => q.includes('admitted_people'))
   ).toHaveLength(1);
 });
 

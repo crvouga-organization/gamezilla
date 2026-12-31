@@ -1,12 +1,18 @@
 import { present } from '@platform/assert-shared/present';
+import {
+  type BotDifficulty,
+  GAME_CAPABILITIES,
+  isTurnRules,
+} from './game-capabilities';
 import type { BotSearch } from './game-companion';
 import type { PuzzleFeedCapability } from './game-puzzle-feed';
 import type { GameRecordMetadata } from './game-record';
 import type { RegisteredSimulation } from './game-simulation';
-import type { MatchPreset } from './match-preset';
-import { assertMatchedTurns } from './matched-turns';
+import type { GameConfiguration, MatchPreset } from './match-preset';
+import { rulesChooseTurn } from './matched-turns';
 
-export { type GameRecordMetadata, gameClockTime } from './game-record';
+export type { BotDifficulty } from './game-capabilities';
+export type { GameRecordMetadata } from './game-record';
 
 export const GAME_SIDES = ['white', 'black', 'red', 'blue'] as const;
 export type GameSide = (typeof GAME_SIDES)[number];
@@ -18,8 +24,6 @@ export function requireTwoPlayerSide(side: GameSide): TwoPlayerSide {
     throw new Error(`The two-seat game does not include ${side}`);
   return side;
 }
-export type BotDifficulty = 'easy' | 'medium' | 'hard';
-export const BOT_DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
 export type GameWinner = GameSide | 'draw' | readonly GameSide[];
 export type PlayedPosition = {
   readonly position: string;
@@ -30,30 +34,6 @@ export type PlayedPosition = {
   readonly reason: string | null;
 };
 
-export function plainWinner(
-  winner: GameWinner,
-  sides: readonly GameSide[]
-): GameWinner {
-  if (typeof winner === 'string') return winner;
-  const winners = sides.filter((side) => winner.includes(side));
-  if (
-    winners.length === 0 ||
-    winners.length !== winner.length ||
-    new Set(winner).size !== winner.length
-  )
-    throw new Error('A result names only seats of the game, at least one');
-  if (winners.length === sides.length) return 'draw';
-  return winners.length === 1 ? present(winners[0], 'winners[0]') : winners;
-}
-
-export function winningSides(
-  winner: GameWinner,
-  sides: readonly GameSide[]
-): readonly GameSide[] {
-  const plain = plainWinner(winner, sides);
-  if (plain === 'draw') return sides;
-  return typeof plain === 'string' ? [plain] : plain;
-}
 export type RecordedMove = {
   readonly action?: string;
   readonly side?: GameSide;
@@ -140,10 +120,7 @@ export type GamePositionRules = {
   readonly recognizes: (position: string) => boolean;
   readonly initial: () => string;
   readonly setup?: PrivateSetupRules;
-  readonly configuration?: {
-    readonly apply: (position: string, choice: string) => string | null;
-    readonly restart: (position: string) => string;
-  };
+  readonly configuration?: GameConfiguration;
 };
 
 export type GameRules = GamePositionRules & {
@@ -264,16 +241,6 @@ export type TurnGameCapabilities = {
     }
 );
 export type GameCapability = keyof TurnGameCapabilities;
-export const GAME_CAPABILITIES = [
-  'vs-human',
-  'vs-bot',
-  'matchmaking',
-  'history',
-  'puzzles',
-] as const satisfies readonly GameCapability[];
-const CAPABILITY_REQUIRES: Readonly<
-  Partial<Record<GameCapability, readonly GameCapability[]>>
-> = { matchmaking: ['history'] };
 export type RegisteredGame = {
   readonly rules: GamePositionRules;
   readonly simulation?: RegisteredSimulation;
@@ -282,18 +249,6 @@ export type RegisteredGame = {
 };
 export type RegisteredTurnGame = RegisteredGame & { readonly rules: GameRules };
 
-export function isTurnRules(rules: GamePositionRules): rules is GameRules {
-  return ['play', 'replay', 'legal', 'canWin', 'moves'].every(
-    (key) => key in rules && typeof Reflect.get(rules, key) === 'function'
-  );
-}
-export function offeredCapabilities(
-  game: RegisteredGame
-): readonly GameCapability[] {
-  return GAME_CAPABILITIES.filter(
-    (capability) => game.capabilities[capability] !== undefined
-  );
-}
 export type TurnGames = {
   readonly games: readonly RegisteredGame[];
   readonly forPosition: (position: string) => GamePositionRules;
@@ -307,8 +262,6 @@ export type TurnGames = {
     capability: C
   ) => TurnGameCapabilities[C] | undefined;
 };
-
-export { rulesChooseTurn } from './matched-turns';
 
 function assertPrivateState(game: RegisteredGame): void {
   const turns = isTurnRules(game.rules) ? game.rules : undefined;
@@ -353,18 +306,6 @@ function assertSetupPuzzles(game: RegisteredGame): void {
     );
 }
 
-function assertCapabilityRequirements(game: RegisteredGame): void {
-  for (const capability of GAME_CAPABILITIES)
-    for (const need of CAPABILITY_REQUIRES[capability] ?? [])
-      if (
-        game.capabilities[capability] !== undefined &&
-        game.capabilities[need] === undefined
-      )
-        throw new Error(
-          `${game.rules.id}: offering ${capability} needs ${need} too (every finished matched game offers its game record) — add capabilities.${need}`
-        );
-}
-
 function assertTurnLimit(game: RegisteredGame): void {
   const limit = game.capabilities.matchmaking?.turnLimit;
   if (limit === undefined) return;
@@ -380,6 +321,44 @@ function assertTurnLimit(game: RegisteredGame): void {
     throw new Error(
       `${game.rules.id}: a matched turn limit hands an absent seat to a computer player — add capabilities['vs-bot'] with bots.choose`
     );
+}
+
+function assertMatchedTurns(rules: GameRules): void {
+  const opening = rules.matchedInitial?.();
+  if (opening !== undefined) {
+    if (
+      !rules.recognizes(opening) ||
+      rules.hands?.commit?.sides(opening).length
+    )
+      throw new Error(
+        `${rules.id}: matched opening must be playable without commitments`
+      );
+    return;
+  }
+  if (rulesChooseTurn(rules, rules.initial()))
+    throw new Error(
+      `${rules.id}: matched games rotate turns (their abort window and first-move clock count one move per side) — a game whose rules name the next side is offered in game sessions`
+    );
+  if (rules.hands?.commit !== undefined)
+    throw new Error(
+      `${rules.id}: private commitments are offered in game sessions — matched games hold no commitment phase`
+    );
+}
+
+const CAPABILITY_REQUIRES: Readonly<
+  Partial<Record<GameCapability, readonly GameCapability[]>>
+> = { matchmaking: ['history'] };
+
+function assertCapabilityRequirements(game: RegisteredGame): void {
+  for (const capability of GAME_CAPABILITIES)
+    for (const need of CAPABILITY_REQUIRES[capability] ?? [])
+      if (
+        game.capabilities[capability] !== undefined &&
+        game.capabilities[need] === undefined
+      )
+        throw new Error(
+          `${game.rules.id}: offering ${capability} needs ${need} too (every finished matched game offers its game record) — add capabilities.${need}`
+        );
 }
 
 function assertRequirements(game: RegisteredGame): void {

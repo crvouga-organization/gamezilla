@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { AUTH_SSO_POPUP_BLOCKED_ERROR } from '@platform/sign-in-inhouse-client/auth-client-http';
-import type { OpenAuthSession } from '@platform/sign-in-inhouse-client/auth-client-oauth';
 import {
   clearBearerOnUnauthorizedSession,
   createInhouseAuthClient,
@@ -10,6 +9,7 @@ import {
   createBearerTokenStore,
   createInMemoryAuthClientStorage,
 } from '@platform/sign-in-inhouse-shared/bearer-token-store';
+import type { OpenAuthSession } from '@platform/sign-in-shared/auth-client-port';
 import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
 
 const BASE_URL = 'http://auth.test';
@@ -160,4 +160,36 @@ describe('clearBearerOnUnauthorizedSession', () => {
     await clearBearerOnUnauthorizedSession(bearerStore, 503);
     expect(await bearerStore.read()).toBe('maybe-live');
   });
+});
+
+test('deferred account linking reuses a prepared ticket only within its client', async () => {
+  const bearerStore = createBearerTokenStore({
+    storage: createInMemoryAuthClientStorage(),
+    storageKey: 'myapp.auth.bearer',
+  });
+  await bearerStore.write('sample');
+  let requests = 0;
+  const client = () =>
+    createInhouseAuthClient({
+      baseURL: BASE_URL,
+      ...createHarnessClock(),
+      bearerStore,
+      callbackUrl: CALLBACK,
+      openAuthSession: async () => ({ type: 'cancel' }),
+      fetch: async () => {
+        requests += 1;
+        return Response.json({
+          ticket: 'example',
+          expiresAt: '2099-01-01T00:00:00Z',
+        });
+      },
+    });
+  const first = client();
+  const second = client();
+  expect(requests).toBe(0);
+  await first.prepareLink();
+  await first.prepareLink();
+  expect(requests).toBe(1);
+  await second.prepareLink();
+  expect(requests).toBe(2);
 });

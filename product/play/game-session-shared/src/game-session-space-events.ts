@@ -6,15 +6,12 @@ import { SpaceEnded } from '@product/spaces-shared/space-log-messages';
 import {
   SpaceAwayChanged,
   SpaceHostObserved,
-  SpaceMembersRoomAttr,
   SpaceSeatLeft,
-  spaceSeatMemberIds,
 } from '@product/spaces-shared/space-members-messages';
-import { withdrawArena } from './arena-membership';
+import { withdrawEntrant } from './competition-results';
 import {
-  changeGameSessionAbsence,
   GameSessionAbsenceAttr,
-  updateGameSessionStandInPause,
+  updateGameSessionAbsence,
 } from './game-session-absence';
 import { GameSessionAvailableAttr } from './game-session-availability';
 import { GameSessionAbsencePaused } from './game-session-commands';
@@ -44,19 +41,20 @@ import {
 } from './space-tournament';
 
 type Departure = ReturnType<typeof SpaceSeatLeft>['payload'] & {
-  arenaId: string | undefined;
+  tournamentId: string | undefined;
 };
 
 function departingTournament(
   state: RoomState,
   person: string,
-  now: number
+  now: number,
+  rules: TurnGames
 ): Tournament | null {
   const entry = TournamentsAttr.from(state).find((e) => e.limit === null);
   if (!entry?.players.includes(person)) return null;
   if (entry.first === null)
     return { ...entry, players: entry.players.filter((p) => p !== person) };
-  return withdrawArena(state, entry, person, now);
+  return withdrawEntrant(state, entry, { identity: person, ts: now }, rules);
 }
 
 function resignation(
@@ -85,13 +83,13 @@ function resignation(
 
 function departingSetup(
   game: GameSession,
-  { memberId: person, arenaId }: Departure,
+  { memberId: person, tournamentId }: Departure,
   now: number
 ): GameSession {
   if (
     game.creator === person ||
-    (arenaId &&
-      game.tournamentPairing === arenaId &&
+    (tournamentId &&
+      game.tournamentPairing === tournamentId &&
       game.tournamentSeats?.includes(person))
   )
     return finishGameSession(game, 'cancelled', now);
@@ -125,34 +123,15 @@ function departingGameSession(
   return side === null ? game : resignation(game, side, now, rules);
 }
 
-function spaceWaiting(state: RoomState): boolean {
-  const seats = spaceSeatMemberIds(state);
-  const away = SpaceMembersRoomAttr.away.from(state);
-  return seats.length > 0 && seats.every((id) => Object.hasOwn(away, id));
-}
-
-function absenceAvailabilityChange(state: RoomState, pausedAt: number | null) {
-  const waiting = spaceWaiting(state);
-  if (waiting && pausedAt === null) return false;
-  if (!waiting && pausedAt !== null && GameSessionAvailableAttr.from(state))
-    return true;
-  return null;
-}
-
 function hostAbsenceChange(
   state: RoomState,
   game: GameSession | null,
   now: number
 ) {
   const previous = GameSessionAbsenceAttr.from(state);
-  const available = absenceAvailabilityChange(state, previous.pausedAt);
-  const sharedAbsence =
-    available === null
-      ? previous
-      : changeGameSessionAbsence(state, available, now, previous);
-  const absence = updateGameSessionStandInPause(state, {
+  const absence = updateGameSessionAbsence(state, {
     previous,
-    absence: sharedAbsence,
+    available: GameSessionAvailableAttr.from(state),
     game,
     now,
   });
@@ -202,12 +181,6 @@ function endedOrLeftGameSession(
   );
 }
 
-function activeArenaId(entry: ReturnType<typeof departingTournament>) {
-  return entry?.format === 'arena' && entry.first !== null
-    ? entry.id
-    : undefined;
-}
-
 function withPresentAgreements(
   state: RoomState,
   result: HandleResult | null
@@ -246,11 +219,16 @@ function gameSessionSpaceReaction(
   if (SpaceEnded.is(event))
     return endedOrLeftGameSession(state, null, ctx, rules);
   if (!SpaceSeatLeft.is(event)) return null;
-  const entry = departingTournament(state, event.payload.memberId, ctx.ts);
-  const arenaId = activeArenaId(entry);
+  const entry = departingTournament(
+    state,
+    event.payload.memberId,
+    ctx.ts,
+    rules
+  );
+  const tournamentId = entry?.id;
   const result = endedOrLeftGameSession(
     state,
-    { ...event.payload, arenaId },
+    { ...event.payload, tournamentId },
     ctx,
     rules
   );

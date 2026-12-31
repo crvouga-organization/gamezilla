@@ -24,6 +24,7 @@
 
 .hint {
   display: flex;
+  min-height: var(--race-hint-room, var(--ui-space-6));
   align-items: center;
   justify-content: center;
   gap: var(--ui-space-2);
@@ -36,8 +37,12 @@
 }
 
 @container arena-room (width < 360px) {
-  .hint {
-    min-height: calc(2 * var(--ui-text-caption-leading));
+  .race {
+    --race-hint-room: max(
+      var(--ui-control-size-md),
+      calc(2 * var(--ui-text-caption-leading))
+    );
+    --arena-footer: calc(var(--race-hint-room) + var(--ui-space-4));
   }
 }
 

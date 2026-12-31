@@ -1,5 +1,19 @@
+import type { LanguageChoice } from '@product/app-module-shared/language';
 import type { JSX } from '@solidjs/web';
-import type { Component } from 'solid-js';
+import { type Accessor, type Component, createContext } from 'solid-js';
+
+export type LanguagePreference = {
+  readonly choice: Accessor<LanguageChoice | undefined>;
+  readonly save: (choice: LanguageChoice) => Promise<boolean>;
+};
+
+export type LanguageSource = Component<{
+  readonly children: (preference: LanguagePreference) => JSX.Element;
+}>;
+
+export const LanguagePreferenceSlot = createContext<LanguageSource | null>(
+  null
+);
 
 export type SubRoute = {
   readonly path: string;
@@ -25,6 +39,8 @@ export type SubTab = {
 
 export type SubProvider = Component<{ readonly children: JSX.Element }>;
 
+export type NameReader = (playerId: Accessor<string>) => Accessor<string>;
+
 export type SubClient = {
   readonly name: string;
   readonly subs?: readonly SubClient[];
@@ -34,6 +50,7 @@ export type SubClient = {
   readonly session?: SubProvider;
   readonly tabsDock?: Component;
   readonly tabsDockPlace?: Component;
+  readonly ownName?: NameReader;
   readonly prefetch?: () => Promise<unknown>;
 };
 

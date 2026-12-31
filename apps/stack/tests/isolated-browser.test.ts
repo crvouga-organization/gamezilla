@@ -320,6 +320,10 @@ test('cleanups after the peer acted last run on the activated host page', async 
       }
     );
     expect(reads).toBe(2);
+    for (const worker of workers)
+      expect(
+        worker.calls.some((call) => call.method === 'beginFailureCleanup')
+      ).toBe(true);
     expect(failures).toEqual(['first']);
     expect(String(failure)).toContain('first cleanup failed');
   } finally {

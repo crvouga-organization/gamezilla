@@ -94,6 +94,7 @@
     "typescript": "catalog:"
   },
   "category": "client",
+  "gameNames": true,
   "gameApi": [
     "catalogue-load-client",
     "content-builder-story.example",

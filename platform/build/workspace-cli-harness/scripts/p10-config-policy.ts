@@ -200,9 +200,7 @@ export function oxlintViolations(configSource: string): string[] {
 }
 
 export const BLOCKING_WORKFLOWS = [
-  'factory-scope.yml',
   'ui-quality.yml',
-  'verify-pr.yml',
   'deploy.yml',
   'verify-nightly.yml',
   'infra.yml',
@@ -455,16 +453,12 @@ function allowedMetadataStep(
   step: Json,
   index: number
 ): boolean {
-  if (!/^\.github\/workflows\/(verify-pr|ui-quality)\.yml$/.test(path))
-    return false;
+  if (!/^\.github\/workflows\/ui-quality\.yml$/.test(path)) return false;
   if (index === 0) return step['id'] === 'budget';
   if (index !== 1) return false;
-  if (path.endsWith('/verify-pr.yml'))
-    return id === 'verify-size' && step['id'] === 'size';
   return (
-    path.endsWith('/ui-quality.yml') &&
-    ((id === 'ui-quality-prepare' && step['id'] === 'demand') ||
-      (id === 'ui-quality-comment' && step['id'] === 'comment'))
+    (id === 'ui-quality-prepare' && step['id'] === 'demand') ||
+    (id === 'ui-quality-comment' && step['id'] === 'comment')
   );
 }
 
@@ -529,7 +523,7 @@ export function reviewWorkflow(path: string, settings: Json, jobs: unknown) {
   }
   if (
     !events.some((event) => REVIEW_EVENTS.has(event)) &&
-    path !== '.github/workflows/verify-pr.yml'
+    path !== '.github/workflows/ui-quality.yml'
   )
     return undefined;
   return { events, problems: reviewAccessErrors(path, settings, jobs) };

@@ -60,6 +60,7 @@
         "chooseMultiplayerSetup",
         "choosePuzzleContentDraft",
         "choosePuzzleContinuation",
+        "claimMultiplayerDraw",
         "claimMultiplayerWin",
         "claimUsername",
         "closeEndedOpenSessions",
@@ -115,6 +116,7 @@
         "removeSpaceUser",
         "renameSpace",
         "renewOpponentSearch",
+        "reportMultiplayerOpponent",
         "requestPersonalDataExport",
         "resetGameLessonProgress",
         "resignMultiplayer",
@@ -136,6 +138,7 @@
         "stopPuzzleImport",
         "stopSpace",
         "synchronizeLiveMatch",
+        "takeMultiplayerDeviceControl",
         "takeMultiplayerSeatBack",
         "toggleActivityReaction",
         "turnOffPush",
@@ -275,5 +278,12 @@
       "contract": "The database can give up on any statement that takes too long while a question is answered."
     }
   ],
-  "regressions": {}
+  "regressions": {
+    "new-space-game-brings-the-opponent-profile": {
+      "target": "questions/everybody",
+      "invariant": "questions.changes-are-announced",
+      "replays": "2c3a395591cfd16b",
+      "minimumSteps": 5
+    }
+  }
 }

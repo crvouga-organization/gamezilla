@@ -1,5 +1,5 @@
 // @io-wall-ok environment
-export const PROFILE_ENV = 'VERIFY_PROFILE';
+const PROFILE_ENV = 'VERIFY_PROFILE';
 
 export type VerifyProfileName = 'release' | 'nightly';
 
@@ -47,6 +47,7 @@ export type NightlySuite = {
   readonly deadlineSeconds: number;
   readonly shards: number;
   readonly nightlyScope: 'whole' | 'rotating';
+  readonly workflow: 'verify-nightly.yml' | 'verify-nightly-visual.yml';
   readonly depth?: VerifyProfileName;
 };
 
@@ -60,6 +61,7 @@ export const NIGHTLY_SUITES = {
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
     shards: 4,
     nightlyScope: 'whole',
+    workflow: 'verify-nightly.yml',
   },
   browser: {
     summary:
@@ -68,6 +70,7 @@ export const NIGHTLY_SUITES = {
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
     shards: 4,
     nightlyScope: 'rotating',
+    workflow: 'verify-nightly.yml',
   },
   visual: {
     summary: 'Every Storybook story rendered and tested in a real browser',
@@ -76,16 +79,14 @@ export const NIGHTLY_SUITES = {
       STORYBOOK_MCP_TEST,
     ],
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
-    shards: 8,
+    shards: 12,
     nightlyScope: 'whole',
+    workflow: 'verify-nightly-visual.yml',
   },
   coverage: {
-    summary:
-      'Unit coverage, scripted mutants and workspace architecture reports',
+    summary: 'Unit coverage, scripted mutants and formal verification',
     tasks: [
       '//#task:verify:coverage',
-      '//#task:deps:cycles',
-      '//#task:deps:unused',
       '@platform/db-indexes-shared#mutants',
       '@platform/sync-engine-harness#mutation-evidence',
       '@platform/sync-engine-harness#formal-nightly',
@@ -96,6 +97,7 @@ export const NIGHTLY_SUITES = {
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
     shards: 2,
     nightlyScope: 'whole',
+    workflow: 'verify-nightly.yml',
     depth: 'release',
   },
   performance: {
@@ -113,10 +115,11 @@ export const NIGHTLY_SUITES = {
     deadlineSeconds: 1800,
     shards: 1,
     nightlyScope: 'whole',
+    workflow: 'verify-nightly.yml',
   },
 } as const satisfies Readonly<Record<string, NightlySuite>>;
 
-export type NightlySuiteName = keyof typeof NIGHTLY_SUITES;
+type NightlySuiteName = keyof typeof NIGHTLY_SUITES;
 
 const GATE_AGGREGATOR = 'verify';
 const NIGHTLY_AGGREGATOR = 'verify-nightly';

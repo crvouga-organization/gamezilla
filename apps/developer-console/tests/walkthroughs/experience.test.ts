@@ -114,6 +114,21 @@ test('change selection expands shared changes and ignores review CSS', () => {
     ).length
   ).toBeLessThan(specs.length);
 });
+test('changing the Study picker selects the chess practice recording', () => {
+  const picker = 'product/games/chess/chess-puzzle-client/src/study-tools.tsx';
+  const changed = select(specs, 'changed', [], [picker]);
+  expect(changed.map((spec) => spec.id)).toContain('chess-practice');
+});
+test('the opening explorer feature and its lookup select the offline study walkthrough', () => {
+  const feature = 'product/games/chess/specs/opening-explorer.feature';
+  const lookup = 'product/games/chess/chess-study-client/src/opening-lookup.ts';
+  expect(select(specs, 'run', [feature], []).map((s) => s.id)).toEqual([
+    'opening-explorer',
+  ]);
+  expect(select(specs, 'changed', [], [lookup]).map((s) => s.id)).toContain(
+    'opening-explorer'
+  );
+});
 test('a typo must not silently skip requested recordings', () => {
   expect(() => select(specs, 'run', ['typo'], [])).toThrow();
   expect(() => select(specs, 'run', [], [])).toThrow();

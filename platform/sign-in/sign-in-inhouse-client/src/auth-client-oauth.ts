@@ -1,20 +1,15 @@
-import type {
-  OpenAuthSession,
-  OpenAuthSessionResult,
-} from '@platform/sign-in-shared/open-auth-session';
-
-export type {
-  OpenAuthSession,
-  OpenAuthSessionResult,
-} from '@platform/sign-in-shared/open-auth-session';
-
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { HttpFetch } from '@platform/http-client-shared/types';
 import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
 import type { BearerTokenStore } from '@platform/sign-in-inhouse-shared/bearer-token-store';
-import type { SignInOptions } from '@platform/sign-in-shared/auth-client-port';
+import type {
+  OpenAuthSession,
+  OpenAuthSessionResult,
+  SignInOptions,
+} from '@platform/sign-in-shared/auth-client-port';
 import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
 import type { AuthSessionStore } from '@platform/sign-in-shared/auth-session-state';
+import type { PasskeyAttempt } from '@platform/sign-in-shared/passkey-client';
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import {
   AUTH_NETWORK_ERROR,
@@ -36,7 +31,15 @@ export type AuthClientAdapterConfig = {
   readonly bearerStore: BearerTokenStore;
   readonly openAuthSession?: OpenAuthSession;
   readonly callbackUrl: string;
+  readonly loadPasskeys?: LoadPasskeys | undefined;
 };
+
+export type AttemptPasskey = (
+  args: { readonly ctx: SignInCtx; readonly keep: (code: string) => void },
+  asked: PasskeyAttempt
+) => Promise<void>;
+
+export type LoadPasskeys = () => Promise<AttemptPasskey>;
 
 export type SignInCtx = {
   readonly config: AuthClientAdapterConfig;
@@ -87,6 +90,19 @@ export async function exchangeCode(
     { code }
   );
   await persistSessionFromResponse(ctx, res);
+}
+
+export async function retireReplacedSession(
+  ctx: SignInCtx,
+  previous: string | null
+): Promise<void> {
+  if (previous === null || previous === (await ctx.bearerStore.read())) return;
+  await postJson(
+    ctx.config.fetch,
+    apiUrl(ctx.config.baseURL, '/auth/sign-out'),
+    {},
+    previous
+  );
 }
 
 function blockedAware(err: unknown): never {

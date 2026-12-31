@@ -1,4 +1,4 @@
-import { rulesChooseTurn } from '@platform/turn-game-shared/game-rules';
+import { rulesChooseTurn } from '@platform/turn-game-shared/matched-turns';
 import {
   useGamePresentation,
   useTurnGames,
@@ -23,8 +23,9 @@ export function useReplayMoves() {
     }));
     return record.moves.map((move, index) => {
       const time = replayTime(record, index);
-      const actual =
-        time && seats.find((s) => s.participant.side === time.side);
+      const actual = seats.find(
+        (s) => s.participant.side === (time?.side ?? move.side)
+      );
       const seat =
         actual ??
         (alternating && seats.length > 0

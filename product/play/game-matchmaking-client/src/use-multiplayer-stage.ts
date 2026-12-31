@@ -1,5 +1,10 @@
 import { gameSides } from '@platform/turn-game-shared/game-rules';
 import { awaitingSetups } from '@product/game-matchmaking-shared/game-state';
+import {
+  type PlayStakes,
+  stakesOf,
+} from '@product/game-matchmaking-shared/match-choice';
+import { DRAWN_BY_ABSENCE } from '@product/game-matchmaking-shared/match-presence';
 import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import { multiplayerSides } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
@@ -124,10 +129,34 @@ export function useMultiplayerFind(
   };
 }
 
+export function multiplayerFindActions(
+  controls: MultiplayerControlsModel,
+  finding: ReturnType<typeof useMultiplayerFind>
+) {
+  return {
+    chooseTimeControl: (timeControl: string) => {
+      controls.clearError();
+      finding.choose(timeControl);
+    },
+    chooseStakes: (stakes: PlayStakes) => {
+      controls.clearError();
+      finding.chooseStakes(stakes);
+    },
+    find: (choice: string | undefined) =>
+      controls.begin(choice, stakesOf(finding.find())),
+  };
+}
+
+const ENDED_BY: Record<MultiplayerConfirm, readonly string[]> = {
+  abort: ['abort'],
+  resign: ['resignation', 'participant withdrew'],
+  'claim-draw': [DRAWN_BY_ABSENCE],
+};
+
 export function useMultiplayerConfirm(
   data: MultiplayerData,
   controls: MultiplayerControlsModel,
-  leaveAction: Accessor<MultiplayerConfirm | null>
+  offered: (kind: MultiplayerConfirm) => boolean
 ) {
   const [choice, setChoice] = createSignal<{
     id: string;
@@ -139,14 +168,11 @@ export function useMultiplayerConfirm(
     if (!selected || selected.id !== data.game()?.id) return null;
     if (selected.submitted && data.game()?.outcome !== 'ongoing') {
       const reason = data.game()?.reason;
-      const expected =
-        selected.kind === 'abort'
-          ? reason === 'abort'
-          : reason === 'resignation' || reason === 'participant withdrew';
-      return expected ? selected.kind : null;
+      return ENDED_BY[selected.kind].includes(reason ?? '')
+        ? selected.kind
+        : null;
     }
-    const offered = leaveAction();
-    return offered === selected.kind ? selected.kind : null;
+    return offered(selected.kind) ? selected.kind : null;
   };
   return {
     confirming,
@@ -168,6 +194,7 @@ export function useMultiplayerConfirm(
       if (!kind || !id || id !== choice()?.id) return;
       setChoice({ id, kind, submitted: true });
       if (kind === 'abort') await controls.abort();
+      else if (kind === 'claim-draw') await controls.claimDraw();
       else await controls.resign();
     },
   };

@@ -1,3 +1,4 @@
+import { chess960FromFen } from '@product/chess-rules-shared/chess960-position';
 import { applySan } from '@product/chess-rules-shared/move-notation';
 import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 import { type Entry, LIMIT, validLineName } from './study-entries';
@@ -19,7 +20,7 @@ export {
   MAX_MOVES,
   PGN_LIMIT,
 } from './study-pgn-export';
-export { canonicalPosition, FEN_LIMIT } from './study-position';
+export { canonicalPosition } from './study-position';
 
 const { withNotes } = branchNotes;
 
@@ -53,11 +54,17 @@ export function pgnHeader(source: string) {
   return { tags, offset };
 }
 
-function readTags(source: string) {
+function replayPosition(tags: Map<string, string>) {
+  if (tags.get('Variant') !== 'Chess960') return startingPosition(tags);
+  if ((tags.get('SetUp') ?? '1') !== '1') return null;
+  return chess960FromFen(tags.get('FEN') ?? '');
+}
+
+function readTags(source: string, start = startingPosition) {
   const header = pgnHeader(source);
   if (!header) return null;
   const { tags, offset } = header;
-  const position = startingPosition(tags);
+  const position = start(tags);
   if (!position) return null;
   return {
     position,
@@ -102,11 +109,13 @@ function movetext(
     if (/^(?:1-0|0-1|1\/2-1\/2|\*)$/.test(token)) {
       if (result !== undefined && result !== token) return null;
       const next = followingGame(body.slice(match.index + token.length));
-      return next === null ? null : { moves, next };
+      return next === null ? null : { moves, next, result: token };
     }
     moves.push(moveToken(match));
   }
-  return requireResult || result !== undefined ? null : { moves, next: '' };
+  return requireResult || result !== undefined
+    ? null
+    : { moves, next: '', result: '*' };
 }
 
 function sanMove(
@@ -285,4 +294,31 @@ function parseLines(
   if (!tokens.every(readToken)) return null;
   if (parents.length || numbered || !line.moves.length) return null;
   return lines;
+}
+
+export function readReplayPgn(source: string) {
+  if (source.length > PGN_LIMIT) return null;
+  const game = readTags(source.trim(), replayPosition);
+  if (!game) return null;
+  const parsed = movetext(game.body, game.result, false);
+  if (!parsed || parsed.next) return null;
+  const line =
+    parsed.moves.length === 0 && game.result
+      ? []
+      : parseLines(game.position, parsed.moves, { moves: 2048 })?.[0]?.moves;
+  if (!line) return null;
+  let position = game.position;
+  const moves = line.map(({ uci, san, fen }) => {
+    const before = position;
+    position = fen;
+    return {
+      action: uci,
+      label: san,
+      before,
+      after: fen,
+      side:
+        before.split(' ')[1] === 'w' ? ('white' as const) : ('black' as const),
+    };
+  });
+  return { position, moves, result: parsed.result };
 }

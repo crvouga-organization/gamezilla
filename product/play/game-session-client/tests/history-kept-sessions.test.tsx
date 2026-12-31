@@ -13,7 +13,10 @@ import {
   FINISHED_SESSIONS_START,
 } from '@product/game-session-app-module-shared/finished-sessions-query';
 import { finishedSessions } from '@product/game-session-app-module-shared/tables';
-import { useGameRecords } from '@product/game-session-client/use-game-records';
+import {
+  useDeviceGameRecords,
+  useGameRecords,
+} from '@product/game-session-client/use-game-records';
 import { GameSessionHandsAttr } from '@product/game-session-shared/game-session-hands';
 import {
   type GameSession,
@@ -62,6 +65,7 @@ async function keep(
 }
 
 type Setting = {
+  readonly deviceOnly?: boolean;
   readonly kept?: Readonly<Record<string, readonly GameSession[]>>;
   readonly here?: readonly GameSession[];
   readonly server?: 'answers' | 'silent' | 'offline';
@@ -104,7 +108,8 @@ async function openHistoryIn(space: string, setting: Setting = {}) {
   ];
   const opened: ReturnType<typeof useGameRecords>[] = [];
   function Probe() {
-    opened.push(useGameRecords(() => fixtureRules.id));
+    const records = setting.deviceOnly ? useDeviceGameRecords : useGameRecords;
+    opened.push(records(() => fixtureRules.id));
     return null;
   }
   render(() => (
@@ -207,4 +212,21 @@ test('a game saved in its own space is saved in every history', async () => {
   expect(second.history.records().map(second.history.bookmarks.has)).toEqual([
     true,
   ]);
+});
+
+test('file export can read every local page without subscribing to remote history', async () => {
+  const total = 2 * FINISHED_SESSIONS_PAGE + 1;
+  const { history, asked, settled, ids } = await openHistoryIn('garden', {
+    deviceOnly: true,
+    server: 'silent',
+    kept: {
+      kitchen: Array.from({ length: total }, (_, i) => won('game-' + i, i)),
+    },
+  });
+  await settled();
+  await settled();
+  expect(history.isLoading()).toBe(false);
+  expect(history.hasMore()).toBe(false);
+  expect(ids()).toHaveLength(total);
+  expect(asked).toEqual([]);
 });

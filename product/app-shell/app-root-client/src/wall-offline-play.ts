@@ -6,8 +6,8 @@ import { createSignal, onCleanup } from 'solid-js';
 
 import type { OfflineNetworkController } from './offline-network-controller';
 import { createOfflineNetworkState } from './offline-network-state';
-
-const OFFLINE_PLAY_REGISTER_IDLE_MS = 2_000;
+import { wallStartupProgress } from './startup-progress';
+import { waitForOfflineInstall } from './wait-for-offline-install';
 
 type Availability = 'preparing' | 'ready' | 'unavailable';
 const [availability, setAvailability] = createSignal<Availability | undefined>(
@@ -35,28 +35,6 @@ async function installGames(workers: ServiceWorkerContainer): Promise<void> {
   } catch {
     if (!current()) setAvailability('unavailable');
   }
-}
-
-function scheduleStartAfterReveal(args: {
-  readonly opening: { afterReveal: (callback: () => void) => void } | null;
-  readonly timers: Pick<Timers, 'setTimeout' | 'clearTimeout'>;
-  readonly isDisposed: () => boolean;
-  readonly start: () => void;
-}): () => void {
-  let idleTimer: unknown;
-  let armed = false;
-  args.opening?.afterReveal(() => {
-    if (args.isDisposed()) return;
-    armed = true;
-    idleTimer = args.timers.setTimeout(() => {
-      armed = false;
-      args.start();
-    }, OFFLINE_PLAY_REGISTER_IDLE_MS);
-  });
-  return () => {
-    if (armed) args.timers.clearTimeout(idleTimer);
-    armed = false;
-  };
 }
 
 export function prepareOfflinePlay(
@@ -100,40 +78,69 @@ export function prepareOfflinePlay(
       );
     });
   };
-  const cancelTimer = scheduleStartAfterReveal({
-    opening,
-    timers,
-    isDisposed: () => disposed,
-    start,
+  let cancelTimer: (() => void) | undefined;
+  opening?.afterReveal(() => {
+    if (!disposed)
+      cancelTimer = waitForOfflineInstall({
+        timers,
+        progress: wallStartupProgress,
+        start,
+      });
   });
   onCleanup(() => {
     disposed = true;
-    cancelTimer();
+    cancelTimer?.();
     unsubscribe?.();
     workers.removeEventListener('controllerchange', report);
   });
 }
 
-export async function applyGameUpdate(reload: () => void): Promise<void> {
-  const workers = webServiceWorkers();
-  if (!workers?.controller) return reload();
-  try {
-    const registration = await workers.getRegistration();
-    if (!registration?.active?.scriptURL.endsWith('/offline-play.js'))
-      return reload();
-    if (!registration.waiting && !registration.installing)
-      await registration.update();
-    const next = registration.waiting ?? registration.installing;
-    if (!next) return reload();
+function waitForUpdate(
+  workers: ServiceWorkerContainer,
+  next: ServiceWorker,
+  signal: AbortSignal
+): Promise<boolean> {
+  return new Promise((resolve) => {
+    const changed = () => {
+      if (workers.controller === next) resolve(true);
+    };
+    let requested = false;
     const activate = () => {
-      if (next.state === 'installed') {
-        workers.addEventListener('controllerchange', reload, { once: true });
+      if (next.state === 'redundant') return resolve(false);
+      if (next.state !== 'installed' || requested) return;
+      requested = true;
+      try {
         next.postMessage('apply-game-update');
+      } catch {
+        resolve(false);
       }
     };
-    next.addEventListener('statechange', activate);
+    signal.addEventListener('abort', () => resolve(false), { once: true });
+    workers.addEventListener('controllerchange', changed, { signal });
+    next.addEventListener('statechange', activate, { signal });
+    changed();
     activate();
-  } catch {
-    return;
-  }
+  });
+}
+
+async function updateOfflineGames(
+  workers: ServiceWorkerContainer,
+  signal: AbortSignal
+): Promise<boolean> {
+  const registration = await workers.getRegistration();
+  if (signal.aborted) return false;
+  if (!registration?.active?.scriptURL.endsWith('/offline-play.js'))
+    return true;
+  if (!registration.waiting && !registration.installing)
+    await registration.update();
+  if (signal.aborted) return false;
+  const next = registration.waiting ?? registration.installing;
+  return next ? waitForUpdate(workers, next, signal) : true;
+}
+
+export function prepareGameUpdate(
+  signal: AbortSignal
+): Promise<boolean> | null {
+  const workers = webServiceWorkers();
+  return workers?.controller ? updateOfflineGames(workers, signal) : null;
 }

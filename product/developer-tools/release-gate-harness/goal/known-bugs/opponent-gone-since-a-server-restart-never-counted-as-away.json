@@ -1,0 +1,4 @@
+{
+  "summary": "After the server of a match restarted, a player who did not come back never counted as away, so the opponent could not claim the win and had to wait for the clock.",
+  "regressionTest": "product/play/game-session-shared/tests/match-away-claim.test.ts"
+}

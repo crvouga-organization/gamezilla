@@ -98,7 +98,7 @@
 .chipFacts {
   position: relative;
   flex-wrap: nowrap;
-  max-width: 100%;
+  width: 100%;
   min-height: var(--ui-space-xl);
   overflow-x: auto;
   overflow-y: hidden;
@@ -113,6 +113,9 @@
   column-gap: 0.26em;
   & > :first-child {
     overflow: hidden;
+  }
+  &:has(~ [data-component="Button"]) {
+    margin-inline-end: auto;
   }
 }
 .chipAction {
@@ -392,7 +395,10 @@
 }
 @container game-column (width < 550px) and (height < 720px) {
   .playerRail[data-seats-3plus="true"] [data-profile-id] .chipFrame,
-  [data-game-board-stage]:has([data-component="TrailArena"])
+  [data-game-board-stage]:is(
+      [data-playfield="arena"],
+      :has([data-component="TrailArena"])
+    )
     .playerRail[data-seats-3plus="true"]
     .chipFrame {
     & .chipNameLine {
@@ -463,6 +469,16 @@
     & [data-active="true"] > .chipFrame {
       background: var(--ui-color-tint-subtle);
       border-color: var(--ui-color-primary-strong);
+    }
+    & .chipAvatar {
+      display: flex;
+    }
+    & .chipFrame[data-has-trailing] {
+      flex-wrap: wrap;
+      & .chipLines {
+        flex-basis: max-content;
+        max-inline-size: calc(100% - var(--ui-space-10));
+      }
     }
     & .chipLines {
       display: flex;

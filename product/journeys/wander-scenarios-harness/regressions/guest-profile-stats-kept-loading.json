@@ -1,0 +1,47 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "guest-profile-stats-kept-loading",
+  "summary": "A guest who opened Profile and then Stats waited indefinitely for standings that the device had skipped at startup.",
+  "invariant": "app.loading-ends",
+  "issue": null,
+  "failedAt": "84838432fe45e93f40c23f8d1d051defac4d0245",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "b0c8437c0c1284ea",
+    "scenario": {
+      "target": "journeys/anywhere",
+      "fidelity": "in-process",
+      "seed": 26,
+      "input": {
+        "state": 0,
+        "game": 1,
+        "files": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "tap",
+          "args": ["bob", "tab-profile"]
+        },
+        {
+          "action": "tap",
+          "args": ["bob", "profile-tabs-stats"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,4 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { changedAt } from '@platform/payments-shared/changed-at';
 import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 import type { SubscriptionProviderFetch } from '@platform/payments-shared/provider-module';
 import type {
@@ -16,6 +15,7 @@ import type {
   SubscriptionPayment,
   SubscriptionStatus,
 } from '@platform/payments-shared/subscription';
+import { changedAt } from '@platform/payments-shared/subscription';
 import {
   type AppleJwsVerifier,
   createAppleJwsVerifier,
@@ -27,8 +27,8 @@ import {
   readString,
   resolveOfferPriceKey,
 } from './store-offer-map';
+import { APPLE_PROVIDER } from './store-providers';
 
-export const APPLE_PROVIDER = 'apple';
 const APPLE_PROD_API = 'https://api.storekit.itunes.apple.com';
 const APPLE_SANDBOX_API = 'https://api.storekit-sandbox.itunes.apple.com';
 const APPLE_MANAGE_URL = 'https://apps.apple.com/account/subscriptions';

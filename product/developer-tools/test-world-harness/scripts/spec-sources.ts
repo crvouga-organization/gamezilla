@@ -4,7 +4,7 @@ import { basename, join } from 'node:path';
 import { contextSpecPaths } from '@platform/conformance-server/spec-locations';
 import { claimsSpecFile } from '@platform/conformance-shared/spec-paths';
 import { isSyntheticFeatureSource } from '@platform/gherkin-shared/tags';
-import { isLiveObjectiveSource } from '@platform/openslo-shared/live';
+import { isLiveObjectiveSource } from '@platform/openslo-shared/parse';
 import { SPEC_GLOBS } from './spec-verify-kinds';
 
 export type SpecManifest = {
@@ -82,10 +82,20 @@ export function packageSpecs(packageDir: string, root: string): string[] {
   );
 }
 
+export function quintBindingPaths(packageDir: string): string[] {
+  const bindings = join(packageDir, 'tests/quint');
+  const files = new Bun.Glob('**/*.binding.ts').scanSync(bindings);
+  return [...files].sort().map((file) => join(bindings, file));
+}
+
+export function readSpecSource(path: string): string {
+  return readFileSync(path, 'utf8');
+}
+
 function keepsSpec(path: string): boolean {
   if (path.endsWith('.feature'))
-    return !isSyntheticFeatureSource(readFileSync(path, 'utf8'));
+    return !isSyntheticFeatureSource(readSpecSource(path));
   if (path.endsWith('.openslo.yaml'))
-    return !isLiveObjectiveSource(readFileSync(path, 'utf8'));
+    return !isLiveObjectiveSource(readSpecSource(path));
   return true;
 }

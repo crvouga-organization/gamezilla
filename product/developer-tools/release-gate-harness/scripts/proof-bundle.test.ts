@@ -4,7 +4,10 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import { type ProofBundle, writeProofBundle } from './proof-bundle';
+
+isolateGitFixtures();
 
 function fixture(run: (root: string) => void): void {
   const root = mkdtempSync(join(tmpdir(), 'proof-bundle-'));

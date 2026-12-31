@@ -1,0 +1,4 @@
+{
+  "summary": "The journey model tied each move to one position in the recorded line. When a device was unsure how far a Connect Four game had come, it played the column of an earlier position that repeats later. The game then placed it as the later move, and the model wrongly reported that other moves were made. A move now lands on any board where its player is to move and the line's next move is the same one.",
+  "regressionTest": "product/journeys/journey-scenarios-harness/tests/targets.test.ts"
+}

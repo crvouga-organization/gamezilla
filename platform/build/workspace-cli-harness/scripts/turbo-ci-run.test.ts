@@ -1,17 +1,21 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
+  assertPrRun,
   defaultVerifyConcurrency,
   flattenVerifyAggregators,
-  formatDurations,
   hasRemoteCreds,
+  turboChildEnv,
+} from './turbo-ci-run';
+import {
+  formatDurations,
+  prExecutionBudget,
+  prTaskThreads,
   resolveCacheFlag,
   resolveRunMode,
   resolveUi,
   runModeFlags,
-  turboChildEnv,
-} from './turbo-ci-run';
-import { prExecutionBudget, prTaskThreads } from './turbo-ci-threads';
+} from './turbo-ci-threads';
 
 const GIB = 1024 ** 3;
 
@@ -58,6 +62,30 @@ describe('turbo-ci-run cache flags', () => {
 });
 
 describe('turbo-ci-run child env', () => {
+  test('a local dry run uses the same time limit cache key as the command it plans', () => {
+    const source = { VERIFY_DEADLINE_SECONDS: '900' };
+    expect(turboChildEnv({})['VERIFY_TIME_LIMITS']).toBe('off');
+    expect(turboChildEnv(source)['VERIFY_TIME_LIMITS']).toBe('on');
+    expect(turboChildEnv({ VERIFY_CI_STAGE: 'pr' })['VERIFY_TIME_LIMITS']).toBe(
+      'on'
+    );
+    expect(
+      turboChildEnv({ ...source, VERIFY_TIME_LIMITS: 'off' })[
+        'VERIFY_TIME_LIMITS'
+      ]
+    ).toBe('off');
+    expect(source).toEqual({ VERIFY_DEADLINE_SECONDS: '900' });
+  });
+
+  test('a CI plan keeps the original time limit environment', () => {
+    expect(turboChildEnv({ CI: 'true' })['VERIFY_TIME_LIMITS']).toBeUndefined();
+    expect(
+      turboChildEnv({ GITHUB_ACTIONS: 'true', VERIFY_TIME_LIMITS: 'on' })[
+        'VERIFY_TIME_LIMITS'
+      ]
+    ).toBe('on');
+  });
+
   test('does not invent remote cache settings without a token', () => {
     const env = turboChildEnv({});
     expect(env['TURBO_API']).toBeUndefined();
@@ -265,4 +293,24 @@ test('prExecutionBudget saturates all CPUs when wide PRs have more heavy tasks t
       ],
     })
   ).toEqual({ concurrency: 4, threads: 1 });
+});
+
+test('queue builds require assigned shards and keep the remote cache isolated', () => {
+  const env = {
+    GITHUB_EVENT_NAME: 'merge_group',
+    VERIFY_CI_STAGE: 'pr',
+    VERIFY_PR_SHARD: '2/4',
+    VERIFY_PROFILE: 'release',
+    VERIFY_DEADLINE_SECONDS: '300',
+  };
+  const args = ['verify:ci'];
+  assertPrRun(env, args);
+  expect(() => assertPrRun({ ...env, VERIFY_PR_SHARD: '' }, args)).toThrow();
+  expect(() => assertPrRun(env, [...args, '--plan'])).toThrow();
+  expect(() =>
+    assertPrRun({ ...env, VERIFY_CI_STAGE: 'release' }, args)
+  ).toThrow();
+  const child = turboChildEnv({ ...env, TURBO_TOKEN: 'unused' });
+  expect(child['TURBO_TOKEN']).toBeUndefined();
+  expect(child['TURBO_CACHE']).toBe('local:rw');
 });

@@ -1,10 +1,12 @@
 import type { Clock } from '@platform/clock-shared/types';
-import { IDP_PROVIDER_LABEL } from '@platform/sign-in-inhouse-shared/provider-label';
+import { IDP_PROVIDER_LABEL } from '@platform/sign-in-inhouse-shared/identity-providers';
 import {
   idpAccounts,
   idpEmailLinks,
   idpLinkTickets,
   idpOauthStates,
+  idpPasskeyChallenges,
+  idpPasskeys,
   idpPendingLinks,
   idpSessions,
   idpUsers,
@@ -41,6 +43,8 @@ const ERASED_WITH_AN_ACCOUNT = [
   idpLinkTickets,
   idpPendingLinks,
   idpOauthStates,
+  idpPasskeys,
+  idpPasskeyChallenges,
 ].map((table) => table.name);
 
 export type LinkedSessionPrefetchHook = (
@@ -239,6 +243,12 @@ export function createAuthServerAdapter(
       );
       await tx.run(
         sql`DELETE FROM idp_oauth_states WHERE idp_oauth_states.user_id = ${externalUserId} OR idp_oauth_states.link_user_id = ${externalUserId}`
+      );
+      await tx.run(
+        sql`DELETE FROM idp_passkeys WHERE idp_passkeys.user_id = ${externalUserId}`
+      );
+      await tx.run(
+        sql`DELETE FROM idp_passkey_challenges WHERE idp_passkey_challenges.user_id = ${externalUserId}`
       );
     },
   };

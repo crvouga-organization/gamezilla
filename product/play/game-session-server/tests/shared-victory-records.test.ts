@@ -8,6 +8,7 @@ import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import { syncEngineTopicSeq } from '@platform/sync-engine-shared/tables';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { PROFILE_MATCH_QUERIES } from '@product/game-matchmaking-shared/profile-match-queries';
@@ -35,6 +36,7 @@ const LEADERBOARD = [
 async function openPlayedGames() {
   const db = await openConformanceDb([
     ...MULTIPLAYER_TABLES,
+    ...FRIENDS_TABLES,
     ...PROFILE_TABLES,
     ...BILLING_TABLES,
     syncEngineTopicSeq,
@@ -47,6 +49,7 @@ async function openPlayedGames() {
     ('two', '2026-12-02', 'fen', 'white', 'black', 'red', 'blue', 'draw', 'white,red'),
     ('three', '2026-12-03', 'fen', 'white', 'black', 'red', 'blue', 'draw', 'black,red,blue'),
     ('whole table', '2026-12-04', 'fen', 'white', 'black', 'red', 'blue', 'draw', NULL)`);
+  await db.run(sql`UPDATE chess_multiplayer_games SET stakes='rated'`);
   return { db, [Symbol.asyncDispose]: () => db.disconnect() };
 }
 

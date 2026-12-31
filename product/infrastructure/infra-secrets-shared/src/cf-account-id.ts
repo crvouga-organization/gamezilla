@@ -1,17 +1,8 @@
-// @io-wall-ok clock timers random network environment
+// @io-wall-ok network environment
 import { cliHttp } from './cli-io';
 import { cfHeaders, HEX32_RE } from './cloudflare';
 import type { SecretInput } from './secret';
 import { Secret } from './secret';
-
-const REPORTED_PREFIXES = ['Account', 'Token', 'Cloudflare'];
-
-function isReportedFailure(e: unknown): boolean {
-  return (
-    e instanceof Error &&
-    REPORTED_PREFIXES.some((prefix) => e.message.startsWith(prefix))
-  );
-}
 
 function accountStatusError(status: number): Error {
   if (status === 404) return new Error('Account not found — check the ID');
@@ -32,15 +23,17 @@ async function checkAccountReachable(
   accountId: string,
   token: string
 ): Promise<void> {
+  let res: Response;
   try {
-    const res = await cliHttp.fetch(
+    res = await cliHttp.fetch(
       `https://api.cloudflare.com/client/v4/accounts/${accountId}`,
       { headers: cfHeaders(token) }
     );
-    if (!res.ok) throw accountStatusError(res.status);
-  } catch (e) {
-    if (isReportedFailure(e)) throw e;
+  } catch {
+    throw new Error('Cloudflare API unreachable while verifying account');
   }
+  await res.body?.cancel();
+  if (!res.ok) throw accountStatusError(res.status);
 }
 
 async function validateCfAccountId(input: SecretInput): Promise<void> {

@@ -1,3 +1,4 @@
+import type { TableDef } from '@platform/db-schema-shared/define-table';
 import { ownAccountPrivacy } from '@product/account-privacy-shared/account-privacy-query';
 import { deletionReceipts } from '@product/account-privacy-shared/deletion-receipts-query';
 import { downloadPersonalDataExport } from '@product/account-privacy-shared/download-personal-data-export-query';
@@ -24,6 +25,7 @@ import {
 } from '@product/friends-shared/topic-map';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
+import { PROFILE_KEPT_QUERIES } from '@product/game-matchmaking-shared/profile-kept-games';
 import {
   matchmakingStats,
   PROFILE_MATCH_QUERIES,
@@ -94,6 +96,7 @@ export const SURFACED_MUTATION_NAMES: readonly string[] = [
   'acceptMultiplayerRematch',
   'archiveNotification',
   'chooseMultiplayerSetup',
+  'claimMultiplayerDraw',
   'claimMultiplayerWin',
   'claimUsername',
   'confirmAccountDeletion',
@@ -110,6 +113,7 @@ export const SURFACED_MUTATION_NAMES: readonly string[] = [
   'offerMultiplayerRematch',
   'playMultiplayerMove',
   'renewOpponentSearch',
+  'reportMultiplayerOpponent',
   'publishAccessRules',
   'requestPersonalDataExport',
   'resignMultiplayer',
@@ -119,6 +123,7 @@ export const SURFACED_MUTATION_NAMES: readonly string[] = [
   'startPuzzleImport',
   'stopFindingChessOpponent',
   'stopPuzzleImport',
+  'takeMultiplayerDeviceControl',
   'takeMultiplayerSeatBack',
   'turnOnPush',
 ];
@@ -127,85 +132,81 @@ export const GAME_SERVER_MUTATIONS_BEFORE_ACCEPT: ReadonlySet<string> = new Set(
   ['findChessOpponent', 'performNotificationAction']
 );
 
+const bootSub = <
+  const Name extends string,
+  const Tables extends readonly TableDef[],
+>(
+  name: Name,
+  tables: Tables,
+  topicMap: SubManifest<Name, Tables>['topicMap'],
+  spec: Omit<
+    SubManifest<Name, Tables>,
+    'name' | 'tables' | 'topicMap' | 'mutations'
+  >
+): SubManifest<Name, Tables> =>
+  defineSub({
+    name,
+    tables,
+    topicMap,
+    ...spec,
+    mutations: NO_BOOT_MUTATIONS,
+  });
+
 const BOOT_SUBS: readonly SubManifest[] = appRoster({
-  auth: defineSub({
-    name: 'auth',
-    tables: BOOT_TABLES.auth,
-    topicMap: AUTH_TOPIC_MAP,
+  auth: bootSub('auth', BOOT_TABLES.auth, AUTH_TOPIC_MAP, {
+    queries: AUTH_QUERIES,
     sessionQueries: [
       'ownUser',
       'ownDevices',
       'ownAccountDevices',
       'ownExternalAccounts',
     ],
-    queries: AUTH_QUERIES,
-    mutations: NO_BOOT_MUTATIONS,
   }),
-  'account-privacy': defineSub({
-    name: 'account-privacy',
-    tables: BOOT_TABLES.accountPrivacy,
-    topicMap: ACCOUNT_PRIVACY_TOPIC_MAP,
-    readsForeign: ['auth_account_devices'],
-    queries: [ownAccountPrivacy, downloadPersonalDataExport, deletionReceipts],
-    sessionQueries: ['ownAccountPrivacy', 'deletionReceipts'],
-    mutations: NO_BOOT_MUTATIONS,
-  }),
-  profile: defineSub({
-    name: 'profile',
-    tables: BOOT_TABLES.profile,
-    topicMap: PROFILE_TOPIC_MAP,
-    sessionQueries: ['ownProfile', 'ownProfileDetails', 'ownPrivacySettings'],
+  'account-privacy': bootSub(
+    'account-privacy',
+    BOOT_TABLES.accountPrivacy,
+    ACCOUNT_PRIVACY_TOPIC_MAP,
+    {
+      readsForeign: ['auth_account_devices'],
+      queries: [
+        ownAccountPrivacy,
+        downloadPersonalDataExport,
+        deletionReceipts,
+      ],
+      sessionQueries: ['ownAccountPrivacy', 'deletionReceipts'],
+    }
+  ),
+  profile: bootSub('profile', BOOT_TABLES.profile, PROFILE_TOPIC_MAP, {
     queries: PROFILE_QUERIES,
-    mutations: NO_BOOT_MUTATIONS,
+    sessionQueries: ['ownProfile', 'ownProfileDetails', 'ownPrivacySettings'],
   }),
-  'client-config': defineSub({
-    name: 'client-config',
-    tables: BOOT_TABLES.clientConfig,
-    topicMap: CLIENT_CONFIG_TOPIC_MAP,
-    sessionQueries: ['clientConfig'],
-    queries: CLIENT_CONFIG_QUERIES,
-    mutations: NO_BOOT_MUTATIONS,
-  }),
-  spaces: defineSub({
-    name: 'spaces',
-    tables: BOOT_TABLES.spaces,
-    topicMap: SPACES_TOPIC_MAP,
+  'client-config': bootSub(
+    'client-config',
+    BOOT_TABLES.clientConfig,
+    CLIENT_CONFIG_TOPIC_MAP,
+    { queries: CLIENT_CONFIG_QUERIES, sessionQueries: ['clientConfig'] }
+  ),
+  spaces: bootSub('spaces', BOOT_TABLES.spaces, SPACES_TOPIC_MAP, {
+    queries: SPACE_QUERIES,
     foreignTopics: SPACES_FOREIGN_TOPICS,
     readsForeign: ['friends_friendships'],
     sessionQueries: ['openSpaceSessions', 'mySpaces', 'mySpaceUsers'],
-    queries: SPACE_QUERIES,
-    mutations: NO_BOOT_MUTATIONS,
   }),
-  friends: defineSub({
-    name: 'friends',
-    tables: BOOT_TABLES.friends,
-    topicMap: FRIENDS_TOPIC_MAP,
+  friends: bootSub('friends', BOOT_TABLES.friends, FRIENDS_TOPIC_MAP, {
+    queries: FRIENDS_QUERIES,
     foreignTopics: FRIENDS_FOREIGN_TOPICS,
     readsForeign: ['profile', 'profile_privacy_settings'],
     sessionQueries: ['friendships', 'friendRequests', 'userBlocks'],
-    queries: FRIENDS_QUERIES,
-    mutations: NO_BOOT_MUTATIONS,
   }),
-  notifications: defineSub({
-    name: 'notifications',
-    tables: BOOT_TABLES.notifications,
-    topicMap: NOTIFICATIONS_TOPIC_MAP,
-    sessionQueries: ['notificationsActive'],
-    queries: NOTIFICATIONS_QUERIES,
-    mutations: NO_BOOT_MUTATIONS,
-  }),
+  notifications: bootSub(
+    'notifications',
+    BOOT_TABLES.notifications,
+    NOTIFICATIONS_TOPIC_MAP,
+    { queries: NOTIFICATIONS_QUERIES, sessionQueries: ['notificationsActive'] }
+  ),
   'game-puzzle': [
-    defineSub({
-      name: 'game-puzzle',
-      tables: BOOT_TABLES.gamePuzzle,
+    bootSub('game-puzzle', BOOT_TABLES.gamePuzzle, PUZZLE_TOPIC_MAP, {
       readsForeign: [],
-      topicMap: PUZZLE_TOPIC_MAP,
-      sessionQueries: [
-        'chessPuzzleProfile',
-        'chessPuzzleFeedSettings',
-        'chessPuzzleInteractions',
-        'chessPuzzleRatingEvents',
-      ],
       queries: [
         ...CONTENT_QUERIES,
         puzzleFeedProfileQuery,
@@ -216,68 +217,72 @@ const BOOT_SUBS: readonly SubManifest[] = appRoster({
         puzzleFeedNearestQuery,
         puzzleFeedByIdQuery,
       ],
-      mutations: NO_BOOT_MUTATIONS,
+      sessionQueries: [
+        'chessPuzzleProfile',
+        'chessPuzzleFeedSettings',
+        'chessPuzzleInteractions',
+        'chessPuzzleRatingEvents',
+      ],
     }),
   ],
   'puzzle-catalogue': [
-    defineSub({
-      name: 'puzzle-catalogue',
-      tables: BOOT_TABLES.puzzleCatalogue,
-      topicMap: CATALOGUE_LOAD_TOPIC_MAP,
-      queries: [catalogueLoadQuery, catalogueSource],
-      mutations: NO_BOOT_MUTATIONS,
-    }),
+    bootSub(
+      'puzzle-catalogue',
+      BOOT_TABLES.puzzleCatalogue,
+      CATALOGUE_LOAD_TOPIC_MAP,
+      { queries: [catalogueLoadQuery, catalogueSource] }
+    ),
   ],
-  'game-session': defineSub({
-    name: 'game-session',
-    tables: BOOT_TABLES.gameSession,
-    readsForeign: ['profile', 'spaces'],
-    topicMap: {
+  'game-session': bootSub(
+    'game-session',
+    BOOT_TABLES.gameSession,
+    {
       ...MULTIPLAYER_TOPIC_MAP,
       ...GAME_SESSION_SEATS_TOPIC_MAP,
       ...FINISHED_SESSIONS_TOPIC_MAP,
       game_lesson_completions: lessonCompletionTopic,
     },
-    foreignTopics: MULTIPLAYER_FOREIGN_TOPICS,
-    queries: [
-      multiplayerSessionQuery,
-      multiplayerSpaceQuery,
-      gameSessionSeatsQuery,
-      finishedSessionsQuery,
-      myLessonCompletions,
-      matchmakingStats,
-      ...PROFILE_MATCH_QUERIES,
-    ],
-    sessionQueries: [
-      'chessMultiplayerSession',
-      gameSessionSeatsQuery.name,
-      myLessonCompletions.name,
-    ],
-    mutations: NO_BOOT_MUTATIONS,
-  }),
-  billing: defineSub({
-    name: 'billing',
-    tables: BOOT_TABLES.billing,
-    topicMap: BILLING_TOPIC_MAP,
-    sessionQueries: ['mySubscription', 'myCancellationFeedback'],
+    {
+      readsForeign: ['profile', 'spaces'],
+      foreignTopics: MULTIPLAYER_FOREIGN_TOPICS,
+      queries: [
+        multiplayerSessionQuery,
+        multiplayerSpaceQuery,
+        gameSessionSeatsQuery,
+        finishedSessionsQuery,
+        myLessonCompletions,
+        matchmakingStats,
+        ...PROFILE_MATCH_QUERIES,
+        ...PROFILE_KEPT_QUERIES,
+      ],
+      sessionQueries: [
+        'chessMultiplayerSession',
+        gameSessionSeatsQuery.name,
+        myLessonCompletions.name,
+      ],
+    }
+  ),
+  billing: bootSub('billing', BOOT_TABLES.billing, BILLING_TOPIC_MAP, {
     queries: BILLING_QUERIES,
-    mutations: NO_BOOT_MUTATIONS,
+    sessionQueries: ['mySubscription', 'myCancellationFeedback'],
   }),
-  permissions: defineSub({
-    name: 'permissions',
-    tables: BOOT_TABLES.permissions,
-    topicMap: PERMISSIONS_TOPIC_MAP,
-    sessionQueries: ['permissionQuotaLedger', 'permissionRules'],
-    queries: PERMISSIONS_QUERIES,
-    mutations: NO_BOOT_MUTATIONS,
-  }),
-  observatory: defineSub({
-    name: 'observatory',
-    tables: BOOT_TABLES.observatory,
-    topicMap: {},
-    queries: [onlineNow, liveSession],
-    mutations: NO_BOOT_MUTATIONS,
-  }),
+  permissions: bootSub(
+    'permissions',
+    BOOT_TABLES.permissions,
+    PERMISSIONS_TOPIC_MAP,
+    {
+      queries: PERMISSIONS_QUERIES,
+      sessionQueries: ['permissionQuotaLedger', 'permissionRules'],
+    }
+  ),
+  observatory: bootSub(
+    'observatory',
+    BOOT_TABLES.observatory,
+    {},
+    {
+      queries: [onlineNow, liveSession],
+    }
+  ),
 });
 
 const composed = composeSubs(BOOT_SUBS);

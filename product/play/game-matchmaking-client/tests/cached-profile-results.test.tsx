@@ -21,14 +21,23 @@ import {
   frameFixture,
   presentationFixture,
 } from './multiplayer-presentation-fixture';
-import { type Db, ME, okResponse, openEngine, settle } from './result-engine';
+import {
+  type Db,
+  ME,
+  okResponse,
+  openEngine,
+  PROFILE_OPENED_QUERIES,
+  settle,
+} from './result-engine';
 
 afterEach(cleanup);
 
 type ServerValues = Readonly<Record<string, unknown>>;
 
 const POPULATED: ServerValues = {
-  matchRecord: { finished: 12, won: 7, drawn: 2 },
+  matchRecord: { finished: 10, won: 6, drawn: 2 },
+  matchKeptRecord: { finished: 2, won: 1, drawn: 0 },
+  matchKeptActivity: { recent: [] },
   matchActivity: {
     recent: [
       {
@@ -56,15 +65,20 @@ const POPULATED: ServerValues = {
 
 const EMPTY: ServerValues = {
   matchRecord: { finished: 0, won: 0, drawn: 0 },
+  matchKeptRecord: { finished: 0, won: 0, drawn: 0 },
   matchActivity: { recent: [] },
+  matchKeptActivity: { recent: [] },
   matchLeaderboard: { overall: { entries: [], total: 0 }, games: [] },
 };
 
 async function downloadOnce(db: Db, values: ServerValues): Promise<void> {
-  const engine = await openEngine(db, async (requests) =>
-    requests.map(({ name }, index) =>
-      okResponse(values[name], `${String(index + 1)}`.padStart(4, '0'))
-    )
+  const engine = await openEngine(
+    db,
+    async (requests) =>
+      requests.map(({ name }, index) =>
+        okResponse(values[name], `${String(index + 1)}`.padStart(4, '0'))
+      ),
+    PROFILE_OPENED_QUERIES
   );
   await engine.connect();
   await engine.waitForFirstSync();

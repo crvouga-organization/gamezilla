@@ -3,14 +3,15 @@ import {
   wireCount,
   wireInstant,
 } from '@platform/sync-engine-results-shared/result-values';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import { readSharedUserMultiplayerGames } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import {
   type HeadToHeadGame,
   type MatchActivityEntry,
   type MatchBoard,
   type MatchGameBoard,
   PROFILE_ACTIVITY_LIMIT,
-  PROFILE_BOARD_GAMES_LIMIT,
-  PROFILE_BOARD_LIMIT,
+  PROFILE_BOARD_LIMITS,
 } from '@product/game-matchmaking-shared/profile-match-queries';
 import {
   type FinishedMatch,
@@ -22,6 +23,7 @@ import {
   type ClockSpeed,
   MULTIPLAYER_SPEEDS,
 } from '@product/game-matchmaking-shared/time-control';
+import { hiddenPlayersSql } from './finished-game-sql';
 
 export type Row = Record<string, unknown>;
 export type ResultKind = MatchActivityEntry['result'];
@@ -105,10 +107,12 @@ export function boardFromRankedRows(
     const pb = String(b['p'] ?? '');
     return pa < pb ? -1 : pa > pb ? 1 : 0;
   });
-  const entries = sorted.slice(0, PROFILE_BOARD_LIMIT).map(standingFromRow);
+  const entries = sorted
+    .slice(0, PROFILE_BOARD_LIMITS.players)
+    .map(standingFromRow);
   const total = wireCount(Number(sorted[0]?.['t'] ?? sorted.length));
   const outsideRow = sorted
-    .slice(PROFILE_BOARD_LIMIT)
+    .slice(PROFILE_BOARD_LIMITS.players)
     .find((row) => String(row['p'] ?? '') === owner);
   return {
     entries,
@@ -316,7 +320,7 @@ function collectSpeedsByGame(speedRows: readonly Row[], gameOf: GameOf) {
   }
   const orderedIds = [...gameIds]
     .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
-    .slice(0, PROFILE_BOARD_GAMES_LIMIT);
+    .slice(0, PROFILE_BOARD_LIMITS.games);
   return { orderedIds, speedsByGame };
 }
 
@@ -404,12 +408,12 @@ function fallbackGameBoards(args: {
       rank: entry.rank,
     });
     const outside = ranked.find(
-      (row, index) => index >= PROFILE_BOARD_LIMIT && row.id === userId
+      (row, index) => index >= PROFILE_BOARD_LIMITS.players && row.id === userId
     );
     return [
       {
         id,
-        entries: ranked.slice(0, PROFILE_BOARD_LIMIT).map(standingOf),
+        entries: ranked.slice(0, PROFILE_BOARD_LIMITS.players).map(standingOf),
         ...(outside ? { outsideLeaders: standingOf(outside) } : {}),
         total: ranked.length,
         ...(speeds.length > 1 ? { speeds } : {}),
@@ -470,4 +474,18 @@ export function summarizeHeadToHead(args: {
         String(a.gameId).localeCompare(String(b.gameId), 'en')
     ),
   };
+}
+
+export type HiddenPlayers = () => Promise<ReadonlySet<string>>;
+
+export function hiddenPlayers(ctx: QueryCtx, owner: string): HiddenPlayers {
+  const read = async () => {
+    const hidden = await ctx.db.query(hiddenPlayersSql(owner, ctx.env.actorId));
+    return new Set(hidden.map((row) => String(row['person'])));
+  };
+  if (readSharedUserMultiplayerGames(ctx.db, owner, 'cached') === undefined)
+    return read;
+  const reading = read();
+  void reading.catch(() => undefined);
+  return () => reading;
 }

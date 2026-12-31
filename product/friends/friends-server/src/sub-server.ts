@@ -1,6 +1,7 @@
 import { defineSubServer } from '@product/app-module-shared/server';
 import { registerNotificationActionHandler } from '@product/notifications-server/action-registry';
 import { NotificationsError } from '@product/notifications-shared/notifications-errors';
+import { friendActivityRunner } from './friend-activity-runner';
 import {
   friendRequestAcceptedNotifyConsumer,
   friendRequestClosedNotifyConsumer,
@@ -15,6 +16,7 @@ import {
   userFriendsListRunner,
 } from './social-activity-runners';
 import { userProfileViewRunner } from './social-profile-runners';
+import { userAchievementsRunner } from './user-achievements-runner';
 
 function registerFriendsInboxActions(): void {
   registerNotificationActionHandler('friends', async (ctx) => {
@@ -46,7 +48,9 @@ export const FRIENDS_SERVER = defineSubServer({
   name: 'friends',
   queryRunners: [
     reportQueueRunner,
+    friendActivityRunner,
     userProfileViewRunner,
+    userAchievementsRunner,
     userActivityFeedRunner,
     userFriendsListRunner,
     recommendedFriendsRunner,

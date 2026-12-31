@@ -59,11 +59,14 @@ function openSignInMethods(removing: SignInMethodId | null) {
           methods={{
             status: 'ready',
             syncFailed: false,
+            passkeysOffered: false,
             identities: LINKED,
             providers: ['google', 'apple'],
           }}
           removing={removing}
           onConnect={work}
+          onConnectPasskey={work}
+          onRenewRecoveryCode={work}
           onRemove={() => undefined}
           onCancelRemove={() => undefined}
           onConfirmRemove={work}

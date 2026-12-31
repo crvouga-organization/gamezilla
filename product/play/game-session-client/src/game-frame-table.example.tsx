@@ -201,6 +201,7 @@ function tableStatus(props: TableProps): FrameStatus {
     minutes: props.table.timed?.minutes ?? 0,
     increment: props.table.timed?.increment ?? 0,
     target: props.game.frame.target?.(props.board.position),
+    variant: props.game.frame.variant?.(props.board.position),
   };
 }
 
@@ -373,7 +374,7 @@ function tableDetails(props: TableProps) {
       return props.game.goal?.();
     },
     get ruleReminder() {
-      return props.game.ruleReminder?.();
+      return props.game.ruleReminder?.(props.board.position);
     },
     get error() {
       return props.table.error ?? '';

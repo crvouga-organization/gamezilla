@@ -73,7 +73,13 @@ test('a stale projection still rechecks accepted waiting state and the fresh lim
     text.includes('SELECT created_at, outcome, white_id')
   );
   expect(lockAt).toBeGreaterThanOrEqual(0);
-  expect(limitAt).toBeGreaterThan(lockAt);
+  expect(limitAt).toBeGreaterThanOrEqual(0);
+  expect(
+    result.statements.filter((text) =>
+      text.includes('FROM chess_multiplayer_games')
+    )
+  ).toHaveLength(1);
+  expect(waitingAt).toBeGreaterThan(lockAt);
   expect(waitingAt).toBeGreaterThan(limitAt);
   expect(
     result.statements

@@ -1,6 +1,7 @@
 import {
   type Mutant,
   runMutations,
+  type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
 const clock = {
@@ -23,6 +24,22 @@ const result = {
 const finished = {
   file: 'product/play/game-matchmaking-shared/src/prepare-game-command.ts',
   test: 'tests/game-command-prepare.test.ts',
+};
+const absence = {
+  file: 'product/play/game-matchmaking-shared/src/game-decisions.ts',
+  test: 'tests/match-away-claim.test.ts',
+};
+const presence = {
+  file: 'product/play/game-matchmaking-shared/src/match-presence.ts',
+  test: 'tests/match-presence.test.ts',
+};
+const report = {
+  file: 'product/play/game-matchmaking-shared/src/match-result-mutations.ts',
+  test: 'tests/report-opponent.test.ts',
+};
+const thinking = {
+  file: 'product/play/game-matchmaking-shared/src/rate-finished-game.ts',
+  test: 'tests/match-thinking-times.test.ts',
 };
 const mutants: readonly Mutant[] = [
   {
@@ -162,7 +179,7 @@ const mutants: readonly Mutant[] = [
     file: 'product/play/game-matchmaking-shared/src/game-decisions.ts',
     test: 'tests/live-ended-command-replay.test.ts',
     evidence: /\(fail\).*but not abort, by a game that ended in another way/,
-    find: 'game.outcome === asked.outcome &&\n    game.reason === asked.reason',
+    find: 'game.outcome === asked.outcome && game.reason === asked.reason',
     replace: 'game.outcome === asked.outcome',
   },
   {
@@ -186,8 +203,75 @@ const mutants: readonly Mutant[] = [
     find: "if (input.stored.outcome !== 'ongoing') return undefined;",
     replace: '',
   },
+  {
+    ...absence,
+    id: 'claim-before-the-wait-is-over',
+    evidence: /\(fail\).*is refused until the opponent has been away/,
+    find: 'if (claimAt === null || at.nowMs < claimAt)',
+    replace: 'if (claimAt === null)',
+  },
+  {
+    ...absence,
+    id: 'claim-against-a-player-who-is-here',
+    evidence: /\(fail\).*is never offered against a person who is there/,
+    find: 'if (claimAt === null || at.nowMs < claimAt)',
+    replace: 'if (claimAt !== null && at.nowMs < claimAt)',
+  },
+  {
+    ...absence,
+    id: 'win-by-claim-without-the-means-to-win',
+    evidence: /\(fail\).*gives only a draw to a side the board/,
+    find: 'if (side === null || !canWinByClaim(game, person, at.rules))',
+    replace: 'if (side === null)',
+  },
+  {
+    ...absence,
+    file: presence.file,
+    id: 'give-the-whole-wait-back-each-time',
+    evidence: /\(fail\).*waits less for somebody who has used up/,
+    find: 'MATCH_AWAY_MS.allowance - (connection?.waitedMs ?? 0)',
+    replace: 'MATCH_AWAY_MS.allowance',
+  },
+  {
+    ...presence,
+    id: 'count-the-wait-while-nobody-waited',
+    evidence: /\(fail\).*adds up how long the other player was kept waiting/,
+    find: 'was.here || waiting?.here !== true',
+    replace: 'was.here || waiting === undefined',
+  },
+  {
+    ...presence,
+    file: 'product/play/game-matchmaking-shared/src/match-room.ts',
+    id: 'charge-a-pause-to-the-player-away',
+    evidence: /\(fail\).*starts the wait over when a paused game goes on/,
+    find: 'if (!wasPaused || published.paused_at_ms !== null) return [];',
+    replace: 'if (wasPaused || !wasPaused) return [];',
+  },
+  {
+    ...report,
+    id: 'send-any-number-of-reports',
+    evidence: /\(fail\) a person sends a limited number of reports a day/,
+    find: 'if (recent.length >= REPORTS_PER_DAY)',
+    replace: 'if (recent.length > REPORTS_PER_DAY)',
+  },
+  {
+    ...report,
+    id: 'report-a-match-without-a-result',
+    evidence: /\(fail\).*(ongoing|aborted)/,
+    find: 'if (!isFinished(game.outcome))',
+    replace: 'if (false)',
+  },
+  {
+    ...thinking,
+    id: 'measure-casual-matches',
+    evidence: /\(fail\) a casual match is neither read nor measured/,
+    find: "stakesOf(game) === 'rated' &&",
+    replace: '',
+  },
 ];
-export const matchmakingCampaign = { entry: import.meta, mutants };
-runMutations(matchmakingCampaign);
-
-export const poolId = 'game-matchmaking-shared-ts';
+export const campaign = {
+  poolId: 'game-matchmaking-shared-ts',
+  entry: import.meta,
+  mutants,
+} satisfies ScriptedCampaign;
+runMutations(campaign);

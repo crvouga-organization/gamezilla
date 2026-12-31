@@ -7,6 +7,11 @@ import { multiplayerBoardShown } from '@product/game-matchmaking-harness/multipl
 import { sendMultiplayerCommand } from '@product/game-matchmaking-harness/multiplayer-commands';
 import { multiplayerView } from '@product/game-matchmaking-harness/multiplayer-reads';
 import { seekGameOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
+import {
+  openGameChoice,
+  pickGame,
+} from '@product/game-session-harness/game-navigation';
+import { startSpace } from '@product/spaces-harness/space-actions';
 import { Handles } from '@product/test-ids-shared/handles';
 import { restartApp } from '@product/test-world-harness/actions';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
@@ -19,7 +24,7 @@ import {
 } from './action-meter';
 import { type BoardMove, EIGHT_MOVES } from './eight-moves';
 import { expectPlanned } from './held-to-model';
-import { seedAYearOfPlay } from './year-of-play';
+import { MATCHES_IN_A_YEAR, seedAYearOfPlay } from './year-of-play';
 
 const MINUTE = 60_000;
 const PEOPLE = ['alice', 'bob'] as const;
@@ -62,6 +67,31 @@ async function playAMatch({ s, pass }: MeteredApp): Promise<void> {
   await pass(MINUTE);
 }
 
+async function exportYearOfPlay({ s, pass, take }: MeteredApp) {
+  await s.apply(startSpace, 'alice');
+  await s.apply(pickGame, 'alice', 'chess');
+  await s.apply(openGameChoice, 'alice', 'history');
+  await pass(5_000);
+  take();
+  const ui = await s.read(actorUi, 'alice');
+  await ui.get('history-menu').tap();
+  await ui.get('history-prepare').tap();
+  const download = ui.get('history-download');
+  await download.expect.visible();
+  expect(await download.attribute('download')).toBe('chess-history.pgn');
+  const matchesThisVisit = 2;
+  expect(await ui.get('history-download-summary').text()).toContain(
+    String(MATCHES_IN_A_YEAR + matchesThisVisit)
+  );
+  expect(take()).toEqual({
+    requests: 0,
+    statements: 0,
+    looks: 0,
+    sentBytes: 0,
+    onlineReports: 0,
+  });
+}
+
 test('an online match costs what the cost model plans, also after a year of them', async () => {
   await using app = await openMeteredApp();
   const { s, pass, take } = app;
@@ -87,12 +117,17 @@ test('an online match costs what the cost model plans, also after a year of them
 
   await s.apply(restartApp, 'alice');
   await pass(6 * MINUTE);
-  expectPlanned('openAfterPlay', take(), { onlineReports: 3 });
+  const firstOpen = take();
+  expectPlanned('openAfterPlay', firstOpen, { onlineReports: 3 });
 
   await s.apply(restartApp, 'bob');
   await pass(6 * MINUTE);
   take();
   await s.apply(restartApp, 'alice');
   await pass(6 * MINUTE);
-  expectPlanned('openAgain', take(), { onlineReports: 3 });
+  const reopened = take();
+  expectPlanned('openSharedAgain', reopened, { onlineReports: 3 });
+  expect(reopened.sentBytes).toBeLessThanOrEqual(firstOpen.sentBytes);
+
+  await exportYearOfPlay(app);
 }, 240_000);

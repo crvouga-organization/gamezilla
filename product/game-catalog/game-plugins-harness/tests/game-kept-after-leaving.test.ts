@@ -9,6 +9,7 @@ import {
   returnToOwnSpace,
   startSpace,
 } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
 import {
   partition,
   restoreActorConnection,
@@ -88,6 +89,7 @@ test('a game played offline is kept when the connection returns after leaving th
   await s.apply(signInWithGoogle, 'alice');
   await s.apply(returnToTabs, 'alice');
   await s.apply(startSpace, 'alice');
+  present(await s.read(readSpaceLink, 'alice'), 'a link that shares the space');
   await s.advanceTime(DELIVERED_WITHIN_MS);
   await s.apply(partition, 'alice');
   const gameId = await playTheComputer(s);

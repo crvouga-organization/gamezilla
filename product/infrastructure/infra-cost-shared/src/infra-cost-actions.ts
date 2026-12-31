@@ -70,9 +70,14 @@ export const MEASURED_ACTIONS = {
     now: [1, 11, 12, 7724, 2, 2, 5, 0, 4, 0, 0, 0, 0],
   },
   openAgain: {
-    name: 'Opening the app again',
+    name: 'Reopening a solo space',
     before: [10, 70, 0, 315_614, 2, 3, 5, 0, 0, 237, 0, 253, 0],
     now: [0, 0, 8, 477, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  },
+  openSharedAgain: {
+    name: 'Reopening a shared space',
+    before: [10, 70, 0, 315_614, 2, 3, 5, 0, 0, 237, 0, 253, 0],
+    now: [1, 12, 10, 6106, 2, 2, 6, 0, 5, 0, 0, 0, 0],
   },
   openUnchanged: {
     name: 'Opening the app when nothing changed',
@@ -92,7 +97,7 @@ export const MEASURED_ACTIONS = {
   botGame: {
     name: 'A game against the computer',
     before: [14, 55, 0, 136_903, 0, 3, 8, 4, 0, 1438, 0, 746, 0],
-    now: [2, 3, 8, 3397, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    now: [0, 0, 6, 564, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   },
   puzzleFeed: {
     name: 'Opening the puzzles',

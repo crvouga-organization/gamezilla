@@ -20,7 +20,7 @@ import type {
 } from './work-ports';
 
 export type WorkPorts = {
-  readonly queue: WorkQueue;
+  readonly queue: Omit<WorkQueue, 'failed'>;
   readonly pause: Pick<Pause, 'active'>;
   readonly source: Pick<Source, 'revision'>;
   readonly branches: Branches;

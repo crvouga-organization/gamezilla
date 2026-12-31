@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { tofuLayout } from '@product/infra-server/tofu-layout';
 import { STACKS } from '@product/infra-shared/tofu-command';
-import { writeLine } from './stdout-line';
+import { writeLine } from './cli-runtime';
 import { pinnedTool } from './tofu-process';
 
 const PKG_DIR = join(import.meta.dirname, '..');

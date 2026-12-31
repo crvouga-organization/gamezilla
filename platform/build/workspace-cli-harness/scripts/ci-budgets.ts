@@ -9,12 +9,12 @@ import {
   recordOf,
 } from './checked-shape';
 
-export type SecondsRange = {
+type SecondsRange = {
   readonly min: number;
   readonly max: number;
 };
 
-export type WorkflowBinding = {
+type WorkflowBinding = {
   readonly file: string;
   readonly titles?: readonly string[];
   readonly jobs?: readonly string[];
@@ -22,7 +22,7 @@ export type WorkflowBinding = {
   readonly platform?: boolean;
 };
 
-export type JobAdmission = {
+type JobAdmission = {
   readonly beforeSetup: number;
   readonly beforeProduction?: number;
 };
@@ -38,13 +38,14 @@ export type StageBudget = {
   readonly workflows: readonly WorkflowBinding[];
 };
 
-export type SerializedJob = {
+type SerializedJob = {
   readonly concurrencyGroup: string;
   readonly budgetSeconds: number;
   readonly exceptional?: boolean;
 };
 
-export type ThroughputBudget = {
+type ThroughputBudget = {
+  readonly successfulMergesPerHour: number;
   readonly requiredDeploymentsPerDay: number;
   readonly burstDeploymentsPerHour: number;
   readonly maxUtilization: number;
@@ -54,7 +55,6 @@ export type ThroughputBudget = {
 };
 
 export type CiBudgets = {
-  readonly requiredChecks: Readonly<Record<string, string>>;
   readonly mandatedMaxSeconds: Readonly<Record<string, number>>;
   readonly stages: Readonly<Record<string, StageBudget>>;
   readonly throughput: ThroughputBudget;
@@ -78,9 +78,9 @@ export const MANDATED_MAX_SECONDS: Readonly<Record<string, number>> = {
   nightly: 3600,
 };
 
-export const MANDATED_DEPLOYMENTS_PER_DAY = 500;
+const MANDATED_DEPLOYMENTS_PER_DAY = 500;
 
-export const MANDATED_ROLLBACK_SECONDS = 30;
+const MANDATED_ROLLBACK_SECONDS = 30;
 
 export const BUDGETS_PATH =
   'platform/build/workspace-cli-harness/ci-budgets.json';
@@ -126,6 +126,7 @@ const serializedJobGuard = objectOf({
 });
 
 const throughputGuard = objectOf({
+  successfulMergesPerHour: isNumber,
   requiredDeploymentsPerDay: isNumber,
   burstDeploymentsPerHour: isNumber,
   maxUtilization: isNumber,
@@ -135,7 +136,6 @@ const throughputGuard = objectOf({
 });
 
 export const ciBudgetsGuard = objectOf({
-  requiredChecks: recordOf(isString),
   mandatedMaxSeconds: recordOf(isNumber),
   stages: recordOf(stageBudgetGuard),
   throughput: throughputGuard,
@@ -209,7 +209,7 @@ function stageInvariants(name: string, stage: StageBudget): string[] {
       );
     if (stage.stopSeconds <= 0) problems.push(`${name}: stop must be positive`);
   }
-  if (stage.workflows.length === 0)
+  if (stage.workflows.length === 0 && name !== 'pr')
     problems.push(`${name}: a stage needs at least one workflow`);
   return problems;
 }
@@ -263,6 +263,13 @@ function bindingInvariants(budgets: CiBudgets): string[] {
 function throughputInvariants(budgets: CiBudgets): string[] {
   const t = budgets.throughput;
   const problems: string[] = [];
+  if (
+    !Number.isSafeInteger(t.successfulMergesPerHour) ||
+    t.successfulMergesPerHour < Math.ceil(t.requiredDeploymentsPerDay / 24)
+  )
+    problems.push(
+      'hourly successful merges must sustain the daily release target'
+    );
   if (t.requiredDeploymentsPerDay < MANDATED_DEPLOYMENTS_PER_DAY)
     problems.push(
       `throughput must support ${String(MANDATED_DEPLOYMENTS_PER_DAY)} deployments per day`

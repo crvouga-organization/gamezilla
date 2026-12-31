@@ -1,5 +1,7 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { useLogger } from '@platform/logger-client/solid';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
 import { useCreateId } from '@platform/uuid-client/solid';
@@ -36,6 +38,8 @@ export function ReportContent(props: {
   spaceName?: string;
 }) {
   const allowed = useCan(PERMISSION.friendsUse);
+  const engine = useSyncEngine();
+  const logger = useLogger('report-content');
   const { t } = useLingui();
   const { selected, setSelected, submit } = useReportSubmission();
   return (
@@ -63,8 +67,8 @@ export function ReportContent(props: {
         title={<Trans>Report this content and block its creator?</Trans>}
         message={
           <Trans>
-            We automatically check the reported item. Blocking ends any
-            friendship and prevents new friend requests.
+            Only the review team sees the report. Blocking ends any friendship
+            and prevents new friend requests.
           </Trans>
         }
         submitDataSet={{ testid: 'report-content-submit' }}
@@ -78,6 +82,11 @@ export function ReportContent(props: {
         }
         operation={submit}
         onClose={() => setSelected(null)}
+        onSuccess={() => {
+          void engine.refreshQueries().catch(() => {
+            logger.warn('Could not refresh content after blocking its owner');
+          });
+        }}
       />
     </Show>
   );

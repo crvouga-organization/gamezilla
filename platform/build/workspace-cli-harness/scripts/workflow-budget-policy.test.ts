@@ -54,7 +54,7 @@ describe('the repository workflows', () => {
   });
 });
 
-const pr = repository()['verify-pr.yml'] ?? '';
+const release = repository()['deploy.yml'] ?? '';
 
 describe('a workflow that tries to escape its budget', () => {
   test('a new workflow without a stage is refused', () => {
@@ -72,8 +72,8 @@ describe('a workflow that tries to escape its budget', () => {
     expect(
       violations(
         withWorkflow(
-          'verify-pr.yml',
-          pr.replace('    timeout-minutes: 5\n', '')
+          'deploy.yml',
+          release.replace('    timeout-minutes: 5\n', '')
         )
       )
     ).toContain('declare timeout-minutes');
@@ -83,8 +83,8 @@ describe('a workflow that tries to escape its budget', () => {
     expect(
       violations(
         withWorkflow(
-          'verify-pr.yml',
-          pr.replace('timeout-minutes: 5', 'timeout-minutes: 6')
+          'deploy.yml',
+          release.replace('timeout-minutes: 5', 'timeout-minutes: 6')
         )
       )
     ).toContain('timeout-minutes 6 exceeds the 5 minute stage ceiling');
@@ -94,11 +94,11 @@ describe('a workflow that tries to escape its budget', () => {
     expect(
       violations(
         withWorkflow(
-          'verify-pr.yml',
-          pr.replace("STAGE_SECONDS: '296'", "STAGE_SECONDS: '200'")
+          'deploy.yml',
+          release.replace("STAGE_SECONDS: '290'", "STAGE_SECONDS: '200'")
         )
       )
-    ).toContain('STAGE_SECONDS 200 differs from the stage stop of 296s');
+    ).toContain('STAGE_SECONDS 200 differs from the stage stop of 290s');
   });
 });
 
@@ -107,10 +107,10 @@ describe('a workflow that tries to escape its budget', () => {
     expect(
       violations(
         withWorkflow(
-          'verify-pr.yml',
-          pr
+          'deploy.yml',
+          release
             .replace('id: budget', 'id: other')
-            .replace("STAGE_SECONDS: '296'", 'OTHER: x')
+            .replace("STAGE_SECONDS: '290'", 'OTHER: x')
         )
       )
     ).toContain('check the remaining stage time');
@@ -120,10 +120,10 @@ describe('a workflow that tries to escape its budget', () => {
     expect(
       violations(
         withWorkflow(
-          'verify-pr.yml',
-          pr.replace(
-            '      - name: Run the pull request gate\n',
-            '      - name: Run the pull request gate\n        continue-on-error: true\n'
+          'deploy.yml',
+          release.replace(
+            '      - name: Check out the release tree\n',
+            '      - name: Check out the release tree\n        continue-on-error: true\n'
           )
         )
       )
@@ -133,60 +133,8 @@ describe('a workflow that tries to escape its budget', () => {
   });
 });
 
-describe('a workflow that tries to escape its budget', () => {
-  test('renaming a required check cannot silently drop it from verification', () => {
-    expect(
-      violations(
-        withWorkflow(
-          'verify-pr.yml',
-          pr.replace('name: verify:end', 'name: optional')
-        )
-      )
-    ).toContain('expected exactly one required check named verify:end');
-  });
-
-  test('the verdict cannot filter PRs or skip a direct trigger', () => {
-    const file = 'pr-checks.yml';
-    const source = repository()[file] ?? '';
-    for (const unsafe of [
-      source.replace("== 'pull_request'", "== 'push'"),
-      source.replace('on:\n', 'on:\n  pull_request:\n'),
-      source.replace('    if:', '    needs: optional\n    if:'),
-    ]) {
-      expect(violations(withWorkflow(file, unsafe))).toContain(
-        'a skipped required check counts as a pass'
-      );
-    }
-  });
-
-  test('a skippable required check is refused', () => {
-    expect(
-      violations(
-        withWorkflow(
-          'verify-pr.yml',
-          pr.replace(
-            '    if: always() && !cancelled()\n',
-            "    if: github.actor != 'bot'\n"
-          )
-        )
-      )
-    ).toContain('a skipped required check counts as a pass');
-  });
-
-  test('a pull request run that no longer cancels superseded work is refused', () => {
-    expect(
-      violations(
-        withWorkflow(
-          'verify-pr.yml',
-          pr.replace('cancel-in-progress: true', 'cancel-in-progress: false')
-        )
-      )
-    ).toContain('a newer push must cancel the superseded run');
-  });
-});
-
 describe('serialized deployment sections', () => {
-  const deploy = repository()['deploy.yml'] ?? '';
+  const deploy = release;
 
   test('a promotion that may be cancelled is refused', () => {
     const changed = deploy.replace(

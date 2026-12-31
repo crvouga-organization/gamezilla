@@ -71,7 +71,7 @@
       "impact": 5,
       "confidence": 5,
       "effort": 2,
-      "status": "proposed",
+      "status": "shipped",
       "assumptions": []
     },
     {
@@ -164,10 +164,10 @@
       "id": "casual-matches",
       "title": "Let people play strangers without risking a rating",
       "kind": "close-gap",
-      "problem": "Every matched game with a stranger is rated and the menu says so only in its label. A newcomer who wants to try a game online must accept a public rating first.",
+      "problem": "Newcomers want to try a game against a stranger without risking a rating. A small queue can leave each person waiting for a different kind of match.",
       "principle": "Serious players want stakes and new players want safety. The choice belongs beside the start button, with its state always visible.",
       "recommendation": "Add a rated switch to matchmaking. Start with casual for the first games in each game family, then suggest rated play once the player has finished a few.",
-      "avoid": "Do not split a small queue into empty halves. Search both groups and pair a casual seeker with a rated one when both allow it.",
+      "avoid": "Never switch stakes automatically. Show interest in the other pool at the same clock and let the player explicitly restart there.",
       "features": ["unrated-choice", "low-population-fallback"],
       "games": "all",
       "evidence": [
@@ -179,7 +179,7 @@
       "impact": 4,
       "confidence": 4,
       "effort": 2,
-      "status": "proposed",
+      "status": "shipped",
       "assumptions": []
     },
     {
@@ -208,11 +208,11 @@
     },
     {
       "id": "variants-in-real-games",
-      "title": "Bring the chess variants out of the study area",
+      "title": "Bring the other chess variants out of the study area",
       "kind": "improve",
-      "problem": "Chess960, Three-Check and King of the Hill are built but can only be tried alone in the study area. They cannot be chosen in private, computer or matched games.",
+      "problem": "Chess960 can be played with friends and the computer. Three-Check and King of the Hill are built but can only be tried alone in the study area, and no variant has matched play.",
       "principle": "Work that players cannot find has no value. Variants belong in the same setup as the ordinary game.",
-      "recommendation": "Offer the three variants in computer and private games first, with a one-line rule summary on the choice and a reminder beside the board. Add matched play only when private use shows demand.",
+      "recommendation": "Add Three-Check and King of the Hill to the rules choice in computer and private games, with a one-line rule summary on the choice and a reminder beside the board, as Chess960 has. Add matched play only when private use shows demand.",
       "avoid": "Do not open a rated queue for each variant, which would be empty.",
       "features": ["rule-variants"],
       "games": ["chess"],
@@ -348,9 +348,9 @@
       "id": "speak-more-languages",
       "title": "Offer the interface in more languages",
       "kind": "close-gap",
-      "problem": "The interface is English only although its text is already extracted for translation. Every large rival offers many languages.",
+      "problem": "Outside Settings and Connection status, players still need English. Polish and Arabic need native review.",
       "principle": "Board games need few words, so a small, careful translation opens a large audience.",
-      "recommendation": "Finish the switch for catalogues that exist already and start with Spanish, Portuguese, German and French. Follow the browser language on the first visit. Leave Word Tiles in English until other dictionaries are licensed.",
+      "recommendation": "Review Polish and Arabic with native speakers, then extend the device language choice to the most visited screens. Add Spanish, Portuguese, German and French with reviewers. Leave Word Tiles in English until other dictionaries are licensed.",
       "avoid": "Do not ship machine translations of rules and refusals without a reader who knows the game.",
       "features": ["language-support"],
       "games": "all",

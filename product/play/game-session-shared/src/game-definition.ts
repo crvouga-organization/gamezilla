@@ -7,6 +7,7 @@ import type {
   GameAutomation,
   TurnAutomation,
 } from '@platform/turn-game-shared/game-automation';
+import { isTurnRules } from '@platform/turn-game-shared/game-capabilities';
 import {
   assertPuzzlePacksRegistration,
   type PuzzlePacks,
@@ -18,10 +19,7 @@ import type {
   RegisteredTurnGame,
   TurnGameCapabilities,
 } from '@platform/turn-game-shared/game-rules';
-import {
-  createTurnGames,
-  isTurnRules,
-} from '@platform/turn-game-shared/game-rules';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import { CONTENT_TRAILS } from '@product/game-puzzle-shared/content-trail-selection';

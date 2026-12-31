@@ -1,0 +1,31 @@
+{
+  "name": "@product/fair-play-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "fair-play:queue": "bun run scripts/fair-play-queue.ts",
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/sql-client-postgres-server": "workspace:*",
+    "@product/infra-storage-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

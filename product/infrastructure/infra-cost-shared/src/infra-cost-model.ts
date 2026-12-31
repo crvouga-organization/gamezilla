@@ -185,7 +185,7 @@ export const NO_USAGE: MonthlyUsage = {
   databaseSentGb: 0,
 };
 
-export type BillLine = {
+type BillLine = {
   readonly id: MeterId | 'cloudflarePlan' | 'databasePlan';
   readonly name: string;
   readonly used: number;
@@ -251,6 +251,21 @@ export function meteredUsd(usage: MonthlyUsage): number {
     return sum + usage[id] * METERS[id].usdPerUnit;
   }, 0);
 }
+
+function usageFromBill(bill: MonthlyBill): MonthlyUsage {
+  const usage: Record<MeterId, number> = { ...NO_USAGE };
+  for (const line of bill.lines) {
+    if (line.id !== 'cloudflarePlan' && line.id !== 'databasePlan')
+      usage[line.id] = line.used;
+  }
+  return usage;
+}
+
+export const METER_CATALOG = {
+  ids: METER_IDS,
+  specs: METERS,
+  usageFromBill,
+} as const;
 
 export function addUsage(a: MonthlyUsage, b: MonthlyUsage): MonthlyUsage {
   const sum: Record<MeterId, number> = { ...NO_USAGE };

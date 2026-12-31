@@ -200,6 +200,7 @@ async function openMatchSql(rules: TurnGames, gameId: string, control: string) {
         : {}),
       rematchOf: null,
       timeControl: control,
+      stakes: 'rated',
       nowMs: 1_000,
       createId,
     },
@@ -280,13 +281,14 @@ function createConnector(args: {
     grants: readonly string[] = [
       PERMISSION.gameMultiplayerPlay,
       PERMISSION.gameMultiplayerWatch,
-    ]
+    ],
+    device: string = identity
   ) => {
     const transport = new LoopbackRoomTransport({
       server: args.getServer(),
-      connectionId: identity,
+      connectionId: device,
       identity,
-      clientId: identity,
+      clientId: device,
       grants: [...grants],
     });
     const client = await RoomClient.open({
@@ -347,7 +349,8 @@ async function seedAuthoritativeServer(args: {
 
 export async function createAuthoritativeFixture(
   definition: TurnGameDefinition,
-  gameId: string
+  gameId: string,
+  readRoom?: (topic: string) => Promise<RoomState>
 ) {
   const rules = createTurnGames([definition.registration]);
   const { db, createId } = await openMatchSql(
@@ -367,6 +370,7 @@ export async function createAuthoritativeFixture(
       storage,
       ...time,
       authorize,
+      ...(readRoom === undefined ? {} : { readRoom }),
     });
     await next.ready;
     return next;

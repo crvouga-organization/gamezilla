@@ -34,9 +34,12 @@ const puzzleFeedProfilesTable = defineTable({
     volatility_micros: 'integer',
     last_interaction_at: 'timestamp',
   },
+  partialIndexes: [
+    { columns: ['rating', 'owner_id'], whereNull: ['deleted_at'] },
+  ],
 });
 
-export const puzzleFeedRatingEventsTable = defineTable({
+const puzzleFeedRatingEventsTable = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
   name: 'chess_puzzle_rating_events',
   columns: {
@@ -104,7 +107,3 @@ export const PUZZLE_TABLES = [
   puzzleFeedRatingEventsTable,
   puzzleFeedInteractionsTable,
 ] as const;
-
-export const puzzleStores = {
-  ratingEvents: puzzleFeedRatingEventsTable.name,
-} as const;

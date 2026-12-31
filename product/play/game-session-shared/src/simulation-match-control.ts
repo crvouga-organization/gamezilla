@@ -1,14 +1,29 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { Message } from '@platform/message-shared/message';
-import type { LiveRoomPorts } from '@platform/room-shared/runtime';
-import type { RoomState } from '@platform/room-shared/types';
+import type {
+  LiveRoomPorts,
+  LiveRoomRuntime,
+} from '@platform/room-shared/runtime';
+import { ROOM_ERROR_TYPE, type RoomState } from '@platform/room-shared/types';
+import {
+  matchRoomGame,
+  type ReactionBudget,
+  type ReactionStore,
+} from '@product/game-matchmaking-shared/match-room';
+import { stayedPeople } from '@product/game-matchmaking-shared/match-turn-limit';
 import { decideResourceGrant } from '@product/permissions-shared/decide-for-actor';
 import type { SpacePresenceRole } from '@product/permissions-shared/permission-catalog';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
-import type { MatchSimulationControl as ControlProof } from './simulation-match-input';
+import {
+  type MatchSimulationControl as ControlProof,
+  MatchReaction,
+  REACTION_POLICY,
+  type ReactionId,
+  ReactToMatch,
+} from './simulation-match-input';
 
 const MATCH_CONTROL_REFRESH_MS = 250;
 
@@ -182,4 +197,126 @@ export class MatchSimulationControl {
     this.disposed = true;
     this.clear();
   }
+}
+
+type Ports = LiveRoomPorts & { readonly reactionStore?: ReactionStore };
+type Runtime = LiveRoomRuntime<RoomState, Message, string>;
+
+async function takePlayingReaction(
+  budgets: Map<string, ReactionBudget>,
+  player: string,
+  now: number,
+  store: ReactionStore | undefined
+): Promise<boolean> {
+  const budget = budgets.get(player) ??
+    (await store?.read(player)) ?? { count: 0, next: 0 };
+  if (budget.count >= REACTION_POLICY.perPlayer || now < budget.next) {
+    budgets.set(player, budget);
+    return false;
+  }
+  const next = {
+    count: budget.count + 1,
+    next: now + REACTION_POLICY.intervalMs,
+  };
+  await store?.save(player, next);
+  budgets.set(player, next);
+  return true;
+}
+
+function createReactionTable() {
+  let players: readonly string[] = [];
+  let turn: string | null = null;
+  let started = false;
+  let signOffUntil = 0;
+  const signedOff = new Set<string>();
+  const budgets = new Map<string, ReactionBudget>();
+
+  function update(state: RoomState, now: number): void {
+    assert.defined(state, 'reactions need the authoritative match state');
+    const game = matchRoomGame(state);
+    if (game === null) {
+      started = false;
+      return;
+    }
+    players = stayedPeople({ ...game, stand_ins: game.stand_ins ?? null });
+    if (game.outcome !== 'ongoing') {
+      if (started && game.outcome !== 'aborted')
+        signOffUntil = now + REACTION_POLICY.signOffMs;
+      started = false;
+      return;
+    }
+    started = true;
+    turn = game.execution === undefined ? game.turn : null;
+  }
+
+  function signOff(player: string, now: number): boolean {
+    if (now >= signOffUntil || signedOff.has(player)) return false;
+    signedOff.add(player);
+    return true;
+  }
+
+  async function take(
+    player: string,
+    now: number,
+    store: ReactionStore | undefined
+  ): Promise<boolean> {
+    if (!players.includes(player)) return false;
+    if (!started) return signOff(player, now);
+    if (turn !== null && turn !== player) return false;
+    return takePlayingReaction(budgets, player, now, store);
+  }
+
+  async function react(
+    ports: Ports,
+    player: string,
+    id: ReactionId
+  ): Promise<null> {
+    try {
+      if (await take(player, ports.clock.now(), ports.reactionStore))
+        ports.broadcast(MatchReaction({ from: player, id }), players);
+    } catch {
+      budgets.set(player, { count: REACTION_POLICY.perPlayer, next: 0 });
+    }
+    return null;
+  }
+
+  return { update, react };
+}
+
+const reactionsByBroadcaster = new WeakMap<
+  Ports['broadcast'],
+  ReturnType<typeof createReactionTable>
+>();
+
+export function matchReactionRuntime(
+  ports: Ports,
+  simulation?: Runtime
+): Runtime {
+  assert.defined(ports.broadcast, 'match reactions require a room audience');
+  const table =
+    reactionsByBroadcaster.get(ports.broadcast) ?? createReactionTable();
+  reactionsByBroadcaster.set(ports.broadcast, table);
+  return {
+    ...simulation,
+    stateChanged(state) {
+      table.update(state, ports.clock.now());
+      simulation?.stateChanged(state);
+    },
+    dispose() {
+      simulation?.dispose();
+    },
+    receiveSignal(command, identity, actor) {
+      if (command.payload.type === ReactToMatch.type) {
+        if (identity !== actor.id || !ReactToMatch.is(command.payload))
+          return null;
+        return table.react(ports, identity, command.payload.payload);
+      }
+      return simulation === undefined
+        ? {
+            type: ROOM_ERROR_TYPE.invalidCommand,
+            reason: 'unknown match signal',
+          }
+        : simulation.receiveSignal(command, identity, actor);
+    },
+  };
 }

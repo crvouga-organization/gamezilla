@@ -1,16 +1,12 @@
 import { expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { present } from '@platform/assert-shared/present';
 import { removeTree } from '@platform/fs-server/remove-tree';
-import {
-  jsonArrayField,
-  jsonField,
-  jsonRecordField,
-  jsonString,
-} from '@platform/workspace-cli-harness/json-fields';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import { nonDocsErrors, readChangedFiles } from './verify-pr-preflight';
+
+isolateGitFixtures();
 
 const root = join(import.meta.dir, '../../../..');
 
@@ -18,29 +14,6 @@ const RESEARCH_FILE =
   'product/play/game-puzzle-client/docs/puzzle-packs/MARKET_RESEARCH.md';
 const README_FILE = 'platform/ui/ui-client/README.md';
 const SOURCE_FILE = 'platform/ui/ui-client/src/board/index.tsx';
-
-function preflightStep(): {
-  readonly command: string;
-  readonly env: Readonly<Record<string, unknown>>;
-} {
-  const workflow: unknown = Bun.YAML.parse(
-    readFileSync(join(root, '.github/workflows/verify-pr.yml'), 'utf8')
-  );
-  const steps = present(
-    jsonArrayField(
-      jsonRecordField(jsonRecordField(workflow, 'jobs'), 'verify-contracts'),
-      'steps'
-    ),
-    'verify-contracts steps'
-  );
-  const step = steps.find(
-    (entry) => jsonField(entry, 'name') === 'Run pull request preflight checks'
-  );
-  const command = jsonString(jsonField(step, 'run'));
-  if (!command) throw new Error('missing PR preflight step');
-  const env = jsonRecordField(step, 'env') ?? {};
-  return { command, env };
-}
 
 function gitIn(cwd: string) {
   return (...args: string[]) =>
@@ -63,13 +36,6 @@ function writeChangedFiles(cwd: string): void {
 // regression: research-brand-first-checked-during-release
 // regression: pr-brand-check-excludes-package-readme
 test('the PR gate sends every changed workspace path and deployment identity to the brand checker', async () => {
-  const step = preflightStep();
-  expect(step.command).toBe(
-    'bun product/developer-tools/release-gate-harness/scripts/verify-pr-preflight.ts'
-  );
-  expect(step.env['PRODUCT_IDENTITY_JSON']).toBe(
-    '${{ vars.PRODUCT_IDENTITY_JSON }}'
-  );
   const cache = join(root, '.cache');
   mkdirSync(cache, { recursive: true });
   const cwd = mkdtempSync(join(cache, 'pr-brand-'));

@@ -1,9 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import {
-  bumpRequestReadVersion,
-  withScopedRequestCache,
-} from '@platform/sql-client-shared/statement-cache';
+import { bumpRequestReadVersion } from '@platform/sql-client-shared/statement-cache';
 import sql, { Sql } from '@platform/sql-shared/sql';
 import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
 import { runQuery } from '@platform/sync-engine-server/run-query';
@@ -21,11 +18,13 @@ import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { PROFILE_KEPT_QUERIES } from '@product/game-matchmaking-shared/profile-kept-games';
 import { PROFILE_MATCH_QUERIES } from '@product/game-matchmaking-shared/profile-match-queries';
 import { finishedSessions } from '@product/game-session-app-module-shared/tables';
 import { profileMatchRunners } from '@product/game-session-server/profile-match-runners';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import { countingMatchQueries } from './counting-match-queries';
 
 const chessRules = {
   id: 'game-a',
@@ -88,6 +87,7 @@ async function seed(db: SqlClient) {
     ('aborted', '2026-10-25', 'game-a-fen', '5+0', 'me', 'b', NULL, NULL, 'aborted', NULL),
     ('unfinished', '2026-10-26', 'game-a-fen', '5+0', 'me', 'b', NULL, NULL, 'ongoing', NULL),
     ('removed', '2026-10-27', 'game-a-fen', '5+0', 'me', 'b', NULL, NULL, 'white', '2026-10-28')`);
+  await db.run(sql`UPDATE chess_multiplayer_games SET stakes = 'rated'`);
 }
 
 async function open() {
@@ -210,7 +210,10 @@ async function queryLeaderboard(
   return runQuery(
     {
       db,
-      registry: queryRegistry(PROFILE_MATCH_QUERIES),
+      registry: queryRegistry([
+        ...PROFILE_MATCH_QUERIES,
+        ...PROFILE_KEPT_QUERIES,
+      ]),
       runners: resultRunnerRegistry(profileMatchRunners(rules)),
       auth: ctxFor(db, 'me').env,
       nextCheckpoint: () => 'cp-1',
@@ -227,9 +230,9 @@ test('speed rankings use completed, registered matches and preserve a tied leade
   try {
     for (let i = 0; i < 26; i++) {
       await db.run(sql`INSERT INTO chess_multiplayer_games
-        (id, created_at, fen, time_control, white_id, black_id, outcome)
+        (id, created_at, fen, time_control, white_id, black_id, outcome, stakes)
         VALUES (${'rapid-' + i}, '2026-10-29', 'game-a-fen', ${i % 2 ? '10+5' : '15+10'},
-          'me', ${'rival-' + i}, 'black')`);
+          'me', ${'rival-' + i}, 'black','rated')`);
     }
     await db.run(sql`INSERT INTO chess_multiplayer_games
       (id, created_at, fen, time_control, white_id, black_id, outcome)
@@ -308,43 +311,36 @@ test('a stranger cannot read a record its owner keeps to themself', async () => 
   }
 });
 
-function countingMatchQueries(db: SqlClient) {
-  let matchReads = 0;
-  let friendReads = 0;
-  const counting: SqlClient = {
-    connect: () => db.connect(),
-    disconnect: () => db.disconnect(),
-    run: (statement) => db.run(statement),
-    prepare: (statement) => db.prepare(statement),
-    transaction: (fn, mode) => db.transaction(fn, mode),
-    query: <T extends Record<string, unknown>>(statement: Sql<T>) => {
-      if (statement.sql.includes('chess_multiplayer_games')) matchReads += 1;
-      if (statement.sql.includes('game_finished_sessions')) friendReads += 1;
-      return db.query(statement);
-    },
-  };
-  return {
-    db: withScopedRequestCache(counting),
-    matchReads: () => matchReads,
-    friendReads: () => friendReads,
-  };
+async function expectKeptReadLater(
+  deps: Parameters<typeof runQuery>[0]
+): Promise<void> {
+  const [keptRecordRes, keptActivityRes] = await Promise.all([
+    runQuery(deps, { name: 'matchKeptRecord', params: { userId: 'me' } }),
+    runQuery(deps, { name: 'matchKeptActivity', params: { userId: 'me' } }),
+  ]);
+  const kept = ['friends_blocks', 'game_finished_sessions'];
+  expect(keptRecordRes).toMatchObject({
+    status: 'ok',
+    result: { sources: kept, value: { finished: 0, won: 0, drawn: 0 } },
+  });
+  expect(keptActivityRes).toMatchObject({
+    status: 'ok',
+    result: { sources: kept, value: { recent: [] } },
+  });
 }
 
-test('record, activity, and leaderboard share one read of each kind of game within a request batch', async () => {
+test('record, activity, and leaderboard share one read of each kind of game within a request batch, and kept games read their own', async () => {
   const { db } = await open();
   try {
     const counted = countingMatchQueries(db);
     const deps = {
       db: counted.db,
-      registry: queryRegistry(PROFILE_MATCH_QUERIES),
+      registry: queryRegistry([
+        ...PROFILE_MATCH_QUERIES,
+        ...PROFILE_KEPT_QUERIES,
+      ]),
       runners: resultRunnerRegistry(profileMatchRunners(rules)),
-      auth: {
-        actorId: 'me',
-        deviceId: 'device',
-        accountId: 'me',
-        isAnon: false,
-        now: () => new Date(0),
-      },
+      auth: ctxFor(db, 'me').env,
       nextCheckpoint: () => 'cp-1',
     };
 
@@ -353,27 +349,31 @@ test('record, activity, and leaderboard share one read of each kind of game with
       runQuery(deps, { name: 'matchActivity', params: { userId: 'me' } }),
       runQuery(deps, { name: 'matchLeaderboard', params: { userId: 'me' } }),
     ]);
+    expect(counted.matchReads()).toBe(1);
+    expect(counted.friendReads()).toBe(0);
 
+    await expectKeptReadLater(deps);
     expect(counted.matchReads()).toBe(1);
     expect(counted.friendReads()).toBe(1);
+    const common = [
+      'chess_multiplayer_games',
+      'friends_blocks',
+      'match_history',
+      'match_history_extra_seats',
+    ];
+    const sources = [
+      ...common,
+      'game_finished_sessions',
+      'match_history_spaces',
+    ].sort();
     expect(recordRes).toMatchObject({
       status: 'ok',
-      result: {
-        value: { finished: 4, won: 2, drawn: 1 },
-        sources: ['chess_multiplayer_games', 'game_finished_sessions'],
-      },
+      result: { sources, value: { finished: 4, won: 2, drawn: 1 } },
     });
-    expect(activityRes).toMatchObject({
-      status: 'ok',
-      result: {
-        sources: ['chess_multiplayer_games', 'game_finished_sessions'],
-      },
-    });
+    expect(activityRes).toMatchObject({ status: 'ok', result: { sources } });
     expect(leaderboardRes).toMatchObject({
       status: 'ok',
-      result: {
-        sources: ['chess_multiplayer_games'],
-      },
+      result: { sources: common },
     });
 
     bumpRequestReadVersion(counted.db, 'chess_multiplayer_games');
@@ -385,45 +385,22 @@ test('record, activity, and leaderboard share one read of each kind of game with
   }
 });
 
-function countingUserGamesScans(db: SqlClient) {
-  let scans = 0;
-  const counting: SqlClient = {
-    ...db,
-    query: (statement) => {
-      if (
-        statement.sql.includes('chess_multiplayer_games') &&
-        !statement.sql.includes('FROM profile AS p') &&
-        !statement.sql.includes('chess_multiplayer_setups')
-      ) {
-        scans += 1;
-      }
-      return db.query(statement);
-    },
-  };
-  return {
-    db: withScopedRequestCache(counting),
-    scans: () => scans,
-  };
-}
-
 test('profile match queries reuse chessMultiplayerSession games scan in the same request batch', async () => {
   const { db } = await open();
   try {
-    const counted = countingUserGamesScans(db);
+    await db.run(
+      sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id) VALUES ('1','me','b')`
+    );
+    const counted = countingMatchQueries(db);
     const deps = {
       db: counted.db,
       registry: queryRegistry([
         multiplayerSessionQuery,
         ...PROFILE_MATCH_QUERIES,
+        ...PROFILE_KEPT_QUERIES,
       ]),
       runners: resultRunnerRegistry(profileMatchRunners(rules)),
-      auth: {
-        actorId: 'me',
-        deviceId: 'device',
-        accountId: 'me',
-        isAnon: false,
-        now: () => new Date(0),
-      },
+      auth: ctxFor(db, 'me').env,
       nextCheckpoint: () => 'cp-1',
     };
 
@@ -455,6 +432,7 @@ test('profile match queries reuse chessMultiplayerSession games scan in the same
       },
     });
     expect(leaderboardRes).toMatchObject({ status: 'ok' });
+    expect(JSON.stringify(leaderboardRes)).not.toContain('"person":"b"');
   } finally {
     await db.disconnect();
   }
@@ -489,36 +467,21 @@ test('a shared win counts as won for each winner and as lost for the rest', asyn
 test('with 120 finished games, record, activity, and leaderboard transfer O(1) bytes from SQL', async () => {
   const { db } = await open();
   try {
-    let bytes = 0;
-    const metered: SqlClient = {
-      connect: () => db.connect(),
-      disconnect: () => db.disconnect(),
-      run: (statement) => db.run(statement),
-      prepare: (statement) => db.prepare(statement),
-      transaction: (fn, mode) => db.transaction(fn, mode),
-      query: async <T extends Record<string, unknown>>(statement: Sql<T>) => {
-        const rows = await db.query(statement);
-        bytes += JSON.stringify(rows).length;
-        return rows;
-      },
-    };
+    const metered = countingMatchQueries(db);
     for (let i = 0; i < 120; i++) {
       const day = new Date(Date.UTC(2026, 0, 1 + i)).toISOString();
       await db.run(sql`INSERT INTO chess_multiplayer_games
-        (id, created_at, fen, time_control, white_id, black_id, outcome)
-        VALUES (${'hist-' + i}, ${day}, 'game-a-fen', '5+0', 'heavy', ${'rival-' + i}, ${i % 2 === 0 ? 'white' : 'black'})`);
+        (id, created_at, fen, time_control, white_id, black_id, outcome, stakes)
+        VALUES (${'hist-' + i}, ${day}, 'game-a-fen', '5+0', 'heavy', ${'rival-' + i}, ${i % 2 === 0 ? 'white' : 'black'},'rated')`);
     }
     const deps = {
-      db: withScopedRequestCache(metered),
-      registry: queryRegistry(PROFILE_MATCH_QUERIES),
+      db: metered.db,
+      registry: queryRegistry([
+        ...PROFILE_MATCH_QUERIES,
+        ...PROFILE_KEPT_QUERIES,
+      ]),
       runners: resultRunnerRegistry(profileMatchRunners(rules)),
-      auth: {
-        actorId: 'heavy',
-        deviceId: 'device',
-        accountId: 'heavy',
-        isAnon: false,
-        now: () => new Date(0),
-      },
+      auth: ctxFor(db, 'heavy').env,
       nextCheckpoint: () => 'cp-1',
     };
     const [recordRes, activityRes, leaderboardRes] = await Promise.all([
@@ -535,7 +498,33 @@ test('with 120 finished games, record, activity, and leaderboard transfer O(1) b
       status: 'ok',
       result: { value: { overall: { total: 121 } } },
     });
-    expect(bytes).toBeLessThan(6_000);
+    expect(metered.bytes()).toBeLessThan(6_000);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('boards hide both block directions on my profile and another player’s profile', async () => {
+  const { db, leaderboard } = await open();
+  try {
+    await db.run(
+      sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id) VALUES ('1','me','b'),('2','a','me'),('3','d','c')`
+    );
+    for (const viewer of ['me', 'd']) {
+      for (const filter of [
+        undefined,
+        { gameId: 'game-a', speed: 'blitz' } as const,
+      ]) {
+        const result = plain(
+          await leaderboard.run(ctxFor(db, viewer), { userId: 'me', filter })
+        );
+        const people = result.overall.entries.map((e) => e.person);
+        expect(people).toContain('me');
+        expect(people.includes('c')).toBe(viewer === 'me');
+        expect(JSON.stringify(result)).not.toContain('"person":"b"');
+        expect(JSON.stringify(result)).not.toContain('"person":"a"');
+      }
+    }
   } finally {
     await db.disconnect();
   }

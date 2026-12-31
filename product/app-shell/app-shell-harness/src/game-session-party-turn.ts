@@ -1,8 +1,9 @@
+import { validation } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import type { PlayableGame } from '@product/game-session-harness/harness-game';
 import { awaitBoardMove } from './game-session-move-list';
 import type { PublicGameSession } from './game-session-party-journey';
-import { check, JOURNEY_WAIT_MS, tap } from './journey-gestures';
+import { JOURNEY_WAIT_MS, tap } from './journey-gestures';
 
 const PUBLIC_SESSION_FIELD_TESTS: Readonly<
   Record<string, (value: unknown) => boolean>
@@ -29,9 +30,12 @@ export async function readPublicGameSession(
   const board = ui.get('game-session-public');
   await board.expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
   const raw = await board.attribute('data-state');
-  check(raw !== null, 'The game session has no public board state');
+  validation.ok(raw !== null, 'The game session has no public board state');
   const value: unknown = JSON.parse(raw);
-  check(isPublicGameSession(value), 'The public game session is incomplete');
+  validation.ok(
+    isPublicGameSession(value),
+    'The public game session is incomplete'
+  );
   return value;
 }
 
@@ -133,7 +137,7 @@ async function playOnSettledBoard(
       () => 0.25,
       null
     );
-    check(
+    validation.ok(
       action !== null,
       'The active participant has no automated legal action'
     );
@@ -179,7 +183,7 @@ export async function playGameSessionPartyTurn(
   let view = await readPublicGameSession(ui);
   if (view.status === 'completed' || view.turn !== expected.turn)
     return view.ply;
-  check(view.status === 'active', 'The party game never started');
+  validation.ok(view.status === 'active', 'The party game never started');
   if (!view.canMove && progress.returnedLiveAt !== view.ply) {
     if (await ui.get('game-session-back-to-live').isVisible())
       await tap(ui, 'game-session-back-to-live');

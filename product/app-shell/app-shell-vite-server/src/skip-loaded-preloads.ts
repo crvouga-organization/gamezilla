@@ -54,6 +54,7 @@ export function skipLoadedPreloads(): Plugin {
         modulePreload: {
           resolveDependencies: (target, dependencies, { hostId, hostType }) => {
             if (hostType === 'html') return dependencies;
+            if (/(^|\/)language-catalogue-/.test(target)) return [];
             const loaded =
               loadedByHost.get(hostId) ?? loadedWith(bundle, hostId);
             loadedByHost.set(hostId, loaded);

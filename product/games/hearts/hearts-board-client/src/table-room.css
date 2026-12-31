@@ -1,0 +1,41 @@
+@media (max-width: 599.98px) and (max-height: 780px) {
+  [data-game-column]
+    > [data-game-fixed="true"][data-component]:where(
+      :not([data-bot-result])
+    ):has(
+      [data-board-workspace] [data-hearts-table],
+      [data-playfield="card-table"]
+    ) {
+    --companion-room: 0rem;
+    --status-room: var(--ui-space-12);
+    --rail-min: calc(3.5rem + var(--companion-room) + var(--status-room));
+    --rail-limit: var(--rail-min);
+    &:where(:has([data-component="CompanionLine"])) {
+      --companion-room: 6.25rem;
+      --status-room: 2.75rem;
+      @container game-column (height < 35.75rem) {
+        --companion-room: 3.375rem;
+        --status-room: 2.25rem;
+      }
+    }
+    @container game-column (height < 440px) {
+      --status-line: calc(var(--ui-space-4) + var(--ui-space-hairline));
+      --status-room: calc(2 * var(--status-line));
+      &:where(
+          :has([data-component="CompanionLine"]):has(
+            [data-trick="true"],
+            [data-passed="true"]
+          )
+        ) {
+        --status-room: var(--ui-space-5);
+      }
+      & [data-stage-status] {
+        min-block-size: 0;
+        padding-block: 0;
+        & [data-turn-pill-words] > [data-turn-pill-line] {
+          line-height: var(--status-line);
+        }
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ import type {
 import { fn } from 'storybook/test';
 import type { PuzzleStatsScreenViewProps } from './puzzle-stats-screen-view';
 
-export function storyLogEntry(
+function storyLogEntry(
   index: number,
   outcome: PuzzleGameLogEntry['outcome'],
   change: { readonly before: number; readonly delta: number; rated?: boolean }

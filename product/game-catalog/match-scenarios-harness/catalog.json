@@ -57,6 +57,7 @@
         "offerMultiplayerDraw",
         "offerMultiplayerRematch",
         "playMultiplayerMove",
+        "reportMultiplayerOpponent",
         "resignMultiplayer",
         "serverStopsAfterSaving",
         "settleMultiplayerClock",
@@ -172,6 +173,7 @@
         "offerMultiplayerDraw",
         "offerMultiplayerRematch",
         "playMultiplayerMove",
+        "reportMultiplayerOpponent",
         "resignMultiplayer",
         "serverStopsAfterSaving",
         "settleMultiplayerClock",
@@ -972,6 +974,12 @@
       "invariant": "matched-command.answer-says-what-happened",
       "replays": "b57d854a990aa607",
       "minimumSteps": 19
+    },
+    "matched-room-emptied-after-failed-call": {
+      "target": "matches/groups",
+      "invariant": "match-room.keeps-nothing-of-a-game-that-is-over",
+      "replays": "3710106acab435a1",
+      "minimumSteps": 14
     },
     "resign-from-left-seat-before-play": {
       "target": "matches/groups",

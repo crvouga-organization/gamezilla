@@ -1,9 +1,15 @@
+import { expect } from '@playwright/test';
+import {
+  openTab,
+  stopActiveSpace,
+} from '@product/app-shell-harness/journey-gestures';
 import {
   journey,
   socialRoutes,
   spaceRoutes,
 } from '@product/experience-harness/catalog';
 import type { Scenario } from '@product/experience-harness/contracts';
+import { Handles as H } from '@product/test-ids-shared/handles';
 import type { Director, Plan } from '@product/walkthrough-harness/director';
 import {
   accounts,
@@ -12,6 +18,65 @@ import {
   readNotice,
   visitFriend,
 } from './actions/people';
+import { host } from './actions/play';
+
+async function recentActivity(d: Director) {
+  const alice = d.actor('A');
+  const basil = d.actor('B');
+  await d.step(
+    ['lesson', 'Quoridor', 'A'],
+    'Complete the first lesson and stop hosting',
+    'Alice finishes the lesson and closes her space',
+    async () => {
+      await host(alice);
+      await alice.hit(H.gameMenu('quoridor'), H.gameChoice('how-to-play'));
+      await alice.see('practice-lesson-1', 'Advance your pawn');
+      const move = alice.loc('practice-board-action-e2');
+      await expect(async () => {
+        if (await alice.loc('practice-lesson-1').isVisible())
+          await alice.hit('practice-lesson-1');
+        await expect(move).toBeVisible({ timeout: 1500 });
+      }).toPass({ timeout: 15000 });
+      await move.press('Enter');
+      await alice.see('practice-next', 'Next lesson');
+      await alice.hit('practice-syllabus');
+      await alice.see('practice-progress-count', '1 of');
+      await stopActiveSpace(alice.ui);
+      await alice.see(H.spaceStopped);
+    }
+  );
+  await d.step(
+    ['activity', 'Friends', 'B'],
+    'Find Alice in Friends',
+    'Basil sees the completed Quoridor lesson and can invite Alice',
+    async () => {
+      await openTab(basil.ui, H.tabProfile);
+      await basil.hit(H.profileFriendsStats);
+      await basil.see(H.friendsListRow(alice.handle));
+      await basil.see('friends-group-recent');
+      await basil.verify('Lesson and invitation', async () => {
+        await expect(
+          basil.page.getByText(/Quoridor lesson completed/)
+        ).toBeVisible();
+        await expect(
+          basil.page.getByRole('button', { name: 'Play with @' + alice.handle })
+        ).toBeVisible();
+        return 'Play is available next to the completed lesson';
+      });
+    }
+  );
+  await d.step(
+    ['invite', 'Friends', 'B'],
+    'Ask Alice to play from her row',
+    'Basil opens his own space in one press',
+    async () => {
+      await basil.page
+        .getByRole('button', { name: 'Play with @' + alice.handle })
+        .click();
+      await basil.see(H.spaceStop);
+    }
+  );
+}
 
 function social(
   spec: Description,
@@ -60,6 +125,19 @@ export const socialPlans: readonly Plan[] = [
       sources: ['friends/friends-live-space', 'spaces/space-live-presence'],
     },
     visitFriend
+  ),
+  social(
+    {
+      id: 'friend-activity',
+      title: 'Invite a friend after a lesson',
+      description:
+        'Alice learns Quoridor. Basil finds her lesson in Friends and invites her to play.',
+      features: ['auth', 'social', 'spaces', 'quoridor'],
+      routes: [...socialRoutes, ...spaceRoutes],
+      states: ['friends', 'lesson', 'recent activity', 'invitation'],
+      sources: ['friends/friend-activity'],
+    },
+    recentActivity
   ),
   social(
     {

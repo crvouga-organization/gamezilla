@@ -1,16 +1,12 @@
-import { changedAt } from '@platform/payments-shared/changed-at';
 import type { Subscription } from '@platform/payments-shared/subscription';
+import { changedAt } from '@platform/payments-shared/subscription';
+import { minorAmount, type RefundAdjustment } from './refund-plan';
 import type {
   PaddleAdjustmentRow,
   PaddleRefundTransaction,
-} from './paddle-guards';
-import { minorAmount, type RefundAdjustment } from './refund-plan';
+} from './settlement-guards';
 import { subscriptionStatusOf } from './subscription-status';
-import type {
-  PaddlePrice,
-  PaddleSubscription,
-  PaddleTransaction,
-} from './wire';
+import type { PaddleSubscription } from './wire';
 import { PADDLE_CUSTOM_DATA } from './wire';
 
 export const PAID_TRANSACTION_STATUSES = new Set([
@@ -18,51 +14,6 @@ export const PAID_TRANSACTION_STATUSES = new Set([
   'paid',
   'billed',
 ]);
-
-export function checkoutItemFor(
-  price: PaddlePrice,
-  trialEligible: boolean | undefined
-): Record<string, unknown> {
-  if (trialEligible !== false || price.trial_period === null) {
-    return { price_id: price.id, quantity: 1 };
-  }
-  return {
-    quantity: 1,
-    price: {
-      product_id: price.product_id,
-      description: price.description,
-      ...(price.name === null ? {} : { name: price.name }),
-      unit_price: price.unit_price,
-      billing_cycle: price.billing_cycle,
-      unit_price_overrides: price.unit_price_overrides,
-      trial_period: null,
-      ...(price.custom_data === null ? {} : { custom_data: price.custom_data }),
-    },
-  };
-}
-
-export type PaddlePick = {
-  readonly catalogPriceId: string;
-  readonly trialEligible: boolean | undefined;
-};
-
-export function chargesFor(row: PaddleTransaction, pick: PaddlePick): boolean {
-  return (row.items ?? []).every(
-    ({ price }) =>
-      price.custom_data?.[PADDLE_CUSTOM_DATA.catalogPriceId] ===
-        pick.catalogPriceId &&
-      (pick.trialEligible !== false || price.trial_period === null)
-  );
-}
-
-export function checkReady(row: PaddleTransaction, customerId: string) {
-  if (
-    row.customer_id !== customerId ||
-    row.status !== 'ready' ||
-    !row.id.trim()
-  )
-    throw new Error('paddle: unexpected checkout transaction');
-}
 
 export function checkRefundAmounts(
   adjustments: readonly (RefundAdjustment & PaddleAdjustmentRow)[],
@@ -137,27 +88,22 @@ export function paddleChangedAt(subscription: PaddleSubscription) {
 
 function accessEndMs(
   subscription: PaddleSubscription,
-  ended: boolean
+  status: Subscription['status']
 ): number | null {
   const periodEndMs = readTimeMs(subscription.current_billing_period?.ends_at);
-  if (!ended) return periodEndMs;
+  if (status !== 'ended') return periodEndMs;
   const stoppedMs =
     readTimeMs(subscription.canceled_at) ?? readTimeMs(subscription.paused_at);
   if (stoppedMs === null) return periodEndMs;
   return periodEndMs === null ? stoppedMs : Math.min(periodEndMs, stoppedMs);
 }
 
-export function toSubscription(
-  subscription: PaddleSubscription,
-  forcedEnded: boolean
-): Subscription {
-  const status = forcedEnded
-    ? 'ended'
-    : subscriptionStatusOf(subscription.status);
+export function toSubscription(subscription: PaddleSubscription): Subscription {
+  const status = subscriptionStatusOf(subscription.status);
   const scheduled = subscription.scheduled_change?.action;
   return {
     status,
-    periodEndMs: accessEndMs(subscription, status === 'ended'),
+    periodEndMs: accessEndMs(subscription, status),
     endsAtPeriodEnd:
       status !== 'ended' && (scheduled === 'cancel' || scheduled === 'pause'),
   };

@@ -1,0 +1,4 @@
+{
+  "summary": "In a matched game the Safety button beside the opponent jumped sideways when the opponent's score reached two digits.",
+  "regressionTest": "product/play/game-ui-client/tests/seat-fact-fits.test.ts"
+}

@@ -7,9 +7,9 @@ import {
   emptySuiteProblems,
   enrollmentProblems,
   planConformance,
-  specificationTableProblems,
 } from '@product/game-plugins-harness/game-conformance';
 import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import { specificationTableProblems } from '@product/game-plugins-harness/shared-specifications';
 import { PLAYABLE_GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import { defineGame } from '@product/game-session-shared/game-definition';
@@ -198,7 +198,7 @@ test('a specification table listing an unknown capability, nothing, or only a tr
       uris
     )
   ).toEqual([
-    'SHARED_SPECIFICATIONS["a"] lists "tournaments", which is neither a capability (vs-human, vs-bot, matchmaking, history, puzzles) nor a trait (two seats, more than two seats, four seats, rotating turns, secret choices, a shared victory, clock choices, no clock choices, turns, no turns, simulation, a puzzle opponent, a side that cannot win, a draw by the game\'s own rules, a private setup, played on one device, a bot choosing among legal moves, dealt hands, a seven-move victory, a puzzle file, a known puzzle won another way)',
+    'SHARED_SPECIFICATIONS["a"] lists "tournaments", which is neither a capability (vs-human, vs-bot, matchmaking, history, puzzles) nor a trait (two seats, more than two seats, four seats, rotating turns, secret choices, a shared victory, clock choices, no clock choices, turns, no turns, simulation, a puzzle opponent, a side that cannot win, a draw by the game\'s own rules, a public final position, a private setup, played on one device, a bot choosing among legal moves, dealt hands, a seven-move victory, a puzzle file, a known puzzle won another way)',
     'SHARED_SPECIFICATIONS["b"] lists nothing — list the capabilities it shows',
     'SHARED_SPECIFICATIONS["c"] lists no capability — a specification counts toward the capabilities it shows',
   ]);

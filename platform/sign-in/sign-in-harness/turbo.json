@@ -17,6 +17,7 @@
         "@platform/assert-shared#src",
         "@platform/deterministic-scenario-shared#src",
         "@platform/sign-in-inhouse-harness#src",
+        "@platform/sign-in-inhouse-server#src",
         "@platform/sign-in-inhouse-shared#src",
         "@platform/sign-in-shared#src",
         "@platform/sql-client-harness#src",

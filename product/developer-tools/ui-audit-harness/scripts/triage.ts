@@ -31,9 +31,11 @@ import {
 } from '@product/experience-coverage-harness/story-catalog';
 import {
   evaluateUxStructure,
+  UX_RULE_BASIS,
   type UxFinding,
   uxPriority,
 } from '@product/ui-quality-shared/ux-structure';
+import * as z from 'zod';
 import { storyDigests } from '../src/story-digest';
 import { auditSession, auditWorkers, runBrowsers } from './audit-session';
 import {
@@ -78,19 +80,31 @@ again. Reads: triage.json, worst first.
   process.exit(0);
 }
 
-type TriageRow = {
-  readonly key: string;
-  readonly storyId: string;
-  readonly title: string;
-  readonly priority: number;
-  readonly findings: readonly UxFinding[];
-  readonly violations: readonly {
-    rule: string;
-    target: string;
-    detail: string;
-  }[];
-  readonly error?: string;
-};
+const violation = z.object({
+  rule: z.string(),
+  target: z.string(),
+  detail: z.string(),
+});
+const triageRow = z.object({
+  key: z.string(),
+  storyId: z.string(),
+  title: z.string(),
+  priority: z.number(),
+  findings: z
+    .array(
+      violation.extend({
+        rule: z.custom<UxFinding['rule']>(
+          (value) =>
+            typeof value === 'string' && Object.hasOwn(UX_RULE_BASIS, value)
+        ),
+        weight: z.number(),
+      })
+    )
+    .readonly(),
+  violations: z.array(violation).readonly(),
+  error: z.string().optional(),
+});
+type TriageRow = z.infer<typeof triageRow>;
 
 using _session = auditSession(join(root, '.cache/storybook-audit'));
 const concurrency = auditWorkers(values.concurrency, availableParallelism());
@@ -148,9 +162,18 @@ function recall(state: ScreenScenarioSpec): TriageRow | undefined {
   const path = cachePath(state);
   if (path === undefined || !existsSync(`${path}.json`)) return undefined;
   if (values.images && !existsSync(`${path}.png`)) return undefined;
+  const cached = triageRow.safeParse(
+    JSON.parse(readFileSync(`${path}.json`, 'utf8'))
+  );
+  if (
+    !cached.success ||
+    cached.data.key !== state.key ||
+    cached.data.storyId !== state.storyId
+  )
+    return undefined;
   if (values.images)
     copyFileSync(`${path}.png`, join(out, 'images', `${state.key}.png`));
-  return JSON.parse(readFileSync(`${path}.json`, 'utf8'));
+  return cached.data;
 }
 
 const rows: TriageRow[] = [];

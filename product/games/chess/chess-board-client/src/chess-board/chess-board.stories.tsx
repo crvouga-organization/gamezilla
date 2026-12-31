@@ -70,3 +70,17 @@ export const WalnutClassicArrows: StoryObj<typeof meta> = {
     ],
   },
 };
+
+export const PlanBlackReply: StoryObj<typeof meta> = {
+  args: {
+    fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+    orientation: 'black',
+    premoves: 'black',
+    enableUserArrows: true,
+    showGuidance: true,
+  },
+};
+
+export const KeyboardGame: StoryObj<typeof meta> = {
+  args: { showGuidance: true, matchInput: true },
+};

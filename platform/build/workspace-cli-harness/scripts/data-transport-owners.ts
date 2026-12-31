@@ -15,6 +15,12 @@ const AUDIO = 'streams audio bytes; authorization stays with the caller';
 
 export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
   {
+    path: 'product/games/chess/chess-history-client/src/lichess-download.ts',
+    category: 'BINARY_TRANSFER',
+    reason:
+      'streams a public PGN archive into device storage without creating or syncing account rows',
+  },
+  {
     path: 'product/billing/billing-shared/src/subscription-offer.ts',
     category: 'PROVIDER_INGRESS',
     reason:
@@ -122,6 +128,12 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
       'serves static application assets through the asset binding it is handed; carries no feature data',
   },
   {
+    path: 'product/games/chess/chess-study-client/src/wall-opening.ts',
+    category: 'BINARY_TRANSFER',
+    reason:
+      'reads immutable opening reference files shipped with the app from /assets/ without credentials or player data',
+  },
+  {
     path: 'product/app-shell/app-root-client/src/release-files-url.ts',
     category: 'BINARY_TRANSFER',
     reason:
@@ -185,11 +197,6 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     reason: 'marks a monitor device synthetic at identity bootstrap',
   },
   {
-    path: 'product/infrastructure/infra-storage-shared/src/cli-io.ts',
-    category: 'PROVIDER_INGRESS',
-    reason: TOOLING,
-  },
-  {
     path: 'product/infrastructure/infra-observability-shared/src/route-groups.ts',
     category: 'OBSERVABILITY',
     reason: 'names the route groups telemetry is aggregated by',
@@ -235,11 +242,6 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     reason: TOOLING,
   },
   {
-    path: 'product/infrastructure/infra-secrets-shared/src/cloudflare.ts',
-    category: 'PROVIDER_INGRESS',
-    reason: TOOLING,
-  },
-  {
     path: 'product/infrastructure/infra-secrets-shared/src/feedback-secrets.ts',
     category: 'PROVIDER_INGRESS',
     reason: TOOLING,
@@ -258,6 +260,12 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     path: 'product/infrastructure/infra-secrets-shared/src/turbo-token.ts',
     category: 'PROVIDER_INGRESS',
     reason: TOOLING,
+  },
+  {
+    path: 'product/play/game-matchmaking-client/src/use-watched-match.ts',
+    category: 'ROOM_BOUNDARY',
+    reason:
+      'reads unsaved public room positions without granting spectators a player socket',
   },
   {
     path: 'product/spaces/spaces-client/src/space-room-admission.ts',
@@ -301,6 +309,11 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
   },
   {
     path: 'platform/sign-in/sign-in-inhouse-client/src/in-process-open-auth-session.ts',
+    category: 'AUTH_BOOTSTRAP',
+    reason: AUTH_PORT,
+  },
+  {
+    path: 'platform/sign-in/sign-in-inhouse-client/src/passkey-requests.ts',
     category: 'AUTH_BOOTSTRAP',
     reason: AUTH_PORT,
   },

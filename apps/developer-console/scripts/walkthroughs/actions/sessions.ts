@@ -10,6 +10,7 @@ import {
   startGameSessionAgainstBot,
   startReadyGame,
 } from '@product/app-shell-harness/game-session-journey';
+import { withBoardMoves } from '@product/app-shell-harness/game-session-move-list';
 import { stopActiveSpace } from '@product/app-shell-harness/journey-gestures';
 import { spaceLinkFromLocation } from '@product/app-shell-harness/journey-types';
 import { solveChessPuzzleByHint } from '@product/app-shell-harness/puzzle-gestures';
@@ -52,14 +53,12 @@ async function againstBot(d: Director) {
     async () => {
       await playGameSessionE4(a.ui);
       await expectGameSessionBotReply(a.ui);
-      await a.see('game-session-review-move-1', 'e4');
-      await a.see('game-session-review-move-2');
     }
   );
   return a;
 }
-async function reviewBot(d: Director) {
-  const a = await againstBot(d);
+export async function reviewBot(d: Director, begin = againstBot) {
+  const a = await begin(d);
   await d.step(
     ['resign', 'Result', 'A'],
     'Resign to the bot',
@@ -67,7 +66,7 @@ async function reviewBot(d: Director) {
     async () => {
       await resignGameSession(a.ui);
       await expectGameSessionResigned(a.ui);
-      await a.see('game-result-close');
+      await a.see('play-bots-outcome', 'You lost');
     }
   );
   await d.step(
@@ -75,7 +74,9 @@ async function reviewBot(d: Director) {
     'Review the opening move',
     'The player can inspect a previous position after the game',
     async () => {
-      await a.hit('game-result-close', 'game-session-review-move-1');
+      await a.hit('game-session-review-start');
+      await a.see('companion-review-report', 'Game review');
+      await a.hit('companion-review-start');
       await a.see('game-session-back-to-live');
       await a.see('game-session-review-move-1', 'e4');
     }
@@ -88,7 +89,7 @@ async function reviewBot(d: Director) {
       await a.hit('game-session-back-to-live');
       await a.absent('game-session-back-to-live');
       await a.see('game-session-status', 'Black wins by resignation');
-      await a.see('game-session-review-move-2');
+      await withBoardMoves(a.ui, () => a.see('game-session-review-move-2'));
     }
   );
 }
@@ -310,7 +311,7 @@ type Details = Pick<
   Plan['spec'],
   'id' | 'title' | 'description' | 'sources' | 'states'
 > & { roles: string[] };
-function session(details: Details, perform: Plan['perform']): Plan {
+export function session(details: Details, perform: Plan['perform']): Plan {
   return {
     spec: journey({
       ...details,
@@ -344,7 +345,7 @@ export const sessions = [
         'app-shell/session-return',
       ],
     },
-    reviewBot
+    (d) => reviewBot(d)
   ),
   session(
     {

@@ -45,10 +45,14 @@ const NO_ACCESS_CONFIG_MUTATIONS: ReadonlySet<string> = new Set([
 const ACCESS_QUERIES: ReadonlySet<string> = new Set([
   'billingSummary',
   'chessMultiplayerSpace',
+  'friendActivity',
   'matchActivity',
+  'matchKeptActivity',
+  'matchKeptRecord',
   'matchRecord',
   'mySubscription',
   'recommendedFriends',
+  'userAchievements',
   'userActivityFeed',
   'userFriendsList',
   'userProfileView',
@@ -65,6 +69,8 @@ type AuthHintEntry = {
 export type SaveAuthHintCache = {
   read(request: Request): SyncAppAuth | undefined;
   remember(request: Request, auth: SyncAppAuth | AuthErrorBody): void;
+  invalidateAccount(accountId: string): void;
+  invalidateBearer(token: string): void;
 };
 
 function hashBearerToken(token: string): string {
@@ -123,6 +129,27 @@ export function createSaveAuthHintCache(now: () => number): SaveAuthHintCache {
         auth,
         expiresAt: now() + AUTH_HINT_TTL_MS,
       });
+    },
+    invalidateAccount(accountId) {
+      if (accountId.length === 0) return;
+      for (const [key, entry] of entries) {
+        if (
+          entry.auth.accountId === accountId ||
+          entry.auth.actorId === accountId
+        ) {
+          entries.delete(key);
+        }
+      }
+    },
+    invalidateBearer(token) {
+      const trimmed = token.trim();
+      if (trimmed.length === 0) return;
+      const suffix = `:${hashBearerToken(trimmed)}`;
+      for (const key of entries.keys()) {
+        if (key.startsWith('bearer:') && key.endsWith(suffix)) {
+          entries.delete(key);
+        }
+      }
     },
   };
 }

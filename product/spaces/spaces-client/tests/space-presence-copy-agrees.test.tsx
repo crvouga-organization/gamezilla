@@ -125,15 +125,24 @@ function localRows(query: Sql<unknown>): readonly Record<string, unknown>[] {
   return [];
 }
 
-function localData(): SyncEngine {
+const ONLY_THE_HOST = /^\s*SELECT host_member_id FROM spaces\b/;
+
+function localData(
+  spaceIsRead: () => boolean = () => true,
+  subscribeQuery: SyncEngine['subscribeQuery'] = settledQuerySubscription
+): SyncEngine {
+  const isRead = (query: Sql<unknown>) =>
+    spaceIsRead() ||
+    !/FROM spaces\b/.test(query.sql) ||
+    ONLY_THE_HOST.test(query.sql);
   return syncEngineDouble({
     watch: watchRows((query) => ({
-      rows: () => localRows(query),
-      hydrated: () => true,
+      rows: () => (isRead(query) ? localRows(query) : []),
+      hydrated: () => isRead(query),
       subscribe: () => () => undefined,
     })),
     mutationFeedback: () => answeredEmpty(),
-    subscribeQuery: settledQuerySubscription,
+    subscribeQuery,
     status: {
       getSnapshot: () => ({
         ...INITIAL_SYNC_STATUS,
@@ -166,7 +175,8 @@ function HeldRoom(props: { readonly room: Room | null }): JSX.Element {
 async function onDevice(
   viewer: string,
   room: Room | null,
-  ui: () => JSX.Element
+  ui: () => JSX.Element,
+  engine: SyncEngine = localData()
 ): Promise<HTMLElement> {
   const store = new SecureStorageStore({
     getItem: () => Promise.resolve(viewer),
@@ -187,7 +197,7 @@ async function onDevice(
       >
         <IdProvider createId={() => viewer} random={() => 0.5}>
           <SecureStorageStoreProvider value={store}>
-            <SyncEngineProvider value={localData()}>
+            <SyncEngineProvider value={engine}>
               <ModerationProvider rules={shippedModerationRules()}>
                 <SpaceOpenRoomsStoreProvider>
                   <HeldRoom room={room} />
@@ -378,4 +388,19 @@ test('while the host is still being checked, the join screen does not say who is
   ));
   expect(screen.textContent).toContain('Checking the host’s connection…');
   expect(saysAboutPeople(screen)).toEqual([]);
+});
+
+// regression: host-asked-for-as-their-own-guest
+test('while a space is still being read, its card does not ask the server about its host', async () => {
+  const asked: unknown[] = [];
+  const engine = localData(
+    () => false,
+    (_name, args) => {
+      asked.push(args);
+      return settledQuerySubscription();
+    }
+  );
+  const room = await roomWith({ roster: [HOST_IN_LOBBY], joined: [] });
+  await onDevice(HOST, room, () => <LobbyCard />, engine);
+  expect(asked).toEqual([]);
 });

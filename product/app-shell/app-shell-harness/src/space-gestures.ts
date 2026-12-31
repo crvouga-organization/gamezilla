@@ -1,9 +1,10 @@
+import { validation } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import { tapSpaceBarControl } from '@product/spaces-harness/space-bar-gestures';
 import { Handles } from '@product/test-ids-shared/handles';
 import { spaceBarShown } from '@product/test-world-harness/driver-gestures';
 import { attemptSucceeds } from './journey-attempt';
-import { check, expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
+import { expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 
 const BOARD_MEASURE_LIMIT = 20;
 const BOARD_SETTLE_MS = 1_000;
@@ -45,7 +46,7 @@ async function expectBoardLaidOut(ui: Driver): Promise<void> {
   }
   await expectVisible(ui, Handles.puzzleFeedBoard);
   const box = await board.layout();
-  check(
+  validation.ok(
     box !== null && box.width > 0 && box.height > 0,
     `the puzzle board has no size: ${JSON.stringify(box)}`
   );
@@ -54,10 +55,8 @@ async function expectBoardLaidOut(ui: Driver): Promise<void> {
 export async function expectPuzzlePlayable(ui: Driver): Promise<void> {
   await expectBoardLaidOut(ui);
   await expectVisible(ui, Handles.puzzleFeedActionHint);
-  check(
-    !(await ui.get(Handles.puzzleFeedEmptyPool).isVisible()),
-    'the puzzle pool is empty: no puzzle to play'
-  );
+  const poolEmpty = await ui.get(Handles.puzzleFeedEmptyPool).isVisible();
+  validation.ok(!poolEmpty, 'the puzzle pool is empty: no puzzle to play');
 }
 
 export async function expectSpaceEnded(ui: Driver): Promise<void> {

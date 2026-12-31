@@ -4,6 +4,10 @@ import type {
   TopicMapEntry,
 } from '@platform/sync-engine-shared/topic-map';
 import {
+  hasErasedMatchHistorySeat,
+  MATCH_HISTORY_TOPIC_MAP,
+} from '@product/match-history-shared/match-history-tables';
+import {
   multiplayerTopics,
   multiplayerTopicsByGameId,
   multiplayerTopicsByRow,
@@ -45,44 +49,54 @@ async function gameTopicsByRow(
   );
 }
 
+const ownerOf = (
+  row: Readonly<Record<string, unknown>>,
+  ctx: { readonly actorId: string }
+) => String(row['owner_id'] ?? ctx.actorId);
+
 const ownerTopic = (
   row: Readonly<Record<string, unknown>>,
   ctx: { readonly actorId: string }
-) => [`user:${String(row['owner_id'] ?? ctx.actorId)}`] as const;
+) => [`user:${ownerOf(row, ctx)}`] as const;
 
 const ownedRows: TopicMapEntry = {
-  topics: (row, ctx, db) =>
-    multiplayerTopics([String(row['owner_id'] ?? ctx.actorId)], db),
+  topics: (row, ctx, db) => multiplayerTopics([ownerOf(row, ctx)], db),
   topicsByRow: (rows, ctx, db) =>
     multiplayerTopicsByRow(
-      rows.map((row) => [String(row['owner_id'] ?? ctx.actorId)]),
+      rows.map((row) => [ownerOf(row, ctx)]),
       db
     ),
 };
+
+const noRowImage = { publish: () => false } as const;
+const ownerPrivate = {
+  topics: ownerTopic,
+  rowImage: noRowImage,
+} satisfies TopicMapEntry;
+const serverPrivate = {
+  topics: () => [],
+  rowImage: noRowImage,
+} satisfies TopicMapEntry;
 
 export const MULTIPLAYER_TOPIC_MAP = {
   chess_multiplayer_games: {
     topics: (row, _ctx, db) => gameTopics(row, db),
     topicsByRow: (rows, _ctx, db) => gameTopicsByRow(rows, db),
     reachesBehindBookmarks: (row) =>
-      rowOwners(row).some((id) => id.startsWith('deleted:')),
+      rowOwners(row).some((id) => id.startsWith('deleted:')) ||
+      hasErasedMatchHistorySeat(row['meta']),
   },
+  ...MATCH_HISTORY_TOPIC_MAP,
   chess_multiplayer_players: ownedRows,
   chess_opponent_searches: ownedRows,
   chess_multiplayer_ratings: { topics: ownerTopic },
-  chess_multiplayer_setups: {
-    topics: ownerTopic,
-    rowImage: { publish: () => false },
-  },
-  chess_multiplayer_hands: {
-    topics: ownerTopic,
-    rowImage: { publish: () => false },
-  },
-  chess_multiplayer_hidden: {
-    topics: () => [],
-    rowImage: { publish: () => false },
-  },
+  chess_multiplayer_setups: ownerPrivate,
+  chess_multiplayer_hands: ownerPrivate,
+  chess_multiplayer_hidden: serverPrivate,
+  chess_multiplayer_thinking_times: serverPrivate,
+  chess_multiplayer_reports: serverPrivate,
   chess_multiplayer_commands: { topics: ownerTopic },
+  chess_multiplayer_device_control: ownerPrivate,
 } satisfies TopicMap;
 
 export const MULTIPLAYER_FOREIGN_TOPICS = {

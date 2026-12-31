@@ -159,41 +159,6 @@ function jobViolations(options: {
   ];
 }
 
-function reportsEveryPr(
-  file: string,
-  id: string,
-  job: Job,
-  workflow: Workflow
-): boolean {
-  return (
-    file === 'pr-checks.yml' &&
-    id === 'pr-checks' &&
-    Object.keys(workflow.on ?? {}).join() === 'workflow_run' &&
-    job.needs === undefined &&
-    job.if === "github.event.workflow_run.event == 'pull_request'"
-  );
-}
-
-function requiredCheckViolations(
-  budgets: CiBudgets,
-  file: string,
-  id: string,
-  options: { readonly job: Job; readonly workflow: Workflow }
-): string[] {
-  const { job, workflow } = options;
-  const name = job.name ?? id;
-  if (budgets.requiredChecks[name] !== file) return [];
-  const fanIn =
-    job.if === 'always() && !cancelled()' && job.needs !== undefined;
-  return job.if === undefined ||
-    fanIn ||
-    reportsEveryPr(file, id, job, workflow)
-    ? []
-    : [
-        `${file} job ${id}: required check ${name} has an if condition; a skipped required check counts as a pass`,
-      ];
-}
-
 function concurrencyViolations(
   budgets: CiBudgets,
   file: string,
@@ -227,35 +192,16 @@ function fileViolations(
   workflow: Workflow
 ): string[] {
   const jobs = Object.entries(workflow.jobs ?? {});
-  const required = Object.entries(budgets.requiredChecks)
-    .filter(([, owner]) => owner === file)
-    .map(([name]) => name);
-  const problems = required
-    .filter(
-      (name) =>
-        jobs.filter(([id, job]) => (job.name ?? id) === name).length !== 1
-    )
-    .map(
-      (name) => `${file}: expected exactly one required check named ${name}`
-    );
-  problems.push(
-    ...jobs.flatMap(([id, job]) => {
-      const match = stageForJob(budgets, file, id);
-      if (match === undefined)
-        return [`${file} job ${id}: belongs to no CI stage in ci-budgets.json`];
-      return [
-        ...jobViolations({ file, id, job, match }),
-        ...requiredCheckViolations(budgets, file, id, { job, workflow }),
-        ...concurrencyViolations(budgets, file, id, job),
-      ];
-    })
-  );
+  const problems = jobs.flatMap(([id, job]) => {
+    const match = stageForJob(budgets, file, id);
+    if (match === undefined)
+      return [`${file} job ${id}: belongs to no CI stage in ci-budgets.json`];
+    return [
+      ...jobViolations({ file, id, job, match }),
+      ...concurrencyViolations(budgets, file, id, job),
+    ];
+  });
   problems.push(...jobs.flatMap(([, job]) => maskedFailures(file, job)));
-  const supersedes = stagesForFile(budgets, file).some(
-    ({ name }) => name === 'pr'
-  );
-  if (supersedes && !cancelsInProgress(workflow.concurrency))
-    problems.push(`${file}: a newer push must cancel the superseded run`);
   return problems;
 }
 

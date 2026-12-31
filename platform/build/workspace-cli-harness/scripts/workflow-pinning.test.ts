@@ -93,16 +93,6 @@ const METADATA_ONLY: Readonly<Record<string, MetadataOnlySpec>> = {
     job: 'ci-failure-issues',
     permissions: { issues: 'write', actions: 'read' },
   },
-  'pr-checks.yml': {
-    triggers: ['workflow_run'],
-    job: 'pr-checks',
-    permissions: { actions: 'read', statuses: 'write' },
-  },
-  'factory-scope.yml': {
-    triggers: ['pull_request_target', 'pull_request_review', 'merge_group'],
-    job: 'factory-scope',
-    permissions: { contents: 'read', issues: 'read', 'pull-requests': 'read' },
-  },
 };
 
 function assertMetadataOnly(workflow: Workflow, spec: MetadataOnlySpec): void {
@@ -203,28 +193,4 @@ test('completion reporting cannot acquire source or execute run-controlled code'
   const permissions = read();
   permissions['permissions'] = { contents: 'write' };
   expect(() => assertMetadataOnlyReporter(permissions)).toThrow();
-});
-
-test('the factory scope check cannot acquire or execute pull request code', () => {
-  const spec = present(METADATA_ONLY['factory-scope.yml'], 'scope spec');
-  const read = (): Workflow =>
-    readYamlFixture(join(ROOT, '.github/workflows/factory-scope.yml'));
-  assertMetadataOnly(read(), spec);
-  const checkout = read();
-  stepsIn(jobNamed(checkout, 'factory-scope')).push({
-    uses: 'actions/checkout@' + 'a'.repeat(40),
-  });
-  expect(() => assertMetadataOnly(checkout, spec)).toThrow();
-  const shell = read();
-  present(
-    stepsIn(jobNamed(shell, 'factory-scope'))[0],
-    "shell.jobs['factory-scope'].steps[0]"
-  )['run'] = 'bun install';
-  expect(() => assertMetadataOnly(shell, spec)).toThrow();
-  const writes = read();
-  jobNamed(writes, 'factory-scope')['permissions'] = {
-    contents: 'write',
-    'pull-requests': 'read',
-  };
-  expect(() => assertMetadataOnly(writes, spec)).toThrow();
 });

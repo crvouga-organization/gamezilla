@@ -5,10 +5,12 @@ import {
   puzzleCatalogueTopic,
 } from '@product/game-puzzle-shared/puzzle-catalogue';
 import * as z from 'zod';
+import { PUZZLE_POOL_PAGES } from './pool-pages';
 import {
   PUZZLE_MIN_PLAYS,
   PUZZLE_MIN_POPULARITY,
   PUZZLE_POOL_RATING_CEILING,
+  PUZZLE_RATING_BAND_SIZE,
 } from './pool-ratings';
 import {
   isPuzzleNamespace,
@@ -42,8 +44,13 @@ export const puzzleFeedPoolQuery = defineQuery({
         .max(PUZZLE_POOL_RATING_CEILING)
         .default(PUZZLE_POOL_RATING_CEILING),
       namespace: namespaceParam,
+      page: z.number().int().min(0).lt(PUZZLE_POOL_PAGES).optional(),
     })
-    .refine((p) => p.ratingMin <= p.ratingMax),
+    .refine(
+      (p) =>
+        p.ratingMin <= p.ratingMax &&
+        (p.page === undefined || p.namespace === '')
+    ),
   sampleParams: {
     ratingMin: 0,
     ratingMax: PUZZLE_POOL_RATING_CEILING,
@@ -52,25 +59,31 @@ export const puzzleFeedPoolQuery = defineQuery({
   limit: PUZZLE_POOL_BAND_ROW_LIMIT,
   entryChannel: () => puzzleCatalogueChannels(),
   sharedCacheTopic: puzzleCatalogueTopic(),
-  async run(ctx, { ratingMin, ratingMax, namespace }) {
-    const rows = await ctx.db.query(sql`
-      SELECT
-        id, 
-        fen, 
-        moves, 
-        rating, 
-        rating_deviation, 
-        popularity,
-        nb_plays, 
-        themes, 
-        opening_tags,
-        deleted_at
-      FROM chess_puzzles
-      WHERE rating >= ${ratingMin}
-        AND rating <= ${ratingMax}
-        AND ${puzzleNamespaceCondition(namespace)}
-      ORDER BY popularity DESC NULLS LAST, nb_plays DESC NULLS LAST, id ASC
-`);
+  async run(ctx, { ratingMin, ratingMax, namespace, page = 0 }) {
+    const columns = sql`id, fen, moves, rating, rating_deviation, popularity,
+      nb_plays, themes, opening_tags, deleted_at`;
+    const ns = puzzleNamespaceCondition(namespace);
+    const band = sql`FROM chess_puzzles
+      WHERE rating >= ${ratingMin} AND rating <= ${ratingMax}
+        AND ${ns}`;
+    const partition = sql`PARTITION BY FLOOR(rating / ${PUZZLE_RATING_BAND_SIZE})`;
+    const order = sql`ORDER BY popularity IS NULL, popularity DESC,
+      nb_plays IS NULL, nb_plays DESC, id ASC`;
+    const query =
+      namespace !== ''
+        ? sql`SELECT ${columns} ${band} ${order}`
+        : sql`
+          SELECT ${columns}
+          FROM (
+            SELECT ${columns}, ROW_NUMBER() OVER (${partition} ORDER BY rating, id) AS ordinal,
+              COUNT(*) OVER (${partition}) AS total
+            ${band}
+          ) AS ranked
+          WHERE CASE WHEN CAST(total AS BIGINT) <= 320 THEN TRUE
+            ELSE (CAST(ordinal AS BIGINT) - 1) % ${PUZZLE_POOL_PAGES} = ${page} END
+          ${order}
+        `;
+    const rows = await ctx.db.query(query);
     return { chess_puzzles: rows.slice(0, PUZZLE_POOL_BAND_ROW_LIMIT) };
   },
 });

@@ -1,6 +1,6 @@
 name: Experience Walkthroughs
 
-run-name: "Experience Walkthroughs · ${{ github.event_name == 'schedule' && 'schedule' || github.event_name == 'pull_request' && format('pr #{0}', github.event.pull_request.number) || github.event_name == 'release' && format('release {0}', github.event.release.tag_name) || 'manual' }}"
+run-name: "Experience Walkthroughs · ${{ github.event_name == 'schedule' && 'schedule' || github.event_name == 'release' && format('release {0}', github.event.release.tag_name) || 'manual' }}"
 
 on:
   workflow_dispatch:
@@ -14,8 +14,6 @@ on:
     - cron: '23 10 1 * *'
   release:
     types: [published]
-  pull_request:
-    types: [labeled]
 permissions:
   contents: read
 concurrency:
@@ -24,7 +22,6 @@ concurrency:
 jobs:
   walkthroughs-record:
     name: walkthroughs:record
-    if: github.event_name != 'pull_request' || (github.event.label.name == 'walkthroughs' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -44,13 +41,8 @@ jobs:
       - name: Record experiences
         env:
           SCOPE: ${{ inputs.scope || 'all' }}
-          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            bun run walkthrough:changed --base="$BASE" --small --no-review --jobs=3
-          else
-            bun run "walkthrough:$SCOPE" --small --no-review --jobs=3
-          fi
+          bun run "walkthrough:$SCOPE" --small --no-review --jobs=3
       - name: Summarize coverage
         if: always()
         run: bun run walkthrough:coverage --limit=30

@@ -5,11 +5,12 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { isUuid } from '@platform/uuid-shared/uuid';
 import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
 import {
+  isSpaceClientId,
+  isSpaceSessionId,
   ROOM_ENDED,
   SPACE_ROOM_MODULE_NAME,
   SPACE_ROOM_SCHEMA_VERSION,
 } from '@product/app-module-shared/room-schema';
-import { isSpaceClientId } from '@product/app-module-shared/space-client-id';
 import { requireRequestStore } from '@product/app-root-shared/request-scope';
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
 import {
@@ -29,6 +30,11 @@ import type { Context } from 'hono';
 import { Hono } from 'hono';
 import { admissionDb } from './admission-db';
 import { settleAfterResponse } from './after-response';
+import {
+  allowEdgeRateLimit,
+  EDGE_RATE_LIMIT_PERIOD_SECONDS,
+  requestClientKey,
+} from './doorbell-route';
 import { mintRoomTicket, verifyRoomTicket } from './room-ticket';
 
 export const ROOM_ACTOR_ID_HEADER = 'x-actor-id';
@@ -109,6 +115,15 @@ async function openRoom(
   topic: string,
   ticket: string | null
 ): Promise<Response> {
+  const edgeAllowed = await allowEdgeRateLimit(
+    c.env?.ROOM_LIMITER,
+    'room:upgrade',
+    requestClientKey(c)
+  );
+  if (!edgeAllowed) {
+    c.header('retry-after', String(EDGE_RATE_LIMIT_PERIOD_SECONDS));
+    return c.json({ error: 'rate_limited' }, 429);
+  }
   const ns = c.env?.ROOM;
   if (ns === undefined || ns === null) {
     return c.json({ error: 'ROOM binding not configured' }, 503);
@@ -396,7 +411,7 @@ function parseAnonId(request: Request): string | null {
 function isValidClientId(value: string, topic: string): boolean {
   return topic.startsWith(SPACE_ROOM_PREFIX)
     ? isSpaceClientId(value)
-    : isUuid(value);
+    : isSpaceSessionId(value);
 }
 
 function parseClientId(request: Request, topic: string): string | null {

@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import { LANGUAGE_CHOICES } from '@product/app-module-shared/language';
 import type { Contents, Row } from '@product/command-contents-harness/database';
 import type { Device } from '@product/command-contents-harness/people';
 import { MODERATOR, NOBODY } from '@product/command-contents-harness/people';
@@ -92,7 +93,8 @@ export const RIGHTS: Readonly<Record<string, Right>> = {
   'matchmaking:use': everybody(
     'findChessOpponent',
     'findNewChessOpponent',
-    'renewOpponentSearch'
+    'renewOpponentSearch',
+    'takeMultiplayerDeviceControl'
   ),
   'matchmaking:stop': everybody('stopFindingChessOpponent'),
   'chess:multiplayer-play': everybody(
@@ -105,6 +107,7 @@ export const RIGHTS: Readonly<Record<string, Right>> = {
     'offerMultiplayerDraw',
     'offerMultiplayerRematch',
     'playMultiplayerMove',
+    'reportMultiplayerOpponent',
     'settleMultiplayerClock',
     'synchronizeLiveMatch'
   ),
@@ -370,11 +373,21 @@ const ownActivity: Role = {
 export const ROLES: Readonly<Record<string, Role>> = {
   updateProfileAppearance: {
     named:
-      'someone with the requested appearance permission or restoring defaults',
+      'someone choosing a language or board, restoring defaults or granted the requested appearance',
     refusal: 'not_granted',
     basis: 'product/profile/specs/profile-appearance.dmn',
     belongs: ({ before, device, args, nowMs }) => {
-      if (args['showBadge'] === false || args['pet'] === null) return 'theirs';
+      if ('language' in args)
+        return Object.keys(args).length === 1 &&
+          LANGUAGE_CHOICES.some((choice) => choice === args['language'])
+          ? 'theirs'
+          : 'not theirs';
+      if (
+        'board' in args ||
+        args['showBadge'] === false ||
+        args['pet'] === null
+      )
+        return 'theirs';
       const accountId = device.hasAccount ? device.member : null;
       const decision = decideGrant({
         ...accessFromSnapshot(before, accountId, nowMs),

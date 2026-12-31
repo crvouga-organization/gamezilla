@@ -29,12 +29,16 @@ import {
   type NextActor,
   TurnUpdate,
 } from '@product/game-ui-client/game-command';
+import {
+  AbsenceNews,
+  AbsenceWait,
+} from '@product/game-ui-client/return-to-game';
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import { useGameSideLabel } from '@product/turn-game-client/use-game-side-label';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
-import type { MultiplayerGameView } from './multiplayer-game-view';
+import type { MatchAbsence } from './multiplayer-game-view';
 import { multiplayerOfferStatus } from './multiplayer-offer';
 import type { MultiplayerViewer } from './multiplayer-seat';
 import {
@@ -59,8 +63,8 @@ type MultiplayerStatusProps = {
    * turn words, so nothing is written around the board that could move it.
    */
   readonly boardLine?: string | null | undefined;
-  /** Whether the only opponent is gone, and how long. */
-  readonly opponent?: MultiplayerGameView['opponent'] | undefined;
+  /** The absence that holds the game up, if one does. */
+  readonly absence?: MatchAbsence | null | undefined;
 };
 
 type StatusProps = MultiplayerStatusProps;
@@ -521,28 +525,27 @@ function RematchOfferWords(props: {
   );
 }
 
-const opponentPlace = (props: StatusProps) =>
-  props.game.outcome === 'ongoing' ? (props.opponent ?? 'here') : 'here';
+const absenceOf = (props: StatusProps): MatchAbsence | null =>
+  props.game.outcome === 'ongoing' ? (props.absence ?? null) : null;
 
-const opponentGone = (props: StatusProps): boolean =>
-  opponentPlace(props) !== 'here';
+const absenceKey = (props: StatusProps): string => {
+  const absence = absenceOf(props);
+  return absence === null
+    ? ''
+    : `${absence.who}:${absence.brings}:${absence.due}:${absence.name}`;
+};
+
+const showsAbsenceAlone = (props: StatusProps): boolean =>
+  absenceOf(props) !== null && !drawOfferedToMe(props);
 
 function AwayWords(props: { readonly match: StatusProps }): JSX.Element {
   return (
-    <Show when={opponentGone(props.match)}>
-      <Show
-        when={props.match.opponent === 'claimable'}
-        fallback={
-          <Trans>
-            {props.match.viewer.opponentName} is away. After a minute you may
-            claim the win.
-          </Trans>
-        }
-      >
-        <Trans>
-          {props.match.viewer.opponentName} is away. You may claim the win.
-        </Trans>
-      </Show>{' '}
+    <Show when={absenceOf(props.match)}>
+      {(absence) => (
+        <>
+          <AbsenceNews absence={absence()} due={absence().due} />{' '}
+        </>
+      )}
     </Show>
   );
 }
@@ -584,7 +587,7 @@ export function multiplayerStatusHasDetail(props: StatusProps): boolean {
   const game = props.game;
   if (game.outcome !== 'ongoing') return true;
   if (!props.viewer.participant) return false;
-  if (opponentGone(props)) return true;
+  if (absenceOf(props) !== null) return true;
   const draw = drawStatusOf(props).state;
   const rematch = rematchStatusOf(props).state;
   return (
@@ -663,7 +666,7 @@ function createTitleWords(props: StatusProps): () => string {
     const { game, viewer } = props;
     const opp = viewer.participant ? viewer.opponentName : '';
     const setups = setupReadySides(game).join(',');
-    return `${game.outcome}|${game.paused_at_ms !== null}|${awaitingFirstMoves(props)}|${drawOfferedToMe(props)}|${awaitingSetups(game)}|${setups}|${game.turn}|${turnName()}|${turnStatus() ?? ''}|${props.winnerName}|${opp}|${props.lowOnTime?.side ?? ''}|${seatLeft(props)}|${drawOfferedToMe(props) && opponentPlace(props)}`;
+    return `${game.outcome}|${game.paused_at_ms !== null}|${awaitingFirstMoves(props)}|${drawOfferedToMe(props)}|${awaitingSetups(game)}|${setups}|${game.turn}|${turnName()}|${turnStatus() ?? ''}|${props.winnerName}|${opp}|${props.lowOnTime?.side ?? ''}|${seatLeft(props)}|${drawOfferedToMe(props) && absenceKey(props)}`;
   });
 }
 
@@ -677,7 +680,7 @@ function createDetailWords(props: StatusProps): () => string {
     const rematch = rematchStatusOf(props);
     const flagged =
       multiplayerSides(game).find((entry) => game[`${entry}_ms`] === 0) ?? '';
-    return `${game.outcome}|${game.reason ?? ''}|${flagged}|${draw.state}:${draw.agreed}/${draw.total}:${drawName()}|${rematch.state}:${rematch.agreed}/${rematch.total}:${rematchName()}|${props.viewer.participant}|${opponentPlace(props)}:${props.viewer.opponentName}|${seatLeft(props)}|${game[`${side}_rating_diff`] ?? ''}|${game[`${side}_rating`] ?? ''}`;
+    return `${game.outcome}|${game.reason ?? ''}|${flagged}|${draw.state}:${draw.agreed}/${draw.total}:${drawName()}|${rematch.state}:${rematch.agreed}/${rematch.total}:${rematchName()}|${props.viewer.participant}|${absenceKey(props)}|${seatLeft(props)}|${game[`${side}_rating_diff`] ?? ''}|${game[`${side}_rating`] ?? ''}`;
   });
 }
 
@@ -701,7 +704,7 @@ function MatchDetail(props: { readonly match: StatusProps }): JSX.Element {
       winnerName={props.match.winnerName}
       lowOnTime={props.match.lowOnTime}
       boardLine={props.match.boardLine}
-      opponent={props.match.opponent}
+      absence={props.match.absence}
     />
   );
 }
@@ -715,7 +718,9 @@ function MatchAnnouncementTitle(props: {
       when={drawOfferedToMe(props.match)}
       fallback={
         <Show
-          when={awaitingFirstMoves(props.match)}
+          when={
+            awaitingFirstMoves(props.match) || showsAbsenceAlone(props.match)
+          }
           fallback={
             <Show when={props.words()} keyed>
               {(_words) => <MatchTitle match={props.match} />}
@@ -736,6 +741,16 @@ function MatchAnnouncementTitle(props: {
   );
 }
 
+function AbsenceLine(props: { readonly match: StatusProps }): JSX.Element {
+  return (
+    <Show when={absenceOf(props.match)}>
+      {(absence) => (
+        <AbsenceWait absence={absence()} deadline={absence().deadline} />
+      )}
+    </Show>
+  );
+}
+
 /**
  * Where the game stands, in one line under the board: whose turn, or how it
  * ended and why. It is the screen's live announcement, so a listener hears
@@ -747,7 +762,7 @@ export function MultiplayerStatus(props: StatusProps): JSX.Element {
   return (
     <TurnUpdate
       event="match"
-      actor={nextActor(props)}
+      actor={showsAbsenceAlone(props) ? 'none' : nextActor(props)}
       lowTime={ownClockLow(props)}
       answerRequired={drawOfferedToMe(props)}
       countdownOnly={
@@ -769,7 +784,9 @@ export function MultiplayerStatus(props: StatusProps): JSX.Element {
             viewer={props.viewer}
             needsSetup={needsSetup(props)}
           />
-        ) : undefined
+        ) : absenceOf(props) === null ? undefined : (
+          <AbsenceLine match={props} />
+        )
       }
     />
   );

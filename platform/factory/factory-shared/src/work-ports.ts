@@ -5,6 +5,7 @@ export type WorkQueue = {
   readonly get: (id: string) => Promise<WorkItem>;
   readonly done: (id: string) => Promise<void>;
   readonly triage: (id: string, reason: string) => Promise<void>;
+  readonly failed: (id: string, note: string) => Promise<number>;
 };
 
 export type Branches = {

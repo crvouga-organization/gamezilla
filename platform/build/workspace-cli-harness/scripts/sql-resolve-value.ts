@@ -68,7 +68,7 @@ export function isParameter(resolved: Resolved): boolean {
   );
 }
 
-export function kindOf(kind: string): Kind | null {
+function kindOf(kind: string): Kind | null {
   if (!SQL_KINDS.has(kind)) return null;
   if (kind === 'sql') return 'sql';
   if (kind === 'ident') return 'ident';

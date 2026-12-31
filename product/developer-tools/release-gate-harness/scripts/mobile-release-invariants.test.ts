@@ -72,7 +72,7 @@ test('first-party native billing and iOS SQLite plugins are wired without privat
 
 test('mobile workflow gates store credentials away from pull requests', () => {
   const workflow = readText('.github/workflows/mobile.yml');
-  expect(workflow).toContain("github.event_name != 'pull_request'");
+  expect(workflow).not.toMatch(/^  pull_request/m);
   expect(workflow).toContain('environment: mobile-internal');
   expect(workflow).not.toMatch(/pull_request_target/);
 
@@ -169,8 +169,7 @@ test('nightly iOS tests and main releases use independent concurrency groups', (
   const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
   expect(valueAt(workflow, 'concurrency')).toBeUndefined();
   expect(valueAt(workflow, 'jobs', 'mobile-android', 'concurrency')).toEqual({
-    group:
-      'mobile-android-${{ github.event.pull_request.number || github.ref }}',
+    group: 'mobile-android-${{ github.ref }}',
     'cancel-in-progress': true,
   });
   expect(valueAt(workflow, 'jobs', 'mobile-ios', 'concurrency')).toEqual({
@@ -218,14 +217,9 @@ test('TestFlight-only dispatch skips Android and Play promotion', () => {
       'default'
     )
   ).toBe(false);
-  expect(valueAt(workflow, 'on', 'pull_request', 'types')).toEqual([
-    'opened',
-    'synchronize',
-    'reopened',
-    'ready_for_review',
-  ]);
+  expect(valueAt(workflow, 'on', 'pull_request')).toBeUndefined();
   expect(valueAt(workflow, 'jobs', 'mobile-android', 'if')).toBe(
-    "github.event_name != 'schedule' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && (github.event_name != 'workflow_dispatch' || !inputs.testflight_only)"
+    "github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || !inputs.testflight_only)"
   );
   expect(valueAt(workflow, 'jobs', 'mobile-play', 'needs')).toBe(
     'mobile-android'
@@ -423,9 +417,7 @@ test('Numberlink Android runs nightly and on demand, never on a PR', () => {
 test('nightly iOS tests cannot publish to either store', () => {
   const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
   expect(valueAt(workflow, 'on', 'schedule')).toEqual([{ cron: '7 10 * * *' }]);
-  expect(valueAt(workflow, 'jobs', 'mobile-ios', 'if')).toBe(
-    "github.event_name != 'pull_request'"
-  );
+  expect(valueAt(workflow, 'jobs', 'mobile-ios', 'if')).toBeUndefined();
   for (const job of ['mobile-play', 'mobile-testflight']) {
     expect(valueAt(workflow, 'jobs', job, 'if')).toBe(
       "github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')"

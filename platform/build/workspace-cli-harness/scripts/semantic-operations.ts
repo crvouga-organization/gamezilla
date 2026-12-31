@@ -11,7 +11,7 @@ const SEMANTIC: ReadonlyMap<string, RegExp> = new Map([
   ['@platform/device-capacitor-client', /^wall-capacitor(?:-sqlite)?$/],
   ['@product/sokoban-board-client', /^warehouse$/],
   ['@product/battleship-board-client', /^(?:waters|encounter|deployment)$/],
-  ['@product/hearts-board-client', /^deal$/],
+  ['@product/hearts-board-client', /^(?:deal|playfield)$/],
   ['@product/quoridor-board-client', /^position$/],
   ['@product/chess-board-client', /^(?:position|match)$/],
   ['@platform/dinosaur-pet-client', /^catalog$/],
@@ -59,7 +59,7 @@ export function isSemanticModule(name: string): boolean {
 
 const OPERATIONS = new Set(
   [
-    'createPathBackgroundRenderer renderAuthorizationReturn issueEvidence renderPublicDocuments identityArtwork captureScreen renderToolDocument compileOpening compileTokenTables sampleBrandMark portraitArtwork recentTasks usePerspective useScreenReport usePreferenceTasks createFeedbackReader afterFirstRender useOpening useBrowserOpening useAfterOpeningReveal useParticipant useFeedback useCompanionBusy useEventTime useOpenExternalUrl bonusMark retrieval settingTopic usePaddleGuidance spaceCardOthers useSpaceCardsComplete roundInstruction useShotHistory participantMark quoridorPlayerName squareDescription preloadMatchPosition useOperation useOutcome useLessonResult useResultReveal useDestinations useReturn changeDestination useActivityNavigation useContinuation',
+    'createPathBackgroundRenderer renderAuthorizationReturn issueEvidence renderPublicDocuments identityArtwork captureScreen renderToolDocument compileOpening compileTokenTables sampleBrandMark portraitArtwork recentTasks usePerspective useScreenReport usePreferenceTasks createFeedbackReader afterFirstRender useOpening useBrowserOpening useAfterOpeningReveal useParticipant useFeedback useCompanionBusy useEventTime useOpenExternalUrl bonusMark retrieval settingTopic usePaddleGuidance spaceCardOthers useSpaceCardsComplete roundInstruction useShotHistory participantMark quoridorPlayerName cardTablePlayfield squareDescription preloadMatchPosition useOperation useOutcome useLessonResult useResultReveal useDestinations useReturn changeDestination useActivityNavigation useContinuation',
     'useAvailableTasks useFindTask useDeviceBack usePathname useNavigationState useLocalSearchParams useOptionalRouter useRouter',
     'dinosaurPreset sameDinosaurLook',
     'commitNavigation useConfirmNavigation usePendingOperation normalizePath',
@@ -200,4 +200,11 @@ export function toolContract(node: ts.Node, name: string) {
       );
     })
   );
+}
+
+const REACT_TOOL =
+  /^(?:apps\/(?:review|factory)-console|platform\/factory\/factory-console-harness)\//;
+
+export function reactTool(path: string): boolean {
+  return REACT_TOOL.test(path);
 }

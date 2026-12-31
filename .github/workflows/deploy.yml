@@ -282,7 +282,7 @@ jobs:
               git -C "$workspace" config --local http.https://github.com/.extraheader "$auth"
             fi
             timeout --kill-after=5 "$CHECKOUT_TIMEOUT_SECONDS" \
-              git -C "$workspace" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin "$GITHUB_SHA" || return 1
+              git -C "$workspace" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin "$GITHUB_SHA" || return 1
             timeout --kill-after=5 "$CHECKOUT_TIMEOUT_SECONDS" \
               git -C "$workspace" checkout --progress -B main FETCH_HEAD || return 1
             if git -C "$workspace" config --local --get http.https://github.com/.extraheader >/dev/null; then
@@ -333,11 +333,12 @@ jobs:
           set -euo pipefail
           remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
           (( remaining > 0 )) || exit 1
+          schema_base=$(git rev-parse --verify 'HEAD^')
           timeout --kill-after=5 "$remaining" bun run platform/build/workspace-cli-harness/scripts/factory-readiness.ts &
           pid_readiness=$!
           timeout --kill-after=5 "$remaining" bun run platform/build/workspace-cli-harness/scripts/verify-secrets.ts &
           pid_secrets=$!
-          timeout --kill-after=5 "$remaining" bun run product/app-shell/app-shell-server/scripts/verify-schema-evolution.ts &
+          PR_BASE="$schema_base" timeout --kill-after=5 "$remaining" bun run product/app-shell/app-shell-server/scripts/verify-schema-evolution.ts &
           pid_schema=$!
           status=0
           wait "$pid_readiness" || status=$?
@@ -434,7 +435,7 @@ jobs:
             product/infrastructure/infra-server/scripts/promote.ts
             product/infrastructure/infra-server/scripts/recover.ts
             product/infrastructure/infra-server/scripts/rollback.ts
-            product/infrastructure/infra-server/scripts/stdout-line.ts
+            product/infrastructure/infra-server/scripts/cli-runtime.ts
             product/infrastructure/infra-server/src/canary.ts
             product/infrastructure/infra-server/src/cloudflare-wire.ts
             product/infrastructure/infra-server/src/promotion.ts
@@ -680,8 +681,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          current=$(timeout 15 gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
-          [[ "$current" == "$GITHUB_SHA" ]] || { echo "::error::Main changed before the data write"; exit 1; }
+          status=$(timeout 15 gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...main" --jq .status)
+          case "$status" in
+            identical) ;;
+            ahead)
+              echo "data=superseded" >> "$GITHUB_OUTPUT"
+              echo "Commit $GITHUB_SHA was superseded on main before the data write." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+              ;;
+            *) echo "::error::Unable to establish release order against main"; exit 1 ;;
+          esac
           unset GH_TOKEN
           remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
           (( remaining >= RELEASE_MINIMUM_BEFORE_PRODUCTION )) || exit 1

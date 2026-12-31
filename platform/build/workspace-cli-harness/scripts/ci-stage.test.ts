@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { assertProperty } from '@platform/property-shared/assert-property';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import fc from 'fast-check';
 import {
   arrayOf,
@@ -20,8 +21,10 @@ import {
   isBlockingCiTask,
   PR_TASKS,
 } from './ci-stage';
-import { MAIN_VERIFY_TASKS, RELEASE_JOURNEY_TASKS } from './turbo-ci-run';
+import { MAIN_VERIFY_TASKS, RELEASE_JOURNEY_TASKS } from './turbo-ci-catalog';
 import { readTurboTasks } from './turbo-config';
+
+isolateGitFixtures();
 
 const workflowShape = objectOf({
   env: recordOf(isAny),
@@ -30,6 +33,7 @@ const workflowShape = objectOf({
       env: optional(recordOf(isAny)),
       steps: arrayOf(
         objectOf({
+          id: optional(isString),
           uses: optional(isString),
           if: optional(isString),
           run: optional(isString),
@@ -108,6 +112,8 @@ test('a pull request runs only the tasks that cannot wait for Release', () => {
   const pr = ciStageTasks(MAIN_VERIFY_TASKS, 'pr');
   expect([...pr].sort()).toEqual([...PR_TASKS].sort());
   expect(pr).toEqual([
+    '//#task:deps:cycles',
+    '//#task:deps:unused',
     '@platform/workspace-cli-harness#verify:root-lint',
     '@platform/workspace-cli-harness#ci:syncpack',
     '@platform/workspace-cli-harness#ci:workspace-lifecycle',
@@ -200,21 +206,6 @@ test('Release retains integration and safety checks while Nightly exercises the 
 
 // regression: pr-gate-narrower-than-nightly
 test('gate shards install every toolchain the gate catalog needs', () => {
-  const setup = present(
-    verifyWorkflow('verify-pr.yml').jobs['verify-shards'],
-    "verifyWorkflow('verify-pr.yml').jobs['verify-shards']"
-  ).steps.find((step) => step.uses === './.github/actions/setup');
-  expect(setup?.with?.['tools']).toBe(
-    "${{ steps.scope.outputs.docs == 'true' && 'bun gitleaks' || (steps.scope.outputs.infra == 'true' && 'bun node gitleaks actionlint zizmor ast-grep opentofu conftest' || 'bun node gitleaks actionlint zizmor ast-grep') }}"
-  );
-  expect(
-    readFileSync(
-      join(import.meta.dirname, '../../../../.github/workflows/verify-pr.yml'),
-      'utf8'
-    )
-  ).toContain(
-    'product/developer-tools/release-gate-harness/scripts/verify-pr-preflight.ts'
-  );
   const full = verifyWorkflow().jobs;
   expect(
     present(
@@ -240,13 +231,6 @@ test('a misspelled stage cannot silently remove verification', () => {
   );
 });
 
-// regression: release-schema-compared-to-itself
-test('PR verification compares schema evolution against the PR base commit', () => {
-  expect(verifyWorkflow('verify-pr.yml').env['PR_BASE']).toBe(
-    '${{ github.event.pull_request.base.sha }}'
-  );
-});
-
 // regression: pr-omitted-release-journeys
 test('Release enforces the production-build journeys before it deploys', () => {
   const release = ciStageTasks(MAIN_VERIFY_TASKS, 'release');
@@ -255,13 +239,6 @@ test('Release enforces the production-build journeys before it deploys', () => {
     expect(isBlockingCiTask(task, release)).toBe(true);
   }
   expect(new Set(release).size).toBe(release.length);
-});
-
-test('only a pull request runs the narrow selection; a dispatch, Release and nightly run the catalog', () => {
-  expect(verifyWorkflow('verify-pr.yml').env['VERIFY_CI_STAGE']).toBe('pr');
-  expect(
-    verifyWorkflow().jobs['verify-nightly-gate-start']?.env?.['VERIFY_CI_STAGE']
-  ).toBe('nightly');
 });
 
 test('each stage keeps its selection as the catalog grows and changes order', () => {

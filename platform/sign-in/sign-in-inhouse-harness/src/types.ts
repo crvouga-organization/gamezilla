@@ -1,5 +1,6 @@
 import type { createAuthServerAdapter } from '@platform/sign-in-inhouse-server/create-auth-server-adapter';
 import type { EmailInboxEmulator } from '@platform/sign-in-inhouse-server/email-inbox-emulator';
+import type { PasskeyKeychainEmulator } from '@platform/sign-in-inhouse-server/passkey-keychain-emulator';
 import type { BearerTokenStore } from '@platform/sign-in-inhouse-shared/bearer-token-store';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 import type {
@@ -29,6 +30,8 @@ export type ActorState = {
   readonly id: string;
   readonly port: AuthClientPort;
   readonly bearerStore: BearerTokenStore;
+  readonly keychain: PasskeyKeychainEmulator;
+  unlocks: PasskeyKeychainEmulator;
   online: boolean;
   answers: ProviderAnswers;
   pendingLink: {

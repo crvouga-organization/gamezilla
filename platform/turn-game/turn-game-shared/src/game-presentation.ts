@@ -136,12 +136,20 @@ export type GameCompanionTip = {
   readonly cells?: readonly string[];
 };
 
+export type PortableGame = {
+  readonly position: string;
+  readonly moves: readonly RecordedMove[];
+  readonly result: 'won' | 'draw' | 'aborted';
+  readonly winners: readonly GameSide[];
+  readonly endedAt: string | null;
+};
+
 export type GamePresentation<View = unknown> = {
   readonly directBoard?: boolean | undefined;
   readonly Study?: (props: GameStudyProps) => View;
   readonly name: () => string;
   readonly goal?: () => string;
-  readonly ruleReminder?: () => string;
+  readonly ruleReminder?: (position: string) => string;
   readonly companionTip?: (
     position: string,
     viewer: GameSide,
@@ -161,9 +169,14 @@ export type GamePresentation<View = unknown> = {
   readonly timeoutDrawDescription?: (flagged: GameSide) => string;
   readonly endingLabel: (reason: string) => string;
   readonly refusalDescription?: (reason: string) => string | undefined;
+  readonly historyPgn?: {
+    write: (game: PortableGame) => string;
+    read: (text: string) => PortableGame | null;
+  };
+  readonly publicHistoryPosition?: (position: string) => string;
   readonly historyNumberedMoves?: boolean;
   readonly historyPositionKey?: (position: string) => string | undefined;
-  readonly historyVariant?: (position: string) => string;
+  readonly historyVariant?: (position: string) => string | undefined;
   readonly moveHeading?: () => string;
   readonly cues: GameCues;
 };

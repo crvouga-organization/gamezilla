@@ -1,0 +1,4 @@
+{
+  "summary": "In a matched chess game the second queued move was cleared as soon as the first one was sent.",
+  "regressionTest": "product/games/chess/specs/multiplayer-flip-board.feature"
+}

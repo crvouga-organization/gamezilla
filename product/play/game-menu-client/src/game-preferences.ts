@@ -4,6 +4,7 @@ import {
   booleanKvCodec,
   enumKvCodec,
 } from '@platform/kv-shared/kv-state-codec';
+import { useBoardChoice } from '@product/profile-client/use-board-choice';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 
@@ -32,11 +33,20 @@ type Declared = {
 export type TogglePreference = Declared &
   PreferenceCopy & {
     readonly kind: 'toggle';
+    readonly synced?: boolean | undefined;
     readonly default: boolean;
     readonly use: () => Accessor<boolean>;
   };
 
+type BoardChoice = {
+  readonly boardAppearance?: 'theme' | 'pieces' | 'confirmation' | undefined;
+  readonly preview?:
+    | ((read: (name: string) => string) => JSX.Element)
+    | undefined;
+};
+
 export type ChoicePreference<Key extends string> = Declared &
+  BoardChoice &
   PreferenceCopy & {
     readonly kind: 'choice';
     readonly default: Key;
@@ -55,14 +65,18 @@ export type GamePreferencesTarget = {
 export type GamePreferenceBinder = {
   readonly toggle: (
     name: string,
-    spec: PreferenceCopy & { readonly default: boolean }
+    spec: PreferenceCopy & {
+      readonly default: boolean;
+      readonly synced?: boolean | undefined;
+    }
   ) => TogglePreference;
   readonly choice: <const Key extends string>(
     name: string,
-    spec: PreferenceCopy & {
-      readonly default: NoInfer<Key>;
-      readonly options: readonly ChoiceOption<Key>[];
-    }
+    spec: PreferenceCopy &
+      BoardChoice & {
+        readonly default: NoInfer<Key>;
+        readonly options: readonly ChoiceOption<Key>[];
+      }
   ) => ChoicePreference<Key>;
 };
 
@@ -100,6 +114,45 @@ function assertChoices(
     throw new Error(`${where} needs lowercase kebab-case option keys`);
 }
 
+function useToggle(base: Declared, fallback: boolean, synced?: boolean) {
+  const [local, save] = createKvState<boolean>({
+    key: base.storageKey,
+    default: fallback,
+    codec: booleanKvCodec(VALUE_ATTR),
+  });
+  if (!synced) return [local, save] as const;
+  const [choice, change, failed] = useBoardChoice(
+    `${base.gameId}:${base.name}`,
+    ['on', 'off'] as const,
+    () => (local() ? 'on' : 'off'),
+    (next) => save(next === 'on')
+  );
+  return [
+    () => choice() === 'on',
+    (next: boolean) => change(next ? 'on' : 'off'),
+    failed,
+  ] as const;
+}
+
+function useChoice<Key extends string>(
+  base: Declared & BoardChoice,
+  keys: readonly Key[],
+  fallback: Key
+) {
+  const [local, save] = createKvState<Key>({
+    key: base.storageKey,
+    default: fallback,
+    codec: enumKvCodec(VALUE_ATTR, keys),
+  });
+  if (!base.boardAppearance) return [local, save] as const;
+  return useBoardChoice(
+    `${base.gameId}:${base.boardAppearance}`,
+    keys,
+    local,
+    save
+  );
+}
+
 export function gamePreferences(gameId: string): GamePreferenceBinder {
   return {
     toggle: (name, spec) => {
@@ -110,14 +163,8 @@ export function gamePreferences(gameId: string): GamePreferenceBinder {
         caption: spec.caption,
         default: spec.default,
         kind: 'toggle',
-        use: () => {
-          const [value] = createKvState<boolean>({
-            key: base.storageKey,
-            default: spec.default,
-            codec: booleanKvCodec(VALUE_ATTR),
-          });
-          return value;
-        },
+        synced: spec.synced,
+        use: () => useToggle(base, spec.default, spec.synced)[0],
       };
     },
     choice: (name, spec) => {
@@ -131,14 +178,14 @@ export function gamePreferences(gameId: string): GamePreferenceBinder {
         default: spec.default,
         options: spec.options,
         kind: 'choice',
-        use: () => {
-          const [value] = createKvState({
-            key: base.storageKey,
-            default: spec.default,
-            codec: enumKvCodec(VALUE_ATTR, keys),
-          });
-          return value;
-        },
+        boardAppearance: spec.boardAppearance,
+        preview: spec.preview,
+        use: () =>
+          useChoice(
+            { ...base, boardAppearance: spec.boardAppearance },
+            keys,
+            spec.default
+          )[0],
       };
     },
   };
@@ -153,25 +200,30 @@ export function preferencesGroup(
 
 export function usePreferenceState(
   preference: GamePreference
-): readonly [Accessor<boolean | string>, (next: boolean | string) => void] {
+): readonly [
+  Accessor<boolean | string>,
+  (next: boolean | string) => void,
+  (Accessor<boolean> | undefined)?,
+] {
   if (preference.kind === 'toggle') {
-    const [value, setValue] = createKvState<boolean>({
-      key: preference.storageKey,
-      default: preference.default,
-      codec: booleanKvCodec(VALUE_ATTR),
-    });
-    return [value, (next) => setValue(next === true)];
+    const [value, setValue, failed] = useToggle(
+      preference,
+      preference.default,
+      preference.synced
+    );
+    return [value, (next) => setValue(next === true), failed];
   }
   const keys = preference.options.map((option) => option.key);
-  const [value, setValue] = createKvState<string>({
-    key: preference.storageKey,
-    default: preference.default,
-    codec: enumKvCodec(VALUE_ATTR, keys),
-  });
+  const [value, setValue, failed] = useChoice(
+    preference,
+    keys,
+    preference.default
+  );
   return [
     value,
     (next) => {
-      if (typeof next === 'string') setValue(next);
+      if (typeof next === 'string' && keys.includes(next)) setValue(next);
     },
+    failed,
   ];
 }

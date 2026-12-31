@@ -1,12 +1,11 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { Clock, Timers } from '@platform/clock-shared/types';
-import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
-import type { RoomTamperSink } from '@platform/room-shared/room-server-types';
 import {
   NO_GRANTS,
   type RoomAttachment,
   type RoomPeer,
   type RoomServerConfig,
+  type RoomTamperSink,
 } from '@platform/room-shared/room-server-types';
 import type {
   RoomIdentityErasure,
@@ -54,7 +53,11 @@ import { answerService, type RoomServiceMessage } from './room-server-farewell';
 import { loadRoomSnapshot, restoreRoomLiveState } from './room-server-hydrate';
 import { type RoomCommit, RoomLedger } from './room-server-ledger';
 import { routeRoomMessage } from './room-server-message';
-import { authorityActorIds, RoomPresenceSync } from './room-server-presence';
+import {
+  openRoomPresence,
+  type RoomPresenceSync,
+  withConnectedAt,
+} from './room-server-presence';
 import { RoomServerRuntime, roomRuntimePorts } from './room-server-runtime';
 import {
   closeExpiredConnections,
@@ -112,7 +115,7 @@ export class RoomServer<
     this.ledger = this.openLedger();
     this.missing = this.watchMissing(config.timers);
     this.runtime = this.openRuntime(config);
-    this.decisions = this.openDecisions();
+    this.decisions = this.openDecisions(config);
     this.presence = this.watchPresence();
     this.startup = this.restore();
     this.chain = this.startup;
@@ -168,7 +171,9 @@ export class RoomServer<
     return this.onTamper === undefined ? {} : { onTamper: this.onTamper };
   }
 
-  private openDecisions(): RoomDecisions<S, Identity> {
+  private openDecisions(
+    config: RoomServerConfig<S, C, E, Identity>
+  ): RoomDecisions<S, Identity> {
     const { topic, connections, storage, runtime } = this;
     const refuse = commandRefusals(storage, topic, this.ledger, this.onTamper);
     return new RoomDecisions({
@@ -181,22 +186,19 @@ export class RoomServer<
       refuse,
       ledger: this.ledger,
       runtime,
+      ...(config.readRoom === undefined ? {} : { readRoom: config.readRoom }),
+      ...(config.timers === undefined ? {} : { timers: config.timers }),
       ...this.tamperOption(),
     });
   }
 
   private watchPresence(): RoomPresenceSync<S, Identity> {
-    return new RoomPresenceSync<S, Identity>({
-      module: this.dispatch.connections,
+    return openRoomPresence(this.dispatch.connections, this.connections, {
       state: () => this.ledger.state,
       roster: () => this.getRoster(),
-      authorities: () => authorityActorIds(this.connections),
       now: () => this.clock.now(),
-      identity: ROOM_PRESENCE_IDENTITY,
-      enqueue: (work) =>
-        this.enqueue(async () => {
-          if (!this.missing.areExpected) await work();
-        }),
+      missing: () => this.missing.areExpected,
+      enqueue: (work) => this.enqueue(work),
       inject: (args, grants) => this.decisions.inject(args, grants),
     });
   }
@@ -310,16 +312,19 @@ export class RoomServer<
   }
 
   attach(attachment: RoomAttachment<Identity>): RoomPeer {
-    const connection = attachedConnection(attachment, {
-      view: (grants) =>
-        this.dispatch.connections.view?.(grants) ?? { mode: 'full' },
-      receive: (from, raw) => this.receive(from, attachment.actor.id, raw),
-      leave: (leaving) => {
-        if (this.connections.get(leaving.id) === leaving)
-          this.detach(leaving.id);
-      },
-      onKeepsEntries: this.onKeepsEntries,
-    });
+    const connection = attachedConnection(
+      withConnectedAt(attachment, this.clock.now()),
+      {
+        view: (grants) =>
+          this.dispatch.connections.view?.(grants) ?? { mode: 'full' },
+        receive: (from, raw) => this.receive(from, attachment.actor.id, raw),
+        leave: (leaving) => {
+          if (this.connections.get(leaving.id) === leaving)
+            this.detach(leaving.id);
+        },
+        onKeepsEntries: this.onKeepsEntries,
+      }
+    );
     addRoomConnection(this.connections, connection);
     if (!attachment.silent) this.broadcastRoster();
     return connection.peer;
@@ -337,16 +342,20 @@ export class RoomServer<
     return connectionIdsForActor(this.connections, actorId, clientId);
   }
 
+  noteDepartedIfParticipating(
+    id: string,
+    clientId: string,
+    g: readonly string[]
+  ): void {
+    this.presence.noteActorDeparted({ id, clientId }, g);
+  }
+
   detach(id: string): void {
-    if (this.connections.delete(id)) this.broadcastRoster();
+    if (this.presence.detach(id)) this.broadcastRoster();
   }
 
   disconnectActor(identity: string | null): void {
-    const before = this.connections.size;
-    for (const conn of this.connections.values())
-      if (identity === null || conn.actor.id === identity)
-        this.connections.delete(conn.id);
-    if (this.connections.size !== before) this.broadcastRoster();
+    if (this.presence.disconnect(identity)) this.broadcastRoster();
   }
 
   getRoster(): readonly RoomActor[] {
@@ -452,12 +461,16 @@ export class RoomServer<
       welcomePorts: () => this.welcomePorts(),
       restoreWith: (entries) => this.restoreWith(entries),
       settle: () => this.settle(),
+      onDeparted: this.presence.departed,
+      onRosterChanged: () => this.broadcastRoster(),
       ...this.tamperOption(),
     });
   }
 
   private async publish(commits: readonly RoomCommit[]): Promise<void> {
-    closeExpiredConnections(this.connections, this.clock.now(), this.onTamper);
+    const opts = { ...this.tamperOption(), onDeparted: this.presence.departed };
+    if (closeExpiredConnections(this.connections, this.clock.now(), opts))
+      this.broadcastRoster();
     this.runtime.update(this.ledger.state);
     this.presence.noteIfOwed();
     const authority = hasAuthority(this.connections);

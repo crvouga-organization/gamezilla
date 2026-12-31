@@ -24,6 +24,7 @@ export type GameOptionGroup<View = never> =
       readonly id: string;
       readonly label: () => string;
       readonly options: readonly GameOptionChoice<View>[];
+      readonly summary?: (value: string) => string;
       readonly default: string;
       readonly read: (position: string) => string;
       readonly encode: (value: string) => string;
@@ -92,14 +93,24 @@ export type PlayfieldKind =
   | 'square-grid'
   | 'card-table'
   | 'board-and-rack'
-  | 'board-and-reserves';
+  | 'board-and-reserves'
+  | 'arena';
+
+export type GameSetupPreset = {
+  readonly id: string;
+  readonly label: () => string;
+  readonly clock?: { readonly minutes: number; readonly increment: number };
+  readonly option?: { readonly group: string; readonly value: string };
+};
 
 export type GameFrame<View> = {
+  readonly presets?: readonly GameSetupPreset[];
   readonly players: GamePlayers;
   readonly drawOffers: boolean | ((position: string) => boolean);
   readonly playfield?: PlayfieldKind;
   readonly options: readonly GameOptionGroup<View>[];
   readonly target?: (position: string) => string;
+  readonly variant?: (position: string) => string | undefined;
   readonly seats: {
     readonly stat: (position: string, side: GameSide) => GameSeatStat | null;
     readonly facts: (

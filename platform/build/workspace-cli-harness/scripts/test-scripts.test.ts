@@ -4,7 +4,7 @@ import fc from 'fast-check';
 import { PR_TASKS } from './ci-stage';
 import { PR_TASK_SECONDS, tooSlowForPullRequests } from './pr-selection';
 import { MAX_CONTRACT_PARTS } from './test-parts';
-import { testScriptViolations } from './test-scripts';
+import { splitCommands, testScriptViolations } from './test-scripts';
 
 const spec =
   'bun run ../../product/developer-tools/test-world-harness/scripts/test-spec.ts';
@@ -414,4 +414,86 @@ test('recorded cases and explorations block a pull request however long they tak
     isLeftToTheNight('@product/game-scenarios-harness#test:contract:0')
   ).toBe(true);
   expect(isLeftToTheNight('@product/game-plugins-harness#test')).toBe(true);
+});
+
+describe('test commands with separate environments', () => {
+  const files = ['tests/card.test.tsx', 'tests/node/plan.test.ts'];
+  const browser = "bun test --path-ignore-patterns='tests/node/**' tests";
+  const server = 'bun test tests/node';
+  const check = (test: string) =>
+    testScriptViolations({ scripts: { test }, files });
+
+  test('each command applies its own file filters', () => {
+    expect(check(`${browser} && ${server}`)).toEqual([]);
+    expect(check(`${server} && ${browser}`)).toEqual([]);
+  });
+
+  test('a valid first command cannot mask an invalid second one', () => {
+    expect(check(`${browser} && echo tests/node`).length).toBeGreaterThan(0);
+    expect(check('bun test tests && bun test missing').length).toBeGreaterThan(
+      0
+    );
+    expect(
+      check('bun test tests && bun test tests/node').length
+    ).toBeGreaterThan(0);
+    expect(
+      check('bun test tests/card.test.tsx || bun test tests/node').length
+    ).toBeGreaterThan(0);
+  });
+
+  test('a timeout applies only to the command where it is declared', () => {
+    const preload =
+      'bun test --preload @product/test-world-harness/preload tests/node';
+    expect(check(`${browser} --timeout 240000 && ${preload}`)).toContainEqual(
+      expect.stringContaining('without --timeout')
+    );
+  });
+});
+
+function splitsLikeWhitespaceRuns(
+  pieces: readonly (readonly [string, string])[]
+): boolean {
+  const script = pieces
+    .map(([word, gap]) => word + gap)
+    .join('')
+    .trim();
+  if (/\s&&\s+&&\s/.test(script)) return true;
+  return (
+    JSON.stringify(splitCommands(script)) ===
+    JSON.stringify(script.split(/\s+&&\s+/))
+  );
+}
+
+describe('splitting chained commands', () => {
+  test('splits on && with whitespace on both sides and trims each command', () => {
+    expect(splitCommands('bun test a \t&&\n bun test b')).toEqual([
+      'bun test a',
+      'bun test b',
+    ]);
+    expect(splitCommands('bun test a&&bun test b')).toEqual([
+      'bun test a&&bun test b',
+    ]);
+    expect(splitCommands(' bun test a ')).toEqual([' bun test a ']);
+  });
+
+  test(
+    'runs in linear time on long runs of whitespace without &&',
+    () => {
+      const script = `bun test${'\t'.repeat(400_000)}x`;
+      expect(splitCommands(script)).toEqual([script]);
+    },
+    { timeout: 2_000 }
+  );
+
+  test('matches the whitespace-run separator on ordinary scripts', () => {
+    const word = fc.constantFrom('bun', 'test', 'a', '&&', '&', 'x&&y');
+    const gap = fc.constantFrom(' ', '\t', '  ', '\n');
+    assertProperty(
+      'same split as /\\s+&&\\s+/',
+      fc.property(
+        fc.array(fc.tuple(word, gap), { minLength: 1, maxLength: 12 }),
+        splitsLikeWhitespaceRuns
+      )
+    );
+  });
 });

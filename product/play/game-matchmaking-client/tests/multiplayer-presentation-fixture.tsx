@@ -12,7 +12,7 @@ import {
 } from '@platform/turn-game-shared/game-frame';
 import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import type {
-  GamePositionRules,
+  GameRules,
   TurnGames,
 } from '@platform/turn-game-shared/game-rules';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
@@ -43,6 +43,7 @@ export const MATCH: MultiplayerGame = {
   rematch_of: null,
   white_rating: null,
   black_rating: null,
+  stakes: 'rated',
   white_rating_diff: null,
   black_rating_diff: null,
   setup_ready: null,
@@ -130,10 +131,7 @@ const engine = (profiles: Profiles, blocks: readonly Block[]): SyncEngine => ({
   clearLocalData: unused('clearLocalData'),
   waitForFirstSync: unused('waitForFirstSync'),
   refreshQueries: unused('refreshQueries'),
-  subscribeQuery: () => ({
-    unsubscribe: () => undefined,
-    waitForFirstSync: () => Promise.resolve(),
-  }),
+  subscribeQuery: unused('subscribeQuery'),
   subscribeQueries: unused('subscribeQueries'),
   status: {
     getSnapshot: () => INITIAL_SYNC_STATUS,
@@ -189,20 +187,25 @@ export function presentationFixture(
   };
 }
 
-const fixtureRules: GamePositionRules = {
+const fixtureRules: GameRules = {
   id: 'fixture',
   recognizes: unused('recognizes'),
   initial: unused('initial'),
+  play: unused('play'),
+  replay: unused('replay'),
+  legal: unused('legal'),
+  moves: unused('moves'),
+  canWin: (position, side) => position !== `fixture:bare-${side}`,
 };
 
 const fixtureTurnGames: TurnGames = {
   games: [],
   forPosition: () => fixtureRules,
-  byId: unused('byId'),
-  turnsForPosition: unused('turnsForPosition'),
-  simulation: unused('simulation'),
+  byId: () => fixtureRules,
+  turnsForPosition: () => fixtureRules,
+  simulation: () => undefined,
   forControl: unused('forControl'),
-  offers: unused('offers'),
+  offers: () => false,
   capability: () => undefined,
 };
 

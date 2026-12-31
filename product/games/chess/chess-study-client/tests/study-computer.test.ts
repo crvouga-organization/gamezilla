@@ -1,13 +1,11 @@
-import { afterEach, expect, test } from 'bun:test';
+import { expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import { cleanup, render } from '@solidjs/testing-library';
 import { createComponent, flush } from 'solid-js';
 import { MAX_PLIES, type TrainingSide } from '../src/study-book';
 import { type ComputerGame, useStudyComputer } from '../src/study-computer';
 import { firstSide, START, trace } from '../src/study-lines';
-
-afterEach(cleanup);
 
 test('a study reads the same first side with repeated FEN separators', () => {
   expect(firstSide('4k3/8/8/8/8/8/4R3/4K3  b - - 0 1')).toBe('black');
@@ -22,14 +20,14 @@ function mount(
 ) {
   const { clock, timers } = createHarnessClock();
   const games: ReturnType<typeof useStudyComputer>[] = [];
-  const view = render(() =>
+  const view = renderWithI18n(() =>
     createComponent(ClockProvider, {
       clock,
       timers,
       get children() {
         games.push(
           useStudyComputer(
-            { position, side, level: 'easy', ...options },
+            { position, side, level: 'first', opponent: 'ellis', ...options },
             random
           )
         );
@@ -183,9 +181,9 @@ test.each([
   'repetition counts the original position only with identical capture rights (%s)',
   (rank, outcome) => {
     const { game, play, advance } = mount(
-      '8/8/8/' + rank + '/8/6N1/7P/k6K w - h6 0 9'
+      '8/8/1R6/' + rank + '/8/4B3/7R/k6K w - h6 0 9'
     );
-    for (const move of ['g3f5', 'f5g3', 'g3f5', 'f5g3']) {
+    for (const move of ['b6a6', 'a6b6', 'b6a6', 'a6b6']) {
       play(move);
       advance();
     }
@@ -200,7 +198,7 @@ test.each([
 );
 
 test('a long unrated game stops at the study replay limit', () => {
-  const { game, play, advance } = mount('8/8/8/8/8/3R4/7P/k5K1 w - - 0 1');
+  const { game, play, advance } = mount('8/8/8/8/8/3R4/N2R3P/k5K1 w - - 0 1');
   const path =
     'd3 e3 f3 g3 g4 f4 e4 d4 d5 e5 f5 g5 g6 f6 e6 d6 d7 e7 f7 g7 g8 f8 e8 d8'.split(
       ' '

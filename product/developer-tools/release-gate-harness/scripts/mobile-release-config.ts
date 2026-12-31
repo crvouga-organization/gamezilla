@@ -67,9 +67,9 @@ export type MobileReadinessSnapshot = {
   readonly repoVariables: ReadonlySet<string>;
 };
 
-export type CheckStatus = 'ok' | 'missing' | 'warn';
+type CheckStatus = 'ok' | 'missing' | 'warn';
 
-export type ReadinessCheck = {
+type ReadinessCheck = {
   readonly section:
     | 'identity'
     | 'environments'

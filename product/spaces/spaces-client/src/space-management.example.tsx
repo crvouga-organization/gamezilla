@@ -15,7 +15,7 @@ import {
   SpaceSharingPanel,
   type SpaceSharingPanelProps,
 } from './space-sharing-panel';
-import { HOSTED_SPACE, MEMBERS } from './spaces-story.example';
+import { HOSTED_SPACE } from './spaces-story.example';
 import type { SpaceDiscovery } from './use-space-discovery';
 
 export type SharingExampleProps = SpaceSharingPanelProps & {
@@ -130,6 +130,7 @@ export function PeopleExample(props: PeopleExampleProps): JSX.Element {
       people={
         <SpaceMemberRosterView
           onInvited={props.presenceOnly ? undefined : props.onClose}
+          onSafety={props.onSafety}
           participants={props.participants}
           members={props.members}
           onRemove={
@@ -153,5 +154,3 @@ export function PeopleExample(props: PeopleExampleProps): JSX.Element {
     />
   );
 }
-
-export { MEMBERS };

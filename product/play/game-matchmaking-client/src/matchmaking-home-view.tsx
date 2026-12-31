@@ -11,6 +11,7 @@ import {
   type PlayStakes,
   stakesOf,
 } from '@product/game-matchmaking-shared/match-choice';
+import { createLossAfterFirstConnection } from '@product/game-session-client/settled-connection-loss';
 import { GameCommand } from '@product/game-ui-client/game-command';
 import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
 import { PlayConditions } from '@product/game-ui-client/game-subject';
@@ -147,8 +148,9 @@ function MatchNotes(props: {
       </Show>
       <Phrase purpose="citation" testId="multiplayer-find-space">
         <Trans>
-          Everyone in this space can watch. Other players join from their own
-          spaces.
+          Up to eight people can watch across the players’ spaces. Only friends
+          of the host can watch rated games. Choose Nobody under Live spaces
+          &amp; online status in Privacy to stop people watching.
         </Trans>
       </Phrase>
     </Narrative>
@@ -211,21 +213,12 @@ function StakesLine(props: {
       <Show
         when={stakesOf(props.find) === 'casual'}
         fallback={
-          <Show
-            when={props.find.players > 2}
-            fallback={
-              <Trans>
-                Your rating changes if your opponent also chose Rated.
-              </Trans>
-            }
-          >
-            <Trans>
-              Your rating changes if everyone else also chose Rated.
-            </Trans>
-          </Show>
+          <Trans>
+            Only rated opponents. The result counts toward your rating.
+          </Trans>
         }
       >
-        <Trans>Your rating stays the same, win or lose.</Trans>
+        <Trans>Only casual opponents. Your rating stays the same.</Trans>
       </Show>
     </Narrative>
   );
@@ -251,11 +244,14 @@ function StakesChoice(props: { readonly match: FindProps }): JSX.Element {
 }
 
 function FindDock(props: { readonly match: FindProps }): JSX.Element {
+  const lost = createLossAfterFirstConnection(
+    () => props.match.offline === true
+  );
   return (
     <PreparationStep
       task="search"
       progress={
-        <Show when={props.match.offline === true}>
+        <Show when={lost()}>
           <DockOfflineLine players={props.match.find.players} />
         </Show>
       }
@@ -305,7 +301,6 @@ function MatchGuide(props: { readonly match: FindProps }): JSX.Element {
       <Show when={props.match.goal}>
         {(goal) => <Narrative purpose="metadata">{goal()}</Narrative>}
       </Show>
-      <StakesLine find={find()} />
       <Show
         when={find().timed}
         fallback={
@@ -355,6 +350,7 @@ function MatchSettings(input: { readonly match: FindProps }): JSX.Element {
       <GameSetupMode activity="matchmaking" />
       <ClockChoice match={props} />
       <StakesChoice match={props} />
+      <StakesLine find={props.find} />
       <Show when={props.gamesLeft}>
         {(gamesLeft) => <GamesLeftNotice gamesLeft={gamesLeft()} />}
       </Show>

@@ -5,6 +5,7 @@ import {
   MATCH_ROOM_MODULE,
   SubmitMatchMove,
 } from '@product/game-matchmaking-shared/match-room';
+import { SubmitMatchDecision } from '@product/game-matchmaking-shared/simulation-execution';
 import {
   RequestSimulationSnapshot,
   SimulationStateChanged,
@@ -12,7 +13,10 @@ import {
 } from '@product/game-simulation-shared/simulation-messages';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { GameDefinition } from '@product/spaces-shared/game';
-import { SubmitMatchSimulationInput } from './simulation-match-input';
+import {
+  ReactToMatch,
+  SubmitMatchSimulationInput,
+} from './simulation-match-input';
 import {
   CheckpointLocalSimulation,
   CheckpointSimulation,
@@ -22,11 +26,24 @@ function participantPermission(
   message: Message,
   matched: boolean
 ): ReturnType<NonNullable<GameDefinition['permissionForCommand']>> {
-  if (SubmitMatchMove.is(message))
+  if (
+    SubmitMatchMove.is(message) ||
+    (matched && message.type === ReactToMatch.type)
+  )
     return {
       key: PERMISSION.gameMultiplayerPlay,
       reason: 'only participants may play',
     };
+  if (SubmitMatchDecision.is(message))
+    return message.payload.kind === 'resign'
+      ? {
+          key: PERMISSION.gameMultiplayerResign,
+          reason: 'only participants may resign',
+        }
+      : {
+          key: PERMISSION.gameMultiplayerPlay,
+          reason: 'only participants may play',
+        };
   if (isSimulationInput(message))
     return {
       key: matched

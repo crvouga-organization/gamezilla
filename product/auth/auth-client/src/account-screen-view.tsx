@@ -45,6 +45,10 @@ export type AccountScreenViewProps = {
   readonly onSignOut: () => void;
   /** Connects a provider; rejects when it could not. */
   readonly onConnectMethod: (provider: OauthProviderId) => Promise<void>;
+  /** Puts a passkey on the account; rejects when it could not. */
+  readonly onConnectPasskey: () => Promise<void>;
+  /** Replaces the recovery code; rejects when it could not. */
+  readonly onRenewRecoveryCode: () => Promise<void>;
   readonly onRemoveMethod: (method: SignInMethodId) => void;
   readonly onCancelRemoveMethod: () => void;
   /** Removes `removingMethod`; rejects when it could not. */
@@ -134,6 +138,8 @@ type AccountSignedInProps = Pick<
   | 'onOpenDeletion'
   | 'onConnectMethod'
   | 'onRemoveMethod'
+  | 'onConnectPasskey'
+  | 'onRenewRecoveryCode'
   | 'onCancelRemoveMethod'
   | 'onConfirmRemoveMethod'
 >;
@@ -177,6 +183,8 @@ function AccountSignedInSections(props: AccountSignedInProps): JSX.Element {
         removing={props.removingMethod}
         onConnect={props.onConnectMethod}
         onRemove={props.onRemoveMethod}
+        onConnectPasskey={props.onConnectPasskey}
+        onRenewRecoveryCode={props.onRenewRecoveryCode}
         onCancelRemove={props.onCancelRemoveMethod}
         onConfirmRemove={props.onConfirmRemoveMethod}
       />
@@ -257,6 +265,8 @@ export function AccountScreenView(props: AccountScreenViewProps): JSX.Element {
           onOpenDeletion={props.onOpenDeletion}
           onConnectMethod={props.onConnectMethod}
           onRemoveMethod={props.onRemoveMethod}
+          onConnectPasskey={props.onConnectPasskey}
+          onRenewRecoveryCode={props.onRenewRecoveryCode}
           onCancelRemoveMethod={props.onCancelRemoveMethod}
           onConfirmRemoveMethod={props.onConfirmRemoveMethod}
         />

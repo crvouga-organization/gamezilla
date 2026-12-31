@@ -8,9 +8,6 @@
     "src": {
       "dependsOn": [
         "@product/game-matchmaking-harness#src",
-        "@product/observatory-actions-harness#src",
-        "@product/observatory-shared#src",
-        "@product/permissions-shared#src",
         "@product/spaces-harness#src",
         "@product/test-world-harness#src"
       ]

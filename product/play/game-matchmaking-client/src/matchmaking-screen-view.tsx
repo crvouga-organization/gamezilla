@@ -21,10 +21,11 @@ import {
 import { MatchmakingPrivateSetupView } from './matchmaking-private-setup-view';
 import { MatchmakingStageView } from './matchmaking-stage-view';
 import { MultiplayerCommandsView } from './multiplayer-commands-view';
-import type {
-  MultiplayerConfirm,
-  MultiplayerGameCommands,
-  MultiplayerGameView,
+import {
+  type MultiplayerConfirm,
+  type MultiplayerGameCommands,
+  type MultiplayerGameView,
+  mayConfirm,
 } from './multiplayer-game-view';
 import { MultiplayerMovesView } from './multiplayer-moves-view';
 import {
@@ -42,6 +43,7 @@ import type {
   MultiplayerSearchView,
   MultiplayerSearchYou,
 } from './multiplayer-waiting';
+import { ReportOpponentView } from './report-opponent-view';
 import {
   type MultiplayerStage,
   multiplayerPlaying,
@@ -107,6 +109,7 @@ export type MatchmakingScreenViewProps = {
   readonly boardPending?: boolean | undefined;
   /** The one line that says where the matched game stands. */
   readonly status?: JSX.Element;
+  readonly reactions?: JSX.Element;
   /** The person's own private setup for the matched game. */
   readonly setup?:
     | {
@@ -157,7 +160,8 @@ function useConfirmation(props: ConfirmationRequest) {
     if (!props.match.online) return t`Offline. Reconnect to confirm.`;
     if (props.match.devicePending)
       return t`This device needs control of the space to confirm.`;
-    if (props.match.game?.leave !== props.match.confirming)
+    const { game, confirming } = props.match;
+    if (game == null || confirming === null || !mayConfirm(game, confirming))
       return t`This action is no longer available.`;
     return null;
   };
@@ -170,27 +174,44 @@ function useConfirmation(props: ConfirmationRequest) {
   return { ended, unavailable, confirm };
 }
 
-function ConfirmQuestion(props: { readonly abort: boolean }): JSX.Element {
+type Confirming = { readonly kind: MultiplayerConfirm | null };
+
+function ConfirmQuestion(props: Confirming): JSX.Element {
   return (
-    <Show when={props.abort} fallback={<Trans>Resign this game?</Trans>}>
-      <Trans>Abort this game?</Trans>
-    </Show>
+    <Switch fallback={<Trans>Resign this game?</Trans>}>
+      <Match when={props.kind === 'abort'}>
+        <Trans>Abort this game?</Trans>
+      </Match>
+      <Match when={props.kind === 'claim-draw'}>
+        <Trans>End this game in a draw?</Trans>
+      </Match>
+    </Switch>
   );
 }
 
-function ConfirmCommand(props: { readonly abort: boolean }): JSX.Element {
+function ConfirmCommand(props: Confirming): JSX.Element {
   return (
-    <Show when={props.abort} fallback={<Trans>Resign</Trans>}>
-      <Trans>Abort game</Trans>
-    </Show>
+    <Switch fallback={<Trans>Resign</Trans>}>
+      <Match when={props.kind === 'abort'}>
+        <Trans>Abort game</Trans>
+      </Match>
+      <Match when={props.kind === 'claim-draw'}>
+        <Trans>Claim draw</Trans>
+      </Match>
+    </Switch>
   );
 }
 
-function ConfirmFailure(props: { readonly abort: boolean }): JSX.Element {
+function ConfirmFailure(props: Confirming): JSX.Element {
   return (
-    <Show when={props.abort} fallback={<Trans>Couldn't resign the game</Trans>}>
-      <Trans>Couldn't abort the game</Trans>
-    </Show>
+    <Switch fallback={<Trans>Couldn't resign the game</Trans>}>
+      <Match when={props.kind === 'abort'}>
+        <Trans>Couldn't abort the game</Trans>
+      </Match>
+      <Match when={props.kind === 'claim-draw'}>
+        <Trans>Couldn't claim the draw</Trans>
+      </Match>
+    </Switch>
   );
 }
 
@@ -209,6 +230,9 @@ function ConfirmMessage(
       <Match when={props.match.confirming === 'abort'}>
         <Trans>The game ends with no result and no rating change.</Trans>
       </Match>
+      <Match when={props.match.confirming === 'claim-draw'}>
+        <Trans>Your opponent is away. The game ends now, with no winner.</Trans>
+      </Match>
       <Match when={props.match.game?.seat === 'kept'}>{handOverText()}</Match>
       <Match when={props.match.manyPlayers}>
         <Trans>The round will end in a draw for all players.</Trans>
@@ -223,6 +247,9 @@ function ConfirmSuccess(props: ConfirmationRequest): JSX.Element {
       <Match when={props.match.confirming === 'abort'}>
         <Trans>Game aborted</Trans>
       </Match>
+      <Match when={props.match.confirming === 'claim-draw'}>
+        <Trans>Game drawn</Trans>
+      </Match>
       <Match when={props.match.game?.seat === 'kept'}>
         <Trans>You left the game</Trans>
       </Match>
@@ -230,7 +257,7 @@ function ConfirmSuccess(props: ConfirmationRequest): JSX.Element {
   );
 }
 
-/** The resign and abort confirmation, which outlives the screen under it. */
+/** The confirmation of a command that ends the game, which outlives the screen under it. */
 export function MatchmakingConfirmView(
   props: ConfirmationRequest
 ): JSX.Element {
@@ -241,21 +268,19 @@ export function MatchmakingConfirmView(
       consequence="destructive"
       visible={visible()}
       onClose={() => props.match.onCloseConfirm()}
-      title={<ConfirmQuestion abort={props.match.confirming === 'abort'} />}
+      title={<ConfirmQuestion kind={props.match.confirming} />}
       message={
         <ConfirmMessage match={props.match} unavailable={unavailable()} />
       }
       submitDisabled={unavailable() !== null}
-      errorTitle={<ConfirmFailure abort={props.match.confirming === 'abort'} />}
+      errorTitle={<ConfirmFailure kind={props.match.confirming} />}
       errorBody={
         <Trans>
           The game may still be going. Check your connection and try again.
         </Trans>
       }
       operation={confirm}
-      submitLabel={
-        <ConfirmCommand abort={props.match.confirming === 'abort'} />
-      }
+      submitLabel={<ConfirmCommand kind={props.match.confirming} />}
       cancelLabel={
         <Show when={ended()} fallback={<Trans>Keep playing</Trans>}>
           <Trans>View result</Trans>
@@ -404,6 +429,7 @@ function BoardStatus(props: Pick<BoardPlace, 'match' | 'game'>): JSX.Element {
         <MultiplayerOfflineLine
           finished={props.game.newOpponent}
           answering={props.game.draw === 'answer'}
+          absence={props.game.absence}
         />
       }
     >
@@ -417,8 +443,8 @@ function PlayPlace(props: BoardPlace): JSX.Element {
   const held = createMemo<MultiplayerGameView>((shown) => {
     const game = props.game;
     if (!finalPosition() || shown === undefined) return game;
-    const { leave, draw, drawVotes } = shown;
-    return { ...game, leave, draw, drawVotes };
+    const { leave, draw, drawVotes, absence } = shown;
+    return { ...game, leave, draw, drawVotes, absence };
   });
   return (
     <MatchmakingStageView
@@ -433,7 +459,12 @@ function PlayPlace(props: BoardPlace): JSX.Element {
       title={props.match.title}
       board={props.match.board}
       actionFeedback={<MoveFeedback error={props.match.error} />}
-      status={<BoardStatus match={props.match} game={props.game} />}
+      status={
+        <>
+          <BoardStatus match={props.match} game={props.game} />
+          {props.match.reactions}
+        </>
+      }
       game={held()}
       commands={props.match.commands}
       onMenu={props.onMenu}
@@ -446,22 +477,41 @@ function PlayPlace(props: BoardPlace): JSX.Element {
 function ResultPlace(
   props: Pick<BoardPlace, 'match' | 'game' | 'onMoves'>
 ): JSX.Element {
+  const [asked, setAsked] = createSignal(false);
+  const reporting = createMemo(
+    () => asked() && props.game.reportable.length > 0
+  );
+  const result = () =>
+    props.match.confirming === null && !reporting()
+      ? props.match.result
+      : undefined;
   return (
-    <MultiplayerResultView
-      boardPending={props.match.boardPending}
-      stage={props.match.stage}
-      clock={props.game.timeControl}
-      target={props.game.target}
-      stakes={props.game.stakes}
-      notices={<MatchNotices match={props.match} />}
-      title={props.match.title}
-      board={props.match.board}
-      result={props.match.confirming === null ? props.match.result : undefined}
-      game={props.game}
-      commands={props.match.commands}
-      canCommand={canCommand(props.match)}
-      onMoves={props.onMoves}
-    />
+    <>
+      <MultiplayerResultView
+        boardPending={props.match.boardPending}
+        stage={props.match.stage}
+        clock={props.game.timeControl}
+        target={props.game.target}
+        stakes={props.game.stakes}
+        notices={<MatchNotices match={props.match} />}
+        title={props.match.title}
+        board={props.match.board}
+        reactions={props.match.reactions}
+        result={result()}
+        game={props.game}
+        commands={props.match.commands}
+        canCommand={canCommand(props.match)}
+        onMoves={props.onMoves}
+        onReport={() => setAsked(true)}
+      />
+      <ReportOpponentView
+        visible={reporting()}
+        opponents={props.game.reportable}
+        online={props.match.online}
+        onReport={props.match.commands.report}
+        onClose={() => setAsked(false)}
+      />
+    </>
   );
 }
 

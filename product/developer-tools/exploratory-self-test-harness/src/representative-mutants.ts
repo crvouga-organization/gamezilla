@@ -39,6 +39,15 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
       'product/auth/specs/sign-in-link.feature: a sign-in link works once',
   },
   {
+    id: 'sign-in/any-recovery-code-replaces-the-passkey',
+    kind: 'wrong authorization',
+    file: 'platform/sign-in/sign-in-inhouse-server/src/passkey-repository.ts',
+    find: '        AND recovery_code_hash = ${args.codeHash}\n',
+    replace: '',
+    breaks:
+      'product/auth/specs/passkey.feature: a recovery code gets a person back in once',
+  },
+  {
     id: 'game-sessions/a-move-leaves-the-draw-offer-open',
     kind: 'wrong state transition',
     file: 'product/play/game-session-shared/src/game-session-play.ts',
@@ -161,7 +170,7 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     id: 'rooms/keeps-a-closed-connection',
     kind: 'missing cleanup',
     file: 'platform/room/room-server/src/room-server.ts',
-    find: 'if (this.connections.delete(id)) this.broadcastRoster();',
+    find: 'if (this.presence.detach(id)) this.broadcastRoster();',
     replace: 'if (this.connections.has(id)) this.broadcastRoster();',
     breaks:
       'platform/room/specs/presence.feature: only people who are online are shown present',
@@ -198,8 +207,8 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     id: 'rooms/keeps-a-silent-connection',
     kind: 'wrong retry',
     file: 'platform/room/room-client/src/room-sync-retry.ts',
-    find: '      retries = 0;\n      args.reconnect();\n',
-    replace: '      retries = 0;\n',
+    find: 'args.reconnect();',
+    replace: '',
     breaks:
       'product/spaces/specs/space-disconnect-reconnect.feature: somebody whose connection comes back is there',
   },

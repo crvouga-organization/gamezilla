@@ -85,6 +85,14 @@ export const ChessStudy = deferredComponent(
   () => import('./chess-study'),
   'ChessStudy'
 );
+export const importedHistory = {
+  label: () => t`Lichess games`,
+  Screen: deferredComponent(
+    () => import('./lichess-history'),
+    'LichessHistory'
+  ),
+};
+
 const ChessPuzzleBoard = deferredComponent(
   () => import('./chess-puzzle-board'),
   'ChessPuzzleBoard'
@@ -184,3 +192,8 @@ export const chessPuzzleFeedClient: PuzzleFeedClient = {
   },
   catalogue: chessCatalogueCopy,
 };
+
+export const ChessReviewExplorer = deferredComponent(
+  () => import('@product/chess-study-client/opening-explorer'),
+  'ReviewExplorer'
+);

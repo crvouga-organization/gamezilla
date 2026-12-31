@@ -6,12 +6,14 @@ import {
   dragFilesOver,
   dropFiles,
   haveAttachments,
+  removeAttachment,
+} from '@product/feedback-harness/attachments';
+import { readTeamBugReport } from '@product/feedback-harness/issue-observations';
+import {
   readAttachments,
   readNotice,
   readShowsWhereToDrop,
-  readTeamBugReport,
-  removeAttachment,
-} from '@product/feedback-harness/feedback';
+} from '@product/feedback-harness/report-observations';
 import { Given, Then, When } from './world';
 
 const PICTURE = { contentType: 'image/png' } as const;

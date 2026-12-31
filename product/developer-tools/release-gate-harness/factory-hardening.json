@@ -13,13 +13,11 @@
     "policy": "bun product/infrastructure/infra-server/scripts/verify-repository-policy.ts",
     "impact": "bun product/developer-tools/release-gate-harness/scripts/verify-pr-preflight.ts --impact product/auth/auth-shared/src/sign-in-pending-parse.ts",
     "metrics": "bun product/developer-tools/test-world-harness/scripts/factory-metrics.ts",
-    "uiEvidence": "bun product/developer-tools/test-world-harness/scripts/factory-ui-evidence.ts candidate.json run.json jobs.json",
     "authorization": "bun product/permissions/permissions-shared/tests/scripted-mutants.ts",
     "gameContracts": "cd product/game-catalog/game-plugins-harness && bun run test:contract:0",
     "nativeRestore": "bun run platform/db/db-schema-postgres-server/tests/native-postgres-drill.ts",
     "sqlContracts": "bash platform/sql/sql-client-contract-harness/verify-postgres.sh",
     "coverageInventory": "bun product/developer-tools/test-world-harness/scripts/factory-coverage-inventory.ts accepted-coverage.json",
-    "mergeEvidence": "bun product/developer-tools/test-world-harness/scripts/factory-merge-evidence.ts target.json evidence.json accepted-coverage.json",
     "uiCatalog": "bun run generate:runtime && bun run storybook:build && bun product/developer-tools/storybook-harness/scripts/storybook-coverage.ts",
     "uiSweep": "bun product/developer-tools/ui-quality-harness/scripts/run.ts --scope all",
     "chessMutations": "bun product/games/chess/chess-match-shared/tests/scripted-mutants.ts",
@@ -50,14 +48,15 @@
       },
       {
         "practice": "Automated tests before merge",
-        "status": "met",
-        "evidence": "verify:end is required. The median first green is 4.2 minutes."
+        "status": "gap",
+        "evidence": "No check is required or run on a pull request since 2026-12-31. Agents verify locally.",
+        "remediation": "Owner decision. Fix what Nightly and Release report."
       },
       {
         "practice": "Tested with other work on merge",
-        "status": "met",
-        "evidence": "Branches must be current with main, so merges run one at a time. The median wait after the first green is 51 minutes.",
-        "remediation": "Remove the wait without losing the tested-together guarantee."
+        "status": "gap",
+        "evidence": "Changes merge without a combined test since 2026-12-31. Release builds the merged revision and Nightly verifies it.",
+        "remediation": "Owner decision. Fix what Nightly and Release report."
       },
       {
         "practice": "Pipeline is the only path to deploy",
@@ -73,7 +72,7 @@
       {
         "practice": "Definition of deployable",
         "status": "gap",
-        "evidence": "The pull request gate, release integrity, canary and smoke check always run. Checks over the time budget are deferred to Nightly, which is red.",
+        "evidence": "Release integrity, canary and smoke check always run. Everything else runs in Nightly.",
         "remediation": "Get Nightly green and hold it to the stop rule."
       },
       {
@@ -905,12 +904,12 @@
       "requirement": "Enforce exceptional code quality",
       "status": "partial",
       "severity": "high",
-      "implementation": "Check complexity, lint scope and exact suppressions. Removed the direction pad suppression. Typed PostgreSQL queries and callbacks replace internal uses of the broad compatibility export.",
+      "implementation": "Check complexity, lint scope and exact suppressions. Removed the direction pad suppression. PostgreSQL uses typed queries and callbacks. Removed the unused compatibility export together with its Power of Ten and Biome exceptions.",
       "gap": "Existing bounded exceptions",
       "remediation": "Remove exceptions or independently renew them before 2027-03-19 UTC",
       "enforcement": "Check named complexity options, lint scope, additional directives and expiry. Protect the lint configuration and implementation with reviewed digests.",
       "evidence": "product/developer-tools/release-gate-harness/scripts/p10-config-policy.test.ts",
-      "limitations": "The unused PgQueryFn export retains its exact exception. Its separately tested removal needs coordinated policy and digest changes beyond the 40-path review limit."
+      "limitations": "Remaining registered exceptions require independent review before expiry."
     },
     {
       "id": 6,
@@ -1059,14 +1058,14 @@
     {
       "id": 18,
       "requirement": "Establish autonomous merge eligibility",
-      "status": "blocked",
-      "severity": "critical",
-      "implementation": "App and UI status issuers plus offline validation of PR and queue membership, latest review and run identities, integration SHA, gate outcomes, UI shards and critical coverage against a trusted reference.",
-      "gap": "Hosted ruleset, reviewer identities and organization queue unverified",
-      "remediation": "Provision protections and demonstrate an exact integration merge",
-      "enforcement": "Rego denies missing, duplicate or substituted required checks. The verifier rejects failed or incomplete references, skipped critical packages and inconsistent tier or aggregate coverage in either report.",
-      "evidence": "product/developer-tools/test-world-harness/scripts/factory-merge-evidence.test.ts",
-      "limitations": "Local evidence verification cannot authenticate the collector, publish checks or prove hosted enforcement. Personal owners lack a native queue."
+      "status": "partial",
+      "severity": "medium",
+      "implementation": "Main accepts squash pull requests with linear history and resolved conversations. No check, review or merge queue is required.",
+      "gap": "Nothing proves a change was verified before it merged",
+      "remediation": "Agents run bun agent check and mise run verify-pr locally. Nightly and the Release canary catch the rest.",
+      "enforcement": "Rego still denies bypass actors, deletion, force-pushes and unresolved conversations.",
+      "evidence": "product/infrastructure/infra-server/tests/repository-policy.test.ts",
+      "limitations": "The owner removed pull request checks on 2026-12-31. A broken change reaches main and is found by Release or Nightly."
     },
     {
       "id": 19,
@@ -1185,7 +1184,7 @@
       "gap": "Cold runner parity unverified",
       "remediation": "Compare hosted planning inputs, assignments and actual results with the local replay.",
       "enforcement": "Verify disjoint PR assignments and compare full-stage batch identities and hashes against task discovery.",
-      "evidence": "platform/build/workspace-cli-harness/scripts/workflow-pr-sizing.test.ts",
+      "evidence": "platform/build/workspace-cli-harness/scripts/workflow-budget-policy.test.ts",
       "limitations": "Planning uses local toolchains and fixtures. Hosted runner capacity, task execution, timings and cache identity remain unverified."
     },
     {
@@ -1354,20 +1353,5 @@
       "blastRadius",
       "unknown"
     ]
-  },
-  "uiEvidenceContract": {
-    "source": "The independent app must select the current run and latest attempt from trusted platform data and execute a separately pinned verifier. Never use candidate-supplied records for authorization.",
-    "candidate": "repositoryId, workflowId, runId, attempt, event, head, revision and observedAt in Unix seconds. Bind the PR head to its tested merge revision or use the same queue SHA for both.",
-    "run": "Workflow run JSON from the same repository and workflow",
-    "jobs": "Latest attempt with all required steps and a UTC completed_at on each required job. Jobs and the observation must be under 30 minutes old. No job may finish after observation.",
-    "scope": "Evidence validation only. The verifier cannot mint an authorization or authenticate JSON files."
-  },
-  "mergeEvidenceContract": {
-    "source": "Run pinned tools under an independent identity. Authenticate all inputs, reconstruct the complete candidate and ordered membership, independently execute every gate and refresh target after collection. Local JSON validation confers no authority.",
-    "target": "Current repositoryId, event, head, revision, base, branch, paused, observedAt in Unix seconds, reviewerId, policyReviewerId, attestorAppId, UI workflow and latest run identity, complete latest gate receipts with issuer, runId, attempt, status, conclusion, completion time and revision identity. Each member supplies number, head, author, pusher, contributors, required impacts and current general and policy reviewIds.",
-    "coverage": "Pin an independently accepted critical report. Rebuild the inventory on the exact clean integration checkout with the event, SHA and PR endpoints set. Use its head, range, digest and per-package denominators as target.coverage.",
-    "evidence": "Bind all receipts to the same repository, event, base, head and revision. Include chronological complete review pages, UI run and jobs, critical report, and fresh scope, integrity, security, compatibility, migration, deployment, verification and coverage results. See factory-merge-evidence.test.ts for the schema.",
-    "limit": "Independent execution must precede privileged queue work. The app cannot use a downstream job gated on its own verdict as evidence.",
-    "workflowReview": "For PR, queue and UI workflows, review the proposed bytes and negative tests first. Add their SHA-256 to approvedWorkflows in factory-scope.yml and governance-violations.ts alongside the current digest by separate policy change. After that policy lands, submit the workflow and retire the prior digest. Independent policy authority is still required."
   }
 }

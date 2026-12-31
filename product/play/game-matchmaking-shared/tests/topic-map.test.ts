@@ -4,7 +4,10 @@ import { assertProperty } from '@platform/property-shared/assert-property';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
 import { partitionFanoutRowsByTopic } from '@platform/sync-engine-shared/partition-fanout-rows';
-import type { TopicMapCtx } from '@platform/sync-engine-shared/topic-map';
+import type {
+  TopicMap,
+  TopicMapCtx,
+} from '@platform/sync-engine-shared/topic-map';
 import { topicsFromWriteCapture } from '@platform/sync-engine-shared/topic-map';
 import {
   MULTIPLAYER_FOREIGN_TOPICS,
@@ -259,4 +262,33 @@ test('a deleted account is made known to everybody who ever played it', async ()
   } finally {
     await db.disconnect();
   }
+});
+
+test.each(['chess_multiplayer_reports', 'chess_multiplayer_thinking_times'])(
+  'no device hears about a row of %s, not even of the person in it',
+  async (table) => {
+    const rows = [
+      { id: 'one', owner_id: 'alice', reporter_id: 'alice', subject_id: 'bob' },
+    ];
+    const routed = { topicMap: MULTIPLAYER_TOPIC_MAP, ctx: CTX };
+    const capture = { tables: [table], ids: {}, images: { [table]: rows } };
+    expect(await topicsFromWriteCapture({ ...routed, capture })).toEqual([]);
+    const entries: TopicMap = MULTIPLAYER_TOPIC_MAP;
+    expect(entries[table]?.rowImage?.publish?.({ id: 'one' }, CTX)).toBe(false);
+  }
+);
+
+test('chess_multiplayer_device_control invalidates only owner user topic and never publishes raw row images', async () => {
+  const entry = MULTIPLAYER_TOPIC_MAP.chess_multiplayer_device_control;
+  expect(await entry.topics({ owner_id: 'bob', token: 'secret' }, CTX)).toEqual(
+    ['user:bob']
+  );
+  expect(await entry.topics({}, CTX)).toEqual(['user:alice']);
+  const entries: TopicMap = MULTIPLAYER_TOPIC_MAP;
+  expect(
+    entries['chess_multiplayer_device_control']?.rowImage?.publish?.(
+      { owner_id: 'bob', token: 'secret' },
+      CTX
+    )
+  ).toBe(false);
 });

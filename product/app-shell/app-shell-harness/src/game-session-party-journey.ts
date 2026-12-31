@@ -1,3 +1,4 @@
+import { validation } from '@platform/assert-shared/singleton';
 import {
   type GameSide,
   gameSides,
@@ -15,7 +16,6 @@ import {
   readPublicGameSession,
 } from './game-session-party-turn';
 import {
-  check,
   hostSpace,
   JOURNEY_WAIT_MS,
   openGameSetupInSpace,
@@ -66,16 +66,21 @@ export async function completeGameSessionParty(
   for (let step = 0; step < 400; step++) {
     let view: PublicGameSession | undefined;
     await host.act('readPartyBoard', async (ui) => {
-      if (acceptedPly > 0)
-        await awaitBoardMove(ui, acceptedPly, JOURNEY_WAIT_MS);
       view = await readPublicGameSession(ui);
+      if (view.ply >= acceptedPly) return;
+      await awaitBoardMove(ui, acceptedPly, JOURNEY_WAIT_MS);
+      view = await readPublicGameSession(ui);
+      validation.ok(
+        view.ply >= acceptedPly,
+        'The accepted party move rolled back'
+      );
     });
-    check(view !== undefined, 'The party game did not open');
+    validation.ok(view !== undefined, 'The party game did not open');
     const current: PublicGameSession = view;
     if (current.status === 'completed') return current;
-    check(current.status === 'active', 'The party game never started');
+    validation.ok(current.status === 'active', 'The party game never started');
     const seat = sides.indexOf(current.turn);
-    check(seat >= 0, 'The party game names a seat outside its roster');
+    validation.ok(seat >= 0, 'The party game names a seat outside its roster');
     const before = await readPartyDevices(host);
     if (seat >= humanSeats) {
       await host.act('awaitPartyBot', (ui) =>
@@ -99,7 +104,7 @@ export async function playGameSessionPartyJourney(
   host: JourneyHost,
   game: PlayableGame
 ): Promise<PublicGameSession> {
-  check(
+  validation.ok(
     game.shared.turnGame.rules.setup === undefined,
     'This party journey needs public positions'
   );
@@ -121,7 +126,7 @@ export async function observeGameSessionPartyJourney(
   const observe = async (ui: Driver): Promise<void> => {
     await awaitBoardMove(ui, finished.ply, JOURNEY_WAIT_MS);
     const view = await readPublicGameSession(ui);
-    check(
+    validation.ok(
       view.status === 'completed' &&
         view.position === finished.position &&
         view.outcome === finished.outcome &&

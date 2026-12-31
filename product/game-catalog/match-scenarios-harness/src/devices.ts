@@ -309,7 +309,9 @@ function commanding(
       id,
       name,
       args:
-        wish.kind === 'dismiss' || wish.kind === 'renew'
+        wish.kind === 'dismiss' ||
+        wish.kind === 'renew' ||
+        wish.kind === 'report'
           ? args
           : { requestId: request, ...args },
       person: device.person,

@@ -3,89 +3,22 @@ import {
   AUTH_PENDING_LINK_TTL_MS,
   AUTH_SESSION_TTL_MS,
 } from '@platform/sign-in-inhouse-shared/auth-constants';
-import type { Act, ActKind, Method, Snapshot } from './sign-in-record';
+import {
+  recoveringShutsOut,
+  recoveryCodeWorksOnce,
+  rememberCodes,
+} from './sign-in-codes';
+import type { Act, Method } from './sign-in-record';
 import { accountOn, methodsOf } from './sign-in-record';
-
-export type SignInRule =
-  | 'only-proven-accounts-open'
-  | 'methods-join-with-proof'
-  | 'method-keeps-its-account'
-  | 'methods-are-kept'
-  | 'one-method-per-provider'
-  | 'last-method-stays'
-  | 'accounts-are-whole'
-  | 'ended-stays-ended'
-  | 'sign-in-lapses'
-  | 'sign-in-lasts'
-  | 'sign-out-is-kept'
-  | 'signed-out-everywhere'
-  | 'connecting-replaces'
-  | 'ending-at-apple'
-  | 'repeated-notice'
-  | 'link-works-once'
-  | 'link-in-time'
-  | 'question-in-time'
-  | 'link-reaches-its-mailbox'
-  | 'trouble-fails-plainly'
-  | 'answers-follow-the-rules';
-
-type Breach = {
-  readonly claim: string | null;
-  readonly evidence: string;
-};
-
-export type Facts = {
-  readonly tokens: Set<string>;
-  readonly startedAt: Map<string, number>;
-  readonly signedOut: Set<string>;
-  readonly mailedAt: Map<string, number>;
-  readonly mailsUsed: Set<string>;
-  readonly askedAt: Map<string, number>;
-  readonly forwarding: Map<string, boolean>;
-  readonly broken: Map<SignInRule, Breach>;
-};
-
-export type Performed = { readonly act: Act; readonly worked: boolean };
-
-export type Turn = {
-  readonly before: Snapshot;
-  readonly after: Snapshot;
-  readonly acts: readonly Performed[];
-  readonly facts: Facts;
-};
-
-type Judge = (turn: Turn) => string | Breach | null;
-
-function accountsUsed(
-  { before, after }: Turn,
-  device: string | null
-): readonly string[] {
-  return [accountOn(before, device), accountOn(after, device)].flatMap(
-    (account) => (account === null ? [] : [account])
-  );
-}
-
-function someAct(
-  { acts }: Turn,
-  kinds: readonly ActKind[],
-  matches: (act: Act) => boolean
-): boolean {
-  return acts.some(({ act }) => kinds.includes(act.kind) && matches(act));
-}
-
-function owners(turn: Turn, key: string): readonly string[] {
-  const { before, after, acts } = turn;
-  const provider = key.slice(0, key.indexOf('|'));
-  return [
-    ...[before, after].flatMap(({ methods }) => {
-      const method = methods.get(key);
-      return method === undefined ? [] : [method.account];
-    }),
-    ...acts
-      .filter(({ act }) => act.kind === 'remove' && act.provider === provider)
-      .flatMap(({ act }) => accountsUsed(turn, act.device)),
-  ];
-}
+import type {
+  Breach,
+  Facts,
+  Judge,
+  Performed,
+  SignInRule,
+  Turn,
+} from './sign-in-turn';
+import { accountsUsed, owners, recoveredBy, someAct } from './sign-in-turn';
 
 function mayLeave(turn: Turn, method: Method): boolean {
   const usedBy = ({ device }: Act) =>
@@ -97,6 +30,12 @@ function mayLeave(turn: Turn, method: Method): boolean {
       (act) => act.provider === method.provider && usedBy(act)
     ) ||
     someAct(turn, ['erase'], usedBy) ||
+    (method.provider === 'passkey' &&
+      someAct(
+        turn,
+        ['recover'],
+        (act) => recoveredBy(turn, act) === method.account
+      )) ||
     someAct(
       turn,
       ['apple-account-deleted'],
@@ -131,6 +70,7 @@ function proved(turn: Turn, device: string, account: string): boolean {
     if (act.device !== device) return false;
     if (act.kind === 'connect' && accountOn(turn.before, device) === account)
       return true;
+    if (act.kind === 'recover') return recoveredBy(turn, act) === account;
     const key = act.kind === 'separate' ? act.joins : act.proves;
     return key !== null && owners(turn, key).includes(account);
   });
@@ -164,7 +104,10 @@ function matchesVerifiedMethod(turn: Turn, method: Method): boolean {
 }
 
 function mayFound({ kind, joins, proves }: Act, { key }: Method): boolean {
-  return proves === key || (kind === 'separate' && joins === key);
+  return (
+    (proves === key && kind !== 'recover') ||
+    (kind === 'separate' && joins === key)
+  );
 }
 
 function joinedWithProof(turn: Turn, act: Act, method: Method): boolean {
@@ -172,7 +115,8 @@ function joinedWithProof(turn: Turn, act: Act, method: Method): boolean {
     return (
       matchesVerifiedMethod(turn, method) ||
       (act.kind === 'connect' &&
-        accountOn(turn.before, act.device) === method.account)
+        accountOn(turn.before, act.device) === method.account) ||
+      recoveredBy(turn, act) === method.account
     );
   return (
     act.joins === method.key &&
@@ -284,6 +228,10 @@ const signInLapses: Judge = ({ after, facts }) => {
   return null;
 };
 
+function provesPasskey({ proves }: Act): boolean {
+  return proves?.startsWith('passkey|') === true;
+}
+
 function mayEnd(turn: Turn, token: string, account: string): boolean {
   const { before, after, facts } = turn;
   const startedAt = facts.startedAt.get(token) ?? before.atMs;
@@ -292,8 +240,13 @@ function mayEnd(turn: Turn, token: string, account: string): boolean {
   const holds = ({ device }: Act) =>
     device !== null && before.held.get(device) === token;
   return (
-    someAct(turn, ['sign-out', 'connect'], holds) ||
-    someAct(turn, ['prove'], (act) => act.mail !== null && holds(act)) ||
+    someAct(turn, ['sign-out', 'connect', 'recover'], holds) ||
+    someAct(
+      turn,
+      ['prove'],
+      (act) => (act.mail !== null || provesPasskey(act)) && holds(act)
+    ) ||
+    someAct(turn, ['recover'], (act) => recoveredBy(turn, act) === account) ||
     someAct(turn, ['sign-out-everywhere', 'erase'], ({ device }) =>
       accountsUsed(turn, device).includes(account)
     ) ||
@@ -447,6 +400,8 @@ const JUDGES: readonly (readonly [SignInRule, Judge])[] = [
   ['link-works-once', linkWorksOnce],
   ['link-in-time', linkInTime],
   ['question-in-time', questionInTime],
+  ['recovery-code-works-once', recoveryCodeWorksOnce],
+  ['recovering-shuts-out', recoveringShutsOut],
 ];
 
 function report(
@@ -481,6 +436,7 @@ export function judge(turn: Turn): void {
     const found = broken(turn);
     if (found !== null) report(turn.facts, rule, found);
   }
+  rememberCodes(turn);
   rememberActs(turn);
 }
 

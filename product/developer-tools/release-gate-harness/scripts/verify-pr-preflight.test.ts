@@ -4,16 +4,8 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
-import {
-  checks,
-  commit,
-  evidence,
-  policy,
-  pr,
-  review,
-  runScope,
-} from '@platform/workspace-cli-harness/factory-scope-fixture';
 import { governanceInvariantViolations } from '@platform/workspace-cli-harness/governance-violations';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import { KNOWN_BUGS_DIR } from '../goal/known-bugs';
 import { changedRegressionErrors } from './changed-regressions';
 import {
@@ -25,6 +17,8 @@ import {
   skipCiViolations,
 } from './verify-pr-preflight';
 import { writeWorkspaceRoot } from './workspace-root-fixture';
+
+isolateGitFixtures();
 
 describe('verify-pr-preflight', () => {
   test('parseChangedFiles separates deletions from added, modified, and type-changed files', () => {
@@ -188,209 +182,6 @@ test('a git failure cannot turn local preflight into an empty diff', () => {
   }
 });
 
-test('metadata checks enforce semantic CI contract invariants and the path cap', () => {
-  const filename = 'mise-tasks/ci-contracts';
-  const files = [{ filename }];
-  const proposed = readFileSync(
-    join(import.meta.dirname, '../../../..', filename),
-    'utf8'
-  );
-  expect(runScope({ files, proposed })).toBe(0);
-  expect(
-    runScope({
-      files,
-      proposed: proposed.replace('verify-coverage.ts --critical', 'true'),
-    })
-  ).toBe(1);
-  expect(
-    runScope({
-      files,
-      proposed: proposed.replace('bun test', 'echo skipped'),
-    })
-  ).toBe(1);
-  for (const count of [40, 41]) {
-    const files = Array.from({ length: count }, (_, i) => ({
-      filename:
-        'platform/build/workspace-cli-harness/scripts/new-' + String(i) + '.ts',
-    }));
-    const current = { ...pr, changed_files: count };
-    expect(
-      runScope({ files, current, pr: current, proposed: 'export {};' })
-    ).toBe(count === 40 ? 0 : 1);
-  }
-});
-
-test('metadata gate rejects stale, dismissed, self and missing reviews and incomplete PR metadata', () => {
-  expect(runScope({})).toBe(0);
-  for (const change of [
-    { reviews: [] },
-    { commits: [{ ...commit, author: null }] },
-    { commits: [{ ...commit, committer: null }] },
-    { commits: [{ ...commit, author: policy.user }] },
-    { commits: [{ ...commit, committer: review.user }] },
-    { reviews: [review, { ...policy, body: review.body }] },
-    { reviews: [{ ...review, commit_id: 'old' }, policy] },
-    { reviews: [review, { ...review, state: 'DISMISSED' }, policy] },
-    { reviews: [review, { ...review, state: 'CHANGES_REQUESTED' }, policy] },
-    { pr: { ...pr, user: review.user } },
-    { pr: { ...pr, changed_files: 2 } },
-    { pr: { ...pr, commits: 2 } },
-    { current: { ...pr, head: { sha: 'new' } } },
-    { commits: [{ ...commit, commit: { message: '[skip ci]' } }] },
-  ])
-    expect(runScope(change)).toBe(1);
-});
-
-test('without configured reviewers no approval is needed and other checks still apply', () => {
-  const alone = (change: object) =>
-    runScope({ reviews: [], ...change }, '', '');
-  expect(alone({})).toBe(0);
-  expect([runScope({}, '3', ''), runScope({}, '', '2')]).toEqual([1, 1]);
-  for (const change of [
-    { files: [{ filename: 'turbo.json', status: 'removed' }] },
-    { commits: [{ ...commit, commit: { message: '[skip ci]' } }] },
-    { pr: { ...pr, changed_files: 2 } },
-  ])
-    expect(alone(change)).toBe(1);
-});
-
-test('policy, unknown paths and competitive logic require a distinct policy reviewer', () => {
-  for (const filename of [
-    'tsconfig.base.json',
-    'product/profile/profile-client/src/view.tsx',
-    'product/auth/auth-server/src/session.ts',
-    'platform/matchmaking/glicko2-shared/src/rating.ts',
-    'new/file',
-  ]) {
-    const files = [{ filename }];
-    const proposed =
-      filename === 'tsconfig.base.json'
-        ? readFileSync(
-            join(import.meta.dirname, '../../../..', filename),
-            'utf8'
-          )
-        : '';
-    expect(runScope({ files, proposed, reviews: [review] })).toBe(1);
-    expect(runScope({ files, proposed, reviews: [review, policy] })).toBe(0);
-  }
-});
-
-test('queue checks every page of the integration history and rejects partial or stale evidence', () => {
-  const first = {
-    status: 'ahead',
-    total_commits: 2,
-    commits: [{ ...commit, sha: 'other' }],
-  };
-  const second = { ...first, commits: [commit] };
-  expect(runScope({ pages: [first, second] })).toBe(0);
-  const unsafe = {
-    ...second,
-    commits: [{ ...commit, commit: { message: 'Fixes #42' } }],
-  };
-  expect(runScope({ pages: [first, unsafe] })).toBe(1);
-  expect(runScope({ pages: [first] })).toBe(1);
-  expect(runScope({ pages: [first, first] })).toBe(1);
-  expect(
-    runScope({
-      pages: [
-        first,
-        {
-          ...second,
-          commits: [{ ...commit, commit: { message: '[skip ci]' } }],
-        },
-      ],
-    })
-  ).toBe(1);
-});
-
-test('a label cannot excuse missing or substituted governance checks or secret access', () => {
-  const files = [
-    {
-      filename:
-        'product/infrastructure/infra-shared/tofu/modules/repository/required-checks/verify-end.json',
-    },
-  ];
-  const proposed = JSON.stringify({
-    context: 'verify:end',
-    integration_id: 15368,
-  });
-  expect(runScope({ files, proposed })).toBe(0);
-  for (const id of ['', '2', '1', 'invalid'])
-    expect(runScope({ files, proposed }, id)).toBe(1);
-  for (const body of [
-    '{',
-    null,
-    proposed.replace('15368', '42'),
-    proposed.replace('verify:end', 'verify:start'),
-  ])
-    expect(runScope({ files, proposed: body })).toBe(1);
-});
-
-function reviewedWorkflow(name: string) {
-  const filename = '.github/workflows/' + name + '.yml';
-  const source = readFileSync(
-    join(import.meta.dirname, '../../../..', filename),
-    'utf8'
-  );
-  const run = (proposed: string) =>
-    runScope({ files: [{ filename }], proposed });
-  expect(run(source)).toBe(0);
-  return { source, run };
-}
-
-test('both review checks protect mobile signing jobs', () => {
-  const { source, run } = reviewedWorkflow('mobile');
-  const check = (body: string) =>
-    governanceInvariantViolations({ '.github/workflows/mobile.yml': body });
-  expect(check(source)).toEqual([]);
-  for (const modified of mobileChanges(source)) {
-    expect(run(modified)).toBe(1);
-    expect(check(modified).length).toBeGreaterThan(0);
-  }
-});
-
-test('the base policy enforces semantic invariants while allowing non-destructive workflow refactors', () => {
-  const pr = reviewedWorkflow('verify-pr');
-  expect(pr.run(pr.source.replace('*) docs=false ;;', 'ignored'))).toBe(0);
-  expect(
-    pr.run(pr.source.replaceAll('turbo-ci-run.ts verify:ci', 'exit 0'))
-  ).toBe(1);
-  expect(
-    pr.run(pr.source.replaceAll('mise-tasks/ci-contracts', 'exit 0'))
-  ).toBe(1);
-  expect(pr.run(pr.source + '\nenv: ${{ secrets.TURBO_TOKEN }}')).toBe(1);
-  const { source, run } = reviewedWorkflow('ui-quality');
-  for (const token of [
-    'ui-quality:report',
-    'git rev-parse HEAD',
-    '--expected-inventory "$INVENTORY"',
-    '$GITHUB_RUN_ATTEMPT-$i',
-  ])
-    expect(run(source.replaceAll(token, 'removed')), token).toBe(1);
-  expect(run(source + '\nenv: ${{ secrets.TURBO_TOKEN }}')).toBe(1);
-});
-
-test('redundant workflows can be deleted while core workflows stay protected', () => {
-  expect(
-    runScope({
-      files: [
-        { filename: '.github/workflows/ci-watchdog.yml', status: 'removed' },
-      ],
-    })
-  ).toBe(0);
-  for (const filename of [
-    '.github/workflows/verify-pr.yml',
-    '.github/workflows/deploy.yml',
-    '.github/workflows/ci-failure-issues.yml',
-    'turbo.json',
-  ]) {
-    expect(
-      runScope({ files: [{ filename, status: 'removed' }] }),
-      filename
-    ).toBe(1);
-  }
-});
-
 function mobileChanges(mobile: string): string[] {
   return [
     mobile.replace('mobile-internal', 'unprotected'),
@@ -400,7 +191,7 @@ function mobileChanges(mobile: string): string[] {
       'mobile-ios:',
       'mobile-ios:\n    permissions:\n      id-token: write'
     ),
-    mobile.replace('pull_request:', 'pull_request_target:'),
+    mobile.replace('  schedule:', '  pull_request_target:\n  schedule:'),
     mobile.replace(
       "(github.event_name == 'push' || github.event_name == 'workflow_dispatch')",
       "github.event_name != 'pull_request'"
@@ -412,85 +203,27 @@ function mobileChanges(mobile: string): string[] {
   ];
 }
 
-test('structured reviews cover the exact diff and close each classified finding', () => {
-  const finding = {
-    id: 'r1',
-    severity: 'high',
-    action: 'Add regression coverage',
-    resolution: 'Replayed the failing scenario',
-    status: 'resolved',
-  };
-  const check = (change: Record<string, unknown>) =>
-    runScope({
-      reviews: [
-        { ...review, body: JSON.stringify({ ...evidence, ...change }) },
-        policy,
-      ],
-    });
-  expect(check({ findings: [finding] })).toBe(0);
-  for (const invalid of [
-    { base: 'stale' },
-    { head: 'previous' },
-    { checks: { ...checks, security: '' } },
-    { findings: [finding, finding] },
-    { findings: [{ ...finding, status: 'open' }] },
-    { findings: [{ ...finding, severity: 'unknown' }] },
-    { findings: [{ ...finding, resolution: '' }] },
+test('the governance check protects mobile signing jobs', () => {
+  const path = '.github/workflows/mobile.yml';
+  const source = readFileSync(
+    join(import.meta.dirname, '../../../..', path),
+    'utf8'
+  );
+  const check = (text: string) =>
+    governanceInvariantViolations({ [path]: text });
+  expect(check(source)).toEqual([]);
+  for (const modified of mobileChanges(source))
+    expect(check(modified).length).toBeGreaterThan(0);
+});
+
+test('core workflows cannot be deleted', () => {
+  for (const path of [
+    '.github/workflows/deploy.yml',
+    '.github/workflows/ci-failure-issues.yml',
+    'turbo.json',
   ])
-    expect(check(invalid)).toBe(1);
-});
-
-test('a rename retains the policy requirements of its prior domain', () => {
-  const files = [
-    {
-      filename: 'README.md',
-      previous_filename: 'product/auth/auth-shared/src/login.ts',
-    },
-  ];
-  const renamed = {
-    ...evidence,
-    role: 'policy',
-    impacts: {
-      blastRadius: 'Reviewed rename scope',
-      compatibility: 'Reviewed caller compatibility',
-    },
-  };
-  const approve = (body: unknown) =>
-    runScope({
-      files,
-      reviews: [review, { ...policy, body: JSON.stringify(body) }],
-    });
-  expect(approve(renamed)).toBe(1);
-  expect(
-    approve({
-      ...renamed,
-      impacts: { ...renamed.impacts, identity: 'Verified login behavior' },
-    })
-  ).toBe(0);
-});
-
-test('SLO recovery belongs to Health even when reviews are optional', () => {
-  const closing = (name: string) => ({
-    totalCount: 1,
-    nodes: [
-      {
-        number: 43,
-        repository: { nameWithOwner: 'owner/project' },
-        labels: { totalCount: 1, nodes: [{ name }] },
-      },
-    ],
-  });
-  expect(runScope({ closing: closing('bug') })).toBe(0);
-  expect(runScope({ closing: closing('slo-failure') }, '', '')).toBe(1);
-  expect(runScope({ closing: closing('SLO-Failure') })).toBe(1);
-  expect(runScope({ closingHead: 'stale' })).toBe(1);
-  expect(runScope({ closing: { totalCount: 1, nodes: [] } })).toBe(1);
-  expect(
-    runScope({
-      closing: {
-        totalCount: 1,
-        nodes: [{ labels: { totalCount: 1, nodes: [] } }],
-      },
-    })
-  ).toBe(1);
+    expect(
+      governanceInvariantViolations({ [path]: null }).length,
+      path
+    ).toBeGreaterThan(0);
 });

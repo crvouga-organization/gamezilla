@@ -1,4 +1,4 @@
-import { squareFromIndex } from './geometry';
+import { fileOf, squareFromIndex } from './geometry';
 import type { Move, Piece, PieceType, Position } from './types';
 
 const PIECE_NAMES: Record<PieceType, string> = {
@@ -38,7 +38,7 @@ export function speakMove(args: {
   }
   if (args.move.castle !== undefined) {
     s =
-      args.move.to.charCodeAt(0) > args.move.from.charCodeAt(0)
+      fileOf(args.move.castle.rookTo) === 'f'
         ? 'King castles kingside'
         : 'King castles queenside';
   }

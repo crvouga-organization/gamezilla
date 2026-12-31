@@ -1,7 +1,8 @@
+import { deferredModule } from '@platform/async-shared/deferred';
 import type { Timers } from '@platform/clock-shared/types';
 import type { HttpFetch } from '@platform/http-client-shared/types';
 import type { BearerTokenStore } from '@platform/sign-in-inhouse-shared/bearer-token-store';
-import { IDP_PROVIDER_LABEL } from '@platform/sign-in-inhouse-shared/provider-label';
+import { IDP_PROVIDER_LABEL } from '@platform/sign-in-inhouse-shared/identity-providers';
 import type {
   AuthClientPort,
   GetFreshTokenOptions,
@@ -12,21 +13,25 @@ import type {
 } from '@platform/sign-in-shared/auth-session-state';
 import { AUTH_SESSION_INITIAL } from '@platform/sign-in-shared/auth-session-state';
 import { apiUrl, sessionBodyOf, toVerified } from './auth-client-http';
-import { createLinkingOps } from './auth-client-linking';
+import type { LinkingOps } from './auth-client-linking';
 import type { AuthClientAdapterConfig, SignInCtx } from './auth-client-oauth';
-import { codeOrThrow, exchangeCode, signInOauth } from './auth-client-oauth';
-import { readCallbackOutcome } from './auth-errors';
 import {
-  emailLinkTokenIn,
-  requestEmailLink,
+  codeOrThrow,
+  exchangeCode,
   retireReplacedSession,
-  signInWithEmailLink,
-} from './email-link-auth-client';
+  signInOauth,
+} from './auth-client-oauth';
+import { emailLinkTokenIn, readCallbackOutcome } from './auth-errors';
+import { createPasskeyClient } from './passkey-client';
 import {
   createSignOutRevocations,
   SIGN_OUT_UNCONFIRMED_ERROR,
   type SignOutRevocations,
 } from './sign-out-revocations';
+import { watchedValue } from './watched-value';
+
+const LINKING = deferredModule(() => import('./auth-client-linking'));
+const EMAIL_LINKS = deferredModule(() => import('./email-link-auth-client'));
 
 const SESSION_CAPTURE_RESUME_MS = 500;
 
@@ -65,32 +70,23 @@ function createAuthSessionStore(args: {
   readonly bearerStore: BearerTokenStore;
   readonly beforeRefresh: () => Promise<void>;
 }): AuthSessionStore & { fail(error: Error): void } {
-  const listeners = new Set<() => void>();
-  let state: AuthSessionState = AUTH_SESSION_INITIAL;
+  const { getSnapshot, subscribe, publish } =
+    watchedValue<AuthSessionState>(AUTH_SESSION_INITIAL);
   let generation = 0;
-  const publish = (next: AuthSessionState): void => {
-    state = next;
-    for (const listener of listeners) listener();
-  };
   return {
     fail(error) {
       generation += 1;
       publish({ session: null, isHydrated: true, error });
     },
-    getSnapshot: () => state,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    getSnapshot,
+    subscribe,
     async refresh() {
       await args.beforeRefresh();
       generation += 1;
       const mine = generation;
       const next = await loadSessionState(args);
       if (mine !== generation) return;
-      if (next.error !== null && state.session !== null) return;
+      if (next.error !== null && getSnapshot().session !== null) return;
       publish(next);
     },
   };
@@ -136,6 +132,13 @@ function createSignOut(args: {
   };
 }
 
+async function signInWithEmailLink(
+  ctx: SignInCtx,
+  link: string
+): Promise<void> {
+  await (await EMAIL_LINKS.load()).signInWithEmailLink(ctx, link);
+}
+
 async function completeRedirect(ctx: SignInCtx, href: string): Promise<void> {
   if (emailLinkTokenIn(href) !== null) {
     await signInWithEmailLink(ctx, href);
@@ -167,6 +170,14 @@ async function completeHostedRedirect(
   }
 }
 
+function lazyLinkingOps(ctx: SignInCtx): () => Promise<LinkingOps> {
+  let linking: LinkingOps | undefined;
+  return async () => {
+    const { createLinkingOps } = await LINKING.load();
+    return (linking ??= createLinkingOps(ctx, ctx.config.clock));
+  };
+}
+
 export function createInhouseAuthClient(
   config: AuthClientAdapterConfig
 ): AuthClientPort {
@@ -185,7 +196,7 @@ export function createInhouseAuthClient(
   });
   void revocations.flush();
   const ctx: SignInCtx = { config, bearerStore, callbackUrl, session };
-  const linkingOps = createLinkingOps(ctx, config.clock);
+  const linkingOps = lazyLinkingOps(ctx);
   const signOut = createSignOut({
     bearerStore,
     session,
@@ -196,22 +207,27 @@ export function createInhouseAuthClient(
   return {
     provider: IDP_PROVIDER_LABEL,
     session,
-    requestEmailLink: (email, options) => requestEmailLink(ctx, email, options),
+    passkeys:
+      config.loadPasskeys && createPasskeyClient(ctx, config.loadPasskeys),
+    requestEmailLink: async (email, options) =>
+      (await EMAIL_LINKS.load()).requestEmailLink(ctx, email, options),
     signInWithEmailLink: (link) => signInWithEmailLink(ctx, link),
     async signIn(provider, options) {
       await signInOauth(ctx, provider, options);
     },
     signOut,
     async signOutEverywhere() {
-      await linkingOps.signOutEverywhere();
+      await (await linkingOps()).signOutEverywhere();
       await signOut();
     },
-    listIdentities: async () => linkingOps.listIdentities(),
-    prepareLink: async () => linkingOps.prepareLink(),
-    linkProvider: async (provider) => linkingOps.linkProvider(provider),
-    unlinkProvider: async (provider) => linkingOps.unlinkProvider(provider),
+    listIdentities: async () => (await linkingOps()).listIdentities(),
+    prepareLink: async () => (await linkingOps()).prepareLink(),
+    linkProvider: async (provider) =>
+      (await linkingOps()).linkProvider(provider),
+    unlinkProvider: async (provider) =>
+      (await linkingOps()).unlinkProvider(provider),
     createSeparateAccount: async (pendingLinkToken) =>
-      linkingOps.createSeparateAccount(pendingLinkToken),
+      (await linkingOps()).createSeparateAccount(pendingLinkToken),
     async getFreshToken(options?: GetFreshTokenOptions) {
       if (options?.skipCache === true) await session.refresh();
       return bearerStore.read();

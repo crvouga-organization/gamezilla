@@ -24,6 +24,7 @@ import {
 } from '@product/connect-four-shared/connect-four-steps';
 import { poppableColumns } from '@product/connect-four-shared/connect-four-variants';
 import { TurnActions } from '@product/game-ui-client/game-command';
+import { FinalPosition } from '@product/game-ui-client/game-menu-screen';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 
@@ -56,6 +57,7 @@ function suggestedStep(
 
 type BoardProps = Pick<
   GameBoardProps,
+  | 'finalPosition'
   | 'position'
   | 'suggested'
   | 'interactive'
@@ -91,20 +93,23 @@ function createBoardView(props: BoardProps, analysis: boolean) {
       return step?.column.toString();
     };
     return (
-      <ConnectFourBoard
-        position={props.position}
-        suggested={suggested()}
-        interactive={props.interactive}
-        syncKey={props.syncKey}
-        popMode={props.interactive ? mode.popMode : hint()?.kind === 'pop'}
-        drawToAnswer={props.drawToAnswer === true}
-        testId={props.testId}
-        onDrop={(column, pop) => {
-          const { config } = game();
-          const kind = pop && config.mode === 'pop-out' ? 'pop' : 'drop';
-          props.onAction(formatRulesAction(config, { kind, column }));
-        }}
-      />
+      <>
+        <FinalPosition value={props.finalPosition} />
+        <ConnectFourBoard
+          position={props.position}
+          suggested={suggested()}
+          interactive={props.interactive}
+          syncKey={props.syncKey}
+          popMode={props.interactive ? mode.popMode : hint()?.kind === 'pop'}
+          drawToAnswer={props.drawToAnswer === true}
+          testId={props.testId}
+          onDrop={(column, pop) => {
+            const { config } = game();
+            const kind = pop && config.mode === 'pop-out' ? 'pop' : 'drop';
+            props.onAction(formatRulesAction(config, { kind, column }));
+          }}
+        />
+      </>
     );
   }
   return { game, hint, Board };
@@ -263,6 +268,19 @@ export function ConnectFourAnalysisBoard(props: GameBoardProps): JSX.Element {
 export const connectFourFrame: GameFrame<JSX.Element> = {
   drawOffers: true,
   players: fixedPlayers(2),
+  presets: [
+    { id: 'classic', label: () => t`Classic` },
+    {
+      id: 'pop-out',
+      label: () => t`Pop Out`,
+      option: { group: 'mode', value: 'pop-out' },
+    },
+    {
+      id: 'series-2',
+      label: () => t`Best of 3`,
+      option: { group: 'series', value: 'series-2' },
+    },
+  ],
   options: CONNECT_FOUR_OPTIONS,
   target: targetSummary,
   seats: {

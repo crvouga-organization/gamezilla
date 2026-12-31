@@ -22,7 +22,6 @@
     "@product/game-plugins-harness": "workspace:*",
     "@product/game-session-harness": "workspace:*",
     "@product/observatory-actions-harness": "workspace:*",
-    "@product/observatory-shared": "workspace:*",
     "@product/permissions-shared": "workspace:*",
     "@product/search-harness": "workspace:*",
     "@product/spaces-harness": "workspace:*",

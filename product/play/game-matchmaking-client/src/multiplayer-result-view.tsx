@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import { PlaySession } from '@product/game-ui-client/game-activity';
 import { GameCommand, TurnActions } from '@product/game-ui-client/game-command';
@@ -26,12 +27,14 @@ type ResultProps = MultiplayerPlaceFrame & {
   readonly title: string;
   /** The seats around the board on the final position. */
   readonly board: MultiplayerBoardSlot;
+  readonly reactions?: JSX.Element;
   /** How the game ended, why, and the rating change: the screen's announcement. */
   readonly result: MultiplayerResultShown | undefined;
   readonly game: MultiplayerGameView;
   readonly commands: MultiplayerGameCommands;
   readonly canCommand: boolean;
   readonly onMoves: () => void;
+  readonly onReport: () => void;
 };
 
 function AcceptRematchButton(props: {
@@ -225,6 +228,24 @@ function Flip(props: {
   );
 }
 
+function Report(props: {
+  readonly match: Pick<ResultProps, 'game' | 'onReport' | 'canCommand'>;
+}): JSX.Element {
+  return (
+    <Show when={props.match.game.reportable.length > 0}>
+      <Action
+        purpose="alternative"
+        label={<Trans>Report</Trans>}
+        name={t`Report unfair play`}
+        task="report"
+        disabled={!props.match.canCommand}
+        run={() => props.match.onReport()}
+        dataSet={{ testid: 'multiplayer-report', kind: 'board-tool' }}
+      />
+    </Show>
+  );
+}
+
 function ResultPrimaryAction(props: {
   readonly match: ResultProps;
 }): JSX.Element {
@@ -260,7 +281,18 @@ export function MultiplayerResultView(props: ResultProps): JSX.Element {
         seats={props.game.players}
         notices={props.notices}
         status={null}
-        outcome={<MultiplayerResultCard result={props.result} />}
+        outcome={
+          <Show when={props.result}>
+            <MultiplayerResultCard result={props.result} />
+            <Show when={props.reactions}>
+              {(reactions) => (
+                <Section purpose="alternativeActions" name={t`Reactions`}>
+                  {reactions()}
+                </Section>
+              )}
+            </Show>
+          </Show>
+        }
         next={<ResultPrimaryAction match={props} />}
         commands={
           <TurnActions
@@ -281,6 +313,7 @@ export function MultiplayerResultView(props: ResultProps): JSX.Element {
             </Show>
             <Review match={props} />
             <Flip match={props} />
+            <Report match={props} />
           </TurnActions>
         }
       >

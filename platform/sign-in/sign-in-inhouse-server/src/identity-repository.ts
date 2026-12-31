@@ -174,6 +174,12 @@ export class IdentityRepository {
     `);
   }
 
+  async removePasskey(userId: string): Promise<void> {
+    await this.db.run(sql`
+      DELETE FROM idp_passkeys WHERE idp_passkeys.user_id = ${userId}
+    `);
+  }
+
   async removeIdentity(
     provider: string,
     providerUserId: string

@@ -31,7 +31,7 @@ import {
   tofuEnvironment,
 } from '@product/infra-shared/tofu-command';
 import { SQL } from 'bun';
-import { writeLine } from './stdout-line';
+import { writeLine } from './cli-runtime';
 import { fail, spawnTool, tofuInit } from './tofu-process';
 import { writeResolvedVarFiles } from './tofu-var-files';
 

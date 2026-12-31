@@ -121,6 +121,21 @@ test('compare formats across seats or compare seats across formats', () => {
   ]);
 });
 
+test('games without a named variant are compared as standard, apart from unreadable ones', () => {
+  const chess960 = { ...game('1', 'won', red), variant: 'Chess960' };
+  const standard = game('2', 'lost', red);
+  const unreadable = { ...game('3', 'draw', red), variant: '' };
+  const { games } = performanceGroups(
+    [chess960, standard, unreadable],
+    'format'
+  );
+  expect(Object.fromEntries(games)).toEqual({
+    Chess960: [chess960],
+    Standard: [standard],
+    'Unknown format': [unreadable],
+  });
+});
+
 test('all opposing seat orders retain the same rating group and matched replay move across formats', () => {
   for (const [third, band] of [
     [black, '1400–1599'],

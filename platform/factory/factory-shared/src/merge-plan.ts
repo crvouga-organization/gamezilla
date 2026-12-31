@@ -21,6 +21,7 @@ export type PullRequest = {
   readonly branch: string;
   readonly head: string;
   readonly author: 'factory' | 'person';
+  readonly item?: string;
   readonly draft: boolean;
   readonly autoMerge: boolean;
   readonly held: boolean;
@@ -108,10 +109,11 @@ function branchState(request: PullRequest): MergeState | null {
 
 function currentState(request: PullRequest, now: number): MergeState {
   const stale = headAge(request, now) >= STALL_MS;
-  if (request.checks.length === 0 || hasCheck(request, 'running'))
-    return stale ? 'stalled' : 'running';
+  if (hasCheck(request, 'running')) return stale ? 'stalled' : 'running';
   if (request.integration === 'clean')
-    return request.autoMerge ? 'ready' : 'auto-merge-off';
+    return request.autoMerge || request.author === 'factory'
+      ? 'ready'
+      : 'auto-merge-off';
   return stale ? 'blocked' : 'settling';
 }
 
@@ -119,6 +121,21 @@ export function mergeState(request: PullRequest, now: number): MergeState {
   return (
     ownerState(request) ?? branchState(request) ?? currentState(request, now)
   );
+}
+
+export function failedAttempt(
+  request: PullRequest,
+  state: MergeState | undefined
+): { readonly item: string; readonly checks: readonly string[] } | null {
+  if (request.author !== 'factory' || request.item === undefined) return null;
+  if (state === 'conflict') return { item: request.item, checks: [] };
+  if (state !== 'failed' || hasCheck(request, 'running')) return null;
+  return {
+    item: request.item,
+    checks: latestChecks(request)
+      .filter((check) => check.state === 'failed')
+      .map(({ name }) => name),
+  };
 }
 
 const byId = (a: PullRequest, b: PullRequest) =>
@@ -186,6 +203,7 @@ export function mergeReport(
 export type MergeOutcome = ReturnType<typeof mergeReport> & {
   readonly merged: string | null;
   readonly updated: string | null;
+  readonly retried: readonly string[];
   readonly errors: readonly string[];
 };
 
@@ -197,6 +215,7 @@ export function mergeSummary(report: MergeOutcome): string {
     '',
     `- Merged: ${list(report.merged === null ? [] : [report.merged])}`,
     `- Updated: ${list(report.updated === null ? [] : [report.updated])}`,
+    `- Closed to try again: ${list(report.retried)}`,
     `- Running: ${list(report.inFlight)}`,
     `- Held: ${list(report.held)}`,
     ...report.needsAttention.map(

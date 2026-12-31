@@ -304,11 +304,29 @@
       "replays": "099c59702038db66",
       "minimumSteps": 3
     },
+    "guest-profile-stats-kept-loading": {
+      "target": "journeys/anywhere",
+      "invariant": "app.loading-ends",
+      "replays": "2518ef9c328f6671",
+      "minimumSteps": 2
+    },
     "leaving-a-seat-with-a-piece-picked-up": {
       "target": "journeys/anywhere",
       "invariant": "code.nothing-fails-unseen",
       "replays": "990702e6ea474a4a",
       "minimumSteps": 14
+    },
+    "reloaded-dinosaur-studio-reads-its-save-action": {
+      "target": "journeys/anywhere",
+      "invariant": "code.nothing-fails-unseen",
+      "replays": "7e18a212ce6eeb1f",
+      "minimumSteps": 3
+    },
+    "switching-from-badges-to-stats-during-recovery": {
+      "target": "journeys/anywhere",
+      "invariant": "code.nothing-fails-unseen",
+      "replays": "7f1bc233954849f4",
+      "minimumSteps": 18
     }
   }
 }

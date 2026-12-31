@@ -1,0 +1,4 @@
+{
+  "summary": "Reloading the dinosaur studio created its save button while a transition was held. The button read the form's actions from a memo born in that transition, which had no committed value yet, and the screen crashed. A form now reads its actions from its props until the memo commits.",
+  "regressionTest": "product/journeys/wander-scenarios-harness/regressions/reloaded-dinosaur-studio-reads-its-save-action.json"
+}

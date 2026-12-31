@@ -7,6 +7,7 @@ import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-stat
 import { isFinished } from '@product/game-matchmaking-shared/game-state';
 import { stakesOf } from '@product/game-matchmaking-shared/match-choice';
 import {
+  DRAWN_BY_ABSENCE,
   EVERYONE_LEFT,
   STAYED_AWAY,
 } from '@product/game-matchmaking-shared/match-presence';
@@ -39,7 +40,7 @@ function AbsenceReason(props: ResultProps): JSX.Element {
   return (
     <Switch>
       <Match when={props.game.reason === STAYED_AWAY && lostByViewer(props)}>
-        <Trans>You were away for more than a minute.</Trans>
+        <Trans>You were away too long.</Trans>
       </Match>
       <Match when={props.game.reason === STAYED_AWAY}>
         <Trans>The other player stayed away.</Trans>
@@ -74,6 +75,9 @@ export function MultiplayerResultReason(props: ResultProps): JSX.Element {
         when={[EVERYONE_LEFT, STAYED_AWAY].includes(props.game.reason ?? '')}
       >
         <AbsenceReason game={props.game} viewer={props.viewer} />
+      </Match>
+      <Match when={props.game.reason === DRAWN_BY_ABSENCE}>
+        <Trans>Drawn because a player stayed away.</Trans>
       </Match>
       <Match when={props.game.reason === 'resignation'}>
         <Trans>By resignation.</Trans>
@@ -116,9 +120,7 @@ function CasualResult(props: { readonly match: ResultProps }): JSX.Element {
   return (
     <Show
       when={
-        props.match.viewer.participant &&
-        stakesOf(props.match.game) === 'casual' &&
-        isFinished(props.match.game.outcome)
+        props.match.viewer.participant && isFinished(props.match.game.outcome)
       }
     >
       <Status
@@ -189,9 +191,11 @@ function RatingChange(props: { readonly match: ResultProps }): JSX.Element {
 /** What the game did to the person's rating, as its own badge. */
 export function MultiplayerRatingChange(props: ResultProps): JSX.Element {
   return (
-    <>
+    <Show
+      when={stakesOf(props.game) === 'rated'}
+      fallback={<CasualResult match={props} />}
+    >
       <RatingChange match={props} />
-      <CasualResult match={props} />
-    </>
+    </Show>
   );
 }

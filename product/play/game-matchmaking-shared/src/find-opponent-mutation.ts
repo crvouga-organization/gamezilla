@@ -51,7 +51,7 @@ export const findNewOpponentMutation = defineMutation({
       {
         requestId: args.requestId,
         timeControl: game.time_control ?? '',
-        stakes: args.stakes ?? stakesOf(game),
+        stakes: stakesOf(args),
         spaceId: args.spaceId,
         spaceControl: args.spaceControl,
       },

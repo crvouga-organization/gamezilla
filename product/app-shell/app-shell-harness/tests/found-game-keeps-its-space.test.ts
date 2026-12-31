@@ -33,35 +33,38 @@ async function playFound(s: World, game: string) {
   await s.apply(tap, `game-found-${game}`);
 }
 
-async function boardOf(s: World, person: string) {
+async function boardOf(s: World, person: string, connected = true) {
   const seen = await s.until((world) => readGameSessionProbe(world, person), {
     maxMs: OPENING_MS,
     pred: (view) =>
-      view?.connected === true && view.current?.status === 'active',
+      view?.connected === connected && view.current?.status === 'active',
   });
   return present(seen?.current, 'a game under way').id;
 }
 
-async function playingChess() {
-  const s = await openHarness();
+async function shareChess(s: World) {
   await s.apply(signInWithGoogle, 'alice');
   await playFound(s, 'chess');
-  return Object.assign(s, { played: await boardOf(s, 'alice') });
+  const played = await boardOf(s, 'alice', false);
+  const link = present(await s.read(readSpaceLink, 'alice'), 'a space link');
+  expect(await boardOf(s, 'alice')).toBe(played);
+  return { played, link };
 }
 
 test('a friend who joins a game found by name sees its board', async () => {
-  await using s = await playingChess();
-  const link = present(await s.read(readSpaceLink, 'alice'), 'a space link');
+  await using s = await openHarness();
+  const { played, link } = await shareChess(s);
   await s.apply(joinViaLink, 'bob', link);
-  expect(await boardOf(s, 'bob')).toBe(s.played);
+  expect(await boardOf(s, 'bob')).toBe(played);
 }, 120_000);
 
 test('a connected player is shown their game again, never another one found by name', async () => {
-  await using s = await playingChess();
+  await using s = await openHarness();
+  const { played } = await shareChess(s);
   await playFound(s, 'connect-four');
   const alice = await s.read(actorUi, 'alice');
   await alice.get('space-still-playing').expect.visible({
     timeoutMs: OPENING_MS,
   });
-  expect(await boardOf(s, 'alice')).toBe(s.played);
+  expect(await boardOf(s, 'alice')).toBe(played);
 }, 120_000);

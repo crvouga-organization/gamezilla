@@ -1,4 +1,7 @@
-import { useOptionalTimers } from '@platform/clock-client/solid';
+import {
+  type ClockContextValue,
+  useOptionalClockContext,
+} from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, onCleanup } from 'solid-js';
@@ -35,7 +38,7 @@ const OVERLAY_SELECTOR =
   '[data-component="ModalContent"], [data-component="Popover"], [data-component="ContextMenu"], [data-component="FloatingPanel"]';
 
 const claimedDownEvents = new WeakSet<PointerEvent>();
-type TimersApi = ReturnType<typeof useOptionalTimers>;
+type TimersApi = ClockContextValue['timers'] | undefined;
 
 export type UsePullToRefreshOptions = {
   readonly onRefresh: Accessor<ScreenRefreshHandler | undefined>;
@@ -197,23 +200,25 @@ function scheduleSettleFinish(rt: PullRuntime): void {
     rt.active.stopSettleTimer = null;
     setPullState(rt, advancePullSettle(rt.active.state));
   };
-  if (rt.reducedMotion() || rt.timers === undefined) {
+  const timers = rt.timers;
+  if (rt.reducedMotion() || timers === undefined) {
     finish();
     return;
   }
-  const id = rt.timers.setTimeout(finish, SETTLE_DURATION_MS);
-  rt.active.stopSettleTimer = () => rt.timers?.clearTimeout(id);
+  const id = timers.setTimeout(finish, SETTLE_DURATION_MS);
+  rt.active.stopSettleTimer = () => timers.clearTimeout(id);
 }
 
 function waitMinimumRefresh(rt: PullRuntime): Promise<void> {
-  if (rt.timers === undefined) return Promise.resolve();
+  const timers = rt.timers;
+  if (timers === undefined) return Promise.resolve();
   return new Promise((resolve) => {
-    const id = rt.timers?.setTimeout(() => {
+    const id = timers.setTimeout(() => {
       rt.active.stopMinDelayTimer = null;
       resolve();
     }, MIN_REFRESH_MS);
     rt.active.stopMinDelayTimer = () => {
-      if (id !== undefined) rt.timers?.clearTimeout(id);
+      if (id !== undefined) timers.clearTimeout(id);
       resolve();
     };
   });
@@ -427,6 +432,7 @@ function buildPullRuntime(
   sync: (state: PullToRefreshState) => void
 ): PullRuntime {
   const reducedMotion = useOptionalReducedMotion();
+  const time = useOptionalClockContext();
   return {
     active: {
       pointerId: null,
@@ -442,7 +448,9 @@ function buildPullRuntime(
     },
     sync,
     options,
-    timers: useOptionalTimers(),
+    get timers() {
+      return time?.timers;
+    },
     cue: useUiCue(),
     toast: useToast(),
     refreshFailedLabel:

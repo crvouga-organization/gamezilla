@@ -1,0 +1,4 @@
+{
+  "summary": "The sync simulation cut the protocol of a client it had not opened yet and crashed with unknown client. The simulation now acts only for clients it has created.",
+  "regressionTest": "platform/testing/service-scenarios-harness/regressions/cut-protocol-of-an-unopened-client.json"
+}

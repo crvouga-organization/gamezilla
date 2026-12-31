@@ -1,8 +1,15 @@
 import { Assert } from '@platform/assert-shared/assert';
 import type { ResolvedAdapterConfig } from '@platform/room-adapter-durable-object-shared/adapter-base-types';
 import type { RoomSocketAttachment } from '@platform/room-adapter-durable-object-shared/socket-attachment';
-import { readRoomSocketAttachment } from '@platform/room-adapter-durable-object-shared/socket-attachment';
-import type { DurableObjectInstanceState } from '@platform/room-adapter-durable-object-shared/types';
+import {
+  readRoomSocketAttachment,
+  writeRoomSocketAttachment,
+} from '@platform/room-adapter-durable-object-shared/socket-attachment';
+import type {
+  DurableObjectInstanceState,
+  WebSocketUpgradeResponseInit,
+} from '@platform/room-adapter-durable-object-shared/types';
+import { newWebSocketPair } from '@platform/room-adapter-durable-object-shared/types';
 import type { RoomServer } from '@platform/room-server/room-server';
 import { sessionGrantValid } from '@platform/room-server/session-grant';
 import { emitTamperRefusal } from '@platform/room-shared/room-server-types';
@@ -12,6 +19,7 @@ import type {
   RoomModuleName,
   RoomState,
 } from '@platform/room-shared/types';
+import { currentTraceparent } from './observability';
 
 const crash: Assert = Assert.crash();
 
@@ -37,6 +45,58 @@ export type CheckedUpgrade = {
   readonly moduleName: RoomModuleName;
   readonly schemaVersion: string | undefined;
 };
+
+export type AcceptRoomUpgradeArgs<S extends RoomState> = {
+  readonly ctx: DurableObjectInstanceState;
+  readonly wsMeta: WeakMap<WebSocket, WsMeta<string>>;
+  readonly server: RoomServer<S, RoomCommandPayload, RoomEvent, string>;
+  readonly id: string;
+  readonly identity: string;
+  readonly identityRaw: string;
+  readonly clientId: string;
+  readonly grants: readonly string[];
+  readonly moduleName: RoomModuleName;
+  readonly schemaVersion: string | undefined;
+  readonly topic: string;
+  readonly sendJson: (ws: WebSocket, payload: unknown) => void;
+  readonly connectedAt?: number;
+};
+
+export function acceptRoomUpgrade<S extends RoomState>(
+  args: AcceptRoomUpgradeArgs<S>
+): Response {
+  const { ctx, wsMeta, server, id, identity, identityRaw, clientId } = args;
+  const { moduleName, topic, grants, schemaVersion, sendJson, connectedAt } =
+    args;
+  const [client, serverWs] = newWebSocketPair();
+  const traceparent = currentTraceparent();
+  const shared = { identityRaw, clientId, moduleName, topic, traceparent };
+  wsMeta.set(serverWs, { id, identity, ...shared });
+  const schema = schemaVersion === undefined ? {} : { schemaVersion };
+  const stamped = connectedAt === undefined ? {} : { connectedAt };
+  writeRoomSocketAttachment(serverWs, {
+    connId: id,
+    ...schema,
+    ...shared,
+    grants,
+    ...stamped,
+  });
+  server.attach({
+    id,
+    send: (msg) => sendJson(serverWs, msg),
+    actor: { id: identityRaw, clientId },
+    grants,
+    ...stamped,
+    close: (code = WS_CLOSE_SESSION_EXPIRED, reason = 'session expired') =>
+      serverWs.close(code, reason),
+  });
+  ctx.acceptWebSocket(serverWs, [id, moduleName]);
+  const init: WebSocketUpgradeResponseInit = {
+    status: 101,
+    webSocket: client,
+  };
+  return new Response(null, init);
+}
 
 export function closeSupersededSockets<S extends RoomState>(args: {
   readonly ctx: DurableObjectInstanceState;
@@ -133,6 +193,7 @@ type RestoreDeps<
   sendJson: (ws: WebSocket, payload: unknown) => void;
   leaving: WebSocket | undefined;
   leave: (ws: WebSocket) => void;
+  onModuleRestored?: ((moduleName: RoomModuleName) => void) | undefined;
 };
 
 function isOutdated(
@@ -159,20 +220,47 @@ async function saveWhatOutdatedAppsHold<
   }
 }
 
+async function ensureRestoredServer<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+  Env,
+>(
+  deps: RestoreDeps<S, C, E, Env>,
+  attachment: RoomSocketAttachment
+): Promise<RoomServer<S, C, E, string>> {
+  const { moduleName, topic } = attachment;
+  const server = await deps.createServerLocked(topic, moduleName);
+  crash.ok(
+    server.topic === topic,
+    'RoomServer topic drifted while restoring hibernated socket',
+    { existing: server.topic, requested: topic, moduleName }
+  );
+  return server;
+}
+
 async function restoreOneSocket<
   S extends RoomState,
   C extends RoomCommandPayload,
   E extends RoomEvent,
   Env,
->(deps: RestoreDeps<S, C, E, Env>, ws: WebSocket): Promise<void> {
+>(
+  deps: RestoreDeps<S, C, E, Env>,
+  ws: WebSocket
+): Promise<RoomModuleName | null> {
   const attachment = readRoomSocketAttachment(ws);
   if (attachment === null) {
     ws.close(WS_CLOSE_SESSION_LOST, 'missing socket attachment');
-    return;
+    return null;
   }
   if (isOutdated(deps.config, attachment)) {
     ws.close(4002, 'upgrade_required');
-    return;
+    return null;
+  }
+  const identity = deps.config.parseIdentity(attachment.identityRaw);
+  if (identity === null) {
+    ws.close(WS_CLOSE_SESSION_LOST, 'unparseable identity after hibernation');
+    return null;
   }
   if (!sessionGrantValid(attachment.grants, deps.config.clock.now())) {
     emitTamperRefusal({
@@ -180,15 +268,16 @@ async function restoreOneSocket<
       layer: 'adapter',
       reason: 'closing hibernated socket with expired session grant',
     });
+    const server = await ensureRestoredServer(deps, attachment);
+    server.noteDepartedIfParticipating(
+      attachment.identityRaw,
+      attachment.clientId,
+      attachment.grants
+    );
     ws.close(WS_CLOSE_SESSION_EXPIRED, 'session expired');
-    return;
+    return null;
   }
-  const identity = deps.config.parseIdentity(attachment.identityRaw);
-  if (identity === null) {
-    ws.close(WS_CLOSE_SESSION_LOST, 'unparseable identity after hibernation');
-    return;
-  }
-  await attachRestoredSocket(deps, ws, attachment, identity);
+  return attachRestoredSocket(deps, ws, attachment, identity);
 }
 
 async function attachRestoredSocket<
@@ -201,9 +290,9 @@ async function attachRestoredSocket<
   ws: WebSocket,
   attachment: RoomSocketAttachment,
   identity: string
-): Promise<void> {
+): Promise<RoomModuleName | null> {
   const { connId, clientId, moduleName, topic, identityRaw } = attachment;
-  const server = await deps.createServerLocked(topic, moduleName);
+  const server = await ensureRestoredServer(deps, attachment);
   crash.ok(
     server.topic === topic,
     'RoomServer topic drifted while restoring hibernated socket',
@@ -211,7 +300,7 @@ async function attachRestoredSocket<
   );
   if (server.missesEntries) {
     ws.close(WS_CLOSE_SERVICE_RESTART, 'bring back what you keep');
-    return;
+    return null;
   }
   deps.wsMeta.set(ws, {
     id: connId,
@@ -230,10 +319,14 @@ async function attachRestoredSocket<
       silent: true,
       grants: attachment.grants,
       keepsEntries: attachment.keepsEntries === true,
+      ...(attachment.connectedAt === undefined
+        ? {}
+        : { connectedAt: attachment.connectedAt }),
       close: (code = WS_CLOSE_SESSION_EXPIRED, reason = 'session expired') =>
         ws.close(code, reason),
     });
   }
+  return moduleName;
 }
 
 export async function restoreHibernatedSockets<
@@ -246,8 +339,13 @@ export async function restoreHibernatedSockets<
   const sockets = new Set(deps.ctx.getWebSockets());
   if (leaving !== undefined) sockets.add(leaving);
   await saveWhatOutdatedAppsHold(deps, sockets);
+  const restoredModules = new Set<RoomModuleName>();
   for (const ws of sockets) {
-    await restoreOneSocket(deps, ws);
+    const restored = await restoreOneSocket(deps, ws);
+    if (restored !== null && !restoredModules.has(restored)) {
+      restoredModules.add(restored);
+      deps.onModuleRestored?.(restored);
+    }
   }
   if (leaving !== undefined) deps.leave(leaving);
   const seen = new Set<RoomServer<S, C, E, string>>();

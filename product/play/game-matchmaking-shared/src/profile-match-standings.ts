@@ -11,11 +11,42 @@ import type {
   MatchBoard,
   MatchGameBoard,
 } from './profile-match-queries';
-import {
-  PROFILE_BOARD_GAMES_LIMIT,
-  PROFILE_BOARD_LIMIT,
-} from './profile-match-queries';
-import { type ClockSpeed, MULTIPLAYER_SPEEDS } from './time-control';
+import { PROFILE_BOARD_LIMITS } from './profile-match-queries';
+import { type ClockSpeed, gameSpeed, MULTIPLAYER_SPEEDS } from './time-control';
+
+export const PUZZLE_POOL_PREFIX = 'puzzles:';
+
+export type RatingPoolChoice = {
+  readonly gameId: string;
+  readonly pool: string;
+  readonly kind: ClockSpeed | 'game' | 'puzzles';
+};
+
+export function ratingPoolChoices(rules: TurnGames): RatingPoolChoice[] {
+  const choices: RatingPoolChoice[] = [];
+  for (const game of rules.games) {
+    const gameId = game.rules.id;
+    const { matchmaking, puzzles } = game.capabilities;
+    if (matchmaking) {
+      const speeds = matchmaking.clockChoices
+        ? MULTIPLAYER_SPEEDS
+        : (['game'] as const);
+      for (const kind of speeds)
+        choices.push({
+          gameId,
+          kind,
+          pool: gameSpeed(matchmaking.namespace, kind),
+        });
+    }
+    if (puzzles)
+      choices.push({
+        gameId,
+        kind: 'puzzles',
+        pool: PUZZLE_POOL_PREFIX + puzzles.namespace,
+      });
+  }
+  return choices;
+}
 
 export type FinishedMatch = MultiplayerRoster & {
   readonly outcome: string;
@@ -119,14 +150,15 @@ export function boardOf(
     FinishedMatch,
     'outcome' | 'winners' | keyof MultiplayerRoster
   >[],
-  owner?: string
+  owner?: string,
+  hidden?: ReadonlySet<string>
 ): MatchBoard {
   const scores = new Map<string, { wins: number; games: number }>();
   for (const match of matches) {
     const winners = matchWinners(match);
     for (const side of multiplayerSides(match)) {
       const person = multiplayerOwner(match, side);
-      if (person.startsWith('deleted:')) continue;
+      if (person.startsWith('deleted:') || hidden?.has(person)) continue;
       const score = scores.get(person) ?? { wins: 0, games: 0 };
       score.games += 1;
       if (winners.includes(side)) score.wins += 1;
@@ -148,11 +180,12 @@ export function boardOf(
   });
   const outside = owner
     ? ranked.find(
-        (row, index) => index >= PROFILE_BOARD_LIMIT && row.id === owner
+        (row, index) =>
+          index >= PROFILE_BOARD_LIMITS.players && row.id === owner
       )
     : undefined;
   return {
-    entries: ranked.slice(0, PROFILE_BOARD_LIMIT).map(standing),
+    entries: ranked.slice(0, PROFILE_BOARD_LIMITS.players).map(standing),
     ...(outside ? { outsideLeaders: standing(outside) } : {}),
     total: ranked.length,
   };
@@ -162,8 +195,12 @@ export function gameBoardsOf(
   matches: readonly FinishedMatch[],
   gameOf: (match: FinishedMatch) => string | null,
   owner?: string,
-  speedOf?: (match: FinishedMatch) => ClockSpeed | undefined
+  options?: {
+    speedOf: (match: FinishedMatch) => ClockSpeed | undefined;
+    hidden?: ReadonlySet<string>;
+  }
 ): MatchGameBoard[] {
+  const { speedOf, hidden } = options ?? {};
   const groups = new Map<string, FinishedMatch[]>();
   for (const match of matches) {
     const id = gameOf(match);
@@ -174,7 +211,7 @@ export function gameBoardsOf(
   }
   return [...groups]
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    .slice(0, PROFILE_BOARD_GAMES_LIMIT)
+    .slice(0, PROFILE_BOARD_LIMITS.games)
     .flatMap(([id, group]) => {
       const played = new Set(speedOf ? group.map(speedOf) : []);
       const speeds = MULTIPLAYER_SPEEDS.filter((speed) => played.has(speed));
@@ -182,7 +219,7 @@ export function gameBoardsOf(
       return [
         {
           id,
-          ...boardOf(group, owner),
+          ...boardOf(group, owner, hidden),
           ...(speeds.length > 1 ? { speeds } : {}),
         },
       ];

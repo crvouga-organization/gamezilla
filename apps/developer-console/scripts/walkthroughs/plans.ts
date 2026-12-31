@@ -20,10 +20,12 @@ import { Handles as H } from '@product/test-ids-shared/handles';
 import type { Director, Plan } from '@product/walkthrough-harness/director';
 import { access } from './actions/access';
 import { arcade } from './actions/arcade';
+import { chess960 } from './actions/chess960';
 import { content } from './actions/content';
 import { continuity } from './actions/continuity';
 import { decisions } from './actions/decisions';
 import { games } from './actions/games';
+import { languagePlan } from './actions/language';
 import { local } from './actions/local';
 import { matches } from './actions/matches';
 import { matchmaking } from './actions/matchmaking';
@@ -60,8 +62,10 @@ export const plans: Plan[] = [
   ...games,
   ...local,
   ...sessions,
+  chess960,
   ...access,
   ...preferences,
+  languagePlan,
   ...arcade,
   ...content,
   ...continuity,
@@ -420,8 +424,6 @@ plans.push(
   },
   ...identities
 );
-plans.push(...mobilePlans(plans));
-
 for (const spec of profileMatches)
   plans.push({
     spec,
@@ -431,9 +433,11 @@ for (const spec of profileMatches)
         await profileResults(d, 'aborted');
       } else {
         await hosting(d, d.all, accounts);
-        await queue(d, d.all);
+        await queue(d, d.all, '5+0', 'rated');
         await pair(d, 'B');
         await profileResults(d, 'resigned');
       }
     },
   });
+
+plans.push(...mobilePlans(plans));

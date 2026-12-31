@@ -1,6 +1,11 @@
 import { additionalPoints, type Point, point } from './focus';
 export const checkpoints: Readonly<Record<string, Point>> = {
   ...additionalPoints,
+  'play/shareable-result': point(
+    'shared-result',
+    'play',
+    'A guest starts a fresh game from a read-only Chess result. The device share sheet and message contents are covered separately.'
+  ),
   'play/matched-game-watchers': point(
     'watchers',
     'caught-up',
@@ -85,6 +90,16 @@ export const checkpoints: Readonly<Record<string, Point>> = {
     'catalogue-load',
     'save',
     'Lichess CSV saved to the local file store'
+  ),
+  'chess/lichess-history': point(
+    'lichess-history',
+    'replay',
+    'The first move of a device copy after importing the same fixture twice'
+  ),
+  'chess/opening-explorer': point(
+    'opening-explorer',
+    'offline',
+    'After e4 and c5, undo c5 offline and check that Black’s score for c5 is still visible.'
   ),
   'chess/puzzle-accessibility': point(
     'puzzle-mistake',
@@ -195,6 +210,11 @@ export const checkpoints: Readonly<Record<string, Point>> = {
     'shared-pool',
     'mirror',
     'Same search appears on both signed-in devices'
+  ),
+  'play/matched-game-report': point(
+    'report-opponent',
+    'report',
+    'One player reports the other after a resignation. The other screen keeps the same result.'
   ),
   'play/puzzle-accessibility': point(
     'puzzle-mistake',
@@ -375,6 +395,11 @@ export const checkpoints: Readonly<Record<string, Point>> = {
     'goal-row',
     'advance-14',
     'North reaches the opposite row'
+  ),
+  'app-shell/screen-reader-play': point(
+    'keyboard-chess',
+    'reply',
+    'The move field retains focus while the live region names the bot’s piece, origin and destination after e4.'
   ),
   'app-shell/accessibility': point(
     'knight-keys',

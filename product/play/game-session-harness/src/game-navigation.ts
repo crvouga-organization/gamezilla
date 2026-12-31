@@ -16,10 +16,7 @@ import {
   bringToFront,
   visible,
 } from '@product/test-world-harness/observations';
-import {
-  closeGameSessionSheets,
-  gameSessionScreen,
-} from './game-session-places';
+import { gameSessionScreen } from './game-session-places';
 
 export const SHARED_SCREEN_MARK = {
   'vs-human': 'game-session-content',
@@ -68,16 +65,6 @@ async function backInGame(s: ProductHarness, actor: string) {
 export const goBackInGame = scenarioAction({
   name: 'goBackInGame',
   act: backInGame,
-});
-
-export const goBackFromBoard = scenarioAction({
-  name: 'goBackFromBoard',
-  act: async (s, actor: string) => {
-    await bringToFront(s, actor);
-    await closeGameSessionSheets(s, actor);
-    await (await actorUi(s, actor)).get(Handles.navBack).tap();
-    await s.session.waitForIdle();
-  },
 });
 
 const PUZZLE_GAME_CHOICES = [

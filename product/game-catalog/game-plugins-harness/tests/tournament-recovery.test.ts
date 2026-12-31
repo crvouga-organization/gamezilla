@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
 import { tournamentSize } from '@product/game-session-shared/space-tournament';
-import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { nameEveryoneSeesOf } from '@product/profile-harness/identity-reads';
 import { restoreNetwork } from '@product/test-world-harness/actions';
 import { actorPage } from '@product/test-world-harness/actor-page';
 import { actorUi } from '@product/test-world-harness/actor-ui';

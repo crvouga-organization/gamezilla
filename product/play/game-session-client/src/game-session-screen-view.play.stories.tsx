@@ -33,7 +33,8 @@ import {
 import type { FrameCompanion } from './game-frame-view-types';
 import { expectLatestMoveWhole } from './game-session-geometry.example';
 import type { GameSessionScreenViewProps } from './game-session-screen-view';
-import { PlayFriendScreenView } from './play-friend-screen-view';
+import { PlayFriendScreenView } from './session-screen-view';
+import { StoryStoppedClock } from './story-stopped-clock.example';
 
 const meta = {
   id: 'screens-game-sessions-stage',
@@ -252,6 +253,7 @@ export const OpponentAway: Story = {
         person: PEOPLE.jordan,
         plainName: 'jordan_plays',
         twoSided: true,
+        claimAt: 1,
       },
       canClaimWin: true,
       canResign: true,
@@ -437,8 +439,11 @@ export const DrawOfferSent: Story = {
   },
 };
 
-/** The opponent just left: the line says the win may be claimed after a minute. */
+/** The opponent just left: the line counts down to when the win may be claimed. */
 export const OpponentJustLeft: Story = {
+  render: (args) => (
+    <StoryStoppedClock>{onBoard(MID_GAME_MOVES)(args)}</StoryStoppedClock>
+  ),
   args: {
     table: {
       shape: 'strip',
@@ -455,6 +460,7 @@ export const OpponentJustLeft: Story = {
         person: PEOPLE.jordan,
         plainName: 'jordan_plays',
         twoSided: true,
+        claimAt: 42_000,
       },
       canOfferDraw: true,
       canResign: true,

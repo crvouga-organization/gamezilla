@@ -2,23 +2,25 @@ import { expect } from 'bun:test';
 import {
   confirmPendingLink,
   declinePendingLink,
-  linkProvider,
-  prepareLink,
   signIn,
-  signOut,
-  signOutEverywhere,
-  stealBearer,
-  unlinkProvider,
-} from '@platform/sign-in-harness/sign-in-actions';
+} from '@platform/sign-in-harness/authentication-attempts';
 import {
   appleAccountDeleted,
   appleConsentRevoked,
   appleRelayForwarding,
   clearProviderFaults,
   googleEmailChanged,
-  setOnline,
   setProviderFault,
-} from '@platform/sign-in-harness/sign-in-events';
+} from '@platform/sign-in-harness/provider-events';
+import {
+  linkProvider,
+  prepareLink,
+  signOut,
+  signOutEverywhere,
+  stealBearer,
+  unlinkProvider,
+} from '@platform/sign-in-harness/sign-in-actions';
+import { setOnline } from '@platform/sign-in-harness/sign-in-events';
 import {
   accountsOnRecord,
   awaitingProof,
@@ -206,7 +208,7 @@ Then(
 );
 
 Then(
-  '{actor} is still signed into their own account',
+  '{actor} is (still )signed into their own account',
   async (w, actor: string) => {
     expect(await signedIn(w, actor)).toBe(accountOf(w, actor));
   }

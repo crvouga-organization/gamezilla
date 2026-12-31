@@ -18,6 +18,7 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show, untrack, useContext } from 'solid-js';
+import { GameReadingsProvider, useBoardAnnouncing } from '../game-clock';
 import { type GameTileMotif, useGameMotif } from '../game-tile/index';
 import styles from '../game-ui.module.css';
 import { ReplayHost, useReviewOffer } from '../game-watching/index';
@@ -90,6 +91,13 @@ function HeadingTools(props: {
 
 /** Shows a game session with its title, match details, and play area. */
 export function GameScreen(props: GameScreenProps): JSX.Element {
+  return (
+    <GameReadingsProvider>
+      <ScreenContent {...props} />
+    </GameReadingsProvider>
+  );
+}
+function ScreenContent(props: GameScreenProps): JSX.Element {
   const scroll = createScrollStop();
   const facts = createScreenSlot(() => props.facts);
   const menu = createScreenSlot(() => props.boardMenu);
@@ -381,30 +389,37 @@ function useMoveNotice(props: MoveMenuProps) {
   return { open, setOpen, notice, announce };
 }
 
-/** Show the move record and review actions on demand. Announce new moves only while the menu is closed. A device that only watches opens the review from the space's own bar. */
+/** Show the move record and review actions on demand. Announce new moves only while the menu is closed. A device that only watches opens the review from the space's own bar. While a lost connection pauses play, the menu stays and only its commands wait. */
 export function BoardMoves(props: MoveMenuProps): JSX.Element {
   const device = useSpaceSessionStatus();
-  const watching = () => device?.readOnly === true;
-  useReviewOffer(() => (watching() ? props.review : undefined));
+  const locked = () => device?.readOnly === true;
+  const paused = () => device?.paused === true && !device.following;
+  useReviewOffer(() => (locked() ? props.review : undefined));
   return (
-    <Show when={!watching()}>
-      <MoveMenu {...props} />
+    <Show when={!locked() || paused()}>
+      <MoveMenu {...props} locked={locked()} />
     </Show>
   );
 }
 
-function MoveMenu(props: MoveMenuProps): JSX.Element {
+type LockableMenuProps = MoveMenuProps & { locked: boolean };
+
+function MoveMenu(props: LockableMenuProps): JSX.Element {
   const { t } = useLingui();
   const { open, setOpen, notice, announce } = useMoveNotice(props);
+  const spokenByBoard = useBoardAnnouncing();
   return (
     <div class={componentStyles['moves']}>
       <span
         class={componentStyles['notice']}
         role="status"
         aria-atomic="true"
+        aria-hidden={spokenByBoard() ? 'true' : undefined}
         data-announcing={notice() ? '' : undefined}
       >
-        {notice()}
+        <Show when={notice()} keyed>
+          {(move) => <span>{move}</span>}
+        </Show>
       </span>
       <Popover
         label={props.history ? t`Game history` : t`Move history`}
@@ -436,7 +451,7 @@ function MoveMenu(props: MoveMenuProps): JSX.Element {
 }
 
 function MenuActions(
-  props: MoveMenuProps & { close: () => void }
+  props: LockableMenuProps & { close: () => void }
 ): JSX.Element {
   const { t } = useLingui();
   const run = (action: () => void) => {
@@ -450,7 +465,7 @@ function MenuActions(
           <Button
             title={t`Review moves`}
             variant="outline"
-            disabled={props.count === 0}
+            disabled={props.locked || props.count === 0}
             onClick={() => run(review())}
             dataSet={{ testid: props.testId }}
           />
@@ -461,6 +476,7 @@ function MenuActions(
           <Button
             title={t`History and stats`}
             variant="ghost"
+            disabled={props.locked}
             onClick={() => run(history())}
             dataSet={{ testid: 'game-session-history-stats' }}
           />

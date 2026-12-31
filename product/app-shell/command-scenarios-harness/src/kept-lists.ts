@@ -144,7 +144,7 @@ function isNeeded(table: string, row: Row, kept: Kept): boolean {
   );
 }
 
-export function differencesOn(
+function differencesOn(
   name: string,
   { fromBookmarks, inFull }: Awaited<ReturnType<typeof keptOn>>
 ): readonly Trace[] {

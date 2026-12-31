@@ -1,3 +1,4 @@
+import type { Message } from '@platform/message-shared/message';
 import type { Sql } from '@platform/sql-shared/sql';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
@@ -7,6 +8,10 @@ import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-stat
 import { awaitingSetups } from '@product/game-matchmaking-shared/game-state';
 import { connectFourAfter } from '@product/game-session-client/connect-four-story-game.example';
 import { READY_FLEET } from '@product/game-session-client/game-session-setup-board.example';
+import {
+  MatchReaction,
+  ReactToMatch,
+} from '@product/game-session-shared/simulation-match-input';
 import { GameSubject } from '@product/game-ui-client/game-subject';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
@@ -22,6 +27,7 @@ import {
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createSignal, untrack } from 'solid-js';
+import { MatchReactions } from './match-reactions';
 import type { MatchmakingScreenViewProps } from './matchmaking-screen-view';
 import {
   StoryPlaces,
@@ -42,7 +48,7 @@ import {
   SetupStatusLine,
 } from './multiplayer-private-setup';
 import { useMultiplayerGameView } from './use-multiplayer-game-view';
-import { useMultiplayerPrivateSetup } from './use-multiplayer-private-setup';
+import { useMultiplayerPrivateSetup } from './use-multiplayer-private-data';
 import { useOwnBoard } from './use-own-board';
 
 export const STORY_NOW = 1_700_000_000_000;
@@ -130,6 +136,7 @@ const CLOCKS = {
 
 const BASE: MultiplayerGame = {
   id: 'story-match',
+  stakes: 'rated',
   white_id: AVERY.id,
   black_id: JORDAN.id,
   fen: connectFourAfter([]),
@@ -202,10 +209,12 @@ export type LiveMatchArgs = {
   readonly game: MultiplayerGame;
   readonly me: string;
   readonly online: boolean;
+  readonly reactions?: boolean | undefined;
 };
 
 function useStoryMatch(match: LiveMatchArgs) {
-  const [game, setGame] = createSignal(match.game);
+  const [local, setGame] = createSignal<MultiplayerGame>();
+  const game = () => local() ?? match.game;
   const myId = () => match.me;
   const view = useOwnBoard(game);
   const play = async (action: string): Promise<void> => {
@@ -231,8 +240,7 @@ function useStoryMatch(match: LiveMatchArgs) {
     play,
     shown: useMultiplayerGameView(
       { game, myId, execution: () => undefined, presence: () => ({}) },
-      view,
-      () => true
+      view
     ),
     setup: useMultiplayerPrivateSetup(game, myId),
     chooseSetup: async (): Promise<void> => {
@@ -277,6 +285,31 @@ function matchSetup(model: StoryMatch): MatchmakingScreenViewProps['setup'] {
   };
 }
 
+function storyReactions(match: LiveMatchArgs) {
+  if (!match.reactions) return null;
+  let receive: ((message: Message) => void) | undefined;
+  const live = {
+    send(message: Message) {
+      if (!ReactToMatch.is(message)) return null;
+      receive?.(MatchReaction({ from: match.me, id: message.payload }));
+      return 'signal:story';
+    },
+    watch(listener: (message: Message) => void) {
+      receive = listener;
+      return () => {
+        receive = undefined;
+      };
+    },
+  };
+  return (
+    <MatchReactions
+      me={match.me}
+      phase={match.game.outcome === 'ongoing' ? 'turn' : 'finished'}
+      live={live}
+    />
+  );
+}
+
 function LiveMatchScreen(props: { readonly match: LiveMatchArgs }) {
   const match = untrack(() => props.match);
   const model = useStoryMatch(match);
@@ -293,12 +326,14 @@ function LiveMatchScreen(props: { readonly match: LiveMatchArgs }) {
           title: presentation()?.name() ?? '',
           goal: presentation()?.goal?.() ?? args.goal,
           stage: model.stage(),
+          reactions: storyReactions(match),
           online: match.online,
           game: model.shown(),
           commands,
         }}
         board={(slots) => (
           <MultiplayerBoard
+            onSafety={async () => {}}
             game={model.game()}
             room={null}
             myId={match.me}

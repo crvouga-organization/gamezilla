@@ -2,11 +2,13 @@ import { expect, test } from 'bun:test';
 import {
   blockPerson,
   openPersonFromSearch,
+  reportPerson,
 } from '@product/friends-harness/person-actions';
 import {
   harassmentReportStored,
   localRows,
   noLocalReports,
+  playerReportStored,
   sharedBlockStored,
 } from '@product/friends-harness/relationship-reads';
 import { setupFriendsPair } from '@product/friends-harness/setup-friends-pair';
@@ -48,3 +50,25 @@ test.each([
   },
   30000
 );
+
+test('three presses submit a private cheating report without changing either player’s contacts', async () => {
+  await using s = await openHarness();
+  await setupFriendsPair(s);
+  const alice = await s.read(accountIdOf, 'alice');
+  const bob = await s.read(accountIdOf, 'bob');
+  if (!alice || !bob) throw new Error('Missing friends');
+  await s.apply(openPersonFromSearch, 'alice', 'bob');
+  await s.apply(reportPerson, 'alice', 'bob', 'cheating');
+  await s.until((world) =>
+    playerReportStored(world, 'alice', 'bob', 'cheating')
+  );
+  expect(await s.read(sharedBlockStored, alice, bob)).toBe(false);
+  for (const actor of ['alice', 'bob']) {
+    expect(await s.read(noLocalReports, actor)).toBe(true);
+    expect(
+      (await s.read(localRows, actor)).friendships.has(
+        [alice, bob].sort().join(':')
+      )
+    ).toBe(true);
+  }
+}, 30000);

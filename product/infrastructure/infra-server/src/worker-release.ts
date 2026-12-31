@@ -128,7 +128,7 @@ function failedVersionRead(result: WranglerResult): boolean {
   );
 }
 
-export async function deployVersion(
+async function deployVersion(
   ports: ReleasePorts,
   deployment: {
     readonly workerName: string;

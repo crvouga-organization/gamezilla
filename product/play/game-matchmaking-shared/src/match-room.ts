@@ -5,27 +5,49 @@ import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
 import { defineRoom } from '@platform/room-shared/module';
 import { plainDeepEqual } from '@platform/room-shared/plain-deep-equal';
 import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
-import type { RoomState } from '@platform/room-shared/types';
+import type {
+  RoomPresenceDetails,
+  RoomState,
+} from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import * as z from 'zod';
+import { bothHaveMoved } from './game-state';
 import { stakesOf } from './match-choice';
-import { applyPgnDelta, multiplayerGameFromRoom } from './match-intent';
+import {
+  applyPgnDelta,
+  MATCH_NOT_IN_ROOM,
+  multiplayerGameFromRoom,
+} from './match-intent';
 import {
   MATCH_PRESENCE_KEY,
   type MatchPresence,
   matchPresence,
   matchPresenceSchema,
   notedPresence,
+  restartedAbsences,
 } from './match-presence';
 import { encodeTurnTime } from './multiplayer-clock';
 import { multiplayerPeople } from './multiplayer-roster';
-import { simulationExecutionSchema } from './simulation-execution';
+import {
+  applySeatControlChanged,
+  decideSeatControlChanged,
+  SeatControlChanged,
+  SubmitMatchDecision,
+  simulationExecutionSchema,
+} from './simulation-execution';
 import { isDailyTimeControl } from './time-control';
 
 export const MATCH_GAME_KEY = asKeyword('chess-match/game');
 
 export const MATCH_ROOM_MODULE = 'chess-match';
 const matchRoomMessages = createMessageNamespace(MATCH_ROOM_MODULE);
+
+export type ReactionBudget = { readonly count: number; readonly next: number };
+export type ReactionStore = {
+  read(player: string): Promise<ReactionBudget | undefined>;
+  save(player: string, budget: ReactionBudget): Promise<void>;
+};
+
 export const matchRoomTopic = (gameId: string): string =>
   `${MATCH_ROOM_MODULE}:${gameId}`;
 export const matchRoomGameSchema = z.object({
@@ -57,6 +79,7 @@ export const matchRoomGameSchema = z.object({
   clock_at_ms: z.number().nullable().optional(),
   paused_at_ms: z.number().nullable(),
   draw_offer_by: z.string().nullable().optional(),
+  draw_revision: z.number().int().nonnegative().optional(),
   rematch_offer_by: z.string().nullable().optional(),
   draw_votes: z.string().nullable().optional(),
   rematch_votes: z.string().nullable().optional(),
@@ -125,6 +148,8 @@ export const MatchMoveApplied = matchRoomMessages(
 
 const connectedPeopleSchema = z.object({
   present: z.array(z.string().min(1)),
+  departed: z.array(z.string().min(1)).optional(),
+  connectedAt: z.record(z.string(), z.number().int().nonnegative()).optional(),
 });
 const MatchPeopleConnected = matchRoomMessages(
   'people-connected',
@@ -301,7 +326,7 @@ function applyMatchMoveDelta(
       : { clock_at_ms: delta.clock_at_ms }),
     ...(delta.draw_offer_by === undefined
       ? {}
-      : { draw_offer_by: delta.draw_offer_by }),
+      : { draw_offer_by: delta.draw_offer_by, draw_revision: 0 }),
     ...(delta.draw_votes === undefined ? {} : { draw_votes: delta.draw_votes }),
   };
   return {
@@ -334,6 +359,19 @@ function decideClientMove(
   return { ok: true as const, events: [] };
 }
 
+function decideClientDecision(state: RoomState, gameId: string) {
+  if (matchRoomGame(state)?.id !== gameId)
+    return {
+      ok: false as const,
+      error: {
+        type: ROOM_ERROR_TYPE.conflict,
+        reason: 'this game is unavailable',
+        code: MATCH_NOT_IN_ROOM,
+      },
+    };
+  return { ok: true as const, events: [] };
+}
+
 function watchesPresence(game: MatchRoomGame): boolean {
   return game.outcome === 'ongoing' && !isDailyTimeControl(game.time_control);
 }
@@ -341,24 +379,50 @@ function watchesPresence(game: MatchRoomGame): boolean {
 function presenceAfter(
   state: RoomState,
   present: readonly string[],
-  nowMs: number
+  nowMs: number,
+  details?: RoomPresenceDetails
 ): MatchPresence | null {
   const game = matchRoomGame(state);
-  return game === null
-    ? null
-    : notedPresence(matchPresence(state), {
-        present,
-        people: multiplayerPeople(rosterOf(game)),
-        nowMs,
-      });
+  if (game === null) return null;
+  const roster = rosterOf(game);
+  const people = multiplayerPeople(roster);
+  const moved = bothHaveMoved({ revision: game.revision, ...roster });
+  return notedPresence(matchPresence(state), {
+    present,
+    people,
+    nowMs,
+    counted: moved && people.length === 2 && game.paused_at_ms === null,
+    departed:
+      moved && present.length > 0
+        ? people.filter((person) => !present.includes(person))
+        : (details?.departed ?? []),
+    ...(details?.connectedAt === undefined
+      ? {}
+      : { connectedAt: details.connectedAt }),
+  });
+}
+
+function absencesAfterPause(
+  state: RoomState,
+  current: MatchRoomGame,
+  published: MatchRoomGame,
+  nowMs: number
+): readonly Message[] {
+  const wasPaused = current.paused_at_ms !== null;
+  if (!wasPaused || published.paused_at_ms !== null) return [];
+  const restarted = restartedAbsences(matchPresence(state), nowMs);
+  return restarted === null ? [] : [MatchPresenceChanged(restarted)];
 }
 
 function decidePresence(
   state: RoomState,
-  present: readonly string[],
+  payload: z.infer<typeof connectedPeopleSchema>,
   nowMs: number
 ) {
-  const next = presenceAfter(state, present, nowMs);
+  const next = presenceAfter(state, payload.present, nowMs, {
+    departed: payload.departed ?? [],
+    connectedAt: payload.connectedAt ?? {},
+  });
   return {
     ok: true as const,
     events: next === null ? [] : [MatchPresenceChanged(next)],
@@ -374,41 +438,58 @@ function rosterOf(game: MatchRoomGame) {
   };
 }
 
+function invalidMatchCommand() {
+  return {
+    ok: false as const,
+    error: {
+      type: ROOM_ERROR_TYPE.invalidCommand,
+      reason: 'only accepted multiplayer mutations change the match',
+    },
+  };
+}
+
+function decideServiceCommand(
+  state: RoomState,
+  payload: Message,
+  nowMs: number
+) {
+  if (SeatControlChanged.is(payload))
+    return decideSeatControlChanged(state, payload.payload);
+  if (!MultiplayerGameChanged.is(payload)) return invalidMatchCommand();
+  const game = payload.payload;
+  const current = matchRoomGame(state);
+  if (current === null)
+    return { ok: true as const, events: [MultiplayerGameChanged(game)] };
+  const published = isStaleUpdate(current, game)
+    ? current
+    : keepRoomFacts(current, game);
+  return {
+    ok: true as const,
+    events: plainDeepEqual(current, published)
+      ? []
+      : [
+          MultiplayerGameChanged(published),
+          ...absencesAfterPause(state, current, published, nowMs),
+        ],
+  };
+}
+
 export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
   name: MATCH_ROOM_MODULE,
   initial: () => ({}),
   decide(state, command, identity) {
     if (SubmitMatchMove.is(command.payload))
       return decideClientMove(state, command.payload.payload, identity);
+    if (SubmitMatchDecision.is(command.payload))
+      return decideClientDecision(state, command.payload.payload.gameId);
     if (
       identity === ROOM_PRESENCE_IDENTITY &&
       MatchPeopleConnected.is(command.payload)
     )
-      return decidePresence(state, command.payload.payload.present, command.ts);
-    if (
-      identity !== ROOM_SERVICE_IDENTITY ||
-      !MultiplayerGameChanged.is(command.payload)
-    )
-      return {
-        ok: false,
-        error: {
-          type: ROOM_ERROR_TYPE.invalidCommand,
-          reason: 'only accepted multiplayer mutations change the match',
-        },
-      };
-    const game = command.payload.payload;
-    const current = matchRoomGame(state);
-    if (current === null)
-      return { ok: true, events: [MultiplayerGameChanged(game)] };
-    const published = isStaleUpdate(current, game)
-      ? current
-      : keepRoomFacts(current, game);
-    return {
-      ok: true,
-      events: plainDeepEqual(current, published)
-        ? []
-        : [MultiplayerGameChanged(published)],
-    };
+      return decidePresence(state, command.payload.payload, command.ts);
+    if (identity === ROOM_SERVICE_IDENTITY)
+      return decideServiceCommand(state, command.payload, command.ts);
+    return invalidMatchCommand();
   },
   reduce(state, event) {
     if (MultiplayerGameChanged.is(event))
@@ -417,6 +498,8 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
       return applyMatchMoveDelta(state, event.payload);
     if (MatchPresenceChanged.is(event))
       return { ...state, [MATCH_PRESENCE_KEY]: event.payload };
+    if (SeatControlChanged.is(event))
+      return applySeatControlChanged(state, event.payload);
     return state;
   },
   groupedSaves: {
@@ -429,12 +512,21 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
   },
   connections: {
     knowsItsPeople: (state) => matchRoomGame(state) !== null,
-    presenceCommand(state, present) {
+    presenceCommand(state, present, ...rest) {
+      const details = rest[2];
       const game = matchRoomGame(state);
       return game !== null &&
         watchesPresence(game) &&
-        presenceAfter(state, present, 0) !== null
-        ? MatchPeopleConnected({ present })
+        presenceAfter(state, present, 0, details) !== null
+        ? MatchPeopleConnected({
+            present,
+            ...(details?.departed === undefined
+              ? {}
+              : { departed: details.departed }),
+            ...(details?.connectedAt === undefined
+              ? {}
+              : { connectedAt: details.connectedAt }),
+          })
         : null;
     },
   },

@@ -40,7 +40,7 @@ const chessGrid = definePrimitive({
     },
   }),
   slots: (slot) => ({
-    root: slot({ attrs: () => ({ role: 'group' }) }),
+    root: slot({ attrs: () => ({ role: 'grid' }) }),
   }),
   agent: { actions: ['activateSquare'], items: (api) => api.squares() },
 });

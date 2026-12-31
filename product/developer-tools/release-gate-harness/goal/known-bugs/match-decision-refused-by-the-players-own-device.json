@@ -1,0 +1,4 @@
+{
+  "summary": "Leaving, resigning or offering a draw in a matched turn-based game did nothing: the player's own device refused the command before it was sent.",
+  "regressionTest": "product/play/game-session-shared/tests/match-decision-from-a-device.test.ts"
+}

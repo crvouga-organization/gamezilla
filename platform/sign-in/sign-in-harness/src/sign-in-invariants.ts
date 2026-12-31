@@ -1,12 +1,12 @@
 import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
 import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
-import type { SignInRule } from './sign-in-judge';
 import {
   forwardingShownWrongly,
   lockedOut,
   shownWrongly,
   unfinishedSignOut,
 } from './sign-in-recovery';
+import type { SignInRule } from './sign-in-turn';
 import type { SignInWorld } from './sign-in-world';
 import { lookAround } from './sign-in-world';
 
@@ -229,6 +229,24 @@ const PROOFS: readonly SystemInvariant<SignInWorld>[] = [
     severity: 'high',
     evidence: 'the device and how late it was',
     basis: `${SPECS}/matching-accounts.feature`,
+  }),
+  judged('recovery-code-works-once', {
+    id: 'sign-in.recovery-code-works-once',
+    contract:
+      'A recovery code gets somebody in once, and not at all after it was replaced or its passkey was removed.',
+    scope: 'every recovery code, also used on two devices at once',
+    severity: 'critical',
+    evidence: 'the device that used it',
+    basis: `${SPECS}/passkey.feature`,
+  }),
+  judged('recovering-shuts-out', {
+    id: 'sign-in.recovering-shuts-out-every-device',
+    contract:
+      'Once a recovery code got somebody back in, no earlier sign-in to that account works.',
+    scope: 'every stored sign-in of the account',
+    severity: 'critical',
+    evidence: 'the account with a sign-in left',
+    basis: `${SPECS}/passkey.feature`,
   }),
   judged('link-reaches-its-mailbox', {
     id: 'sign-in.link-reaches-only-its-mailbox',

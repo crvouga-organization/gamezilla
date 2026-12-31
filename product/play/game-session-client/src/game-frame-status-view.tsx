@@ -7,6 +7,11 @@ import {
 import { Alert, Alerts } from '@platform/ui-semantic-client/semantic-state';
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import { TurnUpdate } from '@product/game-ui-client/game-command';
+import {
+  type Absence,
+  AbsenceNews,
+  AbsenceWait,
+} from '@product/game-ui-client/return-to-game';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch, untrack } from 'solid-js';
@@ -305,6 +310,53 @@ function FrameAwayLine(props: {
   readonly people?: FramePeople | undefined;
 }): JSX.Element {
   return (
+    <Show
+      when={props.away.claimAt}
+      keyed
+      fallback={
+        <FrameAwayWords
+          away={props.away}
+          canClaimWin={props.canClaimWin}
+          people={props.people}
+        />
+      }
+    >
+      {(claimAt) => (
+        <FrameClaimWait
+          name={props.away.plainName}
+          claimAt={claimAt}
+          due={props.canClaimWin}
+        />
+      )}
+    </Show>
+  );
+}
+
+function FrameClaimWait(props: {
+  readonly name: string;
+  readonly claimAt: number;
+  readonly due: boolean;
+}): JSX.Element {
+  const absence = createMemo(
+    (): Absence => ({ who: 'opponent', brings: 'win', name: props.name })
+  );
+  return (
+    <TurnUpdate
+      event="condition"
+      testId="game-session-away"
+      wording={`${props.name}:${props.due}`}
+      title={<AbsenceNews absence={absence()} due={props.due} />}
+      deadline={<AbsenceWait absence={absence()} deadline={props.claimAt} />}
+    />
+  );
+}
+
+function FrameAwayWords(props: {
+  readonly away: NonNullable<FramePlay['away']>;
+  readonly canClaimWin: boolean;
+  readonly people?: FramePeople | undefined;
+}): JSX.Element {
+  return (
     <Narrative purpose="turn" update="event" testId="game-session-away">
       <FramePersonName
         person={props.away.person}
@@ -314,9 +366,6 @@ function FrameAwayLine(props: {
       <Switch fallback={<Trans>is away.</Trans>}>
         <Match when={props.canClaimWin}>
           <Trans>is away. You may claim the win.</Trans>
-        </Match>
-        <Match when={props.away.twoSided}>
-          <Trans>is away. After a minute you may claim the win.</Trans>
         </Match>
       </Switch>
     </Narrative>

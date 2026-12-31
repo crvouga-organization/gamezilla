@@ -12,7 +12,7 @@ import ts from 'typescript';
 
 export type SourceText = { readonly path: string; readonly text: string };
 
-export const RAW_USER_TEXT_ALLOWED: Readonly<Record<string, string>> = {
+const RAW_USER_TEXT_ALLOWED: Readonly<Record<string, string>> = {
   'product/observatory/observatory-shared/src/online-now-query.ts':
     'the team console shows what was stored so the team can act on it',
   'product/profile/profile-shared/src/assign-unique-username.ts':
@@ -25,7 +25,9 @@ export const RAW_USER_TEXT_ALLOWED: Readonly<Record<string, string>> = {
 
 const HANDLE = 'names test handles and route parameters, never the screen';
 
-export const UNWRAPS_USER_TEXT: Readonly<Record<string, string>> = {
+const UNWRAPS_USER_TEXT: Readonly<Record<string, string>> = {
+  'product/profile/profile-client/src/use-own-name.ts':
+    'labels the passkey on its owner’s own device with their own name',
   'product/friends/friends-client/src/friend-request-decision-modal.tsx':
     HANDLE,
   'product/friends/friends-client/src/friend-request-notification-card.tsx':
@@ -61,7 +63,7 @@ function inScope(path: string) {
 
 const NOT_APP = /(\.stories\.|\.example\.|harness|\.test\.)/;
 
-export function inUserTextScope(path: string): boolean {
+function inUserTextScope(path: string): boolean {
   return inScope(path) && !NOT_APP.test(path);
 }
 
@@ -152,7 +154,7 @@ function parsed(source: SourceText): ts.SourceFile {
   );
 }
 
-export function rawUserTextFields(source: SourceText): readonly string[] {
+function rawUserTextFields(source: SourceText): readonly string[] {
   const file = parsed(source);
   const aliases = declaredTypes(file);
   const found: string[] = [];

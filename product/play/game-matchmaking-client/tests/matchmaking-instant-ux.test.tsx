@@ -7,6 +7,7 @@ import {
 } from '@platform/turn-game-shared/game-rules';
 import { MultiplayerSetupActions } from '@product/game-matchmaking-client/multiplayer-private-setup';
 import {
+  isMoveAnswered,
   type OptimisticCommandPort,
   type OptimisticReadPort,
   runOptimisticBegin,
@@ -21,7 +22,7 @@ import {
   createOptimisticMatchmaking,
   type OptimisticSearchRow,
 } from '@product/game-matchmaking-client/optimistic-matchmaking';
-import type { MultiplayerPrivateSetup } from '@product/game-matchmaking-client/use-multiplayer-private-setup';
+import type { MultiplayerPrivateSetup } from '@product/game-matchmaking-client/use-multiplayer-private-data';
 import { opponentSearchId } from '@product/game-matchmaking-search-shared/search-config';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
@@ -373,6 +374,19 @@ describe('optimistic post-game and in-game commands', () => {
 });
 
 describe('optimistic in-game move and draw rollback', () => {
+  test('a sent move counts as answered only once the turn has come back', () => {
+    const sent = makeGame({ revision: 4 });
+    const reached = (revision: number, turn: string, id = sent.id) =>
+      isMoveAnswered(sent, makeGame({ id, revision, turn }));
+    expect(reached(6, 'alice')).toBe(true);
+    expect(reached(4, 'alice')).toBe(false);
+    expect(reached(5, 'alice')).toBe(false);
+    expect(reached(5, 'bob')).toBe(false);
+    expect(reached(6, 'bob')).toBe(false);
+    expect(reached(6, 'alice', 'rematch')).toBe(false);
+    expect(isMoveAnswered(sent, null)).toBe(false);
+  });
+
   test('turn move and draw offer update immediately and roll back cleanly on refusal', async () => {
     const moveGate = Promise.withResolvers<void>();
     const drawGate = Promise.withResolvers<void>();

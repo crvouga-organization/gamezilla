@@ -20,6 +20,7 @@ import {
   projectCosts,
   projectFromProduction,
   readAssumptions,
+  TARGET_USD_PER_MILLION_MATCHES,
 } from '../src/infra-cost-projection';
 
 const MILLION = 1_000_000;
@@ -231,4 +232,41 @@ test('total allocated app opens stay capped at opens when activities exceed open
   const puzzleDelta =
     withMorePuzzles.requestsPerPerson - forecastAt(100, base).requestsPerPerson;
   expect(puzzleDelta).toBeCloseTo(extraPuzzleAndFeedRequests, 1);
+});
+
+test('every forecast range reports public $/million matches against the $5.60 target', () => {
+  expect(TARGET_USD_PER_MILLION_MATCHES).toBe(5.6);
+  const ranges = projectCosts();
+  for (const range of ranges) {
+    const { matchCost } = range;
+    expect(matchCost.targetUsd).toBe(5.6);
+    expect(matchCost.matches).toBeGreaterThan(0);
+    expect(matchCost.publicUsd).toBeGreaterThan(0);
+    expect(matchCost.bestUsdPerMillion).toBeLessThanOrEqual(
+      matchCost.likelyLowUsdPerMillion
+    );
+    expect(matchCost.likelyLowUsdPerMillion).toBeLessThanOrEqual(
+      matchCost.middleUsdPerMillion
+    );
+    expect(matchCost.middleUsdPerMillion).toBeLessThanOrEqual(
+      matchCost.likelyHighUsdPerMillion
+    );
+    expect(matchCost.likelyHighUsdPerMillion).toBeLessThanOrEqual(
+      matchCost.worstUsdPerMillion
+    );
+    expect(matchCost.ratioToTarget).toBeCloseTo(
+      matchCost.expectedUsdPerMillion / 5.6,
+      9
+    );
+  }
+  const lichess = ranges.find((range) => range.mau === 4_000_000);
+  expect(lichess?.matchCost.matches).toBe(100_000_000);
+  expect(lichess?.matchCost.expectedUsdPerMillion).toBeGreaterThan(50);
+  expect(lichess?.matchCost.expectedUsdPerMillion).toBeLessThan(65);
+  expect(lichess?.matchCost.expectedUsdPerMillion).toBeGreaterThanOrEqual(
+    lichess?.matchCost.likelyLowUsdPerMillion ?? Infinity
+  );
+  expect(lichess?.matchCost.expectedUsdPerMillion).toBeLessThanOrEqual(
+    lichess?.matchCost.likelyHighUsdPerMillion ?? 0
+  );
 });

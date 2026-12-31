@@ -600,6 +600,14 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [ours.word-tiles-phone.setup](OURS.md#oursword-tiles-phonesetup) Word Tiles setup on a phone
 
+![Chess Study opponents on mobile](../../docs/competitive-intelligence/images/ours-3cb066826b45b9a8.webp)
+
+[ours.chess-practice.mobile](OURS.md#ourschess-practicemobile) Chess Study opponents on mobile
+
+![Chess Study opponents on desktop](../../docs/competitive-intelligence/images/ours-726e9f0ffab6cf5d.webp)
+
+[ours.chess-practice.desktop](OURS.md#ourschess-practicedesktop) Chess Study opponents on desktop
+
 ![Three chess opponents](../../docs/competitive-intelligence/images/cardgames-io-c941bede976a0db6.webp)
 
 [cardgames-io.chess-opponents.opponents](rivals/CARDGAMES_IO.md#cardgames-iochess-opponentsopponents) Three chess opponents
@@ -786,6 +794,22 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Finding an opponent
 
+![Switching a rated search to casual on desktop](../../docs/competitive-intelligence/images/ours-4fb40de336d4a84e.webp)
+
+[ours.casual-match-desktop.change-search](OURS.md#ourscasual-match-desktopchange-search) Switching a rated search to casual on desktop
+
+![Switching a rated search to casual on a phone](../../docs/competitive-intelligence/images/ours-141df9e85ea10c93.webp)
+
+[ours.casual-match-mobile.change-search](OURS.md#ourscasual-match-mobilechange-search) Switching a rated search to casual on a phone
+
+![A rated result and the leaderboard on desktop](../../docs/competitive-intelligence/images/ours-4b7bf15134a6aa16.webp)
+
+[ours.rated-match-desktop.standings](OURS.md#oursrated-match-desktopstandings) A rated result and the leaderboard on desktop
+
+![A rated result and the leaderboard on a phone](../../docs/competitive-intelligence/images/ours-24902835980b3c9b.webp)
+
+[ours.rated-match-mobile.standings](OURS.md#oursrated-match-mobilestandings) A rated result and the leaderboard on a phone
+
 ![After stopping the search](../../docs/competitive-intelligence/images/ours-a91cf8b8dfb944e6.webp)
 
 [ours.find-opponent-desktop.cancelled](OURS.md#oursfind-opponent-desktopcancelled) After stopping the search
@@ -880,6 +904,14 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [ours.chess-computer-desktop.selected-piece](OURS.md#ourschess-computer-desktopselected-piece) Selected pawn with legal squares
 
+![Cancelled chess move](../../docs/competitive-intelligence/images/ours-caa43fbc2162bfc7.webp)
+
+[ours.chess-confirm-desktop.cancelled](OURS.md#ourschess-confirm-desktopcancelled) Cancelled chess move
+
+![Check a classical move](../../docs/competitive-intelligence/images/ours-ca8446031a1d6431.webp)
+
+[ours.chess-confirm-desktop.review](OURS.md#ourschess-confirm-desktopreview) Check a classical move
+
 ![Hint pressed on an empty board](../../docs/competitive-intelligence/images/ours-048d7b131cc5630d.webp)
 
 [ours.connect-four-computer-desktop.hint-empty-board](OURS.md#oursconnect-four-computer-desktophint-empty-board) Hint pressed on an empty board
@@ -919,6 +951,10 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 ![Passing cards on a phone](../../docs/competitive-intelligence/images/ours-2cade52089101948.webp)
 
 [ours.hearts-phone.passing](OURS.md#ourshearts-phonepassing) Passing cards on a phone
+
+![The first computer game](../../docs/competitive-intelligence/images/ours-ff80eeccd448e534.webp)
+
+[ours.first-chess-game-desktop.easy-game](OURS.md#oursfirst-chess-game-desktopeasy-game) The first computer game
 
 ![Light Cycles later in the match](../../docs/competitive-intelligence/images/ours-e475b89861220a0f.webp)
 
@@ -975,6 +1011,22 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 ![Word Tiles board on a phone](../../docs/competitive-intelligence/images/ours-a8a3ef4e4a4333f5.webp)
 
 [ours.word-tiles-phone.board](OURS.md#oursword-tiles-phoneboard) Word Tiles board on a phone
+
+![Six quick reactions](../../docs/competitive-intelligence/images/ours-cd576fbe8dd20927.webp)
+
+[ours.match-reactions-phone.picker](OURS.md#oursmatch-reactions-phonepicker) Six quick reactions
+
+![Acknowledging a move](../../docs/competitive-intelligence/images/ours-0328b2f155361324.webp)
+
+[ours.match-reactions-wide.board](OURS.md#oursmatch-reactions-wideboard) Acknowledging a move
+
+![A reaction after the game](../../docs/competitive-intelligence/images/ours-2bd1ffc4e530625c.webp)
+
+[ours.match-reactions-phone.result](OURS.md#oursmatch-reactions-phoneresult) A reaction after the game
+
+![One last reaction](../../docs/competitive-intelligence/images/ours-2a433914b0fdef2d.webp)
+
+[ours.match-reactions-wide.last](OURS.md#oursmatch-reactions-widelast) One last reaction
 
 ![Move list beside the board](../../docs/competitive-intelligence/images/cardgames-io-7c8022cfe04a257c.webp)
 
@@ -2634,6 +2686,22 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Watching
 
+![Reviewing move two on a phone](../../docs/competitive-intelligence/images/ours-fc22ee452ef0c1ba.webp)
+
+[ours.live-match-phone.review](OURS.md#ourslive-match-phonereview) Reviewing move two on a phone
+
+![Watching a rated match on a phone](../../docs/competitive-intelligence/images/ours-7e17ecca28e82678.webp)
+
+[ours.live-match-phone.watching](OURS.md#ourslive-match-phonewatching) Watching a rated match on a phone
+
+![Reviewing move two on a wide screen](../../docs/competitive-intelligence/images/ours-b15698c3a38f6fe6.webp)
+
+[ours.live-match-wide.review](OURS.md#ourslive-match-widereview) Reviewing move two on a wide screen
+
+![Watching a rated match on a wide screen](../../docs/competitive-intelligence/images/ours-cc690dd0e6cf764c.webp)
+
+[ours.live-match-wide.watching](OURS.md#ourslive-match-widewatching) Watching a rated match on a wide screen
+
 ![The end as the watcher sees it](../../docs/competitive-intelligence/images/ours-0a801ace3872214c.webp)
 
 [ours.watch-game-desktop.watched-result](OURS.md#ourswatch-game-desktopwatched-result) The end as the watcher sees it
@@ -2709,6 +2777,14 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 ![First chess lesson](../../docs/competitive-intelligence/images/ours-bcf4731e9aca2011.webp)
 
 [ours.learn-chess-desktop.first-lesson](OURS.md#ourslearn-chess-desktopfirst-lesson) First chess lesson
+
+![The shorter pawn move](../../docs/competitive-intelligence/images/ours-0f3642ca67b97c8f.webp)
+
+[ours.first-chess-game-desktop.short-push](OURS.md#oursfirst-chess-game-desktopshort-push) The shorter pawn move
+
+![A game after the first move](../../docs/competitive-intelligence/images/ours-99147750003d8717.webp)
+
+[ours.first-chess-game-desktop.first-move](OURS.md#oursfirst-chess-game-desktopfirst-move) A game after the first move
 
 ![First Connect Four lesson](../../docs/competitive-intelligence/images/ours-1ac165cd3325da40.webp)
 

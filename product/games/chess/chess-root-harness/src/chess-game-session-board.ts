@@ -14,6 +14,8 @@ import type { ProductHarness } from '@product/test-world-harness/harness';
 import { bringToFront } from '@product/test-world-harness/observations';
 import { promotionChoiceOf, squareOf } from './chess-board-input';
 
+const CONFIRM_MOVE = `${GAME_SESSION_BOARD}-confirm`;
+
 type MoveInput = Extract<GameSessionAction, { operation: 'move' }>;
 
 async function enterMove(
@@ -69,6 +71,43 @@ export const changeGameSession = scenarioAction({
   name: 'changeGameSession',
   act: changeThroughGameSessionControls,
 });
+
+export const queueGameSessionMove = scenarioAction({
+  name: 'queueGameSessionMove',
+  act: async (s, actor: string, uci: string) => {
+    await bringToFront(s, actor);
+    const ui = await actorUi(s, actor);
+    await ui.get(GAME_SESSION_BOARD).layout();
+    const board = new ChessBoardFlows(ui, GAME_SESSION_BOARD);
+    await board.tapSquare(squareOf(uci.slice(0, 2)));
+    await board.tapSquare(squareOf(uci.slice(2, 4)));
+    await s.session.waitForIdle();
+  },
+});
+
+export const tapGameSessionSquares = scenarioAction({
+  name: 'tapGameSessionSquares',
+  act: async (s, actor: string, uci: string) => {
+    await enterMove(s, actor, { operation: 'move', uci, ply: 0 });
+    await s.session.waitForIdle();
+  },
+});
+
+export const confirmGameSessionMove = scenarioAction({
+  name: 'confirmGameSessionMove',
+  act: async (s, actor: string) => {
+    await (await actorUi(s, actor)).get(CONFIRM_MOVE).tap();
+    await s.session.waitForIdle();
+  },
+});
+
+export async function gameSessionMoveToConfirm(
+  s: ProductHarness,
+  actor: string
+): Promise<string | null> {
+  const confirm = (await actorUi(s, actor)).get(CONFIRM_MOVE);
+  return (await confirm.isVisible()) ? confirm.text() : null;
+}
 
 export async function readGameSessionBoardProbe(
   s: ProductHarness,

@@ -1,0 +1,45 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "cut-protocol-of-an-unopened-client",
+  "summary": "Cutting the protocol of a client the harness had not opened crashed with unknown client",
+  "invariant": null,
+  "issue": 4202,
+  "failedAt": "5bd7c5080390483290b23985b871528541ae2019",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "381d2ae890547f5f",
+    "scenario": {
+      "target": "services/sync",
+      "fidelity": "in-process",
+      "seed": 27,
+      "input": {
+        "atAppPace": false,
+        "bufferOutboundLive": false,
+        "clientCount": 1,
+        "liveResendOnReconnect": false,
+        "rowImageFanout": false
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "protocolCut",
+          "args": ["c3"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

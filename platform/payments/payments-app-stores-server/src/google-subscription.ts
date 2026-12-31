@@ -1,5 +1,4 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { changedAt } from '@platform/payments-shared/changed-at';
 import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 import type { SubscriptionProviderFetch } from '@platform/payments-shared/provider-module';
 import type {
@@ -16,6 +15,7 @@ import type {
   SubscriptionPayment,
   SubscriptionStatus,
 } from '@platform/payments-shared/subscription';
+import { changedAt } from '@platform/payments-shared/subscription';
 import { signRs256Jwt, timingSafeEqualStrings } from './store-jwt';
 import {
   isRecord,
@@ -23,8 +23,8 @@ import {
   readString,
   resolveOfferPriceKey,
 } from './store-offer-map';
+import { GOOGLE_PROVIDER } from './store-providers';
 
-export const GOOGLE_PROVIDER = 'google';
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const GOOGLE_PLAY_API = 'https://androidpublisher.googleapis.com';
 const ANDROID_PUBLISHER_SCOPE =

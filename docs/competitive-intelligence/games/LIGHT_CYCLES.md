@@ -15,45 +15,45 @@ _Nothing recorded._
 | Play without an account | unknown | [present 4/5](../OURS.md#oursguest-play) |  | 0 |
 | Short path to the first move | unknown | [partial 4/5](../OURS.md#ourstime-to-first-move) |  | 0 |
 | First-run guidance | unknown | [partial 3/5](../OURS.md#oursonboarding-guidance) |  | 0 |
-| Sign-in methods | unknown | [partial 2/5](../OURS.md#ourssign-in-methods) |  | 0 |
-| Guest progress carries over | unknown | [present 4/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
+| Sign-in methods | unknown | [present 4/5](../OURS.md#ourssign-in-methods) |  | 0 |
+| Guest progress carries over | unknown | [partial 3/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
 | Same state on every device | unknown | [partial 3/5](../OURS.md#ourscross-device-sync) |  | 0 |
-| Primary navigation | unknown | [present 3/5](../OURS.md#oursprimary-navigation) |  | 0 |
-| Search | unknown | [partial 3/5](../OURS.md#oursglobal-search) |  | 0 |
+| Primary navigation | unknown | [partial 3/5](../OURS.md#oursprimary-navigation) |  | 0 |
+| Search | unknown | [present 4/5](../OURS.md#oursglobal-search) |  | 0 |
 | Return to unfinished play | unknown | [present 4/5](../OURS.md#oursresume-prompt) |  | 0 |
 | Game catalog | unknown | [partial 2/5](../OURS.md#oursgame-catalog) |  | 0 |
 | Configurable game setup | unknown | [present 4/5](../OURS.md#oursgame-setup-optionslight-cycles) |  | 0 |
-| One-press presets | unknown | [partial 3/5](../OURS.md#ourssetup-presets) |  | 0 |
+| One-press presets | unknown | [partial 4/5](../OURS.md#ourssetup-presets) |  | 0 |
 | Computer opponent | unknown | [present 4/5](../OURS.md#ourscomputer-opponent) |  | 0 |
 | Graded computer difficulty | unknown | [present 3/5](../OURS.md#ourscomputer-difficultylight-cycles) |  | 0 |
-| Computer characters | unknown | [absent 1/5](../OURS.md#ourscomputer-personalities) |  | 0 |
+| Computer characters | unknown | [partial 3/5](../OURS.md#ourscomputer-personalities) |  | 0 |
 | Two people on one device | unknown | [partial 3/5](../OURS.md#ourspass-and-playlight-cycles) |  | 0 |
 | Hints and take-back | unknown | [partial 3/5](../OURS.md#oursmove-help-in-play) |  | 0 |
-| Invite by link | unknown | [present 3/5](../OURS.md#oursinvite-by-link) |  | 0 |
+| Invite by link | unknown | [partial 2/5](../OURS.md#oursinvite-by-link) |  | 0 |
 | Guests can accept an invitation | unknown | [present 3/5](../OURS.md#oursinvite-without-account) |  | 0 |
 | Private game | unknown | [present 3/5](../OURS.md#oursprivate-game) |  | 0 |
 | Open games to join | unknown | [partial 2/5](../OURS.md#ourspublic-open-games) |  | 0 |
 | Rematch | unknown | [present 4/5](../OURS.md#oursrematch) |  | 0 |
 | Ending early | unknown | [present 4/5](../OURS.md#oursdraw-resign-abort) |  | 0 |
 | Absent opponent handling | unknown | [present 3/5](../OURS.md#oursdisconnect-handlinglight-cycles) |  | 0 |
-| Quick pairing | unknown | [present 3/5](../OURS.md#oursquick-pairing) |  | 0 |
+| Quick pairing | unknown | [partial 2/5](../OURS.md#oursquick-pairing) |  | 0 |
 | Pairing by skill | unknown | [present 4/5](../OURS.md#oursskill-based-pairing) |  | 0 |
-| Waiting for an opponent | unknown | [present 4/5](../OURS.md#ourswaiting-experience) |  | 0 |
-| Fallback when nobody is there | unknown | [partial 3/5](../OURS.md#ourslow-population-fallback) |  | 0 |
+| Waiting for an opponent | unknown | [present 3/5](../OURS.md#ourswaiting-experience) |  | 0 |
+| Fallback when nobody is there | unknown | [partial 2/5](../OURS.md#ourslow-population-fallback) |  | 0 |
 | Friends list | unknown | [present 4/5](../OURS.md#oursfriends-list) |  | 0 |
 | Player profile | unknown | [present 4/5](../OURS.md#oursplayer-profile) |  | 0 |
 | Clubs and groups | unknown | [absent 1/5](../OURS.md#oursclubs-or-groups) |  | 0 |
-| Friend activity | unknown | [partial 2/5](../OURS.md#oursactivity-feed) |  | 0 |
+| Friend activity | unknown | [present 4/5](../OURS.md#oursactivity-feed) |  | 0 |
 | Block, report and moderation | unknown | [present 3/5](../OURS.md#ourssafety-controls) |  | 0 |
 | Shared room | unknown | [present 4/5](../OURS.md#oursshared-room) |  | 0 |
 | Presence | unknown | [present 4/5](../OURS.md#oursroom-presence) |  | 0 |
 | Voice or video | unknown | [absent 1/5](../OURS.md#oursvoice-or-video) |  | 0 |
 | Watch live | unknown | [partial 3/5](../OURS.md#ourslive-spectating) |  | 0 |
 | Replay a finished game | unknown | [partial 3/5](../OURS.md#oursreplay-viewerlight-cycles) |  | 0 |
-| Share a result | unknown | [partial 2/5](../OURS.md#oursshareable-result) |  | 0 |
+| Share a result | unknown | [partial 4/5](../OURS.md#oursshareable-result) |  | 0 |
 | Skill rating | unknown | [present 4/5](../OURS.md#oursskill-rating) |  | 0 |
-| Leaderboards | unknown | [partial 2/5](../OURS.md#oursleaderboards) |  | 0 |
-| Casual or rated choice | unknown | [partial 2/5](../OURS.md#oursunrated-choice) |  | 0 |
+| Leaderboards | unknown | [present 4/5](../OURS.md#oursleaderboards) |  | 0 |
+| Casual or rated choice | unknown | [present 4/5](../OURS.md#oursunrated-choice) |  | 0 |
 | Scheduled tournaments | unknown | [absent 1/5](../OURS.md#oursscheduled-tournaments) |  | 0 |
 | Player-made tournaments | unknown | [partial 3/5](../OURS.md#oursplayer-made-tournaments) |  | 0 |
 | Game history | unknown | [present 4/5](../OURS.md#oursgame-history) |  | 0 |
@@ -63,20 +63,20 @@ _Nothing recorded._
 | Guide during play | unknown | [partial 3/5](../OURS.md#oursin-game-assistantlight-cycles) |  | 0 |
 | Daily puzzle | unknown | [absent](../OURS.md#oursdaily-puzzlelight-cycles) |  | 0 |
 | Streaks | unknown | [present 3/5](../OURS.md#oursstreaks) |  | 0 |
-| Achievements and levels | unknown | [absent 1/5](../OURS.md#oursachievements) |  | 0 |
+| Achievements and levels | unknown | [present 4/5](../OURS.md#oursachievements) |  | 0 |
 | Board and piece appearance | unknown | [partial 2/5](../OURS.md#oursboard-appearance) |  | 0 |
 | Sound and vibration | unknown | [present 4/5](../OURS.md#ourssound-and-haptics) |  | 0 |
 | Dark appearance | unknown | [present 4/5](../OURS.md#oursdark-appearance) |  | 0 |
-| Languages | unknown | [absent 1/5](../OURS.md#ourslanguage-support) |  | 0 |
-| Chat and quick messages | unknown | [absent 1/5](../OURS.md#oursin-game-chat) |  | 0 |
+| Languages | unknown | [partial 2/5](../OURS.md#ourslanguage-support) |  | 0 |
+| Chat and quick messages | unknown | [present 4/5](../OURS.md#oursin-game-chat) |  | 0 |
 | Turn and invite notices | unknown | [absent 1/5](../OURS.md#oursturn-notifications) |  | 0 |
 | Keyboard play | unknown | [present 4/5](../OURS.md#ourskeyboard-play) |  | 0 |
 | Screen reader play | unknown | [partial 3/5](../OURS.md#oursscreen-reader-play) |  | 0 |
 | Colour independence | unknown | [present 4/5](../OURS.md#ourscolour-independence) |  | 0 |
 | Reduced motion | unknown | [present 4/5](../OURS.md#oursreduced-motion) |  | 0 |
-| Play offline | unknown | [present 5/5](../OURS.md#oursoffline-play) |  | 0 |
+| Play offline | unknown | [present 4/5](../OURS.md#oursoffline-play) |  | 0 |
 | Recovery after interruption | unknown | [present 4/5](../OURS.md#oursreconnect-recovery) |  | 0 |
-| Perceived load speed | unknown | [present](../OURS.md#oursperceived-load-speed) |  | 0 |
+| Perceived load speed | unknown | [present 3/5](../OURS.md#oursperceived-load-speed) |  | 0 |
 | Clear errors | unknown | [present 4/5](../OURS.md#ourserror-clarity) |  | 0 |
 | Phone layout | unknown | [present 3/5](../OURS.md#oursphone-layout) |  | 0 |
 | Desktop use of space | unknown | [present 4/5](../OURS.md#ourswide-layout) |  | 0 |

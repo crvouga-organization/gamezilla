@@ -1,0 +1,4 @@
+{
+  "summary": "A player could keep an opponent waiting for the whole game by leaving a matched game and coming back just before each minute was over, because every departure started a new minute. The time an opponent is kept waiting now adds up over the game, and once it is used up the wait is only 15 seconds.",
+  "regressionTest": "product/play/game-session-shared/tests/false-absence-claim.test.ts"
+}

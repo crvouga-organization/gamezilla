@@ -20,7 +20,7 @@ import { scheduleMultiplayerDeadline } from './multiplayer-deadline';
 import { scheduleMultiplayerNotices } from './multiplayer-notices';
 import { multiplayerOwner, multiplayerPeople } from './multiplayer-roster';
 import { publishMatchGame } from './publish-match-game';
-import { rateFinishedGame } from './rate-finished-game';
+import { rateFinishedGame, recordThinkingTimes } from './rate-finished-game';
 import { recordGameTransition } from './telemetry';
 
 const COLUMNS = idents(MULTIPLAYER_GAME_COLUMNS);
@@ -208,6 +208,55 @@ function wholeNumber(value: unknown): number {
   return counted;
 }
 
+type SaveGameWrite = {
+  readonly server: boolean;
+  readonly decidedInRoom?: boolean;
+  readonly turnTime?: string | undefined;
+  readonly announce?: MultiplayerGame;
+  readonly publish?: {
+    readonly createId: () => string;
+    readonly serverNow?: () => Date;
+    readonly synthetic?: boolean;
+  };
+};
+
+function pinGameFacts(
+  before: MultiplayerGame,
+  after: MultiplayerGame
+): MultiplayerGame {
+  return {
+    ...after,
+    stakes: before.stakes ?? null,
+    time_control: before.time_control,
+  };
+}
+
+const COLOUR_BALANCE_WINDOW = 20;
+
+function coloursQuery(owners: readonly string[]) {
+  return sql<{
+    readonly owner_id: string;
+    readonly balance: unknown;
+  }>`WITH white_recent AS (
+    SELECT white_id AS owner_id, 1 AS step,
+      ROW_NUMBER() OVER (PARTITION BY white_id ORDER BY created_at DESC) AS rn
+    FROM chess_multiplayer_games
+    WHERE white_id IN (${join(owners)}) AND outcome NOT IN ('ongoing', 'aborted') AND deleted_at IS NULL
+  ),
+  black_recent AS (
+    SELECT black_id AS owner_id, -1 AS step,
+      ROW_NUMBER() OVER (PARTITION BY black_id ORDER BY created_at DESC) AS rn
+    FROM chess_multiplayer_games
+    WHERE black_id IN (${join(owners)}) AND outcome NOT IN ('ongoing', 'aborted') AND deleted_at IS NULL
+  ),
+  played AS (
+    SELECT owner_id, step FROM white_recent WHERE rn <= ${COLOUR_BALANCE_WINDOW}
+    UNION ALL
+    SELECT owner_id, step FROM black_recent WHERE rn <= ${COLOUR_BALANCE_WINDOW}
+  )
+  SELECT played.owner_id, SUM(played.step) AS balance FROM played GROUP BY played.owner_id`;
+}
+
 export class MultiplayerGameRepository {
   constructor(private readonly tx: SqlTx) {}
 
@@ -254,18 +303,7 @@ export class MultiplayerGameRepository {
       SELECT white_id, black_id, red_id, blue_id, stand_ins FROM chess_multiplayer_games
       WHERE (white_id IN (${join(owners)}) OR black_id IN (${join(owners)})
         OR red_id IN (${join(owners)}) OR blue_id IN (${join(owners)})) AND outcome = 'ongoing' AND deleted_at IS NULL`),
-      this.tx.query(sql<{
-        readonly owner_id: string;
-        readonly balance: unknown;
-      }>`
-      WITH played AS (
-        SELECT white_id AS owner_id, 1 AS step FROM chess_multiplayer_games
-        WHERE white_id IN (${join(owners)}) AND outcome NOT IN ('ongoing', 'aborted') AND deleted_at IS NULL
-        UNION ALL
-        SELECT black_id AS owner_id, -1 AS step FROM chess_multiplayer_games
-        WHERE black_id IN (${join(owners)}) AND outcome NOT IN ('ongoing', 'aborted') AND deleted_at IS NULL
-      )
-      SELECT played.owner_id, SUM(played.step) AS balance FROM played GROUP BY played.owner_id`),
+      this.tx.query(coloursQuery(owners)),
     ]);
     for (const [ownerId, fact] of facts)
       fact.unfinished = running.filter(
@@ -342,21 +380,11 @@ export class MultiplayerGameRepository {
     before: MultiplayerGame,
     after: MultiplayerGame,
     nowMs: number,
-    write: {
-      readonly server: boolean;
-      readonly decidedInRoom?: boolean;
-      readonly turnTime?: string | undefined;
-      readonly announce?: MultiplayerGame;
-      readonly publish?: {
-        readonly createId: () => string;
-        readonly serverNow?: () => Date;
-        readonly synthetic?: boolean;
-      };
-    }
+    write: SaveGameWrite
   ): Promise<MultiplayerGame> {
     const { server, publish } = write;
     const ended = endsGame(before, after);
-    const decided = { ...after, stakes: before.stakes ?? null };
+    const decided = pinGameFacts(before, after);
     const stopped =
       ended && write.decidedInRoom !== true
         ? stopMultiplayerClock(before, decided, nowMs)
@@ -390,6 +418,7 @@ export class MultiplayerGameRepository {
         synthetic: publish?.synthetic,
         serverNow: publish?.serverNow,
       }),
+      ...(ended ? [recordThinkingTimes(this.tx, game, nowMs)] : []),
     ]);
     await Promise.allSettled([written, followed]);
     await written;

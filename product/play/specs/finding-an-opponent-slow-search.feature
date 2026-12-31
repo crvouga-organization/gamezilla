@@ -27,10 +27,12 @@ Feature: Make use of a slow search for an opponent
       When Alice seeks an opponent for the game at 5+0
       Then Alice is offered to search at 10+0 instead
 
-    Scenario: Nobody is waiting at another clock
+    Scenario: A lone player can reconsider the stakes after half a minute
       Given Alice is the only person seeking an opponent for the game at 5+0
       When 30 seconds pass
       Then Alice is offered no other clock
+      And Alice can switch to a rated search
+      And Alice sees a casual search
 
     Scenario: Bob is waiting for a daily game
       Given Bob is seeking an opponent for the game at 3 days per move

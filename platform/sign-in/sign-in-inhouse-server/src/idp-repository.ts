@@ -165,12 +165,44 @@ export class IdpRepository {
   }
 
   async deleteSessionByToken(token: string): Promise<void> {
-    await this.deleteSessionByHash(hashAuthSecret(this.secret, token));
+    await this.deleteSessionByTokenReturningUserId(token);
   }
 
-  private async deleteSessionByHash(tokenHash: string): Promise<void> {
+  async deleteSessionByTokenReturningUserId(
+    token: string
+  ): Promise<string | null> {
+    const tokenHash = hashAuthSecret(this.secret, token);
+    const rows = await this.db.query(sql<{ user_id: string }>`
+      DELETE FROM idp_sessions
+      WHERE idp_sessions.token_hash = ${tokenHash}
+      RETURNING idp_sessions.user_id
+    `);
+    return rows[0]?.user_id ?? null;
+  }
+
+  async deleteSessionByHash(tokenHash: string): Promise<void> {
     await this.db.run(sql`
       DELETE FROM idp_sessions WHERE idp_sessions.token_hash = ${tokenHash}
+    `);
+  }
+
+  async isSessionLive(userId: string, tokenHash: string): Promise<boolean> {
+    const rows = await this.db.query(sql<{ expires_at: string }>`
+      SELECT expires_at
+      FROM idp_sessions
+      WHERE token_hash = ${tokenHash}
+        AND user_id = ${userId}
+        AND deleted_at IS NULL
+      LIMIT 1
+    `);
+    const row = rows[0];
+    return row !== undefined && isLive(row.expires_at, this.clock.now());
+  }
+
+  async abandonLinksTo(userId: string): Promise<void> {
+    await this.db.run(sql`
+      DELETE FROM idp_oauth_states
+      WHERE idp_oauth_states.link_user_id = ${userId}
     `);
   }
 
@@ -331,20 +363,8 @@ export class IdpRepository {
     `);
     const row = deleted[0];
     if (row === undefined) return null;
-    const nowMs = this.clock.now();
-    if (!isLive(row.expires_at, nowMs)) return null;
-    const sessions = await this.db.query(sql<{ expires_at: string }>`
-      SELECT expires_at
-      FROM idp_sessions
-      WHERE token_hash = ${row.session_token_hash}
-        AND user_id = ${row.user_id}
-        AND deleted_at IS NULL
-      LIMIT 1
-    `);
-    const sessionRow = sessions[0];
-    const sessionLive =
-      sessionRow !== undefined && isLive(sessionRow.expires_at, nowMs);
-    return sessionLive
+    if (!isLive(row.expires_at, this.clock.now())) return null;
+    return (await this.isSessionLive(row.user_id, row.session_token_hash))
       ? { userId: row.user_id, sessionTokenHash: row.session_token_hash }
       : null;
   }

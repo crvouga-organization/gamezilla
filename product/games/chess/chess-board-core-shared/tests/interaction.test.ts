@@ -204,6 +204,11 @@ describe('BoardInteraction premove settings', () => {
     expect(isWaitingForTurn(fen, 'white')).toBe(true);
     expect(isWaitingForTurn(fen, 'black')).toBe(false);
     expect(isWaitingForTurn('garbage b', 'white')).toBe(false);
+    const chess960 =
+      'bbqnnrkr/pppppppp/8/8/4P3/8/PPPP1PPP/BBQNNRKR b HFhf - 0 1 960:0';
+    expect(isWaitingForTurn(chess960, 'white')).toBe(true);
+    expect(isWaitingForTurn(chess960, 'black')).toBe(false);
+    expect(isWaitingForTurn(`garbage b - - 0 1 960:0`, 'white')).toBe(false);
     expect(isWaitingForTurn('', 'black')).toBe(false);
   });
 
@@ -272,6 +277,20 @@ describe('BoardInteraction premoves', () => {
       to: 'd4',
     });
     expect(game.getSnapshot().turn).toBe('b');
+  });
+
+  test('a queued reply cannot survive the loss of its seat', () => {
+    const { game, interaction } = setup();
+    interaction.setPremovesEnabled(true);
+    interaction.setPlayerColor('w');
+    interaction.drop('e2', 'e4');
+    interaction.drop('d2', 'd4');
+    expect(interaction.getSnapshot().premove).not.toBeNull();
+    interaction.setPlayerColor(null);
+    interaction.setPlayerColor('w');
+    game.tryMove({ from: 'e7', to: 'e5' });
+    expect(interaction.flushPremove()).toBeNull();
+    expect(game.getSnapshot().lastMove?.to).toBe('e5');
   });
 
   test('flushPremove applies when it becomes your turn', () => {

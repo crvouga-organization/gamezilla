@@ -174,6 +174,7 @@ export type FrameStatus = {
   readonly minutes: number;
   readonly increment: number;
   readonly target?: string | undefined;
+  readonly variant?: string | undefined;
 };
 
 export type FrameConnection = 'online' | 'offline-local' | 'needed' | 'waiting';
@@ -188,6 +189,7 @@ export type FramePlay = {
     readonly person: string;
     readonly plainName: string;
     readonly twoSided: boolean;
+    readonly claimAt?: number | null;
   } | null;
   readonly offerAgainLater: boolean;
   readonly canOfferDraw: boolean;
