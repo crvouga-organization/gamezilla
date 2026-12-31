@@ -131,10 +131,7 @@ const engine = (profiles: Profiles, blocks: readonly Block[]): SyncEngine => ({
   clearLocalData: unused('clearLocalData'),
   waitForFirstSync: unused('waitForFirstSync'),
   refreshQueries: unused('refreshQueries'),
-  subscribeQuery: () => ({
-    unsubscribe: () => undefined,
-    waitForFirstSync: () => Promise.resolve(),
-  }),
+  subscribeQuery: unused('subscribeQuery'),
   subscribeQueries: unused('subscribeQueries'),
   status: {
     getSnapshot: () => INITIAL_SYNC_STATUS,
