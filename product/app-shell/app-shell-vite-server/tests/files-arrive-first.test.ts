@@ -34,8 +34,9 @@ const sources: Plugin = {
 
 const noPage = {
   querySelector: () => null,
+  querySelectorAll: () => [],
   getElementsByTagName: () => [],
-  createElement: () => ({}),
+  createElement: () => ({ relList: { supports: () => true } }),
   head: { appendChild: () => undefined },
 };
 
@@ -132,7 +133,7 @@ test('a build with another preload helper is refused', async () => {
   await expect(attempt).rejects.toThrow('preload helper of Vite has changed');
 });
 
-const ORIGIN = 'https://gamezilla.test';
+const ORIGIN = 'https://app.example.test';
 
 function readImportMap(html: string): Map<string, string> {
   const source = /<script type="importmap">([^<]*)<\/script>/.exec(html)?.[1];
