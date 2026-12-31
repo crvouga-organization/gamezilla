@@ -145,10 +145,10 @@ test('lets what waits go out as soon as somebody asks for it', async () => {
     const store = createLocalSoloSpaces(kv, accountId);
     const { gated } = countedGated(store, 'existing-server-space', inner);
     gated.sendWaiting?.();
-    expect(inner.flushes()).toBe(0);
+    expect(inner.releases()).toBe(0);
     await gated.connect();
     gated.sendWaiting?.();
-    expect(inner.flushes()).toBe(1);
+    expect(inner.releases()).toBe(1);
   });
 });
 
