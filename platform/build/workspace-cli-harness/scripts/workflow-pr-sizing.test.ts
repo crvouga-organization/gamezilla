@@ -112,6 +112,15 @@ const PR_SIZING_CASES = [
     },
     32,
   ],
+  [
+    2,
+    {
+      filename:
+        'platform/db/storage-scenarios-harness/regressions/reconcile-added-column-stays.json',
+    },
+    2,
+  ],
+  [2, { filename: 'platform/db/storage-scenarios-harness/catalog.json' }, 2],
   [8, { filename: 'apps/stack/src/main.tsx' }, 2],
   [
     1,
