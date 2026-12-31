@@ -3,7 +3,10 @@ import {
   GAME_SIDES,
   type GameSide,
 } from '@platform/turn-game-shared/game-rules';
-import { matchChoiceOf } from '@product/game-matchmaking-shared/match-choice';
+import {
+  matchChoiceOf,
+  stakesOf,
+} from '@product/game-matchmaking-shared/match-choice';
 import {
   matchDrawn,
   matchWinners,
@@ -26,6 +29,7 @@ type RecordRow = {
   outcome: string;
   winners: string | null;
   reason: string | null;
+  stakes: string | null;
   time_control: string | null;
   moves: string | null;
 } & Record<'white_id' | 'black_id' | 'red_id' | 'blue_id', string | null> &
@@ -44,12 +48,12 @@ type RecordRow = {
 export function personalRecords(owner: string) {
   const mine = seatedIn(owner);
   return sql<RecordRow>`SELECT 'match:' || id AS id, updated_at AS ended, NULL AS game_id, NULL AS record,
-    outcome, winners, reason, time_control, substr(pgn,1,512) AS moves,
+    outcome, winners, reason, stakes, time_control, substr(pgn,1,512) AS moves,
     white_id, black_id, red_id, blue_id, white_rating, black_rating, red_rating, blue_rating,
     white_rating_diff, black_rating_diff, red_rating_diff, blue_rating_diff
     FROM chess_multiplayer_games WHERE ${mine} AND deleted_at IS NULL AND outcome NOT IN ('aborted','ongoing')
     UNION ALL
-    SELECT 'space:' || id, ended_at, game_id, record, outcome, winners, NULL, NULL, NULL,
+    SELECT 'space:' || id, ended_at, game_id, record, outcome, winners, NULL, NULL, NULL, NULL,
     white_id, black_id, red_id, blue_id, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
     FROM game_finished_sessions WHERE ${mine} AND deleted_at IS NULL
     ORDER BY 2 DESC, id`;
@@ -67,20 +71,35 @@ function rating(text: string | null) {
   return n >= RATING_MIN && n <= RATING_MAX ? n : undefined;
 }
 
+function ratingChange(
+  row: RecordRow,
+  side: GameSide,
+  game: string,
+  start: number | undefined
+) {
+  if (stakesOf(row) !== 'rated' || start === undefined) return;
+  const choice = matchChoiceOf(row.time_control);
+  const delta = row[`${side}_rating_diff`];
+  if (!choice || !validDelta(delta)) return;
+  return {
+    pool: game + ' · ' + choice.ratingPool.split(':').at(-1),
+    start,
+    delta,
+  };
+}
+
 function opponents(
   row: RecordRow,
   owner: string,
   side: GameSide,
   game: string
 ) {
-  const choice = matchChoiceOf(row.time_control);
   const others = GAME_SIDES.filter((s) => s !== side && row[`${s}_id`]);
   const people = others.flatMap((s) => {
     const id = row[`${s}_id`];
     return id && !id.startsWith('deleted:') && id !== owner ? [id] : [];
   });
   const start = rating(row[`${side}_rating`]);
-  const delta = row[`${side}_rating_diff`];
   const rivals = others.map((s) => rating(row[`${s}_rating`]));
   const highest =
     rivals.length && rivals.every((n) => n !== undefined)
@@ -96,14 +115,7 @@ function opponents(
           : highest < start
             ? 'weaker'
             : 'equal',
-    rating:
-      choice && start !== undefined && validDelta(delta)
-        ? {
-            pool: game + ' · ' + choice.ratingPool.split(':').at(-1),
-            start,
-            delta,
-          }
-        : undefined,
+    rating: ratingChange(row, side, game, start),
   };
 }
 
