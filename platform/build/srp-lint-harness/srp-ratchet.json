@@ -646,8 +646,8 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/room/room-formal-harness": {
-    "SRP-MOD-EXPORTS": 1,
-    "SRP-MOD-IO-CAPS": 1,
+    "SRP-MOD-EXPORTS": 0,
+    "SRP-MOD-IO-CAPS": 0,
     "SRP-PKG-COHESION": 1
   },
   "platform/room/room-client": {
