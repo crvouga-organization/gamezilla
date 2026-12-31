@@ -5,7 +5,7 @@ import { isRecord } from './verify-plan-shape';
 
 export const ROOT = join(import.meta.dirname, '../../../..');
 
-export type Step = {
+type Step = {
   name?: string;
   run?: string;
   env?: Record<string, string>;

@@ -5,6 +5,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  renameSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -12,8 +13,11 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import { createVerifySnapshot } from './verify-snapshot';
 import { archiveVerifySnapshot } from './verify-snapshot-archive';
+
+isolateGitFixtures();
 
 const AUTHOR = [
   '-c',
@@ -71,6 +75,58 @@ function expectIsolatedRun(root: string, head: string): void {
   writeFileSync(join(root, '.turbo/task.log'), root);
   writeFileSync(join(root, 'dist/bundle.js'), root);
 }
+
+test('a verification snapshot reflects unstaged deletions without editing the source index', async () => {
+  const source = mkdtempSync(join(tmpdir(), 'verify-rename-'));
+  let run: string | undefined;
+  try {
+    writeIsolationFixture(source);
+    renameSync(join(source, 'input.ts'), join(source, 'renamed.ts'));
+    const index = join(source, '.git/index');
+    const before = readFileSync(index);
+
+    run = await createVerifySnapshot(source);
+
+    expect(readFileSync(index)).toEqual(before);
+    expect(gitIn(source, ['ls-files', '--deleted']).toString()).toBe(
+      'input.ts\n'
+    );
+    expect(gitIn(run, ['ls-files', '--deleted']).toString()).toBe('');
+    expect(gitIn(run, ['diff', '--name-only', 'HEAD']).toString()).toContain(
+      'input.ts'
+    );
+    expect(readFileSync(join(run, 'renamed.ts'), 'utf8')).toBe('dirty input');
+  } finally {
+    if (run) removeTree(dirname(run), { whenLocked: 'leave' });
+    removeTree(source, { whenLocked: 'leave' });
+  }
+});
+
+test('snapshot index changes cannot reach an inherited alternate index', async () => {
+  const source = mkdtempSync(join(tmpdir(), 'verify-alt-index-'));
+  let run: string | undefined;
+  try {
+    writeIsolationFixture(source);
+    const index = join(source, '.git/alternate-index');
+    try {
+      process.env['GIT_INDEX_FILE'] = index;
+      gitIn(source, ['read-tree', 'HEAD']);
+      gitIn(source, ['add', 'untracked.ts']);
+      renameSync(join(source, 'input.ts'), join(source, 'moved.ts'));
+      const before = readFileSync(index);
+      run = await createVerifySnapshot(source);
+      expect(readFileSync(index)).toEqual(before);
+    } finally {
+      delete process.env['GIT_INDEX_FILE'];
+    }
+    expect(
+      gitIn(run, ['ls-files', '--', 'input.ts', 'untracked.ts']).toString()
+    ).toBe('untracked.ts\n');
+  } finally {
+    if (run) removeTree(dirname(run), { whenLocked: 'leave' });
+    removeTree(source, { whenLocked: 'leave' });
+  }
+});
 
 // regression: concurrent-verify-run-isolation
 test('overlapping runs isolate dirty inputs, workspace imports, logs, restores and Git metadata', async () => {

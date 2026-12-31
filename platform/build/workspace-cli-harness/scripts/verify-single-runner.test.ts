@@ -10,7 +10,10 @@ import {
 import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import { asArrayOf, asRecord, asString, requiredField } from './json-checks';
+
+isolateGitFixtures();
 
 const repo = join(import.meta.dir, '../../../..');
 
