@@ -32,7 +32,7 @@ type MultiplayerOfferVotes = {
   readonly total: number;
 };
 
-export type MultiplayerLeave = 'resign' | 'abort';
+type MultiplayerLeave = 'resign' | 'abort';
 export type MultiplayerConfirm = MultiplayerLeave | 'claim-draw';
 
 export type MatchAbsence = Absence & {
