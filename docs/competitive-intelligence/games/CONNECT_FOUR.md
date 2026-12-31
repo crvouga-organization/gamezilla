@@ -57,7 +57,7 @@
 | Friends list | ahead | [present 4/5](../OURS.md#oursfriends-list) | [crazygames.friends-list](../rivals/CRAZYGAMES.md#crazygamesfriends-list) 3/5 | 5 |
 | Player profile | unrated | [present 4/5](../OURS.md#oursplayer-profile) | [crazygames.player-profile](../rivals/CRAZYGAMES.md#crazygamesplayer-profile) | 3 |
 | Clubs and groups | missing | [absent 1/5](../OURS.md#oursclubs-or-groups) | [plato.clubs-or-groups](../rivals/PLATO.md#platoclubs-or-groups) | 5 |
-| Friend activity | incomplete | [partial 2/5](../OURS.md#oursactivity-feed) | [crazygames.activity-feed](../rivals/CRAZYGAMES.md#crazygamesactivity-feed) | 5 |
+| Friend activity | unrated | [present 4/5](../OURS.md#oursactivity-feed) | [crazygames.activity-feed](../rivals/CRAZYGAMES.md#crazygamesactivity-feed) | 5 |
 | Block, report and moderation | unrated | [present 3/5](../OURS.md#ourssafety-controls) | [board-game-arena.safety-controls](../rivals/BOARD_GAME_ARENA.md#board-game-arenasafety-controls) | 6 |
 | Shared room | ahead | [present 4/5](../OURS.md#oursshared-room) | [papergames.shared-room.connect-four](../rivals/PAPERGAMES.md#papergamesshared-roomconnect-four) 3/5 | 3 |
 | Presence | ahead | [present 4/5](../OURS.md#oursroom-presence) | [papergames.room-presence.connect-four](../rivals/PAPERGAMES.md#papergamesroom-presenceconnect-four) 2/5 | 5 |

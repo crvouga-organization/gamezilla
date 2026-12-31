@@ -81,6 +81,7 @@ export function spyTransport(): SpyTransport {
       },
       sendWaiting: () => {
         flushes += 1;
+        releases += 1;
       },
       subscribe: (handler) => {
         listeners.add(handler);

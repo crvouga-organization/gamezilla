@@ -9,12 +9,16 @@ import {
   Failure,
   Restriction,
 } from '@platform/ui-semantic-client/semantic-state';
+import type { RecentPlay } from '@product/friends-shared/friend-activity-query';
 import type { Friend } from '@product/friends-shared/friends-types';
 import { Handles } from '@product/test-ids-shared/handles';
 import { Entries } from '@product/ui-records-client/listing';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
+import { RecentPlayCaption } from './friend-activity';
 import { FriendUserRow } from './friend-user-row';
+import { type InviteFriend, PlayWithFriendView } from './play-with-friend';
+import { usePersonLabel } from './use-person-label';
 
 type FriendsListStatus = 'loading' | 'failed' | 'ready';
 
@@ -22,6 +26,9 @@ export type FriendsListScreenViewProps = {
   readonly status: FriendsListStatus;
   /** Accepted friends, in display order. Shown whenever non-empty. */
   readonly friends: readonly Friend[];
+  /** Most recent first. A live room always takes precedence. */
+  readonly recent?: readonly RecentPlay[] | undefined;
+  readonly onPlay?: InviteFriend | undefined;
   /** Set when the person may not use friends; replaces the whole list. */
   readonly denial?: DenialView | undefined;
   /** Inline notice for a refused friend change, above the list. */
@@ -34,11 +41,7 @@ export type FriendsListScreenViewProps = {
    * one ends in a chevron instead.
    */
   readonly friendTrailing?: ((friend: Friend) => JSX.Element) | undefined;
-  /**
-   * Whether the friend is in a live space now. Given, and someone is, the
-   * list is two titled groups: "Playing now" (in the order given, which
-   * keeps friends in one room together) and "Everyone else".
-   */
+  /** Live friends keep their room order, ahead of recent activity. */
   readonly playing?: ((friend: Friend) => boolean) | undefined;
   /**
    * Desktop context beside the list, such as the friend requests waiting
@@ -100,35 +103,57 @@ function FriendsListRow(props: {
   readonly status: JSX.Element | undefined;
   readonly trailing: JSX.Element | undefined;
   readonly onOpen: () => void;
+  readonly recent: RecentPlay | undefined;
+  readonly onPlay: InviteFriend | undefined;
 }): JSX.Element {
+  const label = usePersonLabel();
+  const trailing = () => {
+    const invite = props.onPlay;
+    if (!props.recent?.canInvite || !invite) return props.trailing;
+    return (
+      <PlayWithFriendView
+        rowId={props.friend.userId}
+        name={label(props.friend)}
+        play={(allow) =>
+          invite(props.friend.userId, label(props.friend), allow)
+        }
+      />
+    );
+  };
   return (
     <FriendUserRow
       profile={props.friend}
       onPress={() => props.onOpen()}
       friendsListHandle
-      subtitle={props.status}
-      trailing={props.trailing}
+      subtitle={
+        props.recent ? <RecentPlayCaption item={props.recent} /> : props.status
+      }
+      trailing={trailing()}
     />
   );
 }
+
+type Group = 'playing' | 'recent' | 'others';
 
 type FriendsListItem =
   | {
       readonly kind: 'heading';
       readonly key: string;
-      readonly group: 'playing' | 'others';
+      readonly group: Group;
       readonly leading: boolean;
     }
   | {
       readonly kind: 'friend';
       readonly key: string;
       readonly friend: Friend;
+      readonly recent?: RecentPlay | undefined;
     };
 
 function pushGroup(
   out: FriendsListItem[],
-  group: 'playing' | 'others' | null,
-  friends: readonly Friend[]
+  group: Group | null,
+  friends: readonly Friend[],
+  recent?: ReadonlyMap<string, RecentPlay>
 ): void {
   if (friends.length === 0) return;
   if (group !== null) {
@@ -144,48 +169,55 @@ function pushGroup(
       kind: 'friend',
       key: friend.userId,
       friend,
+      recent: recent?.get(friend.userId),
     });
   }
 }
 
 function friendsListItems(
   friends: readonly Friend[],
-  playing: ((friend: Friend) => boolean) | undefined
+  playing: FriendsListScreenViewProps['playing'],
+  activity: readonly RecentPlay[]
 ): FriendsListItem[] {
   const out: FriendsListItem[] = [];
-  if (playing === undefined) {
-    pushGroup(out, null, friends);
-    return out;
-  }
   const now: Friend[] = [];
-  const others: Friend[] = [];
+  const resting = new Map<string, Friend>();
   for (const friend of friends) {
-    if (playing(friend)) now.push(friend);
-    else others.push(friend);
+    if (playing?.(friend)) now.push(friend);
+    else resting.set(friend.userId, friend);
+  }
+  const recent = new Map<string, RecentPlay>();
+  const players: Friend[] = [];
+  for (const item of activity) {
+    const friend = resting.get(item.userId);
+    if (!friend) continue;
+    resting.delete(item.userId);
+    recent.set(item.userId, item);
+    players.push(friend);
   }
   pushGroup(out, 'playing', now);
-  pushGroup(out, now.length === 0 ? null : 'others', others);
+  pushGroup(out, 'recent', players, recent);
+  pushGroup(out, out.length === 0 ? null : 'others', [...resting.values()]);
   return out;
 }
 
 function GroupHeading(props: {
-  readonly group: 'playing' | 'others';
+  readonly group: Group;
   readonly leading: boolean;
 }): JSX.Element {
+  const { t } = useLingui();
+  const title: Record<Group, () => string> = {
+    playing: () => t`Playing now`,
+    recent: () => t`Recent activity`,
+    others: () => t`Everyone else`,
+  };
   return (
     <Section
       purpose="groupTitle"
       testId={`friends-group-${props.group}`}
       first={props.leading}
     >
-      <Heading purpose="section">
-        <Show
-          when={props.group === 'playing'}
-          fallback={<Trans>Everyone else</Trans>}
-        >
-          <Trans>Playing now</Trans>
-        </Show>
-      </Heading>
+      <Heading purpose="section">{title[props.group]()}</Heading>
     </Section>
   );
 }
@@ -226,6 +258,8 @@ function renderFriendsListItem(
       {(friend) => (
         <FriendsListRow
           friend={friend}
+          recent={item.kind === 'friend' ? item.recent : undefined}
+          onPlay={props.onPlay}
           status={props.friendStatus?.(friend)}
           trailing={props.friendTrailing?.(friend)}
           onOpen={() => props.onOpenFriend(friend)}
@@ -244,14 +278,10 @@ function DeniedFriendsScreen(props: { denial: DenialView }): JSX.Element {
 }
 
 /**
- * `/profile/friends`, presentational: the accepted friends list with Find
- * friends in the header (while anyone plays, "Playing now" with friends in
- * one room side by side, as the container orders them, over "Everyone
- * else"), a desktop column of friend requests (on a phone, an entry
- * to them at the top of the list instead), and its loading,
- * failed, empty and permission-denied states. A list kept from an earlier
- * visit stays up while its refresh fails, under a notice that says so and
- * offers the retry. Data and navigation arrive as props;
+ * Friends appear once, in a live room, in recent activity or in the
+ * remaining directory. A phone links to requests above the list and a
+ * wider screen shows them beside it. A failed refresh keeps the list
+ * under a notice with a retry.
  * `FriendsListScreen` wires them to the sync engine.
  */
 export function FriendsListScreenView(
@@ -260,7 +290,7 @@ export function FriendsListScreenView(
   const headerActions = useFindFriendsAction(props);
 
   const items = createMemo(() =>
-    friendsListItems(props.friends, props.playing)
+    friendsListItems(props.friends, props.playing, props.recent ?? [])
   );
   return (
     <Show

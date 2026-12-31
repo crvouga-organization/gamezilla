@@ -833,6 +833,31 @@
     ],
     "partialIndexes": [
       {
+        "table": "game_finished_sessions",
+        "columns": ["black_id", "ended_at"],
+        "whereNull": ["deleted_at"]
+      },
+      {
+        "table": "game_finished_sessions",
+        "columns": ["blue_id", "ended_at"],
+        "whereNull": ["deleted_at"]
+      },
+      {
+        "table": "game_finished_sessions",
+        "columns": ["red_id", "ended_at"],
+        "whereNull": ["deleted_at"]
+      },
+      {
+        "table": "game_finished_sessions",
+        "columns": ["white_id", "ended_at"],
+        "whereNull": ["deleted_at"]
+      },
+      {
+        "table": "game_lesson_completions",
+        "columns": ["owner_id", "created_at"],
+        "whereNull": ["deleted_at"]
+      },
+      {
         "table": "population_live_sessions",
         "columns": ["heartbeat_at", "account_id"],
         "whereNull": ["deleted_at"]

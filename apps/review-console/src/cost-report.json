@@ -857,7 +857,7 @@
       "id": "month-4000000",
       "name": "A month with 4,000,000 people",
       "unit": "USD a month",
-      "limit": 5780,
+      "limit": 5750,
       "actual": 5740.950529721,
       "passed": true,
       "tightenRecommended": false
