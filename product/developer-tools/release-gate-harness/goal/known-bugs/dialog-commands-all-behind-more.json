@@ -1,0 +1,4 @@
+{
+  "summary": "In narrow windows every command of the chess analysis board disappeared behind More, because each command that opens a dialog counted as a menu and equal ranks leave together.",
+  "regressionTest": "product/play/game-ui-client/tests/command-row-overflow.test.tsx"
+}

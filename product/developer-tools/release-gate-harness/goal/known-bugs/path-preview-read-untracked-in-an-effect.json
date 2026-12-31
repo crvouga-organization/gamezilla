@@ -1,0 +1,4 @@
+{
+  "summary": "Sharing a Numberlink path from an effect read the sharing port and the sender outside any tracking scope, so Solid reported STRICT_READ_UNTRACKED and the starter-puzzle scenario crashed on close. The callback now reads both untracked on purpose.",
+  "regressionTest": "product/play/game-puzzle-client/tests/puzzle-path-preview.test.tsx"
+}

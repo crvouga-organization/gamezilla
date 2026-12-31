@@ -24,16 +24,12 @@ test('three selected clubs explain how to revise when the fourth club is pressed
   ));
   for (const card of ['AC', 'KC', 'QC', 'JC'])
     fireEvent.click(byTestId(`hearts-card-${card}`));
-  const guidance = view.getByText(
-    '3 of 3 chosen. Unselect a card to choose another.'
-  );
+  const guidance = view.getByText('3 of 3 chosen. Unselect one to swap.');
   expect(guidance.getAttribute('aria-live')).toBe('polite');
   expect(sent).toEqual([]);
   expect(byTestId('hearts-card-JC').getAttribute('aria-pressed')).toBe('false');
   fireEvent.click(byTestId('hearts-card-QC'));
-  expect(
-    view.queryByText('3 of 3 chosen. Unselect a card to choose another.')
-  ).toBeNull();
+  expect(view.queryByText('3 of 3 chosen. Unselect one to swap.')).toBeNull();
   fireEvent.click(byTestId('hearts-card-JC'));
   fireEvent.click(byTestId('hearts-pass'));
   expect(sent).toEqual(['JCKCAC']);

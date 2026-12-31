@@ -313,8 +313,9 @@ export function cardRefusal(
   if (legalCards(position, seat, hand).includes(card)) return null;
   const inTrick = position.plays.length % 4;
   if (position.plays.length === 0) {
-    if (!positionRules(position).rotateLead) return 'lead the two of clubs';
-    if (card === QUEEN_OF_SPADES) return 'no points on the first trick';
+    const rules = positionRules(position);
+    if (!rules.rotateLead) return 'lead the two of clubs';
+    if (rules.breaking !== 't1points') return 'no points on the first trick';
   }
   if (inTrick === 0) return 'hearts not broken';
   const led = suitOf(
