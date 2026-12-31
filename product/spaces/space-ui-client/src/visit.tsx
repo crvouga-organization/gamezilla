@@ -197,6 +197,8 @@ export function SpaceHomeDeck(props: {
 type Gathering = Room & {
   roleKnown: boolean;
   offer: JSX.Element;
+  /** What may come and go while people gather: under the games, so it never moves them. */
+  company?: JSX.Element | undefined;
   permissions: SpaceViewerCan;
   present: number;
   games: readonly SpaceLauncherGame[];
@@ -265,6 +267,7 @@ function GatherBody(props: Gathering): JSX.Element {
           quickActions: props.references.shortcuts,
         }}
       />
+      {props.company}
     </Show>
   );
 }
