@@ -23,6 +23,10 @@ const PERSONAL_TABLES = [
 
 export const GAME_SESSION_PRIVACY_NAME = 'game history and preferences';
 
+export async function preloadMultiplayerAccountPrivacy(): Promise<void> {
+  await import('@product/game-matchmaking-shared/account-privacy');
+}
+
 export function gameSessionPrivacy(
   loadTurnGames: () => Promise<TurnGames>
 ): AccountPrivacyContribution {
