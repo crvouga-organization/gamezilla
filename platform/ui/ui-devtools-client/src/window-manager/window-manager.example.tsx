@@ -1,3 +1,4 @@
+import { SdkButton } from '@platform/ui-client/button-parts';
 import type { IconComponent } from '@platform/ui-client/create-icon';
 import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
 import {
@@ -8,16 +9,15 @@ import {
   ScrollTextIcon,
   TerminalIcon,
 } from '@platform/ui-client/icons';
+import type { WindowLayout } from '@platform/ui-devtools-shared/layout-tree';
 import {
   applyWindowLayoutCommand,
   createWindowLayout,
-  type WindowLayout,
   type WindowLayoutCommand,
   type WindowLayoutSpec,
 } from '@platform/ui-devtools-shared/window-layout';
 import { serializeWindowLayout } from '@platform/ui-devtools-shared/window-layout-codec';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createSignal, untrack } from 'solid-js';
 import type { WindowPanel } from '../window-manager-types';
 import { WindowManager } from './index';

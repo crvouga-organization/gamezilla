@@ -1,0 +1,4 @@
+{
+  "summary": "A tapped shot in Battleship is shown first and sent after the next painted frame. When any news of the game arrived in between, such as another heartbeat, the screen forgot the shot and never sent it. It is now kept until the position itself changes.",
+  "regressionTest": "product/games/battleship/battleship-client/tests/shot-shown-before-committing.test.tsx"
+}

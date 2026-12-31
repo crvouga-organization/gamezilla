@@ -162,28 +162,32 @@ export class WebSocketRoomTransport implements ClientTransport {
       this.openGeneration,
       'WebSocketRoomTransport: openGeneration must be non-negative'
     );
-    this.reconnectSchedule.cancel();
     this.reconnectSchedule.reset();
-    this.openGeneration += 1;
-    this.clearConnectTimeout();
-    clearHeartbeat(this.heartbeat, this.timers);
-    this.releaseSocket('reconnect now');
-    this.openSocket();
+    this.reopenSocket('reconnect now');
   }
 
   reconnect(): void {
-    this.reconnectNow();
+    if (this.destroyed) return;
+    this.reopenSocket('reconnect');
+  }
+
+  private reopenSocket(reason: string): void {
+    crash.nonNegativeInteger(
+      this.openGeneration,
+      'WebSocketRoomTransport: openGeneration must be non-negative'
+    );
+    this.reconnectSchedule.cancel();
+    this.openGeneration += 1;
+    this.clearConnectTimeout();
+    clearHeartbeat(this.heartbeat, this.timers);
+    this.releaseSocket(reason);
+    this.openSocket();
   }
 
   probeLiveness(): void {
     if (this.destroyed) return;
     if (!this.isConnected) {
-      this.reconnectNow();
-      return;
-    }
-    const s = this.socket;
-    if (s === null) {
-      this.reconnectNow();
+      this.scheduleReconnect();
       return;
     }
     probeHeartbeat({
@@ -192,7 +196,7 @@ export class WebSocketRoomTransport implements ClientTransport {
       timers: this.timers,
       getSocket: () => this.socket,
       heartbeatTimeoutMs: this.heartbeatTimeoutMs,
-      onMissed: () => this.reconnectNow(),
+      onMissed: () => this.reconnect(),
     });
   }
 
@@ -242,6 +246,10 @@ export class WebSocketRoomTransport implements ClientTransport {
 
   private openSocket(): void {
     if (this.destroyed) return;
+    crash.nonNegativeInteger(
+      this.openGeneration,
+      'Invalid socket generation before opening'
+    );
     const generation = ++this.openGeneration;
     void (async () => {
       let resolved: string;
@@ -289,7 +297,6 @@ export class WebSocketRoomTransport implements ClientTransport {
     for (const h of this.handlerSets) {
       h.onClose?.();
     }
-    this.reconnectSchedule.reset();
     this.scheduleReconnect();
   }
 

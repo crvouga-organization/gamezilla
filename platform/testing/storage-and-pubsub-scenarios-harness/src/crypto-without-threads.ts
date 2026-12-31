@@ -5,7 +5,7 @@ import { assert } from '@platform/assert-shared/singleton';
 type Bytes = ArrayBuffer | ArrayBufferView;
 type Algorithm = string | { readonly name: string; readonly hash?: unknown };
 
-const NAMES = ['digest', 'importKey', 'sign'] as const;
+const NAMES = ['digest', 'importKey', 'sign', 'verify'] as const;
 const secrets = new WeakMap<object, Uint8Array>();
 
 function bytesOf(data: Bytes): Uint8Array {
@@ -24,6 +24,11 @@ function expectName(algorithm: Algorithm, name: string): void {
   assert.ok(given === name, `${given} still needs a thread, not only ${name}`);
 }
 
+function signatureOf(key: object, data: Bytes): Buffer {
+  const secret = present(secrets.get(key), 'a key that was imported here');
+  return createHmac('sha256', secret).update(bytesOf(data)).digest();
+}
+
 const AT_ONCE = {
   digest: (algorithm: Algorithm, data: Bytes) => {
     expectName(algorithm, 'SHA-256');
@@ -35,10 +40,10 @@ const AT_ONCE = {
     secrets.set(key, bytesOf(secret).slice());
     return Promise.resolve(key);
   },
-  sign: (_algorithm: Algorithm, key: object, data: Bytes) => {
-    const secret = present(secrets.get(key), 'a key that was imported here');
-    return answer(createHmac('sha256', secret).update(bytesOf(data)).digest());
-  },
+  sign: (_algorithm: Algorithm, key: object, data: Bytes) =>
+    answer(signatureOf(key, data)),
+  verify: (_algorithm: Algorithm, key: object, signature: Bytes, data: Bytes) =>
+    Promise.resolve(signatureOf(key, data).equals(bytesOf(signature))),
 };
 
 function replaceIn(owner: object, functions: object): void {
@@ -52,11 +57,11 @@ export async function withoutCryptoThreads<T>(
   const { subtle } = globalThis.crypto;
   const prototype: object | null = Object.getPrototypeOf(subtle);
   const owner = present(prototype, 'the prototype of WebCrypto');
-  const { digest, importKey, sign } = subtle;
+  const { digest, importKey, sign, verify } = subtle;
   replaceIn(owner, AT_ONCE);
   try {
     return await work();
   } finally {
-    replaceIn(owner, { digest, importKey, sign });
+    replaceIn(owner, { digest, importKey, sign, verify });
   }
 }

@@ -286,6 +286,8 @@
     "@product/profile-harness": "workspace:*",
     "@product/profile-shared": "workspace:*",
     "@product/sokoban-shared": "workspace:*",
+    "@product/space-membership-shared": "workspace:*",
+    "@product/space-server-harness": "workspace:*",
     "@product/spaces-client": "workspace:*",
     "@product/spaces-harness": "workspace:*",
     "@product/spaces-server": "workspace:*",

@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import {
   encodeQuoridor,
-  type QuoridorMode,
   replayQuoridor,
 } from '@product/quoridor-shared/quoridor';
+import type { QuoridorMode } from '@product/quoridor-shared/quoridor-config';
 import {
   quoridorGameClient,
   quoridorHillGameClient,

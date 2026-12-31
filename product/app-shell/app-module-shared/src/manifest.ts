@@ -43,6 +43,14 @@ export type SubManifest<
   readonly sessionQueries?: readonly string[];
   readonly mutations: LoadMutations;
   readonly accountPrivacy?: AccountPrivacyContribution;
+  readonly privacyExclusions?: Readonly<
+    Partial<
+      Record<
+        TableNamesOf<Tables>,
+        'configuration' | 'catalogue' | 'privacy-administration'
+      >
+    >
+  >;
   readonly accountPrivacyGuard?: AccountPrivacyGuard;
 };
 

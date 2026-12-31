@@ -108,6 +108,92 @@ test("a parked actor's text and visibility are read from that actor", async () =
   await bob.close();
 });
 
+test('an inventory offers what an actor sees, inside the app and in its portals, and nothing of others', async () => {
+  const session = openSession();
+  const harness = createDemoClock();
+  const portal = document.createElement('div');
+  portal.innerHTML =
+    '<button data-testid="in-a-portal">Portal</button><button data-testid="twice">Portal</button>';
+  const Doubled = (): JSX.Element => (
+    <div>
+      <div hidden>
+        <button type="button" data-testid="first-is-hidden">
+          Hidden
+        </button>
+        <button type="button" data-testid="twice">
+          Hidden
+        </button>
+        <button type="button" data-testid="only-hidden">
+          Hidden
+        </button>
+      </div>
+      <button type="button" data-testid="first-is-hidden">
+        Shown
+      </button>
+    </div>
+  );
+  const alice = createSolidDomDriver({
+    clock: harness.clock,
+    pump: harness.pump,
+    harness: {
+      mount: () => Promise.resolve(session.mountActor('alice', Doubled)),
+    },
+  });
+  const bob = actorDriver(session, harness, 'bob');
+  await alice.launch();
+  await bob.launch();
+  document.body.append(portal);
+  try {
+    const { pressables } = await alice.inventory();
+    expect(pressables.map(({ testId, text }) => [testId, text])).toEqual([
+      ['first-is-hidden', 'Shown'],
+      ['in-a-portal', 'Portal'],
+      ['twice', 'Portal'],
+    ]);
+    for (const { testId } of pressables)
+      expect(await alice.get(testId).isVisible()).toBe(true);
+    expect(await alice.get('only-hidden').isVisible()).toBe(false);
+  } finally {
+    portal.remove();
+    await alice.close();
+    await bob.close();
+  }
+});
+
+test('a click is heard page-wide only by the app on the clicked device', async () => {
+  const session = openSession();
+  const harness = createDemoClock();
+  const heard: string[] = [];
+  const Listening = (props: { readonly name: string }): JSX.Element => {
+    const hear = () => heard.push(props.name);
+    document.addEventListener('click', hear);
+    onCleanup(() => document.removeEventListener('click', hear));
+    return (
+      <button type="button" data-testid="button">
+        Press
+      </button>
+    );
+  };
+  const devices = ['alice', 'bob'].map((name) =>
+    createSolidDomDriver({
+      clock: harness.clock,
+      pump: harness.pump,
+      harness: {
+        mount: () =>
+          Promise.resolve(
+            session.mountActor(name, () => <Listening name={name} />)
+          ),
+      },
+    })
+  );
+  for (const device of devices) await device.launch();
+  for (const device of devices) await device.get('button').tap();
+  expect(heard).toEqual(['alice', 'bob']);
+  for (const device of devices) await device.close();
+  document.body.click();
+  expect(heard).toEqual(['alice', 'bob']);
+});
+
 test('unmountActor disposes the root and dispose clears everything', () => {
   let disposed = 0;
   const session = openSession();

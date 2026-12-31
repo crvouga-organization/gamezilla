@@ -9,7 +9,10 @@ export const SCENARIO_GROUP = z.object({
 
 export type ScenarioGroup = Readonly<z.infer<typeof SCENARIO_GROUP>>;
 
-const COMPONENTS = 'platform/testing/bun-test-solid-client/src/preload.ts';
+const COMPONENTS = [
+  'platform/testing/bun-test-solid-client/src/register.ts',
+  'platform/testing/test-page-client/src/component-page.ts',
+];
 const WHOLE_APP = 'product/developer-tools/test-world-harness/src/preload.ts';
 
 export const SCENARIO_GROUPS: readonly ScenarioGroup[] = [
@@ -17,13 +20,13 @@ export const SCENARIO_GROUPS: readonly ScenarioGroup[] = [
     name: 'services',
     home: 'platform/testing/service-scenarios-harness',
     targets: 'SERVICE_TARGETS',
-    preloads: [COMPONENTS],
+    preloads: COMPONENTS,
   },
   {
     name: 'realtime',
     home: 'product/spaces/space-realtime-scenarios-harness',
     targets: 'REALTIME_TARGETS',
-    preloads: [COMPONENTS],
+    preloads: COMPONENTS,
   },
   {
     name: 'spaces',
@@ -47,12 +50,18 @@ export const SCENARIO_GROUPS: readonly ScenarioGroup[] = [
     name: 'storage',
     home: 'platform/db/storage-scenarios-harness',
     targets: 'STORAGE_TARGETS',
-    preloads: [COMPONENTS],
+    preloads: COMPONENTS,
   },
   {
     name: 'browser-database',
     home: 'platform/sql/browser-database-scenarios-harness',
     targets: 'BROWSER_DATABASE_TARGETS',
+    preloads: [],
+  },
+  {
+    name: 'phone-database',
+    home: 'platform/device/phone-database-scenarios-harness',
+    targets: 'PHONE_DATABASE_TARGETS',
     preloads: [],
   },
   {
@@ -62,16 +71,22 @@ export const SCENARIO_GROUPS: readonly ScenarioGroup[] = [
     preloads: [],
   },
   {
+    name: 'solo-spaces',
+    home: 'product/spaces/solo-spaces-scenarios-harness',
+    targets: 'SOLO_SPACES_TARGETS',
+    preloads: [],
+  },
+  {
     name: 'infrastructure',
     home: 'platform/testing/storage-and-pubsub-scenarios-harness',
     targets: 'INFRASTRUCTURE_TARGETS',
-    preloads: [COMPONENTS],
+    preloads: COMPONENTS,
   },
   {
     name: 'live-games',
     home: 'product/play/live-game-scenarios-harness',
     targets: 'LIVE_GAME_TARGETS',
-    preloads: [COMPONENTS],
+    preloads: COMPONENTS,
   },
   {
     name: 'matches',
@@ -86,34 +101,52 @@ export const SCENARIO_GROUPS: readonly ScenarioGroup[] = [
     preloads: [],
   },
   {
+    name: 'questions',
+    home: 'product/app-shell/question-scenarios-harness',
+    targets: 'QUESTION_TARGETS',
+    preloads: [],
+  },
+  {
+    name: 'apps',
+    home: 'product/app-shell/app-scenarios-harness',
+    targets: 'APP_TARGETS',
+    preloads: [],
+  },
+  {
     name: 'games',
     home: 'product/game-catalog/game-scenarios-harness',
     targets: 'GAME_TARGETS',
-    preloads: [COMPONENTS],
+    preloads: COMPONENTS,
   },
   {
     name: 'turn-games',
     home: 'product/game-catalog/turn-game-scenarios-harness',
     targets: 'TURN_GAME_TARGETS',
-    preloads: [COMPONENTS],
+    preloads: COMPONENTS,
   },
   {
     name: 'arcade',
     home: 'product/game-catalog/arcade-scenarios-harness',
     targets: 'ARCADE_TARGETS',
-    preloads: [COMPONENTS],
+    preloads: COMPONENTS,
   },
   {
     name: 'puzzles',
     home: 'product/game-catalog/puzzle-scenarios-harness',
     targets: 'PUZZLE_TARGETS',
-    preloads: [COMPONENTS],
+    preloads: COMPONENTS,
   },
   {
     name: 'journeys',
     home: 'product/journeys/journey-scenarios-harness',
     targets: 'JOURNEY_TARGETS',
-    preloads: [COMPONENTS, WHOLE_APP],
+    preloads: [...COMPONENTS, WHOLE_APP],
+  },
+  {
+    name: 'anywhere',
+    home: 'product/journeys/wander-scenarios-harness',
+    targets: 'WANDER_TARGETS',
+    preloads: [...COMPONENTS, WHOLE_APP],
   },
 ];
 

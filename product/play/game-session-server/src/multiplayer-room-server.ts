@@ -5,6 +5,7 @@ import {
 } from '@platform/outbox-shared/define-consumer';
 import type { OutboxPrepareCtx } from '@platform/outbox-shared/types';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { emitTamperRefusal } from '@platform/room-shared/types';
 import sql from '@platform/sql-shared/sql';
 import type { RoomGrantsCtx } from '@product/app-module-shared/server';
 import {
@@ -26,11 +27,11 @@ import {
   readAccessAhead,
 } from '@product/permissions-server/decide-on-server';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
-import { spaceRoomMembershipChanged } from '@product/spaces-shared/space-withdrawal';
 import {
   membershipRole,
   spaceMembershipsSql,
-} from '@product/spaces-shared/stored-space-presence';
+} from '@product/space-membership-shared/stored-space-presence';
+import { spaceRoomMembershipChanged } from '@product/spaces-shared/space-withdrawal';
 
 export async function multiplayerRoomGrants(
   ctx: RoomGrantsCtx
@@ -38,12 +39,32 @@ export async function multiplayerRoomGrants(
   if (!ctx.topic.startsWith(`${MATCH_ROOM_MODULE}:`)) return [];
   const gameId = ctx.topic.slice(MATCH_ROOM_MODULE.length + 1);
   readAccessAhead(ctx.db, ctx);
-  const memberships = await ctx.db.query(
-    spaceMembershipsSql(
-      ctx.actor.memberId,
-      sql`s.host_member_id IN (SELECT p.owner_id FROM chess_multiplayer_players AS p WHERE p.game_id = ${gameId} AND p.deleted_at IS NULL)`
-    )
-  );
+  const [memberships, blocks] = await Promise.all([
+    ctx.db.query(
+      spaceMembershipsSql(
+        ctx.actor.memberId,
+        sql`s.host_member_id IN (SELECT p.owner_id FROM chess_multiplayer_players AS p WHERE p.game_id = ${gameId} AND p.deleted_at IS NULL)`
+      )
+    ),
+    ctx.db.query(sql<{ readonly blocked: number }>`
+      SELECT 1 AS blocked FROM friends_blocks AS b
+      JOIN chess_multiplayer_players AS p
+        ON p.game_id = ${gameId} AND p.deleted_at IS NULL
+      WHERE b.deleted_at IS NULL
+        AND (
+          (b.blocker_id = ${ctx.actor.memberId} AND b.blocked_id = p.owner_id)
+          OR (b.blocker_id = p.owner_id AND b.blocked_id = ${ctx.actor.memberId})
+        )
+      LIMIT 1`),
+  ]);
+  if (blocks.length > 0) {
+    emitTamperRefusal({
+      code: 'blocked_actor_match_room',
+      layer: 'matchmaking',
+      reason: 'denied match room grants due to active block relationship',
+    });
+    return [];
+  }
   const grantLists = await Promise.all(
     memberships.map((membership) =>
       decideGrantsOnServer(ctx.db, {

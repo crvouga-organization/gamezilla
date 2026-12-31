@@ -1,3 +1,5 @@
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
 import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import { AppPreferences } from '@platform/design-system-client/application-host';
@@ -28,10 +30,8 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, onSettled } from 'solid-js';
 import type { AppTabSpec } from './app-tabs';
 
-export {
-  deferredModule,
-  setDeferredRetryPause,
-} from '@platform/async-shared/deferred';
+export { deferredModule } from '@platform/async-shared/deferred';
+export { setDeferredRetryPause } from '@platform/async-shared/retry-pause';
 
 export type ColdSpacesIntent =
   | { readonly kind: 'start-space' }
@@ -257,7 +257,7 @@ function ColdSpacesBody(
 
 /** Cold-start application shell shown on `/` before the full client runtime finishes loading. */
 export function ColdSpacesShell(props: ColdSpacesShellProps): JSX.Element {
-  const kv = new KvImplWeb();
+  const kv = new KvImplWeb('', deviceStorageArea, webPageLifecycle());
   const motion =
     props.reducedMotion === undefined
       ? wallWebMotionPreference()

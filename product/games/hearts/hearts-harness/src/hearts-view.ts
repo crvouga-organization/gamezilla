@@ -3,6 +3,7 @@ import { GAME_SESSION_BOARD } from '@product/game-session-harness/game-session-m
 import { gameSessionSeatName } from '@product/game-session-harness/game-session-reads';
 import {
   type GameSessionScreen,
+  type GameSessionShown,
   readGameSessionScreen,
 } from '@product/game-session-harness/game-session-screen';
 import { actorPage } from '@product/test-world-harness/actor-page';
@@ -46,6 +47,15 @@ async function badged(
     if ((await shownText(s, actor, `game-session-${side}-${badge}`)) !== null)
       shown.push(side);
   return shown;
+}
+
+export async function currentHeartsGame(
+  s: ProductHarness,
+  actor: string
+): Promise<GameSessionShown> {
+  const game = (await readGameSessionScreen(s, actor))?.current;
+  if (game == null) throw new Error(`${actor} sees no Hearts game`);
+  return game;
 }
 
 export async function heartsView(

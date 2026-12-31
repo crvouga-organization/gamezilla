@@ -1,11 +1,11 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useDeviceId } from '@product/auth-client/use-device-id';
 import { closeEndedOpenSessionsMutation } from '@product/spaces-shared/close-stopped-open-sessions-mutation';
-import { createEffect } from 'solid-js';
 
 type StoppedSessionRow = {
   readonly space_id: string;
@@ -32,29 +32,31 @@ export function ReconcileStoppedOpenSessions(): null {
         `
   );
 
-  createEffect(
-    () => {
-      return paintReady() && !query.isLoading() && query.rows().length > 0;
-    },
-    (due) => {
-      if (!due || runningRef.current) return;
-      runningRef.current = true;
-      let cancelled = false;
-      const timeoutId = timers.setTimeout(() => {
-        if (cancelled) return;
-        void mutationClient
-          .mutate(closeEndedOpenSessionsMutation, {})
-          .finally(() => {
-            if (!cancelled) runningRef.current = false;
-          });
-      }, 0);
-      return () => {
-        cancelled = true;
-        timers.clearTimeout(timeoutId);
-        runningRef.current = false;
-      };
-    }
-  );
+  const ended = (): string =>
+    paintReady() && !query.isLoading()
+      ? query
+          .rows()
+          .map((row) => row.space_id)
+          .join(' ')
+      : '';
+  createSteadyEffect(ended, (spaces) => {
+    if (spaces === '' || runningRef.current) return;
+    runningRef.current = true;
+    let cancelled = false;
+    const timeoutId = timers.setTimeout(() => {
+      if (cancelled) return;
+      void mutationClient
+        .mutate(closeEndedOpenSessionsMutation, {})
+        .finally(() => {
+          if (!cancelled) runningRef.current = false;
+        });
+    }, 0);
+    return () => {
+      cancelled = true;
+      timers.clearTimeout(timeoutId);
+      runningRef.current = false;
+    };
+  });
 
   return null;
 }

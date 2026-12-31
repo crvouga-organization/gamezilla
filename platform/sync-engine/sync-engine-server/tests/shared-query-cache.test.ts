@@ -43,6 +43,7 @@ async function openSeededFixture() {
   let cp = 0;
   await allocateTopicPushSeqs(db, changesTo([TOPIC]), () => now);
   const contentQuery = defineQuery({
+    hydrates: ['items'],
     name: 'publicContent',
     params: z.object({ id: z.string() }).strict(),
     sampleParams: { id: 'doc-1' },
@@ -155,6 +156,7 @@ test('shared query cache bypasses safely when no sync_engine_topic_seq row exist
   await sqlite(syncEngineServerSchema, inner).reconcile();
   let calls = 0;
   const query = defineQuery({
+    hydrates: ['items'],
     name: 'unseededContent',
     sharedCacheTopic: TOPIC,
     async run() {
@@ -224,6 +226,7 @@ const USER_TOPIC = 'system:test-user' as const;
 
 function makeTieredQuery(onRun: () => number) {
   return defineQuery({
+    hydrates: ['items'],
     name: 'tieredContent',
     params: z.object({ id: z.string() }).strict(),
     sampleParams: { id: 'bundled:1' },
@@ -321,6 +324,7 @@ type RaceMode = 'direct' | 'gated' | 'grouped';
 
 function makeRaceQuery(mode: RaceMode, getStatus: () => string) {
   const baseDef = {
+    hydrates: ['items'],
     name: 'publicContent',
     sharedCacheTopic: TOPIC,
     async run() {

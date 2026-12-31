@@ -5,7 +5,12 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { createComponent, flush } from 'solid-js';
 import { MAX_PLIES, type TrainingSide } from '../src/study-book';
 import { type ComputerGame, useStudyComputer } from '../src/study-computer';
-import { START, trace } from '../src/study-lines';
+import { firstSide, START, trace } from '../src/study-lines';
+
+test('a study reads the same first side with repeated FEN separators', () => {
+  expect(firstSide('4k3/8/8/8/8/8/4R3/4K3  b - - 0 1')).toBe('black');
+  expect(firstSide(START)).toBe('white');
+});
 
 function mount(
   position = START,

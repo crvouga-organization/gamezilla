@@ -1,8 +1,6 @@
 import { expect } from 'bun:test';
-import {
-  playedPosition,
-  shownPlay,
-} from '@product/sokoban-harness/sokoban-play';
+import { playedPosition } from '@product/sokoban-harness/play-controls';
+import { shownPlay } from '@product/sokoban-harness/sokoban-play';
 import {
   retryPositionSave,
   stepRightWithoutSaving,

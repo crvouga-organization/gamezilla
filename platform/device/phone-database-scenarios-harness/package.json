@@ -1,0 +1,36 @@
+{
+  "name": "@platform/phone-database-scenarios-harness",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/regression.test.ts tests/exploratory.test.ts tests/proven-rules.test.ts",
+    "test:contract:0": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/phone-defects.test.ts",
+    "test:exploratory": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/exploratory.test.ts",
+    "test:regression": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/regression.test.ts"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/browser-database-scenarios-harness": "workspace:*",
+    "@platform/browser-model-harness": "workspace:*",
+    "@platform/deterministic-scenario-shared": "workspace:*",
+    "@platform/device-capacitor-client": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/test-runtime-shared": "workspace:*",
+    "fast-check": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/exploratory-testing-shared": "workspace:*",
+    "@platform/regression-testing-harness": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript"
+}

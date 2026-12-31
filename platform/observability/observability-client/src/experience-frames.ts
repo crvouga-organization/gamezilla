@@ -10,7 +10,7 @@ import {
   createOnScreenMinutes,
   createResizeBurst,
   createResizeFrames,
-} from './experience-rules';
+} from './frame-timing';
 
 const IDLE_CHECK_MS = 10_000;
 const HEARTBEAT_MS = 50;

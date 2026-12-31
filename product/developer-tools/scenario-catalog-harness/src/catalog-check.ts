@@ -6,7 +6,14 @@ import {
 import { committedParticipation } from './catalog-decisions';
 import { committedCatalog, committedCatalogs } from './catalog-files';
 import { participationProblems } from './participation';
-import { repositoryFacts, scenarioPackages } from './repository-scan';
+import type { RuleProof } from './repository-scan';
+import {
+  RULE_PROOF,
+  repositoryFacts,
+  ruleProofOf,
+  scenarioPackages,
+} from './repository-scan';
+import type { ScenarioGroup } from './scenario-groups';
 import { SCENARIO_GROUPS } from './scenario-groups';
 
 const NAMED_FILE =
@@ -96,6 +103,19 @@ export function targetGaps({
   });
 }
 
+export function proofGaps(
+  { home, targets }: Pick<ScenarioGroup, 'home' | 'targets'>,
+  { source, command }: RuleProof
+): readonly string[] {
+  if (!source?.includes(`everyRuleCanFail(${targets},`))
+    return [
+      `${home} must show in ${RULE_PROOF} that planted defects break every rule: everyRuleCanFail(${targets}, defects)`,
+    ];
+  return command.includes(RULE_PROOF)
+    ? []
+    : [`${home} must run ${RULE_PROOF} in its test script`];
+}
+
 function missingCatalogs(): readonly string[] {
   const homes = new Set(SCENARIO_GROUPS.map(({ home }) => home));
   return [
@@ -114,6 +134,9 @@ export function catalogGaps(): readonly string[] {
   const catalogs = committedCatalogs();
   return [
     ...missingCatalogs(),
+    ...SCENARIO_GROUPS.flatMap((group) =>
+      proofGaps(group, ruleProofOf(group.home))
+    ),
     ...catalogConflicts(catalogs),
     ...catalogs.flatMap(targetGaps),
     ...brokenReferences(catalogs, facts.exists),

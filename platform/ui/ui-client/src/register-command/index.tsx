@@ -1,10 +1,6 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createUniqueId,
-  onCleanup,
-} from 'solid-js';
+import { type Accessor, createUniqueId, onCleanup } from 'solid-js';
 import { useCommandRegistry } from '../command-registry-context/index';
 import type { Command, RegisteredCommand } from '../types';
 
@@ -23,7 +19,7 @@ export function useRegisterCommands(
   let registeredIds = new Set<string>();
 
   const current = (): Command[] => commands().map((cmd) => ({ ...cmd }));
-  createEffect(current, (next) => {
+  createSteadyEffect(current, (next) => {
     version += 1;
     const nextIds = new Set<string>();
     for (const cmd of next) {

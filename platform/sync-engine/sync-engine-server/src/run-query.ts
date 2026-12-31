@@ -16,7 +16,7 @@ import {
   DEFAULT_QUERY_LIMIT,
   isResultQuery,
 } from '@platform/sync-engine-shared/queries-types';
-import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
+import { parseQueryParams } from '@platform/sync-engine-shared/standard-schema';
 import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import { answerWithBookmark, type ChangesBehind } from './bookmarked-query';
 import { toRowQuery } from './enforce-query-sql';
@@ -161,11 +161,7 @@ async function isAuthorized(
       query: (query: Sql<unknown>) => deps.db.query(toRowQuery(query)),
     }),
   };
-  try {
-    return await def.authorize(ctx, params);
-  } catch {
-    return false;
-  }
+  return def.authorize(ctx, params);
 }
 
 function enforceQueryLimit(
@@ -261,7 +257,7 @@ export async function mayReadQuery(
 ): Promise<boolean> {
   const paramsSchema = def.params;
   assert.defined(paramsSchema, `Query ${def.name}: params schema missing`);
-  const params = await parseStandardSchema(paramsSchema, input);
+  const params = await parseQueryParams(paramsSchema, input);
   return (
     params.ok &&
     (await isAuthorized(deps, def, { env: authEnv(deps.auth) }, params.value))
@@ -433,7 +429,7 @@ async function runDefinedQuery(
 ): Promise<QueryResponse> {
   const paramsSchema = def.params;
   assert.defined(paramsSchema, `Query ${def.name}: params schema missing`);
-  const parsedParams = await parseStandardSchema(paramsSchema, input.params);
+  const parsedParams = await parseQueryParams(paramsSchema, input.params);
   if (!parsedParams.ok) return { status: 'denied' };
   const params = parsedParams.value;
   const limit = def.limit ?? DEFAULT_QUERY_LIMIT;

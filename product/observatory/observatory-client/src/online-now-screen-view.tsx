@@ -54,7 +54,7 @@ export type OnlineNowScreenViewProps = {
   readonly canWatch: boolean;
   readonly onSearchChange: (search: string) => void;
   readonly onWatch: (sessionId: string) => void;
-  readonly onRetry: () => void;
+  readonly onRetry: () => Promise<unknown>;
 };
 
 function Face(props: { entry: OnlineNowEntry }): JSX.Element {

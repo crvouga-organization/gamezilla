@@ -66,7 +66,9 @@ export type HarnessActor = {
   readonly sessionToken: () => Promise<string | null>;
   readonly deviceId: () => Promise<string | null>;
   readonly memberId: () => Promise<string | null>;
+  readonly unmetGuest: () => Promise<string | null>;
   readonly openLink: (path: string) => Promise<void>;
+  readonly goBack: () => Promise<void>;
   readonly currentPath: () => Promise<string>;
   readonly addressBar: ActorAddressBar;
   readonly setViewport: (size: {

@@ -1,7 +1,8 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useUiCue } from '@platform/ui-client/theme-context';
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';
-import { createEffect, onCleanup } from 'solid-js';
+import { onCleanup } from 'solid-js';
 
 import type {
   TrailArenaProps,
@@ -251,7 +252,7 @@ export function trailArenaInput(props: TrailArenaProps, nav: Navigation) {
   const cue = useUiCue();
   const clear = () => contacts.clear();
   let previous = '';
-  createEffect(
+  createSteadyEffect(
     () => [sessionKey(props.enabled, props.riders), props.round].join(':'),
     (session) => {
       if (previous !== session) clear();

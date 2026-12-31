@@ -1,11 +1,13 @@
 import { assert } from '@platform/assert-shared/singleton';
 import {
   BOARD_SPECS,
+  type BoardSpec,
   type ConnectFourConfig,
   DEFAULT_CONFIG,
   decodeConfigTag,
   encodeConfigTag,
   isDefaultConfig,
+  maxMovesPerRound,
 } from './connect-four-config';
 import {
   type ConnectFourStep,
@@ -13,11 +15,8 @@ import {
   parseStepToken,
 } from './connect-four-steps';
 
-export const CONNECT_FOUR_ID = 'connect-four';
 const CONNECT_FOUR_PREFIX = 'c4:1:';
 const CONNECT_FOUR_V2_PREFIX = 'c4:2:';
-export const COLUMNS = 7;
-export const ROWS = 6;
 export type Disc = 1 | 2;
 type Cell = 0 | Disc;
 export type ConnectFour = {
@@ -36,13 +35,7 @@ export type ConnectFour = {
   readonly roundMoves: number;
 };
 
-type GridSpec = {
-  readonly columns: number;
-  readonly rows: number;
-  readonly connect: number;
-};
-
-const CLASSIC_SPEC: GridSpec = { columns: COLUMNS, rows: ROWS, connect: 4 };
+const CLASSIC_SPEC = BOARD_SPECS['7x6'];
 
 const DIRECTIONS = [
   [1, 0],
@@ -99,7 +92,7 @@ export function legalColumns(game: ConnectFour): readonly number[] {
 function lineFrom(
   cell: number,
   dir: readonly [number, number],
-  spec: GridSpec
+  spec: BoardSpec
 ): readonly number[] {
   assert.inRange(
     spec.connect,
@@ -126,7 +119,7 @@ function lineFrom(
 function winningCells(
   board: readonly Cell[],
   player: Disc,
-  spec: GridSpec = CLASSIC_SPEC
+  spec: BoardSpec = CLASSIC_SPEC
 ): readonly number[] {
   const found = new Set<number>();
   const total = spec.columns * spec.rows;
@@ -145,7 +138,7 @@ function runLength(
   board: readonly Cell[],
   cell: number,
   player: Disc,
-  step: { readonly dx: number; readonly dy: number; readonly spec: GridSpec }
+  step: { readonly dx: number; readonly dy: number; readonly spec: BoardSpec }
 ): number {
   const { dx, dy, spec } = step;
   assert.positiveInteger(
@@ -164,7 +157,7 @@ function runLength(
 }
 
 function winsAt(
-  spec: GridSpec,
+  spec: BoardSpec,
   board: readonly Cell[],
   cell: number,
   player: Disc
@@ -192,15 +185,6 @@ export function canStillConnect(game: ConnectFour, side: Disc): boolean {
       );
     })
   );
-}
-
-export function connectFourEndingReason(game: ConnectFour): string | null {
-  if (game.result === 0) return null;
-  if (game.result === 3 && game.config.targetWins > 1) return 'round limit';
-  if (game.result === 3)
-    return game.config.mode === 'pop-out' ? 'move limit' : 'full board';
-  if (game.config.targetWins > 1) return 'match series';
-  return game.connect === 5 ? 'five in a row' : 'four in a row';
 }
 
 function atRoundLimit(game: ConnectFour): boolean {
@@ -304,11 +288,6 @@ function finalizeStep(
     winning: outcome.winning,
     roundMoves: game.roundMoves + 1,
   };
-}
-
-export function maxMovesPerRound(game: ConnectFour): number {
-  const cells = game.columns * game.rows;
-  return game.config.mode === 'pop-out' ? cells * 2 : cells;
 }
 
 export function dropDisc(

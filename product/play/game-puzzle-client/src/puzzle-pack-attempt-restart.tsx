@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
@@ -9,7 +10,7 @@ import { restartPuzzleAttemptMutation } from '@product/game-puzzle-shared/restar
 import { useContentGame } from '@product/puzzle-draft-client/game-context';
 import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createEffect, createSignal, Show } from 'solid-js';
+import { type Accessor, createSignal, Show } from 'solid-js';
 
 type RestartRequest = {
   readonly earlierAttemptId: string;
@@ -37,7 +38,7 @@ function usePuzzlePackAttemptReplay(
       ? args
       : null;
   };
-  createEffect(openableReplay, (args) => {
+  createSteadyEffect(openableReplay, (args) => {
     if (args === null) return;
     setReplay(null);
     setReplaySaved(false);

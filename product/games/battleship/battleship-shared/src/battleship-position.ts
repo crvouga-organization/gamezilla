@@ -1,9 +1,5 @@
-import {
-  ALL_CELLS,
-  type BoardSpec,
-  boardFor,
-  shipLength,
-} from './battleship-board';
+import { type BoardSpec, boardFor, shipLength } from './battleship-board';
+import { ALL_CELLS } from './battleship-grid';
 import { validateReveal } from './battleship-reveal';
 import {
   actionMode,
@@ -29,31 +25,17 @@ import {
   updateUnclaimedHits,
 } from './position-helpers';
 import {
-  BATTLESHIP_PREFIX,
-  BATTLESHIP_REASON,
   type BattleshipPosition,
   type BattleshipSide,
   otherSide,
   parseRound,
-  roundLabel,
   type Shot,
   type ShotOutcome,
-  shotAction,
-  strongestShot,
 } from './shot-codec';
 
 export type { BattleshipPosition, BattleshipSide, Shot, ShotOutcome };
 export const { encodeBattleshipPosition, untargetedCells } = positionSupport;
-export {
-  availablePowers,
-  BATTLESHIP_PREFIX,
-  BATTLESHIP_REASON,
-  otherSide,
-  parseRound,
-  roundLabel,
-  shotAction,
-  strongestShot,
-};
+export { availablePowers };
 
 const MAX_ACTIONS = 2 * ALL_CELLS.length;
 const MAX_ACTION_LENGTH = 512;

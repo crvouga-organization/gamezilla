@@ -52,29 +52,6 @@ export async function statusAcrossReplicas(
   return results;
 }
 
-export function lastBegin(s: MatchmakingWorld) {
-  return s.last.begin;
-}
-export function lastOffline(s: MatchmakingWorld) {
-  return s.last.offline;
-}
-
-export function lastLeave(s: MatchmakingWorld, person: string) {
-  if (person !== s.last.leavePerson)
-    throw new Error(`No leave result for ${person}`);
-  return s.last.leave;
-}
-
-export function lastUpdate(s: MatchmakingWorld, person: string) {
-  if (person !== s.last.updatePerson)
-    throw new Error(`No update result for ${person}`);
-  return s.last.update;
-}
-
-export function lastHttp(s: MatchmakingWorld) {
-  return s.last.http;
-}
-
 export async function assertReplicaAgreement(
   world: MatchmakingWorld
 ): Promise<void> {

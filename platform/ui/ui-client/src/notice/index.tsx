@@ -186,7 +186,7 @@ export function Notice(props: NoticeProps): JSX.Element {
       id={props.id}
       role={NOTICE_ROLE[props.tone ?? 'neutral']}
       class={[
-        'box flex-row items-start gap-3 rounded-control px-4 py-3',
+        'box max-w-full flex-row items-start gap-3 rounded-control px-4 py-3',
         { [tone().surface]: true },
       ]}
       {...dataAttrs({

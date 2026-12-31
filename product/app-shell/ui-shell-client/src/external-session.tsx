@@ -1,12 +1,13 @@
 import { present } from '@platform/assert-shared/present';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { Match, onSettled, Show, Switch } from 'solid-js';
+import { Match, onSettled, Show, Switch, untrack } from 'solid-js';
 import { contentHost } from './private-content-host';
 import { DocumentPage } from './private-external-document';
 
 export type ExternalPage =
   | { readonly kind: 'loading'; readonly url: string }
+  | { readonly kind: 'question'; readonly url: string }
   | { readonly kind: 'document'; readonly url: string; readonly html: string }
   | {
       readonly kind: 'error';
@@ -35,6 +36,8 @@ const HARNESS_BROWSER_TEST_IDS = {
   sheet: 'harness-browser',
   close: 'harness-browser-close',
   address: 'harness-browser-address',
+  leave: 'harness-browser-leave',
+  stay: 'harness-browser-stay',
 } as const;
 
 type SessionProps = {
@@ -63,6 +66,31 @@ function interceptLinks(
   return () => element.removeEventListener('click', onClick);
 }
 
+function LeaveQuestion(props: {
+  readonly leave: () => void;
+  readonly stay: () => void;
+}): JSX.Element {
+  return (
+    <div class="flex flex-col items-start gap-3 p-6 text-sm">
+      <p>Leave site? Changes you made may not be saved.</p>
+      <SdkButton
+        data-testid={HARNESS_BROWSER_TEST_IDS.leave}
+        onClick={() => props.leave()}
+        type="button"
+      >
+        Leave
+      </SdkButton>
+      <SdkButton
+        data-testid={HARNESS_BROWSER_TEST_IDS.stay}
+        onClick={() => props.stay()}
+        type="button"
+      >
+        Stay
+      </SdkButton>
+    </div>
+  );
+}
+
 function PageBody(props: {
   readonly browser: ExternalSession;
   readonly page: ExternalPage;
@@ -86,6 +114,12 @@ function PageBody(props: {
             This page can't be reached: {page().message}
           </p>
         )}
+      </Match>
+      <Match when={props.page.kind === 'question'}>
+        <LeaveQuestion
+          leave={() => navigate(props.page.url)}
+          stay={() => props.browser.close()}
+        />
       </Match>
       <Match when={props.page.kind === 'loading'}>
         <p role="status" class="p-6 text-sm opacity-60">
@@ -179,19 +213,28 @@ export function ExternalJourney(props: SessionProps): JSX.Element {
 }
 
 import { KeyboardShortcutScope } from '@platform/ui-client/keyboard-shortcut-scope';
+import { AskBeforeLeavingContext } from '@platform/ui-client/pending-navigation';
 import { TestViewportProvider } from '@platform/ui-client/test-viewport';
 
-/** Isolate a simulated user's screen and input ownership from other actors. */
+export type AskBeforeLeaving = (mustAsk: () => boolean) => () => void;
+
+/** Isolate a simulated user's screen, input and browser from other actors. */
 export function SimulatedUser(props: {
   device: { width: number; height: number };
   active: boolean;
+  askBeforeLeaving?: AskBeforeLeaving;
   children: JSX.Element;
 }): JSX.Element {
-  return (
+  const user = (): JSX.Element => (
     <TestViewportProvider value={props.device}>
       <KeyboardShortcutScope active={props.active}>
         {props.children}
       </KeyboardShortcutScope>
     </TestViewportProvider>
+  );
+  const ask = untrack(() => props.askBeforeLeaving);
+  if (ask === undefined) return user();
+  return (
+    <AskBeforeLeavingContext value={ask}>{user()}</AskBeforeLeavingContext>
   );
 }

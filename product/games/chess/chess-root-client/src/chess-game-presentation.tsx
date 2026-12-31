@@ -18,7 +18,7 @@ import {
   capturedPiecesText,
   chessGameShared,
   chessPositionDraw,
-  chessPositionInCheck,
+  chessSideInCheck,
   materialAdvantageLabel,
   materialBalance,
 } from '@product/chess-game-shared/chess-game';
@@ -132,8 +132,8 @@ function chessTurnStatus(
   viewer: GameSide | null,
   nameOf: (side: GameSide) => string | null
 ): string | null {
-  if (!chessPositionInCheck(position)) return null;
-  const mover = position.split(' ')[1] === 'b' ? 'black' : 'white';
+  const mover = chessSideInCheck(position);
+  if (mover === null) return null;
   if (viewer === mover) return t`You are in check.`;
   const name = nameOf(mover) ?? (mover === 'white' ? t`White` : t`Black`);
   return t`${name} is in check.`;

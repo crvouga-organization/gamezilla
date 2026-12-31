@@ -4,6 +4,7 @@ const MAX_DOM_DEPTH = 10_000;
 const CONTROL_SELECTOR =
   'button,a,input,textarea,[role="button"],[role="checkbox"],[role="switch"]';
 const FIELD_SELECTOR = 'input,textarea';
+const TOGGLE_SELECTOR = 'input[type="checkbox"],input[type="radio"]';
 
 type Visibility = (element: Element) => boolean;
 
@@ -54,7 +55,7 @@ function visibleFrom(
   return parentVisible;
 }
 
-function visibilityOf(document: Document): Visibility {
+export function visibilityOf(document: Document): Visibility {
   const decided = new Map<Element, boolean>();
   const hides = (node: Element) => hidesOwn(document, node);
   return (element) =>
@@ -62,9 +63,11 @@ function visibilityOf(document: Document): Visibility {
 }
 
 function controlOf(element: Element): Element | null {
-  return element.matches(CONTROL_SELECTOR)
-    ? element
-    : element.querySelector(FIELD_SELECTOR);
+  if (element.matches(CONTROL_SELECTOR)) return element;
+  const field = element.querySelector(FIELD_SELECTOR);
+  return field?.matches(TOGGLE_SELECTOR) && !element.matches('label')
+    ? null
+    : field;
 }
 
 function isDisabled(control: Element): boolean {
@@ -89,7 +92,11 @@ function entryFor(element: Element, visible: Visibility): Entry | null {
       '',
     structuralPath: testId,
   };
-  return { item, isField: control.matches(FIELD_SELECTOR) };
+  return {
+    item,
+    isField:
+      control.matches(FIELD_SELECTOR) && !control.matches(TOGGLE_SELECTOR),
+  };
 }
 
 function textOf(element: Element): string {
@@ -130,10 +137,6 @@ export function readDomInventory(document: Document): Inventory {
   };
 }
 
-export function readDomErrors(document: Document): readonly string[] {
-  return errorsOf(document, visibilityOf(document));
-}
-
 const INVENTORY_HELPERS = [
   ancestry,
   hidesOwn,
@@ -155,6 +158,7 @@ export function readDomInventoryScript(): string {
 const MAX_DOM_DEPTH = ${String(MAX_DOM_DEPTH)};
 const CONTROL_SELECTOR = ${JSON.stringify(CONTROL_SELECTOR)};
 const FIELD_SELECTOR = ${JSON.stringify(FIELD_SELECTOR)};
+const TOGGLE_SELECTOR = ${JSON.stringify(TOGGLE_SELECTOR)};
 ${INVENTORY_HELPERS}
 return readDomInventory(document);
 })()`;

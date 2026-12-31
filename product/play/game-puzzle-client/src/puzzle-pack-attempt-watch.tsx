@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Activity } from '@platform/ui-semantic-client/semantic-session';
 import { Empty } from '@platform/ui-semantic-client/semantic-state';
@@ -25,7 +26,6 @@ import {
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   dynamicComponent,
   Match,
@@ -93,24 +93,17 @@ function usePublishContentAttempt(input: PublishInput): void {
   const isDriver = useIsPuzzleDriver();
   const dispatch = useSpaceRoomDispatch();
   const synced = useSpaceRoomStatusField('isSynced');
+  const watched = useSpaceRoomSelector(ContentWatchAttr.active.from);
   const snapshot = createMemo(() => buildWatchedAttempt(game.id, input, text));
-  let last: WatchedContentAttempt | null = null;
-  createEffect(
+  createSteadyEffect(
     () => ({
       driver: isDriver(),
       synced: synced(),
       attempt: snapshot(),
     }),
-    ({ driver, synced: isSynced, attempt }, prev) => {
-      if (!driver || attempt === null) {
-        if (!driver) last = null;
-        return;
-      }
-      const resynced =
-        prev !== undefined &&
-        ((!prev.synced && isSynced) || (!prev.driver && driver));
-      if (!resynced && ContentWatchAttr.same(last, attempt)) return;
-      last = attempt;
+    ({ driver, attempt }) => {
+      if (!driver || attempt === null) return;
+      if (ContentWatchAttr.same(untrack(watched), attempt)) return;
       untrack(() => dispatch(PublishContentAttempt({ attempt })));
     }
   );
@@ -130,7 +123,7 @@ export function useClearContentAttemptOnLeave(
       dispatch(ClearContentAttempt({ game: id }));
     }
   };
-  createEffect(
+  createSteadyEffect(
     () => isDriver() && !onAttempt() && active()?.game === gameId(),
     (shouldClear) => {
       if (shouldClear) untrack(clearIfActive);

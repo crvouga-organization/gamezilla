@@ -30,7 +30,6 @@
     "@platform/sync-engine-shared": "workspace:*",
     "@platform/turn-game-shared": "workspace:*",
     "@platform/uuid-shared": "workspace:*",
-    "@standard-schema/spec": "catalog:",
     "hono": "catalog:",
     "zod": "catalog:"
   },

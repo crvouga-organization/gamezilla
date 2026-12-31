@@ -1,8 +1,9 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { componentDataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { nearestAncestor } from '../scroll';
 import { Spinner } from '../spinner/index';
 
@@ -81,7 +82,7 @@ export function ListEndLoader(props: ListEndLoaderProps): JSX.Element {
 function PageLoader(props: ListEndLoaderProps): JSX.Element {
   const active = useScreenActive();
   let element: HTMLDivElement | undefined;
-  createEffect(active, (visible) => {
+  createSteadyEffect(active, (visible) => {
     if (!visible || element === undefined) return undefined;
     return watchNearViewport(element, () => props.onReach());
   });

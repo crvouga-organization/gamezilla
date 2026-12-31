@@ -1,6 +1,7 @@
+import { createSteadyRenderEffect } from '@platform/clock-client/steady';
 import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
 import type { JSX } from '@solidjs/web';
-import { createRenderEffect, onCleanup, untrack } from 'solid-js';
+import { onCleanup, untrack } from 'solid-js';
 import { PongBoardView, type PongBoardViewProps } from './pong-board-view';
 
 /** The court, releasing its controls when it closes. */
@@ -34,7 +35,7 @@ function usePongInputRelease(
   current: () => GameSimulationControls | undefined
 ): void {
   let controls: GameSimulationControls | undefined;
-  createRenderEffect(current, (value) => {
+  createSteadyRenderEffect(current, (value) => {
     controls = value;
   });
   onCleanup(() =>

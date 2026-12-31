@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync } from 'node:fs';
-import { field, texts } from '@platform/matchmaking-formal-harness/formal-json';
+import { field, texts } from '@platform/formal-tools-server/formal-json';
 import { TLA_DIR } from '@platform/matchmaking-formal-harness/paths';
 import { checks, manifestJson, runModelChecks } from './model-checks';
 

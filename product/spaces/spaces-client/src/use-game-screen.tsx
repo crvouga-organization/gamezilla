@@ -1,5 +1,9 @@
-import { Trans } from '@platform/lingui-solid-client/macro';
-import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
+import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
@@ -14,11 +18,8 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createMemo,
-  createSignal,
   onCleanup,
-  Show,
   untrack,
   useContext,
 } from 'solid-js';
@@ -85,7 +86,7 @@ function useRecordShownScreen(
 ): void {
   const games = useGamesRegistry();
   const rooms = useSpaceOpenRooms();
-  createEffect(
+  createSteadyEffect(
     () => {
       const shown = screen();
       const id = game();
@@ -108,12 +109,16 @@ function useRecordShownScreen(
   );
 }
 
-function HostLeadsNotice(): JSX.Element {
-  return (
-    <Phrase purpose="annotation" testId={Handles.spaceHostLeads}>
-      <Trans>The host leads this space. You follow along.</Trans>
-    </Phrase>
-  );
+function useHostLeads(): () => void {
+  const { t } = useLingui();
+  const tell = useOutcome();
+  return () => {
+    tell({
+      result: 'deferred',
+      message: t`The host leads this space. You follow along.`,
+      testId: Handles.spaceHostLeads,
+    });
+  };
 }
 
 function useVisitedNavigation(args: {
@@ -127,13 +132,11 @@ function useVisitedNavigation(args: {
   const lock = useContext(PlayLockContext);
   const session = useSpaceSessionStatus();
   const blocked = () => untrack(() => session?.readOnly) || lock?.held();
-  const [personal, setPersonal] = createSignal<string | null>(() => {
-    shared.screen();
-    space();
-    args.game();
-    return null;
-  });
-  createEffect(
+  const [personal, setPersonal] = createSteadySignal(
+    () => [shared.screen(), space(), args.game()],
+    (): string | null => null
+  );
+  createSteadyEffect(
     () => session?.readOnly ?? false,
     (following) => {
       if (following) setPersonal(null);
@@ -183,10 +186,7 @@ export function GameScreenProvider(props: {
   const shared = useSharedGameScreen();
   const space = useSpaceRoomSessionId();
   const canShow = useSpaceCan(() => space() ?? '', PERMISSION.spacesShowScreen);
-  const [hostLeads, setHostLeads] = createSignal<boolean>(() => {
-    shared.screen();
-    return false;
-  });
+  const tellHostLeads = useHostLeads();
   const navigation = useVisitedNavigation({
     game: () => props.game,
     shared,
@@ -194,18 +194,11 @@ export function GameScreenProvider(props: {
     lead: (next) => {
       if (next === untrack(shared.screen)) return;
       if (untrack(canShow)) shared.show(next);
-      else setHostLeads(true);
+      else tellHostLeads();
     },
     canShow,
   });
-  return (
-    <ScreenContext value={navigation}>
-      <Show when={hostLeads()}>
-        <HostLeadsNotice />
-      </Show>
-      {props.children}
-    </ScreenContext>
-  );
+  return <ScreenContext value={navigation}>{props.children}</ScreenContext>;
 }
 
 export function useGameScreen(): GameScreen {

@@ -8,6 +8,12 @@ import {
   HUB_GRANTS_HEADER,
 } from '@platform/pubsub-websocket-server/hub-http';
 import {
+  decodeHubListenOnly,
+  HUB_LISTEN_ONLY_HEADER,
+} from '@platform/pubsub-websocket-server/hub-listen-only';
+import {
+  DOORBELL_HUB_COUNT,
+  doorbellHubName,
   doorbellTopic,
   doorbellUrl,
 } from '@product/app-module-shared/doorbell';
@@ -40,8 +46,14 @@ function recordingHub() {
   };
 }
 
-function openServer(pubsub: PubSub | null = openPubSub()) {
-  const app = new Hono<ApiHonoEnv>().route('/api', createDoorbellApp(pubsub));
+function openServer(
+  pubsub: PubSub | null = openPubSub(),
+  now: () => number = () => 1_750_000_000_000
+) {
+  const app = new Hono<ApiHonoEnv>().route(
+    '/api',
+    createDoorbellApp(pubsub, { now })
+  );
   const hub = recordingHub();
   const at = (path: string) => `https://api.test${path}`;
   return {
@@ -51,26 +63,47 @@ function openServer(pubsub: PubSub | null = openPubSub()) {
       headers: Record<string, string> = { upgrade: 'websocket' },
       bindings: object = hub.bindings
     ) => app.request(at(path), { headers }, bindings),
-    ring: (path: string) => app.request(at(path), { method: 'POST' }),
+    ring: (path: string, headers: Record<string, string> = {}) =>
+      app.request(at(path), { method: 'POST', headers }),
   };
 }
 
-test('anyone can listen at one door, and hears that door only', async () => {
+test('anyone can listen at one space door as listen-only, and hears that door only', async () => {
   const server = openServer();
 
   const answer = await server.listen(doorbellUrl(DOOR), {
     upgrade: 'websocket',
     [HUB_GRANTS_HEADER]: encodeHubGrants(['user:somebody-else']),
+    [HUB_LISTEN_ONLY_HEADER]: '0',
   });
 
   expect(answer.status).toBe(200);
   expect(server.visits).toHaveLength(1);
-  expect(server.visits[0]?.hub).toBe(doorbellTopic(DOOR));
+  expect(server.visits[0]?.hub).toBe(doorbellHubName(doorbellTopic(DOOR)));
   expect(
     decodeHubGrants(
       server.visits[0]?.request.headers.get(HUB_GRANTS_HEADER) ?? null
     )
   ).toEqual([doorbellTopic(DOOR)]);
+  expect(
+    decodeHubListenOnly(
+      server.visits[0]?.request.headers.get(HUB_LISTEN_ONLY_HEADER) ?? null
+    )
+  ).toBe(true);
+});
+
+test('many random space doors stay within the bounded hub pool', async () => {
+  const server = openServer();
+  for (let i = 0; i < 64; i += 1) {
+    const answer = await server.listen(doorbellUrl(`space:rand-${String(i)}`), {
+      upgrade: 'websocket',
+      'cf-connecting-ip': `198.51.100.${String(i)}`,
+    });
+    expect(answer.status).toBe(200);
+  }
+  const distinctHubs = new Set(server.visits.map((visit) => visit.hub));
+  expect(distinctHubs.size).toBeGreaterThan(1);
+  expect(distinctHubs.size).toBeLessThanOrEqual(DOORBELL_HUB_COUNT);
 });
 
 test('a ring tells the door that somebody is there, and nothing more', async () => {
@@ -90,6 +123,8 @@ test('a ring tells the door that somebody is there, and nothing more', async () 
 test.each([
   '/api/pubsub/doorbell',
   '/api/pubsub/doorbell?door=',
+  '/api/pubsub/doorbell?door=a%3Aarbitrary',
+  '/api/pubsub/doorbell?door=user%3Aabc',
   '/api/pubsub/doorbell?door=user%3A..%2Fsecret',
   `/api/pubsub/doorbell?door=space%3A${'a'.repeat(65)}`,
 ])('%s names no door', async (path) => {
@@ -97,6 +132,25 @@ test.each([
   expect((await server.listen(path)).status).toBe(400);
   expect((await server.ring(path)).status).toBe(400);
   expect(server.visits).toEqual([]);
+});
+
+test('doorbell rate limits bursts per door and per IP without trusting origin rotation', async () => {
+  let nowMs = 1_750_000_000_000;
+  const server = openServer(openPubSub(), () => nowMs);
+  for (let i = 0; i < 20; i += 1) {
+    const answer = await server.ring(doorbellUrl(DOOR), {
+      origin: `https://fake-${String(i)}.example`,
+    });
+    expect(answer.status).toBe(204);
+  }
+  const throttled = await server.ring(doorbellUrl(DOOR), {
+    origin: 'https://fake-99.example',
+  });
+  expect(throttled.status).toBe(429);
+  expect(throttled.headers.get('retry-after')).toBe('60');
+
+  nowMs += 60_000;
+  expect((await server.ring(doorbellUrl(DOOR))).status).toBe(204);
 });
 
 test('listening needs an open line', async () => {

@@ -1,4 +1,8 @@
-import { type Quoridor, quoridorDistance, quoridorWall } from './quoridor';
+import {
+  type Quoridor,
+  quoridorDistance,
+  quoridorWall,
+} from './quoridor-geometry';
 
 export type WallChange = {
   readonly action: string;

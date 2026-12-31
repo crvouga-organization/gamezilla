@@ -30,7 +30,7 @@ export type ProfileEditScreenViewProps = {
   readonly identity: ProfileIdentity | null;
   readonly status: ProfileScreenStatus;
   readonly preferences?: ProfileAppearanceSettings | undefined;
-  readonly onRetry: () => void;
+  readonly onRetry: () => Promise<unknown>;
   readonly onNavigate: (href: string) => void;
 };
 

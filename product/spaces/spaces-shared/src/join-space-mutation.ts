@@ -22,7 +22,11 @@ import {
   PERMISSION,
   type SpacePresenceRole,
 } from '@product/permissions-shared/permission-catalog';
-import { resolveSpaceMemberId, spaceUserEntityId } from './participation-ids';
+import {
+  resolveSpaceMemberId,
+  spaceUserEntityId,
+} from '@product/space-membership-shared/participation-ids';
+import { isSpaceStopped } from '@product/space-membership-shared/space-participation-policy';
 import {
   getSpaceHost,
   isHost,
@@ -30,7 +34,6 @@ import {
   spaceIdArgs,
   writeOpenSession,
 } from './space-mutation-helpers';
-import { isSpaceStopped } from './space-participation-policy';
 import { announceSpaceRoomMembership } from './space-withdrawal';
 import { areSpaceFriends } from './stored-space-join-scope';
 import { playerJoinedEvent } from './telemetry';
@@ -76,6 +79,7 @@ function joinSpacePrefetchTopics(
     {
       table: 'spaces_users',
       row: { space_id: args.spaceId, user_id: actorMemberId },
+      dependsOnTables: ['friends_friendships'],
       match: (row) =>
         row['space_id'] === args.spaceId && row['user_id'] === actorMemberId,
     },

@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLogger } from '@platform/logger-client/solid';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { hasPendingPlay } from '@product/game-puzzle-shared/derive';
@@ -6,7 +7,7 @@ import { PUZZLE_INTERACTION_KIND } from '@product/game-puzzle-shared/interaction
 import { syncInteractionForRoomStatus } from '@product/game-puzzle-shared/interaction-status-sync';
 import type { PuzzlePlayStatus } from '@product/game-puzzle-shared/play-attr';
 import { PUZZLE_PLAY_STATUS } from '@product/game-puzzle-shared/play-attr';
-import { type Accessor, createEffect, untrack } from 'solid-js';
+import { type Accessor, untrack } from 'solid-js';
 import { usePuzzleInteractionWrites } from './use-puzzle-interaction-writes';
 
 export type InteractionRecorderArgs = {
@@ -32,7 +33,7 @@ function useRecordStarted(args: {
 }): void {
   const handledRef: Ref<string | null> = { current: null };
   const r = args.recorder;
-  createEffect(
+  createSteadyEffect(
     () => {
       const key = args.attemptKey();
       if (key === null || !r.canRecord() || args.myId().length === 0)
@@ -120,7 +121,7 @@ function useRecordMoves(args: {
 }): (uci: string) => void {
   const r = args.recorder;
   const tracker = createMoveTracker(args.append);
-  createEffect(
+  createSteadyEffect(
     (): MoveSeen => ({
       puzzleId: r.puzzleId(),
       status: r.status(),

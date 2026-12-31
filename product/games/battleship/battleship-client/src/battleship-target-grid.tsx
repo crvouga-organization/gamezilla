@@ -4,6 +4,10 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
 import { requireTwoPlayerSide } from '@platform/turn-game-shared/game-rules';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
@@ -13,7 +17,7 @@ import type { Water } from '@product/battleship-board-client/waters';
 import {
   cellCoordinates,
   cellLabel,
-} from '@product/battleship-shared/battleship-board';
+} from '@product/battleship-shared/battleship-grid';
 import {
   availablePowers,
   type BattleshipPosition,
@@ -35,7 +39,6 @@ import {
 import { radarArea } from '@product/battleship-shared/battleship-spacing';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import {
-  createEffect,
   createMemo,
   createSignal,
   For,
@@ -105,12 +108,12 @@ export function createRoundAim(input: {
   powers: () => readonly Power[];
   reset: () => void;
   start: (cell: string, round: AimRound) => void;
-  sync: () => void;
+  sync: () => unknown;
 }) {
-  const [anchor, setAnchor] = createSignal<string | null>(() => {
-    input.sync();
-    return null;
-  });
+  const [anchor, setAnchor] = createSteadySignal(
+    input.sync,
+    (): string | null => null
+  );
   const available = () =>
     input.enabled() && input.powers().some((p) => p !== 'radar');
   const choice = (origin: string, cell: string) => {
@@ -203,7 +206,7 @@ function useDeferredAction(source: GameBoardProps) {
     stopCommit = () => undefined;
   };
   onCleanup(cancel);
-  createEffect(() => [source.position, source.syncKey] as const, cancel);
+  createSteadyEffect(() => [source.position, source.syncKey], cancel);
   const deliver = (proposal: string): void => {
     source.onAction(proposal);
   };
@@ -264,14 +267,11 @@ function toggleSalvoTarget(
 
 function createSalvoTargets(needed: () => number, resetKey: () => string) {
   const cues = useGameCuePort();
-  const [staged, setStaged] = createSignal<readonly string[]>(() => {
-    resetKey();
-    return [];
-  });
-  const [full, setFull] = createSignal(() => {
-    staged();
-    return false;
-  });
+  const [staged, setStaged] = createSteadySignal(
+    resetKey,
+    (): readonly string[] => []
+  );
+  const [full, setFull] = createSteadySignal(staged, () => false);
   const toggle = (cell: string): void => {
     setFull(staged().length >= needed() && !staged().includes(cell));
     setStaged(toggleSalvoTarget(staged(), cell, needed(), cues));
@@ -401,7 +401,7 @@ export function createShotQueue(
     battle().shots[requireTwoPlayerSide(props.orientation)].some(
       (shot) => shot.cell === cell
     );
-  createEffect(
+  createSteadyEffect(
     () => ({ live: interactive(), over: battleshipOver(props, battle()) }),
     ({ live, over }) =>
       untrack(() => {
@@ -489,10 +489,10 @@ export function createTactics(
   interactive: () => boolean,
   powers: () => readonly Power[]
 ) {
-  const [armed, setArmed] = createSignal<Power | null>(() => {
-    void [props.position, props.syncKey, props.orientation];
-    return null;
-  });
+  const [armed, setArmed] = createSteadySignal(
+    () => [props.position, props.syncKey, props.orientation],
+    (): Power | null => null
+  );
   const side = () => requireTwoPlayerSide(props.orientation);
   const scan = createMemo(() =>
     battle()

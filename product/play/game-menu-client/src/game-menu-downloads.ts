@@ -1,4 +1,5 @@
 import { deferredModule } from '@platform/async-client/deferred-component';
+import { perStart } from '@platform/cache-shared/fresh-start';
 
 const GAME_MENU = deferredModule(() => import('./game-menu'));
 
@@ -11,21 +12,23 @@ export async function preloadGameMenu(game: {
 
 type Download = () => Promise<unknown>;
 
+type Warmth = { ready: boolean; warming: Promise<void> | undefined };
+
 function createWarmer(download: Download): () => Promise<void> {
-  let ready = false;
-  let warming: Promise<void> | undefined;
+  const warmth = perStart((): Warmth => ({ ready: false, warming: undefined }));
   return () => {
-    if (ready) return Promise.resolve();
-    warming ??= download().then(
+    const warm = warmth();
+    if (warm.ready) return Promise.resolve();
+    warm.warming ??= download().then(
       () => {
-        ready = true;
-        warming = undefined;
+        warm.ready = true;
+        warm.warming = undefined;
       },
       () => {
-        warming = undefined;
+        warm.warming = undefined;
       }
     );
-    return warming;
+    return warm.warming;
   };
 }
 

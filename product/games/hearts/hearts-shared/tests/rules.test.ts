@@ -3,11 +3,13 @@ import { present } from '@platform/assert-shared/present';
 import {
   decodeHearts,
   encodeHearts,
+} from '@product/hearts-shared/hearts-position';
+import { heartsRules } from '@product/hearts-shared/hearts-rules';
+import {
   passDirection,
   passTarget,
   SEATS,
-} from '@product/hearts-shared/hearts-position';
-import { heartsRules } from '@product/hearts-shared/hearts-rules';
+} from '@product/hearts-shared/seating';
 import {
   cardsOf,
   holdDealStart,

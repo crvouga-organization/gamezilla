@@ -66,6 +66,7 @@ describe('defineQuery result contracts', () => {
 
   test('entity definitions keep their storage kind and readable queries keep read', () => {
     const entity = defineQuery({
+      hydrates: ['rows'],
       name: 'rows',
       async run() {
         return { rows: [] };

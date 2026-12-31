@@ -41,6 +41,7 @@ export const localSchema = {
 };
 
 const errands = defineQuery({
+  hydrates: ['errands'],
   name: LIST,
   bookmark: {
     next: ({ errands: rows = [] }, isWhole) =>

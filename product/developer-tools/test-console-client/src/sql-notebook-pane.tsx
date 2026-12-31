@@ -1,4 +1,5 @@
 import { useClock } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { executeSqlStatements } from '@platform/sql-client-shared/statements';
 import type { QueryInsert as CellInsertApi } from '@platform/ui-devtools-client/notebook';
@@ -10,7 +11,6 @@ import { useCreateId } from '@platform/uuid-client/solid';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   For,
@@ -30,6 +30,7 @@ import {
   removeCell,
   setCellSql,
   toggleLive,
+  writeInLastCell,
 } from './notebook-doc';
 import type { SqlCellRun } from './run-sql-cell';
 import { runSqlCell } from './run-sql-cell';
@@ -301,7 +302,15 @@ function schemaActions(args: NotebookActionArgs) {
       setFocusId(id);
     },
     onInsertColumn: (column: string) => {
-      insertApi.current?.insertAtCaret(column);
+      const caret = insertApi.current;
+      if (caret !== null) {
+        caret.insertAtCaret(column);
+        return;
+      }
+      const newId = createId();
+      const id = args.doc().cells.at(-1)?.id ?? newId;
+      setDoc((prev) => writeInLastCell({ doc: prev, text: column, newId }));
+      setFocusId(id);
     },
   };
 }
@@ -464,14 +473,14 @@ function useLiveRerun(args: {
     active() ? { client: sqlClient(), cells: doc().cells } : null
   );
 
-  createEffect(
+  createSteadyEffect(
     () => ({ token: reloadToken(), wanted: live() }),
     ({ wanted }) => {
       if (wanted !== null) rerunLive(wanted.client, wanted.cells);
     }
   );
 
-  createEffect(
+  createSteadyEffect(
     () => {
       const subscribe = subscribeDomainWake();
       const wanted = live();

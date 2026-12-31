@@ -28,7 +28,6 @@ function renderPills(status: FriendshipStatus, compact: boolean): void {
             cancelRequest: done,
             unblock: done,
           }}
-          addFailureCode={() => null}
           username={USERNAME}
           displayName="@jordy"
           compact={compact}

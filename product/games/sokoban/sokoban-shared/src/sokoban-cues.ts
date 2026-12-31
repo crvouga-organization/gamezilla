@@ -7,6 +7,7 @@ import {
   type SokobanDeadlockReport,
 } from '@product/sokoban-mechanics-shared/sokoban-deadlock';
 import { validateSokobanDefinition } from './sokoban-definition';
+import { squareName, stepCell } from './sokoban-notation';
 import {
   applySokobanMove,
   decodeSokobanPosition,
@@ -18,8 +19,6 @@ import {
   type SokobanPosition,
   sameCell,
   squareAt,
-  squareName,
-  stepCell,
 } from './sokoban-types';
 
 function cratesHome(board: SokobanBoard, position: SokobanPosition): number {

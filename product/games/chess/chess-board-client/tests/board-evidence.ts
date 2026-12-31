@@ -13,15 +13,6 @@ export type { ChessBoardProps } from '@product/chess-board-shared/chess-board-ty
 export type { PointerSession } from '@product/chess-board-shared/pointer-session';
 export { defaultBoardTheme };
 
-export function identifyColors(dark: string, light: string): string {
-  const theme = defaultBoardTheme();
-  if (dark === theme.darkSquare && light === theme.lightSquare)
-    return 'default';
-  if (dark === 'green' && light === '#f0d9b5') return 'green and cream';
-  if (dark === '#b58863' && light === '#f0d9b5') return 'brown and cream';
-  return 'unrecognized ' + dark + '/' + light;
-}
-
 export const GREEN_CREAM = { darkSquare: 'green', lightSquare: '#f0d9b5' };
 
 export type ArrowAppearance =

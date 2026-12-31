@@ -5,48 +5,11 @@ import type { Logger } from '@platform/logger-shared/logger';
 import type { WebSqlTransport } from './shared-worker-transport';
 import { discardWarmSqliteWorker } from './spawn-sqlite-worker';
 
-type PreparedEntry = {
-  readonly sql: string;
-  ready: Promise<string>;
-  stmtId: string | null;
-};
-
-export type PreparedCache = Map<string, PreparedEntry>;
-
-async function finalizeStatement(
-  transport: WebSqlTransport,
-  stmtId: string,
-  logger: Logger
-): Promise<void> {
-  try {
-    await transport.request('finalize', { stmtId });
-  } catch (error: unknown) {
-    logger.warn('failed to finalize a prepared statement', {
-      stmtId,
-      error,
-    });
-  }
-}
-
-async function finalizePrepared(
-  transport: WebSqlTransport,
-  prepared: PreparedCache,
-  logger: Logger
-): Promise<void> {
-  for (const [, prep] of prepared) {
-    if (prep.stmtId !== null) {
-      await finalizeStatement(transport, prep.stmtId, logger);
-    }
-  }
-  prepared.clear();
-}
-
 const HIDDEN_IDLE_MS = 250;
 const RETURN_PAUSE_MS = 1_000;
 
 type ConnectionGateArgs = {
   readonly transport: WebSqlTransport;
-  readonly prepared: PreparedCache;
   readonly logger: Logger;
   readonly timers: Timers;
   readonly onReturned: () => void;
@@ -104,7 +67,7 @@ class ConnectionGateImpl {
       'handOver requires an idle detached connection gate'
     );
     try {
-      await this.forgetConnection();
+      await this.leave(this.args.transport.handOver());
     } catch (error: unknown) {
       this.args.logger.warn('failed to hand over the database while hidden', {
         error,
@@ -117,7 +80,7 @@ class ConnectionGateImpl {
       this.inUse,
       'in-use count must be a non-negative integer'
     );
-    if (!this.hidden || this.inUse > 0 || this.args.prepared.size > 0) return;
+    if (!this.hidden || this.inUse > 0) return;
     if (this.connecting === null || this.disconnected) return;
     this.connecting = null;
     this.missedChanges = true;
@@ -222,8 +185,12 @@ class ConnectionGateImpl {
       this.inUse,
       'in-use count must be a non-negative integer when forgetting connection'
     );
+    return this.leave(this.args.transport.disconnect());
+  }
+
+  private leave(left: Promise<void>): Promise<void> {
+    assert.defined(left, 'a page leaves the database step by step');
     this.connecting = null;
-    const left = this.args.transport.disconnect();
     this.leaving = Promise.allSettled([this.leaving, left]);
     return left;
   }
@@ -236,8 +203,6 @@ class ConnectionGateImpl {
     if (this.disconnected) return;
     this.disconnected = true;
     this.args.timers.clearInterval(this.returnTimer);
-    const { transport, prepared, logger } = this.args;
-    await finalizePrepared(transport, prepared, logger);
     await this.forgetConnection();
   }
 }

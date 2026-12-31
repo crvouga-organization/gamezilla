@@ -12,7 +12,7 @@ import type { RollbackTimeline } from '@product/game-simulation-shared/rollback-
 import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
 import { replicaTimeline } from '@product/game-simulation-shared/simulation-replica-origin';
 import type { MatchChoice } from './arcade-words';
-import { startingPosition } from './arcade-words';
+import { passCountdown, startingPosition } from './arcade-words';
 
 export type ArcadeFault = {
   readonly simulation?: (
@@ -155,6 +155,11 @@ export function openMatch(
   match.authority.subscribeTicks((_tick, inputs) => {
     match.applied = inputs;
   });
+  if (choice.underway)
+    passCountdown(simulation, {
+      current: () => match.authority.current(),
+      tick: () => runTicks(match, 1),
+    });
   return match;
 }
 

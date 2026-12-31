@@ -6,6 +6,7 @@
       "dependsOn": [
         "@platform/actor-shared#src",
         "@platform/clock-client#src",
+        "@platform/equal-shared#src",
         "@platform/keyword-shared#src",
         "@platform/kv-client#src",
         "@platform/kv-shared#src",

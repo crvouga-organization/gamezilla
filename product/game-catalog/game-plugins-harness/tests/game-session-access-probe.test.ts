@@ -3,7 +3,7 @@ import { BATTLESHIP_HARNESS_GAME } from '@product/battleship-harness/battleship-
 import type { HarnessGame } from '@product/game-session-harness/harness-game';
 import { serverEnforcementLayer } from '@product/permissions-shared/server';
 import { PONG_HARNESS_GAME } from '@product/pong-harness/pong-harness-game';
-import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
+import { SPACE_TABLES } from '@product/space-server-harness/space-tables';
 import {
   performGameSessionDecision,
   performParticipantCallOff,

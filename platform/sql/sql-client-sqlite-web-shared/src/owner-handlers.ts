@@ -1,46 +1,26 @@
 import type { Timers } from '@platform/clock-shared/types';
-import type {
-  PreparedStatement,
-  RunResult,
-  SqlClient,
-} from '@platform/sql-client-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   transactionProgramPreparers,
   transactionPrograms,
 } from '@platform/sql-client-shared/statements';
-import type { Value } from '@platform/sql-shared/sql';
+import type {
+  RunExclusive,
+  SqlLane,
+} from '@platform/sql-client-sqlite-shared/sql-lanes';
+import { laneOfSql } from '@platform/sql-client-sqlite-shared/sql-lanes';
 import { isOpRequest } from './broker-message-guards';
 import { handleBeginTx } from './owner-begin-tx';
-import type { OwnerLane, RunExclusive } from './owner-queue';
-import { laneOfSql } from './owner-queue';
 import type { RpcRequest, RpcResponse, SqlWire } from './rpc';
 import { RPC_ERROR_TX_ABORTED, serializeError, withErrorCode } from './rpc';
 import { isSqlWire, sqlBatchFromWire, sqlFromWire } from './sql-wire';
 import { workerProjections } from './sqlite-worker-client';
-
-type StmtPayload = {
-  readonly stmtId: string;
-  readonly params: readonly Value[];
-};
 
 function hasField<K extends string>(
   value: unknown,
   key: K
 ): value is Record<K, unknown> {
   return typeof value === 'object' && value !== null && key in value;
-}
-
-function isStmtPayload(value: unknown): value is StmtPayload {
-  return (
-    hasField(value, 'stmtId') &&
-    typeof value.stmtId === 'string' &&
-    hasField(value, 'params') &&
-    Array.isArray(value.params)
-  );
-}
-
-function isStmtIdPayload(value: unknown): value is { readonly stmtId: string } {
-  return hasField(value, 'stmtId') && typeof value.stmtId === 'string';
 }
 
 function isTxIdPayload(value: unknown): value is { readonly txId: string } {
@@ -59,14 +39,9 @@ function isBytesPayload(
   return hasField(value, 'bytes') && value.bytes instanceof Uint8Array;
 }
 
-function laneOf(sql: SqlWire): OwnerLane | undefined {
+function laneOf(sql: SqlWire): SqlLane | undefined {
   return laneOfSql(sql.sql);
 }
-
-const preparedStatementLanes = new WeakMap<
-  PreparedStatement<Record<string, unknown>>,
-  OwnerLane | undefined
->();
 
 function requestOrigin(request: RpcRequest): string | undefined {
   return request.origin ?? request.from;
@@ -85,7 +60,7 @@ export type ActiveTx = {
   readonly client: SqlClient;
   readonly begin?: Promise<unknown>;
   readonly origin?: string;
-  readonly lane: OwnerLane;
+  readonly lane: SqlLane;
   idleTimerId: unknown | null;
   resolveGate: () => void;
   rejectGate: (error: unknown) => void;
@@ -94,12 +69,9 @@ export type ActiveTx = {
 export type OwnerHandlerDeps = {
   readonly timers: Timers;
   readonly runExclusive: RunExclusive;
-  readonly ensureOpen: () => Promise<
-    SqlClient & { prepare: SqlClient['prepare'] }
-  >;
+  readonly ensureOpen: () => Promise<SqlClient>;
+  readonly onBegin: () => void;
   readonly emitChanged: (txId?: string, origin?: string) => void;
-  readonly stmts: Map<string, PreparedStatement<Record<string, unknown>>>;
-  readonly nextStmtId: () => string;
   readonly nextTxId: () => string;
   readonly touchTxIdle: (tx: ActiveTx) => void;
   readonly createBypassClient: (owner: SqlClient) => SqlClient;
@@ -118,24 +90,6 @@ export type OwnerHandlerDeps = {
   setTxGate: (gate: Promise<void> | null) => void;
 };
 
-async function runSql(
-  deps: OwnerHandlerDeps,
-  sql: SqlWire,
-  txClient?: SqlClient
-): Promise<RunResult> {
-  const c = txClient ?? (await deps.ensureOpen());
-  return c.run(sqlFromWire(sql));
-}
-
-async function querySql<T extends Record<string, unknown>>(
-  deps: OwnerHandlerDeps,
-  sql: SqlWire,
-  txClient?: SqlClient
-): Promise<T[]> {
-  const c = txClient ?? (await deps.ensureOpen());
-  return c.query(sqlFromWire<T>(sql));
-}
-
 function requireTx(deps: OwnerHandlerDeps, txId: string): ActiveTx {
   const activeTx = deps.getActiveTx();
   if (activeTx === null || activeTx.txId !== txId) {
@@ -147,17 +101,6 @@ function requireTx(deps: OwnerHandlerDeps, txId: string): ActiveTx {
   }
   deps.touchTxIdle(activeTx);
   return activeTx;
-}
-
-function lookupStmt(
-  deps: OwnerHandlerDeps,
-  stmtId: string
-): PreparedStatement<Record<string, unknown>> {
-  const stmt = deps.stmts.get(stmtId);
-  if (stmt === undefined) {
-    throw new Error(`Unknown statement ${stmtId}`);
-  }
-  return stmt;
 }
 
 async function handleQuery(
@@ -182,59 +125,12 @@ async function handleRun(
 ): Promise<RpcResponse> {
   const sql = checkedPayload(request, isSqlWire);
   const result = await deps.runExclusive(async () => {
-    const out = await runSql(deps, sql);
+    const db = await deps.ensureOpen();
+    deps.onBegin();
+    const out = await db.run(sqlFromWire(sql));
     deps.emitChanged(undefined, requestOrigin(request));
     return out;
   }, laneOf(sql));
-  return { id: request.id, ok: true, result };
-}
-
-async function handlePrepare(
-  deps: OwnerHandlerDeps,
-  request: RpcRequest
-): Promise<RpcResponse> {
-  const wire = checkedPayload(request, isSqlWire);
-  const lane = laneOf(wire);
-  const stmtId = await deps.runExclusive(async () => {
-    const c = await deps.ensureOpen();
-    const stmt = c.prepare(sqlFromWire(wire));
-    preparedStatementLanes.set(stmt, lane);
-    const id = deps.nextStmtId();
-    deps.stmts.set(id, stmt);
-    return id;
-  }, lane);
-  return { id: request.id, ok: true, result: { stmtId } };
-}
-
-async function handleStmtQuery(
-  deps: OwnerHandlerDeps,
-  request: RpcRequest
-): Promise<RpcResponse> {
-  const payload = checkedPayload(request, isStmtPayload);
-  const prepared = deps.stmts.get(payload.stmtId);
-  const lane =
-    prepared === undefined ? undefined : preparedStatementLanes.get(prepared);
-  const rows = await deps.runExclusive(async () => {
-    const stmt = lookupStmt(deps, payload.stmtId);
-    return stmt.query([...payload.params]);
-  }, lane);
-  return { id: request.id, ok: true, result: rows };
-}
-
-async function handleStmtRun(
-  deps: OwnerHandlerDeps,
-  request: RpcRequest
-): Promise<RpcResponse> {
-  const payload = checkedPayload(request, isStmtPayload);
-  const prepared = deps.stmts.get(payload.stmtId);
-  const lane =
-    prepared === undefined ? undefined : preparedStatementLanes.get(prepared);
-  const result = await deps.runExclusive(async () => {
-    const stmt = lookupStmt(deps, payload.stmtId);
-    const out = await stmt.run([...payload.params]);
-    deps.emitChanged(undefined, requestOrigin(request));
-    return out;
-  }, lane);
   return { id: request.id, ok: true, result };
 }
 
@@ -242,12 +138,9 @@ async function handleTxQuery(
   deps: OwnerHandlerDeps,
   request: RpcRequest
 ): Promise<RpcResponse> {
-  const payload = checkedPayload(request, isTxSqlPayload);
-  const rows = await querySql(
-    deps,
-    payload.sql,
-    requireTx(deps, payload.txId).client
-  );
+  const { txId, sql } = checkedPayload(request, isTxSqlPayload);
+  const { client } = requireTx(deps, txId);
+  const rows = await client.query(sqlFromWire(sql));
   return { id: request.id, ok: true, result: rows };
 }
 
@@ -255,12 +148,9 @@ async function handleTxRun(
   deps: OwnerHandlerDeps,
   request: RpcRequest
 ): Promise<RpcResponse> {
-  const payload = checkedPayload(request, isTxSqlPayload);
-  const result = await runSql(
-    deps,
-    payload.sql,
-    requireTx(deps, payload.txId).client
-  );
+  const { txId, sql } = checkedPayload(request, isTxSqlPayload);
+  const { client } = requireTx(deps, txId);
+  const result = await client.run(sqlFromWire(sql));
   return { id: request.id, ok: true, result };
 }
 
@@ -297,12 +187,9 @@ async function dispatchOwnerRequest(
 ): Promise<RpcResponse> {
   switch (request.op) {
     case 'query':
+      return handleQuery(deps, request);
     case 'run':
-    case 'prepare':
-    case 'stmtQuery':
-    case 'stmtRun':
-    case 'finalize':
-      return dispatchStatementRequest(deps, request);
+      return handleRun(deps, request);
     default:
       return dispatchNonStatementRequest(deps, request);
   }
@@ -324,29 +211,6 @@ async function dispatchNonStatementRequest(
       return dispatchTxRequest(deps, request);
     default:
       return dispatchDatabaseRequest(deps, request);
-  }
-}
-
-async function dispatchStatementRequest(
-  deps: OwnerHandlerDeps,
-  request: RpcRequest
-): Promise<RpcResponse> {
-  switch (request.op) {
-    case 'query':
-      return handleQuery(deps, request);
-    case 'run':
-      return handleRun(deps, request);
-    case 'prepare':
-      return handlePrepare(deps, request);
-    case 'stmtQuery':
-      return handleStmtQuery(deps, request);
-    case 'stmtRun':
-      return handleStmtRun(deps, request);
-    case 'finalize':
-      deps.stmts.delete(checkedPayload(request, isStmtIdPayload).stmtId);
-      return { id: request.id, ok: true, result: null };
-    default:
-      throw new Error(`Unsupported op ${request.op}`);
   }
 }
 

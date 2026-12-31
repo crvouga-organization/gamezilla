@@ -3,6 +3,7 @@ import { createContext, untrack, useContext } from 'solid-js';
 
 export type AppHostCapabilities = {
   readonly documentHistory: boolean;
+  readonly opensDatabaseBehindScreen: boolean;
   readonly manageShortcutScope: boolean;
   readonly persistHref: boolean;
   readonly installPerfAssertions: boolean;
@@ -13,6 +14,7 @@ export type AppHostCapabilities = {
 
 export const BROWSER_APP_HOST: AppHostCapabilities = {
   documentHistory: true,
+  opensDatabaseBehindScreen: true,
   manageShortcutScope: true,
   persistHref: false,
   installPerfAssertions: true,
@@ -23,6 +25,7 @@ export const BROWSER_APP_HOST: AppHostCapabilities = {
 
 export const EMBEDDED_APP_HOST: AppHostCapabilities = {
   documentHistory: false,
+  opensDatabaseBehindScreen: false,
   manageShortcutScope: false,
   persistHref: true,
   installPerfAssertions: false,

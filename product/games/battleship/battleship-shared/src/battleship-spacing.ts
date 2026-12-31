@@ -1,4 +1,5 @@
-import { boardFor, offsetCell } from './battleship-board';
+import { type BoardSpec, boardFor, CLASSIC } from './battleship-board';
+import { offsetCell } from './battleship-grid';
 
 const SURROUNDING = [
   { dc: -1, dr: -1 },
@@ -14,6 +15,12 @@ const SURROUNDING = [
 export function isNoTouch(mode?: string): boolean {
   mode = mode?.slice(mode.indexOf('!') + 1);
   return mode === 'notouch' || (mode?.endsWith('-notouch') ?? false);
+}
+
+export function setupBoard(position?: string): BoardSpec {
+  return position?.startsWith('bs:4:')
+    ? boardFor(position.split(':')[2])
+    : CLASSIC;
 }
 
 export function isNoTouchPosition(position?: string): boolean {

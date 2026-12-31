@@ -12,6 +12,7 @@ import { EXPLORATION_STRATEGIES, faultCoverage } from './strategies';
 export type ExplorationBounds = {
   readonly seed: string;
   readonly batches: number;
+  readonly furtherBatches?: number;
   readonly scenariosPerBatch: number;
   readonly strategies?: readonly ExplorationStrategy[];
   readonly auditShare?: number;
@@ -32,6 +33,9 @@ const AUDIT_SHARE = 0.5;
 const SCHEDULES_PER_BASE = 60;
 const MINIMIZING_REPLAYS = 400;
 const MOST_SHRINKS = 200;
+
+const isPerformed = ({ features }: TargetTally, action: string): boolean =>
+  features.has(performedFeature(action));
 
 function findingText(finding: ExploratoryFinding): string {
   const { failure, minimized, classification } = finding;
@@ -92,7 +96,7 @@ function coverageProblems(
     if ((tally.checks[id] ?? 0) === 0)
       problems.push(`${target.id}: ${id} was never evaluated`);
   for (const { name } of target.actions)
-    if (!tally.features.has(performedFeature(name)))
+    if (!isPerformed(tally, name))
       problems.push(`${target.id}: ${name} was never performed`);
   problems.push(...faultProblems(target, tally));
   const proposed = tally.applied + tally.skipped;
@@ -103,10 +107,7 @@ function coverageProblems(
   return problems;
 }
 
-export async function exploreWithinBounds(
-  target: ScenarioTarget,
-  budget: ExplorationBounds
-): Promise<BoundedExploration> {
+function checkBounds(target: ScenarioTarget, budget: ExplorationBounds): void {
   assert.positiveInteger(
     budget.batches,
     'exploration needs a positive number of batches'
@@ -119,8 +120,20 @@ export async function exploreWithinBounds(
     target.maxSteps,
     'exploration needs a positive limit on steps'
   );
+  if (budget.furtherBatches !== undefined)
+    assert.nonNegativeInteger(
+      budget.furtherBatches,
+      'an exploration may go on for a number of batches'
+    );
   if (budget.faultProbeSteps !== undefined)
     assert.positiveInteger(budget.faultProbeSteps, 'a fault probe needs work');
+}
+
+export async function exploreWithinBounds(
+  target: ScenarioTarget,
+  budget: ExplorationBounds
+): Promise<BoundedExploration> {
+  checkBounds(target, budget);
   const maxReplays = budget.minimizingReplays ?? MINIMIZING_REPLAYS;
   const state = await runExploratoryCampaign({
     targets: [target],
@@ -131,6 +144,10 @@ export async function exploreWithinBounds(
     batchMs: Number.POSITIVE_INFINITY,
     maxRuns: budget.scenariosPerBatch,
     maxBatches: budget.batches,
+    goesOn: (soFar) =>
+      soFar.batches < budget.batches + (budget.furtherBatches ?? 0) &&
+      soFar.findings.length === 0 &&
+      coverageProblems(target, tallyOf(soFar, target)).length > 0,
     maxShrinks: Math.min(MOST_SHRINKS, maxReplays),
     auditShare: budget.auditShare ?? AUDIT_SHARE,
     schedulesPerBase: budget.schedulesPerBase ?? SCHEDULES_PER_BASE,

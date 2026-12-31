@@ -1,4 +1,4 @@
-import type { Clock, Timers } from '@platform/clock-shared/types';
+import type { Timers } from '@platform/clock-shared/types';
 import { createLogger } from '@platform/logger-shared/logger';
 import type { SubscriptionProviders } from '@platform/payments-shared/providers';
 import {
@@ -26,10 +26,6 @@ function sharedRequestSqlClient(shared: SqlClient): SqlClient {
   });
 }
 
-function wholeMillisecondClock(harnessClock: Clock): Clock {
-  return { now: () => Math.floor(harnessClock.now()) };
-}
-
 type ServerEnvDeps = {
   readonly serverEvents: PubSub | undefined;
   readonly id: string;
@@ -46,7 +42,7 @@ type ServerEnvDeps = {
 export function buildServerEnv(args: ServerEnvDeps): ServerEnv {
   const { id, session, seed, timers, shared, pubSubBus } = args;
   return {
-    clock: wholeMillisecondClock(session.ports.clock),
+    clock: session.ports.clock,
     timers,
     createId: session.ports.createId,
     random: session.ports.random,

@@ -1,5 +1,7 @@
 import * as loaders from '@dicebear/collection/async';
 import type { Style } from '@dicebear/core';
+import { present } from '@platform/assert-shared/present';
+import { type Deferred, deferredModule } from '@platform/async-shared/deferred';
 import {
   DEFAULT_STYLE_KEY,
   isStyleKey,
@@ -33,13 +35,6 @@ void EVERY_LISTED_STYLE_SUPPORTED;
 
 export type AvatarStyle = Style<Record<string, unknown>>;
 
-const loaded = new Map<StyleKey, AvatarStyle>();
-const loading = new Map<StyleKey, Promise<AvatarStyle>>();
-
-export function loadedAvatarStyle(key: string): AvatarStyle | undefined {
-  return loaded.get(styleKeyOrDefault(key));
-}
-
 function isAvatarStyle(value: unknown): value is AvatarStyle {
   return (
     typeof value === 'object' &&
@@ -49,28 +44,29 @@ function isAvatarStyle(value: unknown): value is AvatarStyle {
   );
 }
 
+export async function fetchAvatarStyle(key: StyleKey): Promise<AvatarStyle> {
+  const load: () => Promise<unknown> = loaders[key];
+  const style = await load();
+  if (!isAvatarStyle(style))
+    throw new TypeError(`DiceBear loader for ${key} returned no style`);
+  return style;
+}
+
+const STYLES: ReadonlyMap<StyleKey, Deferred<AvatarStyle>> = new Map(
+  STYLE_KEYS.map((key) => [key, deferredModule(() => fetchAvatarStyle(key))])
+);
+
+export function styleNamed(key: string): Deferred<AvatarStyle> {
+  const known = styleKeyOrDefault(key);
+  return present(STYLES.get(known), 'every style that is listed');
+}
+
+export function loadedAvatarStyle(key: string): AvatarStyle | undefined {
+  return styleNamed(key).peek();
+}
+
 export function loadAvatarStyle(key: string): Promise<AvatarStyle> {
-  const styleKey = styleKeyOrDefault(key);
-  const ready = loaded.get(styleKey);
-  if (ready !== undefined) return Promise.resolve(ready);
-  const pending = loading.get(styleKey);
-  if (pending !== undefined) return pending;
-  const load: () => Promise<unknown> = loaders[styleKey];
-  const started = load()
-    .then((style) => {
-      if (!isAvatarStyle(style)) {
-        throw new TypeError(
-          `DiceBear loader for ${styleKey} returned no style`
-        );
-      }
-      loaded.set(styleKey, style);
-      return style;
-    })
-    .finally(() => {
-      loading.delete(styleKey);
-    });
-  loading.set(styleKey, started);
-  return started;
+  return styleNamed(key).load();
 }
 
 const PREFETCH_BATCH = 4;

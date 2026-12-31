@@ -1,38 +1,33 @@
 import { present } from '@platform/assert-shared/present';
-import {
-  type Card,
-  cardLabel,
-  dealPoints,
-  isCard,
-  parseCards,
-} from './hearts-cards';
+import { cardLabel, dealPoints } from './card-values';
+import { type Card, isCard, parseCards } from './hearts-cards';
 import {
   type HeartsPosition,
   type HeartsRulesConfig,
   initialHearts,
-  isHeartsSide,
-  passDirection,
   positionRules,
-  type Seat,
-  seatOfSide,
-  sideOfSeat,
 } from './hearts-position';
-import {
-  canClaimRemainingTricks,
-  computeDealScores,
-  legalCards,
-  lowestSeats,
-  type MoonChoice,
-  matchOver,
-  moonShot,
-  seatToPlay,
-} from './hearts-tricks';
+import { moonShot, seatToPlay } from './hearts-tricks';
 import {
   DEFAULT_HEARTS_RULES,
   encodeHeartsRules,
   parseHeartsRules,
   rulesEqual,
 } from './hearts-variants';
+import { canClaimRemainingTricks, legalCards } from './legal-play';
+import {
+  computeDealScores,
+  lowestSeats,
+  type MoonChoice,
+  matchOver,
+} from './scoring';
+import {
+  isHeartsSide,
+  passDirection,
+  type Seat,
+  seatOfSide,
+  sideOfSeat,
+} from './seating';
 
 export type HeartsAction =
   | {
