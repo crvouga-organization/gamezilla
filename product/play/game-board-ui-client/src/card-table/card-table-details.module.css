@@ -254,6 +254,9 @@
   min-height: 0;
   display: none;
 }
+.guide > [data-kept-hint]::before {
+  content: attr(data-kept-hint) / "";
+}
 
 @container card-table not (min-width: 22rem) {
   .table > .center {

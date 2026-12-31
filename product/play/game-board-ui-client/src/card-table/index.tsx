@@ -489,22 +489,43 @@ function ActionRow(props: { action: CardTableAction }): JSX.Element {
   );
 }
 
+function handInstructionShown(props: CardTableProps): string | undefined {
+  return props.handWaiting === undefined &&
+    !props.hand.some((card) => card.refusal !== undefined)
+    ? props.handInstruction
+    : undefined;
+}
+
+function useKeptHint(props: CardTableProps, reasons: () => readonly string[]) {
+  const words = () =>
+    handInstructionShown(props) || props.handWaiting || reasons()[0];
+  const last = createMemo<string | undefined>((before) =>
+    props.hand.length > 0 ? words() || before : undefined
+  );
+  return () => (words() ? undefined : last());
+}
+
 function HandGuidance(
   props: CardTableProps & {
     readonly reasons: readonly string[];
     readonly refused: string;
   }
 ): JSX.Element {
+  const kept = useKeptHint(props, () => props.reasons);
   return (
     <>
-      <Show
-        when={
-          props.handInstruction &&
-          props.handWaiting === undefined &&
-          !props.hand.some((card) => card.refusal !== undefined)
-        }
-      >
+      <Show when={handInstructionShown(props)}>
         <p class={styles['guidance']}>{props.handInstruction}</p>
+      </Show>
+      <Show when={kept()}>
+        {(hint) => (
+          <p
+            class={styles['guidance']}
+            data-kept-hint={hint()}
+            data-said="true"
+            aria-hidden="true"
+          />
+        )}
       </Show>
       <Show when={props.handWaiting}>
         {(waiting) => (
