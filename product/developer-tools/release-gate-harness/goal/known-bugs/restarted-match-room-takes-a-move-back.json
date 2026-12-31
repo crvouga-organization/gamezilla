@@ -1,0 +1,4 @@
+{
+  "summary": "When the room of a match restarted a few moves behind the saved match, the next command was decided on that older position. Saving it took a saved move back, and a player who resigned was told to abort because the room had not seen both players move.",
+  "regressionTest": "product/play/game-session-shared/tests/restarted-match-room.test.ts"
+}

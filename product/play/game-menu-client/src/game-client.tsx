@@ -4,7 +4,11 @@ import {
   deferredModule,
 } from '@platform/async-client/deferred-component';
 import { assertGameCues } from '@platform/turn-game-shared/game-cue';
-import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
+import { boardOnly } from '@platform/turn-game-shared/game-frame';
+import type {
+  GameBoardProps,
+  GamePresentation,
+} from '@platform/turn-game-shared/game-presentation';
 import {
   type GameCapability,
   gameFamily,
@@ -17,6 +21,7 @@ import type {
   GameRegistration,
 } from '@product/game-session-shared/game-definition';
 import { assertGameDefinitions } from '@product/game-session-shared/game-definition';
+import { MoveReview } from '@product/game-ui-client/game-subject';
 import type { GameLesson } from '@product/how-to-play-client/lesson';
 import type {
   GameClientAction,
@@ -24,7 +29,10 @@ import type {
   GameClientMode,
   GameQuickActionKind,
 } from '@product/spaces-shared/game';
+import type { Confirmation } from '@product/turn-game-client/move-confirmation';
+import { reviewBoardMoves } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
+import type { Accessor } from 'solid-js';
 import {
   assertQuickActions,
   buildGameClientActions,
@@ -365,4 +373,24 @@ function assertModesOfferedOnce(
         `${registry}: no mode of ${family} has the id ${family} — the game's one tile opens that mode`
       );
   }
+}
+
+export function confirmableBoard(
+  Board: (props: GameBoardProps) => JSX.Element,
+  usePreference: () => Accessor<Confirmation>,
+  describe: (action: string) => string
+) {
+  return boardOnly((props) => (
+    <MoveReview testId={props.testId} describe={describe}>
+      {(clock) => {
+        const move = reviewBoardMoves(props, usePreference(), clock);
+        return {
+          board: Board(move.board),
+          pending: move.pending,
+          confirm: move.confirm,
+          cancel: move.cancel,
+        };
+      }}
+    </MoveReview>
+  ));
 }

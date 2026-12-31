@@ -2,6 +2,60 @@ import { type Line, square } from '@product/experience-harness/chess';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import type { Director, Player } from '@product/walkthrough-harness/director';
 
+const confirm = H.multiplayerBoard + '-confirm';
+
+async function previewPawn(player: Player, move: 'd4' | 'e4' | 'e5') {
+  const side = move === 'e5' ? 'black' : 'white';
+  const from = move === 'e5' ? 'e7' : move === 'e4' ? 'e2' : 'd2';
+  await player.attribute('multiplayer-game', 'data-can-move', 'true');
+  await player.see(H.multiplayerBoard);
+  const board = player.ui.get(H.multiplayerBoard);
+  await board.tapAt(square(from, side));
+  await board.tapAt(square(move, side));
+  await player.see(confirm);
+}
+
+export async function confirmDailyPawn(player: Player, move: 'e4' | 'e5') {
+  await previewPawn(player, move);
+  await player.hit(confirm);
+}
+
+export async function dailyOpening(d: Director, white: Player, black: Player) {
+  await d.step(
+    ['preview', 'Daily game', white.id],
+    'Try d4 without confirming',
+    'Only White can confirm or cancel. Black still sees the starting position.',
+    async () => {
+      const start = await black
+        .loc('multiplayer-game')
+        .getAttribute('data-fen');
+      if (!start) throw Error('Missing daily starting position');
+      await previewPawn(white, 'd4');
+      await white.see(H.multiplayerBoard + '-cancel');
+      await black.absent(confirm);
+      await black.absent('multiplayer-move-1');
+      await black.attribute('multiplayer-game', 'data-fen', start);
+      await black.attribute('multiplayer-game', 'data-can-move', 'false');
+    }
+  );
+  await d.step(
+    ['opening', 'Opening', white.id + black.id],
+    'Cancel d4, confirm e4 and reply with e5',
+    'Both players see only the two confirmed moves in order',
+    async () => {
+      await white.hit(H.multiplayerBoard + '-cancel');
+      await white.absent(confirm);
+      await confirmDailyPawn(white, 'e4');
+      await black.see('multiplayer-move-1', 'e4');
+      await confirmDailyPawn(black, 'e5');
+      await d.together(d.all, async (player) => {
+        await player.see('multiplayer-move-1', 'e4');
+        await player.see('multiplayer-move-2', 'e5');
+      });
+    }
+  );
+}
+
 export async function playLine(
   d: Director,
   script: Line,
