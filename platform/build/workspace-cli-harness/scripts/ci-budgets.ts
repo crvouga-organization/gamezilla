@@ -9,12 +9,12 @@ import {
   recordOf,
 } from './checked-shape';
 
-export type SecondsRange = {
+type SecondsRange = {
   readonly min: number;
   readonly max: number;
 };
 
-export type WorkflowBinding = {
+type WorkflowBinding = {
   readonly file: string;
   readonly titles?: readonly string[];
   readonly jobs?: readonly string[];
@@ -22,7 +22,7 @@ export type WorkflowBinding = {
   readonly platform?: boolean;
 };
 
-export type JobAdmission = {
+type JobAdmission = {
   readonly beforeSetup: number;
   readonly beforeProduction?: number;
 };
@@ -38,13 +38,13 @@ export type StageBudget = {
   readonly workflows: readonly WorkflowBinding[];
 };
 
-export type SerializedJob = {
+type SerializedJob = {
   readonly concurrencyGroup: string;
   readonly budgetSeconds: number;
   readonly exceptional?: boolean;
 };
 
-export type ThroughputBudget = {
+type ThroughputBudget = {
   readonly requiredDeploymentsPerDay: number;
   readonly burstDeploymentsPerHour: number;
   readonly maxUtilization: number;
@@ -78,9 +78,9 @@ export const MANDATED_MAX_SECONDS: Readonly<Record<string, number>> = {
   nightly: 3600,
 };
 
-export const MANDATED_DEPLOYMENTS_PER_DAY = 500;
+const MANDATED_DEPLOYMENTS_PER_DAY = 500;
 
-export const MANDATED_ROLLBACK_SECONDS = 30;
+const MANDATED_ROLLBACK_SECONDS = 30;
 
 export const BUDGETS_PATH =
   'platform/build/workspace-cli-harness/ci-budgets.json';

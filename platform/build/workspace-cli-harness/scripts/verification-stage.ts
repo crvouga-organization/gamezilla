@@ -3,7 +3,7 @@ import { PR_TASK_SECONDS } from './pr-selection';
 import { toolchainsFor } from './task-toolchains';
 import { browserTask, solverTask } from './verify-browser-tasks';
 
-export const RELEASE_INTEGRITY_TASKS: readonly string[] = [
+const RELEASE_INTEGRITY_TASKS: readonly string[] = [
   '@platform/workspace-cli-harness#verify:secrets',
   '@product/app-shell-server#verify:schema-evolution',
 ];
