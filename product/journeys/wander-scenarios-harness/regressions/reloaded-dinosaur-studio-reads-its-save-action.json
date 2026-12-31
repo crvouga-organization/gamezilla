@@ -1,0 +1,51 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "reloaded-dinosaur-studio-reads-its-save-action",
+  "summary": "Reloading the dinosaur studio read its save action from a memo that had not been committed yet",
+  "invariant": "code.nothing-fails-unseen",
+  "issue": 4591,
+  "failedAt": "ebf6787ea7112936ae7f725a58d022be89a9b211",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "0374802861844177",
+    "scenario": {
+      "target": "journeys/anywhere",
+      "fidelity": "in-process",
+      "seed": 1516888830,
+      "input": {
+        "files": 0,
+        "game": 0,
+        "state": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "tap",
+          "args": ["bob", "tab-profile"]
+        },
+        {
+          "action": "tap",
+          "args": ["bob", "profile-dinosaur-studio"]
+        },
+        {
+          "action": "reload",
+          "args": ["bob", ""]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
