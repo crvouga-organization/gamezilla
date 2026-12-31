@@ -5068,10 +5068,10 @@
       "feature": "native-app",
       "game": null,
       "status": "partial",
-      "statement": "The web app can be installed through its manifest and icons, though it never invites the person to do so. Capacitor projects for iOS and Android and a separate Swift client exist in source with haptics and sharing. None has push notifications.",
+      "statement": "Once games are saved, Settings offers a browser install or Safari Home Screen instructions. After a browser restart, the installed web app reopens locally for offline computer play, starter puzzles and review of saved moves. The Capacitor projects support haptics and sharing.",
       "quality": {
         "rating": 3,
-        "reason": "Installable web and two mobile projects are a sound base, but without push a mobile app loses much of its point."
+        "reason": "A player can return without a connection, finish local play and review it. Store distribution and delivery of notifications on physical devices remain unverified."
       },
       "proof": [
         {
@@ -5093,11 +5093,35 @@
         {
           "kind": "test",
           "path": "apps/client/scripts/mobile-html.test.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/app-shell/app-root-client/src/wall-install-offer.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/app-shell/app-root-client/tests/install-offer.test.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/developer-tools/storybook-harness/scripts/offline-play.ts"
+        },
+        {
+          "kind": "spec",
+          "path": "product/app-shell/specs/offline-open.feature"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.offline-return.bot"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.offline-return.puzzle"
         }
       ],
       "limitations": [
-        "Whether the apps are published in a store cannot be proven from source.",
-        "Searched for beforeinstallprompt and found no install invitation."
+        "No signed store build was tested. Web push exists behind deployment configuration.",
+        "The install dialog was simulated. Native gestures, keyboard behavior and tactile output still need device checks."
       ]
     },
     {
@@ -5489,7 +5513,7 @@
       "feature": "perceived-load-speed",
       "game": null,
       "status": "present",
-      "statement": "On a fresh visit the app prints a lobby before the interactive view takes over. In local Chromium the first frame with a visible, enabled New space target at the pointer was 434–983 ms after navigation. Selecting Discover worked at both widths. A separate Chromium benchmark measures the first board, a saved game, moves and four tab switches with offline installation enabled.",
+      "statement": "In six fresh Chromium visits, New space was visible and enabled after 434–983 ms and Discover worked at both widths. On a prepared 390 × 844 profile with 4× CPU slowdown and 400 ms document latency, median time to a usable Search tab fell from 1,013 to 762 ms. A separate Chromium benchmark measures the first board, a saved game, moves and four tab switches with offline installation enabled.",
       "quality": {
         "rating": 3,
         "reason": "New space was reachable within a second in all six local visits. The selected Discover tab appeared later, sometimes more than a second after navigation. The printed screen alone does not show when the app responds."
@@ -5529,7 +5553,7 @@
         },
         {
           "kind": "source",
-          "path": "product/app-shell/app-shell-vite-server/src/fresh-landing.ts"
+          "path": "product/app-shell/app-shell-harness/installed-app-audit.json"
         },
         {
           "kind": "test",
@@ -5547,7 +5571,8 @@
       "limitations": [
         "Nine alternating Chromium visits per build on 5c6dddbf2b, 2026-12-31. The throttled phone fetched a median 3.42 MB through the first Chess board, down from 6.61 MB, with zero repeat script reads instead of 257. First board took 17.53 s, up from 14.37 s. Return fell from 8.21 to 6.55 s and move feedback from 603 to 382 ms. Desktop first board took 2.58 s. Shared loopback host without a sync backend. Timing varied with load.",
         "Local production build at 36546d6f44, 2026-12-31. Fresh browser contexts on loopback with service workers blocked. At 390 by 844 the target appeared after 919, 655 and 434 ms. At 1280 by 800 it appeared after 757, 983 and 884 ms.",
-        "After clicking Discover as soon as the target was detected, its selected state was observed at 1386, 922 and 687 ms from navigation on the narrow screen and 1176, 1599 and 1584 ms on the wide screen. Includes automation latency and shared host load. Six visits do not establish the seven-day service target."
+        "After clicking Discover as soon as the target was detected, its selected state was observed at 1386, 922 and 687 ms from navigation on the narrow screen and 1176, 1599 and 1584 ms on the wide screen. Includes automation latency and shared host load. Six visits do not establish the seven-day service target.",
+        "The installed launch test used five fresh processes per build with a prepared profile. Two runs exceeded 1.7 seconds on the shared host. Its Search timing and the fresh-visit New space timings measure different actions under different conditions."
       ]
     },
     {
@@ -5595,7 +5620,7 @@
       "feature": "phone-layout",
       "game": null,
       "status": "present",
-      "statement": "On a phone boards use the full width, actions sit in a bottom bar and the main pages have four tabs at the bottom. During play the title, companion, players and turn rows stand above the board, so it starts two fifths down the screen or lower. Pong and light cycles accept touch. Rules also cover short screens and rotation without losing the place.",
+      "statement": "On a phone boards use the full width, actions sit in a bottom bar and the main pages have four tabs at the bottom. During play the title, companion, players and turn rows stand above the board, so it starts two fifths down the screen or lower. Pong and light cycles accept touch. Rules also cover short screens and rotation without losing the place. The installed shell requests keyboard resizing and safe area insets. The offline recording shows Connect Four and its history at 420 × 860.",
       "quality": {
         "rating": 3,
         "reason": "At 390 by 844 the whole chessboard fits above the action bar. The board starts about 334 pixels down and some commands sit behind an overflow menu. The top bar relies on icons."
@@ -5608,10 +5633,6 @@
         {
           "kind": "source",
           "path": "product/play/game-ui-client/src/game-session-layout/index.tsx"
-        },
-        {
-          "kind": "source",
-          "path": "product/app-shell/app-root-client/src/app-tab-bar-view.tsx"
         },
         {
           "kind": "test",
@@ -5648,6 +5669,10 @@
         {
           "kind": "observed",
           "path": "ours.returning-guest-phone.home"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.offline-return.bot"
         }
       ],
       "limitations": [
@@ -17012,6 +17037,60 @@
       },
       "limitations": [
         "Captured the Study screen in a local Vite fixture with test storage."
+      ]
+    },
+    {
+      "id": "ours.offline-return.bot",
+      "title": "Reopen offline and review a computer game",
+      "description": "A guest starts Connect Four offline, restarts Chromium, rotates the board and plays another turn. After a third offline launch the guest opens the finished game and reviews both moves.",
+      "url": "ours:/",
+      "capturedAt": "2026-12-31T08:13:00Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 420,
+        "height": 860
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-5138ace3803623fe.mp4",
+        "sha256": "5138ace3803623fe581ab9e79ef635da1182ffdd22086e941c0de18b25b550b0",
+        "dhash": null
+      },
+      "limitations": [
+        "Three visits joined across Chromium restarts using one clean phone profile with fixture branding. The test reconnects after the offline checks."
+      ]
+    },
+    {
+      "id": "ours.offline-return.puzzle",
+      "title": "Resume a starter puzzle without a connection",
+      "description": "The first warehouse move survives a full browser restart. The guest pushes the crate onto its goal and opens the next puzzle offline.",
+      "url": "ours:/",
+      "capturedAt": "2026-12-31T08:13:00Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 420,
+        "height": 860
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-39a963ff09d4ffd2.mp4",
+        "sha256": "39a963ff09d4ffd2f033b86ad22c6570a1a54c45a01492dc3eef0453991f703f",
+        "dhash": null
+      },
+      "limitations": [
+        "Two visits joined across Chromium restarts using one clean phone profile with fixture branding. The test reconnects after the offline checks."
       ]
     }
   ],

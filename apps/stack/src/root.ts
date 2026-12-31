@@ -7,10 +7,14 @@ import {
 } from '@platform/layout-stability-shared/layout-stability';
 import { installLayoutStabilityMonitor } from '@platform/layout-stability-shared/layout-stability-monitor';
 import { preloadOpening } from '@platform/ui-recovery-client/opening';
+import { installOffer } from '@product/app-root-client/wall-install-offer';
 import type { FreshLandingClick } from './boot';
 import { handleBootImportFailure } from './boot-import-recovery';
 import { armIdleBoot, armOpeningDownload } from './fresh-landing-idle-boot';
 import './page-press';
+
+if (import.meta.env.PROD && import.meta.env.MODE !== 'mobile')
+  installOffer.listen(window);
 
 const layoutStability = installLayoutStabilityMonitor(
   window,

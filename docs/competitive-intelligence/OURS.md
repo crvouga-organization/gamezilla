@@ -1576,13 +1576,13 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 partial · 3/5
 
-The web app can be installed through its manifest and icons, though it never invites the person to do so. Capacitor projects for iOS and Android and a separate Swift client exist in source with haptics and sharing. None has push notifications.
+Once games are saved, Settings offers a browser install or Safari Home Screen instructions. After a browser restart, the installed web app reopens locally for offline computer play, starter puzzles and review of saved moves. The Capacitor projects support haptics and sharing.
 
-**Why.** Installable web and two mobile projects are a sound base, but without push a mobile app loses much of its point.
+**Why.** A player can return without a connection, finish local play and review it. Store distribution and delivery of notifications on physical devices remain unverified.
 
-**Limits.** Whether the apps are published in a store cannot be proven from source. Searched for beforeinstallprompt and found no install invitation.
+**Limits.** No signed store build was tested. Web push exists behind deployment configuration. The install dialog was simulated. Native gestures, keyboard behavior and tactile output still need device checks.
 
-Proof: [source](../../apps/client/capacitor.config.ts), [source](../../apps/client/index.html), [source](../../platform/device/device-capacitor-client/src/wall-capacitor-navigation.ts), [source](../../product/brand/product-brand-shared/src/brand-artifact-web.ts), [test](../../apps/client/scripts/mobile-html.test.ts)
+Proof: [source](../../apps/client/capacitor.config.ts), [source](../../apps/client/index.html), [source](../../platform/device/device-capacitor-client/src/wall-capacitor-navigation.ts), [source](../../product/brand/product-brand-shared/src/brand-artifact-web.ts), [test](../../apps/client/scripts/mobile-html.test.ts), [source](../../product/app-shell/app-root-client/src/wall-install-offer.ts), [test](../../product/app-shell/app-root-client/tests/install-offer.test.tsx), [test](../../product/developer-tools/storybook-harness/scripts/offline-play.ts), [spec](../../product/app-shell/specs/offline-open.feature), [ours.offline-return.bot](OURS.md#oursoffline-returnbot), [ours.offline-return.puzzle](OURS.md#oursoffline-returnpuzzle)
 
 #### ours.offline-play
 
@@ -1702,13 +1702,13 @@ Proof: [source](../../product/permissions/permissions-shared/src/permission-cata
 
 present · 3/5
 
-On a fresh visit the app prints a lobby before the interactive view takes over. In local Chromium the first frame with a visible, enabled New space target at the pointer was 434–983 ms after navigation. Selecting Discover worked at both widths. A separate Chromium benchmark measures the first board, a saved game, moves and four tab switches with offline installation enabled.
+In six fresh Chromium visits, New space was visible and enabled after 434–983 ms and Discover worked at both widths. On a prepared 390 × 844 profile with 4× CPU slowdown and 400 ms document latency, median time to a usable Search tab fell from 1,013 to 762 ms. A separate Chromium benchmark measures the first board, a saved game, moves and four tab switches with offline installation enabled.
 
 **Why.** New space was reachable within a second in all six local visits. The selected Discover tab appeared later, sometimes more than a second after navigation. The printed screen alone does not show when the app responds.
 
-**Limits.** Nine alternating Chromium visits per build on 5c6dddbf2b, 2026-12-31. The throttled phone fetched a median 3.42 MB through the first Chess board, down from 6.61 MB, with zero repeat script reads instead of 257. First board took 17.53 s, up from 14.37 s. Return fell from 8.21 to 6.55 s and move feedback from 603 to 382 ms. Desktop first board took 2.58 s. Shared loopback host without a sync backend. Timing varied with load. Local production build at 36546d6f44, 2026-12-31. Fresh browser contexts on loopback with service workers blocked. At 390 by 844 the target appeared after 919, 655 and 434 ms. At 1280 by 800 it appeared after 757, 983 and 884 ms. After clicking Discover as soon as the target was detected, its selected state was observed at 1386, 922 and 687 ms from navigation on the narrow screen and 1176, 1599 and 1584 ms on the wide screen. Includes automation latency and shared host load. Six visits do not establish the seven-day service target.
+**Limits.** Nine alternating Chromium visits per build on 5c6dddbf2b, 2026-12-31. The throttled phone fetched a median 3.42 MB through the first Chess board, down from 6.61 MB, with zero repeat script reads instead of 257. First board took 17.53 s, up from 14.37 s. Return fell from 8.21 to 6.55 s and move feedback from 603 to 382 ms. Desktop first board took 2.58 s. Shared loopback host without a sync backend. Timing varied with load. Local production build at 36546d6f44, 2026-12-31. Fresh browser contexts on loopback with service workers blocked. At 390 by 844 the target appeared after 919, 655 and 434 ms. At 1280 by 800 it appeared after 757, 983 and 884 ms. After clicking Discover as soon as the target was detected, its selected state was observed at 1386, 922 and 687 ms from navigation on the narrow screen and 1176, 1599 and 1584 ms on the wide screen. Includes automation latency and shared host load. Six visits do not establish the seven-day service target. The installed launch test used five fresh processes per build with a prepared profile. Two runs exceeded 1.7 seconds on the shared host. Its Search timing and the fresh-visit New space timings measure different actions under different conditions.
 
-Proof: [source](../../product/app-shell/app-root-client/src/fresh-landing-shell.tsx), [source](../../product/app-shell/app-shell-client/src/fresh-landing-home.tsx), [source](../../apps/client/scripts/client-critical-path-imports.ts), [test](../../apps/client/scripts/perf-gates.test.ts), [test](../../product/spaces/spaces-client/tests/spaces-lobby-first-paint.test.tsx), [spec](../../product/app-shell/specs/starting-the-app.openslo.yaml), [test](../../product/app-shell/app-shell-client/tests/first-visit-screens-match.test.tsx), [test](../../product/app-shell/app-shell-vite-server/tests/fresh-landing.test.ts), [source](../../product/app-shell/app-shell-vite-server/src/fresh-landing.ts), [test](../../product/app-shell/app-shell-harness/tests/measure-player-speed.ts), [test](../../product/app-shell/app-shell-harness/tests/player-speed.test.ts), [test](../../product/app-shell/app-root-client/tests/offline-play-status.test.ts)
+Proof: [source](../../product/app-shell/app-root-client/src/fresh-landing-shell.tsx), [source](../../product/app-shell/app-shell-client/src/fresh-landing-home.tsx), [source](../../apps/client/scripts/client-critical-path-imports.ts), [test](../../apps/client/scripts/perf-gates.test.ts), [test](../../product/spaces/spaces-client/tests/spaces-lobby-first-paint.test.tsx), [spec](../../product/app-shell/specs/starting-the-app.openslo.yaml), [test](../../product/app-shell/app-shell-client/tests/first-visit-screens-match.test.tsx), [test](../../product/app-shell/app-shell-vite-server/tests/fresh-landing.test.ts), [source](../../product/app-shell/app-shell-harness/installed-app-audit.json), [test](../../product/app-shell/app-shell-harness/tests/measure-player-speed.ts), [test](../../product/app-shell/app-shell-harness/tests/player-speed.test.ts), [test](../../product/app-shell/app-root-client/tests/offline-play-status.test.ts)
 
 #### ours.personal-statistics
 
@@ -1724,13 +1724,13 @@ Proof: [source](../../product/play/game-session-client/src/history-performance.t
 
 present · 3/5
 
-On a phone boards use the full width, actions sit in a bottom bar and the main pages have four tabs at the bottom. During play the title, companion, players and turn rows stand above the board, so it starts two fifths down the screen or lower. Pong and light cycles accept touch. Rules also cover short screens and rotation without losing the place.
+On a phone boards use the full width, actions sit in a bottom bar and the main pages have four tabs at the bottom. During play the title, companion, players and turn rows stand above the board, so it starts two fifths down the screen or lower. Pong and light cycles accept touch. Rules also cover short screens and rotation without losing the place. The installed shell requests keyboard resizing and safe area insets. The offline recording shows Connect Four and its history at 420 × 860.
 
 **Why.** At 390 by 844 the whole chessboard fits above the action bar. The board starts about 334 pixels down and some commands sit behind an overflow menu. The top bar relies on icons.
 
 **Limits.** The portrait capture and layout tests do not establish fit on every phone or with large text.
 
-Proof: [source](../../product/play/game-ui-client/src/game-session-layout/side-rail.module.css), [source](../../product/play/game-ui-client/src/game-session-layout/index.tsx), [source](../../product/app-shell/app-root-client/src/app-tab-bar-view.tsx), [test](../../product/app-shell/app-root-client/tests/app-tab-bar.test.tsx), [ours.first-visit-phone.board](OURS.md#oursfirst-visit-phoneboard), [ours.battleship-phone.firing](OURS.md#oursbattleship-phonefiring), [ours.hearts-phone.passing](OURS.md#ourshearts-phonepassing), [ours.connect-four-phone.board](OURS.md#oursconnect-four-phoneboard), [ours.quoridor-phone.board](OURS.md#oursquoridor-phoneboard), [ours.word-tiles-phone.board](OURS.md#oursword-tiles-phoneboard), [ours.pong-phone.board](OURS.md#ourspong-phoneboard), [ours.returning-guest-phone.home](OURS.md#oursreturning-guest-phonehome)
+Proof: [source](../../product/play/game-ui-client/src/game-session-layout/side-rail.module.css), [source](../../product/play/game-ui-client/src/game-session-layout/index.tsx), [test](../../product/app-shell/app-root-client/tests/app-tab-bar.test.tsx), [ours.first-visit-phone.board](OURS.md#oursfirst-visit-phoneboard), [ours.battleship-phone.firing](OURS.md#oursbattleship-phonefiring), [ours.hearts-phone.passing](OURS.md#ourshearts-phonepassing), [ours.connect-four-phone.board](OURS.md#oursconnect-four-phoneboard), [ours.quoridor-phone.board](OURS.md#oursquoridor-phoneboard), [ours.word-tiles-phone.board](OURS.md#oursword-tiles-phoneboard), [ours.pong-phone.board](OURS.md#ourspong-phoneboard), [ours.returning-guest-phone.home](OURS.md#oursreturning-guest-phonehome), [ours.offline-return.bot](OURS.md#oursoffline-returnbot)
 
 #### ours.plain-language-review.battleship
 
@@ -5658,3 +5658,27 @@ Rue and Advanced are selected. The description explains the preference for devel
 ![Chess Study opponents on desktop](../../docs/competitive-intelligence/images/ours-726e9f0ffab6cf5d.webp)
 
 **Limits.** Captured the Study screen in a local Vite fixture with test storage.
+
+#### ours.offline-return.bot
+
+**Reopen offline and review a computer game**
+
+web-mobile · 420×860 · anonymous · player · browser-automation · 2026-12-31T08:13:00Z · `ours:/`
+
+A guest starts Connect Four offline, restarts Chromium, rotates the board and plays another turn. After a third offline launch the guest opens the finished game and reviews both moves.
+
+[Video](../../docs/competitive-intelligence/images/ours-5138ace3803623fe.mp4)
+
+**Limits.** Three visits joined across Chromium restarts using one clean phone profile with fixture branding. The test reconnects after the offline checks.
+
+#### ours.offline-return.puzzle
+
+**Resume a starter puzzle without a connection**
+
+web-mobile · 420×860 · anonymous · player · browser-automation · 2026-12-31T08:13:00Z · `ours:/`
+
+The first warehouse move survives a full browser restart. The guest pushes the crate onto its goal and opens the next puzzle offline.
+
+[Video](../../docs/competitive-intelligence/images/ours-39a963ff09d4ffd2.mp4)
+
+**Limits.** Two visits joined across Chromium restarts using one clean phone profile with fixture branding. The test reconnects after the offline checks.

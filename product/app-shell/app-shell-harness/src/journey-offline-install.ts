@@ -15,20 +15,13 @@ export async function firstVisit() {
   const origin = 'https://games.example';
   const files = new Map<string, Response>();
   let connected = false;
+  let requests = 0;
   const fetch = async () => {
+    requests++;
     if (!connected) throw new Error('First visit is offline');
     return new Response('<script src="/client.js"></script>');
   };
-  const caches = {
-    match: (path: string) => files.get(path),
-    open: async () => ({
-      addAll: async (requests: Request[]) => {
-        for (const request of requests)
-          files.set(new URL(request.url).pathname, await fetch());
-      },
-      put: (path: string, response: Response) => files.set(path, response),
-    }),
-  };
+  const caches = visitCaches(files, fetch);
   const handlers = new Map<
     string,
     (e: FetchEvent & { waitUntil: (p: Promise<void>) => void }) => void
@@ -44,6 +37,7 @@ export async function firstVisit() {
   }
   runInNewContext(source, {
     self,
+    navigator: { onLine: true },
     URL,
     caches,
     fetch,
@@ -52,6 +46,11 @@ export async function firstVisit() {
   });
   const visit = visitWith(handlers, origin);
   return {
+    reopen: async () => {
+      const before = requests;
+      const response = await visit('fetch');
+      return response === files.get('/') && before === requests;
+    },
     offline: async () => {
       await expect(visit('fetch')).rejects.toThrow('First visit is offline');
       await expect(visit('install')).rejects.toThrow('First visit is offline');
@@ -64,6 +63,22 @@ export async function firstVisit() {
       expect(await visit('fetch')).toBe(files.get('/'));
       expect(files.get('/')?.ok).toBe(true);
     },
+  };
+}
+
+function visitCaches(
+  files: Map<string, Response>,
+  fetch: () => Promise<Response>
+) {
+  return {
+    match: (path: string) => files.get(path),
+    open: async () => ({
+      addAll: async (requests: Request[]) => {
+        for (const request of requests)
+          files.set(new URL(request.url).pathname, await fetch());
+      },
+      put: (path: string, response: Response) => files.set(path, response),
+    }),
   };
 }
 
