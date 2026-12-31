@@ -96,6 +96,7 @@ Feature: The daily rated puzzle allowance
     @regression:puzzle-allowance-no-readable-count
     Scenario: Retrying uses none of the remaining allowance
       Given Alice is a guest
+      And Alice is hosting a space
       And Alice is playing puzzles in their space
       And Alice has played a wrong move
       When Alice retries the puzzle

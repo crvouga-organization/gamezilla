@@ -23,6 +23,7 @@ export type QuerySubscriptionSpec = {
   readonly version?: number;
   readonly period?: string;
   readonly settleOnNetworkError?: boolean;
+  readonly asksAgain?: boolean;
   readonly onQueryNotice?: (notice: QueryRetryNotice | null) => void;
 };
 
