@@ -1,0 +1,34 @@
+{
+  "name": "@platform/factory-console-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./confirmations": "./src/confirmations.ts",
+    "./console-api": "./src/console-api.ts",
+    "./console-ports": "./src/console-ports.ts",
+    "./health": "./src/health.ts",
+    "./overview": "./src/overview.ts",
+    "./pull-requests": "./src/pull-requests.ts",
+    "./runs": "./src/runs.ts",
+    "./search": "./src/search.ts",
+    "./time-text": "./src/time-text.ts",
+    "./view-state": "./src/view-state.ts",
+    "./work-items": "./src/work-items.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/factory-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "shared",
+  "language": "typescript"
+}
