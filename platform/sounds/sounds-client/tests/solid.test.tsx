@@ -187,15 +187,13 @@ test('account mute reaches the existing engine only after an explicit edit', () 
     return (
       <>
         <MasterSoundSettings
-          bind={(settings) => ({
-            ...settings,
-            setMuted(next) {
-              const value =
-                typeof next === 'function' ? next(settings.muted()) : next;
-              settings.setMuted(value);
-              writes.push(value);
-            },
-          })}
+          sync={({ connect }) => {
+            connect({
+              mute: (value) => writes.push(value),
+              volume: () => undefined,
+            });
+            return null;
+          }}
         >
           <Controls />
         </MasterSoundSettings>
@@ -214,4 +212,47 @@ test('account mute reaches the existing engine only after an explicit edit', () 
   flush();
   expect(screen.getByRole('button', { name: 'audible' })).toBeDefined();
   expect(writes).toEqual([true]);
+});
+
+test('controls respond while sync loads and send only the last edit for each setting', () => {
+  const writes: (number | boolean)[] = [];
+  function Controls() {
+    const prefs = useSoundsPreference();
+    return (
+      <SampleAction
+        run={() => {
+          prefs.setMuted((muted) => !muted);
+          prefs.setMasterVolume(0.5);
+          prefs.setMasterVolume(0);
+        }}
+      >
+        {prefs.muted() ? 'muted' : 'audible'}
+      </SampleAction>
+    );
+  }
+  mountControls(() => (
+    <MasterSoundSettings
+      sync={({ connect }) => (
+        <SampleAction
+          run={() =>
+            connect({
+              mute: (value) => writes.push(value),
+              volume: (value) => writes.push(value),
+            })
+          }
+        >
+          connect
+        </SampleAction>
+      )}
+    >
+      <Controls />
+    </MasterSoundSettings>
+  ));
+  screen.getByRole('button', { name: 'audible' }).click();
+  flush();
+  screen.getByRole('button', { name: 'muted' }).click();
+  flush();
+  expect(writes).toEqual([]);
+  screen.getByRole('button', { name: 'connect' }).click();
+  expect(writes).toEqual([false, 0]);
 });

@@ -1,18 +1,16 @@
 import { useTimers } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
-import {
-  type MasterSettings,
-  MasterSoundSettings,
-} from '@platform/sounds-client/master-settings';
+import type { SoundSyncProps } from '@platform/sounds-client/master-settings';
 import type { JSX } from '@solidjs/web';
-import { onCleanup, type ParentProps } from 'solid-js';
+import { onCleanup, untrack } from 'solid-js';
 import { useBoardChoice } from './use-board-choice';
 
 const VOLUME_STEPS = 100;
 const SLIDER_IDLE_MS = 250;
 const levels = Array.from({ length: VOLUME_STEPS + 1 }, (_, i) => String(i));
 
-function useSyncedSound(sound: MasterSettings): MasterSettings {
+export function SyncedGameSound(props: SoundSyncProps): JSX.Element {
+  const sound = untrack(() => props.device);
   const timers = useTimers();
   const [mute, saveMute] = useBoardChoice<string>(
     'sound:muted',
@@ -37,30 +35,15 @@ function useSyncedSound(sound: MasterSettings): MasterSettings {
     if (value && timer === undefined)
       sound.setMasterVolume(Number(value) / VOLUME_STEPS);
   });
-  return {
-    ...sound,
-    setMuted(next) {
-      const muted = typeof next === 'function' ? next(sound.muted()) : next;
-      sound.setMuted(muted);
-      saveMute(muted ? 'on' : 'off');
-    },
-    setMasterVolume(next) {
-      const level =
-        typeof next === 'function' ? next(sound.masterVolume()) : next;
-      sound.setMasterVolume(level);
+  untrack(() => props.connect)({
+    mute: (muted) => saveMute(muted ? 'on' : 'off'),
+    volume(level) {
       if (timer !== undefined) timers.clearTimeout(timer);
       timer = timers.setTimeout(() => {
         timer = undefined;
         saveVolume(String(Math.round(level * VOLUME_STEPS)));
       }, SLIDER_IDLE_MS);
     },
-  };
-}
-
-export function SyncedGameSound(props: ParentProps): JSX.Element {
-  return (
-    <MasterSoundSettings bind={useSyncedSound}>
-      {props.children}
-    </MasterSoundSettings>
-  );
+  });
+  return null;
 }
