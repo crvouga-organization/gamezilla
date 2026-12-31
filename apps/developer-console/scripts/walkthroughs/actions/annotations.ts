@@ -1,6 +1,8 @@
 import { expect } from '@playwright/test';
+import { withBoardMoves } from '@product/app-shell-harness/game-session-move-list';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import type { Director, Player } from '@product/walkthrough-harness/director';
+import { disablePremoves } from './chess-controls';
 import { opening } from './matches';
 
 const hintedPiece = 'button[data-square][aria-label*="Hint:"]';
@@ -92,6 +94,12 @@ async function trySquare(a: Player, cell: string) {
   if (!box) throw Error('No visible square ' + cell);
   await a.page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 }
+async function lastMove(p: Player, ply: number, san: string) {
+  await withBoardMoves(p.ui, async () => {
+    await p.see('multiplayer-move-' + ply, san);
+    await p.absent('multiplayer-move-' + (ply + 1));
+  });
+}
 async function unqueued(p: Player) {
   await p.attribute(
     'multiplayer-board-square-d2',
@@ -112,7 +120,7 @@ async function unqueued(p: Player) {
   );
 }
 export async function premovesOff(d: Director) {
-  const { white, black } = await opening(d);
+  const { white, black } = await opening(d, undefined, disablePremoves);
   const button = (p: Player, cell: string) =>
     p.loc('multiplayer-board-square-' + cell);
   await d.step(
@@ -123,7 +131,7 @@ export async function premovesOff(d: Director) {
       await button(white, 'g1').press('Enter');
       await button(white, 'f3').press('Enter');
       await d.together(d.all, async (p) => {
-        await p.see('multiplayer-move-3', 'Nf3');
+        await lastMove(p, 3, 'Nf3');
         await p.attribute(
           'multiplayer-game',
           'data-can-move',
@@ -141,14 +149,13 @@ export async function premovesOff(d: Director) {
       await button(black, 'b8').press('Enter');
       await button(black, 'c6').press('Enter');
       await d.together(d.all, async (p) => {
-        await p.see('multiplayer-move-4', 'Nc6');
+        await lastMove(p, 4, 'Nc6');
         await p.attribute(
           'multiplayer-game',
           'data-can-move',
           String(p === white)
         );
         await unqueued(p);
-        await p.absent('multiplayer-move-5');
       });
     }
   );
@@ -189,7 +196,7 @@ async function waitingSide(d: Director, white: Player, black: Player) {
     async () => {
       await trySquare(white, 'd2');
       await unqueued(white);
-      await black.absent('multiplayer-move-4');
+      await lastMove(black, 3, 'Nf3');
     }
   );
   await d.step(
@@ -200,7 +207,7 @@ async function waitingSide(d: Director, white: Player, black: Player) {
       await trySquare(white, 'd4');
       await d.together(d.all, async (p) => {
         await unqueued(p);
-        await p.absent('multiplayer-move-4');
+        await lastMove(p, 3, 'Nf3');
       });
     }
   );

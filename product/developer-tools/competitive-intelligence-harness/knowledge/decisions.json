@@ -10,15 +10,6 @@
       "decidedAt": "2026-12-22"
     },
     {
-      "feature": "board-annotation",
-      "game": "chess",
-      "choice": "leave",
-      "reason": "Drawing during play needs a secondary mouse button. A touch gesture risks interfering with moves.",
-      "revisit": "When a phone trial can test marking a square and moving a piece on the same board.",
-      "pullRequests": [],
-      "decidedAt": "2026-12-31"
-    },
-    {
       "feature": "board-appearance",
       "game": null,
       "choice": "fix",
@@ -33,15 +24,6 @@
       "choice": "fix",
       "reason": "Whether thirteen cards are comfortable to hit on a small phone was never measured. It will be measured, then corrected.",
       "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
-      "feature": "chess-opening-explorer",
-      "game": "chess",
-      "choice": "leave",
-      "reason": "A table of public games needs a large database that has to be hosted and kept current. Your own games are covered.",
-      "revisit": "When the owner accepts the storage cost.",
       "pullRequests": [],
       "decidedAt": "2026-12-22"
     },
@@ -273,20 +255,20 @@
     {
       "feature": "language-support",
       "game": null,
-      "choice": "leave",
-      "reason": "A careless translation of rules is worse than none, and nobody who knows the games has been named to read one. The text is ready for translation.",
-      "revisit": "As soon as the owner names a reader, or accepts machine translation marked as such.",
+      "choice": "fix",
+      "reason": "A marked draft now covers Settings and Connection status. Native readers still need to review it before the rollout reaches the most used screens, especially rules and refusals.",
+      "revisit": null,
       "pullRequests": [],
-      "decidedAt": "2026-12-22"
+      "decidedAt": "2026-12-30"
     },
     {
       "feature": "leaderboards",
       "game": null,
       "choice": "fix",
-      "reason": "A table of your own opponents sorted by wins does not say how good you are. Friends and everybody will be ranked by rating.",
+      "reason": "Friends and public ratings now cover the leaders. A player below the public window still needs a way to compare with nearby players without counting the whole pool.",
       "revisit": null,
       "pullRequests": [],
-      "decidedAt": "2026-12-22"
+      "decidedAt": "2026-12-30"
     },
     {
       "feature": "legal-move-guidance",

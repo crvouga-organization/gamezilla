@@ -945,10 +945,19 @@
     },
     {
       "id": "action-openAgain",
-      "name": "Opening the app again",
+      "name": "Reopening a solo space",
       "unit": "USD per million times",
       "limit": 0.35,
       "actual": 0.33862,
+      "passed": true,
+      "tightenRecommended": false
+    },
+    {
+      "id": "action-openSharedAgain",
+      "name": "Reopening a shared space",
+      "unit": "USD per million times",
+      "limit": 10,
+      "actual": 9.68336,
       "passed": true,
       "tightenRecommended": false
     },
@@ -1073,9 +1082,15 @@
     },
     {
       "id": "openAgain",
-      "name": "Opening the app again",
+      "name": "Reopening a solo space",
       "beforeUsd": 31.6496525,
       "nowUsd": 0.33862
+    },
+    {
+      "id": "openSharedAgain",
+      "name": "Reopening a shared space",
+      "beforeUsd": 31.6496525,
+      "nowUsd": 9.68336
     },
     {
       "id": "openUnchanged",

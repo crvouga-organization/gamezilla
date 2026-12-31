@@ -1,10 +1,83 @@
+import { expect } from '@playwright/test';
 import { stopActiveSpace } from '@product/app-shell-harness/journey-gestures';
 import { journey, spaceRoutes } from '@product/experience-harness/catalog';
 import { Handles as H } from '@product/test-ids-shared/handles';
-import type { Director, Plan } from '@product/walkthrough-harness/director';
+import type {
+  Director,
+  Plan,
+  Player,
+} from '@product/walkthrough-harness/director';
+import { chessControls } from './actions/chess-controls';
 import { authenticate } from './actions/people';
 import { host } from './actions/play';
 import { hosting } from './actions/variants';
+
+async function openStudyExplorer(a: Player) {
+  await a.hit(H.gameMenu('chess'), H.gameChoice('study'));
+  await a.see('chess-study-board');
+  if (!(await a.loc('study-lines').isVisible()))
+    await a.hit('game-command-more');
+  await a.hit('study-lines');
+  await a.page.getByRole('button', { name: 'Analyze from the start' }).click();
+  const open = a.page.getByRole('button', { name: 'Opening explorer' });
+  if (!(await open.isVisible())) await a.hit('game-command-more');
+  await open.click();
+}
+
+async function openingExplorer(d: Director) {
+  await hosting(d);
+  const a = d.actor('A');
+  const button = (name: string | RegExp) =>
+    a.page.getByRole('button', { name });
+  const sicilian = button(/^Play c5 .*53% for Black$/);
+  await d.step(
+    ['study', 'Chess Study', 'A'],
+    'Open My lines and analyze from the start',
+    'The opening explorer shows how often White played e4',
+    async () => {
+      await openStudyExplorer(a);
+      await a.verify('White played e4 in 72,488 games', async () => {
+        const e4 = button(/^Play e4 · 72,488 games/);
+        await expect(e4).toBeVisible();
+        return e4.innerText();
+      });
+    }
+  );
+  await d.step(
+    ['replies', 'Opening explorer', 'A'],
+    'Play e4 and compare Black’s replies',
+    'Black played e5 most often and scored higher with c5',
+    async () => {
+      await button(/^Play e4 ·/).click();
+      await a.verify('Compare popularity with Black’s score', async () => {
+        const explanation = a.page.getByText(/e5 was played most.*53% with c5/);
+        await expect(explanation).toBeVisible();
+        await expect(sicilian).toBeVisible();
+        return explanation.innerText();
+      });
+      await sicilian.click();
+      await expect(a.page.getByText(/Sicilian Defense/).first()).toBeVisible();
+    }
+  );
+  const context = a.page.context();
+  try {
+    await d.step(
+      ['offline', 'Opening explorer', 'A'],
+      'Disconnect and undo c5',
+      'The replies to e4 still show the same score for Black',
+      async () => {
+        await context.setOffline(true);
+        await button('Undo move').click();
+        await a.verify('Black’s c5 score is available offline', async () => {
+          await expect(sicilian).toBeVisible();
+          return sicilian.innerText();
+        });
+      }
+    );
+  } finally {
+    await context.setOffline(false);
+  }
+}
 
 async function boardAppearance(d: Director) {
   await authenticate(d, false, true);
@@ -264,6 +337,34 @@ export const chessLessons: Plan[] = [
     }),
     perform: firstGame,
   })),
+  {
+    spec: journey({
+      id: 'chess-controls',
+      title: 'Keep chess controls across devices',
+      description:
+        'Change premoves and board highlights independently, then mute and restore sound across two devices.',
+      roles: ['Player', 'Second device'],
+      features: ['games', 'chess', 'settings'],
+      routes: [...spaceRoutes, '/more'],
+      states: ['choose', 'follow', 'reverse', 'mute', 'restore'],
+      sources: ['chess/chess-controls'],
+    }),
+    perform: chessControls,
+  },
+  {
+    spec: journey({
+      id: 'opening-explorer',
+      title: 'Compare opening moves in Chess Study',
+      description:
+        'Follow e4 into the Sicilian Defense, then return to the replies without a connection.',
+      roles: ['Player'],
+      features: ['games', 'chess'],
+      routes: spaceRoutes,
+      states: ['study', 'replies', 'offline'],
+      sources: ['chess/opening-explorer'],
+    }),
+    perform: openingExplorer,
+  },
   {
     spec: journey({
       id: 'chess-appearance',

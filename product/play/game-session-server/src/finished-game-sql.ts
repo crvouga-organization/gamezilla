@@ -2,7 +2,7 @@ import sql, { join, type Sql } from '@platform/sql-shared/sql';
 import type { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
 import {
   PROFILE_ACTIVITY_LIMIT,
-  PROFILE_BOARD_LIMIT,
+  PROFILE_BOARD_LIMITS,
 } from '@product/game-matchmaking-shared/profile-match-queries';
 import type { ClockSpeed } from '@product/game-matchmaking-shared/time-control';
 import { blockBetweenSql } from '@product/spaces-shared/host-block-sql';
@@ -272,7 +272,7 @@ export async function finishedSummarySql(
       CAST(NULL AS TEXT) AS f, CAST(NULL AS TEXT) AS res, CAST(person AS TEXT) AS p,
       CAST(wins AS BIGINT) AS w, CAST(games AS BIGINT) AS n, CAST(rnk AS BIGINT) AS d,
       CAST(total AS BIGINT) AS t, CAST(NULL AS TEXT) AS g, CAST(NULL AS TEXT) AS sp, 'o' AS k
-    FROM overall_ranked WHERE CASE WHEN rn <= ${PROFILE_BOARD_LIMIT} THEN 1 WHEN person = ${userId} THEN 1 ELSE 0 END = 1
+    FROM overall_ranked WHERE CASE WHEN rn <= ${PROFILE_BOARD_LIMITS.players} THEN 1 WHEN person = ${userId} THEN 1 ELSE 0 END = 1
     UNION ALL
     SELECT CAST(NULL AS TEXT) AS id, CAST(NULL AS TEXT) AS ts, CAST(NULL AS TEXT) AS tc,
       CAST(fallback_fen AS TEXT) AS f, CAST(NULL AS TEXT) AS res, CAST(person AS TEXT) AS p,
@@ -283,7 +283,7 @@ export async function finishedSummarySql(
       WHEN game_shape.fallback_count > 0 THEN 1
       WHEN game_shape.game_count < 2 AND game_shape.speed_count < 2 THEN 0
       WHEN game_ranked.game_key = '' THEN 0
-      WHEN game_ranked.rn <= ${PROFILE_BOARD_LIMIT} THEN 1
+      WHEN game_ranked.rn <= ${PROFILE_BOARD_LIMITS.players} THEN 1
       WHEN game_ranked.person = ${userId} THEN 1
       ELSE 0
     END = 1
@@ -342,7 +342,7 @@ export async function filteredBoardSql(
         total_rows.t
       FROM counts INNER JOIN total_rows ON 1 = 1
     )
-    SELECT p, w, n, d, t FROM ranked WHERE CASE WHEN rn <= ${PROFILE_BOARD_LIMIT} THEN 1 WHEN p = ${userId} THEN 1 ELSE 0 END = 1 ORDER BY rn ASC`;
+    SELECT p, w, n, d, t FROM ranked WHERE CASE WHEN rn <= ${PROFILE_BOARD_LIMITS.players} THEN 1 WHEN p = ${userId} THEN 1 ELSE 0 END = 1 ORDER BY rn ASC`;
 }
 
 export async function keptSummarySql(userId: string): Promise<Sql<unknown>> {
@@ -362,11 +362,13 @@ export async function keptSummarySql(userId: string): Promise<Sql<unknown>> {
       SELECT id, space_id, game_id, started_at, outcome, winners, white_id, black_id, red_id, blue_id
       FROM game_finished_sessions WHERE blue_id = ${userId} AND outcome <> 'unscored' AND deleted_at IS NULL
       UNION ALL
-      SELECT mh.id, sp.space_id, ${exprs.matchHistoryGameKindSql()} AS game_id, mh.created_at AS started_at, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history AS mh INNER JOIN match_history_spaces AS sp ON sp.match_id = mh.id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE mh.white_id = ${userId} AND ${mhFriend} AND ${mhDone}
-      UNION ALL
-      SELECT mh.id, sp.space_id, ${exprs.matchHistoryGameKindSql()} AS game_id, mh.created_at AS started_at, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history AS mh INNER JOIN match_history_spaces AS sp ON sp.match_id = mh.id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE mh.black_id = ${userId} AND ${mhFriend} AND ${mhDone}
-      UNION ALL
-      SELECT mh.id, sp.space_id, ${exprs.matchHistoryGameKindSql()} AS game_id, mh.created_at AS started_at, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id INNER JOIN match_history_spaces AS sp ON sp.match_id = mh.id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE es.owner_id = ${userId} AND ${mhFriend} AND ${mhDone}
+      SELECT mh.id, sp.space_id, ${exprs.matchHistoryGameKindSql()} AS game_id, mh.created_at AS started_at, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id
+      FROM match_history AS mh INNER JOIN match_history_spaces AS sp ON sp.match_id = mh.id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3
+      WHERE ${mhFriend} AND ${mhDone} AND mh.id IN (
+        SELECT match_history.id FROM match_history WHERE match_history.white_id = ${userId}
+        UNION ALL SELECT match_history.id FROM match_history WHERE match_history.black_id = ${userId}
+        UNION ALL SELECT es.match_id FROM match_history_extra_seats AS es WHERE es.owner_id = ${userId}
+      )
     ),
     kept AS (
       SELECT id, space_id, game_id, started_at, ${viewerKeptResultSql(userId)} AS res FROM raw_kept

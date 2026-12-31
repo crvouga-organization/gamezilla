@@ -10,3 +10,11 @@ Feature: Running out of time against a king and a knight
       And Alice has 1 second left on White's multiplayer clock on her turn
       When one second passes in multiplayer chess
       Then the multiplayer game is still won by Bob because White ran out of time
+
+    Scenario: A queued Black reply expires when White runs out of time
+      Given Bob has only his king and a knight left as Black in his 1+0 multiplayer game with Alice
+      And Alice has 1 second left on White's multiplayer clock on her turn
+      And Bob has queued c3 to e4 on his multiplayer board
+      When one second passes in multiplayer chess
+      Then the multiplayer game is still won by Bob because White ran out of time
+      And Bob has no queued multiplayer reply and his knight remains on c3

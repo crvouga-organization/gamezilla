@@ -13,13 +13,13 @@
 | Quick pairing | incomplete | [partial 2/5](../OURS.md#oursquick-pairing) | [chess-com.quick-pairing.chess](../rivals/CHESS_COM.md#chess-comquick-pairingchess) 5/5 | 12 |
 | Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 12 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [papergames.in-game-chat](../rivals/PAPERGAMES.md#papergamesin-game-chat) 4/5 | 12 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [playok.language-support](../rivals/PLAYOK.md#playoklanguage-support) 5/5 | 16 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [lichess.scheduled-tournaments.chess](../rivals/LICHESS.md#lichessscheduled-tournamentschess) 4/5 | 10 |
 | Play over days | incomplete | [partial 2/5](../OURS.md#ourscorrespondence-play) | [chess-com.correspondence-play.chess](../rivals/CHESS_COM.md#chess-comcorrespondence-playchess) 4/5 | 10 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 11 |
 | Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [poki.disconnect-handling.chess](../rivals/POKI.md#pokidisconnect-handlingchess) 4/5 | 9 |
 | Fallback when nobody is there | incomplete | [partial 2/5](../OURS.md#ourslow-population-fallback) | [poki.low-population-fallback.chess](../rivals/POKI.md#pokilow-population-fallbackchess) 4/5 | 8 |
 | One-press presets | incomplete | [partial 4/5](../OURS.md#ourssetup-presets) | [chess-com.setup-presets](../rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 7 |
+| Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [cardgames-io.guest-play](../rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 16 |
 
 ## Every feature
 
@@ -66,7 +66,7 @@
 | Replay a finished game | level | [present 4/5](../OURS.md#oursreplay-viewer) | [cardgames-io.replay-viewer.chess](../rivals/CARDGAMES_IO.md#cardgames-ioreplay-viewerchess) 4/5 | 10 |
 | Share a result | incomplete | [partial 4/5](../OURS.md#oursshareable-result) | [playok.shareable-result.chess](../rivals/PLAYOK.md#playokshareable-resultchess) 3/5 | 8 |
 | Skill rating | level | [present 4/5](../OURS.md#oursskill-rating) | [board-game-arena.skill-rating](../rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-rating) 4/5 | 10 |
-| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [crazygames.leaderboards](../rivals/CRAZYGAMES.md#crazygamesleaderboards) 4/5 | 10 |
+| Leaderboards | level | [present 4/5](../OURS.md#oursleaderboards) | [crazygames.leaderboards](../rivals/CRAZYGAMES.md#crazygamesleaderboards) 4/5 | 10 |
 | Casual or rated choice | incomplete | [partial 3/5](../OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](../rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 8 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [lichess.scheduled-tournaments.chess](../rivals/LICHESS.md#lichessscheduled-tournamentschess) 4/5 | 10 |
 | Player-made tournaments | incomplete | [partial 3/5](../OURS.md#oursplayer-made-tournaments) | [board-game-arena.player-made-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenaplayer-made-tournaments) | 7 |
@@ -89,7 +89,7 @@
 | Board and piece appearance | behind | [present 3/5](../OURS.md#oursboard-appearancechess) | [cardgames-io.board-appearance](../rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 13 |
 | Sound and vibration | level | [present 4/5](../OURS.md#ourssound-and-haptics) | [crazygames.sound-and-haptics](../rivals/CRAZYGAMES.md#crazygamessound-and-haptics) 4/5 | 13 |
 | Dark appearance | level | [present 4/5](../OURS.md#oursdark-appearance) | [papergames.dark-appearance](../rivals/PAPERGAMES.md#papergamesdark-appearance) 4/5 | 11 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [playok.language-support](../rivals/PLAYOK.md#playoklanguage-support) 5/5 | 16 |
+| Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [playok.language-support](../rivals/PLAYOK.md#playoklanguage-support) 5/5 | 16 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [papergames.in-game-chat](../rivals/PAPERGAMES.md#papergamesin-game-chat) 4/5 | 12 |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 11 |
 | Keyboard play | unrated | [present 4/5](../OURS.md#ourskeyboard-play) | [cardgames-io.keyboard-play](../rivals/CARDGAMES_IO.md#cardgames-iokeyboard-play) | 8 |
@@ -110,11 +110,11 @@
 | Legal move guidance | behind | [present 3/5](../OURS.md#ourslegal-move-guidancechess) | [cardgames-io.legal-move-guidance.chess](../rivals/CARDGAMES_IO.md#cardgames-iolegal-move-guidancechess) 4/5 | 13 |
 | Slip prevention | ahead | [present 4/5](../OURS.md#oursmove-confirmationchess) | [cardgames-io.move-confirmation](../rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 7 |
 | Motion and feedback | behind | [present 4/5](../OURS.md#oursmotion-and-feedbackchess) | [chess-com.motion-and-feedback](../rivals/CHESS_COM.md#chess-commotion-and-feedback) 5/5 | 14 |
-| Marking the board | incomplete | [partial 3/5](../OURS.md#oursboard-annotationchess) | [chess-com.board-annotation.chess](../rivals/CHESS_COM.md#chess-comboard-annotationchess) | 8 |
+| Marking the board | unrated | [present 4/5](../OURS.md#oursboard-annotationchess) | [chess-com.board-annotation.chess](../rivals/CHESS_COM.md#chess-comboard-annotationchess) | 8 |
 | Moving ahead of the turn | unrated | [present 4/5](../OURS.md#ourspremove-or-queuechess) | [chess-com.premove-or-queue.chess](../rivals/CHESS_COM.md#chess-compremove-or-queuechess) | 7 |
 | Clock choices | behind | [present 4/5](../OURS.md#oursclock-optionschess) | [chess-com.clock-options.chess](../rivals/CHESS_COM.md#chess-comclock-optionschess) 5/5 | 13 |
 | Rule variants | incomplete | [partial 1/5](../OURS.md#oursrule-variantschess) | [board-game-arena.rule-variants](../rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants) 5/5 | 13 |
-| Opening explorer | incomplete | [partial 2/5](../OURS.md#ourschess-opening-explorerchess) | [lichess.chess-opening-explorer.chess](../rivals/LICHESS.md#lichesschess-opening-explorerchess) 3/5 | 10 |
+| Opening explorer | level | [present 3/5](../OURS.md#ourschess-opening-explorerchess) | [lichess.chess-opening-explorer.chess](../rivals/LICHESS.md#lichesschess-opening-explorerchess) 3/5 | 10 |
 
 ## Flows
 

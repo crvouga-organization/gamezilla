@@ -28,6 +28,7 @@ function pressOn(square: Square, key: string, cursor: Square) {
     session,
     cursor: () => cursor,
     setCursor: (next) => moved.push(next),
+    mark: (at) => moved.push(at),
     clearAnnotations: () => {},
     cancel: () => {},
   });
@@ -46,4 +47,8 @@ test('Enter acts on the square holding focus, before the cursor has followed it 
 
 test('an arrow key walks from the square holding focus', () => {
   expect(pressOn('f3', 'ArrowUp', 'e1').moved).toEqual(['f4']);
+});
+
+test('a keyboard mark starts on the focused square', () => {
+  expect(pressOn('e4', 'm', 'c3').moved).toEqual(['e4']);
 });

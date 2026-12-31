@@ -51,6 +51,6 @@ test('a game with a friend costs what the cost model plans', async () => {
   await s.apply(restartApp, 'bob');
   await pass(6 * MINUTE);
   const reopened = take();
-  expectPlanned('openAfterFriend', reopened, { onlineReports: 3 });
+  expectPlanned('openSharedAgain', reopened, { onlineReports: 3 });
   expect(reopened.sentBytes).toBeLessThanOrEqual(firstOpen.sentBytes);
 }, 240_000);

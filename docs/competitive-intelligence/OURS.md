@@ -100,13 +100,13 @@ Proof: [source](../../product/games/battleship/battleship-shared/src/battleship-
 
 #### ours.board-annotation.chess
 
-partial · 3/5
+present · 4/5
 
-A right-click marks a square and a right-drag draws an arrow, in four colours chosen with modifier keys, during games, reviews and study. A form in study adds marks without a mouse.
+A right-click marks a square and a right-drag draws an arrow, in four colours chosen with modifier keys, during games, reviews and study. Hold a finger to mark or drag an arrow. Press M on the start and end squares to draw with a keyboard. A live region describes the marks.
 
-**Why.** The mouse shows the arrow as it is drawn and a second press can cancel a drag. On a touch screen the study editor has a form, but the live board has no equivalent gesture.
+**Why.** Players can draw during play with touch, a mouse or a keyboard. The same gesture removes a mark.
 
-**Limits.** Drawing needs the secondary mouse button; no touch gesture was found in the pointer code.
+**Limits.** Touch and keyboard use the primary colour.
 
 Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-user-shapes.ts), [source](../../product/games/chess/chess-board-client/src/chess-board-pointer.ts), [source](../../product/games/chess/chess-board-core-shared/src/board-shapes.ts), [source](../../product/games/chess/chess-puzzle-client/src/study-mark-editor.tsx), [test](../../product/games/chess/chess-board-core-shared/tests/board-shapes.test.ts), [spec](../../product/games/chess/specs/board-annotations.feature), [test](../../product/games/chess/chess-board-client/tests/chess-board-input.test.tsx)
 
@@ -256,15 +256,15 @@ Proof: [source](../../product/games/hearts/hearts-client/src/hearts-board.tsx), 
 
 #### ours.chess-opening-explorer.chess
 
-partial · 2/5
+present · 3/5
 
-An explorer in game history shows next moves with results, but only from the player's own loaded games. Opening names come from an open CC0 list. There is no database of master or public games.
+In study and a finished game's Analyze line, choose a move to follow a public opening. The explorer names positions, explains which move was played most, compares scores for the side to move, and shows frequency and wins, draws and losses. Previously fetched positions work offline. Personal results remain in game history.
 
-**Why.** It answers how I score in a line, but not what other people play, which is the main reason to open an explorer.
+**Why.** A player can compare real alternatives and try them without signing in. A single historical month limits what the results can say about current play.
 
-**Limits.** Searched explorer, master and database in the chess and history libraries: only personal history is used.
+**Limits.** The public sample covers 121,332 rated standard games from January 2013, the first six moves per side and positions with at least 20 games. No masters, date, rating or speed filters and no endgame tablebase.
 
-Proof: [source](../../product/play/game-session-client/src/history-explorer.tsx), [source](../../product/games/chess/chess-companion-shared/src/openings.ts), [test](../../product/play/game-session-client/tests/history-explorer.test.tsx)
+Proof: [source](../../product/play/game-session-client/src/history-explorer.tsx), [source](../../product/games/chess/chess-companion-shared/src/openings.ts), [test](../../product/play/game-session-client/tests/history-explorer.test.tsx), [source](../../product/games/chess/chess-study-client/src/opening-explorer.tsx), [source](../../product/games/chess/chess-root-client/src/chess-game-presentation.tsx), [test](../../product/games/chess/chess-study-client/tests/opening-explorer.test.tsx), [test](../../product/app-shell/app-shell-vite-server/tests/opening-assets.test.ts), [ours.chess-opening-explorer.study](OURS.md#ourschess-opening-explorerstudy), [ours.chess-opening-explorer.review](OURS.md#ourschess-opening-explorerreview)
 
 #### ours.clock-options.battleship
 
@@ -818,13 +818,13 @@ Proof: [source](../../product/spaces/spaces-client/src/games-main-menu.tsx), [so
 
 present · 4/5
 
-Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in. My games and stats brings together finished games available on this device. Chess History separately opens device copies of public Lichess games for replay and analysis.
+Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in. My games and stats brings together finished games available on this device. Players can download a single replay or all their games for the current game and mode on this device. Chess uses PGN and other games use documented JSON Lines. Chess History separately opens device copies of public Lichess games for replay and analysis.
 
 **Why.** One list across games can be searched offline. Replay still starts in the individual game’s history.
 
 **Limits.** Lichess imports are separate from account history. They cover finished standard games up to 512 plies and stay on the importing device. Games in a space that finished before they were kept follow the account once that space is opened again. Opened from another space, a game with friends shows its moves without private hands or setups and without the time each move took.
 
-Proof: [source](../../product/play/game-session-client/src/personal-games.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/personal-history.test.ts), [source](../../product/games/chess/chess-puzzle-client/src/lichess-history.tsx), [source](../../product/play/game-session-app-module-shared/src/finished-sessions.ts), [test](../../product/play/game-session-server/tests/finished-sessions.test.ts), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-session-client/tests/history-pagination.test.ts), [test](../../product/play/game-session-client/tests/history-search.test.tsx), [spec](../../product/play/specs/game-history.feature), [spec](../../product/play/specs/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
+Proof: [test](../../product/game-catalog/game-plugins-harness/tests/history-files.property.test.ts), [source](../../product/play/game-session-client/src/personal-games.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/personal-history.test.ts), [source](../../product/games/chess/chess-puzzle-client/src/lichess-history.tsx), [test](../../product/play/game-session-server/tests/finished-sessions.test.ts), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-session-client/tests/history-pagination.test.ts), [test](../../product/play/game-session-client/tests/history-search.test.tsx), [spec](../../product/play/specs/game-history.feature), [spec](../../product/play/specs/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
 
 #### ours.game-setup-options
 
@@ -1146,27 +1146,27 @@ Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-key
 
 #### ours.language-support
 
-absent · 1/5
+partial · 2/5
 
-The interface is available in English only. Text is extracted for translation, but the app always activates English and no second catalogue exists. Word tiles also uses only an English word list.
+Settings and Connection status follow the device or a saved choice of English, Polish or Arabic. Arabic reads right to left. A player can pause sync, see what works offline and resume in the same language.
 
-**Why.** Everyone who does not read English is shut out, while leading free rivals offer dozens of languages.
+**Why.** The choice follows the player across devices and only the selected translation downloads. Most of the app still requires English.
 
-**Limits.** Checked the locale configuration, the catalogues and settings for a language choice; only en exists.
+**Limits.** Polish and Arabic are machine drafts awaiting native review. Games, rules and Word Tiles dictionaries remain in English.
 
-Proof: [source](../../product/app-shell/app-root-shared/src/i18n-boot.ts), [test](../../product/app-shell/app-root-client/tests/app-shell-i18n.test.ts)
+Proof: [source](../../product/app-shell/app-root-client/src/language.tsx), [test](../../product/app-shell/app-root-client/tests/language.test.tsx), [test](../../product/app-shell/app-shell-harness/tests/steps/language.steps.ts)
 
 #### ours.leaderboards
 
-partial · 2/5
+present · 4/5
 
-The leaderboard on a profile ranks that person and the opponents they met, by wins in their finished matched games, up to 25 places and 16 game boards, with a speed filter. A space also has weekly standings among its people. There is no global, national or friends ranking by rating.
+On your profile, compare settled ratings among friends first or switch to everyone. Pick a game, speed or rated puzzle feed. Equal ratings share a place. See your progress while provisional, your own rating and the points to a higher player. Stats privacy and blocks apply before ranking. The separate wins board still compares opponents you met.
 
-**Why.** A board made of your own opponents and sorted by wins does not answer how good you are or who is best.
+**Why.** Friends need not have met in a match to compare. A small group can see who is level and the gap to the next player. The public board shows leaders without an exact place for every player.
 
-**Limits.** Searched leaderboard, ranking and standings across client and server source.
+**Limits.** Signed-in profiles only. Up to 25 leaders from a bounded selection of friends or the highest 256 rating rows. Hidden and provisional players can shorten the list. No national rankings, distribution or full public pagination.
 
-Proof: [source](../../product/play/game-session-server/src/profile-match-runners.ts), [source](../../product/play/game-matchmaking-shared/src/profile-match-standings.ts), [source](../../product/play/game-matchmaking-client/src/profile-match-leaderboard.tsx), [source](../../product/play/game-session-client/src/weekly-standings-view.tsx), [test](../../product/play/game-matchmaking-shared/tests/profile-match-standings.test.ts), [test](../../product/play/game-session-client/tests/weekly-standings.test.ts), [ours.guest-record-desktop.stats](OURS.md#oursguest-record-desktopstats)
+Proof: [source](../../product/play/game-matchmaking-client/src/rating-leaderboard-view.tsx), [source](../../product/play/game-session-server/src/rating-leaderboard.ts), [source](../../product/play/game-matchmaking-shared/src/profile-match-queries.ts), [test](../../product/play/game-session-server/tests/rating-leaderboard.test.ts), [test](../../product/play/game-matchmaking-client/tests/rating-leaderboard.test.tsx)
 
 #### ours.legal-move-guidance.battleship
 
@@ -1888,13 +1888,13 @@ Proof: [source](../../product/games/battleship/battleship-client/src/battleship-
 
 present · 4/5
 
-Up to five moves can be queued during the opponent's turn and are played or dropped in order. Premoves can be turned off.
+A seated player can queue up to five moves locally, cancel them with Escape or turn them off. A legal reply goes to the ordinary move handler before the next paint. An illegal reply discards the dependent line.
 
-**Why.** A visible queue of five suits fast games; many boards allow only one.
+**Why.** A visible queue of five, keyboard access and immediate dispatch suit fast games.
 
 **Limits.** No conditional move lines for daily games were found.
 
-Proof: [source](../../product/games/chess/chess-board-core-shared/src/premove-queue.ts), [source](../../product/games/chess/chess-board-core-shared/src/premove-controller.ts), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-preferences.tsx), [test](../../product/games/chess/chess-board-core-shared/tests/premove-queue.test.ts), [spec](../../product/games/chess/specs/board-premoves.feature)
+Proof: [source](../../product/games/chess/chess-board-core-shared/src/premove-queue.ts), [source](../../product/games/chess/chess-board-core-shared/src/premove-controller.ts), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-preferences.tsx), [test](../../product/games/chess/chess-board-core-shared/tests/premove-queue.test.ts), [test](../../product/games/chess/chess-board-harness/tests/browser/performance.contract.test.ts), [spec](../../product/games/chess/specs/board-premoves.feature)
 
 #### ours.premove-or-queue.connect-four
 
@@ -2302,11 +2302,11 @@ Proof: [source](../../product/play/game-matchmaking-shared/src/multiplayer-remat
 
 present · 4/5
 
-Finished turn games open from history and step move by move with buttons, keyboard and autoplay, time per move, bookmarks, a companion review with verdicts, notation to copy and a way to continue from any position. The review opened straight from a result answers the arrow keys as well. Games with other people stay with everyone who played them after the space is gone; games against bots last as long as their space holds them.
+Finished turn games open from history and step move by move with buttons, keyboard and autoplay, time per move, bookmarks, a companion review with verdicts, notation to copy and a way to continue from any position. The review opened straight from a result answers the arrow keys as well. Games with other people stay with everyone who played them after the space is gone; games against bots last as long as their space holds them. Guests can open local game files or pasted PGN, choose a game in an archive and review it without adding it to their account.
 
 **Why.** The replay is deep, the same across six turn games and one press away from the result; only games against bots are lost with their space.
 
-Proof: [source](../../product/play/game-session-client/src/game-replay-screen-view.tsx), [source](../../product/play/game-session-client/src/game-history.tsx), [test](../../product/play/game-session-client/tests/replay-playback.test.tsx), [test](../../product/play/game-session-client/tests/replay-keyboard.test.tsx), [test](../../product/play/game-session-client/tests/companion-review.test.tsx), [spec](../../product/play/specs/matched-game-review.feature), [source](../../product/play/game-ui-client/src/game-move-steps/index.tsx), [spec](../../product/play/specs/game-history.feature), [ours.chess-computer-desktop.review-arrow-keys](OURS.md#ourschess-computer-desktopreview-arrow-keys), [ours.chess-computer-desktop.review-step](OURS.md#ourschess-computer-desktopreview-step), [ours.finished-games-desktop.review-summary](OURS.md#oursfinished-games-desktopreview-summary), [ours.finished-games-desktop.replay](OURS.md#oursfinished-games-desktopreplay)
+Proof: [test](../../product/game-catalog/game-plugins-harness/tests/history-file-replay.test.ts), [source](../../product/play/game-session-client/src/game-replay-screen-view.tsx), [test](../../product/play/game-session-client/tests/replay-playback.test.tsx), [test](../../product/play/game-session-client/tests/replay-keyboard.test.tsx), [test](../../product/play/game-session-client/tests/companion-review.test.tsx), [spec](../../product/play/specs/matched-game-review.feature), [source](../../product/play/game-ui-client/src/game-move-steps/index.tsx), [spec](../../product/play/specs/game-history.feature), [ours.chess-computer-desktop.review-arrow-keys](OURS.md#ourschess-computer-desktopreview-arrow-keys), [ours.chess-computer-desktop.review-step](OURS.md#ourschess-computer-desktopreview-step), [ours.finished-games-desktop.review-summary](OURS.md#oursfinished-games-desktopreview-summary), [ours.finished-games-desktop.replay](OURS.md#oursfinished-games-desktopreplay)
 
 #### ours.replay-viewer.light-cycles
 
@@ -5702,6 +5702,30 @@ Rue and Advanced are selected. The description explains the preference for devel
 ![Chess Study opponents on desktop](../../docs/competitive-intelligence/images/ours-726e9f0ffab6cf5d.webp)
 
 **Limits.** Captured the Study screen in a local Vite fixture with test storage.
+
+#### ours.chess-opening-explorer.study
+
+**Opening explorer in study**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-31T07:09:57Z · `ours:/chess/fixture/study`
+
+Study compares the two most common replies to e4 from the perspective of Black.
+
+![Opening explorer in study](../../docs/competitive-intelligence/images/ours-4b3fcaed7bcbdb37.webp)
+
+**Limits.** Local component fixture with the app theme and real January archive files. The full app and production CDN were outside this capture.
+
+#### ours.chess-opening-explorer.review
+
+**Opening explorer in review**
+
+web-desktop · 1440×1080 · anonymous · player · browser-automation · 2026-12-31T07:11:11Z · `ours:/chess/fixture/review`
+
+Choosing c5 in a finished game’s analysis updates the board to the Sicilian Defense and shows scores for White.
+
+![Opening explorer in review](../../docs/competitive-intelligence/images/ours-b189e33c05514508.webp)
+
+**Limits.** Local component fixture with the app theme and real January archive files. The full app and production CDN were outside this capture.
 
 #### ours.offline-return.bot
 

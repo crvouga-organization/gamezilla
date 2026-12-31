@@ -41,6 +41,7 @@ export const chessCoordinatePlacement = chess.choice('coordinate-placement', {
 });
 
 export const chessPremoves = chess.toggle('premoves', {
+  synced: true,
   title: () => t`Premoves`,
   caption: () =>
     t`Queue your next move while waiting for your opponent to play.`,

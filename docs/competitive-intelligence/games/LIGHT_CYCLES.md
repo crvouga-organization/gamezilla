@@ -52,7 +52,7 @@ _Nothing recorded._
 | Replay a finished game | unknown | [partial 3/5](../OURS.md#oursreplay-viewerlight-cycles) |  | 0 |
 | Share a result | unknown | [partial 4/5](../OURS.md#oursshareable-result) |  | 0 |
 | Skill rating | unknown | [present 4/5](../OURS.md#oursskill-rating) |  | 0 |
-| Leaderboards | unknown | [partial 2/5](../OURS.md#oursleaderboards) |  | 0 |
+| Leaderboards | unknown | [present 4/5](../OURS.md#oursleaderboards) |  | 0 |
 | Casual or rated choice | unknown | [partial 3/5](../OURS.md#oursunrated-choice) |  | 0 |
 | Scheduled tournaments | unknown | [absent 1/5](../OURS.md#oursscheduled-tournaments) |  | 0 |
 | Player-made tournaments | unknown | [partial 3/5](../OURS.md#oursplayer-made-tournaments) |  | 0 |
@@ -67,7 +67,7 @@ _Nothing recorded._
 | Board and piece appearance | unknown | [partial 2/5](../OURS.md#oursboard-appearance) |  | 0 |
 | Sound and vibration | unknown | [present 4/5](../OURS.md#ourssound-and-haptics) |  | 0 |
 | Dark appearance | unknown | [present 4/5](../OURS.md#oursdark-appearance) |  | 0 |
-| Languages | unknown | [absent 1/5](../OURS.md#ourslanguage-support) |  | 0 |
+| Languages | unknown | [partial 2/5](../OURS.md#ourslanguage-support) |  | 0 |
 | Chat and quick messages | unknown | [absent 1/5](../OURS.md#oursin-game-chat) |  | 0 |
 | Turn and invite notices | unknown | [absent 1/5](../OURS.md#oursturn-notifications) |  | 0 |
 | Keyboard play | unknown | [present 4/5](../OURS.md#ourskeyboard-play) |  | 0 |
