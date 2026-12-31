@@ -67,7 +67,7 @@ test('the settings query runs against the actor rows', async () => {
         deviceId: 'device',
         accountId: null,
         isAnon: false,
-        now: () => new Date(),
+        now: () => new Date('2026-12-09T00:00:00.000Z'),
       },
     },
     {}
