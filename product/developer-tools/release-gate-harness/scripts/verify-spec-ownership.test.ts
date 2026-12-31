@@ -99,9 +99,9 @@ describe('spec ownership: merges', () => {
       mergeStagedViolations(
         [
           'product/profile/specs/account-deletion.feature',
-          'platform/build/workspace-cli-harness/scripts/verify-plan.ts',
+          'platform/build/workspace-cli-harness/scripts/verify-profile.ts',
         ],
-        ['platform/build/workspace-cli-harness/scripts/verify-plan.ts']
+        ['platform/build/workspace-cli-harness/scripts/verify-profile.ts']
       )
     ).toEqual([]);
   });
@@ -115,7 +115,7 @@ describe('spec ownership: merges', () => {
           'product/profile/specs/account-deletion.feature'
         ),
         fc.constantFrom(
-          'platform/build/workspace-cli-harness/scripts/verify-plan.ts',
+          'platform/build/workspace-cli-harness/scripts/verify-profile.ts',
           'platform/spec-languages/quint-server/src/verify.ts'
         ),
         (spec, implementation) => {

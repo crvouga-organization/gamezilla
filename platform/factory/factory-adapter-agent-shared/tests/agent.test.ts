@@ -13,16 +13,10 @@ const issue: WorkItem = {
   id: '12',
   title: 'Fix',
   body: 'Example',
-  ready: true,
-  closes: true,
 };
 const edit = { path, before: 'hello', after: 'world' };
 
-function talk(
-  answers: readonly string[],
-  content = 'hello!',
-  checks: (string | undefined)[] = []
-) {
+function talk(answers: readonly string[], content = 'hello!') {
   const notes: string[] = [];
   const heard: string[] = [];
   const left = [...answers];
@@ -34,7 +28,6 @@ function talk(
       search: (text) => [`${path}:1:${text}`, 'platform/build/b.ts:1:no'],
       note: (message) => notes.push(message),
       run: (changes, command) => `ran ${command} on ${changes.length}`,
-      check: () => checks.shift(),
       tidy: (changes) => changes,
       notes: [],
       expired: () => false,
@@ -103,7 +96,6 @@ test('the worker reads configuration it may not edit, and nothing outside the pr
       search: () => [],
       note: () => undefined,
       run: () => '',
-      check: () => undefined,
       tidy: (changes) => changes,
       notes: [],
       expired: () => false,
@@ -222,7 +214,6 @@ test('search, inspect and replace exact text', async () => {
       search: () => [],
       note: () => undefined,
       run: () => '',
-      check: () => undefined,
       tidy: (changes) => changes,
       notes: [],
       expired: () => false,

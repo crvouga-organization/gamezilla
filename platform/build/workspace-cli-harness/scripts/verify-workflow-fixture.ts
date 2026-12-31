@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { isRecord } from './verify-plan-shape';
+import { isRecord } from './json-narrow';
 
 export const ROOT = join(import.meta.dirname, '../../../..');
 

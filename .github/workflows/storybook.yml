@@ -1,0 +1,79 @@
+name: Storybook Diagnostics
+
+on:
+  workflow_dispatch:
+    inputs:
+      storybook-pattern:
+        description: Optional story-id regex for explicit Storybook diagnostics; empty runs every state
+        type: string
+        default: ''
+      storybook-evidence-run:
+        description: Export retained synthetic Storybook evidence for this exact run instead of running tests
+        type: string
+        default: ''
+      storybook-evidence-key:
+        description: Base64 PEM public key for encrypted evidence export; private key stays with the reviewer
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  TURBO_UI: stream
+  VERIFY_PROFILE: nightly
+  SECRETS_ENV: dev
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  verify-nightly-storybook:
+    name: verify-nightly:storybook
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      STORYBOOK_PATTERN: ${{ inputs.storybook-pattern }}
+      STORYBOOK_EVIDENCE_RUN: ${{ inputs.storybook-evidence-run }}
+      STORYBOOK_EVIDENCE_PUBLIC_KEY: ${{ inputs.storybook-evidence-key }}
+    permissions:
+      contents: read
+      actions: read # export a retained run's Storybook artifact
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node
+      - name: Prepare Storybook renderer
+        if: ${{ !inputs.storybook-evidence-run }}
+        uses: ./.github/actions/visual-renderer
+        timeout-minutes: 2
+      - name: Export retained Storybook evidence only
+        if: ${{ inputs.storybook-evidence-run != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun run platform/build/workspace-cli-harness/scripts/storybook-evidence.ts --export
+      - name: Check Storybook states
+        if: ${{ !inputs.storybook-evidence-run && !inputs.storybook-pattern }}
+        run: bunx turbo run ci:storybook:0 ci:storybook:1 ci:storybook:2 ci:storybook:3 ci:storybook:4 ci:storybook:5 ci:storybook:6 ci:storybook:7 ci:storybook:8 ci:storybook:9 ci:storybook:10 ci:storybook:11 ci:storybook:12 ci:storybook:13 --filter=@product/storybook-harness --concurrency=1
+      - name: Check selected Storybook states
+        if: ${{ !inputs.storybook-evidence-run && inputs.storybook-pattern != '' }}
+        run: bun run storybook:test --grep "$STORYBOOK_PATTERN"
+      - name: Retain Storybook results
+        if: ${{ always() && !cancelled() && !inputs.storybook-evidence-run }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verify-nightly-storybook-${{ github.run_id }}
+          path: product/developer-tools/storybook-harness/.cache/storybook-test-results
+          retention-days: 3
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore

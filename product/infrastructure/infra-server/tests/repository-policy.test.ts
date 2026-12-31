@@ -7,6 +7,7 @@ import {
   dict,
   either,
   type Infer,
+  isJsonRecord,
   list,
   optional,
   parseShape,
@@ -40,7 +41,7 @@ function expectNoRequiredChecks() {
 }
 
 // regression: repository-ruleset-solo-approval
-test('main requires independent approval after the last push and refuses deletion and force-pushes', () => {
+test('main permits immediate squash merges and refuses deletion and force-pushes', () => {
   expect(repository).toMatch(/resource "github_repository_ruleset" "main"/);
   for (const rule of [
     'creation',
@@ -53,14 +54,10 @@ test('main requires independent approval after the last push and refuses deletio
   expect(repository).toMatch(/include\s*=\s*\["refs\/heads\/main"\]/);
   expect(repository).toMatch(/enforcement\s*=\s*"active"/);
   expect(repository).toMatch(/\bpull_request\s*\{/);
-  expect(repository).toMatch(
-    /required_approving_review_count\s*=\s*var\.require_independent_reviews \? 1 : 0/
-  );
-  expect(repository).toMatch(
-    /require_last_push_approval\s*=\s*var\.require_independent_reviews/
-  );
+  expect(repository).toMatch(/required_approving_review_count\s*=\s*0/);
+  expect(repository).toMatch(/require_last_push_approval\s*=\s*false/);
   expect(repository).toMatch(/dismiss_stale_reviews_on_push\s*=\s*true/);
-  expect(repository).toMatch(/required_review_thread_resolution\s*=\s*true/);
+  expect(repository).toMatch(/required_review_thread_resolution\s*=\s*false/);
   expectNoRequiredChecks();
   const bypasses = [...repository.matchAll(/bypass_actors\s*\{([^}]*)\}/g)].map(
     (match) => match[1]?.replace(/\s+/g, ' ').trim()
@@ -234,13 +231,43 @@ test('the repository is public only by its own declared edit, and is then scanne
 });
 
 // regression: actions-pull-request-approval-refused-by-owner
-test('Actions is not allowed to create or approve pull requests, and no workflow asks to', () => {
+test('the Actions token cannot approve PRs and only repair publication mints PR write access', () => {
   expect(actions).toMatch(/can_approve_pull_request_reviews\s*=\s*false/);
   const directory = join(TOFU, '../../../../.github/workflows');
-  for (const file of readdirSync(directory))
-    expect(readFileSync(join(directory, file), 'utf8'), file).not.toMatch(
-      /pull-requests:\s*write|write-all/
+  for (const file of readdirSync(directory)) {
+    const source = readFileSync(join(directory, file), 'utf8');
+    expect(source, file).not.toMatch(
+      /(?<!permission-)pull-requests:\s*write|write-all/
     );
+    if (!/permission-pull-requests:\s*write/.test(source)) continue;
+    expect(file).toBe('repair.yml');
+    const { jobs } = parseShape(
+      shape({
+        jobs: dict(
+          shape({
+            steps: list(
+              shape({ uses: optional(text), with: optional(isJsonRecord) })
+            ),
+          })
+        ),
+      }),
+      Bun.YAML.parse(source),
+      file
+    );
+    const granted = Object.entries(jobs).flatMap(([id, job]) =>
+      job.steps
+        .filter((step) => step.with?.['permission-pull-requests'] === 'write')
+        .map((step) => ({ id, uses: step.uses }))
+    );
+    expect(granted).toEqual([
+      {
+        id: 'publish',
+        uses: expect.stringMatching(
+          /^actions\/create-github-app-token@[a-f0-9]{40}$/
+        ),
+      },
+    ]);
+  }
 });
 
 test('Actions has read defaults and existing configuration is adopted', () => {
@@ -284,11 +311,11 @@ function workflow(name: string): Readonly<Record<string, PolicyJob>> {
   ).jobs;
 }
 
-test('CI applies repository policy before production infrastructure and checks drift without applying', () => {
+test('CI applies policy independently of production and checks drift without applying', () => {
   const infra = workflow('infra.yml');
   const apply = infra['infra-repository-policy'];
-  const drift = workflow('infra.yml')['infra-drift'];
-  expect(infra['infra-production']?.needs).toContain('infra-repository-policy');
+  const drift = workflow('infra-drift.yml')['infra-drift'];
+  expect(infra['infra-production']?.needs).toBe('infra-fleet');
   for (const job of [apply, drift]) {
     expect(job?.environment).toBe('production');
     expect(job?.if).toContain("github.ref == 'refs/heads/main'");

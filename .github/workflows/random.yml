@@ -1,0 +1,61 @@
+name: Randomized Tests
+
+on:
+  schedule:
+    - cron: '37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  TURBO_UI: stream
+  VERIFY_PROFILE: nightly
+  SECRETS_ENV: dev
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify-nightly-random:
+    name: verify-nightly:random (${{ matrix.shard }}/${{ strategy.job-total }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      NIGHTLY_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node conftest opentofu
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+      - name: verify-nightly:random
+        timeout-minutes: 40
+        env:
+          TURBO_CONCURRENCY: '1'
+          PBT_CONCURRENCY: '1'
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bun run platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts verify-nightly:random
+      - name: Retain seeds and the run summary
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verify-nightly-random-${{ github.run_id }}-${{ matrix.shard }}
+          path: |
+            apps/stack/.cache/randomized
+            .turbo/runs/*.json
+          retention-days: 3
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore

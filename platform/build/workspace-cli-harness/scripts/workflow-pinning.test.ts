@@ -50,8 +50,6 @@ test('every action from outside this repository is pinned to a commit SHA', () =
 
 type Step = Fixture & { run?: unknown; with?: unknown };
 
-type Workflow = Fixture & { permissions?: unknown };
-
 function isStepList(value: unknown): value is Step[] {
   return Array.isArray(value) && value.every(isFixtureRecord);
 }
@@ -74,67 +72,33 @@ function keysOf(value: unknown): string[] {
   return isJsonRecord(value) ? Object.keys(value) : [];
 }
 
-function jobNamed(workflow: Workflow, id: string): Fixture {
-  return present(
-    jsonRecordField(jsonField(workflow, 'jobs'), id),
-    `workflow.jobs['${id}']`
-  );
-}
-
-type MetadataOnlySpec = {
-  readonly triggers: readonly string[];
-  readonly job: string;
-  readonly permissions: Readonly<Record<string, string>>;
-};
-
-const METADATA_ONLY: Readonly<Record<string, MetadataOnlySpec>> = {
-  'ci-failure-issues.yml': {
-    triggers: ['workflow_run'],
-    job: 'ci-failure-issues',
-    permissions: { issues: 'write', actions: 'read' },
-  },
-};
-
-function assertMetadataOnly(workflow: Workflow, spec: MetadataOnlySpec): void {
-  expect(keysOf(jsonField(workflow, 'on'))).toEqual([...spec.triggers]);
-  expect(jsonField(workflow, 'permissions')).toEqual({ contents: 'none' });
-  expect(keysOf(jsonField(workflow, 'jobs'))).toEqual([spec.job]);
-  const job = jobNamed(workflow, spec.job);
-  expect(jsonField(job, 'permissions')).toEqual(spec.permissions);
-  expect(stepsIn(job)).toHaveLength(1);
-  const step = present(stepsIn(job)[0], 'job.steps[0]');
-  expect(step['run']).toBeUndefined();
-  expect(step['uses']).toMatch(/^actions\/github-script@[0-9a-f]{40}$/);
-  const script = jsonString(jsonRecordField(step, 'with')?.['script']);
-  expect(typeof script).toBe('string');
-  if (script === undefined) throw new Error('Missing metadata reporter');
-  expect(script).not.toContain('${{');
-  expect(script).not.toMatch(
-    /\b(?:require|import|eval|Function|exec|spawn|fetch)\b|process\.(?!env\b)/
-  );
-}
-
-function assertMetadataOnlyReporter(workflow: Workflow): void {
-  assertMetadataOnly(
-    workflow,
-    present(METADATA_ONLY['ci-failure-issues.yml'], 'reporter spec')
-  );
-}
-
 test('no workflow has a privileged trigger a fork can start', () => {
   const privileged = [
     'pull_request_target',
-    'workflow_run',
     'issue_comment',
     'pull_request_review',
     'pull_request_review_comment',
   ];
   for (const file of workflowYamlNames()) {
     const workflow = readYamlFixture(join(ROOT, '.github/workflows', file));
-    const metadataOnly = METADATA_ONLY[file];
-    if (metadataOnly !== undefined) {
-      assertMetadataOnly(workflow, metadataOnly);
-      continue;
+    if (keysOf(jsonField(workflow, 'on')).includes('workflow_run')) {
+      expect(
+        jsonField(
+          jsonRecordField(jsonField(workflow, 'on'), 'workflow_run'),
+          'branches'
+        )
+      ).toEqual(['main']);
+      for (const job of Object.values(
+        jsonRecordField(workflow, 'jobs') ?? {}
+      ).filter((job) => !jsonField(job, 'needs'))) {
+        const condition = jsonString(jsonField(job, 'if')) ?? '';
+        expect(condition).toContain(
+          'github.event.workflow_run.head_repository.full_name == github.repository'
+        );
+        expect(condition).toContain(
+          "github.event.workflow_run.path == '.github/workflows/deploy.yml'"
+        );
+      }
     }
     for (const trigger of privileged)
       expect(keysOf(jsonField(workflow, 'on')), file).not.toContain(trigger);
@@ -165,32 +129,16 @@ test('automated workflows leave merge-hold labels to the PR owner and maintainer
     }
 });
 
-// regression: metadata-reporter-blocks-diagnostics
-test('completion reporting cannot acquire source or execute run-controlled code', () => {
-  const read = (): Workflow =>
-    readYamlFixture(join(ROOT, '.github/workflows/ci-failure-issues.yml'));
-  assertMetadataOnlyReporter(read());
-  const checkout = read();
-  stepsIn(jobNamed(checkout, 'ci-failure-issues')).push({
-    uses: 'actions/checkout@' + 'a'.repeat(40),
-  });
-  expect(() => assertMetadataOnlyReporter(checkout)).toThrow();
-  const shell = read();
-  present(
-    stepsIn(jobNamed(shell, 'ci-failure-issues'))[0],
-    "shell.jobs['ci-failure-issues'].steps[0]"
-  )['run'] = 'echo untrusted';
-  expect(() => assertMetadataOnlyReporter(shell)).toThrow();
-  const execution = read();
-  present(
-    stepsIn(jobNamed(execution, 'ci-failure-issues'))[0],
-    "execution.jobs['ci-failure-issues'].steps[0]"
-  )['with'] = {
-    script:
-      "require('child_process').exec(context.payload.workflow_run.head_branch)",
-  };
-  expect(() => assertMetadataOnlyReporter(execution)).toThrow();
-  const permissions = read();
-  permissions['permissions'] = { contents: 'write' };
-  expect(() => assertMetadataOnlyReporter(permissions)).toThrow();
+test('a burst of merges starts only delivery, never routine verification', () => {
+  for (const file of workflowYamlNames()) {
+    const workflow = readYamlFixture(join(ROOT, '.github/workflows', file));
+    const on = jsonField(workflow, 'on');
+    expect(keysOf(on), file).not.toContain('merge_group');
+    expect(keysOf(on), file).not.toContain('pull_request');
+    if (!keysOf(on).includes('push')) continue;
+    if (file === 'deploy.yml') continue;
+    expect(['infra.yml', 'mobile.yml']).toContain(file);
+    const paths = jsonField(jsonField(on, 'push'), 'paths');
+    expect(Array.isArray(paths) && paths.length > 0, file).toBe(true);
+  }
 });

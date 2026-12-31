@@ -339,29 +339,6 @@
       "outputs": [],
       "outputLogs": "errors-only"
     },
-    "release:upload": {
-      "cache": false,
-      "passThroughEnv": ["PLAY_APP_SIGNING_CERTIFICATES"],
-      "dependsOn": ["build"]
-    },
-    "release:prepare": {
-      "cache": false,
-      "dependsOn": ["release:upload"]
-    },
-    "release:data": {
-      "cache": false,
-      "dependsOn": [
-        "@product/app-shell-server#migrate:schema",
-        "@product/app-shell-server#migrate:packs",
-        "@product/chess-puzzle-server#initialize:catalog",
-        "@apps/api#publish:permission-policy",
-        "@product/billing-server#billing:sync"
-      ]
-    },
-    "deploy": {
-      "cache": false,
-      "dependsOn": ["release:prepare"]
-    },
     "verify:bundle-budget": {
       "dependsOn": ["^src", "build"],
       "inputs": ["$TURBO_DEFAULT$", "!**/*.md"],

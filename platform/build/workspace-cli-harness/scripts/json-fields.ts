@@ -27,13 +27,6 @@ export function requiredString(value: unknown, key: string): string {
   return field;
 }
 
-export function requiredNumber(value: unknown, key: string): number {
-  const field = jsonField(value, key);
-  if (typeof field !== 'number')
-    throw new TypeError(`expected a number field named ${key}`);
-  return field;
-}
-
 export function jsonArrayField(
   value: unknown,
   key: string

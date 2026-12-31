@@ -1,4 +1,4 @@
 {
   "summary": "Outages and usage limits counted as failures of the issue, so the factory skipped work it had never tried. An outage now leaves the issue queued, and only a real failed attempt removes it.",
-  "regressionTest": "platform/factory/factory-shared/tests/work.test.ts"
+  "regressionTest": "platform/factory/factory-server/tests/repair.test.ts"
 }

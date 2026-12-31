@@ -1,19 +1,7 @@
 // @io-wall-ok network timers
 import { type CommitRelation, parseRelation, retryRead } from './promotion.ts';
-import {
-  PROMOTION_SMOKE_POLICY,
-  ROLLBACK_BUDGET_SECONDS,
-  ROLLBACK_READ_TIMEOUT_MS,
-  smokeWorstCaseSeconds,
-} from './release-health.ts';
+import { ROLLBACK_READ_TIMEOUT_MS } from './release-health.ts';
 import { fieldOf } from './wire-shape.ts';
-
-export function postSwitchReserveMs(): number {
-  return (
-    1000 *
-    (smokeWorstCaseSeconds(PROMOTION_SMOKE_POLICY) + ROLLBACK_BUDGET_SECONDS)
-  );
-}
 
 type RetriablePorts = {
   readonly call: (

@@ -14,8 +14,6 @@ const PLATFORMS = {
 export type Platform = keyof typeof PLATFORMS;
 export type Host = (typeof PLATFORMS)[Platform]['host'];
 
-export const CI_RUNNER = 'ubuntu-24.04';
-
 const DEFAULT_HOSTS: readonly Host[] = ['linux'];
 
 export function isPlatform(value: unknown): value is Platform {

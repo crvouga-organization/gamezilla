@@ -1,4 +1,3 @@
-import type { Deployment } from './cloudflare-wire.ts';
 import type { HealthPorts, ProbeHeaders } from './release-health.ts';
 import { fieldOf, isJsonRecord } from './wire-shape.ts';
 
@@ -170,33 +169,6 @@ export function canaryMessage(commit: string, percentage: number): string {
   return `canary ${String(percentage)}%: ${commit}`;
 }
 
-export function requireCanaryTraffic(
-  latest: Deployment | undefined,
-  candidate: { readonly versionId: string; readonly commit: string },
-  previousVersionId: string,
-  candidatePct: number
-): Deployment {
-  if (
-    latest?.annotations?.['workers/message'] !==
-      canaryMessage(candidate.commit, candidatePct) ||
-    latest.versions.length !== 2 ||
-    !latest.versions.some(
-      (v) =>
-        v.version_id === previousVersionId &&
-        v.percentage === 100 - candidatePct
-    ) ||
-    !latest.versions.some(
-      (v) =>
-        v.version_id === candidate.versionId && v.percentage === candidatePct
-    )
-  ) {
-    throw new Error(
-      'Production moved during the canary. Refusing to overwrite traffic.'
-    );
-  }
-  return latest;
-}
-
 export function versionOverride(
   workerName: string,
   versionId: string
@@ -204,13 +176,6 @@ export function versionOverride(
   return {
     'Cloudflare-Workers-Version-Overrides': `${workerName}="${versionId}"`,
   };
-}
-
-export function canaryRollbackMessage(commit: string, reason: string): string {
-  const category = reason.startsWith('p95 latency')
-    ? 'latency regression'
-    : reason;
-  return `rollback: ${commit} failed canary (${category})`;
 }
 
 function percentile95(sorted: readonly number[]): number {

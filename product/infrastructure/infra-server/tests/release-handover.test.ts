@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import {
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   symlinkSync,
   unlinkSync,
   writeFileSync,
@@ -11,21 +12,13 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { isReadinessBody } from '@product/infra-server/canary';
 import {
-  DEFAULT_CANARY_POLICY,
-  isReadinessBody,
-} from '@product/infra-server/canary';
-import { artifactDigest, sha256 } from '@product/infra-server/cloudflare-wire';
-import { promote, verifiedUpload } from '@product/infra-server/promote';
-import {
-  PROMOTION_SMOKE_POLICY,
-  ROLLBACK_BUDGET_SECONDS,
-  ROLLBACK_READ_TIMEOUT_MS,
-  ROLLBACK_SWITCH_TIMEOUT_MS,
-  smokeWorstCaseSeconds,
-  trafficWindowMs,
-} from '@product/infra-server/release-health';
-import { healthy } from '@product/infra-server/rollback';
+  artifactDigest,
+  sha256,
+  verifiedUpload,
+} from '@product/infra-server/cloudflare-wire';
+import { promote } from '@product/infra-server/promote';
 import {
   buildEvidence,
   releaseFiles,
@@ -34,6 +27,7 @@ import {
   verifyBuildEvidence,
 } from '@product/infra-server/worker-deploy';
 import type { ReleasePorts } from '@product/infra-server/worker-release';
+import { exerciseRecovery as recover } from './promotion-world';
 import { NEW_VERSION, OLD_VERSION, REQUEST, world } from './promotion-world.ts';
 import { workflowJobs } from './workflow-jobs.ts';
 
@@ -50,7 +44,10 @@ const { materials } = buildEvidence(root);
 // regression: release-version-id-masked-output
 test('the uploaded version id reaches promotion as an artifact, never as a job output', () => {
   const build = present(jobs['release-build'], "jobs['release-build']");
-  expect(Object.keys(build.outputs ?? {})).toEqual(['mode', 'record_sha256']);
+  expect(Object.keys(build.outputs ?? {})).toEqual([
+    'artifact_id',
+    'record_sha256',
+  ]);
   expect(build.outputs?.['record_sha256']).toBe(
     '${{ steps.record.outputs.sha256 }}'
   );
@@ -128,32 +125,6 @@ test('promotion accepts only the exact upload record for its own commit', () => 
   }
 });
 
-test('the final traffic check reserves the configured probe and recovery windows', () => {
-  const step = jobs['release-promote']?.steps.find((item) =>
-    item.run?.includes('scripts/promote.ts')
-  );
-  const policy = DEFAULT_CANARY_POLICY;
-  const samples = policy.baselineSamples + policy.canarySamples;
-  const probeMs =
-    samples * policy.probeTimeoutMs +
-    (samples - 2) * policy.sampleIntervalMs +
-    policy.settleMs +
-    policy.propagationTimeoutMs;
-  const required =
-    Math.ceil(
-      (probeMs +
-        5 * ROLLBACK_READ_TIMEOUT_MS +
-        2 * ROLLBACK_SWITCH_TIMEOUT_MS) /
-        1000
-    ) +
-    smokeWorstCaseSeconds(PROMOTION_SMOKE_POLICY) +
-    ROLLBACK_BUDGET_SECONDS;
-  expect(
-    Number(step?.env?.['PROMOTION_WINDOW_SECONDS'])
-  ).toBeGreaterThanOrEqual(required);
-  expect(step?.run).toContain('remaining < PROMOTION_WINDOW_SECONDS');
-});
-
 function fixture(dir: string) {
   const worker = join(dir, '.cache/worker-modules');
   const dist = join(dir, 'dist');
@@ -202,8 +173,6 @@ function uploads(onUpload: (args: readonly string[]) => void): ReleasePorts {
         output: [{ type: 'version-upload', version_id: NEW_VERSION }],
       };
     },
-    probe: async () => true,
-    sleep: async () => undefined,
     log: () => undefined,
   };
 }
@@ -212,12 +181,11 @@ function request(config: string) {
   return {
     config,
     workerName: REQUEST.workerName,
-    healthUrls: REQUEST.healthUrls,
     message: REQUEST.commit,
   };
 }
 
-test('the verified upload reaches canary and full traffic without another build, then contains a regression', async () => {
+test('the immutable upload reaches full traffic before independent recovery', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'verified-worker-'));
   try {
     const { config } = fixture(dir);
@@ -233,8 +201,7 @@ test('the verified upload reaches canary and full traffic without another build,
         ]);
         annotation = args.at(-1);
       }),
-      request(config),
-      releaseFiles(dir, config, REQUEST.commit).manifest
+      request(config)
     );
     expect(annotation).toBe(`${REQUEST.commit} sha256:${prebuilt.artifact}`);
     const record = {
@@ -250,25 +217,25 @@ test('the verified upload reaches canary and full traffic without another build,
       sha256(bytes),
       REQUEST.commit
     );
-    expect(sha256(sbom)).toBe(materials.sbom);
+    expect(sbom).toBe(
+      releaseSbom(readFileSync(join(root, 'bun.lock'), 'utf8'))
+    );
     const verified = verifiedUpload(bytes, sha256(bytes), REQUEST.commit);
     const w = world({
       relation: 'ahead',
       healthy: (version) => version !== NEW_VERSION,
     });
-    const ports = {
-      ...w.ports,
-      call: async (...args: Parameters<typeof w.ports.call>) =>
-        args[1].endsWith(`/versions/${NEW_VERSION}`)
-          ? { id: NEW_VERSION, annotations: { 'workers/message': annotation } }
-          : w.ports.call(...args),
-    };
-    await expect(promote(ports, { ...REQUEST, ...verified })).rejects.toThrow(
-      'recovery health checks passed'
-    );
+    const { ports } = w;
+    await expect(
+      promote(ports, { ...REQUEST, ...verified })
+    ).resolves.toMatchObject({ kind: 'promoted' });
+    expect(w.live()).toBe(NEW_VERSION);
+    await expect(
+      recover({ ...REQUEST, ports, call: ports.call })
+    ).resolves.toMatchObject({ action: 'rolled-back' });
     expect(
       w.posts.map((post) => post.versions.map((v) => v.percentage))
-    ).toEqual([[90, 10], [100], [100]]);
+    ).toEqual([[100], [100]]);
     expect(w.live()).toBe(OLD_VERSION);
   } finally {
     removeTree(dir);
@@ -303,33 +270,22 @@ test('a valid transport digest cannot conceal tampered build evidence', () => {
 test('release identity is reproducible and detects upload-time module, asset or config changes', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'prebuilt-worker-'));
   try {
-    const { worker, dist, config } = fixture(join(dir, 'first'));
+    const { worker, config } = fixture(join(dir, 'first'));
     const copy = fixture(join(dir, 'copy'));
     const target = join(dir, 'first');
     const inspect = (commit = REQUEST.commit) =>
       releaseFiles(join(dir, 'copy'), copy.config, commit);
     const first = releaseFiles(target, config, REQUEST.commit);
     expect(inspect()).toEqual(first);
-    const before = uploads(() => {
-      throw new Error('Unverified upload');
-    });
-    await expect(
-      uploadPrebuilt(target, before, request(config), sha256('earlier'))
-    ).rejects.toThrow('manifest changed');
-
     const module = join(worker, 'other.js');
-    for (const path of [module, join(dist, '_headers'), config]) {
-      fixture(target);
-      const ports = uploads(() =>
-        writeFileSync(
-          path,
-          path === config ? JSON.stringify({ build: 'new' }) : 'changed'
-        )
-      );
-      await expect(
-        uploadPrebuilt(target, ports, request(config), first.manifest)
-      ).rejects.toThrow(/changed during upload|prebuilt Worker|web manifest/);
-    }
+    writeFileSync(module, 'changed');
+    expect(releaseFiles(target, config, REQUEST.commit).worker).not.toBe(
+      first.worker
+    );
+    writeFileSync(config, JSON.stringify({ build: 'new' }));
+    expect(() => releaseFiles(target, config, REQUEST.commit)).toThrow(
+      'prebuilt Worker'
+    );
     expect(() => inspect('c'.repeat(40))).toThrow('web manifest');
     const extra = join(copy.dist, 'unexpected.js');
     writeFileSync(extra, 'unlisted');
@@ -371,75 +327,18 @@ test('the build inventory is deterministic and refuses unhashed registry depende
   ).toThrow('SHA-512');
 });
 
-test('integrity signs and verifies the exact main commit before production data and traffic', () => {
-  const integrity = present(jobs['release-integrity'], 'release-integrity');
-  const sign = integrity.steps.flatMap((step, i) =>
-    step.uses?.startsWith('actions/attest@') ? [i] : []
+test('independent integrity signs the upload record and verifies its attestation', () => {
+  const integrity = present(
+    workflowJobs('release-integrity.yml')['release-integrity'],
+    'release-integrity'
   );
-  const check = integrity.steps.findIndex((step) =>
-    step.run?.includes('scripts/worker-deploy.ts')
-  );
-  const verify = integrity.steps.findIndex((step) =>
-    step.run?.includes('gh attestation verify')
-  );
-  expect(check).toBeGreaterThan(0);
-  expect(sign).toHaveLength(2);
-  expect(Math.min(...sign)).toBeGreaterThan(check);
-  expect(verify).toBeGreaterThan(Math.max(...sign));
-  for (const flag of [
-    '--source-ref refs/heads/main',
-    '--source-digest "$GITHUB_SHA"',
-    '--signer-workflow "$GITHUB_REPOSITORY/.github/workflows/deploy.yml"',
-    '--deny-self-hosted-runners',
-  ])
-    expect(integrity.steps[verify]?.run).toContain(flag);
-  const admission = integrity.steps.findIndex((step) =>
-    step.run?.includes('factory%2Fartifact')
-  );
-  expect(admission).toBeGreaterThan(verify);
-  expect(integrity.steps[admission]?.run).toContain('.external_id == $record');
-  expect(integrity.steps[admission]?.env?.['RECORD_SHA256']).toBe(
-    '${{ needs.release-build.outputs.record_sha256 }}'
-  );
-  for (const id of ['release-data', 'release-promote'])
-    expect(jobs[id]?.needs).toContain('release-integrity');
-});
-
-test('a stale web bundle during the canary rolls back even when the API passes', async () => {
-  const w = world({ relation: 'ahead' });
-  const probes: string[] = [];
-  const ports = {
-    ...w.ports,
-    probe: async (
-      url: string,
-      timeout: number,
-      headers?: Readonly<Record<string, string>>
-    ) => {
-      if (!url.includes('artifact-provenance.json')) return true;
-      probes.push(url);
-      return healthy(url, timeout, headers, {
-        send: async () => new Response('stale-web'),
-        report: () => undefined,
-      });
-    },
-  };
-  await expect(promote(ports, REQUEST)).rejects.toThrow(
-    'failed canary (the new version was never reachable)'
-  );
-  expect(probes).toHaveLength(1);
-  expect(probes[0]).toBe(
-    `https://app.test/artifact-provenance.json?sha256=${REQUEST.manifest}`
-  );
-  expect(w.live()).toBe(OLD_VERSION);
-  expect(w.posts).toHaveLength(2);
-  await expect(
-    healthy(
-      `https://app.test/artifact-provenance.json?sha256=${sha256('current-web')}`,
-      1000,
-      {},
-      { send: async () => new Response('current-web'), report: () => undefined }
-    )
-  ).resolves.toBe(true);
+  expect(
+    integrity.steps.filter((step) => step.uses?.startsWith('actions/attest@'))
+  ).toHaveLength(2);
+  expect(
+    integrity.steps.some((step) => step.run?.includes('gh attestation verify'))
+  ).toBe(true);
+  expect(jobs['release-promote']?.needs).toBe('release-build');
 });
 
 test('readiness requires successful measured PostgreSQL checks and valid dependent observations', () => {
@@ -459,58 +358,28 @@ test('readiness requires successful measured PostgreSQL checks and valid depende
     expect(isReadinessBody({ status: 'pass', checks })).toBe(false);
 });
 
-test('a schedule write must be confirmed before promotion can succeed', async () => {
-  const w = world({ relation: 'ahead', schedules: [] });
-  const ports = {
-    ...w.ports,
-    call: async (...args: Parameters<typeof w.ports.call>) =>
-      args[0] === 'GET' && args[1].endsWith('/schedules')
-        ? { schedules: [] }
-        : w.ports.call(...args),
-  };
-  await expect(promote(ports, REQUEST)).rejects.toThrow('did not confirm');
-  expect(w.puts).toHaveLength(1);
-});
-
-test('the time left at each traffic switch must still cover smoke tests and verified rollback', async () => {
-  for (const phase of [0, 1]) {
-    const w = world({ relation: 'ahead' });
-    const ports = {
-      ...w.ports,
-      remainingMs: () =>
-        w.posts.length === phase
-          ? trafficWindowMs(phase === 0 ? REQUEST.canary : undefined) - 1
-          : 200_000,
-    };
-    await expect(promote(ports, REQUEST)).rejects.toThrow(
-      'Insufficient release time'
+test('an interrupted promotion still verifies the immutable uploaded artifact', () => {
+  const observers = workflowJobs('release-integrity.yml');
+  const candidate = present(observers['candidate'], 'candidate');
+  expect(candidate.if).not.toContain('conclusion');
+  for (const id of ['release-integrity', 'bundle']) {
+    const job = present(observers[id], id);
+    expect(job.needs).toBe('candidate');
+    expect(job.if).toBe("needs.candidate.outputs.artifact != ''");
+    const download = job.steps.find((step) =>
+      step.uses?.startsWith('actions/download-artifact@')
     );
-    expect(w.live()).toBe(OLD_VERSION);
-    expect(w.posts).toHaveLength(phase === 0 ? 0 : 2);
-    if (phase === 1)
-      expect(w.posts[1]?.annotations['workers/message']).toMatch(/^rollback/);
-  }
-});
-
-test('invalid clocks block canary and rejected health probes trigger verified recovery', async () => {
-  const baseline = world({ relation: 'ahead' });
-  await expect(
-    promote({ ...baseline.ports, now: () => Number.NaN }, REQUEST)
-  ).rejects.toThrow('healthy baseline');
-  expect(baseline.posts).toEqual([]);
-  for (const phase of [1, 2]) {
-    const w = world({ relation: 'ahead' });
-    const ports = {
-      ...w.ports,
-      probe: async () => {
-        if (w.posts.length === phase) throw new Error('monitor offline');
-        return true;
-      },
-    };
-    await expect(promote(ports, REQUEST)).rejects.toThrow(
-      'recovery health checks passed'
+    expect(download?.with?.['artifact-ids']).toBe(
+      '${{ needs.candidate.outputs.artifact }}'
     );
-    expect(w.live()).toBe(OLD_VERSION);
-    expect(w.posts).toHaveLength(phase + 1);
   }
+  const recovery = present(
+    workflowJobs('production-smoke.yml')['recovery'],
+    'recovery'
+  );
+  expect(
+    recovery.steps.find((step) =>
+      step.uses?.startsWith('actions/download-artifact@')
+    )?.with?.['artifact-ids']
+  ).toBe('${{ needs.production-smoke.outputs.artifact }}');
 });

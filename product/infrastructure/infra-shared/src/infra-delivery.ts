@@ -72,7 +72,7 @@ const RULES: readonly Rule[] = [
     },
   },
   {
-    pattern: /\bdeploy:local\b/g,
+    pattern: /\bdeploy:local\b|scripts\/promote\.ts/g,
     action: () => ({ verb: 'release', target: 'worker' }),
   },
   {

@@ -5,7 +5,7 @@ import { workflowJobs } from './workflow-jobs';
 
 test('Health and Infra supply the same GitHub credentials for production foundation', () => {
   const health = present(
-    workflowJobs('health.yml')['health-prd'],
+    workflowJobs('live-journeys.yml')['health-prd'],
     'Health job'
   );
   const infra = present(

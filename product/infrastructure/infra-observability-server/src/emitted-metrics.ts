@@ -38,7 +38,6 @@ import {
   BUG_REPORT_SENDS_METRIC,
 } from '@product/feedback-server/send-metrics';
 import { ROUTE_GROUPS } from '@product/infra-observability-shared/route-groups';
-import { CI_WORKFLOW_METRIC } from './ci-workflow-results';
 import {
   PROBE_CERT_EXPIRY_METRIC,
   PROBE_DURATION_METRIC,
@@ -85,7 +84,6 @@ export const EMITTED_METRICS: readonly EmittedMetric[] = [
   emitted(BUG_REPORT_SENDS_METRIC),
   emitted(BUG_REPORT_SEND_DURATION_METRIC),
   emitted(SYNTHETIC_CHECK_METRIC),
-  emitted(CI_WORKFLOW_METRIC),
   emitted(PROBE_SUCCESS_METRIC),
   emitted(PROBE_DURATION_METRIC),
   emitted(PROBE_CERT_EXPIRY_METRIC),

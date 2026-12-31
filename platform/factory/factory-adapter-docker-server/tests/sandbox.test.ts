@@ -13,10 +13,6 @@ const settings = {
 const config = {
   format: (paths: readonly string[]) =>
     paths.length > 0 ? `format ${paths.join(' ')}` : undefined,
-  checks: (paths: readonly string[]) => [
-    'check all',
-    ...paths.map((file) => `check ${file}`),
-  ],
 };
 
 test('commands run without network, secrets or a writable history', () => {
@@ -50,7 +46,7 @@ test('a slow or failing command is reported, and long output keeps its end', () 
   expect(long.length).toBeLessThan(200);
 });
 
-test('checks see exactly the kept edits, and the first failure is returned', async () => {
+test('optional commands and formatting use the drafted changes', async () => {
   const events: string[] = [];
   const files = {
     reset: () => events.push('reset'),
@@ -67,16 +63,6 @@ test('checks see exactly the kept edits, and the first failure is returned', asy
       config
     );
   const changes = [{ path, content: 'x' }];
-  expect(await checked('none').check(changes)).toBeUndefined();
-  expect(events).toEqual([
-    'reset',
-    `write ${path}`,
-    'check all',
-    `check ${path}`,
-  ]);
-  expect(await checked(`check ${path}`).check(changes)).toBe(
-    `check ${path} failed:\ndetails`
-  );
   events.length = 0;
   expect(await checked('none').run(changes, 'ls')).toBe('details');
   expect(events).toEqual(['reset', `write ${path}`, 'ls']);

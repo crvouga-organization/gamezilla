@@ -17,7 +17,7 @@ test('secret scanning resolves its preinstalled pinned tool without toolchain in
     "'git'",
     "'--redact'",
     "'--exit-code'",
-    '`--log-opts=${range}`',
+    '`--log-opts=--diff-merges=first-parent ${range}`',
   ])
     expect(source).toContain(argument);
 });
