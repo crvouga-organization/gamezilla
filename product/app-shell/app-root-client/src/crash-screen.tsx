@@ -3,19 +3,17 @@ import { useLingui } from '@platform/lingui-solid-client/macro';
 import { createLogger } from '@platform/logger-shared/logger';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import { reportSolidBoundaryError } from '@product/app-env-client/browser-boundaries';
-import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import {
   APP_VERSION,
   getShortCommitHash,
   hasCommitProvenance,
 } from '@product/app-root-shared/app-metadata';
-import { reloadApp } from '@product/app-root-shared/reload-app';
 import { requestBugReport } from '@product/feedback-client/request-bug-report';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, onSettled, untrack } from 'solid-js';
 import { crashRecovery } from './crash-recovery';
 import { CrashScreenView, useCrashTitle } from './crash-screen-view';
-import { applyGameUpdate } from './wall-offline-play';
+import { useGameUpdate } from './use-game-update';
 
 type CrashScreenProps = {
   readonly error: Error;
@@ -104,20 +102,13 @@ function crashCopyText(args: {
 
 /** Wires `CrashScreenView` to telemetry, the clipboard and recovery. */
 export function CrashScreen(props: CrashScreenProps): JSX.Element {
-  const env = useOptionalClientEnv();
+  const attempt = useGameUpdate();
   const title = useCrashTitle();
   const traceId = useCrashTrace(() => props.error);
   const copier = useCrashCopy((text) => props.copyError(text));
   const message = (): string =>
     props.error.message.trim() || String(props.error);
   const recovery = () => crashRecovery(props.error);
-  const onReload = (): void => {
-    const performReload = (): void => {
-      if (env !== undefined) env.hardReload('/');
-      else reloadApp();
-    };
-    void applyGameUpdate(performReload);
-  };
   return (
     <CrashScreenView
       recovery={recovery()}
@@ -126,7 +117,8 @@ export function CrashScreen(props: CrashScreenProps): JSX.Element {
       copying={copier.copying()}
       onTryAgain={() => props.reset()}
       onGoToSpaces={() => props.goToSpaces(props.reset)}
-      onReload={onReload}
+      updateState={attempt.state()}
+      onReload={() => void attempt.update()}
       onReportBug={() => requestBugReport()}
       onCopy={() => {
         void copier.copy(
