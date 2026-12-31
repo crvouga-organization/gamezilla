@@ -1,3 +1,4 @@
+import { ClipboardProvider } from '@platform/device-client/solid';
 import { Handles } from '@product/test-ids-shared/handles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -9,6 +10,13 @@ const meta = {
   component: RecoveryCodeDialog,
   tags: ['autodocs'],
   parameters: { appRouter: true },
+  decorators: [
+    (Story) => (
+      <ClipboardProvider value={{ writeText: async () => undefined }}>
+        <Story />
+      </ClipboardProvider>
+    ),
+  ],
   args: { code: '7K2QD-0MZ4A-XR9TB-W3E6H-NC58V', onSaved: fn() },
 } satisfies Meta<typeof RecoveryCodeDialog>;
 export default meta;
