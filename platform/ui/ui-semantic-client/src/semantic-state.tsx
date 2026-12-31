@@ -592,16 +592,14 @@ export function Recovery(props: RecoveryProps): JSX.Element {
         </Section>
       </Show>
       <Show when={props.body}>
-        <Show
-          when={props.cause === 'stopped'}
-          fallback={<Narrative purpose="overview">{props.body}</Narrative>}
-        >
-          <Section purpose="problem">
-            <Narrative purpose="spaceIdentity" liveValue>
-              {props.body}
-            </Narrative>
-          </Section>
-        </Show>
+        <Section purpose="problem">
+          <Narrative
+            purpose={props.cause === 'stopped' ? 'spaceIdentity' : 'overview'}
+            liveValue={props.cause === 'stopped' || props.cause === 'loading'}
+          >
+            {props.body}
+          </Narrative>
+        </Section>
       </Show>
       {props.cause === 'stopped' && props.detail}
       <Show when={props.cause !== 'loading'}>
