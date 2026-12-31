@@ -12,7 +12,7 @@ import {
 } from '@product/chess-study-client/study-book';
 import { START } from '@product/chess-study-client/study-lines';
 import {
-  analysis,
+  gameAnalysis,
   lineNotation,
   type Session,
   type StudyState,
@@ -152,7 +152,7 @@ function PracticeSet(props: { readonly puzzle: StudyProps }): JSX.Element {
             ? t`Analyze from the start`
             : t`Analyze replay position`
         }
-        run={() => props.puzzle.open(analysis(props.puzzle.root))}
+        run={() => props.puzzle.open(gameAnalysis(props.puzzle.root))}
       />
     </Section>
   );

@@ -1,10 +1,19 @@
+import {
+  isChess960,
+  parseChess960,
+  standardFen,
+} from '@product/chess-rules-shared/chess960-position';
 import { parseFen } from '@product/chess-rules-shared/fen';
 import { Chess } from 'chess.js';
 
+function isReadable(position: string): boolean {
+  if (isChess960(position)) return parseChess960(position) !== null;
+  return parseFen(position).ok && position.trim() === position;
+}
+
 export function readChessPosition(position: string): Chess | null {
-  const parsed = parseFen(position);
-  if (!parsed.ok || position.trim() !== position) return null;
-  const board = new Chess(position);
+  if (!isReadable(position)) return null;
+  const board = new Chess(standardFen(position));
   const [otherKing] = board.findPiece({
     type: 'k',
     color: board.turn() === 'w' ? 'b' : 'w',

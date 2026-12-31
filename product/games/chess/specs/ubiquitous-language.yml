@@ -917,10 +917,10 @@ terms:
   # --- game sessions --------------------------------------------------------
 
   - term: game session
-    definition: One unrated standard game of chess in a space, with White and Black each
-      chosen as a person, a bot, an invitation, an open place or a closed side before start.
-      The host is its creator and need not participate. The usual starting position is used;
-      other variants and starting positions are not offered. The game may be timed or untimed.
+    definition: One unrated game of standard chess or Chess960 in a space, with White and
+      Black each chosen as a person, a bot, an invitation, an open place or a closed side before
+      start. The host is its creator and need not participate. No other variants and no chosen
+      starting positions are offered. The game may be timed or untimed.
       The host can create, configure and play without a connection when no other person holds
       a side or invitation. Choices involving another person need a connection.
       Agreed choices and moves remain available on return.
@@ -928,6 +928,17 @@ terms:
     - game sessions
     - game session's
     published: true
+  - term: Chess960
+    source: FIDE Laws of Chess, Guidelines II
+    definition: Chess from one of 960 shuffled back rows, the same for both sides, with each
+      king between its rooks and one bishop on each square color. The row is drawn when the host
+      chooses these rules and is never picked by anyone. Castling moves the king onto its own
+      rook and ends where it does in standard chess. Matched and rated games are always
+      standard chess.
+    forms:
+    - standard chess
+    - back row
+    - shuffled back row
   - term: side
     definition: White or Black in a game session or a multiplayer game. In a game session each
       has one choice of participant, and one person cannot be accepted or invited on both sides.
@@ -1011,7 +1022,7 @@ terms:
     - finished
     - startable
   - term: game session choices
-    definition: The sides and time choice agreed before start. Start requires two participants
+    definition: The rules, sides and time choice agreed before start. Start requires two participants
       and every person ready. Starting freezes these choices. Choices that have since changed
       cannot be replaced by an earlier attempt.
     forms:
@@ -1047,7 +1058,8 @@ terms:
     - declines the draw
   - term: rematch
     definition: A separate configuring game session after completion or cancellation, with
-      accepted participants swapped and the same time choice. Invitations are not inherited
+      accepted participants swapped and the same rules and time choice. A Chess960 rematch
+      draws a new back row. Invitations are not inherited
       and absent people become open places. People must agree again; the earlier game keeps
       its outcome and move list.
     forms:

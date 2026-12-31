@@ -4,11 +4,13 @@ import { chosen, nextPick } from '@product/game-scenarios-harness/draws';
 import type { Men, Step } from './chess-men';
 import {
   cannotMate,
+  captures,
   identityOf,
   inCheck,
   legalSteps,
   menAt,
   moved,
+  rightsText,
   squareName,
   written,
 } from './chess-men';
@@ -39,10 +41,16 @@ const STARTS = [
   '8/8/8/4k3/8/4K3/4P3/8 w - - 0 1',
   '8/8/4k3/3b4/8/3B4/2N1K3/8 w - - 0 1',
   'r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1',
-] as const;
+  '5rkr/p1p2p1p/1pnbbnp1/3pp3/3PP3/1PNBBNP1/P1P2P1P/5RKR w HFhf - 0 9 960:0',
+  '1r1k1r2/p1p2p1p/1pnbbnp1/3pp3/3PP3/1PNBBNP1/P1P2P1P/1R1K1R2 w FBfb - 0 9 960:279',
+  'r3k2r/p1p2p1p/1pnbbnp1/3pp3/3PP3/1PNBBNP1/P1P2P1P/R3K2R w HAha - 0 9 960:518',
+  'r3k2r/p1p2p1p/1pnbbnp1/3pp3/3PP3/1PNBBNP1/P1P2P1P/R3K2R w HAha - 0 9 960:692',
+  'rkr5/p1p2p1p/1pnbbnp1/3pp3/3PP3/1PNBBNP1/P1P2P1P/RKR5 w CAca - 0 9 960:959',
+];
 const UNDECIDED: Verdict = { winner: null, reason: null };
 const REPETITION = 'repetition';
 const FEW_MEN = 2;
+const KING_ON_G = 6;
 
 function judge(
   men: Men,
@@ -95,7 +103,7 @@ function nearer(board: ChessBoard, pick: number): string | null {
   const ending = endingSteps(board);
   if (ending.length > 0) return written(chosen(ending, pick));
   const forcing = steps.filter(
-    ({ to, becomes }) => becomes !== '' || men.cells[to] !== '.'
+    (step) => step.becomes !== '' || captures(men, step)
   );
   return forcing.length === 0 ? null : written(chosen(forcing, pick));
 }
@@ -123,21 +131,31 @@ function candidate({ men, steps }: ChessBoard, pick: number): string {
   return written({ from, to, becomes: roll % 7 === 0 ? 'q' : '' });
 }
 
-const HOMES = [
-  { right: 'K', king: 4, rook: 7 },
-  { right: 'Q', king: 4, rook: 0 },
-  { right: 'k', king: 60, rook: 63 },
-  { right: 'q', king: 60, rook: 56 },
-] as const;
+function lostRights(men: Men): readonly string[] {
+  const { cells, rights, homes } = men;
+  return Object.entries(homes.rooks)
+    .filter(([right, rook]) => {
+      const isWhite = right === right.toUpperCase();
+      return (
+        cells[homes.king + (isWhite ? 0 : 56)] !== (isWhite ? 'K' : 'k') ||
+        cells[rook] !== (isWhite ? 'R' : 'r')
+      );
+    })
+    .map(([right]) => rightsText(men, sortedRights(`${rights}${right}`)));
+}
 
-function lostRights({ cells, rights }: Men): readonly string[] {
-  return HOMES.filter(({ right, king, rook }) => {
-    const isWhite = right === right.toUpperCase();
-    return (
-      cells[king] !== (isWhite ? 'K' : 'k') ||
-      cells[rook] !== (isWhite ? 'R' : 'r')
-    );
-  }).map(({ right }) => sortedRights(`${rights}${right}`));
+function wrongStarts(
+  { start, rights, homes }: Men,
+  clocks: readonly string[]
+): readonly string[][] {
+  if (start === '') return [];
+  const other = homes.king === KING_ON_G ? '960:518' : '960:0';
+  const counted = clocks.slice(0, 2);
+  return [
+    [...counted, '960:960'],
+    [...counted, `${start}0000`],
+    ...(rights === '' ? [] : [[...counted, other], counted]),
+  ];
 }
 
 function missedPassings({ cells, white, quiet }: Men): readonly string[] {
@@ -162,18 +180,33 @@ function impossible(
   const [rows, , rights, , ...clocks] = position.split(' ');
   const turn = men.white ? 'w' : 'b';
   const positions = [
-    ...(inCheck(men) ? [[rows, men.white ? 'b' : 'w', rights, '-']] : []),
-    ...lostRights(men).map((claimed) => [rows, turn, claimed, '-']),
-    [rows, turn, rights, chosen(missedPassings(men), nextPick(pick))],
+    ...(inCheck(men)
+      ? [[rows, men.white ? 'b' : 'w', rights, '-', ...clocks]]
+      : []),
+    ...lostRights(men).map((claimed) => [rows, turn, claimed, '-', ...clocks]),
+    [
+      rows,
+      turn,
+      rights,
+      chosen(missedPassings(men), nextPick(pick)),
+      ...clocks,
+    ],
+    ...wrongStarts(men, clocks).map((ends) => [
+      rows,
+      turn,
+      rights,
+      '-',
+      ...ends,
+    ]),
   ];
-  return [...chosen(positions, pick), ...clocks].join(' ');
+  return chosen(positions, pick).join(' ');
 }
 
 function boardText(
-  { cells, white, rights, quiet }: Men,
+  { cells, white, rights, quiet, start }: Men,
   drawn: string | null
 ): string {
-  return `${cells.join('')} ${white ? 'w' : 'b'} ${rights || '-'} ${String(quiet)} drawn by ${drawn ?? 'nothing'}`;
+  return `${cells.join('')} ${white ? 'w' : 'b'} ${rights || '-'} ${String(quiet)} ${start} drawn by ${drawn ?? 'nothing'}`;
 }
 
 function drawIn({ men, steps }: ChessBoard): string | null {
@@ -199,24 +232,49 @@ function sortedRights(rights: string): string {
     .join('');
 }
 
+function flippedRights(rights: string, start: string | undefined): string {
+  if (rights === '-') return '-';
+  const other = otherColour(rights);
+  if (start === undefined) return sortedRights(other);
+  return `${other.replace(/[a-z]/g, '')}${other.replace(/[A-Z]/g, '')}`;
+}
+
 function flippedPosition(position: string): string {
-  const [rows = '', turn, rights = '-', passed = '-', ...clocks] =
-    position.split(' ');
+  const [
+    rows = '',
+    turn,
+    rights = '-',
+    passed = '-',
+    quiet = '0',
+    number = '1',
+    start,
+  ] = position.split(' ');
+  const later = start === undefined ? number : String(Number(number) + 1);
   return [
     otherColour(rows.split('/').reverse().join('/')),
     turn === 'w' ? 'b' : 'w',
-    rights === '-' ? '-' : sortedRights(otherColour(rights)),
+    flippedRights(rights, start),
     flippedRank(passed),
-    ...clocks,
+    quiet,
+    later,
+    ...(start === undefined ? [] : [start]),
   ].join(' ');
+}
+
+function unplayed(position: string): boolean {
+  const [, turn, , , , number, start] = position.split(' ');
+  return (
+    position === START ||
+    (start !== undefined && turn === 'w' && number === '1')
+  );
 }
 
 export const CHESS_REFEREE: Referee<ChessBoard> = {
   longRun: 12,
-  options: [],
+  options: ['chess960', 'standard', 'chess960'],
   starts: STARTS,
   open: (position) =>
-    reached(menAt(position), position === START ? [] : null, []),
+    reached(menAt(position), unplayed(position) ? [] : null, []),
   allows: (board, action) =>
     board.verdict.winner === null && stepFor(board, action) !== undefined,
   legal: ({ steps, verdict }) =>
@@ -241,6 +299,9 @@ export const CHESS_REFEREE: Referee<ChessBoard> = {
     action: flippedRank,
     winner: (winner) =>
       winner === 'white' ? 'black' : winner === 'black' ? 'white' : winner,
-    comparable: (position) => position.split(' ').slice(0, 5).join(' '),
+    comparable: (position) => {
+      const fields = position.split(' ');
+      return [...fields.slice(0, 5), ...fields.slice(6)].join(' ');
+    },
   },
 };

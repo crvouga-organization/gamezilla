@@ -44,6 +44,7 @@ type Terms = {
   minutes: number;
   increment: number;
   target?: string | undefined;
+  variant?: string | undefined;
 };
 function TimeControlFact(props: { readonly status: Terms }): JSX.Element {
   return (
@@ -70,7 +71,8 @@ function TimeControlFact(props: { readonly status: Terms }): JSX.Element {
 }
 
 /**
- * A table game's terms under its title (`Unrated · Untimed`). The terms are
+ * A table game's terms under its title (`Unrated · Untimed`), naming the rule
+ * variant when there is one (`Unrated · Chess960 · 5+0`). The terms are
  * plain secondary text with a dot between them, never a filled pill, so
  * nothing about them looks pressable.
  */
@@ -96,6 +98,11 @@ export function SessionTerms(props: {
             label={<Trans>Unrated</Trans>}
             testId="game-session-unrated"
           />
+          <Show when={status().variant}>
+            {(variant) => (
+              <GameFact label={variant()} testId="game-session-variant" />
+            )}
+          </Show>
           <TimeControlFact status={status()} />
         </GameFacts>
       )}

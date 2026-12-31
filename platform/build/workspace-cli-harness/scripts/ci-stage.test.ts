@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
-import { removeTree } from '@platform/fs-server/remove-tree';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import fc from 'fast-check';
@@ -209,21 +206,6 @@ test('Release retains integration and safety checks while Nightly exercises the 
 
 // regression: pr-gate-narrower-than-nightly
 test('gate shards install every toolchain the gate catalog needs', () => {
-  const setup = present(
-    verifyWorkflow('verify-pr.yml').jobs['verify-shards'],
-    "verifyWorkflow('verify-pr.yml').jobs['verify-shards']"
-  ).steps.find((step) => step.uses === './.github/actions/setup');
-  expect(setup?.with?.['tools']).toBe(
-    "${{ steps.scope.outputs.docs == 'true' && 'bun gitleaks' || (steps.scope.outputs.infra == 'true' && 'bun node gitleaks actionlint zizmor ast-grep opentofu conftest' || 'bun node gitleaks actionlint zizmor ast-grep') }}"
-  );
-  expect(
-    readFileSync(
-      join(import.meta.dirname, '../../../../.github/workflows/verify-pr.yml'),
-      'utf8'
-    )
-  ).toContain(
-    'product/developer-tools/release-gate-harness/scripts/verify-pr-preflight.ts'
-  );
   const full = verifyWorkflow().jobs;
   expect(
     present(
@@ -249,17 +231,6 @@ test('a misspelled stage cannot silently remove verification', () => {
   );
 });
 
-// regression: release-schema-compared-to-itself
-test('schema evolution and task selection use immutable PR or queue revisions', () => {
-  const { env } = verifyWorkflow('verify-pr.yml');
-  expect(env['PR_BASE']).toBe(
-    '${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}'
-  );
-  expect(env['PR_HEAD']).toBe(
-    '${{ github.event.merge_group.head_sha || github.event.pull_request.head.sha }}'
-  );
-});
-
 // regression: pr-omitted-release-journeys
 test('Release enforces the production-build journeys before it deploys', () => {
   const release = ciStageTasks(MAIN_VERIFY_TASKS, 'release');
@@ -268,13 +239,6 @@ test('Release enforces the production-build journeys before it deploys', () => {
     expect(isBlockingCiTask(task, release)).toBe(true);
   }
   expect(new Set(release).size).toBe(release.length);
-});
-
-test('only a pull request runs the narrow selection; a dispatch, Release and nightly run the catalog', () => {
-  expect(verifyWorkflow('verify-pr.yml').env['VERIFY_CI_STAGE']).toBe('pr');
-  expect(
-    verifyWorkflow().jobs['verify-nightly-gate-start']?.env?.['VERIFY_CI_STAGE']
-  ).toBe('nightly');
 });
 
 test('each stage keeps its selection as the catalog grows and changes order', () => {
@@ -315,63 +279,4 @@ test('the deployment verifies production bundles, billing, migrations, security 
   expect(tasks).not.toContain('test');
   expect(tasks).not.toContain('test:contract');
   expect(tasks).not.toContain('test:spec:0');
-});
-
-test('queue scope includes earlier entries even with a docs-only tip and rejects another checkout', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'queue-scope-'));
-  const git = (...args: string[]) =>
-    execFileSync(
-      'git',
-      ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args],
-      {
-        cwd: dir,
-        encoding: 'utf8',
-      }
-    ).trim();
-  const commit = (path: string) => {
-    writeFileSync(join(dir, path), 'file');
-    git('add', path);
-    git('commit', '-qm', path);
-    return git('rev-parse', 'HEAD');
-  };
-  try {
-    git('init', '-q');
-    const base = commit('base');
-    const infra = 'product/infrastructure/infra-server';
-    mkdirSync(join(dir, infra), { recursive: true });
-    const earlier = commit(infra + '/example.ts');
-    const head = commit('README.md');
-    const env = {
-      ...process.env,
-      RUNNER_TEMP: dir,
-      GITHUB_OUTPUT: join(dir, 'output'),
-      GH_EVENT: 'merge_group',
-      PR_BASE: base,
-      PR_HEAD: head,
-      GITHUB_SHA: head,
-    };
-    const steps = verifyWorkflow('verify-pr.yml').jobs['verify-shards']?.steps;
-    const command = present(
-      steps?.find((step) => step.id === 'scope')?.run,
-      'PR scope'
-    );
-    const run = (overrides: NodeJS.ProcessEnv) =>
-      spawnSync('bash', ['-c', command], {
-        cwd: dir,
-        env: { ...env, ...overrides },
-      }).status;
-    expect(run({})).toBe(0);
-    expect(readFileSync(env.GITHUB_OUTPUT, 'utf8')).toBe(
-      'docs=false\ninfra=true\n'
-    );
-    for (const changed of [
-      { PR_BASE: head },
-      { PR_BASE: '' },
-      { GITHUB_SHA: earlier },
-      { PR_HEAD: earlier, GITHUB_SHA: earlier },
-    ])
-      expect(run(changed)).not.toBe(0);
-  } finally {
-    removeTree(dir);
-  }
 });

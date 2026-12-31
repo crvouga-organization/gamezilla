@@ -698,7 +698,7 @@ A matched game can be aborted without rating change before play begins, and resi
 
 **Why.** The choices change with the state of the game and are confirmed, and no-shows are cleared quickly.
 
-Proof: [source](../../product/play/game-matchmaking-shared/src/abort-multiplayer-mutation.ts), [source](../../product/play/game-matchmaking-shared/src/resign-multiplayer-mutation.ts), [source](../../product/play/game-matchmaking-shared/src/multiplayer-draw-mutations.ts), [source](../../product/play/game-matchmaking-shared/src/multiplayer-clock.ts), [test](../../product/play/game-session-client/tests/resign-confirm-words.test.tsx), [spec](../../product/play/specs/matched-game-abort.feature), [spec](../../product/play/specs/matched-game-draw-offers.feature), [ours.chess-computer-desktop.resign-confirm](OURS.md#ourschess-computer-desktopresign-confirm), [ours.chess-computer-desktop.resign-done](OURS.md#ourschess-computer-desktopresign-done), [ours.hearts-result-desktop.result](OURS.md#ourshearts-result-desktopresult)
+Proof: [source](../../product/play/game-matchmaking-shared/src/quit-match-mutations.ts), [source](../../product/play/game-matchmaking-shared/src/multiplayer-draw-mutations.ts), [source](../../product/play/game-matchmaking-shared/src/multiplayer-clock.ts), [test](../../product/play/game-session-client/tests/resign-confirm-words.test.tsx), [spec](../../product/play/specs/matched-game-abort.feature), [spec](../../product/play/specs/matched-game-draw-offers.feature), [ours.chess-computer-desktop.resign-confirm](OURS.md#ourschess-computer-desktopresign-confirm), [ours.chess-computer-desktop.resign-done](OURS.md#ourschess-computer-desktopresign-done), [ours.hearts-result-desktop.result](OURS.md#ourshearts-result-desktopresult)
 
 #### ours.error-clarity
 
@@ -852,11 +852,11 @@ Proof: [source](../../product/games/battleship/battleship-client/src/battleship-
 
 present · 3/5
 
-Chess offers colour choice, all 14 matchmaking clocks and a custom increment of 0 to 30 seconds on live minutes, but only standard rules. No Chess960, blitz variants, custom start position or odds are offered in live play.
+Chess offers colour choice, all 14 matchmaking clocks and a custom increment of 0 to 30 seconds on live minutes, plus Chess960 for games with a friend or the computer. Matched games use standard rules only. No other variant, custom start position or odds are offered in live play.
 
 **Why.** Clocks match expectations, but major rivals include several variants and custom positions, so an enthusiast will notice the gap.
 
-**Limits.** Searched chess source for chess960, fischer random, antichess and three-check; only study and puzzle tools matched.
+**Limits.** Searched chess source for antichess and three-check; only study and puzzle tools matched.
 
 Proof: [source](../../product/games/chess/chess-game-shared/src/chess-game.ts), [source](../../product/games/chess/chess-root-client/src/chess-game-client.tsx), [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [spec](../../product/play/specs/finding-an-opponent-clock-choices.feature), [test](../../product/play/game-matchmaking-client/tests/multiplayer-find-layout.test.tsx), [test](../../product/play/game-session-client/tests/friend-clock.test.tsx)
 
@@ -2362,15 +2362,15 @@ Proof: [source](../../product/games/battleship/battleship-client/src/battleship-
 
 #### ours.rule-variants.chess
 
-partial · 1/5
+partial · 3/5
 
-Chess960, Three-Check and King of the Hill exist only in the local study area against oneself or a computer. Matched games, private games and computer opponents play standard chess only.
+Chess960 can be chosen beside the clock for a game with a friend, against the computer, on one device or in a space tournament. The server deals the start, checks every move and castle by Chess960 rules and keeps the rules fixed once the game begins; the board, hints, review, history and replay follow them. Three-Check and King of the Hill still exist only in the study area.
 
-**Why.** A variant that cannot be played with another person is close to missing; leading free sites run rated pools for eight or more.
+**Why.** The most wanted variant is a full game from setup to review, castling included. Leading free sites offer about eight variants and pair strangers for them.
 
-**Limits.** The game presentation lists no rule options for chess. Searched crazyhouse, antichess, atomic and horde: none.
+**Limits.** Matched games, casual and rated, are standard chess only, so a stranger cannot be met for a variant. Chess960 games are always unrated. A start position cannot be picked by number. Three-Check and King of the Hill cannot be played with a friend. Searched crazyhouse, antichess, atomic and horde: none.
 
-Proof: [source](../../product/games/chess/chess-puzzle-client/src/study-tools.tsx), [source](../../product/games/chess/chess-study-client/src/study-computer.ts), [source](../../product/games/chess/chess-rules-shared/src/variant.ts), [source](../../product/games/chess/chess-rules-shared/src/chess960.ts), [source](../../product/games/chess/chess-root-client/src/chess-game-presentation.tsx), [test](../../product/games/chess/chess-rules-shared/tests/variant.test.ts)
+Proof: [source](../../product/games/chess/chess-rules-shared/src/chess960.ts), [source](../../product/games/chess/chess-match-shared/src/chess960-line.ts), [source](../../product/games/chess/chess-root-client/src/chess-game-presentation.tsx), [spec](../../product/games/chess/specs/chess960.feature), [test](../../product/games/chess/chess-companion-shared/tests/engine-chess960-perft.test.ts), [test](../../product/game-catalog/game-plugins-harness/tests/chess960-session.test.ts), [source](../../product/games/chess/chess-rules-shared/src/variant.ts)
 
 #### ours.rule-variants.connect-four
 

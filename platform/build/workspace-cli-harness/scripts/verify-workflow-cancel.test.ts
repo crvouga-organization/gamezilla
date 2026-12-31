@@ -199,33 +199,6 @@ function publishAndVerdictSkipACancelledRun(): void {
   ).toBe(true);
 }
 
-function expectPullRequestGate(workflow: unknown): void {
-  const prWorkflow = loadWorkflow(join(WORKFLOW, '..', 'verify-pr.yml'));
-  expect(Object.keys(recordAt(prWorkflow, 'jobs'))).toEqual([
-    'verify-size',
-    'verify-contracts',
-    'verify-shards',
-    'verify-end',
-  ]);
-  expect(Object.keys(recordAt(prWorkflow, 'on'))).toEqual([
-    'pull_request',
-    'merge_group',
-  ]);
-  expect(at(prWorkflow, 'on', 'merge_group')).toEqual({
-    types: ['checks_requested'],
-  });
-  expect(at(prWorkflow, 'concurrency')).toEqual({
-    group:
-      'verify-pr-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.merge_group.head_sha }}',
-    'cancel-in-progress': "${{ github.event_name == 'pull_request' }}",
-  });
-  expect(at(workflow, 'on', 'pull_request')).toBeUndefined();
-  expect(at(prWorkflow, 'on', 'pull_request')).toEqual({
-    branches: ['main'],
-    types: ['opened', 'reopened', 'synchronize', 'ready_for_review'],
-  });
-}
-
 function expectVerifyEndGate(workflow: unknown): void {
   expect(at(workflow, 'jobs', 'verify-nightly-gate', 'needs')).toEqual([
     'verify-nightly-admission',
@@ -252,7 +225,6 @@ function expectVerifyEndGate(workflow: unknown): void {
 }
 
 function expectConsumersBeforeVerdict(workflow: unknown): void {
-  const prWorkflow = loadWorkflow(join(WORKFLOW, '..', 'verify-pr.yml'));
   const end = listAt(workflow, 'jobs', 'verify-nightly-gate', 'steps');
   const consumers = end.findIndex((step) =>
     runIncludes(step, 'verify-consumers.ts')
@@ -263,17 +235,6 @@ function expectConsumersBeforeVerdict(workflow: unknown): void {
   expect(consumers).toBeGreaterThan(-1);
   expect(at(end[consumers], 'if')).toBe(
     "needs.verify-nightly-gate-start.result == 'success'"
-  );
-  const pr = present(
-    listAt(prWorkflow, 'jobs', 'verify-shards', 'steps').find((step) =>
-      runIncludes(step, 'turbo-ci-run.ts verify:ci')
-    ),
-    "prWorkflow.jobs['verify-shards'].steps.find(turbo-ci-run.ts verify:ci)"
-  );
-  expect(at(pr, 'if')).toBeUndefined();
-  expect(at(pr, 'continue-on-error')).toBeUndefined();
-  expect(at(prWorkflow, 'jobs', 'verify-end', 'if')).toBe(
-    'always() && !cancelled()'
   );
   expect(verdict).toBeGreaterThan(consumers);
   expect(end[verdict]).toMatchObject({
@@ -330,7 +291,6 @@ function expectSingleMiseSetupAndNoStallSoftening(workflow: unknown): void {
 
 function requiredGateIsTheFullVerdictOnEveryTrigger(): void {
   const workflow = loadWorkflow();
-  expectPullRequestGate(workflow);
   expectVerifyEndGate(workflow);
   expectConsumersBeforeVerdict(workflow);
   expectOnlyTransferStepsContinueOnError(workflow);

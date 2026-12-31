@@ -12,7 +12,6 @@ import {
   type GameRules,
 } from '@platform/turn-game-shared/game-rules';
 import { defineSimulation } from '@platform/turn-game-shared/game-simulation';
-import { abortMultiplayerMutation } from '@product/game-matchmaking-shared/abort-multiplayer-mutation';
 import { chooseMultiplayerSetupMutation } from '@product/game-matchmaking-shared/choose-multiplayer-setup-mutation';
 import {
   MATCH_GAME_KEY,
@@ -26,7 +25,10 @@ import {
 } from '@product/game-matchmaking-shared/multiplayer-draw-mutations';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
-import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/resign-multiplayer-mutation';
+import {
+  abortMultiplayerMutation,
+  resignMultiplayerMutation,
+} from '@product/game-matchmaking-shared/quit-match-mutations';
 import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import {

@@ -149,6 +149,18 @@ const multiplayerHidden = defineTable({
   uniqueIndexes: ['game_id'],
 });
 
+const multiplayerDeviceControl = defineTable({
+  domain: GAME_PLATFORM_NAMESPACE,
+  name: 'chess_multiplayer_device_control',
+  columns: {
+    owner_id: 'text',
+    client_id: 'text',
+    token_hash: 'text',
+    epoch: 'integer',
+  },
+  uniqueIndexes: ['owner_id'],
+});
+
 export const matchHistory = defineTable({
   domain: MATCH_HISTORY_DOMAIN,
   name: 'match_history',
@@ -230,6 +242,7 @@ export const MULTIPLAYER_TABLES = [
   multiplayerSetups,
   multiplayerHands,
   multiplayerHidden,
+  multiplayerDeviceControl,
   multiplayerPlayers,
   opponentSearches,
   multiplayerCommands,

@@ -69,6 +69,7 @@ test('each request state is classified by what it is waiting for', () => {
   expect(state({ integration: 'conflict' })).toBe('conflict');
   expect(state({ integration: 'unknown' })).toBe('unknown');
   expect(state({ integration: 'clean' })).toBe('ready');
+  expect(state({ integration: 'clean', checks: [] })).toBe('ready');
   expect(state({ integration: 'clean', autoMerge: false })).toBe(
     'auto-merge-off'
   );

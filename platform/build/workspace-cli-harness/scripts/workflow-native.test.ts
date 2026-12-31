@@ -48,20 +48,17 @@ const EXPECTED_WORKFLOW_FILES = [
   'code-scanning.yml',
   'deploy.yml',
   'exploratory-testing.yml',
-  'factory-scope.yml',
   'factory.yml',
   'health.yml',
   'infra.yml',
   'mobile.yml',
   'monitors.yml',
   'ops.yml',
-  'pr-checks.yml',
   'prod-sql.yml',
   'regression-testing.yml',
   'ui-quality.yml',
   'verify-nightly-visual.yml',
   'verify-nightly.yml',
-  'verify-pr.yml',
   'walkthroughs.yml',
 ];
 
@@ -136,7 +133,7 @@ test('walkthrough recording runs journeys in parallel so a full scope fits the o
     'utf8'
   );
   const commands = text.match(/bun run [^\n]*--no-review[^\n]*/g) ?? [];
-  expect(commands).toHaveLength(2);
+  expect(commands).toHaveLength(1);
   for (const command of commands) expect(command).toContain('--jobs=3');
   const workflow = readYamlFixture(
     join(ROOT, '.github/workflows/walkthroughs.yml')

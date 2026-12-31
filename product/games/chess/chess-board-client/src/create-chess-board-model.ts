@@ -16,9 +16,9 @@ import type {
   PostMoveAudio,
 } from '@product/chess-board-core-shared/move-sound';
 import { createMoveSoundScheduler } from '@product/chess-board-core-shared/move-sound';
-import { pieceCode } from '@product/chess-board-core-shared/piece-code';
 import type { ChessPieceRow } from '@product/chess-board-core-shared/piece-rows';
 import { createPieceRowsTracker } from '@product/chess-board-core-shared/piece-rows';
+import { pieceCode } from '@product/chess-board-core-shared/position';
 import type {
   BoardOrientation,
   Move,

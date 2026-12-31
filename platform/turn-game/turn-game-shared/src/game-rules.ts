@@ -8,7 +8,7 @@ import type { BotSearch } from './game-companion';
 import type { PuzzleFeedCapability } from './game-puzzle-feed';
 import type { GameRecordMetadata } from './game-record';
 import type { RegisteredSimulation } from './game-simulation';
-import type { MatchPreset } from './match-preset';
+import type { GameConfiguration, MatchPreset } from './match-preset';
 import { rulesChooseTurn } from './matched-turns';
 
 export type { BotDifficulty } from './game-capabilities';
@@ -120,10 +120,7 @@ export type GamePositionRules = {
   readonly recognizes: (position: string) => boolean;
   readonly initial: () => string;
   readonly setup?: PrivateSetupRules;
-  readonly configuration?: {
-    readonly apply: (position: string, choice: string) => string | null;
-    readonly restart: (position: string) => string;
-  };
+  readonly configuration?: GameConfiguration;
 };
 
 export type GameRules = GamePositionRules & {

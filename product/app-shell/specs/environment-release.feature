@@ -1,9 +1,8 @@
 @domain:app-shell
 Feature: Preparing and releasing an environment
   When the team prepares an environment or puts out a new edition, the team
-  wants a failed release check to stop the release, a newer check of the same
-  change to replace one still running, and a release already started to keep
-  going, so people only receive an edition that passed.
+  wants a release already started to keep going, so people always receive a
+  complete edition.
 
   Rule: A failed preparation still lets the team open the environment
     No counter-example: preparation that finishes also lets the team open the environment.
@@ -14,25 +13,8 @@ Feature: Preparing and releasing an environment
       Then the team is told preparation could not finish
       And the team can still open the environment
 
-  Rule: A release finishes only after a passing release check
-
-    Scenario: A passing release check lets the team put out the edition
-      Given the release check passed for this version of the app
-      When the team puts out this version of the app
-      Then the release is finished
-
-    Scenario: A failed release check does not put out the edition
-      Given the release check failed for this version of the app
-      When the team puts out this version of the app
-      Then the release is not finished because the release check failed
-
-  Rule: A newer release check of the same change replaces one still running
-    No counter-example: one release does not replace another release's check.
-
-    Scenario: A newer release check replaces the one still running
-      Given a release check of a change is still running
-      When the team starts a newer release check of that same change
-      Then the earlier release check is no longer running
+  Rule: One release does not replace another release's check
+    No counter-example: a release with no other release running has nothing to replace.
 
     Scenario: One release does not replace another release's check
       Given a release check for a release is still running

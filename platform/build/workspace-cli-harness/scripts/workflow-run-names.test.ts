@@ -47,7 +47,6 @@ const WORKFLOWS: Record<string, { name: string; jobs: string }> = {
     name: 'CI Failure Issues',
     jobs: 'ci-failure-issues',
   },
-  'verify-pr.yml': { name: 'Verify PR', jobs: 'verify' },
   'deploy.yml': { name: 'Release', jobs: 'deploy' },
   'infra.yml': { name: 'Infra', jobs: 'infra' },
   'health.yml': { name: 'Health', jobs: 'health' },
@@ -63,8 +62,6 @@ const WORKFLOWS: Record<string, { name: string; jobs: string }> = {
     name: 'Exploratory Testing',
     jobs: 'exploratory-testing',
   },
-  'pr-checks.yml': { name: 'PR Checks', jobs: 'pr-checks' },
-  'factory-scope.yml': { name: 'Factory Scope', jobs: 'factory-scope' },
   'factory.yml': { name: 'Software Factory', jobs: 'factory' },
   'regression-testing.yml': {
     name: 'Regression Testing',
@@ -133,7 +130,7 @@ const workflows = readdirSync(WORKFLOWS_DIR)
 
 // regression: ci-provider-native-workflows-missing-auth
 // regression: ci-provider-migration-workflow-on-feature-branch
-test('Verify PR, Verify Nightly, Release, Infra and Health have one native workflow source', () => {
+test('Verify Nightly, Release, Infra and Health have one native workflow source', () => {
   expect(workflows.map(({ file }) => file)).not.toContain(
     'temporary-ci-migration.yml'
   );

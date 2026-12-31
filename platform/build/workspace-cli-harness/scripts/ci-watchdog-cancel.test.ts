@@ -1,13 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { parseCiBudgets } from './ci-budgets';
+import { budgetsWithPullRequestStage } from './ci-budgets-fixture';
 import { epochSeconds, type RunSnapshot } from './ci-watchdog';
 import { ghCommand, runWatchdog } from './ci-watchdog-cli';
 
-const BUDGETS = parseCiBudgets(
-  readFileSync(join(import.meta.dirname, '../ci-budgets.json'), 'utf8')
-);
+const BUDGETS = budgetsWithPullRequestStage();
 const CREATED = '2026-12-01T10:00:00Z';
 const START = epochSeconds(CREATED);
 

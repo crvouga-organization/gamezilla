@@ -152,6 +152,7 @@
         "stopPuzzleImport",
         "stopSpace",
         "synchronizeLiveMatch",
+        "takeMultiplayerDeviceControl",
         "takeMultiplayerSeatBack",
         "toggleActivityReaction",
         "turnOffPush",

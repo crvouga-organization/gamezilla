@@ -61,7 +61,7 @@ test('reviewWorkflow ignores safe expressions and closed braces before github', 
 
   expect(
     reviewWorkflow(
-      '.github/workflows/verify-pr.yml',
+      '.github/workflows/ui-quality.yml',
       { on: 'pull_request', permissions: { contents: 'read' } },
       {
         budget: {

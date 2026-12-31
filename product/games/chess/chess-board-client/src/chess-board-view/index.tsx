@@ -6,7 +6,7 @@ import {
   indexFromSquare,
   squareFromIndex,
 } from '@product/chess-board-core-shared/geometry';
-import { pieceCode } from '@product/chess-board-core-shared/piece-code';
+import { pieceCode } from '@product/chess-board-core-shared/position';
 import {
   chessBoardLiveRegionTestId,
   DEFAULT_CHESS_BOARD_TEST_ID,

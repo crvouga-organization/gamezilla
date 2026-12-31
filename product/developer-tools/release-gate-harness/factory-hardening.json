@@ -13,13 +13,11 @@
     "policy": "bun product/infrastructure/infra-server/scripts/verify-repository-policy.ts",
     "impact": "bun product/developer-tools/release-gate-harness/scripts/verify-pr-preflight.ts --impact product/auth/auth-shared/src/sign-in-pending-parse.ts",
     "metrics": "bun product/developer-tools/test-world-harness/scripts/factory-metrics.ts",
-    "uiEvidence": "bun product/developer-tools/test-world-harness/scripts/factory-ui-evidence.ts candidate.json run.json jobs.json",
     "authorization": "bun product/permissions/permissions-shared/tests/scripted-mutants.ts",
     "gameContracts": "cd product/game-catalog/game-plugins-harness && bun run test:contract:0",
     "nativeRestore": "bun run platform/db/db-schema-postgres-server/tests/native-postgres-drill.ts",
     "sqlContracts": "bash platform/sql/sql-client-contract-harness/verify-postgres.sh",
     "coverageInventory": "bun product/developer-tools/test-world-harness/scripts/factory-coverage-inventory.ts accepted-coverage.json",
-    "mergeEvidence": "bun product/developer-tools/test-world-harness/scripts/factory-merge-evidence.ts target.json evidence.json accepted-coverage.json",
     "uiCatalog": "bun run generate:runtime && bun run storybook:build && bun product/developer-tools/storybook-harness/scripts/storybook-coverage.ts",
     "uiSweep": "bun product/developer-tools/ui-quality-harness/scripts/run.ts --scope all",
     "chessMutations": "bun product/games/chess/chess-match-shared/tests/scripted-mutants.ts",
@@ -27,39 +25,6 @@
     "swiftClock": "cd platform/std/clock-shared-swift && bun run tc && bun run test",
     "verifyApi": "bun run --filter @apps/api verify:api",
     "runtimeScenarios": "cd product/app-shell/app-shell-harness && bun run test:spec"
-  },
-  "ciThroughput": {
-    "objective": "With a backlog, sustain at least 21 successful merges in each of three consecutive hours and p95 time to green at or below five minutes. Preserve required checks, coverage, security and rollback readiness. Stop on a red Release.",
-    "measurement": {
-      "successfulMergesPerHour": "Health uses ci-budgets.json and the existing 24h Release history. Count a main squash ending in (#number) once per PR and SHA when its first push Release succeeds. Group by creation hour. Report the mean including idle hours and the best floor over three adjacent hours. Low demand alone never fails CI.",
-      "limitations": "Pending, cancelled, retried, superseded and manual releases earn no credit. Nonstandard titles and intermediate commits in multi-commit pushes can undercount. Compare deployed SHAs with actual queue membership before scaling.",
-      "ready": "Use the first green pr-checks status per event and SHA. Its elapsed seconds include runner wait, retries and visible checks since the earliest Verify PR creation. Include any additional wait for independent required contexts such as factory-scope. Report nearest-rank p50 and p95 over 24h, separating PRs and groups. Track approval, queue and green-to-merge waits separately.",
-      "guardrails": "Compare backlogged windows by change size and UI impact. Include failed, timed-out, cancelled and still-waiting heads. Track runner-minutes per healthy merge, job queue time, peak running jobs and cache hits from existing Actions exports. Health applies Verify PR's 60s p95 target and 300s ceiling to queue runs too. UI keeps its separate deadline."
-    },
-    "baseline": {
-      "sample": "65 first-parent squash diffs ending at ac057f3b10. The 13:00, 14:00 and 15:00 UTC hours on 2026-12-31 accepted 13, 13 and 16 squashes. These arrivals precede Release filtering. The minimumCd measurements below predate the strict status policy change.",
-      "replay": "Run both versions of verify-size.steps[1] locally on each git diff --name-status -z -M SHA^ SHA. Supply PR files with rename pairs, that revision's bun.lock and turbo.json, and its parent's bun.lock. Disable push-delta history. Sum the lengths of the emitted shard arrays. Use workflow-pr-sizing.test.ts for boundary regressions.",
-      "shardJobs": [1555, 1332],
-      "fullMatrices": [46, 30],
-      "estimate": "223 fewer requested shards (14.3%). The former UI filters matched 27 of 65. Charging two additional short UI jobs and one aggregate job for each of the other 38 leaves 109 fewer requests. This model excludes retries, superseded pushes, queue builds, runner time and cache latency. No hosted speedup is established.",
-      "taskCoverage": "All 16 resized change sets kept every selected task ID when partitioned 1, 8, 10, 16, 20, 24 and 32 ways against a single local Turbo plan. For 5a09e8917e both 24 and 32 kept at most three scenario tasks per shard across 298 selected tasks, 48 scenarios.",
-      "cancellations": "Run 53003319975 showed 27 cancelled shards on the first page and a spaces test failure on shard 21 of 32 about 90s after job start. Keep matrix fail-fast. A serial generic preflight adds a handoff to every success and would miss that assertion. Run contracts in parallel and retain the checked docs shortcut.",
-      "overlap": "15 diffs changed both competitive knowledge and generated OURS.md, 14 changed the SRP ratchet and 13 changed the lock. These counts measure overlap. Reconcile sources, regenerate with bun run --silent competitive docs and verify with bun run --silent competitive docs --check. Preserve exact generated output checks and frozen installs. Never union-merge derived state.",
-      "hostedSample": "The 200 newest completed pull_request runs, created 16:28 to 17:26 UTC on 2026-12-31. Verify PR: 114 runs, 23 green, 85 failed, 6 cancelled. The failed runs started 2,271 shard jobs, of which 89 failed and 1,716 were cancelled. 68 of the 85 ran 32 wide and ten ended at the workflow deadline. Green runs took 259s p50 and 277s p90. UI Quality: 74 runs, 24 green, 49 cancelled, 1 failed, green in 638s p50 and 669s p90 with four shards. One 32 wide run waited 19s to 84s for runners. Seven failed runs were read: three type errors, two test failures, one unused dependency and one timeout. Commit 5d98afc694 repaired main after two overlapping merges at 17:15 UTC, inside this window. How many of the 85 came from main and how many from the change itself was not measured.",
-      "gap": "Failed runs, not shard width, dominate lost capacity in this sample. A head that changes UI inputs waits for UI Quality, so it goes green in about 638s and misses the five minute target today. The target currently holds only for changes without UI inputs.",
-      "queueCeiling": "Estimate. Four concurrent builds that each wait for a full UI sweep at 638s admit at most 4*3600/638 = 22.6 entries per hour with no failure or removal, barely above the 21 target. At the 259s Verify PR median the same four builds admit 55.6. Decision 2026-12-31: a group whose parent to combined revision diff has no UI inputs reports without the sweep, by the same path rules as a pull request, and any classification error fails the report. Groups with UI inputs still run the full sweep. Scheduled sweeps on main still cover changes outside those paths. One build with one entry admits 5.6 per hour against 13 to 16 arrivals, so that rollout stage grows a backlog unless it is short.",
-      "shardBalance": "In run 53007784188 the gate step took 70s to 224s across 32 shards, 4,590s in total. The floor is @product/question-scenarios-harness#test at 166s, a single test that file sharding cannot split. Folding the slowest-task samples of three hosted runs into verify-task-costs.json made a local 32 way replay worse (modeled worst shard 240s to 269s), so the costs stay unchanged. Nine tasks measured above the 60s pull request limit while recorded below it."
-    },
-    "rollout": [
-      "Land reviewed workflows on main before queue activation. The workflow_run publisher reads trusted default-branch code. Confirm verify:end, pr-checks, factory-scope and ui-quality:report for UI and non-UI PRs. Supersede old PR pushes, refresh evidence on ready and reopen, and isolate each combined SHA. Keep main-seeded type state, pinned tools, one generation-cache writer and no remote Turbo credential for PRs or groups.",
-      "In a separate reviewed admin change reconcile live ownership, plan and status issuers with the OpenTofu repository module. The checked-in owner flag is false. The organization path requires UI and configures ALLGREEN squash with up to four builds and four entries. If factory/merge is enabled, verify its independent ordered membership and full UI evidence first. Preserve every required context.",
-      "Stage one build and one entry per merge only briefly or off peak, since it admits about 5.6 entries per hour (see baseline.queueCeiling). Confirm base-to-head coverage and aggregate delivery on the combined SHA. Exercise a failing earlier member, docs-only tip, removal, rebuild and stale completion. Check concurrent group isolation before scaling one step at a time. A wide matrix plus 18 UI shards can exceed the UI estimator's 20-slot model with two reserved. Require measured spare capacity, green Releases and stable tail latency and cancellation rates."
-    ],
-    "rollback": "Pause admissions on stale or missing verdicts, Release failures or sustained regressions. Drain or remove pending groups, restore the prior reviewed ruleset with every check intact, then revert workflows. Revert sizing independently for shard pressure. Never bypass a check.",
-    "references": [
-      "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue",
-      "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#merge_group"
-    ]
   },
   "minimumCd": {
     "standard": "https://minimumcd.org/",
@@ -83,14 +48,15 @@
       },
       {
         "practice": "Automated tests before merge",
-        "status": "met",
-        "evidence": "verify:end is required. The median first green is 4.2 minutes."
+        "status": "gap",
+        "evidence": "No check is required or run on a pull request since 2026-12-31. Agents verify locally.",
+        "remediation": "Owner decision. Fix what Nightly and Release report."
       },
       {
         "practice": "Tested with other work on merge",
-        "status": "met",
-        "evidence": "Branches must be current with main, so merges run one at a time. The median wait after the first green is 51 minutes.",
-        "remediation": "Remove the wait without losing the tested-together guarantee."
+        "status": "gap",
+        "evidence": "Changes merge without a combined test since 2026-12-31. Release builds the merged revision and Nightly verifies it.",
+        "remediation": "Owner decision. Fix what Nightly and Release report."
       },
       {
         "practice": "Pipeline is the only path to deploy",
@@ -106,7 +72,7 @@
       {
         "practice": "Definition of deployable",
         "status": "gap",
-        "evidence": "The pull request gate, release integrity, canary and smoke check always run. Checks over the time budget are deferred to Nightly, which is red.",
+        "evidence": "Release integrity, canary and smoke check always run. Everything else runs in Nightly.",
         "remediation": "Get Nightly green and hold it to the stop rule."
       },
       {
@@ -1092,14 +1058,14 @@
     {
       "id": 18,
       "requirement": "Establish autonomous merge eligibility",
-      "status": "blocked",
-      "severity": "critical",
-      "implementation": "App and UI status issuers plus offline validation of PR and queue membership, latest review and run identities, integration SHA, gate outcomes, UI shards and critical coverage against a trusted reference.",
-      "gap": "Hosted ruleset, reviewer identities and organization queue unverified",
-      "remediation": "Provision protections and demonstrate an exact integration merge",
-      "enforcement": "Rego denies missing, duplicate or substituted required checks. The verifier rejects failed or incomplete references, skipped critical packages and inconsistent tier or aggregate coverage in either report.",
-      "evidence": "product/developer-tools/test-world-harness/scripts/factory-merge-evidence.test.ts",
-      "limitations": "Local evidence verification cannot authenticate the collector, publish checks or prove hosted enforcement. Personal owners lack a native queue."
+      "status": "partial",
+      "severity": "medium",
+      "implementation": "Main accepts squash pull requests with linear history and resolved conversations. No check, review or merge queue is required.",
+      "gap": "Nothing proves a change was verified before it merged",
+      "remediation": "Agents run bun agent check and mise run verify-pr locally. Nightly and the Release canary catch the rest.",
+      "enforcement": "Rego still denies bypass actors, deletion, force-pushes and unresolved conversations.",
+      "evidence": "product/infrastructure/infra-server/tests/repository-policy.test.ts",
+      "limitations": "The owner removed pull request checks on 2026-12-31. A broken change reaches main and is found by Release or Nightly."
     },
     {
       "id": 19,
@@ -1218,7 +1184,7 @@
       "gap": "Cold runner parity unverified",
       "remediation": "Compare hosted planning inputs, assignments and actual results with the local replay.",
       "enforcement": "Verify disjoint PR assignments and compare full-stage batch identities and hashes against task discovery.",
-      "evidence": "platform/build/workspace-cli-harness/scripts/workflow-pr-sizing.test.ts",
+      "evidence": "platform/build/workspace-cli-harness/scripts/workflow-budget-policy.test.ts",
       "limitations": "Planning uses local toolchains and fixtures. Hosted runner capacity, task execution, timings and cache identity remain unverified."
     },
     {
@@ -1387,20 +1353,5 @@
       "blastRadius",
       "unknown"
     ]
-  },
-  "uiEvidenceContract": {
-    "source": "The independent app must select the current run and latest attempt from trusted platform data and execute a separately pinned verifier. Never use candidate-supplied records for authorization.",
-    "candidate": "repositoryId, workflowId, runId, attempt, event, head, revision and observedAt in Unix seconds. Bind the PR head to its tested merge revision or use the same queue SHA for both.",
-    "run": "Workflow run JSON from the same repository and workflow",
-    "jobs": "Latest attempt with all required steps and a UTC completed_at on each required job. Jobs and the observation must be under 30 minutes old. No job may finish after observation.",
-    "scope": "Evidence validation only. The verifier cannot mint an authorization or authenticate JSON files."
-  },
-  "mergeEvidenceContract": {
-    "source": "Run pinned tools under an independent identity. Authenticate all inputs, reconstruct the complete candidate and ordered membership, independently execute every gate and refresh target after collection. Local JSON validation confers no authority.",
-    "target": "Current repositoryId, event, head, revision, base, branch, paused, observedAt in Unix seconds, reviewerId, policyReviewerId, attestorAppId, UI workflow and latest run identity, complete latest gate receipts with issuer, runId, attempt, status, conclusion, completion time and revision identity. Each member supplies number, head, author, pusher, contributors, required impacts and current general and policy reviewIds.",
-    "coverage": "Pin an independently accepted critical report. Rebuild the inventory on the exact clean integration checkout with the event, SHA and PR endpoints set. Use its head, range, digest and per-package denominators as target.coverage.",
-    "evidence": "Bind all receipts to the same repository, event, base, head and revision. Include chronological complete review pages, UI run and jobs, critical report, and fresh scope, integrity, security, compatibility, migration, deployment, verification and coverage results. See factory-merge-evidence.test.ts for the schema.",
-    "limit": "Independent execution must precede privileged queue work. The app cannot use a downstream job gated on its own verdict as evidence.",
-    "workflowReview": "For PR, queue and UI workflows, review the proposed bytes and negative tests first. Add their SHA-256 to approvedWorkflows in factory-scope.yml and governance-violations.ts alongside the current digest by separate policy change. After that policy lands, submit the workflow and retire the prior digest. Independent policy authority is still required."
   }
 }

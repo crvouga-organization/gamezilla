@@ -20,6 +20,7 @@ import { Handles as H } from '@product/test-ids-shared/handles';
 import type { Director, Plan } from '@product/walkthrough-harness/director';
 import { access } from './actions/access';
 import { arcade } from './actions/arcade';
+import { chess960 } from './actions/chess960';
 import { content } from './actions/content';
 import { continuity } from './actions/continuity';
 import { decisions } from './actions/decisions';
@@ -61,6 +62,7 @@ export const plans: Plan[] = [
   ...games,
   ...local,
   ...sessions,
+  chess960,
   ...access,
   ...preferences,
   languagePlan,

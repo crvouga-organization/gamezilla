@@ -22,8 +22,10 @@ test('Done waits for the latest import and requires explicit exit if saving fail
     },
     undefined,
     undefined,
-    () => {
-      exits += 1;
+    {
+      onExit: () => {
+        exits += 1;
+      },
     }
   );
   try {
