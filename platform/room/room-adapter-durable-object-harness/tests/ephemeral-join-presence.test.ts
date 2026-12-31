@@ -197,10 +197,14 @@ function makeTrackedSocket(attachment: unknown = null): TrackedSocket {
 function readSavedPresence(kv: MemoryKv): PresenceMap[] {
   const out: PresenceMap[] = [];
   for (const [key, value] of kv.values.entries()) {
-    if (!key.includes('.e.') || !isRecord(value)) continue;
-    const event = value['event'];
-    if (isRecord(event) && isPresenceMap(event['payload'])) {
-      out.push(event['payload']);
+    if ((!key.includes('.e.') && !key.endsWith('.log')) || !isRecord(value))
+      continue;
+    const rows = Array.isArray(value['_batch']) ? value['_batch'] : [value];
+    for (const row of rows) {
+      const event = isRecord(row) ? row['event'] : undefined;
+      if (isRecord(event) && isPresenceMap(event['payload'])) {
+        out.push(event['payload']);
+      }
     }
   }
   return out;

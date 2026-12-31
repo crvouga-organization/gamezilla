@@ -117,7 +117,8 @@ class AlarmMemoryKv extends MemoryKv {
     value?: unknown
   ): Promise<void> {
     const keys = typeof key === 'string' ? [key] : Object.keys(key);
-    if (keys.some((k) => k.startsWith(roomDoKeyNs(MODULE_NAME).eventPrefix))) {
+    const ns = roomDoKeyNs(MODULE_NAME);
+    if (keys.some((k) => k === ns.singleLog || k.startsWith(ns.eventPrefix))) {
       this.eventPuts += 1;
     }
     if (typeof key === 'string') return super.put(key, value);

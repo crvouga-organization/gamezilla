@@ -106,11 +106,8 @@ test('forty moves are saved in three rows', async () => {
   const eventKeys = [...kv.values.keys()].filter((key) =>
     key.startsWith(ns.eventPrefix)
   );
-  expect(eventKeys).toEqual([
-    eventKey(ns, 1),
-    eventKey(ns, 22),
-    eventKey(ns, 40),
-  ]);
+  expect(eventKeys).toEqual([]);
+  expect(kv.values.has(ns.singleLog)).toBe(true);
   const loaded = await storage.loadEventsAfter('match:1', 0);
   expect(loaded).toEqual(
     Array.from({ length: 40 }, (_, at) => ongoingMove(at + 1))
@@ -371,12 +368,14 @@ test('a legacy single log, grouped deployment, single-row rollback and redeploym
     { commandId: 'two', entries: [ongoingMove(2)] },
     { commandId: 'three', entries: [ongoingMove(3)] },
   ]);
-  expect(await kv.get(eventKey(ns, 3))).toEqual({
+  expect(await kv.get(ns.singleLog)).toEqual({
     _batch: [
+      first,
       { ...ongoingMove(2), _cid: 'two' },
       { ...ongoingMove(3), _cid: 'three' },
     ],
   });
+  expect(await kv.get(eventKey(ns, 3))).toBeUndefined();
   await kv.put(eventKey(ns, 4), { ...ongoingMove(4), _cid: 'four' });
   const redeployed = new DurableObjectRoomStorage(kv);
   for (const [i, id] of ['one', 'two', 'three', 'four'].entries()) {

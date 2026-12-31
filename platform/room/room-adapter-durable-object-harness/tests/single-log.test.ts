@@ -233,11 +233,13 @@ test('eraseIdentity scrubs erased actors inside singleLog and leaves no match', 
     'deleted:42',
     undefined,
   ]);
-  expect(legacyEventKeys(kv)).toEqual([eventKey(ns, 4)]);
+  expect(legacyEventKeys(kv)).toEqual([]);
+  expect(kv.values.has(ns.singleLog)).toBe(true);
 });
 
 test('takeBack recovers sealed entries following a singleLog row', async () => {
   const kv = new MemoryKv();
+  const ns = roomDoKeyNs();
   const sealKey = 'seal-recovery-key';
   seedSingleLog(
     kv,
@@ -260,6 +262,8 @@ test('takeBack recovers sealed entries following a singleLog row', async () => {
     'restored'
   );
   expect(await storage.getLastSeq(TOPIC)).toBe(5);
+  expect(legacyEventKeys(kv)).toEqual([]);
+  expect(kv.values.has(ns.singleLog)).toBe(true);
   expect(await storage.loadEventsAfter(TOPIC, 0)).toEqual(
     [1, 2, 3, 4, 5].map((seq) => plainMove(seq))
   );
@@ -294,9 +298,15 @@ test('forget removes singleLog in one deleteAll call', async () => {
   expect(kv.values.size).toBe(0);
 });
 
-test('read-first guard: live commits and flushes write only legacy e.<seq> keys and never singleLog', async () => {
+test('writer flip: live commits and flushes overwrite singleLog, write zero e.<seq> keys, and skip steady-state full list scans', async () => {
   const kv = new MemoryKv();
   const ns = roomDoKeyNs();
+  const listCalls: Array<Parameters<MemoryKv['list']>[0]> = [];
+  const origList = kv.list.bind(kv);
+  kv.list = <T>(options?: Parameters<MemoryKv['list']>[0]) => {
+    listCalls.push(options);
+    return origList<T>(options);
+  };
   const storage = new DurableObjectRoomStorage(
     kv,
     undefined,
@@ -308,6 +318,7 @@ test('read-first guard: live commits and flushes write only legacy e.<seq> keys 
     [{ commandId: 'm1', entries: [plainMove(1)] }],
     { mayWait: true }
   );
+  const wakeListCount = listCalls.length;
   await storage.commitCommands(
     TOPIC,
     [{ commandId: 'm2', entries: [plainMove(2)] }],
@@ -315,16 +326,150 @@ test('read-first guard: live commits and flushes write only legacy e.<seq> keys 
   );
   await storage.flush();
   await storage.commitCommand(TOPIC, 'm3', [plainMove(3)]);
+  await storage.commitCommand(TOPIC, 'm4', [plainMove(4)]);
 
-  expect(kv.values.has(ns.singleLog)).toBe(false);
-  expect(legacyEventKeys(kv)).toEqual([
-    eventKey(ns, 1),
-    eventKey(ns, 2),
-    eventKey(ns, 3),
+  expect(
+    listCalls.slice(wakeListCount).every((options) => options?.limit === 1)
+  ).toBe(true);
+  expect(kv.values.has(ns.singleLog)).toBe(true);
+  expect(legacyEventKeys(kv)).toEqual([]);
+  expect(await storage.loadEventsAfter(TOPIC, 0)).toEqual([
+    plainMove(1),
+    plainMove(2),
+    plainMove(3),
+    plainMove(4),
   ]);
+});
+
+test('compacts legacy e.<seq> rows into singleLog on write and rolls back cleanly on failure', async () => {
+  const kv = new MemoryKv();
+  const ns = roomDoKeyNs();
+  kv.values.set(eventKey(ns, 1), storedMove(1));
+  kv.values.set(
+    eventKey(ns, 3),
+    encodeEventBatch([storedMove(2), storedMove(3)], null)
+  );
+  kv.values.set(ns.meta, { lastSeq: 3 });
+
+  const storage = new DurableObjectRoomStorage(kv);
+  await storage.getLastSeq(TOPIC);
+  kv.failPutNumber = kv.puts + 1;
+  await expect(
+    storage.commitCommand(TOPIC, 'cmd-4', [plainMove(4)])
+  ).rejects.toThrow('interrupted write');
+  expect(kv.values.has(ns.singleLog)).toBe(false);
+  expect(legacyEventKeys(kv)).toEqual([eventKey(ns, 1), eventKey(ns, 3)]);
+
+  kv.failPutNumber = null;
+  await storage.commitCommand(TOPIC, 'cmd-4', [plainMove(4)]);
+  expect(kv.values.has(ns.singleLog)).toBe(true);
+  expect(legacyEventKeys(kv)).toEqual([]);
+  expect(
+    await new DurableObjectRoomStorage(kv).loadEventsAfter(TOPIC, 0)
+  ).toEqual([plainMove(1), plainMove(2), plainMove(3), plainMove(4)]);
+});
+
+test('migrateLegacyBlobToV3 writes legacy events into singleLog instead of per-entry keys', async () => {
+  const kv = new MemoryKv();
+  const ns = roomDoKeyNs();
+  kv.values.set(ns.legacyBlob, {
+    events: [plainMove(1), plainMove(2), plainMove(3)],
+    dedup: { 'old-1': { kind: 'committed', entries: [plainMove(1)] } },
+  });
+
+  const storage = new DurableObjectRoomStorage(kv);
+  expect(await storage.getLastSeq(TOPIC)).toBe(3);
+  expect(kv.values.has(ns.legacyBlob)).toBe(false);
+  expect(kv.values.has(ns.singleLog)).toBe(true);
+  expect(legacyEventKeys(kv)).toEqual([]);
   expect(await storage.loadEventsAfter(TOPIC, 0)).toEqual([
     plainMove(1),
     plainMove(2),
     plainMove(3),
   ]);
+});
+
+test('spills older entries to e.<seq> only when singleLog exceeds row size limit and preserves all reads and erasures', async () => {
+  const kv = new MemoryKv();
+  const ns = roomDoKeyNs();
+  const storage = new DurableObjectRoomStorage(kv);
+  const bigMove = (seq: number, actorId = 'alice') => ({
+    seq,
+    event: {
+      type: MOVE_TYPE,
+      payload: { id: 'game-1', revision: seq, note: 'x'.repeat(200_000) },
+    },
+    actor: { id: actorId, clientId: 'c1' },
+  });
+
+  for (let seq = 1; seq <= 4; seq += 1) {
+    await storage.commitCommand(TOPIC, `big-${String(seq)}`, [bigMove(seq)]);
+  }
+  expect(kv.values.has(ns.singleLog)).toBe(true);
+  expect(legacyEventKeys(kv).length).toBeGreaterThanOrEqual(1);
+
+  const reopened = new DurableObjectRoomStorage(kv);
+  expect(await reopened.getLastSeq(TOPIC)).toBe(4);
+  expect((await reopened.loadEventsAfter(TOPIC, 0)).map((e) => e.seq)).toEqual([
+    1, 2, 3, 4,
+  ]);
+  expect(
+    (await reopened.loadEventsAfter(TOPIC, 1, 2)).map((e) => e.seq)
+  ).toEqual([2, 3]);
+  expect(await reopened.getDedupOutcome(TOPIC, 'big-1')).toEqual({
+    kind: 'committed',
+    entries: [bigMove(1)],
+  });
+
+  await reopened.eraseIdentity(
+    TOPIC,
+    { identity: 'alice', replacement: 'deleted:7' },
+    {
+      commandId: 'erase-big',
+      entry: {
+        seq: 5,
+        event: { type: ERASED_TYPE, payload: { id: 'game-1' } },
+      },
+    }
+  );
+  const afterErase = await new DurableObjectRoomStorage(kv).loadEventsAfter(
+    TOPIC,
+    0
+  );
+  expect(afterErase.map((e) => e.actor?.id)).toEqual([
+    'deleted:7',
+    'deleted:7',
+    'deleted:7',
+    'deleted:7',
+    undefined,
+  ]);
+});
+
+test('eraseIdentity compacts legacy e.<seq> rows and removes erased identity from every row', async () => {
+  const kv = new MemoryKv();
+  const ns = roomDoKeyNs();
+  kv.values.set(eventKey(ns, 1), storedMove(1, 'alice'));
+  kv.values.set(eventKey(ns, 2), storedMove(2, 'bob'));
+  kv.values.set(ns.singleLog, encodeEventBatch([storedMove(3, 'alice')], null));
+  kv.values.set(ns.meta, { lastSeq: 3 });
+
+  const storage = new DurableObjectRoomStorage(kv);
+  await storage.eraseIdentity(
+    TOPIC,
+    { identity: 'alice', replacement: 'deleted:9' },
+    {
+      commandId: 'erase-mixed',
+      entry: {
+        seq: 4,
+        event: { type: ERASED_TYPE, payload: { id: 'game-1' } },
+      },
+    }
+  );
+  expect(legacyEventKeys(kv)).toEqual([]);
+  expect(JSON.stringify([...kv.values.values()])).not.toContain('alice');
+  expect(
+    (await new DurableObjectRoomStorage(kv).loadEventsAfter(TOPIC, 0)).map(
+      (e) => e.actor?.id
+    )
+  ).toEqual(['deleted:9', 'bob', 'deleted:9', undefined]);
 });
