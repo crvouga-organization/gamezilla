@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
 import { gameSides } from '@platform/turn-game-shared/game-rules';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
-import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { nameEveryoneSeesOf } from '@product/profile-harness/identity-reads';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { Given, Then } from '@product/test-world-harness/define';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';

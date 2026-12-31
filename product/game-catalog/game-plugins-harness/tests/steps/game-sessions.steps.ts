@@ -15,7 +15,7 @@ import {
   finishingSimulationExample,
   restoreSharedSimulationAt,
 } from '@product/game-session-harness/simulation-fixtures';
-import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { nameEveryoneSeesOf } from '@product/profile-harness/identity-reads';
 import {
   partition,
   restoreActorConnection,

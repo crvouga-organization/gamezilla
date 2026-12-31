@@ -1,5 +1,5 @@
 import type { Clock } from '@platform/clock-shared/types';
-import { IDP_PROVIDER_LABEL } from '@platform/sign-in-inhouse-shared/provider-label';
+import { IDP_PROVIDER_LABEL } from '@platform/sign-in-inhouse-shared/identity-providers';
 import {
   idpAccounts,
   idpEmailLinks,
