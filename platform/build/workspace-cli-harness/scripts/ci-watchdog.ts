@@ -13,7 +13,7 @@ export const ACTIVE_STATUSES = [
   'pending',
 ] as const;
 
-export const FORCE_CANCEL_AFTER_SECONDS = 120;
+const FORCE_CANCEL_AFTER_SECONDS = 120;
 
 export type RunSnapshot = {
   readonly id: number;
@@ -26,7 +26,7 @@ export type RunSnapshot = {
   readonly url: string;
 };
 
-export type StepSnapshot = {
+type StepSnapshot = {
   readonly name: string;
   readonly status: string;
   readonly startedAt: string | null;

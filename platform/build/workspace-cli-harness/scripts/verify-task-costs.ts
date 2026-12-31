@@ -19,10 +19,7 @@ import {
 import { isRecord } from './json-narrow';
 import { activeProfile } from './verify-profile';
 
-export const TASK_COSTS_PATH = join(
-  import.meta.dirname,
-  'verify-task-costs.json'
-);
+const TASK_COSTS_PATH = join(import.meta.dirname, 'verify-task-costs.json');
 
 export const NIGHTLY_TASK_COSTS_PATH = join(
   import.meta.dirname,
@@ -223,7 +220,7 @@ function measuredSeconds(task: SummaryTask): number | undefined {
   return Math.max(1, Math.round(elapsed / 1000));
 }
 
-export function costsFromSummary(summaryJson: string): Record<string, number> {
+function costsFromSummary(summaryJson: string): Record<string, number> {
   const costs: Record<string, number> = {};
   for (const task of summaryTasksOf(summaryJson)) {
     const seconds = measuredSeconds(task);
