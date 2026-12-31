@@ -10,6 +10,7 @@ import type {
   RoomEvent,
   RoomModule,
   RoomState,
+  RoomTamperSink,
 } from './types';
 import type { ClientToServerWire } from './wire';
 import { ROOM_WIRE_KIND, WIRE_VERSION } from './wire';
