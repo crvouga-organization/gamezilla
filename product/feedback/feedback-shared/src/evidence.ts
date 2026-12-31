@@ -1,4 +1,5 @@
-import type { ScreenBox, ScreenshotFile } from './types';
+import type { ScreenshotFile } from './screenshots';
+import type { ScreenBox } from './types';
 
 export type ScreenshotAnnotationMark = {
   readonly box: ScreenBox;
