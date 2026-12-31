@@ -164,7 +164,7 @@ async function scrubPlayerTables(ctx: MutationCtx): Promise<void> {
     sql`UPDATE chess_multiplayer_hands SET owner_id = ${null}, hand = ${''} WHERE owner_id = ${actorId}`
   );
   await ctx.tx.run(
-    sql`UPDATE chess_multiplayer_device_control SET owner_id = ${null}, client_id = ${null}, token = ${null}, epoch = ${0} WHERE chess_multiplayer_device_control.owner_id = ${actorId}`
+    sql`UPDATE chess_multiplayer_device_control SET owner_id = ${null}, client_id = ${null}, token_hash = ${null}, epoch = ${0} WHERE chess_multiplayer_device_control.owner_id = ${actorId}`
   );
 }
 

@@ -109,7 +109,7 @@
         "client_id": "text",
         "epoch": "integer",
         "owner_id": "text",
-        "token": "text"
+        "token_hash": "text"
       },
       "chess_multiplayer_games": {
         "black_id": "text",

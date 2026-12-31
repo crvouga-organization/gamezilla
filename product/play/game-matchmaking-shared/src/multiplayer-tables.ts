@@ -152,7 +152,7 @@ const multiplayerDeviceControl = defineTable({
   columns: {
     owner_id: 'text',
     client_id: 'text',
-    token: 'text',
+    token_hash: 'text',
     epoch: 'integer',
   },
   uniqueIndexes: ['owner_id'],

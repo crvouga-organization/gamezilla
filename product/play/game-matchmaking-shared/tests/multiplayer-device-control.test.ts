@@ -286,7 +286,7 @@ test('a rematch offered before a block can no longer be accepted, only declined'
 type StandaloneControlRow = {
   owner_id: string | null;
   client_id: string | null;
-  token: string | null;
+  token_hash: string | null;
   epoch: number;
   deleted_at: string | null;
 };
@@ -297,7 +297,7 @@ async function readStandaloneControl(
   const rows = await f.db.query(sql<StandaloneControlRow>`
     SELECT chess_multiplayer_device_control.owner_id,
       chess_multiplayer_device_control.client_id,
-      chess_multiplayer_device_control.token,
+      chess_multiplayer_device_control.token_hash,
       chess_multiplayer_device_control.epoch,
       chess_multiplayer_device_control.deleted_at
     FROM chess_multiplayer_device_control`);
@@ -346,13 +346,15 @@ test('claimOrVerifyStandaloneDeviceControl claims once at epoch 1 and refuses mi
     await f.db.transaction((tx) =>
       claimOrVerifyStandaloneDeviceControl({ tx, env: f.env }, OLD_CONTROL)
     );
-    expect(await readStandaloneControl(f)).toMatchObject({
+    const claimed = await readStandaloneControl(f);
+    expect(claimed).toMatchObject({
       owner_id: f.env.actorId,
       client_id: OLD_CONTROL.clientId,
-      token: OLD_CONTROL.token,
+      token_hash: await hashControlToken(OLD_CONTROL.token),
       epoch: 1,
       deleted_at: null,
     });
+    expect(claimed?.token_hash).not.toBe(OLD_CONTROL.token);
     for (const wrong of [
       { ...OLD_CONTROL, clientId: 'tablet' },
       { ...OLD_CONTROL, token: 'wrong' },
@@ -405,11 +407,13 @@ test('takeMultiplayerDeviceControl rotates control with monotonic CAS and reject
       })
     ).rejects.toThrow(REFUSED);
     await f.run(takeMultiplayerDeviceControlMutation, OLD_CONTROL);
-    expect(await readStandaloneControl(f)).toMatchObject({
+    const first = await readStandaloneControl(f);
+    expect(first).toMatchObject({
       client_id: OLD_CONTROL.clientId,
-      token: OLD_CONTROL.token,
+      token_hash: await hashControlToken(OLD_CONTROL.token),
       epoch: 1,
     });
+    expect(first?.token_hash).not.toBe(OLD_CONTROL.token);
     await expect(
       f.run(takeMultiplayerDeviceControlMutation, CURRENT_CONTROL)
     ).rejects.toThrow(REFUSED);
@@ -417,11 +421,13 @@ test('takeMultiplayerDeviceControl rotates control with monotonic CAS and reject
       ...CURRENT_CONTROL,
       expectedToken: OLD_CONTROL.token,
     });
-    expect(await readStandaloneControl(f)).toMatchObject({
+    const second = await readStandaloneControl(f);
+    expect(second).toMatchObject({
       client_id: CURRENT_CONTROL.clientId,
-      token: CURRENT_CONTROL.token,
+      token_hash: await hashControlToken(CURRENT_CONTROL.token),
       epoch: 2,
     });
+    expect(second?.token_hash).not.toBe(CURRENT_CONTROL.token);
     await expect(
       f.run(takeMultiplayerDeviceControlMutation, {
         clientId: 'laptop',
@@ -452,7 +458,7 @@ test('withdraw and erase soft-delete and scrub chess_multiplayer_device_control'
     expect(await readStandaloneControl(f)).toMatchObject({
       owner_id: null,
       client_id: null,
-      token: null,
+      token_hash: null,
       epoch: 0,
     });
   } finally {

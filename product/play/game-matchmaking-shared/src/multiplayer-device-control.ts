@@ -128,21 +128,22 @@ export async function claimOrVerifyStandaloneDeviceControl(
   const serverNow = ctx.env.serverNow;
   if (serverNow === undefined) return;
   if (!multiplayerSpaceControl.safeParse(control).success) refuseControl();
+  const tokenHash = await hashControlToken(control.token);
   const iso = serverNow().toISOString();
   const ownerId = ctx.env.actorId;
   await ctx.tx.run(sql`
     INSERT INTO chess_multiplayer_device_control
-      (id, owner_id, client_id, token, epoch, created_at, updated_at, deleted_at)
+      (id, owner_id, client_id, token_hash, epoch, created_at, updated_at, deleted_at)
     VALUES
-      (${ownerId}, ${ownerId}, ${control.clientId}, ${control.token}, ${1}, ${iso}, ${iso}, ${null})
+      (${ownerId}, ${ownerId}, ${control.clientId}, ${tokenHash}, ${1}, ${iso}, ${iso}, ${null})
     ON CONFLICT (id) DO NOTHING`);
   const rows = await ctx.tx.query(sql<{
     client_id: string | null;
-    token: string | null;
+    token_hash: string | null;
     deleted_at: string | null;
   }>`
     SELECT chess_multiplayer_device_control.client_id,
-      chess_multiplayer_device_control.token,
+      chess_multiplayer_device_control.token_hash,
       chess_multiplayer_device_control.deleted_at
     FROM chess_multiplayer_device_control
     WHERE chess_multiplayer_device_control.owner_id = ${ownerId}`);
@@ -151,7 +152,7 @@ export async function claimOrVerifyStandaloneDeviceControl(
     row === undefined ||
     row.deleted_at !== null ||
     row.client_id !== control.clientId ||
-    row.token !== control.token
+    row.token_hash !== tokenHash
   ) {
     refuseControl();
   }
@@ -171,24 +172,27 @@ export const takeMultiplayerDeviceControlMutation = defineMutation({
     const iso = serverNow().toISOString();
     const ownerId = ctx.env.actorId;
     const expectedToken = args.expectedToken ?? null;
-    if (expectedToken === null) {
+    const tokenHash = await hashControlToken(args.token);
+    const expectedTokenHash =
+      expectedToken === null ? null : await hashControlToken(expectedToken);
+    if (expectedTokenHash === null) {
       const inserted = await ctx.tx.query(sql<{ epoch: number }>`
         INSERT INTO chess_multiplayer_device_control
-          (id, owner_id, client_id, token, epoch, created_at, updated_at, deleted_at)
+          (id, owner_id, client_id, token_hash, epoch, created_at, updated_at, deleted_at)
         VALUES
-          (${ownerId}, ${ownerId}, ${args.clientId}, ${args.token}, ${1}, ${iso}, ${iso}, ${null})
+          (${ownerId}, ${ownerId}, ${args.clientId}, ${tokenHash}, ${1}, ${iso}, ${iso}, ${null})
         ON CONFLICT (id) DO NOTHING
         RETURNING chess_multiplayer_device_control.epoch`);
       if (inserted.length > 0) return;
     }
     const tokenMatch =
-      expectedToken === null
-        ? sql`chess_multiplayer_device_control.token IS NULL`
-        : sql`chess_multiplayer_device_control.token = ${expectedToken}`;
+      expectedTokenHash === null
+        ? sql`chess_multiplayer_device_control.token_hash IS NULL`
+        : sql`chess_multiplayer_device_control.token_hash = ${expectedTokenHash}`;
     const updated = await ctx.tx.query(sql<{ epoch: number }>`
       UPDATE chess_multiplayer_device_control
       SET client_id = ${args.clientId},
-        token = ${args.token},
+        token_hash = ${tokenHash},
         epoch = chess_multiplayer_device_control.epoch + 1,
         updated_at = ${iso}
       WHERE chess_multiplayer_device_control.owner_id = ${ownerId}
