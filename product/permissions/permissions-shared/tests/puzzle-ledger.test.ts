@@ -167,6 +167,19 @@ test('serverEnforcementLayer detects side effects on refusal and rethrows unexpe
   );
 });
 
+test('server-only operations cannot enter the replicated mutation replay path', () => {
+  const serverOnly: Mutation<unknown> = {
+    name: 'openBillingPortal',
+    execution: 'server',
+    args: z.object({}),
+    result: z.string(),
+    expiresAfterMs: 60_000,
+  };
+  expect(() => replayOperation(serverOnly, () => ({}))).toThrow(
+    'Replay requires a replicated mutation'
+  );
+});
+
 test('replay, scope, authorize, route, query, and composite server operations execute guards', async () => {
   const sampleMutation: Mutation<{ readonly label: string }> = {
     name: 'ensureDevice',

@@ -26,14 +26,60 @@ test('frame callbacks and cancellation stay bound to their original browser', ()
       if (this.pending === handle) this.pending = 0;
     },
   };
-  const scheduler = bindFrameScheduler(host);
-  if (!scheduler) throw new Error('Missing frame scheduler');
+  const { timers, clock } = createHarnessClock();
+  const scheduler = createBrowserFramePort({
+    view: host,
+    timers,
+    monotonicNow: clock.now,
+  });
+  expect(scheduler.synchronizedWithPaint).toBe(true);
   const samples: number[] = [];
-  const handle = scheduler.requestAnimationFrame((time) => samples.push(time));
+  const handle = scheduler.request((time) => samples.push(time));
   expect(samples).toEqual([42]);
   expect(host.pending).toBe(7);
-  scheduler.cancelAnimationFrame(handle);
+  scheduler.cancel(handle);
   expect(host.pending).toBe(0);
+  expect(clock.nextDueAt()).toBeNull();
+});
+
+test('the timer fallback cancels only pending frames and samples time at delivery', () => {
+  const { clock, timers } = createHarnessClock({ startMs: 100 });
+  const frames = createBrowserFramePort({
+    view: {},
+    timers,
+    monotonicNow: clock.now,
+  });
+  expect(frames.synchronizedWithPaint).toBe(false);
+  const samples: number[] = [];
+  const first = frames.request(() => samples.push(-1));
+  const second = frames.request((time) => samples.push(time));
+  frames.cancel(first);
+  frames.cancel(first);
+  expect(clock.pendingOneShotCount()).toBe(1);
+  clock.advance(15);
+  expect(samples).toEqual([]);
+  clock.advance(1);
+  frames.cancel(second);
+  expect(samples).toEqual([116]);
+  expect(clock.nextDueAt()).toBeNull();
+});
+
+test('before-paint listeners detach independently', () => {
+  const { clock, timers } = createHarnessClock();
+  const frames = createBrowserFramePort({
+    view: {},
+    timers,
+    monotonicNow: clock.now,
+  });
+  const calls: string[] = [];
+  const detach = frames.onBeforePostPaint(() => calls.push('a'));
+  const detachOther = frames.onBeforePostPaint(() => calls.push('b'));
+  frames.beforePostPaint();
+  detach();
+  frames.beforePostPaint();
+  detachOther();
+  frames.beforePostPaint();
+  expect(calls).toEqual(['a', 'b', 'b']);
 });
 
 test('the timer frame port draws one frame per request at the current time', () => {
