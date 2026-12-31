@@ -1,4 +1,4 @@
 {
   "summary": "The factory clock woke Monitors only once the last run was more than 30 minutes old, while GitHub dropped most quarter-hour schedules, so Monitors ran about every 32 minutes and the outside probes reported on only about 255 of the 672 quarter-hour slices that The app opens quickly judges, and the hourly monitors that run in the first quarter of an hour were skipped whenever a run fell elsewhere.",
-  "regressionTest": "platform/build/workspace-cli-harness/scripts/factory-clock.test.ts"
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/factory/tests/operations.test.ts"
 }

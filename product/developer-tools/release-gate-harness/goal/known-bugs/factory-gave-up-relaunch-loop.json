@@ -1,4 +1,4 @@
 {
   "summary": "A worker that finished without a pull request did not count as a failed attempt, so the same blocked issue was started every five minutes for hours. Giving up now moves the issue to triage.",
-  "regressionTest": "platform/build/workspace-cli-harness/scripts/factory-worker.test.ts"
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/factory/tests/work.test.ts"
 }

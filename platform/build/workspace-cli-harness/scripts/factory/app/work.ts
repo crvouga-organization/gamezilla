@@ -1,0 +1,133 @@
+import { InvalidProposal } from '../domain/invalid-proposal';
+import {
+  type Change,
+  type Job,
+  jobFor,
+  jobKey,
+  type Outcome,
+  reworded,
+  type WorkItem,
+} from '../domain/work';
+import type { Report } from '../ports/host';
+import type { Pause } from '../ports/operations';
+import type {
+  Branches,
+  Reviews,
+  Source,
+  Worker,
+  WorkQueue,
+} from '../ports/work';
+
+export type WorkPorts = {
+  readonly queue: WorkQueue;
+  readonly pause: Pick<Pause, 'active'>;
+  readonly source: Pick<Source, 'revision'>;
+  readonly branches: Branches;
+  readonly reviews: Reviews;
+  readonly select: (items: readonly WorkItem[]) => WorkItem | undefined;
+  readonly validate: (changes: readonly Change[]) => void | Promise<void>;
+  readonly worker: Worker;
+  readonly report: Report;
+};
+
+async function stale(f: WorkPorts, job: Job): Promise<boolean> {
+  const latest = await f.queue.get(job.item.id);
+  return (
+    !latest.ready ||
+    reworded(job.item, latest) ||
+    jobKey(job.item, job.base) !== job.key ||
+    (await f.reviews.snapshot())(latest).covered ||
+    (await f.pause.active())
+  );
+}
+async function dropped(f: WorkPorts, job: Job): Promise<boolean> {
+  if (!(await stale(f, job))) return false;
+  f.report(
+    `Dropped the result: #${job.item.id} changed, has a pull request, or the factory is paused.`
+  );
+  return true;
+}
+async function finish(f: WorkPorts, item: WorkItem, request: string) {
+  if (await f.pause.active()) return;
+  await f.reviews.mark(request);
+  await f.queue.done(item.id);
+}
+async function saved(f: WorkPorts, job: Job): Promise<boolean> {
+  const reference = await f.branches.existing(job);
+  if (reference === undefined) return false;
+  if (await f.reviews.withdrawn(reference))
+    throw new InvalidProposal('A prior pull request was closed');
+  return true;
+}
+
+export async function candidate(f: WorkPorts): Promise<WorkItem | undefined> {
+  if (await f.pause.active()) return undefined;
+  const queue = (await f.queue.list()).filter((item) => item.ready);
+  if (!queue.length) return undefined;
+  const status = await f.reviews.snapshot();
+  return f.select(queue.filter((item) => !status(item).covered));
+}
+
+export async function prepare(f: WorkPorts): Promise<Outcome> {
+  const item = await candidate(f);
+  if (!item) return { kind: 'idle' };
+  const job = jobFor(item, await f.source.revision());
+  f.report(`Processing #${item.id}`);
+  try {
+    if (await saved(f, job)) return { kind: 'saved', job };
+    const changes = await f.worker(job.item);
+    await f.validate(changes);
+    return { kind: 'proposal', job, changes };
+  } catch (error) {
+    if (!(error instanceof InvalidProposal)) throw error;
+    return { kind: 'triage', job, reason: error.message };
+  }
+}
+
+async function settle(f: WorkPorts) {
+  const status = await f.reviews.snapshot(true);
+  for (const item of await f.queue.list()) {
+    const owned = item.ready ? status(item).owned : undefined;
+    if (owned !== undefined && (await f.queue.get(item.id)).ready)
+      await finish(f, item, owned);
+  }
+}
+async function saveBranch(
+  f: WorkPorts,
+  outcome: Exclude<Outcome, { kind: 'idle' | 'triage' }>
+): Promise<string | undefined> {
+  if (outcome.kind === 'saved') return f.branches.existing(outcome.job);
+  await f.validate(outcome.changes);
+  if (await dropped(f, outcome.job)) return undefined;
+  return f.branches.save(outcome.job, outcome.changes);
+}
+async function reject(f: WorkPorts, job: Job, reason: string) {
+  if (await dropped(f, job)) return undefined;
+  await f.queue.triage(job.item.id, reason);
+  await f.queue.done(job.item.id);
+  return reason;
+}
+
+export async function publish(
+  f: WorkPorts,
+  outcome: Outcome
+): Promise<string | undefined> {
+  await settle(f);
+  if (outcome.kind === 'idle') return undefined;
+  const { job } = outcome;
+  if (outcome.kind === 'triage') return reject(f, job, outcome.reason);
+  try {
+    const reference = await saveBranch(f, outcome);
+    if (reference === undefined || (await dropped(f, job))) return undefined;
+    await finish(f, job.item, await f.reviews.open(job, reference));
+    return undefined;
+  } catch (error) {
+    if (!(error instanceof InvalidProposal)) throw error;
+    return reject(f, job, error.message);
+  }
+}
+
+export async function runOnce(f: WorkPorts): Promise<void> {
+  const rejected = await publish(f, await prepare(f));
+  if (rejected !== undefined) throw new InvalidProposal(rejected);
+}
