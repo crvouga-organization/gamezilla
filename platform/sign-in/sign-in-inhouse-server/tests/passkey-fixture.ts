@@ -23,7 +23,7 @@ export const RP_ID = 'app.example';
 
 type Headers = Record<string, string>;
 
-export type Answer = {
+type Answer = {
   readonly status: number;
   readonly body: unknown;
   readonly error: unknown;

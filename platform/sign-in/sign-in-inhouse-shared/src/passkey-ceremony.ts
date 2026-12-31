@@ -23,7 +23,7 @@ export const PASSKEY_ERROR = {
   recoveryCodeRefused: 'recovery_code_refused',
 } as const;
 
-export type PasskeyDescriptor = {
+type PasskeyDescriptor = {
   readonly type: 'public-key';
   readonly id: string;
   readonly transports: readonly string[];

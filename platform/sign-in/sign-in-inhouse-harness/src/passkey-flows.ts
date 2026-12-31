@@ -11,7 +11,7 @@ import type { ActorOutcome, ActorState, AuthSurface } from './types';
 
 type Expected = 'ok' | 'failed' | { readonly error: string };
 
-export function passkeysOf({ id, port }: ActorState): PasskeyClient {
+function passkeysOf({ id, port }: ActorState): PasskeyClient {
   if (port.passkeys === undefined)
     throw new Error(`${id} has no way to use a passkey`);
   return port.passkeys;
