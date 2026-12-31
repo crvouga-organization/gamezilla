@@ -365,6 +365,20 @@ export class ChessGame {
     return out;
   }
 
+  /** Whether a king on `from` castles, now or as a premove, by going onto its own rook on `to`. */
+  castlesOnto(from: Square, to: Square): boolean {
+    const { position, turn } = this.snapshot;
+    const king = position[indexFromSquare(from)];
+    const rook = position[indexFromSquare(to)];
+    if (king?.type !== 'k' || rook?.type !== 'r' || king.color !== rook.color)
+      return false;
+    if (king.color === turn) return this.legalMovesFrom(from).includes(to);
+    return (
+      this.setup !== null &&
+      castlePremoves(this.setup, from, king.color === 'w').includes(to)
+    );
+  }
+
   premoveTargetsFrom(from: Square): readonly Square[] {
     const cached = this.premoveTargets.get(from);
     if (cached !== undefined) return cached;

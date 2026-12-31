@@ -13,6 +13,8 @@ export type BoardRulesPort = {
   ) => boolean;
   readonly legalTargetsFrom: (square: Square) => readonly Square[];
   readonly premoveTargetsFrom: (square: Square) => readonly Square[];
+  /** Whether a king on `from` castles by going onto its own rook on `to`. */
+  readonly castlesOnto: (from: Square, to: Square) => boolean;
   readonly moveRequiresPromotion: (from: Square, to: Square) => boolean;
   readonly tryMove: (move: MoveInput) => TryMoveResult;
 };
@@ -47,6 +49,7 @@ export function chessGameRules(
     },
     legalTargetsFrom: (square) => game.legalMovesFrom(square),
     premoveTargetsFrom: (square) => game.premoveTargetsFrom(square),
+    castlesOnto: (from, to) => game.castlesOnto(from, to),
     moveRequiresPromotion: (from, to) => game.moveRequiresPromotion(from, to),
     tryMove: (move) => (canMove() ? game.tryMove(move) : { ok: false }),
   };
@@ -85,6 +88,10 @@ export function controlledRules(args: ControlledRulesArgs): BoardRulesPort {
     legalTargetsFrom: (square) => args.dests().get(square) ?? EMPTY,
     premoveTargetsFrom: (square) =>
       (args.premoveDests ?? args.dests)().get(square) ?? EMPTY,
+    castlesOnto: (from, to) =>
+      colorOk(from) &&
+      colorOk(to) &&
+      (args.dests().get(from) ?? EMPTY).includes(to),
     moveRequiresPromotion: (from, to) =>
       args.requiresPromotion?.(from, to) ?? false,
     tryMove: (move) => args.onTryMove(move),

@@ -32,6 +32,7 @@ function fakeInteraction(owns = true): PointerSessionInteraction {
       selected = null;
       return true;
     },
+    completesCastle: () => false,
     canDrag: () => owns,
     cancelDrag: () => {
       dragFrom = null;
@@ -154,5 +155,65 @@ describe('createPointerSession castling', () => {
     session.up('g1');
     expect(onApplied).toHaveBeenCalledTimes(1);
     expect(game.getSnapshot().lastMove?.san).toBe('O-O');
+  });
+
+  function clicked(position: string, waitingWhite = false) {
+    const game = new ChessGame(position);
+    const interaction = new BoardInteraction(chessGameRules(game));
+    if (waitingWhite) {
+      interaction.setPlayerColor('w');
+      interaction.setPremovesEnabled(true);
+    }
+    const session = createPointerSession(interaction);
+    const click = (...squares: readonly Square[]) => {
+      for (const square of squares) {
+        session.down(square);
+        session.up(square);
+      }
+      return interaction.getSnapshot();
+    };
+    return { game, click };
+  }
+
+  // regression: clicking-the-king-then-its-rook-only-selected-the-rook
+  it.each([
+    ['standard', fen, 'e1', 'h1', '4k3/8/8/8/8/8/7R/5RK1 b - - 1 1'],
+    [
+      'Chess960 with the king already on g1',
+      '4k3/8/8/8/8/8/8/6KR w H - 0 9 960:405',
+      'g1',
+      'h1',
+      '4k3/8/8/8/8/8/8/5RK1 b - - 1 9 960:405',
+    ],
+    [
+      'Chess960 with the rook beside the king',
+      '4k3/8/8/8/8/8/8/2RK4 w C - 0 9 960:776',
+      'd1',
+      'c1',
+      '4k3/8/8/8/8/8/8/2KR4 b - - 1 9 960:776',
+    ],
+  ] as const)(
+    'castles when clicking the king and then its rook: %s',
+    (_, start, king, rook, end) => {
+      const { game, click } = clicked(start);
+      expect(click(king, rook).selected).toBeNull();
+      expect(game.getSnapshot().fen).toBe(end);
+    }
+  );
+
+  it('selects a rook the king cannot castle with', () => {
+    const { game, click } = clicked(fen);
+    expect(click('e1', 'h2').selected).toBe('h2');
+    expect(game.getSnapshot().fen).toBe(fen);
+  });
+
+  it('lines a Chess960 castle up while waiting, and still reselects in standard chess', () => {
+    const waiting = '4k3/8/8/8/8/8/8/6KR b H - 0 9 960:405';
+    const { click } = clicked(waiting, true);
+    expect(click('g1', 'h1').premove).toEqual({ from: 'g1', to: 'h1' });
+    const standard = clicked(fen.replace(' w ', ' b '), true);
+    const after = standard.click('e1', 'h1');
+    expect(after.premove).toBeNull();
+    expect(after.selected).toBe('h1');
   });
 });
