@@ -1,7 +1,7 @@
 import { deferredModule } from '@platform/async-client/deferred-component';
 import { asKeyword } from '@platform/keyword-shared/keyword';
 import { useKvOptional } from '@platform/kv-client/solid';
-import type { Kv, KvRecord } from '@platform/kv-shared/interface';
+import type { Kv } from '@platform/kv-shared/interface';
 import type { Decision } from '@platform/policy-shared/decision';
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
@@ -21,7 +21,6 @@ import {
 } from './space-admissions-in-flight';
 
 const SOLO_SPACES_KEY = asKeyword('spaces.local-solo/v1');
-const SOLO_SPACES_ATTR = asKeyword('spaces.local-solo/entries');
 
 const SOLO_SPACE_ACTIONS = deferredModule(
   () => import('./local-solo-space-actions')
@@ -60,64 +59,6 @@ export type LocalSoloSpaces = {
     deps: PromoteSoloSpaceDeps
   ) => Promise<void>;
 };
-
-function readOwnField(value: object, key: string): unknown {
-  return Object.getOwnPropertyDescriptor(value, key)?.value;
-}
-
-function isPlainRecord(value: unknown): value is object {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function parseEntry(value: unknown): LocalSoloSpaceEntry | null {
-  if (!isPlainRecord(value)) return null;
-  const accountId = readOwnField(value, 'accountId');
-  const title = readOwnField(value, 'title');
-  const stopped = readOwnField(value, 'stopped');
-  const validTitle = title === null || typeof title === 'string';
-  const validStopped = stopped === undefined || typeof stopped === 'boolean';
-  if (typeof accountId !== 'string' || accountId.length === 0) return null;
-  if (!validTitle || !validStopped) return null;
-  return {
-    accountId,
-    title,
-    ...(stopped === true ? { stopped: true } : {}),
-  };
-}
-
-function parseEntries(
-  raw: KvRecord | null
-): ReadonlyMap<string, LocalSoloSpaceEntry> {
-  if (raw === null) return new Map();
-  const payload = raw[SOLO_SPACES_ATTR];
-  if (
-    typeof payload !== 'object' ||
-    payload === null ||
-    Array.isArray(payload)
-  ) {
-    return new Map();
-  }
-  const parsed = new Map<string, LocalSoloSpaceEntry>();
-  for (const [spaceId, rawEntry] of Object.entries(payload)) {
-    const entry = spaceId.length > 0 ? parseEntry(rawEntry) : null;
-    if (entry !== null) parsed.set(spaceId, entry);
-  }
-  return parsed;
-}
-
-function serializeEntries(
-  entries: ReadonlyMap<string, LocalSoloSpaceEntry>
-): KvRecord {
-  const plain: Record<string, LocalSoloSpaceEntry> = {};
-  for (const [spaceId, entry] of entries) {
-    plain[spaceId] = {
-      accountId: entry.accountId,
-      title: entry.title,
-      ...(entry.stopped === true ? { stopped: true } : {}),
-    };
-  }
-  return { [SOLO_SPACES_ATTR]: plain };
-}
 
 type WaiterMap = Map<string, Set<(outcome: LocalSoloPromotionOutcome) => void>>;
 
@@ -160,7 +101,8 @@ async function commitEntries(
   state.currentEntries = next;
   state.setEntries(new Map(next));
   if (state.kv !== null) {
-    await state.kv.put(SOLO_SPACES_KEY, serializeEntries(next));
+    const { serializeLocalSoloEntries } = await SOLO_SPACE_ACTIONS.load();
+    await state.kv.put(SOLO_SPACES_KEY, serializeLocalSoloEntries(next));
   }
 }
 
@@ -168,11 +110,16 @@ function startHydration(state: SoloSpacesState): Promise<void> {
   if (state.kv === null) return Promise.resolve();
   return state.kv
     .get(SOLO_SPACES_KEY)
-    .then((raw) => {
-      const merged = new Map(parseEntries(raw));
-      for (const [id, entry] of state.currentEntries) merged.set(id, entry);
-      state.currentEntries = merged;
-      state.setEntries(new Map(merged));
+    .then(async (raw) => {
+      if (raw !== null) {
+        const { parseLocalSoloEntries } = await SOLO_SPACE_ACTIONS.load();
+        const merged = new Map(parseLocalSoloEntries(raw));
+        for (const [id, entry] of state.currentEntries) {
+          merged.set(id, entry);
+        }
+        state.currentEntries = merged;
+        state.setEntries(new Map(merged));
+      }
       state.setReady(true);
     })
     .catch(() => {
