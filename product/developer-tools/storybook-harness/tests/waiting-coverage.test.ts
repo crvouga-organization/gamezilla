@@ -11,12 +11,9 @@ import {
 } from '@platform/fs-server/workspaces';
 import { slashPath } from '@platform/os-shared/slash-path';
 import { isComponentPackage } from '@product/ui-quality-shared/component-packages';
-import ts from 'typescript';
 import {
   componentModule,
-  imports,
   resolveComponentImport,
-  source,
 } from '../scripts/storybook-source';
 
 const ROOT = slashPath(findWorkspaceRoot(import.meta.dirname));
@@ -49,25 +46,19 @@ const pathOfModule = new Map(
   })
 );
 
-function reexportModules(file: ts.SourceFile): string[] {
-  return file.statements.flatMap((node) =>
-    ts.isExportDeclaration(node) &&
-    !node.isTypeOnly &&
-    node.moduleSpecifier &&
-    ts.isStringLiteral(node.moduleSpecifier)
-      ? [node.moduleSpecifier.text]
-      : []
-  );
+const tsx = new Bun.Transpiler({ loader: 'tsx' });
+
+function staticImports(code: string): string[] {
+  return tsx
+    .scanImports(code)
+    .filter(({ kind }) => kind === 'import-statement')
+    .map(({ path }) => path);
 }
 
 function importedPaths(path: string): readonly string[] {
   const file = sources.get(path);
   if (file === undefined) return [];
-  const ast = source(file);
-  const specifiers = [
-    ...imports(ast).map(({ module }) => module),
-    ...reexportModules(ast),
-  ];
+  const specifiers = staticImports(readFileSync(file, 'utf8'));
   return specifiers.flatMap((module) => {
     const example = module.endsWith('.example')
       ? path.replace(/[^/]+$/, `${module.split('/').at(-1) ?? ''}.tsx`)
@@ -104,6 +95,20 @@ function mustBeShown(path: string): boolean {
     DRAWS_A_WAIT.test(text(path))
   );
 }
+
+test('waiting coverage follows static value imports and re-exports only', () => {
+  expect(
+    staticImports(`
+    import { Page } from './page';
+    import type { State } from './state';
+    import { type Model } from './model';
+    export { default as View } from './view';
+    export * from './shared';
+    export type { Item } from './item';
+    const maybe = () => import('./lazy');
+  `)
+  ).toEqual(['./page', './view', './shared']);
+});
 
 test('every component that draws a wait has a story that shows it waiting', () => {
   const shown = shownIn(

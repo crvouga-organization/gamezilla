@@ -6,6 +6,7 @@ import { useMutationClient } from '@platform/sync-engine-client/mutation-client-
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useDeviceId } from '@product/auth-client/use-device-id';
 import { closeEndedOpenSessionsMutation } from '@product/spaces-shared/close-stopped-open-sessions-mutation';
+import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 
 type StoppedSessionRow = {
   readonly space_id: string;
@@ -16,6 +17,7 @@ export function ReconcileStoppedOpenSessions(): null {
   const deviceId = useDeviceId();
   const mutationClient = useMutationClient();
   const timers = useTimers();
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
   const runningRef = { current: false };
   const query = createQuery(() =>
     paintReady()
@@ -32,13 +34,18 @@ export function ReconcileStoppedOpenSessions(): null {
         `
   );
 
-  const ended = (): string =>
-    paintReady() && !query.isLoading()
-      ? query
-          .rows()
-          .map((row) => row.space_id)
-          .join(' ')
-      : '';
+  const ended = (): string => {
+    if (!paintReady() || query.isLoading()) return '';
+    if (localSoloSpaces !== null && !localSoloSpaces.ready()) return '';
+    return query
+      .rows()
+      .filter(
+        (row) =>
+          localSoloSpaces === null || !localSoloSpaces.isLocal(row.space_id)
+      )
+      .map((row) => row.space_id)
+      .join(' ');
+  };
   createSteadyEffect(ended, (spaces) => {
     if (spaces === '' || runningRef.current) return;
     runningRef.current = true;

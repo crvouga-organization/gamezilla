@@ -1,4 +1,5 @@
 import { useClock, useTimers } from '@platform/clock-client/solid';
+import { createTimerAnimationFramePort } from '@platform/clock-shared/frame-scheduler';
 import type { JSX } from '@solidjs/web';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -6,7 +7,6 @@ import {
   ColdSpacesShell,
   type ColdSpacesShellProps,
 } from './cold-spaces-shell';
-import { createTimerAnimationFramePort } from './in-memory-client-ports';
 
 function ColdStart(
   props: Pick<ColdSpacesShellProps, 'onUsable' | 'onIntent'>

@@ -7,7 +7,7 @@ import { requestDeletionReason } from '@product/friends-harness/privacy-actions'
 import {
   nameEveryoneSeesOf,
   profileIdOf,
-} from '@product/profile-harness/profile-ui-reads';
+} from '@product/profile-harness/identity-reads';
 import {
   closeSpaceMembers,
   openSpaceLink,

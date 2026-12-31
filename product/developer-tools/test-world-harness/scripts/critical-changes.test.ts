@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -10,6 +11,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { temporaryGitDirectory } from '@platform/fs-server/isolated-git';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { createCoverageMap } from 'istanbul-lib-coverage';
 import { changedFiles, collectChanged } from './critical-changes';
@@ -85,20 +87,36 @@ function inRepository(
   files: Readonly<Record<string, string>>,
   check: (repo: Repository) => void
 ): void {
-  const root = mkdtempSync(join(tmpdir(), 'critical-changes-'));
-  try {
-    const repo = repository(root);
-    gitIn(root, 'init', '--quiet');
-    for (const [path, text] of Object.entries(files)) repo.write(path, text);
-    gitIn(root, 'add', '--all');
-    gitIn(root, 'commit', '--quiet', '--no-verify', '-m', 'base');
-    check(repo);
-  } finally {
-    removeTree(root);
-  }
+  using fixture = temporaryGitDirectory(process.env);
+  const { root } = fixture;
+  const repo = repository(root);
+  gitIn(root, 'init', '--quiet');
+  for (const [path, text] of Object.entries(files)) repo.write(path, text);
+  gitIn(root, 'add', '--all');
+  gitIn(root, 'commit', '--quiet', '--no-verify', '-m', 'base');
+  check(repo);
 }
 
 const ALL = Array.from({ length: 12 }, (_, i) => i + 1);
+
+test('a coverage fixture leaves the caller’s Git index alone', () => {
+  const parent = mkdtempSync(join(tmpdir(), 'coverage-parent-'));
+  const index = join(parent, 'caller.index');
+  const previous = process.env['GIT_INDEX_FILE'];
+  try {
+    process.env['GIT_INDEX_FILE'] = index;
+    inRepository({ [OLD]: SOURCE }, (repo) => {
+      repo.move(OLD, NEW);
+      expect(repo.changedStatements(NEW)).toEqual([]);
+    });
+    expect(process.env['GIT_INDEX_FILE']).toBe(index);
+    expect(existsSync(index)).toBe(false);
+  } finally {
+    if (previous === undefined) delete process.env['GIT_INDEX_FILE'];
+    else process.env['GIT_INDEX_FILE'] = previous;
+    removeTree(parent);
+  }
+});
 
 test('a file that only moved has no changed statements', () => {
   inRepository({ [OLD]: SOURCE }, (repo) => {

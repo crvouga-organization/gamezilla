@@ -195,7 +195,7 @@ test('somebody with the right can still be refused by the person concerned', asy
   );
 });
 
-test('appearance changes require the relevant grant except when restoring defaults', async () => {
+test('board choices and resets are free while badges and pets require the relevant grant', async () => {
   await using script = await openCommands();
   await signInAll(script);
   const change = (device: string, recipe: JsonValue) =>
@@ -207,6 +207,9 @@ test('appearance changes require the relevant grant except when restoring defaul
         : device === 'guest'
           ? 'requires_account'
           : 'not_granted';
+    expect(
+      await change(device, { board: { key: 'chess:theme', value: 'emerald' } })
+    ).toBe('applied');
     expect(await change(device, { showBadge: true })).toBe(expected);
     expect(
       await change(device, {

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { isSpaceClientId } from '@product/app-module-shared/space-client-id';
+import { isSpaceClientId } from '@product/app-module-shared/room-schema';
 import {
   type SpaceDeviceKind,
   sessionDeviceKind,

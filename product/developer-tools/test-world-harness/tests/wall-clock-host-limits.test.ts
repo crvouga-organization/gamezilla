@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { isHostLimit } from '@platform/gherkin-shared/registry';
+import { isHostLimit } from '@platform/gherkin-shared/failure';
 import { ActionNotEnabled } from '@platform/test-runtime-shared/probe';
 import type { Capability } from '@platform/test-runtime-shared/runtime-types';
 import { letTimePass, partition } from '@product/test-world-harness/actions';

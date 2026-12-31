@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { isHostLimit } from '@platform/gherkin-shared/registry';
+import { isHostLimit } from '@platform/gherkin-shared/failure';
 import { ActionNotEnabled } from '@platform/test-runtime-shared/probe';
 import { cutConnection } from '@product/test-world-harness/platform';
 

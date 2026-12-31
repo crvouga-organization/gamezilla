@@ -24,6 +24,10 @@ import { updateProfileAppearanceMutation } from '@product/profile-shared/update-
 test('only one approved choice may be changed and callers cannot supply an owner', async () => {
   for (const change of [
     {},
+    { board: { key: 'chess:theme', value: 'url(image)' } },
+    { board: { key: 'chess:theme', value: 'emerald' }, ownerId: 'bob' },
+    { board: { key: 'chess:pieces', value: 'a'.repeat(65) } },
+    { board: { key: 'chess:other', value: 'carved' } },
     { pet: { ...FIRST_PET, name: ' ' } },
     { pet: { ...FIRST_PET, shared: 'true' } },
     { pet: { ...FIRST_PET, look: { ...FIRST_PET.look, hat: 'custom' } } },
@@ -48,6 +52,36 @@ test('only one approved choice may be changed and callers cannot supply an owner
   ).toEqual(DEFAULT_PROFILE_APPEARANCE);
 });
 
+function ownerQuery(
+  db: ReturnType<typeof SqlClientImplEmulatesSqlite.open>
+): QueryCtx {
+  return {
+    db: attachRequestReadScope({
+      query: (q) => db.query(sql<Record<string, unknown>>`${q}`),
+    }),
+    env: {
+      actorId: 'alice',
+      deviceId: 'phone',
+      accountId: 'alice',
+      isAnon: false,
+      now: () => new Date('2026-12-01T12:00:00.000Z'),
+    },
+  };
+}
+
+async function saveBoardChoices(
+  ctx: Parameters<typeof updateProfileAppearanceMutation.run>[0]
+) {
+  for (const [key, value] of [
+    ['chess:theme', 'ocean'],
+    ['chess:pieces', 'high-contrast'],
+    ['chess:theme', 'emerald'],
+    ['tiles:theme', 'plain'],
+  ] as const) {
+    await updateProfileAppearanceMutation.run(ctx, { board: { key, value } });
+  }
+}
+
 test('only the owner syncs saved preferences, including when the profile reads are batched at startup', async () => {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
@@ -57,18 +91,16 @@ test('only the owner syncs saved preferences, including when the profile reads a
       INSERT INTO profile_details (id, owner_id, city, profile_pet, show_badge)
       VALUES ('alice', 'alice', 'Paris', ${JSON.stringify({ ...FIRST_PET, shared: true, name: 'Mochi' })}, TRUE)
     `);
-    const ctx: QueryCtx = {
-      db: attachRequestReadScope({
-        query: (q) => db.query(sql<Record<string, unknown>>`${q}`),
-      }),
+    const ctx = ownerQuery(db);
+    const mutation = {
+      tx: db,
       env: {
-        actorId: 'alice',
-        deviceId: 'phone',
-        accountId: 'alice',
-        isAnon: false,
-        now: () => new Date('2026-12-01T12:00:00.000Z'),
+        ...ctx.env,
+        contentRules: shippedModerationRules().at(ctx.env.now().getTime()),
+        createId: () => 'unused',
       },
     };
+    await saveBoardChoices(mutation);
     const standalone = await ownProfileDetails.run(ctx, {});
     requestReadSharing.setBatchQueryNames(
       ctx.db,
@@ -78,6 +110,11 @@ test('only the owner syncs saved preferences, including when the profile reads a
     expect(batched).toEqual(standalone);
     const [local] = await db.query(profileDetailsByOwnerSql('alice'));
     for (const row of [batched['profile_details']?.[0], local]) {
+      expect(JSON.parse(String(row?.['profile_theme']))).toEqual({
+        'chess:theme': 'emerald',
+        'chess:pieces': 'high-contrast',
+        'tiles:theme': 'plain',
+      });
       expect(savedProfileAppearance(row)).toEqual({
         showBadge: true,
         pet: { ...FIRST_PET, shared: true, name: 'Mochi' },
@@ -88,17 +125,7 @@ test('only the owner syncs saved preferences, including when the profile reads a
       {}
     );
     expect(other['profile_details']).toEqual([]);
-    await updateProfileAppearanceMutation.run(
-      {
-        tx: db,
-        env: {
-          ...ctx.env,
-          contentRules: shippedModerationRules().at(ctx.env.now().getTime()),
-          createId: () => 'unused',
-        },
-      },
-      { pet: null }
-    );
+    await updateProfileAppearanceMutation.run(mutation, { pet: null });
     expect(await db.query(profileDetailsByOwnerSql('alice'))).toMatchObject([
       { city: 'Paris', show_badge: 1, profile_pet: null },
     ]);

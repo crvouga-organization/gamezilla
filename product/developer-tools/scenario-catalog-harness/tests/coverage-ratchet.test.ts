@@ -195,8 +195,9 @@ describe('what runs on a real stack cannot shrink unnoticed either', () => {
 });
 
 test('a catalog written before a field existed can still be compared', () => {
-  const { gaps: _gaps, ...older } = JSON.parse(JSON.stringify(catalog()))
-    .targets['test/dice'];
+  const target = catalog().targets['test/dice'];
+  if (!target) throw new Error('Missing dice fixture');
+  const { gaps: _gaps, ...older } = target;
   const before = readEarlierCatalog({
     ...catalog(),
     targets: { 'test/dice': older },

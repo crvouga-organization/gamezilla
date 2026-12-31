@@ -1,5 +1,5 @@
 import { friendRequestCardText } from '@product/friends-harness/friends-ui-reads';
-import { standInNameOf } from '@product/profile-harness/profile-ui-reads';
+import { standInNameOf } from '@product/profile-harness/identity-reads';
 import { rememberedUsername } from '@product/profile-harness/remembered-username';
 import { Then } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';

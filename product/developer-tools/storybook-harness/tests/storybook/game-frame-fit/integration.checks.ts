@@ -34,13 +34,15 @@ test('storybook integration: game frame fit 768x900 keeps Offer draw and Resign 
   const menuButton = page.getByRole('button', { name: /^Game menu/ });
   if ((await menuButton.count()) === 0) {
     const bar = page.locator('[data-component="GameCommandBar"]');
-    for (const name of [/^Offer draw/, /^Resign/]) await inView(name, bar);
+    for (const name of [/^(?:Offer draw|Draw)$/, /^Resign/])
+      await inView(name, bar);
     return;
   }
   await inView(/^Game menu/);
   await menuButton.click();
   const menu = page.getByRole('dialog');
-  for (const name of [/^Offer draw/, /^Resign/]) await inView(name, menu);
+  for (const name of [/^(?:Offer draw|Draw)$/, /^Resign/])
+    await inView(name, menu);
 });
 
 // regression: game-frame-finished-board-shrinks-under-result
