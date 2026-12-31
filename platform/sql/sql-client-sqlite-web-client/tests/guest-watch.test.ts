@@ -161,7 +161,7 @@ test.each(['before', 'after'])(
   }
 );
 
-test.each([1, 2])(
+test.each([1, 2, 3])(
   'a second tab loses %i transaction opening replies while reading saved data',
   async (losses) => {
     let replies = 0;
@@ -187,14 +187,19 @@ test.each([1, 2])(
     expect(calls).toBe(0);
     await passTime(browser, 2_000);
     expect(replies).toBe(2);
-    if (losses === 1) {
+    if (losses >= 2) {
+      expect(calls).toBe(0);
+      await passTime(browser, 15_000);
+      expect(replies).toBe(3);
+    }
+    if (losses < 3) {
       expect(read.value).toEqual([{ note: 'saved' }]);
       expect(calls).toBe(1);
     } else {
       await passTime(browser, 15_000);
       expect(read.value).toMatchObject({ code: RPC_ERROR_TIMEOUT });
       expect(calls).toBe(0);
-      expect(replies).toBe(2);
+      expect(replies).toBe(3);
     }
     expect(await leading.query(NOTES)).toEqual([{ note: 'saved' }]);
     await other.disconnect();
