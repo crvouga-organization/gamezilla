@@ -78,10 +78,10 @@ test('the navigation budget catches growth across many chunks without charging s
       [...files, { path: 'assets/base.css', bytes }],
       html
     );
-  expect(violations(60_000)).toEqual([]);
-  const [violation] = violations(60_001);
+  expect(violations(10_000)).toEqual([]);
+  const [violation] = violations(10_001);
   expect(violation).toContain('navigation code');
-  expect(violation).toContain('exceeds the 960000 byte budget by 1');
+  expect(violation).toContain('exceeds the 910000 byte budget by 1');
 });
 
 test('search cannot pull the room or its games into the first tab switch', () => {

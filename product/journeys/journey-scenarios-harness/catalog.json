@@ -763,6 +763,12 @@
       "replays": "faa507e7e4f2b0f7",
       "minimumSteps": 25
     },
+    "renamed-guest-shows-new-name-on-other-devices": {
+      "target": "journeys/app",
+      "invariant": "app.offered-actions-finish",
+      "replays": "7a31efa3de1d5a76",
+      "minimumSteps": 86
+    },
     "second-device-at-the-door-asked-to-leave": {
       "target": "journeys/spaces",
       "invariant": "app.offered-actions-finish",

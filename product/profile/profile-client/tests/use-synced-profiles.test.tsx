@@ -195,3 +195,39 @@ test('coalesces concurrent callers on the same engine and releases cleanly on un
     view.unmount();
   }
 });
+
+test('a person opened on purpose is asked for again, also when a list already holds them', async () => {
+  const { engine, subscriptions: opens } = subscriptionEngine();
+  const [opened, setOpened] = createSignal(false);
+  function List() {
+    useSyncedProfiles(() => ['alice']);
+    return null;
+  }
+  function Person() {
+    useSyncedProfiles(() => ['alice'], { asksAgain: true });
+    return null;
+  }
+  const view = render(() => (
+    <SyncEngineProvider value={engine}>
+      <List />
+      <Show when={opened()}>
+        <Person />
+      </Show>
+    </SyncEngineProvider>
+  ));
+  try {
+    await Promise.resolve();
+    flush();
+    expect(opens.map(({ asksAgain }) => asksAgain)).toEqual([false]);
+    setOpened(true);
+    flush();
+    expect(opens.map(({ ids, asksAgain }) => [ids, asksAgain])).toEqual([
+      [['alice'], false],
+      [['alice'], true],
+    ]);
+    expect(opens[0]?.closed).toBe(false);
+    expect(opens[1]?.closed).toBe(true);
+  } finally {
+    view.unmount();
+  }
+});

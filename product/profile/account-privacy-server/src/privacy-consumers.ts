@@ -28,6 +28,7 @@ import {
   privacyRequestOf,
   recordPrivacyRequest,
 } from './privacy-request-outcomes';
+import { inStableOrder } from './snapshot-order';
 
 function accountContext(
   ctx: OutboxConsumerCtx,
@@ -92,7 +93,9 @@ async function buildAndUploadExport(args: {
       throw new Error('Duplicate personal data category');
     categories.set(
       contribution.name,
-      await contribution.snapshot(accountContext(ctx, accountId), rooms)
+      inStableOrder(
+        await contribution.snapshot(accountContext(ctx, accountId), rooms)
+      )
     );
   }
   const detail = JSON.stringify(
