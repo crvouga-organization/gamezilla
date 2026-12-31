@@ -78,12 +78,12 @@ Feature: History and review of every game
     Scenario: A player can download a finished game from history
       Given Alice has won a game session
       When Alice opens the game's history
-      And Alice opens the history menu
+      And Alice opens the history choices
       Then Alice can download her game history on this device
 
     Scenario: A guest can open a game file with no games of their own
       Given Carol watched Alice's victory over Bob
       And Carol has left the space
       When Carol opens the game's history in another space
-      And Carol opens the history menu
+      And Carol opens the history choices
       Then Carol can open a game file without a history download

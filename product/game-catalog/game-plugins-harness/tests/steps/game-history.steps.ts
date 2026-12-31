@@ -163,7 +163,7 @@ Then(
   }
 );
 
-When('{actor} opens the history menu', async (w, actor: string) => {
+When('{actor} opens the history choices', async (w, actor: string) => {
   const ui = await w.s.read(actorUi, actor);
   await ui.get('history-menu').tap();
 });

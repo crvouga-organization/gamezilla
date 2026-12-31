@@ -430,7 +430,7 @@
       padding-block-end: var(--controls-room);
       overflow: visible;
       pointer-events: none;
-      & > :is([data-game-board-content], [data-game-board-feedback]) {
+      & > [data-game-board-content] {
         pointer-events: auto;
       }
     }

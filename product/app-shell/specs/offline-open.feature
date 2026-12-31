@@ -44,22 +44,22 @@ Feature: Reopen and play without a connection
       Then Alice is on Settings
 
   Rule: Installation is a choice after games have been saved
-    Settings offers installation only when the browser supports it and the
+    Settings offers installation only when the device supports it and the
     games are ready. Opening the app does not interrupt play with a prompt.
 
-    Scenario: Alice chooses to install from Settings
-      Given the browser offers Alice installation
-      When Alice chooses Install app after her games are saved
-      Then the browser asks Alice to install once
+    Scenario: Alice chooses installation from Settings
+      Given Alice's device offers her installation
+      When Alice chooses installation after her games are saved
+      Then Alice's device asks her once to confirm installation
       And the installation invitation is gone
 
-    Scenario: Alice has already installed from the browser menu
-      Given the browser offers Alice installation
-      When Alice installs from the browser menu
+    Scenario: Alice has already completed installation on her device
+      Given Alice's device offers her installation
+      When Alice completes installation from her device
       Then the installation invitation is gone
-      And the app has not asked Alice to install
+      And the app has not offered Alice installation
 
     Scenario: A connection is reported but opening does not need it
       Given the app has been saved for offline play
       When Alice reopens it while the network appears connected
-      Then the saved opening page is used without a network request
+      Then the saved opening is used without a network request

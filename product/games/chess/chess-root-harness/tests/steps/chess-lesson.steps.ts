@@ -63,7 +63,7 @@ Then(
 );
 
 When(
-  '{actor} returns from bot setup to the chess menu',
+  '{actor} returns from bot setup to the chess choices',
   async (w, actor: Actor) => {
     const ui = await w.s.read(actorUi, actor);
     await ui.get('game-session-start').expect.visible();

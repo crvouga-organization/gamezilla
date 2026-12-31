@@ -96,19 +96,19 @@ Feature: Explain positions with chessboard annotations
 
     Scenario: Marking two squares by keyboard draws an arrow
       Given Alice has a chessboard with personal annotations enabled
-      When Alice presses M on e2 and again on e4
+      When Alice marks e2 and again e4 from the keyboard
       Then Alice sees a personal arrow from e2 to e4
       And Alice's activity receives no moves
 
     Scenario: Marking one square twice by keyboard circles it
       Given Alice has a chessboard with personal annotations enabled
-      When Alice presses M on e4 and again on e4
+      When Alice marks e4 and again e4 from the keyboard
       Then Alice sees a personal circle on e4
       And Alice's activity receives no moves
 
     Scenario: Holding before dragging draws instead of moving a pawn
       Given Alice has a chessboard with personal annotations enabled
-      When Alice holds e2 for half a second and drags to e4 on a touch screen
+      When Alice holds e2 for half a second and drags to e4 by touch
       Then Alice sees a personal arrow from e2 to e4
       And Alice sees the White pawn remaining on e2
       And Alice's activity receives no moves

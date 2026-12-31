@@ -9,7 +9,7 @@ Feature: Chess960 in a game session
       When Alice chooses Chess960 for the game session
       And Alice and Bob start the game session
       Then Alice and Bob see the game session is Chess960
-      And White and Black have the same back row, with each king between its rooks and a bishop on each square color
+      And White and Black have the same back row, with each king between its rooks and a bishop on each square colour
 
     Scenario: A game nobody changed is standard chess
       Given Alice has a game session between Alice as White and Bob as Black
@@ -39,9 +39,9 @@ Feature: Chess960 in a game session
     Scenario: White checks a castle before sending it
       Given Alice opens chess settings
       And Alice chooses to confirm every chess move
-      And Alice returns to the game menu
+      And Alice returns to the game's choices
       And Alice has an active Chess960 game session with Bob where White can castle
-      When Alice taps White's king and then its own rook
+      When Alice picks White's king and then its own rook
       Then Alice can confirm the castle and it has not been sent
       When Alice confirms the castle
       Then White has castled to the usual squares
@@ -56,28 +56,28 @@ Feature: Chess960 in a game session
       Then The bot answers with a legal Chess960 move
       And White is to move in the game session
 
-  Rule: A clock on the game menu starts standard chess, whatever was played last
+  Rule: A clock in the game's choices starts standard chess, whatever was played last
     No counter-example: Chess960 is only started from the setup, where its name is shown.
 
     Scenario: A clock picked after a Chess960 game starts standard chess
       Given Alice has an active Chess960 game session against a bot
       And Alice leaves that practice board
-      And Alice returns to the game menu
+      And Alice returns to the game's choices
       When Alice starts a bot game with the 5+3 preset
       Then Alice plays standard chess against the bot
 
   Rule: A finished Chess960 game stays in the history as Chess960
 
-    Scenario: The replay starts from the shuffled back row
+    Scenario: The review starts from the shuffled back row
       Given Alice has an active Chess960 game session with Bob where White can castle
       And Alice moves White's king onto its own rook
       And Bob resigns the game session
-      When Alice replays the finished game from the history
-      Then Alice sees the replay start from the shuffled back row
+      When Alice reviews the finished game from the history
+      Then Alice sees the review start from the shuffled back row
       And Alice's history calls the game Chess960
 
     Scenario: A standard game is not called Chess960
       Given Alice has an active game session between Alice as White and Bob as Black
       And Bob resigns the game session
-      When Alice replays the finished game from the history
+      When Alice reviews the finished game from the history
       Then Alice's history does not call the game Chess960
