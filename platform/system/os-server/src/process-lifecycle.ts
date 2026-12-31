@@ -1,4 +1,16 @@
 // @io-wall-ok process environment
+export interface ChildProcessContext {
+  readonly cwd?: string;
+  readonly env?: Readonly<Record<string, string | undefined>>;
+}
+
+export function childProcessOptions({ cwd, env }: ChildProcessContext) {
+  return {
+    env: env ?? process.env,
+    ...(cwd === undefined ? {} : { cwd }),
+  };
+}
+
 export function processLifecycle() {
   return {
     env: process.env,
