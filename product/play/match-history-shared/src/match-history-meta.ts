@@ -1,5 +1,10 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import {
+  hasErasedMatchHistorySeat,
+  MATCH_HISTORY_GAME_KINDS,
+  matchHistoryGameKindCode,
+} from './match-history-tables';
 
 export const MATCH_HISTORY_META_VERSION = 1;
 export const DELETED_ACCOUNT_LABEL = 'Deleted account';
@@ -40,14 +45,6 @@ const REASON_MASK = 0x1fn;
 const FLAGS_SHIFT = 27n;
 const FLAGS_MASK = 0x1fffffn;
 
-const ERASED_FLAGS_BITS =
-  META_FLAG.erasedWhite |
-  META_FLAG.erasedBlack |
-  META_FLAG.erasedRed |
-  META_FLAG.erasedBlue;
-
-const META_ERASED_MASK_BIGINT = BigInt(ERASED_FLAGS_BITS) << FLAGS_SHIFT;
-
 const MATCH_HISTORY_OUTCOMES = [
   'aborted',
   'white',
@@ -59,25 +56,6 @@ const MATCH_HISTORY_OUTCOMES = [
 ] as const;
 
 export type MatchHistoryOutcome = (typeof MATCH_HISTORY_OUTCOMES)[number];
-
-const MATCH_HISTORY_GAME_KINDS = [
-  'unknown',
-  'chess',
-  'chess960',
-  'king-of-the-hill',
-  'three-check',
-  'quoridor',
-  'quoridor-four',
-  'hearts',
-  'battleship',
-  'connect-four',
-  'word-tiles',
-  'pong',
-  'light-cycles',
-  'numberlink',
-  'sokoban',
-  'custom',
-] as const;
 
 export type MatchHistoryGameKind = (typeof MATCH_HISTORY_GAME_KINDS)[number];
 
@@ -199,11 +177,6 @@ function toSafeNumber(value: bigint, label: string): number {
   return Number(value);
 }
 
-function gameKindCodeOf(gameId: string | null | undefined): number {
-  const index = MATCH_HISTORY_GAME_KINDS.findIndex((kind) => kind === gameId);
-  return index >= 0 ? index : 0;
-}
-
 function gameIdOfKindCode(code: number): MatchHistoryGameKind {
   return MATCH_HISTORY_GAME_KINDS[code] ?? 'unknown';
 }
@@ -279,7 +252,7 @@ function packMatchHistoryMeta(meta: MatchHistoryMeta): number {
   assert.inRange(meta.timeControlId, 0, 1023, 'timeControlId must fit 10 bits');
   assert.inRange(meta.reasonCode, 0, 31, 'reasonCode must fit in 5 bits');
   assert.inRange(meta.flags, 0, 0x1fffff, 'flags must fit in 21 bits');
-  const gameKind = BigInt(gameKindCodeOf(meta.gameKind));
+  const gameKind = BigInt(matchHistoryGameKindCode(meta.gameKind));
   const outcome = BigInt(outcomeCodeOf(meta.outcome));
   const packed =
     BigInt(meta.codecVersion) |
@@ -308,11 +281,6 @@ function unpackMatchHistoryMeta(raw: unknown): MatchHistoryMeta | null {
   const reasonCode = Number((packed >> REASON_SHIFT) & REASON_MASK);
   const flags = Number((packed >> FLAGS_SHIFT) & FLAGS_MASK);
   return { codecVersion, gameKind, timeControlId, outcome, reasonCode, flags };
-}
-
-function metaHasErasedSeat(raw: unknown): boolean {
-  const packed = parseBigIntMeta(raw);
-  return packed !== null && (packed & META_ERASED_MASK_BIGINT) !== 0n;
 }
 
 function packMatchHistoryRatings(
@@ -357,7 +325,7 @@ function seatLabelOrDeleted(
 }
 
 export const META_CODES = {
-  gameKind: gameKindCodeOf,
+  gameKind: matchHistoryGameKindCode,
   reason: reasonCodeOf,
   reasonLabel: reasonLabelOf,
   timeControl: timeControlCodeOf,
@@ -376,7 +344,7 @@ export const META_FLAGS = {
 export const MATCH_HISTORY_META = {
   pack: packMatchHistoryMeta,
   unpack: unpackMatchHistoryMeta,
-  hasErasedSeat: metaHasErasedSeat,
+  hasErasedSeat: hasErasedMatchHistorySeat,
   seatLabel: seatLabelOrDeleted,
 } as const;
 

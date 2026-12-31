@@ -3,14 +3,14 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type { TopicMapEntry } from '@platform/sync-engine-shared/topic-map';
 import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
 import {
-  MATCH_HISTORY_META,
-  META_CODES,
-} from '@product/match-history-shared/match-history-meta';
-import {
   matchHistoryFriendPredicate,
   matchHistoryOutcomeSql,
   matchHistoryWinnersSql,
 } from '@product/match-history-shared/match-history-sql-exprs';
+import {
+  hasErasedMatchHistorySeat,
+  matchHistoryGameKindCode,
+} from '@product/match-history-shared/match-history-tables';
 import * as z from 'zod';
 
 export const FINISHED_SESSIONS_PAGE = 50;
@@ -42,7 +42,7 @@ export const FINISHED_SESSIONS_TOPIC_MAP = {
     reachesBehindBookmarks: (row: Readonly<Record<string, unknown>>) =>
       GAME_SIDES.some((side) =>
         String(row[`${side}_id`] ?? '').startsWith('deleted:')
-      ) || MATCH_HISTORY_META.hasErasedSeat(row['meta']),
+      ) || hasErasedMatchHistorySeat(row['meta']),
   } satisfies TopicMapEntry,
 } as const;
 
@@ -72,38 +72,46 @@ export function heldFinishedSessions(
     ORDER BY ended_at DESC, id DESC LIMIT ${count}`;
 }
 
+const LEGACY_SESSION_COLS = sql`id, space_id, game_id, white_id, black_id, red_id, blue_id, outcome, winners, started_at, ended_at, record, created_at, updated_at, deleted_at`;
+
+const MH_FRIEND_JOINS = sql`INNER JOIN match_history_spaces AS sp ON sp.match_id = mh.id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3`;
+
+const MH_FRIEND_TAIL = sql`mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, ${matchHistoryOutcomeSql()} AS outcome, ${matchHistoryWinnersSql()} AS winners, mh.created_at AS started_at, mh.created_at AS ended_at, mh.payload AS record, mh.created_at, mh.updated_at, mh.deleted_at`;
+
+const MH_FRIEND_PRED = matchHistoryFriendPredicate();
+
 function friendSessionsPageSql(
   person: string,
   gameId: string,
   cursor: FinishedSessionsCursor
 ): Sql<unknown> {
-  const code = META_CODES.gameKind(gameId);
+  const code = matchHistoryGameKindCode(gameId);
   return sql`WITH played AS (
-        SELECT id, space_id, game_id, white_id, black_id, red_id, blue_id, outcome, winners, started_at, ended_at, record, created_at, updated_at, deleted_at
+        SELECT ${LEGACY_SESSION_COLS}
         FROM game_finished_sessions WHERE white_id = ${person} AND game_id = ${gameId} AND ended_at <= ${cursor.beforeAt} AND (ended_at < ${cursor.beforeAt} OR (ended_at = ${cursor.beforeAt} AND id < ${cursor.beforeId}))
         UNION ALL
-        SELECT id, space_id, game_id, white_id, black_id, red_id, blue_id, outcome, winners, started_at, ended_at, record, created_at, updated_at, deleted_at
+        SELECT ${LEGACY_SESSION_COLS}
         FROM game_finished_sessions WHERE black_id = ${person} AND game_id = ${gameId} AND ended_at <= ${cursor.beforeAt} AND (ended_at < ${cursor.beforeAt} OR (ended_at = ${cursor.beforeAt} AND id < ${cursor.beforeId}))
         UNION ALL
-        SELECT id, space_id, game_id, white_id, black_id, red_id, blue_id, outcome, winners, started_at, ended_at, record, created_at, updated_at, deleted_at
+        SELECT ${LEGACY_SESSION_COLS}
         FROM game_finished_sessions WHERE red_id = ${person} AND game_id = ${gameId} AND ended_at <= ${cursor.beforeAt} AND (ended_at < ${cursor.beforeAt} OR (ended_at = ${cursor.beforeAt} AND id < ${cursor.beforeId}))
         UNION ALL
-        SELECT id, space_id, game_id, white_id, black_id, red_id, blue_id, outcome, winners, started_at, ended_at, record, created_at, updated_at, deleted_at
+        SELECT ${LEGACY_SESSION_COLS}
         FROM game_finished_sessions WHERE blue_id = ${person} AND game_id = ${gameId} AND ended_at <= ${cursor.beforeAt} AND (ended_at < ${cursor.beforeAt} OR (ended_at = ${cursor.beforeAt} AND id < ${cursor.beforeId}))
         UNION ALL
-        SELECT mh.id, sp.space_id, CAST(${gameId} AS TEXT) AS game_id, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, ${matchHistoryOutcomeSql()} AS outcome, ${matchHistoryWinnersSql()} AS winners, mh.created_at AS started_at, mh.created_at AS ended_at, mh.payload AS record, mh.created_at, mh.updated_at, mh.deleted_at
-        FROM match_history AS mh INNER JOIN match_history_spaces AS sp ON sp.match_id = mh.id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3
-        WHERE mh.white_id = ${person} AND ${matchHistoryFriendPredicate()} AND ((mh.meta / 16) % 32) = ${code} AND mh.created_at <= ${cursor.beforeAt} AND (mh.created_at < ${cursor.beforeAt} OR (mh.created_at = ${cursor.beforeAt} AND mh.id < ${cursor.beforeId}))
+        SELECT mh.id, sp.space_id, CAST(${gameId} AS TEXT) AS game_id, ${MH_FRIEND_TAIL}
+        FROM match_history AS mh ${MH_FRIEND_JOINS}
+        WHERE mh.white_id = ${person} AND ${MH_FRIEND_PRED} AND ((mh.meta / 16) % 32) = ${code} AND mh.created_at <= ${cursor.beforeAt} AND (mh.created_at < ${cursor.beforeAt} OR (mh.created_at = ${cursor.beforeAt} AND mh.id < ${cursor.beforeId}))
         UNION ALL
-        SELECT mh.id, sp.space_id, CAST(${gameId} AS TEXT) AS game_id, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, ${matchHistoryOutcomeSql()} AS outcome, ${matchHistoryWinnersSql()} AS winners, mh.created_at AS started_at, mh.created_at AS ended_at, mh.payload AS record, mh.created_at, mh.updated_at, mh.deleted_at
-        FROM match_history AS mh INNER JOIN match_history_spaces AS sp ON sp.match_id = mh.id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3
-        WHERE mh.black_id = ${person} AND ${matchHistoryFriendPredicate()} AND ((mh.meta / 16) % 32) = ${code} AND mh.created_at <= ${cursor.beforeAt} AND (mh.created_at < ${cursor.beforeAt} OR (mh.created_at = ${cursor.beforeAt} AND mh.id < ${cursor.beforeId}))
+        SELECT mh.id, sp.space_id, CAST(${gameId} AS TEXT) AS game_id, ${MH_FRIEND_TAIL}
+        FROM match_history AS mh ${MH_FRIEND_JOINS}
+        WHERE mh.black_id = ${person} AND ${MH_FRIEND_PRED} AND ((mh.meta / 16) % 32) = ${code} AND mh.created_at <= ${cursor.beforeAt} AND (mh.created_at < ${cursor.beforeAt} OR (mh.created_at = ${cursor.beforeAt} AND mh.id < ${cursor.beforeId}))
         UNION ALL
-        SELECT mh.id, sp.space_id, CAST(${gameId} AS TEXT) AS game_id, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, ${matchHistoryOutcomeSql()} AS outcome, ${matchHistoryWinnersSql()} AS winners, mh.created_at AS started_at, mh.created_at AS ended_at, mh.payload AS record, mh.created_at, mh.updated_at, mh.deleted_at
-        FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id INNER JOIN match_history_spaces AS sp ON sp.match_id = mh.id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3
-        WHERE es.owner_id = ${person} AND ${matchHistoryFriendPredicate()} AND ((mh.meta / 16) % 32) = ${code} AND es.ended_at <= ${cursor.beforeAt} AND mh.created_at <= ${cursor.beforeAt} AND (mh.created_at < ${cursor.beforeAt} OR (mh.created_at = ${cursor.beforeAt} AND mh.id < ${cursor.beforeId}))
+        SELECT mh.id, sp.space_id, CAST(${gameId} AS TEXT) AS game_id, ${MH_FRIEND_TAIL}
+        FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id ${MH_FRIEND_JOINS}
+        WHERE es.owner_id = ${person} AND ${MH_FRIEND_PRED} AND ((mh.meta / 16) % 32) = ${code} AND es.ended_at <= ${cursor.beforeAt} AND mh.created_at <= ${cursor.beforeAt} AND (mh.created_at < ${cursor.beforeAt} OR (mh.created_at = ${cursor.beforeAt} AND mh.id < ${cursor.beforeId}))
       )
-      SELECT id, space_id, game_id, white_id, black_id, red_id, blue_id, outcome, winners, started_at, ended_at, record, created_at, updated_at, deleted_at
+      SELECT ${LEGACY_SESSION_COLS}
       FROM played ORDER BY ended_at DESC, id DESC`;
 }
 

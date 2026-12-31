@@ -58,7 +58,9 @@ export const APP_ACCOUNT_PRIVACY: readonly AccountPrivacyContribution[] = [
     () => loadBootGamePlugins().then((loaded) => loaded.turnGames),
     {
       loadChessCodec: () =>
-        loadBootGamePlugins().then((loaded) => loaded.chessHistoryCodec),
+        import('@product/game-plugins-shared/chess-history-codec-adapter').then(
+          (mod) => mod.chessHistoryCodecAdapter
+        ),
     }
   ),
   BILLING_PRIVACY,

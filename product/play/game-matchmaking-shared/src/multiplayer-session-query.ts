@@ -11,7 +11,6 @@ import {
   markBefore,
 } from '@platform/sync-engine-shared/bookmark';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
-import { decodeUnionSessionGameRow } from '@product/match-history-shared/match-history-sql';
 import { matchHistoryOutcomeSql } from '@product/match-history-shared/match-history-sql-exprs';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { queryRequires } from '@product/permissions-shared/query-permission';
@@ -88,43 +87,48 @@ function namedGamesSql(actor: string, ids: readonly string[]) {
   WHERE id IN (${join([...ids])}) AND ${actor} IN (white_id, black_id, red_id, blue_id)`;
 }
 
+const MH_EXTRA_JOINS = sql`LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3`;
+const MH_VIEW_COLS = sql`mh.id, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id`;
+const MH_ONLINE = sql`((mh.meta / 268435456) % 2) = 0`;
+const MH_ERASED = sql`((mh.meta / 1073741824) % 16) <> 0`;
+
 function mhViewSql(actor: string, bookmark: Bookmark | undefined) {
   if (bookmark === undefined)
-    return sql`SELECT mh.id, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history AS mh LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE mh.white_id = ${actor} AND ((mh.meta / 268435456) % 2) = 0
+    return sql`SELECT ${MH_VIEW_COLS} FROM match_history AS mh ${MH_EXTRA_JOINS} WHERE mh.white_id = ${actor} AND ${MH_ONLINE}
   UNION
-  SELECT mh.id, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history AS mh LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE mh.black_id = ${actor} AND ((mh.meta / 268435456) % 2) = 0
+  SELECT ${MH_VIEW_COLS} FROM match_history AS mh ${MH_EXTRA_JOINS} WHERE mh.black_id = ${actor} AND ${MH_ONLINE}
   UNION
-  SELECT mh.id, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE es.owner_id = ${actor} AND ((mh.meta / 268435456) % 2) = 0`;
-  return sql`SELECT mh.id, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history AS mh LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE mh.white_id = ${actor} AND ((mh.meta / 268435456) % 2) = 0 AND mh.created_at >= ${bookmark.mark}
+  SELECT ${MH_VIEW_COLS} FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id ${MH_EXTRA_JOINS} WHERE es.owner_id = ${actor} AND ${MH_ONLINE}`;
+  return sql`SELECT ${MH_VIEW_COLS} FROM match_history AS mh ${MH_EXTRA_JOINS} WHERE mh.white_id = ${actor} AND ${MH_ONLINE} AND mh.created_at >= ${bookmark.mark}
   UNION
-  SELECT mh.id, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history AS mh LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE mh.black_id = ${actor} AND ((mh.meta / 268435456) % 2) = 0 AND mh.created_at >= ${bookmark.mark}
+  SELECT ${MH_VIEW_COLS} FROM match_history AS mh ${MH_EXTRA_JOINS} WHERE mh.black_id = ${actor} AND ${MH_ONLINE} AND mh.created_at >= ${bookmark.mark}
   UNION
-  SELECT mh.id, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE es.owner_id = ${actor} AND ((mh.meta / 268435456) % 2) = 0 AND es.ended_at >= ${bookmark.mark}`;
+  SELECT ${MH_VIEW_COLS} FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id ${MH_EXTRA_JOINS} WHERE es.owner_id = ${actor} AND ${MH_ONLINE} AND es.ended_at >= ${bookmark.mark}`;
 }
 
 function mhIdsSql(actor: string, bookmark: Bookmark | undefined) {
   if (bookmark === undefined)
-    return sql`SELECT mh.id FROM match_history AS mh WHERE mh.white_id = ${actor} AND ((mh.meta / 268435456) % 2) = 0
-  UNION SELECT mh.id FROM match_history AS mh WHERE mh.black_id = ${actor} AND ((mh.meta / 268435456) % 2) = 0
-  UNION SELECT mh.id FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id WHERE es.owner_id = ${actor} AND ((mh.meta / 268435456) % 2) = 0`;
-  return sql`SELECT mh.id FROM match_history AS mh WHERE mh.white_id = ${actor} AND ((mh.meta / 268435456) % 2) = 0 AND mh.created_at >= ${bookmark.mark}
-  UNION SELECT mh.id FROM match_history AS mh WHERE mh.black_id = ${actor} AND ((mh.meta / 268435456) % 2) = 0 AND mh.created_at >= ${bookmark.mark}
-  UNION SELECT mh.id FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id WHERE es.owner_id = ${actor} AND ((mh.meta / 268435456) % 2) = 0 AND es.ended_at >= ${bookmark.mark}`;
+    return sql`SELECT mh.id FROM match_history AS mh WHERE mh.white_id = ${actor} AND ${MH_ONLINE}
+  UNION SELECT mh.id FROM match_history AS mh WHERE mh.black_id = ${actor} AND ${MH_ONLINE}
+  UNION SELECT mh.id FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id WHERE es.owner_id = ${actor} AND ${MH_ONLINE}`;
+  return sql`SELECT mh.id FROM match_history AS mh WHERE mh.white_id = ${actor} AND ${MH_ONLINE} AND mh.created_at >= ${bookmark.mark}
+  UNION SELECT mh.id FROM match_history AS mh WHERE mh.black_id = ${actor} AND ${MH_ONLINE} AND mh.created_at >= ${bookmark.mark}
+  UNION SELECT mh.id FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id WHERE es.owner_id = ${actor} AND ${MH_ONLINE} AND es.ended_at >= ${bookmark.mark}`;
 }
 
 function mhNamedViewSql(actor: string, ids: readonly string[]) {
   if (ids.length === 0) return sql``;
   return sql`UNION
-  SELECT mh.id, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id
-  FROM match_history AS mh LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3
-  WHERE mh.id IN (${join([...ids])}) AND ((mh.meta / 268435456) % 2) = 0 AND ${actor} IN (mh.white_id, mh.black_id, es_r.owner_id, es_b.owner_id)`;
+  SELECT ${MH_VIEW_COLS}
+  FROM match_history AS mh ${MH_EXTRA_JOINS}
+  WHERE mh.id IN (${join([...ids])}) AND ${MH_ONLINE} AND ${actor} IN (mh.white_id, mh.black_id, es_r.owner_id, es_b.owner_id)`;
 }
 
 function mhNamedIdsSql(actor: string, ids: readonly string[]) {
   if (ids.length === 0) return sql``;
   return sql`UNION
-  SELECT mh.id FROM match_history AS mh LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3
-  WHERE mh.id IN (${join([...ids])}) AND ((mh.meta / 268435456) % 2) = 0 AND ${actor} IN (mh.white_id, mh.black_id, es_r.owner_id, es_b.owner_id)`;
+  SELECT mh.id FROM match_history AS mh ${MH_EXTRA_JOINS}
+  WHERE mh.id IN (${join([...ids])}) AND ${MH_ONLINE} AND ${actor} IN (mh.white_id, mh.black_id, es_r.owner_id, es_b.owner_id)`;
 }
 
 function gamesInViewSql(actor: string, bookmark: Bookmark | undefined) {
@@ -159,11 +163,11 @@ function gamesWithDeletedPlayersSql(actor: string) {
 
 function mhErasedIdsSql(actor: string) {
   return sql`UNION
-  SELECT mh.id FROM match_history AS mh WHERE mh.white_id = ${actor} AND ((mh.meta / 268435456) % 2) = 0 AND ((mh.meta / 1073741824) % 16) <> 0
+  SELECT mh.id FROM match_history AS mh WHERE mh.white_id = ${actor} AND ${MH_ONLINE} AND ${MH_ERASED}
   UNION
-  SELECT mh.id FROM match_history AS mh WHERE mh.black_id = ${actor} AND ((mh.meta / 268435456) % 2) = 0 AND ((mh.meta / 1073741824) % 16) <> 0
+  SELECT mh.id FROM match_history AS mh WHERE mh.black_id = ${actor} AND ${MH_ONLINE} AND ${MH_ERASED}
   UNION
-  SELECT mh.id FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id WHERE es.owner_id = ${actor} AND ((mh.meta / 268435456) % 2) = 0 AND ((mh.meta / 1073741824) % 16) <> 0`;
+  SELECT mh.id FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id WHERE es.owner_id = ${actor} AND ${MH_ONLINE} AND ${MH_ERASED}`;
 }
 
 const OWN_GAMES_COLUMNS = sql`id, created_at, updated_at, deleted_at, match_id, white_id, black_id, red_id, blue_id, fen, pgn, turn_times, revision, turn, outcome, winners, reason, time_control, white_ms, black_ms, red_ms, blue_ms, clock_at_ms, paused_at_ms, draw_offer_by, rematch_offer_by, draw_votes, rematch_votes, rematch_of, white_rating, black_rating, red_rating, blue_rating, white_rating_diff, black_rating_diff, red_rating_diff, blue_rating_diff, setup_ready, turn_due_ms, turn_due_revision, stand_ins, seat_changes, stakes, mh_m, mh_r, mh_p`;
@@ -208,7 +212,20 @@ ORDER BY CASE WHEN outcome = 'ongoing' THEN 0 ELSE 1 END,
   created_at DESC NULLS LAST, id ASC`;
 }
 
-function decodeSessionGameRows(rows: readonly Row[]): Row[] {
+function stripEmptyMhColumns(row: Row): Row {
+  if (!('mh_m' in row)) return row;
+  const { mh_m: _m, mh_r: _r, mh_p: _p, ...legacy } = row;
+  return legacy;
+}
+
+async function decodeSessionGameRows(rows: readonly Row[]): Promise<Row[]> {
+  const hasCompact = rows.some(
+    (row) => row['mh_m'] !== null && row['mh_m'] !== undefined
+  );
+  if (!hasCompact) return rows.map(stripEmptyMhColumns);
+  const { decodeUnionSessionGameRow } = await import(
+    '@product/match-history-shared/match-history-sql'
+  );
   return rows.map(decodeUnionSessionGameRow);
 }
 
