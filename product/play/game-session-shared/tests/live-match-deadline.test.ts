@@ -8,7 +8,6 @@ import type { RoomStorage } from '@platform/room-shared/server-core-storage';
 import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import type { RoomState } from '@platform/room-shared/types';
 import type { UnsavedStore } from '@platform/room-shared/unsaved';
-import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
@@ -99,8 +98,8 @@ async function settlePreparedAndTrack(
   prepared: Awaited<ReturnType<typeof prepareSettleDueGame>>
 ) {
   const statements: string[] = [];
-  await fixture.db.transaction((tx) => {
-    const tracked: SqlTx = {
+  const notified = await fixture.db.transaction((tx) => {
+    const tracked: Parameters<typeof settleDueGame>[0] = {
       query: (q) => {
         statements.push(q.strings.join('?'));
         return tx.query(q);
@@ -117,7 +116,7 @@ async function settlePreparedAndTrack(
       fixture.env.rooms
     );
   });
-  return statements;
+  return { notified, statements };
 }
 
 // regression: live-game-cancelled-while-played
@@ -145,7 +144,17 @@ test('a game whose moves are only in the match room is rescheduled without a mid
       'rescheduled deadline'
     );
     expect(expectedDeadline).toBeGreaterThan(nowMs);
-    const statements = await settlePreparedAndTrack(fixture, nowMs, prepared);
+    const changedBefore = await fixture.db.query(
+      sql<{ id: string }>`
+        SELECT id FROM outbox_events
+        WHERE type = ${MultiplayerGameChanged.type} ORDER BY id`
+    );
+    const { notified, statements } = await settlePreparedAndTrack(
+      fixture,
+      nowMs,
+      prepared
+    );
+    expect(notified).toEqual([]);
     expect(
       statements.filter(
         (s) =>
@@ -162,12 +171,15 @@ test('a game whose moves are only in the match room is rescheduled without a mid
       turn: 'alice',
     });
     const outbox = await fixture.db.query(
-      sql<{ type: string; available_at: string }>`
-        SELECT type, available_at FROM outbox_events ORDER BY available_at DESC, id DESC`
+      sql<{ id: string; type: string; available_at: string }>`
+        SELECT id, type, available_at FROM outbox_events ORDER BY available_at DESC, id DESC`
     );
     expect(
-      outbox.filter((row) => row.type === MultiplayerGameChanged.type)
-    ).toEqual([]);
+      outbox
+        .filter((row) => row.type === MultiplayerGameChanged.type)
+        .map((row) => row.id)
+        .sort()
+    ).toEqual(changedBefore.map((row) => row.id));
     const latest = outbox.find((row) => row.type === MultiplayerDeadline.type);
     expect(Date.parse(present(latest, 'latest deadline').available_at)).toBe(
       expectedDeadline

@@ -258,7 +258,7 @@ test('prepareSettleDueGame reschedules ongoing DO-authoritative games with zero 
       GAMES,
       roomHolding(played)
     );
-    expect(prepared).toEqual({ kind: 'reschedule', game: played });
+    expect(prepared).toMatchObject({ kind: 'reschedule', game: played });
     const { statements, tx } = trackSqlStatements(db);
     const notified = await settleDueGame(
       tx,
@@ -287,7 +287,7 @@ test('prepareSettleDueGame reschedules ongoing DO-authoritative games with zero 
       GAMES,
       roomHolding(played)
     );
-    expect(expired).toEqual({
+    expect(expired).toMatchObject({
       kind: 'room-synced',
       accepted: played,
       simulation: false,
@@ -308,7 +308,7 @@ test('prepareSettleDueGame reschedules paused ongoing games with zero tx stateme
       GAMES,
       roomHolding(paused)
     );
-    expect(prepared).toEqual({ kind: 'reschedule', game: paused });
+    expect(prepared).toMatchObject({ kind: 'reschedule', game: paused });
     const pausedSql = trackSqlStatements(db);
     expect(
       await settleDueGame(

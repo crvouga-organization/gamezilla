@@ -164,12 +164,15 @@ async function applyPreparedRoomSync(
 }
 
 function shouldRescheduleRoomGame(
-  found: MultiplayerGame,
-  accepted: MultiplayerGame,
-  nowMs: number,
-  simulation: boolean,
+  args: {
+    readonly found: MultiplayerGame;
+    readonly accepted: MultiplayerGame;
+    readonly nowMs: number;
+    readonly simulation: boolean;
+  },
   rules: TurnGames
 ): boolean {
+  const { found, accepted, nowMs, simulation } = args;
   if (simulation || !isDoAuthoritativeTurnGame(found, rules)) return false;
   if (accepted.outcome !== 'ongoing') return false;
   const deadline = multiplayerDeadlineMs(accepted);
@@ -178,12 +181,15 @@ function shouldRescheduleRoomGame(
 }
 
 async function syncDirectDoGame(
-  repository: MultiplayerGameRepository,
-  found: MultiplayerGame,
-  nowMs: number,
+  args: {
+    readonly repository: MultiplayerGameRepository;
+    readonly found: MultiplayerGame;
+    readonly nowMs: number;
+  },
   rules: TurnGames,
   rooms: RoomServicePort | undefined
 ): Promise<PreparedSettleDueGame | undefined> {
+  const { repository, found, nowMs } = args;
   if (rooms === undefined || !isDoAuthoritativeTurnGame(found, rules))
     return undefined;
   const accepted = await runLiveMatchCommand(
@@ -193,7 +199,10 @@ async function syncDirectDoGame(
     `projection:${nowMs}`
   );
   if (accepted === null) return { kind: 'noop' };
-  return shouldRescheduleRoomGame(found, accepted, nowMs, false, rules)
+  return shouldRescheduleRoomGame(
+    { found, accepted, nowMs, simulation: false },
+    rules
+  )
     ? { kind: 'reschedule', game: accepted }
     : { kind: 'room-synced', accepted, simulation: false };
 }
@@ -229,7 +238,9 @@ export async function prepareSettleDueGame(
       `projection:${nowMs}`
     );
     if (accepted === null) return { kind: 'noop' };
-    if (shouldRescheduleRoomGame(found, accepted, nowMs, simulation, rules)) {
+    if (
+      shouldRescheduleRoomGame({ found, accepted, nowMs, simulation }, rules)
+    ) {
       return { kind: 'reschedule', game: accepted };
     }
     return { kind: 'room-synced', accepted, simulation };
@@ -361,7 +372,7 @@ async function loadLockedDueGame(
   }
   const synced =
     prepared === undefined
-      ? await syncDirectDoGame(repository, found, nowMs, rules, rooms)
+      ? await syncDirectDoGame({ repository, found, nowMs }, rules, rooms)
       : undefined;
   if (synced?.kind === 'noop') return null;
   if (synced?.kind === 'reschedule') {
