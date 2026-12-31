@@ -220,7 +220,7 @@ export function buildEvidence(root: string) {
       toolchain: sha256(read('mise.toml')),
       archiveTool: sha256(readFileSync(zip)),
       productIdentity: sha256(JSON.stringify(PRODUCT)),
-      workflow: sha256(read('.github/workflows/deploy.yml')),
+      workflow: sha256(read('.github/workflows/deploy-web.yml')),
       wrangler: sha256(read('apps/stack/wrangler.toml')),
       bun: Bun.version,
       platform: `${hostRuntime.platform}-${hostRuntime.arch}`,

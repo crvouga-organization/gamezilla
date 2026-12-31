@@ -190,7 +190,7 @@ export function distribution(data: Request<'distribution'>) {
     status[data.result] +
     '<a href="https://github.com/' +
     escape(data.repo) +
-    '/actions/workflows/mobile.yml">Check Mobile runs</a>' +
+    '/actions/workflows/deploy-mobile.yml">Check Mobile runs</a>' +
     (data.result === 'requested'
       ? install
       : '<p>Check the workflow before starting a new build.</p>')

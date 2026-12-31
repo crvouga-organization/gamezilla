@@ -107,7 +107,7 @@ test('package-manager and interpreter commands are rejected where a command can 
     'ci.yml:4 runs `python3`; use a Bun TypeScript script',
   ]);
   expect(
-    forbiddenCommandViolations('health.yml', 'run: python3 x.py')
+    forbiddenCommandViolations('verify-health.yml', 'run: python3 x.py')
   ).toHaveLength(1);
 });
 

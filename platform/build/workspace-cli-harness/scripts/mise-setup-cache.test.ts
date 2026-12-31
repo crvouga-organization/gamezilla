@@ -42,8 +42,8 @@ test('fresh runners install pinned tools without the stalled tool archive', () =
 });
 
 test.each([
-  ['release-integrity.yml', 'release-integrity'],
-  ['indexes.yml', 'indexes'],
+  ['verify-release-integrity.yml', 'release-integrity'],
+  ['deploy-database-indexes.yml', 'indexes'],
 ] as const)('%s installs frozen workspace dependencies for %s', (file, id) => {
   const workflow = requireRecord(
     Bun.YAML.parse(

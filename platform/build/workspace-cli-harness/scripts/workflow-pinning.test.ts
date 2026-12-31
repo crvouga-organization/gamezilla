@@ -95,9 +95,7 @@ test('no workflow has a privileged trigger a fork can start', () => {
         expect(condition).toContain(
           'github.event.workflow_run.head_repository.full_name == github.repository'
         );
-        expect(condition).toContain(
-          "github.event.workflow_run.path == '.github/workflows/deploy.yml'"
-        );
+        expectTrustedSource(workflow, file, condition);
       }
     }
     for (const trigger of privileged)
@@ -136,9 +134,46 @@ test('a burst of merges starts only delivery, never routine verification', () =>
     expect(keysOf(on), file).not.toContain('merge_group');
     expect(keysOf(on), file).not.toContain('pull_request');
     if (!keysOf(on).includes('push')) continue;
-    if (file === 'deploy.yml') continue;
-    expect(['infra.yml', 'mobile.yml', 'mobile-ota.yml']).toContain(file);
+    if (file === 'deploy-web.yml') continue;
+    expect([
+      'deploy-infrastructure.yml',
+      'deploy-mobile.yml',
+      'deploy-mobile-ota.yml',
+    ]).toContain(file);
     const paths = jsonField(jsonField(on, 'push'), 'paths');
     expect(Array.isArray(paths) && paths.length > 0, file).toBe(true);
   }
 });
+
+test('every workflow names one responsibility and has a matching file and run title', () => {
+  const files = workflowYamlNames();
+  expect(files.length).toBeGreaterThan(0);
+  for (const file of files) {
+    const workflow = readYamlFixture(join(ROOT, '.github/workflows', file));
+    const name = jsonString(jsonField(workflow, 'name')) ?? '';
+    expect(name, file).toMatch(
+      /^(Deploy|Verify|Repair|Ops) [A-Z][A-Za-z0-9]*(?: (?:and|of|for|[A-Z][A-Za-z0-9]*))*$/
+    );
+    expect(file).toBe(name.toLowerCase().replaceAll(' ', '-') + '.yml');
+    const title = jsonString(jsonField(workflow, 'run-name'));
+    if (title !== undefined)
+      expect(title === name || title.startsWith(name + ' · '), file).toBe(true);
+  }
+});
+
+function expectTrustedSource(workflow:unknown, file:string, condition:string){
+        const upstream = jsonField(
+          jsonField(jsonField(workflow, 'on'), 'workflow_run'),
+          'workflows'
+        );
+        if (!Array.isArray(upstream) || !upstream.length)
+          throw new Error('Expected explicit sources for ' + file);
+        for (const source of upstream) {
+          const path =
+            String(source).toLowerCase().replaceAll(' ', '-') + '.yml';
+          expect(workflowYamlNames()).toContain(path);
+          expect(condition, file).toContain(
+            `github.event.workflow_run.path == '.github/workflows/${path}'`
+          );
+        }
+}

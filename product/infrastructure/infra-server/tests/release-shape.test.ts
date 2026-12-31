@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import {
   dataOutputLines,
   parseClaimRecord,
+  webDeploySequence,
 } from '@product/infra-server/release-outputs';
 import { cloudflare, healthy } from '@product/infra-server/rollback';
 import {
@@ -44,7 +45,7 @@ const job = shape({
 const deploy = parseShape(
   shape({ jobs: dict(job) }),
   Bun.YAML.parse(
-    readFileSync(join(ROOT, '.github/workflows/deploy.yml'), 'utf8')
+    readFileSync(join(ROOT, '.github/workflows/deploy-web.yml'), 'utf8')
   ),
   'deploy workflow'
 );
@@ -52,7 +53,6 @@ test('release delivery and recovery have independent execution and serialize tra
   expect(Object.keys(deploy.jobs)).toEqual([
     'release-build',
     'release-promote',
-    'deploy-rollback',
   ]);
   expect(deploy.jobs['release-build']?.needs).toBeUndefined();
   expect(deploy.jobs['release-promote']?.needs).toBe('release-build');
@@ -62,11 +62,20 @@ test('release delivery and recovery have independent execution and serialize tra
     'cancel-in-progress': false,
   };
   expect(deploy.jobs['release-promote']?.concurrency).toEqual(queue);
-  expect(deploy.jobs['deploy-rollback']?.concurrency).toEqual(queue);
-  const smoke = workflowJobs('production-smoke.yml');
+  const manual = workflowJobs('repair-rollback.yml')['deploy-rollback'];
+  expect(manual?.concurrency).toEqual(queue);
+  expect(manual?.if).toContain("github.event_name == 'workflow_dispatch'");
+  expect(manual?.if).toContain("github.ref == 'refs/heads/main'");
+  const smoke = workflowJobs('verify-production-smoke.yml');
   expect(smoke['production-smoke']?.concurrency).toBeUndefined();
-  expect(smoke['recovery']?.concurrency).toEqual(queue);
-  expect(smoke['recovery']?.if).toContain("outputs.unhealthy == 'true'");
+  expect(smoke['recovery']).toBeUndefined();
+  expect(
+    workflowJobs('repair-production.yml')['recovery']?.concurrency
+  ).toEqual(queue);
+  const confirm = workflowJobs('verify-recovery.yml')['confirm-rollback'];
+  expect(confirm?.if).toContain('.github/workflows/repair-production.yml');
+  expect(confirm?.if).toContain('.github/workflows/repair-rollback.yml');
+  expect(confirm?.concurrency).toBeUndefined();
   expect(JSON.stringify(deploy)).not.toMatch(
     /factory|verify|smoke|canary|admission|attest|release-integrity/iu
   );
@@ -75,9 +84,9 @@ test('release delivery and recovery have independent execution and serialize tra
 // regression: companion-audio-backfill-spent-the-release-budget
 test('companion audio, billing and indexes run outside deployment', () => {
   for (const [file, command] of [
-    ['companion-audio.yml', 'companion:generate'],
-    ['indexes.yml', 'migrate:indexes'],
-    ['billing-sync.yml', 'billing:sync'],
+    ['deploy-companion-audio.yml', 'companion:generate'],
+    ['deploy-database-indexes.yml', 'migrate:indexes'],
+    ['ops-billing-sync.yml', 'billing:sync'],
   ] as const) {
     expect(JSON.stringify(deploy)).not.toContain(command);
     expect(JSON.stringify(workflowJobs(file))).toContain(command);
@@ -97,15 +106,33 @@ test('the worker declares no routes or domains a promotion would have to apply',
   }
 });
 
-test('a build reports whether its data was published', () => {
-  expect(dataOutputLines('applied')).toEqual(['data=applied']);
-  expect(parseClaimRecord('{"sequence":9,"outcome":"claimed"}')).toBe(
-    'applied'
+test('the new workflow epoch advances past old claims and is stable across retries', () => {
+  const first = webDeploySequence('1');
+  expect(first).toBeGreaterThan(1_000_000_000);
+  expect(webDeploySequence('1')).toBe(first);
+  expect(webDeploySequence('2')).toBe(first + 1);
+  for (const invalid of [undefined, '0', '-1', '1.5', '9007199254740991'])
+    expect(() => webDeploySequence(invalid)).toThrow();
+});
+
+test('the promotion sequence matches the exact data claim', () => {
+  const sequence = webDeploySequence('9');
+  expect(dataOutputLines('applied', sequence)).toEqual([
+    'data=applied',
+    `sequence=${String(sequence)}`,
+  ]);
+  const record = (outcome: string) => JSON.stringify({ sequence, outcome });
+  expect(parseClaimRecord(record('claimed'), sequence)).toBe('applied');
+  expect(parseClaimRecord(record('superseded'), sequence)).toBe('superseded');
+  expect(() => parseClaimRecord(record('other'), sequence)).toThrow(
+    'no outcome'
   );
-  expect(parseClaimRecord('{"sequence":9,"outcome":"superseded"}')).toBe(
-    'superseded'
+  expect(() => parseClaimRecord(record('claimed'), sequence + 1)).toThrow(
+    'another deployment'
   );
-  expect(() => parseClaimRecord('{}')).toThrow('no outcome');
+  expect(() => parseClaimRecord('{"outcome":"claimed"}', sequence)).toThrow(
+    'another deployment'
+  );
 });
 
 const {

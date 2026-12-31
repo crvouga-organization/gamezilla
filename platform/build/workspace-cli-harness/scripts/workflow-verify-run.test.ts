@@ -11,7 +11,7 @@ import {
 const SHA = '2a2bda778fd0e66af2a74c7e02ecea6fb80c8956';
 const TARGET: GitHubTarget = {
   repository: 'acme/repo',
-  workflow: 'health.yml',
+  workflow: 'verify-health.yml',
   branch: 'health/verify-deployment',
   sha: SHA,
   inputs: {},
@@ -67,14 +67,14 @@ describe('GitHub release workflow dispatch', () => {
   test('Release dispatches main rather than executing locally', async () => {
     const f = fixture([[], [workflow()]]);
     await startWorkflow(
-      { ...TARGET, workflow: 'deploy.yml', branch: 'main' },
+      { ...TARGET, workflow: 'deploy-web.yml', branch: 'main' },
       f.ports
     );
     expect(f.commands[1]).toEqual([
       'gh',
       'workflow',
       'run',
-      'deploy.yml',
+      'deploy-web.yml',
       '--repo',
       TARGET.repository,
       '--ref',
@@ -84,14 +84,14 @@ describe('GitHub release workflow dispatch', () => {
   test('Health preserves the named branch', async () => {
     const f = fixture([[], [workflow()]]);
     await startWorkflow(
-      { ...TARGET, workflow: 'health.yml', branch: 'fix/deployment-workflow' },
+      { ...TARGET, workflow: 'verify-health.yml', branch: 'fix/deployment-workflow' },
       f.ports
     );
     expect(f.commands[1]).toEqual([
       'gh',
       'workflow',
       'run',
-      'health.yml',
+      'verify-health.yml',
       '--repo',
       TARGET.repository,
       '--ref',
@@ -109,7 +109,7 @@ test('Health dispatch retains every requested branch', async () => {
         const branch = `health/${name}`;
         const f = fixture([[], [workflow()]]);
         await startWorkflow(
-          { ...TARGET, workflow: 'health.yml', branch },
+          { ...TARGET, workflow: 'verify-health.yml', branch },
           f.ports
         );
         expect(f.commands[1]?.slice(-2)).toEqual(['--ref', branch]);

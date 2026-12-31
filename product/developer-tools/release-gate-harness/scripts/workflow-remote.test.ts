@@ -9,11 +9,11 @@ import {
   readYamlFixture,
   valueAt,
 } from '@platform/workspace-cli-harness/yaml-fixture';
-import { WORKFLOW_DISPATCH } from './workflow-remote';
+import { remoteRequest, WORKFLOW_DISPATCH } from './workflow-remote';
 
 const WORKFLOWS = join(import.meta.dirname, '../../../../.github/workflows');
 
-const deployWorkflow = () => readYamlFixture(join(WORKFLOWS, 'deploy.yml'));
+const deployWorkflow = () => readYamlFixture(join(WORKFLOWS, 'deploy-web.yml'));
 
 function stepsOf(workflow: Fixture, job: string): Fixture[] {
   const steps = valueAt(workflow, 'jobs', job, 'steps');
@@ -22,41 +22,67 @@ function stepsOf(workflow: Fixture, job: string): Fixture[] {
 describe('WORKFLOW_DISPATCH', () => {
   test('health follows the checkout; deploy ships main', () => {
     expect(WORKFLOW_DISPATCH.health).toEqual({
-      workflow: 'health.yml',
+      workflow: 'verify-health.yml',
       sync: 'branch',
       inputs: {},
     });
     expect(WORKFLOW_DISPATCH.deploy).toEqual({
-      workflow: 'deploy.yml',
+      workflow: 'deploy-web.yml',
       sync: 'trunk',
       inputs: {},
     });
   });
+});
+test('manual rollback dispatch uses its own production workflow and optional Worker version', () => {
+  const version = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
+  const manual = ['deploy', '--rollback'];
+  expect(remoteRequest(['deploy']).policy).toEqual(WORKFLOW_DISPATCH.deploy);
+  expect(remoteRequest(manual).policy).toEqual({
+    workflow: 'repair-rollback.yml',
+    sync: 'trunk',
+    inputs: {},
+  });
+  expect(
+    remoteRequest([...manual, '--version-id', version]).policy.inputs
+  ).toEqual({ version_id: version });
+  for (const wrong of [
+    ['deploy', '--version-id', version],
+    ['health', '--rollback'],
+    [...manual, '--version-id'],
+    [...manual, '--version-id', 'bad'],
+    [...manual, '--message', 'abc'],
+  ])
+    expect(() => remoteRequest(wrong)).toThrow();
+  const rollback = readYamlFixture(join(WORKFLOWS, 'repair-rollback.yml'));
+  expect(Object.keys(rollback['on'] ?? {})).toEqual(['workflow_dispatch']);
+  expect(Object.keys(rollback['jobs'] ?? {})).toEqual(['deploy-rollback']);
+  expect(valueAt(rollback, 'jobs', 'deploy-rollback', 'concurrency')).toEqual(
+    valueAt(deployWorkflow(), 'jobs', 'release-promote', 'concurrency')
+  );
 });
 // regression: release-pending-merges-replaced
 // regression: release-serialized-whole-pipeline
 test('delivery requires only build and production writes', () => {
   const deploy = deployWorkflow();
   expect(Object.keys(deploy['jobs'] ?? {}).sort()).toEqual([
-    'deploy-rollback',
     'release-build',
     'release-promote',
   ]);
   expect(valueAt(deploy, 'jobs', 'release-promote', 'needs')).toBe(
     'release-build'
   );
-  const text = readFileSync(join(WORKFLOWS, 'deploy.yml'), 'utf8');
+  const text = readFileSync(join(WORKFLOWS, 'deploy-web.yml'), 'utf8');
   expect(text).not.toMatch(
     /factory|verify:|check-runs|smoke|needs:.*integrity/i
   );
   expect(text).toContain('release.ts build');
   expect(text).toContain('scripts/promote.ts');
-  expect(readFileSync(join(WORKFLOWS, 'live-journeys.yml'), 'utf8')).toContain(
-    'bun run health:local'
-  );
+  expect(
+    readFileSync(join(WORKFLOWS, 'verify-live-journeys.yml'), 'utf8')
+  ).toContain('bun run health:local');
 });
 test('incident closure requires positive monitoring results even when evidence collection tolerates an error', () => {
-  const health = readYamlFixture(join(WORKFLOWS, 'health.yml'));
+  const health = readYamlFixture(join(WORKFLOWS, 'verify-health.yml'));
   const steps = stepsOf(health, 'health-objectives');
   const commands = {
     hygiene: 'health-db-hygiene.ts',
@@ -156,7 +182,7 @@ function readyFixture(run: ReadyRun) {
     ...run,
     id: run.run_number,
     head_branch: 'main',
-    path: '.github/workflows/deploy.yml',
+    path: '.github/workflows/deploy-web.yml',
     head_repository: { full_name: 'owner/repo' },
     event: 'push',
     jobs: [
@@ -238,11 +264,13 @@ test('the writer uses bundled commands without reinstalling the workspace or dow
   expect(JSON.stringify(writer)).not.toMatch(
     /bun install|web.tar.zst|materialize-product-identity/
   );
-  const integrity = readYamlFixture(join(WORKFLOWS, 'release-integrity.yml'));
-  expect(valueAt(integrity, 'jobs', 'retain-assets', 'needs')).toBe(
+  const retention = readYamlFixture(
+    join(WORKFLOWS, 'deploy-retained-assets.yml')
+  );
+  expect(valueAt(retention, 'jobs', 'retain-assets', 'needs')).toBe(
     'candidate'
   );
-  expect(JSON.stringify(stepsOf(integrity, 'retain-assets'))).toContain(
+  expect(JSON.stringify(stepsOf(retention, 'retain-assets'))).toContain(
     'retain-release-assets.ts'
   );
 });

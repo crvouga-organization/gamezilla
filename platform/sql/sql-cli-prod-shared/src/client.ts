@@ -12,7 +12,7 @@ import {
 } from './protocol';
 import { PROD_SQL_RUNNER_PUBLIC_KEY } from './runner-key';
 
-export const PROD_SQL_WORKFLOW = 'prod-sql.yml';
+export const PROD_SQL_WORKFLOW = 'ops-production-sql.yml';
 export const PROD_SQL_ENVIRONMENT = 'production';
 export const PROD_SQL_RUNNER_SECRET = 'PROD_SQL_RUNNER_PRIVATE_KEY';
 

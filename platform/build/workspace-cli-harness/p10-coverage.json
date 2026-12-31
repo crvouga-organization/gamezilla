@@ -290,7 +290,7 @@
           "check": "suppression comments are accepted only from the central register in p10-policy.ts"
         },
         {
-          "existing": ".github/workflows/unit-tests.yml",
+          "existing": ".github/workflows/verify-fast-unit-tests.yml",
           "check": "no step can pass while failing"
         }
       ],

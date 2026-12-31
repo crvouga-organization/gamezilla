@@ -8,23 +8,23 @@ All execution runs on GitHub-hosted runners. Homelab serves inference only.
 
 ## Release
 
-[Release](../.github/workflows/deploy.yml) starts on every push to main.
+[Deploy Web](../.github/workflows/deploy-web.yml) starts on every push to main.
 Builds overlap. Under the shared production lock, yield to a newer ready build,
 apply schema and permissions, then switch traffic. The release claim guards against
 late writes. A failure affects that attempt alone.
 
-Mobile OTA, Voice Publication and Answer Publication update their own storage.
+Deploy Mobile OTA, Deploy Voice Recordings and Deploy Public Answers update their own storage.
 Publish files first, then replace the descriptor or index. Dispatch on main to refresh.
 The Worker serves the same public URLs. Asset retention runs after release.
 
-[Release Integrity](../.github/workflows/release-integrity.yml) checks the specific
-artifact, SBOM, provenance and web bundle. [Production Smoke](../.github/workflows/production-smoke.yml)
-observes the live deployment and starts recovery only for an unhealthy candidate that
-still owns traffic. Broken opening controls trigger recovery only on an exact HTML
+[Verify Release Integrity](../.github/workflows/verify-release-integrity.yml) checks the specific
+artifact, SBOM, provenance and web bundle. [Verify Production Smoke](../.github/workflows/verify-production-smoke.yml)
+records unhealthy deployments. Repair Production acts only while the candidate
+owns traffic. Verify Recovery checks the result. Broken opening controls trigger recovery only on an exact HTML
 digest match. A rollback leaves source repair to the issue owner.
 
-For manual recovery, dispatch Release on main with the rollback input and optionally
-a prior Worker version ID. Provision Worker renames or new Durable Object migrations
+For manual recovery, dispatch Repair Rollback on main with an optional
+prior Worker version ID. Provision Worker renames or new Durable Object migrations
 separately before publishing a version that needs them.
 
 ## Adding a check
@@ -33,10 +33,10 @@ Give the check an executable command. Return a nonzero exit code and useful
 diagnostics on failure. Add a workflow under [.github/workflows](../.github/workflows)
 with its own trigger, hosted runner, timeout, permissions and concurrency group.
 Keep a stable, descriptive job name. Shards should name their partition.
-Only depend on a job when consuming its output. Never add a dependency to Release.
+Only depend on a job when consuming its output. Never add a dependency to Deploy Web.
 Use the same command locally and in Actions.
 
-Schedule source checks against latest main. Only Release runs on every push.
+Schedule source checks against latest main. Only Deploy Web runs on every push.
 Infra and mobile publication react to their own paths. Keep one active check and
 the newest pending run. Cache successful deterministic tasks by input. Always
 resample live or random inputs. Secret Scanning covers all intervening commits
@@ -45,18 +45,17 @@ identify the source run and revision in their run names.
 
 ## Failures and workers
 
-[Failure Reconciliation](../.github/workflows/failure-reconciliation.yml) requests
+[Ops Failure Reconciliation](../.github/workflows/ops-failure-reconciliation.yml) requests
 a run every five minutes. Its last successful run is the checkpoint. It scans main
 results with overlap, replays interrupted reports, and detects overdue cron runs
 after 45 minutes of grace. It flags stalled runs, invalid YAML and missing deployment observers. Issue identity uses workflow path, execution scope and job.
 The issue links to evidence and includes the failing revision. Only matching green
-results can close it. Reports from the old aggregate reporter have no job fingerprint
-and require individual review during migration.
+results can close it. Renames preserve existing issue identities through history migration.
 
-Reconciliation dispatches [Agents](../.github/workflows/agents.yml) once for new work.
-[Repair](../.github/workflows/repair.yml) separates investigation from publication.
+Reconciliation dispatches [Ops Agent Assignment](../.github/workflows/ops-agent-assignment.yml) once for new work.
+[Repair Source](../.github/workflows/repair-source.yml) separates investigation from publication.
 A failed inference endpoint cannot block deployment. After a GitHub outage, dispatch
-Failure Reconciliation on main if the schedule has not resumed. No external service
+Ops Failure Reconciliation on main if the schedule has not resumed. No external service
 monitors Actions while Actions itself is unavailable.
 
 ## Operations
@@ -72,7 +71,7 @@ To exercise the reporting loop without writing to GitHub run
 
 ## Agent repairs
 
-The agent-ready label, manual dispatch and a five-minute fallback also wake Agents. Only assignment is serialized. Each issue gets a separate [repair](../.github/workflows/repair.yml) with its own proposal and publication jobs.
+The agent-ready label, manual dispatch and a five-minute fallback also wake Agents. Only assignment is serialized. Each issue gets a separate [repair](../.github/workflows/repair-source.yml) with its own proposal and publication jobs.
 
 ### Configuration
 

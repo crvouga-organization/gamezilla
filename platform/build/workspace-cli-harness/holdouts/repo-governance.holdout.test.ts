@@ -116,7 +116,7 @@ test('holdout: repository bans metered AI SDK dependencies', () => {
 
 test('holdout: manual factory-paused kill switch guards automated deploys and infra while keeping recovery open', () => {
   const deploy: unknown = Bun.YAML.parse(
-    readRootText('.github/workflows/deploy.yml')
+    readRootText('.github/workflows/deploy-web.yml')
   );
   for (const job of [
     'release-build',
@@ -131,7 +131,7 @@ test('holdout: manual factory-paused kill switch guards automated deploys and in
   expect(jobRunText(deploy, 'release-recover')).not.toContain('factory-paused');
 
   const infra: unknown = Bun.YAML.parse(
-    readRootText('.github/workflows/infra.yml')
+    readRootText('.github/workflows/deploy-infrastructure.yml')
   );
   for (const job of [
     'infra-repository-policy',
@@ -191,7 +191,7 @@ test('holdout: OpenSLO specs, wrangler production bindings, and compiler/linter 
 
 test('holdout: release safety keeps readiness probing, canary rollout, sparse checkout, and safe-default feature flags', () => {
   const deploy: unknown = Bun.YAML.parse(
-    readRootText('.github/workflows/deploy.yml')
+    readRootText('.github/workflows/deploy-web.yml')
   );
   for (const job of ['release-promote', 'release-recover', 'deploy-rollback']) {
     expect(jobSparseCheckout(deploy, job), job).toContain(

@@ -5,7 +5,7 @@
     "test": {
       "inputs": [
         "$TURBO_EXTENDS$",
-        "$TURBO_ROOT$/.github/workflows/ui-quality.yml"
+        "$TURBO_ROOT$/.github/workflows/verify-ui-quality.yml"
       ],
       "dependsOn": [
         "$TURBO_EXTENDS$",

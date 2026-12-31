@@ -57,7 +57,7 @@ async function complete(
         : data.has('build')
           ? 'requested'
           : 'skipped',
-      actions: 'https://github.com/' + p.repo + '/actions/workflows/mobile.yml',
+      actions: 'https://github.com/' + p.repo + '/actions/workflows/deploy-mobile.yml',
     },
     content: {
       task: 'distribution',

@@ -109,7 +109,7 @@ const STORYBOOK_GLOBAL_HARNESSES = new Set([
 ]);
 
 const STORYBOOK_GLOBAL_FILES = new Set([
-  '.github/workflows/ui-quality.yml',
+  '.github/workflows/verify-ui-quality.yml',
   'apps/client/public/favicon.ico',
   ...previewAnnotations,
 ]);

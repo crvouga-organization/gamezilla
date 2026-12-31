@@ -245,8 +245,8 @@ test('the checked workflows contain no way for a failing step to pass', () => {
   );
   expect(workflowViolations(workflows)).toEqual([]);
   const evasive = new Map(BLOCKING_WORKFLOWS.map((name) => [name, 'jobs: {}']));
-  evasive.set('infra.yml', '      - run: bun lint || true\n');
-  evasive.set('deploy.yml', '        continue-on-error: true\n');
+  evasive.set('deploy-infrastructure.yml', '      - run: bun lint || true\n');
+  evasive.set('deploy-web.yml', '        continue-on-error: true\n');
   expect(workflowViolations(evasive).length).toBe(2);
   expect(workflowViolations(new Map()).length).toBe(BLOCKING_WORKFLOWS.length);
 });

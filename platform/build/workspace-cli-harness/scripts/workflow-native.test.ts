@@ -56,14 +56,14 @@ test('every native local action reference has a committed manifest, including ne
 
 test('walkthrough recording runs journeys in parallel so a full scope fits the one-hour ceiling', () => {
   const text = readFileSync(
-    join(ROOT, '.github/workflows/walkthroughs.yml'),
+    join(ROOT, '.github/workflows/verify-experience-walkthroughs.yml'),
     'utf8'
   );
   const commands = text.match(/bun run [^\n]*--no-review[^\n]*/g) ?? [];
   expect(commands).toHaveLength(1);
   for (const command of commands) expect(command).toContain('--jobs=3');
   const workflow = readYamlFixture(
-    join(ROOT, '.github/workflows/walkthroughs.yml')
+    join(ROOT, '.github/workflows/verify-experience-walkthroughs.yml')
   );
   expect(
     valueAt(workflow, 'jobs', 'walkthroughs-record', 'timeout-minutes')
@@ -72,7 +72,7 @@ test('walkthrough recording runs journeys in parallel so a full scope fits the o
 
 test('the iOS offline startup suite gets a second attempt when a starved simulator misses its cold launch', () => {
   const text = readFileSync(
-    join(ROOT, '.github/workflows/mobile-tests.yml'),
+    join(ROOT, '.github/workflows/verify-mobile-tests.yml'),
     'utf8'
   );
   const offline = text
@@ -95,7 +95,11 @@ test('the iOS offline startup suite gets a second attempt when a starved simulat
 // regression: github-spec-workers-ignore-concurrency
 // regression: github-model-phase-concurrency-starvation
 test('test and formal model runners limit concurrency independently', () => {
-  for (const file of ['behavior', 'unit-tests', 'contracts']) {
+  for (const [file, job] of [
+    ['verify-behavioral-tests', 'behavior'],
+    ['verify-fast-unit-tests', 'unit-tests'],
+    ['verify-contracts', 'contracts'],
+  ] as const) {
     const workflow = readYamlFixture(
       join(ROOT, '.github/workflows', file + '.yml')
     );
@@ -104,10 +108,9 @@ test('test and formal model runners limit concurrency independently', () => {
       'MODEL_VERIFY_CONCURRENCY',
       'VERIFY_SOLVER_SLOTS',
     ]) {
-      expect(
-        valueAt(workflow, 'jobs', file, 'env', key),
-        file + ' ' + key
-      ).toBe('1');
+      expect(valueAt(workflow, 'jobs', job, 'env', key), file + ' ' + key).toBe(
+        '1'
+      );
     }
   }
 });

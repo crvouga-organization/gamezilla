@@ -51,3 +51,21 @@ export function workflow(file: string): Workflow {
   if (!isWorkflowShape(parsed)) throw new Error(`${file} is not a workflow`);
   return parsed;
 }
+
+export function suiteWorkflowFile(suite: string): string {
+  const files: Record<string, string> = {
+    random: 'verify-randomized-tests.yml',
+    browser: 'verify-browser-journeys.yml',
+    visual: 'verify-visual-regression.yml',
+    coverage: 'verify-coverage-and-formal-models.yml',
+    performance: 'verify-performance.yml',
+    behavior: 'verify-behavioral-tests.yml',
+    'unit-tests': 'verify-fast-unit-tests.yml',
+    games: 'verify-game-tests.yml',
+    generated: 'verify-generated-files.yml',
+    journeys: 'verify-release-journeys.yml',
+    walkthroughs: 'verify-experience-walkthroughs.yml',
+    postgres: 'verify-database-compatibility.yml',
+  };
+  return files[suite] ?? 'verify-' + suite + '.yml';
+}

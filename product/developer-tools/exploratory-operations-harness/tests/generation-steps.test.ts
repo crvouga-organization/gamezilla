@@ -54,7 +54,7 @@ test('a first generation starts fresh, on every runner, with a seed of its own',
 test('a generation is independent of other workflow queues', async () => {
   const waiting = [3, 4, 5].map((ago) =>
     workflowRun({
-      path: '.github/workflows/typecheck.yml',
+      path: '.github/workflows/verify-typecheck.yml',
       status: 'queued',
       conclusion: null,
       created_at: new Date(NOW - ago * 60_000).toISOString(),

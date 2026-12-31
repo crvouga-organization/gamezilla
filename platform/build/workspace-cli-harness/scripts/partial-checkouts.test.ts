@@ -92,8 +92,8 @@ const JOBS = readdirSync(WORKFLOWS)
 
 test('the jobs with a partial checkout are found', () => {
   const names = JOBS.map((job) => job.name);
-  expect(names).toContain('failure-reconciliation.yml reconcile');
-  expect(names).toContain('security-alerts.yml monitors-security-alerts');
+  expect(names).toContain('ops-failure-reconciliation.yml reconcile');
+  expect(names).toContain('ops-security-alerts.yml monitors-security-alerts');
 });
 
 // regression: partial-checkout-imports-a-package

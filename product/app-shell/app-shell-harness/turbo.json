@@ -7,7 +7,7 @@
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/product/journeys/specs/journeys.yaml",
         "$TURBO_ROOT$/product/developer-tools/specs/product.machine.json",
-        "$TURBO_ROOT$/.github/workflows/deploy.yml",
+        "$TURBO_ROOT$/.github/workflows/deploy-web.yml",
         "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/main.tf",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace/prepare.sh",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace/setup.sh",
@@ -44,7 +44,7 @@
     "test:spec:9": {
       "inputs": [
         "$TURBO_EXTENDS$",
-        "$TURBO_ROOT$/.github/workflows/deploy.yml",
+        "$TURBO_ROOT$/.github/workflows/deploy-web.yml",
         "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/main.tf",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace/prepare.sh",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace/setup.sh"
@@ -53,7 +53,7 @@
     "test:spec:10": {
       "inputs": [
         "$TURBO_EXTENDS$",
-        "$TURBO_ROOT$/.github/workflows/deploy.yml",
+        "$TURBO_ROOT$/.github/workflows/deploy-web.yml",
         "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/main.tf"
       ]
     },

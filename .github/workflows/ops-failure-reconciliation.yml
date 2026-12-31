@@ -1,0 +1,58 @@
+name: Ops Failure Reconciliation
+on:
+  schedule:
+    - cron: '2-57/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: failure-reconciliation
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  reconcile:
+    name: Reconcile
+    permissions:
+      contents: read
+      actions: read # discover results and missed scheduled runs
+      issues: write # reconcile failures and verified recoveries
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      work: ${{ steps.report.outputs.work }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows
+            platform/build/workspace-cli-harness/scripts
+      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.9.13
+          install_args: bun
+          cache: false
+      - id: report
+        run: bun platform/build/workspace-cli-harness/scripts/failure-reconciliation.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  notify:
+    name: Notify agents
+    needs: reconcile
+    if: needs.reconcile.outputs.work == 'true' && vars.FACTORY_ENABLED == 'true'
+    permissions:
+      actions: write # dispatch once for new work created with GITHUB_TOKEN
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Request one assignment pass
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/ops-agent-assignment.yml/dispatches" -f ref=main

@@ -26,7 +26,7 @@ const BOOTSTRAP = join(
 );
 const HEALTH_WORKFLOW = join(
   import.meta.dirname,
-  '../../../../.github/workflows/health.yml'
+  '../../../../.github/workflows/verify-health.yml'
 );
 const FOUNDATION_MAIN = join(
   import.meta.dirname,

@@ -123,9 +123,9 @@ Targets declare unsupported actions, observations and environmental noise in `ga
 
 | Workflow | When | What it does |
 |---|---|---|
-| `exploratory-testing.yml` | Every 2 hours | plan → explore on 4 runners → compare with a real stack once a day → merge → file findings |
-| `regression-testing.yml` | Push to `main`, every 2 hours | Replays every case and every open finding on `main`, then marks findings fixed or returned |
-| `exploratory-health.yml` | Every 2 hours | Reports gaps in exploration, regression replays and defect detection |
+| `verify-exploratory-testing.yml` | Every 2 hours | plan → explore on 4 runners → compare with a real stack once a day → merge → file findings |
+| `verify-regression-testing.yml` | Push to `main`, every 2 hours | Replays every case and every open finding on `main`, then marks findings fixed or returned |
+| `verify-exploratory-health.yml` | Every 2 hours | Reports gaps in exploration, regression replays and defect detection |
 
 - Use `seed` to repeat a generation, including shard and lane seeds.
 - Prioritize changed, novel or neglected targets.

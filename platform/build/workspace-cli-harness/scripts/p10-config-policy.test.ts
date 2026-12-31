@@ -27,7 +27,7 @@ test('reviewWorkflow detects all github token expression forms', () => {
       '.github/workflows/review.yml unsafe review permissions or token access: check',
     ]);
     expect(
-      reviewWorkflow('.github/workflows/mobile.yml', {}, { check: { expr } })
+      reviewWorkflow('.github/workflows/deploy-mobile.yml', {}, { check: { expr } })
         ?.problems,
       expr
     ).toEqual(['Unexpected mobile token']);
@@ -53,7 +53,7 @@ test('reviewWorkflow ignores safe expressions and closed braces before github', 
       expr
     ).toEqual([]);
     expect(
-      reviewWorkflow('.github/workflows/mobile.yml', {}, { check: { expr } })
+      reviewWorkflow('.github/workflows/deploy-mobile.yml', {}, { check: { expr } })
         ?.problems,
       expr
     ).toEqual([]);
@@ -61,7 +61,7 @@ test('reviewWorkflow ignores safe expressions and closed braces before github', 
 
   expect(
     reviewWorkflow(
-      '.github/workflows/ui-quality.yml',
+      '.github/workflows/verify-ui-quality.yml',
       { on: 'pull_request', permissions: { contents: 'read' } },
       {
         budget: {
@@ -97,7 +97,7 @@ test('reviewWorkflow scans repeated ${{ prefixes in linear time', () => {
 
   expect(
     reviewWorkflow(
-      '.github/workflows/mobile.yml',
+      '.github/workflows/deploy-mobile.yml',
       {},
       { check: { run: repeatedPrefix } }
     )?.problems
@@ -105,7 +105,7 @@ test('reviewWorkflow scans repeated ${{ prefixes in linear time', () => {
 
   expect(
     reviewWorkflow(
-      '.github/workflows/mobile.yml',
+      '.github/workflows/deploy-mobile.yml',
       {},
       { check: { run: `${repeatedPrefix}github }}` } }
     )?.problems

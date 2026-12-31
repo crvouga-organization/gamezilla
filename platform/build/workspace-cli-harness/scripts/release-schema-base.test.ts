@@ -27,7 +27,7 @@ const command = checked(
     listItems(
       valueAt(
         readYamlFixture(
-          join(import.meta.dirname, '../../../../.github/workflows/schema.yml')
+          join(import.meta.dirname, '../../../../.github/workflows/verify-schema-evolution.yml')
         ),
         'jobs',
         'schema',

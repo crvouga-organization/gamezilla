@@ -149,7 +149,7 @@ describe('resolveRunDeadlineSeconds', () => {
   });
 
   // regression: health-timeout-hides-hung-probe
-  test.each([['visual.yml', 'verify-nightly:visual', CI_RUN_DEADLINE_SECONDS]])(
+  test.each([['verify-visual-regression.yml', 'verify-nightly:visual', CI_RUN_DEADLINE_SECONDS]])(
     'the CI deadline fires before the %s step timeout',
     (file, name, deadline) => {
       const workflow = readFileSync(
@@ -180,7 +180,7 @@ describe('Health and Chrome CI gates', () => {
   test('visual verification installs Chrome without apt dependency upgrades', () => {
     const workflow: unknown = Bun.YAML.parse(
       readFileSync(
-        join(import.meta.dirname, '../../../../.github/workflows/visual.yml'),
+        join(import.meta.dirname, '../../../../.github/workflows/verify-visual-regression.yml'),
         'utf8'
       )
     );

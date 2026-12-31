@@ -29,12 +29,12 @@ export type WorkflowDispatch = {
 
 export const WORKFLOW_DISPATCH: Record<RemoteCommand, WorkflowDispatch> = {
   health: {
-    workflow: 'health.yml',
+    workflow: 'verify-health.yml',
     sync: 'branch',
     inputs: {},
   },
   deploy: {
-    workflow: 'deploy.yml',
+    workflow: 'deploy-web.yml',
     sync: 'trunk',
     inputs: {},
   },
@@ -127,7 +127,7 @@ type PreparedRun = {
 function prepareTrunk(options: GitSyncOptions): PreparedRun {
   if (options.message !== null || options.leaveConflicts) {
     throw new WorkflowRemoteError(
-      'Release ships origin/main and does not commit or merge.'
+      'Production uses origin/main and does not commit or merge.'
     );
   }
   gitSync({ message: null, trunkOnly: true, leaveConflicts: false });
@@ -155,14 +155,44 @@ function prepareRun(
     : prepareBranch(options);
 }
 
-async function runCommand(argv: readonly string[]): Promise<number> {
+const ROLLBACK: WorkflowDispatch = {
+  workflow: 'repair-rollback.yml',
+  sync: 'trunk',
+  inputs: {},
+};
+
+export function remoteRequest(argv: readonly string[]) {
   const command = argv[0] ?? '';
   if (!isRemoteCommand(command))
     throw new WorkflowRemoteError(
-      'usage: workflow-remote.ts <health|deploy> [--message "type(scope): summary"]'
+      'usage: workflow-remote.ts <health|deploy> [--rollback [--version-id UUID]]'
     );
-  const policy = WORKFLOW_DISPATCH[command];
-  const { branch, sha } = prepareRun(policy, argv.slice(1));
+  if (!argv.includes('--rollback') && !argv.includes('--version-id'))
+    return { command, policy: WORKFLOW_DISPATCH[command], args: argv.slice(1) };
+  if (command !== 'deploy' || argv[1] !== '--rollback')
+    throw new WorkflowRemoteError(
+      'Use bun deploy --rollback [--version-id UUID]'
+    );
+  return { command, policy: rollbackRequest(argv), args: [] };
+}
+
+function rollbackRequest(argv: readonly string[]): WorkflowDispatch {
+  if (argv.length === 2) return ROLLBACK;
+  const version = argv[3] ?? '';
+  if (
+    argv.length !== 4 ||
+    argv[2] !== '--version-id' ||
+    !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(version)
+  )
+    throw new WorkflowRemoteError(
+      'Expected --version-id followed by a Worker version UUID'
+    );
+  return { ...ROLLBACK, inputs: { version_id: version } };
+}
+
+async function runCommand(argv: readonly string[]): Promise<number> {
+  const { command, policy, args } = remoteRequest(argv);
+  const { branch, sha } = prepareRun(policy, args);
   const target: GitHubTarget = {
     repository: PRODUCT.external.sourceRepository,
     workflow: policy.workflow,
@@ -185,6 +215,7 @@ async function runCommand(argv: readonly string[]): Promise<number> {
     if (interrupted) return;
     interrupted = true;
     hold.release();
+    if (policy.sync === 'trunk') process.exit(signal === 'SIGINT' ? 130 : 143);
     const workflow =
       current ?? selectWorkflow(listWorkflows(target, ports), target.sha);
     if (workflow !== undefined)

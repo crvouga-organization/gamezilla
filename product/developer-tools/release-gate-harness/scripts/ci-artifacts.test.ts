@@ -228,6 +228,8 @@ function expectUploadStep({ file, step }: { file: string; step: Step }): void {
         'ui-quality-bundle-${{ github.run_id }}-${{ github.run_attempt }}',
         'ui-quality-shard-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}',
         'ui-quality-report-${{ github.run_id }}-${{ github.run_attempt }}',
+        'unhealthy-${{ github.run_attempt }}',
+        'mobile-ota-${{ github.sha }}-${{ github.run_attempt }}',
         'signed-android-${{ github.sha }}-${{ github.run_attempt }}',
         'signed-ios-${{ github.sha }}-${{ github.run_attempt }}',
         'android-${{ github.sha }}-${{ github.run_attempt }}',

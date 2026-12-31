@@ -10,7 +10,7 @@ type CatchUp = {
 export function dispatchOverdueExploration(options: CatchUp): string {
   const { gh, repo, nowMs, paused } = options;
   if (paused) return 'Exploratory Testing is paused.';
-  const workflow = `repos/${repo}/actions/workflows/exploratory-testing.yml`;
+  const workflow = `repos/${repo}/actions/workflows/verify-exploratory-testing.yml`;
   const newest = gh([
     'api',
     '-X',

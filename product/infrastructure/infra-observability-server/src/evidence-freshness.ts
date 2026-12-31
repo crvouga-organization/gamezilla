@@ -69,7 +69,7 @@ export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
     page: '50h',
     owner: 'runtime',
     firstLook:
-      "the Health workflow's latest runs on main (`gh run list --workflow health.yml --branch main`): an Actions budget, a disabled schedule, a run that never reached its record step",
+      "the Health workflow's latest runs on main (`gh run list --workflow verify-health.yml --branch main`): an Actions budget, a disabled schedule, a run that never reached its record step",
     investigate: 'bun obs last --window 2d --source prod',
   },
   {
@@ -83,7 +83,7 @@ export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
     page: '4h',
     owner: 'runtime',
     firstLook:
-      "the Availability workflow's latest `monitors:database-performance` runs on main (`gh run list --workflow availability.yml --branch main`): a disabled schedule, or a run that never reached its record step",
+      "the Availability workflow's latest `monitors:database-performance` runs on main (`gh run list --workflow verify-availability.yml --branch main`): a disabled schedule, or a run that never reached its record step",
     investigate: 'bun obs last --window 2h --source prod',
   },
   {
@@ -98,7 +98,7 @@ export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
     page: '8d',
     owner: 'runtime',
     firstLook:
-      "the Infra workflow's latest `infra-restore-drill` runs on main (`gh run list --workflow infra.yml --branch main`): a disabled schedule, a PlanetScale token without restore access, or a drill that never reached its record step",
+      "the Infra workflow's latest `infra-restore-drill` runs on main (`gh run list --workflow deploy-infrastructure.yml --branch main`): a disabled schedule, a PlanetScale token without restore access, or a drill that never reached its record step",
     investigate: 'bun obs last --window 8d --source prod',
   },
   {
@@ -112,7 +112,7 @@ export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
     page: '2h',
     owner: 'runtime',
     firstLook:
-      "the Availability workflow's outside-probes step on main (`gh run list --workflow availability.yml --branch main`): a disabled schedule, missing S3_* settings, or a run that never reached the step",
+      "the Availability workflow's outside-probes step on main (`gh run list --workflow verify-availability.yml --branch main`): a disabled schedule, missing S3_* settings, or a run that never reached the step",
     investigate: 'bun obs last --window 2h --source prod',
   },
   {
@@ -126,7 +126,7 @@ export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
     page: '2h',
     owner: 'runtime',
     firstLook:
-      "the Availability workflow's outside-probes step on main (`gh run list --workflow availability.yml --branch main`) and whether the broker check is still among the probes",
+      "the Availability workflow's outside-probes step on main (`gh run list --workflow verify-availability.yml --branch main`) and whether the broker check is still among the probes",
     investigate: 'bun obs last --window 2h --source prod',
   },
   {

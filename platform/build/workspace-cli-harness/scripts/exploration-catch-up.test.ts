@@ -55,7 +55,7 @@ describe('an Exploratory Testing run GitHub did not start', () => {
         'api',
         '-X',
         'POST',
-        'repos/o/r/actions/workflows/exploratory-testing.yml/dispatches',
+        'repos/o/r/actions/workflows/verify-exploratory-testing.yml/dispatches',
         '-f',
         'ref=main',
       ],

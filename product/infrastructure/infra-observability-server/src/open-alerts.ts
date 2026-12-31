@@ -78,7 +78,7 @@ function listHealthRuns(gh: GhPort): readonly HealthRun[] {
         'run',
         'list',
         '--workflow',
-        'health.yml',
+        'verify-health.yml',
         '--branch',
         'main',
         '--status',
@@ -213,7 +213,7 @@ export function findOpenAlerts(
     };
   }
   return {
-    error: `none of the last ${String(RUNS_SEARCHED)} completed Health runs on main left work items (${String(skipped.length)} looked at); dispatch one with: gh workflow run health.yml --ref main`,
+    error: `none of the last ${String(RUNS_SEARCHED)} completed Health runs on main left work items (${String(skipped.length)} looked at); dispatch one with: gh workflow run verify-health.yml --ref main`,
   };
 }
 

@@ -48,22 +48,41 @@ export function withReadRetries<T extends RetriablePorts>(
   };
 }
 
-export function requireReleaseWorkflow(
-  environment: Readonly<Record<string, string | undefined>>
-): void {
+type WorkflowEnvironment = Readonly<Record<string, string | undefined>>;
+
+function onMain(environment: WorkflowEnvironment, workflow: string): boolean {
   const repository = environment['GITHUB_REPOSITORY'];
-  const expected = `${repository}/.github/workflows/deploy.yml@refs/heads/main`;
+  return (
+    Boolean(repository) &&
+    environment['GITHUB_ACTIONS'] === 'true' &&
+    environment['GITHUB_REF'] === 'refs/heads/main' &&
+    environment['GITHUB_WORKFLOW_REF'] ===
+      `${repository}/.github/workflows/${workflow}@refs/heads/main`
+  );
+}
+
+export function requireReleaseWorkflow(environment: WorkflowEnvironment): void {
   if (
-    !repository ||
-    environment['GITHUB_ACTIONS'] !== 'true' ||
-    environment['GITHUB_REF'] !== 'refs/heads/main' ||
-    environment['GITHUB_WORKFLOW_REF'] !== expected ||
+    !onMain(environment, 'deploy-web.yml') ||
     !['push', 'workflow_dispatch'].includes(
       environment['GITHUB_EVENT_NAME'] ?? ''
     )
   ) {
     throw new Error(
-      'Application releases and rollbacks must use the Release workflow on main. Run bun deploy or dispatch deploy.yml with rollback=true.'
+      'Application deployment requires the Deploy Web workflow on main. Run bun deploy.'
+    );
+  }
+}
+
+export function requireRollbackWorkflow(
+  environment: WorkflowEnvironment
+): void {
+  if (
+    !onMain(environment, 'repair-rollback.yml') ||
+    environment['GITHUB_EVENT_NAME'] !== 'workflow_dispatch'
+  ) {
+    throw new Error(
+      'Manual rollback requires the Repair Rollback workflow on main. Run bun deploy --rollback.'
     );
   }
 }
