@@ -111,7 +111,14 @@ for (const variant of HARNESS_GAMES) {
         const [choice] = variant.configurationChoices;
         table.play('alice', { operation: 'rules', choice });
         expect(table.current().fen).toBe(
-          present(config?.apply(paired.fen, choice), choice)
+          present(
+            config?.apply(
+              paired.fen,
+              choice,
+              `${paired.id}:${paired.revision}`
+            ),
+            choice
+          )
         );
       }
       expect(table.start().tournamentId).toBe(table.id);
@@ -143,7 +150,8 @@ for (const variant of HARNESS_GAMES) {
         const paired = table.pair();
         const initial = initialHarnessPosition(variant.shared, paired.id);
         const expected = options.reduce(
-          (fen, choice) => present(config.apply(fen, choice), choice),
+          (fen, choice) =>
+            present(config.apply(fen, choice, paired.id), choice),
           initial
         );
         expect(paired.fen).toBe(expected);

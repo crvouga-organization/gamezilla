@@ -161,6 +161,7 @@ function Result(props: { game: PersonalGame; names: Props['names'] }) {
       game.colour && groupName('colour', game.colour, props.names),
       game.clock,
       game.opening,
+      game.variant,
       game.rating &&
         `${game.rating.start} (${game.rating.delta > 0 ? '+' : ''}${game.rating.delta})`,
     ]

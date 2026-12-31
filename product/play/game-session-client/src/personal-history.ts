@@ -11,6 +11,7 @@ export type PersonalGame = {
   readonly imported: boolean;
   readonly colour?: string | undefined;
   readonly opening?: string | undefined;
+  readonly variant?: string | undefined;
   readonly clock?: string | undefined;
   readonly strength?: string | undefined;
   readonly rating?: { pool: string; start: number; delta: number } | undefined;
@@ -106,6 +107,7 @@ function terms(row: PersonalGame) {
     [
       row.game,
       row.opening,
+      row.variant,
       row.clock,
       row.colour,
       row.strength,

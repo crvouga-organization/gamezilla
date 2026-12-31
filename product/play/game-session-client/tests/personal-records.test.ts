@@ -2,7 +2,9 @@ import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { finishedSessions } from '@product/game-session-app-module-shared/tables';
+import { findGames } from '@product/game-session-client/personal-history';
 import {
+  type HistoryCatalog,
   personalRecords,
   personalRecordsIndex,
 } from '@product/game-session-client/personal-records';
@@ -19,16 +21,35 @@ const played = {
   increment: 3,
   endedAt: 2000,
 };
+const catalog: HistoryCatalog = {
+  standard: 'board',
+  title: (id) => id,
+  opening: (moves) =>
+    typeof moves === 'string' ? 'Italian Game' : 'French Defense',
+  variant: (position) => (position === 'shuffled' ? 'Shuffled' : undefined),
+};
+const shuffled = { ...played, fen: 'shuffled' };
+
+test('a variant game is named and searchable, and never given a standard opening', async () => {
+  const db = await openConformanceDb([...MULTIPLAYER_TABLES, finishedSessions]);
+  await db.run(sql`INSERT INTO game_finished_sessions
+      (id,game_id,white_id,black_id,red_id,outcome,winners,record,ended_at)
+      VALUES ('1','board','alice','bob',NULL,'black',NULL,${JSON.stringify(shuffled)},'2026-04-21T11:00:00Z'),
+      ('2','board','alice','bob',NULL,'black',NULL,${JSON.stringify(played)},'2026-04-20T11:00:00Z')`);
+  const rows = await db.query(personalRecords(owner));
+  const view = personalRecordsIndex(owner, catalog)(rows);
+  expect(view.rows[0]).toMatchObject({ game: 'board', variant: 'Shuffled' });
+  expect(view.rows[0]?.opening).toBeUndefined();
+  expect(view.rows[1]).toMatchObject({ opening: 'French Defense' });
+  expect(view.rows[1]?.variant).toBeUndefined();
+  expect(view.groups.opening.get('French Defense')?.played).toBe(1);
+  expect(findGames(view, 'shuffled', new Map())).toEqual(view.rows.slice(0, 1));
+});
 
 test('owner-only local history joins a friend across games and reconciles erased rows', async () => {
   const db = await openConformanceDb([...MULTIPLAYER_TABLES, finishedSessions]);
 
-  const read = personalRecordsIndex(owner, {
-    standard: 'board',
-    title: (id) => id,
-    opening: (moves) =>
-      typeof moves === 'string' ? 'Italian Game' : 'French Defense',
-  });
+  const read = personalRecordsIndex(owner, catalog);
   await db.run(sql`INSERT INTO chess_multiplayer_games
       (id,white_id,black_id,outcome,reason,time_control,white_rating,black_rating,black_rating_diff,pgn,updated_at)
       VALUES ('1','bob','alice','white','timeout','3+2','1750','1500?',-6,'1. e4 e5 2. Nf3','2026-04-22T11:00:00Z'),

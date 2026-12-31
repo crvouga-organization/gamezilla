@@ -544,7 +544,7 @@
       "feature": "rule-variants",
       "game": "chess",
       "choice": "fix",
-      "reason": "Three variants are built and can only be tried alone. They belong in games with friends and the computer.",
+      "reason": "Chess960 is now a full game with friends and the computer. Three-Check and King of the Hill can still only be tried alone and belong in the same choice.",
       "revisit": null,
       "pullRequests": [],
       "decidedAt": "2026-12-22"

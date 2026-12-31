@@ -59,6 +59,7 @@ export type HistoryCatalog = {
   readonly title: (id: string) => string;
   readonly standard: string;
   readonly opening: (moves: string | readonly string[]) => string | null;
+  readonly variant: (position: string) => string | undefined;
 };
 
 function rating(text: string | null) {
@@ -134,7 +135,10 @@ function clockOf(
 }
 function details(row: RecordRow, catalog: HistoryCatalog, standard: boolean) {
   const session = row.game_id ? keptSessionOf(row) : null;
-  const moves = standard
+  const variant =
+    standard && session ? catalog.variant(session.fen) : undefined;
+  const named = standard && variant === undefined;
+  const moves = named
     ? (session?.moves.slice(0, 24).map((m) => m.san) ?? row.moves)
     : null;
   return {
@@ -143,6 +147,7 @@ function details(row: RecordRow, catalog: HistoryCatalog, standard: boolean) {
       session?.outcome.endsWith(' wins on time') === true,
     opening: moves ? (catalog.opening(moves) ?? undefined) : undefined,
     clock: clockOf(session, row.time_control),
+    variant,
   };
 }
 
@@ -156,7 +161,7 @@ function facts(
   const gameId = gameOf(row, catalog);
   const game = catalog.title(gameId);
   const standard = gameId === catalog.standard;
-  const { flag, opening, clock } = details(row, catalog, standard);
+  const { flag, opening, clock, variant } = details(row, catalog, standard);
   const result = resultFor(row, side);
   return {
     id: row.id,
@@ -169,6 +174,7 @@ function facts(
     colour: standard ? side : undefined,
     opening,
     clock,
+    variant,
   };
 }
 

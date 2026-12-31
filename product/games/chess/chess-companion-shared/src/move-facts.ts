@@ -1,6 +1,11 @@
+import {
+  boardAt,
+  chess960Castle,
+  homeFiles,
+} from '@product/chess-rules-shared/position-reading';
 import { isSquare } from '@product/chess-rules-shared/squares';
 import { hangingPieces } from '@product/chess-rules-shared/tactics';
-import { Chess, type Move, type PieceSymbol, type Square } from 'chess.js';
+import type { Chess, Move, PieceSymbol, Square } from 'chess.js';
 import { playedOn, PIECE_WORTH as WORTH } from './board-view';
 import { type Lapse, lapseOf } from './lapses';
 import { forkBy, type Motif, motifsOf } from './motifs';
@@ -93,7 +98,7 @@ function lapse(judged: JudgedMove): MoveFact | null {
   const played = playedOn(judged.before, judged.uci);
   return played === null
     ? null
-    : lapseOf(judged.before, played.move, played.chess);
+    : lapseOf(judged.before, played.move, judged.after);
 }
 
 function mateFact(judged: JudgedMove): MoveFact | null {
@@ -127,15 +132,23 @@ export function faultsOf(judged: JudgedMove): readonly MoveFact[] {
   return facts.filter((fact) => fact !== null);
 }
 
-const HOMES: Readonly<Record<string, string>> = { n: 'bg', b: 'cf' };
-
-function develops(move: Move): boolean {
+function develops(fen: string, move: Move): boolean {
+  if (move.piece !== 'n' && move.piece !== 'b') return false;
   const home = move.color === 'w' ? '1' : '8';
-  const files = HOMES[move.piece] ?? '';
+  const files = homeFiles(fen)[move.piece];
   return move.from[1] === home && files.includes(move.from.charAt(0));
 }
 
-function quietMerits(move: Move): readonly (MoveFact | null)[] {
+function castleMerits(fen: string, uci: string): readonly MoveFact[] {
+  const castle = chess960Castle(fen, uci);
+  if (castle === undefined) return [];
+  if (castle.san.endsWith('#')) return [{ kind: 'mates' }];
+  return castle.san.endsWith('+')
+    ? [{ kind: 'castles' }, { kind: 'checks' }]
+    : [{ kind: 'castles' }];
+}
+
+function quietMerits(fen: string, move: Move): readonly (MoveFact | null)[] {
   const castled = move.isKingsideCastle() || move.isQueensideCastle();
   return [
     castled ? { kind: 'castles' } : null,
@@ -143,7 +156,7 @@ function quietMerits(move: Move): readonly (MoveFact | null)[] {
     move.captured === undefined
       ? null
       : { kind: 'trades', piece: move.captured },
-    develops(move) ? { kind: 'develops', piece: move.piece } : null,
+    develops(fen, move) ? { kind: 'develops', piece: move.piece } : null,
     move.piece === 'p' && CENTRE.has(move.to) ? { kind: 'centre' } : null,
   ];
 }
@@ -152,9 +165,9 @@ export function meritsOf(
   judged: Pick<JudgedMove, 'before' | 'uci'>
 ): readonly MoveFact[] {
   const played = playedOn(judged.before, judged.uci);
-  if (played === null) return [];
+  if (played === null) return castleMerits(judged.before, judged.uci);
   const { chess: after, move } = played;
-  const before = new Chess(judged.before);
+  const before = boardAt(judged.before);
   const won = gainfulCapture(judged.before, judged.uci);
   const offered = sacrificedPiece(judged.before, judged.uci);
   const facts: readonly (MoveFact | null)[] = [
@@ -164,7 +177,7 @@ export function meritsOf(
     won === null || won.piece === 'p' ? null : { kind: 'wins piece', ...won },
     ...motifsOf({ before, after, move }),
     won?.piece === 'p' ? { kind: 'wins piece', ...won } : null,
-    ...quietMerits(move),
+    ...quietMerits(judged.before, move),
   ];
   return facts.filter((fact) => fact !== null);
 }

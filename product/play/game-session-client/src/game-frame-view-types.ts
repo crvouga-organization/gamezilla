@@ -174,6 +174,7 @@ export type FrameStatus = {
   readonly minutes: number;
   readonly increment: number;
   readonly target?: string | undefined;
+  readonly variant?: string | undefined;
 };
 
 export type FrameConnection = 'online' | 'offline-local' | 'needed' | 'waiting';

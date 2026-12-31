@@ -22,7 +22,7 @@ import {
   gameSession,
 } from './game-session-world';
 
-async function history(
+export async function history(
   w: HarnessWorld,
   moves: readonly string[]
 ): Promise<void> {

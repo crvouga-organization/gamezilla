@@ -232,6 +232,41 @@ test('the host picks a choice option from a select', () => {
   expect(options.applied).toEqual(['size=l']);
 });
 
+test('a choice says what it changes as soon as it is picked', () => {
+  const [position, setPosition] = createSignal('usual');
+  renderWithI18n(() => (
+    <TaskContext>
+      <GameFrameOptions
+        options={[
+          {
+            kind: 'choice',
+            id: 'rules',
+            label: () => 'Rules',
+            default: 'usual',
+            options: [
+              { value: 'usual', label: () => 'Usual' },
+              { value: 'shuffled', label: () => 'Shuffled' },
+            ],
+            summary: (value) => `Plays the ${value} start`,
+            read: (at) => at,
+            encode: (value) => value,
+          },
+        ]}
+        position={position()}
+        editable
+        apply={async (value) => {
+          setPosition(value);
+        }}
+      />
+    </TaskContext>
+  ));
+  const summary = () =>
+    screen.getByTestId('game-session-option-rules-summary').textContent;
+  expect(summary()).toBe('Plays the usual start');
+  fireEvent.click(screen.getByTestId('game-session-option-rules-shuffled'));
+  expect(summary()).toBe('Plays the shuffled start');
+});
+
 test('someone who may not set the game up reads every option, with no control', () => {
   renderOptions(false);
   expect(screen.queryByTestId('game-session-option-target-score-value')).toBe(

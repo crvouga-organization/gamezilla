@@ -8,7 +8,7 @@ Guests can open a file in the same game’s history or paste chess PGN. Choose a
 
 ## Formats
 
-Chess uses seven-tag PGN with anonymous players, SAN, result and optional SetUp/FEN. A blank line before the next Event tag separates games. Replay keeps the main line. Bare moves work too.
+Chess uses seven-tag PGN with anonymous players, SAN, result and optional SetUp/FEN. A blank line before the next Event tag separates games. Replay keeps the main line. Bare moves work too. Chess960 games add `[Variant "Chess960"]` and their start position, and castle as O-O or O-O-O. Other variants do not open.
 
 Other games use UTF-8 JSON Lines, one object per line. A reader can use these fields to replay a game with its matching rules.
 

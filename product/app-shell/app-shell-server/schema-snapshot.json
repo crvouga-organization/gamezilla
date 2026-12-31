@@ -1,5 +1,5 @@
 {
-  "release": 56,
+  "release": 57,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -104,6 +104,12 @@
         "kind": "text",
         "owner_id": "text",
         "request_id": "text"
+      },
+      "chess_multiplayer_device_control": {
+        "client_id": "text",
+        "epoch": "integer",
+        "owner_id": "text",
+        "token_hash": "text"
       },
       "chess_multiplayer_games": {
         "black_id": "text",
@@ -778,6 +784,7 @@
       ["billing_subscriptions", "provider", "provider_subscription_id"],
       ["chess_game_session_seats", "owner_id", "space_id"],
       ["chess_multiplayer_commands", "owner_id", "request_id"],
+      ["chess_multiplayer_device_control", "owner_id"],
       ["chess_multiplayer_games", "match_id"],
       ["chess_multiplayer_hands", "game_id", "side"],
       ["chess_multiplayer_hidden", "game_id"],

@@ -13,6 +13,7 @@ import {
   claimWinMutation,
   takeSeatBackMutation,
 } from './multiplayer-absence-mutations';
+import { takeMultiplayerDeviceControlMutation } from './multiplayer-device-control';
 import {
   acceptMultiplayerDrawMutation,
   declineMultiplayerDrawMutation,
@@ -35,6 +36,7 @@ export const MULTIPLAYER_MUTATIONS = [
   findNewOpponentMutation,
   stopFindingOpponentMutation,
   renewOpponentSearchMutation,
+  takeMultiplayerDeviceControlMutation,
   chooseMultiplayerSetupMutation,
   playMultiplayerMoveMutation,
   resignMultiplayerMutation,

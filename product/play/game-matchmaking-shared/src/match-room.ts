@@ -29,6 +29,9 @@ import {
 import { encodeTurnTime } from './multiplayer-clock';
 import { multiplayerPeople } from './multiplayer-roster';
 import {
+  applySeatControlChanged,
+  decideSeatControlChanged,
+  SeatControlChanged,
   SubmitMatchDecision,
   simulationExecutionSchema,
 } from './simulation-execution';
@@ -366,18 +369,6 @@ function watchesPresence(game: MatchRoomGame): boolean {
   return game.outcome === 'ongoing' && !isDailyTimeControl(game.time_control);
 }
 
-function peopleGone(
-  game: MatchRoomGame,
-  present: readonly string[],
-  details?: RoomPresenceDetails
-): readonly string[] {
-  return present.length > 0 && bothHaveMoved(multiplayerGameFromRoom(game))
-    ? multiplayerPeople(rosterOf(game)).filter(
-        (person) => !present.includes(person)
-      )
-    : (details?.departed ?? []);
-}
-
 function presenceAfter(
   state: RoomState,
   present: readonly string[],
@@ -385,35 +376,32 @@ function presenceAfter(
   details?: RoomPresenceDetails
 ): MatchPresence | null {
   const game = matchRoomGame(state);
-  return game === null
-    ? null
-    : notedPresence(matchPresence(state), {
-        present,
-        people: multiplayerPeople(rosterOf(game)),
-        nowMs,
-        counted: countsWaiting(game),
-        departed: peopleGone(game, present, details),
-        ...(details?.connectedAt === undefined
-          ? {}
-          : { connectedAt: details.connectedAt }),
-      });
-}
-
-function countsWaiting(game: MatchRoomGame): boolean {
+  if (game === null) return null;
   const roster = rosterOf(game);
-  return (
-    multiplayerPeople(roster).length === 2 &&
-    game.paused_at_ms === null &&
-    bothHaveMoved({ revision: game.revision, ...roster })
-  );
+  const people = multiplayerPeople(roster);
+  const moved = bothHaveMoved({ revision: game.revision, ...roster });
+  return notedPresence(matchPresence(state), {
+    present,
+    people,
+    nowMs,
+    counted: moved && people.length === 2 && game.paused_at_ms === null,
+    departed:
+      moved && present.length > 0
+        ? people.filter((person) => !present.includes(person))
+        : (details?.departed ?? []),
+    ...(details?.connectedAt === undefined
+      ? {}
+      : { connectedAt: details.connectedAt }),
+  });
 }
 
 function absencesAfterPause(
   state: RoomState,
+  current: MatchRoomGame,
   published: MatchRoomGame,
   nowMs: number
 ): readonly Message[] {
-  const wasPaused = matchRoomGame(state)?.paused_at_ms != null;
+  const wasPaused = current.paused_at_ms !== null;
   if (!wasPaused || published.paused_at_ms !== null) return [];
   const restarted = restartedAbsences(matchPresence(state), nowMs);
   return restarted === null ? [] : [MatchPresenceChanged(restarted)];
@@ -443,6 +431,42 @@ function rosterOf(game: MatchRoomGame) {
   };
 }
 
+function invalidMatchCommand() {
+  return {
+    ok: false as const,
+    error: {
+      type: ROOM_ERROR_TYPE.invalidCommand,
+      reason: 'only accepted multiplayer mutations change the match',
+    },
+  };
+}
+
+function decideServiceCommand(
+  state: RoomState,
+  payload: Message,
+  nowMs: number
+) {
+  if (SeatControlChanged.is(payload))
+    return decideSeatControlChanged(state, payload.payload);
+  if (!MultiplayerGameChanged.is(payload)) return invalidMatchCommand();
+  const game = payload.payload;
+  const current = matchRoomGame(state);
+  if (current === null)
+    return { ok: true as const, events: [MultiplayerGameChanged(game)] };
+  const published = isStaleUpdate(current, game)
+    ? current
+    : keepRoomFacts(current, game);
+  return {
+    ok: true as const,
+    events: plainDeepEqual(current, published)
+      ? []
+      : [
+          MultiplayerGameChanged(published),
+          ...absencesAfterPause(state, current, published, nowMs),
+        ],
+  };
+}
+
 export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
   name: MATCH_ROOM_MODULE,
   initial: () => ({}),
@@ -456,33 +480,9 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
       MatchPeopleConnected.is(command.payload)
     )
       return decidePresence(state, command.payload.payload, command.ts);
-    if (
-      identity !== ROOM_SERVICE_IDENTITY ||
-      !MultiplayerGameChanged.is(command.payload)
-    )
-      return {
-        ok: false,
-        error: {
-          type: ROOM_ERROR_TYPE.invalidCommand,
-          reason: 'only accepted multiplayer mutations change the match',
-        },
-      };
-    const game = command.payload.payload;
-    const current = matchRoomGame(state);
-    if (current === null)
-      return { ok: true, events: [MultiplayerGameChanged(game)] };
-    const published = isStaleUpdate(current, game)
-      ? current
-      : keepRoomFacts(current, game);
-    return {
-      ok: true,
-      events: plainDeepEqual(current, published)
-        ? []
-        : [
-            MultiplayerGameChanged(published),
-            ...absencesAfterPause(state, published, command.ts),
-          ],
-    };
+    if (identity === ROOM_SERVICE_IDENTITY)
+      return decideServiceCommand(state, command.payload, command.ts);
+    return invalidMatchCommand();
   },
   reduce(state, event) {
     if (MultiplayerGameChanged.is(event))
@@ -491,6 +491,8 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
       return applyMatchMoveDelta(state, event.payload);
     if (MatchPresenceChanged.is(event))
       return { ...state, [MATCH_PRESENCE_KEY]: event.payload };
+    if (SeatControlChanged.is(event))
+      return applySeatControlChanged(state, event.payload);
     return state;
   },
   groupedSaves: {

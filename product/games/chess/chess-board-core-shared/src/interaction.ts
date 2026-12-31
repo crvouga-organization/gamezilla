@@ -251,6 +251,15 @@ export class BoardInteraction {
     return this.ownsPiece(square) || this.isPremovable(square);
   }
 
+  completesCastle(square: Square): boolean {
+    const { selected, legalTargets } = this.snapshot;
+    return (
+      selected !== null &&
+      legalTargets.includes(square) &&
+      this.rules.castlesOnto(selected, square)
+    );
+  }
+
   canDrag(square: Square): boolean {
     if (!this.acceptsGestures()) return false;
     return this.ownsPiece(square) || this.isPremovable(square);

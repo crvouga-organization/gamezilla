@@ -237,7 +237,8 @@ function fence(
 export function tournamentPosition(
   definition: GamePositionRules,
   initial: string,
-  options: readonly string[]
+  options: readonly string[],
+  seed?: string
 ): string | null {
   const configuration = definition.configuration;
   if (!configuration || !tournamentOptions.safeParse(options).success)
@@ -246,7 +247,7 @@ export function tournamentPosition(
     if (!definition.recognizes(initial)) return null;
     let position = initial;
     for (const option of options) {
-      const next = configuration.apply(position, option);
+      const next = configuration.apply(position, option, seed);
       if (next === null || !definition.recognizes(next)) return null;
       position = next;
     }

@@ -24,6 +24,7 @@ export type GameOptionGroup<View = never> =
       readonly id: string;
       readonly label: () => string;
       readonly options: readonly GameOptionChoice<View>[];
+      readonly summary?: (value: string) => string;
       readonly default: string;
       readonly read: (position: string) => string;
       readonly encode: (value: string) => string;
@@ -109,6 +110,7 @@ export type GameFrame<View> = {
   readonly playfield?: PlayfieldKind;
   readonly options: readonly GameOptionGroup<View>[];
   readonly target?: (position: string) => string;
+  readonly variant?: (position: string) => string | undefined;
   readonly seats: {
     readonly stat: (position: string, side: GameSide) => GameSeatStat | null;
     readonly facts: (
