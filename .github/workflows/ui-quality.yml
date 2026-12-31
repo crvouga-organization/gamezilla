@@ -140,13 +140,25 @@ jobs:
           fetch-depth: 2
       - name: Determine UI impact on the tested merge
         id: scope
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+        env:
+          GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+          GROUP_HEAD: ${{ github.event.merge_group.head_sha }}
         run: |
           set -euo pipefail
           # A workflow path filter strands required reports. Classify the full
           # merge diff instead, including both sides of renames and deletions.
           [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
-          git diff --name-only --no-renames -z HEAD^1 HEAD -- > "$RUNNER_TEMP/ui-changes"
+          base='HEAD^1'
+          if [[ "$GITHUB_EVENT_NAME" == merge_group ]]; then
+            # A group can hold several entries. Compare its parent with the
+            # combined revision so an earlier UI change keeps the sweep.
+            [[ "$GROUP_BASE" =~ ^[a-f0-9]{40}$ && "$GROUP_HEAD" == "$GITHUB_SHA" && "$GROUP_BASE" != "$GROUP_HEAD" ]]
+            git fetch --no-tags --depth=1 origin "$GROUP_BASE"
+            base=$GROUP_BASE
+          fi
+          git diff --name-only --no-renames -z "$base" HEAD -- > "$RUNNER_TEMP/ui-changes"
+          [[ -s "$RUNNER_TEMP/ui-changes" ]]
           while IFS= read -r -d '' path; do
             case "$path" in
               product/developer-tools/test-console-client/*|*.test.ts|*.test.tsx) continue ;;
@@ -310,7 +322,7 @@ jobs:
       contents: read
       actions: read # read workflow attempt start time for stage deadline
     env:
-      UI_UNCHANGED: ${{ github.event_name == 'pull_request' && needs.ui-quality-prepare.result == 'success' && needs.ui-quality-prepare.outputs.unchanged == 'true' && needs.ui-quality-shard.result == 'skipped' }}
+      UI_UNCHANGED: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && needs.ui-quality-prepare.result == 'success' && needs.ui-quality-prepare.outputs.unchanged == 'true' && needs.ui-quality-shard.result == 'skipped' }}
       SHARED_STARTED: ${{ needs.ui-quality-prepare.outputs.started }}
     steps:
       - *budget
@@ -362,7 +374,7 @@ jobs:
           [[ "$PREPARE" == success && "$SHARDS" == success ]]
           test -s product/developer-tools/ui-quality-harness/.cache/uiclip/report/baseline.json
       - name: Verify all stories for ${{ github.event_name }} at ${{ github.sha }}
-        if: (github.event_name == 'pull_request' && env.UI_UNCHANGED != 'true') || github.event_name == 'merge_group'
+        if: (github.event_name == 'pull_request' || github.event_name == 'merge_group') && env.UI_UNCHANGED != 'true'
         env:
           EXPECTED: ${{ needs.ui-quality-prepare.outputs.shards }}
           SCENARIOS: ${{ needs.ui-quality-prepare.outputs.scenarios }}

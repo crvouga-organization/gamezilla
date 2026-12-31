@@ -277,7 +277,7 @@ test('the UI report verifies every prepared scenario for PRs and merge groups', 
   const proof = report.find((step) => step['name'] === title);
   if (!proof) throw new Error('Missing check of UI audit scope');
   expect(proof['if']).toBe(
-    "(github.event_name == 'pull_request' && env.UI_UNCHANGED != 'true') || github.event_name == 'merge_group'"
+    "(github.event_name == 'pull_request' || github.event_name == 'merge_group') && env.UI_UNCHANGED != 'true'"
   );
   const body = jsonString(proof['run']);
   for (const token of [

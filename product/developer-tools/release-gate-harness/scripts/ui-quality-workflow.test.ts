@@ -98,11 +98,19 @@ function uiScopeScript(): string {
   const scope = Array.isArray(steps)
     ? steps.filter(isFixtureRecord).find((step) => step['id'] === 'scope')
     : undefined;
-  expect(scope?.['if']).toBe("github.event_name == 'pull_request'");
+  expect(scope?.['if']).toBe(
+    "github.event_name == 'pull_request' || github.event_name == 'merge_group'"
+  );
+  expect(valueAt(scope, 'env', 'GROUP_BASE')).toBe(
+    '${{ github.event.merge_group.base_sha }}'
+  );
+  expect(valueAt(scope, 'env', 'GROUP_HEAD')).toBe(
+    '${{ github.event.merge_group.head_sha }}'
+  );
   const body = jsonString(scope?.['run']);
   if (!body) throw new Error('Missing UI scope check');
   expect(valueAt(ui, 'jobs', 'ui-quality-report', 'env', 'UI_UNCHANGED')).toBe(
-    "${{ github.event_name == 'pull_request' && needs.ui-quality-prepare.result == 'success' && needs.ui-quality-prepare.outputs.unchanged == 'true' && needs.ui-quality-shard.result == 'skipped' }}"
+    "${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && needs.ui-quality-prepare.result == 'success' && needs.ui-quality-prepare.outputs.unchanged == 'true' && needs.ui-quality-shard.result == 'skipped' }}"
   );
   return body;
 }
@@ -115,13 +123,16 @@ test('every PR gets a report, and only a proven non-UI PR can omit the sweep', (
       join(dir, 'git'),
       `#!/bin/bash
 if [[ "$*" == "rev-parse HEAD" ]]; then echo head; exit 0; fi
-[[ "$*" == "diff --name-only --no-renames -z HEAD^1 HEAD --" ]] || exit 2
+if [[ "$*" == "fetch --no-tags --depth=1 origin $WANT_BASE" ]]; then exit "$FETCH"; fi
+[[ "$*" == "diff --name-only --no-renames -z $WANT_BASE HEAD --" ]] || exit 2
 printf '%b' "$CHANGES"
 exit "$STATUS"
 `,
       { mode: 0o755 }
     );
     const output = join(dir, 'output');
+    const base = 'a'.repeat(40);
+    let group: Record<string, string> | undefined;
     const check = (paths: string[], status = '0', head = 'head') => {
       writeFileSync(output, '');
       const result = spawnSync('bash', ['-c', body], {
@@ -133,6 +144,10 @@ exit "$STATUS"
           GITHUB_SHA: head,
           CHANGES: paths.map((path) => path + '\\0').join(''),
           STATUS: status,
+          GITHUB_EVENT_NAME: group ? 'merge_group' : 'pull_request',
+          WANT_BASE: group ? base : 'HEAD^1',
+          FETCH: '0',
+          ...group,
         },
       });
       return [result.status, readFileSync(output, 'utf8')];
@@ -155,6 +170,25 @@ exit "$STATUS"
       '.github/workflows/ui-quality.yml',
     ])
       expect(check([...unrelated, path])).toEqual([0, '']);
+    expect(check([])).toEqual([1, '']);
+    // A queue group is classified from its parent to its combined revision.
+    group = { GROUP_BASE: base, GROUP_HEAD: 'head' };
+    expect(check(unrelated)).toEqual([0, 'unchanged=true\n']);
+    expect(
+      check([...unrelated, 'platform/ui/ui-shared/src/colors.ts'])
+    ).toEqual([0, '']);
+    expect(check(unrelated, '1')).toEqual([1, '']);
+    expect(check([])).toEqual([1, '']);
+    for (const broken of [
+      { FETCH: '1' },
+      { GROUP_BASE: 'main' },
+      { GROUP_BASE: '' },
+      { GROUP_HEAD: 'other' },
+      { GROUP_BASE: 'head', GROUP_HEAD: 'head' },
+    ]) {
+      group = { GROUP_BASE: base, GROUP_HEAD: 'head', ...broken };
+      expect(check(unrelated)).toEqual([1, '']);
+    }
   } finally {
     removeTree(dir);
   }
