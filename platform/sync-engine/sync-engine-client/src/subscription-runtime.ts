@@ -346,8 +346,8 @@ export class SubscriptionRuntime {
     const stopWatching = watch(entry, spec, this.demand);
     const isUnasked = !entry.firstDone || entry.leftUnasked;
     this.checks.somethingHappened();
-    if (this.running && isUnasked) this.checks.check([entry.scope]);
-    else if (spec.asksAgain === true) this.enqueue([entry.scope]);
+    if (spec.asksAgain === true) this.enqueue([entry.scope]);
+    else if (this.running && isUnasked) this.checks.check([entry.scope]);
     this.changes.emit();
     const stopNotice =
       spec.onQueryNotice === undefined
