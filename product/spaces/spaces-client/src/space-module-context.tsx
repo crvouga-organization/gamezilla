@@ -1,4 +1,6 @@
+import type { RoomState } from '@platform/room-shared/types';
 import { defineContext } from '@platform/solid-context-client/define-context';
+import type { HeldGame } from '@product/spaces-shared/game';
 import type { SpaceModule } from '@product/spaces-shared/space-module';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, untrack } from 'solid-js';
@@ -54,6 +56,11 @@ export function useOptionalSpaceModule(): SpaceRoomModule | undefined {
 export function useSpaceModuleReady(): Accessor<boolean> {
   const read = SpaceModuleContext.useOptional();
   return () => read?.() !== undefined;
+}
+
+export function useHeldGameOf(): (state: RoomState) => HeldGame | null {
+  const read = SpaceModuleContext.useOptional();
+  return (state) => read?.()?.heldGame(state) ?? null;
 }
 
 export function usePrepareSpaceCommand(): SpaceRoomModule['prepareLocalCommand'] {

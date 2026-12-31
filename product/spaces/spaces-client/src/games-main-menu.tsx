@@ -54,6 +54,7 @@ import {
   useOfflineGameBrowse,
 } from './use-offline-game-browse';
 import {
+  useGameUnderWay,
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
 } from './use-space-room-selector';
@@ -69,10 +70,10 @@ function useOpenLinkedGame(args: {
   readonly games: readonly GameClientDefinition[];
   readonly selectedGame: () => SelectedGameId;
   readonly canSelectGame: () => boolean;
-  readonly playing: () => boolean;
+  readonly underWay: () => SelectedGameId;
   readonly onSelectGame: (game: SelectedGameId) => void;
 }): void {
-  const { games, selectedGame, canSelectGame, playing, onSelectGame } = args;
+  const { games, selectedGame, canSelectGame, underWay, onSelectGame } = args;
   const params = useLocalSearchParams<{
     game?: string | undefined;
     play?: string | undefined;
@@ -81,8 +82,8 @@ function useOpenLinkedGame(args: {
   const router = useRouter();
   const sessionUi = useSpaceSessionUi();
   const tellStillPlaying = useTellStillPlaying();
-  const refuse = (): void => {
-    const running = games.find((game) => game.id === selectedGame());
+  const refuse = (playing: string): void => {
+    const running = games.find((game) => game.id === playing);
     if (running !== undefined) tellStillPlaying(running.title);
     router.replace(spaceDetailHref(sessionUi.spaceId));
   };
@@ -101,7 +102,9 @@ function useOpenLinkedGame(args: {
     (linked) => {
       if (linked === undefined || linked === untrack(selectedGame)) return;
       const toPlay = untrack(() => quickPlayKind(params()[SPACE_PLAY_PARAM]));
-      if (toPlay !== null && untrack(playing)) untrack(refuse);
+      const playing = toPlay === null ? null : untrack(underWay);
+      if (playing !== null && playing !== linked)
+        untrack(() => refuse(playing));
       else untrack(() => onSelectGame(linked));
     }
   );
@@ -322,6 +325,7 @@ function useChoiceBeforeGames(args: {
 function useGameMenu(browse: StoredBrowse) {
   const games = useGamesRegistry();
   const selectedGame = useSpaceRoomSelector(GamesRoomAttr.selected.from);
+  const gameUnderWay = useGameUnderWay();
   const lock = createPlayLock();
   const {
     shownGame,
@@ -346,7 +350,7 @@ function useGameMenu(browse: StoredBrowse) {
     games,
     selectedGame: shownGame,
     canSelectGame,
-    playing: lock.held,
+    underWay: () => gameUnderWay() ?? (lock.held() ? shownGame() : null),
     onSelectGame: chooseGame,
   });
   const selectedMenu = createMemo(
