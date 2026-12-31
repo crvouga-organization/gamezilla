@@ -10,7 +10,7 @@ import { AUTH_MUTATIONS } from '@product/auth-shared/mutations';
 import { BILLING_SUB } from '@product/billing-shared/sub';
 import { FRIENDS_MUTATIONS } from '@product/friends-shared/mutations';
 import { createDeferredGamePuzzleSub } from '@product/game-puzzle-shared/sub';
-import { createDeferredGameSessionSub } from '@product/game-session-app-module-shared/sub';
+import { createDeferredGameSessionSub } from '@product/game-session-app-module-shared/deferred-sub';
 import { NOTIFICATIONS_SUB } from '@product/notifications-shared/sub';
 import { OBSERVATORY_SUB } from '@product/observatory-shared/sub';
 import { PERMISSIONS_SUB } from '@product/permissions-shared/sub';

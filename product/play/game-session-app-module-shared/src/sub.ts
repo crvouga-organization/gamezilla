@@ -1,10 +1,9 @@
-import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
 import {
   createTurnGames,
   type RegisteredGame,
-  type TurnGames,
 } from '@platform/turn-game-shared/game-rules';
 import { defineSub } from '@product/app-module-shared/manifest';
+import { MULTIPLAYER_MUTATIONS } from '@product/game-matchmaking-shared/multiplayer-mutations';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
@@ -38,7 +37,7 @@ import {
 } from './lesson-completions';
 import { finishedSessions, GAME_SESSION_SEATS_TABLES } from './tables';
 
-const GAME_SESSION_PARTS = {
+export const GAME_SESSION_PARTS = {
   name: 'game-session' as const,
   tables: [
     ...MULTIPLAYER_TABLES,
@@ -70,73 +69,16 @@ const GAME_SESSION_PARTS = {
   ],
 };
 
-async function loadMultiplayerMutations(): Promise<
-  readonly Mutation<unknown>[]
-> {
-  const [{ MULTIPLAYER_MUTATIONS }] = await Promise.all([
-    import('@product/game-matchmaking-shared/multiplayer-mutations'),
-    preloadMultiplayerAccountPrivacy(),
-  ]);
-  return MULTIPLAYER_MUTATIONS;
-}
-
 export function createGameSessionSub(games: readonly RegisteredGame[]) {
   return defineSub({
     ...GAME_SESSION_PARTS,
     turnGames: games,
     accountPrivacy: gameSessionPrivacy(async () => createTurnGames(games)),
-    mutations: async () => [
-      ...(await loadMultiplayerMutations()),
-      noteGameSessionSeatsMutation,
-      completeGameLesson,
-      resetGameLessonProgress,
-    ],
-  });
-}
-
-function withDeferredTurnGames(
-  mutation: Mutation<unknown>,
-  loadTurnGames: () => Promise<TurnGames>,
-  scope: 'everywhere' | 'server'
-): Mutation<unknown> {
-  if (mutation.execution === 'server') return mutation;
-  const prepare = mutation.prepare;
-  return {
-    ...mutation,
-    ...(prepare === undefined || scope === 'server'
-      ? {}
-      : {
-          prepare: async (ctx, args) => {
-            const turnGames = await loadTurnGames();
-            return prepare({ ...ctx, env: { ...ctx.env, turnGames } }, args);
-          },
-        }),
-    run: async (ctx, args) => {
-      if (scope === 'server' && ctx.env.serverNow === undefined)
-        return mutation.run(ctx, args);
-      const turnGames = await loadTurnGames();
-      return mutation.run({ ...ctx, env: { ...ctx.env, turnGames } }, args);
-    },
-  };
-}
-
-export function createDeferredGameSessionSub(
-  loadTurnGames: () => Promise<TurnGames>
-) {
-  return defineSub({
-    ...GAME_SESSION_PARTS,
-    accountPrivacy: gameSessionPrivacy(loadTurnGames),
     mutations: async () => {
-      const multiplayerMutations = await loadMultiplayerMutations();
+      await preloadMultiplayerAccountPrivacy();
       return [
-        ...multiplayerMutations.map((mutation) =>
-          withDeferredTurnGames(mutation, loadTurnGames, 'everywhere')
-        ),
-        withDeferredTurnGames(
-          noteGameSessionSeatsMutation,
-          loadTurnGames,
-          'server'
-        ),
+        ...MULTIPLAYER_MUTATIONS,
+        noteGameSessionSeatsMutation,
         completeGameLesson,
         resetGameLessonProgress,
       ];
