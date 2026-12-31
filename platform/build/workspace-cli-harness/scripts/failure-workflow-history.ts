@@ -1,18 +1,47 @@
+// @io-wall-ok filesystem
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { arrayOf, isString } from './checked-shape';
+import { jsonRecordField } from './json-fields';
 import type { Run } from './workflow-evidence';
 
 const dir = '.github/workflows/';
-function currentEvent(path: string, event: string) {
-  return /\/verify-(?:source|behavioral-tests|schema-evolution|secret-scanning|version-skew)\.yml$/.test(
-    path
-  ) &&
-    (event === 'workflow_dispatch' || event === 'schedule')
-    ? 'push'
-    : event;
+const root = join(import.meta.dir, '../../../..');
+export const workflowFiles = () =>
+  readdirSync(join(root, dir)).filter((f) => /\.ya?ml$/.test(f));
+export function workflowSource(path: string) {
+  try {
+    if (!/^\.github\/workflows\/[\w.-]+\.ya?ml$/.test(path)) return '';
+    return readFileSync(join(root, path), 'utf8');
+  } catch {
+    return '';
+  }
 }
 
+const definitions = new Map<string, unknown>();
+export function definition(path: string) {
+  if (!definitions.has(path)) {
+    try {
+      definitions.set(path, Bun.YAML.parse(workflowSource(path)));
+    } catch {
+      definitions.set(path, null);
+    }
+  }
+  return definitions.get(path);
+}
+function currentEvent(path: string, event: string) {
+  if (event !== 'workflow_dispatch' || !path.startsWith(dir + 'verify-'))
+    return event;
+  const on = jsonRecordField(definition(path), 'on');
+  if (on?.['workflow_dispatch'] !== null || Object.keys(on).length !== 2)
+    return event;
+  if (on['push']) return 'push';
+  return on['schedule'] ? 'schedule' : event;
+}
 export function currentRun(run: Run): Run {
-  return { ...run, event: currentEvent(run.path, run.event) };
+  return currentEvent(run.path, run.event) === 'push'
+    ? { ...run, event: 'push' }
+    : run;
 }
 
 const encode = (value: string) =>

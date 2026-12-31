@@ -32,7 +32,7 @@ function evidence(r: Run, suite: string, result: unknown, shard = 1) {
     expect(name).toBe(
       ['verify-nightly-random', r.id, r.run_attempt, shard].join('-')
     );
-    const root = join(dir, 'apps/stack/.cache/randomized');
+    const root = shard === 1 ? dir : join(dir, 'apps/stack/.cache/randomized');
     mkdirSync(root, { recursive: true });
     writeFileSync(
       join(root, suite + '.json'),

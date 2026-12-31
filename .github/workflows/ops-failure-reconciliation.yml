@@ -10,7 +10,6 @@ permissions:
 concurrency:
   group: failure-reconciliation
   cancel-in-progress: false
-  queue: max
 
 jobs:
   reconcile:

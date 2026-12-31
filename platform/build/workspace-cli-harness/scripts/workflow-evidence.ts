@@ -1,5 +1,3 @@
-// @io-wall-ok filesystem
-import { readdirSync, readFileSync } from 'node:fs';
 import {
   arrayOf,
   type GuardedType,
@@ -8,7 +6,12 @@ import {
   objectOf,
   optional,
 } from './checked-shape';
-import { sourceAttempt } from './failure-workflow-history';
+import {
+  definition,
+  sourceAttempt,
+  workflowFiles,
+  workflowSource,
+} from './failure-workflow-history';
 import { nullable } from './json-narrow';
 export const runShape = objectOf({
   id: isSafeInteger,
@@ -38,15 +41,6 @@ export function observedRun(run: Run): Run {
 }
 
 export const grace = 45 * 60000;
-export function workflowSource(path: string) {
-  try {
-    if (!/^\.github\/workflows\/[\w.-]+\.ya?ml$/.test(path)) return '';
-    return readFileSync(path, 'utf8');
-  } catch {
-    return '';
-  }
-}
-
 export function stalled(run: Run, source: string, now: number) {
   const budgets = [
     ...source.matchAll(/(?:timeout-minutes|minutes):\s*(\d+)/g),
@@ -68,39 +62,30 @@ export function observers() {
   const shape = objectOf({
     on: objectOf({ workflow_run: objectOf({ workflows: arrayOf(isString) }) }),
   });
-  for (const file of readdirSync('.github/workflows')) {
+  for (const file of workflowFiles()) {
     const path = '.github/workflows/' + file;
     const source = workflowSource(path);
     if (!source.includes('source run ${{ github.event.workflow_run.id }}'))
       continue;
-    try {
-      const parsed = Bun.YAML.parse(source);
-      if (!shape(parsed)) continue;
-      for (const name of parsed.on.workflow_run.workflows)
-        result.set(name, [...(result.get(name) ?? []), path]);
-    } catch {
-      continue;
+    const parsed = definition(path);
+    if (!shape(parsed)) continue;
+    const conditions = [
+      ...source.matchAll(
+        /github\.event\.workflow_run\.conclusion == '(success|failure)'/g
+      ),
+    ].map((m) => m[1]);
+    for (const name of parsed.on.workflow_run.workflows) {
+      for (const status of conditions.length
+        ? conditions
+        : ['success', 'failure']) {
+        const key = name + ':' + status;
+        result.set(key, [...(result.get(key) ?? []), path]);
+      }
     }
   }
   return result;
 }
 
-const observeFailures = new Set([
-  'Deploy Web',
-  'Deploy Mobile',
-  'Verify Exploratory Testing',
-  'Verify Regression Testing',
-]);
-
-function expectedObservers(run: Run, expected: Map<string, string[]>) {
-  const name = run.name ?? '';
-  const paths = expected.get(name) ?? [];
-  if (run.name === 'Verify Production Smoke')
-    return run.conclusion === 'failure' ? paths : [];
-  if (run.conclusion === 'failure' && observeFailures.has(name)) return paths;
-  if (run.conclusion !== 'success') return [];
-  return paths;
-}
 export function missingObservers(
   runs: Run[],
   expected: Map<string, string[]>,
@@ -119,7 +104,7 @@ export function missingObservers(
   for (const r of runs) {
     const at = Date.parse(r.updated_at) + grace;
     if (at < from || at > now) continue;
-    for (const path of expectedObservers(r, expected)) {
+    for (const path of expected.get(r.name + ':' + r.conclusion) ?? []) {
       if (!seen.has([path, r.id, r.run_attempt, r.head_sha].join('@')))
         missing.push({
           ...r,
@@ -146,8 +131,10 @@ export const jobShape = objectOf({
 });
 export type Job = GuardedType<typeof jobShape>;
 export function superseded(run: Run, jobs: Job[], runs: Run[]) {
+  const sweep = run.path === '.github/workflows/ops-failure-reconciliation.yml';
   return (
-    (run.event === 'schedule' ||
+    (sweep ||
+      run.event === 'schedule' ||
       (run.event === 'push' &&
         run.path.startsWith('.github/workflows/verify-'))) &&
     run.conclusion === 'cancelled' &&
@@ -155,7 +142,7 @@ export function superseded(run: Run, jobs: Job[], runs: Run[]) {
     runs.some(
       (other) =>
         other.path === run.path &&
-        other.event === run.event &&
+        (sweep || other.event === run.event) &&
         other.id > run.id
     )
   );

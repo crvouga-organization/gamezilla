@@ -52,7 +52,7 @@ function randomizedCases(
 }
 
 function disposable(fs: object): fs is {
-  mkdtempDisposableSync(prefix: string): { path: string; remove(): void };
+  mkdtempDisposableSync(prefix: string): Disposable & { path: string };
 } {
   return (
     'mkdtempDisposableSync' in fs &&
@@ -86,41 +86,27 @@ function shardCases(
 ): Job[] | undefined {
   if (!disposable(fs))
     throw new Error('Disposable temporary directory required');
-  const scratch = fs.mkdtempDisposableSync(join(tmpdir(), 'randomized-'));
+  using scratch = fs.mkdtempDisposableSync(join(tmpdir(), 'randomized-'));
   const directory = scratch.path;
+  const name = [
+    'verify-nightly-random',
+    run.id,
+    run.run_attempt,
+    shard[1],
+  ].join('-');
   try {
-    const name = [
-      'verify-nightly-random',
-      run.id,
-      run.run_attempt,
-      shard[1],
-    ].join('-');
-    try {
-      download(run, name, directory);
-    } catch {
-      console.warn('Randomized evidence unavailable for ' + name);
-      return;
-    }
-    const cases: Job[] = [];
-    for (const suite of ['fuzz', 'pbt-random'] as const) {
-      const path = join(
-        directory,
-        'apps/stack/.cache/randomized',
-        suite + '.json'
-      );
-      cases.push(
-        ...randomizedCases(
-          suite,
-          shard[1] + '/' + shard[2],
-          readRecord(path),
-          replay
-        )
-      );
-    }
-    return cases;
-  } finally {
-    scratch.remove();
+    download(run, name, directory);
+  } catch {
+    console.warn('Randomized evidence unavailable for ' + name);
+    return;
   }
+  return (['fuzz', 'pbt-random'] as const).flatMap((suite) => {
+    const file = suite + '.json';
+    const data =
+      readRecord(join(directory, file)) ??
+      readRecord(join(directory, 'apps/stack/.cache/randomized', file));
+    return randomizedCases(suite, shard[1] + '/' + shard[2], data, replay);
+  });
 }
 
 function successfulReplay(

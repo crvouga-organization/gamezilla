@@ -128,8 +128,53 @@ export function reconcile(
   jobs: readonly Job[],
   known: ReadonlyMap<string, Issue>
 ): Change[] {
+  if (
+    run.event === 'workflow_run' &&
+    run.path.endsWith('/verify-production-smoke.yml') &&
+    jobs.length === 1
+  )
+    return smokeEvidence(run, jobs[0], known);
+  return results(run, jobs, known);
+}
+
+function smokeEvidence(
+  run: Run,
+  smoke: Job | undefined,
+  known: ReadonlyMap<string, Issue>
+) {
+  if (!smoke) return [];
+  const passed = new Set(
+    smoke.steps?.filter((s) => s.conclusion === 'success').map((s) => s.name)
+  );
+  if (
+    run.conclusion === 'success' &&
+    !passed.has('Live opening matches the deployment')
+  )
+    return [];
+  const changes = results(
+    run,
+    [{ name: smoke.name, conclusion: smoke.conclusion }],
+    known
+  );
+  if (smoke.conclusion === 'failure') {
+    const parts = ['compact', 'wide', 'module'].filter((part) =>
+      passed.has('Missing opening part ' + part)
+    );
+    const issue = changes.find(
+      (c) => c.key === resultKey(run.path, run.event, smoke.name)
+    );
+    if (issue && parts.length)
+      issue.body += '\n\nOpening regression v1: ' + parts.join(',');
+  }
+  return changes;
+}
+
+function results(
+  run: Run,
+  jobs: readonly Job[],
+  known: ReadonlyMap<string, Issue>
+) {
   const changes = new Map<string, Change>();
-  if (!observedSmoke(run, jobs)) return [];
   const record = (job: string, pass: boolean, reason: string) =>
     addResult(changes, run, known, { job, pass, reason });
   if (scheduledSkip(run))
@@ -138,8 +183,6 @@ export function reconcile(
     (j) => j.conclusion !== 'cancelled' || j.steps?.length
   );
   recordJobs(run, attempted, record);
-  if (run.event === 'push' && run.conclusion === 'success')
-    recoveredSchedules(run, jobs, known, changes);
   retiredShards(run, jobs, known, record);
   if (red(run.conclusion) && !attempted.some((j) => red(j.conclusion)))
     record('workflow execution', false, run.conclusion);
@@ -148,7 +191,6 @@ export function reconcile(
     jobs.some((j) => j.conclusion === 'success')
   )
     record('workflow execution', true, 'passed');
-  recordOpeningCase(run, jobs, changes);
   return [...changes.values()];
 }
 
@@ -169,8 +211,7 @@ function recordSteps(job: Job, record: RecordResult) {
 
 function recordJobs(run: Run, attempted: readonly Job[], record: RecordResult) {
   for (const job of attempted) {
-    const attributed =
-      job !== smokeResult(run, attempted) && recordSteps(job, record);
+    const attributed = recordSteps(job, record);
     if (job.conclusion === 'success') record(job.name, true, 'passed');
     else if (
       job.conclusion === 'skipped' &&
@@ -182,85 +223,6 @@ function recordJobs(run: Run, attempted: readonly Job[], record: RecordResult) {
       record(job.name, false, job.conclusion);
   }
 }
-function recoveredSchedules(
-  run: Run,
-  jobs: readonly Job[],
-  known: ReadonlyMap<string, Issue>,
-  changes: Map<string, Change>
-) {
-  const source = [
-    ['Game Tests', 'game-tests'],
-    ['Contracts', 'contracts'],
-    ['Fast unit tests', 'fast-unit-tests'],
-    ['Worker bundle', 'worker-bundle'],
-    ['Typecheck', 'typecheck'],
-    ['Typecheck', 'typecheck-cache'],
-    ['Architecture', 'architecture'],
-    ['Workflow security', 'workflow-security'],
-    ['Specifications', 'specifications'],
-    ['Lint', 'lint'],
-    ['Generated', 'generated-files'],
-  ] as const;
-  const checks = run.path.endsWith('/verify-source.yml')
-    ? source
-    : ([
-        ['Schema', 'schema-evolution'],
-        ['Secrets', 'secret-scanning'],
-      ] as const);
-  for (const [job, name] of checks) {
-    const path = '.github/workflows/verify-' + name + '.yml';
-    if (checks !== source && path !== run.path) continue;
-    if (!jobs.some((j) => j.name === job && j.conclusion === 'success'))
-      continue;
-    addResult(changes, { ...run, path, event: 'schedule-watch' }, known, {
-      job: 'schedule',
-      pass: true,
-      reason: 'replacement passed',
-    });
-  }
-}
-function smokeResult(run: Run, jobs: readonly Job[]) {
-  return run.path.endsWith('/verify-production-smoke.yml') &&
-    run.event === 'workflow_run'
-    ? jobs.find((job) => job.name === 'Production smoke')
-    : undefined;
-}
-function observedSmoke(run: Run, jobs: readonly Job[]) {
-  const smoke = smokeResult(run, jobs);
-  if (
-    smoke &&
-    run.conclusion === 'success' &&
-    !smoke.steps?.some(
-      (step) =>
-        step.name === 'Live opening matches the deployment' &&
-        step.conclusion === 'success'
-    )
-  )
-    return false;
-  return true;
-}
-function recordOpeningCase(
-  run: Run,
-  jobs: readonly Job[],
-  changes: Map<string, Change>
-) {
-  const smoke = smokeResult(run, jobs);
-  if (smoke?.conclusion === 'failure') {
-    const parts = ['compact', 'wide', 'module'].filter((part) =>
-      smoke.steps?.some(
-        (step) =>
-          step.name === 'Missing opening part ' + part &&
-          step.conclusion === 'success'
-      )
-    );
-    if (parts.length) {
-      const change = changes.get(resultKey(run.path, run.event, smoke.name));
-      if (change)
-        change.body += '\n\nOpening regression v1: ' + parts.join(',');
-    }
-  }
-}
-
 function retiredShards(
   run: Run,
   jobs: readonly Job[],

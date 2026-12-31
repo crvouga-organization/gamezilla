@@ -5,8 +5,10 @@ import { due, reconcile } from './failure-reconciliation';
 import {
   missingObservers,
   observedRun,
+  observers,
   type Run,
   stalled,
+  superseded,
 } from './workflow-evidence';
 import { scheduleDue } from './workflow-schedule';
 
@@ -77,7 +79,7 @@ test('a late schedule gets grace and missed execution is detectable', () => {
 test('a delayed deployment observer identifies the actual source and clears only its own gap', () => {
   const source = { ...run, name: 'publish', conclusion: 'success' };
   const now = Date.parse(source.updated_at) + 46 * 60000;
-  const expected = new Map([['publish', ['check.yml', 'smoke.yml']]]);
+  const expected = new Map([['publish:success', ['check.yml', 'smoke.yml']]]);
   const observer = {
     ...source,
     id: 11,
@@ -132,9 +134,69 @@ test('cancelled jobs without steps do not strand a conditional job issue', () =>
   expect(failed[0]?.title).toContain('workflow execution');
 });
 
+test('a displaced pending sweep leaves the active sweep responsible for its checkpoint', () => {
+  const prior = {
+    ...run,
+    event: 'workflow_dispatch',
+    path: '.github/workflows/ops-failure-reconciliation.yml',
+    conclusion: 'cancelled',
+  };
+  const next = [{ ...prior, id: 11, event: 'schedule' }];
+  expect(superseded(prior, [], next)).toBe(true);
+  expect(
+    superseded(
+      prior,
+      [
+        {
+          name: 'report',
+          conclusion: 'cancelled',
+          steps: [{ name: 'sweep', conclusion: 'cancelled' }],
+        },
+      ],
+      next
+    )
+  ).toBe(false);
+  expect(superseded(prior, [], [])).toBe(false);
+});
+
+test('unconditional green jobs need no detail reads, matrix and recovery still do', () => {
+  fixture(`
+const {sweep}=await import(${JSON.stringify(import.meta.resolve('./failure-reconciliation'))});
+const names=['source','behavioral-tests','version-skew','schema-evolution','secret-scanning'];
+const runs=names.map((name,id)=>({...${JSON.stringify(run)},id:id+1,conclusion:'success',updated_at:new Date().toISOString(),path:'.github/workflows/verify-'+name+'.yml'}));
+const details=[], reports=[];
+globalThis.fetch=async (url,options)=>{
+ const {pathname}=new URL(url);
+ if(pathname.endsWith('/issues')){
+  if(!options.method)return Response.json([]);
+  const issue={...JSON.parse(options.body),state:'open',number:1,user:{login:'github-actions[bot]'}};
+  reports.push(issue);
+  return Response.json(issue);
+ }
+ if(pathname.endsWith('/actions/workflows'))return Response.json({workflows:[]});
+ if(pathname.endsWith('/actions/runs'))return Response.json({total_count:runs.length,workflow_runs:runs});
+ if(pathname.endsWith('/runs'))return Response.json({workflow_runs:[]});
+ if(pathname.endsWith('/jobs')){
+  const id=pathname.split('/').at(-4);
+  details.push(id);
+  return Response.json({jobs:Array.from({length:id==='1'?11:12},(_,i)=>({name:'task'+i,conclusion:'success'}))});
+ }
+ throw Error(pathname);
+};
+await sweep();
+if(details.join()!=='1,2'||reports.length)throw Error('job detail reads '+details);
+runs.splice(1);
+const fetchComplete=globalThis.fetch;
+globalThis.fetch=async (url,options)=>url.endsWith('page=1')&&url.includes('/jobs?')?Response.json({jobs:[]}):fetchComplete(url,options);
+await sweep();
+if(reports.length!==1||!reports[0].body.includes('incomplete job coverage'))throw Error('incomplete matrix passed');
+`);
+});
+
 const issueApi = `
  const failed={...${JSON.stringify(run)},updated_at:new Date().toISOString()};
  const issues=[];
+ const checkpoint=new Date(Date.now()-45*60000).toISOString();
  let reject=true,ancestry='behind',writes=0,lose=true,later=[];
  globalThis.fetch=async (url,options)=>{
   const {pathname,searchParams}=new URL(url);
@@ -163,15 +225,18 @@ const issueApi = `
   if(pathname.includes('/compare/'))return Response.json({status:ancestry});
   if(pathname.endsWith('/jobs'))return Response.json({jobs:[{name:'tests',conclusion:pathname.includes('/runs/12/')?'failure':failed.conclusion}]});
   if(pathname.endsWith('/actions/workflows'))return Response.json({workflows:[]});
-  if(pathname.endsWith('/actions/runs'))return Response.json({total_count:1,workflow_runs:[failed,...later]});
-  if(pathname.endsWith('/runs'))return Response.json({workflow_runs:[{created_at:new Date().toISOString()}]});
+  if(pathname.endsWith('/actions/runs')){
+    if(Date.parse(searchParams.get('created').split('..')[0])>Date.parse(checkpoint))throw Error('lost checkpoint');
+    return Response.json({total_count:1,workflow_runs:[failed,...later]});
+  }
+  if(pathname.endsWith('/runs'))return Response.json({workflow_runs:[{created_at:checkpoint}]});
   throw Error(pathname);
  };
 `;
 
 // regression: nightly-issue-reporting-silent-failure
 // regression: failure-issues-assigned-to-organization
-test('replays an interrupted issue write without assigning the repository owner', () => {
+test('coalesced sweeps replay interrupted writes from the last successful checkpoint', () => {
   const script = `
 ${issueApi}
  const {sweep}=await import(${JSON.stringify(import.meta.resolve('./failure-reconciliation'))});
@@ -183,7 +248,7 @@ ${issueApi}
  await sweep();
  await sweep();
  if(issues.length!==1)throw Error('duplicate or missing issue');
- later[0].updated_at=new Date(Date.now()-120000).toISOString();
+ later[0].updated_at=new Date(Date.now()-50*60000).toISOString();
  failed.id++;
  failed.conclusion='success';
  failed.head_sha='b'.repeat(40);
@@ -263,6 +328,7 @@ test('reporting only reads Actions and writes issues', () => {
       },
     },
   });
+  expect(source).not.toContain('queue:');
   expect(source).not.toMatch(/actions: write|\/dispatches|secrets\./);
 });
 
@@ -291,12 +357,10 @@ test('reports include the revision, failing job and step without embedding logs 
 
 test('a failed production smoke requires recovery observation, green smoke does not', () => {
   const smoke = { ...run, name: 'Verify Production Smoke' };
-  const paths = new Map([
-    ['Verify Production Smoke', ['repair-production.yml']],
-  ]);
+  const paths = observers();
   const now = Date.parse(smoke.updated_at) + 46 * 60000;
   expect(missingObservers([smoke], paths, now - 120000, now)).toMatchObject([
-    { path: 'repair-production.yml' },
+    { path: '.github/workflows/repair-production.yml' },
   ]);
   expect(
     missingObservers(
@@ -314,10 +378,10 @@ test('a failed replay or exploration still requires its findings observer', () =
     'Verify Regression Testing',
     'Verify Exploratory Testing',
   ]) {
-    const expected = new Map([[name, ['findings.yml']]]);
+    const expected = observers();
     expect(
       missingObservers([{ ...run, name }], expected, now - 120000, now)
-    ).toMatchObject([{ path: 'findings.yml' }]);
+    ).toMatchObject([{ path: expect.stringMatching(/-findings.yml$/) }]);
   }
 });
 
@@ -430,7 +494,7 @@ test('observer coverage is specific to the source SHA and deployment attempt', (
             'check · attempt ' + attempt + ' · source run 10 · ' + sha,
         },
       ],
-      new Map([['deploy', ['check.yml']]]),
+      new Map([['deploy:success', ['check.yml']]]),
       now - 120000,
       now
     );

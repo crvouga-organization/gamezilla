@@ -62,26 +62,13 @@ and randomized discovery keep sampling even when source is unchanged.
 
 ## Failure reporting
 
-[Ops Failure Reconciliation](../.github/workflows/ops-failure-reconciliation.yml) requests
-a run every five minutes. Its last successful run is the checkpoint. It scans main
-results with overlap, replays interrupted reports, and detects overdue cron runs
-after 45 minutes of grace. It flags stalled runs, invalid YAML and missing deployment observers. Issue identity uses workflow path, execution scope and job.
-The issue links to evidence and includes the failing revision. Only matching green
-results can close it. Repeated failures are silent unless they add evidence.
-The reporter reads recently closed issues within the replay window to avoid
-duplicates after interrupted writes. A recurrence creates a fresh issue.
+[Ops Failure Reconciliation](../.github/workflows/ops-failure-reconciliation.yml)
+scans from its last successful run. Pending sweeps can coalesce. A missed
+schedule gets 45 minutes of grace. Dispatch the workflow on main after an
+outage if scheduling has stalled.
 
-GitHub Issues is the handoff. Assign yourself the issue and work manually or
-with your own automation. CI never dispatches a source fix. Check the failing job,
-revision and reproduction instructions. Reference the issue in the correction
-without a closing keyword. Merge as usual and leave closure to matching
-verification. Assignees can change without affecting reporting or release.
-
-Keep suspected vulnerabilities private under the [security policy](../SECURITY.md).
-
-The reporter needs read access to the source and run evidence, plus permission to
-update issues. It has no role in choosing who fixes a failure. After a GitHub
-outage, dispatch Ops Failure Reconciliation on main if scheduling has stalled.
+Claim the issue by assignment, reproduce, fix and merge. Leave closure to
+matching verification. Keep [security findings](../SECURITY.md) private.
 
 ## Operations
 

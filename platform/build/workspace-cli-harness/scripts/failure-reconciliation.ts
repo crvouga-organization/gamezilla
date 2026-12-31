@@ -1,5 +1,4 @@
-// @io-wall-ok filesystem environment network
-import { readdirSync, readFileSync } from 'node:fs';
+// @io-wall-ok environment network
 import {
   arrayOf,
   checked,
@@ -23,9 +22,13 @@ import {
 import {
   currentIssueKey,
   currentRun,
+  definition,
   sourceAttempt,
   sourceJob,
+  workflowFiles,
+  workflowSource,
 } from './failure-workflow-history';
+import { isJsonRecord, jsonRecordField } from './json-fields';
 import { nullable } from './json-narrow';
 import { randomizedEvidence } from './randomized-evidence';
 import { scriptClock } from './script-clock';
@@ -40,7 +43,6 @@ import {
   runShape,
   stalled,
   superseded,
-  workflowSource,
 } from './workflow-evidence';
 import {
   scheduleDue,
@@ -190,14 +192,28 @@ async function readIssues(from: number) {
   return known;
 }
 
+function expectedJobs(run: Run) {
+  if (run.event !== 'push' || !run.path.startsWith('.github/workflows/verify-'))
+    return 0;
+  const jobs = Object.values(
+    jsonRecordField(definition(run.path), 'jobs') ?? {}
+  );
+  const only = jobs[0];
+  if (jobs.length !== 1 || !isJsonRecord(only)) return Math.max(1, jobs.length);
+  const strategy = jsonRecordField(only, 'strategy');
+  const axes = Object.values(jsonRecordField(strategy, 'matrix') ?? {});
+  if (axes.length === 1 && Array.isArray(axes[0])) return axes[0].length;
+  return ['strategy', 'if', 'needs', 'continue-on-error'].some((k) => k in only)
+    ? 1
+    : 0;
+}
+
 function observable(original: Run, from: number, known: Map<string, Issue>) {
   const run = observedRun(original);
   if (Date.parse(run.updated_at) < from - 60000) return undefined;
   if (!run.conclusion || run.conclusion === 'neutral') return undefined;
   if (
-    !(
-      run.event === 'push' && run.path.startsWith('.github/workflows/verify-')
-    ) &&
+    !expectedJobs(run) &&
     !red(run.conclusion) &&
     !scheduledSkip(run) &&
     ![...known].some(
@@ -273,7 +289,9 @@ function laterFailure(other: Run, run: Run) {
     other.path === run.path &&
     other.id > run.id &&
     !!other.conclusion &&
-    (red(other.conclusion) || scheduledSkip(other)) &&
+    (red(other.conclusion) ||
+      scheduledSkip(other) ||
+      expectedJobs(other) > 0) &&
     Date.parse(other.updated_at) <= Date.parse(run.updated_at)
   );
 }
@@ -292,16 +310,21 @@ async function results(
     if (cached) return cached;
     const raw = (
       await pages(
-        'actions/runs/' +
-          run.id +
-          '/attempts/' +
-          run.run_attempt +
-          '/jobs?filter=latest',
+        `actions/runs/${run.id}/attempts/${run.run_attempt}/jobs?filter=latest`,
         objectOf({ jobs: arrayOf(jobShape) }),
         (v) => v.jobs
       )
     ).flatMap((v) => v.jobs);
-    const result = randomizedEvidence(run, raw);
+    const result =
+      run.conclusion === 'success' &&
+      new Set(raw.map((j) => j.name)).size < expectedJobs(run)
+        ? [
+            {
+              name: 'workflow execution',
+              conclusion: 'incomplete job coverage',
+            },
+          ]
+        : randomizedEvidence(run, raw);
     evidence.set(run.id, result);
     return result;
   }
@@ -431,10 +454,8 @@ async function readWorkflow(
   known: Map<string, Issue>,
   apply: (changes: Change[]) => Promise<void>
 ) {
-  let config: unknown;
-  try {
-    config = Bun.YAML.parse(readFileSync(run.path, 'utf8'));
-  } catch {
+  const config = definition(run.path);
+  if (!config) {
     await apply(
       reconcile(
         run,
@@ -463,7 +484,7 @@ async function schedules(
   const schedule = objectOf({
     on: objectOf({ schedule: arrayOf(objectOf({ cron: isString })) }),
   });
-  for (const file of readdirSync(dir).filter((f) => /\.ya?ml$/.test(f))) {
+  for (const file of workflowFiles()) {
     const run = scheduleRun(dir, file, now);
     const config = await readWorkflow(run, known, apply);
     if (!schedule(config)) continue;

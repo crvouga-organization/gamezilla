@@ -54,13 +54,11 @@ jobs:
           RANDOMIZED_REPLAY_SEED: ${{ inputs.replay_seed }}
         run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bun run platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts verify-nightly:random
       - name: Retain randomized evidence
-        if: always() && !cancelled()
+        if: "!cancelled() && (failure() || inputs.replay_seed != '')"
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verify-nightly-random-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
-          path: |
-            apps/stack/.cache/randomized
-            .turbo/runs/*.json
+          path: apps/stack/.cache/randomized
           retention-days: 14
           overwrite: true
           include-hidden-files: true
