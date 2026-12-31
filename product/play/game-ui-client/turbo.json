@@ -10,8 +10,7 @@
         "@platform/lingui-solid-client#src",
         "@platform/ui-client#src",
         "@platform/ui-semantic-client#src",
-        "@platform/ui-shared#src",
-        "@product/game-review-hosts-client#src"
+        "@platform/ui-shared#src"
       ]
     }
   }

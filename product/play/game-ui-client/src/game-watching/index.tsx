@@ -4,9 +4,8 @@ import { EyeIcon } from '@platform/ui-client/icons';
 import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
-import { OwnReview } from '@product/game-review-hosts-client/own-review';
 import type { JSX } from '@solidjs/web';
-import { createEffect, Show, useContext } from 'solid-js';
+import { createContext, createEffect, Show, useContext } from 'solid-js';
 
 const EYE_SIZE = 'sm';
 
@@ -121,6 +120,16 @@ export function WatchingMatch() {
     />
   );
 }
+
+export const ReplayHost = createContext<{
+  readonly active: () => boolean;
+  readonly register: () => () => void;
+} | null>(null);
+
+export const OwnReview = createContext<{
+  readonly offer: (open: () => void) => () => void;
+  readonly begin: () => () => void;
+} | null>(null);
 
 export function useReviewOffer(review: () => (() => void) | undefined): void {
   const own = useContext(OwnReview);

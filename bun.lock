@@ -9309,18 +9309,6 @@
         "typescript": "catalog:",
       },
     },
-    "product/play/game-review-hosts-client": {
-      "name": "@product/game-review-hosts-client",
-      "version": "0.0.0",
-      "dependencies": {
-        "solid-js": "catalog:",
-      },
-      "devDependencies": {
-        "@types/bun": "catalog:",
-        "@typescript/native": "catalog:",
-        "typescript": "catalog:",
-      },
-    },
     "product/play/game-sensory-client": {
       "name": "@product/game-sensory-client",
       "version": "0.0.0",
@@ -9659,7 +9647,6 @@
         "@platform/ui-client": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
         "@platform/ui-shared": "workspace:*",
-        "@product/game-review-hosts-client": "workspace:*",
         "@solidjs/web": "catalog:",
         "@ui-sdk/core": "catalog:",
         "@ui-sdk/solid": "catalog:",
@@ -10419,7 +10406,6 @@
         "@platform/ui-client": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
         "@platform/ui-shared": "workspace:*",
-        "@product/game-review-hosts-client": "workspace:*",
         "@product/game-ui-client": "workspace:*",
         "@product/ui-records-client": "workspace:*",
         "@solidjs/web": "catalog:",
@@ -12069,8 +12055,6 @@
     "@product/game-puzzle-shared": ["@product/game-puzzle-shared@workspace:product/play/game-puzzle-shared"],
 
     "@product/game-replay-client": ["@product/game-replay-client@workspace:product/game-catalog/game-replay-client"],
-
-    "@product/game-review-hosts-client": ["@product/game-review-hosts-client@workspace:product/play/game-review-hosts-client"],
 
     "@product/game-scenarios-harness": ["@product/game-scenarios-harness@workspace:product/game-catalog/game-scenarios-harness"],
 
