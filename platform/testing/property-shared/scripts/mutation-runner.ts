@@ -24,9 +24,17 @@ type Campaign = {
 
 export type SourceEdit = Pick<Mutant, 'id' | 'file' | 'find' | 'replace'>;
 
+type Compiled = { readonly loader: 'js' | 'ts'; readonly contents: string };
+
+const asTypeScript = (contents: string): Compiled => ({
+  loader: 'ts',
+  contents,
+});
+
 export function installSourceEdit(
   { id, file, find, replace }: SourceEdit,
-  loaded: () => void
+  loaded: () => void,
+  compile: (source: string, path: string) => Compiled = asTypeScript
 ): void {
   const target = join(REPO, file);
   const source = readFileSync(target, 'utf8');
@@ -40,10 +48,10 @@ export function installSourceEdit(
         ({ path }) => {
           if (path !== target) throw new Error('Unexpected module ' + path);
           loaded();
-          return {
-            loader: 'ts',
-            contents: source.replace(find, () => replace),
-          };
+          return compile(
+            source.replace(find, () => replace),
+            path
+          );
         }
       );
     },

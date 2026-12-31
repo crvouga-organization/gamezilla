@@ -1,5 +1,10 @@
 import { t } from '@lingui/core/macro';
 import { useTimers } from '@platform/clock-client/solid';
+import {
+  createSteadyEffect,
+  createSteadyMemo,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import type { GameStudyProps } from '@platform/turn-game-shared/game-presentation';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
@@ -39,7 +44,7 @@ import { TurnActions } from '@product/game-ui-client/game-command';
 import { Side } from '@product/game-ui-client/participants';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal } from 'solid-js';
+import { createSignal } from 'solid-js';
 import { ConnectFourBoard } from './connect-four-board';
 import { alternateWin, columnRatings } from './connect-four-review';
 
@@ -48,7 +53,7 @@ function useBotReply(
   place: (before: ConnectFour, step: ConnectFourStep) => void
 ) {
   const timers = useTimers();
-  createEffect(pending, (current) => {
+  createSteadyEffect(pending, (current) => {
     if (!current) return;
     const timer = timers.setTimeout(() => {
       const column = chooseConnectFourStep(current, 'medium', () => 0);
@@ -80,8 +85,10 @@ function playCues(
 }
 function usePractice(position: () => string) {
   const port = useGameCuePort();
-  const start = createMemo(() => practiceStart(decodeConnectFour(position())));
-  const [game, setGame] = createSignal<ConnectFour>(() => start());
+  const start = createSteadyMemo(() =>
+    practiceStart(decodeConnectFour(position()))
+  );
+  const [game, setGame] = createSteadySignal<ConnectFour>(start);
   const [hint, setHint] = createSignal<ReturnType<typeof practiceHint> | null>(
     null
   );

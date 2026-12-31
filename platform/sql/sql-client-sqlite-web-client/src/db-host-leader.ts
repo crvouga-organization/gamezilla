@@ -1,3 +1,4 @@
+// @io-wall-ok random
 import { assert } from '@platform/assert-shared/singleton';
 import { webTabChannels } from '@platform/browser-client/web-tab-channels';
 import { webTabLocks } from '@platform/browser-client/web-tab-locks';
@@ -7,24 +8,27 @@ import type { Timers } from '@platform/clock-shared/types';
 import {
   isDbChanged,
   isOwnerChanged,
+  isOwnerLeft,
+  isOwnerReady,
   isRpcRequest,
   isRpcResponse,
 } from '@platform/sql-client-sqlite-web-shared/broker-message-guards';
 import type {
-  BrokerToTabMessage,
   ConnectResult,
   DbChangedNotify,
-  PendingRpc,
   RpcOp,
   RpcRequest,
+  RpcResponse,
 } from '@platform/sql-client-sqlite-web-shared/rpc';
 import {
-  awaitRpcResponse,
   createRpcIdFactory,
   leaderLostError,
   responseTxId,
-  settleRpcResponse,
 } from '@platform/sql-client-sqlite-web-shared/rpc';
+import { type HeldLock, holdLivenessLock } from './broker-liveness';
+import { createGuestRequests, type GuestRequests } from './guest-requests';
+import { createGuestWatch, type GuestWatch } from './guest-watch';
+import { createOwnerMail, type OwnerMail } from './owner-mail';
 import type {
   OwnerRuntime,
   TransportOwnerRuntimeFactory,
@@ -35,7 +39,6 @@ import {
 } from './shared-worker-transport';
 
 const VALID_GENERATION = 'leader generation must be a non-negative integer';
-const OWNER_GONE = 'Database owner disconnected';
 
 type LeaderTransportArgs = {
   readonly dbName: string;
@@ -45,20 +48,30 @@ type LeaderTransportArgs = {
   readonly onLost?: (error: unknown) => void;
 };
 
+type Ownership = {
+  readonly name: string;
+  readonly runtime: OwnerRuntime;
+  readonly guests: GuestRequests;
+  readonly watch: GuestWatch;
+  isReady: boolean;
+};
+
 class LeaderTransportImpl implements WebSqlTransport {
   private generation = 0;
   pageReleased = false;
   private readonly nextId: () => string;
-  private readonly pending = new Map<string, PendingRpc>();
+  private readonly mail: OwnerMail;
   private readonly changeListeners = new Set<
     (notify: DbChangedNotify) => void
   >();
   private joining: Promise<ConnectResult> | null = null;
   private inLine: AbortController | null = null;
-  private ownerRuntime: OwnerRuntime | null = null;
+  private own: Ownership | null = null;
+  private question: string | null = null;
   private rpcChannel: TabChannel | null = null;
   private changedChannel: TabChannel | null = null;
   private releaseLock: (() => void) | null = null;
+  private liveness: HeldLock | null = null;
 
   constructor(private readonly args: LeaderTransportArgs) {
     assert.nonEmptyString(
@@ -70,6 +83,7 @@ class LeaderTransportImpl implements WebSqlTransport {
       'leader transport tabId must be non-empty'
     );
     this.nextId = createRpcIdFactory(`lead_${args.tabId}`);
+    this.mail = createOwnerMail(args.timers);
   }
 
   private mustBeCurrent(generation: number): void {
@@ -110,10 +124,31 @@ class LeaderTransportImpl implements WebSqlTransport {
     assert.nonNegativeInteger(generation, VALID_GENERATION);
     const { dbName, timers, createOwnerRuntime } = this.args;
     const runtime = createOwnerRuntime({ dbName, timers });
-    this.ownerRuntime = runtime;
+    const name = crypto.randomUUID();
+    const own: Ownership = {
+      name,
+      runtime,
+      guests: createGuestRequests(runtime),
+      watch: createGuestWatch({ locks: webTabLocks(), timers, runtime }),
+      isReady: false,
+    };
+    this.own = own;
     runtime.onChanged((notify) => this.announce(notify));
     await runtime.open();
     this.mustBeCurrent(generation);
+    own.isReady = true;
+    this.mail.ownerIs({
+      name,
+      deliver: (request) => void this.askMyself(runtime, request),
+    });
+    this.rpcChannel?.post({ type: 'owner-ready', dbName, owner: name });
+  }
+
+  private async askMyself(
+    runtime: OwnerRuntime,
+    request: RpcRequest
+  ): Promise<void> {
+    this.hearAnswer(await runtime.handleRequest(request));
   }
 
   private async succeedOwner(): Promise<void> {
@@ -124,14 +159,13 @@ class LeaderTransportImpl implements WebSqlTransport {
     try {
       await this.holdLock({ signal: inLine.signal });
       this.mustBeCurrent(generation);
-      this.rejectPending(OWNER_GONE);
       const { dbName } = this.args;
       this.rpcChannel?.post({ type: 'owner-changed', dbName });
       await this.becomeOwner();
-      this.announce({ type: 'db-changed', dbName: this.args.dbName });
+      this.announce({ type: 'db-changed', dbName });
     } catch (error: unknown) {
       if (generation !== this.generation) return;
-      this.cancelConnection();
+      this.cancelConnection(error);
       this.args.onLost?.(error);
     }
   }
@@ -150,34 +184,69 @@ class LeaderTransportImpl implements WebSqlTransport {
       payload: { txId },
       origin: tabId,
     };
-    if (this.ownerRuntime !== null) {
-      void this.ownerRuntime.handleRequest(message);
+    if (this.own !== null) {
+      void this.own.runtime.handleRequest(message);
       return;
     }
     this.rpcChannel?.post({ ...message, from: tabId });
   }
 
-  private async onRpcMessage(message: BrokerToTabMessage): Promise<void> {
-    if (isOwnerChanged(message)) {
-      this.rejectPending(OWNER_GONE);
-      return;
-    }
-    if (isRpcResponse(message)) {
-      if (
-        !settleRpcResponse(this.pending, message, this.args.timers) &&
-        this.isOwnRequestId(message.id)
-      ) {
-        const txId = responseTxId(message);
-        if (txId !== undefined) this.abandonLateTx(txId);
-      }
-      return;
-    }
+  private lookForOwner(): void {
     const { dbName, tabId } = this.args;
-    const runtime = this.ownerRuntime;
-    if (runtime === null || !isRpcRequest(message)) return;
-    if (message.from === tabId || message.dbName !== dbName) return;
-    const response = await runtime.handleRequest(message);
-    this.rpcChannel?.post({ ...response, from: tabId });
+    this.question = this.nextId();
+    assert.nonEmptyString(this.question, 'a search for the owner has an id');
+    this.rpcChannel?.post({
+      id: this.question,
+      dbName,
+      op: 'heartbeat',
+      payload: {},
+      from: tabId,
+    });
+  }
+
+  private ownerIs(owner: string): void {
+    assert.nonEmptyString(owner, 'an owner has a name');
+    this.question = null;
+    this.mail.ownerIs({
+      name: owner,
+      deliver: (request) => this.rpcChannel?.post({ ...request, to: owner }),
+    });
+  }
+
+  private hearAnswer(response: RpcResponse): void {
+    const { id, from } = response;
+    if (id === this.question && from !== undefined) this.ownerIs(from);
+    if (this.mail.hear(response) || !this.isOwnRequestId(id)) return;
+    const txId = responseTxId(response);
+    if (txId !== undefined) this.abandonLateTx(txId);
+  }
+
+  private async serveGuest(own: Ownership, request: RpcRequest): Promise<void> {
+    const { dbName, tabId } = this.args;
+    if (request.from === tabId || request.dbName !== dbName) return;
+    const isForMe =
+      request.to === undefined
+        ? own.isReady || request.op !== 'heartbeat'
+        : request.to === own.name;
+    if (!isForMe) return;
+    await own.guests.serve(request, (response) => {
+      this.rpcChannel?.post({ ...response, from: own.name });
+      own.watch.answered(request, response);
+    });
+  }
+
+  private async onRpcMessage(message: unknown): Promise<void> {
+    const { own } = this;
+    if (isRpcResponse(message)) this.hearAnswer(message);
+    else if (isOwnerLeft(message))
+      this.mail.ownerLeft(message.owner, message.unsettled);
+    else if (own !== null) {
+      if (isRpcRequest(message)) await this.serveGuest(own, message);
+    } else if (isOwnerReady(message)) this.ownerIs(message.owner);
+    else if (isOwnerChanged(message)) {
+      this.mail.ownerGone();
+      this.lookForOwner();
+    }
   }
 
   private ensureChannels(): void {
@@ -189,13 +258,27 @@ class LeaderTransportImpl implements WebSqlTransport {
     const channels = webTabChannels();
     if (channels === null) return;
     this.rpcChannel = channels.open(`db-rpc:${dbName}`);
-    this.rpcChannel.listen((message: BrokerToTabMessage) => {
+    this.rpcChannel.listen((message: unknown) => {
       void this.onRpcMessage(message);
     });
     this.changedChannel = channels.open(`db-changed:${dbName}`);
-    this.changedChannel.listen((message: BrokerToTabMessage) => {
-      if (isDbChanged(message)) this.hear(message);
+    this.changedChannel.listen((message: unknown) => {
+      if (!isDbChanged(message)) return;
+      if (this.own === null && !this.mail.hasOwner()) this.lookForOwner();
+      this.hear(message);
     });
+  }
+
+  private async showLife(): Promise<void> {
+    const { generation } = this;
+    assert.nonNegativeInteger(generation, VALID_GENERATION);
+    const liveness = await holdLivenessLock(
+      webTabLocks(),
+      `db-guest:${this.args.dbName}`
+    );
+    if (generation !== this.generation) liveness?.release();
+    this.mustBeCurrent(generation);
+    this.liveness = liveness;
   }
 
   private async join(): Promise<ConnectResult> {
@@ -205,7 +288,11 @@ class LeaderTransportImpl implements WebSqlTransport {
       const isOwner = await this.holdLock({ ifAvailable: true });
       this.mustBeCurrent(generation);
       if (isOwner) await this.becomeOwner();
-      else void this.succeedOwner();
+      else {
+        await this.showLife();
+        this.lookForOwner();
+        void this.succeedOwner();
+      }
       return { role: isOwner ? 'owner' : 'proxy' };
     } catch (error: unknown) {
       if (generation === this.generation) this.cancelConnection();
@@ -220,10 +307,18 @@ class LeaderTransportImpl implements WebSqlTransport {
     return this.joining;
   }
 
+  async handOver(): Promise<void> {
+    assert.nonNegativeInteger(this.generation, VALID_GENERATION);
+    const { generation } = this;
+    await this.own?.guests.finish();
+    if (generation === this.generation) await this.disconnect();
+  }
+
   async disconnect(): Promise<void> {
     assert.nonNegativeInteger(this.generation, VALID_GENERATION);
     const { generation } = this;
-    await this.ownerRuntime?.close();
+    this.own?.guests.turnAway();
+    await this.own?.runtime.close();
     if (generation === this.generation) this.cancelConnection();
   }
 
@@ -234,20 +329,17 @@ class LeaderTransportImpl implements WebSqlTransport {
     assert.nonEmptyString(op, 'leader RPC operation must be non-empty');
     if (this.pageReleased || this.joining === null)
       throw new Error('SQLite page released');
-    const { dbName, tabId, timers } = this.args;
+    const { dbName, tabId } = this.args;
     const id = this.nextId();
-    const message = { id, dbName, op, payload, origin: tabId };
-    if (this.ownerRuntime !== null) {
-      const response = await this.ownerRuntime.handleRequest(message);
+    const message = {
+      ...{ id, dbName, op, payload, origin: tabId, from: tabId },
+      ...(this.liveness !== null ? { liveness: this.liveness.name } : {}),
+    };
+    if (this.own?.isReady === true) {
+      const response = await this.own.runtime.handleRequest(message);
       return unwrapOwnerResponse(this, op, response);
     }
-    return awaitRpcResponse({
-      id,
-      op,
-      pending: this.pending,
-      timers,
-      send: () => this.rpcChannel?.post({ ...message, from: tabId }),
-    });
+    return this.mail.ask(message);
   }
 
   onChanged(listener: (notify: DbChangedNotify) => void): () => void {
@@ -263,32 +355,42 @@ class LeaderTransportImpl implements WebSqlTransport {
     this.cancelConnection();
   }
 
-  private rejectPending(reason: string): void {
-    for (const entry of this.pending.values()) {
-      this.args.timers.clearTimeout(entry.timerId);
-      entry.reject(leaderLostError(reason));
-    }
-    this.pending.clear();
+  private sayGoodbye(): void {
+    if (this.own?.isReady !== true) return;
+    const { name, guests } = this.own;
+    this.rpcChannel?.post({
+      type: 'owner-left',
+      dbName: this.args.dbName,
+      owner: name,
+      unsettled: guests.unsettled(),
+    });
   }
 
-  private cancelConnection(): void {
+  private cancelConnection(
+    reason: unknown = leaderLostError('Page released')
+  ): void {
     assert.nonNegativeInteger(this.generation, VALID_GENERATION);
     this.generation += 1;
     this.joining = null;
     this.inLine?.abort();
+    this.sayGoodbye();
     this.rpcChannel?.close();
     this.rpcChannel = null;
     this.changedChannel?.close();
     this.changedChannel = null;
-    this.rejectPending('Page released');
-    this.ownerRuntime?.release();
-    this.ownerRuntime = null;
+    this.question = null;
+    this.mail.giveUp(reason);
+    this.own?.watch.stop();
+    this.own?.runtime.release();
+    this.own = null;
+    this.liveness?.release();
+    this.liveness = null;
     this.releaseLock?.();
     this.releaseLock = null;
   }
 
   isOwner(): boolean {
-    return this.ownerRuntime !== null;
+    return this.own !== null;
   }
 }
 

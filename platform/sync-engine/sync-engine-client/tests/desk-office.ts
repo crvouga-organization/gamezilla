@@ -29,13 +29,18 @@ export function createOffice(now: () => string) {
   const numbers = new Map<Topic, number>();
   let writes = 0;
   const numberOf = (topic: Topic): string => String(numbers.get(topic) ?? 0);
+  const put = (name: ListName, id: string, body: string): QueryRow => {
+    const row = rowOf(id, body, now());
+    writes += 1;
+    rows.get(LISTS[name].table)?.set(id, row);
+    return row;
+  };
   return {
     numberOf,
+    writeUnannounced: put,
     write(name: ListName, id: string, body: string): PushMessage {
       const { table, topic } = LISTS[name];
-      const row = rowOf(id, body, now());
-      writes += 1;
-      rows.get(table)?.set(id, row);
+      const row = put(name, id, body);
       numbers.set(topic, (numbers.get(topic) ?? 0) + 1);
       return {
         pushSeq: numberOf(topic),

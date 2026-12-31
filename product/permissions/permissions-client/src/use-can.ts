@@ -1,3 +1,4 @@
+import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
 import { createTimedValue } from '@platform/clock-client/solid';
 import type { Decision } from '@platform/policy-shared/decision';
 import { decide, decideLimit } from '@platform/policy-shared/decision';
@@ -9,6 +10,7 @@ import {
 import type {
   AppGrantKey,
   AppLimit,
+  AppQuota,
 } from '@product/permissions-shared/permission-catalog';
 import {
   LIMIT,
@@ -19,6 +21,7 @@ import { decideUnfinishedGames } from '@product/permissions-shared/unfinished-ga
 import { type Accessor, createMemo } from 'solid-js';
 import type { AccessScopeAccessor } from './use-permission-subject';
 import { usePermissionInputs } from './use-permission-subject';
+import type { Permissions } from './use-permissions';
 import { usePrivacyDecision } from './use-privacy-decision';
 
 const DAY_MS = 86_400_000;
@@ -112,5 +115,23 @@ export function useOffered(
   const decision = useDecision(key, scope);
   return createMemo(
     () => decision().allowed || decision().unlockRef !== undefined
+  );
+}
+
+type QuotaShown = {
+  readonly remaining: number | null;
+  readonly decision: Decision;
+};
+
+export function useQuotaShown(
+  permissions: Pick<Permissions, 'can' | 'remaining'>,
+  quota: AppQuota
+): Accessor<QuotaShown> {
+  return createDisplayTimedValue(
+    () => ({
+      remaining: permissions.remaining(quota),
+      decision: permissions.can(quota),
+    }),
+    ({ decision }) => decision.resetsAtMs ?? null
   );
 }

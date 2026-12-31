@@ -8,13 +8,21 @@ import type {
 import { REFUSALS, rowsOf } from '@product/command-contents-harness/database';
 import type { Device } from '@product/command-contents-harness/people';
 import type { Answer } from '@product/command-contents-harness/phones';
-import { commandNamed, fieldsIn } from './commands';
+import {
+  commandNamed,
+  fieldsIn,
+} from '@product/product-server-harness/commands';
+import type { Verdict } from '@product/product-server-harness/product-server';
+import {
+  APPLIED,
+  toldAs,
+} from '@product/product-server-harness/product-server';
+import type { Envelope } from '@product/product-server-harness/requests';
+import type { Decision } from '@product/product-server-harness/rights';
+import { decisionOn } from '@product/product-server-harness/rights';
+import { effectsIn } from './housekeeping';
 import type { Moment } from './moments';
 import { isAlone } from './moments';
-import type { Envelope, Verdict } from './product-server';
-import { APPLIED, toldAs } from './product-server';
-import type { Decision } from './rights';
-import { decisionOn } from './rights';
 import type { World } from './world';
 
 export type CommandInvariant = SystemInvariant<World>;
@@ -24,7 +32,7 @@ type Check = Pick<CommandInvariant, 'check'>;
 
 const LONGEST_EVIDENCE = 600;
 
-function reportTo(claim: string, breach: Breach): void {
+export function reportTo(claim: string, breach: Breach): void {
   if (breach !== null)
     throw new BrokenContract(
       `${claim}: ${breach.place}`,
@@ -64,56 +72,6 @@ export function inTheEnd(
     check: ({ surface: world }) => reportTo(claim, breachIn(world)),
   };
 }
-
-const OWN_NOTES_OF_THE_SERVER =
-  /^(sync_engine_(mutations_applied|write_rejections|observability_events|topic_seq)|client_config)$/;
-
-type Housekeeping = {
-  readonly table: string;
-  readonly reason: string;
-  readonly isIt: (change: Change) => boolean;
-};
-
-const isOver = (end: unknown, now: unknown): boolean =>
-  typeof end === 'string' &&
-  typeof now === 'string' &&
-  Date.parse(end) <= Date.parse(now);
-
-export const HOUSEKEEPING: readonly Housekeeping[] = [
-  {
-    table: 'sync_engine_operations',
-    reason:
-      'Whoever asks for work that only the server does also closes the work of anybody whose time is over.',
-    isIt: ({ before, after }) =>
-      after?.['error_code'] === 'OPERATION_EXPIRED' &&
-      isOver(before?.['expires_at'], after['updated_at']),
-  },
-  {
-    table: 'sync_engine_operations',
-    reason:
-      'Whoever asks for work that only the server does also removes every link whose time is over.',
-    isIt: ({ before, after }) =>
-      after?.['action'] === null &&
-      before?.['status'] === after['status'] &&
-      isOver(before?.['action_expires_at'], after['updated_at']),
-  },
-  {
-    table: 'matchmaking_owners',
-    reason:
-      'A row without a search only makes two saves about the same player wait for each other.',
-    isIt: ({ before, after }) =>
-      before === null && after?.['current_id'] === null,
-  },
-];
-
-export const isOwnNote = (change: Change): boolean =>
-  OWN_NOTES_OF_THE_SERVER.test(change.table) ||
-  HOUSEKEEPING.some(
-    ({ table, isIt }) => table === change.table && isIt(change)
-  );
-
-export const effectsIn = ({ changes }: Moment): readonly Change[] =>
-  changes.filter((change) => !isOwnNote(change));
 
 export type Case = {
   readonly moment: Moment;
@@ -169,6 +127,17 @@ export function casesIn(moment: Moment): readonly Case[] {
     });
   });
 }
+
+function kindOf({ before, after }: Change): string {
+  if (after === null) return 'removed';
+  return before === null ? 'added' : 'changed';
+}
+
+export const toldOf = (effects: readonly Change[]): string =>
+  effects.map((change) => `${kindOf(change)} in ${change.table}`).join(', ');
+
+export const effectsOfOne = (moment: Moment): readonly Change[] =>
+  isAlone(moment) ? effectsIn(moment) : [];
 
 const commandIn = ({ envelope }: Case): string => envelope.name;
 

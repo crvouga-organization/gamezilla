@@ -119,6 +119,7 @@ function openFromLobby() {
         opens++;
         return openSpaceRoom(identity.spaceId, {}, transport);
       },
+      timers: createHarnessClock().timers,
       logger,
     }),
   }));
@@ -252,6 +253,7 @@ async function openWithWork(place: string, work: keyof typeof WAITING) {
         return room;
       },
       logger,
+      timers: createHarnessClock().timers,
     }),
   }));
   await waitFor(() => expect(connection.room()).not.toBeNull());
@@ -336,6 +338,7 @@ test('a room that finishes opening after switching spaces cannot replace the cur
         await delayed.promise;
         return late;
       },
+      timers: createHarnessClock().timers,
       logger,
     }),
   }));
@@ -349,6 +352,52 @@ test('a room that finishes opening after switching spaces cannot replace the cur
     expect(connection.room()).toBe(next);
     expect(connection.roomIsCurrent(late)).toBe(false);
     expect(connection.roomIsCurrent(next)).toBe(true);
+  } finally {
+    dispose();
+  }
+});
+
+// regression: a-space-that-did-not-open-stayed-closed
+test('a space that could not be opened is opened again, over a new connection', async () => {
+  const { clock, timers } = createHarnessClock();
+  const { promise: noticed, resolve: notice } = Promise.withResolvers<void>();
+  const connections: string[] = [];
+  let tries = 0;
+  const { connection, dispose } = createRoot((dispose) => ({
+    dispose,
+    connection: createSpaceRoomSession({
+      session: () => session,
+      clientId: () => 'tab',
+      transportFor: () => {
+        const nth = String(connections.length);
+        connections.push('open');
+        const { transport } = transportDouble();
+        return {
+          ...transport,
+          destroy: () => {
+            connections[Number(nth)] = 'closed';
+          },
+        };
+      },
+      open: async (identity, transport) => {
+        tries += 1;
+        if (tries === 1) throw new Error('the database is busy');
+        return openSpaceRoom(identity.spaceId, {}, transport);
+      },
+      timers,
+      logger: { error: () => notice() },
+    }),
+  }));
+  try {
+    flush();
+    await noticed;
+    expect(connection.room()).toBeNull();
+    clock.advance(999);
+    expect(tries).toBe(1);
+    clock.advance(1);
+    await waitFor(() => expect(connection.room()).not.toBeNull());
+    expect(tries).toBe(2);
+    expect(connections).toEqual(['closed', 'open']);
   } finally {
     dispose();
   }

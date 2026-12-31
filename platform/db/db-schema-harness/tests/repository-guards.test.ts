@@ -53,7 +53,7 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
       'the isolated PostgreSQL emulator removes its query statistics extension before taking the fixture snapshot',
     statement: 'DROP EXTENSION IF EXISTS pg_stat_statements',
   },
-  'product/app-shell/command-scenarios-harness/src/recipes.ts': {
+  'product/app-shell/product-server-harness/src/recipes.ts': {
     reason: 'literal hostile text supplied as a command argument',
     statement: "`'; DROP TABLE spaces; -- ${mark}`",
   },

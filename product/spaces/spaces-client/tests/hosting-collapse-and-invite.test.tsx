@@ -19,6 +19,7 @@ import { Journey } from '@platform/ui-semantic-client/semantic-page';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { LocalDbReadyProvider } from '@product/app-env-client/local-db-ready-context';
+import { useHostingInvite } from '@product/app-module-client/hosting-invite-slot';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
 import { AuthModalsProviderCore } from '@product/auth-client/auth-modals-context';
 import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
@@ -26,10 +27,7 @@ import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_TOKEN_KEY,
 } from '@product/auth-shared/auth-storage-keys';
-import {
-  HostingAccount,
-  useHostingInvite,
-} from '@product/spaces-client/hosting-invite';
+import { HostingAccount } from '@product/spaces-client/hosting-invite';
 import { Handles } from '@product/test-ids-shared/handles';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';

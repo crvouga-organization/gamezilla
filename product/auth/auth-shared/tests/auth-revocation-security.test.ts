@@ -23,16 +23,14 @@ import {
   publishAuthRevocation,
   registerAuthRevocationPublisher,
 } from '@product/auth-shared/account-privacy';
+import { ANON_ID_HEADER } from '@product/auth-shared/auth-context';
 import {
   BearerAuthResolver,
   clearBearerAccountCache,
   invalidateBearerAccountCache,
   invalidateBearerExternalUserCache,
 } from '@product/auth-shared/bearer-resolve';
-import {
-  ANON_ID_HEADER,
-  SessionAuth,
-} from '@product/auth-shared/session-middleware';
+import { SessionAuth } from '@product/auth-shared/session-middleware';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 
 const DEVICE_ID = '00000000-0000-4000-8000-000000000010';

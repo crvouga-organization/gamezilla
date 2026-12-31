@@ -27,7 +27,10 @@ async function countingDatabase(): Promise<{
     },
   });
   await client.run(
-    sql`CREATE TABLE spaces (id text PRIMARY KEY, host_member_id text, host_account_id text)`
+    sql`CREATE TABLE spaces (id text PRIMARY KEY, host_member_id text, host_account_id text, stopped_at text, ended_at text, deleted_at text)`
+  );
+  await client.run(
+    sql`CREATE TABLE friends_friendships (user_low text, user_high text, deleted_at text)`
   );
   await client.run(
     sql`CREATE TABLE spaces_users_rows (id text PRIMARY KEY, space_id text, user_id text, created_at text, created_by_account_id text, joined boolean, participation_revision integer, deleted_at text)`

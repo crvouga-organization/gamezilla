@@ -50,6 +50,13 @@ test('a scenario survives being written to a file and read back', () => {
   expect(parseScenario(JSON.parse(JSON.stringify(SCENARIO)))).toEqual(SCENARIO);
 });
 
+test('the moment a scenario starts at is kept', () => {
+  const moment = { startsAt: 1_900_000_000_000, zone: 'Asia/Kolkata' };
+  expect(
+    parseScenario(changed((scenario) => Object.assign(scenario, moment)))
+  ).toMatchObject(moment);
+});
+
 test('absent network faults and decisions mean none', () => {
   const plain = changed((scenario) => {
     delete scenario['network'];
@@ -65,6 +72,8 @@ test.each<[string, string, unknown]>([
   ['target must be text', 'target', ''],
   ['fidelity must be one of in-process, localhost', 'fidelity', 'staging'],
   ['seed must be a whole number', 'seed', -1],
+  ['zone must be one of UTC', 'zone', 'Mars/Olympus_Mons'],
+  ['startsAt must be a whole number', 'startsAt', 0.5],
   ['network must be an object', 'network', 'slow'],
   ['steps must be a list', 'steps', {}],
   ['step action must be text', 'steps', [{ args: [] }]],

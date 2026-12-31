@@ -5,6 +5,7 @@ import {
 
 const assertFile = 'platform/std/assert-shared/src/assert.ts';
 const crashFile = 'platform/std/assert-shared/src/crash.ts';
+const observerFile = 'platform/std/assert-shared/src/crash-observer.ts';
 const presentFile = 'platform/std/assert-shared/src/present.ts';
 const testFile = 'tests/assert.test.ts';
 const presentTest = 'tests/present.test.ts';
@@ -66,6 +67,30 @@ const mutants: readonly Mutant[] = [
     find: 'h.crash(message, context);\n        throw new AssertCrashError(message, context);',
     replace: 'h.crash(message, context);\n        return;',
     evidence: /\(fail\) .*guarantees fail-closed crash dispatch/,
+  },
+  {
+    file: observerFile,
+    test: testFile,
+    id: 'crash-tells-no-observer',
+    find: 'for (const observe of observers) observe(crash);',
+    replace: 'void crash;',
+    evidence: /\(fail\) .*every observer hears every crash once/,
+  },
+  {
+    file: observerFile,
+    test: testFile,
+    id: 'crash-observer-never-stops',
+    find: 'observers.delete(observer);',
+    replace: 'observers.has(observer);',
+    evidence: /\(fail\) .*every observer hears every crash once/,
+  },
+  {
+    file: observerFile,
+    test: testFile,
+    id: 'crash-observer-keeps-the-crashes',
+    find: 'stopHearing();',
+    replace: 'void stopHearing;',
+    evidence: /\(fail\) .*others handle crashes again afterwards/,
   },
   {
     file: presentFile,

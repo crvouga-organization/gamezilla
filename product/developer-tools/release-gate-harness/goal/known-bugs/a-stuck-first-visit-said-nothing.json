@@ -1,0 +1,4 @@
+{
+  "summary": "On a first visit the page shows buttons and tabs before the app behind it has started. When the start failed or did not get on, the page stayed as it was: nothing on it worked, no message appeared and there was no way to reload.",
+  "regressionTest": "product/app-shell/app-root-client/tests/startup-stall.test.ts"
+}

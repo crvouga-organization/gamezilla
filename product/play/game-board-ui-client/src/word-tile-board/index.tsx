@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { createMediaQuery } from '@platform/ui-client/media-query';
 import {
   createFrameResizeObserver,
@@ -10,13 +11,7 @@ import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import paint from '@product/game-ui-client/game-tile/game-tile.module.css';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import { cellGridStep } from '../cell-grid-board/index';
 import styles from './word-tile-board.module.css';
 import { BoardRows } from './word-tile-cell';
@@ -297,10 +292,14 @@ function createPrecisionCenter(
   aim: () => number
 ): (index: number) => void {
   const [pendingWrite, setPendingWrite] =
-    createSignal<PendingViewportUpdate | null>(null, { equals: false });
-  createEffect(pendingWrite, (update) => {
-    if (update?.element.isConnected) applyViewportUpdate(update);
-  });
+    createSignal<PendingViewportUpdate | null>(null);
+  createSteadyEffect(
+    pendingWrite,
+    (update) => {
+      if (update?.element.isConnected) applyViewportUpdate(update);
+    },
+    { equals: Object.is }
+  );
   const planCenterOn = (index: number): ScrollTarget | null => {
     const element = viewport();
     if (!element || !enlarged()) return null;
@@ -328,7 +327,7 @@ function createPrecisionCenter(
     element.scrollLeft = scroll.left;
     element.scrollTop = scroll.top;
   };
-  createEffect(
+  createSteadyEffect(
     () => (enlarged() ? viewport() : undefined),
     (element) =>
       element
@@ -371,7 +370,7 @@ function createBoardMoves(
       ? viewport()
       : undefined
   );
-  createEffect(movable, (clip) => {
+  createSteadyEffect(movable, (clip) => {
     const board = root();
     if (!clip || !board) return undefined;
     return bindWordPointers(clip, (event) =>
@@ -399,10 +398,10 @@ function createBoardView(props: WordTileBoardProps) {
     enlarged,
     () => selectedIndex() ?? lastPlay.played() ?? centreIndex(props)
   );
-  createEffect(lastPlay.arrived, (index) => {
+  createSteadyEffect(lastPlay.arrived, (index) => {
     if (index !== undefined) untrack(() => centerOn(index));
   });
-  createEffect(
+  createSteadyEffect(
     () => props.cursor?.cell,
     (cursorCell) => {
       if (cursorCell === undefined || !element) return;

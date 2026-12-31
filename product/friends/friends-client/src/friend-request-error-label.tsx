@@ -12,6 +12,8 @@ export function useFriendRequestErrorText(): (code: string) => string {
         return t`This person already sent you a friend request.`;
       case 'FRIENDS_ALREADY_FRIENDS':
         return t`You are already friends with this person.`;
+      case 'FRIENDS_REQUESTS_DISABLED':
+        return t`You can't send this person a friend request right now.`;
       default:
         return t`Your friend request could not be shared. Try again.`;
     }

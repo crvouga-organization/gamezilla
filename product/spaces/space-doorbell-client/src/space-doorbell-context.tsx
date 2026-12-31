@@ -1,9 +1,9 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   onCleanup,
   untrack,
   useContext,
@@ -41,7 +41,7 @@ export function SpaceDoorbellProvider(props: {
 export function useDoorbellWhenCompanyAwaited(atMenu: Accessor<boolean>): void {
   const env = useOptionalClientEnv();
   const doorbell = useContext(SpaceDoorbellContext);
-  createEffect(atMenu, (waiting) =>
+  createSteadyEffect(atMenu, (waiting) =>
     waiting && env !== undefined && doorbell !== null
       ? whenCompanyAwaited(env, doorbell.listen)
       : undefined

@@ -27,6 +27,7 @@ import { registeredRegressionTest } from './registered-regression-test';
 import { isSourceModule, sourceCommentViolations } from './source-comments';
 import { sqlPerfViolations } from './sql-perf-lint';
 import { sqlVerifyViolations } from './sql-verify';
+import { steadyStateViolations } from './steady-state';
 import {
   isStylesheetOrConfig,
   stylesheetConfigViolations,
@@ -86,13 +87,21 @@ export function unsettledQueriesOk(
   pkg: string,
   sources: readonly { path: string; text: string }[]
 ): boolean {
-  return clean(
+  const files = sources.map((s) => ({
+    path: `${pkg}/${s.path}`,
+    text: s.text,
+  }));
+  const isDrawnFromAnswers = clean(
     pkg,
     'a screen must never draw before the local database has answered (platform/build/workspace-cli-harness/scripts/unsettled-queries.ts)',
-    unsettledQueryViolations(
-      sources.map((s) => ({ path: `${pkg}/${s.path}`, text: s.text }))
-    )
+    unsettledQueryViolations(files)
   );
+  const isKeptThroughNews = clean(
+    pkg,
+    'what a person did stays when news about something else comes in (platform/build/workspace-cli-harness/scripts/steady-state.ts)',
+    steadyStateViolations(files)
+  );
+  return isDrawnFromAnswers && isKeptThroughNews;
 }
 
 function readWholeFile(path: string): string | undefined {

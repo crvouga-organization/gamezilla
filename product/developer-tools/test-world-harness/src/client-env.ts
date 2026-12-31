@@ -1,6 +1,11 @@
 // @io-wall-ok dynamic
 
 import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
+import {
+  createHarnessPage,
+  type HarnessPage,
+  type PageState,
+} from '@platform/clock-shared/harness-page';
 import type { Timers } from '@platform/clock-shared/types';
 import {
   createInMemoryNetworkStatePort,
@@ -69,7 +74,7 @@ import { fixtureSignupName } from './signup-fixture';
 import type { HarnessSql } from './sql-types';
 import type { HarnessTeamRules } from './team-rules';
 
-export type HarnessWindow = {
+type HarnessWindow = {
   readonly setForeground: (foreground: boolean) => void;
   readonly setFocused: (focused: boolean) => void;
 };
@@ -315,7 +320,32 @@ function harnessDeviceModeration(deps: HarnessClientEnvDeps, id: string) {
   });
 }
 
-function harnessBasePorts(deps: HarnessClientEnvDeps, id: string) {
+export type DevicePage = {
+  readonly turn: (next: PageState) => void;
+  readonly runFreely: () => void;
+  readonly setFocused: (focused: boolean) => void;
+};
+
+function shownTo(
+  page: HarnessPage,
+  { setForeground, setFocused }: HarnessWindow
+): DevicePage {
+  return {
+    setFocused: (focused) => page.hear(() => setFocused(focused)),
+    turn: (next) => {
+      if (next === 'shown') page.turn(next);
+      setForeground(next === 'shown');
+      page.turn(next);
+    },
+    runFreely: () => page.turn('shown'),
+  };
+}
+
+function harnessBasePorts(
+  deps: HarnessClientEnvDeps,
+  id: string,
+  page: HarnessPage
+) {
   const { session, timers, net } = deps;
   const signals = createPartitionAwareDeviceSignals({
     session,
@@ -329,11 +359,11 @@ function harnessBasePorts(deps: HarnessClientEnvDeps, id: string) {
       timers,
       origin: HARNESS_SERVER_URL,
     }),
-    frame: harnessFramePort(session.ports.clock, timers),
+    frame: harnessFramePort(session.scheduler.underlying, page),
     network: signals.network,
     lifecycle: signals.lifecycle,
     windowFocus: signals.windowFocus,
-    window: signals.window,
+    devicePage: shownTo(page, signals.window),
     clock: session.ports.clock,
     timers,
   };
@@ -394,14 +424,23 @@ export function clientIdGenerator(seed: bigint, device: string) {
   );
 }
 
+function pageOf(world: HarnessClientEnvDeps): HarnessPage {
+  return createHarnessPage({
+    clock: world.session.scheduler.underlying.clock,
+    timers: world.timers,
+  });
+}
+
 export function makeHarnessClientEnv(
-  deps: HarnessClientEnvDeps,
+  world: HarnessClientEnvDeps,
   args: HarnessClientArgs
 ): {
   readonly env: ClientEnv;
   readonly browser: HarnessBrowser;
-  readonly window: HarnessWindow;
+  readonly page: DevicePage;
 } {
+  const page = pageOf(world);
+  const deps = { ...world, timers: page.timers };
   const { session, seed, timers } = deps;
   const { id, clientSql, namespace: ns } = args;
   const { server, browserFetch } = clientNetwork(deps, id);
@@ -416,7 +455,7 @@ export function makeHarnessClientEnv(
     secureStorage,
   });
   const events = clientEvents(deps, id);
-  const { window, ...basePorts } = harnessBasePorts(deps, id);
+  const { devicePage, ...basePorts } = harnessBasePorts(deps, id, page);
   const { pushOn } = deps.composition;
   const env = assembleClientEnv({
     ...basePorts,
@@ -449,5 +488,5 @@ export function makeHarnessClientEnv(
     resolveDatabaseName: ({ userId }) => `${ns}_${userId}`,
     moderation: harnessDeviceModeration(deps, id),
   });
-  return { env, browser, window };
+  return { env, browser, page: devicePage };
 }

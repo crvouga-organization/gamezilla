@@ -7,10 +7,11 @@ export async function evaluateOpeningStages(
   evaluate?: (url: string) => Promise<unknown>,
   options: {
     readonly name?: string;
+    readonly arrives?: (url: string) => Promise<void>;
     readonly yieldTask?: () => Promise<void>;
   } = {}
 ): Promise<void> {
-  for (const stage of preloadOpening(document, options.name)) {
+  for (const stage of preloadOpening(document, options.name, options.arrives)) {
     for (const entry of stage) {
       await (evaluate ? evaluate(entry.url) : entry.evaluate());
     }

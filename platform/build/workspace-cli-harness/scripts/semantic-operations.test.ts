@@ -19,6 +19,12 @@ test.each(['keyHint', 'shortcuts', 'shortcutDescription', 'shortcutRepeat'])(
   }
 );
 
+test('a harness may open the database of a phone, which renders nothing', () => {
+  const api = '@platform/device-capacitor-client/wall-capacitor-sqlite';
+  const call = 'createNativeSqliteClient';
+  expect(errors(`import { ${call} } from '${api}'; ${call}()`)).toEqual([]);
+});
+
 describe('example inputs and the runtime boundary', () => {
   const fixture = '@platform/ui-semantic-client/testing/examples';
   const imported = `import { ExampleContext } from '${fixture}'`;

@@ -1,4 +1,6 @@
+import { createArrival } from '@platform/async-client/deferred-component';
 import { useClock } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import {
   createTurnGames,
@@ -15,7 +17,7 @@ import {
   useGameCuePort,
 } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
+import { createMemo, onCleanup } from 'solid-js';
 import type { SpaceRoomModule } from './space-module-context';
 import { SPACE_ROOM_COMPOSER, withGameRegistry } from './space-room-composer';
 
@@ -43,56 +45,6 @@ export type SpaceRoomComposerSource = {
   readonly peek: () => SpaceRoomComposerModule | undefined;
 };
 
-function useSpaceRoomComposer(
-  retryToken: () => number,
-  source: SpaceRoomComposerSource
-) {
-  const [composer, setComposer] = createSignal(source.peek());
-  const [attempt, setAttempt] = createSignal(0);
-  let loading = false;
-  let retryPending = false;
-  let disposed = false;
-  onCleanup(() => {
-    disposed = true;
-  });
-  createEffect(
-    () => ({
-      retry: retryToken(),
-      attempt: attempt(),
-      loaded: composer() !== undefined,
-    }),
-    ({ loaded }) => {
-      if (loaded) return;
-      const cached = source.peek();
-      if (cached !== undefined) {
-        setComposer(cached);
-        return;
-      }
-      if (loading) {
-        retryPending = true;
-        return;
-      }
-      loading = true;
-      retryPending = false;
-      void source.load().then(
-        (next) => {
-          loading = false;
-          retryPending = false;
-          if (!disposed) setComposer(next);
-        },
-        () => {
-          loading = false;
-          if (!disposed && retryPending) {
-            retryPending = false;
-            setAttempt((count) => count + 1);
-          }
-        }
-      );
-    }
-  );
-  return composer;
-}
-
 export function GamesBootstrapRuntime(props: {
   readonly games: readonly GameDefinition[];
   readonly clients: readonly GameClientDefinition[];
@@ -103,9 +55,9 @@ export function GamesBootstrapRuntime(props: {
 }): JSX.Element {
   const clock = useClock();
   const random = useRandom();
-  const composer = useSpaceRoomComposer(
-    () => props.retryToken ?? 0,
-    props.composer ?? SPACE_ROOM_COMPOSER
+  const composer = createArrival<SpaceRoomComposerModule>(
+    props.composer ?? SPACE_ROOM_COMPOSER,
+    { hurry: () => props.retryToken }
   );
   const spaceRoomModule = createMemo<SpaceRoomModule | undefined>(() => {
     const loaded = composer();
@@ -131,7 +83,7 @@ export function GamesBootstrapRuntime(props: {
       client.presentation === undefined ? [] : [client.presentation]
     )
   );
-  createEffect(
+  createSteadyEffect(
     () => ({
       spaceRoomModule: spaceRoomModule(),
       rules: rules(),

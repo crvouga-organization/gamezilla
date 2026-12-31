@@ -5,6 +5,7 @@ import sql, { type Sql } from '@platform/sql-shared/sql';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
+import type { QueryDef } from '@platform/sync-engine-shared/queries-types';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 
 export const MINE = 'user:alice';
@@ -20,7 +21,14 @@ export const TABLES = [
 ] as const;
 export type Table = (typeof TABLES)[number];
 
-export type ListName = 'notes' | 'cards' | 'tags' | 'news' | 'names' | 'labels';
+export type ListName =
+  | 'notes'
+  | 'cards'
+  | 'tags'
+  | 'news'
+  | 'names'
+  | 'labels'
+  | 'visitors';
 type List = {
   readonly table: Table;
   readonly topic: Topic;
@@ -57,7 +65,14 @@ export const LISTS: Readonly<Record<ListName, List>> = {
   },
   names: { table: 'desk_names', topic: MINE, rows: NOT_NOTED },
   labels: { table: 'desk_names', topic: MINE, rows: NOT_NOTED },
+  visitors: {
+    table: 'desk_names',
+    topic: MINE,
+    rows: sql`SELECT * FROM desk_names WHERE deleted_at IS NULL ORDER BY id`,
+  },
 };
+
+export const VISITORS_TRUSTED_FOR_MS = 15 * 60_000;
 
 export function isListName(name: string): name is ListName {
   return Object.hasOwn(LISTS, name);
@@ -73,28 +88,32 @@ export const schema = registerTables([
   defineTable({ domain: 'desk', name: 'desk_names', columns }),
 ]);
 
-function readAll(
-  name: ListName,
-  changesWith?: 'owner' | 'followed',
-  noticesLater: readonly Table[] = []
-) {
+type News = Pick<QueryDef, 'changesWith' | 'noticesLater' | 'trustedForMs'>;
+
+function readAll(name: ListName, news: News = {}) {
   const { rows, table, topic } = LISTS[name];
   return defineQuery({
     name,
     entryChannel: () => [topic],
-    noticesLater,
-    ...(changesWith === undefined ? {} : { changesWith }),
+    ...news,
     run: async ({ db }) => ({ [table]: await db.query(rows) }),
   });
 }
 
 export const queryRegistry = {
-  notes: readAll('notes', 'owner'),
-  cards: readAll('cards', 'followed'),
+  notes: readAll('notes', { changesWith: 'owner' }),
+  cards: readAll('cards', { changesWith: 'followed' }),
   tags: readAll('tags'),
-  news: readAll('news', 'followed'),
-  names: readAll('names', 'owner', ['desk_notes']),
-  labels: readAll('labels', 'owner'),
+  news: readAll('news', { changesWith: 'followed' }),
+  names: readAll('names', {
+    changesWith: 'owner',
+    noticesLater: ['desk_notes'],
+  }),
+  labels: readAll('labels', { changesWith: 'owner' }),
+  visitors: readAll('visitors', {
+    changesWith: 'followed',
+    trustedForMs: VISITORS_TRUSTED_FOR_MS,
+  }),
 };
 
 const args = {

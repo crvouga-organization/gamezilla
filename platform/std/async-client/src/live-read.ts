@@ -1,10 +1,8 @@
 import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-} from 'solid-js';
+  createSteadyEffect,
+  createSteadyMemo,
+} from '@platform/clock-client/steady';
+import { type Accessor, createSignal, onCleanup } from 'solid-js';
 
 export type LiveRead<T> = {
   readonly shown: Accessor<T | undefined>;
@@ -18,7 +16,7 @@ export function createLiveRead<S, T>(
   read: (source: S) => Promise<T>
 ): LiveRead<T> {
   const [turn, setTurn] = createSignal(0);
-  const asked = createMemo(() => ({ source: source(), turn: turn() }));
+  const asked = createSteadyMemo(() => ({ source: source(), turn: turn() }));
   const [answered, setAnswered] = createSignal<object>();
   const [shown, setShown] = createSignal<{ readonly value: T }>();
   const [failed, setFailed] = createSignal(false);
@@ -28,7 +26,7 @@ export function createLiveRead<S, T>(
     waiting = [];
     for (const resolve of ended) resolve();
   };
-  createEffect(asked, (request) => {
+  createSteadyEffect(asked, (request) => {
     const from = request.source;
     if (from === undefined) {
       release();

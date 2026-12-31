@@ -35,6 +35,7 @@ import {
 } from '@product/game-puzzle-shared/content-topic-map';
 import { puzzleCatalogueTopic } from '@product/game-puzzle-shared/puzzle-catalogue';
 import { PUZZLE_TELEMETRY } from '@product/game-puzzle-shared/telemetry';
+import { keepFinishedSessionsConsumer } from '@product/game-session-server/finished-sessions-consumer';
 import {
   createMatchControlCatalog,
   type LazyMatchRulesSource,
@@ -248,6 +249,9 @@ function deferredResultServer(
     registerOutbox(registry) {
       const before = new Set(registry.all().map((consumer) => consumer.id));
       registerMatchRoomConsumers(registry, state.deps.rooms);
+      registry.register(
+        keepFinishedSessionsConsumer(matchRules.loadRules, state.deps.rooms)
+      );
       registerLazyGameOutboxConsumers(registry, state);
       for (const consumer of registry.all()) {
         if (!before.has(consumer.id)) state.eagerConsumerIds.add(consumer.id);

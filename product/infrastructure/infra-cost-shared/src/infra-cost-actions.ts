@@ -87,7 +87,7 @@ export const MEASURED_ACTIONS = {
   stopSpace: {
     name: 'Stopping a space',
     before: [5, 21, 0, 53_117, 0, 2, 1, 4, 0, 306, 0, 1432, 0],
-    now: [3, 13, 1, 8034, 0, 3, 0, 2, 5, 21, 1127, 215, 0],
+    now: [3, 15, 1, 8034, 0, 3, 0, 2, 5, 21, 1127, 215, 0],
   },
   botGame: {
     name: 'A game against the computer',

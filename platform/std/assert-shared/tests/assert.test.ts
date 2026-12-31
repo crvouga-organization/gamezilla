@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { Assert, type AssertErrorMode } from '@platform/assert-shared/assert';
 import { AssertCrashError } from '@platform/assert-shared/assert-crash-error';
 import { getCrashCount } from '@platform/assert-shared/crash';
+import { observeCrashes } from '@platform/assert-shared/crash-observer';
 import { assert } from '@platform/assert-shared/singleton';
 import { ValidationError } from '@platform/assert-shared/validation-error';
 
@@ -207,6 +208,53 @@ test('guarantees fail-closed crash dispatch, re-entrancy guard, and bounded cont
   expect(err.__assertion_failure).toBe(true);
   expect(err.isAssertCrash).toBe(true);
   expect(err.context?.['self']).toBe('[Circular]');
+});
+
+test('every observer hears every crash once, also one that other code catches', () => {
+  const heard: string[] = [];
+  const hearAs =
+    (name: string) =>
+    ({ message, context, stack }: AssertCrashError): void => {
+      heard.push(`${name}: ${message} ${JSON.stringify(context)}`);
+      expect(stack).toContain('assert.test.ts');
+    };
+  const a: Assert = assert;
+  const stopFirst = observeCrashes(hearAs('first'));
+  const stopSecond = observeCrashes(hearAs('second'));
+  try {
+    expect(() => a.ok(false, 'caught', { seat: 2 })).toThrow(AssertCrashError);
+    a.ok(true, 'holds');
+    expect(heard).toEqual([
+      'first: caught {"seat":2}',
+      'second: caught {"seat":2}',
+    ]);
+    stopFirst();
+    expect(() => a.ok(false, 'later')).toThrow(AssertCrashError);
+    expect(heard.slice(2)).toEqual(['second: later undefined']);
+  } finally {
+    stopSecond();
+  }
+  expect(() => a.ok(false, 'nobody observes')).toThrow(AssertCrashError);
+  expect(heard).toHaveLength(3);
+});
+
+test('an observed crash is always the assertion that failed, and others handle crashes again afterwards', () => {
+  const a: Assert = assert;
+  const dispose = Assert.registerCrashHandler({
+    priority: 1,
+    match: () => true,
+    crash: (message) => {
+      throw new RangeError(`handled ${message}`);
+    },
+  });
+  const stop = observeCrashes(() => undefined);
+  try {
+    expect(() => a.ok(false, 'observed')).toThrow(AssertCrashError);
+    stop();
+    expect(() => a.ok(false, 'alone')).toThrow(new RangeError('handled alone'));
+  } finally {
+    dispose();
+  }
 });
 
 test('guards against re-entrant crashes without infinite recursion', () => {

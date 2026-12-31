@@ -3,6 +3,10 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import {
+  createSteadyMemo,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import type { BoardMove } from '@product/quoridor-board-client/position';
 import {
   decodeQuoridor,
@@ -10,13 +14,7 @@ import {
   type Quoridor,
   quoridorCellName,
 } from '@product/quoridor-shared/quoridor';
-import {
-  type Accessor,
-  createMemo,
-  createSignal,
-  onCleanup,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, onCleanup, untrack } from 'solid-js';
 
 function nextMove(
   before: Quoridor | undefined,
@@ -75,18 +73,15 @@ type OptimisticQuoridorSource = {
 export function createOptimisticQuoridor(source: OptimisticQuoridorSource) {
   const frame = useOptionalFramePort();
   const timers = useOptionalTimers();
-  const baseGame = createMemo(() => decodeQuoridor(source.position));
-  const syncKey = createMemo(() => source.syncKey);
-  const rawInteractive = createMemo(() => source.interactive);
-  const [optimistic, setOptimistic] = createSignal<Quoridor | null>(() => {
-    baseGame();
-    syncKey();
-    rawInteractive();
-    return null;
-  });
+  const position = createMemo(() => source.position);
+  const baseGame = createMemo(() => decodeQuoridor(position()));
+  const [optimistic, setOptimistic] = createSteadySignal(
+    () => [source.position, source.syncKey, source.interactive],
+    (): Quoridor | null => null
+  );
   let stopCommit = (): void => undefined;
   onCleanup(() => stopCommit());
-  const game = createMemo(() => optimistic() ?? baseGame());
+  const game = createSteadyMemo(() => optimistic() ?? baseGame());
   const interactive = createMemo(
     () => source.interactive && optimistic() === null
   );

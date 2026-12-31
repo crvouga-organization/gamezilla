@@ -1,4 +1,5 @@
 import type { AvatarConfig } from '@product/profile-shared/avatar-config';
+import { approvedChoicesForStyle } from '@product/profile-shared/avatar-style-choices';
 import type { SchemaField } from '@product/profile-shared/dicebear-schema';
 import { getFieldsByTab } from '@product/profile-shared/dicebear-schema';
 import type {
@@ -12,6 +13,12 @@ export type AvatarColorField = Extract<SchemaField, { kind: 'color' }>;
 
 export function avatarStyleKey(draft: AvatarConfig): StyleKey {
   return styleKeyOrDefault(draft.style);
+}
+
+export function editableAvatar(config: AvatarConfig): AvatarConfig {
+  const style = avatarStyleKey(config);
+  const options = approvedChoicesForStyle(style, config.options);
+  return { ...config, style, options };
 }
 
 export function avatarEditorFields(style: AvatarStyle | undefined): {

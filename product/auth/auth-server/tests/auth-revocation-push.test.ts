@@ -22,11 +22,11 @@ import {
   registerAuthRevocationPublisher,
 } from '@product/auth-shared/account-privacy';
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
+import { ANON_ID_HEADER } from '@product/auth-shared/auth-context';
 import {
   BearerAuthResolver,
   clearBearerAccountCache,
 } from '@product/auth-shared/bearer-resolve';
-import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { UnauthorizedError } from '@product/auth-shared/unauthorized-error';
 import { Hono } from 'hono';

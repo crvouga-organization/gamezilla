@@ -1,90 +1,25 @@
 // @io-wall-ok filesystem process environment build dynamic
 
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
 import { threadId } from 'node:worker_threads';
-import { transformSync } from '@babel/core';
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 import { plugin } from 'bun';
-
-import { publishCacheFile } from '../src/cache-file';
 import { compileCssModule } from '../src/css-module';
 import { rememberNativeEvent } from '../src/native-event';
+import { tsxCompiler } from './compile-tsx';
+import { manifestField, WORKSPACE_ROOT } from './workspace-root';
 
 process.env.NODE_ENV = process.env.NODE_ENV ?? 'test';
 
-const configFile = require.resolve('../src/babel.config.cjs');
+const compileTsx = tsxCompiler({
+  settings: [process.env.NODE_ENV ?? '', process.env['VITE_TEST_HOOKS'] ?? ''],
+  writer: `${process.pid}.${threadId}`,
+});
 
 const WORKSPACE_TSX_FILTER = /^(?!.*[\\/]node_modules[\\/]).*\.tsx$/;
 const CSS_FILTER = /\.css$/;
 const MEDIA_FILTER = /\.(?:mp3|wav|ogg|png|jpe?g|gif|webp|svg|woff2?|ttf)$/;
-
-const LINGUI_ACTIVATE =
-  'import { i18n as __gzLingui } from "@lingui/core"; ' +
-  'if (__gzLingui.locale == null || __gzLingui.locale === "") { ' +
-  '__gzLingui.loadAndActivate({ locale: "en", messages: {} }); } ';
-
-const CACHE_DIR = join(
-  import.meta.dirname,
-  '../node_modules/.cache/bun-test-solid'
-);
-const TRANSFORM_MANIFESTS = [
-  require.resolve('@babel/core/package.json'),
-  require.resolve('@babel/preset-typescript/package.json'),
-  require.resolve(
-    '@babel/plugin-transform-explicit-resource-management/package.json'
-  ),
-  require.resolve('@lingui/babel-plugin-lingui-macro/package.json'),
-  require.resolve('@solidjs/babel-plugin/package.json'),
-] as const;
-const workspaceRoot = findWorkspaceRoot(import.meta.dirname);
-const CACHE_SALT = [
-  readFileSync(configFile, 'utf8'),
-  readFileSync(import.meta.filename, 'utf8'),
-  readFileSync(join(workspaceRoot, 'lingui.config.ts'), 'utf8'),
-  ...TRANSFORM_MANIFESTS.map((path) => readFileSync(path, 'utf8')),
-  process.env.NODE_ENV ?? '',
-  process.env['VITE_TEST_HOOKS'] ?? '',
-].join('\0');
-
-function cachedTransform(path: string, source: string): string {
-  const key = Bun.hash(`${CACHE_SALT}\0${path}\0${source}`).toString(36);
-  const file = join(CACHE_DIR, `${key}.js`);
-  try {
-    return readFileSync(file, 'utf8');
-  } catch {
-    const code = transformSolidTsx(path, source);
-    mkdirSync(CACHE_DIR, { recursive: true });
-    publishCacheFile(
-      { writeFileSync, renameSync, rmSync },
-      file,
-      `${file}.${process.pid}.${threadId}.tmp`,
-      code
-    );
-    return code;
-  }
-}
-
-function transformSolidTsx(path: string, source: string): string {
-  const result = transformSync(source, {
-    filename: path,
-    babelrc: false,
-    configFile,
-    sourceMaps: 'inline',
-    parserOpts: {
-      plugins: ['typescript', 'jsx', 'explicitResourceManagement'],
-    },
-  });
-  const code = result?.code ?? source;
-  return code.includes('@lingui/core') ? `${LINGUI_ACTIVATE}${code}` : code;
-}
 
 function cssModule(path: string): { contents: string; loader: 'js' } {
   if (path.endsWith('.module.css')) {
@@ -94,26 +29,6 @@ function cssModule(path: string): { contents: string; loader: 'js' } {
     };
   }
   return { contents: 'export {};', loader: 'js' };
-}
-
-function manifestField(file: string, key: string): unknown {
-  const manifest: unknown = JSON.parse(readFileSync(file, 'utf8'));
-  if (typeof manifest !== 'object' || manifest === null)
-    throw new Error(`Invalid manifest: ${file}`);
-  return Reflect.get(manifest, key);
-}
-
-function findWorkspaceRoot(start: string): string {
-  let dir = start;
-  for (let level = 0; level <= start.length; level++) {
-    const file = join(dir, 'package.json');
-    if (existsSync(file) && manifestField(file, 'workspaces') !== undefined)
-      return dir;
-    const parent = dirname(dir);
-    if (dir === parent) break;
-    dir = parent;
-  }
-  throw new Error(`No workspace root above ${start}`);
 }
 
 function workspaceManifests(root: string): Set<string> {
@@ -146,7 +61,7 @@ function workspaceScopes(root: string): Set<string> {
   return scopes;
 }
 
-const scopes = workspaceScopes(workspaceRoot);
+const scopes = workspaceScopes(WORKSPACE_ROOT);
 const WORKSPACE_IMPORT = /^@[^/]+\//;
 
 export function createWorkspaceResolver(
@@ -174,7 +89,7 @@ plugin({
       )
     );
     build.onLoad({ filter: WORKSPACE_TSX_FILTER }, (args) => ({
-      contents: cachedTransform(args.path, readFileSync(args.path, 'utf8')),
+      contents: compileTsx(args.path, readFileSync(args.path, 'utf8')),
       loader: 'js',
     }));
     build.onLoad({ filter: CSS_FILTER }, (args) => cssModule(args.path));
@@ -239,6 +154,7 @@ const KEEP_BUN_GLOBALS = [
 const DEFAULT_WINDOW = { width: 1024, height: 768 };
 
 type HappyDomApi = {
+  readonly settings: { readonly navigation: { crossOriginPolicy: string } };
   setViewport(viewport: { width: number; height: number }): void;
   setURL(url: string): void;
 };
@@ -248,7 +164,8 @@ function isHappyDomApi(value: unknown): value is HappyDomApi {
     typeof value === 'object' &&
     value !== null &&
     typeof Reflect.get(value, 'setViewport') === 'function' &&
-    typeof Reflect.get(value, 'setURL') === 'function'
+    typeof Reflect.get(value, 'setURL') === 'function' &&
+    typeof Reflect.get(value, 'settings') === 'object'
   );
 }
 
@@ -266,6 +183,10 @@ export function setDomWindow(options: {
   const happyDOM = happyDomApi(window);
   happyDOM.setViewport({ width: options.width, height: options.height });
   if (options.url !== undefined) happyDOM.setURL(options.url);
+}
+
+export function stayOnSite(): void {
+  happyDomApi(window).settings.navigation.crossOriginPolicy = 'sameOrigin';
 }
 
 function stringifyTextContent(): void {

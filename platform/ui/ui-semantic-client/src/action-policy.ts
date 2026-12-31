@@ -210,6 +210,8 @@ export function activationPolicy(
 ): PressableProps {
   if (intent === 'review-move')
     return { ...activations[intent], tint: !selected, pressed: selected };
+  if (intent === 'inspect-statistic')
+    return { ...activations[intent], selected };
   return activations[intent];
 }
 

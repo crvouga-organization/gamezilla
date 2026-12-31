@@ -3,6 +3,10 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
 import {
   type GameCuePort,
@@ -18,7 +22,6 @@ import {
 import { challengeMode } from '@product/word-tiles-shared/word-tiles-settings';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -62,7 +65,7 @@ export function useWordRejectedCue(
   preview: Accessor<WordTilesPreview | null>,
   cues: GameCuePort
 ): void {
-  createEffect(
+  createSteadyEffect(
     () => {
       const current = preview();
       return (
@@ -102,7 +105,7 @@ function createBenchmark(
   const [benchmark, setBenchmark] = createSignal<RackBenchmark | null>(null);
   let active: AbortController | undefined;
   onCleanup(() => active?.abort());
-  createEffect(request, (input) => {
+  createSteadyEffect(request, (input) => {
     active?.abort();
     setBenchmark(null);
     if (!input) return;
@@ -126,13 +129,8 @@ function createBenchmark(
 function useDeferredSubmit(source: GameBoardProps) {
   const frame = useOptionalFramePort();
   const timers = useOptionalTimers();
-  const resetKey = createMemo(
-    () => [source.position, source.syncKey, source.interactive] as const
-  );
-  const [submitting, setSubmitting] = createSignal(() => {
-    resetKey();
-    return false;
-  });
+  const turn = () => [source.position, source.syncKey, source.interactive];
+  const [submitting, setSubmitting] = createSteadySignal(turn, () => false);
   let generation = 0;
   let stopSubmit = (): void => undefined;
   const cancelSubmit = (): void => {
@@ -141,7 +139,7 @@ function useDeferredSubmit(source: GameBoardProps) {
     stopSubmit = () => undefined;
   };
   onCleanup(cancelSubmit);
-  createEffect(resetKey, cancelSubmit);
+  createSteadyEffect(turn, cancelSubmit);
   const deliver = (action: string): void => {
     source.onAction(action);
   };
@@ -167,17 +165,20 @@ export function createWordTilesDraft(
   lexicon: WordTilesDraft['lexicon']
 ): WordTilesDraft {
   const cues = useGameCuePort();
-  const position = createMemo(() => decodePosition(props.position));
-  const syncKey = createMemo(() => props.syncKey);
-  const [candidate, setCandidate] = createSignal<Candidate>((previous) => {
-    syncKey();
-    return previous
-      ? rebase(previous, props.position, props.hand)
-      : newCandidate(props.position, props.hand);
-  });
+  const encoded = createMemo(() => props.position);
+  const position = createMemo(() => decodePosition(encoded()));
+  const [candidate, setCandidate] = createSteadySignal(
+    () => ({
+      position: props.position,
+      hand: props.hand,
+      syncKey: props.syncKey,
+    }),
+    ({ position, hand }, previous: Candidate | undefined): Candidate =>
+      previous ? rebase(previous, position, hand) : newCandidate(position, hand)
+  );
   const { submit, submitting } = useDeferredSubmit(props);
   const [cursor, setCursor] = createSignal<TypingCursor | null>(null);
-  createEffect(
+  createSteadyEffect(
     () => props.position,
     () => {
       setCursor(null);

@@ -13,6 +13,7 @@ import {
 import { GameSection } from './game-section/index';
 import { Versus, type VersusRound } from './game-stage-overlay/index';
 import { CurrentGame } from './game-tile/index';
+import { useOwnReview } from './game-watching/index';
 
 export { useResultReveal } from './game-session-layout/game-result-dialog';
 
@@ -184,6 +185,7 @@ export function GameActivity(
 ): JSX.Element {
   const game = useContext(CurrentGame);
   const plan = () => playPolicy(props.activity, game?.());
+  useOwnReview(() => props.activity === 'record');
   return (
     <GameScreen
       screenId={playRoute(props)}
@@ -482,10 +484,7 @@ function taskMark(round: Round) {
 function sessionActivity(round: Round) {
   if (round.task === 'review' || round.task === 'practice') return undefined;
   if (round.task === 'puzzle') return 'puzzle' as const;
-  if (round.task === 'play' || round.task === 'result') return 'play' as const;
-  if (round.task === 'preparation' && round.phase !== undefined)
-    return 'play' as const;
-  return 'match' as const;
+  return 'phase' in round ? ('play' as const) : ('match' as const);
 }
 function historyContent(request: Session, label: string): JSX.Element {
   if (request.task !== 'review') return request.history;

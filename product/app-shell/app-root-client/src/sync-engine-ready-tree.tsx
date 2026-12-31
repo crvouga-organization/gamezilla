@@ -6,6 +6,7 @@ import {
   SyncEngineProvider,
   useSyncEngine,
 } from '@platform/sync-engine-client/sync-engine-context';
+import { Signal } from '@platform/ui-semantic-client/semantic-status';
 import { LocalDbReadyProvider } from '@product/app-env-client/local-db-ready-context';
 import { exposeMutationsForTests } from '@product/app-root-shared/test-mutations';
 import { AuthModalsProviderCore } from '@product/auth-client/auth-modals-context';
@@ -27,12 +28,12 @@ import { SyncStatusLiveBridge } from './sync-status-context';
 const DeferredSignInModal = deferredComponent(
   () => import('@product/auth-client/sign-in-modal'),
   'SignInModal',
-  { fallback: () => null }
+  { fallback: () => <Signal event="opening" /> }
 );
 const DeferredSignOutConfirmationModal = deferredComponent(
   () => import('@product/auth-client/sign-out-confirmation-modal'),
   'SignOutConfirmationModal',
-  { fallback: () => null }
+  { fallback: () => <Signal event="opening" /> }
 );
 const DeferredSignedOutNoticeBanner = deferredComponent(
   () => import('@product/auth-client/signed-out-notice-banner'),

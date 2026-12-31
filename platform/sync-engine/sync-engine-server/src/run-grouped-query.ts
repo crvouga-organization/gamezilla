@@ -7,7 +7,7 @@ import type {
   QueryDef,
 } from '@platform/sync-engine-shared/queries-types';
 import { DEFAULT_QUERY_LIMIT } from '@platform/sync-engine-shared/queries-types';
-import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
+import { parseQueryParams } from '@platform/sync-engine-shared/standard-schema';
 import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import type {
   PreparedQuery,
@@ -285,7 +285,7 @@ export async function runGroupedQueryWith(
   assert.defined(paramsSchema, `Query ${def.name}: params schema missing`);
   const parsedItems: ParsedGroupItem[] = await Promise.all(
     inputs.map(async (input): Promise<ParsedGroupItem> => {
-      const parsed = await parseStandardSchema(paramsSchema, input.params);
+      const parsed = await parseQueryParams(paramsSchema, input.params);
       return parsed.ok ? { ok: true, params: parsed.value } : { ok: false };
     })
   );

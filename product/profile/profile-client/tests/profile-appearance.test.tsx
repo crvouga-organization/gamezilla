@@ -58,7 +58,7 @@ function editor(
       status="ready"
       identity={STORY_IDENTITY}
       preferences={{ saved: saved(), canShowBadge, canApplyTheme, save }}
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve()}
       onNavigate={() => undefined}
     />
   ));
@@ -91,7 +91,7 @@ test('badge and theme arrive below everything that is already on the screen', ()
             }
           : undefined
       }
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve()}
       onNavigate={() => undefined}
     />
   ));
@@ -217,7 +217,7 @@ test('the owner sees the theme and a single badge on their profile header', () =
       standInName={null}
       usernameChange={null}
       tabsContent="Activity"
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve()}
       onChangeAvatar={() => undefined}
       onEditProfile={() => undefined}
       onOpenSettings={() => undefined}

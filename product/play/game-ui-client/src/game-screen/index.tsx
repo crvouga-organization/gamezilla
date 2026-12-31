@@ -1,4 +1,5 @@
 import { useOptionalTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Button } from '@platform/ui-client/button';
 import { EmbeddedScreen } from '@platform/ui-client/embedded-screen';
@@ -18,7 +19,6 @@ import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {
   createContext,
-  createEffect,
   createSignal,
   Show,
   untrack,
@@ -305,7 +305,7 @@ export const ReplayHost = createContext<{
 export function useReplayHost() {
   const host = useContext(ReplayHost);
   if (host)
-    createEffect(
+    createSteadyEffect(
       () => host,
       (current) => current.register()
     );
@@ -368,7 +368,7 @@ function useMoveNotice(props: MoveMenuProps) {
   const [open, setOpen] = createSignal(false);
   const [notice, announce] = createSignal('');
   let previous = untrack(() => props.count);
-  createEffect(
+  createSteadyEffect(
     () => props.count,
     (count) => {
       const advanced = count > previous;

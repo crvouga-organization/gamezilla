@@ -1,3 +1,4 @@
+import { createSteadyProps } from '@platform/clock-client/steady';
 import type {
   GameFrameAction,
   GameFrameBoardProps,
@@ -8,7 +9,10 @@ import type {
   GameSimulationControls,
 } from '@platform/turn-game-shared/game-presentation';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
-import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
+import {
+  type SpaceSessionStatus,
+  useSpaceSessionStatus,
+} from '@platform/ui-semantic-client/semantic-session';
 import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import { gameSessionPlayingSide } from '@product/game-session-shared/game-session-state';
 import type { TurnOperation } from '@product/game-ui-client/game-command';
@@ -175,7 +179,16 @@ export function useDeviceBoardProps(
   canFlip: () => boolean = () => false
 ): GameFrameBoardProps {
   const session = useSpaceSessionStatus();
-  if (!session) return board;
+  return createSteadyProps(
+    session ? deviceBoardProps(board, canFlip, session) : board
+  );
+}
+
+function deviceBoardProps(
+  board: GameFrameBoardProps,
+  canFlip: () => boolean,
+  session: SpaceSessionStatus
+): GameFrameBoardProps {
   const canSendLive = () => !(session.liveReadOnly ?? session.readOnly);
   const simulation = createMemo<GameSimulationControls | undefined>(() => {
     const controls = board.simulation;

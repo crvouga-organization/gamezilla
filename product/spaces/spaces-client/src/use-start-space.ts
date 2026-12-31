@@ -2,9 +2,10 @@ import { deferredModule } from '@platform/async-client/deferred-component';
 import { type Decision, isDecision } from '@platform/policy-shared/decision';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { useCreateId } from '@platform/uuid-client/solid';
+import { useHostingInvite } from '@product/app-module-client/hosting-invite-slot';
 import { useLimitDecision } from '@product/permissions-client/use-can';
 import { LIMIT } from '@product/permissions-shared/permission-catalog';
-import { useHostingInvite } from './hosting-invite';
+import { untrack } from 'solid-js';
 import { useSpaceAdmissionsInFlight } from './space-admissions-in-flight';
 import { useHostedSpaceCount } from './use-hosted-space-count';
 
@@ -33,7 +34,7 @@ export function useStartSpace(): () => Promise<StartSpaceResult> {
   const limit = useLimitDecision(LIMIT.hostedSpaces, hosted.count);
 
   return async () => {
-    const known = limit();
+    const known = untrack(limit);
     if (!known.allowed) {
       invite.offer(known);
       return { kind: 'limited', decision: known };

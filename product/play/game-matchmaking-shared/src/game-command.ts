@@ -11,7 +11,7 @@ import {
 import { requireInMutationSnapshot } from '@product/permissions-shared/mutation-permission-snapshot';
 import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
-import { readSpaceMembership } from '@product/spaces-shared/stored-space-presence';
+import { readSpaceMembership } from '@product/space-membership-shared/stored-space-presence';
 import * as z from 'zod';
 import { hasComeTrue } from './game-decisions';
 import {

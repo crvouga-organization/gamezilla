@@ -1,4 +1,5 @@
-import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { type Accessor, createSignal, onCleanup } from 'solid-js';
 import { useOptionalClientEnv } from './client-env-context';
 
 const whileShown = (): boolean => true;
@@ -8,7 +9,7 @@ export function useServerNeed(
   isNeeded: Accessor<boolean> = whileShown
 ): void {
   const demand = useOptionalClientEnv()?.serverDemand;
-  createEffect(isNeeded, (needed) => {
+  createSteadyEffect(isNeeded, (needed) => {
     if (needed) demand?.need(reason);
   });
 }

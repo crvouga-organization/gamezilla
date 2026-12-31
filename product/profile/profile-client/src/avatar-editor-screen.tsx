@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web';
 import { AvatarEditorScreenView } from './avatar-editor-screen-view';
-import { AvatarRefusedChangeNotice } from './avatar-refused-change-notice';
+import { AvatarRefusedChangeNotice } from './profile-refusal';
 import { useAvatarEditor } from './use-avatar-editor';
 
 /** `/profile/avatar`: wires `AvatarEditorScreenView` to the saved avatar. */

@@ -239,7 +239,7 @@ type ProfileContext = Pick<
   | 'friendsStats'
   | 'friendsActions'
   | 'friendsPlaying'
-  | 'onSelectTab'
+  | 'tabs'
   | 'tabsContent'
 >;
 function ProfileExample(input: { account: ProfileArgs } & ProfileContext) {
@@ -259,7 +259,7 @@ function ProfileExample(input: { account: ProfileArgs } & ProfileContext) {
       leaderboard={profile.leaderboard}
       profileView={profile.profileView}
       tabsContent={profile.tabsContent}
-      onSelectTab={profile.onSelectTab}
+      tabs={profile.tabs}
       onOpenFriends={profile.onOpenFriends}
       onShareProfile={profile.onShareProfile}
       onChangeAvatar={profile.onChangeAvatar}
@@ -279,7 +279,7 @@ function SocialProfile(props: {
   readonly feed?: StoryFeed;
   readonly friends?: StoryFriendsTab;
   readonly standings?: boolean;
-  readonly onRetry?: () => void;
+  readonly onRetry?: () => Promise<unknown>;
   readonly onFindFriends?: () => void;
 }) {
   const [tab, setTab] = createSignal<ProfileTabKey>(
@@ -293,7 +293,7 @@ function SocialProfile(props: {
       friendsCount={<StoryFriendsCount count={count()} />}
       friendsStats={<StoryFriendsStats count={count()} />}
       friendsActions={<StoryFriendsActions />}
-      onSelectTab={setTab}
+      tabs={{ active: tab(), choose: setTab }}
       tabsContent={
         <StorySocialTabs
           activeTab={tab()}

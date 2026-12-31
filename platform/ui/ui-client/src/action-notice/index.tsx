@@ -9,6 +9,11 @@ import {
   emptyStateActionDataSet,
 } from '../empty-state/index';
 import { Notice, type NoticeTone } from '../notice/index';
+import {
+  type ReadAgain,
+  useReadAdvice,
+  useReadAgain,
+} from '../use-mutation-button/index';
 
 export type ActionNoticeProps = {
   readonly title: JSX.Element;
@@ -16,7 +21,11 @@ export type ActionNoticeProps = {
   /** Defaults to `neutral`. */
   readonly tone?: NoticeTone | undefined;
   readonly icon?: IconComponent | undefined;
-  readonly action?: EmptyStateAction | undefined;
+  readonly action?:
+    | (EmptyStateAction & {
+        readonly busy?: boolean | undefined;
+      })
+    | undefined;
   readonly dataSet?: ComponentDataSet | undefined;
 };
 
@@ -39,6 +48,7 @@ export function ActionNotice(props: ActionNoticeProps): JSX.Element {
           {(action) => (
             <div class="box shrink-0 self-start">
               <Button
+                loading={action().busy}
                 title={action().label}
                 onClick={() => action().onClick()}
                 intent="neutral"
@@ -55,7 +65,7 @@ export function ActionNotice(props: ActionNoticeProps): JSX.Element {
 }
 
 export type OutdatedNoticeProps = {
-  readonly retry: () => void;
+  readonly retry: ReadAgain;
   /** When the content still on screen was read. */
   readonly asOf?: string | undefined;
   readonly dataSet?: ComponentDataSet | undefined;
@@ -64,6 +74,8 @@ export type OutdatedNoticeProps = {
 /** A refresh failed and earlier content stays on screen: the same notice wherever that happens. */
 export function OutdatedNotice(props: OutdatedNoticeProps): JSX.Element {
   const { t } = useLingui();
+  const advice = useReadAdvice(() => false);
+  const { isSlow, readAgain } = useReadAgain(() => props.retry, advice);
   return (
     <ActionNotice
       tone="warning"
@@ -73,8 +85,8 @@ export function OutdatedNotice(props: OutdatedNoticeProps): JSX.Element {
           ? t`The latest could not be loaded. Check your connection and try again.`
           : t`This is from ${props.asOf}. Check your connection and try again.`
       }
-      action={{ label: t`Try again`, onClick: () => props.retry() }}
-      dataSet={props.dataSet}
+      action={{ label: t`Try again`, busy: isSlow(), onClick: readAgain }}
+      dataSet={{ 'failed-read': 'outdated', ...props.dataSet }}
     />
   );
 }

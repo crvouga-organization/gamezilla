@@ -2,7 +2,10 @@
 
 import { afterAll, afterEach } from 'bun:test';
 import { AsyncLocalStorage as NodeAsyncLocalStorage } from 'node:async_hooks';
-import { setDomWindow } from '@platform/bun-test-solid-client/register';
+import {
+  setDomWindow,
+  stayOnSite,
+} from '@platform/bun-test-solid-client/register';
 import { wallTimers } from '@platform/clock-shared/wall';
 import { setDefaultLogLevel } from '@platform/logger-shared/logger';
 import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
@@ -11,6 +14,8 @@ import { NdjsonSpanExporter } from '@platform/observability-runtime-shared/ndjso
 import type { NodeTelemetry } from '@platform/observability-server/node-node';
 import { createNodeTelemetry } from '@platform/observability-server/node-node';
 import { ATTR } from '@platform/observability-shared/attributes';
+import { reportStrayErrors } from '@platform/test-runtime-shared/stray-errors';
+import { PRODUCT_CRASHES } from './product-crashes';
 
 declare global {
   var AsyncLocalStorage: typeof NodeAsyncLocalStorage | undefined;
@@ -23,8 +28,14 @@ process.env['VITE_TEST_HOOKS'] = '1';
 process.env['HARNESS_WITH_DOM'] = process.env['HARNESS_WITH_DOM'] ?? '1';
 
 setDomWindow({ width: 390, height: 844, url: 'http://localhost:8081/' });
+stayOnSite();
+globalThis.scheduler = {
+  yield: () => Promise.resolve(),
+  postTask: () => Promise.reject(new Error('nobody posts tasks here yet')),
+};
 
 setDefaultLogLevel('error');
+reportStrayErrors(PRODUCT_CRASHES);
 
 const telemetry = createArtifactTelemetry();
 if (telemetry !== undefined) {

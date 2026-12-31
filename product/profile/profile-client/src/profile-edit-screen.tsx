@@ -1,3 +1,4 @@
+import { expectSoon } from '@platform/async-shared/deferred';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { JSX } from '@solidjs/web';
@@ -18,7 +19,7 @@ export function ProfileEditScreen(): JSX.Element {
   const appearance = useOwnProfileAppearance();
   const save = useSaveProfileAppearance();
   onSettled(() => {
-    void prefetchAvatarStyles();
+    expectSoon(prefetchAvatarStyles);
   });
   return (
     <ProfileEditScreenView
@@ -34,7 +35,7 @@ export function ProfileEditScreen(): JSX.Element {
               save,
             }
       }
-      onRetry={() => void engine.refreshQueries()}
+      onRetry={() => engine.refreshQueries()}
       onNavigate={router.push}
     />
   );

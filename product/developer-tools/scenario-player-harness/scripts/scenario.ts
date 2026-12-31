@@ -51,6 +51,7 @@ losses exits with 1 when coverage was lost without a recorded reason.
 `;
 
 const CANNOT_RUN = 2;
+const LAST_LINES = 12;
 const RECORDERS = [0, 1, 2] as const;
 
 function print(text: string): void {
@@ -137,6 +138,14 @@ async function replay(
   });
 }
 
+function endOfLog(folder: string, name: string): string {
+  return readFileSync(join(folder, `${name}.log`), 'utf8')
+    .trimEnd()
+    .split('\n')
+    .slice(-LAST_LINES)
+    .join('\n');
+}
+
 async function record(name: string | undefined): Promise<number> {
   const groups = name === undefined ? SCENARIO_GROUPS : [scenarioGroup(name)];
   const recorded: ScenarioGroup[] = [];
@@ -154,7 +163,10 @@ async function record(name: string | undefined): Promise<number> {
             request: group,
           });
           if ((await exited) === 0) recorded.push(group);
-          else print(`${group.name} could not be loaded`);
+          else
+            print(
+              `${group.name} could not be recorded:\n${endOfLog(folder, group.name)}`
+            );
         }
       })
     )

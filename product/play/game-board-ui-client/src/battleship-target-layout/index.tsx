@@ -1,3 +1,5 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import {
   createFitObserver,
   scheduleFitSettle,
@@ -8,10 +10,8 @@ import { type UiCuePort, useUiCue } from '@platform/ui-client/theme-context';
 import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import {
   type Accessor,
-  createEffect,
   createSignal,
   createUniqueId,
   For,
@@ -256,7 +256,7 @@ export function createWholeBoardFit(
 ): Accessor<number | undefined> {
   const [fit, setFit] = createSignal<number>();
   const [pairFit, setPairFit] = createSignal<PairFit | null>(null);
-  createEffect(pairFit, (next) => {
+  createSteadyEffect(pairFit, (next) => {
     if (next === null) return;
     if (next.value !== '') {
       if (next.pair.style.getPropertyValue('--whole-board-fit') !== next.value)
@@ -265,7 +265,7 @@ export function createWholeBoardFit(
       next.pair.style.removeProperty('--whole-board-fit');
     }
   });
-  createEffect(
+  createSteadyEffect(
     () => board(),
     (whole) => {
       const view = whole?.ownerDocument.defaultView;

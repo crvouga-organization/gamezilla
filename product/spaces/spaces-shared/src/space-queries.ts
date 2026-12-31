@@ -12,12 +12,12 @@ import { roomTopic } from './space-room-topic';
 
 const spaceParams = z.object({ spaceId: z.string().min(1) });
 
-export function spaceThemeViewerSql(actorId: string) {
+function spaceThemeViewerSql(actorId: string) {
   return sql`LEFT JOIN spaces_users AS viewer
     ON viewer.space_id = s.id AND viewer.user_id = ${actorId}`;
 }
 
-export function spaceThemeHostSql(actorId: string) {
+function spaceThemeHostSql(actorId: string) {
   return sql`CASE WHEN s.theme_host_id = s.host_account_id
     AND COALESCE(s.host_member_id, s.host_account_id) = s.theme_host_id
     AND (s.host_account_id = ${actorId} OR viewer.joined = ${true})

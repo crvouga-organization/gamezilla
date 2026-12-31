@@ -122,12 +122,12 @@ const PR_SIZING_CASES = [
       filename:
         'product/infrastructure/infra-shared/tofu/modules/object-store/main.tf',
     },
-    6,
+    8,
   ],
   [
     1,
     { filename: 'product/infrastructure/infra-shared/policy/git-hygiene.rego' },
-    6,
+    8,
   ],
   [
     1,

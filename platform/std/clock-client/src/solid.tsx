@@ -3,13 +3,13 @@ import { defineContext } from '@platform/solid-context-client/define-context';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   onCleanup,
   type ParentProps,
 } from 'solid-js';
 import { beginPostPaintFrame, tryClaimPostPaintTurn } from './post-paint-turn';
+import { createSteadyEffect } from './steady';
 
 export type FramePort = {
   readonly monotonicNow?: () => number;
@@ -267,12 +267,12 @@ export function createTimedValue<T>(
   const timers = useTimers();
   const [tick, setTick] = createSignal(0);
   const reading = createMemo(() => {
-    tick();
+    const turn = tick();
     const nowMs = clock.now();
     const value = compute(nowMs);
-    return { value, nowMs, at: changesAt(value, nowMs) };
+    return { turn, value, nowMs, at: changesAt(value, nowMs) };
   });
-  createEffect(reading, ({ at, nowMs }) => {
+  createSteadyEffect(reading, ({ at, nowMs }) => {
     if (at === null) return;
     const handle = timers.setTimeout(
       () => setTick((n) => n + 1),

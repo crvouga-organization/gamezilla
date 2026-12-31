@@ -154,4 +154,22 @@ describe('a companion that is not ready yet', () => {
     const live = await accompanied(botGame([]), {}, { load: 'failed to load' });
     expect(live.shown()).toBeNull();
   });
+
+  // regression: one-lost-download-ended-the-hints
+  test('comes back with the next game once it can be loaded', async () => {
+    const live = await accompanied(
+      botGame([]),
+      {},
+      { load: 'failed at first' }
+    );
+    expect(live.shown()).toBeNull();
+    live.advance(1_000);
+    for (let turn = 0; turn < 8; turn += 1) await Promise.resolve();
+    live.advance(1);
+    expect(live.shown()).toBeNull();
+    live.to({ ...botGame([]), id: 'the-next-game' });
+    expect(live.shown()).not.toBeNull();
+    live.settle();
+    expect(live.shown()?.canHint).toBe(true);
+  });
 });

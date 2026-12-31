@@ -5,8 +5,10 @@
     "src": {
       "dependsOn": [
         "@platform/assert-shared#src",
+        "@platform/async-client#src",
         "@platform/async-shared#src",
         "@platform/clock-client#src",
+        "@platform/equal-shared#src",
         "@platform/i18n-shared#src",
         "@platform/lingui-solid-client#src",
         "@platform/ui-client#src",

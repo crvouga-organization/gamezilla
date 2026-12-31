@@ -14,6 +14,7 @@ import type {
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import type { WireCommand } from '@platform/room-shared/wire';
 import { refuseConnectionCommand } from './room-server-connections';
+import { requireEvents } from './room-server-entries';
 import { sendDedupReplay } from './room-server-fanout';
 import { sessionDenial } from './session-grant';
 
@@ -49,6 +50,11 @@ const INVALID_ENVELOPE_ERROR: RoomError = {
   reason: 'not a valid message envelope',
 };
 
+const UNDECIDED_ERROR: RoomError = {
+  type: ROOM_ERROR_TYPE.internal,
+  reason: 'the room could not decide this command',
+};
+
 export async function processRoomCommand(
   args: ProcessRoomCommandArgs
 ): Promise<void> {
@@ -72,7 +78,11 @@ export async function processRoomCommand(
     ts: args.now(),
   });
   if (await refuseUnadmitted(args, conn, command)) return;
-  const result = args.handle(command);
+  const { result, failure } = decisionOn(args, command);
+  if (result === null) {
+    await args.reject(commandId, UNDECIDED_ERROR, conn.send);
+    throw failure;
+  }
   if (!result.ok) {
     await args.reject(commandId, result.error, conn.send);
     return;
@@ -105,6 +115,19 @@ function receivedCommand(
       ? {}
       : { madeAt: Math.max(0, received.ts - waitedMs) }),
   };
+}
+
+function decisionOn(
+  { handle }: Pick<ProcessRoomCommandArgs, 'handle'>,
+  command: RoomCommand
+): { readonly result: HandleResult | null; readonly failure?: unknown } {
+  try {
+    const result = handle(command);
+    if (result.ok) requireEvents(result.events);
+    return { result };
+  } catch (failure) {
+    return { result: null, failure };
+  }
 }
 
 async function refuseUnadmitted(

@@ -190,6 +190,7 @@ export function useSpaceRoomConnection(args: UseSpaceRoomConnectionArgs) {
         ? hostTransport(inner, clientId, { ...deps, isLeaving })
         : inner;
     },
+    timers: deps.timers,
     logger: deps.logger,
   });
 }

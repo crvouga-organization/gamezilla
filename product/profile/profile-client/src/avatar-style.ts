@@ -1,14 +1,16 @@
 import { type ActorRef, openRemoteActor } from '@platform/actor-shared/actor';
-import { deferredModule } from '@platform/async-client/deferred-component';
+import { type Deferred, deferredModule } from '@platform/async-shared/deferred';
+import { pauseAfterFailures } from '@platform/async-shared/until-it-works';
 import { createBoundedCache } from '@platform/cache-shared/bounded-cache';
 import { useFrameWork } from '@platform/clock-client/display-refresh';
+import { useOptionalTimers } from '@platform/clock-client/solid';
 import type { AvatarConfig } from '@product/profile-shared/avatar-config';
 import type { AvatarStyle } from '@product/profile-shared/dicebear-styles';
 import {
   DEFAULT_STYLE_KEY,
   loadAvatarStyle,
-  loadedAvatarStyle,
   styleKeyOrDefault,
+  styleNamed,
 } from '@product/profile-shared/dicebear-styles';
 import {
   type Accessor,
@@ -23,7 +25,7 @@ const AVATAR_RENDERER = deferredModule(
   () => import('@product/profile-shared/profile-dicebear')
 );
 
-const RENDERER_UNAVAILABLE_KEY = '__renderer__';
+const RENDERER = '__renderer__';
 
 const arrivals = new WeakMap<Promise<unknown>, Accessor<boolean>>();
 function awaitArtwork(asset: Promise<unknown>, onError?: () => void) {
@@ -43,33 +45,51 @@ function awaitArtwork(asset: Promise<unknown>, onError?: () => void) {
   ready();
 }
 
-const unavailable = createBoundedCache<string, true>(64);
+type Setback = {
+  readonly failures: number;
+  readonly pause: Promise<void> | undefined;
+};
+
+const setbacks = createBoundedCache<string, Setback>(64);
+
+function pauseBeforeTryingAgain(
+  id: string,
+  timers: ReturnType<typeof useOptionalTimers>
+): void {
+  const failures = (setbacks.get(id)?.failures ?? 0) + 1;
+  const { promise: pause, resolve } = Promise.withResolvers<void>();
+  setbacks.set(id, { failures, pause });
+  timers?.setTimeout(() => {
+    setbacks.set(id, { failures, pause: undefined });
+    resolve();
+  }, pauseAfterFailures(failures));
+}
+
+function whenHere<T>(id: string, part: Deferred<T>): T | undefined {
+  const here = part.peek();
+  if (here !== undefined) return here;
+  const timers = getOwner() === null ? undefined : useOptionalTimers();
+  awaitArtwork(setbacks.get(id)?.pause ?? part.load(), () =>
+    pauseBeforeTryingAgain(id, timers)
+  );
+  return undefined;
+}
+
 const portraitImages = createBoundedCache<string, string>(128);
 
 export function avatarStyle(key: string): AvatarStyle | undefined {
-  const style = loadedAvatarStyle(key);
-  const id = styleKeyOrDefault(key);
-  if (style === undefined && !unavailable.has(id)) {
-    awaitArtwork(loadAvatarStyle(id), () => unavailable.set(id, true));
-  }
-  return style;
+  return whenHere(styleKeyOrDefault(key), styleNamed(key));
 }
 
 function avatarRenderer() {
-  const renderer = AVATAR_RENDERER.peek();
-  if (renderer === undefined && !unavailable.has(RENDERER_UNAVAILABLE_KEY)) {
-    awaitArtwork(AVATAR_RENDERER.load(), () => {
-      unavailable.set(RENDERER_UNAVAILABLE_KEY, true);
-    });
-  }
-  return renderer;
+  return whenHere(RENDERER, AVATAR_RENDERER);
 }
 
 export function avatarStyleSettled(key: string): boolean {
   const styleReady =
-    avatarStyle(key) !== undefined || unavailable.has(styleKeyOrDefault(key));
+    avatarStyle(key) !== undefined || setbacks.has(styleKeyOrDefault(key));
   const rendererReady =
-    avatarRenderer() !== undefined || unavailable.has(RENDERER_UNAVAILABLE_KEY);
+    avatarRenderer() !== undefined || setbacks.has(RENDERER);
   return styleReady && rendererReady;
 }
 

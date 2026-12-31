@@ -59,6 +59,7 @@ export function createQuota(
       limit = spare === null ? normal : used() + spare;
       args = spare === null ? null : [thenMs, spare];
     },
+    isLimited: () => limit !== normal,
     refuses(growth: number) {
       if (growth <= 0) return false;
       const refused = used() + growth > limit;

@@ -1,11 +1,14 @@
-import { deferredModule } from '@platform/async-client/deferred-component';
+import {
+  createArrival,
+  deferredModule,
+} from '@platform/async-client/deferred-component';
 import type {
   GameTileMotif,
   GameTileSize,
 } from '@product/game-ui-client/game-tile';
 import frame from '@product/game-ui-client/game-tile/game-tile.module.css';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, dynamicComponent, Show } from 'solid-js';
+import { dynamicComponent, Show } from 'solid-js';
 
 const gamePictures = deferredModule(
   () => import('@product/game-ui-client/game-tile')
@@ -16,18 +19,8 @@ export async function loadGamePictures(): Promise<void> {
 }
 
 export function useGamePicture(game: () => string | null | undefined) {
-  const [pictures, setPictures] = createSignal(gamePictures.peek());
-  createEffect(game, (wanted) => {
-    if (wanted == null) return;
-    const ready = gamePictures.peek();
-    if (ready !== undefined) {
-      setPictures(ready);
-      return;
-    }
-    void gamePictures.load().then(
-      (module) => setPictures(module),
-      () => undefined
-    );
+  const pictures = createArrival(gamePictures, {
+    wanted: () => game() != null,
   });
   return {
     loading: (): boolean => pictures() === undefined,

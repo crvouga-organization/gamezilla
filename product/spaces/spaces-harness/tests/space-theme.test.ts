@@ -14,6 +14,7 @@ import {
   openConformanceDb,
   seedAccess,
 } from '@product/permissions-shared/world';
+import { SPACE_TABLES } from '@product/space-server-harness/space-tables';
 import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import { serverSpaceByLink } from '@product/spaces-server/prefetch-space-memberships';
 import { spaceThemeRunner } from '@product/spaces-server/space-theme-runner';
@@ -22,7 +23,6 @@ import { mySpaces } from '@product/spaces-shared/my-spaces-query';
 import { spaceByLink } from '@product/spaces-shared/space-queries';
 import { setSpaceThemeMutation } from '@product/spaces-shared/space-settings-mutations';
 import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
-import { SPACE_TABLES } from '../src/space-decision-world';
 
 const spaceId = 'friday';
 const phone = { clientId: 'phone', token: 'current' };

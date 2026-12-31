@@ -1,4 +1,5 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
 import { useLogger } from '@platform/logger-client/solid';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
@@ -8,7 +9,6 @@ import { registerFeedbackContext } from '@product/feedback-shared/context';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   Match,
@@ -103,7 +103,7 @@ function useAskChain(args: {
     }, delayMs);
   };
 
-  createEffect(due, (current) => {
+  createSteadyEffect(due, (current) => {
     if (current === null) return;
     void args.ask(current.asks).then((answer) => {
       if (current.run !== chain.run) return;
@@ -165,7 +165,7 @@ export function useSpaceReach(spaceId: Accessor<string>): SpaceReach {
     return reachesServer(engine.status()) ? 'waiting' : 'offline';
   });
 
-  createEffect(
+  createSteadyEffect(
     () => ({ state: link(), attempt: attempt() }),
     ({ state }) => {
       if (state === 'synced') {

@@ -9,6 +9,7 @@ import { createStatementCache } from '@platform/sql-client-shared/statement-cach
 import type { Sql, Value } from '@platform/sql-shared/sql';
 import { Database, Snapshot } from 'emulates/sqlite';
 import { applySqliteConnectionPragmas } from './connection-pragmas';
+import { runLocalTransaction } from './local-transaction';
 import { createSerializedSqliteClient } from './serialized-sqlite-client';
 import { createTransactionChain } from './transaction-chain';
 
@@ -282,35 +283,23 @@ export class SqlClientImplEmulatesSqlite implements SqlClient {
     const stmt = emulatesStatement(this.requireDb(), sqlText);
     return {
       query: (params?: Value[]) => {
-        const rows = stmt.all<T>(...toBinds(params ?? []));
+        const rows = stmt.all<T>(...toBinds(params ?? query.values));
         return Promise.resolve(patchTableInfoRows(sqlText, rows));
       },
       run: (params?: Value[]) => {
-        return Promise.resolve(toRunResult(stmt.run(...toBinds(params ?? []))));
+        return Promise.resolve(
+          toRunResult(stmt.run(...toBinds(params ?? query.values)))
+        );
       },
     };
   }
 
-  private async execTransaction<T>(
-    fn: (tx: SqlClient) => Promise<T>
-  ): Promise<T> {
+  private execTransaction<T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> {
     const db = this.requireDb();
-    const tx: SqlClient = {
-      connect: () => Promise.resolve(),
-      disconnect: () => Promise.resolve(),
-      query: (query) => this.queryInConnection(query),
-      run: (query) => this.runInConnection(query),
-      prepare: (query) => this.prepareInConnection(query),
-      transaction: (inner) => inner(tx),
-    };
-    db.exec('BEGIN');
-    try {
-      const result = await fn(tx);
-      db.exec('COMMIT');
-      return result;
-    } catch (e) {
-      db.exec('ROLLBACK');
-      throw e;
-    }
+    return runLocalTransaction(
+      this.connection,
+      (statement) => db.exec(statement),
+      fn
+    );
   }
 }

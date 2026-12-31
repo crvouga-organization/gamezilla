@@ -1,3 +1,4 @@
+import { createArrival } from '@platform/async-client/deferred-component';
 import { deferredModule } from '@platform/async-shared/deferred';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Badge } from '@platform/ui-client/badge';
@@ -20,7 +21,6 @@ import type { JSX } from '@solidjs/web';
 import {
   type Component,
   createMemo,
-  createSignal,
   dynamicComponent,
   For,
   Match,
@@ -277,29 +277,6 @@ export function ArtPlaceholder(props: IllustrationProps): JSX.Element {
   );
 }
 
-function deferredArt(
-  load: () => Promise<IllustrationComponent>
-): IllustrationComponent {
-  let cached: IllustrationComponent | undefined;
-  let pending: Promise<IllustrationComponent> | undefined;
-  return function DeferredArt(props: IllustrationProps): JSX.Element {
-    const [loaded, setLoaded] = createSignal<{
-      readonly component: IllustrationComponent;
-    } | null>(cached === undefined ? null : { component: cached });
-    if (cached === undefined) {
-      pending ??= load().then((component) => {
-        cached = component;
-        return component;
-      });
-      void pending.then((component) => {
-        setLoaded({ component });
-      });
-    }
-    const Mark = dynamicComponent(() => loaded()?.component ?? ArtPlaceholder);
-    return <Mark {...props} />;
-  };
-}
-
 type IllustrationModule = typeof import('@platform/ui-client/illustration');
 type IllustrationName = {
   [K in keyof IllustrationModule]: IllustrationModule[K] extends IllustrationComponent
@@ -312,7 +289,13 @@ const ILLUSTRATION_MODULE = deferredModule(
 );
 
 const art = (name: IllustrationName): IllustrationComponent =>
-  deferredArt(() => ILLUSTRATION_MODULE.load().then((m) => m[name]));
+  function DeferredArt(props: IllustrationProps): JSX.Element {
+    const illustrations = createArrival(ILLUSTRATION_MODULE);
+    const Mark = dynamicComponent(
+      () => illustrations()?.[name] ?? ArtPlaceholder
+    );
+    return <Mark {...props} />;
+  };
 
 const SearchArt = art('SearchArt');
 

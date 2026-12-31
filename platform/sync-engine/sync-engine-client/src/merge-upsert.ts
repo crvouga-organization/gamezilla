@@ -2,6 +2,7 @@
 
 import { assert } from '@platform/assert-shared/singleton';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
 import sql, {
   bulk,
   ident,
@@ -27,11 +28,103 @@ import type {
 import type { MutationRegistrySource } from './framework-options';
 import type { Held } from './scope-progress';
 
+type RowKey = readonly string[];
+
+type Bindings = MergeGroup['chunks'][number];
+
+type GiveWay = (bindings: Bindings) => readonly Sql<unknown>[];
+
+async function readRowKeys(
+  tx: SqlClient,
+  table: string
+): Promise<readonly RowKey[]> {
+  const columns = await tx.query(
+    unsafe<{ readonly key_name: string; readonly column_name: string }>(`
+      SELECT il.name AS key_name, ii.name AS column_name
+      FROM pragma_index_list('${table}') AS il
+      JOIN pragma_index_info(il.name) AS ii
+      WHERE il."unique" = 1 AND il.partial = 0 AND il.origin <> 'pk'
+      ORDER BY il.name, ii.seqno
+    `)
+  );
+  const keys = new Map<string, string[]>();
+  for (const { key_name: name, column_name: column } of columns)
+    keys.set(name, [...(keys.get(name) ?? []), column]);
+  return [...keys.values()];
+}
+
+function giveWayFor(
+  table: string,
+  key: RowKey,
+  coming: readonly Bindings[]
+): readonly Sql<unknown>[] {
+  const claimed = sql`
+    WITH coming (${join(['id', ...key].map((column) => ident(column)))})
+    AS (VALUES ${bulk(coming)})
+    SELECT held.id FROM coming CROSS JOIN ${ident(table)} AS held
+    WHERE ${join(
+      key.map((column) => sql`held.${ident(column)} = coming.${ident(column)}`),
+      ' AND '
+    )}
+  `;
+  return [
+    sql`
+      DELETE FROM ${ident(table)}
+      WHERE id IN (${claimed} AND held.id NOT IN (SELECT id FROM coming))
+    `,
+    sql`
+      UPDATE ${ident(table)}
+      SET ${join(key.map((column) => sql`${ident(column)} = NULL`))}
+      WHERE id IN (${claimed} AND held.id <> coming.id)
+    `,
+  ];
+}
+
+function giveWayOverOneKey(
+  table: string,
+  key: RowKey,
+  cols: readonly string[]
+): GiveWay {
+  const width = cols.length;
+  const picked = ['id', ...key].map((column) => cols.indexOf(column));
+  let previous: readonly Sql<unknown>[] = [];
+  return (bindings) => {
+    assert.positive(width, 'rows that give way have columns');
+    const coming: Bindings[] = [];
+    const rows = bindings.length / width;
+    for (let row = 0; row < rows; row += 1)
+      coming.push(picked.map((at) => bindings[row * width + at] ?? null));
+    const values = coming.flat();
+    previous =
+      previous[0]?.values.length === values.length
+        ? previous.map((statement) => rebindSql(statement, values))
+        : giveWayFor(table, key, coming);
+    return previous;
+  };
+}
+
+function rowsGiveWay(
+  table: string,
+  keys: readonly RowKey[],
+  cols: readonly string[]
+): GiveWay {
+  const whole = keys
+    .filter((key) => key.every((column) => cols.includes(column)))
+    .map((key) => giveWayOverOneKey(table, key, cols));
+  return (bindings) => whole.flatMap((giveWay) => giveWay(bindings));
+}
+
 type Prepared = {
   readonly columns: readonly string[];
   readonly groups: MergeGroup[];
 };
 export type PreparedTables = ReadonlyMap<string, Prepared>;
+
+export type TableShape = {
+  readonly columns: readonly string[];
+  readonly keys: readonly RowKey[];
+};
+export type TableShapes = ReadonlyMap<string, TableShape>;
 
 const TABLE_NAME_RE = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
 
@@ -47,7 +140,7 @@ function isValidRowId(id: unknown): id is string {
   return typeof id === 'string' && id.length > 0;
 }
 
-const pragmaCache = new WeakMap<object, Map<string, readonly string[]>>();
+const shapeCache = new WeakMap<object, Map<string, TableShape>>();
 const txParentDb = new WeakMap<object, object>();
 const foregroundWrites = new WeakMap<object, Set<Promise<unknown>>>();
 
@@ -85,18 +178,18 @@ export function pendingForegroundWrites(db: SqlClient) {
   return writes?.size ? Promise.allSettled(writes) : undefined;
 }
 
-export function invalidateTableColumnsCache(db: object): void {
-  pragmaCache.delete(resolveDbCacheKey(db));
+export function invalidateTableShapes(db: object): void {
+  shapeCache.delete(resolveDbCacheKey(db));
 }
 
-export async function prefetchTableColumns(
+export async function prefetchTableShapes(
   tx: SqlClient,
   tables: readonly string[]
-): Promise<ReadonlyMap<string, readonly string[]>> {
+): Promise<TableShapes> {
   const unique = [...new Set(tables)];
-  const result = new Map<string, readonly string[]>();
+  const result = new Map<string, TableShape>();
   const key = resolveDbCacheKey(tx);
-  const byTable = pragmaCache.get(key);
+  const byTable = shapeCache.get(key);
   const missing: string[] = [];
   for (const table of unique) {
     const cached = byTable?.get(table);
@@ -106,38 +199,36 @@ export async function prefetchTableColumns(
   if (missing.length > 0) {
     const loaded = await Promise.all(
       missing.map(
-        async (table) => [table, await tableColumns(tx, table)] as const
+        async (table) => [table, await tableShape(tx, table)] as const
       )
     );
-    for (const [table, cols] of loaded) result.set(table, cols);
+    for (const [table, shape] of loaded) result.set(table, shape);
   }
   return result;
 }
 
-async function tableColumns(
-  tx: SqlClient,
-  table: string
-): Promise<readonly string[]> {
+async function tableShape(tx: SqlClient, table: string): Promise<TableShape> {
   assertTableName(table);
   const key = resolveDbCacheKey(tx);
-  let byTable = pragmaCache.get(key);
+  let byTable = shapeCache.get(key);
   if (byTable === undefined) {
     byTable = new Map();
-    pragmaCache.set(key, byTable);
+    shapeCache.set(key, byTable);
   }
   const cached = byTable.get(table);
   if (cached !== undefined) return cached;
-  const info = await tx.query(
-    unsafe<{ name: string }>(`PRAGMA table_info("${table}")`)
-  );
-  const cols = info.map((c) => c.name);
-  if (cols.length > 0) byTable.set(table, cols);
-  return cols;
+  const [info, keys] = await Promise.all([
+    tx.query(unsafe<{ name: string }>(`PRAGMA table_info("${table}")`)),
+    readRowKeys(tx, table),
+  ]);
+  const shape = { columns: info.map((c) => c.name), keys };
+  if (shape.columns.length > 0) byTable.set(table, shape);
+  return shape;
 }
 
 function statementForGroup(
   table: string,
-  cols: readonly string[],
+  { cols, leftOut }: Pick<MergeGroup, 'cols' | 'leftOut'>,
   bindings: MergeGroup['chunks'][number],
   keepHeldRows: boolean
 ) {
@@ -150,12 +241,12 @@ function statementForGroup(
     bindings.slice(index * cols.length, (index + 1) * cols.length)
   );
   const colIdents = cols.map((c) => ident(c));
-  const values = cols.filter((c) => c !== 'id');
+  const values = cols.filter((c) => c !== 'id' && !leftOut.includes(c));
   if (!values.length || keepHeldRows)
     return sql`
     INSERT INTO ${ident(table)} (${join(colIdents)})
     VALUES ${bulk(data)}
-    ON CONFLICT (id) DO NOTHING
+    ON CONFLICT DO NOTHING
   `;
   const assignments = values.map(
     (c) => sql`${ident(c)} = excluded.${ident(c)}`
@@ -172,20 +263,26 @@ function statementForGroup(
   `;
 }
 
-async function executeGroups(
-  tx: SqlClient,
-  table: string,
-  groups: readonly MergeGroup[],
-  keepHeldRows: boolean
-): Promise<boolean> {
+async function executeGroups(args: {
+  readonly tx: SqlClient;
+  readonly table: string;
+  readonly groups: readonly MergeGroup[];
+  readonly keys: readonly RowKey[];
+  readonly keepHeldRows: boolean;
+}): Promise<boolean> {
+  const { tx, table, groups, keys, keepHeldRows } = args;
   const pending: Promise<{ readonly changes: number }>[] = [];
-  for (const { cols, chunks } of groups) {
+  for (const group of groups) {
+    const { cols, chunks } = group;
+    const giveWay = rowsGiveWay(table, keepHeldRows ? [] : keys, cols);
     let template: ReturnType<typeof statementForGroup> | undefined;
     for (const bindings of chunks) {
+      for (const statement of giveWay(bindings))
+        pending.push(tx.run(statement));
       const statement =
         template?.values.length === bindings.length
           ? rebindSql(template, bindings)
-          : statementForGroup(table, cols, bindings, keepHeldRows);
+          : statementForGroup(table, group, bindings, keepHeldRows);
       template = statement;
       pending.push(tx.run(statement));
     }
@@ -197,22 +294,28 @@ async function upsertRowsIntersect(args: {
   readonly tx: SqlClient;
   readonly table: string;
   readonly rows: readonly QueryRow[];
-  readonly localCols: readonly string[];
+  readonly shape: TableShape;
   readonly env: MutationEnv;
   readonly skipInvalidIds?: boolean;
   readonly keepHeldRows?: boolean;
 }): Promise<boolean> {
-  const { tx, table, rows, localCols, env } = args;
+  const { tx, table, rows, shape, env } = args;
   assertTableName(table);
   if (rows.length === 0) return false;
   const groups = planGroups({
     rows,
-    localCols,
+    localCols: shape.columns,
     nowIso: env.now().toISOString(),
     table,
     skipInvalidIds: args.skipInvalidIds === true,
   });
-  return executeGroups(tx, table, groups, args.keepHeldRows === true);
+  return executeGroups({
+    tx,
+    table,
+    groups,
+    keys: shape.keys,
+    keepHeldRows: args.keepHeldRows === true,
+  });
 }
 
 const FILLED_COLUMNS = new Set(['id', 'created_at', 'updated_at']);
@@ -231,9 +334,9 @@ export async function assertCompleteNewRowImages(
   table: string,
   rows: readonly QueryRow[]
 ): Promise<void> {
-  const cols = await tableColumns(tx, table);
-  if (cols.length === 0) return;
-  const required = cols.filter((c) => !FILLED_COLUMNS.has(c));
+  const { columns } = await tableShape(tx, table);
+  if (columns.length === 0) return;
+  const required = columns.filter((c) => !FILLED_COLUMNS.has(c));
   const partial = rows.filter(
     (row) =>
       isValidRowId(row['id']) &&
@@ -260,42 +363,30 @@ export async function assertCompleteNewRowImages(
   }
 }
 
-function mergeTable(args: {
+type TableMerge = {
   readonly tx: SqlClient;
   readonly table: string;
   readonly rows: readonly QueryRow[];
   readonly env: MutationEnv;
   readonly skipInvalidIds?: boolean;
   readonly keepHeldRows?: boolean;
-  readonly localCols?: readonly string[];
-}): Promise<boolean> {
-  const cols =
-    args.localCols ??
-    pragmaCache.get(resolveDbCacheKey(args.tx))?.get(args.table);
-  if (cols !== undefined) {
-    if (cols.length === 0) return Promise.resolve(false);
-    return upsertRowsIntersect({
-      tx: args.tx,
-      table: args.table,
-      rows: args.rows,
-      localCols: cols,
-      env: args.env,
-      ...(args.skipInvalidIds === true ? { skipInvalidIds: true } : {}),
-      ...(args.keepHeldRows === true ? { keepHeldRows: true } : {}),
-    });
-  }
-  return tableColumns(args.tx, args.table).then((loaded) => {
-    if (loaded.length === 0) return false;
-    return upsertRowsIntersect({
-      tx: args.tx,
-      table: args.table,
-      rows: args.rows,
-      localCols: loaded,
-      env: args.env,
-      ...(args.skipInvalidIds === true ? { skipInvalidIds: true } : {}),
-      ...(args.keepHeldRows === true ? { keepHeldRows: true } : {}),
-    });
-  });
+};
+
+function mergeInto(args: TableMerge, shape: TableShape): Promise<boolean> {
+  if (shape.columns.length === 0) return Promise.resolve(false);
+  return upsertRowsIntersect({ ...args, shape });
+}
+
+function mergeTable(
+  args: TableMerge,
+  known: TableShape | undefined
+): Promise<boolean> {
+  const shape =
+    known ?? shapeCache.get(resolveDbCacheKey(args.tx))?.get(args.table);
+  if (shape !== undefined) return mergeInto(args, shape);
+  return tableShape(args.tx, args.table).then((loaded) =>
+    mergeInto(args, loaded)
+  );
 }
 
 function filterDeviceOwnedRows(
@@ -337,25 +428,28 @@ export function startMergeTables(args: {
   readonly skipInvalidIds?: boolean;
   readonly keepHeldRows?: boolean;
   readonly prepared?: PreparedTables | undefined;
-  readonly tableCols?: ReadonlyMap<string, readonly string[]>;
+  readonly shapes?: TableShapes;
 }): Promise<void>[] {
-  const { tx, env, tables, changed, skipInvalidIds, tableCols } = args;
+  const { tx, env, tables, changed, shapes } = args;
+  const skipInvalidIds = args.skipInvalidIds === true;
+  const keepHeldRows = args.keepHeldRows === true;
   return Object.entries(tables).flatMap(([table, rows]) => {
     if (rows.length === 0) return [];
-    const localCols = tableCols?.get(table);
+    const shape = shapes?.get(table);
     const ready = args.prepared?.get(table);
     const write =
-      ready && ready.columns === localCols
-        ? executeGroups(tx, table, ready.groups, args.keepHeldRows === true)
-        : mergeTable({
+      ready && shape && ready.columns === shape.columns
+        ? executeGroups({
             tx,
             table,
-            rows,
-            env,
-            ...(skipInvalidIds === true ? { skipInvalidIds: true } : {}),
-            ...(args.keepHeldRows === true ? { keepHeldRows: true } : {}),
-            ...(localCols === undefined ? {} : { localCols }),
-          });
+            groups: ready.groups,
+            keys: shape.keys,
+            keepHeldRows,
+          })
+        : mergeTable(
+            { tx, table, rows, env, skipInvalidIds, keepHeldRows },
+            shape
+          );
     return [
       write.then((wrote) => {
         if (wrote) changed.add(table);

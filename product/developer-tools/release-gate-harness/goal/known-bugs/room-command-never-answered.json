@@ -1,0 +1,4 @@
+{
+  "summary": "When the rules of a room threw, or accepted a command without writing anything down, the room closed the connection instead of answering. The command stayed in the queue of the device that sent it, was applied again after every later change and could never succeed. A room now refuses such a command, remembers the refusal and reports it.",
+  "regressionTest": "platform/room/room-harness/tests/room-server.contract.test.ts"
+}

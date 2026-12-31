@@ -8,7 +8,7 @@ const SEMANTIC: ReadonlyMap<string, RegExp> = new Map([
   ['@platform/ui-shared', /^document-build$/],
   ['@platform/ui-tools-server', /^(?:setup|documents)$/],
   ['@platform/ui-evidence-shared', /^(?:identity-sample|documents)$/],
-  ['@platform/device-capacitor-client', /^wall-capacitor$/],
+  ['@platform/device-capacitor-client', /^wall-capacitor(?:-sqlite)?$/],
   ['@product/sokoban-board-client', /^warehouse$/],
   ['@product/battleship-board-client', /^(?:waters|encounter|deployment)$/],
   ['@product/hearts-board-client', /^deal$/],
@@ -62,7 +62,7 @@ const OPERATIONS = new Set(
     'useAvailableTasks useFindTask useDeviceBack usePathname useNavigationState useLocalSearchParams useOptionalRouter useRouter',
     'commitNavigation useConfirmNavigation usePendingOperation normalizePath',
     'explained enableSubjectActions createFailureHandler createReportHost captureEvidence copyPicture savePicture renderReport openNotificationSession',
-    'observeLivePosition useSpaceSessionStatus renderApplication reportLaunch launchState loadGamePictures preloadOpening registerUiAgentTools',
+    'observeLivePosition useSpaceSessionStatus renderApplication reportLaunch launchState loadGamePictures preloadInTurn preloadOpening registerUiAgentTools createNativeSqliteClient',
   ].flatMap((group) => group.split(' '))
 );
 

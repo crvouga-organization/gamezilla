@@ -1,11 +1,11 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { createIdPages } from '@platform/sync-engine-client/create-query';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import { PROFILES_BY_IDS_QUERY_NAME } from '@product/profile-shared/profiles-by-ids-name';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createRoot,
   createSignal,
@@ -72,7 +72,7 @@ function createProfilePool(
     });
   }
 
-  createEffect(
+  createSteadyEffect(
     () => ({ pages: pages(), revision: revision() }),
     ({ pages }) => {
       assert.nonNegativeInteger(
@@ -122,7 +122,7 @@ export function useSyncedProfiles(
       pool.dispose();
     }
   });
-  createEffect(wanted, (list) => {
+  createSteadyEffect(wanted, (list) => {
     caller.ids = list;
     pool.refresh();
   });

@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
@@ -343,7 +344,7 @@ function routeChange(from: number, to: number): string {
 }
 
 function RouteComparison(props: { wall: WallChange; testId: string }) {
-  const [seat, select] = createSignal(() =>
+  const [seat, select] = createSteadySignal(() =>
     props.wall.routes.findIndex(({ from, to }) => to > from)
   );
   const [before, setBefore] = createSignal(false);

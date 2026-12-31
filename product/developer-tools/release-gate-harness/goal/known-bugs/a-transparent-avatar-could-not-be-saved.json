@@ -1,0 +1,4 @@
+{
+  "summary": "The avatar editor offers no background as a choice, but an avatar without a background was refused when it was saved, for every style.",
+  "regressionTest": "product/profile/profile-client/tests/avatar-choices-can-be-saved.test.tsx"
+}

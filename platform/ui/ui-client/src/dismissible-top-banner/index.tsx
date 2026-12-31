@@ -1,9 +1,10 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { iconSize } from '@platform/ui-shared/sizes';
 import { type JSX, Portal } from '@solidjs/web';
-import { createEffect, dynamicComponent, Show, useContext } from 'solid-js';
+import { dynamicComponent, Show, useContext } from 'solid-js';
 import { Button } from '../button/index';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
@@ -59,7 +60,7 @@ export function EdgeBanner(props: EdgeBannerProps): JSX.Element {
   const position = (): DismissibleBannerPosition => props.position ?? 'top';
   const visible = (): boolean => props.visible ?? true;
 
-  createEffect(
+  createSteadyEffect(
     () => portal === null && visible(),
     (unhosted) => {
       if (unhosted) throw new Error(MISSING_PORTAL_MSG);

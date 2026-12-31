@@ -93,6 +93,10 @@ export function useDenialView(props: {
   });
 }
 
+/**
+ * What a person sees where something is not allowed: why, in words that never
+ * reveal a block, and the one step that helps, or the way back.
+ */
 export function DenialSurface(props: DenialSurfaceProps): JSX.Element {
   const denial = useDenialView(props);
   return <Restriction denial={denial()} scope={props.scope} />;

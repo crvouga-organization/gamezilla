@@ -16,28 +16,47 @@ export function rulesFor(accountId: string | null) {
   `;
 }
 
-function rulesSlot(accountId: string | null) {
-  return `access/${ruleOwnerKey(accountId)}`;
-}
+const storedSlot = (accountId: string | null) =>
+  `access/${ruleOwnerKey(accountId)}`;
+
+const inForceSlot = (accountId: string | null) =>
+  `access-in-force/${ruleOwnerKey(accountId)}`;
 
 export function hasCachedAccessRules(
   db: AccessReader,
   accountId: string | null
 ): boolean {
   return (
-    requestReadSharing.getRows(db, 'access', rulesSlot(accountId)) !== undefined
+    requestReadSharing.getRows(db, 'access', inForceSlot(accountId)) !==
+    undefined
   );
 }
+
+const storedRules = (db: AccessReader, accountId: string | null) =>
+  requestReadSharing.shareRows(db, 'access', storedSlot(accountId), () =>
+    db.query(rulesFor(accountId))
+  );
 
 export async function readAccessRules(
   db: AccessReader,
   accountId: string | null
 ): Promise<readonly RuleRow[]> {
+  return permissionRuleRows(await storedRules(db, accountId));
+}
+
+export async function readRulesInForce(
+  db: AccessReader,
+  accountId: string | null,
+  areInForce: () => Promise<boolean>
+): Promise<readonly RuleRow[]> {
   const rows = await requestReadSharing.shareRows(
     db,
     'access',
-    rulesSlot(accountId),
-    () => db.query(rulesFor(accountId))
+    inForceSlot(accountId),
+    async () => {
+      const isAnyInForce = await areInForce();
+      return isAnyInForce ? storedRules(db, accountId) : [];
+    }
   );
   return permissionRuleRows(rows);
 }

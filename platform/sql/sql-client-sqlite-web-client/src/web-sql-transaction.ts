@@ -6,16 +6,23 @@ import {
   type SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
 import { transactionPrograms } from '@platform/sql-client-shared/statements';
+import type { LetNextStart } from '@platform/sql-client-shared/write-order';
+import {
+  isTxPreempted,
+  retryWhenPreempted,
+} from '@platform/sql-client-sqlite-shared/preemption';
 import type { WebSqlTransport } from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
+import type {
+  RpcRequest,
+  SqlWire,
+} from '@platform/sql-client-sqlite-web-shared/rpc';
 import {
   isLeaderLostError,
-  isRetryableTxAbort,
   RPC_ERROR_TX_ABORTED,
-  RPC_ERROR_TX_PREEMPTED,
   RPC_ERROR_TX_TIMEOUT,
   serializeSql,
+  wasUntouched,
 } from '@platform/sql-client-sqlite-web-shared/rpc';
-import type { Sql } from '@platform/sql-shared/sql';
 import type { ConnectionGate } from './connection-gate';
 import {
   type AwaitNextOwner,
@@ -27,11 +34,9 @@ import {
 
 const TX_ENDED: readonly unknown[] = [
   RPC_ERROR_TX_ABORTED,
-  RPC_ERROR_TX_PREEMPTED,
   RPC_ERROR_TX_TIMEOUT,
 ];
 
-type Statement = Parameters<typeof serializeSql>[0];
 type Ask = WebSqlTransport['request'];
 
 function parseTxId(value: unknown): string {
@@ -41,25 +46,19 @@ function parseTxId(value: unknown): string {
 }
 
 function openWebTx(request: Ask, txId: string, begin: unknown): SqlClient {
-  const query = async <R extends Record<string, unknown>>(
-    q: Statement
+  const read = async <R extends Record<string, unknown>>(
+    statement: SqlWire
   ): Promise<R[]> =>
-    parseRows<R>(
-      await request('txQuery', { txId, sql: serializeSql(q) }),
-      'txQuery'
-    );
-  const run = async (q: Statement): Promise<RunResult> =>
-    parseRunResult(
-      await request('txRun', { txId, sql: serializeSql(q) }),
-      'txRun'
-    );
+    parseRows<R>(await request('txQuery', { txId, sql: statement }), 'txQuery');
+  const run = async (statement: SqlWire): Promise<RunResult> =>
+    parseRunResult(await request('txRun', { txId, sql: statement }), 'txRun');
   const tx: SqlClient = {
     connect: () => Promise.resolve(),
     disconnect: () => Promise.resolve(),
-    query: <R extends Record<string, unknown>>(q: Sql<R>) => query<R>(q),
-    run,
-    prepare: <R extends Record<string, unknown>>({ sql, values }: Sql<R>) => ({
-      query: (params) => query<R>({ sql, values: params ?? values }),
+    query: (q) => read(serializeSql(q)),
+    run: (q) => run(serializeSql(q)),
+    prepare: ({ sql, values }) => ({
+      query: (params) => read({ sql, values: params ?? values }),
       run: (params) => run({ sql, values: params ?? values }),
     }),
     transaction: async (innerFn) => innerFn(tx),
@@ -99,7 +98,7 @@ function armCommit(request: Ask, tx: SqlClient, txId: string): Commit {
 }
 
 function hasEnded(error: unknown): boolean {
-  if (isLeaderLostError(error)) return true;
+  if (isLeaderLostError(error) || isTxPreempted(error)) return true;
   return error instanceof Error && 'code' in error
     ? TX_ENDED.includes(error.code)
     : false;
@@ -134,42 +133,37 @@ type TransactionArgs<T> = {
   readonly fn: (tx: SqlClient) => Promise<T>;
   readonly mode?: SqlTransactionMode | undefined;
   readonly letGo: AbortSignal;
-  readonly letNextStart: () => void;
+  readonly letNextStart: LetNextStart;
   readonly awaitNextOwner: AwaitNextOwner;
 };
 
-type Attempt = { isOwnerLost: boolean; isCommitAsked: boolean };
+type Attempt = { isOwnerLost: boolean; mayGoAgain: () => boolean };
 
 const startAttempt = (): Attempt => ({
   isOwnerLost: false,
-  isCommitAsked: false,
+  mayGoAgain: () => true,
 });
 
-function beginPayload(mode: SqlTransactionMode | undefined) {
-  if (mode === 'foreground-local-write')
-    return { priority: 'foreground' } as const;
-  return mode === 'read-only-snapshot' ? ({ priority: 'read' } as const) : {};
-}
-
 async function runTransactionOnce<T>(
-  { gate, transport, fn, logger, mode, letNextStart }: TransactionArgs<T>,
+  { gate, transport, fn, logger, letNextStart }: TransactionArgs<T>,
+  how: RpcRequest<'beginTx'>['payload'],
   attempt: Attempt
 ): Promise<T> {
   const request: Ask = async (op, payload) => {
     const answer = transport.request(op, payload);
-    if (op === 'commitTx') {
-      attempt.isCommitAsked = true;
-      letNextStart();
-    }
+    const takeBack = op === 'commitTx' ? letNextStart() : null;
+    if (takeBack !== null) attempt.mayGoAgain = () => false;
     try {
       return await answer;
     } catch (error: unknown) {
       attempt.isOwnerLost ||= isLeaderLostError(error);
+      if (takeBack !== null && wasUntouched(error))
+        attempt.mayGoAgain = takeBack;
       throw error;
     }
   };
   return gate.use(async () => {
-    const begin = await request('beginTx', beginPayload(mode));
+    const begin = await request('beginTx', how);
     const txId = parseTxId(begin);
     const tx = openWebTx(request, txId, begin);
     const commit = armCommit(request, tx, txId);
@@ -184,23 +178,35 @@ async function runTransactionOnce<T>(
   });
 }
 
-export async function runWebSqlTransaction<T>(
-  args: TransactionArgs<T>
+async function runWithSomeOwner<T>(
+  args: TransactionArgs<T>,
+  how: RpcRequest<'beginTx'>['payload']
 ): Promise<T> {
   const { mode, letGo, awaitNextOwner } = args;
   for (let failures = 1; failures < OWNER_ATTEMPTS; failures += 1) {
     const attempt = startAttempt();
     try {
-      return await runTransactionOnce(args, attempt);
+      return await runTransactionOnce(args, how, attempt);
     } catch (error: unknown) {
-      const isUnsaved =
-        attempt.isOwnerLost &&
-        (!attempt.isCommitAsked || mode === 'read-only-snapshot');
-      if (!isUnsaved && !isRetryableTxAbort(error)) throw error;
+      if (!attempt.isOwnerLost) throw error;
+      if (mode !== 'read-only-snapshot' && !attempt.mayGoAgain()) throw error;
       letGo.throwIfAborted();
-      if (isUnsaved) await awaitNextOwner(failures);
+      await awaitNextOwner(failures);
       letGo.throwIfAborted();
     }
   }
-  return runTransactionOnce(args, startAttempt());
+  return runTransactionOnce(args, how, startAttempt());
+}
+
+export function runWebSqlTransaction<T>(args: TransactionArgs<T>): Promise<T> {
+  const urgently = { priority: 'foreground' } as const;
+  if (args.mode === 'foreground-local-write')
+    return runWithSomeOwner(args, urgently);
+  const calmly =
+    args.mode === 'read-only-snapshot' ? ({ priority: 'read' } as const) : {};
+  return retryWhenPreempted(
+    (mayBePreempted) =>
+      runWithSomeOwner(args, mayBePreempted ? calmly : urgently),
+    args.letGo
+  );
 }

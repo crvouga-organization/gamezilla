@@ -5,6 +5,8 @@
     "src": {
       "dependsOn": [
         "@platform/async-shared#src",
+        "@platform/cache-shared#src",
+        "@platform/clock-client#src",
         "@platform/solid-context-client#src"
       ]
     }

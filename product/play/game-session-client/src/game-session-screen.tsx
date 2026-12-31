@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { HintMarks } from '@product/game-companion-client/guidance';
 import type { CompanionFacts } from '@product/game-companion-shared/companion-session';
 import {
@@ -18,14 +19,7 @@ import {
 } from '@product/spaces-client/spaces-nav-context';
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  dynamicComponent,
-  merge,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, dynamicComponent, merge, Show, untrack } from 'solid-js';
 import {
   FrameBoardMount,
   useBoardLineStatus,
@@ -218,7 +212,7 @@ function useFrameNavigation(
 
 function useBoardConfirm(model: GameSessionScreenModel) {
   const confirm = createFrameConfirm();
-  createEffect(
+  createSteadyEffect(
     () =>
       model.current()?.mode === 'vs-bot' &&
       model.aftermath.rematch()?.total === 1,
@@ -227,7 +221,7 @@ function useBoardConfirm(model: GameSessionScreenModel) {
         confirm.close();
     }
   );
-  createEffect(
+  createSteadyEffect(
     () => {
       const game = model.current();
       return [game?.id, game?.revision, game?.status] as const;

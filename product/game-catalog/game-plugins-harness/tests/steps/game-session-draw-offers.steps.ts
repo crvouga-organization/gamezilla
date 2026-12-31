@@ -1,8 +1,9 @@
 import { expect } from 'bun:test';
 import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
+import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import { Given, Then } from '@product/test-world-harness/define';
-import { chosen, current, toldOf } from './game-session-set-up-world';
-import { gameOf, setupGameSession } from './game-world';
+import { chosen, toldOf } from './game-session-set-up-world';
+import { gameOf, hostOf, setupGameSession } from './game-world';
 
 Given(
   '{actor} has a game session under way against a bot',
@@ -36,7 +37,9 @@ Then(
   async (w, actor: string) => toldOf(w, actor, 'offer again after moving')
 );
 Then('the game session is finished as a draw', async (w) => {
-  const game = await current(w);
-  expect(game.status).toBe('completed');
-  expect(game.outcome).toBe('draw');
+  const { current: game } = await w.s.until(
+    (s) => gameSessionView(s, hostOf(w)),
+    { pred: (seen) => seen.current?.status === 'completed' }
+  );
+  expect(game?.outcome).toBe('draw');
 });

@@ -107,13 +107,8 @@ When('Alice applies Twilight to the space', applyTwilight);
 Given('Alice has applied Twilight to the space', applyTwilight);
 Then('Alice and Bob see Twilight on the space home', async (w) => {
   for (const actor of ['alice', 'bob']) {
-    const page = await w.s.read(actorPage, actor);
-    await w.s.until(
-      () =>
-        page.querySelector(
-          `[data-actor="${actor}"] [data-theme-banner="twilight"]`
-        ) !== null
-    );
+    const ui = await w.s.read(actorUi, actor);
+    await ui.get(Handles.spaceHomeTheme('twilight')).expect.visible();
   }
 });
 Then('Bob keeps his own accessibility settings', async (w) => {

@@ -1,5 +1,6 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createSignal } from 'solid-js';
 import {
   createFrameResizeObserver,
   observeElementResize,
@@ -40,7 +41,7 @@ export function createKeyedWidths(): KeyedWidths {
   return {
     track: (key) => {
       let tracked: HTMLElement | undefined;
-      createEffect(active, (visible) => {
+      createSteadyEffect(active, (visible) => {
         const el = tracked;
         if (!visible || el === undefined) return undefined;
         keys.set(el, key);
@@ -74,7 +75,7 @@ export function createElementWidth(
 ): Accessor<number> {
   const active = useScreenActive();
   const [width, setWidth] = createSignal(0);
-  createEffect(
+  createSteadyEffect(
     () => (active() ? el() : null),
     (node) => {
       if (node === null) return undefined;

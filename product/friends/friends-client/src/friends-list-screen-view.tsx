@@ -55,7 +55,7 @@ export type FriendsListScreenViewProps = {
   readonly requests?: JSX.Element | undefined;
   readonly onOpenFriend: (friend: Friend) => void;
   readonly onFindFriends: () => void;
-  readonly onRetry: () => void;
+  readonly onRetry: () => Promise<unknown>;
 };
 
 const BREADCRUMBS = () => [

@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
@@ -15,7 +16,7 @@ import {
 } from '@product/sokoban-shared/sokoban-types';
 
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 
 import { SokobanSizeControls } from './sokoban-size-controls';
 import { SOKOBAN_TOOLS, useSokobanEditor } from './use-sokoban-editor';
@@ -73,7 +74,7 @@ function useBoardSolvability(
 ) {
   const [solvability, setSolvability] =
     createSignal<SokobanBoardSolvability | null>(null);
-  createEffect(
+  createSteadyEffect(
     () => [board(), issueCount()] as const,
     ([currentBoard, count]) => {
       setSolvability(null);

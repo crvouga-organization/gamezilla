@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import type { PageState } from '@platform/clock-shared/harness-page';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
 import { createInMemoryBus } from '@platform/pubsub-shared/in-memory';
@@ -108,7 +109,7 @@ export type Harness = {
   clientIds(): readonly string[];
   bumpClientEpoch(id?: string): void;
   resetClient(id: string): Promise<void>;
-  setClientForeground(id: string, foreground: boolean): void;
+  turnPage(id: string, next: PageState): void;
   setClientWindowFocused(id: string, focused: boolean): void;
   readonly appBuilds: HarnessAppBuilds;
   setAccountReadyDelay(id: string, delayMs: number): void;

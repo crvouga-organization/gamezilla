@@ -1,14 +1,9 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   type AvatarConfig,
   configsEqual,
 } from '@product/profile-shared/avatar-config';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 
 function shouldResetEdited(
   observed: AvatarConfig | null,
@@ -32,7 +27,7 @@ export function createAvatarDraft(args: {
   let observed: AvatarConfig | null = null;
   const draft = createMemo(() => edited() ?? args.persisted());
   const baseline = createMemo(() => saved() ?? args.persisted());
-  createEffect(
+  createSteadyEffect(
     () => (args.ready() ? args.persisted() : null),
     (row) => {
       if (row === null || (observed !== null && configsEqual(row, observed)))

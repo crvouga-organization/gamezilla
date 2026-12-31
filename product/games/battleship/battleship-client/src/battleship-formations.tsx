@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { assert } from '@platform/assert-shared/singleton';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { createKvState } from '@platform/kv-client/solid';
 import { jsonKvCodec, kvKeyword } from '@platform/kv-shared/kv-state-codec';
 import type { GameSetupBoardProps } from '@platform/turn-game-shared/game-presentation';
@@ -15,7 +16,7 @@ import {
   type PlacedShip,
   randomFleet,
 } from '@product/battleship-shared/battleship-fleet';
-import { createEffect, createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import { encodeDraft, parseDraft, placeInDraft } from './battleship-draft';
 
 type FormationProps = Pick<
@@ -69,7 +70,7 @@ const UNDO_DEPTH = 50;
 function useUndo(props: FormationProps) {
   const [earlier, setEarlier] = createSignal<readonly string[]>([]);
   let restoring: string | null = null;
-  createEffect(
+  createSteadyEffect(
     () => props.setup,
     (now, before) => {
       if (before === undefined || before === now) return;

@@ -2,6 +2,7 @@
 
 import { browserSyncFetch } from '@platform/browser-client/sync-post';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { monotonicClock, wallTimers } from '@platform/clock-shared/wall';
 import { installBrowserActors } from '@product/app-actors-client/actor-host';
 import { preloadAfterTap } from '@product/app-root-client/after-first-screen-idle';
@@ -26,7 +27,7 @@ import {
   BrowserOpening,
   useBrowserOpening,
 } from '@product/ui-shell-client/opening';
-import { createEffect, onCleanup } from 'solid-js';
+import { onCleanup } from 'solid-js';
 import { loadPlatformPorts } from './load-platform-ports';
 
 const offline = wallOfflineNetworkController();
@@ -175,7 +176,7 @@ function AppBoot(props: {
   readonly onDisposeAgent: () => void;
 }) {
   const opening = useBrowserOpening();
-  createEffect(
+  createSteadyEffect(
     () => opening,
     (current) => {
       props.scheduleAgentReveal(current);

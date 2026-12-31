@@ -339,4 +339,31 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     breaks:
       'product/billing/specs/subscribe.feature: subscribing again takes no second payment',
   },
+  {
+    id: 'app/a-screen-left-on-a-first-visit-hears-nothing',
+    kind: 'broken recovery',
+    file: 'product/app-shell/app-root-client/src/deferred-sync-engine.ts',
+    find: '        stopListening?.();\n        stopListening = null;\n',
+    replace: '        stopListening?.();\n',
+    breaks:
+      'product/app-shell/app-root-client/tests/deferred-reads-reconnect.test.ts: a screen that is shown again listens again',
+  },
+  {
+    id: 'spaces/a-rejoined-tab-is-taken-for-another-device',
+    kind: 'wrong state transition',
+    file: 'product/spaces/spaces-client/src/space-open-rooms-context.tsx',
+    find: 'if (!isBack && now.viewingIds.has(spaceId)) continue;',
+    replace: '',
+    breaks:
+      'product/spaces/spaces-client/tests/space-rejoin-identity.test.tsx: a tab that stays on a space keeps one device id while its person leaves and joins again',
+  },
+  {
+    id: 'games/a-finished-game-is-lost-with-its-space',
+    kind: 'lost acknowledged operation',
+    file: 'product/play/game-session-server/src/finished-sessions-consumer.ts',
+    find: "if (change !== 'stopped' && change !== 'ended') return null;",
+    replace: 'if (change) return null;',
+    breaks:
+      'product/play/game-session-server/tests/finished-sessions-consumer.test.ts: a game that ended just before its space stopped is kept with the room still there',
+  },
 ];

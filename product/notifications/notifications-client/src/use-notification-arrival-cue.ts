@@ -1,8 +1,9 @@
 import { useClock } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
 import { inboxNewestUnreadSql } from '@product/notifications-shared/notifications-queries';
-import { type Accessor, createEffect, createMemo } from 'solid-js';
+import { type Accessor, createMemo } from 'solid-js';
 import { useNotificationsShell } from './notifications-provider-registry';
 
 const STORED_INSTANT =
@@ -44,7 +45,7 @@ export function useNotificationArrivalCue(
 ): void {
   const cue = useFeedback();
   let seenMs = useClock().now();
-  createEffect(newestUnreadMs, (newestMs) => {
+  createSteadyEffect(newestUnreadMs, (newestMs) => {
     const watch = watchNewest(seenMs, newestMs);
     seenMs = watch.seenMs;
     if (watch.arrived) cue('message-arrived');

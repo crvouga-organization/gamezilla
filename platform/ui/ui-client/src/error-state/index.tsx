@@ -1,16 +1,11 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { cssGap, cssPx } from '@platform/ui-shared/css-px';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createSignal,
-  dynamicComponent,
-  Show,
-} from 'solid-js';
+import { createSignal, dynamicComponent, Show } from 'solid-js';
 import { Button } from '../button/index';
 import { BUTTON_SIZES, type ButtonSize } from '../button-parts/index';
 import {
@@ -20,9 +15,15 @@ import {
 } from '../create-icon/index';
 import type { StateBlockVariant } from '../state-block/index';
 import { StateBlock, StateBlockIcon } from '../state-block/index';
+import {
+  type ReadAgain,
+  useReadAdvice,
+  useReadAgain,
+} from '../use-mutation-button/index';
 
 export type ErrorStateRetry = {
   agentConfirm?: string | undefined;
+  busy?: boolean | undefined;
   cue?: 'none' | undefined;
   dataSet?: ComponentDataSet | undefined;
   label?: JSX.Element | undefined;
@@ -108,7 +109,7 @@ function ErrorCopyButton(props: {
   const { t } = useLingui();
   const timers = useTimers();
   const [copied, setCopied] = createSignal(false);
-  createEffect(copied, (isCopied) => {
+  createSteadyEffect(copied, (isCopied) => {
     if (!isCopied) return undefined;
     const id = timers.setTimeout(() => setCopied(false), ERROR_COPIED_RESET_MS);
     return () => timers.clearTimeout(id);
@@ -135,17 +136,6 @@ function ErrorCopyButton(props: {
   );
 }
 
-function needsErrorCatalog(
-  copy: Accessor<ErrorStateCopy | undefined>,
-  retry: Accessor<ErrorStateRetry | undefined>
-): Accessor<boolean> {
-  return () => {
-    if (copy() !== undefined) return true;
-    const retryAction = retry();
-    return retryAction !== undefined && retryAction.label === undefined;
-  };
-}
-
 function ErrorActionRow(props: {
   align: 'center' | 'start';
   flush?: boolean | undefined;
@@ -170,16 +160,20 @@ function ErrorActionRow(props: {
 
 function PrimaryRecovery(props: {
   agentConfirm?: string | undefined;
+  busy?: boolean | undefined;
   cue?: 'none' | undefined;
   dataSet?: ComponentDataSet | undefined;
   label: JSX.Element;
   onClick: () => void;
   size: ButtonSize;
 }): JSX.Element {
+  const { t } = useLingui();
   return (
     <Button
       dataSet={props.dataSet}
       agentConfirm={props.agentConfirm}
+      loading={props.busy}
+      loadingLabel={t`Trying again…`}
       title={props.label}
       cue={props.cue ?? 'retry'}
       intent="primary"
@@ -216,34 +210,7 @@ type ErrorActionProps = {
   flush?: boolean | undefined;
 };
 
-function SpecifiedErrorActions(props: ErrorActionProps): JSX.Element {
-  const show = (): boolean =>
-    (props.retry?.label !== undefined && props.retry.label !== null) ||
-    props.secondary !== undefined;
-  return (
-    <Show when={show()}>
-      <ErrorActionRow align={props.align} flush={props.flush}>
-        <Show when={props.retry?.label !== undefined}>
-          <PrimaryRecovery
-            dataSet={props.retry?.dataSet}
-            agentConfirm={props.retry?.agentConfirm}
-            cue={props.retry?.cue}
-            label={props.retry?.label ?? ''}
-            onClick={() => props.retry?.onClick()}
-            size={props.size}
-          />
-        </Show>
-        <Show when={props.secondary}>
-          {(action) => (
-            <SecondaryRecovery action={action()} size={props.size} />
-          )}
-        </Show>
-      </ErrorActionRow>
-    </Show>
-  );
-}
-
-function CatalogErrorActions(props: ErrorActionProps): JSX.Element {
+function ErrorActions(props: ErrorActionProps): JSX.Element {
   const { t } = useLingui();
   const showCopy = (): boolean =>
     props.copyText !== null && props.copy !== undefined;
@@ -261,6 +228,7 @@ function CatalogErrorActions(props: ErrorActionProps): JSX.Element {
             <PrimaryRecovery
               dataSet={retry().dataSet}
               agentConfirm={retry().agentConfirm}
+              busy={retry().busy}
               cue={retry().cue}
               label={retry().label ?? t`Retry`}
               onClick={() => retry().onClick()}
@@ -274,20 +242,6 @@ function CatalogErrorActions(props: ErrorActionProps): JSX.Element {
           )}
         </Show>
       </ErrorActionRow>
-    </Show>
-  );
-}
-
-function ErrorActions(props: ErrorActionProps): JSX.Element {
-  return (
-    <Show
-      when={needsErrorCatalog(
-        () => props.copy,
-        () => props.retry
-      )}
-      fallback={<SpecifiedErrorActions {...props} />}
-    >
-      <CatalogErrorActions {...props} />
     </Show>
   );
 }
@@ -481,7 +435,7 @@ export type ReadErrorProps = Pick<
   ErrorStateProps,
   'title' | 'variant' | 'anchored' | 'dataSet'
 > & {
-  readonly retry: () => void;
+  readonly retry: ReadAgain;
   /** No connection caused it. */
   readonly offline?: boolean | undefined;
 };
@@ -489,19 +443,17 @@ export type ReadErrorProps = Pick<
 /** Nothing could be loaded: the caller says what, and the advice and the retry are the same everywhere. */
 export function ReadError(props: ReadErrorProps): JSX.Element {
   const { t } = useLingui();
+  const advice = useReadAdvice(() => props.offline === true);
+  const { isSlow, readAgain } = useReadAgain(() => props.retry, advice);
   return (
     <ErrorState
       variant={props.variant}
       anchored={props.anchored}
       icon={props.offline ? WifiOffIcon : undefined}
       title={props.title}
-      body={
-        props.offline
-          ? t`You're offline. Connect to the internet, then try again.`
-          : t`Check your connection and try again.`
-      }
-      retry={{ label: t`Try again`, onClick: () => props.retry() }}
-      dataSet={props.dataSet}
+      body={advice()}
+      retry={{ label: t`Try again`, busy: isSlow(), onClick: readAgain }}
+      dataSet={{ 'failed-read': 'absent', ...props.dataSet }}
     />
   );
 }

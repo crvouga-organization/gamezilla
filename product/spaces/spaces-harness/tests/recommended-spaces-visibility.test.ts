@@ -7,12 +7,12 @@ import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
 import { isComputedResult } from '@platform/sync-engine-shared/result-query';
 import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import { spaceUserEntityId } from '@product/space-membership-shared/participation-ids';
 import { createOnlineSpaceHostsRunner } from '@product/spaces-server/online-space-hosts-runner';
 import {
   createRecommendedSpacesRunner,
   recommendedSpacesRunner,
 } from '@product/spaces-server/recommended-spaces-runner';
-import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
 import type { RecommendedSpace } from '@product/spaces-shared/recommended-spaces-query';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
 

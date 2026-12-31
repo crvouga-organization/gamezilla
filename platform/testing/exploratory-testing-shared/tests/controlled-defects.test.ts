@@ -3,6 +3,7 @@ import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import { exploreWithinBounds } from '@platform/exploratory-testing-shared/bounded-exploration';
 import type { ExploratoryFinding } from '@platform/exploratory-testing-shared/exploratory-finding';
+import { everyRuleCanFail } from '@platform/exploratory-testing-shared/exploratory-suite';
 import {
   DEFECT_SEARCH,
   findDefect,
@@ -50,6 +51,11 @@ async function needlessSteps(
     )
     .map(({ action }) => action);
 }
+
+everyRuleCanFail(
+  [tallyTarget(null)],
+  EXPECTED.map(([, breaks]) => ({ breaks }))
+);
 
 describe('exploratory testing of a system with one known defect', () => {
   test('finds nothing when there is no defect', async () => {

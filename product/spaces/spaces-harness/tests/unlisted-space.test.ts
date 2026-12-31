@@ -6,11 +6,11 @@ import { isComputedResult } from '@platform/sync-engine-shared/result-query';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import { SPACE_TABLES } from '@product/space-server-harness/space-tables';
 import { recommendedSpacesRunner } from '@product/spaces-server/recommended-spaces-runner';
 import { spaceByLink } from '@product/spaces-shared/space-queries';
 import { setSpaceDiscoverableMutation } from '@product/spaces-shared/space-settings-mutations';
 import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
-import { SPACE_TABLES } from '../src/space-decision-world';
 
 const NOW = '2026-12-22T08:00:00.000Z';
 const HOST = 'host-account';

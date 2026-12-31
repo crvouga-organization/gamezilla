@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { assert } from '@platform/assert-shared/singleton';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { GameFrameSeat } from '@platform/turn-game-shared/game-frame';
 import type {
   GameBoardProps,
@@ -24,13 +25,7 @@ import {
   useGameCuePort,
 } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import { readPosition } from './pong-position';
 import { courtNames, dragSensitivity, serveBanner } from './pong-preferences';
 import { pongStatus } from './pong-status';
@@ -212,7 +207,7 @@ function paddleSession(props: PongSceneProps) {
 
 function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
   const cues = useGameCuePort();
-  createEffect(
+  createSteadyEffect(
     () => {
       assert.positive(config.tickRate, 'pong tick rate must be positive');
       return props.state.phase === 'countdown' && enabled()
@@ -231,7 +226,7 @@ function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
       a.feedback.points === b.feedback.points &&
       a.feedback.paddles === b.feedback.paddles,
   });
-  createEffect(rally, (after, before) => {
+  createSteadyEffect(rally, (after, before) => {
     if (
       before === undefined ||
       after.phase !== 'playing' ||
@@ -248,7 +243,7 @@ function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
       untrack(() => cues.play('combo'));
     rallyHits = nextHits;
   });
-  createEffect(
+  createSteadyEffect(
     () =>
       props.state.winner === null &&
       Math.max(props.state.score.left, props.state.score.right) ===

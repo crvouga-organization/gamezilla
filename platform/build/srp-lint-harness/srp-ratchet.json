@@ -24,6 +24,12 @@
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
+  "product/app-shell/app-scenarios-harness": {
+    "SRP-PKG-DEPS": 1
+  },
+  "product/app-shell/product-server-harness": {
+    "SRP-PKG-DEPS": 1
+  },
   "product/profile/account-privacy-client": {
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
@@ -436,9 +442,6 @@
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1
-  },
-  "product/spaces/spaces-server": {
-    "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/spaces/spaces-shared": {
     "SRP-MOD-EXPORTS": 2,

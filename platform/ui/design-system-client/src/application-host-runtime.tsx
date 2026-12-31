@@ -1,7 +1,10 @@
 import {
+  createArrival,
   deferredComponent,
   deferredModule,
+  expectSoon,
 } from '@platform/async-client/deferred-component';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { HapticsProvider } from '@platform/device-client/solid';
 import type { HapticsPort } from '@platform/device-shared/haptics';
 import {
@@ -21,8 +24,9 @@ import {
   useOptionalColorScheme,
 } from '@platform/ui-client/theme-context';
 import { InteractionHost } from '@platform/ui-semantic-client/semantic-page';
+import { Signal } from '@platform/ui-semantic-client/semantic-status';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, onCleanup, Show, untrack } from 'solid-js';
+import { createSignal, onCleanup, Show, untrack } from 'solid-js';
 import {
   HapticsPreferenceProvider,
   useGuardedHaptics,
@@ -86,9 +90,6 @@ function createLazySoundEngineProxy(): {
   return { engine, attach };
 }
 
-type FeedbackEngineComponent =
-  typeof import('./device-feedback-runtime').DeviceFeedbackEngine;
-
 const DEVICE_FEEDBACK_RUNTIME = deferredModule(
   () => import('./device-feedback-runtime')
 );
@@ -96,7 +97,7 @@ const DEVICE_FEEDBACK_RUNTIME = deferredModule(
 function useInteractionOrOpeningDone(opening: () => boolean): () => boolean {
   const initial = !untrack(opening);
   const [ready, setReady] = createSignal(initial);
-  createEffect(opening, (isOpening) => {
+  createSteadyEffect(opening, (isOpening) => {
     if (!isOpening) setReady(true);
   });
   if (!initial && typeof window !== 'undefined') {
@@ -120,28 +121,13 @@ function DeferredEngineMount(props: {
   readonly onCuePort: (port: UiCuePort) => void;
   readonly onSoundEngine: (engine: SoundEngine | undefined) => void;
 }): JSX.Element {
-  const [Engine, setEngine] = createSignal<FeedbackEngineComponent | null>(
-    null
-  );
-  let loading = false;
-  createEffect(
-    () => props.active(),
-    (enabled) => {
-      if (!enabled || loading) return;
-      loading = true;
-      void DEVICE_FEEDBACK_RUNTIME.load()
-        .then((mod) => {
-          setEngine(() => mod.DeviceFeedbackEngine);
-        })
-        .catch(() => {
-          loading = false;
-        });
-    }
-  );
+  const runtime = createArrival(DEVICE_FEEDBACK_RUNTIME, {
+    wanted: () => props.active(),
+  });
   return (
-    <Show when={Engine()} keyed>
-      {(Component) => (
-        <Component
+    <Show when={props.active() && runtime()} keyed>
+      {(arrived) => (
+        <arrived.DeviceFeedbackEngine
           audioAvailable={props.audioAvailable}
           onCuePort={props.onCuePort}
           onSoundEngine={props.onSoundEngine}
@@ -252,15 +238,15 @@ export function DeviceFeedback(props: {
 const DeferredPendingNavigationConfirmation = deferredComponent(
   () => import('@platform/ui-client/pending-navigation-provider'),
   'PendingNavigationConfirmation',
-  { fallback: () => null }
+  { fallback: () => <Signal event="opening" /> }
 );
 
 function PendingNavigationConfirmationGate(): JSX.Element {
   const navigation = usePendingNavigation();
-  createEffect(
+  createSteadyEffect(
     () => navigation?.blocked() === true,
     (blocked) => {
-      if (blocked) void DeferredPendingNavigationConfirmation.preload();
+      if (blocked) expectSoon(DeferredPendingNavigationConfirmation.preload);
     }
   );
   return (

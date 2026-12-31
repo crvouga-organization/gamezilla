@@ -1,0 +1,4 @@
+{
+  "summary": "The room of a matched game had no answer when somebody who only watches came or went: it accepted the news without writing anything down, which a room does not allow, and the watcher lost the connection.",
+  "regressionTest": "product/play/game-matchmaking-shared/tests/match-presence.test.ts"
+}

@@ -1,6 +1,8 @@
 import type { AttributeState } from '@platform/attribute-shared/attribute';
 import { createAttrNamespace } from '@platform/attribute-shared/attribute';
 
+export const ANON_ID_HEADER = 'x-anon-id';
+
 const authNs = createAttrNamespace('auth');
 
 function readNonEmptyString(v: unknown): string {

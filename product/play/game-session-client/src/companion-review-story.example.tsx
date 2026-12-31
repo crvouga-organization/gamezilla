@@ -1,5 +1,6 @@
 import { present } from '@platform/assert-shared/present';
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type {
   CompanionWords,
   GameCompanion,
@@ -18,7 +19,7 @@ import {
 import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
+import { createMemo, createSignal, untrack } from 'solid-js';
 import { fn } from 'storybook/test';
 import type {
   CompanionReview,
@@ -292,7 +293,7 @@ function usePlayedOut(props: {
 }) {
   const timers = useTimers();
   const [ply, setPly] = createSignal(untrack(() => props.from));
-  createEffect(
+  createSteadyEffect(
     () => (ply() < props.game.moves.length ? props.everyMs : 0),
     (everyMs) => {
       if (everyMs === 0) return undefined;

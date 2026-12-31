@@ -8,18 +8,18 @@ import {
 import { waitQuiescence } from '@platform/test-runtime-shared/idle';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 import {
-  connectionTo,
+  connectionsTo,
   NO_TROUBLE,
 } from '@product/command-contents-harness/connection';
 import { contentsOf, rowsOf } from '@product/command-contents-harness/database';
 import type { Answer } from '@product/command-contents-harness/phones';
+import { inVirtualTime } from '@product/product-server-harness/in-virtual-time';
+import { verdictsIn } from '@product/product-server-harness/product-server';
 import {
   type Envelope,
-  inVirtualTime,
   saving,
   tokenOf,
-  verdictsIn,
-} from '../src/product-server';
+} from '@product/product-server-harness/requests';
 import {
   elsewhere,
   onStage,
@@ -27,10 +27,14 @@ import {
   PRODUCTION_PARTS,
   type Setting,
   type Stage,
-} from '../src/stage';
-import { START_MS, signIn, startingPoint } from '../src/starting-point';
+} from '@product/product-server-harness/stage';
+import {
+  START_MS,
+  signIn,
+  startingPoint,
+} from '@product/product-server-harness/starting-point';
+import { withTampering } from '@product/product-server-harness/tampered-connection';
 import { deviceNamed } from '../src/world';
-import { withTampering } from './tampered-connection';
 
 type App = Setting & Stage;
 
@@ -100,12 +104,12 @@ test('stopping the worker on either side of COMMIT leaves different durable stat
     const original = title();
     expect(original).not.toBe(rename.title);
     for (const afterCommit of [false, true]) {
-      const { client, stopped, isStopped } = connectionTo(database, {
+      const { open, stopped, isStopped } = connectionsTo(database, {
         kind: 'worker stops',
         at: 3,
         afterCommit,
       });
-      const saving = client.transaction((tx) =>
+      const saving = open().transaction((tx) =>
         tx.run(
           sql`UPDATE spaces SET title = ${rename.title} WHERE id = ${rename.spaceId}`
         )

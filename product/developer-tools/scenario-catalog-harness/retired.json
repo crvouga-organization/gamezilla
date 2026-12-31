@@ -165,6 +165,11 @@
     "evidence": "product/journeys/journey-scenarios-harness/regressions/answered-upload-leaves-app-offline.json is marked superseded by accept-request-on-a-slow-phone-after-stopping-a-space. 'a server that answers a waiting change accepts online-only actions at once' in platform/sync-engine/sync-engine-harness/tests/online-only-after-hiccup.test.ts still checks it and fails when an answered upload only resets the count of unanswered requests."
   },
   {
+    "retired": "regression decline-request-waits-for-modal-close replays 60b883cf2225927b for at least 81 steps",
+    "reason": "The case became one step shorter. Its sixth step had Bob block Carol, and later steps need Bob and Carol to become friends. Since a blocked person is shown by name again and not by a piece of an id, blocking back works at that point, and the steps after it are no longer offered. The other 80 steps are the recorded ones, in their order.",
+    "evidence": "product/journeys/journey-scenarios-harness/regressions/decline-request-waits-for-modal-close.json replays 80 steps and still breaks app.offered-actions-finish when declineFriendRequest in product/friends/friends-harness/src/friends-actions.ts does not wait until the button has gone."
+  },
+  {
     "retired": "target commands/everybody performs refreshMembership",
     "reason": "The command now refreshes the subscription under its new name. The actor and operation are unchanged.",
     "evidence": "product/app-shell/command-scenarios-harness/catalog.json lists refreshSubscription for commands/everybody."

@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
@@ -23,13 +24,7 @@ import type { ContentPages } from '@product/puzzle-draft-client/use-content-page
 import { useDeniedView } from '@product/puzzle-draft-client/use-denied-view';
 import { useQuickStart } from '@product/quick-play-client/quick-start-context';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  dynamicComponent,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, dynamicComponent, untrack } from 'solid-js';
 import { useAttemptBookmarks } from './attempt-bookmarks';
 import { LibraryPlayerProvider } from './puzzle-pack-practice-choices';
 import {
@@ -412,7 +407,7 @@ function useQuickPuzzle(args: {
   readonly start: (packRevisionId: string) => void;
 }): void {
   const quick = useQuickStart();
-  createEffect(
+  createSteadyEffect(
     () => {
       if (!quick.wants('puzzle')) return undefined;
       return args.first() ?? (args.waiting() ? undefined : null);

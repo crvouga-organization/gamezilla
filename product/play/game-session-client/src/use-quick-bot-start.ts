@@ -1,4 +1,5 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   type GameSession,
   gameSessionTerminal,
@@ -11,7 +12,6 @@ import {
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -46,7 +46,7 @@ function useNextStep(args: {
 
 function usePlacesPieces(model: GameSessionScreenModel): () => void {
   const [placing, setPlacing] = createSignal(false);
-  createEffect(
+  createSteadyEffect(
     () => placing() && model.privateSetup.choosing(),
     (choosing) => {
       if (!choosing) return;
@@ -108,7 +108,7 @@ export function useQuickBotStart(
     setStarting(false);
     quick.settle();
   };
-  createEffect(next, (step) => {
+  createSteadyEffect(next, (step) => {
     if (step === 'show') {
       untrack(showRunning);
       quick.settle();

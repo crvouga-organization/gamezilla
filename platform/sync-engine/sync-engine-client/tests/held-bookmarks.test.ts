@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
 import { migrateLocalSchema } from '@platform/sync-engine-client/local-schema-migrate';
-import { invalidateTableColumnsCache } from '@platform/sync-engine-client/merge-upsert';
+import { invalidateTableShapes } from '@platform/sync-engine-client/merge-upsert';
 import { NO_BOOKMARK_YET } from '@platform/sync-engine-shared/bookmark';
 import {
   day,
@@ -82,7 +82,7 @@ describe('a list is asked for in full', () => {
   test('after its table gained a column', async () => {
     await using phone = await openAnswered();
     await phone.db.run(sql`ALTER TABLE errands ADD COLUMN place TEXT`);
-    invalidateTableColumnsCache(phone.db);
+    invalidateTableShapes(phone.db);
     await asksInFull(phone);
   });
 

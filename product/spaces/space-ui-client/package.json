@@ -48,7 +48,6 @@
     "@product/game-ui-client": "workspace:*",
     "@product/ui-records-client": "workspace:*",
     "@solidjs/web": "catalog:",
-    "@ui-sdk/solid": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {

@@ -10,12 +10,12 @@ import {
   type ServerOperation,
   serverEnforcementLayer,
 } from '@product/permissions-shared/server';
-import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import {
   SPACE_ID,
   SPACE_TABLES,
-  seedPlaceInSpace,
-} from '@product/spaces-harness/space-decision-world';
+} from '@product/space-server-harness/space-tables';
+import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
+import { seedPlaceInSpace } from '@product/spaces-harness/space-decision-world';
 import { spaceRoomTopic } from '@product/spaces-shared/space-room-topic';
 import { setSpaceThemeMutation } from '@product/spaces-shared/space-settings-mutations';
 

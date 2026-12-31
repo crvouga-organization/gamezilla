@@ -5,12 +5,13 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   createFitObserver,
   scheduleFitSettle,
   settleBeforePaint,
 } from '@platform/ui-client/observe-element-resize';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createSignal } from 'solid-js';
 import {
   type BoardRoomStepResult,
   type BoardRoomStepState,
@@ -126,7 +127,7 @@ export function createStageRoomFit(
   const frame = useOptionalFramePort();
   const timers = useOptionalTimers();
   const [limit, setLimit] = createSignal<number>();
-  createEffect(
+  createSteadyEffect(
     () => [root(), region(), board()] as const,
     ([stage, box, surface]) => {
       const view = stage?.ownerDocument.defaultView;
@@ -238,18 +239,14 @@ type PendingRoomSearch = {
   readonly step: BoardRoomStepState;
 };
 
-function probeRoomFit(args: {
-  readonly parts: RoomFitParts;
-  readonly fit: ReturnType<typeof createBoardRoomFitter>;
-  readonly proportional: ProportionalState;
-  readonly sample: ProportionalSample;
-  readonly fixedCell: boolean;
-  readonly chrome: number;
-  readonly allowWrappedChrome: boolean;
-  readonly maxTries: number;
-  readonly resume?: BoardRoomStepState | undefined;
-  readonly commitUnsettled: boolean;
-}): BoardRoomStepResult {
+type RoomProbe = RoomFitContext &
+  Omit<PendingRoomSearch, 'step'> & {
+    readonly maxTries: number;
+    readonly resume?: BoardRoomStepState | undefined;
+    readonly commitUnsettled: boolean;
+  };
+
+function probeRoomFit(args: RoomProbe): BoardRoomStepResult {
   const { parts, fit, proportional, sample, fixedCell } = args;
   const probe = createRoomProbe(parts.stage, parts.surface, sample.boardHeight);
   const fitted = fit(

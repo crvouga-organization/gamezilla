@@ -266,20 +266,27 @@ function watchesPresence(game: MatchRoomGame): boolean {
   return game.outcome === 'ongoing' && !isDailyTimeControl(game.time_control);
 }
 
+function presenceAfter(
+  state: RoomState,
+  present: readonly string[],
+  nowMs: number
+): MatchPresence | null {
+  const game = matchRoomGame(state);
+  return game === null
+    ? null
+    : notedPresence(matchPresence(state), {
+        present,
+        people: multiplayerPeople(rosterOf(game)),
+        nowMs,
+      });
+}
+
 function decidePresence(
   state: RoomState,
   present: readonly string[],
   nowMs: number
 ) {
-  const game = matchRoomGame(state);
-  const next =
-    game === null
-      ? null
-      : notedPresence(matchPresence(state), {
-          present,
-          people: multiplayerPeople(rosterOf(game)),
-          nowMs,
-        });
+  const next = presenceAfter(state, present, nowMs);
   return {
     ok: true as const,
     events: next === null ? [] : [MatchPresenceChanged(next)],
@@ -351,7 +358,9 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
     knowsItsPeople: (state) => matchRoomGame(state) !== null,
     presenceCommand(state, present) {
       const game = matchRoomGame(state);
-      return game !== null && watchesPresence(game)
+      return game !== null &&
+        watchesPresence(game) &&
+        presenceAfter(state, present, 0) !== null
         ? MatchPeopleConnected({ present })
         : null;
     },

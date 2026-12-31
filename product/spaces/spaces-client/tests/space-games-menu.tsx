@@ -117,11 +117,11 @@ function chrome(): SpaceScreenChromeValue {
   };
 }
 
-async function openHostSpaceRoom() {
+async function openHostSpaceRoom(chosen: SelectedGameId = null) {
   const base = await openSpaceRoom(SPACE_ID);
   const baseSnapshot = base.state.read;
   const baseDispatch = base.command.bind(base);
-  let selected: SelectedGameId = null;
+  let selected = chosen;
   let synced = true;
   const selections: SelectedGameId[] = [];
   const { notify, watch } = watchTestRoom(base);
@@ -154,7 +154,7 @@ async function openHostSpaceRoom() {
   });
 }
 
-function createSpaceEngine(initialOnline: boolean) {
+function createSpaceEngine(initialOnline: boolean, hostId: string) {
   let online = initialOnline;
   const listeners = new Set<Parameters<SyncEngine['status']['subscribe']>[0]>();
   const snapshot = () => ({ ...INITIAL_SYNC_STATUS, online });
@@ -165,9 +165,9 @@ function createSpaceEngine(initialOnline: boolean) {
             {
               id: SPACE_ID,
               title: 'crvouga’s space',
-              host_id: USER_ID,
-              host_account_id: USER_ID,
-              host_member_id: USER_ID,
+              host_id: hostId,
+              host_account_id: hostId,
+              host_member_id: hostId,
               ended_at: null,
               deleted_at: null,
               is_open: 1,
@@ -275,7 +275,7 @@ function SpaceTestTree(props: {
 }): JSX.Element {
   return (
     <ClockProvider clock={props.time.clock} timers={props.time.timers}>
-      <TaskContext viewport={{ width: 390, height: 844 }}>
+      <TaskContext scope="conversation" viewport={{ width: 390, height: 844 }}>
         <IdProvider createId={() => USER_ID} random={() => 0.5}>
           <LoggerProvider
             value={createLogger({ name: 'test', now: props.time.clock.now })}
@@ -336,22 +336,35 @@ function createSpaceRouter(browse: StoredBrowse, search = '') {
   });
 }
 
+function menuIsReady(): Promise<void> {
+  return waitFor(() =>
+    expect(
+      screen
+        .getByTestId(Handles.gameMenu(GAME_ID))
+        .getAttribute('aria-disabled')
+    ).not.toBe('true')
+  );
+}
+
 export async function mountSpaceGames(options: {
   readonly online: boolean;
   readonly originPhase?: OriginDoublePhase;
   readonly game: GameClientDefinition;
   readonly outlines?: readonly GameOutline[];
   readonly search?: string;
+  readonly openedBy?: string;
 }) {
   const [games, setGames] = createSignal<readonly GameClientDefinition[]>(
     options.outlines === undefined ? [options.game] : []
   );
   const time = createHarnessClock();
   const origin = createOriginDouble(options.originPhase ?? 'available');
-  const sync = createSpaceEngine(options.online);
+  const sync = createSpaceEngine(options.online, options.openedBy ?? USER_ID);
   const browseState = createBrowse();
   const outerErrors: unknown[] = [];
-  const room = await openHostSpaceRoom();
+  const room = await openHostSpaceRoom(
+    options.openedBy === undefined ? null : options.game.id
+  );
   const store = new SecureStorageStore({
     getItem: () => Promise.resolve(USER_ID),
     setItem: () => Promise.resolve(),
@@ -376,14 +389,8 @@ export async function mountSpaceGames(options: {
   ));
   for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
   flush();
-  if (options.search === undefined)
-    await waitFor(() =>
-      expect(
-        screen
-          .getByTestId(Handles.gameMenu(GAME_ID))
-          .getAttribute('aria-disabled')
-      ).not.toBe('true')
-    );
+  if (options.search === undefined && options.openedBy === undefined)
+    await menuIsReady();
 
   return {
     view,

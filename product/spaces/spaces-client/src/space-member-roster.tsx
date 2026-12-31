@@ -1,9 +1,10 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useNamedRoomRoster } from '@platform/room-client/room-clients-context';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, mapArray } from 'solid-js';
+import { createMemo, mapArray } from 'solid-js';
 import { memberDevices } from './space-member-devices';
 import type { SpaceMemberRow } from './space-member-roster-view';
 import { SpaceMemberRosterView } from './space-member-roster-view';
@@ -81,7 +82,7 @@ export function SpaceMemberRoster(props: SpaceMemberRosterProps): JSX.Element {
     () => props.spaceId,
     PERMISSION.spacesManageMembers
   );
-  createEffect(
+  createSteadyEffect(
     () => props.visible,
     (visible) => {
       if (visible) clearQuiet();

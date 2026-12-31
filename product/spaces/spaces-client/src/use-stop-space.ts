@@ -1,6 +1,6 @@
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useHostingInvite } from '@product/app-module-client/hosting-invite-slot';
 import { stopSpaceMutation } from '@product/spaces-shared/stop-space-mutation';
-import { useHostingInvite } from './hosting-invite';
 
 export function useStopSpace() {
   const mutationClient = useMutationClient();

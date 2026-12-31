@@ -18,6 +18,10 @@ const THEME_STORAGE_KEY = /ui\.prefs\/color-scheme/;
 const VIEW_TRANSITION_CSS =
   /(?:view-transition-name\s*:|:{2}view-transition\b)/;
 const START_VIEW_TRANSITION = /\bstartViewTransition\s*\(/;
+const LIBRARY_BUTTON = /['"]@ui-sdk\/solid\/button['"]/;
+const LIBRARY_BUTTON_OWNER = 'platform/ui/ui-client/src/button-parts/index.tsx';
+const SILENT_DIALOG =
+  /deferredComponent\(\s*\(\) => import\([^)]*\),\s*'(\w*(?:Modal|Sheet|Dialog|Confirmation))',\s*\{\s*fallback: \(\) => null/g;
 
 const LEAKS: readonly { name: string; test: RegExp }[] = [
   { name: 'raw color', test: RAW_COLOR },
@@ -68,20 +72,49 @@ export function boundaryViolations(
     );
 }
 
-export function viewTransitionApiViolations(
-  files: readonly { path: string; text: string }[]
+type Source = { readonly path: string; readonly text: string };
+
+function linesWith(
+  files: readonly Source[],
+  use: RegExp,
+  advice: string
 ): string[] {
-  const out: string[] = [];
-  for (const file of files) {
-    if (!isAestheticSource(file.path)) continue;
-    const lines = file.text.split('\n');
-    for (let i = 0; i < lines.length; i++) {
-      if (START_VIEW_TRANSITION.test(lines[i] ?? '')) {
-        out.push(
-          `${file.path}:${i + 1}: direct startViewTransition usage — update the view directly`
-        );
-      }
-    }
-  }
-  return out;
+  return files
+    .filter((file) => isAestheticSource(file.path))
+    .flatMap((file) =>
+      file.text
+        .split('\n')
+        .flatMap((line, at) =>
+          use.test(line) ? [`${file.path}:${at + 1}: ${advice}`] : []
+        )
+    );
+}
+
+export function viewTransitionApiViolations(
+  files: readonly Source[]
+): string[] {
+  return linesWith(
+    files,
+    START_VIEW_TRANSITION,
+    'direct startViewTransition usage — update the view directly'
+  );
+}
+
+export function silentButtonViolations(files: readonly Source[]): string[] {
+  return linesWith(
+    files.filter((file) => file.path !== LIBRARY_BUTTON_OWNER),
+    LIBRARY_BUTTON,
+    'direct library button — use SdkButton from @platform/ui-client/button-parts, which reports a press that fails'
+  );
+}
+
+export function silentDialogViolations(files: readonly Source[]): string[] {
+  return files
+    .filter((file) => isAestheticSource(file.path))
+    .flatMap((file) =>
+      [...file.text.matchAll(SILENT_DIALOG)].map((match) => {
+        const line = file.text.slice(0, match.index).split('\n').length;
+        return `${file.path}:${line}: ${match[1] ?? ''} opens without a word while it is downloaded — use <Signal event="opening" /> from @platform/ui-semantic-client/semantic-status as its fallback`;
+      })
+    );
 }

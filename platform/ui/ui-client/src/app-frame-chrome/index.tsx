@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   type ComponentDataSet,
   dataAttrs,
@@ -6,7 +7,6 @@ import { dynamic, type JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   onSettled,
@@ -203,7 +203,7 @@ export function useSetAppFrameHeader(
 ): void {
   const ctx = useContext(AppFrameChromeContext);
   if (ctx === null) return;
-  createEffect(createMemo(active), (isActive) =>
+  createSteadyEffect(active, (isActive) =>
     isActive ? ctx.overrideHeader(node) : undefined
   );
 }
@@ -233,7 +233,7 @@ export function usePublishScreenNavigation(
   const ctx = useContext(AppFrameChromeContext);
   if (ctx === null) return () => false;
   const active = useScreenActive();
-  createEffect(active, (isActive) => {
+  createSteadyEffect(active, (isActive) => {
     if (!isActive) return undefined;
     return ctx.publishScreen({ breadcrumbs, titleId, actions });
   });
@@ -483,7 +483,7 @@ export function useBottomChrome(
   const bump = (): void => {
     setRevision((n) => n + 1);
   };
-  createEffect(
+  createSteadyEffect(
     () => (anchor() === 'bottom' ? scope() : undefined),
     (target) => {
       if (target === undefined) return undefined;
@@ -511,7 +511,7 @@ export function useBottomChrome(
     },
     { equals: sameBottomChrome }
   );
-  createEffect(
+  createSteadyEffect(
     () => ({ stack: stack(), actions: chrome().formActions }),
     (current) => observeFormClearance(current.stack, current.actions)
   );

@@ -170,7 +170,7 @@ export function StorySocialTabs(props: {
   readonly profileView: UserProfileViewResult | null;
   readonly feed?: StoryFeed | undefined;
   readonly friends?: StoryFriendsTab | undefined;
-  readonly onRetry?: (() => void) | undefined;
+  readonly onRetry?: (() => Promise<unknown>) | undefined;
   readonly onFindFriends?: (() => void) | undefined;
   readonly friendsPlaying?: JSX.Element | undefined;
   readonly recommendedFriends?: JSX.Element | undefined;

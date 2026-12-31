@@ -1,17 +1,16 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { FriendProfile } from '@product/friends-shared/friends-types';
-import { usernameLabel } from '@product/moderation-shared/display';
-import type { AppModeration } from '@product/moderation-shared/policy';
 import {
   markWritten,
   type UserWritten,
 } from '@product/moderation-shared/user-written';
 import { useMyProfileId } from '@product/profile-client/public-use-my-profile-id';
 import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
-import { type Accessor, createEffect, createMemo } from 'solid-js';
+import { type Accessor, createMemo } from 'solid-js';
 
 export function readRouteParam(value: string | string[] | undefined): string {
   if (typeof value === 'string') return value;
@@ -24,7 +23,7 @@ function useRedirectFromOwnProfile(
   router: ReturnType<typeof useRouter>,
   myProfileId: ReturnType<typeof useMyProfileId>
 ): void {
-  createEffect(
+  createSteadyEffect(
     () => myProfileId() !== null && userId() === myProfileId(),
     (isMine) => {
       if (isMine) router.replace('/profile');
@@ -34,7 +33,7 @@ function useRedirectFromOwnProfile(
 
 export function useFriendUserProfile(userId: Accessor<string>): {
   readonly profile: Accessor<FriendProfile>;
-  readonly refreshProfile: () => void;
+  readonly refreshProfile: () => Promise<void>;
   readonly unavailable: Accessor<boolean>;
   readonly deleted: Accessor<boolean>;
   readonly loading: Accessor<boolean>;
@@ -68,10 +67,6 @@ export function useFriendUserProfile(userId: Accessor<string>): {
   }));
   useRedirectFromOwnProfile(userId, router, myProfileId);
 
-  const refreshProfile = () => {
-    void engine.refreshQueries();
-  };
-
   const unreachable = () =>
     !answered() &&
     local.row() === null &&
@@ -87,15 +82,6 @@ export function useFriendUserProfile(userId: Accessor<string>): {
       !unreachable() &&
       (local.isLoading() || !answered()),
     unreachable,
-    refreshProfile,
+    refreshProfile: () => engine.refreshQueries(),
   };
-}
-
-export function friendUserBreadcrumbName(
-  moderation: AppModeration,
-  profile: FriendProfile,
-  userId: string
-): string {
-  const label = usernameLabel(moderation, profile.username, userId);
-  return label.length > 0 ? label : userId.slice(0, 8);
 }

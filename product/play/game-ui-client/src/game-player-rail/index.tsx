@@ -1,15 +1,15 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Avatar } from '@platform/ui-client/avatar';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { createScrollStop } from '@platform/ui-client/scroll-frame';
 import { useUiCue } from '@platform/ui-client/theme-context';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import {
   children,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -314,7 +314,7 @@ function ChipFaceSlot(props: {
 export function GamePlayerChip(props: GamePlayerChipProps): JSX.Element {
   const slots = createChipSlots(props);
   const addTrailing = useContext(TrailingSeats);
-  createEffect(
+  createSteadyEffect(
     () => slots.trailing.present(),
     (present) => (present ? addTrailing() : undefined)
   );

@@ -13,7 +13,7 @@ export type OnlineNowRead = {
   readonly loading: Accessor<boolean>;
   readonly failed: Accessor<boolean>;
   readonly asOfMs: Accessor<number | undefined>;
-  readonly retry: () => void;
+  readonly retry: () => Promise<unknown>;
 };
 
 export function useOnlineNow(): OnlineNowRead {
@@ -25,7 +25,7 @@ export function useOnlineNow(): OnlineNowRead {
     loading: () => read().loading,
     failed: () => read().failed,
     asOfMs: () => read().asOfMs,
-    retry: () => void engine.refreshQueries(),
+    retry: () => engine.refreshQueries(),
   };
 }
 

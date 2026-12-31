@@ -15,7 +15,9 @@ import {
 import { patchAvatarMutation } from '@product/profile-shared/patch-avatar-mutation';
 import { type Accessor, createMemo } from 'solid-js';
 import { createAvatarDraft } from './avatar-draft';
+import { editableAvatar } from './avatar-editor-fields';
 import type { AvatarEditorScreenViewProps } from './avatar-editor-screen-view';
+import { useProfileRefusal } from './profile-refusal';
 import { useMyProfileId } from './public-use-my-profile-id';
 import { useProfileRow } from './public-use-profile-row';
 import { useAvatarEditorNavigation } from './use-leave-profile-editor';
@@ -31,9 +33,7 @@ function usePersistedConfig() {
   const ready = createMemo(() => !needsRow() || !isLoading());
   const persisted = createMemo(() => {
     const parsed = parseAvatarConfig(row()?.avatar_config ?? null);
-    if (parsed !== null) {
-      return parsed;
-    }
+    if (parsed !== null) return editableAvatar(parsed);
     const id = profileId() ?? deviceId();
     return createDefaultAvatarConfig(id ?? '');
   });
@@ -56,6 +56,7 @@ function useSeedCopy(seed: Accessor<string>) {
 export function useAvatarEditor(): Omit<AvatarEditorScreenViewProps, 'notice'> {
   const { seedFallback, profileId, persisted, ready } = usePersistedConfig();
   const mutationClient = useMutationClient();
+  const refused = useProfileRefusal();
   const { draft, setDraft, dirty, save } = createAvatarDraft({
     persisted,
     ready,
@@ -63,7 +64,7 @@ export function useAvatarEditor(): Omit<AvatarEditorScreenViewProps, 'notice'> {
       const result = await mutationClient.mutate(patchAvatarMutation, {
         avatarConfig: serializeAvatarConfig(config),
       });
-      if (!result.ok) throw new Error(result.failures[0]?.message);
+      if (!result.ok) throw refused(result.failures[0]);
     },
   });
   const effectiveSeed = createMemo(() =>

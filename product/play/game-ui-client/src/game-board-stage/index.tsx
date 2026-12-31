@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { createScrollStop } from '@platform/ui-client/scroll-frame';
@@ -8,7 +9,6 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -74,7 +74,7 @@ function DeskRefusal(props: {
   readonly refusal: BoardRefusalProps;
 }): JSX.Element {
   const owner = {};
-  createEffect(
+  createSteadyEffect(
     () => ({
       owner,
       reason: props.refusal.reason,
@@ -295,7 +295,7 @@ function FeedbackLine(props: {
   children: JSX.Element;
 }): JSX.Element {
   const [line, setLine] = createSignal<HTMLDivElement>();
-  createEffect(
+  createSteadyEffect(
     () => [line(), props.refusal, props.pressed()] as const,
     ([element, , pressed]) => {
       if (element !== undefined) placeOverSurface(element, pressed);

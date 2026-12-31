@@ -1,14 +1,21 @@
+import type { Deferred } from '@platform/async-shared/deferred';
 import {
+  bringPart,
   deferredModule,
-  downloadDeferred,
+  expectSoon,
   isDeferredDownloadError,
   registerDeferred,
 } from '@platform/async-shared/deferred';
+import { untilItWorks } from '@platform/async-shared/until-it-works';
+import { perInstall } from '@platform/cache-shared/fresh-start';
+import { useOptionalTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 
-export { deferredModule, isDeferredDownloadError };
+export { deferredModule, expectSoon, isDeferredDownloadError };
 
 import type { JSX } from '@solidjs/web';
 import {
+  type Accessor,
   type Component,
   createComponent,
   createContext,
@@ -76,7 +83,7 @@ function createModuleCache(
     if (resolved !== undefined) {
       return Promise.resolve({ [key]: resolved });
     }
-    pending ??= downloadDeferred(load).then(
+    pending ??= bringPart(load).then(
       async (mod) => {
         const loaded = mod[key];
         if (!isComponent(loaded)) {
@@ -99,7 +106,6 @@ function createModuleCache(
   };
 
   const lazyComponent = lazy(ensureLoaded, { export: key });
-  registerDeferred(() => lazyComponent.preload());
   return {
     getResolved: () => resolved,
     ensureLoaded,
@@ -179,8 +185,10 @@ export function deferredComponent(
     typeof exportNameOrOptions === 'string'
       ? maybeOptions
       : exportNameOrOptions;
-  const cache = createModuleCache(load, exportName);
+  const part = perInstall(() => createModuleCache(load, exportName));
+  registerDeferred(() => part().lazyComponent.preload());
   const render = (props: Record<string, unknown>): JSX.Element => {
+    const cache = part();
     const resolved = cache.getResolved();
     if (resolved !== undefined) {
       return createComponent(resolved, props);
@@ -197,7 +205,58 @@ export function deferredComponent(
     );
   };
   return Object.assign(render, {
-    preload: cache.ensureLoaded,
-    isLoaded: () => cache.getResolved() !== undefined,
+    preload: () => part().ensureLoaded(),
+    isLoaded: () => part().getResolved() !== undefined,
   });
+}
+
+type Part<T> = Pick<Deferred<T>, 'load' | 'peek'>;
+type Arrived<T> = { readonly value: T };
+
+function alreadyHere<T>(part: Part<T>): Arrived<T> | null {
+  const value = part.peek();
+  return value === undefined ? null : { value };
+}
+
+function askOnce<T>(part: Part<T>, done: (value: T) => void): () => void {
+  let wanted = true;
+  void part.load().then(
+    (value) => {
+      if (wanted) done(value);
+    },
+    () => undefined
+  );
+  return () => {
+    wanted = false;
+  };
+}
+
+export function createArrival<T>(
+  part: Part<T>,
+  options: {
+    readonly wanted?: Accessor<boolean> | undefined;
+    readonly hurry?: Accessor<unknown> | undefined;
+  } = {}
+): Accessor<T | undefined> {
+  const timers = useOptionalTimers();
+  const [arrived, setArrived] = createSignal(alreadyHere(part));
+  createSteadyEffect(
+    () => ({
+      missing: arrived() === null && (options.wanted?.() ?? true),
+      hurry: options.hurry?.(),
+    }),
+    ({ missing }) => {
+      if (!missing) return;
+      const here = alreadyHere(part);
+      if (here !== null) {
+        setArrived(here);
+        return;
+      }
+      const done = (value: T): void => void setArrived({ value });
+      return timers === undefined
+        ? askOnce(part, done)
+        : untilItWorks({ timers, work: part.load, done });
+    }
+  );
+  return () => arrived()?.value;
 }

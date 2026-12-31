@@ -35,8 +35,10 @@ import {
   visibleAppearance,
 } from './profile-appearance-card';
 import { ProfileAvatarFigure } from './profile-avatar-figure';
-import { ProfileBioFacts } from './profile-bio-meta-view';
-import type { ProfileTabKey } from './social-profile-tabs-view';
+import {
+  ProfileBioFacts,
+  type ProfileTabChoice,
+} from './profile-bio-meta-view';
 import { UserUsernameView } from './user-username-view';
 import {
   type UsernameChange,
@@ -79,7 +81,7 @@ export type ProfileScreenViewProps = {
   readonly profileView?: UserProfileViewResult | null | undefined;
   readonly preferences?: ProfileAppearance;
   readonly tabsContent?: JSX.Element | undefined;
-  readonly onSelectTab?: ((tab: ProfileTabKey) => void) | undefined;
+  readonly tabs?: ProfileTabChoice | undefined;
   readonly onOpenFriends?: (() => void) | undefined;
   readonly onShareProfile?: (() => void) | undefined;
   readonly onChangeAvatar: () => void;
@@ -88,7 +90,7 @@ export type ProfileScreenViewProps = {
   readonly onChooseUsername?: (() => void) | undefined;
   /** Opens Settings (sound, account and the rest). */
   readonly onOpenSettings: (href: string) => void;
-  readonly onRetry: () => void;
+  readonly onRetry: () => Promise<unknown>;
 };
 
 function ProfileName(
@@ -454,7 +456,7 @@ function ProfileSummary(props: {
       reserveStats
       view={props.profile.profileView ?? null}
       hideFriendsCount={props.hasFriendsCount}
-      onSelectTab={(tab) => props.profile.onSelectTab?.(tab)}
+      tabs={props.profile.tabs}
     />
   );
 }

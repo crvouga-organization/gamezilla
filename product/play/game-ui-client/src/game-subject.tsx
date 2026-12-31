@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   Details,
   Narrative,
@@ -30,7 +31,6 @@ import { KeepAlivePane } from '@platform/ui-client/screen-focus';
 import { Signal } from '@platform/ui-semantic-client/semantic-status';
 import {
   type Accessor,
-  createEffect,
   createSignal,
   Match,
   Show,
@@ -218,7 +218,7 @@ export function GameHubDeck(props: {
   const [hubMounted, setHubMounted] = createSignal(
     untrack(() => props.showingHub())
   );
-  createEffect(
+  createSteadyEffect(
     () => props.showingHub(),
     (atHub) => {
       if (atHub) setHubMounted(true);

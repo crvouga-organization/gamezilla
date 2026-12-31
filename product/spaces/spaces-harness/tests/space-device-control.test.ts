@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { Message } from '@platform/message-shared/message';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
-import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
+import { createInProcessRoomNode } from '@product/space-server-harness/in-process-room-node';
 import { answerOfRoomCommand } from '@product/spaces-harness/room-command-probe';
 import { CounterRoomAttr, Increment } from '@product/spaces-shared/counter';
 import {

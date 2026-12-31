@@ -25,11 +25,11 @@ import {
   readAccessAhead,
 } from '@product/permissions-server/decide-on-server';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
-import { spaceRoomMembershipChanged } from '@product/spaces-shared/space-withdrawal';
 import {
   membershipRole,
   spaceMembershipsSql,
-} from '@product/spaces-shared/stored-space-presence';
+} from '@product/space-membership-shared/stored-space-presence';
+import { spaceRoomMembershipChanged } from '@product/spaces-shared/space-withdrawal';
 
 export async function multiplayerRoomGrants(
   ctx: RoomGrantsCtx

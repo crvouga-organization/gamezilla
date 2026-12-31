@@ -11,14 +11,14 @@ import {
   INPUT_QUEUE_DEFECTS,
   INPUT_QUEUE_RECOVERY_DEFECT,
 } from './input-queue-defects';
-import { LIFECYCLE_DEFECT } from './lifecycle-defects';
+import { LEFTOVER_DEFECT, LIFECYCLE_DEFECT } from './lifecycle-defects';
 
 knownDefectSuite([
   ...ARCADE_DEFECTS,
   ...INPUT_QUEUE_DEFECTS,
   ...MATCH_RECOVERY_DEFECTS,
 ]);
-knownDefectSuite([LIFECYCLE_DEFECT], {
+knownDefectSuite([LEFTOVER_DEFECT, LIFECYCLE_DEFECT], {
   ...DEFECT_SEARCH,
   batches: 3,
   scenariosPerBatch: 5,
