@@ -112,8 +112,8 @@ test('an edit without effect survives, an unused module is not reached and a bro
         placed({
           id: 'unused-module',
           file: 'platform/room/room-client/src/room-sync-retry.ts',
-          find: 'retries += 1;\n      args.reconnect();',
-          replace: 'retries += 1;',
+          find: 'args.reconnect();',
+          replace: '',
         }),
         placed({
           id: 'does-not-load',
