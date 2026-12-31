@@ -1,0 +1,280 @@
+import { expect, test } from 'bun:test';
+import { serialize } from 'node:v8';
+import { asKeyword } from '@platform/keyword-shared/keyword';
+import {
+  isSealOf,
+  sealOf,
+} from '@platform/room-adapter-durable-object-shared/seal';
+import {
+  decodeHeldEntriesV2,
+  encodeHeldEntriesV2,
+  type HeldEntriesV2,
+  isHeldEntriesV2,
+  readRoomSocketAttachment,
+  writeRoomSocketAttachment,
+} from '@platform/room-adapter-durable-object-shared/socket-attachment';
+import {
+  type HeldEntries,
+  UnsavedTail,
+} from '@platform/room-adapter-durable-object-shared/unsaved-tail';
+import { plainDeepEqual } from '@platform/room-shared/plain-deep-equal';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import {
+  MAX_UNSAVED_ENTRIES,
+  unsavedText,
+} from '@platform/room-shared/unsaved';
+import { fakeHibernatableSocket } from './fake-socket';
+
+const MAX_HELD_BYTES = 12_000;
+const MAX_ATTACHMENT_BYTES = 16_384;
+const START_MS = 1_800_000_000_000;
+const UUID_WHITE = '6ba7b810-9dad-41d1-80b4-00c04fd430c8';
+const UUID_BLACK = '6ba7b811-9dad-41d1-80b4-00c04fd430c8';
+const UUID_GAME = '550e8400-e29b-41d4-a716-446655440000';
+const MOVE_TYPE = asKeyword('chess-match/mv');
+const OTHER_TYPE = asKeyword('chess/moved');
+const MODULE_NAME = assertRoomModuleName('chess-match');
+const utf8Decoder = new TextDecoder();
+
+function makeUuidV4(index: number): string {
+  const tail = index.toString(16).padStart(12, '0');
+  return `7c9e6679-7425-40de-944b-${tail}`;
+}
+
+function makeAttachment<T>(held: T) {
+  return {
+    connId: 'conn-alice',
+    identityRaw: UUID_WHITE,
+    clientId: 'client-alice',
+    moduleName: MODULE_NAME,
+    topic: `chess-match:${UUID_GAME}`,
+    traceparent: null,
+    grants: [],
+    keepsEntries: true as const,
+    held,
+  };
+}
+
+function makeSocketWithRawHeld(held: unknown): WebSocket {
+  return fakeHibernatableSocket(makeAttachment(held));
+}
+
+function makeCompactHeld(count: number): HeldEntries {
+  return {
+    after: 1,
+    entries: Array.from({ length: count }, (_, idx) => ({
+      seq: idx + 2,
+      event: {
+        type: MOVE_TYPE,
+        payload: [
+          2,
+          idx % 2 === 0 ? 'e2e4' : 'e7e5',
+          [300_000 - idx * 1_200, 300_000 - idx * 900, START_MS + idx * 1_500],
+        ],
+      },
+      actor: {
+        id: idx % 2 === 0 ? UUID_WHITE : UUID_BLACK,
+        clientId: idx % 2 === 0 ? 'client-white' : 'client-black',
+      },
+      ts: START_MS + idx * 1_500,
+      _cid: makeUuidV4(idx + 1),
+    })),
+  };
+}
+
+function makeEdgeHeld(): HeldEntries {
+  const maxId = 'A'.repeat(128);
+  const twentyTwo = 'V1StGXR8_Z5jdHi6B-myT1';
+  const tilde22 = `~${twentyTwo}`;
+  const cids: readonly (string | undefined)[] = [
+    makeUuidV4(42),
+    makeUuidV4(99).toUpperCase(),
+    twentyTwo,
+    maxId,
+    '~leading',
+    '~~double',
+    tilde22,
+    '',
+    undefined,
+  ];
+  return {
+    after: 4,
+    entries: cids.map((cid, idx) => ({
+      seq: 5 + idx,
+      event: {
+        type: idx % 2 === 0 ? MOVE_TYPE : OTHER_TYPE,
+        payload: idx === 0 ? [2, 'e2e4'] : { note: `entry-${String(idx)}♟` },
+      },
+      ...(idx % 2 === 0
+        ? {}
+        : { actor: { id: idx === 1 ? 'a:b' : 'a', clientId: 'b:c' } }),
+      ...(idx % 3 === 0 ? {} : { ts: idx === 1 ? 0 : START_MS + idx * 100 }),
+      ...(cid === undefined ? {} : { _cid: cid }),
+    })),
+  };
+}
+
+test('round-trips UUIDv4, nanoid, max-length, tilde, empty, and missing fields', async () => {
+  const held = makeEdgeHeld();
+  const bytes = encodeHeldEntriesV2(held);
+  const decoded = decodeHeldEntriesV2(bytes);
+  expect(decoded).not.toBeNull();
+  expect(plainDeepEqual(decoded, held)).toBe(true);
+
+  const parsedText = utf8Decoder.decode(bytes);
+  expect(parsedText).not.toContain(makeUuidV4(42));
+  expect(parsedText).toContain('~V1StGXR8_Z5jdHi6B-myT1');
+
+  const topic = `chess-match:${UUID_GAME}`;
+  const key = 'room-secret';
+  const toUnsaved = (value: HeldEntries) => ({
+    after: value.after,
+    ids: value.entries.map((entry) => entry._cid ?? ''),
+    entries: value.entries.map(({ _cid: _drop, ...entry }) => entry),
+  });
+  const seal = await sealOf(unsavedText(topic, toUnsaved(held)), key);
+  if (decoded !== null) {
+    expect(
+      await isSealOf(unsavedText(topic, toUnsaved(decoded)), seal, key)
+    ).toBe(true);
+  }
+});
+
+test('round-trips empty entry list and rejects malformed v2 payloads', () => {
+  const empty: HeldEntries = { after: 12, entries: [] };
+  expect(
+    plainDeepEqual(decodeHeldEntriesV2(encodeHeldEntriesV2(empty)), empty)
+  ).toBe(true);
+
+  const badJson: readonly string[] = [
+    'not-json',
+    '[1,0,0,[],[],[]]',
+    '[2,0,0,[],[]]',
+    '[2,-1,0,[],[],[]]',
+    '[2,0,"bad",[],[],[]]',
+    '[2,0,0,["not-a-keyword"],[],[]]',
+    '[2,0,0,["chess/moved"],[["only-one"]],[]]',
+    '[2,0,0,["chess/moved"],[],[[0,"c1",-1,0]]]',
+    '[2,0,0,["chess/moved"],[],[[0,"c1",0,0,{}]]]',
+    '[2,0,0,["chess/moved"],[],[[0,"c1",-1,1,{}]]]',
+    '[2,0,0,["chess/moved"],[],[[0,123,-1,0,{}]]]',
+    '[2,0,0,["chess/moved"],[],[[0,"AAAAAAAAAAAAAAAAAAAAAA",-1,0,{}]]]',
+    '[2,0,0,["chess/moved"],[],[[0,"AAAAAAAAAAAAAAAAAAAAAB",-1,0,{}]]]',
+    '[2,0,0,["chess/moved"],[],[[true,"c1",-1,0,{}]]]',
+  ];
+  const encoder = new TextEncoder();
+  for (const raw of badJson) {
+    expect(decodeHeldEntriesV2(encoder.encode(raw))).toBeNull();
+  }
+  expect(decodeHeldEntriesV2(new Uint8Array([0xff, 0xfe]))).toBeNull();
+});
+
+test('readRoomSocketAttachment decodes legacy v1, v2, and drops malformed v2', () => {
+  const v1 = makeCompactHeld(3);
+  const stored: { value: unknown } = { value: null };
+  const v1Socket = {
+    ...fakeHibernatableSocket(null),
+    serializeAttachment: (value: unknown) => {
+      stored.value = value;
+    },
+    deserializeAttachment: () => stored.value,
+  };
+  writeRoomSocketAttachment(v1Socket, makeAttachment(v1));
+  expect(plainDeepEqual(readRoomSocketAttachment(v1Socket)?.held, v1)).toBe(
+    true
+  );
+
+  const v2: HeldEntriesV2 = { v: 2, bytes: encodeHeldEntriesV2(v1) };
+  expect(isHeldEntriesV2(v2)).toBe(true);
+  const v2Socket = makeSocketWithRawHeld(v2);
+  expect(plainDeepEqual(readRoomSocketAttachment(v2Socket)?.held, v1)).toBe(
+    true
+  );
+
+  for (const bad of [
+    { v: 1, bytes: v2.bytes },
+    { v: 3, bytes: v2.bytes },
+    { v: 2, bytes: 'nope' },
+    { v: 2, bytes: new Uint8Array([0xff, 0xfe]) },
+  ]) {
+    expect(isHeldEntriesV2(bad)).toBe(
+      bad.v === 2 && bad.bytes instanceof Uint8Array
+    );
+    const socket = makeSocketWithRawHeld(bad);
+    expect(readRoomSocketAttachment(socket)?.held).toBeUndefined();
+  }
+});
+
+test('UTF-8 Uint8Array avoids V8 UTF-16 string doubling for non-Latin-1 Unicode', () => {
+  const held: HeldEntries = {
+    after: 1,
+    entries: [
+      {
+        seq: 2,
+        ts: START_MS,
+        _cid: makeUuidV4(1),
+        actor: { id: UUID_WHITE, clientId: 'client-alice' },
+        event: { type: OTHER_TYPE, payload: { note: '♟'.repeat(3_000) } },
+      },
+    ],
+  };
+  const v1Bytes = serialize(makeAttachment(held)).byteLength;
+  const v2: HeldEntriesV2 = { v: 2, bytes: encodeHeldEntriesV2(held) };
+  const v2Bytes = serialize(makeAttachment(v2)).byteLength;
+  expect(v2.bytes.byteLength).toBeLessThan(MAX_HELD_BYTES);
+  expect(v2Bytes).toBeLessThan(v1Bytes + 4_000);
+  expect(v2Bytes).toBeLessThan(MAX_ATTACHMENT_BYTES);
+  expect(v2Bytes - v2.bytes.byteLength).toBeLessThan(1_024);
+});
+
+test('70, 80, and 120 compact plies fit under 12k UTF-8 and 16k V8 caps', () => {
+  for (const plies of [70, 80, 120]) {
+    const held = makeCompactHeld(plies);
+    const bytes = encodeHeldEntriesV2(held);
+    const v2: HeldEntriesV2 = { v: 2, bytes };
+    const v8Bytes = serialize(makeAttachment(v2)).byteLength;
+    expect(bytes.byteLength).toBeLessThan(MAX_HELD_BYTES);
+    expect(v8Bytes).toBeLessThan(MAX_ATTACHMENT_BYTES);
+    expect(plainDeepEqual(decodeHeldEntriesV2(bytes), held)).toBe(true);
+  }
+});
+
+test('UnsavedTail.keep still flushes on entry 21', () => {
+  const heldRef: { value: HeldEntries | null } = { value: null };
+  const tail = new UnsavedTail({
+    holders: {
+      hold: (next) => {
+        heldRef.value = next;
+        return true;
+      },
+      release: () => {
+        heldRef.value = null;
+      },
+      held: () => heldRef.value,
+    },
+    createKey: () => 'seal-key',
+  });
+  expect(tail.saved(1, 'seal-key')).toBe(true);
+  for (let i = 0; i < MAX_UNSAVED_ENTRIES; i += 1) {
+    const ok = tail.keep([
+      {
+        seq: i + 2,
+        ts: START_MS + i * 1_000,
+        _cid: makeUuidV4(i + 1),
+        event: { type: MOVE_TYPE, payload: [2, 'e2e4'] },
+      },
+    ]);
+    expect(ok).toBe(true);
+  }
+  expect(tail.entries).toHaveLength(20);
+  const overflow = tail.keep([
+    {
+      seq: 22,
+      ts: START_MS + 20_000,
+      _cid: makeUuidV4(21),
+      event: { type: MOVE_TYPE, payload: [2, 'e7e5'] },
+    },
+  ]);
+  expect(overflow).toBe(false);
+  expect(tail.entries).toHaveLength(20);
+});

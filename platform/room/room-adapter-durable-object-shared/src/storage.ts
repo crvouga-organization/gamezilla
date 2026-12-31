@@ -17,7 +17,7 @@ import type {
 } from '@platform/room-shared/server-core-storage';
 import type { LogEntry, RoomModuleName } from '@platform/room-shared/types';
 import {
-  MAX_UNSAVED_ENTRIES,
+  MAX_UNSAVED_READ_ENTRIES,
   type ReturnedEntries,
   type TakenBack,
   type UnsavedStore,
@@ -455,13 +455,13 @@ export class DurableObjectRoomStorage
       !Number.isSafeInteger(returned.after) ||
       returned.after < 0 ||
       returned.after > lastSeq ||
-      lastSeq - returned.after > MAX_UNSAVED_ENTRIES
+      lastSeq - returned.after > MAX_UNSAVED_READ_ENTRIES
     )
       return 'refused';
     const own = await this.loadEventsAfter(
       topic,
       returned.after,
-      MAX_UNSAVED_ENTRIES
+      MAX_UNSAVED_READ_ENTRIES
     );
     const beyond = await this.tail.beyond(topic, own, returned);
     if (beyond.outcome !== 'restored') return beyond.outcome;

@@ -15,6 +15,11 @@ import {
   lazyProfileMatchRunners,
   profileMatchRunners,
 } from '@product/game-session-server/profile-match-runners';
+import {
+  MATCH_HISTORY_META,
+  META_CODES,
+  META_FLAG,
+} from '@product/match-history-shared/match-history-meta';
 import { openConformanceDb } from '@product/permissions-shared/world';
 
 const NOTICE = { side: () => '', ending: () => undefined };
@@ -279,6 +284,41 @@ test('a server still loading the games names them from the clock choice, and loa
       value: { games: [{ gameId: 'race', played: 2 }, { gameId: 'tiles' }] },
     });
     expect(loads).toBe(1);
+  }));
+
+test('blocking hides compact history and its timestamp from both players in any seat', () =>
+  withDb(async (db) => {
+    const meta = MATCH_HISTORY_META.pack({
+      codecVersion: 1,
+      gameKind: 'quoridor-four',
+      timeControlId: 0,
+      outcome: 'white',
+      reasonCode: META_CODES.reason('completed'),
+      flags: META_FLAG.hasExtraSeats,
+    });
+    await db.run(sql`INSERT INTO match_history
+      (id, created_at, white_id, black_id, meta, payload)
+      VALUES ('compact','2026-12-01','ada','ben',${meta},'')`);
+    await db.run(sql`INSERT INTO match_history_extra_seats
+      (id, match_id, owner_id, seat, ended_at)
+      VALUES ('red','compact','cleo',2,'2026-12-01'),
+             ('blue','compact','dan',3,'2026-12-01')`);
+    const pairs = [
+      ['ada', 'cleo'],
+      ['cleo', 'ada'],
+      ['ben', 'dan'],
+      ['dan', 'ben'],
+    ] as const;
+    for (const [one, other] of pairs)
+      expect(await between(db, one, other)).toMatchObject({
+        value: { games: [{ gameId: 'quoridor-four', played: 1 }] },
+      });
+    await db.run(sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id)
+      VALUES ('a','ada','cleo'),('b','dan','ben')`);
+    for (const [one, other] of pairs)
+      expect(await between(db, one, other)).toEqual({
+        value: { games: [], countedUntil: null },
+      });
   }));
 
 test('a saved opponent id cannot retrieve head-to-head results across a block', () =>

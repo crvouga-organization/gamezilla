@@ -326,8 +326,17 @@ test('record, activity, and leaderboard share one read of each kind of game with
 
     expect(counted.matchReads()).toBe(1);
     expect(counted.friendReads()).toBe(1);
-    const common = ['chess_multiplayer_games', 'friends_blocks'];
-    const sources = [...common, 'game_finished_sessions'];
+    const common = [
+      'chess_multiplayer_games',
+      'friends_blocks',
+      'match_history',
+      'match_history_extra_seats',
+    ];
+    const sources = [
+      ...common,
+      'game_finished_sessions',
+      'match_history_spaces',
+    ].sort();
     expect(recordRes).toMatchObject({
       status: 'ok',
       result: { sources, value: { finished: 4, won: 2, drawn: 1 } },

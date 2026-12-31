@@ -1,3 +1,4 @@
+import { expect, type Locator } from '@playwright/test';
 import { searchPeople } from '@product/app-shell-harness/account-gestures';
 import { expectGameSessionReady } from '@product/app-shell-harness/game-session-journey';
 import { journey, spaceRoutes } from '@product/experience-harness/catalog';
@@ -9,6 +10,7 @@ import type {
 } from '@product/walkthrough-harness/director';
 import { open } from './actions/people';
 import { host } from './actions/play';
+import { hosting } from './actions/variants';
 
 const firstMove = 'game-session-review-move-1';
 const botReply = 'game-session-review-move-2';
@@ -75,6 +77,39 @@ async function seeLobby(d: Director) {
     async () => {
       await a.see(H.spaceStart);
       await a.absent('quick-play-chess');
+    }
+  );
+}
+
+async function followResult(d: Director) {
+  const guest = d.actor('A');
+  await d.step(
+    ['board', 'Chess', 'A'],
+    'Open a shared checkmate as a guest',
+    'The final position is read-only and offers a game of Chess',
+    async () => {
+      await guest.goto(
+        '/result/rnbqkbnr-1p1ppQ1p-p1p5-6p1-2B1P3-8-PPPP1PPP-RNB1K1NR_b_KQkq_-_0_4'
+      );
+      await guest.see('shared-final-position');
+      await guest.attribute(
+        'shared-final-position-square-f7',
+        'aria-disabled',
+        'true'
+      );
+      await guest.see('play-shared-game', 'Play Chess');
+      await guest.absent('share-result');
+    }
+  );
+  await d.step(
+    ['play', 'Chess', 'A'],
+    'Press Play Chess',
+    'The guest gets a fresh board with the first move',
+    async () => {
+      await guest.hit('play-shared-game');
+      await readyBoard(guest);
+      await guest.see(pawn);
+      await guest.absent('shared-final-position');
     }
   );
 }
@@ -158,7 +193,82 @@ async function chessPreset(d: Director) {
   );
 }
 
+async function tabTo(player: Player, target: Locator) {
+  const focused = target.and(player.page.locator(':focus'));
+  for (let i = 0; i < 45; i++) {
+    if (await focused.count()) break;
+    await player.page.keyboard.press('Tab');
+  }
+  await expect(target).toBeFocused();
+}
+
+async function keyboardChess(d: Director) {
+  await hosting(d);
+  const player = d.actor('A');
+  const keys = player.page.keyboard;
+  const field = player.page.getByRole('textbox', {
+    name: 'Chess move or command',
+  });
+  const message = player.loc('game-session-board').getByRole('status');
+  await d.step(
+    ['start', 'Keyboard chess', 'A'],
+    'Tab to Chess vs bots and press Enter',
+    'The board opens and Tab reaches the move field',
+    async () => {
+      await tabTo(player, player.loc('space-quick-action-chess-vs-bot'));
+      await keys.press('Enter');
+      await readyBoard(player);
+      await tabTo(player, field);
+    }
+  );
+  await d.step(
+    ['correct', 'Keyboard chess', 'A'],
+    'Type e5 and press Enter',
+    'The board announces an illegal move and leaves the pawn on e2',
+    async () => {
+      await keys.type('e5');
+      await keys.press('Enter');
+      await expect(message).toHaveText(/^Illegal move\./);
+      await expect(field).toBeFocused();
+      await player.attribute(pawn, 'aria-label', 'e2, White pawn');
+    }
+  );
+  await d.step(
+    ['reply', 'Keyboard chess', 'A'],
+    'Correct the move to e4 and press Enter',
+    'The board announces Black’s reply and keeps the move field focused',
+    async () => {
+      await keys.type('e4');
+      await keys.press('Enter');
+      await player.verify(
+        'The reply is available to a screen reader',
+        async () => {
+          await expect(message).toHaveText(
+            /^Black (knight|pawn) [a-h][78] to [a-h][56]\./
+          );
+          await expect(field).toBeFocused();
+          return message.ariaSnapshot();
+        }
+      );
+    }
+  );
+}
+
 export const quickPlay: Plan[] = [
+  {
+    spec: journey({
+      id: 'keyboard-chess',
+      title: 'Type a move and hear the computer’s reply',
+      description:
+        'A guest starts chess from a space, corrects an illegal move and hears the reply without leaving the move field.',
+      features: ['games', 'chess', 'accessibility'],
+      roles: ['Guest'],
+      routes: spaceRoutes,
+      states: ['keyboard focus', 'illegal move', 'bot reply'],
+      sources: ['app-shell/screen-reader-play'],
+    }),
+    perform: keyboardChess,
+  },
   {
     spec: journey({
       id: 'chess-setup-presets',
@@ -187,6 +297,20 @@ export const quickPlay: Plan[] = [
       sources: ['app-shell/play-from-lobby'],
     }),
     perform: seeLobby,
+  },
+  {
+    spec: journey({
+      id: 'shared-result',
+      title: 'Play after opening a shared result',
+      description:
+        'A new guest opens a shared checkmate and starts a game of Chess.',
+      features: ['games', 'navigation', 'chess'],
+      roles: ['Guest'],
+      routes: ['/result/:board', '/play/:gameId', ...spaceRoutes],
+      states: ['final position', 'ready board'],
+      sources: ['play/shareable-result'],
+    }),
+    perform: followResult,
   },
   {
     spec: journey({

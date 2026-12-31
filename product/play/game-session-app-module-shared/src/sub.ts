@@ -6,7 +6,10 @@ import {
 } from '@platform/turn-game-shared/game-rules';
 import { defineSub } from '@product/app-module-shared/manifest';
 import { MULTIPLAYER_MUTATIONS } from '@product/game-matchmaking-shared/multiplayer-mutations';
-import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
+import {
+  multiplayerSessionQuery,
+  preloadMatchHistoryQuerySql,
+} from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import {
@@ -73,12 +76,15 @@ export function createGameSessionSub(games: readonly RegisteredGame[]) {
     ...GAME_SESSION_PARTS,
     turnGames: games,
     accountPrivacy: gameSessionPrivacy(async () => createTurnGames(games)),
-    mutations: async () => [
-      ...MULTIPLAYER_MUTATIONS,
-      noteGameSessionSeatsMutation,
-      completeGameLesson,
-      resetGameLessonProgress,
-    ],
+    mutations: async () => {
+      await preloadMatchHistoryQuerySql();
+      return [
+        ...MULTIPLAYER_MUTATIONS,
+        noteGameSessionSeatsMutation,
+        completeGameLesson,
+        resetGameLessonProgress,
+      ];
+    },
   });
 }
 
@@ -115,6 +121,7 @@ export function createDeferredGameSessionSub(
     ...GAME_SESSION_PARTS,
     accountPrivacy: gameSessionPrivacy(loadTurnGames),
     mutations: async () => {
+      await preloadMatchHistoryQuerySql();
       const multiplayerMutations: readonly Mutation<unknown>[] =
         MULTIPLAYER_MUTATIONS;
       return [
