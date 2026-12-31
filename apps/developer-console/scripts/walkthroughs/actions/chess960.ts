@@ -1,8 +1,8 @@
 import {
-  expectGameSessionBotReply,
   expectGameSessionReady,
   playGameSessionE4,
 } from '@product/app-shell-harness/game-session-journey';
+import { withBoardMoves } from '@product/app-shell-harness/game-session-move-list';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import type { Director } from '@product/walkthrough-harness/director';
 import { reviewBot, session } from './sessions';
@@ -17,7 +17,7 @@ async function chess960AgainstBot(d: Director) {
     'The setup says what the choice changes before the game starts',
     async () => {
       await a.hit(H.gameMenu('chess'), H.gameChoice('vs-bot'));
-      await a.hit('game-session-option-rules-chess960');
+      await a.hit('play-bots-settings', 'game-session-option-rules-chess960');
       await a.see('game-session-option-rules-summary', 'Shuffled back row');
     }
   );
@@ -37,9 +37,11 @@ async function chess960AgainstBot(d: Director) {
     'The bot gives a legal reply from its own shuffled row',
     async () => {
       await playGameSessionE4(a.ui);
-      await expectGameSessionBotReply(a.ui);
-      await a.see('game-session-review-move-1', 'e4');
-      await a.see('game-session-review-move-2');
+      await withBoardMoves(a.ui, async () => {
+        await a.see('game-session-review-move-1', 'e4');
+        await a.see('game-session-review-move-2');
+      });
+      await a.see('game-session-status', 'Your turn');
     }
   );
   return a;

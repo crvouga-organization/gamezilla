@@ -10,6 +10,7 @@ import {
   startGameSessionAgainstBot,
   startReadyGame,
 } from '@product/app-shell-harness/game-session-journey';
+import { withBoardMoves } from '@product/app-shell-harness/game-session-move-list';
 import { stopActiveSpace } from '@product/app-shell-harness/journey-gestures';
 import { spaceLinkFromLocation } from '@product/app-shell-harness/journey-types';
 import { solveChessPuzzleByHint } from '@product/app-shell-harness/puzzle-gestures';
@@ -67,7 +68,7 @@ export async function reviewBot(d: Director, begin = againstBot) {
     async () => {
       await resignGameSession(a.ui);
       await expectGameSessionResigned(a.ui);
-      await a.see('game-result-close');
+      await a.see('play-bots-outcome', 'You lost');
     }
   );
   await d.step(
@@ -75,7 +76,7 @@ export async function reviewBot(d: Director, begin = againstBot) {
     'Review the opening move',
     'The player can inspect a previous position after the game',
     async () => {
-      await a.hit('game-result-close', 'game-session-review-move-1');
+      await a.hit('game-session-review-start', 'game-session-review-move-1');
       await a.see('game-session-back-to-live');
       await a.see('game-session-review-move-1', 'e4');
     }
@@ -88,7 +89,7 @@ export async function reviewBot(d: Director, begin = againstBot) {
       await a.hit('game-session-back-to-live');
       await a.absent('game-session-back-to-live');
       await a.see('game-session-status', 'Black wins by resignation');
-      await a.see('game-session-review-move-2');
+      await withBoardMoves(a.ui, () => a.see('game-session-review-move-2'));
     }
   );
 }
