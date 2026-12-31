@@ -1,0 +1,4 @@
+{
+  "summary": "After a server had been silent for a while, a device waited longer and longer before it opened its connection to a space afresh, and stopped after eight tries. It kept that count when the connection dropped by itself and came back, so the new connection started with a wait of up to a minute, or was never replaced at all. A connection that dropped by itself now starts over with the short wait.",
+  "regressionTest": "platform/room/room-client/tests/room-sync-retry.test.ts"
+}
