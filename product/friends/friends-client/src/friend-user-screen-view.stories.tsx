@@ -112,6 +112,15 @@ function SocialFriendUser(props: {
 
 const resolved = () => fn(() => Promise.resolve());
 
+const nameless = (presence: FriendUserArgs['presence']) => ({
+  presence,
+  profile: {
+    userId: MORGAN_ID,
+    username: markWritten('username', ''),
+    avatarConfig: null,
+  },
+});
+
 const meta = {
   id: 'screens-friends-user',
   title: 'Screens/Friends/Friend profile',
@@ -158,24 +167,17 @@ type Story = StoryObj<typeof meta>;
 export const Stranger: Story = {};
 
 /** A pending profile names what is loading. */
-export const Loading: Story = { args: { presence: 'loading' } };
+export const Loading: Story = { args: nameless('loading') };
 
 /** This device has never synced and the last attempt failed; retry asks again. */
-export const Unreachable: Story = { args: { presence: 'unreachable' } };
+export const Unreachable: Story = { args: nameless('unreachable') };
 
 /** The requested profile does not exist after its scope has answered. */
 export const Unavailable: Story = { args: { presence: 'unavailable' } };
 
 /** A synced tombstone explains why this profile cannot be opened. */
 export const Deleted: Story = {
-  args: {
-    presence: 'deleted',
-    profile: {
-      userId: MORGAN_ID,
-      username: markWritten('username', ''),
-      avatarConfig: null,
-    },
-  },
+  args: nameless('deleted'),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('This account was deleted.')).toBeVisible();

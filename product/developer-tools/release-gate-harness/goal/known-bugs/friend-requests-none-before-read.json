@@ -1,0 +1,4 @@
+{
+  "summary": "Search and the friends list said \"Friend requests: None\" until the requests were read, for about half a second at every start and longer on a slow phone, also for somebody whose request was already counted in the tab bar below.",
+  "regressionTest": "product/friends/friends-client/tests/friend-requests-before-read.test.tsx"
+}

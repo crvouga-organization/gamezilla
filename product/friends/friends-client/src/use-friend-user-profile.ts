@@ -3,8 +3,6 @@ import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { FriendProfile } from '@product/friends-shared/friends-types';
-import { usernameLabel } from '@product/moderation-shared/display';
-import type { AppModeration } from '@product/moderation-shared/policy';
 import {
   markWritten,
   type UserWritten,
@@ -89,13 +87,4 @@ export function useFriendUserProfile(userId: Accessor<string>): {
     unreachable,
     refreshProfile,
   };
-}
-
-export function friendUserBreadcrumbName(
-  moderation: AppModeration,
-  profile: FriendProfile,
-  userId: string
-): string {
-  const label = usernameLabel(moderation, profile.username, userId);
-  return label.length > 0 ? label : userId.slice(0, 8);
 }
