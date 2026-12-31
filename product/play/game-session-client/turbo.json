@@ -28,6 +28,7 @@
         "@product/app-config-shared#src",
         "@product/app-env-client#src",
         "@product/auth-client#src",
+        "@product/game-board-ui-client#src",
         "@product/game-companion-client#src",
         "@product/game-companion-shared#src",
         "@product/game-matchmaking-shared#src",
