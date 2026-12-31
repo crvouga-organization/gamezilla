@@ -9,7 +9,7 @@ export type ToolchainManifest = {
   readonly catalog?: Readonly<Record<string, string>>;
 };
 
-export const FORBIDDEN_DEPENDENCIES: Readonly<Record<string, string>> = {
+const FORBIDDEN_DEPENDENCIES: Readonly<Record<string, string>> = {
   prettier: 'Biome formats',
   oxlint: '`bun lint`',
   'oxlint-tsgolint': '`bun lint --type-aware`',
@@ -165,7 +165,7 @@ function findSpawnedPackageManager(text: string): string | undefined {
 const CANONICAL_TYPECHECK =
   /^tsc --noEmit --incremental --tsBuildInfoFile \.cache\/tc\.tsbuildinfo -p (\.\/)?tsconfig(\.tc)?\.json$/;
 
-export const APPROVED_MISE_TOOLS: Readonly<Record<string, string>> = {
+const APPROVED_MISE_TOOLS: Readonly<Record<string, string>> = {
   bun: 'runtime, package manager, test runner, script bundler',
   node: 'Node-compatible runtime for Wrangler, Storybook and Lingui',
   gh: 'GitHub API and workflow dispatch',
