@@ -42,14 +42,19 @@ function createMemoryHubStorage() {
 function createHubNamespace(
   storage: ReturnType<typeof createMemoryHubStorage>
 ) {
+  const getOptions: ({ readonly locationHint?: string } | undefined)[] = [];
   const hub = new PubSubHub({
     storage,
     acceptWebSocket: () => undefined,
     getWebSockets: () => [],
   });
   return {
+    getOptions,
     idFromName: (name: string) => ({ name }),
-    get: () => ({ fetch: (request: Request) => hub.fetch(request) }),
+    get: (_id: object, options?: { readonly locationHint?: string }) => {
+      getOptions.push(options);
+      return { fetch: (request: Request) => hub.fetch(request) };
+    },
   };
 }
 
@@ -151,6 +156,8 @@ describe('PubSubHub room authority index', () => {
     expect(
       await queryOnlineRoomAuthorities(hubB, ['space:a', 'space:b', 'space:c'])
     ).toEqual(['space:a', 'space:c']);
+    expect(hubA.getOptions.every((o) => o?.locationHint === 'enam')).toBe(true);
+    expect(hubB.getOptions).toEqual([{ locationHint: 'enam' }]);
   });
 });
 

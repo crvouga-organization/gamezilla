@@ -515,3 +515,16 @@ test('onlineAuthorities bounds concurrency and stops early on limit when index i
   expect(all?.size).toBe(20);
   expect(peakInFlight).toBeLessThanOrEqual(6);
 });
+
+test('createRoomService pins Durable Object placement to enam', async () => {
+  const getOptions: ({ readonly locationHint?: string } | undefined)[] = [];
+  const service = createRoomService({
+    idFromName: (topic: string) => ({ topic }),
+    get: (_id: object, options?: { readonly locationHint?: string }) => {
+      getOptions.push(options);
+      return { fetch: async () => Response.json({ authority: false }) };
+    },
+  });
+  expect(await service.hasAuthority('chess-match:new-game')).toBe(false);
+  expect(getOptions).toEqual([{ locationHint: 'enam' }]);
+});

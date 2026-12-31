@@ -16,7 +16,10 @@ const HUB_ORIGIN = 'https://pubsub-hub';
 
 export type RoomAuthorityHubNamespace = {
   idFromName(name: string): object;
-  get(id: object): { fetch(request: Request): Promise<Response> };
+  get(
+    id: object,
+    options?: { readonly locationHint?: string }
+  ): { fetch(request: Request): Promise<Response> };
 };
 
 export type RoomAuthorityStorage = {
@@ -134,7 +137,9 @@ export function createRoomAuthorityStore(storage: RoomAuthorityStorage) {
 }
 
 function hubStub(hub: RoomAuthorityHubNamespace) {
-  return hub.get(hub.idFromName(ROOM_AUTHORITY_HUB_NAME));
+  return hub.get(hub.idFromName(ROOM_AUTHORITY_HUB_NAME), {
+    locationHint: 'enam',
+  });
 }
 
 export async function reportRoomAuthority(
