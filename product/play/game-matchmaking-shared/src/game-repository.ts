@@ -208,6 +208,29 @@ function wholeNumber(value: unknown): number {
   return counted;
 }
 
+type SaveGameWrite = {
+  readonly server: boolean;
+  readonly decidedInRoom?: boolean;
+  readonly turnTime?: string | undefined;
+  readonly announce?: MultiplayerGame;
+  readonly publish?: {
+    readonly createId: () => string;
+    readonly serverNow?: () => Date;
+    readonly synthetic?: boolean;
+  };
+};
+
+function pinGameFacts(
+  before: MultiplayerGame,
+  after: MultiplayerGame
+): MultiplayerGame {
+  return {
+    ...after,
+    stakes: before.stakes ?? null,
+    time_control: before.time_control,
+  };
+}
+
 export class MultiplayerGameRepository {
   constructor(private readonly tx: SqlTx) {}
 
@@ -342,25 +365,11 @@ export class MultiplayerGameRepository {
     before: MultiplayerGame,
     after: MultiplayerGame,
     nowMs: number,
-    write: {
-      readonly server: boolean;
-      readonly decidedInRoom?: boolean;
-      readonly turnTime?: string | undefined;
-      readonly announce?: MultiplayerGame;
-      readonly publish?: {
-        readonly createId: () => string;
-        readonly serverNow?: () => Date;
-        readonly synthetic?: boolean;
-      };
-    }
+    write: SaveGameWrite
   ): Promise<MultiplayerGame> {
     const { server, publish } = write;
     const ended = endsGame(before, after);
-    const decided = {
-      ...after,
-      stakes: before.stakes ?? null,
-      time_control: before.time_control,
-    };
+    const decided = pinGameFacts(before, after);
     const stopped =
       ended && write.decidedInRoom !== true
         ? stopMultiplayerClock(before, decided, nowMs)
