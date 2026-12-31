@@ -7,7 +7,7 @@ import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
 import type { Side } from './cast';
 
 export type GameOperation =
-  | { readonly kind: 'move'; readonly by: Side; readonly ply: number }
+  | { readonly kind: 'move'; readonly by: Side; readonly move: string }
   | { readonly kind: 'resign' | 'depart' | 'cancel'; readonly by: Side };
 
 type GameStage = 'playing' | 'first won' | 'second won' | 'cancelled';
@@ -40,15 +40,15 @@ function mayCancel(state: GameState, by: Side): boolean {
 }
 
 export function gameAfter(
-  lengthOfFirstSideVictory: number
+  line: readonly string[]
 ): (state: GameState, operation: GameOperation) => readonly GameState[] {
   return (state, operation) => {
     if (stageOf(state) !== 'playing') return [state];
     const moves = movesIn(state);
     if (operation.kind === 'move') {
-      if (operation.ply !== moves || operation.by !== sideToMove(state))
+      if (line[moves] !== operation.move || operation.by !== sideToMove(state))
         return [state];
-      return moves + 1 === lengthOfFirstSideVictory
+      return moves + 1 === line.length
         ? [`first won after ${moves + 1}`]
         : [`playing after ${moves + 1}`];
     }

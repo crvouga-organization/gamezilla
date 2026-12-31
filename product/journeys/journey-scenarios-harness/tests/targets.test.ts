@@ -174,7 +174,7 @@ test('a registered game is played here unless it is known why not', () => {
 });
 
 test('only the creator may cancel a game once both players have moved', () => {
-  const next = gameAfter(9);
+  const next = gameAfter(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']);
   expect(next('playing after 1', { kind: 'cancel', by: 'second' })).toEqual([
     'cancelled after 1',
   ]);
@@ -187,6 +187,19 @@ test('only the creator may cancel a game once both players have moved', () => {
   expect(next('first won after 9', { kind: 'cancel', by: 'first' })).toEqual([
     'first won after 9',
   ]);
+});
+
+// regression: a-repeated-move-lands-where-its-player-is
+test('a move lands on whichever board its player is to move on when the same move comes again', () => {
+  const next = gameAfter(['0', '1', '0', '1', '0', '1', '0']);
+  const column = { kind: 'move', by: 'first', move: '0' } as const;
+  expect(next('playing after 2', column)).toEqual(['playing after 3']);
+  expect(next('playing after 4', column)).toEqual(['playing after 5']);
+  expect(next('playing after 6', column)).toEqual(['first won after 7']);
+  expect(next('playing after 3', column)).toEqual(['playing after 3']);
+  expect(
+    next('playing after 1', { kind: 'move', by: 'second', move: '0' })
+  ).toEqual(['playing after 1']);
 });
 
 test('nobody is expected to start a game while a block may lie between them', () => {

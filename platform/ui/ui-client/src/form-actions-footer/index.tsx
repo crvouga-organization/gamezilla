@@ -49,7 +49,8 @@ export type FormActionsFooterProps = {
 export function useFormActions(
   props: FormActionsFooterProps
 ): UseMutationButtonResult {
-  const submit = createMemo(() => props.submit);
+  const held = createMemo<FormSubmitAction | undefined>(() => props.submit);
+  const submit = (): FormSubmitAction => held() ?? props.submit;
   return useMutationButton({
     operation: () => submit().operation(),
     inlineError: true,

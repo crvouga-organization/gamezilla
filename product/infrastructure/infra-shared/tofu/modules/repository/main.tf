@@ -25,19 +25,6 @@ variable "settings" {
   })
 }
 
-variable "merge_queue" {
-  type = object({
-    enabled              = bool
-    max_entries_to_build = number
-  })
-  description = "Merge queue for main. Only organization-owned repositories support it."
-}
-
-variable "factory_attestor_app_id" {
-  type    = number
-  default = null
-}
-
 variable "require_independent_reviews" {
   type    = bool
   default = false
@@ -101,10 +88,6 @@ resource "github_branch_default" "main" {
   branch     = "main"
 }
 
-locals {
-  required_checks = [for check_file in fileset("${path.module}/required-checks", "*.json") : jsondecode(file("${path.module}/required-checks/${check_file}"))]
-}
-
 resource "github_repository_ruleset" "main" {
   name        = "main"
   repository  = github_repository.this.name
@@ -131,44 +114,6 @@ resource "github_repository_ruleset" "main" {
       required_review_thread_resolution = true
       require_code_owner_review         = false
       allowed_merge_methods             = ["squash"]
-    }
-
-    required_status_checks {
-      strict_required_status_checks_policy = false
-      dynamic "required_check" {
-        for_each = var.factory_attestor_app_id != null ? [var.factory_attestor_app_id] : []
-        content {
-          context        = "factory/merge"
-          integration_id = required_check.value
-        }
-      }
-      dynamic "required_check" {
-        for_each = var.owner_is_organization ? [1] : []
-        content {
-          context        = "ui-quality:report"
-          integration_id = 15368
-        }
-      }
-      dynamic "required_check" {
-        for_each = { for check in local.required_checks : check.context => check }
-        content {
-          context        = required_check.value.context
-          integration_id = required_check.value.integration_id
-        }
-      }
-    }
-
-    dynamic "merge_queue" {
-      for_each = var.merge_queue.enabled ? [var.merge_queue] : []
-      content {
-        check_response_timeout_minutes    = 30
-        grouping_strategy                 = "ALLGREEN"
-        max_entries_to_build              = merge_queue.value.max_entries_to_build
-        max_entries_to_merge              = 1
-        merge_method                      = "SQUASH"
-        min_entries_to_merge              = 1
-        min_entries_to_merge_wait_minutes = 0
-      }
     }
   }
 

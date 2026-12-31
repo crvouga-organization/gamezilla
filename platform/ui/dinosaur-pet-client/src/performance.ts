@@ -23,6 +23,9 @@ export type Performance = {
   zoom?: number;
 };
 export const idle: Performance = { action: 'idle' };
+export function isAtDefaultView(cue: Performance): boolean {
+  return (cue.zoom ?? 1) === 1 && cue.action === 'idle';
+}
 const duration: Record<Activity, number> = {
   walk: 3.24,
   wave: 2.18,
@@ -93,7 +96,7 @@ function solo(cue: Performance, age: number) {
     action: cue.action,
     elapsed: Math.max(0, age - (cue.delay ?? 0)),
     energy: 1,
-    turn: 0,
+    turn: cue.action === 'idle' ? (cue.turn ?? 0) * Math.PI : 0,
     nod: 0,
     offset: 0,
     foot: undefined,
