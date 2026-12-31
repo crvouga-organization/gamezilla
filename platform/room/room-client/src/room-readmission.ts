@@ -19,7 +19,7 @@ function readmissionDelayMs(
     READMISSION_BASE_MS * 2 ** Math.min(attempt, 6)
   );
   if (random === undefined) return cap;
-  return Math.floor(cap * (0.5 + 0.5 * random()));
+  return Math.max(READMISSION_BASE_MS, Math.floor(cap * (0.5 + 0.5 * random())));
 }
 
 export function createReadmission(args: {
@@ -34,8 +34,9 @@ export function createReadmission(args: {
     ask(): boolean {
       if (args.reconnect === undefined) return false;
       if (asking) return true;
-      if (attempts >= MAX_READMISSION_ATTEMPTS) return false;
       const now = args.clock.now();
+      if (now >= nextAllowedAt + READMISSION_MAX_MS) attempts = 0;
+      if (attempts >= MAX_READMISSION_ATTEMPTS) return false;
       if (now < nextAllowedAt) return false;
       asking = true;
       nextAllowedAt = now + readmissionDelayMs(attempts, args.random);
@@ -45,8 +46,6 @@ export function createReadmission(args: {
     },
     admitted(): void {
       asking = false;
-      attempts = 0;
-      nextAllowedAt = Number.NEGATIVE_INFINITY;
     },
   };
 }

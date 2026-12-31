@@ -376,7 +376,7 @@ test('repeated stalled syncs back off exponentially across reconnect opens and s
   }
 });
 
-test('readmission backs off exponentially with jitter and stops after repeated refusals until admitted', () => {
+test('readmission enforces cooldown after admitted, backs off with jitter, caps attempts, and resets after quiet window', () => {
   const { clock } = createHarnessClock({ startMs: 1_000 });
   let asks = 0;
   const readmission = createReadmission({
@@ -390,19 +390,24 @@ test('readmission backs off exponentially with jitter and stops after repeated r
   expect(readmission.ask()).toBe(true);
   expect(asks).toBe(1);
   readmission.admitted();
-  expect(readmission.ask()).toBe(true);
-  expect(asks).toBe(2);
+  expect(readmission.ask()).toBe(false);
+  expect(asks).toBe(1);
 
-  const fixedClock = createHarnessClock({ startMs: 0 });
-  let reconnects = 0;
-  const backoff = createReadmission({
-    clock: fixedClock.clock,
-    reconnect: () => {
-      reconnects += 1;
-    },
-  });
-  expect(backoff.ask()).toBe(true);
-  expect(reconnects).toBe(1);
-  expect(backoff.ask()).toBe(true);
-  expect(reconnects).toBe(1);
+  const delays = [5_000, 5_000, 10_000, 20_000, 30_000, 30_000, 30_000];
+  for (const [index, delay] of delays.entries()) {
+    clock.advance(delay - 1);
+    expect(readmission.ask()).toBe(false);
+    clock.advance(1);
+    expect(readmission.ask()).toBe(true);
+    expect(asks).toBe(index + 2);
+    readmission.admitted();
+  }
+
+  clock.advance(30_000);
+  expect(readmission.ask()).toBe(false);
+  expect(asks).toBe(8);
+
+  clock.advance(60_000);
+  expect(readmission.ask()).toBe(true);
+  expect(asks).toBe(9);
 });

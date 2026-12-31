@@ -158,6 +158,10 @@ export class WebSocketRoomTransport implements ClientTransport {
 
   reconnectNow(): void {
     if (this.destroyed) return;
+    crash.nonNegativeInteger(
+      this.openGeneration,
+      'WebSocketRoomTransport: openGeneration must be non-negative'
+    );
     this.reconnectSchedule.reset();
     this.reopenSocket('reconnect now');
   }
