@@ -309,3 +309,49 @@ test('scheduleFitSettle defers after readers to the next frame when a primary re
     stage.remove();
   }
 });
+
+test('a layout mutation during resize keeps composite measurement off the room write frame', async () => {
+  const { view, runFrames } = manualFrames();
+  const stage = document.createElement('div');
+  document.body.append(stage);
+  let width = 400;
+  const reads: string[] = [];
+  const room = createFitObserver(
+    view,
+    () => {
+      reads.push('room');
+      stage.style.width = `${width}px`;
+      return width;
+    },
+    { passes: 1 }
+  );
+  const composite = createFitObserver(
+    view,
+    () => {
+      reads.push('composite');
+      return stage.clientWidth;
+    },
+    { passes: 1, after: true }
+  );
+  room?.observe(stage);
+  composite?.observe(stage, { mutations: false });
+  try {
+    scheduleFitSettle(view);
+    runFrames();
+    expect(reads).toEqual(['room', 'composite']);
+    reads.length = 0;
+
+    width = 360;
+    scheduleFitSettle(view);
+    stage.classList.add('narrow');
+    await Promise.resolve();
+    runFrames();
+    expect(reads).toEqual(['room']);
+    runFrames();
+    expect(reads).toEqual(['room', 'composite']);
+  } finally {
+    room?.disconnect();
+    composite?.disconnect();
+    stage.remove();
+  }
+});

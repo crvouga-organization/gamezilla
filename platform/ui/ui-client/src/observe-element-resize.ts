@@ -257,8 +257,19 @@ function settleDeferredOnly(shared: Fitting): FitResults {
   return results;
 }
 
+function hasCachedFits(shared: Fitting): boolean {
+  if (shared.last === undefined) return false;
+  for (const reader of shared.readers.keys()) {
+    if (!shared.last.has(reader)) return false;
+  }
+  return true;
+}
+
 function runFittingFrame(view: FrameScheduler, current: Fitting): void {
-  const needsFull = current.full;
+  // A mutation can join a resize in either order. Keep cached composite
+  // reads off the frame that writes a new room size.
+  const needsFull =
+    current.full && (!current.primaryPending || !hasCachedFits(current));
   const onlyAfter =
     current.afterPending && !needsFull && !current.primaryPending;
   current.scheduled = false;
@@ -283,12 +294,7 @@ function settleOnceInTurn(view: FrameScheduler, shared: Fitting): FitResults {
       cancelFrameBatch(view, shared.runFrame);
     }
   }
-  const settledAll =
-    shared.last !== undefined &&
-    [...shared.readers.keys()].every(
-      (reader) => shared.last?.has(reader) === true
-    );
-  const results = settledAll
+  const results = hasCachedFits(shared)
     ? settleOncePerFrame(view, shared)
     : settleFitting(shared);
   shared.turn = results;
