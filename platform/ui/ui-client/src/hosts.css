@@ -161,6 +161,10 @@
     grid-area: 1 / 1;
   }
 
+  .nameBreak::after {
+    content: "\200b";
+  }
+
   .textBody {
     font-weight: var(--ui-text-body-weight);
   }

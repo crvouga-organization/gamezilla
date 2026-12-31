@@ -200,11 +200,11 @@
 ) {
   [data-game-fixed]
     [data-component="GameActions"]
-    > [data-component="StackVertical"],
+    > :global(div.box:not(.flex-row)),
   [data-game-fixed]
     [data-component="GameActions"]
-    > [data-component="StackVertical"]
-    > [data-component="StackHorizontal"] {
+    > :global(div.box:not(.flex-row))
+    > :global(div.box.flex-row) {
     display: contents;
   }
 }
@@ -482,7 +482,7 @@
       row-gap: 0;
     }
     &:has([data-game-tools]) > [data-game-slot="controls"] {
-      margin-inline-start: var(--tools-room);
+      padding-inline-start: calc(var(--tools-room) + var(--ui-space-1));
     }
     & [data-game-tools] {
       grid-area: 5 / 1;
@@ -501,7 +501,7 @@
             font-size: var(--ui-text-caption-size);
             line-height: 1.2;
           }
-          & :where(:global(.inline-flex))[data-component="Icon"] {
+          & [data-button-icon] {
             display: none;
           }
           &[aria-pressed="true"] {
