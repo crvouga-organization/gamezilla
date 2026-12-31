@@ -24,7 +24,10 @@ import { IdProvider } from '@platform/uuid-client/solid';
 import * as configContext from '@product/auth-client/config-service-context';
 import * as currentUser from '@product/auth-client/use-current-user';
 import * as authToken from '@product/auth-client/use-fresh-auth-token';
-import { useMatchRoom } from '@product/game-matchmaking-client/use-match-room';
+import {
+  readStandaloneDeviceControl,
+  useMatchRoom,
+} from '@product/game-matchmaking-client/use-match-room';
 import {
   MATCH_GAME_KEY,
   type MatchRoomGame,
@@ -397,4 +400,37 @@ test('returning to the app probes only the current match connection', async () =
   } finally {
     harness.restore();
   }
+});
+
+test('readStandaloneDeviceControl persists clientId and token per owner across restarts', async () => {
+  const store = new Map<string, Record<string, unknown>>();
+  const openKv = (): ReturnType<typeof kvSolid.useKv> => {
+    const kv: ReturnType<typeof kvSolid.useKv> = {
+      get: async (key) => store.get(key) ?? null,
+      put: async (key, value) => {
+        store.set(key, value);
+      },
+      zap: async (key) => {
+        store.delete(key);
+      },
+      tx: async (fn) => fn(kv),
+    };
+    return kv;
+  };
+  let seq = 0;
+  const createId = () => `tok-${++seq}`;
+  const firstKv = openKv();
+  const first = await readStandaloneDeviceControl(firstKv, 'alice', createId);
+  const second = await readStandaloneDeviceControl(firstKv, 'alice', createId);
+  expect(first).toEqual({ clientId: 'tok-1', token: 'tok-2' });
+  expect(second).toBe(first);
+  const restarted = await readStandaloneDeviceControl(
+    openKv(),
+    'alice',
+    createId
+  );
+  expect(restarted).toEqual(first);
+  const bob = await readStandaloneDeviceControl(firstKv, 'bob', createId);
+  expect(bob).toEqual({ clientId: 'tok-3', token: 'tok-4' });
+  expect(store.size).toBe(2);
 });

@@ -141,6 +141,7 @@ function stubRoom(options: {
 function createHarness(options: {
   readonly game: MultiplayerGame;
   readonly room?: MatchRoomMovePort | null;
+  readonly standalone?: boolean;
 }) {
   const sent: { readonly name: string; readonly args: unknown }[] = [];
   return createRoot((dispose) => {
@@ -156,14 +157,14 @@ function createHarness(options: {
       send: async (mutation, args) => {
         sent.push({ name: mutation.name, args });
       },
-      spaceId: () => 'space-1',
+      spaceId: () => (options.standalone ? undefined : 'space-1'),
       requestId: () => `req-${++seq}`,
       online: () => true,
       now: () => 5_000,
       refresh: async () => undefined,
       room: () => options.room ?? null,
       control: async () => ({
-        spaceId: 'space-1',
+        ...(options.standalone ? {} : { spaceId: 'space-1' }),
         spaceControl: { clientId: 'alice-phone', token: 'tok-1' },
       }),
       optimistic,
@@ -455,5 +456,58 @@ test('refuses real WS decision errors without HTTP fallback and falls back only 
     expect(fallbackCalled).toBe(true);
   } finally {
     h3.dispose();
+  }
+});
+
+test('routes standalone SubmitMatchDecision over WebSocket with omitted spaceId and omits spaceId on mutation fallback', async () => {
+  const rules = createTurnGames([{ rules: TURN_RULES, capabilities: {} }]);
+  const initial = makeGame({ revision: 2 });
+  const { room, commands } = stubRoom({
+    game: initial,
+    onCommand: (_payload, setGame) => {
+      setGame({ ...initial, draw_offer_by: 'alice', draw_revision: 1 });
+      return { kind: 'committed', entries: [], throughSeq: 1 };
+    },
+  });
+  const h = createHarness({ game: initial, room, standalone: true });
+  try {
+    await runOptimisticMatchDecision(h.reads, h.commands, rules, {
+      kind: 'offer-draw',
+      fallback: async () => {
+        throw new Error('should not fall back');
+      },
+    });
+    expect(h.sent).toEqual([]);
+    expect(commands).toEqual([
+      SubmitMatchDecision({
+        gameId: 'game-1',
+        kind: 'offer-draw',
+        spaceControl: { clientId: 'alice-phone', token: 'tok-1' },
+      }),
+    ]);
+    const offline = stubRoom({
+      connected: false,
+      game: initial,
+      onCommand: () => ({ kind: 'committed', entries: [], throughSeq: 1 }),
+    });
+    await runOptimisticMove(
+      h.reads,
+      { ...h.commands, room: () => offline.room },
+      rules,
+      'step'
+    );
+    expect(h.sent).toEqual([
+      {
+        name: 'playMultiplayerMove',
+        args: {
+          gameId: 'game-1',
+          revision: 2,
+          uci: 'step',
+          requestId: 'req-1',
+        },
+      },
+    ]);
+  } finally {
+    h.dispose();
   }
 });

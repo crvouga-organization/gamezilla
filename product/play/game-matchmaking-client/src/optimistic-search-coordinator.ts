@@ -260,12 +260,15 @@ async function clearPriorSearchForBegin(
 const stakesArg = (stakes: PlayStakes | undefined) =>
   stakes === undefined ? {} : { stakes };
 
+const spaceArg = (spaceId: string | undefined) =>
+  spaceId === undefined || spaceId.length === 0 ? {} : { spaceId };
+
 async function sendStartMutation(goal: SearchingGoal): Promise<void> {
   if (goal.mode === 'new-opponent') {
     await goal.commands.send(
       findNewOpponentMutation,
       {
-        spaceId: goal.commands.spaceId(),
+        ...spaceArg(goal.commands.spaceId()),
         gameId: goal.ticket.previousGameId ?? 'no-game',
         requestId: goal.ticket.requestId,
         ...stakesArg(goal.ticket.stakes),
@@ -277,7 +280,7 @@ async function sendStartMutation(goal: SearchingGoal): Promise<void> {
   await goal.commands.send(
     findOpponentMutation,
     {
-      spaceId: goal.commands.spaceId(),
+      ...spaceArg(goal.commands.spaceId()),
       timeControl: goal.ticket.timeControl,
       requestId: goal.ticket.requestId,
       ...stakesArg(goal.ticket.stakes),
@@ -450,7 +453,7 @@ export async function runOptimisticBegin(
   const optimistic = commands.optimistic;
   if (optimistic === undefined || !commands.online()) {
     await commands.send(findOpponentMutation, {
-      spaceId: commands.spaceId(),
+      ...spaceArg(commands.spaceId()),
       timeControl: input.timeControl,
       requestId: input.requestId,
       ...stakesArg(input.stakes),
@@ -508,7 +511,7 @@ export async function runOptimisticNewOpponent(
     raw.time_control === null
   ) {
     await commands.send(findNewOpponentMutation, {
-      spaceId: commands.spaceId(),
+      ...spaceArg(commands.spaceId()),
       gameId: raw?.id ?? 'no-game',
       requestId,
       stakes,

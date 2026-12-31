@@ -1,24 +1,17 @@
-import type { Decision } from '@platform/policy-shared/decision';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import type { GameArrival } from '@platform/turn-game-shared/game-presentation';
-import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
-import { useServerNeed } from '@product/app-env-client/server-need';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { isFinished } from '@product/game-matchmaking-shared/game-state';
 import { stakesOf } from '@product/game-matchmaking-shared/match-choice';
 import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { DenialModal } from '@product/permissions-client/denial-modal';
-import { useDenialView } from '@product/permissions-client/denial-surface';
-import { useDecisionRead } from '@product/permissions-client/use-can';
-import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
 import { UserUsername } from '@product/profile-client/user-username';
 import { ModeScreens } from '@product/spaces-client/mode-screens';
 import { usePlayerSafety } from '@product/spaces-client/player-safety';
-import { useHasSpaceRoomSession } from '@product/spaces-client/space-room-context';
 import { useModeVisit } from '@product/spaces-client/use-mode-visit';
-import { useSpacePermissionScope } from '@product/spaces-client/use-space-can';
-import { useSpaceRoomStatusField } from '@product/spaces-client/use-space-room-selector';
 import {
   useGameGoal,
   useTurnGames,
@@ -51,7 +44,11 @@ import {
   useLowOnTime,
   useLowOnTimeWarning,
 } from './use-low-on-time';
-import { useMatchNavigation } from './use-match-navigation';
+import {
+  useDevicePending,
+  useMatchNavigation,
+  useMultiplayerAccess,
+} from './use-match-navigation';
 import {
   type SimulationReport,
   useMatchedCues,
@@ -89,50 +86,16 @@ export type ScreenProps = {
   readonly onBackFromBoard: (personal: boolean) => void;
 };
 
-const ALLOWED: Decision = { allowed: true, policyVersion: '' };
-
-function useDenial(
-  decision: () => Decision | null,
-  testId: string
-): () => ReturnType<ReturnType<typeof useDenialView>> | undefined {
-  const view = useDenialView({
-    get decision() {
-      return decision() ?? ALLOWED;
-    },
-    testId,
-  });
-  return () => {
-    const current = decision();
-    return current === null || current.allowed ? undefined : view();
-  };
-}
-
-function useMultiplayerAccess(
-  data: ScreenProps['data'],
-  unfinishedLoading: () => boolean
-) {
-  const { scope, presence } = useSpacePermissionScope(
-    () => data.spaceId() ?? ''
+const demandNeeded = (
+  demand: ReturnType<typeof useOptionalClientEnv>
+): void => {
+  createSteadyEffect(
+    () => true,
+    () => {
+      demand?.serverDemand?.need('multiplayer');
+    }
   );
-  const watch = useDecisionRead(PERMISSION.gameMultiplayerWatch, scope);
-  const search = useDecisionRead(PERMISSION.matchmakingView);
-  const read = () =>
-    data.stored() !== null || !data.seeksForSpace() ? watch : search;
-  const needsUnfinished = () =>
-    data.stored() === null &&
-    data.search()?.standing !== 'waiting' &&
-    data.seeksForSpace();
-  const pending = () =>
-    data.scopeLoading() ||
-    presence().status === 'loading' ||
-    read().isLoading() ||
-    (needsUnfinished() && unfinishedLoading());
-  const denial = useDenial(
-    () => (pending() ? null : read().decision()),
-    'multiplayer-access-denial'
-  );
-  return { pending, denial };
-}
+};
 
 function LowOnTimeWarning(props: {
   readonly game: MultiplayerGame;
@@ -404,16 +367,6 @@ function useMatchContent(props: ScreenProps) {
   };
 }
 
-function useDevicePending(stage: () => string): () => boolean {
-  const session = useSpaceSessionStatus();
-  const hasRoom = useHasSpaceRoomSession();
-  const synced = useSpaceRoomStatusField('isSynced');
-  return () =>
-    session?.checking === true ||
-    session?.readOnly === true ||
-    (hasRoom && stage() === 'idle' && !synced());
-}
-
 function MultiplayerCommandDenial(props: {
   readonly controls: ScreenProps['controls'];
 }): JSX.Element {
@@ -436,7 +389,11 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
   const content = useMatchContent(props);
   const { sync, screen } = content;
   useBoardReadiness(data, content.boardPending);
-  const devicePending = useDevicePending(screen.stage);
+  const devicePending = useDevicePending(
+    screen.stage,
+    data.standalone,
+    data.scopeLoading
+  );
   return (
     <>
       <Show when={data.game()}>
@@ -495,7 +452,7 @@ export default function MultiplayerScreen(props: {
   onBackFromBoard: (personal: boolean) => void;
   title: string;
 }): JSX.Element {
-  useServerNeed('multiplayer');
+  demandNeeded(useOptionalClientEnv());
   const optimistic = createOptimisticMatchmaking();
   const data = useMultiplayerData(() => props.gameId, optimistic);
   const controls = useMultiplayerControls(data, optimistic);

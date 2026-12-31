@@ -12,6 +12,7 @@ import {
   useMultiplayerHost,
 } from '@product/game-matchmaking-client/use-multiplayer-data';
 import * as watchedMatchModule from '@product/game-matchmaking-client/use-watched-match';
+import * as permissionsCanModule from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import * as localSoloModule from '@product/spaces-client/local-solo-spaces';
 import * as spaceRoomModule from '@product/spaces-client/space-room-context';
@@ -138,6 +139,7 @@ function stubSubscriptionHooks(
           ? (options?.canWatch ?? controls.canWatch)
           : () => false
     ),
+    spyOn(permissionsCanModule, 'useCan').mockReturnValue(() => true),
     spyOn(watchedMatchModule, 'useWatchedMatch').mockReturnValue(
       () => undefined
     ),
@@ -261,3 +263,52 @@ for (const hook of ['data', 'host'] as const) {
     expect(view.refreshReasons).toEqual([]);
   });
 }
+
+test('data switches to standalone queries without spaces join for local solo spaces', () => {
+  const watchedSql: string[] = [];
+  const controls = createSubscriptionControls();
+  controls.setLocalIds(new Set(['space-1']));
+  const spy = createSubscriptionSpyEngine();
+  const baseWatch = spy.engine.watch.bind(spy.engine);
+  spy.engine.watch = (query) => {
+    watchedSql.push(query.sql);
+    return baseWatch(query);
+  };
+  const stubs = stubSubscriptionHooks(controls);
+  let standalone = false;
+  let seeks = false;
+  const time = createHarnessClock();
+  function Probe() {
+    const data = useMultiplayerData(() => 'custom');
+    standalone = data.standalone();
+    seeks = data.seeksForSpace();
+    return null;
+  }
+  try {
+    render(() => (
+      <ClockProvider clock={time.clock} timers={time.timers}>
+        <SyncEngineProvider value={spy.engine}>
+          <TurnGamesProvider rules={createTurnGames([])} presentations={[]}>
+            <Probe />
+          </TurnGamesProvider>
+        </SyncEngineProvider>
+      </ClockProvider>
+    ));
+    flush();
+    expect(standalone).toBe(true);
+    expect(seeks).toBe(true);
+    expect(spy.subscriptions).toEqual([]);
+    const gameOrSearch = watchedSql.filter(
+      (statement) =>
+        statement.includes('chess_multiplayer_games') ||
+        statement.includes('chess_opponent_searches')
+    );
+    expect(gameOrSearch.length).toBeGreaterThanOrEqual(2);
+    for (const statement of gameOrSearch) {
+      expect(statement).not.toContain('JOIN spaces');
+    }
+  } finally {
+    cleanup();
+    for (const stub of stubs) stub.mockRestore();
+  }
+});

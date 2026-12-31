@@ -2,6 +2,7 @@ import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
+import sql from '@platform/sql-shared/sql';
 import { chessBoardSquareTestId } from '@product/chess-board-core-shared/probe';
 import { multiplayerBoardShown } from '@product/game-matchmaking-harness/multiplayer-board';
 import { sendMultiplayerCommand } from '@product/game-matchmaking-harness/multiplayer-commands';
@@ -114,6 +115,18 @@ test('an online match costs what the cost model plans, also after a year of them
   }
   await playAMatch(app);
   expectPlanned('onlineMatch', take(), { people: 2, onlineReports: 6 });
+  expect(
+    await s.read(({ harness }) =>
+      harness.serverSql.sqlClient.query<{ readonly n: string }>(
+        sql`SELECT count(*)::text AS n FROM spaces`
+      )
+    )
+  ).toEqual([{ n: '0' }]);
+  expect(
+    await s.read(({ harness }) =>
+      harness.roomNode.listTopics().filter((name) => name.startsWith('space:'))
+    )
+  ).toEqual([]);
 
   await s.apply(restartApp, 'alice');
   await pass(6 * MINUTE);
@@ -126,7 +139,7 @@ test('an online match costs what the cost model plans, also after a year of them
   await s.apply(restartApp, 'alice');
   await pass(6 * MINUTE);
   const reopened = take();
-  expectPlanned('openSharedAgain', reopened, { onlineReports: 3 });
+  expectPlanned('openAgain', reopened, { onlineReports: 3 });
   expect(reopened.sentBytes).toBeLessThanOrEqual(firstOpen.sentBytes);
 
   await exportYearOfPlay(app);
