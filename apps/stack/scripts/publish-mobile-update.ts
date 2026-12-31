@@ -32,6 +32,8 @@ export async function publishMobileUpdate(
     throw new Error('Invalid mobile bundle identity');
   const descriptor = 'mobile-update/' + version + '.json';
   const previous = await store.get(descriptor);
+  if (previous && !previous.etag)
+    throw new Error('Missing native descriptor validator');
   if (previous)
     requireCompatibleUpdate(await new Response(previous.body).json(), update);
   const archive = 'assets/mobile-' + update.checksum + '.zip';

@@ -93,3 +93,38 @@ test('publication keys are create-only at S3 and pointer replacement requires th
   );
   expect(requests).toHaveLength(2);
 });
+
+test('read the unencoded representation and use only its strong validator for pointer writes', async () => {
+  const store = createS3ObjectStore({
+    bucket: 'release',
+    endpoint: 'https://s3.test',
+    region: 'auto',
+    rootPrefix: 'prod',
+    accessKeyId: 'key',
+    secretAccessKey: 'secret',
+    publication: { pointers: ['current.json'] },
+    http: {
+      async fetch(_input, init) {
+        const headers = new Headers(init?.headers);
+        if (init?.method === 'GET')
+          return new Response('{}', {
+            headers: {
+              etag:
+                headers.get('accept-encoding') === 'identity'
+                  ? '"v1"'
+                  : 'W/"v1"',
+            },
+          });
+        expect(headers.get('if-match')).toBe('"v1"');
+        return new Response(null, { status: 200 });
+      },
+    },
+  });
+  const old = await store.get('current.json');
+  expect(old?.etag).toBe('"v1"');
+  const put = (tag: string | undefined) =>
+    store.put('current.json', new Uint8Array([1]), 'application/json', tag);
+  await put(old?.etag);
+  await expect(put('W/"v1"')).rejects.toThrow();
+  await expect(put('"v2", "v1"')).rejects.toThrow();
+});
