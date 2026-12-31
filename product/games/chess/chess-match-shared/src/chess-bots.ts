@@ -5,8 +5,8 @@ import {
   EngineSearch,
   isMateScore,
 } from '@product/chess-companion-shared/engine-search';
-import { chooseChessMove } from './automated-move';
-import { readChessPosition } from './chess-position';
+import { chooseChessAction } from './automated-move';
+import { chessGameOver } from './chess-actions';
 
 const LIMITS = {
   medium: { depth: 3, nodes: 900 },
@@ -18,17 +18,15 @@ export function chooseChessBotMove(
   difficulty: BotDifficulty,
   random: () => number
 ): string | null {
-  const board = readChessPosition(position);
-  if (!board || board.isGameOver()) return null;
+  if (chessGameOver(position)) return null;
   if (difficulty === 'easy')
-    return chooseChessMove(position, random, difficulty)?.lan ?? null;
+    return chooseChessAction(position, random, difficulty);
 
   const choice = searchChessReply(position, difficulty, () => random() < 0.3);
   return (
     choice?.alternative ??
     choice?.best ??
-    chooseChessMove(position, random, difficulty)?.lan ??
-    null
+    chooseChessAction(position, random, difficulty)
   );
 }
 

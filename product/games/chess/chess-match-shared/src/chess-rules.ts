@@ -3,8 +3,15 @@ import type {
   GameRecordMetadata,
   GameRules,
 } from '@platform/turn-game-shared/game-rules';
+import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
+import {
+  chess960Initial,
+  chess960Start,
+  isChess960,
+} from '@product/chess-rules-shared/chess960-position';
 import { canCheckmate } from '@product/chess-rules-shared/mating-material';
 import { DEFAULT_POSITION } from 'chess.js';
+import { chessActions, chessStalemate } from './chess-actions';
 import { chooseChessBotMove } from './chess-bots';
 import {
   boardForRecord,
@@ -12,8 +19,9 @@ import {
   playChess,
   replayChess,
 } from './chess-line';
-import { playablePosition, readChessPosition } from './chess-position';
-import { chessRecord } from './chess-record';
+import { readChessPosition } from './chess-position';
+import { chess960Record, chessRecord } from './chess-record';
+import { chess960Moves, playChess960, replayChess960 } from './chess960-line';
 
 export {
   capturedPiecesText,
@@ -26,32 +34,62 @@ export { chessMoveInput } from './chess-line';
 export function chessPositionDraw(position: string): string | null {
   const board = readChessPosition(position);
   if (!board || board.isCheckmate()) return null;
-  if (board.isStalemate()) return 'stalemate';
+  if (chessStalemate(board, position)) return 'stalemate';
   if (board.isInsufficientMaterial()) return 'insufficient material';
   return board.isDrawByFiftyMoves() ? 'fifty moves' : null;
 }
 export function chessPositionInCheck(position: string): boolean {
   return readChessPosition(position)?.inCheck() ?? false;
 }
-function legalActions(position: string): readonly string[] {
-  const board = playablePosition(position);
-  if (!board) return [];
-  return board
-    .moves({ verbose: true })
-    .map((m) => m.from + m.to + (m.promotion ?? ''));
+/** The choices a table makes before its first move. */
+export type ChessRulesChoice = 'standard' | 'chess960';
+
+function drawnStart(seed: string): string {
+  return chess960Initial(createSeededRng(seed).int(960));
 }
+
+function unplayed(position: string): boolean {
+  const start = chess960Start(position);
+  return (
+    position === (start === null ? DEFAULT_POSITION : chess960Initial(start))
+  );
+}
+
+const configuration: NonNullable<GameRules['configuration']> = {
+  apply(position, choice, seed = '') {
+    if (!unplayed(position)) return null;
+    if (choice === 'standard') return DEFAULT_POSITION;
+    if (choice !== 'chess960') return null;
+    return isChess960(position) ? position : drawnStart(seed);
+  },
+  restart(position) {
+    if (!isChess960(position)) return DEFAULT_POSITION;
+    return unplayed(position) ? position : drawnStart(position);
+  },
+};
+
 export const chessRules: GameRules = {
   id: 'chess',
+  configuration,
   recognizes: (position) => readChessPosition(position) !== null,
   initial: () => DEFAULT_POSITION,
-  play: playChess,
-  replay: replayChess,
-  legal: legalActions,
+  play: (position, ...move) =>
+    isChess960(position)
+      ? playChess960(position, ...move)
+      : playChess(position, ...move),
+  replay: (actions, ply, retained) =>
+    retained !== undefined && isChess960(retained)
+      ? replayChess960(actions, ply, retained)
+      : replayChess(actions, ply),
+  legal: chessActions,
   canWin: (position, side) => {
     const board = readChessPosition(position);
     return board !== null && canCheckmate(board, side === 'white' ? 'w' : 'b');
   },
-  moves: chessMoves,
+  moves: (position, ...line) =>
+    isChess960(position)
+      ? chess960Moves(position, ...line)
+      : chessMoves(position, ...line),
 };
 export const chessBots: GameBots = {
   difficulties: ['easy', 'medium', 'hard'],
@@ -62,5 +100,8 @@ export function chessGameRecord(
   history: string,
   metadata: GameRecordMetadata
 ): string {
-  return chessRecord(boardForRecord(position, history), metadata);
+  if (!isChess960(position))
+    return chessRecord(boardForRecord(position, history), metadata);
+  const moves = history === '' ? [] : chess960Moves(position, history, []);
+  return chess960Record(moves[0]?.before ?? position, moves, metadata);
 }

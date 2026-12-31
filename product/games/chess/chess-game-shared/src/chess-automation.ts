@@ -3,12 +3,12 @@ import {
   chessBoardPromotionTestId,
   chessBoardSquareTestId,
 } from '@product/chess-board-core-shared/probe';
-import { chooseChessMove } from '@product/chess-match-shared/automated-move';
+import { chooseChessAction } from '@product/chess-match-shared/automated-move';
 import type { TurnGame } from '@product/game-session-shared/game-definition';
 
 export const chessAutomation: TurnGame['turnAutomation'] = {
   choose: (position, random, _hand, strength = 'medium') =>
-    chooseChessMove(position, random, strength)?.lan ?? null,
+    chooseChessAction(position, random, strength),
   async perform(ui, board, action) {
     if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(action))
       throw new Error('Invalid automated Chess action');

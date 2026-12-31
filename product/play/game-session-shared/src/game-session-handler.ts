@@ -182,7 +182,8 @@ function applyTournamentSettings(
     const fen = tournamentPosition(
       rules.byId(event.game),
       created.fen,
-      event.options
+      event.options,
+      created.id
     );
     if (!fen) return false;
     created.fen = fen;

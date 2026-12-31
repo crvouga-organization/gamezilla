@@ -41,23 +41,32 @@ function scrambled(seed: number): Int32Array {
 const HIGH_KEYS = scrambled(0x2545f491);
 const LOW_KEYS = scrambled(0x1b873593);
 
-const CASTLE_LOSSES: Readonly<Record<number, number>> = {
-  4: 12,
-  0: 13,
-  7: 14,
-  116: 3,
-  112: 7,
-  119: 11,
-};
+const RIGHTS = 'KQkq';
+const FILES = 'abcdefgh';
+const STANDARD_KINGS = Int16Array.of(4, 116);
+const STANDARD_ROOKS = Int16Array.of(7, 0, 119, 112);
 
-function castleMasks(): Int8Array {
+/** What each square's occupant leaving, or being taken, does to the castling rights. */
+function castleMasks(kings: Int16Array, rooks: Int16Array): Int8Array {
   const masks = new Int8Array(128).fill(15);
-  for (const [square, mask] of Object.entries(CASTLE_LOSSES))
-    masks[Number(square)] = mask;
+  const lose = (square: number, rights: number) => {
+    if (square !== NO_SQUARE) masks[square] = at(masks, square) & ~rights;
+  };
+  for (const [side, king] of kings.entries()) lose(king, 3 << (2 * side));
+  for (const [right, rook] of rooks.entries()) lose(rook, 1 << right);
   return masks;
 }
 
-const CASTLE_MASKS = castleMasks();
+const STANDARD_MASKS = castleMasks(STANDARD_KINGS, STANDARD_ROOKS);
+
+/** Castling always ends with the king on the g or c file and the rook beside it. */
+export function kingEnd(from: number, to: number): number {
+  return (from & 0x70) + (to > from ? 6 : 2);
+}
+
+export function rookEnd(from: number, to: number): number {
+  return (from & 0x70) + (to > from ? 5 : 3);
+}
 
 export const MAX_LINE = 96;
 const UNDO_WIDTH = 7;
@@ -71,6 +80,11 @@ export class EnginePosition {
   high = 0;
   low = 0;
   depth = 0;
+  /** Chess960 castling: rights name the rook's file and a castle is the king taking its own rook. */
+  chess960 = false;
+  /** Where each castling rook starts, in `KQkq` order. */
+  castleRooks = STANDARD_ROOKS;
+  private masks = STANDARD_MASKS;
   private readonly undone = new Int32Array(MAX_LINE * UNDO_WIDTH);
 
   constructor(fen: string) {
@@ -79,8 +93,10 @@ export class EnginePosition {
       fen.split(' ');
     this.place(board);
     this.side = side === 'w' ? 1 : -1;
-    for (const [index, right] of [...'KQkq'].entries())
-      if (castling.includes(right)) this.castling |= 1 << index;
+    if (/^[A-H]/i.test(castling)) this.claimFiles(castling);
+    else
+      for (const [index, right] of [...RIGHTS].entries())
+        if (castling.includes(right)) this.castling |= 1 << index;
     if (enPassant !== '-') this.enPassant = squareAt(enPassant);
     if (this.side === -1) this.toggle(SIDE_KEY);
     this.toggle(CASTLE_KEYS + this.castling);
@@ -129,20 +145,19 @@ export class EnginePosition {
     const move = at(this.undone, row);
     const captured = at(this.undone, row + 1);
     const side = -this.side;
-    const from = moveFrom(move);
-    const to = moveTo(move);
-    const moved =
-      movePromotion(move) === 0 ? at(this.squares, to) : PAWN * side;
-    this.squares[from] = moved;
-    this.squares[to] = 0;
-    if (moved === KING * side) this.kings[side === 1 ? 0 : 1] = from;
-    if (captured !== 0) this.squares[this.captureSquare(move, side)] = captured;
-    if (moveFlag(move) === MOVE_FLAG.castle) this.returnRook(from, to);
+    if (moveFlag(move) === MOVE_FLAG.castle) this.uncastle(move, side);
+    else this.returnPiece(move, side, captured);
     this.side = side;
     this.castling = at(this.undone, row + 2);
     this.enPassant = at(this.undone, row + 3);
     this.high = at(this.undone, row + 4);
     this.low = at(this.undone, row + 5);
+  }
+
+  /** The square of the rook that castles with the king on `from` moving to `to`. */
+  castlingRook(from: number, to: number): number {
+    if (this.chess960) return to;
+    return to > from ? to + 1 : to - 2;
   }
 
   repeats(): boolean {
@@ -172,13 +187,28 @@ export class EnginePosition {
     }
   }
 
+  private claimFiles(castling: string): void {
+    const rooks = new Int16Array(RIGHTS.length).fill(NO_SQUARE);
+    for (const right of castling) {
+      const black = right === right.toLowerCase();
+      const rook = FILES.indexOf(right.toLowerCase()) + (black ? 7 * 16 : 0);
+      const index =
+        (black ? 2 : 0) + (rook > this.king(black ? -1 : 1) ? 0 : 1);
+      rooks[index] = rook;
+      this.castling |= 1 << index;
+    }
+    this.chess960 = true;
+    this.castleRooks = rooks;
+    this.masks = castleMasks(this.kings, rooks);
+  }
+
   private remember(move: number): void {
     const row = this.depth * UNDO_WIDTH;
     this.undone[row] = move;
-    this.undone[row + 1] = at(
-      this.squares,
-      this.captureSquare(move, this.side)
-    );
+    this.undone[row + 1] =
+      moveFlag(move) === MOVE_FLAG.castle
+        ? 0
+        : at(this.squares, this.captureSquare(move, this.side));
     this.undone[row + 2] = this.castling;
     this.undone[row + 3] = this.enPassant;
     this.undone[row + 4] = this.high;
@@ -189,15 +219,15 @@ export class EnginePosition {
     const from = moveFrom(move);
     const to = moveTo(move);
     const flag = moveFlag(move);
-    const promotion = movePromotion(move);
-    const piece = at(this.squares, from);
-    this.lift(this.captureSquare(move, this.side));
-    this.lift(from);
-    this.put(to, promotion === 0 ? piece : promotion * this.side);
-    if (flag === MOVE_FLAG.castle) this.castleRook(from, to);
-    this.turnRights(
-      this.castling & at(CASTLE_MASKS, from) & at(CASTLE_MASKS, to)
-    );
+    if (flag === MOVE_FLAG.castle) this.castle(from, to);
+    else {
+      const promotion = movePromotion(move);
+      const piece = at(this.squares, from);
+      this.lift(this.captureSquare(move, this.side));
+      this.lift(from);
+      this.put(to, promotion === 0 ? piece : promotion * this.side);
+    }
+    this.turnRights(this.castling & at(this.masks, from) & at(this.masks, to));
     this.offer(flag === MOVE_FLAG.double ? (from + to) >> 1 : NO_SQUARE);
   }
 
@@ -206,18 +236,35 @@ export class EnginePosition {
     return moveFlag(move) === MOVE_FLAG.enPassant ? to - 16 * side : to;
   }
 
-  private castleRook(from: number, to: number): void {
-    const home = to > from ? to + 1 : to - 2;
+  private castle(from: number, to: number): void {
+    const home = this.castlingRook(from, to);
+    const king = at(this.squares, from);
     const rook = at(this.squares, home);
+    this.lift(from);
     this.lift(home);
-    this.put((from + to) >> 1, rook);
+    this.put(kingEnd(from, to), king);
+    this.put(rookEnd(from, to), rook);
   }
 
-  private returnRook(from: number, to: number): void {
-    const middle = (from + to) >> 1;
-    const rook = at(this.squares, middle);
-    this.squares[middle] = 0;
-    this.squares[to > from ? to + 1 : to - 2] = rook;
+  private uncastle(move: number, side: number): void {
+    const from = moveFrom(move);
+    const to = moveTo(move);
+    this.squares[kingEnd(from, to)] = 0;
+    this.squares[rookEnd(from, to)] = 0;
+    this.squares[from] = KING * side;
+    this.squares[this.castlingRook(from, to)] = ROOK * side;
+    this.kings[side === 1 ? 0 : 1] = from;
+  }
+
+  private returnPiece(move: number, side: number, captured: number): void {
+    const from = moveFrom(move);
+    const to = moveTo(move);
+    const moved =
+      movePromotion(move) === 0 ? at(this.squares, to) : PAWN * side;
+    this.squares[from] = moved;
+    this.squares[to] = 0;
+    if (moved === KING * side) this.kings[side === 1 ? 0 : 1] = from;
+    if (captured !== 0) this.squares[this.captureSquare(move, side)] = captured;
   }
 
   private lift(square: number): void {

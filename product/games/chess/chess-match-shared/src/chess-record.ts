@@ -1,9 +1,12 @@
 import {
   type GameRecordMetadata,
   gameClockTime,
+  type RecordedMove,
 } from '@platform/turn-game-shared/game-rules';
+import { chess960Fen } from '@product/chess-rules-shared/chess960-position';
 import { withoutClockTags } from '@product/chess-rules-shared/moves';
 import { Chess, type Move } from 'chess.js';
+import { numberedMoves } from './numbered-moves';
 
 const RESULTS = { white: '1-0', black: '0-1', draw: '1/2-1/2' } as const;
 const EVENTS = {
@@ -25,17 +28,20 @@ function timeControl(control: GameRecordMetadata['timeControl']): string {
     : `${control.minutes * 60}+${control.incrementSeconds}`;
 }
 
+type TurnTimes = NonNullable<GameRecordMetadata['turnTimes']>;
+type TurnTime = NonNullable<TurnTimes[number]>;
+
 function alignedTimes(
-  moves: readonly Move[],
-  times: NonNullable<GameRecordMetadata['turnTimes']>
+  sides: readonly ('white' | 'black')[],
+  times: TurnTimes
 ): boolean {
   return (
-    times.length === moves.length &&
-    moves.every((move, index) => {
+    times.length === sides.length &&
+    sides.every((side, index) => {
       const time = times[index];
       return (
         time === null ||
-        (time?.side === (move.color === 'w' ? 'white' : 'black') &&
+        (time?.side === side &&
           Number.isSafeInteger(time.remainingMs) &&
           time.remainingMs >= 0 &&
           Number.isSafeInteger(time.spentMs) &&
@@ -45,10 +51,18 @@ function alignedTimes(
   );
 }
 
+function clockTags(time: TurnTime): string {
+  return `[%clk ${gameClockTime(time.remainingMs)}] [%emt ${gameClockTime(time.spentMs)}]`;
+}
+
+function sideOf(move: Move): 'white' | 'black' {
+  return move.color === 'w' ? 'white' : 'black';
+}
+
 function recordBoard(board: Chess, times: GameRecordMetadata['turnTimes']) {
   if (!times?.some((time) => time !== null)) return board;
   const moves = board.history({ verbose: true });
-  if (!alignedTimes(moves, times)) return board;
+  if (!alignedTimes(moves.map(sideOf), times)) return board;
   const comments = new Map(
     board.getComments().map(({ fen, comment }) => [fen, comment])
   );
@@ -63,9 +77,10 @@ function recordBoard(board: Chess, times: GameRecordMetadata['turnTimes']) {
     const comment = comments.get(move.after);
     const time = times[index];
     if (time) {
-      const clocks = `[%clk ${gameClockTime(time.remainingMs)}] [%emt ${gameClockTime(time.spentMs)}]`;
       record.setComment(
-        [withoutClockTags(comment ?? ''), clocks].filter(Boolean).join(' ')
+        [withoutClockTags(comment ?? ''), clockTags(time)]
+          .filter(Boolean)
+          .join(' ')
       );
     } else if (comment !== undefined) record.setComment(comment);
   }
@@ -87,10 +102,7 @@ function taggedPgn(board: Chess, tags: Record<string, string>): string {
   }
 }
 
-export function chessRecord(
-  board: Chess,
-  metadata: GameRecordMetadata
-): string {
+function recordTags(metadata: GameRecordMetadata) {
   const white = metadata.participants[0];
   const black = metadata.participants[1];
   if (
@@ -105,7 +117,7 @@ export function chessRecord(
     metadata.outcome !== 'draw'
   )
     throw new Error('A chess record requires a chess side or a draw');
-  const tags = {
+  return {
     Event: metadata.mode ? EVENTS[metadata.mode] : 'Multiplayer chess',
     White: safeTag(white.name),
     Black: safeTag(black.name),
@@ -117,5 +129,63 @@ export function chessRecord(
       ? 'time forfeit'
       : 'normal',
   };
-  return taggedPgn(recordBoard(board, metadata.turnTimes), tags);
+}
+
+export function chessRecord(
+  board: Chess,
+  metadata: GameRecordMetadata
+): string {
+  return taggedPgn(
+    recordBoard(board, metadata.turnTimes),
+    recordTags(metadata)
+  );
+}
+
+function clockedMoves(
+  start: string,
+  moves: readonly RecordedMove[],
+  times: GameRecordMetadata['turnTimes']
+): string[] {
+  const first = start.split(' ')[1] === 'b' ? 1 : 0;
+  const sides = moves.map((_, ply) =>
+    (ply + first) % 2 === 0 ? ('white' as const) : ('black' as const)
+  );
+  const clocks = times && alignedTimes(sides, times) ? times : [];
+  const labels = moves.map((move) => move.label);
+  return numberedMoves(
+    start,
+    labels,
+    (ply) => ply > 0 && clocks[ply - 1] != null
+  ).map((text, ply) => {
+    const time = clocks[ply];
+    return time ? `${text} {${clockTags(time)}}` : text;
+  });
+}
+
+/** A Chess960 game as PGN that other programs open: it names the variant and its start. */
+export function chess960Record(
+  start: string,
+  moves: readonly RecordedMove[],
+  metadata: GameRecordMetadata
+): string {
+  const { Event, White, Black, Result, ...rest } = recordTags(metadata);
+  const tags = {
+    Event,
+    Site: '?',
+    Date: '????.??.??',
+    Round: '?',
+    White,
+    Black,
+    Result,
+    ...rest,
+    Variant: 'Chess960',
+    SetUp: '1',
+    FEN: chess960Fen(start),
+  };
+  const text = clockedMoves(start, moves, metadata.turnTimes);
+  return [
+    ...Object.entries(tags).map(([tag, value]) => `[${tag} "${value}"]`),
+    '',
+    [...text, Result].join(' '),
+  ].join('\n');
 }

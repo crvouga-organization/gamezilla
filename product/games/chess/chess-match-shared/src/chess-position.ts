@@ -1,4 +1,9 @@
 import {
+  isChess960,
+  parseChess960,
+  standardFen,
+} from '@product/chess-rules-shared/chess960-position';
+import {
   type FenFields,
   fenConsistencyError,
   parseFen,
@@ -13,12 +18,22 @@ function validClocks(fields: FenFields): boolean {
   );
 }
 
-export function readChessPosition(position: string): Chess | null {
+function standardFields(position: string): FenFields | null {
   const parsed = parseFen(position);
   if (!parsed.ok || position.trim() !== position) return null;
-  const { fields } = parsed;
-  if (!validClocks(fields) || fenConsistencyError(fields) !== null) return null;
-  const board = new Chess(position);
+  return fenConsistencyError(parsed.fields) === null ? parsed.fields : null;
+}
+
+/**
+ * The board of a valid standard or Chess960 position. A Chess960 board does not
+ * know the position's castling moves, so ask `EnginePosition` for its moves.
+ */
+export function readChessPosition(position: string): Chess | null {
+  const fields = isChess960(position)
+    ? parseChess960(position)
+    : standardFields(position);
+  if (fields === null || !validClocks(fields)) return null;
+  const board = new Chess(standardFen(position));
   const [otherKing] = board.findPiece({
     type: 'k',
     color: board.turn() === 'w' ? 'b' : 'w',

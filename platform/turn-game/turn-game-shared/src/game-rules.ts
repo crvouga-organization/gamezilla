@@ -141,7 +141,12 @@ export type GamePositionRules = {
   readonly initial: () => string;
   readonly setup?: PrivateSetupRules;
   readonly configuration?: {
-    readonly apply: (position: string, choice: string) => string | null;
+    /** A choice that draws something at random draws it from `seed`, so everyone who applies the choice with the same seed gets the same position. */
+    readonly apply: (
+      position: string,
+      choice: string,
+      seed?: string
+    ) => string | null;
     readonly restart: (position: string) => string;
   };
 };

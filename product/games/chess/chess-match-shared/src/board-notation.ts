@@ -38,10 +38,18 @@ function rankText(position: EnginePosition, rank: number): string {
   return gap === 0 ? text : `${text}${gap}`;
 }
 
-function castlingText(castling: number): string {
+/** Chess960 rights name each rook's file, since the rook can start on any. */
+function castlingLetter(position: EnginePosition, right: number): string {
+  if (!position.chess960) return CASTLING_LETTERS.charAt(right);
+  const file = squareName(at(position.castleRooks, right)).charAt(0);
+  return right < 2 ? file.toUpperCase() : file;
+}
+
+function castlingText(position: EnginePosition): string {
   let text = '';
   for (let right = 0; right < CASTLING_LETTERS.length; right++)
-    if ((castling & (1 << right)) !== 0) text += CASTLING_LETTERS.charAt(right);
+    if ((position.castling & (1 << right)) !== 0)
+      text += castlingLetter(position, right);
   return text === '' ? '-' : text;
 }
 
@@ -62,7 +70,7 @@ export function positionText(position: EnginePosition): string {
   let board = rankText(position, 7);
   for (let rank = 6; rank >= 0; rank--) board += `/${rankText(position, rank)}`;
   const side = position.side === 1 ? 'w' : 'b';
-  return `${board} ${side} ${castlingText(position.castling)} ${enPassantText(position)}`;
+  return `${board} ${side} ${castlingText(position)} ${enPassantText(position)}`;
 }
 
 function originHint(move: number, alternatives: readonly number[]): string {
