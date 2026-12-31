@@ -1,6 +1,7 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useLiveSocket } from '@product/app-env-client/server-need';
 import type { NotificationFilter } from '@product/notifications-shared/notification';
 import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
@@ -115,6 +116,7 @@ function usePushOffer(): Accessor<PushSwitch | null> {
 function NotificationsInbox(props: {
   readonly initialFilter?: NotificationFilter | undefined;
 }): JSX.Element {
+  useLiveSocket('notifications-inbox');
   const inbox = useNotifications({
     get filter() {
       return props.initialFilter;

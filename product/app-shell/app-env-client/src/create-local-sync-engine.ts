@@ -76,6 +76,9 @@ export type CreateAppLocalSyncEngineArgs = {
   readonly userId: string;
   readonly databaseName: string;
   readonly getFreshAuthToken: GetFreshAuthToken;
+  readonly onAuthHttpStatus?:
+    | ((status: number, accountId?: string) => void)
+    | undefined;
   readonly auth: SyncClientAuth;
   readonly clock: Clock;
   readonly timers: Timers;

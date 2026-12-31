@@ -1,10 +1,14 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
-import { useServerNeed } from '@product/app-env-client/server-need';
+import {
+  useLiveSocket,
+  useServerNeed,
+} from '@product/app-env-client/server-need';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
+import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 import { RemoveSpacePersonModal } from './remove-space-person-modal';
 import {
   SpaceManagementView,
@@ -82,6 +86,26 @@ function SpacePeopleActions(props: {
   );
 }
 
+function useSpacePeopleNeed(
+  props: Pick<Props, 'visible' | 'spaceId'>,
+  showsPeople: () => boolean
+): void {
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
+  useServerNeed(
+    'space-people',
+    () => props.visible !== false && showsPeople(),
+    { liveSocket: false }
+  );
+  useLiveSocket(
+    'space-people',
+    () =>
+      props.visible !== false &&
+      showsPeople() &&
+      (localSoloSpaces === null ||
+        (localSoloSpaces.ready() && !localSoloSpaces.isLocal(props.spaceId)))
+  );
+}
+
 /**
  * The shared People and Settings pages with live space data. Removing a
  * person asks in a dialog of its own, over the page.
@@ -90,7 +114,7 @@ export function SpaceManagement(props: Props): JSX.Element {
   const session = useSpaceSessionStatus();
   const presenceOnly = () => session?.following === true;
   const showsPeople = () => props.page.tab === 'people';
-  useServerNeed('space-people', () => props.visible !== false && showsPeople());
+  useSpacePeopleNeed(props, showsPeople);
   const { entries, isLoading } = useSpaceUserEntries(() => props.spaceId);
   const accessPeople = useSpacePeople(() => entries().map((e) => e.userId));
   const listedIds = createMemo(() => new Set(entries().map((e) => e.userId)));

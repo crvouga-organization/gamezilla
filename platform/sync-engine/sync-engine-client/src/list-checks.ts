@@ -52,6 +52,7 @@ type ListChecksOptions = {
   readonly leaveUnasked: (scopes: readonly string[]) => void;
   readonly onPositionsChanged: () => void;
   readonly onTick: () => void;
+  readonly expectsLink?: (() => boolean) | undefined;
 };
 
 type Verdict = 'asking' | 'ask' | 'wait' | 'settle' | 'leaveUnasked';
@@ -377,16 +378,53 @@ export class ListChecks {
     );
   }
 
+  expectsLink(): boolean {
+    return this.options.expectsLink?.() ?? true;
+  }
+
+  resume(isFresh: boolean): boolean {
+    if (this.canLook()) {
+      void this.catchUp();
+      return true;
+    }
+    if (!this.expectsLink()) {
+      this.check('all');
+      return true;
+    }
+    return isFresh;
+  }
+
   private judge(list: WatchedList): Verdict {
-    const { scope } = list;
     if (this.isRestingResult(list)) return 'leaveUnasked';
-    if (this.positions.isAsking(scope)) return 'asking';
+    if (this.positions.isAsking(list.scope)) return 'asking';
+    return this.expectsLink()
+      ? this.judgeWithLink(list)
+      : this.judgeWithoutLink(list);
+  }
+
+  private judgeWithLink(list: WatchedList): Verdict {
+    const { scope } = list;
     const state = this.stateOfLink();
     if (!this.isKnown(scope) || this.isOutOfPatience || state === 'closed')
       return 'ask';
     if (state === 'opening' || this.looking !== null) return 'wait';
     if (!this.positions.isPlanned(scope)) return 'wait';
     return this.isCurrent(list) ? 'settle' : 'ask';
+  }
+
+  private judgeWithoutLink({ scope, name }: WatchedList): Verdict {
+    if (!this.isKnown(scope)) return 'ask';
+    const recalled = this.positions.recalledCodeOf(scope);
+    if (recalled !== null && recalled !== this.codeOf(name)) return 'ask';
+    const validatedAtMs = this.positions.isAnswered(scope)
+      ? this.positions.answeredAt(scope)
+      : this.onDevice.get(scope);
+    if (validatedAtMs === undefined) return 'ask';
+    const freshForMs = Math.min(
+      keepsForMs(this.queryOf(name)),
+      FOREGROUND_RECONCILE_FRESH_MS
+    );
+    return this.isWithin(validatedAtMs, freshForMs) ? 'settle' : 'ask';
   }
 
   private isKnown(scope: string): boolean {
