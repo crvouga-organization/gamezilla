@@ -1,0 +1,4 @@
+{
+  "summary": "On the Find a match screen a connection that stayed lost for more than three seconds put \"Connect to find an opponent.\" above the Find button, so the bar at the foot grew by 60 px and moved Find down. The bar now always keeps a line of room for that reason, so nothing moves when it appears, and screen readers still hear it.",
+  "regressionTest": "product/play/game-matchmaking-client/tests/multiplayer-find-offline-dock.test.tsx"
+}
