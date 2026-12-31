@@ -33,11 +33,18 @@ export function okResponse(value: unknown, checkpoint: string): QueryResponse {
   return { status: 'ok', checkpoint, hash: hashResultSnapshot(result), result };
 }
 
+const PROFILE_SESSION_QUERIES = [
+  sessionQuery(matchRecord, { userId: ME }),
+  sessionQuery(matchActivity, { userId: ME }),
+  sessionQuery(matchLeaderboard, { userId: ME }),
+];
+
 export async function openEngine(
   db: Db,
   postQueries: (
     requests: readonly QueryRequestItem[]
-  ) => Promise<readonly QueryResponse[]>
+  ) => Promise<readonly QueryResponse[]>,
+  sessionQueries: typeof PROFILE_SESSION_QUERIES = PROFILE_SESSION_QUERIES
 ): Promise<SyncEngine> {
   const time = createHarnessClock({ startMs: Date.UTC(2026, 11, 1) });
   return createLocalSyncEngine({
@@ -53,11 +60,7 @@ export async function openEngine(
       createId: () => 'id',
     }),
     getClientId: () => 'device',
-    sessionQueries: [
-      sessionQuery(matchRecord, { userId: ME }),
-      sessionQuery(matchActivity, { userId: ME }),
-      sessionQuery(matchLeaderboard, { userId: ME }),
-    ],
+    sessionQueries,
     postQueries,
     postMutations: async () => ({
       ok: true,

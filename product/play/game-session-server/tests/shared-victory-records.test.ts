@@ -89,7 +89,7 @@ async function shownTo(db: SqlClient, person: string, loaded: boolean) {
 }
 
 test.each([
-  { source: 'the database', loaded: false, finishedReads: 1 },
+  { source: 'the database', loaded: false, finishedReads: 2 },
   { source: 'the games already loaded', loaded: true, finishedReads: 0 },
 ])(
   'from $source, everybody who shares a victory has won it and nobody else has',

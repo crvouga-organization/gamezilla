@@ -1,9 +1,4 @@
-import {
-  getRequestReadScope,
-  type RequestReadScope,
-  requestReadSharing,
-  requestReadVersion,
-} from '@platform/sql-client-shared/statement-cache';
+import { getRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import { wireCount } from '@platform/sync-engine-results-shared/result-values';
 import { implementQuery } from '@platform/sync-engine-server/implement-query';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
@@ -40,24 +35,19 @@ import {
 import { scopedDeciderForActor } from '@product/permissions-shared/decide-for-actor';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
-  filteredBoardSql,
-  finishedSummarySql,
-  gamesTogetherSql,
-  KEPT_GAMES,
-  keptSummarySql,
-} from './finished-game-sql';
+  readFinishedRecord,
+  readFinishedSummary,
+  readKeptSummary,
+} from './finished-game-reads';
+import { filteredBoardSql, gamesTogetherSql } from './finished-game-sql';
 import {
   boardFromRankedRows,
   compareRecentItems,
   countsFromRawRows,
-  type FinishedSummary,
   finishedGamesFromSession,
   type GameOf,
   type GamesOf,
   gameBoardsFromSql,
-  type KeptSummary,
-  parseFinishedSummary,
-  parseKeptSummary,
   type Row,
   recentFromRaw,
   summarizeHeadToHead,
@@ -83,7 +73,12 @@ type LeaderboardSource = {
 };
 
 const EMPTY_BOARD: MatchBoard = { entries: [], total: 0 };
-const FINISHED_GAMES_CACHE_KEY = 'chess_multiplayer_games';
+
+function offeredControlIds(
+  controls: readonly OfferedMatchControl[]
+): ReadonlySet<string> {
+  return new Set(controls.map((entry) => entry.control));
+}
 
 function offeredControlsFromRules(
   rules: TurnGames
@@ -99,20 +94,20 @@ function offeredControlsFromRules(
   });
 }
 
+type FinishedRead = (db: QueryCtx['db'], userId: string) => Promise<unknown>;
+
 async function canViewUserMatchData(
   ctx: QueryCtx,
   params: OwnParams,
   key:
     | typeof PERMISSION.profileViewMatches
     | typeof PERMISSION.profileViewStats,
-  controls: readonly OfferedMatchControl[]
+  prefetch: FinishedRead
 ): Promise<boolean> {
   const nowMs = ctx.env.now().getTime();
   const isSelf = ctx.env.actorId === params.userId;
   if (!isSelf && getRequestReadScope(ctx.db) !== undefined) {
-    void readFinishedSummary(ctx.db, params.userId, controls).catch(
-      () => undefined
-    );
+    void prefetch(ctx.db, params.userId).catch(() => undefined);
   }
   const [person, decide] = await Promise.all([
     isSelf
@@ -145,132 +140,41 @@ function startKeptGamesWhileAuthorizing(
 }
 
 const makeAuthorizeActivity =
-  (controls: readonly OfferedMatchControl[]) =>
-  (ctx: QueryCtx, params: OwnParams) => {
+  (offered: ReadonlySet<string>) => (ctx: QueryCtx, params: OwnParams) => {
     startKeptGamesWhileAuthorizing(ctx, params);
     return canViewUserMatchData(
       ctx,
       params,
       PERMISSION.profileViewMatches,
-      controls
+      (db, userId) => readFinishedRecord(db, userId, offered)
     );
   };
 
 const makeAuthorizeStats =
   (controls: readonly OfferedMatchControl[]) =>
   (ctx: QueryCtx, params: OwnParams) =>
-    canViewUserMatchData(ctx, params, PERMISSION.profileViewStats, controls);
+    canViewUserMatchData(ctx, params, PERMISSION.profileViewStats, (db, id) =>
+      readFinishedSummary(db, id, controls)
+    );
 
 const makeAuthorizeRecord =
-  (controls: readonly OfferedMatchControl[]) =>
-  (ctx: QueryCtx, params: OwnParams) => {
+  (offered: ReadonlySet<string>) => (ctx: QueryCtx, params: OwnParams) => {
     startKeptGamesWhileAuthorizing(ctx, params);
     return canViewUserMatchData(
       ctx,
       params,
       PERMISSION.profileViewStats,
-      controls
+      (db, userId) => readFinishedRecord(db, userId, offered)
     );
   };
 
-type FinishedSummaryCacheEntry = {
-  readonly version: number;
-  readonly byUser: Map<string, Promise<FinishedSummary>>;
-};
-
-const finishedGamesCaches = new WeakMap<
-  RequestReadScope,
-  FinishedSummaryCacheEntry
->();
-
-function finishedGamesBucketFor(
-  scope: RequestReadScope,
-  version: number
-): Map<string, Promise<FinishedSummary>> {
-  const existing = finishedGamesCaches.get(scope);
-  if (existing !== undefined && existing.version === version) {
-    return existing.byUser;
-  }
-  const fresh: FinishedSummaryCacheEntry = { version, byUser: new Map() };
-  finishedGamesCaches.set(scope, fresh);
-  return fresh.byUser;
-}
-
-async function queryFinishedSummary(
-  db: QueryCtx['db'],
-  userId: string,
-  controls: readonly OfferedMatchControl[]
-): Promise<FinishedSummary> {
-  return parseFinishedSummary(
-    await db.query(await finishedSummarySql(userId, controls)),
-    userId
-  );
-}
-
-async function resolveFinishedSummary(
-  db: QueryCtx['db'],
-  userId: string,
-  controls: readonly OfferedMatchControl[]
-): Promise<FinishedSummary> {
-  const sessionGames = readSharedUserMultiplayerGames(db, userId);
-  if (sessionGames !== undefined) {
-    const shared = await sessionGames;
-    if (shared.length <= MULTIPLAYER_SESSION_ROWS_LIMIT) {
-      return { kind: 'raw', rows: finishedGamesFromSession(shared) };
-    }
-  }
-  return queryFinishedSummary(db, userId, controls);
-}
-
-function readFinishedSummary(
-  db: QueryCtx['db'],
-  userId: string,
-  controls: readonly OfferedMatchControl[]
-): Promise<FinishedSummary> {
-  const scope = getRequestReadScope(db);
-  if (scope === undefined) return queryFinishedSummary(db, userId, controls);
-  const byUser = finishedGamesBucketFor(
-    scope,
-    requestReadVersion(scope, FINISHED_GAMES_CACHE_KEY)
-  );
-  const cached = byUser.get(userId);
-  if (cached !== undefined) return cached;
-  const promise = resolveFinishedSummary(db, userId, controls).catch(
-    (error: unknown) => {
-      if (byUser.get(userId) === promise) byUser.delete(userId);
-      throw error;
-    }
-  );
-  byUser.set(userId, promise);
-  return promise;
-}
-
-async function readKeptSummary(
-  db: QueryCtx['db'],
-  userId: string
-): Promise<KeptSummary> {
-  const raw = requestReadSharing.getRows(
-    db,
-    KEPT_GAMES,
-    `${KEPT_GAMES}:${userId}`
-  );
-  if (raw !== undefined) return { kind: 'raw', rows: await raw };
-  const rows = await requestReadSharing.shareRows(
-    db,
-    KEPT_GAMES,
-    `${KEPT_GAMES}_summary:${userId}`,
-    async () => db.query(await keptSummarySql(userId))
-  );
-  return parseKeptSummary(rows);
-}
-
-function makeRecordRunner(controls: readonly OfferedMatchControl[]) {
+function makeRecordRunner(offered: ReadonlySet<string>) {
   return implementQuery(matchRecord, {
     singleStatement: true,
-    authorize: makeAuthorizeRecord(controls),
+    authorize: makeAuthorizeRecord(offered),
     async run({ db }, { userId }) {
       const [finished, kept] = await Promise.all([
-        readFinishedSummary(db, userId, controls),
+        readFinishedRecord(db, userId, offered),
         readKeptSummary(db, userId),
       ]);
       const a =
@@ -290,16 +194,13 @@ function makeRecordRunner(controls: readonly OfferedMatchControl[]) {
   });
 }
 
-function makeActivityRunner(
-  gamesOf: GamesOf,
-  controls: readonly OfferedMatchControl[]
-) {
+function makeActivityRunner(gamesOf: GamesOf, offered: ReadonlySet<string>) {
   return implementQuery(matchActivity, {
     singleStatement: true,
-    authorize: makeAuthorizeActivity(controls),
+    authorize: makeAuthorizeActivity(offered),
     async run({ db }, { userId }) {
       const [finished, kept] = await Promise.all([
-        readFinishedSummary(db, userId, controls),
+        readFinishedRecord(db, userId, offered),
         readKeptSummary(db, userId),
       ]);
       const items = [
@@ -463,8 +364,8 @@ export function profileMatchRunners(rules: TurnGames) {
     loadUnfilteredGameOf: async () => gameOf,
   };
   return [
-    makeRecordRunner(controls),
-    makeActivityRunner(gamesOf, controls),
+    makeRecordRunner(offeredControlIds(controls)),
+    makeActivityRunner(gamesOf, offeredControlIds(controls)),
     makeLeaderboardRunner(boardSource),
     headToHeadRunner(gamesOf),
   ] as const;
@@ -498,8 +399,8 @@ export function lazyProfileMatchRunners(source: LazyMatchRulesSource) {
     },
   };
   return [
-    makeRecordRunner(controls),
-    makeActivityRunner(gamesOf, controls),
+    makeRecordRunner(offeredControlIds(controls)),
+    makeActivityRunner(gamesOf, offeredControlIds(controls)),
     makeLeaderboardRunner(boardSource),
     headToHeadRunner(gamesOf),
   ] as const;

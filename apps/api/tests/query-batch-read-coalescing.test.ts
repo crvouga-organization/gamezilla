@@ -379,11 +379,10 @@ test('non-self match profiles, space snapshots, and populated puzzle loads stay 
   const otherProfileBatch = await measureSignedInBatch(server, metrics, [
     { name: 'matchRecord', params: { userId: OTHER_USER_ID } },
     { name: 'matchActivity', params: { userId: OTHER_USER_ID } },
-    { name: 'matchLeaderboard', params: { userId: OTHER_USER_ID } },
     { name: 'userProfileView', params: { userId: OTHER_USER_ID } },
     { name: 'userActivityFeed', params: { userId: OTHER_USER_ID } },
   ]);
-  expect(otherProfileBatch.statuses).toEqual(['ok', 'ok', 'ok', 'ok', 'ok']);
+  expect(otherProfileBatch.statuses).toEqual(['ok', 'ok', 'ok', 'ok']);
   expect(otherProfileBatch.waves).toBe(1);
   expect(otherProfileBatch.maxWaveStatements).toBeLessThanOrEqual(4);
   expect(
@@ -391,6 +390,16 @@ test('non-self match profiles, space snapshots, and populated puzzle loads stay 
       stmt.includes('FROM population_users')
     )
   ).toBe(false);
+  expect(
+    otherProfileBatch.statements.some((stmt) => stmt.includes('game_ranked'))
+  ).toBe(false);
+
+  const otherLeaderboard = await measureSignedInBatch(server, metrics, [
+    { name: 'matchLeaderboard', params: { userId: OTHER_USER_ID } },
+  ]);
+  expect(otherLeaderboard.statuses).toEqual(['ok']);
+  expect(otherLeaderboard.waves).toBe(1);
+  expect(otherLeaderboard.maxWaveStatements).toBeLessThanOrEqual(2);
 
   const spaceRefreshBatch = await measureSignedInBatch(server, metrics, [
     { name: 'mySpaces', params: {} },

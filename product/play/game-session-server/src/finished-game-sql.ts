@@ -283,6 +283,25 @@ export async function finishedSummarySql(
     FROM classified WHERE (speed_key || game_key || fallback_fen) <> ''`;
 }
 
+export async function finishedRecordSql(userId: string): Promise<Sql<unknown>> {
+  const exprs = await loadMatchHistoryExprs();
+  return sql`WITH ${userFinishedGamesCte(userId, exprs)},
+    classified AS (
+      SELECT id, created_at, time_control, fen, ${viewerMatchResultSql(userId)} AS res FROM user_games
+    )
+    SELECT CAST(id AS TEXT) AS id, CAST(created_at AS TEXT) AS ts, CAST(time_control AS TEXT) AS tc,
+      CAST(COALESCE(fen, '') AS TEXT) AS f, CAST(res AS TEXT) AS res,
+      CAST(NULL AS BIGINT) AS w, CAST(NULL AS BIGINT) AS n, CAST(NULL AS BIGINT) AS d, 'r' AS k
+    FROM (SELECT id, created_at, time_control, fen, res FROM classified ORDER BY created_at DESC, id ASC LIMIT ${PROFILE_ACTIVITY_LIMIT}) AS recent_rows
+    UNION ALL
+    SELECT CAST(NULL AS TEXT) AS id, CAST(NULL AS TEXT) AS ts, CAST(NULL AS TEXT) AS tc,
+      CAST(NULL AS TEXT) AS f, CAST(NULL AS TEXT) AS res,
+      CAST(COALESCE(SUM(CASE WHEN res = 'won' THEN 1 ELSE 0 END), 0) AS BIGINT) AS w,
+      CAST(COUNT(*) AS BIGINT) AS n,
+      CAST(COALESCE(SUM(CASE WHEN res = 'draw' THEN 1 ELSE 0 END), 0) AS BIGINT) AS d, 's' AS k
+    FROM classified`;
+}
+
 export async function filteredBoardSql(
   userId: string,
   matchingControls: readonly string[]

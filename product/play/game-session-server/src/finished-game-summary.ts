@@ -204,6 +204,30 @@ export function parseFinishedSummary(
   };
 }
 
+export type FinishedRecord = KeptSummary;
+
+export function parseFinishedRecord(
+  rows: readonly Row[],
+  offeredControls: ReadonlySet<string>
+): FinishedRecord {
+  if (!isAggregatedRows(rows)) return { kind: 'raw', rows };
+  let counts = EMPTY_COUNTS;
+  const recent: RecentItem[] = [];
+  for (const row of rows) {
+    if (row['k'] === 's') {
+      counts = countsFromSummaryRow(row);
+      continue;
+    }
+    if (row['k'] !== 'r') continue;
+    const item = recentItemFromFinishedRow(row);
+    if (item === null) continue;
+    const offered =
+      item.timeControl !== null && offeredControls.has(item.timeControl);
+    recent.push(offered ? { ...item, fen: '' } : item);
+  }
+  return { kind: 'sql', counts, recent };
+}
+
 export function parseKeptSummary(rows: readonly Row[]): KeptSummary {
   if (!isAggregatedRows(rows)) return { kind: 'raw', rows };
   let counts = EMPTY_COUNTS;

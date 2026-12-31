@@ -330,7 +330,7 @@ function countingMatchQueries(db: SqlClient) {
   };
 }
 
-test('record, activity, and leaderboard share one read of each kind of game within a request batch', async () => {
+test('record and activity share one read of each kind of game within a request batch, and the leaderboard reads its own', async () => {
   const { db } = await open();
   try {
     const counted = countingMatchQueries(db);
@@ -354,7 +354,7 @@ test('record, activity, and leaderboard share one read of each kind of game with
       runQuery(deps, { name: 'matchLeaderboard', params: { userId: 'me' } }),
     ]);
 
-    expect(counted.matchReads()).toBe(1);
+    expect(counted.matchReads()).toBe(2);
     expect(counted.friendReads()).toBe(1);
     const playedSources = [
       'chess_multiplayer_games',
@@ -387,7 +387,7 @@ test('record, activity, and leaderboard share one read of each kind of game with
 
     bumpRequestReadVersion(counted.db, 'chess_multiplayer_games');
     await runQuery(deps, { name: 'matchRecord', params: { userId: 'me' } });
-    expect(counted.matchReads()).toBe(2);
+    expect(counted.matchReads()).toBe(3);
     expect(counted.friendReads()).toBe(1);
   } finally {
     await db.disconnect();
