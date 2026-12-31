@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import { offeredCapabilities } from '@platform/turn-game-shared/game-capabilities';
+import {
+  isTurnRules,
+  offeredCapabilities,
+} from '@platform/turn-game-shared/game-capabilities';
 import type { PuzzleFeedCapability } from '@platform/turn-game-shared/game-puzzle-feed';
 import {
   createTurnGames,
@@ -72,6 +75,14 @@ test('a capability is offered only by a game that supplies it', () => {
   expect(
     offeredCapabilities(present(rules.games[0], 'rules.games[0]'))
   ).toEqual(['vs-human', 'vs-bot']);
+  expect(isTurnRules(game)).toBe(true);
+  expect(
+    isTurnRules({
+      id: 'puzzle-only',
+      recognizes: () => false,
+      initial: () => 'puzzle-only:0',
+    })
+  ).toBe(false);
 });
 
 test('a clock choice belongs only to a game offering matchmaking', () => {

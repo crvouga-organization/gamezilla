@@ -267,7 +267,7 @@
     "SRP-MOD-EXPORTS": 0
   },
   "product/games/hearts/hearts-shared": {
-    "SRP-MOD-EXPORTS": 3
+    "SRP-MOD-EXPORTS": 0
   },
   "product/infrastructure/infra-server": {
     "SRP-MOD-EXPORTS": 4,

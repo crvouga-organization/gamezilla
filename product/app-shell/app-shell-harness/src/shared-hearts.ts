@@ -3,14 +3,14 @@ import {
   decodeHearts,
   type HeartsPosition,
   positionRules,
-  type Seat,
 } from '@product/hearts-shared/hearts-position';
+import { seatToPlay } from '@product/hearts-shared/hearts-tricks';
+import { legalCards } from '@product/hearts-shared/legal-play';
 import {
   computeDealScores,
-  legalCards,
   lowestSeats,
-  seatToPlay,
-} from '@product/hearts-shared/hearts-tricks';
+} from '@product/hearts-shared/scoring';
+import type { Seat } from '@product/hearts-shared/seating';
 
 export function atFirstLead(encoded: string) {
   const table = decodeHearts(encoded);

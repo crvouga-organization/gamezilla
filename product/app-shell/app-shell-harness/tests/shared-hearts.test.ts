@@ -5,12 +5,12 @@ import {
   type HeartsPosition,
   initialHearts,
 } from '@product/hearts-shared/hearts-position';
+import { seatToPlay } from '@product/hearts-shared/hearts-tricks';
+import { legalCards } from '@product/hearts-shared/legal-play';
 import {
   computeDealScores,
-  legalCards,
   lowestSeats,
-  seatToPlay,
-} from '@product/hearts-shared/hearts-tricks';
+} from '@product/hearts-shared/scoring';
 import { sharedLine } from '../src/shared-hearts';
 
 function deal(seed: number) {
