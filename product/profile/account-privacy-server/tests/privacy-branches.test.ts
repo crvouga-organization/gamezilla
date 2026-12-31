@@ -6,6 +6,11 @@ import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer'
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import type { OutboxConsumerCtx } from '@platform/outbox-shared/types';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type {
+  RunResult,
+  SqlClient,
+  SqlTx,
+} from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
 import {
@@ -73,6 +78,18 @@ function ctxFor(
   };
 }
 
+function wrappingTx(
+  db: SqlClientImplBunSqlite,
+  intercept: (query: {
+    readonly values: readonly unknown[];
+  }) => Promise<RunResult> | RunResult | undefined
+): SqlTx {
+  return {
+    query: db.query.bind(db),
+    run: async (query) => intercept(query) ?? db.run(query),
+  } satisfies SqlTx;
+}
+
 async function seedPreparing(
   db: SqlClientImplBunSqlite,
   requestedAt: string | null
@@ -124,18 +141,16 @@ test('a claim lost before marking Ready stops the upload quietly', async () => {
   const db = await openDb();
   try {
     await seedPreparing(db, new Date(ASKED).toISOString());
-    const tx = {
-      query: db.query.bind(db),
-      run: async (query: { readonly values: readonly unknown[] }) =>
-        query.values.includes('Ready')
-          ? { changes: 0 }
-          : db.run(query as never),
-    };
+    const tx = wrappingTx(db, (query) =>
+      query.values.includes('Ready')
+        ? { changes: 0, lastInsertRowid: 0 }
+        : undefined
+    );
     const registry = new OutboxConsumerRegistry();
     registerPrivacyConsumers(registry, [contribution()], NO_ROOMS);
     const handler = registry.get('profile-prepare-export')?.handler;
     await expect(
-      handler?.(ctxFor(db, { tx: tx as never }), { accountId: ACCOUNT })
+      handler?.(ctxFor(db, { tx }), { accountId: ACCOUNT })
     ).resolves.toEqual({ notifyUserIds: [ACCOUNT] });
   } finally {
     await db.disconnect();
@@ -146,13 +161,11 @@ test('a failed upload with no claim left to mark leaves the row alone', async ()
   const db = await openDb();
   try {
     await seedPreparing(db, new Date(ASKED).toISOString());
-    const tx = {
-      query: db.query.bind(db),
-      run: async (query: { readonly values: readonly unknown[] }) =>
-        query.values.includes('ExportFailed')
-          ? { changes: 0 }
-          : db.run(query as never),
-    };
+    const tx = wrappingTx(db, (query) =>
+      query.values.includes('ExportFailed')
+        ? { changes: 0, lastInsertRowid: 0 }
+        : undefined
+    );
     const registry = new OutboxConsumerRegistry();
     registerPrivacyConsumers(
       registry,
@@ -167,7 +180,7 @@ test('a failed upload with no claim left to mark leaves the row alone', async ()
     );
     const handler = registry.get('profile-prepare-export')?.handler;
     await expect(
-      handler?.(ctxFor(db, { tx: tx as never }), { accountId: ACCOUNT })
+      handler?.(ctxFor(db, { tx }), { accountId: ACCOUNT })
     ).resolves.toEqual({ notifyUserIds: [ACCOUNT] });
   } finally {
     await db.disconnect();
@@ -198,14 +211,23 @@ test('immediate withdrawals complete and export deletion precedes them', async (
 });
 
 test('an invalid failed export count is rejected', async () => {
-  const db = {
-    query: async () => [{ total: 'not-a-number' }],
-  } as never;
+  const fake: SqlClient = {
+    connect: async () => undefined,
+    disconnect: async () => undefined,
+    query: async () => [],
+    run: async () => {
+      throw new Error('the count check throws first');
+    },
+    transaction: async (fn) => fn(fake),
+    prepare: () => {
+      throw new Error('the count check throws first');
+    },
+  };
   await expect(
-    queueLegacyExportCleanup(db, {
+    queueLegacyExportCleanup(fake, {
       now: () => new Date(ASKED),
       createId: () => 'id-1',
-    } as never)
+    })
   ).rejects.toThrow('Invalid failed export count');
 });
 
@@ -220,7 +242,7 @@ test('cleanup is blocked while the expiry consumer is not subscribed', async () 
       await queueLegacyExportCleanup(db, {
         now: () => new Date(ASKED),
         createId: () => 'id-1',
-      } as never)
+      })
     ).toBe(false);
   } finally {
     await db.disconnect();
@@ -234,15 +256,13 @@ test('expiring a Ready export whose row moved on leaves it alone', async () => {
       INSERT INTO profile_account_privacy (id, owner_id, export_status, ready_at)
       VALUES (${ACCOUNT}, ${ACCOUNT}, ${'Ready'}, ${OLD})
     `);
-    const tx = {
-      query: db.query.bind(db),
-      run: async (query: { readonly values: readonly unknown[] }) =>
-        query.values.includes('Expired')
-          ? { changes: 0 }
-          : db.run(query as never),
-    };
+    const tx = wrappingTx(db, (query) =>
+      query.values.includes('Expired')
+        ? { changes: 0, lastInsertRowid: 0 }
+        : undefined
+    );
     await expect(
-      expireReadyExport(ctxFor(db, { tx: tx as never }), ACCOUNT)
+      expireReadyExport(ctxFor(db, { tx }), ACCOUNT)
     ).resolves.toBeUndefined();
   } finally {
     await db.disconnect();
