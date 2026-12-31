@@ -17,7 +17,7 @@ import {
 import { useBottomChrome } from '../app-frame-chrome/index';
 import { CloseIconButton } from '../close-icon-button/index';
 import { useContainedPortalHost } from '../overlay-portal/index';
-import { createPresence, endingStyleAttr, useSwipeDismiss } from '../presence';
+import { createPresence, useSwipeDismiss } from '../presence';
 import { useScreenActive } from '../screen-focus/index';
 import { useOptionalReducedMotion, useUiCue } from '../theme-context/index';
 import styles from './toast-stack.module.css';
@@ -364,7 +364,7 @@ function StackPortal(props: {
           props.presence.ref(element);
           props.place.ref(element);
         }}
-        data-ending-style={endingStyleAttr(props.presence.ending())}
+        data-ending-style={props.presence.endingStyle()}
         inert={props.presence.ending()}
       >
         <SwipeItem
