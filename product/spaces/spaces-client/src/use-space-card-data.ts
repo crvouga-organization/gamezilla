@@ -5,7 +5,6 @@ import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
 import { type Accessor, createMemo } from 'solid-js';
 import { useGamesRegistry } from './games-registry-context';
-import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 import { useOpenSpacePeople } from './use-open-space-presence';
 import { useSpaceAccess } from './use-space-can';
 import { SpaceField } from './use-space-column';
@@ -24,17 +23,17 @@ function useSpaceCardPeople(
   const present = useOpenSpacePeople(spaceId);
   const games = useGamesRegistry();
   const guestIds = createMemo(
-    () =>
-      present
+    () => {
+      const host = hostId();
+      if (host === null) return [];
+      return present
         .people()
         .map((person) => person.id)
-        .filter((id) => id !== hostId()),
+        .filter((id) => id !== host);
+    },
     { equals: (a, b) => a.join('\n') === b.join('\n') }
   );
-  const solo = useOptionalLocalSoloSpaces();
-  useSyncedProfiles(() =>
-    solo && (!solo.ready() || solo.isLocal(spaceId())) ? [] : guestIds()
-  );
+  useSyncedProfiles(guestIds);
   const game = createMemo(() => {
     const id = present.selectedGameId();
     return id === null ? undefined : games.find((each) => each.id === id);

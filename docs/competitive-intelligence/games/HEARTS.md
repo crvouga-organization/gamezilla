@@ -57,7 +57,7 @@
 | Friends list | unrated | [present 4/5](../OURS.md#oursfriends-list) | [cardgames-io.friends-list](../rivals/CARDGAMES_IO.md#cardgames-iofriends-list) | 4 |
 | Player profile | unrated | [present 4/5](../OURS.md#oursplayer-profile) | [cardgames-io.player-profile](../rivals/CARDGAMES_IO.md#cardgames-ioplayer-profile) | 5 |
 | Clubs and groups | missing | [absent 1/5](../OURS.md#oursclubs-or-groups) | [plato.clubs-or-groups](../rivals/PLATO.md#platoclubs-or-groups) | 4 |
-| Friend activity | unrated | [partial 2/5](../OURS.md#oursactivity-feed) | [plato.activity-feed](../rivals/PLATO.md#platoactivity-feed) | 4 |
+| Friend activity | unrated | [present 4/5](../OURS.md#oursactivity-feed) | [plato.activity-feed](../rivals/PLATO.md#platoactivity-feed) | 4 |
 | Block, report and moderation | behind | [present 3/5](../OURS.md#ourssafety-controls) | [playok.safety-controls](../rivals/PLAYOK.md#playoksafety-controls) 4/5 | 5 |
 | Shared room | ahead | [present 4/5](../OURS.md#oursshared-room) | [playok.shared-room](../rivals/PLAYOK.md#playokshared-room) 3/5 | 2 |
 | Presence | ahead | [present 4/5](../OURS.md#oursroom-presence) | [playok.room-presence](../rivals/PLAYOK.md#playokroom-presence) 3/5 | 4 |

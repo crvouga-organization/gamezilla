@@ -57,7 +57,7 @@
 | Friends list | ahead | [present 4/5](../OURS.md#oursfriends-list) | [chess-com.friends-list](../rivals/CHESS_COM.md#chess-comfriends-list) 3/5 | 10 |
 | Player profile | behind | [present 4/5](../OURS.md#oursplayer-profile) | [chess-com.player-profile](../rivals/CHESS_COM.md#chess-complayer-profile) 5/5 | 8 |
 | Clubs and groups | missing | [absent 1/5](../OURS.md#oursclubs-or-groups) | [chess-com.clubs-or-groups](../rivals/CHESS_COM.md#chess-comclubs-or-groups) | 10 |
-| Friend activity | incomplete | [partial 2/5](../OURS.md#oursactivity-feed) | [chess-com.activity-feed](../rivals/CHESS_COM.md#chess-comactivity-feed) 4/5 | 10 |
+| Friend activity | level | [present 4/5](../OURS.md#oursactivity-feed) | [chess-com.activity-feed](../rivals/CHESS_COM.md#chess-comactivity-feed) 4/5 | 10 |
 | Block, report and moderation | behind | [present 3/5](../OURS.md#ourssafety-controls) | [playok.safety-controls](../rivals/PLAYOK.md#playoksafety-controls) 4/5 | 10 |
 | Shared room | ahead | [present 4/5](../OURS.md#oursshared-room) | [playok.shared-room](../rivals/PLAYOK.md#playokshared-room) 3/5 | 7 |
 | Presence | ahead | [present 4/5](../OURS.md#oursroom-presence) | [playok.room-presence](../rivals/PLAYOK.md#playokroom-presence) 3/5 | 9 |

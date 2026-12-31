@@ -54,7 +54,6 @@ export type SpyTransport = {
   readonly sends: () => number;
   readonly flushes: () => number;
   readonly probes: () => number;
-  readonly releases: () => number;
   readonly reconnects: () => number;
   readonly emit: (raw: unknown) => void;
 };
@@ -65,7 +64,6 @@ export function spyTransport(): SpyTransport {
   let sends = 0;
   let flushes = 0;
   let probes = 0;
-  let releases = 0;
   let reconnects = 0;
   const listeners = new Set<(raw: unknown) => void>();
   let connected = false;
@@ -83,7 +81,6 @@ export function spyTransport(): SpyTransport {
       },
       sendWaiting: () => {
         flushes += 1;
-        releases += 1;
       },
       subscribe: (handler) => {
         listeners.add(handler);
@@ -106,7 +103,6 @@ export function spyTransport(): SpyTransport {
     sends: () => sends,
     flushes: () => flushes,
     probes: () => probes,
-    releases: () => releases,
     reconnects: () => reconnects,
     emit: (raw) => {
       for (const listener of listeners) listener(raw);
