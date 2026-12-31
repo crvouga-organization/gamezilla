@@ -258,22 +258,20 @@ async function writeRowImagesWave(args: {
   const { tx, deps, filtered, tableCols, hasPending, push, target, changed } =
     args;
   const nowIso = deps.env.now().toISOString();
-  const baseWrites: Promise<unknown>[] = [
-    ...startMergeTables({
-      tx,
-      env: deps.env,
-      tables: filtered,
-      changed,
-      skipInvalidIds: true,
-      tableCols,
-    }),
+  const baseWrites = startMergeTables({
+    tx,
+    env: deps.env,
+    tables: filtered,
+    changed,
+    skipInvalidIds: true,
+    tableCols,
+  });
+  const lastWrites = (): readonly Promise<unknown>[] => [
     clearOptimisticPeerRows(tx, filtered, nowIso),
+    ...startOutdateAnswersBefore(tx, push, target, nowIso),
   ];
   if (!hasPending) {
-    const wave = Promise.all([
-      ...baseWrites,
-      ...startOutdateAnswersBefore(tx, push, target, nowIso),
-    ]);
+    const wave = Promise.all([...baseWrites, ...lastWrites()]);
     schedulePipelinedCommit(tx);
     await wave;
     await observeSync('rebase', () => rebasePending(tx, deps, changed));
@@ -281,7 +279,7 @@ async function writeRowImagesWave(args: {
   }
   await Promise.all(baseWrites);
   await observeSync('rebase', () => rebasePending(tx, deps, changed));
-  const tail = Promise.all(startOutdateAnswersBefore(tx, push, target, nowIso));
+  const tail = Promise.all(lastWrites());
   schedulePipelinedCommit(tx);
   await tail;
 }

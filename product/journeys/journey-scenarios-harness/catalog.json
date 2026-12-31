@@ -804,6 +804,12 @@
       "invariant": "app.offered-actions-finish",
       "replays": "4a92c1851ae8cf34",
       "minimumSteps": 49
+    },
+    "waiting-change-spoils-later-rows": {
+      "target": "journeys/app",
+      "invariant": "friends.both-sides-agree",
+      "replays": "f7f54c4c4008ebe6",
+      "minimumSteps": 8
     }
   }
 }

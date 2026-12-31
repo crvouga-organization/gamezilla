@@ -20,11 +20,19 @@ export const TABLES = [
 ] as const;
 export type Table = (typeof TABLES)[number];
 
-export type ListName = 'notes' | 'cards' | 'tags' | 'news' | 'names' | 'labels';
+export type ListName =
+  | 'notes'
+  | 'pinned'
+  | 'cards'
+  | 'tags'
+  | 'news'
+  | 'names'
+  | 'labels';
 type List = {
   readonly table: Table;
   readonly topic: Topic;
   readonly rows: Sql<QueryRow>;
+  readonly only?: string;
 };
 
 const NOT_NOTED = sql<QueryRow>`
@@ -39,6 +47,14 @@ export const LISTS: Readonly<Record<ListName, List>> = {
     table: 'desk_notes',
     topic: MINE,
     rows: sql`SELECT * FROM desk_notes WHERE deleted_at IS NULL ORDER BY id`,
+  },
+  pinned: {
+    table: 'desk_notes',
+    topic: MINE,
+    rows: sql`
+      SELECT * FROM desk_notes WHERE id = ${'mine'} AND deleted_at IS NULL
+    `,
+    only: 'mine',
   },
   cards: {
     table: 'desk_cards',
@@ -90,6 +106,7 @@ function readAll(
 
 export const queryRegistry = {
   notes: readAll('notes', 'owner'),
+  pinned: readAll('pinned', 'owner'),
   cards: readAll('cards', 'followed'),
   tags: readAll('tags'),
   news: readAll('news', 'followed'),
@@ -118,10 +135,41 @@ export const saveNote = defineMutation({
   },
 });
 
+function closing(name: string, close: (at: string) => Sql<unknown>) {
+  return defineMutation({
+    name,
+    args,
+    async run({ tx, env }) {
+      await tx.run(close(env.now().toISOString()));
+    },
+  });
+}
+
+export const closeNotes = closing(
+  'closeNotes',
+  (at) => sql`
+    UPDATE desk_notes SET body = ${'closed'}, updated_at = ${at}
+    WHERE body = ${'open'} AND deleted_at IS NULL
+  `
+);
+
+export const closeCards = closing(
+  'closeCards',
+  (at) => sql`
+    UPDATE desk_cards SET body = ${'closed'}, updated_at = ${at}
+    WHERE body = ${'open'} AND deleted_at IS NULL
+  `
+);
+
 export const askColleague = defineMutation({
   name: 'askColleague',
   args,
   async run() {},
 });
 
-export const mutationRegistry: MutationRegistry = { saveNote, askColleague };
+export const mutationRegistry: MutationRegistry = {
+  saveNote,
+  closeNotes,
+  closeCards,
+  askColleague,
+};
