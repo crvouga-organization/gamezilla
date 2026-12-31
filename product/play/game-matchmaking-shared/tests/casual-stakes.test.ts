@@ -14,6 +14,7 @@ import { findOpponentMutation } from '@product/game-matchmaking-shared/find-oppo
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   agreedStakes,
+  askedStakes,
   OPPONENT_STAKES_KEY,
   type PlayStakes,
   stakesOf,
@@ -107,13 +108,27 @@ test('the searches decide what a new game is played for', async () => {
   expect(await pairedFor(['casual', 'casual'])).toBe('casual');
 });
 
-test('missing or unexpected stakes fail closed to casual', async () => {
-  expect(await pairedFor([undefined, undefined])).toBe('casual');
-  expect(await pairedFor([undefined, 'rated'])).toBe('casual');
-  expect(stakesOf({})).toBe('casual');
-  expect(stakesOf({ stakes: null })).toBe('casual');
+test('legacy omitted/null stakes stay rated while unexpected or tampered values fail closed to casual', async () => {
+  expect(await pairedFor([undefined, undefined])).toBe('rated');
+  expect(await pairedFor([undefined, 'rated'])).toBe('rated');
+  expect(await pairedFor([undefined, 'casual'])).toBe('casual');
+  expect(stakesOf(null)).toBe('rated');
+  expect(stakesOf(undefined)).toBe('rated');
+  expect(stakesOf({})).toBe('rated');
+  expect(stakesOf({ stakes: null })).toBe('rated');
+  expect(stakesOf({ stakes: '' })).toBe('casual');
+  expect(stakesOf({ stakes: 'RATED' })).toBe('casual');
+  expect(stakesOf({ stakes: 'CASUAL' })).toBe('casual');
   expect(stakesOf({ stakes: 'unexpected' })).toBe('casual');
   expect(stakesOf({ stakes: 'rated' })).toBe('rated');
+  expect(askedStakes(undefined)).toBe('rated');
+  expect(askedStakes(null)).toBe('casual');
+  expect(askedStakes(1)).toBe('casual');
+  expect(askedStakes(true)).toBe('casual');
+  expect(askedStakes({})).toBe('casual');
+  expect(askedStakes(['rated'])).toBe('casual');
+  expect(askedStakes('RATED')).toBe('casual');
+  expect(askedStakes('rated')).toBe('rated');
 });
 
 test('a device can ask for a casual or a rated game and nothing else', async () => {

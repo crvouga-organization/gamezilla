@@ -11,7 +11,7 @@ import {
 import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
 import { telemetrySubjectId } from '@product/infra-observability-shared/domain-event';
 import type { MultiplayerGame } from './game-state';
-import { matchChoiceOf, matchPresetPosition } from './match-choice';
+import { matchChoiceOf, matchPresetPosition, stakesOf } from './match-choice';
 import { withTurnDue } from './match-turn-limit';
 import { scheduleMultiplayerDeadline } from './multiplayer-deadline';
 import { dealMultiplayerHands } from './multiplayer-hands';
@@ -169,7 +169,7 @@ function buildInitialMultiplayerGame(
     red_rating_diff: null,
     blue_rating_diff: null,
     setup_ready: initialSetupReady(rules, input.timeControl),
-    stakes: input.stakes ?? null,
+    stakes: stakesOf({ stakes: input.stakes }),
   };
   return limit === undefined ? game : withTurnDue(game, limit, input.nowMs);
 }
@@ -234,6 +234,12 @@ async function claimPlayerSlots(
         WHERE active_game.id = chess_multiplayer_players.game_id
           AND active_game.outcome = 'ongoing'
           AND active_game.deleted_at IS NULL
+          AND (
+            (active_game.white_id = chess_multiplayer_players.owner_id AND (',' || COALESCE(active_game.stand_ins, '') || ',') NOT LIKE '%,white,%')
+            OR (active_game.black_id = chess_multiplayer_players.owner_id AND (',' || COALESCE(active_game.stand_ins, '') || ',') NOT LIKE '%,black,%')
+            OR (active_game.red_id = chess_multiplayer_players.owner_id AND (',' || COALESCE(active_game.stand_ins, '') || ',') NOT LIKE '%,red,%')
+            OR (active_game.blue_id = chess_multiplayer_players.owner_id AND (',' || COALESCE(active_game.stand_ins, '') || ',') NOT LIKE '%,blue,%')
+          )
       )`);
   if (result.changes !== people.length) {
     emitTamperRefusal({

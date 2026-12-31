@@ -13,6 +13,7 @@ import { sqlWindowStartIso } from '@product/permissions-shared/ledger-time';
 import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import type { MultiplayerGame } from './game-state';
 import { MULTIPLAYER_GAME_COLUMNS } from './game-state';
+import { stakesOf } from './match-choice';
 import { computerPlays, standInSides, stayedPeople } from './match-turn-limit';
 import { stopMultiplayerClock } from './multiplayer-clock';
 import { scheduleMultiplayerDeadline } from './multiplayer-deadline';
@@ -117,15 +118,17 @@ const SETTLED_CORE_FIELDS = [
   'blue_ms',
   'clock_at_ms',
   'paused_at_ms',
-  'stakes',
 ] as const;
 
 function settledCoreDiffers(
   before: MultiplayerGame,
   after: MultiplayerGame
 ): boolean {
-  return SETTLED_CORE_FIELDS.some(
-    (field) => (before[field] ?? null) !== (after[field] ?? null)
+  return (
+    stakesOf(before) !== stakesOf(after) ||
+    SETTLED_CORE_FIELDS.some(
+      (field) => (before[field] ?? null) !== (after[field] ?? null)
+    )
   );
 }
 

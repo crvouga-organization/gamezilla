@@ -8,6 +8,7 @@ import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import type { RoomState } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import * as z from 'zod';
+import { stakesOf } from './match-choice';
 import { applyPgnDelta, multiplayerGameFromRoom } from './match-intent';
 import {
   MATCH_PRESENCE_KEY,
@@ -159,14 +160,10 @@ function seatChangesLost(current: MatchRoomGame, game: MatchRoomGame): boolean {
   );
 }
 
-const SETTLED_CORE_KEYS = [
+const SETTLED_IMMUTABLE_KEYS = [
   'outcome',
   'reason',
   'winners',
-  'white_rating_diff',
-  'black_rating_diff',
-  'red_rating_diff',
-  'blue_rating_diff',
   'fen',
   'pgn',
   'turn',
@@ -176,7 +173,13 @@ const SETTLED_CORE_KEYS = [
   'blue_ms',
   'clock_at_ms',
   'paused_at_ms',
-  'stakes',
+] as const;
+
+const RATING_DIFF_KEYS = [
+  'white_rating_diff',
+  'black_rating_diff',
+  'red_rating_diff',
+  'blue_rating_diff',
 ] as const;
 
 const SEAT_KEYS = [
@@ -186,14 +189,32 @@ const SEAT_KEYS = [
   ['blue', 'blue_id'],
 ] as const;
 
+function ratingDiffChanged(
+  current: MatchRoomGame,
+  game: MatchRoomGame
+): boolean {
+  const allowFirstDiff = stakesOf(current) === 'rated';
+  return RATING_DIFF_KEYS.some((key) => {
+    const before = current[key] ?? null;
+    const after = game[key] ?? null;
+    if (before === after) return false;
+    return before !== null || !allowFirstDiff;
+  });
+}
+
 function settledCoreChanged(
   current: MatchRoomGame,
   game: MatchRoomGame
 ): boolean {
-  const coreDiff = SETTLED_CORE_KEYS.some(
+  const immutableDiff = SETTLED_IMMUTABLE_KEYS.some(
     (key) => (current[key] ?? null) !== (game[key] ?? null)
   );
-  if (coreDiff) return true;
+  if (
+    immutableDiff ||
+    stakesOf(current) !== stakesOf(game) ||
+    ratingDiffChanged(current, game)
+  )
+    return true;
   return SEAT_KEYS.some(([side, key]) => {
     const before = current[key] ?? null;
     const after = game[key] ?? null;

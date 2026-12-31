@@ -25,7 +25,15 @@ export type PlayStakes = (typeof PLAY_STAKES)[number];
 export function stakesOf(
   of: { readonly stakes?: string | null | undefined } | null | undefined
 ): PlayStakes {
-  return of?.stakes === 'rated' ? 'rated' : 'casual';
+  if (of == null || of.stakes === undefined || of.stakes === null)
+    return 'rated';
+  return of.stakes === 'rated' ? 'rated' : 'casual';
+}
+
+export function askedStakes(asked: unknown): PlayStakes {
+  if (asked === undefined) return 'rated';
+  if (typeof asked === 'string') return stakesOf({ stakes: asked });
+  return 'casual';
 }
 
 export function agreedStakes(asked: readonly PlayStakes[]): PlayStakes {

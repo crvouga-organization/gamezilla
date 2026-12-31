@@ -17,7 +17,10 @@ import {
 import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
-import { stakesOf } from '@product/game-matchmaking-shared/match-choice';
+import {
+  askedStakes,
+  stakesOf,
+} from '@product/game-matchmaking-shared/match-choice';
 import {
   MATCH_GAME_KEY,
   MatchMoveApplied,
@@ -325,34 +328,76 @@ test('RT-09: readManyForUpdate and lockOwners emit sorted SELECT ... FOR UPDATE 
   expect(queries[2]?.sql).toContain('FOR UPDATE');
 });
 
-test('RT-09: createMultiplayerGame refuses silently overwriting an active game slot', async () => {
+test('RT-04: matchRoomModule allows once-only rating_diff attachment on rated ended matches only', () => {
+  const unratedEnd: MatchRoomGame = {
+    ...SETTLED,
+    white_rating_diff: null,
+    black_rating_diff: null,
+  };
+  const ratedState = { [MATCH_GAME_KEY]: unratedEnd };
+  const attached = matchRoomModule.decide(
+    ratedState,
+    {
+      id: 'match-pub:diff',
+      ts: NOW_MS,
+      payload: MultiplayerGameChanged({
+        ...unratedEnd,
+        revision: 5,
+        white_rating_diff: 15,
+        black_rating_diff: -15,
+      }),
+    },
+    ROOM_SERVICE_IDENTITY
+  );
+  expect(attached.ok && attached.events.length).toBe(1);
+  for (const altered of [
+    { ...SETTLED, revision: 5, white_rating_diff: 200 },
+    { ...SETTLED, revision: 5, white_rating_diff: null },
+  ]) {
+    expect(
+      matchRoomModule.decide(
+        { [MATCH_GAME_KEY]: SETTLED },
+        {
+          id: 'match-pub:alter',
+          ts: NOW_MS,
+          payload: MultiplayerGameChanged(altered),
+        },
+        ROOM_SERVICE_IDENTITY
+      )
+    ).toEqual({ ok: true, events: [] });
+  }
+  const casualEnd: MatchRoomGame = { ...unratedEnd, stakes: 'casual' };
+  expect(
+    matchRoomModule.decide(
+      { [MATCH_GAME_KEY]: casualEnd },
+      {
+        id: 'match-pub:casual-diff',
+        ts: NOW_MS,
+        payload: MultiplayerGameChanged({
+          ...casualEnd,
+          revision: 5,
+          white_rating_diff: 15,
+        }),
+      },
+      ROOM_SERVICE_IDENTITY
+    )
+  ).toEqual({ ok: true, events: [] });
+});
+
+test('RT-09: createMultiplayerGame refuses active seat and allows stand-in handoff', async () => {
   const db = await openConformanceDb([
     ...MULTIPLAYER_TABLES,
     matchmakingOwners,
     matchmakingWaiting,
   ]);
-  try {
-    await reconcileOutbox(db);
-    await createMultiplayerGame(
-      db,
-      {
-        id: 'active-1',
-        whiteId: 'alice',
-        blackId: 'bob',
-        timeControl: 'counting/5+0',
-        rematchOf: null,
-        nowMs: NOW_MS,
-        stakes: 'casual',
-      },
-      RULES
-    );
-    await expect(
+  const seat = (id: string, whiteId: string, blackId: string) =>
+    db.transaction((tx) =>
       createMultiplayerGame(
-        db,
+        tx,
         {
-          id: 'active-2',
-          whiteId: 'alice',
-          blackId: 'carol',
+          id,
+          whiteId,
+          blackId,
           timeControl: 'counting/5+0',
           rematchOf: null,
           nowMs: NOW_MS,
@@ -360,20 +405,85 @@ test('RT-09: createMultiplayerGame refuses silently overwriting an active game s
         },
         RULES
       )
-    ).rejects.toThrow('already in an active multiplayer game');
+    );
+  try {
+    await reconcileOutbox(db);
+    await seat('active-1', 'alice', 'bob');
+    await expect(seat('active-2', 'alice', 'carol')).rejects.toThrow(
+      'already in an active multiplayer game'
+    );
+    await db.run(
+      sql`UPDATE chess_multiplayer_games SET stand_ins = ${'black'} WHERE id = ${'active-1'}`
+    );
+    await expect(seat('active-3', 'alice', 'carol')).rejects.toThrow(
+      'already in an active multiplayer game'
+    );
+    await seat('active-4', 'bob', 'carol');
+    const rows = await db.query(
+      sql<{
+        id: string;
+      }>`SELECT id FROM chess_multiplayer_games WHERE id = ${'active-4'}`
+    );
+    expect(rows).toEqual([{ id: 'active-4' }]);
   } finally {
     await db.disconnect();
   }
 });
 
-test('RT-11: stakesOf fails closed to casual', () => {
-  expect(stakesOf(null)).toBe('casual');
-  expect(stakesOf(undefined)).toBe('casual');
-  expect(stakesOf({})).toBe('casual');
-  expect(stakesOf({ stakes: null })).toBe('casual');
+test('RT-11: stakesOf preserves legacy null/undefined and fails closed on unexpected/non-string values', () => {
+  expect(stakesOf(null)).toBe('rated');
+  expect(stakesOf(undefined)).toBe('rated');
+  expect(stakesOf({})).toBe('rated');
+  expect(stakesOf({ stakes: null })).toBe('rated');
   expect(stakesOf({ stakes: '' })).toBe('casual');
   expect(stakesOf({ stakes: 'RATED' })).toBe('casual');
+  expect(stakesOf({ stakes: 'CASUAL' })).toBe('casual');
   expect(stakesOf({ stakes: 'unknown' })).toBe('casual');
+  expect(stakesOf({ stakes: 'nearby-offline' })).toBe('casual');
   expect(stakesOf({ stakes: 'casual' })).toBe('casual');
   expect(stakesOf({ stakes: 'rated' })).toBe('rated');
+  expect(askedStakes(undefined)).toBe('rated');
+  expect(askedStakes(null)).toBe('casual');
+  expect(askedStakes(42)).toBe('casual');
+  expect(askedStakes(true)).toBe('casual');
+  expect(askedStakes({})).toBe('casual');
+  expect(askedStakes(['rated'])).toBe('casual');
+  expect(askedStakes('RATED')).toBe('casual');
+  expect(askedStakes('rated')).toBe('rated');
+});
+
+test('RT-04/RT-11: settled stakes flips are blocked while legacy null agrees with rated', () => {
+  const legacySettled: MatchRoomGame = { ...SETTLED, stakes: null };
+  const agree = matchRoomModule.decide(
+    { [MATCH_GAME_KEY]: legacySettled },
+    {
+      id: 'match-pub:legacy-stakes',
+      ts: NOW_MS,
+      payload: MultiplayerGameChanged({
+        ...legacySettled,
+        revision: 5,
+        stakes: 'rated',
+      }),
+    },
+    ROOM_SERVICE_IDENTITY
+  );
+  expect(agree.ok && agree.events.length).toBe(1);
+  for (const [from, to] of [
+    ['rated', 'casual'],
+    ['casual', 'rated'],
+    [null, 'casual'],
+    ['rated', 'unexpected'],
+  ] as const) {
+    const start: MatchRoomGame = { ...SETTLED, stakes: from };
+    const flipped = matchRoomModule.decide(
+      { [MATCH_GAME_KEY]: start },
+      {
+        id: 'match-pub:flip-stakes',
+        ts: NOW_MS,
+        payload: MultiplayerGameChanged({ ...start, revision: 5, stakes: to }),
+      },
+      ROOM_SERVICE_IDENTITY
+    );
+    expect(flipped).toEqual({ ok: true, events: [] });
+  }
 });
