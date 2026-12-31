@@ -20,9 +20,18 @@ export const WIRE_VERSION = 1 as const;
 export const MAX_WIRE_ID_LENGTH = 128;
 
 const CLIENT_COMMAND_ID = /^[A-Za-z0-9_-]+$/;
+const SIGNAL_ID_PREFIX = 'signal:';
 
 export function isClientCommandId(id: string): boolean {
   return id.length <= MAX_WIRE_ID_LENGTH && CLIENT_COMMAND_ID.test(id);
+}
+
+function isClientSignalId(id: string): boolean {
+  if (id.length > MAX_WIRE_ID_LENGTH) return false;
+  const body = id.startsWith(SIGNAL_ID_PREFIX)
+    ? id.slice(SIGNAL_ID_PREFIX.length)
+    : id;
+  return body.length > 0 && isClientCommandId(body);
 }
 
 export const ROOM_WIRE_KIND = {
@@ -163,6 +172,10 @@ function isFiniteNumber(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v);
 }
 
+function isSafeNonNegativeInt(v: unknown): v is number {
+  return typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
+}
+
 function isRoomErrorWire(value: unknown): value is RoomError {
   if (!isRecord(value)) return false;
   const t = value['type'];
@@ -188,7 +201,7 @@ function isRoomActorWire(value: unknown): value is RoomActor {
 function isLogEntryWire(value: unknown): value is LogEntry {
   if (!isRecord(value)) return false;
   const seq = value['seq'];
-  if (!isFiniteNumber(seq) || seq < 0) return false;
+  if (!isSafeNonNegativeInt(seq)) return false;
   if (!isMessageEnvelope(value['event'])) return false;
   const actor = value['actor'];
   if (actor !== undefined && !isRoomActorWire(actor)) return false;
@@ -200,12 +213,12 @@ function parseClientSync(
   raw: Record<string, unknown>
 ): ClientToServerWire | null {
   const fromSeq = raw['fromSeq'];
-  if (!isFiniteNumber(fromSeq) || fromSeq < 0) return null;
+  if (!isSafeNonNegativeInt(fromSeq)) return null;
   const returns = parseReturnedEntries(raw['returns'], isLogEntryWire);
   return {
     v: WIRE_VERSION,
     kind: ROOM_WIRE_KIND.sync,
-    fromSeq: Math.floor(fromSeq),
+    fromSeq,
     ...(raw['keepsEntries'] === true ? { keepsEntries: true } : {}),
     ...(returns === null ? {} : { returns }),
   };
@@ -261,7 +274,7 @@ function parseClientSignal(
   raw: Record<string, unknown>
 ): ClientToServerWire | null {
   const envelope = parseCommandEnvelope(raw);
-  if (envelope === null || envelope.id.length > MAX_WIRE_ID_LENGTH) return null;
+  if (envelope === null || !isClientSignalId(envelope.id)) return null;
   if (!isMessageEnvelope(envelope.payload)) return null;
   return {
     v: WIRE_VERSION,
@@ -310,15 +323,16 @@ function parseWelcomeWire(
 ): ServerToClientWire | null {
   const fromSeq = raw['fromSeq'];
   const lastSeq = raw['lastSeq'];
-  if (!isFiniteNumber(fromSeq) || !isFiniteNumber(lastSeq)) return null;
+  if (!isSafeNonNegativeInt(fromSeq) || !isSafeNonNegativeInt(lastSeq))
+    return null;
   const entries = parseWireArray(raw['entries'], isLogEntryWire);
   if (entries === null) return null;
   const perFrame = raw['commandsPerFrame'];
   return {
     v: WIRE_VERSION,
     kind: ROOM_WIRE_KIND.welcome,
-    fromSeq: Math.floor(fromSeq),
-    lastSeq: Math.floor(lastSeq),
+    fromSeq,
+    lastSeq,
     entries,
     ...(isCount(perFrame) ? { commandsPerFrame: perFrame } : {}),
     ...unsavedIn(raw),

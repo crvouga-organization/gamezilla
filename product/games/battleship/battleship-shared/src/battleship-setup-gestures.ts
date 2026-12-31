@@ -1,6 +1,6 @@
 import type { TurnGame } from '@product/game-session-shared/game-definition';
 import type { ShipId } from './battleship-board';
-import type { Orientation } from './battleship-fleet';
+import type { Orientation } from './battleship-grid';
 
 type Driver = Parameters<NonNullable<TurnGame['turnAutomation']['arrange']>>[0];
 

@@ -1,7 +1,8 @@
 // @io-wall-ok random process
 
 import { present } from '@platform/assert-shared/present';
-import { monotonicClock, wallTimers } from '@platform/clock-shared/wall';
+import { monotonicClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import {
   isMessageEnvelope,
   isPlainRecord,

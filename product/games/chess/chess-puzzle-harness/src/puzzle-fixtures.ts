@@ -18,8 +18,6 @@ async function fixtureCsv(name: string): Promise<string> {
   return text;
 }
 
-export const RATING_CSV = await fixtureCsv('chess-puzzles-rating.harness.csv');
-
 const MOTIF_CSV = await fixtureCsv('chess-puzzles-motifs.harness.csv');
 
 export type NamedPuzzle = {

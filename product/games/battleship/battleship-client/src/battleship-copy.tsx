@@ -5,12 +5,10 @@ import {
   requireTwoPlayerSide,
 } from '@platform/turn-game-shared/game-rules';
 import type { ShipId } from '@product/battleship-shared/battleship-board';
-import type { Orientation } from '@product/battleship-shared/battleship-fleet';
-import {
-  otherSide,
-  type Shot,
-} from '@product/battleship-shared/battleship-position';
+import type { Orientation } from '@product/battleship-shared/battleship-grid';
+import type { Shot } from '@product/battleship-shared/battleship-position';
 import type { Power } from '@product/battleship-shared/battleship-rounds';
+import { otherSide } from '@product/battleship-shared/shot-codec';
 import type { PlacementRefusal } from './battleship-draft';
 
 export function shipName(ship: ShipId): string {

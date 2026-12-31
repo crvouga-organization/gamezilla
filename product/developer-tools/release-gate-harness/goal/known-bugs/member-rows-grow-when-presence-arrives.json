@@ -1,0 +1,4 @@
+{
+  "summary": "The rows of the member list grew by 16 px when it became known who is here, and by another 24 px when somebody went idle, so the names and Remove buttons below them jumped.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/member-rows-steady/integration.checks.ts"
+}

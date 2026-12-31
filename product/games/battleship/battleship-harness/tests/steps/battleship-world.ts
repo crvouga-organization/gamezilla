@@ -10,7 +10,7 @@ import {
   battleshipView,
 } from '@product/battleship-harness/battleship-view';
 import { SHIP_IDS } from '@product/battleship-shared/battleship-board';
-import type { Orientation } from '@product/battleship-shared/battleship-fleet';
+import type { Orientation } from '@product/battleship-shared/battleship-grid';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 export type BattleshipWorld = Pick<HarnessWorld, 's' | 'memo'>;

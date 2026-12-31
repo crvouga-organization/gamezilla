@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
+import { battleshipRecord } from '../src/battleship-game';
 import {
   decodeBattleshipPosition,
   readBattleshipPosition,
 } from '../src/battleship-position';
 
-import { battleshipRecord } from '../src/battleship-record';
 import { revealedFleets } from '../src/battleship-reveal';
 import {
   shotStats,

@@ -44,9 +44,12 @@ import { GameActions } from '../game-section/index';
 import companionStyles from './command-bar.module.css';
 import styles from './fixed-stage.module.css';
 import {
+  BoardReplaces,
   createGameResultDialog,
   GameResultDialog,
   ShowResultButton,
+  useBoardReplaces,
+  useStageInView,
 } from './game-result-dialog';
 import layoutStyles from './game-session-layout.module.css';
 import railStyles from './side-rail.module.css';
@@ -155,8 +158,14 @@ export function useCompanionTurn(): Accessor<boolean> {
   return useContext(CompanionTurn);
 }
 
-export function useDeferredBoard(): boolean {
-  return useContext(Slots).deferBoard;
+export function useBoardReady(later: Accessor<boolean>): Accessor<boolean> {
+  const replaces = useBoardReplaces();
+  const slots = useContext(Slots);
+  return useStageReady(
+    !replaces && untrack(() => slots.deferBoard || later())
+      ? 'after-controls'
+      : 'immediate'
+  );
 }
 
 /** Players and board tools share the template grid with status and history. */
@@ -430,20 +439,25 @@ function useSessionStageReady(source: FixedGameSessionProps) {
 function SessionStage(
   props: StageInformationProps & { readonly ready: boolean }
 ): JSX.Element {
+  const { leaving, show } = useStageInView();
   return (
     <div
+      ref={show}
       class={styles['stage']}
       data-game-slot="stage"
       aria-busy={props.ready ? undefined : 'true'}
+      inert={props.ready ? undefined : true}
     >
-      <Show when={props.ready}>
-        {props.source.children(
-          <StageInformation
-            source={props.source}
-            outcome={props.outcome}
-            dialog={props.dialog}
-          />
-        )}
+      <Show when={props.ready} fallback={leaving}>
+        <BoardReplaces leaving={leaving}>
+          {props.source.children(
+            <StageInformation
+              source={props.source}
+              outcome={props.outcome}
+              dialog={props.dialog}
+            />
+          )}
+        </BoardReplaces>
       </Show>
     </div>
   );

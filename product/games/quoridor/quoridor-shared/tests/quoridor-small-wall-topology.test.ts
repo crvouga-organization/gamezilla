@@ -1,14 +1,12 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import {
-  newQuoridor,
-  type Quoridor,
-  quoridorDistance,
-  quoridorGoal,
-} from '@product/quoridor-shared/quoridor';
+import { newQuoridor } from '@product/quoridor-shared/quoridor';
 import {
   QUORIDOR_DIRECTIONS,
+  type Quoridor,
   quoridorConnected,
+  quoridorDistance,
+  quoridorGoal,
   quoridorNeighbor,
 } from '@product/quoridor-shared/quoridor-geometry';
 

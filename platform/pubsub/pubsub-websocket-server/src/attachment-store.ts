@@ -10,6 +10,7 @@ export type SocketNote = {
   readonly connId: string;
   readonly grants: readonly Topic[] | null;
   readonly topics: readonly Topic[];
+  readonly listenOnly?: boolean | undefined;
 };
 
 type SocketHolder = {
@@ -70,7 +71,7 @@ export function connIdOf(ws: WebSocket): string | null {
 
 export function noteSocket(
   ws: WebSocket,
-  { connId, grants, topics }: SocketNote
+  { connId, grants, topics, listenOnly }: SocketNote
 ): void {
   hibernatableOf(ws).serializeAttachment({
     connId,
@@ -79,6 +80,7 @@ export function noteSocket(
       const at = grants?.indexOf(topic) ?? -1;
       return at === -1 ? topic : at;
     }),
+    ...(listenOnly === true ? { listenOnly: true } : {}),
   });
 }
 
@@ -93,6 +95,10 @@ function topicsIn(
   });
 }
 
+function readListenOnlyFlag(value: object): boolean {
+  return 'listenOnly' in value && value.listenOnly === true;
+}
+
 export function readSocketNote(ws: WebSocket): SocketNote | null {
   const value = hibernatableOf(ws).deserializeAttachment();
   if (typeof value !== 'object' || value === null) return null;
@@ -101,16 +107,23 @@ export function readSocketNote(ws: WebSocket): SocketNote | null {
   const grants: unknown = 'grants' in value ? value.grants : undefined;
   if (grants !== null && !isStringArray(grants)) return null;
   const topics = topicsIn('topics' in value ? value.topics : [], grants);
-  return { connId, grants, topics };
+  return readListenOnlyFlag(value)
+    ? { connId, grants, topics, listenOnly: true }
+    : { connId, grants, topics };
 }
 
-function readStoredGrants(value: unknown): readonly Topic[] | null | undefined {
+function readStoredConnection(value: unknown):
+  | {
+      readonly grants: readonly Topic[] | null;
+      readonly listenOnly: boolean;
+    }
+  | undefined {
   if (typeof value !== 'object' || value === null || !('grants' in value)) {
     return undefined;
   }
   const grants: unknown = value.grants;
-  if (grants === null || isStringArray(grants)) return grants;
-  return undefined;
+  if (grants !== null && !isStringArray(grants)) return undefined;
+  return { grants, listenOnly: readListenOnlyFlag(value) };
 }
 
 function parseOwnedKey(key: string): { connId: string; topic: Topic } | null {
@@ -173,6 +186,7 @@ type AttachmentStoreState = {
   hydrated: boolean;
   readonly ctx: SocketHolder;
   readonly grantsByConn: Map<string, readonly Topic[] | null>;
+  readonly listenOnlyConns: Set<string>;
   readonly connsByTopic: Map<string, Set<string>>;
   readonly topicsByConn: Map<string, Set<string>>;
 };
@@ -184,6 +198,7 @@ function hydrateAttachments(state: AttachmentStoreState): void {
     const note = readSocketNote(ws);
     if (note === null) continue;
     state.grantsByConn.set(note.connId, note.grants);
+    if (note.listenOnly === true) state.listenOnlyConns.add(note.connId);
     for (const topic of note.topics) {
       addTopicLink(state.connsByTopic, state.topicsByConn, note.connId, topic);
     }
@@ -196,7 +211,12 @@ function persistSocketNote(state: AttachmentStoreState, connId: string): void {
   const [ws] = state.ctx.getWebSockets(connId);
   if (ws === undefined) return;
   const topics = [...(state.topicsByConn.get(connId) ?? [])];
-  noteSocket(ws, { connId, grants, topics });
+  noteSocket(ws, {
+    connId,
+    grants,
+    topics,
+    ...(state.listenOnlyConns.has(connId) ? { listenOnly: true } : {}),
+  });
 }
 
 function applyPutEntry(
@@ -206,9 +226,11 @@ function applyPutEntry(
 ): string | null {
   if (key.startsWith(CONNECTION_PREFIX)) {
     const connId = key.slice(CONNECTION_PREFIX.length);
-    const grants = readStoredGrants(value);
-    if (grants === undefined) return null;
-    state.grantsByConn.set(connId, grants);
+    const stored = readStoredConnection(value);
+    if (stored === undefined) return null;
+    state.grantsByConn.set(connId, stored.grants);
+    if (stored.listenOnly) state.listenOnlyConns.add(connId);
+    else state.listenOnlyConns.delete(connId);
     return connId;
   }
   const link = parseOwnedKey(key) ?? parseSubscriberKey(key);
@@ -222,6 +244,7 @@ function removeConnectionState(
   connId: string
 ): void {
   state.grantsByConn.delete(connId);
+  state.listenOnlyConns.delete(connId);
   const topics = state.topicsByConn.get(connId);
   if (topics === undefined) return;
   for (const topic of [...topics]) {
@@ -277,6 +300,7 @@ export function createAttachmentHubStore(ctx: SocketHolder): HubStore {
     hydrated: false,
     ctx,
     grantsByConn: new Map(),
+    listenOnlyConns: new Set(),
     connsByTopic: new Map(),
     topicsByConn: new Map(),
   };
@@ -287,7 +311,10 @@ export function createAttachmentHubStore(ctx: SocketHolder): HubStore {
       if (!key.startsWith(CONNECTION_PREFIX)) return undefined;
       const connId = key.slice(CONNECTION_PREFIX.length);
       if (!state.grantsByConn.has(connId)) return undefined;
-      return { grants: state.grantsByConn.get(connId) ?? null };
+      const grants = state.grantsByConn.get(connId) ?? null;
+      return state.listenOnlyConns.has(connId)
+        ? { grants, listenOnly: true }
+        : { grants };
     },
     put: async (entries) => {
       hydrateAttachments(state);

@@ -13,11 +13,11 @@ import {
   decodeSokobanBoard,
   encodeSokobanBoard,
 } from '@product/sokoban-shared/sokoban-definition';
-import {
-  type Cell,
-  parseSquareName,
-  type SokobanBoard,
-  type Validation,
+import { parseSquareName } from '@product/sokoban-shared/sokoban-notation';
+import type {
+  Cell,
+  SokobanBoard,
+  Validation,
 } from '@product/sokoban-shared/sokoban-types';
 import { createMemo, createSignal } from 'solid-js';
 

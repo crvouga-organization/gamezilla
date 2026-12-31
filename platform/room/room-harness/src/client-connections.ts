@@ -30,6 +30,24 @@ function unregisterActorPeers<
   }
 }
 
+function serverCloseFor<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+>(
+  k: RoomKernel<S, C, E>,
+  slot: RoomHarnessClientSlot<S, C, E>,
+  transport: HarnessLoopbackRoomTransport<S, C, E>,
+  connectionId: string
+): () => void {
+  return () => {
+    if (slot.connectionId === connectionId) {
+      dropConnection(k, slot, transport);
+      slot.noticeClosed?.();
+    }
+  };
+}
+
 function openConnection<
   S extends RoomState,
   C extends RoomCommandPayload,
@@ -51,6 +69,7 @@ function openConnection<
     },
     actor: actorOf(slot),
     grants: k.grantsFor(actorOf(slot)),
+    close: serverCloseFor(k, slot, transport, connectionId),
   });
 }
 
@@ -92,13 +111,15 @@ export function keepConnection<
 >(k: RoomKernel<S, C, E>, slot: RoomHarnessClientSlot<S, C, E>): void {
   const { transport } = slot;
   if (transport === null || slot.connectionId.length === 0) return;
+  const connectionId = slot.connectionId;
   k.server.attach({
-    id: slot.connectionId,
+    id: connectionId,
     send: (msg) => {
       transport.enqueueFromServer(msg);
     },
     actor: actorOf(slot),
     grants: k.grantsFor(actorOf(slot)),
+    close: serverCloseFor(k, slot, transport, connectionId),
     ...{ silent: true },
   });
 }

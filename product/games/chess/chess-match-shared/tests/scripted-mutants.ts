@@ -1,6 +1,7 @@
 import {
   type Mutant,
   runMutations,
+  type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
 const test = 'tests/saved-lines.test.ts';
@@ -22,12 +23,13 @@ const mutants: readonly Mutant[] = [
     evidence: /\(fail\) castling rights without a rook/,
   },
   {
-    test,
-    file: 'product/games/chess/chess-match-shared/src/chess-position.ts',
+    test: '../chess-rules-shared/tests/fen.test.ts',
+    file: 'product/games/chess/chess-rules-shared/src/fen.ts',
     id: 'ignore-pawn-clock',
-    find: "(fields.enPassant === '-' || fields.halfmoveClock === 0)",
-    replace: 'true',
-    evidence: /\(fail\) a malformed setup/,
+    find: 'fields.halfmoveClock !== 0',
+    replace: 'false',
+    evidence:
+      /\(fail\) fenConsistencyError > an en-passant target requires the preceding pawn move/,
   },
   {
     test,
@@ -102,7 +104,9 @@ const mutants: readonly Mutant[] = [
     evidence: /\(fail\) a timeout before the first move/,
   },
 ];
-export const chessCampaign = { entry: import.meta, mutants };
-runMutations(chessCampaign);
-
-export const poolId = 'chess-rules-shared-ts';
+export const campaign = {
+  poolId: 'chess-rules-shared-ts',
+  entry: import.meta,
+  mutants,
+} satisfies ScriptedCampaign;
+runMutations(campaign);

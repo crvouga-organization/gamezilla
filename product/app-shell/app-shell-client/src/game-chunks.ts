@@ -184,8 +184,10 @@ const GAME_SESSION = {
 const GAME_TOOLS = {
   name: 'game-tools',
   entries: [
+    '/platform/turn-game/turn-game-shared/src/game-capabilities.ts',
     '/platform/turn-game/turn-game-shared/src/game-companion.ts',
     '/platform/turn-game/turn-game-shared/src/game-simulation.ts',
+    '/platform/turn-game/turn-game-shared/src/game-winner.ts',
     '/product/play/game-analysis-shared/src/companion-search.ts',
     '/product/play/game-analysis-shared/src/scheduled-bots.ts',
   ],

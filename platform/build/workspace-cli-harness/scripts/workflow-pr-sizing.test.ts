@@ -54,6 +54,16 @@ const PR_SIZING_CASES = [
   ],
   [
     1,
+    { filename: 'platform/build/workspace-cli-harness/workspace-tools.json' },
+    32,
+  ],
+  [
+    1,
+    { filename: 'platform/build/workspace-cli-harness/cache-hygiene.json' },
+    1,
+  ],
+  [
+    1,
     {
       filename: 'platform/build/srp-lint-harness/srp-ratchet.json',
     },
@@ -112,7 +122,7 @@ const PR_SIZING_CASES = [
   [
     1,
     { filename: 'product/games/quoridor/quoridor-shared/src/quoridor.ts' },
-    6,
+    8,
   ],
   [
     1,
@@ -147,9 +157,9 @@ const PR_SIZING_CASES = [
     {
       filename: 'product/play/game-puzzle-client/src/puzzle-interaction-db.ts',
     },
-    6,
+    8,
   ],
-  [1, { filename: 'product/play/how-to-play-client/src/tour.tsx' }, 6],
+  [1, { filename: 'product/play/how-to-play-client/src/tour.tsx' }, 8],
   [
     1,
     { filename: 'product/spaces/space-ui-client/src/space-shell/index.tsx' },

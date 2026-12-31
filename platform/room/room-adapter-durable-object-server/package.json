@@ -5,7 +5,8 @@
   "exports": {
     "./adapter": "./src/adapter.ts",
     "./observability": "./src/observability.ts",
-    "./ping-auto-response": "./src/ping-auto-response.ts"
+    "./ping-auto-response": "./src/ping-auto-response.ts",
+    "./room-usage": "./src/room-usage.ts"
   },
   "scripts": {
     "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
