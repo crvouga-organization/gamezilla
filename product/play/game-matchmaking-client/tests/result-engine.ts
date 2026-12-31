@@ -11,6 +11,11 @@ import type {
   QueryResponse,
 } from '@platform/sync-engine-shared/v2';
 import {
+  matchKeptActivity,
+  matchKeptRecord,
+  PROFILE_KEPT_QUERIES,
+} from '@product/game-matchmaking-shared/profile-kept-games';
+import {
   matchActivity,
   matchLeaderboard,
   matchRecord,
@@ -21,7 +26,10 @@ import { flush } from 'solid-js';
 export type Db = ReturnType<typeof SqlClientImplBunSqlite.openMemory>;
 
 export const ME = 'me';
-const REGISTRY = queryRegistry(PROFILE_MATCH_QUERIES);
+const REGISTRY = queryRegistry([
+  ...PROFILE_MATCH_QUERIES,
+  ...PROFILE_KEPT_QUERIES,
+]);
 
 export function okResponse(value: unknown, checkpoint: string): QueryResponse {
   const result = {
@@ -33,11 +41,24 @@ export function okResponse(value: unknown, checkpoint: string): QueryResponse {
   return { status: 'ok', checkpoint, hash: hashResultSnapshot(result), result };
 }
 
+const PROFILE_SESSION_QUERIES = [
+  sessionQuery(matchRecord, { userId: ME }),
+  sessionQuery(matchActivity, { userId: ME }),
+  sessionQuery(matchLeaderboard, { userId: ME }),
+];
+
+export const PROFILE_OPENED_QUERIES = [
+  ...PROFILE_SESSION_QUERIES,
+  sessionQuery(matchKeptRecord, { userId: ME }),
+  sessionQuery(matchKeptActivity, { userId: ME }),
+];
+
 export async function openEngine(
   db: Db,
   postQueries: (
     requests: readonly QueryRequestItem[]
-  ) => Promise<readonly QueryResponse[]>
+  ) => Promise<readonly QueryResponse[]>,
+  sessionQueries: typeof PROFILE_SESSION_QUERIES = PROFILE_SESSION_QUERIES
 ): Promise<SyncEngine> {
   const time = createHarnessClock({ startMs: Date.UTC(2026, 11, 1) });
   return createLocalSyncEngine({
@@ -53,11 +74,7 @@ export async function openEngine(
       createId: () => 'id',
     }),
     getClientId: () => 'device',
-    sessionQueries: [
-      sessionQuery(matchRecord, { userId: ME }),
-      sessionQuery(matchActivity, { userId: ME }),
-      sessionQuery(matchLeaderboard, { userId: ME }),
-    ],
+    sessionQueries,
     postQueries,
     postMutations: async () => ({
       ok: true,
