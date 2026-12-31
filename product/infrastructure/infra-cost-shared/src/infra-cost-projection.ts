@@ -17,12 +17,29 @@ import {
   type ForecastRow,
   forecastAt,
 } from './infra-cost-forecast';
+import { meteredUsd, usageFromBill } from './infra-cost-model';
 
 const DRAWS = 2_000;
 const LIKELY_LOW = 0.1;
 const LIKELY_HIGH = 0.9;
 const UINT32 = 0x1_0000_0000;
 const SEED = 20_261_226;
+const MILLION = 1_000_000;
+
+export const TARGET_USD_PER_MILLION_MATCHES = 5.6;
+
+export type MatchCostRange = {
+  readonly matches: number;
+  readonly targetUsd: number;
+  readonly publicUsd: number;
+  readonly expectedUsdPerMillion: number;
+  readonly ratioToTarget: number;
+  readonly likelyLowUsdPerMillion: number;
+  readonly middleUsdPerMillion: number;
+  readonly likelyHighUsdPerMillion: number;
+  readonly bestUsdPerMillion: number;
+  readonly worstUsdPerMillion: number;
+};
 
 export type CostRange = {
   readonly mau: number;
@@ -32,6 +49,7 @@ export type CostRange = {
   readonly likelyHighUsd: number;
   readonly bestUsd: number;
   readonly worstUsd: number;
+  readonly matchCost: MatchCostRange;
 };
 
 function repeatableDraws(seed: number): () => number {
@@ -76,29 +94,85 @@ function around(assumption: CostAssumption, expected: number): CostAssumption {
   };
 }
 
+function matchSample(row: ForecastRow, values: AssumptionValues) {
+  const known = row.mau * (1 - values.serverFree);
+  const matches = (known * (values.onlineMatches + values.friendGames)) / 2;
+  assert.positive(matches, 'match cost requires positive matches');
+  const publicUsd = meteredUsd(usageFromBill(row.bill));
+  return {
+    matches,
+    publicUsd,
+    usdPerMillion: (publicUsd / matches) * MILLION,
+  };
+}
+
+function buildMatchCostRange(input: {
+  readonly likeliestRow: ForecastRow;
+  readonly expected: AssumptionValues;
+  readonly sortedRates: readonly number[];
+  readonly edgeRates: readonly [number, number];
+}): MatchCostRange {
+  const { likeliestRow, expected, sortedRates, edgeRates } = input;
+  const sample = matchSample(likeliestRow, expected);
+  const first = sortedRates[0];
+  const last = sortedRates[sortedRates.length - 1];
+  assert.defined(first, 'match cost range needs draws');
+  assert.defined(last, 'match cost range needs draws');
+  return {
+    matches: sample.matches,
+    targetUsd: TARGET_USD_PER_MILLION_MATCHES,
+    publicUsd: sample.publicUsd,
+    expectedUsdPerMillion: sample.usdPerMillion,
+    ratioToTarget: sample.usdPerMillion / TARGET_USD_PER_MILLION_MATCHES,
+    likelyLowUsdPerMillion: quantile(sortedRates, LIKELY_LOW),
+    middleUsdPerMillion: quantile(sortedRates, 0.5),
+    likelyHighUsdPerMillion: quantile(sortedRates, LIKELY_HIGH),
+    bestUsdPerMillion: Math.min(first, edgeRates[0], edgeRates[1]),
+    worstUsdPerMillion: Math.max(last, edgeRates[0], edgeRates[1]),
+  };
+}
+
 export function projectCost(
   mau: number,
   world: ForecastBasis = FORECAST_NOW,
   expected: AssumptionValues = scenarioValues('expected')
 ): CostRange {
   const next = repeatableDraws(SEED);
-  const usd = (values: AssumptionValues) =>
-    forecastAt(mau, values, world).bill.totalUsd;
-  const totals = Array.from({ length: DRAWS }, () =>
-    usd(
-      assumptionValues((assumption, id) =>
-        drawAssumption(around(assumption, expected[id]), next())
-      )
-    )
-  ).toSorted((a, b) => a - b);
+  const totals: number[] = [];
+  const matchRates: number[] = [];
+  for (let i = 0; i < DRAWS; i += 1) {
+    const drawn = assumptionValues((assumption, id) =>
+      drawAssumption(around(assumption, expected[id]), next())
+    );
+    const row = forecastAt(mau, drawn, world);
+    totals.push(row.bill.totalUsd);
+    matchRates.push(matchSample(row, drawn).usdPerMillion);
+  }
+  const sortedTotals = totals.toSorted((a, b) => a - b);
+  const sortedRates = matchRates.toSorted((a, b) => a - b);
+  const lowValues = scenarioValues('low');
+  const highValues = scenarioValues('high');
+  const lowRow = forecastAt(mau, lowValues, world);
+  const highRow = forecastAt(mau, highValues, world);
+  const likeliest = forecastAt(mau, expected, world);
+  const edgeRates: readonly [number, number] = [
+    matchSample(lowRow, lowValues).usdPerMillion,
+    matchSample(highRow, highValues).usdPerMillion,
+  ];
   return {
     mau,
-    likeliest: forecastAt(mau, expected, world),
-    middleUsd: quantile(totals, 0.5),
-    likelyLowUsd: quantile(totals, LIKELY_LOW),
-    likelyHighUsd: quantile(totals, LIKELY_HIGH),
-    bestUsd: usd(scenarioValues('low')),
-    worstUsd: usd(scenarioValues('high')),
+    likeliest,
+    middleUsd: quantile(sortedTotals, 0.5),
+    likelyLowUsd: quantile(sortedTotals, LIKELY_LOW),
+    likelyHighUsd: quantile(sortedTotals, LIKELY_HIGH),
+    bestUsd: lowRow.bill.totalUsd,
+    worstUsd: highRow.bill.totalUsd,
+    matchCost: buildMatchCostRange({
+      likeliestRow: likeliest,
+      expected,
+      sortedRates,
+      edgeRates,
+    }),
   };
 }
 

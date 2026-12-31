@@ -104,7 +104,7 @@ type Meter = {
   readonly usdPerUnit: number;
 };
 
-const METERS = {
+export const METERS = {
   workerRequests: {
     name: 'Requests',
     included: 10 * MILLION,
@@ -167,7 +167,8 @@ function isMeterId(id: string): id is MeterId {
   return Object.hasOwn(METERS, id);
 }
 
-const METER_IDS: readonly MeterId[] = Object.keys(METERS).filter(isMeterId);
+export const METER_IDS: readonly MeterId[] =
+  Object.keys(METERS).filter(isMeterId);
 
 export const NO_USAGE: MonthlyUsage = {
   workerRequests: 0,
@@ -250,6 +251,15 @@ export function meteredUsd(usage: MonthlyUsage): number {
     assert.ok(usage[id] >= 0, `usage ${id} must be a non-negative number`);
     return sum + usage[id] * METERS[id].usdPerUnit;
   }, 0);
+}
+
+export function usageFromBill(bill: MonthlyBill): MonthlyUsage {
+  const usage: Record<MeterId, number> = { ...NO_USAGE };
+  for (const line of bill.lines) {
+    if (line.id !== 'cloudflarePlan' && line.id !== 'databasePlan')
+      usage[line.id] = line.used;
+  }
+  return usage;
 }
 
 export function addUsage(a: MonthlyUsage, b: MonthlyUsage): MonthlyUsage {

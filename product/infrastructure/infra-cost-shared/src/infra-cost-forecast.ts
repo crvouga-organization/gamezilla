@@ -39,8 +39,8 @@ const MINUTES_PER_MONTH = SECONDS_PER_MONTH / 60;
 const BYTES_PER_GB = 1_000_000_000;
 const MONTHS_OF_PLAY = 12;
 const MESSAGES_PER_BILLED_CALL = 20;
-const MOVES_WHEN_MEASURED = 4;
-const MOVES_PER_SAVED_ROW = 20;
+export const MOVES_WHEN_MEASURED = 4;
+export const MOVES_PER_SAVED_ROW = 20;
 const PUZZLES_PER_VISIT = 5;
 const PEOPLE_PER_HUB = 10_000;
 const MOST_HUBS = 1_024;
@@ -167,7 +167,7 @@ function join(a: ActionUsage, b: ActionUsage): ActionUsage {
   };
 }
 
-type Play = ActionUsage & { readonly known: number };
+export type Play = ActionUsage & { readonly known: number };
 
 function play(mau: number, values: AssumptionValues, side: MeasuredSide): Play {
   const known = mau * (1 - values.serverFree);
@@ -257,7 +257,10 @@ function positionQuestions(played: Play, values: AssumptionValues): number {
   );
 }
 
-type Load = { readonly usage: MonthlyUsage; readonly statements: number };
+export type Load = {
+  readonly usage: MonthlyUsage;
+  readonly statements: number;
+};
 
 function spaceFileCount(
   known: number,
@@ -305,12 +308,12 @@ function billedObjectMetrics(args: {
   return { objectRequests, objectGbSeconds };
 }
 
-function peopleLoad(
+export function peopleLoadFromPlay(
   mau: number,
+  played: Play,
   values: AssumptionValues,
   { side, monthsOfPlay }: ForecastBasis
 ): Load {
-  const played = play(mau, values, side);
   const { known } = played;
   const shards = hubs(known, values);
   const questions = positionQuestions(played, values);
@@ -363,7 +366,15 @@ function peopleLoad(
   };
 }
 
-function ownLoad(
+function peopleLoad(
+  mau: number,
+  values: AssumptionValues,
+  world: ForecastBasis
+): Load {
+  return peopleLoadFromPlay(mau, play(mau, values, world.side), values, world);
+}
+
+export function ownLoad(
   { side, production, ownAsMeasured = side === 'before' }: ForecastBasis,
   values: AssumptionValues
 ): Load {
@@ -415,15 +426,12 @@ function databaseNeed(
   };
 }
 
-export function forecastAt(
+export function rowFromLoads(
   mau: number,
-  values: AssumptionValues = scenarioValues('expected'),
-  world: ForecastBasis = FORECAST_NOW
+  people: Load,
+  own: Load,
+  values: AssumptionValues
 ): ForecastRow {
-  assert.positive(mau, 'a forecast needs people');
-  assert.positive(world.monthsOfPlay, 'a forecast needs months of play');
-  const people = peopleLoad(mau, values, world);
-  const own = ownLoad(world, values);
   const usage = addUsage(people.usage, own.usage);
   const database = databaseNeed(
     people.statements + own.statements,
@@ -441,6 +449,18 @@ export function forecastAt(
     threeNodesExtraUsd:
       threeNodesUsd - monthlyFixedUsd + 2 * (storage?.usd ?? 0),
   };
+}
+
+export function forecastAt(
+  mau: number,
+  values: AssumptionValues = scenarioValues('expected'),
+  world: ForecastBasis = FORECAST_NOW
+): ForecastRow {
+  assert.positive(mau, 'a forecast needs people');
+  assert.positive(world.monthsOfPlay, 'a forecast needs months of play');
+  const people = peopleLoad(mau, values, world);
+  const own = ownLoad(world, values);
+  return rowFromLoads(mau, people, own, values);
 }
 
 export function buildForecast(
