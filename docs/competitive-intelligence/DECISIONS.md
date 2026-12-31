@@ -14,7 +14,6 @@ Being built, or next to be built.
 | --- | --- | --- | --- | --- | --- |
 | Daily puzzle (battleship) | missing | [absent](OURS.md#oursdaily-puzzlebattleship) | The rival evidence is a daily card deal and not a naval puzzle, but one hidden fleet for everybody, sunk in the fewest shots, suits this game well. It follows once the common daily format exists. |  |  |
 | Invite by link | incomplete | [partial 2/5](OURS.md#oursinvite-by-link) | A link sent for this evening fails when the host is offline. A challenge link will carry the game and its settings and wait on the server. |  |  |
-| Puzzle library (chess) | incomplete | [partial 2/5](OURS.md#ourspuzzle-librarychess) | Two thousand puzzles last a keen solver a few weeks, and the open source we use holds millions. The starting set will grow without slowing a release. |  |  |
 | Quick pairing | incomplete | [partial 2/5](OURS.md#oursquick-pairing) | A newcomer must open a space and a game before searching. Offer a direct start and make the nearby clock option visible before the wait. |  |  |
 | Short path to the first move | incomplete | [partial 4/5](OURS.md#ourstime-to-first-move) | Six presses before a first move loses newcomers. The home screen gets a play section where one press opens a ready board against the computer. |  |  |
 | Daily puzzle (hearts) | missing | [absent](OURS.md#oursdaily-puzzlehearts) | One deal for everybody against the same computer players lets friends compare points. It follows once the common daily format exists. |  |  |
@@ -30,6 +29,7 @@ Being built, or next to be built.
 | Play without an account | behind | [present 4/5](OURS.md#oursguest-play) | Guests can already do nearly everything. What holds them back is having to open a space first, which the play section removes. |  |  |
 | Guests can accept an invitation | behind | [present 3/5](OURS.md#oursinvite-without-account) | A guest joins the room and accepts the game, then waits for the host. Combine these steps when the host has already chosen a game. |  |  |
 | Phone layout | behind | [present 3/5](OURS.md#oursphone-layout) | The board starts about two fifths of the way down a phone. Title, players and turn need less height. |  |  |
+| Puzzle library (chess) | behind | [present 3/5](OURS.md#ourspuzzle-librarychess) | The graded library now has 30,600 puzzles. Rival catalogues still go deeper, and a rare combination of theme and opening can exhaust a daily selection. |  |  |
 | Timed and streak modes (numberlink) | missing | [absent](OURS.md#ourspuzzle-modesnumberlink) | A timed run over many small boards gives short sessions a purpose beside the packs. |  |  |
 | Clock choices (hearts) | incomplete | [partial 2/5](OURS.md#oursclock-optionshearts) | Matched Hearts has no clock, so one absent player holds three others in a rated game. Each play gets a time limit and a computer player takes an abandoned seat. |  |  |
 | Achievements and levels | missing | [absent 1/5](OURS.md#oursachievements) | After the first sessions nothing marks progress or suggests a next goal besides the rating. |  |  |
