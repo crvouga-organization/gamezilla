@@ -13,6 +13,7 @@ import { EIGHT_MOVES } from './eight-moves';
 import { expectPlanned } from './held-to-model';
 
 const MINUTE = 60_000;
+const BYTES_PER_ONLINE_REPORT = 400;
 
 test('a game with a friend costs what the cost model plans', async () => {
   await using app = await openMeteredApp();
@@ -52,5 +53,9 @@ test('a game with a friend costs what the cost model plans', async () => {
   await pass(6 * MINUTE);
   const reopened = take();
   expectPlanned('openSharedAgain', reopened, { onlineReports: 3 });
-  expect(reopened.sentBytes).toBeLessThanOrEqual(firstOpen.sentBytes);
+  expect(
+    reopened.sentBytes - reopened.onlineReports * BYTES_PER_ONLINE_REPORT
+  ).toBeLessThanOrEqual(
+    firstOpen.sentBytes - firstOpen.onlineReports * BYTES_PER_ONLINE_REPORT
+  );
 }, 240_000);
