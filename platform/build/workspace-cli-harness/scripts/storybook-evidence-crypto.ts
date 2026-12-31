@@ -1,20 +1,18 @@
+// @io-wall-ok random
 import {
   constants,
   createCipheriv,
   createDecipheriv,
   privateDecrypt,
   publicEncrypt,
+  randomBytes,
 } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { requireRecord, requireString } from './checked-json';
 import { decodeBaselineLog, encodeBaselineLog } from './storybook-baseline-log';
 
-export function sealEvidence(
-  plaintext: string,
-  publicKey: string,
-  entropy: Uint8Array
-): string {
-  if (entropy.length !== 44) throw new Error('Expected 44 bytes of entropy');
+export function sealEvidence(plaintext: string, publicKey: string): string {
+  const entropy = randomBytes(44);
   const key = entropy.slice(0, 32);
   const iv = entropy.slice(32);
   const cipher = createCipheriv('aes-256-gcm', key, iv);

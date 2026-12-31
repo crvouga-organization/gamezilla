@@ -18,6 +18,7 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show, untrack, useContext } from 'solid-js';
+import { GameReadingsProvider, useBoardAnnouncing } from '../game-clock';
 import { type GameTileMotif, useGameMotif } from '../game-tile/index';
 import styles from '../game-ui.module.css';
 import { ReplayHost, useReviewOffer } from '../game-watching/index';
@@ -90,6 +91,13 @@ function HeadingTools(props: {
 
 /** Shows a game session with its title, match details, and play area. */
 export function GameScreen(props: GameScreenProps): JSX.Element {
+  return (
+    <GameReadingsProvider>
+      <ScreenContent {...props} />
+    </GameReadingsProvider>
+  );
+}
+function ScreenContent(props: GameScreenProps): JSX.Element {
   const scroll = createScrollStop();
   const facts = createScreenSlot(() => props.facts);
   const menu = createScreenSlot(() => props.boardMenu);
@@ -396,12 +404,14 @@ export function BoardMoves(props: MoveMenuProps): JSX.Element {
 function MoveMenu(props: MoveMenuProps): JSX.Element {
   const { t } = useLingui();
   const { open, setOpen, notice, announce } = useMoveNotice(props);
+  const spokenByBoard = useBoardAnnouncing();
   return (
     <div class={componentStyles['moves']}>
       <span
         class={componentStyles['notice']}
         role="status"
         aria-atomic="true"
+        aria-hidden={spokenByBoard() ? 'true' : undefined}
         data-announcing={notice() ? '' : undefined}
       >
         {notice()}
