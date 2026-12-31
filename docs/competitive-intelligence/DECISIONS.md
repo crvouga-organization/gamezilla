@@ -41,7 +41,6 @@ Being built, or next to be built.
 | Leaderboards | incomplete | [partial 2/5](OURS.md#oursleaderboards) | A table of your own opponents sorted by wins does not say how good you are. Friends and everybody will be ranked by rating. |  |  |
 | Legal move guidance (chess) | behind | [present 3/5](OURS.md#ourslegal-move-guidancechess) | Small dots are the market standard. The squares a piece can reach can be shown more clearly without hiding the position. |  |  |
 | Watch live | incomplete | [partial 3/5](OURS.md#ourslive-spectating) | Someone who watches has to be told so in every game and on a phone. |  |  |
-| Slip prevention (chess) | incomplete | [partial 2/5](OURS.md#oursmove-confirmationchess) | One stray touch plays a final move in a rated game. A second press on the destination will confirm where time is plentiful. |  |  |
 | Hints and take-back | incomplete | [partial 3/5](OURS.md#oursmove-help-in-play) | An enabled Hint button that does nothing damages trust in every other button. Every hint must answer and mark the board. |  |  |
 | Installable or native app | incomplete | [partial 3/5](OURS.md#oursnative-app) | The web app can be installed but never offers it, and without notices an installed app has little point. Both come together. |  |  |
 | First-run guidance | incomplete | [partial 3/5](OURS.md#oursonboarding-guidance) | Good interactive lessons exist in all ten games and are never offered. They get one quiet offer on the first game of each kind. |  |  |
