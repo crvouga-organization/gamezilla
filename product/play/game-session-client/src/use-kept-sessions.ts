@@ -17,7 +17,8 @@ import { retain } from './history-pagination';
 
 export function useKeptSessions(
   person: Accessor<string>,
-  gameId: Accessor<string>
+  gameId: Accessor<string>,
+  deviceOnly = false
 ) {
   const sync = useSyncEngine();
   const [pages, setPages] = createSteadySignal(
@@ -32,6 +33,7 @@ export function useKeptSessions(
   );
   const [answered, setAnswered] = createSteadySignal(asked, () => false);
   createSteadyEffect(asked, (queries) => {
+    if (deviceOnly) return;
     const held = sync.subscribeQueries(queries);
     let live = true;
     void held.ready.then((ready) => {
@@ -56,7 +58,7 @@ export function useKeptSessions(
     })
   );
   const saved = retain(kept, () => JSON.stringify([person(), gameId()]));
-  const fetching = () => sync.status().online && !answered();
+  const fetching = () => !deviceOnly && sync.status().online && !answered();
   const shownPages = () =>
     fetching() && pages().length > 1 ? pages().length - 1 : pages().length;
   return {

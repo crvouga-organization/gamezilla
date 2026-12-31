@@ -1,0 +1,34 @@
+import { expect, test } from 'bun:test';
+import { openGameHistory } from '@product/game-session-harness/game-history-actions';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
+import { pickGame } from '@product/game-session-harness/game-navigation';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { actorUi } from '@product/test-world-harness/actor-ui';
+import { openConformanceHarness } from './conformance-world';
+
+test('a guest can fix a bad paste, replay PGN and download again without a saved game', async () => {
+  await using s = await openConformanceHarness();
+  await s.apply(startSpace, 'alice');
+  await s.apply(pickGame, 'alice', 'chess');
+  await s.apply(openGameHistory, 'alice');
+  const ui = await s.read(actorUi, 'alice');
+  await ui.get('history-menu').tap();
+  await ui.get('history-download').expect.hidden();
+  await ui.get('history-open').tap();
+  const paste = ui.get('history-pgn');
+  await paste.input('1. e4 e5 2. Ke9');
+  const replay = ui.get('history-file-replay');
+  await replay.tap();
+  await ui.get('history-file-error').expect.visible();
+  await paste.clear();
+  await paste.input('1. f3 e5 2. g4 Qh4# 0-1');
+  await replay.tap();
+  await ui.get('game-history-review-move').expect.visible();
+  expect(await s.read(gameHistoryReviewPosition, 'alice')).toContain(
+    'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR'
+  );
+  await ui.get('game-session-commands').tap();
+  expect(await ui.get('replay-download').attribute('download')).toBe(
+    'chess-game.pgn'
+  );
+}, 60000);
