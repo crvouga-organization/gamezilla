@@ -23,11 +23,14 @@ function useSpaceCardPeople(
   const present = useOpenSpacePeople(spaceId);
   const games = useGamesRegistry();
   const guestIds = createMemo(
-    () =>
-      present
+    () => {
+      const host = hostId();
+      if (host === null) return [];
+      return present
         .people()
         .map((person) => person.id)
-        .filter((id) => id !== hostId()),
+        .filter((id) => id !== host);
+    },
     { equals: (a, b) => a.join('\n') === b.join('\n') }
   );
   useSyncedProfiles(guestIds);

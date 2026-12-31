@@ -100,7 +100,7 @@ How do people find, keep and return to each other?
 | Friends list | ahead | [present 4/5](OURS.md#oursfriends-list) | [chess-com.friends-list](rivals/CHESS_COM.md#chess-comfriends-list) 3/5 | 25 |
 | Player profile | behind | [present 4/5](OURS.md#oursplayer-profile) | [chess-com.player-profile](rivals/CHESS_COM.md#chess-complayer-profile) 5/5 | 23 |
 | Clubs and groups | missing | [absent 1/5](OURS.md#oursclubs-or-groups) | [chess-com.clubs-or-groups](rivals/CHESS_COM.md#chess-comclubs-or-groups) | 20 |
-| Friend activity | incomplete | [partial 2/5](OURS.md#oursactivity-feed) | [chess-com.activity-feed](rivals/CHESS_COM.md#chess-comactivity-feed) 4/5 | 20 |
+| Friend activity | level | [present 4/5](OURS.md#oursactivity-feed) | [chess-com.activity-feed](rivals/CHESS_COM.md#chess-comactivity-feed) 4/5 | 20 |
 | Block, report and moderation | behind | [present 3/5](OURS.md#ourssafety-controls) | [fleet-battle.safety-controls](rivals/FLEET_BATTLE.md#fleet-battlesafety-controls) 5/5 | 24 |
 
 ## Shared rooms
