@@ -482,7 +482,8 @@ export function PerformanceMonitor(
 import { DismissibleBanner } from '@platform/ui-client/dismissible-top-banner';
 
 type SessionAlertProps = {
-  readonly cause: 'sign-in-expired' | 'update-required';
+  readonly cause: keyof typeof interruptions;
+  readonly recovering?: boolean;
   readonly visible: boolean;
   readonly title: string;
   readonly message: JSX.Element;
@@ -502,7 +503,7 @@ export function Interruption(props: SessionAlertProps): JSX.Element {
       tone={policy().tone}
       title={props.title}
       subtitle={props.message}
-      actionLabel={props.recovery}
+      actionLabel={props.recovering ? undefined : props.recovery}
       onActionClick={props.onRecover}
       actionDataSet={props.recoveryDataSet}
       dataSet={props.dataSet}
@@ -513,6 +514,7 @@ export function Interruption(props: SessionAlertProps): JSX.Element {
 const interruptions = {
   'sign-in-expired': { position: 'top', tone: 'warning' },
   'update-required': { position: 'top', tone: 'warning' },
+  'temporary-storage': { position: 'top', tone: 'warning' },
 } as const;
 function sessionInterruption(cause: keyof typeof interruptions) {
   return interruptions[cause];

@@ -44,6 +44,10 @@ export class HttpResponseBarrier {
     work: () => Promise<Response>,
     signal: AbortSignal
   ): Promise<Response> {
+    assert.nonNegativeInteger(
+      this.requests,
+      'Invalid request count at the response barrier'
+    );
     this.requests++;
     await this.wait('before', this.admitted ? this.lifetime.signal : signal);
     if ((!this.admitted && signal.aborted) || this.lifetime.signal.aborted)

@@ -6,7 +6,10 @@ import { createVirtualClock } from '@platform/test-runtime-shared/clock';
 import { createScheduler } from '@platform/test-runtime-shared/scheduler';
 import { createTimers } from '@platform/test-runtime-shared/timers';
 import { createHarnessNet } from '@product/test-world-harness/net';
-import { createSerializedRunFor } from '@product/test-world-harness/wait-pump';
+import {
+  createHarnessDomWait,
+  createSerializedRunFor,
+} from '@product/test-world-harness/wait-pump';
 
 // regression: harness-advance-expires-healthy-http
 test('two quiet minutes let healthy HTTP finish before its request deadline', async () => {
@@ -103,4 +106,37 @@ test('a watchdog never fires because the code it waits for is slow to load', asy
   });
   await createSerializedRunFor(scheduler)(120_000);
   expect(result).toBe('ready');
+});
+
+test('the DOM deadline and the simulated interaction advance on the same clock', async () => {
+  const scheduler = createScheduler(createVirtualClock());
+  const { clock, pump } = createHarnessDomWait({
+    scheduler: { underlying: scheduler, virtual: true },
+  });
+  const start = clock.now();
+  let fired = false;
+  scheduler.scheduleAfter(900, () => {
+    fired = true;
+  });
+  await pump();
+  expect(clock.now() - start).toBe(500);
+  expect(fired).toBe(false);
+  await pump();
+  expect(clock.now() - start).toBe(900);
+  expect(fired).toBe(true);
+  await pump();
+  expect(clock.now() - start).toBe(1400);
+});
+
+test('an idle wall-clock session yields without requesting a simulated time step', async () => {
+  const underlying = createScheduler(createVirtualClock());
+  const steps: number[] = [];
+  const { pump } = createHarnessDomWait({
+    scheduler: { underlying, virtual: false },
+    runFor: async (ms) => {
+      steps.push(ms);
+    },
+  });
+  await pump();
+  expect(steps).toEqual([0]);
 });

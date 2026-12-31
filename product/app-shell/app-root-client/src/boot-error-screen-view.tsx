@@ -17,7 +17,11 @@ import type { JSX } from '@solidjs/web';
 import { createSignal, Match, Show, Switch } from 'solid-js';
 import { ErrorDetails, ReportBugAction } from './recovery-support';
 
-export type LocalDatabaseBootErrorKind = 'stuck' | 'otherTab' | 'failed';
+export type LocalDatabaseBootErrorKind =
+  | 'stuck'
+  | 'otherTab'
+  | 'full'
+  | 'failed';
 
 export type LocalDatabaseBootErrorScreenViewProps = {
   readonly kind: LocalDatabaseBootErrorKind;
@@ -35,6 +39,9 @@ function BootErrorTitle(props: {
   const productName = PRODUCT_NAME;
   return (
     <Switch fallback={<Trans>Couldn’t open your saved data</Trans>}>
+      <Match when={props.kind === 'full'}>
+        <Trans>Not enough space to open your saved data</Trans>
+      </Match>
       <Match when={props.kind === 'otherTab'}>
         <Trans>{productName} is open in another tab</Trans>
       </Match>
@@ -57,6 +64,12 @@ function BootErrorBody(
         </Trans>
       }
     >
+      <Match when={props.kind === 'full'}>
+        <Trans>
+          Free up space on this device, then reload. Keep this app’s data so you
+          don’t lose moves that haven’t synced.
+        </Trans>
+      </Match>
       <Match when={props.kind === 'stuck'}>
         <Trans>
           Close any other tabs running {productName}, then reload. Everything

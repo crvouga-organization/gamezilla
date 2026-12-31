@@ -3,7 +3,6 @@ import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context'
 import { TaskScope } from '@platform/ui-semantic-client/semantic-page';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import { AppUpdateRequiredBanner } from './app-update-required';
 import { useAppHost } from './embedded-app-context';
 import { usePerfHudPreference } from './perf-hud-preference';
 
@@ -35,7 +34,6 @@ export function AppUiProvider(props: {
   const engine = useSyncEngine();
   return (
     <>
-      <AppUpdateRequiredBanner />
       <DeferredPerfHudOverlay />
       <TaskScope
         subject="application"

@@ -44,9 +44,7 @@ function storyRows(tables: readonly StorySqlTable[], text: string): Row[] {
   return [...table.rows];
 }
 
-export function createStorySqlClient(
-  tables: readonly StorySqlTable[]
-): SqlClient {
+function createStorySqlClient(tables: readonly StorySqlTable[]): SqlClient {
   const query = async <T extends Row>(statement: Sql<T>): Promise<T[]> => {
     const rows = storyRows(tables, statement.sql);
     if (!isRowList<T>(rows)) throw new Error('story rows must be records');
