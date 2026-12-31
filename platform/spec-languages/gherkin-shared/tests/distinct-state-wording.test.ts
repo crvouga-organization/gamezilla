@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { nearDuplicates } from '@platform/gherkin-shared/similarity';
+import { nearDuplicates } from '@platform/gherkin-shared/smells';
 
 test('different argument domains, progress states and timing promises stay distinct', () => {
   // regression: gherkin-distinct-contracts-collapsed
