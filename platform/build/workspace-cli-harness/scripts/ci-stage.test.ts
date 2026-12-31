@@ -20,7 +20,7 @@ import {
   isBlockingCiTask,
   PR_TASKS,
 } from './ci-stage';
-import { MAIN_VERIFY_TASKS, RELEASE_JOURNEY_TASKS } from './turbo-ci-run';
+import { MAIN_VERIFY_TASKS, RELEASE_JOURNEY_TASKS } from './turbo-ci-catalog';
 import { readTurboTasks } from './turbo-config';
 
 const workflowShape = objectOf({
@@ -108,6 +108,8 @@ test('a pull request runs only the tasks that cannot wait for Release', () => {
   const pr = ciStageTasks(MAIN_VERIFY_TASKS, 'pr');
   expect([...pr].sort()).toEqual([...PR_TASKS].sort());
   expect(pr).toEqual([
+    '//#task:deps:cycles',
+    '//#task:deps:unused',
     '@platform/workspace-cli-harness#verify:root-lint',
     '@platform/workspace-cli-harness#ci:syncpack',
     '@platform/workspace-cli-harness#ci:workspace-lifecycle',
