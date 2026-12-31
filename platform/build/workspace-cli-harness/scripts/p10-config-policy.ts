@@ -200,10 +200,11 @@ export function oxlintViolations(configSource: string): string[] {
 }
 
 export const BLOCKING_WORKFLOWS = [
-  'ui-quality.yml',
-  'deploy.yml',
-  'unit-tests.yml',
-  'infra.yml',
+  'verify-ui-quality.yml',
+  'deploy-web.yml',
+  'repair-rollback.yml',
+  'verify-fast-unit-tests.yml',
+  'deploy-infrastructure.yml',
 ] as const;
 const EVASIONS = [
   /continue-on-error:\s*(?!false\b)\S+/,
@@ -440,7 +441,7 @@ function allowedMetadataStep(
   step: Json,
   index: number
 ): boolean {
-  if (!/^\.github\/workflows\/ui-quality\.yml$/.test(path)) return false;
+  if (!/^\.github\/workflows\/verify-ui-quality\.yml$/.test(path)) return false;
   if (index === 0) return step['id'] === 'budget';
   if (index !== 1) return false;
   return (
@@ -472,7 +473,7 @@ function safeReviewJob(path: string, id: string, job: unknown): boolean {
 function trustedComment(path: string, id: string, job: Json): boolean {
   const permissions = job['permissions'];
   return (
-    path === '.github/workflows/ui-quality.yml' &&
+    path === '.github/workflows/verify-ui-quality.yml' &&
     id === 'ui-quality-comment' &&
     job['if'] ===
       "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.pr_number != ''" &&
@@ -500,7 +501,7 @@ function reviewAccessErrors(
 
 export function reviewWorkflow(path: string, settings: Json, jobs: unknown) {
   const events = workflowEvents(settings['on']);
-  if (path === '.github/workflows/mobile.yml') {
+  if (path === '.github/workflows/deploy-mobile.yml') {
     return {
       events,
       problems: passesToken([settings, jobs])
@@ -510,7 +511,7 @@ export function reviewWorkflow(path: string, settings: Json, jobs: unknown) {
   }
   if (
     !events.some((event) => REVIEW_EVENTS.has(event)) &&
-    path !== '.github/workflows/ui-quality.yml'
+    path !== '.github/workflows/verify-ui-quality.yml'
   )
     return undefined;
   return { events, problems: reviewAccessErrors(path, settings, jobs) };

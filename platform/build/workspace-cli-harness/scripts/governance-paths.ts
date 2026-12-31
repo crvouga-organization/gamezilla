@@ -3,11 +3,14 @@ import { reviewedFiles } from './governance-reviewed-files';
 const REQUIRED_GOVERNANCE_PATHS: readonly string[] = [
   ...reviewedFiles.keys(),
   'mise-tasks/ci-contracts',
-  '.github/workflows/ui-quality.yml',
-  '.github/workflows/deploy.yml',
+  '.github/workflows/verify-ui-quality.yml',
+  '.github/workflows/deploy-web.yml',
 ];
 
-const EXTRA_PROTECTED = ['infra.yml', 'failure-reconciliation.yml'];
+const EXTRA_PROTECTED = [
+  'deploy-infrastructure.yml',
+  'ops-failure-reconciliation.yml',
+];
 const isProtected = (p: string): boolean =>
   REQUIRED_GOVERNANCE_PATHS.includes(p) ||
   p === 'turbo.json' ||

@@ -1,0 +1,112 @@
+name: Verify Mobile
+run-name: "Verify Mobile · source run ${{ github.event.workflow_run.id }} · ${{ github.event.workflow_run.head_sha }}"
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [Deploy Mobile]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read # read the exact deployment attempt
+
+concurrency:
+  group: verify-mobile-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+  cancel-in-progress: false
+
+jobs:
+  signed:
+    name: Identify signed builds
+    if: >-
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.path == '.github/workflows/deploy-mobile.yml' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      android: ${{ steps.signed.outputs.android }}
+      ios: ${{ steps.signed.outputs.ios }}
+    steps:
+      - id: signed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" |
+            jq -er '
+              if (.jobs | length) == 0 or .total_count != (.jobs | length) then error("Incomplete deployment job list") else . end |
+              [.jobs[].steps[]? | select(.conclusion == "success") | .name] as $steps |
+              "android=\($steps | index("Sign the bundle") != null)",
+              "ios=\($steps | index("Sign and export internal-only build") != null)"
+            ' >> "$GITHUB_OUTPUT"
+
+  verify-android:
+    name: Verify Android signature and provenance
+    needs: signed
+    if: needs.signed.outputs.android == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # download the signed build
+      attestations: read # verify the deployment attestation
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          name: signed-android-${{ github.event.workflow_run.head_sha }}-${{ github.event.workflow_run.run_attempt }}
+          path: ${{ runner.temp }}/signed-android
+      - name: Verify signature and source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/signed-android"
+          keytool -importcert -noprompt -alias upload -file upload.cer -keystore trust.p12 -storepass changeit
+          jarsigner -verify -strict -keystore trust.p12 -storepass changeit app-release.aab upload
+          archive=app-release.aab
+          gh attestation verify "$archive" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/deploy-mobile.yml" \
+            --source-ref refs/heads/main --source-digest "$SOURCE" --deny-self-hosted-runners
+
+  verify-ios:
+    name: Verify iOS signature and provenance
+    needs: signed
+    if: needs.signed.outputs.ios == 'true'
+    runs-on: macos-26
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # download the signed build
+      attestations: read # verify the deployment attestation
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          name: signed-ios-${{ github.event.workflow_run.head_sha }}-${{ github.event.workflow_run.run_attempt }}
+          path: ${{ runner.temp }}/signed-ios
+      - name: Verify signature and source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/signed-ios"
+          archives=(*.ipa)
+          [[ ${#archives[@]} == 1 && -f "${archives[0]}" ]]
+          archive=${archives[0]}
+          extracted=$(mktemp -d)
+          ditto -x -k "$archive" "$extracted"
+          codesign --verify --strict --deep "$extracted"/Payload/*.app
+          gh attestation verify "$archive" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/deploy-mobile.yml" \
+            --source-ref refs/heads/main --source-digest "$SOURCE" --deny-self-hosted-runners

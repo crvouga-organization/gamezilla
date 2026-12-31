@@ -123,18 +123,20 @@ Targets declare unsupported actions, observations and environmental noise in `ga
 
 | Workflow | When | What it does |
 |---|---|---|
-| `exploratory-testing.yml` | Every 2 hours | plan → explore on 4 runners → compare with a real stack once a day → merge → file findings |
-| `regression-testing.yml` | Push to `main`, every 2 hours | Replays every case and every open finding on `main`, then marks findings fixed or returned |
-| `exploratory-health.yml` | Every 2 hours | Reports gaps in exploration, regression replays and defect detection |
+| `verify-exploratory-testing.yml` | Every 2 hours | plan → explore on 4 runners → compare with a real stack once a day → merge |
+| `ops-exploratory-findings.yml` | After each exploration report | Validate the source run and file findings from that attempt |
+| `verify-regression-testing.yml` | Every 15 minutes | Replay each case and open finding on `main` and save evidence |
+| `ops-regression-findings.yml` | After regression testing | Validate replay evidence and mark findings fixed or reopened |
+| `verify-exploratory-health.yml` | Every 2 hours | Reports gaps in exploration, regression replays and defect detection |
 
 - Use `seed` to repeat a generation, including shard and lane seeds.
 - Prioritize changed, novel or neglected targets.
 - Each generation replaces the corpus, coverage and statistics artifact. It expires after three days.
 - Up to four exploration shards run concurrently. Each starts with its own time allowance.
-- Exploration runs read-only without tokens or production access. Only the last job can write issues, from a validated file.
-- **Pause**: set the repository variable `EXPLORATORY_TESTING` to `paused`. `EXPLORATORY_TESTING_SHARDS` changes the number of runners.
+- Exploration has read-only permissions and no production access. Ops Exploratory Findings files issues, and Ops Regression Findings updates them using validated replay evidence.
+- To pause exploration, set the repository variable `EXPLORATORY_TESTING` to `paused`. `EXPLORATORY_TESTING_SHARDS` changes the number of runners.
 
-Include `regression.test.ts` and bounded, fixed-seed `exploratory*.test.ts` in each affected package’s `test` script. Unit Tests runs these asynchronously on `main`. Contracts exercises planted defects in `test:contract:<n>` for affected workspaces on push and the entire repository daily.
+Include `regression.test.ts` and bounded, fixed-seed `exploratory*.test.ts` in each affected package’s `test` script. Verify Full Unit Tests runs these on `main` daily. Verify Contracts exercises planted defects in `test:contract:<n>` every 15 minutes. Verify Full Contracts runs the deeper suite daily.
 
 ## A finding, from discovery to proof
 

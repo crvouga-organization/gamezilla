@@ -65,7 +65,7 @@ function read(file: string): { source: string; workflow: Workflow } {
 const TOFU_TASK = /#(apply|plan|drift|unlock):|scripts\/tofu\.ts/;
 
 test('OpenTofu applies when the stacks, the plan policy, the retired provider step or the product identity change, or on dispatch', () => {
-  const { workflow } = read('infra.yml');
+  const { workflow } = read('deploy-infrastructure.yml');
   expect(workflow.on.push?.paths).toEqual([
     'product/infrastructure/infra-shared/tofu/**',
     'product/infrastructure/infra-shared/policy/**',
@@ -75,13 +75,13 @@ test('OpenTofu applies when the stacks, the plan policy, the retired provider st
     'product/infrastructure/infra-server/scripts/github-security.ts',
     'product/infrastructure/infra-server/src/github-security.ts',
     'product/brand/product-identity-shared-neutral/product-identity.json',
-    '.github/workflows/infra.yml',
+    '.github/workflows/deploy-infrastructure.yml',
   ]);
   expect(workflow.on.workflow_dispatch).toBeDefined();
 });
 
 test('production applies its foundation, then its edge', () => {
-  const { workflow } = read('infra.yml');
+  const { workflow } = read('deploy-infrastructure.yml');
   const production = workflow.jobs['infra-production'];
   expect(production?.needs).toEqual(['infra-fleet']);
   const order = (production?.steps ?? []).flatMap((step) => {
@@ -100,14 +100,18 @@ test('only infrastructure workflows run OpenTofu', () => {
       job.steps.some((step) => TOFU_TASK.test(step.run ?? ''))
     );
     expect(runsTofu, file).toBe(
-      ['infra.yml', 'infra-drift.yml', 'restore-drill.yml'].includes(file)
+      [
+        'deploy-infrastructure.yml',
+        'verify-infrastructure-drift.yml',
+        'verify-restore-drill.yml',
+      ].includes(file)
     );
   }
 });
 
 // regression: pr-infra-plan-reads-fixture-state-bucket
 test('every OpenTofu job runs with the configured product identity', () => {
-  const { workflow } = read('infra.yml');
+  const { workflow } = read('deploy-infrastructure.yml');
   let checked = 0;
   for (const [name, job] of Object.entries(workflow.jobs)) {
     if (!job.steps.some((step) => TOFU_TASK.test(step.run ?? ''))) continue;
@@ -120,7 +124,11 @@ test('every OpenTofu job runs with the configured product identity', () => {
   expect(checked).toBeGreaterThan(0);
 });
 test('infrastructure and restore do not wait for the factory', () => {
-  for (const file of ['infra.yml', 'infra-drift.yml', 'restore-drill.yml'])
+  for (const file of [
+    'deploy-infrastructure.yml',
+    'verify-infrastructure-drift.yml',
+    'verify-restore-drill.yml',
+  ])
     expect(read(file).source).not.toMatch(
       /factory-paused|factory%2Fproduction/
     );

@@ -6,7 +6,7 @@ import { claimReleaseData } from '@product/app-shell-server/migrate';
 import { parseSequence } from '@product/app-shell-server/release-order';
 
 const cacheDir = join(import.meta.dirname, '../.cache');
-const sequence = parseSequence(process.env['GITHUB_RUN_NUMBER']);
+const sequence = parseSequence(process.env['RELEASE_SEQUENCE']);
 const outcome = await claimReleaseData(sequence);
 mkdirSync(cacheDir, { recursive: true });
 writeFileSync(

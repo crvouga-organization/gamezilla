@@ -63,7 +63,7 @@ test('health probes refuse redirects so non-canonical hosts fail fast', async ()
 });
 
 test('release-build persists the bounded Lingui macro transform cache across releases', () => {
-  const jobs = workflowJobs('deploy.yml');
+  const jobs = workflowJobs('deploy-web.yml');
   const steps = jobs['release-build']?.steps ?? [];
   const cacheIdx = steps.findIndex(
     (step) =>

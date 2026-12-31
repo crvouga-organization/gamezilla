@@ -1,0 +1,251 @@
+name: Deploy Mobile
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/client/android/**'
+      - 'apps/client/ios/**'
+      - 'apps/client/capacitor.config.ts'
+      - 'apps/client/package.json'
+      - 'product/developer-tools/release-gate-harness/scripts/prepare-mobile-assets.ts'
+      - 'product/developer-tools/release-gate-harness/scripts/mobile-artwork.ts'
+      - 'product/developer-tools/ui-identity-harness/artwork.ts'
+      - 'platform/ui/ui-shared/src/app-icon.ts'
+      - 'platform/ui/ui-shared/src/design-tokens.json'
+      - '.github/actions/mobile-*/**'
+      - '.github/workflows/deploy-mobile.yml'
+  workflow_dispatch:
+    inputs:
+      testflight_only:
+        description: Run iOS and internal TestFlight only
+        type: boolean
+        default: false
+      promote_play_version_code:
+        description: Optional internal versionCode to explicitly promote to Google Play production
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  mobile-android:
+    name: mobile:android
+    if: ${{ !inputs.testflight_only && !inputs.promote_play_version_code }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: mobile-android-${{ github.ref }}
+      cancel-in-progress: true
+    outputs:
+      artifact: ${{ steps.bundle.outputs.artifact-id }}
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &number
+        name: Continue store build numbers above the previous mobile workflow
+        run: echo "MOBILE_BUILD_NUMBER=$((1000000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/mobile-prepare
+        with:
+          tools: bun node java
+          identity: ${{ vars.PRODUCT_IDENTITY_JSON }}
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: android-${{ runner.os }}-${{ hashFiles('bun.lock', '**/gradle-wrapper.properties', '**/*.gradle') }}
+      - name: Build release bundle
+        working-directory: apps/client/android
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;37.0.0'
+          ./gradlew :app:bundleRelease --console=plain
+      - id: bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-${{ github.sha }}-${{ github.run_attempt }}
+          path: apps/client/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 3
+  mobile-play:
+    name: mobile:play
+    needs: mobile-android
+    if: github.ref == 'refs/heads/main' && !inputs.promote_play_version_code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: mobile-internal
+    concurrency:
+      group: mobile-play-internal
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write # request a short-lived signing identity
+      attestations: write # publish signed build provenance
+      artifact-metadata: write # associate provenance with the release artifact
+    steps:
+      - *checkout
+      - *number
+      - name: Check Google Play release configuration
+        id: play_config
+        env:
+          ANDROID_UPLOAD_STORE_B64: ${{ secrets.ANDROID_UPLOAD_STORE_B64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ vars.ANDROID_KEY_ALIAS }}
+          PLAY_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.PLAY_WORKLOAD_IDENTITY_PROVIDER }}
+          PLAY_PUBLISHER_SERVICE_ACCOUNT: ${{ vars.PLAY_PUBLISHER_SERVICE_ACCOUNT }}
+        run: |
+          set -euo pipefail
+          present=0
+          missing=()
+          for name in ANDROID_UPLOAD_STORE_B64 ANDROID_STORE_PASSWORD ANDROID_KEY_PASSWORD ANDROID_KEY_ALIAS PLAY_WORKLOAD_IDENTITY_PROVIDER PLAY_PUBLISHER_SERVICE_ACCOUNT; do
+            if [[ -n "${!name}" ]]; then
+              present=$((present + 1))
+            else
+              missing+=("$name")
+            fi
+          done
+          if (( present == 0 )); then
+            echo "::warning::Google Play internal release credentials are not configured in mobile-internal; skipping Play signing and upload."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if (( ${#missing[@]} > 0 )); then
+            echo "::error::Incomplete Google Play internal release configuration in mobile-internal; missing: ${missing[*]}"
+            exit 1
+          fi
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+      - if: steps.play_config.outputs.configured == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.mobile-android.outputs.artifact }}
+          path: ${{ runner.temp }}/bundle
+          merge-multiple: true
+      - name: Sign the bundle
+        id: signed
+        if: steps.play_config.outputs.configured == 'true'
+        env:
+          UPLOAD_STORE_B64: ${{ secrets.ANDROID_UPLOAD_STORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ vars.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          store=$(mktemp "$RUNNER_TEMP/upload.XXXXXX")
+          trap 'rm -f "$store"' EXIT
+          printf '%s' "${UPLOAD_STORE_B64:?}" | base64 --decode > "$store"
+          cd "$RUNNER_TEMP/bundle"
+          keytool -exportcert -keystore "$store" -storepass:env STORE_PASSWORD -alias "${KEY_ALIAS:?}" -file upload.cer
+          jarsigner -keystore "$store" -storepass:env STORE_PASSWORD -keypass:env KEY_PASSWORD app-release.aab "${KEY_ALIAS:?}"
+      - id: google
+        if: steps.play_config.outputs.configured == 'true'
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ vars.PLAY_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.PLAY_PUBLISHER_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+      - name: Release to internal testers
+        if: steps.play_config.outputs.configured == 'true'
+        env:
+          GOOGLE_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+          PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
+        run: node .github/actions/mobile-release/play-internal.mjs "$RUNNER_TEMP/bundle/app-release.aab"
+      - if: ${{ !cancelled() && steps.signed.outcome == 'success' }}
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/bundle/app-release.aab
+      - if: ${{ !cancelled() && steps.signed.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-android-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/bundle/app-release.aab
+            ${{ runner.temp }}/bundle/upload.cer
+          if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 3
+
+  mobile-testflight:
+    name: mobile:testflight
+    if: github.ref == 'refs/heads/main' && !inputs.promote_play_version_code
+    runs-on: macos-26
+    timeout-minutes: 20
+    environment: mobile-internal
+    concurrency:
+      group: mobile-testflight-internal
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write # request a short-lived signing identity
+      attestations: write # publish signed build provenance
+      artifact-metadata: write # associate provenance with the release artifact
+    steps:
+      - *checkout
+      - *number
+      - uses: ./.github/actions/mobile-prepare
+        with:
+          tools: bun node
+          identity: ${{ vars.PRODUCT_IDENTITY_JSON }}
+      - name: Sign and export internal-only build
+        id: signed
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          IOS_APP_STORE_PROFILE_B64: ${{ secrets.IOS_APP_STORE_PROFILE_B64 }}
+          IOS_DISTRIBUTION_P12_B64: ${{ secrets.IOS_DISTRIBUTION_P12_B64 }}
+          IOS_P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
+        run: bash .github/actions/mobile-release/testflight.sh
+      - name: Upload to TestFlight internal testing
+        env:
+          ASC_KEY_ID: ${{ vars.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ vars.ASC_ISSUER_ID }}
+          ASC_KEY_P8_B64: ${{ secrets.ASC_KEY_P8_B64 }}
+          PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
+        run: node .github/actions/mobile-release/upload-ios.mjs
+      - if: ${{ !cancelled() && steps.signed.outcome == 'success' }}
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/testflight/*.ipa
+      - if: ${{ !cancelled() && steps.signed.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-ios-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/testflight/*.ipa
+          if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 3
+
+  mobile-play-promote:
+    name: mobile:play-promote
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.testflight_only && inputs.promote_play_version_code != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: mobile-production
+    concurrency:
+      group: mobile-play-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write # exchange GitHub identity for a short-lived Play API token
+    steps:
+      - *checkout
+      - id: google
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ vars.PLAY_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.PLAY_PUBLISHER_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+      - name: Promote verified internal build to production
+        env:
+          GOOGLE_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+          PROMOTE_VERSION_CODE: ${{ inputs.promote_play_version_code }}
+          PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
+        run: node .github/actions/mobile-release/play-promote.mjs

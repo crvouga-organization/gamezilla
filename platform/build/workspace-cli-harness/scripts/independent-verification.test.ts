@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { MAX_SPEC_PARTS } from './test-parts';
 import { NIGHTLY_SUITES } from './verify-profile';
-import { ROOT, workflow } from './verify-workflow-fixture';
+import { ROOT, suiteWorkflowFile, workflow } from './verify-workflow-fixture';
 
 // regression: github-verify-plan-output-secret-masking
 // regression: github-artifact-download-missing-runtime-token
@@ -24,7 +24,7 @@ import { ROOT, workflow } from './verify-workflow-fixture';
 // regression: nightly-visual-after-gate-exceeds-mandate
 test('a scheduled suite can start or rerun from its own checkout', () => {
   for (const name of Object.keys(NIGHTLY_SUITES)) {
-    const suite = workflow(`${name}.yml`);
+    const suite = workflow(suiteWorkflowFile(name));
     expect(Object.keys(suite.on).sort()).toEqual([
       'schedule',
       'workflow_dispatch',
@@ -54,11 +54,11 @@ test('a scheduled suite can start or rerun from its own checkout', () => {
 // regression: release-reapplies-shared-for-nightly-and-board
 // regression: release-verdict-without-plan
 test('diagnostics and verification evidence cannot decide publication', () => {
-  expect(Object.keys(workflow('storybook.yml').on)).toEqual([
+  expect(Object.keys(workflow('verify-component-diagnostics.yml').on)).toEqual([
     'workflow_dispatch',
   ]);
   const release = readFileSync(
-    join(ROOT, '.github/workflows/deploy.yml'),
+    join(ROOT, '.github/workflows/deploy-web.yml'),
     'utf8'
   );
   expect(release).not.toMatch(
@@ -73,7 +73,7 @@ test('diagnostics and verification evidence cannot decide publication', () => {
 // regression: nightly-gate-serial-task-execution
 test('long suites bound concurrent runners and let queued partitions use their entire job timeout', () => {
   for (const name of ['visual', 'behavior']) {
-    const config = workflow(`${name}.yml`);
+    const config = workflow(suiteWorkflowFile(name));
     const job = present(Object.values(config.jobs)[0], name);
     const shards = job.strategy?.matrix?.shard;
     if (!Array.isArray(shards)) throw new Error('missing partitions');
@@ -125,7 +125,7 @@ test('interval checks run independently and keep only the latest pending schedul
     'exploratory-testing',
     ...Object.keys(NIGHTLY_SUITES),
   ]) {
-    const suite = workflow(name + '.yml');
+    const suite = workflow(suiteWorkflowFile(name));
     expect(Object.keys(suite.on).sort(), name).toEqual([
       'schedule',
       'workflow_dispatch',
@@ -147,7 +147,7 @@ test('the frequent source checks consult task caches without skipping execution'
     'games',
     'contracts',
   ]) {
-    const suite = workflow(name + '.yml');
+    const suite = workflow(suiteWorkflowFile(name));
     const steps = present(suite.jobs[name]?.steps, name);
     const cache = present(
       steps.find((step) => step.with?.['path'] === '.turbo/cache'),
@@ -167,7 +167,7 @@ test('the frequent source checks consult task caches without skipping execution'
 
 test('daily unit and contract suites still exercise the full workspace with fresh inputs', () => {
   for (const name of ['full-unit-tests', 'full-contracts']) {
-    const suite = workflow(name + '.yml');
+    const suite = workflow(suiteWorkflowFile(name));
     const steps = present(suite.jobs[name]?.steps, name);
     const command = present(steps.at(-1)?.run, name);
     expect(command).toContain(

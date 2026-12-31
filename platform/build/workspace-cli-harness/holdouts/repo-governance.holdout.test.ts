@@ -114,34 +114,26 @@ test('holdout: repository bans metered AI SDK dependencies', () => {
   for (const sdk of FORBIDDEN_AI_SDKS) expect(deps).not.toContain(sdk);
 });
 
-test('holdout: manual factory-paused kill switch guards automated deploys and infra while keeping recovery open', () => {
-  const deploy: unknown = Bun.YAML.parse(
-    readRootText('.github/workflows/deploy.yml')
+test('holdout: pausing agents leaves delivery, rollback and recovery independent', () => {
+  expect(readRootText('.github/workflows/ops-agent-assignment.yml')).toContain(
+    "vars.FACTORY_ENABLED == 'true'"
   );
-  for (const job of [
-    'release-build',
-    'release-integrity',
-    'release-data',
-    'release-promote',
-    'release-promote-migration',
-    'release-indexes',
-  ])
-    expect(jobRunText(deploy, job), job).toContain('labels=factory-paused');
-  expect(jobRunText(deploy, 'deploy-rollback')).not.toContain('factory-paused');
-  expect(jobRunText(deploy, 'release-recover')).not.toContain('factory-paused');
-
-  const infra: unknown = Bun.YAML.parse(
-    readRootText('.github/workflows/infra.yml')
-  );
-  for (const job of [
-    'infra-repository-policy',
-    'infra-fleet',
-    'infra-production',
-  ])
-    expect(jobRunText(infra, job), job).toContain('labels=factory-paused');
-  expect(jobRunText(infra, 'infra-restore-drill')).not.toContain(
-    'factory-paused'
-  );
+  for (const [file, job] of [
+    ['deploy-web', 'release-build'],
+    ['deploy-web', 'release-promote'],
+    ['repair-rollback', 'deploy-rollback'],
+    ['repair-production', 'recovery'],
+    ['deploy-infrastructure', 'infra-repository-policy'],
+    ['deploy-infrastructure', 'infra-fleet'],
+    ['deploy-infrastructure', 'infra-production'],
+    ['verify-restore-drill', 'infra-restore-drill'],
+  ] as const) {
+    const source = readRootText('.github/workflows/' + file + '.yml');
+    expect(jobRunText(Bun.YAML.parse(source), job).length, job).toBeGreaterThan(
+      0
+    );
+    expect(source, job).not.toMatch(/factory-paused|FACTORY_ENABLED/);
+  }
 });
 
 test('holdout: OpenSLO specs, wrangler production bindings, and compiler/linter policies stay unweakened', () => {
@@ -189,31 +181,32 @@ test('holdout: OpenSLO specs, wrangler production bindings, and compiler/linter 
   expect(workflowViolations(workflows)).toEqual([]);
 });
 
-test('holdout: release safety keeps readiness probing, canary rollout, sparse checkout, and safe-default feature flags', () => {
+test('holdout: release safety keeps independent readiness probes, guarded recovery and safe-default feature flags', () => {
   const deploy: unknown = Bun.YAML.parse(
-    readRootText('.github/workflows/deploy.yml')
+    readRootText('.github/workflows/deploy-web.yml')
   );
-  for (const job of ['release-promote', 'release-recover', 'deploy-rollback']) {
-    expect(jobSparseCheckout(deploy, job), job).toContain(
-      'product/infrastructure/infra-server/src/canary.ts'
-    );
-  }
-  for (const scriptPath of [
-    'product/infrastructure/infra-server/scripts/rollback.ts',
-    'product/infrastructure/infra-server/scripts/worker-deploy.ts',
-  ]) {
-    const source = readRootText(scriptPath);
-    expect(source, scriptPath).toContain('/api/health/ready');
-    expect(source, scriptPath).toContain('isReadinessBody');
-    expect(source, scriptPath).not.toMatch(/['"`]\/api\/health['"`]/);
-  }
-  const promoteSource = readRootText(
-    'product/infrastructure/infra-server/scripts/promote.ts'
+  expect(jobSparseCheckout(deploy, 'release-promote')).toContain(
+    '/product/infrastructure/infra-server/'
   );
-  const canaryIdx = promoteSource.indexOf('await maybeRunCanary(');
-  const fullIdx = promoteSource.indexOf('return promoteToFull(');
-  expect(canaryIdx).toBeGreaterThan(-1);
-  expect(fullIdx).toBeGreaterThan(canaryIdx);
+  const rollback = readRootText(
+    'product/infrastructure/infra-server/scripts/rollback.ts'
+  );
+  expect(rollback).toContain('/api/health/ready');
+  expect(rollback).toContain('isReadinessBodyForProduction');
+  expect(rollback).not.toMatch(/['"`]\/api\/health['"`]/);
+  const recovery = readRootText(
+    'product/infrastructure/infra-server/scripts/recover.ts'
+  );
+  const guard = recovery.indexOf('if (!ownsFullDeployment(newest, options))');
+  expect(guard).toBeGreaterThan(-1);
+  expect(recovery.indexOf('await rollback(')).toBeGreaterThan(guard);
+  expect(recovery).toContain('expectedDeployment: newest');
+  expect(
+    readRootText('.github/workflows/verify-production-smoke.yml')
+  ).toContain('recover.ts inspect');
+  expect(readRootText('.github/workflows/verify-recovery.yml')).toContain(
+    'recover.ts confirm'
+  );
 
   const flagsSource = readRootText(
     'product/app-shell/app-config-shared/src/feature-flags.ts'

@@ -23,8 +23,8 @@ test('The independent catalog workflow refreshes puzzles without holding product
   );
   const workflow = (file: string) =>
     readFileSync(join(ROOT, '.github/workflows', file), 'utf8');
-  expect(workflow('release-maintenance.yml')).toContain('initialize:catalog');
-  expect(workflow('deploy.yml')).not.toContain('initialize:catalog');
+  expect(workflow('deploy-catalog.yml')).toContain('initialize:catalog');
+  expect(workflow('deploy-web.yml')).not.toContain('initialize:catalog');
   const manifest = requireRecord(
     JSON.parse(
       readFileSync(

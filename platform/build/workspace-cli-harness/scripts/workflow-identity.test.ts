@@ -50,7 +50,7 @@ function expectSetupCallers(name: string): void {
       expect(at(step, ['with', 'product-identity-json']), name).toBe(
         '${{ vars.PRODUCT_IDENTITY_JSON }}'
       );
-      if (name === 'deploy' || name === 'health')
+      if (name === 'deploy-web' || name === 'verify-health')
         expect(at(step, ['with', 'product-identity-mode']), name).toBe(
           'configured'
         );
@@ -85,7 +85,7 @@ test('composite identity configuration travels through declared inputs (regressi
   expect(at(configuredStep, ['if'])).toBe(
     "inputs.product-identity-mode == 'configured'"
   );
-  for (const name of ['live-journeys', 'deploy', 'health']) {
+  for (const name of ['verify-live-journeys', 'deploy-web', 'verify-health']) {
     expectSetupCallers(name);
   }
 });
@@ -105,11 +105,13 @@ test('configured builds check source spellings after identity materialization', 
 
 test('model checks install the pinned solver', () => {
   expect(
-    readFileSync(join(root, '.github/workflows/contracts.yml'), 'utf8')
+    readFileSync(join(root, '.github/workflows/verify-contracts.yml'), 'utf8')
   ).toContain('java http:alloy http:apalache');
 });
 test('the focused Storybook diagnostic runs the selected states within the job budget', () => {
-  const workflow = readYaml('.github/workflows/storybook.yml');
+  const workflow = readYaml(
+    '.github/workflows/verify-component-diagnostics.yml'
+  );
   expect(
     at(workflow, [
       'on',

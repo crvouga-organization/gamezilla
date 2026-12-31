@@ -170,7 +170,7 @@ export async function dispatch(p: Project, allowBoth: boolean) {
   const workflow = await p.gh([
     'workflow',
     'view',
-    'mobile.yml',
+    'deploy-mobile.yml',
     '--repo',
     p.repo,
     '--ref',
@@ -185,7 +185,7 @@ export async function dispatch(p: Project, allowBoth: boolean) {
   await p.gh([
     'workflow',
     'run',
-    'mobile.yml',
+    'deploy-mobile.yml',
     '--repo',
     p.repo,
     '--ref',

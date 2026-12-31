@@ -262,7 +262,7 @@ function collect(repo: string) {
   );
   const history = revisions.size
     ? api(
-        `repos/${repo}/actions/workflows/deploy.yml/runs?branch=main&event=push&per_page=50`,
+        `repos/${repo}/actions/workflows/deploy-web.yml/runs?branch=main&event=push&per_page=50`,
         '--jq',
         '.workflow_runs'
       )

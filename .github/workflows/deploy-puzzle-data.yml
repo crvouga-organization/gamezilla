@@ -1,0 +1,106 @@
+name: Deploy Puzzle Data
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Operational task to run on main
+        type: choice
+        default: populate-all
+        options:
+          - populate-chess
+          - populate-packs
+          - populate-all
+      chess_limit:
+        description: With populate-chess/populate-all, load only the first N puzzles (empty loads all)
+        type: string
+        required: false
+        default: ''
+      chess_restart:
+        description: With populate-chess/populate-all, ignore the saved cursor and load from the first row
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  ops-populate-chess:
+    name: ops:populate-chess
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && (inputs.task == 'populate-chess' || inputs.task == 'populate-all')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    environment: production
+    concurrency:
+      group: populate-chess
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    env:
+      SECRETS_ENV: prd
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      SHARED_DATA_BUCKET: ${{ vars.SHARED_DATA_BUCKET }}
+      SHARED_DATA_ENDPOINT: ${{ vars.SHARED_DATA_ENDPOINT }}
+      SHARED_DATA_REGION: ${{ vars.SHARED_DATA_REGION }}
+      SHARED_DATA_ACCESS_KEY_ID: ${{ secrets.SHARED_DATA_ACCESS_KEY_ID }}
+      SHARED_DATA_SECRET_ACCESS_KEY: ${{ secrets.SHARED_DATA_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+      - name: Seed the Lichess puzzles
+        id: seed
+        env:
+          LIMIT: ${{ inputs.chess_limit }}
+          RESTART: ${{ inputs.chess_restart }}
+        run: |
+          if [[ ! "$LIMIT" =~ ^[0-9]*$ ]]; then
+            echo "::error::chess_limit is a whole number of puzzles, or empty for all"
+            exit 1
+          fi
+          args=(--no-pretty)
+          if [[ -n "$LIMIT" ]]; then args+=(--limit "$LIMIT"); fi
+          if [[ "$RESTART" == 'true' ]]; then args+=(--no-resume); fi
+          bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- \
+            turbo run @product/chess-puzzle-server#seed:puzzles --only -- "${args[@]}"
+      - name: Rebuild the puzzle indexes
+        if: always() && steps.seed.conclusion != 'skipped'
+        run: bun run db:migrate
+
+  ops-populate-packs:
+    name: ops:populate-packs
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && (inputs.task == 'populate-packs' || inputs.task == 'populate-all')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    concurrency:
+      group: populate-packs
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    env:
+      SECRETS_ENV: prd
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+      - name: Seed the puzzle packs
+        run: bun run puzzles:seed-packs

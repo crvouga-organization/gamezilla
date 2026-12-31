@@ -13,8 +13,8 @@ import { delimiter, join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
 
 const WORKFLOWS = [
-  'deploy.yml',
-  'health.yml',
+  'deploy-web.yml',
+  'verify-health.yml',
   'verify-nightly.yml',
   'verify-pr.yml',
 ];

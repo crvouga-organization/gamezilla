@@ -32,7 +32,7 @@ export function fakeGitHub(answer: Answer) {
 export function workflowRun(changes: Partial<WorkflowRun> = {}): WorkflowRun {
   return {
     id: 1,
-    path: '.github/workflows/exploratory-testing.yml',
+    path: '.github/workflows/verify-exploratory-testing.yml',
     event: 'schedule',
     status: 'completed',
     conclusion: 'success',

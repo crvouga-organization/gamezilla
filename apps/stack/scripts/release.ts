@@ -8,6 +8,7 @@ import { requireReleaseWorkflow } from '@product/infra-server/release-context';
 import {
   dataOutputLines,
   parseClaimRecord,
+  webDeploySequence,
 } from '@product/infra-server/release-outputs';
 import {
   identityInput,
@@ -37,8 +38,11 @@ export function preparedConfiguredReleaseEnv(
 const dataRoot = join(import.meta.dirname, '../../..');
 const database = 'product/app-shell/app-shell-server';
 
-function writeDataOutcome(outcome: 'applied' | 'superseded'): void {
-  const lines = dataOutputLines(outcome);
+function writeDataOutcome(
+  outcome: 'applied' | 'superseded',
+  sequence: number
+): void {
+  const lines = dataOutputLines(outcome, sequence);
   if (outcome === 'applied') {
     process.stdout.write(`${lines.join('\n')}\n`);
   }
@@ -47,21 +51,23 @@ function writeDataOutcome(outcome: 'applied' | 'superseded'): void {
 }
 
 async function publishPreparedData(env: NodeJS.ProcessEnv): Promise<void> {
+  const sequence = webDeploySequence(env['GITHUB_RUN_NUMBER']);
   const run = (script: string, ...args: string[]) =>
     runAsync('bun', [join(dataRoot, script), ...args], {
       cwd: dataRoot,
-      env,
+      env: { ...env, RELEASE_SEQUENCE: String(sequence) },
       label: script,
     });
   await run(`${database}/scripts/release-claim.js`);
   const outcome = parseClaimRecord(
-    readFileSync(join(dataRoot, database, '.cache/release-data.json'), 'utf8')
+    readFileSync(join(dataRoot, database, '.cache/release-data.json'), 'utf8'),
+    sequence
   );
   if (outcome === 'applied') {
     await run(`${database}/scripts/migrate-cli.js`, '--phase=schema');
     await run('apps/api/scripts/publish-policy.js');
   }
-  writeDataOutcome(outcome);
+  writeDataOutcome(outcome, sequence);
 }
 
 if (import.meta.main) {

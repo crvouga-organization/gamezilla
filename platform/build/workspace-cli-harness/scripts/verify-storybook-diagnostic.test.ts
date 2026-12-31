@@ -73,12 +73,17 @@ function isNightlyWorkflow(value: unknown): value is NightlyWorkflow {
 function nightlyWorkflow(): NightlyWorkflow {
   const parsed: unknown = Bun.YAML.parse(
     readFileSync(
-      new URL('../../../../.github/workflows/storybook.yml', import.meta.url),
+      new URL(
+        '../../../../.github/workflows/verify-component-diagnostics.yml',
+        import.meta.url
+      ),
       'utf8'
     )
   );
   if (!isNightlyWorkflow(parsed))
-    throw new TypeError('storybook.yml has an unexpected workflow shape');
+    throw new TypeError(
+      'verify-component-diagnostics.yml has an unexpected workflow shape'
+    );
   return parsed;
 }
 

@@ -425,7 +425,7 @@ function provesFixed(
   ];
   return [
     `SECRETS_ENV=${item.environment} bun run --filter @apps/stack health:objectives ${item.specUri}   # every check of the objective passes`,
-    `gh workflow run health.yml --ref main, then bun alerts --env ${item.environment}   # ${item.id} is no longer listed`,
+    `gh workflow run verify-health.yml --ref main, then bun alerts --env ${item.environment}   # ${item.id} is no longer listed`,
     windows.length === 0
       ? `The objective recovers as bad events age out of its ${failures[0]?.window ?? ''} window.`
       : `Burn alerts clear once their windows (${windows.join(', ')}) hold no more bad events; the objective itself recovers as bad events age out of its ${failures[0]?.window ?? ''} window.`,

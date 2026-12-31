@@ -16,10 +16,10 @@ const WORKFLOW = z.object({ state: z.string() });
 
 export type WorkflowRun = z.infer<typeof RUN>;
 
-export const EXPLORATORY_WORKFLOW = 'exploratory-testing.yml';
-export const REGRESSION_WORKFLOW = 'regression-testing.yml';
-export const CONTRACTS_WORKFLOW = 'browser-contracts.yml';
-export const HEALTH_WORKFLOW = 'exploratory-health.yml';
+export const EXPLORATORY_WORKFLOW = 'verify-exploratory-testing.yml';
+export const REGRESSION_WORKFLOW = 'verify-regression-testing.yml';
+export const CONTRACTS_WORKFLOW = 'verify-browser-contracts.yml';
+export const HEALTH_WORKFLOW = 'verify-exploratory-health.yml';
 
 export function isActive({ status }: WorkflowRun): boolean {
   return status !== 'completed';

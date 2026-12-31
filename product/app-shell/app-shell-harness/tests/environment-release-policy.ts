@@ -65,7 +65,6 @@ type Workflow = {
 };
 
 const MAIN = 'refs/heads/main';
-const RECOVERY_JOB = 'release-recover';
 
 function isReleaseJob(id: string): boolean {
   return id.startsWith('release-');
@@ -163,14 +162,12 @@ function releaseChecksAreIndependent(deploy: Workflow): boolean {
   );
 }
 
-function startedReleaseCanUndo(deploy: Workflow): boolean {
+function noInlineRollback(deploy: Workflow): boolean {
   return (
     activeReleaseIsProtected(deploy) &&
-    Object.entries(deploy.jobs).every(([id, job]) =>
-      isReleaseJob(id)
-        ? id === RECOVERY_JOB ||
-          !/\b(cancelled|failure|always)\(\)/.test(job.if ?? '')
-        : (job.if?.includes('inputs.rollback') ?? false)
+    Object.keys(deploy.jobs).every(isReleaseJob) &&
+    !Object.values(deploy.jobs).some((job) =>
+      /rollback|(?<!!)cancelled\(\)|failure\(\)|always\(\)/.test(job.if ?? '')
     )
   );
 }
@@ -202,16 +199,16 @@ function shipsOnlyMain(deploy: Workflow): boolean {
 }
 
 export async function releaseShipsOnlyMain(): Promise<boolean> {
-  return shipsOnlyMain(await workflow('deploy.yml'));
+  return shipsOnlyMain(await workflow('deploy-web.yml'));
 }
 
 export async function readReleasePolicy(): Promise<ReleasePolicy> {
-  const deploy = await workflow('deploy.yml');
+  const deploy = await workflow('deploy-web.yml');
   return {
     build: runPolicy(deploy, 'release-build'),
     promotion: runPolicy(deploy, 'release-promote'),
     releaseCheckIsNotReplaced: releaseChecksAreIndependent(deploy),
     underwayIsNotCancelled: activeReleaseIsProtected(deploy),
-    noUndoOfStartedRelease: startedReleaseCanUndo(deploy),
+    noUndoOfStartedRelease: noInlineRollback(deploy),
   };
 }

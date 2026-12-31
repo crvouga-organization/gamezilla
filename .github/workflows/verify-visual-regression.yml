@@ -1,0 +1,70 @@
+name: Verify Visual Regression
+
+on:
+  schedule:
+    - cron: '8 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  TURBO_UI: stream
+  VERIFY_PROFILE: nightly
+  SECRETS_ENV: dev
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify-nightly-visual:
+    name: verify-nightly:visual (${{ matrix.shard }}/12)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    env:
+      STORYBOOK_SHARD: ${{ matrix.shard }}/12
+      PWTEST_SHARD_WEIGHTS: '19:22:22:22:22:22:22:21:22:20:15:14'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          tools: bun node
+      - uses: ./.github/actions/visual-renderer
+        timeout-minutes: 2
+      - name: verify-nightly:visual
+        timeout-minutes: 40
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bun run platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts verify-nightly:visual
+      - name: Retain the run summaries
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verify-nightly-visual-${{ github.run_id }}-${{ matrix.shard }}
+          path: .turbo/runs/*.json
+          retention-days: 3
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore
+      - name: Retain desktop Pong failure evidence
+        if: failure() && !cancelled()
+        timeout-minutes: 2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pong-rendering-${{ github.run_id }}-${{ matrix.shard }}
+          overwrite: true
+          path: product/developer-tools/storybook-harness/.cache/storybook-test-results/pong-live*1440*/**
+          retention-days: 3
+          include-hidden-files: true
+          if-no-files-found: ignore

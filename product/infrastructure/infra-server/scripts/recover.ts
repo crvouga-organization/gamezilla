@@ -167,10 +167,17 @@ function checkOpening() {
 }
 
 function requireSmokeWorkflow() {
+  const mode = process.argv[2];
+  const workflow =
+    mode === 'recover'
+      ? 'repair-production'
+      : mode === 'confirm' || mode === 'restored'
+        ? 'verify-recovery'
+        : 'verify-production-smoke';
   const repository = required('GITHUB_REPOSITORY');
   if (
     required('GITHUB_WORKFLOW_REF') !==
-      `${repository}/.github/workflows/production-smoke.yml@refs/heads/main` ||
+      `${repository}/.github/workflows/${workflow}.yml@refs/heads/main` ||
     required('GITHUB_EVENT_NAME') !== 'workflow_run' ||
     required('GITHUB_REF') !== 'refs/heads/main' ||
     required('GITHUB_ACTIONS') !== 'true'
@@ -180,7 +187,8 @@ function requireSmokeWorkflow() {
 
 async function main(): Promise<void> {
   requireSmokeWorkflow();
-  if (process.argv[2] === 'opening') return checkOpening();
+  if (['opening', 'restored'].includes(process.argv[2] ?? ''))
+    return checkOpening();
   const { workerName, healthUrls } = productTargets(
     readFileSync(
       new URL('../../infra-shared/tofu/envs/prd.tfvars.json', import.meta.url),

@@ -112,15 +112,23 @@ and missing evidence. Leave the next investigator a concrete finding.
 - Recover asynchronously. Before changing traffic, confirm the unhealthy
   version still owns it. A delayed alert must never undo a newer deployment.
 
-## Common ways to accidentally restore a gate
+## Workflow names
 
-| Proposed change | Keep the systems independent |
-| --- | --- |
-| Wait for a smoke test inside the deploy command. | Observe the deployed version independently and recover if necessary. |
-| Pause releases while a previous deployment is red. | Record the failure and let the next correction ship. |
-| Run every suite after each merge to simplify attribution. | Sample current state and pay the investigation cost when a failure appears. |
-| Close an issue when the repair merges. | Record the fix and wait for evidence in reconciliation. |
-| Build one scheduler to decide which checks may start. | Let each check limit its own overlapping work. |
+Give every workflow one responsibility. Use one prefix, a space and a Title Case
+subject. Name the file after that title in lowercase with hyphens and a `.yml`
+suffix. A custom run title begins with the workflow name. Append revision and
+event details after ` · `. Keep cadence and tooling out of the subject.
+
+| Prefix | Responsibility | Example |
+| --- | --- | --- |
+| Deploy | Publish or apply changes | Deploy Web |
+| Verify | Observe and record evidence | Verify Production Smoke |
+| Repair | Restore service or correct source | Repair Production |
+| Ops | Coordinate work, report or administer | Ops Failure Reconciliation |
+
+This includes reusable, scheduled and manual workflows. For example,
+`verify-production-smoke.yml` records unhealthy versions. Repair Production
+can restore traffic. Verify Recovery observes the result independently.
 
 ## How we judge success
 

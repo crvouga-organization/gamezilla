@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readFindingsFile } from '@product/exploratory-findings-server/findings-file';
@@ -54,7 +54,7 @@ test('a first generation starts fresh, on every runner, with a seed of its own',
 test('a generation is independent of other workflow queues', async () => {
   const waiting = [3, 4, 5].map((ago) =>
     workflowRun({
-      path: '.github/workflows/typecheck.yml',
+      path: '.github/workflows/verify-typecheck.yml',
       status: 'queued',
       conclusion: null,
       created_at: new Date(NOW - ago * 60_000).toISOString(),
@@ -225,5 +225,39 @@ test('what the runners found becomes a state and findings that the publisher acc
   ]);
   expect(merged.printed.join('\n')).toContain(
     'no report from 1 of the runners'
+  );
+});
+
+test('exploration hands validated data to an independent issue writer', () => {
+  const workflows = join(import.meta.dirname, '../../../../.github/workflows');
+  const verify = readFileSync(
+    join(workflows, 'verify-exploratory-testing.yml'),
+    'utf8'
+  );
+  const publish = readFileSync(
+    join(workflows, 'ops-exploratory-findings.yml'),
+    'utf8'
+  );
+  expect(verify).not.toContain('issues: write');
+  expect(verify).toContain(
+    'name: exploration-findings-${{ github.run_attempt }}'
+  );
+  expect(publish).toContain('workflows: [Verify Exploratory Testing]');
+  expect(publish).toContain('runs/$RUN_ID/attempts/$ATTEMPT/jobs');
+  expect(publish).toContain('exploratory-testing:report');
+  expect(publish).toContain('run-id: ${{ github.event.workflow_run.id }}');
+  expect(publish).toContain(
+    'name: exploration-findings-${{ github.event.workflow_run.run_attempt }}'
+  );
+  expect(publish).toContain('path: ${{ runner.temp }}/exploration-findings');
+  expect(publish).not.toContain(
+    'ref: ${{ github.event.workflow_run.head_sha }}'
+  );
+  const validation = publish.indexOf(
+    '.run.sha == $sha and .[0].run.url == $url'
+  );
+  expect(validation).toBeGreaterThan(0);
+  expect(publish.indexOf('exploratory-findings.ts file')).toBeGreaterThan(
+    validation
   );
 });
