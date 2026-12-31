@@ -74,7 +74,7 @@ export type OpenIssue = {
   readonly body: string;
 };
 
-export function ghIssues(args: readonly string[]): string {
+function ghIssues(args: readonly string[]): string {
   return checkedIssueOutput(spawnSync('gh', args, { encoding: 'utf8' }));
 }
 

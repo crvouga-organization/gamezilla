@@ -1,7 +1,9 @@
-// @io-wall-ok clock filesystem process environment
+// @io-wall-ok filesystem process environment
+
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { monotonicClock } from '@platform/clock-shared/wall';
 import { redactSecrets } from './verify-shard-stream';
 
 function printLine(text: string): void {
@@ -52,7 +54,7 @@ export function captureAudit(
   env: NodeJS.ProcessEnv = process.env
 ): number {
   const mode = advisoryMode(env);
-  const started = process.hrtime.bigint();
+  const started = monotonicClock.now();
   const result = spawnSync(
     process.execPath,
     ['audit', '--audit-level', 'high', '--json'],
@@ -87,7 +89,7 @@ export function captureAudit(
   const path = join(root, AUDIT_SNAPSHOT);
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, JSON.stringify(snapshot));
-  const milliseconds = Number(process.hrtime.bigint() - started) / 1e6;
+  const milliseconds = monotonicClock.now() - started;
   printLine(
     `Current advisory evidence: ${milliseconds.toFixed(1)}ms; verdict ${snapshot.status}${snapshot.reported === undefined ? '' : ` (registry ${snapshot.reported}, reported not enforced)`}; no task hashes depend on fetch time`
   );

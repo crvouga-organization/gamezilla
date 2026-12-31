@@ -7,7 +7,7 @@ export type GeneratedRule = {
 
 const LOCALES = 'product/app-shell/app-root-shared/locales/';
 
-export const GENERATED_RULES: readonly GeneratedRule[] = [
+const GENERATED_RULES: readonly GeneratedRule[] = [
   {
     name: 'bun.lock',
     matches: (path) => path === 'bun.lock',

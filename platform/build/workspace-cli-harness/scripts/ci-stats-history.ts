@@ -1,6 +1,6 @@
 import { percentile } from './ci-load';
 
-export type StepRecord = {
+type StepRecord = {
   readonly name: string;
   readonly conclusion: string | null;
   readonly startedAt: string | null;
