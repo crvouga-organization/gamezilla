@@ -30,7 +30,10 @@ import {
 } from '@product/app-shell-vite-server/design-system-plugins';
 import { devFastReload } from '@product/app-shell-vite-server/dev-fast-reload';
 import { linguiMacro } from '@product/app-shell-vite-server/lingui-macro';
-import { offlinePlay } from '@product/app-shell-vite-server/offline-play';
+import {
+  offlinePlay,
+  openingAssets,
+} from '@product/app-shell-vite-server/offline-play';
 import { openingChunks } from '@product/app-shell-vite-server/opening-chunks';
 import { runFilesInTurns } from '@product/app-shell-vite-server/run-files-in-turns';
 import { skipLoadedPreloads } from '@product/app-shell-vite-server/skip-loaded-preloads';
@@ -81,6 +84,7 @@ function productPlugins(
   const bootEntries = installed ? mobileBootEntries : CLIENT_BOOT_ENTRIES;
   const plugins: PluginOption[] = [
     compactDesignTokens(),
+    openingAssets(),
     splitIllustrations(),
     ...designSystem.plugins,
     brandHtmlPlugin(),
