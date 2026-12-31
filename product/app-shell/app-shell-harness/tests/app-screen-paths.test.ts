@@ -22,3 +22,8 @@ test('a route that takes a value opens with a sample one, once', () => {
 test('the sign-in return is not a screen', () => {
   expect(appScreenPaths()).not.toContain('/sso-callback');
 });
+
+test('the address that opens a board is not a screen of its own', () => {
+  expect(appScreenPaths()).not.toContain('/play');
+  expect(appScreenPaths()).toContain('/play/sample');
+});

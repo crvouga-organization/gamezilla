@@ -26,6 +26,10 @@ import {
 } from '@product/observatory-shared/observatory-routes';
 import { PERMISSIONS_CLIENT } from '@product/permissions-client/sub-client';
 import { PROFILE_CLIENT } from '@product/profile-client/sub-client';
+import {
+  PLAY_GAME_ROUTE,
+  PLAY_PATH,
+} from '@product/quick-play-client/quick-play-kind';
 import { createSearchClient } from '@product/search-client/create-sub-client';
 import { createDeferredSpacesClient } from '@product/spaces-client/deferred-sub-client';
 import { createDeferredGameRegistry } from '@product/spaces-client/game-registry-source';
@@ -113,12 +117,20 @@ const PUZZLE_CATALOGUE_CLIENT = createDeferredPuzzleCatalogueClient({
 
 const SearchWithGames = deferredComponent(() => import('./search-with-games'));
 
+const PlayLinkScreen = deferredComponent(
+  () => import('./play-link-screen'),
+  'PlayLinkScreen'
+);
+
 export const APP_SUB_CLIENTS: readonly SubClient[] = [
   PROFILE_CLIENT,
   ACCOUNT_PRIVACY_CLIENT,
   defineSubClient({
     name: 'quick-play',
-    routes: [],
+    routes: [
+      { path: PLAY_PATH, component: PlayLinkScreen },
+      { path: PLAY_GAME_ROUTE, component: PlayLinkScreen },
+    ],
     chrome: QuickPlayGames,
   }),
   SPACES_CLIENT,
