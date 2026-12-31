@@ -106,16 +106,7 @@ export async function processRoomCommand(
     ts: args.now(),
   });
   if (await refuseUnadmitted(args, conn, command)) return;
-  const { result, failure } = decisionOn(args, command);
-  if (result === null) {
-    await args.reject(commandId, UNDECIDED_ERROR, conn.send, conn.actor.id);
-    throw failure;
-  }
-  if (!result.ok) {
-    await args.reject(commandId, result.error, conn.send, conn.actor.id);
-    return;
-  }
-  await args.commit(commitOf(conn, command, result));
+  await applyDecision(args, conn, command);
 }
 
 function commitOf(
@@ -150,6 +141,23 @@ function decisionOn(
   } catch (failure) {
     return { result: null, failure };
   }
+}
+
+async function applyDecision(
+  args: ProcessRoomCommandArgs,
+  conn: RoomConnection,
+  command: RoomCommand
+): Promise<void> {
+  const { result, failure } = decisionOn(args, command);
+  if (result === null) {
+    await args.reject(command.id, UNDECIDED_ERROR, conn.send, conn.actor.id);
+    throw failure;
+  }
+  if (!result.ok) {
+    await args.reject(command.id, result.error, conn.send, conn.actor.id);
+    return;
+  }
+  await args.commit(commitOf(conn, command, result));
 }
 
 async function refuseUnadmitted(
