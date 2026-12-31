@@ -1,15 +1,11 @@
-import {
-  FRAMEWORK_CACHE_TABLE_NAMES,
-  FRAMEWORK_DURABLE_TABLE_NAMES,
-  FRAMEWORK_TABLE_NAMES,
-} from './framework-server-ddl';
+import { FRAMEWORK_TABLE_NAMES } from './framework-server-ddl';
 
+// Durable/cache disjointness of the framework lists is a static invariant,
+// asserted directly in domain-tables.test.ts; this guard checks domain names.
 export function assertDomainTablesAvoidFrameworkNames(
   domainTableNames: readonly string[]
 ): void {
   const reserved = new Set<string>(FRAMEWORK_TABLE_NAMES);
-  const durable = new Set<string>(FRAMEWORK_DURABLE_TABLE_NAMES);
-  const cache = new Set<string>(FRAMEWORK_CACHE_TABLE_NAMES);
   const violations: string[] = [];
 
   for (const name of domainTableNames) {
@@ -20,12 +16,6 @@ export function assertDomainTablesAvoidFrameworkNames(
     }
     if (reserved.has(name)) {
       violations.push(`${name}: framework table listed as domain`);
-    }
-  }
-
-  for (const name of durable) {
-    if (cache.has(name)) {
-      violations.push(`${name}: cannot be both DURABLE and FRAMEWORK_CACHE`);
     }
   }
 

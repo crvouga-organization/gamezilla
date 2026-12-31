@@ -61,17 +61,6 @@ export function defineQuery(
   return defineEntityQuery(q);
 }
 
-function resultQueryOptionalFields(
-  q: ResultQueryInput<string, unknown, unknown>
-) {
-  return {
-    ...(q.sampleParams === undefined ? {} : { sampleParams: q.sampleParams }),
-    ...(q.period === undefined ? {} : { period: q.period }),
-    ...(q.prewarm === undefined ? {} : { prewarm: q.prewarm }),
-    ...(q.entryChannel === undefined ? {} : { entryChannel: q.entryChannel }),
-  };
-}
-
 function defineResultQuery(
   q: ResultQueryInput<string, unknown, unknown>
 ): ResultQueryDef<string, unknown, unknown> {
@@ -86,7 +75,10 @@ function defineResultQuery(
     staleAfterMs: q.staleAfterMs ?? DEFAULT_RESULT_STALE_AFTER_MS,
     maxBytes: q.maxBytes ?? DEFAULT_RESULT_BYTES,
     sources: [...(q.sources ?? [])].sort(),
-    ...resultQueryOptionalFields(q),
+    ...(q.sampleParams === undefined ? {} : { sampleParams: q.sampleParams }),
+    ...(q.period === undefined ? {} : { period: q.period }),
+    ...(q.prewarm === undefined ? {} : { prewarm: q.prewarm }),
+    ...(q.entryChannel === undefined ? {} : { entryChannel: q.entryChannel }),
   };
   const invalid = resultLimitsAreValid(def);
   assert.ok(invalid === null, invalid ?? '');
@@ -130,15 +122,15 @@ function defineEntityQuery(q: EntityQueryInput): QueryDef<unknown> {
   );
   validateQueryScope(q);
   let resolvedHydrates = validateDeclaredHydrates(q);
+  let wanted: string | undefined;
   const checkTableKeys = (tables: QueryTables): void => {
     const keys = Object.keys(tables).sort();
     if (resolvedHydrates === undefined) {
       assert.ok(keys.length > 0, `Query ${q.name}: run must return table keys`);
       resolvedHydrates = keys;
-      return;
     }
+    wanted ??= resolvedHydrates.join(',');
     const actual = keys.join(',');
-    const wanted = resolvedHydrates.join(',');
     assert.ok(
       actual === wanted,
       `Query ${q.name}: run keys [${actual}] !== hydrates [${wanted}]`
