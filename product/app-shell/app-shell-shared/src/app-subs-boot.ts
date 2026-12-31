@@ -119,6 +119,8 @@ export const SURFACED_MUTATION_NAMES: readonly string[] = [
   'resignMultiplayer',
   'reviewReport',
   'sendFriendRequest',
+  'setPushQuietHours',
+  'setTurnMuted',
   'settleMultiplayerClock',
   'startPuzzleImport',
   'stopFindingChessOpponent',

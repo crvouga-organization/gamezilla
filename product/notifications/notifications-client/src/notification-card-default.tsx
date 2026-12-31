@@ -4,7 +4,10 @@ import { Portrait } from '@platform/ui-semantic-client/semantic-identity';
 import { InboxMessage } from '@platform/ui-semantic-client/semantic-profile';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
-import type { Notification } from '@product/notifications-shared/notification';
+import {
+  type Notification,
+  TURN_NOTICE,
+} from '@product/notifications-shared/notification';
 import type {
   NotificationAction,
   NotificationCardActions,
@@ -21,6 +24,7 @@ import {
   NotificationActionButton,
   primaryNotificationActionId,
 } from './notification-action-button';
+import { usePushSwitch } from './push-switch-context';
 
 function DefaultLeading(props: {
   readonly interaction: Notification;
@@ -114,7 +118,7 @@ function CardOpenAnswer(props: {
               scope="item"
               purpose="alternative"
               label={label}
-              name={props.target && t`Open ${props.target}`}
+              name={props.target && t`${label} ${props.target}`}
               run={open}
             />
           )}
@@ -196,18 +200,55 @@ export type NotificationCardDefaultProps = {
   readonly answers?: JSX.Element | undefined;
 };
 
-export function NotificationCardDefault(
-  props: NotificationCardDefaultProps
-): JSX.Element {
+function TurnMute(props: {
+  readonly interaction: Notification;
+  readonly actions: NotificationCardActions;
+}): JSX.Element {
   const { t } = useLingui();
-  const { shown, target } = useInboxCard(() => props.interaction);
+  const push = usePushSwitch();
+  return (
+    <Show
+      when={
+        props.interaction.sourceType === TURN_NOTICE &&
+        push() &&
+        (push()?.on() ||
+          push()?.otherDevices?.() ||
+          props.interaction.pushMuted) &&
+        props.actions.muteTurn
+      }
+      keyed
+    >
+      {(mute) => (
+        <Action
+          scope="item"
+          purpose="support"
+          label={props.interaction.pushMuted ? t`Unmute turns` : t`Mute turns`}
+          name={
+            props.interaction.pushMuted
+              ? t`Unmute turns for this game`
+              : t`Mute turns for this game`
+          }
+          run={() =>
+            void mute(props.interaction.id, !props.interaction.pushMuted)
+          }
+        />
+      )}
+    </Show>
+  );
+}
+
+function cardResponse(props: NotificationCardDefaultProps) {
+  const { t } = useLingui();
   const choices = createMemo((): readonly NotificationAction[] =>
     (props.showInlineActions ?? true) ? props.interaction.actions : []
   );
   const open = () => props.onPress ?? props.onOpen;
+  const isTurn = () => props.interaction.sourceType === TURN_NOTICE;
   const nextStep = () =>
     choices().length === 0 && props.interaction.category === 'action_required'
-      ? t`Open`
+      ? isTurn()
+        ? t`Open board`
+        : t`Open`
       : undefined;
   const response = () => {
     if (props.answers !== undefined) return 'open';
@@ -215,6 +256,15 @@ export function NotificationCardDefault(
     if (open() !== undefined && nextStep() !== undefined) return 'open';
     return 'none';
   };
+  return { choices, open, nextStep, response };
+}
+
+export function NotificationCardDefault(
+  props: NotificationCardDefaultProps
+): JSX.Element {
+  const { t } = useLingui();
+  const { shown, target } = useInboxCard(() => props.interaction);
+  const { choices, open, nextStep, response } = cardResponse(props);
   return (
     <InboxMessage
       message={shown()}
@@ -237,11 +287,17 @@ export function NotificationCardDefault(
             />
           }
           next={
-            <CardOpenAnswer
-              label={nextStep()}
-              target={target()}
-              onOpen={open()}
-            />
+            <>
+              <CardOpenAnswer
+                label={nextStep()}
+                target={target()}
+                onOpen={open()}
+              />
+              <TurnMute
+                interaction={props.interaction}
+                actions={props.actions}
+              />
+            </>
           }
         />
       }

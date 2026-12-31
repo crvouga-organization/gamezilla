@@ -10,6 +10,7 @@
         "@platform/clock-client#src",
         "@platform/clock-shared#src",
         "@platform/device-shared#src",
+        "@platform/intl-format-client#src",
         "@platform/lingui-solid-client#src",
         "@platform/solid-context-client#src",
         "@platform/sync-engine-client#src",

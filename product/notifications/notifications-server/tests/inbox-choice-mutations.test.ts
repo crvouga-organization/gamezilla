@@ -85,9 +85,11 @@ describe('inbox choices are replicated writes', () => {
       'markAllNotificationsRead',
       'archiveNotification',
       'dismissNotification',
+      'setTurnMuted',
       'performNotificationAction',
       'turnOnPush',
       'turnOffPush',
+      'setPushQuietHours',
     ]);
   });
 });

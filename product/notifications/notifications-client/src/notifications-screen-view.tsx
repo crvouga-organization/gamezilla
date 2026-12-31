@@ -7,10 +7,11 @@ import {
   Alerts,
   Restriction,
 } from '@platform/ui-semantic-client/semantic-state';
-import type {
-  Notification,
-  NotificationFilter,
-  NotificationSection,
+import {
+  type Notification,
+  type NotificationFilter,
+  type NotificationSection,
+  TURN_NOTICE,
 } from '@product/notifications-shared/notification';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
@@ -43,6 +44,14 @@ export type NotificationsScreenViewProps = {
   readonly onMarkAllRead: () => void;
 };
 
+function hasTurn(sections: readonly NotificationSection[]) {
+  return sections.some((section) =>
+    section.items.some(
+      (item) => item.sourceType === TURN_NOTICE && item.isActive
+    )
+  );
+}
+
 function InboxView(props: {
   readonly notification: NotificationsScreenViewProps;
 }): JSX.Element {
@@ -73,7 +82,13 @@ function InboxView(props: {
       >
         {(filter) => (
           <Section purpose="process">
-            <Show when={filter === 'all' && props.notification.pushOffer}>
+            <Show
+              when={
+                (filter === 'all' || filter === 'turns') &&
+                hasTurn(props.notification.sections) &&
+                props.notification.pushOffer
+              }
+            >
               {(push) => (
                 <Collection scope="sequence">
                   <PushSwitchRow

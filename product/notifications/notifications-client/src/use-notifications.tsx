@@ -56,12 +56,20 @@ export function useNotifications(options?: {
     clientRowToInteraction
   );
   const sections = createMemo(() =>
-    buildNotificationSections(
-      interactions(),
-      clock.now,
-      localCalendarDay,
-      sectionTitle
-    )
+    filter() === 'turns'
+      ? [
+          {
+            key: NEEDS_YOU_SECTION_KEY,
+            title: t`Daily games`,
+            items: interactions(),
+          },
+        ]
+      : buildNotificationSections(
+          interactions(),
+          clock.now,
+          localCalendarDay,
+          sectionTitle
+        )
   );
   return {
     interactions,

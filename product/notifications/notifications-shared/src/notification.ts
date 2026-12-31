@@ -1,5 +1,7 @@
 import type { NotificationAction } from './notification-action';
 
+export const TURN_NOTICE = 'multiplayer-turn';
+
 export type NotificationCategory =
   | 'action_required'
   | 'informational'
@@ -37,9 +39,14 @@ export type Notification = {
   readonly isArchived: boolean;
   readonly isDismissed: boolean;
   readonly isActive: boolean;
+  readonly pushMuted?: boolean;
 };
 
-export type NotificationFilter = 'all' | 'action_required' | 'archived';
+export type NotificationFilter =
+  | 'all'
+  | 'turns'
+  | 'action_required'
+  | 'archived';
 
 export type NotificationSection = {
   readonly key: string;

@@ -1,7 +1,7 @@
 import type { Sql } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
 
-import type { NotificationFilter } from './notification';
+import { type NotificationFilter, TURN_NOTICE } from './notification';
 import type { StoredNotificationRow } from './stored-notification-row';
 
 export type InboxUnreadCountRow = {
@@ -16,6 +16,12 @@ export function inboxListSql(
   userId: string,
   filter: NotificationFilter
 ): Sql<StoredNotificationRow> {
+  if (filter === 'turns')
+    return sql<StoredNotificationRow>`
+      SELECT * FROM notifications
+       WHERE user_id = ${userId} AND active IS TRUE AND deleted_at IS NULL
+         AND source_type = ${TURN_NOTICE}
+       ORDER BY priority DESC, created_at DESC, id DESC`;
   return sql<StoredNotificationRow>`
     SELECT *
       FROM notifications

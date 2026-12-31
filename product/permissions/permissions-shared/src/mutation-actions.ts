@@ -58,6 +58,8 @@ export const MUTATION_ACTIONS: Readonly<
   archiveNotification: PERMISSION.notificationsReceive,
   dismissNotification: PERMISSION.notificationsReceive,
   performNotificationAction: PERMISSION.notificationsReceive,
+  setPushQuietHours: PERMISSION.notificationsReceive,
+  setTurnMuted: PERMISSION.notificationsReceive,
   turnOnPush: PERMISSION.notificationsReceive,
   turnOffPush: PERMISSION.notificationsReceive,
   appendPuzzleInteraction: PERMISSION.puzzlesPlay,

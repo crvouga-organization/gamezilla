@@ -16,12 +16,14 @@ import {
   dismissNotification,
   markAllNotificationsRead,
   markNotificationRead,
+  setTurnMuted,
 } from '@product/notifications-shared/notification-mutations';
 import { performNotificationAction } from '@product/notifications-shared/perform-notification-action';
 import { InboxChoiceRefused } from './inbox-choice-failure';
 import { waitForSettledOperation } from './wait-for-settled-operation';
 
 export type NotificationsActions = {
+  readonly muteTurn: (interactionId: string, muted: boolean) => Promise<void>;
   readonly markRead: (interactionId: string) => Promise<void>;
   readonly markAllRead: () => Promise<void>;
   readonly archive: (interactionId: string) => Promise<void>;
@@ -76,6 +78,8 @@ export function createNotificationsActions(
   };
 
   return {
+    muteTurn: (notificationId, muted) =>
+      choose(deps.mutate(setTurnMuted, { notificationId, muted })),
     markRead: (notificationId) =>
       choose(deps.mutate(markNotificationRead, { notificationId })),
     markAllRead: () => choose(deps.mutate(markAllNotificationsRead, {})),

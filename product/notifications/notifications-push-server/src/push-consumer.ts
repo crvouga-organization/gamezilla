@@ -5,10 +5,13 @@ import type { PushSender } from '@platform/web-push-server/push-sender';
 import type { AppModeration } from '@product/moderation-shared/policy';
 import type { PushAddress } from '@product/notifications-push-shared/push-address';
 import { forgetPushEndpoint } from '@product/notifications-push-shared/push-mutations';
+import { TURN_NOTICE } from '@product/notifications-shared/notification';
 import { rowToNotification } from '@product/notifications-shared/row-mapper';
 import type { StoredNotificationRow } from '@product/notifications-shared/stored-notification-row';
 import { PushDue, type PushDuePayload } from './push-due';
 import { pushText } from './push-message';
+
+import { pushWindow } from './quiet-hours';
 
 const HOUR_MS = 3_600_000;
 const NEWS_FOR_MS = 24 * HOUR_MS;
@@ -24,6 +27,7 @@ export type PushDelivery = {
 };
 
 type UnseenRow = StoredNotificationRow & {
+  readonly quiet_zone: string | null;
   readonly push_endpoint: string;
   readonly push_message_key: string;
   readonly push_message_secret: string;
@@ -40,7 +44,7 @@ async function stillUnseen(
   { notificationId, raisedAt, pushDeviceId }: PushDuePayload
 ): Promise<Unseen | null> {
   const [row] = await db.query(sql<UnseenRow>`
-    SELECT n.*,
+    SELECT n.*, p.quiet_zone,
            p.endpoint AS push_endpoint,
            p.message_key AS push_message_key,
            p.message_secret AS push_message_secret,
@@ -58,6 +62,7 @@ async function stillUnseen(
      WHERE n.id = ${notificationId}
        AND n.created_at = ${raisedAt}
        AND n.active IS TRUE
+       AND n.push_muted IS NOT TRUE
        AND n.read_at IS NULL
        AND n.archived_at IS NULL
        AND n.dismissed_at IS NULL
@@ -72,6 +77,22 @@ async function stillUnseen(
       serverKey: row.push_server_key,
     },
   };
+}
+
+async function claimTurn(
+  db: Pick<SqlTx, 'run'>,
+  due: PushDuePayload,
+  revision: unknown
+) {
+  if (typeof revision !== 'number' || !Number.isSafeInteger(revision))
+    return false;
+  const result = await db.run(sql`
+    UPDATE notifications SET push_attempted_revision = ${revision}
+     WHERE id = ${due.notificationId} AND created_at = ${due.raisedAt}
+       AND active IS TRUE AND read_at IS NULL AND push_muted IS NOT TRUE
+       AND archived_at IS NULL AND dismissed_at IS NULL AND deleted_at IS NULL
+       AND (push_attempted_revision IS NULL OR push_attempted_revision < ${revision})`);
+  return result.changes === 1;
 }
 
 export function createPushConsumer(push: PushDelivery | null) {
@@ -92,12 +113,21 @@ export function createPushConsumer(push: PushDelivery | null) {
       if (unseen === null) return null;
       const { row, address } = unseen;
       if (address.serverKey !== (await sender.serverKey())) return null;
+      const now = clock.now();
+      const window = pushWindow(row.quiet_zone, now, keptForMs);
+      if (window.keepForMs <= 0) return null;
+      const notification = rowToNotification(row);
+      if (
+        row.source_type === TURN_NOTICE &&
+        !(await claimTurn(db, due, notification.payload['revision']))
+      )
+        return null;
       const outcome = await sender.send({
         to: address,
         about: row.id,
         urgent: due.urgent,
-        keptForMs,
-        text: pushText(moderation(), rowToNotification(row), address.endpoint),
+        keptForMs: window.keepForMs,
+        text: pushText(moderation(), notification, address.endpoint),
       });
       return outcome === 'gone'
         ? { userId: row.user_id, endpoint: address.endpoint }

@@ -65,7 +65,7 @@ function zonedFields(ms: number, timeZone: string): Record<string, number> {
   return out;
 }
 
-function zoneOffsetMs(ms: number, timeZone: string): number {
+export function zoneOffsetMs(ms: number, timeZone: string): number {
   const f = zonedFields(ms, timeZone);
   const asUtc = Date.UTC(
     f['year'] ?? 1970,

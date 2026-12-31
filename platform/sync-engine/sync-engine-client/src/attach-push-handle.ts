@@ -264,7 +264,7 @@ export async function handlePush(
   }
 
   const scopes = filterScopesByTables(bag, topicScopes, payload.tables);
-  const { fed, lacking } = listsReached(bag, topicScopes, payload);
+  const { fed, lacking } = listsReached(bag, topicScopes, payload, topic);
   if (scopes.size === 0) {
     const { lastPushSeq } = read;
     await advanceUnsubscribedPushSeq(bag, topic, lastPushSeq, payload.pushSeq);

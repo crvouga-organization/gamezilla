@@ -21,6 +21,7 @@
     "@platform/clock-client": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/device-shared": "workspace:*",
+    "@platform/intl-format-client": "workspace:*",
     "@platform/lingui-solid-client": "workspace:*",
     "@platform/solid-context-client": "workspace:*",
     "@platform/sync-engine-client": "workspace:*",

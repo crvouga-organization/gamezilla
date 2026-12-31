@@ -7,6 +7,7 @@ import type {
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import * as z from 'zod';
 import { dismissOwnNotification } from './dismiss-notification';
+import { TURN_NOTICE } from './notification';
 import type { NotificationsErrorCode } from './notifications-errors';
 
 const NOTIFICATION_NOT_FOUND: NotificationsErrorCode =
@@ -28,14 +29,36 @@ async function requireOwnNotification(
     throw new MutationError(NOTIFICATION_NOT_FOUND, 'Notification not found');
 }
 
-export const markNotificationRead = defineMutation({
-  name: 'markNotificationRead',
-  args: notificationRef,
+export const setTurnMuted = defineMutation({
+  name: 'setTurnMuted',
+  args: notificationRef.extend({ muted: z.boolean() }),
   pendingUx: 'pending',
   requiresOnline: true,
-  async run({ tx, env }, { notificationId }) {
+  async run({ tx, env }, { notificationId, muted }) {
+    await requireOwnNotification(tx, env, notificationId);
+    await tx.run(sql`
+      UPDATE notifications
+         SET push_muted = ${muted}, updated_at = ${env.now().toISOString()}
+       WHERE id = ${notificationId} AND user_id = ${env.actorId}
+         AND source_type = ${TURN_NOTICE}`);
+  },
+});
+
+export const markNotificationRead = defineMutation({
+  name: 'markNotificationRead',
+  args: notificationRef.extend({ raisedAt: z.iso.datetime().optional() }),
+  pendingUx: 'pending',
+  requiresOnline: true,
+  async run({ tx, env }, { notificationId, raisedAt }) {
     await requireOwnNotification(tx, env, notificationId);
     const nowIso = env.now().toISOString();
+    if (raisedAt !== undefined) {
+      await tx.run(sql`
+        UPDATE notifications SET read_at = ${nowIso}, updated_at = ${nowIso}
+         WHERE id = ${notificationId} AND user_id = ${env.actorId}
+           AND created_at = ${raisedAt} AND read_at IS NULL AND active IS TRUE`);
+      return;
+    }
     await tx.run(sql`
       UPDATE notifications
          SET read_at = ${nowIso}, updated_at = ${nowIso}
@@ -119,4 +142,5 @@ export const INBOX_CHOICE_MUTATIONS = [
   markAllNotificationsRead,
   archiveNotification,
   dismissNotification,
+  setTurnMuted,
 ] as const;

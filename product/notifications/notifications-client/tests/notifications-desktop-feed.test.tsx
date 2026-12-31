@@ -14,7 +14,10 @@ import type { TeamRule } from '@product/moderation-shared/policy';
 import { useInboxCards } from '@product/notifications-client/inbox-card-display';
 import { NotificationCardDefault } from '@product/notifications-client/notification-card-default';
 import { NotificationsScreenView } from '@product/notifications-client/notifications-screen-view';
-import type { Notification } from '@product/notifications-shared/notification';
+import {
+  type Notification,
+  TURN_NOTICE,
+} from '@product/notifications-shared/notification';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
@@ -224,6 +227,26 @@ function mountFeed(first: Notification, second: Notification) {
   ));
   return { opened, archive, performAction };
 }
+
+test('Open board keeps its visible label in the accessible name alongside the turn title', () => {
+  const title = 'Your turn against @robin_42';
+  const { opened } = mountFeed(
+    {
+      ...REQUEST,
+      id: 'turn',
+      sourceNamespace: 'game-session',
+      sourceType: TURN_NOTICE,
+      sourceId: 'game',
+      title,
+      actions: [],
+    },
+    REQUEST
+  );
+  const open = screen.getByRole('button', { name: `Open board ${title}` });
+  expect(open.textContent).toBe('Open board');
+  fireEvent.click(open);
+  expect(opened.mock.calls).toEqual([['turn']]);
+});
 
 test('Open and More identify the right inbox item when moderated titles repeat', () => {
   const title = `Your turn against ${moderationAlias('sender')}`;

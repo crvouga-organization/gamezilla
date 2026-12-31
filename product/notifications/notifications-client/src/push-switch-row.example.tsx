@@ -5,8 +5,15 @@ import type { PushState, PushSwitch } from './push-switch';
 import { PushSwitchRow } from './push-switch-row';
 
 export function storyPush(start: PushState, failed = false): PushSwitch {
+  const [zone, setZone] = createSignal<string | undefined>(undefined);
   const [state, setState] = createSignal(start);
   return {
+    quiet: {
+      zone,
+      change: async (next) => {
+        setZone(next ?? undefined);
+      },
+    },
     state,
     on: () => state() === 'on',
     neverAsked: () => state() === 'off',

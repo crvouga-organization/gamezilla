@@ -245,6 +245,7 @@ export const Handles = {
     `notifications-friend-request-card-${fromUsername}`,
   notificationsCardMenu: (cardTestId: string) => `${cardTestId}-menu`,
   notificationsArchive: (cardTestId: string) => `${cardTestId}-archive`,
+  notificationsFilterTurns: 'notifications-filter-turns',
   notificationsFilterAll: 'notifications-filter-all',
   notificationsFilterWaiting: 'notifications-filter-waiting',
   notificationsFilterArchived: 'notifications-filter-archived',
