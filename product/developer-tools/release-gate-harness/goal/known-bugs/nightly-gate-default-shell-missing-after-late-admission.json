@@ -1,0 +1,4 @@
+{
+  "summary": "Verify Nightly 52964698142 admitted its gate job after the deadline; the budget step exited before installing ci-budget-shell, so every always() step failed with \"ci-budget-shell: command not found\" instead of reporting the expired deadline.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/workflow-deadline.test.ts"
+}
