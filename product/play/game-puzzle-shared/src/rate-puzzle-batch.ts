@@ -472,11 +472,12 @@ export async function runBatchedPuzzleRatings(
   const [catRows, ratedRows, moveRows, outRows, profRows, maxRows] =
     await deps.readBatchInputs(ctx.tx, ownerId, entries);
   const initialRated = new Set(ratedRows.map((row) => row.id));
+  const atMs = ctx.env.now().getTime();
   const quotaInserts = await deps.resolveBatchQuota(
     ctx,
     entries,
     initialRated,
-    ctx.env.now().getTime()
+    atMs
   );
   const state: PlanState = {
     deps,
@@ -495,8 +496,11 @@ export async function runBatchedPuzzleRatings(
     dailyEntries: [],
     nextOrder: Number(maxRows[0]?.max_order ?? 0),
   };
-  const at = ctx.env.now().toISOString();
-  for (const entry of entries) planEntry(state, entry, at);
+  const at = new Date(atMs).toISOString();
+  for (const [index, entry] of entries.entries()) {
+    const playedAfter = entries.length - 1 - index;
+    planEntry(state, entry, new Date(atMs - playedAfter).toISOString());
+  }
   const writes = bulkInsertWrites(ctx.tx, state, quotaInserts);
   for (const tracker of state.trackers.values()) {
     if (tracker.touched) writes.push(writeProfileTracker(ctx.tx, tracker, at));
