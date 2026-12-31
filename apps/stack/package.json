@@ -118,7 +118,6 @@
     "@product/ui-shell-client": "workspace:*",
     "@solidjs/web": "catalog:",
     "emulates": "catalog:",
-    "hono": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {

@@ -112,7 +112,7 @@ export class RoomServer<
     this.ledger = this.openLedger();
     this.missing = this.watchMissing(config.timers);
     this.runtime = this.openRuntime(config);
-    this.decisions = this.openDecisions();
+    this.decisions = this.openDecisions(config);
     this.presence = this.watchPresence();
     this.startup = this.restore();
     this.chain = this.startup;
@@ -168,7 +168,9 @@ export class RoomServer<
     return this.onTamper === undefined ? {} : { onTamper: this.onTamper };
   }
 
-  private openDecisions(): RoomDecisions<S, Identity> {
+  private openDecisions(
+    config: RoomServerConfig<S, C, E, Identity>
+  ): RoomDecisions<S, Identity> {
     const { topic, connections, storage, runtime } = this;
     const refuse = commandRefusals(storage, topic, this.ledger, this.onTamper);
     return new RoomDecisions({
@@ -181,6 +183,8 @@ export class RoomServer<
       refuse,
       ledger: this.ledger,
       runtime,
+      ...(config.readRoom === undefined ? {} : { readRoom: config.readRoom }),
+      ...(config.timers === undefined ? {} : { timers: config.timers }),
       ...this.tamperOption(),
     });
   }

@@ -1,10 +1,11 @@
 #!/usr/bin/env bun
-// @io-wall-ok filesystem process environment platform
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { removeTree } from '@platform/fs-server/remove-tree';
+// @io-wall-ok filesystem process environment
+import { hostRuntime } from '@platform/os-server/host';
 import {
   jsonObjectFromText,
   optionalNumber,
@@ -98,7 +99,7 @@ async function main(command: Command): Promise<number> {
   const pins = readPins();
   if (currentHost() !== 'macos')
     throw new ToolchainError(
-      `${requiredString(manifest['name'], 'package.json name')} is an Apple app: building it needs macOS with Xcode ${pins.xcode}, and this host is ${process.platform}. Nothing was verified here, and CI does not check it: verify it with \`bun verify\` on a Mac (platform/build/workspace-cli-harness/scripts/xcode-task.ts).`
+      `${requiredString(manifest['name'], 'package.json name')} is an Apple app: building it needs macOS with Xcode ${pins.xcode}, and this host is ${hostRuntime.platform}. Nothing was verified here, and CI does not check it: verify it with \`bun verify\` on a Mac (platform/build/workspace-cli-harness/scripts/xcode-task.ts).`
     );
   const developerDir = resolveDeveloperDir(pins);
   resolveSwift(pins);
