@@ -6,7 +6,7 @@ import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import {
   ratingLeaderboard,
   ratingPoolChoices,
-} from '@product/game-matchmaking-shared/rating-leaderboard';
+} from '@product/game-matchmaking-shared/profile-match-queries';
 import {
   DEFAULT_TIME_CONTROL,
   timeControlOf,

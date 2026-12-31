@@ -3644,7 +3644,7 @@
         },
         {
           "kind": "source",
-          "path": "product/play/game-matchmaking-shared/src/rating-leaderboard.ts"
+          "path": "product/play/game-matchmaking-shared/src/profile-match-queries.ts"
         },
         {
           "kind": "test",

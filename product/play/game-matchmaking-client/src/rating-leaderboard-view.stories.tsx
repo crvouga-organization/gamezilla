@@ -1,6 +1,6 @@
 import type { QueryRegion } from '@platform/sync-engine-snapshots-client/query-region';
 import { Region } from '@platform/ui-semantic-client/semantic-section';
-import type { RatingBoard } from '@product/game-matchmaking-shared/rating-leaderboard';
+import type { RatingBoard } from '@product/game-matchmaking-shared/profile-match-queries';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import {
   createJSXDecorator,

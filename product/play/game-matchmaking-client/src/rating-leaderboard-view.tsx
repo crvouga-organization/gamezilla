@@ -23,7 +23,7 @@ import { MULTIPLAYER_SETTLED_GAMES } from '@product/game-matchmaking-shared/mult
 import type {
   RatingBoard,
   RatingFilter,
-} from '@product/game-matchmaking-shared/rating-leaderboard';
+} from '@product/game-matchmaking-shared/profile-match-queries';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
