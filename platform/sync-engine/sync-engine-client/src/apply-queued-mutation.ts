@@ -272,12 +272,10 @@ async function runOnto<A>(
   const wrapped = wrapMutationDbWithFallback(db, env, attempt.loadAst);
   if (mutation.execution !== 'server')
     await mutation.run({ tx: wrapped.tx, env }, value);
-  const joined = await takeIn(
-    { tx: db, env },
-    mutation,
-    await attempt.open,
-    { args: value, mutationId: attempt.mutationId }
-  );
+  const joined = await takeIn({ tx: db, env }, mutation, await attempt.open, {
+    args: value,
+    mutationId: attempt.mutationId,
+  });
   if (joined === null) await linkMutationBlobs(db, blobLink(attempt));
   return { wrapped, joined, isUrgent };
 }
