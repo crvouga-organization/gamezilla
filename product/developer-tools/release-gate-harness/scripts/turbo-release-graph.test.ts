@@ -63,27 +63,19 @@ describe('turbo verify/deploy graph invariants', () => {
   // regression: product-deploy-dist-race
   test('one application release goes live after its upload and the schema migration', () => {
     const tasks = loadTasks();
-    expect(tasks['@apps/stack#release:upload']?.dependsOn).toEqual(['build']);
-    expect(tasks['@apps/stack#release:prepare']?.dependsOn).toEqual([
-      'release:upload',
-    ]);
-    expect(tasks['@apps/stack#release:data']?.dependsOn).toEqual([
-      '@product/app-shell-server#migrate:schema',
-      '@product/app-shell-server#migrate:packs',
-      '@product/chess-puzzle-server#initialize:catalog',
-      '@apps/api#publish:permission-policy',
-      '@product/billing-server#billing:sync',
-    ]);
-    expect(tasks['@apps/stack#deploy']?.dependsOn).toEqual(['release:prepare']);
+    const release = readText('.github/workflows/deploy.yml');
+    expect(release).toContain('needs: release-build');
+    expect(release).toContain("steps.data.outputs.data == 'applied'");
+    expect(release.indexOf('release.ts data')).toBeLessThan(
+      release.indexOf('scripts/promote.ts')
+    );
+    expect(tasks['@apps/stack#deploy']).toBeUndefined();
     expect(tasks['@apps/api#publish:permission-policy']?.dependsOn).toEqual([
       '@product/app-shell-server#migrate:schema',
     ]);
     expect(
       tasks['@product/app-shell-server#migrate:indexes']?.dependsOn
     ).toEqual(['migrate:schema']);
-    expect(tasks['@apps/stack#release:data']?.dependsOn).not.toContain(
-      '@product/app-shell-server#migrate:indexes'
-    );
     expect(tasks['@product/app-shell-server#release:claim']).toEqual({
       cache: false,
     });

@@ -44,7 +44,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      actions: read # see whether other work waits for a runner, and read the saved exploration
+      actions: read # read the saved exploration
       issues: read # skip failures that already have an issue
     outputs:
       shards: ${{ steps.plan.outputs.shards }}
@@ -82,13 +82,13 @@ jobs:
     if: needs.exploratory-testing-plan.outputs.shards != '' && needs.exploratory-testing-plan.outputs.shards != '[]'
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
         shard: ${{ fromJSON(needs.exploratory-testing-plan.outputs.shards) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     permissions:
       contents: read
-      actions: read # stop early when other work waits for a runner
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -103,9 +103,8 @@ jobs:
           path: .cache/exploratory/plan
       - name: Explore
         env:
-          GH_TOKEN: ${{ github.token }}
           SHARD: ${{ matrix.shard }}
-        run: exec bun product/developer-tools/exploratory-operations-harness/scripts/exploratory.ts shard --give-way --input .cache/exploratory/plan/input.json --shard "$SHARD" --out ".cache/exploratory/shard/shard-$SHARD.json"
+        run: exec bun product/developer-tools/exploratory-operations-harness/scripts/exploratory.ts shard --input .cache/exploratory/plan/input.json --shard "$SHARD" --out ".cache/exploratory/shard/shard-$SHARD.json"
       - name: Keep what this runner found
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

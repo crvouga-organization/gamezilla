@@ -4,7 +4,6 @@ import { assert } from '@platform/assert-shared/singleton';
 import { SEVERITIES } from '@platform/deterministic-scenario-shared/taxonomy';
 import { readRegressionCorpus } from '@platform/regression-testing-harness/regression-corpus-files';
 import { activeRegressions } from '@platform/regression-testing-harness/regression-replay';
-import type { GitHubAccess } from '@product/exploratory-findings-server/gh-command';
 import type { TrackedFinding } from '@product/exploratory-findings-server/tracked-finding';
 import { alreadyTracked } from '@product/exploratory-findings-server/tracked-finding';
 import { knownTargets } from '@product/exploratory-testing-harness/catalog-targets';
@@ -30,12 +29,9 @@ import {
   MINUTES,
   plannedProfile,
 } from './planned-profile';
-import type { Capacity } from './runner-capacity';
-import { capacityFor } from './runner-capacity';
 import type { SavedState } from './saved-state';
 import { downloadState } from './saved-state';
 import { readFindings } from './tracked-findings';
-import { runsWithStatus } from './workflow-runs';
 
 const INPUT_FILE = 'input.json';
 const MAX_SHARDS = 40;
@@ -57,39 +53,19 @@ async function unlessItFails<T>(
   }
 }
 
-async function capacityNow(
-  access: GitHubAccess,
-  now: number,
-  shards: number
-): Promise<Capacity> {
-  const [queued, active] = await Promise.all([
-    runsWithStatus(access, 'queued'),
-    runsWithStatus(access, 'in_progress'),
-  ]);
-  return capacityFor([...queued, ...active], now, shards);
-}
-
 type Situation = {
   readonly saved: SavedState;
-  readonly capacity: Capacity;
   readonly findings: readonly TrackedFinding[];
   readonly changed: readonly string[];
 };
 
 async function situation(
-  { clock, print, github }: CommandSurroundings,
-  folder: string,
-  wanted: number
+  { print, github }: CommandSurroundings,
+  folder: string
 ): Promise<Situation> {
   const access = github();
   const saved = await downloadState(access, folder);
   const { state } = saved;
-  const capacity = await unlessItFails(
-    'whether other work is waiting',
-    print,
-    () => capacityNow(access, clock.now(), wanted),
-    { shards: wanted, why: 'the runs could not be read' }
-  );
   const findings = await unlessItFails(
     'which failures are already known',
     print,
@@ -102,7 +78,7 @@ async function situation(
     async () => (state === null ? [] : changedBetween(state.sha)),
     []
   );
-  return { saved, capacity, findings, changed };
+  return { saved, findings, changed };
 }
 
 function uncompared(
@@ -146,6 +122,7 @@ function comparisonsFor(
 function planSummary(
   {
     profile,
+    shards,
     campaign,
     sha,
     minutes,
@@ -153,12 +130,12 @@ function planSummary(
     emphasis,
     comparisons,
   }: ExplorationInput,
-  { saved, capacity }: Situation
+  { saved }: Situation
 ): string {
   return [
     '### Exploratory Testing plan',
     '',
-    `- ${String(capacity.shards)} runners for ${String(minutes)} minutes (${profile}): ${capacity.why}`,
+    `- ${String(shards)} runners for ${String(minutes)} minutes (${profile})`,
     `- Seed \`${campaign}\` on \`${sha}\`; ${saved.note}`,
     `- ${String(known.length)} known failures are only counted; targets that changed get more time: ${Object.keys(emphasis).join(', ') || 'none'}`,
     `- ${String(comparisons.length)} scenarios are compared with a real local stack`,
@@ -178,12 +155,11 @@ export const planCommand: Command = async (args, surroundings) => {
     },
   });
   const folder = required('out', values.out);
-  const now = await situation(
-    surroundings,
-    folder,
-    wholeNumber('shards', values.shards, { min: 1, max: MAX_SHARDS })
-  );
-  const { shards } = now.capacity;
+  const shards = wholeNumber('shards', values.shards, {
+    min: 1,
+    max: MAX_SHARDS,
+  });
+  const now = await situation(surroundings, folder);
   const startedAt = surroundings.clock.now();
   const profile = plannedProfile(values.profile, now.saved.state, startedAt);
   const input = explorationInput(
@@ -205,7 +181,7 @@ export const planCommand: Command = async (args, surroundings) => {
     now.saved.state
   );
   writeJsonFile(join(folder, INPUT_FILE), input);
-  assert.inRange(shards, 0, MAX_SHARDS, 'a plan never asks for more runners');
+  assert.inRange(shards, 1, MAX_SHARDS, 'a plan never asks for more runners');
   surroundings.output({
     shards: JSON.stringify(
       Array.from({ length: shards }, (_, index) => index + 1)

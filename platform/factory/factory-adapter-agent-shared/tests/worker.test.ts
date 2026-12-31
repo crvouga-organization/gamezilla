@@ -9,9 +9,6 @@ const issue: WorkItem = {
   id: '12',
   title: 'Fix',
   body: 'Example',
-  ready: true,
-  closes: true,
-  attempt: 1,
 };
 const MINUTE = 60_000;
 
@@ -21,7 +18,6 @@ function desk(answers: readonly string[], turnMinutes: number) {
   const clock = { now: 0 };
   const run = worker({
     source: {
-      revision: async () => 'a'.repeat(40),
       files: async () => new Set([path]),
       read: async () => 'hello!',
       search: async () => [],
@@ -34,7 +30,6 @@ function desk(answers: readonly string[], turnMinutes: number) {
     sandbox: {
       run: async () => '',
       tidy: async (changes) => changes,
-      check: async () => undefined,
     },
     rules,
     wait: async () => undefined,

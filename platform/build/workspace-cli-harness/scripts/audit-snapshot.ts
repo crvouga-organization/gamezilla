@@ -4,7 +4,18 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { monotonicClock } from '@platform/clock-shared/wall';
-import { redactSecrets } from './verify-shard-stream';
+
+function redactSecrets(text: string, env: NodeJS.ProcessEnv): string {
+  let safe = text;
+  for (const [key, value] of Object.entries(env))
+    if (
+      /(TOKEN|SECRET|PASSWORD|ACCESS_KEY|DATABASE_URL|PRIVATE_KEY)/.test(key) &&
+      value &&
+      value.length >= 4
+    )
+      safe = safe.replaceAll(value, '[REDACTED]');
+  return safe;
+}
 
 function printLine(text: string): void {
   process.stdout.write(`${text}\n`);

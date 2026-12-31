@@ -12,5 +12,4 @@ export type Sandbox = {
     command: string
   ) => Promise<string>;
   readonly tidy: (changes: readonly Change[]) => Promise<readonly Change[]>;
-  readonly check: (changes: readonly Change[]) => Promise<string | undefined>;
 };

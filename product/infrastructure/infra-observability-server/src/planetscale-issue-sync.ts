@@ -13,7 +13,6 @@ import {
   recommendationFromApi,
   type WantedIssue,
 } from './planetscale-issues';
-import { FACTORY_READY_LABEL } from './slo-failure-issues';
 
 const PAGE_SIZE = 50;
 const MAX_PAGES = 10;
@@ -167,7 +166,7 @@ function openIssue(
       item.title,
       '--label',
       PLANETSCALE_LABEL,
-      ...(item.factory ? ['--label', FACTORY_READY_LABEL] : []),
+      ...(item.factory ? ['--label', 'agent-ready'] : []),
       ...(owner === '' ? [] : ['--assignee', owner]),
       '--body-file',
       '-',

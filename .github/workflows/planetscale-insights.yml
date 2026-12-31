@@ -1,0 +1,48 @@
+name: PlanetScale Insights
+
+on:
+  schedule:
+    - cron: '13 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  monitors-planetscale-insights:
+    name: monitors:planetscale-insights
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: production
+    permissions:
+      contents: read
+      issues: write # queue open PlanetScale recommendations as issues
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun gh
+          generate: runtime
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+      - name: Raise open recommendations as issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_TRIAGE_OWNER: ${{ vars.CI_TRIAGE_OWNER }}
+          PRODUCT_IDENTITY: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          PLANETSCALE_SERVICE_TOKEN_ID: ${{ secrets.PLANETSCALE_SERVICE_TOKEN_ID }}
+          PLANETSCALE_SERVICE_TOKEN: ${{ secrets.PLANETSCALE_SERVICE_TOKEN }}
+          OBS_READONLY_DATABASE_URL: ${{ secrets.OBS_READONLY_DATABASE_URL }}
+        run: bun --no-env-file product/infrastructure/infra-observability-server/scripts/planetscale-issues.ts

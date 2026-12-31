@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { instructions } from '@platform/factory-adapter-agent-shared/agent';
-import { allowed, factoryConfig } from '../config';
+import { allowed, factoryConfig, repairConfig } from '../config';
 
 test('the factory edits product code and never its own rules, tooling, infrastructure or secrets', () => {
   for (const path of [
@@ -11,12 +11,14 @@ test('the factory edits product code and never its own rules, tooling, infrastru
   ])
     expect({ path, allowed: allowed(path) }).toEqual({ path, allowed: true });
   for (const path of [
+    'apps/stack/scripts/release.ts',
+    'platform/std/assert-shared/src/singleton.ts',
     'platform/factory/factory-shared/src/edit-policy.ts',
     'platform/build/workspace-cli-harness/scripts/factory/config.ts',
     'platform/secrets/secret-store-shared/src/a.ts',
     'product/infrastructure/infra-server/src/a.ts',
     'product/developer-tools/release-gate-harness/scripts/a.ts',
-    '.github/workflows/factory.yml',
+    '.github/workflows/agents.yml',
     'product/../.github/a.ts',
     'product/play/.hidden/a.ts',
     'product/play/example/package.json',
@@ -32,38 +34,59 @@ test('the worker is told the same reach the edit policy enforces', () => {
     'nothing in infrastructure, developer-tools, platform/build, platform/factory or secrets'
   );
   expect(text).toContain('{"run":"bun agent check --tests --path');
-  expect(factoryConfig.agent.readable('.github/workflows/factory.yml')).toBe(
-    false
-  );
+  expect(
+    factoryConfig.agent.readable('.github/workflows/agents.yml')
+  ).toBeTrue();
   expect(
     factoryConfig.agent.readable('product/infrastructure/a.openslo.yaml')
   ).toBe(true);
 });
 
-test('checks run for the whole change and again for each changed test', () => {
+test('formatting does not require verification', () => {
   const { sandbox } = factoryConfig;
-  expect(
-    sandbox.checks(['product/a/src/a.ts', 'product/a/tests/a.test.ts'])
-  ).toEqual([
-    'bun agent check',
-    "bun agent check --tests --path 'product/a/tests/a.test.ts'",
-  ]);
   expect(sandbox.format(['docs/A.md'])).toBeUndefined();
   expect(sandbox.format(['product/a/src/a.ts', 'docs/A.md'])).toBe(
     "node_modules/.bin/biome check --write 'product/a/src/a.ts'"
   );
 });
 
-test('every pipeline the schedule names has a workflow', () => {
-  const { schedule, github } = factoryConfig;
-  const named = [
-    schedule.pipeline,
-    ...schedule.periodic.flatMap(({ pipeline, recovery }) =>
-      recovery === undefined ? [pipeline] : [pipeline, recovery.after]
-    ),
-  ];
-  expect(named.filter((name) => github.workflows[name] === undefined)).toEqual(
-    []
-  );
-  expect(github.labels.blocked).toContain(github.labels.paused);
+// regression: outside-probes-skip-every-other-slice
+test('outside probes have their own five-minute schedule without the agent clock', async () => {
+  const workflow = await Bun.file(
+    new URL(
+      '../../../../../../.github/workflows/availability.yml',
+      import.meta.url
+    )
+  ).text();
+  expect(workflow).toContain("cron: '4-59/5 * * * *'");
+  expect(workflow).not.toContain('FACTORY_ENABLED');
+});
+
+test('only explicit maintainer dispatch may repair the named CI issue', () => {
+  const dispatch = {
+    GITHUB_REF: 'refs/heads/main',
+    GITHUB_EVENT_NAME: 'workflow_dispatch',
+    GITHUB_ACTOR: 'maintainer',
+    GITHUB_TRIGGERING_ACTOR: 'maintainer',
+    CI_REPAIR_MAINTAINERS: 'owner, maintainer',
+    ISSUE: '12',
+    CI_REPAIR_ISSUE: '12',
+  };
+  const script =
+    'platform/build/workspace-cli-harness/scripts/verify-naming.ts';
+  expect(repairConfig({}).allow(script)).toBeFalse();
+  const approved = repairConfig(dispatch);
+  expect(approved.allow(script)).toBeTrue();
+  expect(approved.allow(script.replace('naming', 'secrets'))).toBeFalse();
+  expect(approved.allow('product/a/src/code.ts')).toBeFalse();
+  expect(approved.allow('.github/workflows/verify.yml')).toBeFalse();
+  for (const changes of [
+    { GITHUB_EVENT_NAME: 'schedule' },
+    { GITHUB_ACTOR: 'other' },
+    { GITHUB_TRIGGERING_ACTOR: 'other' },
+    { ISSUE: '13' },
+    { CI_REPAIR_MAINTAINERS: '' },
+  ]) {
+    expect(() => repairConfig({ ...dispatch, ...changes })).toThrow();
+  }
 });

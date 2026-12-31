@@ -50,7 +50,7 @@ function committedCostsPath(env?: NodeJS.ProcessEnv): string {
     : TASK_COSTS_PATH;
 }
 
-export const MEASURED_COSTS_PATH = join(
+const MEASURED_COSTS_PATH = join(
   findWorkspaceRoot(import.meta.dirname),
   '.cache/verify-ci/measured-costs.json'
 );

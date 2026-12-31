@@ -41,7 +41,7 @@ const failing: AuditSnapshot = {
   advisories: { vite: [{ id: 1, severity: 'high' }] },
 };
 
-test('a pull request enforces current advisories; Release reports them without failing', () => {
+test('advisory enforcement is the default and reporting preserves the recorded findings', () => {
   expect(advisoryMode({})).toBe('enforce');
   expect(advisoryMode({ [ADVISORIES_ENV]: 'enforce' })).toBe('enforce');
   expect(advisoryMode({ [ADVISORIES_ENV]: 'report' })).toBe('report');
@@ -67,7 +67,10 @@ test('the recorded report keeps the advisories and passes the pure gate', () => 
 
 test('every workflow enforces advisories by default', () => {
   const workflows = join(import.meta.dirname, '../../../../.github/workflows');
-  const verify = readFileSync(join(workflows, 'verify-nightly.yml'), 'utf8');
+  const verify = readFileSync(
+    join(workflows, 'dependency-security.yml'),
+    'utf8'
+  );
   expect(verify).toContain('VERIFY_ADVISORIES: enforce');
   for (const name of readdirSync(workflows)) {
     const text = readFileSync(join(workflows, name), 'utf8');

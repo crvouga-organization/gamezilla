@@ -2,60 +2,31 @@
 import { inference } from '@platform/factory-adapter-agent-shared/inference-model';
 import { worker } from '@platform/factory-adapter-agent-shared/worker';
 import { dockerSandbox } from '@platform/factory-adapter-docker-server/docker-sandbox';
-import { Unavailable } from '@platform/factory-shared/unavailable';
-import { candidate, prepare } from '@platform/factory-shared/work-run';
-import { assemble, type HostCapabilities } from './assembly';
+import { inReach } from '@platform/factory-shared/edit-policy';
+import { InvalidProposal } from '@platform/factory-shared/invalid-proposal';
+import { plain } from '@platform/factory-shared/text';
+import { spawner } from './commands';
+import { evidence } from './evidence';
 import type { FactoryConfig } from './factory-config';
 import { gitCommand, gitSource } from './git-source';
-import { isolatedHost, printLine } from './process-host';
-import { writeText } from './wall-node-fs';
-import { workPorts } from './wiring';
+import {
+  context,
+  eligible,
+  getIssue,
+  github,
+  history,
+  labelled,
+} from './github';
+import { send } from './http-send';
+import { current } from './lease';
+import { systemClock } from './system-clock';
 
 const { env } = process;
-const IDLE = JSON.stringify({ kind: 'idle' });
-const MINUTE = 60_000;
-const BUDGET_MINUTES = 25;
-
-function required(name: string): string {
-  const value = env[name];
-  if (!value) throw new Error(`Missing ${name}`);
-  return value;
-}
-
-function refuse(): never {
-  throw new Error('Looking for work never runs the model');
-}
-
-const source = (host: HostCapabilities, config: FactoryConfig) =>
-  gitSource(gitCommand(host.spawn), config.searchRoots);
-
-async function peek(config: FactoryConfig, out: string) {
-  const host = isolatedHost(45_000);
-  const found = await candidate(
-    workPorts(assemble(host, config), {
-      source: source(host, config),
-      worker: refuse,
-      started: refuse,
-      report: printLine,
-      allow: config.allow,
-    })
-  );
-  writeText(out, IDLE);
-  printLine(`work=${found !== undefined}`);
-}
-
-function budgetMinutes(): number {
-  const minutes = Number(env['FACTORY_WORK_MINUTES'] ?? BUDGET_MINUTES);
-  if (!Number.isSafeInteger(minutes) || minutes < 1)
-    throw new Error('FACTORY_WORK_MINUTES takes whole minutes');
-  return minutes;
-}
-
-function modelWorker(host: HostCapabilities, config: FactoryConfig) {
+function modelWorker(config: FactoryConfig) {
   const sandbox = dockerSandbox(
     {
       root: process.cwd(),
-      tools: required('FACTORY_TOOLS'),
+      tools: env['FACTORY_TOOLS'] ?? '',
       path: env['PATH'] ?? '',
       home: env['HOME'],
       runtime: process.execPath,
@@ -70,51 +41,62 @@ function modelWorker(host: HostCapabilities, config: FactoryConfig) {
       model: env['INFERENCE_MODEL'],
       token: env['INFERENCE_TOKEN'],
     },
-    (url, init) => host.send(String(url), init)
+    send
+  );
+  const spawn = spawner(
+    () => ({ PATH: env['PATH'], HOME: env['HOME'] }),
+    45_000
   );
   return worker({
-    source: source(host, config),
+    source: gitSource(gitCommand(spawn), config.searchRoots),
     model,
     sandbox,
     rules: { ...config.agent, allow: config.allow },
-    wait: host.clock.sleep,
-    now: host.clock.now,
-    budgetMs: budgetMinutes() * MINUTE,
-    report: printLine,
+    wait: systemClock.sleep,
+    now: systemClock.now,
+    budgetMs: 25 * 60_000,
+    report: (line) => process.stdout.write(`${line}\n`),
   });
 }
 
-async function work(config: FactoryConfig, out: string) {
-  const host = isolatedHost(45_000);
-  const outcome = await prepare(
-    workPorts(assemble(host, config), {
-      source: source(host, config),
-      worker: modelWorker(host, config),
-      started: (outcome) => writeText(out, JSON.stringify(outcome)),
-      report: printLine,
-      allow: config.allow,
-    })
-  );
-  printLine(`Result: ${outcome.kind}`);
-  if (outcome.kind === 'triage') printLine(`::warning::${outcome.reason}`);
-  writeText(out, JSON.stringify(outcome));
-}
-
-export async function workProgram(
-  config: FactoryConfig,
-  argv: readonly string[]
-): Promise<void> {
-  const [mode = '', out = ''] = argv;
-  if (!out || !['peek', 'work'].includes(mode))
-    throw new Error('Usage: work peek|work RESULT_FILE');
-  try {
-    await (mode === 'peek' ? peek(config, out) : work(config, out));
-  } catch (error) {
-    writeText(out, IDLE);
-    if (!(error instanceof Unavailable)) throw error;
-    printLine(
-      `::warning::${error.message}. Work stays queued for the next run.`
+export async function workProgram(config: FactoryConfig) {
+  if (!env['FACTORY_TOOLS']) throw new Error('Missing tool path');
+  const { id, run } = context();
+  const api = github();
+  const issue = await getIssue(api, id);
+  const notes = await history(api, id);
+  if (
+    !eligible(issue) ||
+    !labelled(issue, 'claimed') ||
+    !current(notes, run, systemClock.now())
+  ) {
+    return { skip: true };
+  }
+  const previous = notes
+    .filter((c) => /^<!-- agent-(failed|fix):/.test(c.body))
+    .slice(-3)
+    .map((c) => c.body);
+  const diagnostic = await evidence(api, issue).catch(() => {
+    process.stdout.write(
+      'Annotations unavailable, using the issue and the local checkout.\n'
     );
-    if (mode === 'peek') printLine('work=false');
+    return '';
+  });
+  const item = {
+    id: String(id),
+    title: issue.title,
+    body: [diagnostic, issue.body].filter(Boolean).join('\n'),
+  };
+  if (!inReach(item, config.allow))
+    return {
+      reason: 'The named path requires an authorized maintainer.',
+      restricted: true,
+    };
+  try {
+    const changes = await modelWorker(config)(item, previous);
+    return { changes };
+  } catch (error) {
+    if (!(error instanceof InvalidProposal)) throw error;
+    return { reason: plain(error.message, 600) };
   }
 }

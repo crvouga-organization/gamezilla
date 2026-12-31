@@ -236,43 +236,6 @@
         "vite": "catalog:",
       },
     },
-    "apps/factory-console": {
-      "name": "@apps/factory-console",
-      "version": "0.0.0",
-      "dependencies": {
-        "@heroui/react": "3.2.9",
-        "@heroui/styles": "3.2.9",
-        "@internationalized/date": "3.12.4",
-        "@platform/factory-console-harness": "workspace:*",
-        "@react-aria/utils": "3.34.1",
-        "motion": "^12.12.0",
-        "react": "19.3.1",
-        "react-aria": "3.54.0",
-        "react-aria-components": "1.23.0",
-        "react-dom": "19.3.1",
-        "react-stately": "3.52.0",
-        "tailwind-merge": "3.7.3",
-        "tailwind-variants": "4.1.0",
-        "tw-animate-css": "1.4.0",
-      },
-      "devDependencies": {
-        "@tailwindcss/vite": "catalog:",
-        "@types/bun": "catalog:",
-        "@types/node": "catalog:",
-        "@types/react": "19.3.4",
-        "@types/react-dom": "19.3.0",
-        "@typescript/native": "catalog:",
-        "tailwindcss": "catalog:",
-        "typescript": "catalog:",
-        "vite": "catalog:",
-      },
-      "peerDependencies": {
-        "@heroui-pro/react": "1.0.1",
-      },
-      "optionalPeers": [
-        "@heroui-pro/react",
-      ],
-    },
     "apps/review-console": {
       "name": "@apps/review-console",
       "version": "0.0.0",
@@ -942,79 +905,12 @@
         "typescript": "catalog:",
       },
     },
-    "platform/factory/factory-adapter-github-shared": {
-      "name": "@platform/factory-adapter-github-shared",
-      "version": "0.0.0",
-      "dependencies": {
-        "@platform/assert-shared": "workspace:*",
-        "@platform/factory-shared": "workspace:*",
-      },
-      "devDependencies": {
-        "@types/bun": "catalog:",
-        "@typescript/native": "catalog:",
-        "typescript": "catalog:",
-      },
-    },
-    "platform/factory/factory-adapter-memory-shared": {
-      "name": "@platform/factory-adapter-memory-shared",
-      "version": "0.0.0",
-      "dependencies": {
-        "@platform/factory-shared": "workspace:*",
-      },
-      "devDependencies": {
-        "@types/bun": "catalog:",
-        "@typescript/native": "catalog:",
-        "typescript": "catalog:",
-      },
-    },
-    "platform/factory/factory-console-harness": {
-      "name": "@platform/factory-console-harness",
-      "version": "0.0.0",
-      "dependencies": {
-        "@gravity-ui/icons": "2.25.0",
-        "@heroui/react": "3.2.9",
-        "@heroui/styles": "3.2.9",
-        "@platform/assert-shared": "workspace:*",
-        "@platform/factory-console-shared": "workspace:*",
-        "react": "19.3.1",
-        "react-dom": "19.3.1",
-      },
-      "devDependencies": {
-        "@types/bun": "catalog:",
-        "@types/react": "19.3.4",
-        "@types/react-dom": "19.3.0",
-        "@typescript/native": "catalog:",
-        "tailwindcss": "catalog:",
-        "typescript": "catalog:",
-      },
-      "peerDependencies": {
-        "@heroui-pro/react": "1.0.1",
-      },
-      "optionalPeers": [
-        "@heroui-pro/react",
-      ],
-    },
-    "platform/factory/factory-console-shared": {
-      "name": "@platform/factory-console-shared",
-      "version": "0.0.0",
-      "dependencies": {
-        "@platform/assert-shared": "workspace:*",
-        "@platform/factory-shared": "workspace:*",
-      },
-      "devDependencies": {
-        "@types/bun": "catalog:",
-        "@typescript/native": "catalog:",
-        "typescript": "catalog:",
-      },
-    },
     "platform/factory/factory-server": {
       "name": "@platform/factory-server",
       "version": "0.0.0",
       "dependencies": {
         "@platform/factory-adapter-agent-shared": "workspace:*",
         "@platform/factory-adapter-docker-server": "workspace:*",
-        "@platform/factory-adapter-github-shared": "workspace:*",
-        "@platform/factory-adapter-memory-shared": "workspace:*",
         "@platform/factory-shared": "workspace:*",
       },
       "devDependencies": {
@@ -1026,9 +922,6 @@
     "platform/factory/factory-shared": {
       "name": "@platform/factory-shared",
       "version": "0.0.0",
-      "dependencies": {
-        "@platform/assert-shared": "workspace:*",
-      },
       "devDependencies": {
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -8524,7 +8417,6 @@
         "@product/product-identity-shared": "workspace:*",
       },
       "devDependencies": {
-        "@platform/fs-server": "workspace:*",
         "@platform/gherkin-shared": "workspace:*",
         "@platform/property-shared": "workspace:*",
         "@types/bun": "catalog:",
@@ -11402,8 +11294,6 @@
 
     "@apps/developer-console": ["@apps/developer-console@workspace:apps/developer-console"],
 
-    "@apps/factory-console": ["@apps/factory-console@workspace:apps/factory-console"],
-
     "@apps/review-console": ["@apps/review-console@workspace:apps/review-console"],
 
     "@apps/stack": ["@apps/stack@workspace:apps/stack"],
@@ -11703,8 +11593,6 @@
     "@fontsource-variable/fredoka": ["@fontsource-variable/fredoka@5.3.0", "", {}, "sha512-13w98iw2RcmYfZQRZPLSu+0YJK3HHm5A2XrpU26moFIAePmfiKfvkmEJUgkc8r5GNR+pbDijOueS1KdGAMAWmQ=="],
 
     "@fontsource-variable/nunito-sans": ["@fontsource-variable/nunito-sans@5.3.0", "", {}, "sha512-Vk1PSfckNDwgw2yGcsvJP3o/0zEW8Rp6KzbD8Ql/6iRHQshnhhAjt+cSIfAUyp5vQuSlleGHFW2LfYaaex0diw=="],
-
-    "@gravity-ui/icons": ["@gravity-ui/icons@2.25.0", "", { "dependencies": { "tslib": "^2.8.1" }, "peerDependencies": { "react": "*" }, "optionalPeers": ["react"] }, "sha512-F/Br7rVikq+kRCD8bauxkMx9UrtBDpe1c2ndLGGvCZ9HlneKOqFRm06ByTmETKHoRXbVedj3g41cP8GXtbIFbg=="],
 
     "@grpc/grpc-js": ["@grpc/grpc-js@1.14.6", "", { "dependencies": { "@grpc/proto-loader": "^0.8.0", "@js-sdsl/ordered-map": "^4.4.2" } }, "sha512-SgC/B3/VZ8lTyOZ4Cwk6f1skWhmkNAaVfiX90qd5u1rRXGKk1//8FTUEN9GvOUq7rfWIqAYkA3CoyumYVpOS6g=="],
 
@@ -12181,14 +12069,6 @@
     "@platform/factory-adapter-agent-shared": ["@platform/factory-adapter-agent-shared@workspace:platform/factory/factory-adapter-agent-shared"],
 
     "@platform/factory-adapter-docker-server": ["@platform/factory-adapter-docker-server@workspace:platform/factory/factory-adapter-docker-server"],
-
-    "@platform/factory-adapter-github-shared": ["@platform/factory-adapter-github-shared@workspace:platform/factory/factory-adapter-github-shared"],
-
-    "@platform/factory-adapter-memory-shared": ["@platform/factory-adapter-memory-shared@workspace:platform/factory/factory-adapter-memory-shared"],
-
-    "@platform/factory-console-harness": ["@platform/factory-console-harness@workspace:platform/factory/factory-console-harness"],
-
-    "@platform/factory-console-shared": ["@platform/factory-console-shared@workspace:platform/factory/factory-console-shared"],
 
     "@platform/factory-server": ["@platform/factory-server@workspace:platform/factory/factory-server"],
 
@@ -13640,8 +13520,6 @@
 
     "formatly": ["formatly@0.12.3", "", { "dependencies": { "fd-package-json": "^2.0.0", "package-manager-detector": "^1.8.0", "parse-standard-args": "^0.3.0", "tinyexec": "^1.3.1", "zod": "^4.2.0" }, "bin": { "formatly": "bin/index.mjs" } }, "sha512-jGtjZLVw6OXvfwqxrxYBc+x+CxmOcMT/KjZagmkrYCQTEtQxJPablRqZPFSNq75drNsHsadjb1djIsE9KE705w=="],
 
-    "framer-motion": ["framer-motion@12.43.0", "", { "dependencies": { "motion-dom": "^12.43.0", "motion-utils": "^12.39.0", "tslib": "^2.4.0" }, "peerDependencies": { "@emotion/is-prop-valid": "*", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["@emotion/is-prop-valid", "react", "react-dom"] }, "sha512-1eaL3RvR/kAlbG7UYcpMptEyzPoENO0c6w7ZnB3/hh2vSAz/6uGAFn6fdoqTBguNstf3MsFhJHsD/0DHiclG+g=="],
-
     "fs-extra": ["fs-extra@11.4.1", "", { "dependencies": { "graceful-fs": "^4.2.0", "jsonfile": "^6.0.1", "universalify": "^2.0.0" } }, "sha512-KYAb4c9BJQI6QqGKthV68OHe0badztdXJWKo0WtBA9IuCFPTKvE5ZdUBglP833aMjhaSPNO4A5j/EkzZtGlKjA=="],
 
     "fsevents": ["fsevents@2.3.3", "", { "os": "darwin" }, "sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw=="],
@@ -13903,12 +13781,6 @@
     "module-details-from-path": ["module-details-from-path@1.0.4", "", {}, "sha512-EGWKgxALGMgzvxYF1UyGTy0HXX/2vHLkw6+NvDKW2jypWbHpjQuj4UMcqQWXHERJhVGKikolT06G3bcKe4fi7w=="],
 
     "moo": ["moo@0.5.3", "", {}, "sha512-m2fmM2dDm7GZQsY7KK2cme8agi+AAljILjQnof7p1ZMDe6dQ4bdnSMx0cPppudoeNv5hEFQirN6u+O4fDE0IWA=="],
-
-    "motion": ["motion@12.43.0", "", { "dependencies": { "framer-motion": "^12.43.0", "tslib": "^2.4.0" }, "peerDependencies": { "@emotion/is-prop-valid": "*", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" }, "optionalPeers": ["@emotion/is-prop-valid", "react", "react-dom"] }, "sha512-BQgQbSa9Hn3/mtbib0MK53y6JSANa+YKUKlaYnWzAVDH424RYQ5LVpV3pNiWH00BA2z4ojsSdMzqT7g2FQwjuQ=="],
-
-    "motion-dom": ["motion-dom@12.43.0", "", { "dependencies": { "motion-utils": "^12.39.0" } }, "sha512-azKON4d9S65PEoFUiQTMTgPheEmzf2QngdRc50AKfJp9Q9mmcBVw22c8eMq9k8kxOFHdL7+WZY7N/5F/lwiDag=="],
-
-    "motion-utils": ["motion-utils@12.39.0", "", {}, "sha512-8nadJAJjTtqRkmRF36FoJTrywK9nnFmnPwnSMyxaOCU7GDjN9RTMJIxx9De8ErM+vpPhMccr/6fo5WciyQLnMQ=="],
 
     "mri": ["mri@1.2.0", "", {}, "sha512-tzzskb3bG8LvYGFF/mDTpq3jpI6Q9wc3LEmBaghu+DdCssd1FakN7Bc0hVNmEyGq1bq3RgfkCb3cmQLpNPOroA=="],
 

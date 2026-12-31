@@ -51,7 +51,6 @@
     "dev:harness": "bun run own -- turbo run @apps/developer-console#dev --",
     "experience:coverage": "turbo run @product/ui-quality-harness#experience:coverage --ui=stream --log-prefix=none --",
     "exploratory": "bun run --silent product/developer-tools/exploratory-operations-harness/scripts/exploratory.ts",
-    "factory": "bun run --silent platform/build/workspace-cli-harness/scripts/factory/entry/control.ts",
     "fc": "turbo run //#task:fc --",
     "feedback": "turbo run //#task:feedback --",
     "ffmpeg:install": "turbo run //#task:ffmpeg:install --",
@@ -383,9 +382,6 @@
       ],
       "apps/review-console/vite.config.mts": [
         "exports"
-      ],
-      "apps/factory-console/vite.config.mts": [
-        "exports"
       ]
     },
     "workspaces": {
@@ -421,13 +417,6 @@
           "scripts/dev-reuse.ts",
           "scripts/fresh-landing-css-preload.ts",
           "scripts/serve-max-web.ts"
-        ]
-      },
-      "apps/factory-console": {
-        "vite": false,
-        "entry": [
-          "src/main.tsx",
-          "vite.config.mts"
         ]
       },
       "apps/review-console": {
@@ -499,11 +488,9 @@
       "platform/build/workspace-cli-harness": {
         "entry": [
           "reorg/gen-registry.ts",
-          "scripts/factory/entry/console-worker.ts",
+          "scripts/factory/entry/*.ts",
           "scripts/semantic-audit.ts",
-          "scripts/verify-consumers.ts",
-          "scripts/local-verify-process-fixture.ts",
-          "scripts/verify-evidence-tar.ts"
+          "scripts/local-verify-process-fixture.ts"
         ]
       },
       "platform/*/*-harness": {
@@ -625,11 +612,6 @@
       "product/games/word-tiles/word-tiles-shared": {
         "entry": [
           "scripts/build-lexicon.ts"
-        ]
-      },
-      "product/infrastructure/infra-server": {
-        "entry": [
-          "scripts/production-catch-up.ts"
         ]
       }
     }

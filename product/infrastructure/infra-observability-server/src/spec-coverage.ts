@@ -44,7 +44,7 @@ const SPEC_COVERAGE: Readonly<Record<string, ContextCoverage>> = {
   ),
   db: {
     kind: 'exempt',
-    why: 'Index reconciliation runs inside Release, never on behalf of a person; a failed run fails Release, which alerts as an important CI workflow failing on main.',
+    why: 'Index reconciliation runs in its own scheduled workflow. Failures open GitHub issues for repair.',
   },
   'developer-tools': {
     kind: 'exempt',

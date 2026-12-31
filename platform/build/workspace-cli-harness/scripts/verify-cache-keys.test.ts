@@ -13,7 +13,6 @@ import {
   taskNamed,
   taskWhere,
 } from './turbo-cache-key-fixture';
-import { cacheDiagnostics } from './verify-cache-diagnostics';
 
 test('unlimited local results cannot satisfy a bounded runner cache key', () => {
   const root = fixture();
@@ -125,31 +124,6 @@ test('literal volatile Vite metadata is excluded while real source remains hashe
   } finally {
     removeTree(root, { whenLocked: 'leave' });
   }
-});
-
-test('miss diagnostics distinguish absent artifacts, network failures, disabled cache and cold mode', () => {
-  const base = {
-    hit: false,
-    source: null,
-    command: '',
-    directory: '',
-    seconds: 60,
-    durationSource: 'fallback' as const,
-    dependencies: [],
-  };
-  const tasks = ['absent', 'network', 'disabled', 'cold'].map((taskId) => ({
-    ...base,
-    taskId,
-    hash: taskId,
-    cacheable: taskId !== 'disabled',
-  }));
-  const reasons = cacheDiagnostics(tasks, { absent: 404, network: 0 }).map(
-    (row) => row.reason
-  );
-  expect(reasons[0]).toContain('compare prior plan');
-  expect(reasons[1]).toContain('connectivity');
-  expect(reasons[2]).toContain('explicitly disables');
-  expect(reasons[3]).toContain('not performed');
 });
 
 // regression: cache-key-example-inherits-nightly-replays

@@ -6,7 +6,7 @@ import {
   TASK_TOOLCHAINS,
   toolchainsFor,
 } from './task-toolchains';
-import { deploymentTools } from './verify-plan-transfer';
+import { workflow } from './verify-workflow-fixture';
 
 const ROOT = join(import.meta.dirname, '../../../..');
 
@@ -34,13 +34,16 @@ test.each([
   '@product/game-session-formal-harness',
   '@platform/matchmaking-formal-harness',
   '@platform/outbox-formal-harness',
-])('the models of %s get the model checker on their own shard', (name) => {
+])('the models of %s get the model checker in Contracts', (name) => {
   const taskId = `${name}#test:contract`;
   expect(toolchainsFor([taskId]).map((entry) => entry.tools)).toEqual([
     ['http:apalache', 'java'],
   ]);
-  expect(deploymentTools([{ hit: false, taskId }])).toBe(
-    'bun http:apalache java node'
+  const setup = workflow('contracts.yml').jobs['contracts']?.steps?.find(
+    (step) => step.uses === './.github/actions/setup'
+  );
+  expect(setup?.with?.['tools']?.split(' ')).toEqual(
+    expect.arrayContaining(['http:apalache', 'java'])
   );
 });
 
@@ -66,7 +69,7 @@ test('the Alloy launcher unit test uses fake Java paths', () => {
   expect(toolchainsFor(['@platform/alloy-server#test'])).toEqual([]);
 });
 
-test('infra tests install root tools on their executing shard and remain eligible for PRs', () => {
+test('infra tests install root tools during execution', () => {
   const taskId = '@product/infra-server#test';
   expect(toolchainsFor([taskId])).toEqual([]);
   expect(executionToolchainsFor(['@product/infra-report-shared#test'])).toEqual(

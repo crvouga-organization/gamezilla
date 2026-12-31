@@ -6,8 +6,8 @@
     "./container": "./src/container.ts",
     "./docker-sandbox": "./src/docker-sandbox.ts",
     "./sandbox-config": "./src/sandbox-config.ts",
-    "./wall-node-fs": "./src/wall-node-fs.ts",
-    "./workspace": "./src/workspace.ts"
+    "./workspace": "./src/workspace.ts",
+    "./wall-node-fs": "./src/wall-node-fs.ts"
   },
   "scripts": {
     "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",

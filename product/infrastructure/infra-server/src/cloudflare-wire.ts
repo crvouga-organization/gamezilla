@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { COMMIT_SHA } from './promotion.ts';
+import { COMMIT_SHA, versionAnnotation } from './promotion.ts';
 import {
   dict,
   fieldOf,
@@ -35,7 +35,6 @@ const buildMaterials = shape({
   productIdentity: isDigest,
   workflow: isDigest,
   wrangler: isDigest,
-  sbom: isDigest,
   bun: nonEmptyText,
   platform: nonEmptyText,
 });
@@ -49,10 +48,6 @@ export function artifactDigest(inputs: Infer<typeof releaseInputs>): string {
       inputs.manifest,
     ])
   );
-}
-
-export function versionAnnotation(commit: string, digest: string): string {
-  return `${commit} sha256:${digest}`;
 }
 
 const VERSION_ID =
@@ -77,6 +72,17 @@ function verifiedVersions(data: unknown, commit: string) {
     );
   }
   return { version, previous };
+}
+
+export function releaseTarget(
+  record: Uint8Array,
+  digest: string,
+  commit: string
+) {
+  if (sha256(record) !== digest) throw new Error('Wrong release handoff');
+  const data: unknown = JSON.parse(new TextDecoder().decode(record));
+  const { version } = verifiedVersions(data, commit);
+  return version;
 }
 
 export function verifiedUpload(

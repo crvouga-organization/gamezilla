@@ -62,67 +62,6 @@ test('health probes refuse redirects so non-canonical hosts fail fast', async ()
   expect(lines).toEqual(['Probe failed (transport, status 0)']);
 });
 
-test('integrity, data, and index release jobs skip workspace generation on the serialized path', () => {
-  const jobs = workflowJobs('deploy.yml');
-  for (const id of ['release-integrity', 'release-data', 'release-indexes']) {
-    const steps = jobs[id]?.steps ?? [];
-    expect(
-      steps.some((step) => step.uses === './.github/actions/setup'),
-      id
-    ).toBe(false);
-    expect(
-      steps.some((step) =>
-        step.run?.includes('materialize-product-identity.ts')
-      ),
-      id
-    ).toBe(true);
-  }
-});
-
-test('data and index release steps reuse their materialized identity and promote defers mise cache saves', () => {
-  const jobs = workflowJobs('deploy.yml');
-  for (const id of ['release-data', 'release-indexes']) {
-    const steps = jobs[id]?.steps ?? [];
-    const materializeIdx = steps.findIndex((step) =>
-      step.run?.includes('materialize-product-identity.ts')
-    );
-    const deployIdx = steps.findIndex((step) =>
-      step.run?.includes('bun run deploy:local')
-    );
-    expect(materializeIdx, id).toBeGreaterThan(-1);
-    expect(deployIdx, id).toBeGreaterThan(materializeIdx);
-    expect(steps[deployIdx]?.env?.['PRODUCT_IDENTITY_PREPARED'], id).toBe(
-      'configured'
-    );
-  }
-  const promoteMise = jobs['release-promote']?.steps.find((step) =>
-    step.uses?.startsWith('jdx/mise-action@')
-  );
-  expect(promoteMise?.with?.['cache_save_post']).toBe(true);
-});
-
-test('serialized release jobs install frozen workspace dependencies and keep mise saves off the critical path', () => {
-  const jobs = workflowJobs('deploy.yml');
-  for (const id of ['release-integrity', 'release-data', 'release-indexes']) {
-    const steps = jobs[id]?.steps ?? [];
-    const mise = steps.find((step) =>
-      step.uses?.startsWith('jdx/mise-action@')
-    );
-    if (id === 'release-data')
-      expect(mise?.with?.['cache_save'], id).toBe(false);
-    else expect(mise?.with?.['cache_save_post'], id).toBe(true);
-    if (id !== 'release-integrity') {
-      expect(mise?.with?.['install_args'], id).toBe('bun');
-    }
-    const install = steps.find((step) =>
-      step.run?.startsWith('bun install --frozen-lockfile --ignore-scripts')
-    );
-    expect(install?.run, id).toBe(
-      'bun install --frozen-lockfile --ignore-scripts'
-    );
-  }
-});
-
 test('release-build persists the bounded Lingui macro transform cache across releases', () => {
   const jobs = workflowJobs('deploy.yml');
   const steps = jobs['release-build']?.steps ?? [];
@@ -132,7 +71,7 @@ test('release-build persists the bounded Lingui macro transform cache across rel
       step.with?.['path'] === '.cache/release-lingui-macro'
   );
   const buildIdx = steps.findIndex((step) =>
-    step.run?.includes('bun run deploy:local build')
+    step.run?.includes('bun run apps/stack/scripts/release.ts build')
   );
   expect(cacheIdx).toBeGreaterThan(-1);
   expect(buildIdx).toBeGreaterThan(cacheIdx);

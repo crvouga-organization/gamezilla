@@ -22,7 +22,7 @@ inputs:
     required: false
     default: 'false'
   generate:
-    description: full runs all workspace generators; runtime skips spec-only generators unused by PR and Release jobs
+    description: full runs all workspace generators; runtime skips spec-only generators unused by runtime jobs
     required: false
     default: full
 
@@ -35,102 +35,14 @@ runs:
         echo "MISE_TRUSTED_CONFIG_PATHS=${GITHUB_WORKSPACE}" >> "$GITHUB_ENV"
         echo "MISE_DISABLE_TOOLS=pipx:graphifyy,pipx:serena-agent,swift" >> "$GITHUB_ENV"
 
-    - name: Tool snapshot key
-      id: tool-snapshot
-      shell: bash
-      env:
-        TOOLS: ${{ inputs.tools || '--include-lazy' }}
-        CONFIG_HASH: ${{ hashFiles('mise.toml') }}
-      run: |
-        tools_hash="$(printf '%s' "$TOOLS" | sha256sum | cut -c1-16)"
-        echo "key=mise-tools-v1-${RUNNER_OS}-${RUNNER_ARCH}-${CONFIG_HASH}-${tools_hash}" >> "$GITHUB_OUTPUT"
-
-    - name: Restore PR tool binaries
-      id: pr-tools
-      if: inputs.tools == 'bun node gitleaks actionlint zizmor ast-grep' || (inputs.tools == '' && github.ref == 'refs/heads/main')
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        lookup-only: ${{ inputs.tools == '' }}
-        key: pr-tools-v3-2026.9.13-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml') }}
-        path: |
-          ~/.local/share/mise/bin
-          ~/.local/share/mise/installs/bun
-          ~/.local/share/mise/installs/node
-          ~/.local/share/mise/installs/gitleaks
-          ~/.local/share/mise/installs/actionlint
-          ~/.local/share/mise/installs/zizmor
-          ~/.local/share/mise/installs/ast-grep
-
     - name: Install pinned tools (mise.toml)
-      id: mise
-      if: inputs.tools != 'bun node gitleaks actionlint zizmor ast-grep' || steps.pr-tools.outputs.cache-hit != 'true'
-      continue-on-error: true
       uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
       with:
         version: 2026.9.13
-        cache: ${{ inputs.tools != '' && inputs.tools != 'bun node gitleaks actionlint zizmor ast-grep' }}
+        cache: ${{ inputs.tools != '' }}
         cache_key_prefix: mise-small-v1
         cache_save_post: true
         install_args: ${{ inputs.tools || '--include-lazy' }}
-
-    - name: Restore the last good toolchain (download outage)
-      if: steps.mise.outcome == 'failure'
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ~/.local/share/mise
-        key: ${{ steps.tool-snapshot.outputs.key }}
-        fail-on-cache-miss: true
-
-    - name: Activate the restored toolchain
-      if: steps.mise.outcome == 'failure' || steps.mise.outcome == 'skipped'
-      shell: bash
-      env:
-        TOOLS: ${{ inputs.tools || '--include-lazy' }}
-      run: |  # zizmor: ignore[github-env]
-        data="$HOME/.local/share/mise"
-        export PATH="$data/bin:$data/shims:$PATH" MISE_YES=1 MISE_AUTO_INSTALL=false
-        {
-          echo "$data/bin"
-          echo "$data/shims"
-        } >> "$GITHUB_PATH"
-        echo "MISE_YES=1" >> "$GITHUB_ENV"
-        read -r -a tool_names <<< "${TOOLS//$'\n'/ }"
-        for tool in "${tool_names[@]}"; do
-          if [[ "$tool" != --* ]]; then mise where "$tool" >/dev/null; fi
-        done
-        mise reshim -f
-        mise env --json | jq -r '.PATH | split(":")[]' >> "$GITHUB_PATH"
-        mise env --json | jq -r 'to_entries[] | select(.key != "PATH") | "\(.key)=\(.value)"' >> "$GITHUB_ENV"
-
-    - name: Save PR tool binaries
-      if: github.ref == 'refs/heads/main' && steps.pr-tools.outcome == 'success' && steps.pr-tools.outputs.cache-hit != 'true' && steps.mise.outcome == 'success'
-      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        key: ${{ steps.pr-tools.outputs.cache-primary-key }}
-        path: |
-          ~/.local/share/mise/bin
-          ~/.local/share/mise/installs/bun
-          ~/.local/share/mise/installs/node
-          ~/.local/share/mise/installs/gitleaks
-          ~/.local/share/mise/installs/actionlint
-          ~/.local/share/mise/installs/zizmor
-          ~/.local/share/mise/installs/ast-grep
-
-    - name: Look up the toolchain snapshot
-      if: steps.mise.outcome == 'success' && inputs.tools == '' && github.ref == 'refs/heads/main'
-      id: tool-snapshot-lookup
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ~/.local/share/mise
-        key: ${{ steps.tool-snapshot.outputs.key }}
-        lookup-only: true
-
-    - name: Save the toolchain snapshot
-      if: steps.tool-snapshot-lookup.outcome == 'success' && steps.tool-snapshot-lookup.outputs.cache-hit != 'true'
-      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: ~/.local/share/mise
-        key: ${{ steps.tool-snapshot.outputs.key }}
 
     - name: Restore OpenTofu providers
       if: inputs.tofu-providers == 'true'
@@ -156,8 +68,8 @@ runs:
       shell: bash
       run: bun install --frozen-lockfile --ignore-scripts
 
-    - name: Mark the start of PR generation
-      if: inputs.workspace == 'true' && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && startsWith(env.VERIFY_PR_SHARD, '1/')))
+    - name: Mark the start of workspace generation
+      if: inputs.workspace == 'true' && github.ref == 'refs/heads/main'
       shell: bash
       run: touch "$RUNNER_TEMP/generation-start"
 
@@ -181,9 +93,9 @@ runs:
         fi
         exec bun run generate ${summary[@]+-- "${summary[@]}"}
 
-    - name: Detect new PR generation artifacts
-      id: pr-generation
-      if: inputs.workspace == 'true' && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && startsWith(env.VERIFY_PR_SHARD, '1/')))
+    - name: Detect new workspace generation artifacts
+      id: workspace-generation
+      if: inputs.workspace == 'true' && github.ref == 'refs/heads/main'
       shell: bash
       run: |
         changed=false
@@ -228,7 +140,7 @@ runs:
         fi
 
     - name: Save generation artifacts
-      if: inputs.workspace == 'true' && (steps.pr-generation.outputs.changed == 'true' || (github.ref == 'refs/heads/main' && steps.generation.outputs.cache-matched-key == '')) && steps.generation.outputs.cache-hit != 'true'
+      if: inputs.workspace == 'true' && (steps.workspace-generation.outputs.changed == 'true' || (github.ref == 'refs/heads/main' && steps.generation.outputs.cache-matched-key == '')) && steps.generation.outputs.cache-hit != 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .cache/setup-generation

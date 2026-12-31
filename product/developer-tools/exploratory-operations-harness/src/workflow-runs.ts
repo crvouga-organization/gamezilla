@@ -19,11 +19,7 @@ export type WorkflowRun = z.infer<typeof RUN>;
 export const EXPLORATORY_WORKFLOW = 'exploratory-testing.yml';
 export const REGRESSION_WORKFLOW = 'regression-testing.yml';
 export const CONTRACTS_WORKFLOW = 'browser-contracts.yml';
-export const HEALTH_WORKFLOW = 'monitors.yml';
-
-export function isRunOf({ path }: WorkflowRun, workflow: string): boolean {
-  return path.split('@')[0]?.endsWith(`/${workflow}`) === true;
-}
+export const HEALTH_WORKFLOW = 'exploratory-health.yml';
 
 export function isActive({ status }: WorkflowRun): boolean {
   return status !== 'completed';
@@ -36,13 +32,6 @@ async function runs(
   return PAGE.parse(
     await readGitHub(access, [`repos/${access.repository}/actions/${query}`])
   ).workflow_runs;
-}
-
-export async function runsWithStatus(
-  access: GitHubAccess,
-  status: 'queued' | 'in_progress'
-): Promise<readonly WorkflowRun[]> {
-  return runs(access, `runs?status=${status}&per_page=100`);
 }
 
 export async function runsOnMain(

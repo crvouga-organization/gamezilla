@@ -1,8 +1,7 @@
 import { expect, test } from 'bun:test';
 import { type PromotePorts, promote } from '@product/infra-server/promote';
-import { recover } from '@product/infra-server/recover';
+import { exerciseRecovery as recover } from './promotion-world';
 import {
-  lostRollbackResponse,
   NEW_COMMIT,
   NEW_VERSION,
   OLD_COMMIT,
@@ -12,35 +11,27 @@ import {
   world,
 } from './promotion-world.ts';
 
-test('a newer commit runs a 10% canary comparison before switching 100% traffic', async () => {
+test('overlapping builds switch directly from the actual predecessor without probes', async () => {
   const w = world({ relation: 'ahead' });
-  const outcome = await promote(w.ports, REQUEST);
-  expect(outcome).toEqual({ kind: 'promoted', from: OLD_VERSION });
-  expect(w.posts).toHaveLength(2);
+  const candidate = { ...REQUEST, previous: OLD_VERSION.replaceAll('1', '3') };
+  let probes = 0;
+  const ports = {
+    ...w.ports,
+    probe: async () => {
+      probes++;
+      return false;
+    },
+  };
+  expect(await promote(ports, candidate)).toEqual({
+    kind: 'promoted',
+    from: OLD_VERSION,
+  });
+  expect(probes).toBe(0);
+  expect(w.posts).toHaveLength(1);
   expect(w.posts[0]?.versions).toEqual([
-    { version_id: OLD_VERSION, percentage: 90 },
-    { version_id: NEW_VERSION, percentage: 10 },
-  ]);
-  expect(w.posts[0]?.annotations['workers/message']).toBe(
-    `canary 10%: ${NEW_COMMIT}`
-  );
-  expect(w.posts[1]?.versions).toEqual([
     { version_id: NEW_VERSION, percentage: 100 },
   ]);
-  expect(w.posts[1]?.annotations['workers/message']).toBe(NEW_COMMIT);
-});
-
-test('a missing or superseded rollback target blocks all exposure', async () => {
-  for (const noInitialDeployment of [true, false]) {
-    const w = world({ relation: 'ahead', noInitialDeployment });
-    await expect(
-      promote(w.ports, {
-        ...REQUEST,
-        previous: OLD_VERSION.replaceAll('1', '3'),
-      })
-    ).rejects.toThrow('verified rollback target');
-    expect(w.posts).toHaveLength(0);
-  }
+  expect(w.posts[0]?.annotations['workers/message']).toBe(NEW_COMMIT);
 });
 
 test('an older or identical commit changes nothing', async () => {
@@ -78,124 +69,18 @@ test('a candidate that is already live is a no-op', async () => {
 
 test('a live version with no recorded commit cannot be ordered as a first release', async () => {
   const w = world({ relation: 'diverged', liveCommit: undefined });
-  await expect(promote(w.ports, { ...REQUEST, canary: false })).rejects.toThrow(
-    'live commit'
-  );
+  await expect(promote(w.ports, REQUEST)).rejects.toThrow('live commit');
   expect(w.posts).toHaveLength(0);
-});
-
-test('a failed smoke check rolls back to the previous version and fails', async () => {
-  const w = world({
-    relation: 'ahead',
-    healthy: (version) => version !== NEW_VERSION,
-  });
-  await expect(promote(w.ports, { ...REQUEST, canary: false })).rejects.toThrow(
-    `rolled back to ${OLD_VERSION}; recovery health checks passed`
-  );
-  expect(w.posts).toHaveLength(2);
-  expect(w.postPaths).toEqual([
-    '/accounts/acct/workers/scripts/app-prod/deployments',
-    '/accounts/acct/workers/scripts/app-prod/deployments?force=true',
-  ]);
-  expect(w.posts[1]?.versions[0]?.version_id).toBe(OLD_VERSION);
-  expect(w.posts[1]?.annotations['workers/message']).toMatch(/^rollback\b/);
-  expect(w.live()).toBe(OLD_VERSION);
-});
-
-test('a canary error regression rolls back without switching to 100% traffic', async () => {
-  const w = world({
-    relation: 'ahead',
-    healthy: (_version, versions) =>
-      !versions.some((v) => v.version_id === NEW_VERSION),
-  });
-  await expect(promote(w.ports, REQUEST)).rejects.toThrow(
-    `rolled back to ${OLD_VERSION}; recovery health checks passed`
-  );
-  expect(w.posts).toHaveLength(2);
-  expect(w.postPaths).toEqual([
-    '/accounts/acct/workers/scripts/app-prod/deployments',
-    '/accounts/acct/workers/scripts/app-prod/deployments?force=true',
-  ]);
-  expect(w.posts[0]?.versions).toEqual([
-    { version_id: OLD_VERSION, percentage: 90 },
-    { version_id: NEW_VERSION, percentage: 10 },
-  ]);
-  expect(w.posts[1]?.annotations['workers/message']).toMatch(
-    /^rollback: .* failed canary/
-  );
-  expect(w.live()).toBe(OLD_VERSION);
-  expect(w.puts).toEqual([]);
-});
-
-test('a lost canary rollback response verifies recovery without a full switch or a repeat write', async () => {
-  const w = world({ relation: 'ahead', schedules: [] });
-  const drill = lostRollbackResponse(w, 'accepted');
-  await expect(promote(drill.ports, REQUEST)).rejects.toThrow(
-    'recovery health checks passed'
-  );
-  expect(w.posts).toHaveLength(2);
-  expect(w.posts[0]?.versions).toHaveLength(2);
-  expect(w.posts[1]?.annotations['workers/message']).toContain('failed canary');
-  expect(drill.writes()).toBe(1);
-  expect(drill.confirmations()).toBe(1);
-  expect(drill.probes).toEqual(URLS);
-  expect(w.live()).toBe(OLD_VERSION);
-  expect(w.puts).toEqual([]);
-});
-
-// regression: canary-probed-the-old-version
-test('the canary judges the candidate, not whichever version the split picks', async () => {
-  const w = world({ relation: 'ahead' });
-  const pin = `app-prod="${NEW_VERSION}"`;
-  const ports: PromotePorts = {
-    ...w.ports,
-    probe: async (_url, _timeoutMs, headers) =>
-      headers?.['Cloudflare-Workers-Version-Overrides'] !== pin,
-  };
-  await expect(promote(ports, REQUEST)).rejects.toThrow('failed canary');
-  expect(w.live()).toBe(OLD_VERSION);
-});
-
-test('a failed canary window cannot be erased by a second measurement', async () => {
-  const w = world({ relation: 'ahead' });
-  let restarting = URLS.length;
-  const ports: PromotePorts = {
-    ...w.ports,
-    probe: async (url, timeoutMs, headers) => {
-      if (w.posts.length === 1 && restarting > 0) {
-        restarting -= 1;
-        return false;
-      }
-      return w.ports.probe(url, timeoutMs, headers);
-    },
-  };
-  await expect(promote(ports, REQUEST)).rejects.toThrow('failed canary');
-  expect(w.live()).toBe(OLD_VERSION);
-  expect(w.posts).toHaveLength(2);
-});
-
-test('a canary latency regression triggers automatic rollback', async () => {
-  const w = world({
-    relation: 'ahead',
-    probeLatencyMs: (versions) =>
-      versions.some((v) => v.version_id === NEW_VERSION) ? 2000 : 50,
-  });
-  await expect(promote(w.ports, REQUEST)).rejects.toThrow('failed canary');
-  expect(w.posts).toHaveLength(2);
-  expect(
-    w.posts[1]?.annotations['workers/message']?.length
-  ).toBeLessThanOrEqual(120);
-  expect(w.live()).toBe(OLD_VERSION);
 });
 
 test('malformed identifiers deploy nothing', async () => {
   const w = world({ relation: 'ahead' });
   await expect(
     promote(w.ports, { ...REQUEST, versionId: 'latest' })
-  ).rejects.toThrow('not a Worker version id');
+  ).rejects.toThrow('Worker version id');
   await expect(
     promote(w.ports, { ...REQUEST, commit: 'main' })
-  ).rejects.toThrow('not a commit SHA');
+  ).rejects.toThrow('commit SHA');
   expect(w.posts).toHaveLength(0);
 });
 
@@ -263,7 +148,7 @@ test('recovery rolls an unhealthy production back to the earlier version', async
   expect(r.posts).toHaveLength(1);
 });
 
-test('a changed cron schedule is applied exactly once after the switch is verified', async () => {
+test('a changed cron schedule is applied exactly once after the switch', async () => {
   const w = world({ relation: 'ahead', schedules: ['* * * * *'] });
   await promote(w.ports, { ...REQUEST, crons: ['*/5 * * * *', '0 * * * *'] });
   expect(w.puts).toEqual([[{ cron: '*/5 * * * *' }, { cron: '0 * * * *' }]]);
@@ -281,17 +166,7 @@ test('removing every cron clears the schedule', async () => {
   expect(w.puts).toEqual([[]]);
 });
 
-test('a rolled-back promotion never touches the schedule', async () => {
-  const w = world({
-    relation: 'ahead',
-    healthy: (_version, versions) =>
-      !versions.some((v) => v.version_id === NEW_VERSION),
-    schedules: [],
-  });
-  await expect(promote(w.ports, REQUEST)).rejects.toThrow('rolled back');
-  expect(w.puts).toEqual([]);
-});
-
+// regression: a-newer-merge-failed-the-release-before-it
 test('a superseded commit leaves the schedule alone', async () => {
   const w = world({ relation: 'behind', schedules: [] });
   await promote(w.ports, REQUEST);
@@ -337,7 +212,7 @@ test('a transient timeout reading production or comparing commits does not fail 
   };
   const outcome = await promote(ports, REQUEST);
   expect(outcome).toEqual({ kind: 'promoted', from: OLD_VERSION });
-  expect(w.posts).toHaveLength(2);
+  expect(w.posts).toHaveLength(1);
   expect(waits).toEqual([500, 500, 1000]);
 });
 
@@ -380,7 +255,7 @@ test('a timed out full switch proceeds only when the full deployment is live', a
     const ports: PromotePorts = {
       ...w.ports,
       call: async (method, path, body) => {
-        if (method === 'POST' && ++writes === 2) {
+        if (method === 'POST' && ++writes === 1) {
           if (applied) await w.ports.call(method, path, body);
           throw new DOMException('timeout', 'TimeoutError');
         }
@@ -395,23 +270,8 @@ test('a timed out full switch proceeds only when the full deployment is live', a
       await expect(outcome).rejects.toThrow('timeout');
       expect(w.puts).toHaveLength(0);
     }
-    expect(writes).toBe(2);
+    expect(writes).toBe(1);
   }
-});
-
-test('missing or invalid monitoring evidence stops rollout before any exposure', async () => {
-  const w = world({ relation: 'ahead', healthy: () => false });
-  await expect(promote(w.ports, REQUEST)).rejects.toThrow('healthy baseline');
-  await expect(
-    promote(w.ports, { ...REQUEST, healthUrls: [] })
-  ).rejects.toThrow('No health probes');
-  await expect(
-    promote(w.ports, {
-      ...REQUEST,
-      canary: { ...REQUEST.canary, baselineSamples: 0 },
-    })
-  ).rejects.toThrow('non-empty probe window');
-  expect(w.posts).toHaveLength(0);
 });
 
 test('a missing deployment listing is not an empty first release', async () => {
@@ -427,68 +287,14 @@ test('a missing deployment listing is not an empty first release', async () => {
   expect(w.posts).toHaveLength(0);
 });
 
-test('a substituted Worker or wrong commit is never exposed', async () => {
-  for (const version of [
-    {
-      id: OLD_VERSION,
-      annotations: {
-        'workers/message': `${NEW_COMMIT} sha256:${REQUEST.artifact}`,
-      },
-    },
-    {
-      id: NEW_VERSION,
-      annotations: {
-        'workers/message': `${NEW_COMMIT} sha256:${'c'.repeat(64)}`,
-      },
-    },
-    { id: NEW_VERSION, annotations: { 'workers/message': NEW_COMMIT } },
-    {
-      id: NEW_VERSION,
-      annotations: {
-        'workers/message': `${OLD_COMMIT} sha256:${REQUEST.artifact}`,
-      },
-    },
-  ]) {
-    const w = world({ relation: 'ahead' });
-    const ports: PromotePorts = {
-      ...w.ports,
-      call: async (method, path, body) =>
-        path.includes('/versions/')
-          ? version
-          : w.ports.call(method, path, body),
-    };
-    await expect(promote(ports, REQUEST)).rejects.toThrow('candidate commit');
-    expect(w.posts).toHaveLength(0);
-  }
-});
-
-test('a failed canary cannot be promoted again from the same artifact', async () => {
-  const w = world({
-    relation: 'ahead',
-    healthy: (_version, versions) => versions.length === 1,
-  });
-  await expect(promote(w.ports, REQUEST)).rejects.toThrow('failed canary');
-  await expect(promote(w.ports, REQUEST)).rejects.toThrow(
-    'previously rolled back'
-  );
-  await expect(
-    promote(w.ports, {
-      ...REQUEST,
-      versionId: NEW_VERSION.replaceAll('2', '3'),
-    })
-  ).rejects.toThrow('previously rolled back');
-  expect(w.live()).toBe(OLD_VERSION);
-  expect(w.posts).toHaveLength(2);
-});
-
 test('a stale recovery cannot revert an unrelated unhealthy deployment', async () => {
   const r = recovery(false);
   await expect(
     recover({ ...r.options, versionId: OLD_VERSION })
-  ).rejects.toThrow('Cannot attribute');
-  await expect(recover({ ...r.options, commit: OLD_COMMIT })).rejects.toThrow(
-    'Cannot attribute'
-  );
+  ).resolves.toMatchObject({ action: 'none' });
+  await expect(
+    recover({ ...r.options, commit: OLD_COMMIT })
+  ).resolves.toMatchObject({ action: 'none' });
   expect(r.posts).toHaveLength(0);
 });
 
@@ -501,28 +307,4 @@ test('failed recovery is reported without cascading rollback attempts', async ()
     })
   ).rejects.toThrow('does not answer ok');
   expect(r.posts).toHaveLength(1);
-});
-
-test('a concurrent rollback during probing prevents the next promotion or forced rollback', async () => {
-  for (const phase of [0, 1, 2]) {
-    const w = world({ relation: 'ahead' });
-    let moved = false;
-    const ports: PromotePorts = {
-      ...w.ports,
-      probe: async () => {
-        if (!moved && w.posts.length === phase) {
-          moved = true;
-          await w.ports.call('POST', '/deployments?force=true', {
-            versions: [{ version_id: OLD_VERSION, percentage: 100 }],
-            annotations: { 'workers/message': 'rollback by recovery' },
-          });
-        }
-        return phase !== 2 || !moved;
-      },
-    };
-    await expect(promote(ports, REQUEST)).rejects.toThrow('production moved');
-    expect(w.posts).toHaveLength(phase + 1);
-    expect(w.live()).toBe(OLD_VERSION);
-    expect(w.puts).toEqual([]);
-  }
 });

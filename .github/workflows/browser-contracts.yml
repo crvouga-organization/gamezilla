@@ -1,13 +1,11 @@
 name: Browser Contracts
 
-run-name: "Browser Contracts · ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}"
-
 permissions:
   contents: read
 
 on:
   schedule:
-    - cron: '41 5,17 * * *'
+    - cron: '8,23,38,53 * * * *'
   workflow_dispatch:
 
 concurrency:

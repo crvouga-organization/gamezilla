@@ -10,14 +10,12 @@ import {
 } from '@platform/openslo-shared/parse';
 import type { ObjectivesBinding } from '@platform/openslo-shared/registry';
 import type { AlertRule, Firing } from './alert-rule';
-import { onlyReportsOwnVerdict, sampleSummary } from './alert-samples';
 import type {
   WorkItem,
   WorkItemCheck,
   WorkItemsDocument,
 } from './alert-work-items';
 import { missingEvidence, redact } from './alert-work-items';
-import type { CiWorkflow } from './ci-workflow-results';
 import { alertingBinding } from './slo-alerts';
 import { metricMeasures } from './slo-live';
 
@@ -54,6 +52,18 @@ function alertNumbers(window: string, considered: number): WorkItem['numbers'] {
     budgetRemaining: null,
     burnRates: [],
   };
+}
+
+function sampleSummary(firings: readonly Firing[]): string {
+  const parts = firings.slice(0, 5).map((firing) => {
+    const labelEntries = Object.entries(firing.labels)
+      .slice(0, 4)
+      .map(([k, v]) => `${k}=${v}`)
+      .join(',');
+    const valueText = String(Number(firing.value.toPrecision(4)));
+    return labelEntries === '' ? valueText : `{${labelEntries}}=${valueText}`;
+  });
+  return parts.join(', ');
 }
 
 function workItemFromRule(input: {
@@ -152,7 +162,6 @@ type RuleOutcome =
   | {
       readonly kind: 'ok';
       readonly item: WorkItem | null;
-      readonly blocking: boolean;
     }
   | { readonly kind: 'err'; readonly error: string };
 
@@ -161,7 +170,6 @@ async function judgeRule(input: {
   readonly source: MetricSource;
   readonly environment: string;
   readonly nowMs: number;
-  readonly judging: CiWorkflow | undefined;
 }): Promise<RuleOutcome> {
   try {
     const firings = await input.rule.firing({
@@ -170,11 +178,10 @@ async function judgeRule(input: {
       nowMs: input.nowMs,
     });
     if (firings.length === 0) {
-      return { kind: 'ok', item: null, blocking: false };
+      return { kind: 'ok', item: null };
     }
     return {
       kind: 'ok',
-      blocking: !onlyReportsOwnVerdict(firings, input.judging),
       item: workItemFromRule({
         rule: input.rule,
         firings,
@@ -194,14 +201,11 @@ type AlertEvaluationInput = {
   readonly nowMs: number;
 };
 
-export async function evaluateAlertGate(
-  input: AlertEvaluationInput & { readonly judging?: CiWorkflow | undefined }
-): Promise<{
-  readonly items: readonly WorkItem[];
-  readonly blocking: readonly WorkItem[];
-}> {
+export async function evaluateAlertRules(
+  input: AlertEvaluationInput
+): Promise<readonly WorkItem[]> {
   const rules = applicableRules(input);
-  const fired: { readonly item: WorkItem; readonly blocking: boolean }[] = [];
+  const fired: WorkItem[] = [];
   const errors: string[] = [];
   const batchCount = Math.ceil(rules.length / RULE_BATCH_SIZE);
   for (let batchIndex = 0; batchIndex < batchCount; batchIndex += 1) {
@@ -214,35 +218,20 @@ export async function evaluateAlertGate(
           source: input.source,
           environment: input.environment,
           nowMs: input.nowMs,
-          judging: input.judging,
         })
       )
     );
     for (const entry of settled) {
       if (entry.kind === 'err') errors.push(entry.error);
       else if (entry.item !== null) {
-        fired.push({ item: entry.item, blocking: entry.blocking });
+        fired.push(entry.item);
       }
     }
   }
   if (errors.length > 0) {
-    fired.push({
-      item: evaluationErrorItem(input.environment, errors),
-      blocking: true,
-    });
+    fired.push(evaluationErrorItem(input.environment, errors));
   }
-  return {
-    items: fired.map((entry) => entry.item),
-    blocking: fired
-      .filter((entry) => entry.blocking)
-      .map((entry) => entry.item),
-  };
-}
-
-export async function evaluateAlertRules(
-  input: AlertEvaluationInput
-): Promise<readonly WorkItem[]> {
-  return (await evaluateAlertGate(input)).items;
+  return fired;
 }
 
 function specNameFromPath(path: string): string {

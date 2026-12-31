@@ -14,19 +14,17 @@ type Task = {
 
 const ROOT = join(import.meta.dirname, '../../../..');
 
-test('Release initializes the puzzle catalog after migration and before shipping', () => {
+test('The independent catalog workflow refreshes puzzles without holding production traffic', () => {
   const tasks: Readonly<Record<string, Task>> = readTurboTasks(ROOT);
   const initialize = tasks['@product/chess-puzzle-server#initialize:catalog'];
   expect(initialize?.cache).toBe(false);
   expect(initialize?.dependsOn).toContain(
     '@product/app-shell-server#migrate:schema'
   );
-  expect(tasks['@apps/stack#release:data']?.dependsOn).toContain(
-    '@product/chess-puzzle-server#initialize:catalog'
-  );
-  expect(tasks['@apps/stack#release:prepare']?.dependsOn).not.toContain(
-    '@product/chess-puzzle-server#initialize:catalog'
-  );
+  const workflow = (file: string) =>
+    readFileSync(join(ROOT, '.github/workflows', file), 'utf8');
+  expect(workflow('release-maintenance.yml')).toContain('initialize:catalog');
+  expect(workflow('deploy.yml')).not.toContain('initialize:catalog');
   const manifest = requireRecord(
     JSON.parse(
       readFileSync(

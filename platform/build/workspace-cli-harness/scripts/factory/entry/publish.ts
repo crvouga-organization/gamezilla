@@ -1,6 +1,32 @@
-#!/usr/bin/env bun
-// @io-wall-ok process
-import { publishProgram } from '@platform/factory-server/publish-program';
-import { factoryConfig } from '../config';
+// @io-wall-ok environment process filesystem
 
-await publishProgram(factoryConfig, process.argv[2]);
+import { context, github } from '@platform/factory-server/github';
+import { publish } from '@platform/factory-server/publish';
+import { scriptClock } from '../../script-clock';
+import { repairConfig } from '../config';
+
+const base = process.env['GITHUB_SHA'];
+const file = process.argv[2];
+const token = process.env['PUBLISH_TOKEN'];
+if (!file || !base || !token)
+  throw new Error(
+    'Expected proposal path, base SHA and publication credential'
+  );
+const { id, run } = context();
+const proposal: unknown = await Bun.file(file).json();
+await publish(
+  github(),
+  github(token),
+  {
+    id,
+    run,
+    base,
+    now: scriptClock.now(),
+    allow: repairConfig(process.env).allow,
+    original: async (path) => {
+      const source = Bun.file(path);
+      return (await source.exists()) ? source.text() : '';
+    },
+  },
+  proposal
+);

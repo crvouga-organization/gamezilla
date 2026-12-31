@@ -5,7 +5,7 @@ import type {
 import type { EdgeCache } from '@product/app-root-shared/server-env';
 
 const RETAINED_ASSET_CACHE_CONTROL = 'public, max-age=31536000, immutable';
-export const RETAINED_MISS_TTL_SECONDS = 300;
+const RETAINED_MISS_TTL_SECONDS = 300;
 const LOOKUP_PREFIX = '/__retained-asset-lookup/';
 const MISS_HEADER = 'X-Retained-Asset-Miss';
 

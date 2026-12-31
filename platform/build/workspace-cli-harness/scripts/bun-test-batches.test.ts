@@ -14,11 +14,11 @@ import type { PlannedTask } from './turbo-preflight';
 import {
   BATCH_ENV,
   BATCH_ID,
+  batchMembers,
   configureBatches,
   unitAssignments,
 } from './unit-batch';
-import { readPlanContext } from './verify-plan-shape';
-import { assignedTests } from './verify-unit-batches';
+
 import { repositoryWorkspace } from './workspace-model';
 
 const plain = (directory: string) => ({ directory, command: 'bun test tests' });
@@ -64,28 +64,19 @@ test('one isolated Bun worker serves compatible packages with exact directory fi
   ).toThrow();
 });
 
-test('batch membership retains every original task hash through the shard handoff', () => {
+test('batch membership retains every original task hash when assigning workers', () => {
   const tasks = [task(clock.directory), task(equal.directory)];
   const { ids, slots } = unitAssignments(tasks);
   expect(ids.size).toBe(2);
   const env: NodeJS.ProcessEnv = {};
-  const context = readPlanContext(
-    JSON.stringify({
-      unitBatches: slots,
-      platformKey: 'key',
-      secretsRange: 'range',
-    })
-  );
-  expect(() =>
-    readPlanContext(JSON.stringify({ ...context, unitBatches: [null] }))
-  ).toThrow('Invalid Verify plan context');
-  const names = configureBatches(context.unitBatches ?? [], env);
+  const names = configureBatches(slots, env);
   expect(names).toEqual([BATCH_ID + '0']);
-  expect(assignedTests(names, env)).toEqual(
+  const members = batchMembers(
+    present(env[BATCH_ENV + '0'], 'batch assignment')
+  );
+  expect(new Map(members.map((item) => [item.taskId, item.hash]))).toEqual(
     new Map(tasks.map((item) => [item.taskId, item.hash]))
   );
-  expect(() => assignedTests(names, {})).toThrow();
-  expect(() => assignedTests([...names, ...names], env)).toThrow('Duplicate');
 });
 
 test('cache hits, disabled caches, generated prerequisites and dependent tasks stay out of shared workers', () => {

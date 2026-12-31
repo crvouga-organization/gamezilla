@@ -1,4 +1,0 @@
-{
-  "summary": "After the pull request checks were removed, the timing report in Health stopped with an error before it measured anything.",
-  "regressionTest": "platform/build/workspace-cli-harness/scripts/ci-duration.test.ts"
-}

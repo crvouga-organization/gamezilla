@@ -1,19 +1,20 @@
 import { expect, test } from 'bun:test';
-import { SMOKE_ATTEMPTS } from '@product/infra-server/release-health';
+import { promote } from '@product/infra-server/promote';
 import {
   currentVersionId,
-  goLive,
   type ReleasePorts,
-  releaseWorker,
   uploadVersion,
   type WranglerResult,
 } from '@product/infra-server/worker-release';
+import {
+  REQUEST as candidate,
+  world as deployment,
+  exerciseRecovery as recover,
+} from './promotion-world';
 
 const PREVIOUS = '11111111-1111-4111-8111-111111111111';
 const NEXT = '22222222-2222-4222-8222-222222222222';
-const OLDER = '33333333-3333-4333-8333-333333333333';
 const WORKER = 'app-prod';
-const URLS = ['https://app.test/api/health', 'https://api.app.test/api/health'];
 
 type World = {
   readonly calls: string[][];
@@ -40,7 +41,6 @@ function status(versionId: string): string {
 function world(options: {
   readonly live?: string;
   readonly upload?: WranglerResult;
-  readonly healthy?: (url: string) => boolean;
 }): World {
   const calls: string[][] = [];
   const ports: ReleasePorts = {
@@ -63,8 +63,6 @@ function world(options: {
       }
       return ok();
     },
-    probe: async (url) => options.healthy?.(url) ?? true,
-    sleep: async () => {},
     log: () => {},
   };
   return { calls, ports };
@@ -75,7 +73,6 @@ const REQUEST = {
   config: '/app/.cache/wrangler.prd.json',
   secretsFile: '/app/.cache/secrets.json',
   message: 'abc123',
-  healthUrls: URLS,
 };
 
 function commands(calls: readonly string[][]): string[] {
@@ -84,141 +81,35 @@ function commands(calls: readonly string[][]): string[] {
   );
 }
 
-test('a release uploads one version and sends it all traffic', async () => {
-  const { calls, ports } = world({ live: PREVIOUS });
-  const result = await releaseWorker(ports, REQUEST);
-  expect(result).toEqual({
-    versionId: NEXT,
-    previousVersionId: PREVIOUS,
-    mode: 'version',
-  });
-  expect(commands(calls)).toEqual([
-    'deployments status',
-    'versions upload',
-    'deployments status',
-    'versions deploy',
-    'triggers deploy',
-  ]);
-  expect(calls[1]).toContain('--secrets-file');
-  expect(calls[3]).toContain(`${NEXT}@100%`);
-  expect(calls[3]).toContain('--yes');
-});
-
-test('a release leaves busy rooms and connections alone for a day, a rollback does not', async () => {
-  const { calls, ports } = world({
-    live: PREVIOUS,
-    healthy: (url) => !url.includes('api.app'),
-  });
-  await expect(releaseWorker(ports, REQUEST)).rejects.toThrow('rollback');
-  const flag = '--durable-objects-code-update-mode';
-  const [release = [], rollback = []] = calls.filter(
-    (args) => args[0] === 'versions' && args[1] === 'deploy'
-  );
-  expect(release[release.indexOf(flag) + 1]).toBe('deferred 86400s');
-  expect(rollback).not.toContain(flag);
-});
-
-test('a failed smoke check redeploys the previous version and fails', async () => {
-  const { calls, ports } = world({
-    live: PREVIOUS,
-    healthy: (url) => !url.includes('api.app'),
-  });
-  await expect(releaseWorker(ports, REQUEST)).rejects.toThrow(
-    `rollback to ${PREVIOUS} did not restore health`
-  );
-  const deploys = calls.filter(
-    (args) => args[0] === 'versions' && args[1] === 'deploy'
-  );
-  expect(deploys.map((args) => args[2])).toEqual([
-    `${NEXT}@100%`,
-    `${PREVIOUS}@100%`,
-  ]);
+test('upload never takes traffic, even when a migration is pending', async () => {
+  for (const upload of [
+    ok('', [{ type: 'version-upload', version_id: NEXT }]),
+    failed('Pending Durable Object migration'),
+  ]) {
+    const { calls, ports } = world({ upload });
+    const result = await uploadVersion(ports, REQUEST);
+    expect(result.mode).toBe(upload.exitCode === 0 ? 'version' : 'migration');
+    expect(commands(calls)).toEqual(['versions upload']);
+  }
 });
 
 // regression: cd-rollback-unverified-recovery
-test('an unhealthy rollback is reported as failed recovery', async () => {
-  let probes = 0;
-  const { ports } = world({
-    live: PREVIOUS,
-    healthy: () => {
-      probes += 1;
-      return false;
-    },
-  });
-  await expect(releaseWorker(ports, REQUEST)).rejects.toThrow(
-    `rollback to ${PREVIOUS} did not restore health`
-  );
-  expect(probes).toBe(2 * SMOKE_ATTEMPTS * URLS.length);
-});
-
-// regression: cd-rollback-unverified-recovery
-test('automatic rollback validates both hosts before reporting recovery', async () => {
+test('asynchronous recovery verifies both hosts and reports an unhealthy rollback', async () => {
+  const w = deployment({ relation: 'ahead' });
+  await promote(w.ports, candidate);
   const probes: string[] = [];
-  const { ports } = world({
-    live: PREVIOUS,
-    healthy: (url) => {
-      probes.push(url);
-      return probes.length > SMOKE_ATTEMPTS * URLS.length;
-    },
-  });
-  await expect(releaseWorker(ports, REQUEST)).rejects.toThrow(
-    `rolled back to ${PREVIOUS}; recovery health checks passed`
-  );
-  expect(probes.slice(-URLS.length)).toEqual(URLS);
-});
-
-test('the smoke check waits for a version that becomes healthy', async () => {
-  let probes = 0;
-  const { ports } = world({
-    live: PREVIOUS,
-    healthy: () => {
-      probes += 1;
-      return probes > 3;
-    },
-  });
-  await expect(releaseWorker(ports, REQUEST)).resolves.toMatchObject({
-    versionId: NEXT,
-  });
-});
-
-test('a health URL that never answers is probed a bounded number of times', async () => {
-  let probes = 0;
-  const { ports } = world({
-    live: PREVIOUS,
-    healthy: () => {
-      probes += 1;
+  const ports = {
+    ...w.ports,
+    probe: async (url: string) => {
+      if (w.live() === PREVIOUS) probes.push(url);
       return false;
     },
-  });
-  await expect(releaseWorker(ports, REQUEST)).rejects.toThrow();
-  expect(probes).toBe(2 * SMOKE_ATTEMPTS * URLS.length);
-});
-
-test('a first release with a failed smoke check says nothing was rolled back', async () => {
-  const { calls, ports } = world({ healthy: () => false });
-  await expect(releaseWorker(ports, REQUEST)).rejects.toThrow(
-    'no earlier version to roll back to'
-  );
-  expect(
-    calls.filter((args) => args[0] === 'versions' && args[1] === 'deploy')
-  ).toHaveLength(1);
-});
-
-test('a pending Durable Object migration ships with wrangler deploy', async () => {
-  const { calls, ports } = world({
-    live: PREVIOUS,
-    upload: failed(
-      'This Worker has a pending Durable Object migration, which cannot be applied by `wrangler versions upload`.'
-    ),
-  });
-  const result = await releaseWorker(ports, REQUEST);
-  expect(result.mode).toBe('migration');
-  expect(commands(calls)).toEqual([
-    'deployments status',
-    'versions upload',
-    'deployments status',
-    'deploy',
-  ]);
+  };
+  await expect(
+    recover({ ...candidate, ports, call: ports.call })
+  ).rejects.toThrow('does not answer ok');
+  expect(new Set(probes)).toEqual(new Set(candidate.healthUrls));
+  expect(w.posts).toHaveLength(2);
 });
 
 test('any other upload failure stops the release before traffic moves', async () => {
@@ -226,7 +117,7 @@ test('any other upload failure stops the release before traffic moves', async ()
     live: PREVIOUS,
     upload: failed('Authentication error [code: 10000]'),
   });
-  await expect(releaseWorker(ports, REQUEST)).rejects.toThrow(
+  await expect(uploadVersion(ports, REQUEST)).rejects.toThrow(
     'versions upload failed'
   );
   expect(
@@ -248,74 +139,4 @@ test('the live version is the one with the most traffic', async () => {
       ),
   };
   expect(await currentVersionId(ports, WORKER)).toBe(NEXT);
-});
-
-test('a release does not overwrite a rollback made while it ran', async () => {
-  const { calls, ports } = world({ live: OLDER });
-  const upload = await uploadVersion(ports, REQUEST);
-  await expect(goLive(ports, REQUEST, upload, PREVIOUS)).rejects.toThrow(
-    `moved from ${PREVIOUS} to ${OLDER}`
-  );
-  expect(
-    calls.some((args) => args[0] === 'versions' && args[1] === 'deploy')
-  ).toBe(false);
-});
-
-test('the upload takes no traffic until go-live', async () => {
-  const { calls, ports } = world({ live: PREVIOUS });
-  const upload = await uploadVersion(ports, REQUEST);
-  expect(upload).toEqual({ mode: 'version', versionId: NEXT });
-  expect(commands(calls)).toEqual(['versions upload']);
-  await goLive(ports, REQUEST, upload, PREVIOUS);
-  expect(commands(calls)).toEqual([
-    'versions upload',
-    'deployments status',
-    'versions deploy',
-    'triggers deploy',
-  ]);
-});
-
-test('a release to a renamed Worker checks the hostnames before it ships and moves them before its smoke check', async () => {
-  const steps: string[] = [];
-  const { calls, ports } = world({ healthy: () => steps.includes('point') });
-  const result = await goLive(
-    ports,
-    {
-      ...REQUEST,
-      route: {
-        check: async () => {
-          steps.push(`check after ${commands(calls).join(',')}`);
-        },
-        point: async () => {
-          steps.push('point');
-        },
-      },
-    },
-    { mode: 'migration' },
-    undefined
-  );
-  expect(result.mode).toBe('migration');
-  expect(steps).toEqual(['check after deployments status', 'point']);
-  expect(commands(calls)).toEqual(['deployments status', 'deploy']);
-});
-
-test('a hostname that cannot be moved stops the release before anything ships', async () => {
-  const { calls, ports } = world({});
-  await expect(
-    goLive(
-      ports,
-      {
-        ...REQUEST,
-        route: {
-          check: async () => {
-            throw new Error('Cloudflare PUT workers/domains: HTTP 403');
-          },
-          point: async () => {},
-        },
-      },
-      { mode: 'migration' },
-      undefined
-    )
-  ).rejects.toThrow('HTTP 403');
-  expect(commands(calls)).toEqual(['deployments status']);
 });

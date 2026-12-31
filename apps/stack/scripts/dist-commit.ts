@@ -9,9 +9,13 @@ import {
 
 const MANIFEST = 'artifact-provenance.json';
 
-export function assertDistBuiltFor(dist: string, commitHash: string) {
+export function assertDistBuiltFor(
+  dist: string,
+  commitHash: string,
+  scope: 'build' | 'release' = 'build'
+) {
   const files = materializedFiles(dist);
-  const expected = artifactManifest(files, commitHash, 'build');
+  const expected = artifactManifest(files, commitHash, scope);
   if (
     /^[0-9a-f]{40}$/.test(commitHash) &&
     files.some((file) => file.path === 'index.html') &&

@@ -25,11 +25,6 @@ variable "settings" {
   })
 }
 
-variable "require_independent_reviews" {
-  type    = bool
-  default = false
-}
-
 variable "variables" {
   type = map(string)
 }
@@ -108,10 +103,10 @@ resource "github_repository_ruleset" "main" {
     required_linear_history = true
 
     pull_request {
-      required_approving_review_count   = var.require_independent_reviews ? 1 : 0
+      required_approving_review_count   = 0
       dismiss_stale_reviews_on_push     = true
-      require_last_push_approval        = var.require_independent_reviews
-      required_review_thread_resolution = true
+      require_last_push_approval        = false
+      required_review_thread_resolution = false
       require_code_owner_review         = false
       allowed_merge_methods             = ["squash"]
     }

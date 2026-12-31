@@ -21,11 +21,6 @@ export const asNumber: Checked<number> = (value, what) => {
   return value;
 };
 
-export const asBoolean: Checked<boolean> = (value, what) => {
-  if (typeof value !== 'boolean') throw shapeError(what, 'a boolean');
-  return value;
-};
-
 export function asArrayOf<T>(item: Checked<T>): Checked<readonly T[]> {
   return (value, what) => {
     if (!Array.isArray(value)) throw shapeError(what, 'an array');

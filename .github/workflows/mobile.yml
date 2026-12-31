@@ -1,8 +1,5 @@
-name: Mobile
-run-name: "Mobile · ${{ github.event_name == 'schedule' && 'schedule' || github.event_name == 'push' && 'push' || 'manual' }}"
+name: Mobile Release
 on:
-  schedule:
-    - cron: '7 10 * * *'
   push:
     branches: [main]
     paths:
@@ -34,7 +31,7 @@ env:
 jobs:
   mobile-android:
     name: mobile:android
-    if: github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || !inputs.testflight_only)
+    if: ${{ !inputs.testflight_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     concurrency:
@@ -67,386 +64,14 @@ jobs:
         with:
           name: android-${{ github.sha }}-${{ github.run_attempt }}
           path: apps/client/android/app/build/outputs/bundle/release/app-release.aab
-          if-no-files-found: ignore
-          include-hidden-files: true
-          overwrite: true
-          retention-days: 3
-  mobile-android-drag:
-    name: mobile:android-drag
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.testflight_only)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    concurrency:
-      group: mobile-android-drag-${{ github.ref }}
-      cancel-in-progress: false
-    steps:
-      - *checkout
-      - uses: ./.github/actions/setup
-        with:
-          tools: bun node java
-          generate: runtime
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: android-${{ runner.os }}-${{ hashFiles('bun.lock', '**/gradle-wrapper.properties', '**/*.gradle') }}
-      - name: Bundle the dense Numberlink fixture
-        working-directory: apps/client
-        run: |
-          bunx vite build --config scripts/android-drag.vite.mts
-          bunx cap sync android
-      - uses: ./.github/actions/android-low-end
-        id: emulator
-        env:
-          LP_NUM_THREADS: "2"
-      - name: Build both APKs before measuring input
-        working-directory: apps/client/android
-        run: |
-          ./gradlew -PmeasureDrag :app:assembleBenchmark :app:assembleBenchmarkAndroidTest --console=plain --max-workers=2
-      - name: Precompile the emulator WebView before the first app launch
-        run: |
-          adb="$ANDROID_HOME/platform-tools/adb"
-          provider=$(timeout 15s "$adb" shell dumpsys webviewupdate |
-            sed -nE 's/.*Current WebView package \(name, version\): \(([^,]+),.*/\1/p')
-          [[ "$provider" =~ ^[a-zA-Z0-9_.]+$ ]] || { echo "Missing WebView provider" >&2; exit 1; }
-          echo "Compiling Android WebView package $provider"
-          timeout 180s "$adb" shell cmd package compile -m speed -f "$provider"
-      - name: Record device load and graphics driver
-        run: |
-          adb="$ANDROID_HOME/platform-tools/adb"
-          timeout 30s "$adb" shell top -b -n 3 -d 2 -m 8 > "$RUNNER_TEMP/android-cpu.log"
-          timeout 15s "$adb" shell dumpsys SurfaceFlinger | sed -n '/GLES:/p' > "$RUNNER_TEMP/android-gpu.log"
-      - name: Run touch instrumentation
-        shell: bash
-        timeout-minutes: 12
-        env:
-          EMULATOR_PID: ${{ steps.emulator.outputs.pid }}
-        working-directory: apps/client/android
-        run: |
-          LC_ALL=C top -H -b -w 160 -d 1 -p "$EMULATOR_PID" > "$RUNNER_TEMP/android-host.log" &
-          monitor=$!
-          trap 'kill "$monitor" 2>/dev/null || true' EXIT
-          ./gradlew -PmeasureDrag :app:connectedBenchmarkAndroidTest --console=plain --max-workers=2 \
-            -Pandroid.testInstrumentationRunnerArguments.class=app.product.mobile.NumberlinkDragTest 2>&1 | tee "$RUNNER_TEMP/numberlink-test.log"
-      - name: Report drag latency
-        if: always() && steps.emulator.outcome == 'success'
-        run: |
-          timeout 15s "$ANDROID_HOME/platform-tools/adb" logcat -d -v raw -s NumberlinkDrag:I > "$RUNNER_TEMP/drag.log"
-          cat "$RUNNER_TEMP/drag.log"
-          if [[ -f "$RUNNER_TEMP/android-host.log" ]]; then
-            echo "Host CPUs: $(nproc)"
-            echo "TID nice %CPU command"
-            awk '/^top -/ { rows=0; print } /^%Cpu/ { print }
-              $1 ~ /^[0-9]+$/ && ++rows <= 6 { print $1, $4, $9, $12, $13 }' "$RUNNER_TEMP/android-host.log" | tail -32
-          fi
-          for report in android-gpu android-cpu; do
-            if [[ -f "$RUNNER_TEMP/$report.log" ]]; then
-              cat "$RUNNER_TEMP/$report.log"
-            fi
-          done
-          {
-            echo '### Android 15 · 2 cores · 2 GiB · 720×1600'
-            echo 'Input to stroke update and animation frame intervals in milliseconds'
-            echo '~~~'
-            cat "$RUNNER_TEMP/drag.log"
-            echo '~~~'
-          } >> "$GITHUB_STEP_SUMMARY"
-          jq -Rc '
-            if contains(" control {") then .
-            elif contains("halfSeconds") then
-              capture("^(?<trial>[^{]*)(?<data>.*)$") |
-              .trial as $trial | .data | fromjson? |
-              {trial: $trial, nativeStroke, nativePair, reserved, deferredLabels, reusedInk, inkWorker, confirmed, submitted, posts, missingCommits, updates, firstPosts, firstDrawMs, p95Ms, p95DispatchMs, p95ProcessingMs, p95FrameMs, p95InputToMessageMs, transactions, p95RenderWaitMs, p95PaintMs, p95DrawMs, p95InputToReadyMs, p95InputToCommitMs, p95UptimeToCommitMs, presentations, p95InputToPresentMs, startup: .halfSeconds[0]}
-            else empty end
-          ' "$RUNNER_TEMP/drag.log"
-      - name: Diagnose Android failure
-        if: failure()
-        run: |
-          if [[ -f "$RUNNER_TEMP/emulator.log" ]]; then
-            tail -40 "$RUNNER_TEMP/emulator.log"
-          fi
-          timeout 15s "$ANDROID_HOME/platform-tools/adb" logcat -d -v brief \
-            AndroidRuntime:E chromium:E Capacitor/Console:E InputDispatcher:I \
-            EdgeBackGestureHandler:D WindowManager:I '*:S' | tail -100
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: numberlink-android-reports
-          path: apps/client/android/app/build/reports/androidTests/
-          if-no-files-found: ignore
-          include-hidden-files: true
-          overwrite: true
-          retention-days: 3
-      - name: Summarize failed touch instrumentation
-        if: failure()
-        run: |
-          if [[ -f "$RUNNER_TEMP/numberlink-test.log" ]]; then
-            awk '/AssertionError|Exception:| FAILED|^> / && !/^> Task / { print "Test output: " substr($0, 1, 1000) }' "$RUNNER_TEMP/numberlink-test.log" | tail -16
-          fi
-          if [[ -f "$RUNNER_TEMP/drag.log" ]]; then
-            tail -8 "$RUNNER_TEMP/drag.log" | cut -c1-800 | sed 's/^/Drag sample: /'
-          fi
-          bun - <<'TS'
-          const reports = new Bun.Glob("apps/client/android/app/build/outputs/androidTest-results/**/TEST-*.xml");
-          for await (const path of reports.scan(".")) {
-            new HTMLRewriter().on("failure, error", {
-              element(el) {
-                const message = el.getAttribute("message") ?? el.getAttribute("type");
-                if (message) console.log("Instrumentation failure:", message.replace(/\s+/g, " ").slice(0, 1600));
-              },
-              text(chunk) {
-                const text = chunk.text.trim().split("\n")[0];
-                if (text) console.log("Instrumentation detail:", text.slice(0, 1000));
-              },
-            }).transform(await Bun.file(path).text());
-          }
-          TS
-  mobile-ios:
-    name: mobile:ios
-    runs-on: macos-26
-    timeout-minutes: 25
-    concurrency:
-      group: mobile-ios-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
-      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
-    steps:
-      - name: Start iOS phase log
-        id: ios_start
-        run: |
-          echo "epoch=$(date +%s)" >> "$GITHUB_OUTPUT"
-          date -u '+%FT%TZ checkout' > "$RUNNER_TEMP/ios-phases.log"
-          # The simulator has starved this host before; sample its load and
-          # memory beside the phases so a stall shows when it began.
-          echo "host: $(sysctl -n hw.ncpu) cpu, $(( $(sysctl -n hw.memsize) / 1073741824 )) GiB" >> "$RUNNER_TEMP/ios-phases.log"
-          cat > "$RUNNER_TEMP/ios-sampler.sh" <<'SAMPLER'
-          while sleep 30; do
-            echo "$(date -u +%T) load $(sysctl -n vm.loadavg) $(vm_stat | grep -E 'Pages free|occupied by compressor' | tr -s ' ' | tr '\n' ';')" >> "$RUNNER_TEMP/ios-phases.log"
-          done
-          SAMPLER
-          nohup bash "$RUNNER_TEMP/ios-sampler.sh" >/dev/null 2>&1 &
-      - *checkout
-      - run: date -u '+%FT%TZ native preparation' >> "$RUNNER_TEMP/ios-phases.log"
-      - uses: ./.github/actions/mobile-prepare
-        id: ios_prepare
-        timeout-minutes: 12
-        with:
-          tools: bun node
-          identity: ${{ vars.PRODUCT_IDENTITY_JSON }}
-          api-origin: https://127.0.0.1:18443
-      - run: date -u '+%FT%TZ restore derived data' >> "$RUNNER_TEMP/ios-phases.log"
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: ios_cache
-        timeout-minutes: 5
-        with:
-          path: ~/Library/Caches/mobile-ios-derived
-          key: ios-derived-v3-macos26-${{ runner.os }}-${{ hashFiles('apps/client/ios/App/CapApp-SPM/Package.swift', 'apps/client/ios/App/App.xcodeproj/project.pbxproj', 'bun.lock') }}
-          restore-keys: |
-            ios-derived-v3-macos26-${{ runner.os }}-
-      - name: Build iOS app for testing
-        id: ios_build
-        timeout-minutes: 14
-        working-directory: apps/client/ios/App
-        env:
-          DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-        run: |
-          set -euo pipefail
-          date -u '+%FT%TZ build for testing' | tee -a "$RUNNER_TEMP/ios-phases.log"
-          cat > App/public/sign-in-trace.js <<'JS'
-          const trace = event => fetch('https://127.0.0.1:18443/trace/' + event, { mode: 'no-cors' }).catch(() => {})
-          const googleSelector = 'button[data-component="SocialSignInButton"][data-provider="google"], button[aria-label="Sign in with Google"]'
-          let lastTarget
-          setInterval(() => {
-            const button = document.querySelector(googleSelector)
-            if (!button) return
-            const rect = button.getBoundingClientRect()
-            const x = rect.left + rect.width / 2
-            const y = rect.top + rect.height / 2
-            if (!button.contains(document.elementFromPoint(x, y))) return
-            const target = JSON.stringify([x / innerWidth, y / innerHeight])
-            if (target === lastTarget) return
-            lastTarget = target
-            fetch('https://127.0.0.1:18443/google-target', { method: 'POST', body: target })
-          }, 250)
-          document.addEventListener('click', event => {
-            if (event.target.closest(googleSelector)) trace('click-google')
-          }, true)
-          window.addEventListener('error', () => trace('error'))
-          window.addEventListener('unhandledrejection', () => trace('rejection'))
-          trace('ready')
-          JS
-          sed -i '' 's|</head>|<script src="/sign-in-trace.js"></script></head>|' App/public/index.html
-          xcodebuild -quiet -project App.xcodeproj -scheme mobile -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath "$HOME/Library/Caches/mobile-ios-derived" -parallel-testing-enabled NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO SWIFT_OPTIMIZATION_LEVEL=-Onone GCC_OPTIMIZATION_LEVEL=0 SWIFT_COMPILATION_MODE=singlefile DEBUG_INFORMATION_FORMAT=dwarf MOBILE_API_HOST=127.0.0.1:18443 build-for-testing
-          date -u '+%FT%TZ build finished' | tee -a "$RUNNER_TEMP/ios-phases.log"
-      - if: steps.ios_cache.outputs.cache-hit != 'true'
-        id: ios_cache_save
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        timeout-minutes: 3
-        with:
-          path: ~/Library/Caches/mobile-ios-derived
-          key: ios-derived-v3-macos26-${{ runner.os }}-${{ hashFiles('apps/client/ios/App/CapApp-SPM/Package.swift', 'apps/client/ios/App/App.xcodeproj/project.pbxproj', 'bun.lock') }}
-      - name: Reserve time for iOS result upload
-        id: ios_budget
-        env:
-          STARTED: ${{ steps.ios_start.outputs.epoch }}
-        run: |
-          date -u '+%FT%TZ preparation complete' >> "$RUNNER_TEMP/ios-phases.log"
-          # Leave five minutes of the 25-minute job for the runner to stop a
-          # stuck xcodebuild, upload diagnostics and clean up.
-          seconds=$(( 20 * 60 - ($(date +%s) - STARTED) ))
-          minutes=$(( seconds / 60 ))
-          if (( minutes < 1 )); then
-            echo "::error::Native preparation and build exhausted the iOS test budget"
-            exit 1
-          fi
-          echo "minutes=$minutes" >> "$GITHUB_OUTPUT"
-          echo "seconds=$(( minutes * 60 ))" >> "$GITHUB_OUTPUT"
-      - name: Test offline storage and Google sign-in on iOS Simulator
-        id: simulator
-        timeout-minutes: ${{ fromJSON(steps.ios_budget.outputs.minutes) }}
-        working-directory: apps/client/ios/App
-        env:
-          DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-          STEP_SECONDS: ${{ steps.ios_budget.outputs.seconds }}
-        run: |
-          set -euo pipefail
-          step_deadline=$(( $(date +%s) + STEP_SECONDS - 30 ))
-          oauth_pid=""
-          cleaned=0
-          cleanup() {
-            [[ "$cleaned" -eq 1 ]] && return
-            cleaned=1
-            if [[ -n "$oauth_pid" ]]; then
-              kill "$oauth_pid" 2>/dev/null || true
-            fi
-            if [[ -f "$RUNNER_TEMP/ios-oauth-server.log" ]]; then
-              {
-                echo "--- ios-oauth-server.log"
-                cat "$RUNNER_TEMP/ios-oauth-server.log"
-              } >> "$RUNNER_TEMP/ios-phases.log" 2>&1 || true
-            fi
-            xcrun simctl shutdown all 2>/dev/null || true
-          }
-          trap cleanup EXIT
-          phase() {
-            date -u "+%FT%TZ $1" | tee -a "$RUNNER_TEMP/ios-phases.log"
-          }
-          pick_device() {
-            xcrun simctl list devices available -j | jq -er '[.devices | to_entries[] | select(.key | test("iOS-26-"))] | sort_by(.key | capture("iOS-26-(?<v>[0-9-]+)$").v | split("-") | map(tonumber)) | reverse | [.[] | .value[] | select(.name | startswith("iPhone"))][0].udid'
-          }
-          diagnose() {
-            {
-              echo "--- $1: $(date -u '+%FT%TZ')"
-              df -h "$HOME" | tail -1
-              vm_stat | head -4
-              pgrep -lf 'CoreSimulator|Simulator' | head -5 || true
-              xcrun simctl list devices | grep -E 'iPhone|Booted' | head -8 || true
-            } >> "$RUNNER_TEMP/ios-phases.log" 2>&1
-          }
-          # Run one phase with its own deadline, capped by what is left of the
-          # step, so a stuck simulator or xcodebuild is stopped here with its
-          # output and process list in the log instead of the runner cancelling
-          # the whole job with nothing to read.
-          bounded() {
-            local cap=$1 label=$2; shift 2
-            local log
-            log=$(mktemp "$RUNNER_TEMP/ios-phase.XXXXXX")
-            local left=$(( step_deadline - $(date +%s) ))
-            local limit=$(( left < cap ? left : cap ))
-            if (( limit < 1 )); then
-              phase "$label skipped, iOS step budget is spent"
-              return 124
-            fi
-            "$@" >"$log" 2>&1 &
-            local pid=$! waited=0 status=0
-            while kill -0 "$pid" 2>/dev/null; do
-              if (( waited >= limit )); then
-                phase "$label exceeded ${limit}s, stopping it"
-                { echo "--- $label stuck processes"; pgrep -fl 'xcodebuild|simctl|CoreSimulator|xctest|XCTRunner' | cut -c1-200; } >> "$RUNNER_TEMP/ios-phases.log" 2>&1 || true
-                pkill -TERM -P "$pid" 2>/dev/null || true
-                kill -TERM "$pid" 2>/dev/null || true
-                sleep 3
-                pkill -KILL -P "$pid" 2>/dev/null || true
-                kill -KILL "$pid" 2>/dev/null || true
-                status=124
-                break
-              fi
-              sleep 5
-              waited=$(( waited + 5 ))
-            done
-            if (( status != 124 )); then
-              wait "$pid" || status=$?
-            fi
-            cat "$log"
-            { echo "--- $label output tail (status $status)"; tail -n 80 "$log"; } >> "$RUNNER_TEMP/ios-phases.log" 2>&1 || true
-            return "$status"
-          }
-          # CoreSimulator can drop devices under load, so pick it again after
-          # restarting the service before each test suite.
-          ensure_simulator() {
-            available=$(xcrun simctl list devices available || true)
-            if [[ -z "$device" || "$available" != *"$device"* ]]; then
-              phase "simulator ${device:-none} is gone, restarting CoreSimulator"
-              diagnose "simulator lost"
-              xcrun simctl shutdown all || true
-              killall -9 com.apple.CoreSimulator.CoreSimulatorService 2>/dev/null || true
-              sleep 5
-              device=$(pick_device)
-            fi
-            xcrun simctl boot "$device" 2>/dev/null || true
-            bounded 480 "boot simulator" xcrun simctl bootstatus "$device" -b
-          }
-          run_tests() {
-            local cap=$1; shift
-            bounded "$cap" "xcodebuild test" xcodebuild -project App.xcodeproj -scheme mobile -configuration Release -destination "id=$device" -derivedDataPath "$HOME/Library/Caches/mobile-ios-derived" -parallel-testing-enabled NO test-without-building "$@"
-          }
-          phase "select simulator"
-          device=$(pick_device || true)
-          phase "offline storage tests"
-          ensure_simulator
-          offline_status=0
-          # The first cold launch on a freshly booted simulator shares this
-          # three-core host with that boot's own data migration and has missed
-          # the 25 s launch deadline in about half of recent runs, while the
-          # same commit passes on a warm retry. Give that one test a second
-          # attempt; both attempts keep every assertion and deadline.
-          run_tests 420 -retry-tests-on-failure -test-iterations 2 -skip-testing:mobile-ui-tests/GoogleSignInTests -resultBundlePath "$RUNNER_TEMP/mobile.xcresult" || offline_status=$?
-          diagnose "offline storage tests finished"
-          phase "prepare Google sign-in"
-          source "$GITHUB_WORKSPACE/.github/actions/mobile-prepare/ios-oauth.sh"
-          trap cleanup EXIT
-          phase "Google sign-in tests"
-          ensure_simulator
-          run_tests 360 -only-testing:mobile-ui-tests/GoogleSignInTests -resultBundlePath "$RUNNER_TEMP/oauth.xcresult"
-          phase "verify OAuth callback"
-          curl -fsS --cacert "$tls/ca.pem" https://127.0.0.1:18443/verified
-          cleanup
-          exit "$offline_status"
-      - if: always()
-        timeout-minutes: 3
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ios-phases-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/ios-phases.log
-          if-no-files-found: ignore
-          include-hidden-files: true
-          overwrite: true
-          retention-days: 3
-      - if: always()
-        timeout-minutes: 3
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ios-tests-${{ github.sha }}-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/mobile.xcresult
-            ${{ runner.temp }}/oauth.xcresult
-          if-no-files-found: ignore
+          if-no-files-found: error
           include-hidden-files: true
           overwrite: true
           retention-days: 3
   mobile-play:
     name: mobile:play
     needs: mobile-android
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: mobile-internal
@@ -496,7 +121,8 @@ jobs:
           artifact-ids: ${{ needs.mobile-android.outputs.artifact }}
           path: ${{ runner.temp }}/bundle
           merge-multiple: true
-      - name: Sign and verify the bundle
+      - name: Sign the bundle
+        id: signed
         if: steps.play_config.outputs.configured == 'true'
         env:
           UPLOAD_STORE_B64: ${{ secrets.ANDROID_UPLOAD_STORE_B64 }}
@@ -511,20 +137,6 @@ jobs:
           printf '%s' "${UPLOAD_STORE_B64:?}" | base64 --decode > "$store"
           cd "$RUNNER_TEMP/bundle"
           jarsigner -keystore "$store" -storepass:env STORE_PASSWORD -keypass:env KEY_PASSWORD app-release.aab "${KEY_ALIAS:?}"
-          jarsigner -verify -strict -keystore "$store" -storepass:env STORE_PASSWORD app-release.aab "$KEY_ALIAS"
-      - if: steps.play_config.outputs.configured == 'true'
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with:
-          subject-path: ${{ runner.temp }}/bundle/app-release.aab
-      - if: steps.play_config.outputs.configured == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: signed-android-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/bundle/app-release.aab
-          if-no-files-found: ignore
-          include-hidden-files: true
-          overwrite: true
-          retention-days: 3
       - id: google
         if: steps.play_config.outputs.configured == 'true'
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
@@ -540,11 +152,37 @@ jobs:
           GOOGLE_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
         run: node .github/actions/mobile-release/play-internal.mjs "$RUNNER_TEMP/bundle/app-release.aab"
+      - name: Verify the signed Android bundle
+        if: ${{ !cancelled() && steps.signed.outcome == 'success' }}
+        env:
+          UPLOAD_STORE_B64: ${{ secrets.ANDROID_UPLOAD_STORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ vars.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          store=$(mktemp "$RUNNER_TEMP/upload.XXXXXX")
+          trap 'rm -f "$store"' EXIT
+          printf '%s' "${UPLOAD_STORE_B64:?}" | base64 --decode > "$store"
+          jarsigner -verify -strict -keystore "$store" -storepass:env STORE_PASSWORD "$RUNNER_TEMP/bundle/app-release.aab" "$KEY_ALIAS"
+      - if: ${{ !cancelled() && steps.signed.outcome == 'success' }}
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/bundle/app-release.aab
+      - if: ${{ !cancelled() && steps.signed.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-android-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/bundle/app-release.aab
+          if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 3
+
   mobile-testflight:
     name: mobile:testflight
-    needs: mobile-ios
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    runs-on: xcode-27
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
     timeout-minutes: 20
     environment: mobile-internal
     concurrency:
@@ -555,8 +193,6 @@ jobs:
       id-token: write # request a short-lived signing identity
       attestations: write # publish signed build provenance
       artifact-metadata: write # associate provenance with the release artifact
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
     steps:
       - *checkout
       - uses: ./.github/actions/mobile-prepare
@@ -564,23 +200,13 @@ jobs:
           tools: bun node
           identity: ${{ vars.PRODUCT_IDENTITY_JSON }}
       - name: Sign and export internal-only build
+        id: signed
         env:
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
           IOS_APP_STORE_PROFILE_B64: ${{ secrets.IOS_APP_STORE_PROFILE_B64 }}
           IOS_DISTRIBUTION_P12_B64: ${{ secrets.IOS_DISTRIBUTION_P12_B64 }}
           IOS_P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
         run: bash .github/actions/mobile-release/testflight.sh
-      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with:
-          subject-path: ${{ runner.temp }}/testflight/*.ipa
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: signed-ios-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/testflight/*.ipa
-          if-no-files-found: ignore
-          include-hidden-files: true
-          overwrite: true
-          retention-days: 3
       - name: Upload to TestFlight internal testing
         env:
           ASC_KEY_ID: ${{ vars.ASC_KEY_ID }}
@@ -588,6 +214,27 @@ jobs:
           ASC_KEY_P8_B64: ${{ secrets.ASC_KEY_P8_B64 }}
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
         run: node .github/actions/mobile-release/upload-ios.mjs
+      - name: Verify the exported iOS signature
+        if: ${{ !cancelled() && steps.signed.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          extracted=$(mktemp -d)
+          ditto -x -k "$RUNNER_TEMP"/testflight/*.ipa "$extracted"
+          codesign --verify --strict --deep "$extracted"/Payload/*.app
+      - if: ${{ !cancelled() && steps.signed.outcome == 'success' }}
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/testflight/*.ipa
+      - if: ${{ !cancelled() && steps.signed.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-ios-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/testflight/*.ipa
+          if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 3
+
   mobile-play-promote:
     name: mobile:play-promote
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.testflight_only && inputs.promote_play_version_code != ''

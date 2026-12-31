@@ -1,6 +1,5 @@
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import type { GitHubAccess } from '@product/exploratory-findings-server/gh-command';
 import {
   groupsOf,
   knownTargets,
@@ -15,28 +14,6 @@ import { laneStarter } from '@product/exploratory-testing-harness/lane-process';
 import { planLanes } from '@product/exploratory-testing-harness/stint-plan';
 import type { Command } from './command';
 import { required, wholeNumber } from './command';
-import { waitingRuns } from './runner-capacity';
-import { runsWithStatus } from './workflow-runs';
-
-const YIELD_AT = 3;
-
-async function othersAreWaiting(
-  access: GitHubAccess | null,
-  now: number,
-  print: (text: string) => void
-): Promise<boolean> {
-  if (access === null) return false;
-  try {
-    const waiting = waitingRuns(await runsWithStatus(access, 'queued'), now);
-    return waiting.length >= YIELD_AT;
-  } catch (error) {
-    print(
-      `the waiting runs are unknown: ${error instanceof Error ? error.message : String(error)}`
-    );
-    return false;
-  }
-}
-
 export const shardCommand: Command = async (args, surroundings) => {
   const { values } = parseArgs({
     args,
@@ -45,7 +22,6 @@ export const shardCommand: Command = async (args, surroundings) => {
       shard: { type: 'string' },
       out: { type: 'string' },
       lanes: { type: 'string', default: '4' },
-      'give-way': { type: 'boolean', default: false },
     },
   });
   const { clock, print } = surroundings;
@@ -54,7 +30,6 @@ export const shardCommand: Command = async (args, surroundings) => {
   const shard = wholeNumber('shard', values.shard, { min: 1, max: 40 });
   const lanes = wholeNumber('lanes', values.lanes, { min: 1, max: 16 });
   const input = readExplorationInput(readJsonFile(path));
-  const access = values['give-way'] ? surroundings.github() : null;
   const report = await runShard(
     {
       sha: input.sha,
@@ -74,7 +49,7 @@ export const shardCommand: Command = async (args, surroundings) => {
         only: [],
         clock,
       }),
-      shouldYield: () => othersAreWaiting(access, clock.now(), print),
+      shouldYield: async () => false,
       save: (soFar) => writeJsonFile(out, soFar),
     }
   );

@@ -13,7 +13,7 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
     'platform/build/workspace-cli-harness/scripts/p10-policy.ts':
       '3011f880a1da184a295d1339bab135f6ec8f81227d3544032e58724835c30cf6',
     'platform/build/workspace-cli-harness/scripts/p10-config-policy.ts':
-      '5205efa3dbe4bac84e053d55819d8ec469d812d6e166ae86092e5263bc06fc21',
+      '63c8271ae0eaae8bd22b839255850e36ba1745c01650a365c39c62d0b393c342',
     'platform/build/workspace-cli-harness/scripts/source-comments.ts':
       'da6da04bdbd408caa7a5a9971fa944d14741884e8e291baac282c0faa9622419',
     'product/developer-tools/release-gate-harness/scripts/coverage-thresholds.ts':
