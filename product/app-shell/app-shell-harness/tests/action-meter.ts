@@ -130,11 +130,8 @@ export async function openMeteredApp(): Promise<MeteredApp> {
     s,
     pass: async (ms) => {
       assert.ok(ms % MOMENT_MS === 0, 'time passes in whole moments');
-      const moments = ms / MOMENT_MS;
-      for (let moment = 0; moment < moments; moment += 1) {
-        await s.advanceTime(MOMENT_MS);
-        await s.read(({ session }) => session.waitForIdle());
-      }
+      await s.advanceTime(ms);
+      await s.read(({ session }) => session.waitForIdle());
     },
     take: () => {
       const costs = { ...tally };
