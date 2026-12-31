@@ -1,5 +1,5 @@
 import { deferredModule } from '@platform/async-shared/deferred';
-import type { PasskeyDevice } from '@platform/sign-in-inhouse-shared/passkey-ceremony';
+import type { LoadPasskeyDevice } from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import type {
   PasskeyClient,
   UnsavedRecoveryCode,
@@ -32,31 +32,15 @@ function createUnsavedCode(): UnsavedRecoveryCode & {
 
 export function createPasskeyClient(
   ctx: SignInCtx,
-  device: PasskeyDevice
+  device: LoadPasskeyDevice
 ): PasskeyClient {
   const unsavedRecoveryCode = createUnsavedCode();
   const args = { ctx, device, keep: unsavedRecoveryCode.keep };
   return {
     unsavedRecoveryCode,
-    async createAccount(label) {
-      const { registerPasskey } = await PASSKEY_REQUESTS.load();
-      await registerPasskey(args, { purpose: 'create', name: label });
-    },
-    async signIn() {
-      const { signInWithPasskey } = await PASSKEY_REQUESTS.load();
-      await signInWithPasskey(args);
-    },
-    async connect(label) {
-      const { registerPasskey } = await PASSKEY_REQUESTS.load();
-      await registerPasskey(args, { purpose: 'connect', name: label });
-    },
-    async recover(code) {
-      const { registerPasskey } = await PASSKEY_REQUESTS.load();
-      await registerPasskey(args, { purpose: 'recover', code });
-    },
-    async renewRecoveryCode() {
-      const { renewRecoveryCode } = await PASSKEY_REQUESTS.load();
-      await renewRecoveryCode(args);
+    async attempt(asked) {
+      const { attemptPasskey } = await PASSKEY_REQUESTS.load();
+      await attemptPasskey(args, asked);
     },
   };
 }

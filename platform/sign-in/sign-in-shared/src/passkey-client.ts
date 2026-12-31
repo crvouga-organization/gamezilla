@@ -27,11 +27,12 @@ export type UnsavedRecoveryCode = {
   clear(): void;
 };
 
+export type PasskeyAttempt =
+  | { readonly purpose: 'create' | 'connect'; readonly name: string }
+  | { readonly purpose: 'recover'; readonly code: string }
+  | { readonly purpose: 'sign-in' | 'renew-code' };
+
 export interface PasskeyClient {
   readonly unsavedRecoveryCode: UnsavedRecoveryCode;
-  createAccount(label: string): Promise<void>;
-  signIn(): Promise<void>;
-  connect(label: string): Promise<void>;
-  recover(code: string): Promise<void>;
-  renewRecoveryCode(): Promise<void>;
+  attempt(asked: PasskeyAttempt): Promise<void>;
 }

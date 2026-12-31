@@ -76,7 +76,7 @@ export async function createPasskeyAccountFlow(
   const context = `${actor.id} create an account with a passkey`;
   const previous = s.model.sessions.get(actor.id)?.token ?? null;
   const outcome = await runPasskeys(actor, (passkeys) =>
-    passkeys.createAccount(actor.id)
+    passkeys.attempt({ purpose: 'create', name: actor.id })
   );
   if (!expectOutcome(s, context, outcome, actor.online ? 'ok' : 'failed'))
     return;
@@ -99,7 +99,9 @@ export async function signInWithPasskeyFlow(
       ? undefined
       : s.model.identities.get(identityKey('passkey', passkey))?.userId;
   actor.unlocks = keptBy.keychain;
-  const outcome = await runPasskeys(actor, (passkeys) => passkeys.signIn());
+  const outcome = await runPasskeys(actor, (passkeys) =>
+    passkeys.attempt({ purpose: 'sign-in' })
+  );
   actor.unlocks = actor.keychain;
   const expected = ((): Expected => {
     if (!actor.online) return 'failed';
@@ -121,7 +123,7 @@ export async function connectPasskeyFlow(
   const userId = expectedUserOf(s, actor);
   const previous = s.model.sessions.get(actor.id)?.token ?? null;
   const outcome = await runPasskeys(actor, (passkeys) =>
-    passkeys.connect(actor.id)
+    passkeys.attempt({ purpose: 'connect', name: actor.id })
   );
   if (!actor.online || userId === null) {
     const expected = actor.online ? { error: 'refused' } : 'failed';
@@ -149,7 +151,7 @@ export async function recoverWithCodeFlow(
     ([, current]) => current === code
   )?.[0];
   const outcome = await runPasskeys(actor, (passkeys) =>
-    passkeys.recover(code)
+    passkeys.attempt({ purpose: 'recover', code })
   );
   if (!actor.online || userId === undefined) {
     const expected = actor.online ? { error: 'wrong_code' } : 'failed';
@@ -178,7 +180,7 @@ export async function renewRecoveryCodeFlow(
       : identitiesOf(s.model, userId).find((one) => one.provider === 'passkey');
   const holds = actor.keychain.kept().some(({ id }) => id === mine?.sub);
   const outcome = await runPasskeys(actor, (passkeys) =>
-    passkeys.renewRecoveryCode()
+    passkeys.attempt({ purpose: 'renew-code' })
   );
   const expected = ((): Expected => {
     if (!actor.online) return 'failed';
@@ -213,6 +215,8 @@ export async function signInWithPasskeyKept(
         }),
     }),
   };
-  await runClient(device, () => passkeysOf(device).signIn());
+  await runClient(device, () =>
+    passkeysOf(device).attempt({ purpose: 'sign-in' })
+  );
   return true;
 }

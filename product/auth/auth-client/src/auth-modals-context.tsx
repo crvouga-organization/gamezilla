@@ -1,7 +1,6 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLogger } from '@platform/logger-client/solid';
 import type { SignInOptions } from '@platform/sign-in-shared/auth-client-port';
-import type { UnsavedRecoveryCode } from '@platform/sign-in-shared/passkey-client';
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
 import type { RecoveryCodeDialogProps } from '@product/auth-passkey-client/recovery-code-dialog';
@@ -19,7 +18,6 @@ import {
   createSignal,
   dynamicComponent,
   Show,
-  untrack,
   useContext,
 } from 'solid-js';
 import { useAuthClientPort } from './auth-client-provider';
@@ -71,23 +69,11 @@ function RecoveryCodeSlot(props: {
   readonly dialog: Component<RecoveryCodeDialogProps>;
 }): JSX.Element {
   const unsaved = useAuthClientPort().passkeys?.unsavedRecoveryCode;
-  return (
-    <Show when={unsaved}>
-      {(kept) => <UnsavedCode unsaved={kept()} dialog={props.dialog} />}
-    </Show>
-  );
-}
-
-function UnsavedCode(props: {
-  readonly unsaved: UnsavedRecoveryCode;
-  readonly dialog: Component<RecoveryCodeDialogProps>;
-}): JSX.Element {
-  const unsaved = untrack(() => props.unsaved);
-  const code = createSubscriptionSignal(unsaved);
+  const code = unsaved && createSubscriptionSignal(unsaved);
   const Dialog = dynamicComponent(() => props.dialog);
   return (
-    <Show when={code()}>
-      {(shown) => <Dialog code={shown()} onSaved={unsaved.clear} />}
+    <Show when={code?.()}>
+      {(shown) => <Dialog code={shown()} onSaved={() => unsaved?.clear()} />}
     </Show>
   );
 }

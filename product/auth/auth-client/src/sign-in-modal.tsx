@@ -161,7 +161,9 @@ function RecoverySurface(props: {
         visible={props.surface.visible()}
         onClose={props.surface.close}
         onRecover={(code) => {
-          void props.surface.start(async () => port.passkeys?.recover(code));
+          void props.surface.start(async () =>
+            port.passkeys?.attempt({ purpose: 'recover', code })
+          );
         }}
       />
     </Show>

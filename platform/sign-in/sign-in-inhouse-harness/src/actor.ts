@@ -55,12 +55,13 @@ export function startActor(args: {
     fetch,
     bearerStore,
     callbackUrl: AUTH_SYSTEM_CALLBACK_URL,
-    passkeyDevice: {
-      create: (options) =>
-        args.keychain.device(AUTH_SYSTEM_WEB_ORIGIN).create(options),
-      get: (options) =>
-        state.unlocks.device(AUTH_SYSTEM_WEB_ORIGIN).get(options),
-    },
+    passkeyDevice: () =>
+      Promise.resolve({
+        create: (options) =>
+          args.keychain.device(AUTH_SYSTEM_WEB_ORIGIN).create(options),
+        get: (options) =>
+          state.unlocks.device(AUTH_SYSTEM_WEB_ORIGIN).get(options),
+      }),
     openAuthSession: (url, callbackUrl) =>
       createInProcessOpenAuthSession({
         fetch,

@@ -101,11 +101,11 @@ function usePasskeyUpkeep(): Pick<
   return {
     connectPasskey: () =>
       explainingAuthFailure(i18n(), async () => {
-        await passkeys?.connect(label());
+        await passkeys?.attempt({ purpose: 'connect', name: label() });
       }),
     renewRecoveryCode: () =>
       explainingAuthFailure(i18n(), async () => {
-        await passkeys?.renewRecoveryCode();
+        await passkeys?.attempt({ purpose: 'renew-code' });
       }),
   };
 }

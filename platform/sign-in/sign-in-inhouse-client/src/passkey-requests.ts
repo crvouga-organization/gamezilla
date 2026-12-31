@@ -1,13 +1,13 @@
 import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
 import type {
+  LoadPasskeyDevice,
   PasskeyCreationOptions,
-  PasskeyDevice,
   PasskeyPurpose,
   PasskeyRequestOptions,
-  RegisteringPurpose,
 } from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import { PASSKEY_ERROR } from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import { isAuthErrorCode } from '@platform/sign-in-shared/auth-error-code';
+import type { PasskeyAttempt } from '@platform/sign-in-shared/passkey-client';
 import { PasskeyRefusedError } from '@platform/sign-in-shared/passkey-client';
 import { apiUrl, postJson, recordOf } from './auth-client-http';
 import type { SignInCtx } from './auth-client-oauth';
@@ -17,7 +17,7 @@ import { retireReplacedSession } from './email-link-auth-client';
 
 export type PasskeyArgs = {
   readonly ctx: SignInCtx;
-  readonly device: PasskeyDevice;
+  readonly device: LoadPasskeyDevice;
   readonly keep: (code: string) => void;
 };
 
@@ -77,18 +77,16 @@ async function recoveryCodeIn(res: Response): Promise<string> {
   return code;
 }
 
-export async function registerPasskey(
+async function registerPasskey(
   { ctx, device, keep }: PasskeyArgs,
-  asked: {
-    readonly purpose: RegisteringPurpose;
-    readonly name?: string;
-    readonly code?: string;
-  }
+  asked: Extract<PasskeyAttempt, { readonly name: string } | { code: string }>
 ): Promise<void> {
   const previous = await ctx.bearerStore.read();
   const bearer = asked.purpose === 'connect' ? previous : null;
   const options = await ask(ctx, asked, bearer);
-  const passkey = await onPasskeyDevice(device.create(options));
+  const passkey = await onPasskeyDevice(async () =>
+    (await device()).create(options)
+  );
   const res = await post(ctx, 'register', { passkey }, bearer);
   const code = await recoveryCodeIn(res.clone());
   try {
@@ -99,27 +97,42 @@ export async function registerPasskey(
   if (asked.purpose !== 'connect') await retireReplacedSession(ctx, previous);
 }
 
-export async function signInWithPasskey({
-  ctx,
-  device,
-}: PasskeyArgs): Promise<void> {
+async function signInWithPasskey({ ctx, device }: PasskeyArgs): Promise<void> {
   const previous = await ctx.bearerStore.read();
   const options = await ask(ctx, { purpose: 'sign-in' }, null);
-  const passkey = await onPasskeyDevice(device.get(options));
+  const passkey = await onPasskeyDevice(async () =>
+    (await device()).get(options)
+  );
   const res = await post(ctx, 'sign-in', { passkey }, null);
   await persistSessionFromResponse(ctx, res);
   await retireReplacedSession(ctx, previous);
 }
 
-export async function renewRecoveryCode({
+async function renewRecoveryCode({
   ctx,
   device,
   keep,
 }: PasskeyArgs): Promise<void> {
   const bearer = await ctx.bearerStore.read();
   const options = await ask(ctx, { purpose: 'renew-code' }, bearer);
-  const passkey = await onPasskeyDevice(device.get(options));
+  const passkey = await onPasskeyDevice(async () =>
+    (await device()).get(options)
+  );
   keep(
     await recoveryCodeIn(await post(ctx, 'recovery-code', { passkey }, bearer))
   );
+}
+
+export function attemptPasskey(
+  args: PasskeyArgs,
+  asked: PasskeyAttempt
+): Promise<void> {
+  switch (asked.purpose) {
+    case 'sign-in':
+      return signInWithPasskey(args);
+    case 'renew-code':
+      return renewRecoveryCode(args);
+    default:
+      return registerPasskey(args, asked);
+  }
 }

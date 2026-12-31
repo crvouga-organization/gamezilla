@@ -37,9 +37,12 @@ export function usePasskeyAttempts(args: {
     choices: {
       create: () => {
         const name = label();
-        void attempt(false, () => passkeys.createAccount(name));
+        void attempt(false, () =>
+          passkeys.attempt({ purpose: 'create', name })
+        );
       },
-      signIn: () => void attempt(true, () => passkeys.signIn()),
+      signIn: () =>
+        void attempt(true, () => passkeys.attempt({ purpose: 'sign-in' })),
     },
     triedToReturn,
     recovering,

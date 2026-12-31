@@ -58,7 +58,7 @@ async function clientAnswering(
     callbackUrl: 'https://app.test/sso-callback',
     ...createHarnessClock(),
     bearerStore,
-    passkeyDevice: options.device ?? DEVICE,
+    passkeyDevice: () => Promise.resolve(options.device ?? DEVICE),
     fetch: (input, init) => {
       const path = new URL(String(input)).pathname.replace('/api/auth/', '');
       sent.push({
@@ -101,7 +101,7 @@ describe('a passkey on this device', () => {
     const stop = passkeys.unsavedRecoveryCode.subscribe(() =>
       shown.push(passkeys.unsavedRecoveryCode.getSnapshot())
     );
-    await passkeys.createAccount('BraveOtter');
+    await passkeys.attempt({ purpose: 'create', name: 'BraveOtter' });
     expect(sent.map(({ path }) => path)).toEqual([
       'passkey/options',
       'passkey/register',
@@ -114,7 +114,7 @@ describe('a passkey on this device', () => {
     expect(await bearerStore.read()).toBe('new-bearer');
     passkeys.unsavedRecoveryCode.clear();
     stop();
-    await passkeys.renewRecoveryCode();
+    await passkeys.attempt({ purpose: 'renew-code' });
     expect(shown).toEqual([CODE, null]);
   });
 
@@ -122,7 +122,7 @@ describe('a passkey on this device', () => {
     const { passkeys, sent, bearerStore } = await clientAnswering(OPENED, {
       bearer: 'old-bearer',
     });
-    await passkeys.signIn();
+    await passkeys.attempt({ purpose: 'sign-in' });
     expect(sent.at(-1)).toMatchObject({
       path: 'sign-out',
       authorization: 'Bearer old-bearer',
@@ -135,7 +135,7 @@ describe('a passkey on this device', () => {
     const { passkeys, sent } = await clientAnswering(OPENED, {
       bearer: 'mine',
     });
-    await passkeys.connect('BraveOtter');
+    await passkeys.attempt({ purpose: 'connect', name: 'BraveOtter' });
     expect(sent.slice(0, 2).map((one) => one.authorization)).toEqual([
       'Bearer mine',
       'Bearer mine',
@@ -145,7 +145,7 @@ describe('a passkey on this device', () => {
 
   test('takes a recovery code', async () => {
     const { passkeys, sent } = await clientAnswering(OPENED);
-    await passkeys.recover('typed code');
+    await passkeys.attempt({ purpose: 'recover', code: 'typed code' });
     expect(sent[0]?.body).toEqual({ purpose: 'recover', code: 'typed code' });
     expect(passkeys.unsavedRecoveryCode.getSnapshot()).toBe(CODE);
   });
@@ -162,7 +162,7 @@ describe('a refusal is explained', () => {
       device: refusingDevice(new DOMException('no', name)),
       bearer: 'kept',
     });
-    const asked = passkeys.signIn();
+    const asked = passkeys.attempt({ purpose: 'sign-in' });
     await expect(asked).rejects.toBeInstanceOf(kind);
     await expect(asked).rejects.toMatchObject(detail);
     expect(await bearerStore.read()).toBe('kept');
@@ -182,7 +182,9 @@ describe('a refusal is explained', () => {
         ...OPENED,
         'passkey/options': refused(status, error),
       });
-      await expect(passkeys.recover('x')).rejects.toMatchObject(detail);
+      await expect(
+        passkeys.attempt({ purpose: 'recover', code: 'x' })
+      ).rejects.toMatchObject(detail);
       expect(passkeys.unsavedRecoveryCode.getSnapshot()).toBeNull();
     }
   );

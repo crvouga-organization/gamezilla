@@ -29,11 +29,7 @@ function onlinePasskeys(
 ): PasskeyClient {
   return {
     unsavedRecoveryCode: inner.unsavedRecoveryCode,
-    createAccount: (label) => requireOnline(() => inner.createAccount(label)),
-    signIn: () => requireOnline(() => inner.signIn()),
-    connect: (label) => requireOnline(() => inner.connect(label)),
-    recover: (code) => requireOnline(() => inner.recover(code)),
-    renewRecoveryCode: () => requireOnline(() => inner.renewRecoveryCode()),
+    attempt: (asked) => requireOnline(() => inner.attempt(asked)),
   };
 }
 
