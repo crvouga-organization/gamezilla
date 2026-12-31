@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { deliverPartsThrough } from '@platform/async-shared/deferred';
 import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import sql, { type Sql } from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
@@ -79,6 +80,19 @@ test('readSharedUserMultiplayerGames loads via fallback and shares the promise p
   expect(second).toBe(first);
   expect(await first).toEqual([]);
   expect(gameQueries).toBe(1);
+});
+
+test('server space reads finish even when the client cannot download app files', async () => {
+  const restore = deliverPartsThrough({
+    bring: () => Promise.reject(new Error('client offline')),
+  });
+  try {
+    const tracker = createWaveCountingCtx();
+    await multiplayerSpaceQuery.run(tracker.ctx, { spaceId: 'space-1' });
+    expect(tracker.getStatementCount()).toBe(4);
+  } finally {
+    restore();
+  }
 });
 
 test('chessMultiplayerSpace runs all statements in a single wave', async () => {

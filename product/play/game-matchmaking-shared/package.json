@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
-    "@platform/async-shared": "workspace:*",
     "@platform/db-schema-shared": "workspace:*",
     "@platform/glicko2-shared": "workspace:*",
     "@platform/keyword-shared": "workspace:*",
@@ -43,6 +42,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@platform/async-shared": "workspace:*",
     "@platform/property-shared": "workspace:*",
     "@platform/sql-client-sqlite-server": "workspace:*",
     "@product/auth-shared": "workspace:*",

@@ -1,4 +1,3 @@
-import { unlistedModule } from '@platform/async-shared/deferred';
 import { parseJsonValue } from '@platform/matchmaking-sql-shared/matchmaker-internals';
 import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
 import sql, { type Sql } from '@platform/sql-shared/sql';
@@ -34,7 +33,7 @@ async function queryRecordRows<T extends Record<string, unknown>>(
   return rows;
 }
 
-const audienceSql = unlistedModule(() => import('./match-audience'));
+const audience: { sql?: typeof import('./match-audience') } = {};
 
 function matchHostConditions(spaceId: string, actor: string) {
   const seats = sql`(game.white_id,game.black_id,game.red_id,game.blue_id)`;
@@ -94,17 +93,16 @@ export const multiplayerSpaceQuery = defineQuery({
     const spacePresence = membershipRole(membership, actor);
     if (!decide(PERMISSION.gameMultiplayerWatch, { spacePresence }).allowed)
       return false;
-    const { matchAdmissionSql } =
-      audienceSql.peek() ?? (await audienceSql.load());
+    audience.sql ??= await import('./match-audience');
     if (membership?.host_member_id === actor.memberId) return true;
     const [match] = await db.query(
-      matchAdmissionSql(params.spaceId, actor.memberId)
+      audience.sql.matchAdmissionSql(params.spaceId, actor.memberId)
     );
     return match === undefined || match.admitted === 1;
   },
   async run(ctx, params) {
-    const { matchSpaceSql } = audienceSql.peek() ?? (await audienceSql.load());
-    const queries = matchSpaceSql(
+    audience.sql ??= await import('./match-audience');
+    const queries = audience.sql.matchSpaceSql(
       matchHostConditions(params.spaceId, ctx.env.actorId)
     );
     const [players, games, searches, profiles] = await Promise.all([
