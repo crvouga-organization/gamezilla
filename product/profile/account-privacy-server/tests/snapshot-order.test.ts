@@ -21,3 +21,9 @@ test('a personal-data snapshot lists the rows of every table alike, whatever ord
     interests: ['reading', 'walking'],
   });
 });
+
+test('a personal-data snapshot keeps empty tables and every copy of a repeated row', () => {
+  expect(inStableOrder({ games: [], played: [LATER, EARLIER, LATER] })).toEqual(
+    { games: [], played: [EARLIER, LATER, LATER] }
+  );
+});
