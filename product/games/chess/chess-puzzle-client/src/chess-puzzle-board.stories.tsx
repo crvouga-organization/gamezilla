@@ -14,14 +14,12 @@ import {
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ChessPuzzleBoard } from './chess-puzzle-board';
+import { chessFeedThemes } from './chess-puzzle-feed-client';
 import {
   assertPuzzleBounds,
   assertStablePuzzleRectangle,
-  checkPuzzleFirstRank,
-} from './chess-puzzle-bounds.example';
-import { chessFeedThemes } from './chess-puzzle-feed-client';
-import {
   ChessPuzzleJourney,
+  checkPuzzleFirstRank,
   StoryChessPuzzleBoard,
   withChessPreferences,
   withChessPuzzleBoardContext,

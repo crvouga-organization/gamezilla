@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// @io-wall-ok filesystem process environment locale
+// @io-wall-ok filesystem process environment
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -92,7 +92,7 @@ function bindingTexts(dir: string): ReadonlyMap<string, string> {
   return out;
 }
 
-export function modelVerifications(
+function modelVerifications(
   pkg: Pick<SpecPackage, 'dir' | 'models'>
 ): readonly ModelVerify[] {
   const texts = bindingTexts(pkg.dir);
@@ -178,9 +178,7 @@ export function modelVerificationsFromBindings(
   models: readonly string[],
   texts: ReadonlyMap<string, string>
 ): readonly ModelVerify[] {
-  return models
-    .map((specUri) => verificationOf(specUri, texts))
-    .sort((a, b) => a.specUri.localeCompare(b.specUri));
+  return [...models].sort().map((specUri) => verificationOf(specUri, texts));
 }
 
 export type ModelPart = { readonly index: number; readonly count: number };

@@ -44,8 +44,11 @@
   "devDependencies": {
     "@platform/bun-test-solid-client": "workspace:*",
     "@platform/dmn-shared": "workspace:*",
+    "@platform/property-shared": "workspace:*",
     "@platform/turn-game-shared": "workspace:*",
     "@product/billing-harness": "workspace:*",
+    "@product/chess-history-client": "workspace:*",
+    "@product/chess-history-shared": "workspace:*",
     "@product/chess-study-client": "workspace:*",
     "@product/friends-harness": "workspace:*",
     "@product/profile-harness": "workspace:*",
@@ -53,6 +56,7 @@
     "@types/pg": "catalog:",
     "@typescript/native": "catalog:",
     "chess.js": "catalog:",
+    "fast-check": "catalog:",
     "typescript": "catalog:"
   },
   "category": "harness",

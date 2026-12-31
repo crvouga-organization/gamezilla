@@ -86,6 +86,11 @@ export const checkpoints: Readonly<Record<string, Point>> = {
     'save',
     'Lichess CSV saved to the local file store'
   ),
+  'chess/lichess-history': point(
+    'lichess-history',
+    'replay',
+    'The first move of a device copy after importing the same fixture twice'
+  ),
   'chess/opening-explorer': point(
     'opening-explorer',
     'offline',

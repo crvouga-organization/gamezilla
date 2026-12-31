@@ -12,11 +12,11 @@ export type ProofFiles = {
   readonly read: (path: string) => string | null;
 };
 
-export function regressionMarker(bugId: string): string {
+function regressionMarker(bugId: string): string {
   return `regression: ${bugId}`;
 }
 
-export function regressionTag(bugId: string): string {
+function regressionTag(bugId: string): string {
   return `@regression:${bugId}`;
 }
 
