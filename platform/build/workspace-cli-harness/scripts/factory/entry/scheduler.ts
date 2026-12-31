@@ -1,9 +1,5 @@
 #!/usr/bin/env bun
-import { tick } from '../app/scheduler';
-import { wire } from '../composition/wiring';
-import { printLine, processHost } from './host';
+import { schedulerProgram } from '@platform/factory-server/scheduler-program';
+import { factoryConfig } from '../config';
 
-if (import.meta.main) {
-  const lines = await tick(wire(processHost(false, 30_000)));
-  printLine(lines.join('\n'));
-}
+await schedulerProgram(factoryConfig);

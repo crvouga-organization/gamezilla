@@ -1,4 +1,4 @@
 {
   "summary": "Workers merged main into every PR that fell behind, so each merge restarted CI on all the others. Only the merge lane updates PRs now, one at a time.",
-  "regressionTest": "platform/build/workspace-cli-harness/scripts/factory/tests/merge-queue.test.ts"
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/factory-merge-lane.test.ts"
 }

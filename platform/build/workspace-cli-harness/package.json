@@ -100,11 +100,13 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
-    "@platform/conformance-shared": "workspace:*"
+    "@platform/conformance-shared": "workspace:*",
+    "@platform/factory-server": "workspace:*"
   },
   "devDependencies": {
     "@platform/conformance-server": "workspace:*",
     "@platform/dev-owner-server": "workspace:*",
+    "@platform/factory-adapter-agent-shared": "workspace:*",
     "@platform/fs-server": "workspace:*",
     "@platform/notification-adapter-shared": "workspace:*",
     "@platform/observability-shared": "workspace:*",

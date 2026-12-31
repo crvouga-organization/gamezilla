@@ -1,4 +1,4 @@
 {
   "summary": "Outages and usage limits counted as failures of the issue, so the factory skipped work it had never tried. An outage now leaves the issue queued, and only a real failed attempt removes it.",
-  "regressionTest": "platform/build/workspace-cli-harness/scripts/factory/tests/work.test.ts"
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/factory-worker.test.ts"
 }
