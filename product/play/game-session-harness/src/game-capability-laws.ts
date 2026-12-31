@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import { validation } from '@platform/assert-shared/singleton';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import type { GameFrame } from '@platform/turn-game-shared/game-frame';
 import type {
@@ -7,10 +8,11 @@ import type {
   GameSide,
   GameWinner,
 } from '@platform/turn-game-shared/game-rules';
-import { gameSides, winningSides } from '@platform/turn-game-shared/game-rules';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import { winningSides } from '@platform/turn-game-shared/game-winner';
 import fc from 'fast-check';
 import type { GameLaw } from './game-law-framework';
-import { law, must } from './game-law-framework';
+import { law } from './game-law-framework';
 import { knownGamePositions, picks, same, walk } from './game-rules-walks';
 import type { HarnessGame, TurnHarnessGame } from './harness-game';
 import { isTurnHarnessGame } from './harness-game';
@@ -76,28 +78,34 @@ function nameLaws(game: HarnessGame): readonly GameLaw[] {
   const presentation = game.client.presentation;
   return [
     law(game, 'the game and each of its sides have a name of their own', () => {
-      must(presentation !== undefined, 'the game supplies no presentation');
+      validation.ok(
+        presentation !== undefined,
+        'the game supplies no presentation'
+      );
       const title = presentation.name();
-      must(filled(title), 'the game has no name');
-      must(
+      validation.ok(filled(title), 'the game has no name');
+      validation.ok(
         title.charAt(0) === title.charAt(0).toUpperCase(),
         `the game's name "${title}" starts with a small letter`
       );
       const names = gameSides(game.shared.registration.rules).map((side) =>
         presentation.sideLabel(side)
       );
-      must(names.every(filled), 'a side has no name');
-      must(new Set(names).size === names.length, 'seated sides share a name');
+      validation.ok(names.every(filled), 'a side has no name');
+      validation.ok(
+        new Set(names).size === names.length,
+        'seated sides share a name'
+      );
     }),
   ];
 }
 
 function describeEnding(presentation: GamePresentation, reason: string): void {
-  must(
+  validation.ok(
     filled(presentation.endingDescription(reason)),
     `the ending "${reason}" has no description`
   );
-  must(
+  validation.ok(
     filled(presentation.endingLabel(reason)),
     `the ending "${reason}" has no label`
   );
@@ -126,7 +134,7 @@ function endingLaws(game: HarnessGame): readonly GameLaw[] {
       for (const reason of new Set(knownEndings(game))) {
         const description = presentation.endingDescription(reason) ?? '';
         const earlier = byDescription.get(description);
-        must(
+        validation.ok(
           earlier === undefined,
           `the endings "${String(earlier)}" and "${reason}" are both described as "${description}"`
         );
@@ -136,7 +144,7 @@ function endingLaws(game: HarnessGame): readonly GameLaw[] {
     law(game, 'a reason the game never gives has no description', () => {
       const unknown = `not an ending of ${game.label}`;
       const description = presentation.endingDescription(unknown);
-      must(
+      validation.ok(
         description === undefined,
         `the reason "${unknown}" is described as "${String(description)}"`
       );
@@ -156,7 +164,7 @@ function timeoutLaws(game: HarnessGame): readonly GameLaw[] {
             'a draw on time is described whichever side ran out',
             () => {
               for (const side of gameSides(game.shared.registration.rules))
-                must(
+                validation.ok(
                   filled(presentation.timeoutDrawDescription?.(side)),
                   `a draw on time against the ${sideName(side)} side has no description`
                 );
@@ -171,13 +179,13 @@ function timeoutLaws(game: HarnessGame): readonly GameLaw[] {
             const [first, second] = SIDES.map((side) => {
               const description =
                 presentation.timeoutDrawDescription?.(side) ?? '';
-              must(
+              validation.ok(
                 description.includes(presentation.sideLabel(side)),
                 `a draw on time against the ${sideName(side)} side ("${description}") does not name ${presentation.sideLabel(side)}`
               );
               return description;
             });
-            must(
+            validation.ok(
               first !== second,
               `a draw on time reads "${String(first)}" whichever side ran out`
             );
@@ -247,16 +255,16 @@ function framesSeats(
 ): void {
   for (const side of sides) {
     const stat = frame.seats.stat(position, side);
-    must(
+    validation.ok(
       stat === null || (filled(stat.label) && filled(stat.value)),
       `the ${side} seat's figure is ${JSON.stringify(stat)}`
     );
     for (const committed of [[], sides])
-      must(
+      validation.ok(
         frame.seats.facts(position, side, committed).every(filled),
         `a fact of the ${side} seat is empty`
       );
-    must(
+    validation.ok(
       typeof frame.seats.out(position, side) === 'boolean',
       `whether the ${side} seat is out is not said`
     );
@@ -264,7 +272,7 @@ function framesSeats(
   for (const viewer of [null, ...sides])
     for (const committed of [[], sides]) {
       const status = frame.turnStatus(position, viewer, committed, () => null);
-      must(
+      validation.ok(
         status === null || filled(status),
         `the turn line for ${String(viewer)} is empty`
       );
@@ -279,24 +287,24 @@ function framesResult(
   const summary = frame.result(finished.position, finished.winner);
   const winners = winningSides(finished.winner, sides);
   const seated = summary.standings.map((standing) => standing.side);
-  must(
+  validation.ok(
     seated.length === sides.length &&
       sides.every((side) => seated.includes(side)),
     `the result lists ${seated.join(', ')}, not each of ${sides.join(', ')} once`
   );
   for (const standing of summary.standings) {
     const won = winners.includes(standing.side);
-    must(
+    validation.ok(
       Number.isInteger(standing.place) &&
         (won ? standing.place === 1 : standing.place > winners.length),
       `the ${standing.side} seat is placed ${String(standing.place)} in a game won by ${winners.join(', ')}`
     );
-    must(
+    validation.ok(
       standing.score === null || filled(standing.score),
       `the ${standing.side} seat's score is empty`
     );
   }
-  must(
+  validation.ok(
     summary.scoreLabel === null || filled(summary.scoreLabel),
     'the result names its score with nothing'
   );
@@ -311,7 +319,7 @@ export function gameFrameLaws(game: HarnessGame): readonly GameLaw[] {
       game,
       'the frame tells each seat and the turn in every position',
       () => {
-        must(frame !== undefined, 'the game supplies no frame');
+        validation.ok(frame !== undefined, 'the game supplies no frame');
         for (const position of knownGamePositions(game))
           framesSeats(frame, sides, publicPosition(position));
         if (isTurnHarnessGame(game))
@@ -325,7 +333,7 @@ export function gameFrameLaws(game: HarnessGame): readonly GameLaw[] {
       }
     ),
     law(game, 'a finished game lists each seat once, its winners first', () => {
-      must(frame !== undefined, 'the game supplies no frame');
+      validation.ok(frame !== undefined, 'the game supplies no frame');
       for (const finished of finishes()) {
         framesResult(frame, sides, finished);
         framesResult(frame, sides, { ...finished, winner: 'draw' });
@@ -408,12 +416,12 @@ function checkRecordPeople(
   people: readonly string[]
 ): void {
   const [first, second] = people;
-  must(
+  validation.ok(
     got.firstSide === first && got.secondSide === second,
     `the record names ${String(got.firstSide)} and ${String(got.secondSide)}, not ${first} and ${second}`
   );
   if (people.length > 2)
-    must(
+    validation.ok(
       JSON.stringify(got.participants) === JSON.stringify(people),
       'the record omits a declared participant'
     );
@@ -425,15 +433,15 @@ function checkRecordFacts(
   clock: Clock,
   labels: readonly string[]
 ): void {
-  must(
+  validation.ok(
     same(got.result, outcome),
     `the record gives ${String(got.result)}, not ${String(outcome)}`
   );
-  must(
+  validation.ok(
     got.clockChoice === clock.choice,
     `the record gives the clock ${String(got.clockChoice)}, not ${clock.choice}`
   );
-  must(
+  validation.ok(
     JSON.stringify(got.moves) === JSON.stringify(labels),
     `the record's moves ${JSON.stringify(got.moves)} are not this game's ${JSON.stringify(labels)}`
   );
@@ -497,7 +505,7 @@ function walkLine(rules: GameRules, line: readonly string[]) {
   const actions: string[] = [];
   for (const action of line) {
     const played = rules.play(position, action, history, actions);
-    must(played !== null, `the known move ${action} was refused`);
+    validation.ok(played !== null, `the known move ${action} was refused`);
     actions.push(action);
     position = present(played, 'played').position;
     history = present(played, 'played').history;

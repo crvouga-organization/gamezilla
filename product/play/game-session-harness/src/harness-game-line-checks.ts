@@ -1,6 +1,7 @@
 import { present } from '@platform/assert-shared/present';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
-import { gameSides, winningSides } from '@platform/turn-game-shared/game-rules';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import { winningSides } from '@platform/turn-game-shared/game-winner';
 import type { TurnHarnessGame } from './harness-game';
 import { playedRulesOf } from './played-rules';
 

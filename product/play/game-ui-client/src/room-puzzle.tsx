@@ -25,7 +25,9 @@ import { FixedGameSession } from './game-session-layout/index';
 
 function EditorStartsAtSheetTop(): JSX.Element {
   let top: HTMLSpanElement | undefined;
-  onSettled(() => top?.scrollIntoView({ block: 'start' }));
+  onSettled(() => {
+    top?.scrollIntoView({ block: 'start' });
+  });
   return <span ref={top} aria-hidden="true" />;
 }
 

@@ -1,9 +1,10 @@
+import { validation } from '@platform/assert-shared/singleton';
 import type { PuzzleRecord } from '@platform/turn-game-shared/game-puzzle-feed';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { admitCataloguePuzzle } from '@product/game-puzzle-shared/puzzle-catalogue';
 import type { PuzzleGame } from '@product/game-puzzle-shared/puzzle-setup';
 import type { GameLaw } from './game-law-framework';
-import { law, must } from './game-law-framework';
+import { law } from './game-law-framework';
 import { puzzlesOf } from './game-puzzle-trails';
 import type { TurnHarnessGame } from './harness-game';
 import type { PuzzleFixture } from './known-puzzles';
@@ -47,13 +48,13 @@ function ownPuzzlesLaw(
     () => {
       const unprefixed = game.shared.turnGame.unprefixedNamespace === true;
       const namespace = puzzleGame.puzzles.namespace;
-      must(
+      validation.ok(
         namespace === (unprefixed ? '' : `${game.shared.id}/`),
         `its puzzle namespace is "${namespace}"`
       );
       for (const { record } of known) {
         const verdict = puzzleGame.puzzles.content.validate(record);
-        must(
+        validation.ok(
           verdict.ok,
           `its own known puzzle ${record.id} is refused: ${verdict.ok ? '' : `${verdict.reason}: ${verdict.detail}`}`
         );
@@ -81,7 +82,7 @@ function othersRefusedLaw(
             namespace,
             `from-${other.shared.id}-${index}`
           );
-          must(
+          validation.ok(
             !puzzleGame.puzzles.content.validate(filed).ok,
             `it accepts ${other.label}'s known puzzle ${record.id} as its own`
           );
@@ -98,13 +99,13 @@ function recognisedLaw(
   return law(game, 'a known puzzle is recognised by its own game alone', () => {
     const rules = game.shared.turnGame.rules;
     for (const { record } of known) {
-      must(
+      validation.ok(
         rules.recognizes(record.position),
         `${record.id}'s position is not recognised`
       );
       for (const other of others)
         if (other.shared.id !== game.shared.id)
-          must(
+          validation.ok(
             !other.shared.turnGame.rules.recognizes(record.position),
             `${other.label} claims ${record.id}'s position`
           );
@@ -131,7 +132,7 @@ function admissionLaw(
           record,
           source: { url: null, tags: [] },
         });
-        must(
+        validation.ok(
           own.ok && own.row.id === record.id,
           `${record.id} is not admitted as itself: ${own.ok ? own.row.id : own.detail}`
         );
@@ -139,7 +140,7 @@ function admissionLaw(
           const namespace =
             other.shared.turnGame.capabilities.puzzles?.namespace ?? '';
           const filed = filedUnder(record, namespace, `from-${game.shared.id}`);
-          must(
+          validation.ok(
             !admitCataloguePuzzle(games, {
               record: filed,
               source: { url: null, tags: [] },
@@ -163,12 +164,12 @@ function duplicatesLaw(
       const keys = new Map<string, string>();
       for (const { record } of known) {
         const key = catalogueKey(game, record);
-        must(
+        validation.ok(
           catalogueKey(game, { ...record, id: `${record.id}x` }) === key,
           `a copy of ${record.id} under another id is not its duplicate`
         );
         const same = keys.get(key);
-        must(
+        validation.ok(
           same === undefined,
           `${String(same)} and ${record.id} share the key ${key}`
         );

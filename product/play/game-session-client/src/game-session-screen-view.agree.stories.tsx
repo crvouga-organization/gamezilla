@@ -21,7 +21,7 @@ import {
   setup,
   setupSeat,
 } from './game-frame-story.example';
-import { PlayFriendScreenView } from './play-friend-screen-view';
+import { PlayFriendScreenView } from './session-screen-view';
 import { inputWithin } from './story-field.example';
 
 const SCORING: GameOptionGroup = {

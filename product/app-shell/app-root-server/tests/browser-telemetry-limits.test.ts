@@ -126,3 +126,54 @@ test('browser telemetry enforces a global per-isolate byte budget across rotatin
   expect(accepted).toBeLessThan(20);
   expect(throttled).toBeGreaterThan(0);
 });
+
+test('browser telemetry enforces edge limiter with non-PII keys and fails open on errors', async () => {
+  const app = createApp();
+  const seenKeys: string[] = [];
+  const ip = '203.0.113.99';
+  const denied = await app.request(
+    '/observability/v1/logs',
+    {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        origin: WEB_ORIGIN,
+        'cf-connecting-ip': ip,
+      },
+      body: LOG_BODY,
+    },
+    {
+      TELEMETRY_LIMITER: {
+        limit: ({ key }: { readonly key: string }) => {
+          seenKeys.push(key);
+          return Promise.resolve({ success: false });
+        },
+      },
+    }
+  );
+  expect(denied.status).toBe(429);
+  expect(denied.headers.get('retry-after')).toBe('60');
+  expect(await denied.json()).toEqual({ error: 'observability_rate_limited' });
+  expect(seenKeys).toHaveLength(1);
+  expect(seenKeys[0]).toMatch(/^telemetry:logs:[0-9a-f]{32}$/);
+  expect(seenKeys[0]).not.toContain(ip);
+
+  const allowed = await app.request(
+    '/observability/v1/logs',
+    {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        origin: WEB_ORIGIN,
+        'cf-connecting-ip': ip,
+      },
+      body: LOG_BODY,
+    },
+    {
+      TELEMETRY_LIMITER: {
+        limit: () => Promise.reject(new Error('limiter unavailable')),
+      },
+    }
+  );
+  expect(allowed.status).toBe(200);
+});
