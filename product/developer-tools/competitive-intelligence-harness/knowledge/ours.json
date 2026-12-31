@@ -4535,40 +4535,48 @@
     {
       "feature": "move-confirmation",
       "game": "chess",
-      "status": "partial",
-      "statement": "Untimed casual games against the computer or on a shared board allow free takeback; other private games need agreement. There is no confirm-move option, and matched games have no takeback. Auto-queen is off by default, so promotion asks.",
+      "status": "present",
+      "statement": "Classical and daily games preview the chosen move on the board. Cancel restores the position and Confirm sends the move. Fast clocks and untimed games play immediately. Players can choose Always or Never across devices. Tap, drag, keyboard and the promotion picker use the same decision.",
       "quality": {
-        "rating": 2,
-        "reason": "Rivals offer a confirm-move button, valued in daily and slow games on phones; here a slip in a matched game cannot be prevented or undone."
+        "rating": 4,
+        "reason": "Players can check the destination and promotion before sending, cancel with Escape and opt out for speed. The clock continues during review."
       },
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-session-shared/src/game-session-takeback.ts"
+          "path": "product/play/turn-game-client/src/move-confirmation.ts"
         },
         {
           "kind": "source",
-          "path": "product/play/game-session-client/src/game-frame-undo-view.tsx"
+          "path": "product/games/chess/chess-root-client/src/chess-game-presentation.tsx"
         },
         {
           "kind": "source",
           "path": "product/games/chess/chess-root-client/src/chess-settings.tsx"
         },
         {
-          "kind": "source",
-          "path": "product/games/chess/chess-puzzle-client/src/chess-board-preferences.tsx"
-        },
-        {
           "kind": "test",
-          "path": "product/play/game-session-shared/tests/game-session-takeback.test.ts"
+          "path": "product/play/game-menu-client/tests/move-confirmation.test.ts"
         },
         {
           "kind": "spec",
-          "path": "product/games/chess/specs/board-promotion.feature"
+          "path": "product/games/chess/specs/move-confirmation.feature"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.chess-confirm-desktop.cancelled"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.chess-confirm-desktop.review"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.chess-confirm-phone.choice"
         }
       ],
       "limitations": [
-        "Searched confirm in the chess board, settings and matched game libraries: no confirm-move setting."
+        "The automatic choice groups speeds. Individual time controls cannot be configured separately. Matched games still have no takeback after confirmation."
       ]
     },
     {
@@ -10624,6 +10632,87 @@
         "dhash": "6e4c4d6d4e6c1d6e"
       },
       "limitations": []
+    },
+    {
+      "id": "ours.chess-confirm-desktop.cancelled",
+      "title": "Cancelled chess move",
+      "description": "After Cancel the pawn is back on d2. The buttons disappear and keyboard focus returns to the board.",
+      "url": "ours:/iframe.html?id=screens-games-chess-board--confirm-move&viewMode=story",
+      "capturedAt": "2026-12-31T06:50:40Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": ["Chess", "Your turn."],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-caa43fbc2162bfc7.webp",
+        "sha256": "caa43fbc2162bfc745bc4c62ee601587dc342ff7246448736ca3c489d5657039",
+        "dhash": "90d2d0d2d2b2d2b0"
+      },
+      "limitations": [
+        "Storybook renders the game with fixed clocks. Multiplayer scenarios check delivery and flag fall."
+      ]
+    },
+    {
+      "id": "ours.chess-confirm-desktop.review",
+      "title": "Check a classical move",
+      "description": "The board shows the pawn on d4 with Cancel and Confirm d2 to d4 below the last rank.",
+      "url": "ours:/iframe.html?id=screens-games-chess-board--confirm-move&viewMode=story",
+      "capturedAt": "2026-12-31T06:50:40Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": ["Chess", "Cancel", "Confirm d2 to d4"],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-ca8446031a1d6431.webp",
+        "sha256": "ca8446031a1d643114cdb020d4020de7d591ec246d28718a7aab2a487b8bd3f0",
+        "dhash": "d0d2d2f2d2d2d2e0"
+      },
+      "limitations": [
+        "Storybook renders the game with fixed clocks. Multiplayer scenarios check delivery and flag fall."
+      ]
+    },
+    {
+      "id": "ours.chess-confirm-phone.choice",
+      "title": "Correct a slip on a phone",
+      "description": "White taps e2 and e4, cancels, taps d2 and d4 and confirms the replacement.",
+      "url": "ours:/iframe.html?id=screens-games-chess-board--confirm-move&viewMode=story",
+      "capturedAt": "2026-12-31T06:50:40Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "not-recorded",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": ["Chess", "Cancel", "Confirm d2 to d4"],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-fe3c48ba571757e2.mp4",
+        "sha256": "fe3c48ba571757e2e36197aa0d052d8cb761db058ff0d65f53c39985b5e12787",
+        "dhash": null
+      },
+      "limitations": [
+        "Storybook renders the game with fixed clocks. Multiplayer scenarios check delivery and flag fall."
+      ]
     },
     {
       "id": "ours.chess-puzzle-desktop.after-reveal",

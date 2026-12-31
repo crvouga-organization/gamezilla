@@ -1406,15 +1406,15 @@ Proof: [source](../../product/games/battleship/battleship-client/src/battleship-
 
 #### ours.move-confirmation.chess
 
-partial · 2/5
+present · 4/5
 
-Untimed casual games against the computer or on a shared board allow free takeback; other private games need agreement. There is no confirm-move option, and matched games have no takeback. Auto-queen is off by default, so promotion asks.
+Classical and daily games preview the chosen move on the board. Cancel restores the position and Confirm sends the move. Fast clocks and untimed games play immediately. Players can choose Always or Never across devices. Tap, drag, keyboard and the promotion picker use the same decision.
 
-**Why.** Rivals offer a confirm-move button, valued in daily and slow games on phones; here a slip in a matched game cannot be prevented or undone.
+**Why.** Players can check the destination and promotion before sending, cancel with Escape and opt out for speed. The clock continues during review.
 
-**Limits.** Searched confirm in the chess board, settings and matched game libraries: no confirm-move setting.
+**Limits.** The automatic choice groups speeds. Individual time controls cannot be configured separately. Matched games still have no takeback after confirmation.
 
-Proof: [source](../../product/play/game-session-shared/src/game-session-takeback.ts), [source](../../product/play/game-session-client/src/game-frame-undo-view.tsx), [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-preferences.tsx), [test](../../product/play/game-session-shared/tests/game-session-takeback.test.ts), [spec](../../product/games/chess/specs/board-promotion.feature)
+Proof: [source](../../product/play/turn-game-client/src/move-confirmation.ts), [source](../../product/games/chess/chess-root-client/src/chess-game-presentation.tsx), [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [test](../../product/play/game-menu-client/tests/move-confirmation.test.ts), [spec](../../product/games/chess/specs/move-confirmation.feature), [ours.chess-confirm-desktop.cancelled](OURS.md#ourschess-confirm-desktopcancelled), [ours.chess-confirm-desktop.review](OURS.md#ourschess-confirm-desktopreview), [ours.chess-confirm-phone.choice](OURS.md#ourschess-confirm-phonechoice)
 
 #### ours.move-confirmation.connect-four
 
@@ -4210,6 +4210,42 @@ web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12
 After one press the pawn is framed and its two legal squares carry dots.
 
 ![Selected pawn with legal squares](../../docs/competitive-intelligence/images/ours-f1d744414021efc3.webp)
+
+#### ours.chess-confirm-desktop.cancelled
+
+**Cancelled chess move**
+
+web-desktop · 1440×900 · not-recorded · player · browser-automation · 2026-12-31T06:50:40Z · `ours:/iframe.html?id=screens-games-chess-board--confirm-move&viewMode=story`
+
+After Cancel the pawn is back on d2. The buttons disappear and keyboard focus returns to the board.
+
+![Cancelled chess move](../../docs/competitive-intelligence/images/ours-caa43fbc2162bfc7.webp)
+
+**Limits.** Storybook renders the game with fixed clocks. Multiplayer scenarios check delivery and flag fall.
+
+#### ours.chess-confirm-desktop.review
+
+**Check a classical move**
+
+web-desktop · 1440×900 · not-recorded · player · browser-automation · 2026-12-31T06:50:40Z · `ours:/iframe.html?id=screens-games-chess-board--confirm-move&viewMode=story`
+
+The board shows the pawn on d4 with Cancel and Confirm d2 to d4 below the last rank.
+
+![Check a classical move](../../docs/competitive-intelligence/images/ours-ca8446031a1d6431.webp)
+
+**Limits.** Storybook renders the game with fixed clocks. Multiplayer scenarios check delivery and flag fall.
+
+#### ours.chess-confirm-phone.choice
+
+**Correct a slip on a phone**
+
+web-mobile · 390×844 · not-recorded · player · browser-automation · 2026-12-31T06:50:40Z · `ours:/iframe.html?id=screens-games-chess-board--confirm-move&viewMode=story`
+
+White taps e2 and e4, cancels, taps d2 and d4 and confirms the replacement.
+
+[Video](../../docs/competitive-intelligence/images/ours-fe3c48ba571757e2.mp4)
+
+**Limits.** Storybook renders the game with fixed clocks. Multiplayer scenarios check delivery and flag fall.
 
 #### ours.chess-puzzle-desktop.after-reveal
 

@@ -45,7 +45,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Guide during play | incomplete | [partial 4/5](OURS.md#oursin-game-assistant) | [cardgames-io.in-game-assistant](rivals/CARDGAMES_IO.md#cardgames-ioin-game-assistant) 4/5 | 18 |
 | Leaderboards | incomplete | [partial 2/5](OURS.md#oursleaderboards) | [colonist.leaderboards](rivals/COLONIST.md#colonistleaderboards) 5/5 | 26 |
 | Watch live | incomplete | [partial 3/5](OURS.md#ourslive-spectating) | [playok.live-spectating.chess](rivals/PLAYOK.md#playoklive-spectatingchess) 4/5 | 17 |
-| Slip prevention (chess) | incomplete | [partial 2/5](OURS.md#oursmove-confirmationchess) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 7 |
 | Hints and take-back | incomplete | [partial 3/5](OURS.md#oursmove-help-in-play) | [chess-com.move-help-in-play](rivals/CHESS_COM.md#chess-commove-help-in-play) 4/5 | 31 |
 | Installable or native app | incomplete | [partial 3/5](OURS.md#oursnative-app) | [chess-com.native-app](rivals/CHESS_COM.md#chess-comnative-app) 4/5 | 38 |
 | First-run guidance | incomplete | [partial 3/5](OURS.md#oursonboarding-guidance) | [cardgames-io.onboarding-guidance](rivals/CARDGAMES_IO.md#cardgames-ioonboarding-guidance) 4/5 | 23 |
@@ -119,6 +118,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Teaching the rules (connect-four) | ahead | [present 4/5](OURS.md#oursrules-teachingconnect-four) | [plato.rules-teaching](rivals/PLATO.md#platorules-teaching) 3/5 | 6 |
 | Trick and score visibility (hearts) | ahead | [present 4/5](OURS.md#ourstrick-visibilityhearts) | [cardgames-io.trick-visibility.hearts](rivals/CARDGAMES_IO.md#cardgames-iotrick-visibilityhearts) 3/5 | 5 |
 | Slip prevention (battleship) | ahead | [present 4/5](OURS.md#oursmove-confirmationbattleship) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 4 |
+| Slip prevention (chess) | ahead | [present 4/5](OURS.md#oursmove-confirmationchess) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 7 |
 | Rule variants (pong) | ahead | [present 4/5](OURS.md#oursrule-variantspong) | [poki.rule-variants.pong](rivals/POKI.md#pokirule-variantspong) 3/5 | 3 |
 
 ## Seen only in ours
