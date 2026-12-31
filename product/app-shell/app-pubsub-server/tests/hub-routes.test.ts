@@ -1,5 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
-import { doorbellTopic } from '@product/app-module-shared/doorbell';
+import {
+  DOORBELL_HUB_COUNT,
+  doorbellHubName,
+  doorbellTopic,
+} from '@product/app-module-shared/doorbell';
 import {
   homesOfFollowers,
   hubRouteOf,
@@ -8,9 +12,21 @@ import {
 
 afterEach(() => setTopicFollowers(undefined));
 
-test('every door has a hub of its own', () => {
+test('every door routes into the bounded doorbell hub pool', () => {
   const doors = ['space:room-1', 'space:room-2'].map(doorbellTopic);
-  expect(doors.map(hubRouteOf)).toEqual(doors.map((hub) => ({ hub })));
+  expect(doors.map(hubRouteOf)).toEqual(
+    doors.map((topic) => ({ hub: doorbellHubName(topic) }))
+  );
+  const many = Array.from({ length: 100 }, (_, i) =>
+    hubRouteOf(doorbellTopic(`space:room-${String(i)}`))
+  );
+  const hubs = new Set(
+    many.map((route) =>
+      typeof route === 'object' && 'hub' in route ? route.hub : ''
+    )
+  );
+  expect(hubs.size).toBeGreaterThan(1);
+  expect(hubs.size).toBeLessThanOrEqual(DOORBELL_HUB_COUNT);
 });
 
 test('a person’s own news goes where that person is connected', () => {

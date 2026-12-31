@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import type { Keyword } from '@platform/keyword-shared/keyword';
 import { asKeyword } from '@platform/keyword-shared/keyword';
 import type { Message } from '@platform/message-shared/message';
@@ -153,3 +154,61 @@ export type RoomModule<
     } | null;
   };
 };
+
+export type RoomTamperLayer =
+  | 'wire'
+  | 'gateway'
+  | 'adapter'
+  | 'room-server'
+  | 'storage'
+  | 'matchmaking';
+
+export type RoomTamperCode =
+  | 'missing_entries_unvalidated_return'
+  | 'missing_entries_refused_return'
+  | 'missing_entries_patience_already_armed'
+  | 'take_back_out_of_bounds'
+  | 'refusal_cap_reached'
+  | 'session_expired_upgrade'
+  | 'session_expired_socket'
+  | 'dedup_cross_actor_probe'
+  | 'welcome_internal_error'
+  | 'rematch_depth_exceeded'
+  | 'non_safe_integer_seq'
+  | 'reserved_identity_rejected'
+  | 'settled_match_mutation_blocked'
+  | 'active_player_slot_conflict'
+  | 'blocked_actor_match_room';
+
+export type RoomTamperRefusal = {
+  readonly code: RoomTamperCode;
+  readonly layer: RoomTamperLayer;
+  readonly reason: string;
+  readonly count?: number;
+};
+
+export type RoomTamperSink = (event: RoomTamperRefusal) => void;
+
+export function emitTamperRefusal(
+  event: RoomTamperRefusal,
+  sink?: RoomTamperSink
+): void {
+  assert.nonEmptyString(event.code, 'tamper refusal code must be non-empty');
+  assert.nonEmptyString(
+    event.reason,
+    'tamper refusal reason must be non-empty'
+  );
+  if (sink !== undefined) {
+    sink(event);
+    return;
+  }
+  console.warn(
+    JSON.stringify({
+      event: 'match.tamper_refused',
+      code: event.code,
+      layer: event.layer,
+      reason: event.reason,
+      ...(event.count === undefined ? {} : { count: event.count }),
+    })
+  );
+}

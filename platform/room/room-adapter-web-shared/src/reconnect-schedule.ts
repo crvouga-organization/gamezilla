@@ -61,7 +61,7 @@ export class ReconnectSchedule {
       maxMs,
       baseMs * 2 ** Math.min(attempt, MAX_BACKOFF_DOUBLINGS)
     );
-    const jitter = jitterMs > 0 ? Math.floor(random() * jitterMs) : 0;
-    return cap + jitter;
+    if (jitterMs <= 0) return cap;
+    return Math.floor(cap * (0.5 + 0.5 * random()));
   }
 }

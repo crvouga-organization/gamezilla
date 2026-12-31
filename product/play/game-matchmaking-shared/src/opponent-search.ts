@@ -118,9 +118,7 @@ function searchData(
       [OPPONENT_POOL_KEY]: opponentPool(control.id, rules, asked.monitor),
       [OPPONENT_RATING_KEY]: asked.rating,
       [OPPONENT_TIME_CONTROL_KEY]: control.id,
-      ...(asked.stakes === 'casual'
-        ? { [OPPONENT_STAKES_KEY]: asked.stakes }
-        : {}),
+      [OPPONENT_STAKES_KEY]: asked.stakes,
     },
     'opponent search'
   );

@@ -1,11 +1,10 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import { rulesChooseTurn } from '@platform/turn-game-shared/game-rules';
+import { rulesChooseTurn } from '@platform/turn-game-shared/matched-turns';
 import { chooseBattleshipShot } from '@product/battleship-shared/battleship-bot';
 import {
   decodeBattleshipPosition,
   encodeBattleshipPosition,
-  parseRound,
 } from '@product/battleship-shared/battleship-position';
 import {
   battleshipSetupRules,
@@ -14,6 +13,7 @@ import {
   battleshipRules as rules,
 } from '@product/battleship-shared/battleship-rules';
 import { salvoShotCount } from '@product/battleship-shared/battleship-salvo';
+import { parseRound } from '@product/battleship-shared/shot-codec';
 import { seededFleets } from './battleship-oracle';
 
 const fleets = {

@@ -1,9 +1,6 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import {
-  PRESETS,
-  setupBoard,
-} from '@product/battleship-shared/battleship-board';
+import { PRESETS } from '@product/battleship-shared/battleship-board';
 import { chooseBattleshipShot } from '@product/battleship-shared/battleship-bot';
 import {
   acceptFleet,
@@ -23,6 +20,7 @@ import {
   isNoTouchPosition,
   radarArea,
   radarContacts,
+  setupBoard,
 } from '@product/battleship-shared/battleship-spacing';
 
 const config = present(rules.configuration, 'configuration');

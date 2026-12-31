@@ -27,6 +27,7 @@ export function attachedConnection<Identity>(
     actor,
     grants: requested,
     keepsEntries,
+    close,
   }: RoomAttachment<Identity>,
   ports: {
     readonly view: (grants: readonly string[]) => RoomConnectionView;
@@ -43,6 +44,7 @@ export function attachedConnection<Identity>(
     actor: { ...actor },
     grants,
     view: ports.view(grants),
+    ...(close === undefined ? {} : { close }),
     peer: {
       receive: (raw) => ports.receive(connection, raw),
       close: () => ports.leave(connection),

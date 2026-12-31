@@ -61,6 +61,7 @@ const MAX_WIDTH: Readonly<Record<MaxWidthToken, string>> = {
 
 const MIN_HEIGHT: Readonly<Record<MinHeight, string>> = {
   none: 'min-h-0',
+  compact: 'min-h-ui-control-sm',
   control: 'min-h-ui-control-md',
   row: 'min-h-ui-control-lg',
   lead: 'min-h-26',

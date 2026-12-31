@@ -148,11 +148,12 @@ function NewOpponent(props: {
 }): JSX.Element {
   const many = () => props.match.game.players > 2;
   const clock = () => props.match.game.timeControl;
+  const beside = () => props.match.game.rematch === 'answer';
   return (
     <Show when={props.match.game.newOpponent}>
       <GameCommand
         intent="find-opponent"
-        rematchOffered={props.match.game.rematch === 'answer'}
+        rematchOffered={beside()}
         run={props.match.commands.newOpponent}
         disabled={!props.match.canCommand}
         label={
@@ -170,7 +171,13 @@ function NewOpponent(props: {
                 <Supplement purpose="description">Find </Supplement>New players
               </Trans>
             </Show>
-            <Show when={clock()}>{(control) => <> · {control()}</>}</Show>
+            <Show when={clock()}>
+              {(control) => (
+                <Show when={beside()} fallback={<> · {control()}</>}>
+                  <Supplement purpose="description"> · {control()}</Supplement>
+                </Show>
+              )}
+            </Show>
           </>
         }
         dataSet={{ testid: 'multiplayer-new-opponent' }}

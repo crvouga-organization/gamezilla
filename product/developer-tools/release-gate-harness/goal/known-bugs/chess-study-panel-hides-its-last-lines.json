@@ -1,0 +1,4 @@
+{
+  "summary": "On phones the panel of a chess study hid its last lines, such as whose turn it is, although a strip of 40 to 90px right below it was empty.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/text-on-phones/integration.checks.ts"
+}

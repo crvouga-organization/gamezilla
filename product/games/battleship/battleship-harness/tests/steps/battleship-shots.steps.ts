@@ -1,6 +1,6 @@
 import { expect } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import { shootBattleship } from '@product/battleship-harness/battleship-actions';
+import { shootBattleship } from '@product/battleship-harness/battle-actions';
 import {
   answeredShots,
   BLUE_SHIP_CELLS,

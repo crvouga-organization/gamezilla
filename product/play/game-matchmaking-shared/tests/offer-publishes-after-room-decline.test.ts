@@ -73,7 +73,7 @@ function roomGame(
     paused_at_ms: null,
     draw_offer_by: '',
     rematch_offer_by: '',
-    stakes: 'casual',
+    stakes: 'rated',
     ...overrides,
   };
 }
@@ -122,7 +122,7 @@ async function openOfferFixture() {
     white_ms: 300_000,
     black_ms: 300_000,
     clock_at_ms: CASE_NOW_MS,
-    stakes: 'casual',
+    stakes: 'rated',
   });
   await db.run(sql`
     INSERT INTO chess_multiplayer_players (id, game_id, owner_id, created_at, updated_at, deleted_at)

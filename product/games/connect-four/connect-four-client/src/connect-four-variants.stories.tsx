@@ -1,10 +1,10 @@
 import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
 import {
-  connectFourEndingReason,
   decodeConnectFour,
   encodeConnectFour,
   playStep,
 } from '@product/connect-four-shared/connect-four';
+import { connectFourEndingReason } from '@product/connect-four-shared/connect-four-notice-text';
 import { connectFourRules } from '@product/connect-four-shared/connect-four-rules';
 import {
   parseRulesAction,

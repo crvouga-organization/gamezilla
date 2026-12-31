@@ -8,6 +8,7 @@ import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
 import { Change, Refusal } from '@platform/ui-semantic-client/semantic-surface';
 import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
 import { useResultReveal } from '@product/game-ui-client/game-activity';
+import { KeepBoardInView } from '@product/game-ui-client/game-result/completion';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
@@ -563,16 +564,18 @@ export function MatchmakingPlayView(props: {
     () => props.match.confirming !== null
   );
   return (
-    <Switch fallback={<MatchmakingSetupView match={props.match} />}>
-      <Match when={props.match.stage === 'searching' && props.match.search}>
-        <SearchingPlace match={props.match} />
-      </Match>
-      <Match when={props.match.game}>
-        {(game) => (
-          <MatchedPlace match={props.match} game={game()} reveal={reveal()} />
-        )}
-      </Match>
-    </Switch>
+    <KeepBoardInView>
+      <Switch fallback={<MatchmakingSetupView match={props.match} />}>
+        <Match when={props.match.stage === 'searching' && props.match.search}>
+          <SearchingPlace match={props.match} />
+        </Match>
+        <Match when={props.match.game}>
+          {(game) => (
+            <MatchedPlace match={props.match} game={game()} reveal={reveal()} />
+          )}
+        </Match>
+      </Switch>
+    </KeepBoardInView>
   );
 }
 

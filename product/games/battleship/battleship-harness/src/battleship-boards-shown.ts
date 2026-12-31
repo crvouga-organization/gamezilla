@@ -1,7 +1,6 @@
 import { present } from '@platform/assert-shared/present';
 import {
-  CELLS,
-  FLEET_CELL_COUNT,
+  CLASSIC,
   SHIP_IDS,
   type ShipId,
 } from '@product/battleship-shared/battleship-board';
@@ -78,7 +77,7 @@ export function boardShownIn(
     const testId = attrs.get('data-testid') ?? '';
     if (!testId.startsWith(prefix)) continue;
     const cell = testId.slice(prefix.length);
-    if (!CELLS.includes(cell)) continue;
+    if (!CLASSIC.cells.includes(cell)) continue;
     const label = attrs.get('aria-label') ?? '';
     board[cell] = {
       mark: MARKS[attrs.get('data-tone') ?? ''] ?? 'open',
@@ -110,7 +109,7 @@ export function fleetShown(
   own: BattleshipBoardShown
 ): ReadonlyMap<ShipId, readonly string[]> {
   const fleet = new Map<ShipId, string[]>();
-  for (const cell of CELLS) {
+  for (const cell of CLASSIC.cells) {
     const shown = own[cell];
     if (shown === undefined || shown.ship === null || shown.mark === 'open')
       continue;
@@ -123,7 +122,7 @@ export function wholeFleetShown(own: BattleshipBoardShown): boolean {
   const fleet = fleetShown(own);
   return (
     fleet.size === SHIP_IDS.length &&
-    [...fleet.values()].flat().length === FLEET_CELL_COUNT
+    [...fleet.values()].flat().length === CLASSIC.total
   );
 }
 
@@ -139,7 +138,7 @@ export function fleetSeenBeyondShots(input: {
   readonly rivalOwn: BattleshipBoardShown;
 }): number {
   const { target } = input.viewer;
-  const drawn = CELLS.filter((cell) => {
+  const drawn = CLASSIC.cells.filter((cell) => {
     const shown = target[cell];
     if (shown === undefined || shown.mark === 'hit' || shown.mark === 'sunk')
       return false;

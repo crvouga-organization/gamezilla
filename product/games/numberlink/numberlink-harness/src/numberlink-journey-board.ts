@@ -129,9 +129,8 @@ export const NUMBERLINK_JOURNEY_BOARD: ContentJourneyBoard = {
 export async function observeNumberlinkJourneyRow(
   device: ContentJourneyDevice,
   row: number,
-  connected: boolean
+  expected: 'connected' | 'empty'
 ): Promise<void> {
-  const expected = connected ? 'connected' : 'empty';
   const { ok, label } = await labelBecomes(
     device.ui,
     `numberlink-board-cell-${row * 3 + 1}`,
