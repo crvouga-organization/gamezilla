@@ -31,7 +31,6 @@ Being built, or next to be built.
 | Quick pairing | behind | [present 3/5](OURS.md#oursquick-pairing) | A separate queue for every clock spreads few players thinly. Seekers who allow it will be paired across casual and rated and across nearby clocks. |  |  |
 | Timed and streak modes (numberlink) | missing | [absent](OURS.md#ourspuzzle-modesnumberlink) | A timed run over many small boards gives short sessions a purpose beside the packs. |  |  |
 | Clock choices (hearts) | incomplete | [partial 2/5](OURS.md#oursclock-optionshearts) | Matched Hearts has no clock, so one absent player holds three others in a rated game. Each play gets a time limit and a computer player takes an abandoned seat. |  |  |
-| Achievements and levels | missing | [absent 1/5](OURS.md#oursachievements) | After the first sessions nothing marks progress or suggests a next goal besides the rating. |  |  |
 | Board and piece appearance | incomplete | [partial 2/5](OURS.md#oursboard-appearance) | Nine of ten games look the same for everyone. A small set of looks for every board will follow the account. |  |  |
 | Direct manipulation (hearts) | behind | [present 3/5](OURS.md#oursboard-direct-manipulationhearts) | Whether thirteen cards are comfortable to hit on a small phone was never measured. It will be measured, then corrected. |  |  |
 | Daily puzzle (chess) | behind | [present 3/5](OURS.md#oursdaily-puzzlechess) | Two friends get different puzzles, so nobody can compare. Everybody gets the same numbered puzzle each day. |  |  |

@@ -15,7 +15,6 @@
 | Puzzle library | behind | [present 3/5](../OURS.md#ourspuzzle-librarynumberlink) | [flow-free.puzzle-library.numberlink](../rivals/FLOW_FREE.md#flow-freepuzzle-librarynumberlink) 5/5 | 5 |
 | Hints and take-back | incomplete | [partial 3/5](../OURS.md#oursmove-help-in-play) | [connect-balls.move-help-in-play](../rivals/CONNECT_BALLS.md#connect-ballsmove-help-in-play) | 5 |
 | Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [connect-balls.native-app](../rivals/CONNECT_BALLS.md#connect-ballsnative-app) | 5 |
-| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [dot-knot.achievements](../rivals/DOT_KNOT.md#dot-knotachievements) | 3 |
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [connect-balls.board-appearance](../rivals/CONNECT_BALLS.md#connect-ballsboard-appearance) | 3 |
 | Moves and best solution | incomplete | [partial 2/5](../OURS.md#ourssolution-scoringnumberlink) | [flow-free.solution-scoring.numberlink](../rivals/FLOW_FREE.md#flow-freesolution-scoringnumberlink) 5/5 | 3 |
 | Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [dot-knot.leaderboards](../rivals/DOT_KNOT.md#dot-knotleaderboards) | 2 |
@@ -62,7 +61,7 @@
 | Completion feedback | level | [present 4/5](../OURS.md#ourspuzzle-completion-feedbacknumberlink) | [flow-free.puzzle-completion-feedback.numberlink](../rivals/FLOW_FREE.md#flow-freepuzzle-completion-feedbacknumberlink) 4/5 | 3 |
 | Make and share puzzles | unknown | [present 4/5](../OURS.md#ourspuzzle-creationnumberlink) |  | 0 |
 | Streaks | unrated | [present 3/5](../OURS.md#oursstreaks) | [flow-free.streaks](../rivals/FLOW_FREE.md#flow-freestreaks) | 2 |
-| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [dot-knot.achievements](../rivals/DOT_KNOT.md#dot-knotachievements) | 3 |
+| Achievements and levels | unrated | [present 4/5](../OURS.md#oursachievements) | [dot-knot.achievements](../rivals/DOT_KNOT.md#dot-knotachievements) | 3 |
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [connect-balls.board-appearance](../rivals/CONNECT_BALLS.md#connect-ballsboard-appearance) | 3 |
 | Sound and vibration | unrated | [present 4/5](../OURS.md#ourssound-and-haptics) | [dot-knot.sound-and-haptics](../rivals/DOT_KNOT.md#dot-knotsound-and-haptics) | 4 |
 | Dark appearance | unrated | [present 4/5](../OURS.md#oursdark-appearance) | [dot-knot.dark-appearance](../rivals/DOT_KNOT.md#dot-knotdark-appearance) | 4 |

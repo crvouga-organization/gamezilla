@@ -63,7 +63,7 @@ _Nothing recorded._
 | Guide during play | unknown | [partial 3/5](../OURS.md#oursin-game-assistantlight-cycles) |  | 0 |
 | Daily puzzle | unknown | [absent](../OURS.md#oursdaily-puzzlelight-cycles) |  | 0 |
 | Streaks | unknown | [present 3/5](../OURS.md#oursstreaks) |  | 0 |
-| Achievements and levels | unknown | [absent 1/5](../OURS.md#oursachievements) |  | 0 |
+| Achievements and levels | unknown | [present 4/5](../OURS.md#oursachievements) |  | 0 |
 | Board and piece appearance | unknown | [partial 2/5](../OURS.md#oursboard-appearance) |  | 0 |
 | Sound and vibration | unknown | [present 4/5](../OURS.md#ourssound-and-haptics) |  | 0 |
 | Dark appearance | unknown | [present 4/5](../OURS.md#oursdark-appearance) |  | 0 |

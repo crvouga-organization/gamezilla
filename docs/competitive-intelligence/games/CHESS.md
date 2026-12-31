@@ -85,7 +85,7 @@
 | Completion feedback | behind | [present 3/5](../OURS.md#ourspuzzle-completion-feedbackchess) | [papergames.puzzle-completion-feedback.chess](../rivals/PAPERGAMES.md#papergamespuzzle-completion-feedbackchess) 4/5 | 7 |
 | Make and share puzzles | missing | [absent](../OURS.md#ourspuzzle-creationchess) | [chess-com.puzzle-creation](../rivals/CHESS_COM.md#chess-compuzzle-creation) | 7 |
 | Streaks | behind | [present 3/5](../OURS.md#oursstreaks) | [papergames.streaks](../rivals/PAPERGAMES.md#papergamesstreaks) 4/5 | 7 |
-| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [chess-com.achievements](../rivals/CHESS_COM.md#chess-comachievements) 4/5 | 13 |
+| Achievements and levels | level | [present 4/5](../OURS.md#oursachievements) | [chess-com.achievements](../rivals/CHESS_COM.md#chess-comachievements) 4/5 | 13 |
 | Board and piece appearance | behind | [present 3/5](../OURS.md#oursboard-appearancechess) | [cardgames-io.board-appearance](../rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 13 |
 | Sound and vibration | level | [present 4/5](../OURS.md#ourssound-and-haptics) | [crazygames.sound-and-haptics](../rivals/CRAZYGAMES.md#crazygamessound-and-haptics) 4/5 | 13 |
 | Dark appearance | level | [present 4/5](../OURS.md#oursdark-appearance) | [papergames.dark-appearance](../rivals/PAPERGAMES.md#papergamesdark-appearance) 4/5 | 11 |

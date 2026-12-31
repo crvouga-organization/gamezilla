@@ -79,7 +79,7 @@
 | Guide during play | unrated | [present 4/5](../OURS.md#oursin-game-assistantword-tiles) | [classic-words.in-game-assistant](../rivals/CLASSIC_WORDS.md#classic-wordsin-game-assistant) | 5 |
 | Daily puzzle | behind | [present 3/5](../OURS.md#oursdaily-puzzleword-tiles) | [scrabble-go.daily-puzzle](../rivals/SCRABBLE_GO.md#scrabble-godaily-puzzle) 4/5 | 5 |
 | Streaks | unrated | [present 3/5](../OURS.md#oursstreaks) | [scrabble-go.streaks](../rivals/SCRABBLE_GO.md#scrabble-gostreaks) | 5 |
-| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [classic-words.achievements](../rivals/CLASSIC_WORDS.md#classic-wordsachievements) | 5 |
+| Achievements and levels | unrated | [present 4/5](../OURS.md#oursachievements) | [classic-words.achievements](../rivals/CLASSIC_WORDS.md#classic-wordsachievements) | 5 |
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [scrabble-go.board-appearance](../rivals/SCRABBLE_GO.md#scrabble-goboard-appearance) | 5 |
 | Sound and vibration | unrated | [present 4/5](../OURS.md#ourssound-and-haptics) | [scrabble-go.sound-and-haptics](../rivals/SCRABBLE_GO.md#scrabble-gosound-and-haptics) | 4 |
 | Dark appearance | ahead | [present 4/5](../OURS.md#oursdark-appearance) | [scrabble-go.dark-appearance](../rivals/SCRABBLE_GO.md#scrabble-godark-appearance) 3/5 | 4 |
