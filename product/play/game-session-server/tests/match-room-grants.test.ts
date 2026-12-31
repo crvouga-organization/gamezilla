@@ -363,3 +363,42 @@ test('the watch endpoint has no command transport and ignores a forged viewer id
     await db.disconnect();
   }
 });
+
+test('multiplayerRoomGrants grants seated standalone players without spaces while denying outsiders and blocked opponents', async () => {
+  const db = await openConformanceDb([
+    ...SPACES_TABLES,
+    ...MULTIPLAYER_TABLES,
+    ...FRIENDS_TABLES,
+    ...BILLING_TABLES,
+  ]);
+  try {
+    await db.run(sql`INSERT INTO chess_multiplayer_games
+      (id, white_id, black_id, outcome, stakes, fen, pgn, revision, turn)
+      VALUES ('standalone-1', 'alice', 'bob', 'ongoing', 'casual', 'public-board', '', 0, 'alice')`);
+    await db.run(sql`INSERT INTO chess_multiplayer_players (
+      id, owner_id, game_id, created_at, updated_at, deleted_at
+    ) VALUES
+      ('pa', 'alice', 'standalone-1', ${NOW_ISO}, ${NOW_ISO}, ${null}),
+      ('pb', 'bob', 'standalone-1', ${NOW_ISO}, ${NOW_ISO}, ${null})`);
+    const grantsFor = (memberId: string, accountId: string | null = memberId) =>
+      multiplayerRoomGrants({
+        db,
+        topic: matchRoomTopic('standalone-1'),
+        actor: { memberId, deviceId: memberId, accountId },
+        nowMs: NOW_MS,
+      });
+    const aliceGrants = await grantsFor('alice');
+    expect(aliceGrants).toContain(PERMISSION.gameMultiplayerWatch);
+    expect(aliceGrants).toContain(PERMISSION.gameMultiplayerPlay);
+    expect(aliceGrants).toContain(PERMISSION.gameMultiplayerResign);
+    expect(await grantsFor('alice', null)).toEqual([]);
+    expect(await grantsFor('outsider')).toEqual([]);
+    await db.run(sql`INSERT INTO friends_blocks (
+      id, blocker_id, blocked_id, created_at, updated_at, deleted_at
+    ) VALUES ('blk-s', 'alice', 'bob', ${NOW_ISO}, ${NOW_ISO}, ${null})`);
+    expect(await grantsFor('bob')).toEqual([]);
+    expect(await grantsFor('alice')).toEqual([]);
+  } finally {
+    await db.disconnect();
+  }
+});

@@ -12,7 +12,13 @@ import {
 import {
   MATCH_GAME_KEY,
   MultiplayerGameChanged,
+  matchRoomModule,
 } from '@product/game-matchmaking-shared/match-room';
+import { hashControlToken } from '@product/game-matchmaking-shared/multiplayer-device-control';
+import {
+  readMatchSeatControls,
+  SeatControlChanged,
+} from '@product/game-matchmaking-shared/simulation-execution';
 import { hasForwardRoomProgress } from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
 
 const ONGOING: MultiplayerGame = {
@@ -269,4 +275,82 @@ test('only a later state of the same game counts as progress', () => {
   expect(at({ pgn: '1. e4 e5 2. Nf3' })).toBe(true);
   expect(at({ revision: 1, fen: 'open:1' })).toBe(false);
   expect(at({ id: 'game-live-2', revision: 9 })).toBe(false);
+});
+
+test('cold DO restart recovery re-seeds standalone seatControls from Postgres', async () => {
+  const bobHash = await hashControlToken('bob-tab2');
+  let seeded = false;
+  const sentMessages: Array<{
+    readonly id: string;
+    readonly type: string;
+    readonly payload: unknown;
+    readonly mayBegin: boolean | undefined;
+  }> = [];
+  let roomState: Record<PropertyKey, unknown> = {};
+  const rooms: RoomServicePort = {
+    read: async () => roomState,
+    hasAuthority: async () => true,
+    setAvailability: async () => {},
+    disconnect: async () => {},
+    sendAndDisconnect: async () => ({ ok: true, state: {} }),
+    eraseIdentity: async () => {},
+    send: async (_topic, id, payload, options) => {
+      sentMessages.push({
+        id,
+        type: payload.type,
+        payload: payload.payload,
+        mayBegin: options?.mayBegin,
+      });
+      if (MultiplayerGameChanged.is(payload)) {
+        seeded = true;
+        roomState = { ...roomState, [MATCH_GAME_KEY]: payload.payload };
+        return { ok: true, state: roomState };
+      }
+      if (SeatControlChanged.is(payload)) {
+        roomState = matchRoomModule.reduce(roomState, payload);
+        return { ok: true, state: roomState };
+      }
+      if (!seeded) {
+        return {
+          ok: false,
+          error: {
+            type: ROOM_ERROR_TYPE.conflict,
+            code: MATCH_NOT_IN_ROOM,
+            reason: 'this game is unavailable',
+          },
+        };
+      }
+      return { ok: true, state: roomState };
+    },
+  };
+  await runLiveMatchCommand(
+    {
+      rooms,
+      games: { byId: async () => ONGOING },
+      readSeatControls: async () => [
+        { ownerId: 'bob', clientId: 'tab-2', tokenHash: bobHash, epoch: 4 },
+      ],
+    },
+    ONGOING,
+    RESIGN,
+    'req-cold-restart'
+  );
+  expect(
+    sentMessages.filter((call) => call.type === SeatControlChanged.type)
+  ).toEqual([
+    {
+      id: `chess.seat-control:${JSON.stringify(['bob', 4])}`,
+      type: SeatControlChanged.type,
+      payload: {
+        ownerId: 'bob',
+        clientId: 'tab-2',
+        tokenHash: bobHash,
+        epoch: 4,
+      },
+      mayBegin: false,
+    },
+  ]);
+  expect(readMatchSeatControls(roomState)).toEqual({
+    bob: { clientId: 'tab-2', tokenHash: bobHash, epoch: 4 },
+  });
 });

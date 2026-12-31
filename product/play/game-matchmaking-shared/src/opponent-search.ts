@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import { asKeywordRecord } from '@platform/keyword-shared/keyword';
 import { SearchCommands } from '@platform/matchmaking-sql-shared/search-commands';
 import { Outbox } from '@platform/outbox-shared/outbox';
@@ -38,6 +39,7 @@ import {
 } from './match-choice';
 import { computerPlays } from './match-turn-limit';
 import {
+  claimOrVerifyStandaloneDeviceControl,
   type MultiplayerControlArgs,
   requireMultiplayerDeviceControl,
 } from './multiplayer-device-control';
@@ -63,7 +65,7 @@ type SearchInput = MultiplayerControlArgs & {
   readonly requestId: string;
   readonly timeControl: string;
   readonly stakes?: PlayStakes | undefined;
-  readonly spaceId: string;
+  readonly spaceId?: string | undefined;
 };
 
 function requireOfferedMatchChoice(id: string, rules: TurnGames): MatchChoice {
@@ -255,7 +257,10 @@ export function readSearchGates(
     permissions: readMutationPermissionSnapshot(ctx),
     replayed: replayOpponentSearchReceipt(ctx, input.requestId, 'begin'),
     looking: isAlreadyLooking(ctx),
-    space: multiplayerSpaceScope(ctx, input.spaceId),
+    space:
+      input.spaceId === undefined
+        ? undefined
+        : multiplayerSpaceScope(ctx, input.spaceId),
     gateGames:
       prefetchedSinceMs === undefined
         ? Promise.resolve(undefined)
@@ -263,7 +268,7 @@ export function readSearchGates(
             (rows) => ({ sinceMs: prefetchedSinceMs, rows })
           ),
     deviceControl:
-      prefetch?.checkDeviceControl === true
+      prefetch?.checkDeviceControl === true && input.spaceId !== undefined
         ? requireMultiplayerDeviceControl(ctx, input)
         : undefined,
     rating:
@@ -313,7 +318,7 @@ async function publishStartedSearch(
       : writeStartedOpponentSearchProjection(ctx.tx, {
           ownerId: ctx.env.actorId,
           participantId,
-          spaceId: input.spaceId,
+          spaceId: input.spaceId ?? null,
           joinedAtMs: startedAtMs,
           observedAtMs: startedAtMs,
           formulas: OPPONENT_SEARCH_FORMULAS,
@@ -337,9 +342,19 @@ async function resolveReadyControl(
   requireInMutationSnapshot(permissions, PERMISSION.matchmakingUse);
   if (await gates.replayed) return null;
   if (await gates.looking) throw alreadyLooking();
-  requireSearchScope(permissions, await gates.space);
-  if (gates.deviceControl !== undefined) await gates.deviceControl;
-  else await requireMultiplayerDeviceControl(ctx, input);
+  if (input.spaceId === undefined) {
+    if (input.spaceControl === undefined) {
+      throw new MutationError(
+        'MULTIPLAYER_DEVICE_CONTROL_CHANGED',
+        'Use this device before changing the game.'
+      );
+    }
+    await claimOrVerifyStandaloneDeviceControl(ctx, input.spaceControl);
+  } else {
+    requireSearchScope(permissions, await present(gates.space, 'gates.space'));
+    if (gates.deviceControl !== undefined) await gates.deviceControl;
+    else await requireMultiplayerDeviceControl(ctx, input);
+  }
   return (
     candidateControl ??
     requireOfferedMatchChoice(input.timeControl, requireTurnGames(ctx.env))

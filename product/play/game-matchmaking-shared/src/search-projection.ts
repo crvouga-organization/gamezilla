@@ -4,6 +4,7 @@ import { readCurrent } from '@platform/matchmaking-sql-shared/search-read';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { join } from '@platform/sql-shared/sql';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { OPPONENT_TIME_CONTROL_KEY } from '@product/game-matchmaking-search-shared/search-config';
 import * as z from 'zod';
 import {
@@ -46,7 +47,7 @@ export async function writeStartedOpponentSearchProjection(
   args: {
     readonly ownerId: string;
     readonly participantId: string;
-    readonly spaceId: string;
+    readonly spaceId: string | null;
     readonly joinedAtMs: number;
     readonly observedAtMs: number;
     readonly formulas: unknown;
@@ -103,7 +104,7 @@ export const renewOpponentSearchMutation = defineMutation({
   requiresOnline: true,
   pendingUx: 'pending',
   args: z.object({
-    spaceId: z.string().min(1),
+    spaceId: z.string().min(1).optional(),
     searchId: z.string().min(1),
     spaceControl: multiplayerSpaceControl.optional(),
   }),
@@ -111,15 +112,38 @@ export const renewOpponentSearchMutation = defineMutation({
     if (!ctx.env.serverNow) return;
     await requireMultiplayerDeviceControl(ctx, args);
     const now = ctx.env.serverNow().getTime();
-    await ctx.tx.run(sql`
-      UPDATE chess_opponent_searches
-      SET lease_until_ms = ${now + SEARCH_LEASE_MS}, updated_at = ${new Date(now).toISOString()}
+    const updated =
+      args.spaceId === undefined
+        ? await ctx.tx.query(sql<{ readonly id: string }>`
+            UPDATE chess_opponent_searches
+            SET lease_until_ms = ${now + SEARCH_LEASE_MS}, updated_at = ${new Date(now).toISOString()}
+            WHERE owner_id = ${ctx.env.actorId} AND search_id = ${args.searchId}
+              AND space_id IS NULL AND standing = 'waiting'
+              AND deleted_at IS NULL AND lease_until_ms > ${now}
+            RETURNING id`)
+        : await ctx.tx.query(sql<{ readonly id: string }>`
+            UPDATE chess_opponent_searches
+            SET lease_until_ms = ${now + SEARCH_LEASE_MS}, updated_at = ${new Date(now).toISOString()}
+            WHERE owner_id = ${ctx.env.actorId} AND search_id = ${args.searchId}
+              AND space_id = ${args.spaceId} AND standing = 'waiting'
+              AND deleted_at IS NULL AND lease_until_ms > ${now}
+              AND EXISTS (SELECT 1 FROM spaces WHERE id = ${args.spaceId}
+                AND host_member_id = ${ctx.env.actorId} AND stopped_at IS NULL
+                AND ended_at IS NULL AND deleted_at IS NULL)
+            RETURNING id`);
+    if (updated.length > 0) return;
+    const rows = await ctx.tx.query(sql<{ readonly space_id: string | null }>`
+      SELECT space_id FROM chess_opponent_searches
       WHERE owner_id = ${ctx.env.actorId} AND search_id = ${args.searchId}
-        AND space_id = ${args.spaceId} AND standing = 'waiting'
-        AND deleted_at IS NULL AND lease_until_ms > ${now}
-        AND EXISTS (SELECT 1 FROM spaces WHERE id = ${args.spaceId}
-          AND host_member_id = ${ctx.env.actorId} AND stopped_at IS NULL
-          AND ended_at IS NULL AND deleted_at IS NULL)`);
+        AND standing = 'waiting' AND deleted_at IS NULL
+      LIMIT 1`);
+    const row = rows[0];
+    if (row !== undefined && (row.space_id ?? undefined) !== args.spaceId) {
+      throw new MutationError(
+        'MULTIPLAYER_DEVICE_CONTROL_CHANGED',
+        'Use this device before changing the game.'
+      );
+    }
   },
 });
 

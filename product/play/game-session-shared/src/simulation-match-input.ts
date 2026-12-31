@@ -31,7 +31,7 @@ import { multiplayerOwner } from '@product/game-matchmaking-shared/multiplayer-r
 import { SubmitSimulationInput } from '@product/game-simulation-shared/simulation-messages';
 
 export type MatchSimulationControl = {
-  readonly spaceId: string;
+  readonly spaceId?: string | undefined;
   readonly clientId: string;
   readonly token: string;
 };
@@ -49,7 +49,7 @@ export const SubmitMatchSimulationInput = createMessageNamespace(
     readonly input: ReturnType<typeof SubmitSimulationInput>;
   } =>
     isPlainRecord(value) &&
-    nonempty(value['spaceId']) &&
+    (value['spaceId'] === undefined || nonempty(value['spaceId'])) &&
     nonempty(value['clientId']) &&
     nonempty(value['token']) &&
     isMessageEnvelope(value['input']) &&

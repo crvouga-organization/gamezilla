@@ -74,7 +74,7 @@ import {
 } from './use-unfinished-game';
 
 type GameCommandArgs = {
-  readonly spaceId: string;
+  readonly spaceId?: string | undefined;
   readonly gameId: string;
   readonly requestId: string;
 };

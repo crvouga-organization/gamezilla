@@ -27,13 +27,14 @@ import { computerPlays } from './match-turn-limit';
 import { settleMultiplayerClock } from './multiplayer-clock';
 import {
   type MultiplayerControlArgs,
+  readStandaloneSeatControls,
   requireMultiplayerDeviceControl,
 } from './multiplayer-device-control';
 import { readMultiplayerSetups } from './multiplayer-setup';
 import { requireMultiplayerParticipantGame } from './multiplayer-space-access';
 
 type GameCommandBaseArgs = {
-  readonly spaceId: string;
+  readonly spaceId?: string | undefined;
   readonly gameId: string;
   readonly requestId: string;
   readonly spaceControl?: MultiplayerControlArgs['spaceControl'];
@@ -167,7 +168,17 @@ async function askRoom(
   const isOver = stored.outcome !== 'ongoing';
   const ask = isOver ? replayEndedLiveMatchCommand : runLiveMatchCommand;
   const intent = await liveIntent(ctx, args, stored);
-  const decided = await ask({ rooms, games }, stored, intent, args.requestId);
+  const decided = await ask(
+    {
+      rooms,
+      games,
+      readSeatControls: (ownerIds) =>
+        readStandaloneSeatControls(ctx.tx, ownerIds),
+    },
+    stored,
+    intent,
+    args.requestId
+  );
   if (decided === null) return null;
   return { game: isOver ? stored : decided, decidedInRoom: true };
 }
