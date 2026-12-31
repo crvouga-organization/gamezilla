@@ -252,6 +252,21 @@ export function meteredUsd(usage: MonthlyUsage): number {
   }, 0);
 }
 
+function usageFromBill(bill: MonthlyBill): MonthlyUsage {
+  const usage: Record<MeterId, number> = { ...NO_USAGE };
+  for (const line of bill.lines) {
+    if (line.id !== 'cloudflarePlan' && line.id !== 'databasePlan')
+      usage[line.id] = line.used;
+  }
+  return usage;
+}
+
+export const METER_CATALOG = {
+  ids: METER_IDS,
+  specs: METERS,
+  usageFromBill,
+} as const;
+
 export function addUsage(a: MonthlyUsage, b: MonthlyUsage): MonthlyUsage {
   const sum: Record<MeterId, number> = { ...NO_USAGE };
   for (const id of METER_IDS) sum[id] = a[id] + b[id];

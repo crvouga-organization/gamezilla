@@ -1,4 +1,4 @@
-import { IDP_PROVIDER_LABEL } from '@platform/sign-in-inhouse-shared/provider-label';
+import { IDP_PROVIDER_LABEL } from '@platform/sign-in-inhouse-shared/identity-providers';
 import { buildAuthTrustedOrigins } from '@platform/sign-in-inhouse-shared/trusted-origins';
 import type {
   AuthProvider,
@@ -129,9 +129,3 @@ export function inhouseAuthProviderWith(
 
 export const INHOUSE_AUTH_PROVIDER: AuthProviderModule =
   inhouseAuthProviderWith({});
-
-export function inhouseAuthProvider(
-  sessionLifetimeMs: number
-): AuthProviderModule {
-  return inhouseAuthProviderWith({ sessionLifetimeMs });
-}
