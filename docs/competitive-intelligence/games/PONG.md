@@ -18,8 +18,8 @@
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [crazygames.game-catalog](../rivals/CRAZYGAMES.md#crazygamesgame-catalog) 4/5 | 3 |
 | Guest progress carries over | incomplete | [partial 3/5](../OURS.md#oursguest-to-account-carryover) | [crazygames.guest-to-account-carryover](../rivals/CRAZYGAMES.md#crazygamesguest-to-account-carryover) | 3 |
 | Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 4 |
-| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [crazygames.leaderboards](../rivals/CRAZYGAMES.md#crazygamesleaderboards) 4/5 | 3 |
 | First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [poki.onboarding-guidance](../rivals/POKI.md#pokionboarding-guidance) 4/5 | 3 |
+| Perceived load speed | behind | [present 3/5](../OURS.md#oursperceived-load-speed) | [poki.perceived-load-speed](../rivals/POKI.md#pokiperceived-load-speed) 4/5 | 2 |
 
 ## Every feature
 
@@ -65,7 +65,7 @@
 | Replay a finished game | unknown | [partial 2/5](../OURS.md#oursreplay-viewerpong) |  | 0 |
 | Share a result | unmatched | [partial 4/5](../OURS.md#oursshareable-result) |  | 1 |
 | Skill rating | unrated | [present 4/5](../OURS.md#oursskill-rating) | [ping-pong-fury.skill-rating](../rivals/PING_PONG_FURY.md#ping-pong-furyskill-rating) | 1 |
-| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [crazygames.leaderboards](../rivals/CRAZYGAMES.md#crazygamesleaderboards) 4/5 | 3 |
+| Leaderboards | level | [present 4/5](../OURS.md#oursleaderboards) | [crazygames.leaderboards](../rivals/CRAZYGAMES.md#crazygamesleaderboards) 4/5 | 3 |
 | Casual or rated choice | unrated | [partial 3/5](../OURS.md#oursunrated-choice) | [ping-pong-fury.unrated-choice.pong](../rivals/PING_PONG_FURY.md#ping-pong-furyunrated-choicepong) | 1 |
 | Scheduled tournaments | unknown | [absent 1/5](../OURS.md#oursscheduled-tournaments) |  | 3 |
 | Player-made tournaments | unmatched | [partial 3/5](../OURS.md#oursplayer-made-tournaments) |  | 2 |

@@ -163,6 +163,7 @@ const QUERY_NAMES = [
   'puzzleContentPositionsOwned',
   'puzzleContentPublished',
   'puzzleDailyResultsOwned',
+  'ratingLeaderboard',
   'recommendedFriends',
   'recommendedSpaces',
   'reportQueue',

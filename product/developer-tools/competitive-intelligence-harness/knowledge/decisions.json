@@ -265,10 +265,10 @@
       "feature": "leaderboards",
       "game": null,
       "choice": "fix",
-      "reason": "A table of your own opponents sorted by wins does not say how good you are. Friends and everybody will be ranked by rating.",
+      "reason": "Friends and public ratings now cover the leaders. A player below the public window still needs a way to compare with nearby players without counting the whole pool.",
       "revisit": null,
       "pullRequests": [],
-      "decidedAt": "2026-12-22"
+      "decidedAt": "2026-12-30"
     },
     {
       "feature": "legal-move-guidance",

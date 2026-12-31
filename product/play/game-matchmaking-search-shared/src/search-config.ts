@@ -3,7 +3,7 @@ import type { FormulaWire } from '@platform/matchmaking-shared/formula-wire';
 import type { MatchmakingSchema } from '@platform/matchmaking-shared/schema';
 import { partitionSignatureFor } from '@platform/matchmaking-sql-shared/matching';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
-import { MONITOR_POOL_PREFIX } from './monitor-pool';
+import { MONITOR_POOL_PREFIX } from './pool-names';
 
 export { searchIdFor as opponentSearchId } from '@platform/matchmaking-shared/identity';
 

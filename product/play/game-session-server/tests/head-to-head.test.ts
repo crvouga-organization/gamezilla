@@ -119,8 +119,8 @@ async function kept(
 }
 
 function runnerOf(runners: ReturnType<typeof profileMatchRunners>) {
-  const runner = runners.find((each) => each.contract.name === headToHead.name);
-  if (runner === undefined) throw new Error('no head-to-head runner');
+  const runner = runners[3];
+  expect(runner.contract.name).toBe(headToHead.name);
   return runner;
 }
 
