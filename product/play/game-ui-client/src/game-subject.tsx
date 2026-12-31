@@ -13,6 +13,7 @@ export {
   type ReplaySpeed,
   ReviewMoves,
 } from './game-move-steps/index';
+export { GamePlayerRatedName as RatedOpponent } from './game-player-rail/index';
 export { Replay } from './game-review-screen/index';
 
 import type { JSX } from '@solidjs/web';

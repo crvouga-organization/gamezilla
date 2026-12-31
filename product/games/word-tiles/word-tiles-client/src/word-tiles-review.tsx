@@ -41,6 +41,7 @@ import {
 } from '@product/word-tiles-shared/word-tiles-position';
 import { RULESET, sideOf } from '@product/word-tiles-shared/word-tiles-ruleset';
 import { wordTilesCompanionTip } from './word-tiles-companion';
+import { pointsText } from './word-tiles-counts';
 import { searchWordTilesHint } from './word-tiles-hints';
 import { reviewRacks } from './word-tiles-rack-review';
 
@@ -80,7 +81,7 @@ function describeBetter(
   return {
     action,
     label,
-    reason: t`The same tiles scored ${points} points at ${start}.`,
+    reason: t`The same tiles scored ${pointsText(points)} at ${start}.`,
   };
 }
 
@@ -113,20 +114,20 @@ function placementMessage(
   const words = score.words.map((w) => w.word).join(' + ');
   const points = score.total;
   if (placed.length === RULESET.rackSize && score.bonus > 0)
-    return t`Full-rack seven-tile bonus! ${words} scored ${points} points.`;
+    return t`Full-rack seven-tile bonus! ${words} scored ${pointsText(points)}.`;
   if (loss >= 10)
-    return t`${words} scored ${points} points, but those same tiles had a much stronger square.`;
+    return t`${words} scored ${pointsText(points)}, but those same tiles had a much stronger square.`;
   if (twRisk > 0 && points < 18)
-    return t`${words} scored ${points} points, but opened an unguarded triple-word lane.`;
+    return t`${words} scored ${pointsText(points)}, but opened an unguarded triple-word lane.`;
   if (score.words.length > 1)
-    return t`Multi-word play: ${words} combined for ${points} points.`;
+    return t`Multi-word play: ${words} combined for ${pointsText(points)}.`;
   const usedWordBonus = placed.some((tile) => {
     const bonus = bonusSquareAt(tile.cell);
     return bonus === 'TW' || bonus === 'DW';
   });
   if (usedWordBonus)
-    return t`${words} claimed a word multiplier for ${points} points.`;
-  return t`${words} scored ${points} points.`;
+    return t`${words} claimed a word multiplier for ${pointsText(points)}.`;
+  return t`${words} scored ${pointsText(points)}.`;
 }
 
 function scoreBandText(position: WordTilesPosition): string {

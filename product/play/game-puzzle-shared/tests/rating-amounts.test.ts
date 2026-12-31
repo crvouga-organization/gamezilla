@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { applyPuzzleAttemptRating } from '@product/game-puzzle-shared/rated-attempt';
 import {
-  applyPuzzleAttemptRating,
   PUZZLE_RATING_DEFAULT_RD,
   PUZZLE_RATING_DEFAULT_VOLATILITY_MICROS,
   PUZZLE_RATING_MAX,

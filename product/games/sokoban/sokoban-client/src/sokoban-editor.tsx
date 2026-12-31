@@ -28,6 +28,10 @@ function SolvabilityNotice(props: {
   solvability: SokobanBoardSolvability;
 }): JSX.Element {
   const { t } = useLingui();
+  const movesText = (moves: number) =>
+    moves === 1 ? t`1 move` : t`${moves} moves`;
+  const pushesText = (pushes: number) =>
+    pushes === 1 ? t`1 push` : t`${pushes} pushes`;
   const detail = (): { severity: 'neutral' | 'warning'; text: string } => {
     const result = props.solvability;
     if (result.status === 'solvable') {
@@ -35,8 +39,8 @@ function SolvabilityNotice(props: {
         severity: 'neutral',
         text:
           result.optimalMoves !== null
-            ? t`Solvable! Optimal: ${result.optimalMoves} moves (${result.pushes} pushes). Playtest the board to prove it.`
-            : t`Solvable in ${result.moves} moves (${result.pushes} pushes). Playtest the board to prove it.`,
+            ? t`Solvable! Optimal: ${movesText(result.optimalMoves)} (${pushesText(result.pushes)}). Playtest the board to prove it.`
+            : t`Solvable in ${movesText(result.moves)} (${pushesText(result.pushes)}). Playtest the board to prove it.`,
       };
     }
     if (result.status === 'unsolvable') {

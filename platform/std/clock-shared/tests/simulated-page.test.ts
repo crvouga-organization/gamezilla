@@ -166,3 +166,18 @@ test('a page hears what arrives at once unless it sleeps', () => {
 
   expect(heard).toEqual(['shown', 'hidden']);
 });
+
+test('calling off twice, or something that is over, changes nothing', () => {
+  const { page, wait } = openPage();
+  const seen: string[] = [];
+  const timer = page.timers.setTimeout(() => seen.push('timer'), 5);
+  const picture = page.frames.request(() => seen.push('picture'));
+  page.timers.clearTimeout(timer);
+  page.timers.clearTimeout(timer);
+  page.frames.cancel(picture);
+  page.frames.cancel(picture);
+  page.turn('shown');
+  wait(100);
+  expect(seen).toEqual([]);
+  expect(page.state()).toBe('shown');
+});

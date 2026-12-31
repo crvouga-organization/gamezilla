@@ -1,0 +1,4 @@
+{
+  "summary": "Texts with a number did not know the singular: “1 tiles in the bag”, “Exchange 1 tiles”, “Winning line · 1 turns”, “Save 1 steps before push 4”, “1 puzzles missed or skipped across 1 runs”. For screen readers the most common letters of the word game were “S, 1 points”. All of them now say what a person would say.",
+  "regressionTest": "product/games/word-tiles/word-tiles-client/tests/word-tiles-counts.test.ts"
+}

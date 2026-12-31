@@ -1,0 +1,4 @@
+{
+  "summary": "A host was told that a guest was disconnected and had left while the guest was only joining or reloading the page.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-short-drops.test.tsx"
+}

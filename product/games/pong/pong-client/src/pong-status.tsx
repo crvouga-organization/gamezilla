@@ -52,8 +52,13 @@ function serveStatus(state: PongState, viewer: PongServeViewer): string {
   const { name, own, banner } = viewer;
   if (banner === 'count')
     return t`Serve in ${Math.ceil(state.countdown / config.tickRate)}`;
-  if (state.variant?.scoring === 'survival')
-    return t`${state.targetScore - state.feedback.points} shared lives · Serve in ${Math.ceil(state.countdown / config.tickRate)}`;
+  if (state.variant?.scoring === 'survival') {
+    const lives = plural(state.targetScore - state.feedback.points, {
+      one: '# shared life',
+      other: '# shared lives',
+    });
+    return t`${lives} · Serve in ${Math.ceil(state.countdown / config.tickRate)}`;
+  }
   const points = state.score.left + state.score.right;
   const scorer = points > 0 ? otherPongSide(state.servingToward) : null;
   const value = pointValue(state);

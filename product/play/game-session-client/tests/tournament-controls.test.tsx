@@ -184,6 +184,26 @@ test('past tournaments keep absolute numbers and open the chosen cup within a ph
   expect(opened).toEqual(['cup-1']);
 });
 
+// regression: past-tournament-dated-in-utc
+test('a past tournament carries the day it was played, in words', () => {
+  renderTournament({
+    entries: [
+      {
+        id: 'cup',
+        game: 'race',
+        seats: 2,
+        players: ['alice', 'bob'],
+        createdAt: Date.UTC(2026, 11, 28, 12),
+        first: 0,
+        limit: 1,
+      },
+    ],
+  });
+  expect(screen.getByTestId('tournament-archive').textContent).toContain(
+    'Dec 28, 2026'
+  );
+});
+
 test('creation keeps its primary action and combines format and scoring in help', () => {
   renderTournament({ host: true });
 

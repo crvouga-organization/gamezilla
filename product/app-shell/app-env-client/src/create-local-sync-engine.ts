@@ -1,4 +1,3 @@
-import { deferredModule } from '@platform/async-shared/deferred';
 import { webTabLocks } from '@platform/browser-client/web-tab-locks';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import { wallWebAppLifecycle } from '@platform/device-client/wall-web-device';
@@ -56,7 +55,11 @@ import {
   sessionPubSubCredentials,
 } from './create-client-pubsub';
 import { initializeWithOwnerHandoff } from './initialize-with-owner-handoff';
-import { openMainSqlClient } from './open-main-sql-client';
+import {
+  isUnusableDeviceData,
+  openDisposableSqlClient,
+  openMainSqlClient,
+} from './open-main-sql-client';
 import type { SyncApiFetch } from './sync-api';
 import {
   appBlobTransport,
@@ -335,31 +338,6 @@ async function readPubSubUrl(db: SqlClient): Promise<string | null> {
   }
 }
 
-const UNUSABLE_DEVICE_DATA =
-  /SQLITE_(?:CORRUPT|NOTADB)|disk image is malformed|file is not a database/iu;
-
-function isUnusableDeviceData(error: unknown): boolean {
-  return error instanceof Error && UNUSABLE_DEVICE_DATA.test(error.message);
-}
-
-const DISPOSABLE_SQLITE = deferredModule(
-  () => import('@platform/sql-client-sqlite-shared/impl-emulates-sqlite')
-);
-
-async function openDisposableSqlClient(
-  args: CreateAppLocalSyncEngineArgs,
-  reason: unknown
-): Promise<SqlClient> {
-  createLogger({ name: 'local-database', now: args.clock.now }).warn(
-    'device data is unusable: opening on a disposable database',
-    { error: reason instanceof Error ? reason.message : String(reason) }
-  );
-  const { SqlClientImplEmulatesSqlite } = await DISPOSABLE_SQLITE.load();
-  const client = SqlClientImplEmulatesSqlite.open();
-  await client.connect();
-  return client;
-}
-
 type OpenedEngine = { readonly engine: SyncEngine; readonly db: SqlClient };
 
 function engineLifecycle(
@@ -410,7 +388,7 @@ async function buildOnUsableDb(
   } catch (error: unknown) {
     if (!isUnusableDeviceData(error)) throw error;
     await held.db?.disconnect().catch(() => undefined);
-    const db = await openDisposableSqlClient(args, error);
+    const db = await openDisposableSqlClient(args.clock, error);
     held.db = db;
     return {
       engine: await buildEngine({ args, app, db, isOwner: true, lifecycle }),

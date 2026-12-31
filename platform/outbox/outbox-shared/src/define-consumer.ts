@@ -123,6 +123,7 @@ type PassOnDef<P> = {
   readonly delivery?: OutboxConsumerDef['delivery'];
   readonly on: MessageTag<P>;
   readonly retryPolicy?: OutboxRetryPolicy;
+  readonly unordered?: true;
   readonly passOn: (
     ctx: OutboxPrepareCtx,
     payload: P
@@ -131,6 +132,7 @@ type PassOnDef<P> = {
 
 export function defineOutboxPassOn<P>({
   passOn,
+  unordered,
   ...def
 }: PassOnDef<P>): OutboxConsumerDef<P> {
   return {
@@ -140,6 +142,7 @@ export function defineOutboxPassOn<P>({
       handler: async (_ctx, _payload, passedOn) => passedOn,
     }),
     writesNothing: true,
+    ...(unordered === undefined ? {} : { unordered }),
   };
 }
 
@@ -156,6 +159,7 @@ function eraseConsumer<P>(consumer: OutboxConsumerDef<P>): OutboxConsumerDef {
       : {}),
     ...(consumer.erases !== undefined ? { erases: consumer.erases } : {}),
     ...(consumer.writesNothing === undefined ? {} : { writesNothing: true }),
+    ...(consumer.unordered === undefined ? {} : { unordered: true }),
     ...(consumer.prepareAndBind === undefined
       ? {}
       : { prepareAndBind: consumer.prepareAndBind }),

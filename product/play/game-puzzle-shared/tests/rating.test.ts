@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
+import { applyPuzzleAttemptRating } from '@product/game-puzzle-shared/rated-attempt';
 import {
-  applyPuzzleAttemptRating,
   DEFAULT_PUZZLE_RATING_STATE,
   formatPuzzleRating,
   isProvisionalPuzzleRating,

@@ -344,6 +344,9 @@ export function SessionControl(props: {
     })
   );
   const locked = () => props.access !== 'play';
+  const reached = createMemo<boolean>(
+    (before) => before === true || !waiting(props.device)
+  );
   const catchingUp = () =>
     props.access === 'play' &&
     props.device.runsRoom === true &&
@@ -361,6 +364,7 @@ export function SessionControl(props: {
     <SpaceSessionStatusProvider
       following={props.device.following}
       paused={locked() && waiting(props.device)}
+      connecting={locked() && syncing(props.device) && !reached()}
       readOnly={locked()}
       checking={catchingUp()}
       liveReadOnly={props.access === 'watch'}

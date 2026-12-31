@@ -243,15 +243,13 @@ function ExampleControls(props: { example: TrialExample }) {
           />
         }
       >
-        <Section purpose="hint">
-          <Narrative
-            purpose="instruction"
-            update="event"
-            testId="trial-example-step"
-          >
-            {describe()}
-          </Narrative>
-        </Section>
+        <Narrative
+          purpose="instruction"
+          update="event"
+          testId="trial-example-step"
+        >
+          {describe()}
+        </Narrative>
         <ExampleActions
           step={props.example.step() ?? 0}
           seek={props.example.seek}

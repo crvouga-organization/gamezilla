@@ -4,6 +4,7 @@ import { SdkButton } from '@platform/ui-client/button-parts';
 import { observeElementResize } from '@platform/ui-client/observe-element-resize';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { createScrollStop } from '@platform/ui-client/scroll-frame';
+import { Text } from '@platform/ui-client/text';
 import { useUiCue } from '@platform/ui-client/theme-context';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
@@ -144,6 +145,34 @@ export type GamePlayerChipProps = {
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
   dataSet?: ComponentDataSet | undefined;
 };
+
+/**
+ * A player's name with their rating, for a chip's `nameContent`. A name that
+ * does not fit is cut short, the rating never.
+ */
+export function GamePlayerRatedName(props: {
+  readonly name: string;
+  readonly rating: string;
+  readonly testId?: string | undefined;
+}): JSX.Element {
+  const name = createMemo(() => props.name);
+  const rating = createMemo(() => props.rating);
+  const shown = createMemo(() => ({ name: name(), rating: rating() }));
+  return (
+    <span class={styles['ratedName']} data-testid={props.testId}>
+      <Show keyed when={shown()}>
+        {(player) => (
+          <>
+            <span>{player.name}</span>{' '}
+            <Text variant="inherit" tone="secondary" numeral>
+              ({player.rating})
+            </Text>
+          </>
+        )}
+      </Show>
+    </span>
+  );
+}
 
 function ChipAvatar(props: { avatar: JSX.Element; out: boolean }): JSX.Element {
   return (

@@ -190,6 +190,7 @@ function useJoinedLabel(joinedAt: () => string | null): () => string | null {
     return dateTimeFormat(i18n().locale, {
       month: 'long',
       year: 'numeric',
+      timeZone: 'UTC',
     }).format(date);
   };
 }

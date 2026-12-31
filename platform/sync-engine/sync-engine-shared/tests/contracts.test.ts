@@ -18,6 +18,7 @@ import {
   emptyObjectSchema,
   InvalidQueryParams,
   parseParamsSync,
+  parseQueryParams,
   parseStandardSchema,
   schemaIssuesToFailures,
 } from '@platform/sync-engine-shared/standard-schema';
@@ -146,6 +147,29 @@ test('parseParamsSync returns parsed value and throws InvalidQueryParams on asyn
   expect(() =>
     parseParamsSync({ name: 'asyncQ', params: asyncSchema }, {})
   ).toThrow(InvalidQueryParams);
+});
+
+test('a question that holds the NUL character is refused at any depth', async () => {
+  const anything: StandardSchemaV1<unknown, unknown> = {
+    '~standard': {
+      version: 1,
+      vendor: 'test',
+      validate: (value) => ({ value }),
+    },
+  };
+  const asked = { filter: { names: ['Ada', 'A\0a'] } };
+  expect(() =>
+    parseParamsSync({ name: 'people', params: anything }, asked)
+  ).toThrow('Text may not hold the NUL character');
+  expect(await parseQueryParams(anything, asked)).toEqual({
+    ok: false,
+    issues: [{ message: 'Text may not hold the NUL character' }],
+  });
+  const fine = { filter: { names: ['Ada'] } };
+  expect(await parseQueryParams(anything, fine)).toEqual({
+    ok: true,
+    value: fine,
+  });
 });
 
 test('only a list whose changes are announced says for how long it is trusted', () => {

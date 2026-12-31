@@ -1,0 +1,4 @@
+{
+  "summary": "The month in “Joined November 2023” on a profile was worked out in the time zone of the person reading it, while the page of a friend used one fixed zone. Somebody who joined around the turn of a month saw one month on their own profile and their friends saw another. Both now use the same zone.",
+  "regressionTest": "product/profile/profile-client/tests/joined-month.test.tsx"
+}
