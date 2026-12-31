@@ -1,3 +1,4 @@
+import { validation } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import { withBoardMoves } from './game-session-move-list';
 import {
@@ -5,7 +6,7 @@ import {
   partyMoveContext,
   readPublicGameSession,
 } from './game-session-party-turn';
-import { check, JOURNEY_WAIT_MS } from './journey-gestures';
+import { JOURNEY_WAIT_MS } from './journey-gestures';
 import type { JourneyHost } from './journey-types';
 
 type PartyHost = Pick<JourneyHost, 'act' | 'actAsGuest'>;
@@ -55,7 +56,7 @@ export async function acceptPartyProgress(
         .expect.visible({ timeoutMs: JOURNEY_WAIT_MS })
     );
     const view = await readPublicGameSession(ui);
-    check(view.ply >= ply, 'The accepted party move rolled back');
+    validation.ok(view.ply >= ply, 'The accepted party move rolled back');
     const error = ui.get('game-session-error');
     if (await error.isVisible())
       throw new Error(`Party move rejected: ${await error.text()}`);

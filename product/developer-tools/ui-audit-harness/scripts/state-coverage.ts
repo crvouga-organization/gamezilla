@@ -25,6 +25,7 @@ import {
   storyCatalog,
 } from '@product/experience-coverage-harness/story-catalog';
 import { isFeaturePackage } from '@product/ui-quality-shared/component-packages';
+import * as z from 'zod';
 import { type CoveredFunction, markExecuted } from '../src/executed-ranges';
 import { renderSites } from '../src/render-sites';
 import { stateCoverage } from '../src/state-coverage';
@@ -205,6 +206,11 @@ try {
   server.stop();
 }
 
+const sourceMap = z.object({
+  mappings: z.string(),
+  sources: z.array(z.string()),
+});
+
 const sites = workspaceFiles(workspaces, 'src/**/*.tsx')
   .filter(
     (path) => !/\.(?:stories|example|test)\.tsx$/.test(path) && inScope(path)
@@ -219,7 +225,7 @@ const report = stateCoverage({
     return {
       path,
       code: readFileSync(path, 'utf8'),
-      map: JSON.parse(readFileSync(`${path}.map`, 'utf8')),
+      map: sourceMap.parse(JSON.parse(readFileSync(`${path}.map`, 'utf8'))),
       marks,
     };
   }),

@@ -1,6 +1,6 @@
 import '@product/test-world-harness/preload';
 
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { LayoutStabilityError } from '@platform/layout-stability-shared/layout-stability';
 import { ensureActor } from '@product/test-world-harness/actor-ui';
@@ -11,6 +11,28 @@ import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/test-world-harness/product-
 import { composeHarnessSlices } from '@product/test-world-harness/slices';
 
 const SYSTEM = defineProductSystem(composeHarnessSlices('closing', []));
+
+test(
+  'a shell without billing opens without querying absent tables',
+  async () => {
+    const warnings = spyOn(console, 'warn');
+    try {
+      await using harness = await openHarness(SYSTEM);
+      await harness.read(async (s: ProductHarness) => {
+        await ensureActor(s, 'alice');
+        await s.session.waitForIdle();
+      });
+      expect(
+        warnings.mock.calls.filter(([message]) =>
+          String(message).includes('SQL watch refresh failed')
+        )
+      ).toEqual([]);
+    } finally {
+      warnings.mockRestore();
+    }
+  },
+  PRODUCT_HARNESS_TIMEOUT_MS
+);
 
 async function openAppThatComplainsWhenItCloses(
   s: ProductHarness

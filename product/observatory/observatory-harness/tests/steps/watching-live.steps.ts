@@ -2,12 +2,14 @@ import { expect } from 'bun:test';
 import { grantOperatorPermissions } from '@product/observatory-actions-harness/operator-access-actions';
 import {
   emailOf,
-  openPersonApp,
   watchEndedShown,
   watchedPlace,
   watchedScreen,
-  watchLive,
   watchPageText,
+} from '@product/observatory-actions-harness/session-reads';
+import {
+  openPersonApp,
+  watchLive,
 } from '@product/observatory-actions-harness/user-observatory-actions';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { searchUsername } from '@product/search-harness/search-actions';

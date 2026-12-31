@@ -14,7 +14,6 @@
         "@platform/http-client-shared#src",
         "@platform/keyword-shared#src",
         "@platform/kv-shared#src",
-        "@platform/logger-shared#src",
         "@platform/object-store-shared#src",
         "@platform/observability-shared#src",
         "@platform/payments-shared#src",

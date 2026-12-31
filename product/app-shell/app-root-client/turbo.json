@@ -62,6 +62,7 @@
         "@platform/ui-semantic-client#src",
         "@platform/uuid-shared#src",
         "@product/app-config-client#src",
+        "@product/app-config-shared#src",
         "@product/app-env-client#src",
         "@product/app-module-client#src",
         "@product/app-module-shared#src",

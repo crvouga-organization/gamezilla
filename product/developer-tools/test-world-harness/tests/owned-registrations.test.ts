@@ -18,6 +18,8 @@ import {
   parameterSpecs,
   SPEC_PARAMETER_TYPES,
 } from '@product/test-world-harness/spec-parameter-types';
+import { PARAMETER_TYPES as LIGHT_CYCLES } from '../src/parameter-types-light-cycles';
+import { PARAMETER_TYPES as PONG } from '../src/parameter-types-pong';
 
 test.each(['journey', 'parameter'] as const)(
   '%s discovery checks all siblings before loading in canonical order',
@@ -152,7 +154,10 @@ test('parameter modules require complete unique typed registrations in both disc
   expect(parameterSpecs([entry(spec, group)])).toEqual([spec, group]);
   const names = SPEC_PARAMETER_TYPES.map((item) => item.name);
   expect(names).toContain('actor');
-  expect(names).toContain('pongPaddle');
-  expect(names).toContain('lightCyclesRider');
+  for (const parameter of [...PONG, ...LIGHT_CYCLES]) {
+    expect(
+      SPEC_PARAMETER_TYPES.find((item) => item.name === parameter.name)
+    ).toEqual(parameter);
+  }
   expect(new Set(names).size).toBe(names.length);
 });

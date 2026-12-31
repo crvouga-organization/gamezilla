@@ -14,11 +14,28 @@ function errorText(error: unknown): string {
 }
 
 export function isSqlOwnerCapacityError(error: unknown): boolean {
-  const message = errorText(error);
   return (
-    /cannot create file/i.test(message) ||
-    /SAH pool is full|SQLITE_FULL|disk is full/i.test(message)
+    /cannot create file|SAH pool is full/iu.test(errorText(error)) ||
+    isFullStorageError(error)
   );
+}
+
+const MAX_ERROR_DEPTH = 32;
+
+export function isFullStorageError(error: unknown): boolean {
+  let current = error;
+  for (let depth = 0; depth < MAX_ERROR_DEPTH; depth++) {
+    if (
+      /SQLITE_FULL|disk is full|QuotaExceededError|quota has been exceeded/iu.test(
+        errorText(current)
+      )
+    )
+      return true;
+    if (!(current instanceof Error)) return false;
+    if ('storageFull' in current && current.storageFull === true) return true;
+    current = current.cause;
+  }
+  return false;
 }
 
 export function isSqlOwnerWipeWorthyError(error: unknown): boolean {

@@ -83,8 +83,10 @@ test('a list of scripted defects that cannot be read is a problem', () => {
     `${path} exports no mutants`,
   ]);
   const { mutants, problems } = scriptedMutants(path, {
-    poolId: 'pong-shared-ts',
-    purseCampaign: { mutants: [readable, { ...readable, file: 'purse.ts' }] },
+    campaign: {
+      poolId: 'pong-shared-ts',
+      mutants: [readable, { ...readable, file: 'purse.ts' }],
+    },
   });
   expect(mutants).toMatchObject([
     {
@@ -168,12 +170,14 @@ test('a relocated scripted pool keeps the identifier in recorded evidence', () =
       },
     ],
   };
+  expect(
+    scriptedMutants(path, { campaign: { ...campaign, poolId: '  ' } }).problems
+  ).toEqual([`${path} exports no poolId`]);
   expect(scriptedMutants(path, { campaign }).problems).toEqual([
     `${path} exports no poolId`,
   ]);
   const { mutants, problems } = scriptedMutants(path, {
-    poolId: 'pong-shared-ts',
-    campaign,
+    campaign: { ...campaign, poolId: 'pong-shared-ts' },
   });
   expect(problems).toEqual([]);
   expect(mutants).toMatchObject([

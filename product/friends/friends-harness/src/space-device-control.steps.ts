@@ -80,17 +80,18 @@ Then(
 );
 
 Then(
-  "{actor}'s other device says her controlling device is disconnected",
+  "{actor}'s other device is spectating and says the controlling phone is disconnected",
   async (w, actor: Actor) => {
-    const text = await w.s.until(
-      (s) => deviceControlExplanation(s, otherDevice(actor)),
-      {
-        pred: (text) =>
-          text?.includes('Your other device is disconnected.') === true,
-        maxMs: 15_000,
-      }
-    );
+    const mirror = otherDevice(actor);
+    const text = await w.s.until((s) => deviceControlExplanation(s, mirror), {
+      pred: (value) =>
+        value?.includes('Your other device is disconnected.') === true,
+      maxMs: 15_000,
+    });
+    expect(await w.s.read(deviceControlStatus, mirror)).toBe('following');
+    expect(text).toContain('Spectating');
     expect(text).toContain('Your other device is disconnected.');
+    expect(text).toContain('Take over');
   }
 );
 

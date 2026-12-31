@@ -29,6 +29,10 @@ const ProfileBootstrapContext = defineContext<{
   readonly stateFor: (id: string | null) => ProfileBootstrapState;
 }>('ProfileBootstrap');
 
+export function useHasProfileProvider(): boolean {
+  return ProfileBootstrapContext.useOptional() !== undefined;
+}
+
 export function useProfileBootstrapState(): (
   id: string | null
 ) => ProfileBootstrapState {

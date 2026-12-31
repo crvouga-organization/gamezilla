@@ -3,7 +3,7 @@ import { isList, isObject, isUnknown } from './hcl-value';
 
 export type Link = { readonly label: string; readonly href: string };
 
-export type Category =
+type Category =
   | 'Storage'
   | 'Database'
   | 'Compute'
@@ -14,7 +14,7 @@ export type Category =
   | 'Source control'
   | 'Plumbing';
 
-export type LinkContext = {
+type LinkContext = {
   readonly attrs: Readonly<Record<string, Value>>;
   readonly vars: Readonly<Record<string, Value>>;
 };
@@ -52,8 +52,8 @@ export function link(label: string, href: string | null): readonly Link[] {
   return href === null ? [] : [{ label, href }];
 }
 
-export const CF = 'https://dash.cloudflare.com';
-export const accountOf = (c: LinkContext): string | null =>
+const CF = 'https://dash.cloudflare.com';
+const accountOf = (c: LinkContext): string | null =>
   text(c.attrs, 'account_id') ??
   text(c.vars, 'cloudflare', 'account_id') ??
   text(c.vars, 'state', 'account_id');

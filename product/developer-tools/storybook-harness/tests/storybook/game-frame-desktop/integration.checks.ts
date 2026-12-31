@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
+import { openMoveMenu } from '../move-menu';
 
 const DESKTOP = { width: 1440, height: 900 };
 
@@ -43,10 +44,8 @@ test('storybook integration: game frame record sits in the side panel beside the
   await page.setViewportSize(DESKTOP);
   await open(page, 'screens-game-sessions-stage--your-turn');
   const board = await page.locator('[data-game-board]').boundingBox();
-  const record = await page
-    .locator('[data-component="GameSessionReview"]')
-    .first()
-    .boundingBox();
+  const { record: panel } = await openMoveMenu(page);
+  const record = await panel.boundingBox();
   if (board === null || record === null) throw new Error('Frame not shown');
   expect(record.x).toBeGreaterThanOrEqual(board.x + board.width);
   expect(record.x + record.width).toBeLessThanOrEqual(DESKTOP.width);
