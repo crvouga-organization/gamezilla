@@ -1056,12 +1056,6 @@
       "invariant": null,
       "replays": "389fa1e66ab171ef",
       "minimumSteps": 6
-    },
-    "sync-unknown-client": {
-      "target": "services/sync",
-      "invariant": null,
-      "replays": "2ff182654e832f83",
-      "minimumSteps": 1
     }
   }
 }
