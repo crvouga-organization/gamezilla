@@ -194,6 +194,11 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
   const nested = useWithinMain();
   const blocked = useStageBlocked(session);
   const watching = useOnlyWatching(session);
+  const banner = () => session?.following === true && !session.paused;
+  const initialBanner = createMemo(
+    (held: boolean | undefined) => held !== false && banner()
+  );
+  const floatingBanner = () => banner() && !initialBanner();
   const initialNotice = createMemo(
     (held: boolean | undefined) =>
       held !== false && session?.transientNotice === false && !session.paused
@@ -207,7 +212,14 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
       data-layout={mode()}
       {...dataAttrs({ component: 'SpaceShell', ...props.dataSet })}
     >
-      <SpaceBar {...props} />
+      <SpaceBar {...props} banner={banner()} bannerInBar={initialBanner()} />
+      <ToastStack
+        persistent
+        placement="above-commands"
+        dataSet={{ component: 'SpaceSessionBanner' }}
+      >
+        <Show when={floatingBanner()}>{session?.toolbar}</Show>
+      </ToastStack>
       <ToastStack
         persistent={session?.readOnly === true}
         placement={atHead() ? 'top' : 'above-commands'}
@@ -300,6 +312,8 @@ export type SpaceShellChrome = {
 type SpaceBarProps = SpaceShellChrome & {
   /** See `SpaceShellProps.nameAs`. */
   nameAs?: 'heading' | 'context' | undefined;
+  banner: boolean;
+  bannerInBar: boolean;
 };
 
 type BarButtonProps = {
@@ -600,7 +614,6 @@ function SpaceBar(props: SpaceBarProps): JSX.Element {
   const notifications = useAppFrameNotifications();
   const following = (): boolean => session?.following === true;
   const watching = useOnlyWatching(session);
-  const banner = () => following() && !session?.paused;
   return (
     <Bar
       as="header"
@@ -608,7 +621,7 @@ function SpaceBar(props: SpaceBarProps): JSX.Element {
       frameClass={styles['spaceBarFrame']}
       dataSet={{ component: 'SpaceBar', 'space-row': 'actions' }}
     >
-      <Show when={banner()}>{session?.toolbar}</Show>
+      <Show when={props.bannerInBar}>{session?.toolbar}</Show>
       <div class={styles['spaceBarContext']}>
         <BarButton
           action="back"
@@ -629,7 +642,7 @@ function SpaceBar(props: SpaceBarProps): JSX.Element {
           class={styles['sessionStatus']}
           data-has-session={session === null ? undefined : 'true'}
         >
-          <Show when={!banner()}>{session?.toolbar}</Show>
+          <Show when={!props.banner}>{session?.toolbar}</Show>
         </span>
         <Show when={watching() && mode() === 'wide'}>
           <div class={styles['barViewActions']}>
