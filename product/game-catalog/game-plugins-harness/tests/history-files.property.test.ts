@@ -168,6 +168,13 @@ test('tampering with a plain game or using the wrong mode fails closed', () => {
   const row = record(game, actions, rules.replay(actions, actions.length));
   const view = game.client.presentation;
   const data = JSON.parse(historyFile(view, [row]));
+  if (
+    !data ||
+    typeof data !== 'object' ||
+    !('moves' in data) ||
+    !Array.isArray(data.moves)
+  )
+    throw new Error('Expected a game history with a move list');
   for (const bad of [
     { version: 2 },
     { game: 'chess' },
