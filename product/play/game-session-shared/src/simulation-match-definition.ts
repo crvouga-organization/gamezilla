@@ -406,9 +406,14 @@ export function simulationMatchRoom(
   rules: TurnGames
 ): RoomModule<RoomState, Message, Message, string> {
   const base = createMatchRoomModule(rules);
-  const hasSimulation = rules.games.some(
-    (game) => game.simulation !== undefined
-  );
+  const hasSimulation = rules.games.some((g) => g.simulation !== undefined);
+  const effects = hasSimulation
+    ? {
+        ...matchRoomModule.effects,
+        recover: (state: RoomState) =>
+          simulationMatchEffects(matchRoomGame(state)),
+      }
+    : undefined;
   return {
     ...base,
     authorizeCommand: (admission) => admitMatchDecision(admission, rules),
@@ -420,14 +425,7 @@ export function simulationMatchRoom(
           hasSimulation ? createControlledMatchSession(ports, rules) : undefined
         ),
     },
-    ...(hasSimulation
-      ? {
-          effects: {
-            ...matchRoomModule.effects,
-            recover: (state) => simulationMatchEffects(matchRoomGame(state)),
-          },
-        }
-      : {}),
+    ...(effects === undefined ? {} : { effects }),
   };
 }
 
@@ -435,22 +433,23 @@ function createLiveMatchSession(
   ports: LiveRoomPorts<Message>,
   rules: TurnGames
 ): SessionSimulation {
+  const { clock, broadcast, commitCommand, enqueue, saveLiveState } = ports;
   return new SessionSimulation(
     {
-      clock: ports.clock,
+      clock,
       get timers() {
         return ports.timers;
       },
-      broadcast: ports.broadcast,
-      commitCommand: ports.commitCommand,
-      enqueue: ports.enqueue,
+      broadcast,
+      commitCommand,
+      enqueue,
       onError: (error) => {
         simulationFailed('matched');
         ports.onError(error);
       },
     },
     {
-      persist: ports.saveLiveState,
+      persist: saveLiveState,
       select: (state) => selectMatchSimulation(state, rules),
       checkpoint: (view, position, change) =>
         CheckpointSimulation({ gameId: view.id, position, ...change }),
