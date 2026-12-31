@@ -36,6 +36,7 @@ export const MUTATION_ACTIONS: Readonly<
   resignMultiplayer: PERMISSION.gameMultiplayerResign,
   takeMultiplayerSeatBack: PERMISSION.gameMultiplayerPlay,
   claimMultiplayerWin: PERMISSION.gameMultiplayerPlay,
+  claimMultiplayerDraw: PERMISSION.gameMultiplayerPlay,
   findNewChessOpponent: PERMISSION.matchmakingUse,
   abortMultiplayer: PERMISSION.gameMultiplayerPlay,
   offerMultiplayerDraw: PERMISSION.gameMultiplayerPlay,

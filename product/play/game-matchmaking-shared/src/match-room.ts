@@ -8,6 +8,7 @@ import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import type { RoomState } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import * as z from 'zod';
+import { bothHaveMoved } from './game-state';
 import { stakesOf } from './match-choice';
 import { applyPgnDelta, multiplayerGameFromRoom } from './match-intent';
 import {
@@ -16,6 +17,7 @@ import {
   matchPresence,
   matchPresenceSchema,
   notedPresence,
+  restartedAbsences,
 } from './match-presence';
 import { encodeTurnTime } from './multiplayer-clock';
 import { multiplayerPeople } from './multiplayer-roster';
@@ -351,7 +353,28 @@ function presenceAfter(
         present,
         people: multiplayerPeople(rosterOf(game)),
         nowMs,
+        counted: countsWaiting(game),
       });
+}
+
+function countsWaiting(game: MatchRoomGame): boolean {
+  const roster = rosterOf(game);
+  return (
+    multiplayerPeople(roster).length === 2 &&
+    game.paused_at_ms === null &&
+    bothHaveMoved({ revision: game.revision, ...roster })
+  );
+}
+
+function absencesAfterPause(
+  state: RoomState,
+  published: MatchRoomGame,
+  nowMs: number
+): readonly Message[] {
+  const wasPaused = matchRoomGame(state)?.paused_at_ms != null;
+  if (!wasPaused || published.paused_at_ms !== null) return [];
+  const restarted = restartedAbsences(matchPresence(state), nowMs);
+  return restarted === null ? [] : [MatchPresenceChanged(restarted)];
 }
 
 function decidePresence(
@@ -408,7 +431,10 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
       ok: true,
       events: plainDeepEqual(current, published)
         ? []
-        : [MultiplayerGameChanged(published)],
+        : [
+            MultiplayerGameChanged(published),
+            ...absencesAfterPause(state, published, command.ts),
+          ],
     };
   },
   reduce(state, event) {

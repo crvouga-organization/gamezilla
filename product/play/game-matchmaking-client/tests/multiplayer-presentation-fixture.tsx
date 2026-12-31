@@ -12,7 +12,7 @@ import {
 } from '@platform/turn-game-shared/game-frame';
 import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import type {
-  GamePositionRules,
+  GameRules,
   TurnGames,
 } from '@platform/turn-game-shared/game-rules';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
@@ -189,17 +189,22 @@ export function presentationFixture(
   };
 }
 
-const fixtureRules: GamePositionRules = {
+const fixtureRules: GameRules = {
   id: 'fixture',
   recognizes: unused('recognizes'),
   initial: unused('initial'),
+  play: unused('play'),
+  replay: unused('replay'),
+  legal: unused('legal'),
+  moves: unused('moves'),
+  canWin: (position, side) => position !== `fixture:bare-${side}`,
 };
 
 const fixtureTurnGames: TurnGames = {
   games: [],
   forPosition: () => fixtureRules,
   byId: () => fixtureRules,
-  turnsForPosition: () => undefined,
+  turnsForPosition: () => fixtureRules,
   simulation: () => undefined,
   forControl: unused('forControl'),
   offers: () => false,

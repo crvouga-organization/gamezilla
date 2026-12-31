@@ -184,6 +184,7 @@ const MUTATION_NAMES = [
   'chooseMultiplayerSetup',
   'choosePuzzleContentDraft',
   'choosePuzzleContinuation',
+  'claimMultiplayerDraw',
   'claimMultiplayerWin',
   'claimUsername',
   'closeEndedOpenSessions',

@@ -1,5 +1,6 @@
 import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
 import type { Participant } from '@product/game-ui-client/participants';
+import type { Absence } from '@product/game-ui-client/return-to-game';
 
 type MultiplayerMoveShown = {
   readonly ply: number;
@@ -30,16 +31,40 @@ type MultiplayerOfferVotes = {
   readonly total: number;
 };
 
-export type MultiplayerConfirm = 'resign' | 'abort';
+export type MultiplayerLeave = 'resign' | 'abort';
+export type MultiplayerConfirm = MultiplayerLeave | 'claim-draw';
+
+export type MatchAbsence = Absence & {
+  readonly deadline: number;
+  readonly due: boolean;
+};
+
+export function mayClaim(game: {
+  readonly absence: MatchAbsence | null;
+}): Exclude<Absence['brings'], 'forfeit'> | null {
+  const absence = game.absence;
+  return absence?.who === 'opponent' &&
+    absence.due &&
+    absence.brings !== 'forfeit'
+    ? absence.brings
+    : null;
+}
+
+export function mayConfirm(
+  game: Pick<MultiplayerGameView, 'absence' | 'leave'>,
+  kind: MultiplayerConfirm
+): boolean {
+  return kind === 'claim-draw' ? mayClaim(game) !== null : game.leave === kind;
+}
 
 export type MultiplayerGameView = {
   readonly timeControl?: string | undefined;
   readonly target?: string | undefined;
   readonly players: number;
-  readonly leave: MultiplayerConfirm | null;
+  readonly leave: MultiplayerLeave | null;
   readonly seat: 'plain' | 'kept' | 'left';
   readonly stakes?: PlayStakes | undefined;
-  readonly opponent: 'here' | 'away' | 'claimable';
+  readonly absence: MatchAbsence | null;
   readonly draw: MultiplayerOffer;
   readonly drawVotes?: MultiplayerOfferVotes | undefined;
   readonly rematch: MultiplayerOffer;

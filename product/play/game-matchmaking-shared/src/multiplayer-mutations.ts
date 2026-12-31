@@ -6,6 +6,7 @@ import {
   findOpponentMutation,
 } from './find-opponent-mutation';
 import {
+  claimDrawMutation,
   claimWinMutation,
   takeSeatBackMutation,
 } from './multiplayer-absence-mutations';
@@ -36,6 +37,7 @@ export const MULTIPLAYER_MUTATIONS = [
   resignMultiplayerMutation,
   takeSeatBackMutation,
   claimWinMutation,
+  claimDrawMutation,
   abortMultiplayerMutation,
   offerMultiplayerDrawMutation,
   acceptMultiplayerDrawMutation,

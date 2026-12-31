@@ -15,6 +15,7 @@ import {
 } from '@product/game-matchmaking-shared/match-choice';
 import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import {
+  claimDrawMutation,
   claimWinMutation,
   takeSeatBackMutation,
 } from '@product/game-matchmaking-shared/multiplayer-absence-mutations';
@@ -419,6 +420,7 @@ function gameCommandsFor(
     abort: onDecision('abort', abortMultiplayerMutation),
     takeSeatBack: onGame(takeSeatBackMutation),
     claimWin: onGame(claimWinMutation),
+    claimDraw: onGame(claimDrawMutation),
     offerDraw: withDrawPatch(
       data,
       commands,

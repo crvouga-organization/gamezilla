@@ -4,6 +4,7 @@ import type {
 } from '@platform/turn-game-shared/game-rules';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
+  DRAWN_BY_ABSENCE,
   EVERYONE_LEFT,
   STAYED_AWAY,
 } from '@product/game-matchmaking-shared/match-presence';
@@ -31,6 +32,7 @@ const REASONS: Readonly<Record<string, string>> = {
   agreement: 'Drawn by agreement.',
   [EVERYONE_LEFT]: 'Everyone else left.',
   [STAYED_AWAY]: 'The other player stayed away.',
+  [DRAWN_BY_ABSENCE]: 'Drawn because a player stayed away.',
   'first move missed': "The first move wasn't made in time.",
   'account deletion': 'An account was deleted.',
 };

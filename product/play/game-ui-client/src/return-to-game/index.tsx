@@ -18,6 +18,8 @@ import { componentId } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createUniqueId, Show } from 'solid-js';
 
+export { type Absence, AbsenceNews, AbsenceWait } from '../game-absence';
+
 export type GameReturnScope = 'application' | 'space' | 'matchmaking';
 type Rival = {
   name: string;

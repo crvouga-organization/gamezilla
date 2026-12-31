@@ -14,6 +14,7 @@
     "chooseMultiplayerSetup",
     "choosePuzzleContentDraft",
     "choosePuzzleContinuation",
+    "claimMultiplayerDraw",
     "claimMultiplayerWin",
     "claimUsername",
     "closeEndedOpenSessions",
@@ -90,6 +91,7 @@
     "withdrawPuzzleContent"
   ],
   "queries": [
+    "accessRulePreview",
     "billingSummary",
     "chessMultiplayerSession",
     "chessMultiplayerSpace",
@@ -113,7 +115,6 @@
     "matchLeaderboard",
     "matchRecord",
     "matchmakingStats",
-    "accessRulePreview",
     "myCancellationFeedback",
     "myLessonCompletions",
     "mySpaceUsers",

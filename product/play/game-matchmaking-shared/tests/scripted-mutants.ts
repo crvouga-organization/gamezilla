@@ -25,6 +25,14 @@ const finished = {
   file: 'product/play/game-matchmaking-shared/src/prepare-game-command.ts',
   test: 'tests/game-command-prepare.test.ts',
 };
+const absence = {
+  file: 'product/play/game-matchmaking-shared/src/match-away-claim.ts',
+  test: 'tests/match-away-claim.test.ts',
+};
+const presence = {
+  file: 'product/play/game-matchmaking-shared/src/match-presence.ts',
+  test: 'tests/match-presence.test.ts',
+};
 const mutants: readonly Mutant[] = [
   {
     ...clock,
@@ -163,7 +171,7 @@ const mutants: readonly Mutant[] = [
     file: 'product/play/game-matchmaking-shared/src/game-decisions.ts',
     test: 'tests/live-ended-command-replay.test.ts',
     evidence: /\(fail\).*but not abort, by a game that ended in another way/,
-    find: 'game.outcome === asked.outcome &&\n    game.reason === asked.reason',
+    find: 'game.outcome === asked.outcome && game.reason === asked.reason',
     replace: 'game.outcome === asked.outcome',
   },
   {
@@ -186,6 +194,49 @@ const mutants: readonly Mutant[] = [
     evidence: /\(fail\) a finished game refuses the answer to an offer/,
     find: "if (input.stored.outcome !== 'ongoing') return undefined;",
     replace: '',
+  },
+  {
+    ...absence,
+    id: 'claim-before-the-wait-is-over',
+    evidence: /\(fail\).*is refused until the opponent has been away/,
+    find: 'if (claimAt === null || at.nowMs < claimAt)',
+    replace: 'if (claimAt === null)',
+  },
+  {
+    ...absence,
+    id: 'claim-against-a-player-who-is-here',
+    evidence: /\(fail\).*is never offered against a person who is there/,
+    find: 'if (claimAt === null || at.nowMs < claimAt)',
+    replace: 'if (claimAt !== null && at.nowMs < claimAt)',
+  },
+  {
+    ...absence,
+    id: 'win-by-claim-without-the-means-to-win',
+    evidence: /\(fail\).*gives only a draw to a side the board/,
+    find: 'if (side === null || !canWinByClaim(game, person, at.rules))',
+    replace: 'if (side === null)',
+  },
+  {
+    ...absence,
+    id: 'give-the-whole-wait-back-each-time',
+    evidence: /\(fail\).*waits less for somebody who has used up/,
+    find: 'MATCH_AWAY_ALLOWANCE_MS - (connection?.waitedMs ?? 0)',
+    replace: 'MATCH_AWAY_ALLOWANCE_MS',
+  },
+  {
+    ...presence,
+    id: 'count-the-wait-while-nobody-waited',
+    evidence: /\(fail\).*adds up how long the other player was kept waiting/,
+    find: 'was.here || waiting?.here !== true',
+    replace: 'was.here || waiting === undefined',
+  },
+  {
+    ...presence,
+    file: 'product/play/game-matchmaking-shared/src/match-room.ts',
+    id: 'charge-a-pause-to-the-player-away',
+    evidence: /\(fail\).*starts the wait over when a paused game goes on/,
+    find: 'if (!wasPaused || published.paused_at_ms !== null) return [];',
+    replace: 'if (wasPaused || !wasPaused) return [];',
   },
 ];
 export const campaign = {

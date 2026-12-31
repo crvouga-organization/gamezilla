@@ -9177,6 +9177,7 @@
         "@platform/async-client": "workspace:*",
         "@platform/clock-client": "workspace:*",
         "@platform/device-client": "workspace:*",
+        "@platform/device-shared": "workspace:*",
         "@platform/intl-format-client": "workspace:*",
         "@platform/keyword-shared": "workspace:*",
         "@platform/kv-client": "workspace:*",

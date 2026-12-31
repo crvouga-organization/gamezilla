@@ -1,3 +1,4 @@
+import { StoryStoppedClock } from '@product/game-session-client/story-stopped-clock.example';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { MatchmakingScreenView } from './matchmaking-screen-view';
@@ -5,6 +6,7 @@ import {
   renderStory,
   STORY_GAME,
   STORY_PARAMETERS,
+  storyAbsence,
   storyArgs,
   storyMoves,
 } from './matchmaking-screen-view.example';
@@ -228,34 +230,69 @@ export const Casual: Story = {
   },
 };
 
-/** The opponent is gone: the turn line says so, and what a minute brings. */
+const THEIR_TURN = {
+  announcement: { title: "Bob's turn.", actor: 'opponent' },
+} as const;
+
+/** The opponent is gone: the turn line says so and counts down to a claim. */
 export const OpponentAway: Story = {
-  render: (args) =>
-    renderStory({
-      announcement: {
-        title: "Bob's turn.",
-        detail: 'Bob is away. After a minute you may claim the win.',
-        actor: 'opponent',
-      },
-    })(args),
-  args: { game: { ...STORY_GAME, opponent: 'away' } },
+  render: renderStory(THEIR_TURN),
+  args: { game: { ...STORY_GAME, absence: storyAbsence() } },
 };
 
-/** After a minute away the win may be claimed; waiting is doing nothing. */
+/** The wait is over: the win may be claimed; waiting is doing nothing. */
 export const ClaimTheWin: Story = {
-  render: (args) =>
-    renderStory({
-      announcement: {
-        title: "Bob's turn.",
-        detail: 'Bob is away. You may claim the win.',
-        actor: 'opponent',
-      },
-    })(args),
-  args: { game: { ...STORY_GAME, opponent: 'claimable' } },
+  render: renderStory(THEIR_TURN),
+  args: {
+    game: { ...STORY_GAME, absence: storyAbsence({ due: true, deadline: 0 }) },
+  },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByTestId('multiplayer-claim-win'));
     await expect(args.commands.claimWin).toHaveBeenCalled();
+    await expect(canvas.queryByTestId('multiplayer-offer-draw')).toBeNull();
+  },
+};
+
+/** A draw instead of the win ends the game too, so it asks first. */
+export const ClaimADraw: Story = {
+  render: renderStory(THEIR_TURN),
+  args: {
+    game: { ...STORY_GAME, absence: storyAbsence({ due: true, deadline: 0 }) },
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('multiplayer-claim-draw'));
+    await expect(args.commands.ask).toHaveBeenCalledWith('claim-draw');
+  },
+};
+
+/** A side that can no longer win is only offered a draw. */
+export const OnlyADrawToClaim: Story = {
+  render: renderStory(THEIR_TURN),
+  args: {
+    game: {
+      ...STORY_GAME,
+      absence: storyAbsence({ brings: 'draw', due: true, deadline: 0 }),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByTestId('multiplayer-claim-draw');
+    await expect(canvas.queryByTestId('multiplayer-claim-win')).toBeNull();
+  },
+};
+
+/** This device dropped: how long the person has to return is counted down. */
+export const YouAreAway: Story = {
+  render: (args) => (
+    <StoryStoppedClock>
+      {renderStory({ announcement: { title: 'Your turn.' } })(args)}
+    </StoryStoppedClock>
+  ),
+  args: {
+    online: false,
+    game: { ...STORY_GAME, absence: storyAbsence({ who: 'viewer' }) },
   },
 };
 

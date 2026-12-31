@@ -1,5 +1,7 @@
 import { useClock, useTimers } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
+import { useAppLifecycle } from '@platform/device-client/solid';
+import { onAppResume } from '@platform/device-shared/web-app-lifecycle';
 import { useKv } from '@platform/kv-client/solid';
 import type { Message } from '@platform/message-shared/message';
 import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
@@ -8,6 +10,7 @@ import { createRoomConnectionKey } from '@platform/room-client/room-connection-k
 import { createRoomSnapshot } from '@platform/room-client/room-signals';
 import { KeyValueClientRoomStorage } from '@platform/room-client/storage';
 import type { RoomState } from '@platform/room-shared/types';
+import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { useCreateId, useRandom } from '@platform/uuid-client/solid';
 import { useConfigService } from '@product/auth-client/config-service-context';
@@ -36,7 +39,7 @@ import { type Accessor, createSignal } from 'solid-js';
 
 export type MatchRoomClient = RoomClient<RoomState, Message, Message, string>;
 
-type MatchRoomPorts = {
+export type MatchRoomPorts = {
   readonly prepareSignal: (payload: Message) => Message | null;
   readonly createTransport: ReturnType<typeof useCreateRoomTransport>;
   readonly getToken: ReturnType<typeof useGetFreshAuthToken>;
@@ -46,9 +49,10 @@ type MatchRoomPorts = {
   readonly random: ReturnType<typeof useRandom>;
   readonly kv: ReturnType<typeof useKv>;
   readonly setRoom: (room: MatchRoomClient | null) => void;
+  readonly lifecycle: AppLifecycle;
 };
 
-function openMatchRoom(
+export function openMatchRoom(
   [topic, identity, installId, apiUrl, clientId]: readonly [
     string,
     string,
@@ -74,6 +78,9 @@ function openMatchRoom(
   let disposed = false;
   let opened: MatchRoomClient | null = null;
   ports.setRoom(null);
+  const stopWatching = onAppResume(ports.lifecycle, () =>
+    transport.probeLiveness?.()
+  );
   void RoomClient.open({
     topic,
     module: matchRoomModule,
@@ -97,6 +104,7 @@ function openMatchRoom(
   return () => {
     disposed = true;
     opened?.close();
+    stopWatching();
     transport.destroy();
     ports.setRoom(null);
   };
@@ -133,6 +141,7 @@ export function useMatchRoom(gameId: Accessor<string | undefined>) {
     random: useRandom(),
     kv: useKv(),
     setRoom,
+    lifecycle: useAppLifecycle(),
   };
   createSteadyEffect(connectionKey, (key) =>
     key === null ? undefined : openMatchRoom(key, ports)

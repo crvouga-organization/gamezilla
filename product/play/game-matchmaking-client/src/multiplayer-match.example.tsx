@@ -231,8 +231,7 @@ function useStoryMatch(match: LiveMatchArgs) {
     play,
     shown: useMultiplayerGameView(
       { game, myId, execution: () => undefined, presence: () => ({}) },
-      view,
-      () => true
+      view
     ),
     setup: useMultiplayerPrivateSetup(game, myId),
     chooseSetup: async (): Promise<void> => {

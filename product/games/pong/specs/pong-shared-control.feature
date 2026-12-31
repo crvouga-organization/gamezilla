@@ -71,6 +71,23 @@ Feature: Guide Pong from separate devices
         | Alice  | left   |
         | Bob    | right  |
 
+  Rule: A player who stays away for 30 seconds loses the match
+
+    Scenario: The player who stayed sees when she wins
+      When Bob loses the connection
+      Then Alice sees that she wins Pong before 30 seconds pass
+
+    Scenario: Bob does not return in time
+      Given Bob is offline
+      When 31 seconds pass
+      Then Alice has won the Pong match
+
+    Scenario: Bob returns in time
+      Given Bob is offline
+      When the connection comes back
+      Then Bob can guide only the right paddle in Pong
+      And Alice sees no countdown to a win in Pong
+
   Rule: Losing the connection of a person with no paddle does not stop the players
     No counter-example: Carol has no paddle, so her connection cannot decide whether Alice and Bob can guide theirs.
 

@@ -12,8 +12,10 @@ import {
 import { MultiplayerClock } from '@product/game-matchmaking-client/multiplayer-clocks';
 import { FirstMoveCountdown } from '@product/game-matchmaking-client/multiplayer-time-left';
 import { useDeadlineSettle } from '@product/game-matchmaking-client/use-deadline-settle';
-import { useOpponentAway } from '@product/game-matchmaking-client/use-opponent-away';
+import { useMatchAbsence } from '@product/game-matchmaking-client/use-match-absence';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { MATCH_AWAY_ALLOWANCE_MS } from '@product/game-matchmaking-shared/match-away-claim';
+import type { MatchPresence } from '@product/game-matchmaking-shared/match-presence';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { flush, Show } from 'solid-js';
 import {
@@ -35,14 +37,31 @@ const live: MultiplayerGame = {
   black_ms: 300_000,
 };
 
+const TOGETHER: MatchPresence = {
+  alice: { here: true, since: TURN_STARTED_MS },
+  bob: { here: true, since: TURN_STARTED_MS },
+};
+const BOB_LEFT: MatchPresence = {
+  ...TOGETHER,
+  bob: { here: false, since: TURN_STARTED_MS },
+};
+
+type Watching = Partial<
+  Pick<
+    Parameters<typeof useMatchAbsence>[0],
+    'execution' | 'offlineSince' | 'presence'
+  >
+>;
+
 type Seen = {
   readonly requests: string[];
-  opponent: ReturnType<typeof useOpponentAway> | undefined;
+  absence: ReturnType<typeof useMatchAbsence> | undefined;
 };
 
 function Clocks(props: {
   readonly game: MultiplayerGame;
   readonly seen: Seen;
+  readonly watching?: Watching | undefined;
 }) {
   useDeadlineSettle({
     game: () => props.game,
@@ -53,14 +72,13 @@ function Clocks(props: {
     },
     refresh: async () => {},
   });
-  props.seen.opponent = useOpponentAway({
+  props.seen.absence = useMatchAbsence({
     game: () => props.game,
     myId: () => 'alice',
-    presence: () => ({
-      alice: { here: true, since: TURN_STARTED_MS },
-      bob: { here: false, since: TURN_STARTED_MS },
-    }),
-    online: () => true,
+    presence: () => BOB_LEFT,
+    execution: () => undefined,
+    offlineSince: () => null,
+    ...props.watching,
   });
   return (
     <>
@@ -80,11 +98,12 @@ function mount(args: {
   readonly game: MultiplayerGame;
   readonly sinceTurnStartedMs: number;
   readonly serverAheadMs: number;
+  readonly watching?: Watching;
 }) {
   const time = createHarnessClock({
     startMs: TURN_STARTED_MS + args.sinceTurnStartedMs - args.serverAheadMs,
   });
-  const seen: Seen = { requests: [], opponent: undefined };
+  const seen: Seen = { requests: [], absence: undefined };
   const known: SyncEngineStatus = {
     ...INITIAL_SYNC_STATUS,
     serverAheadMs: args.serverAheadMs,
@@ -100,14 +119,14 @@ function mount(args: {
           },
         }}
       >
-        <Clocks game={args.game} seen={seen} />
+        <Clocks game={args.game} seen={seen} watching={args.watching} />
       </SyncEngineProvider>
     </ClockProvider>
   ));
   flush();
   return {
     requests: seen.requests,
-    opponent: () => seen.opponent?.(),
+    absence: () => seen.absence?.() ?? null,
     advance(ms: number) {
       time.clock.advance(ms);
       flush();
@@ -161,17 +180,111 @@ test.each([
   ['right', 0],
   ['half a minute fast', -30_000],
 ])(
-  'an opponent who left is shown away, then claimable, on time when the device is %s',
+  'shows the absence immediately and allows a claim on time when the device is %s',
   (_, serverAheadMs) => {
     const view = mount({ game: live, sinceTurnStartedMs: 0, serverAheadMs });
-    expect(view.opponent()).toBe('here');
-    view.advance(4_999);
-    expect(view.opponent()).toBe('here');
+    expect(view.absence()).toMatchObject({
+      who: 'opponent',
+      brings: 'either',
+      deadline: TURN_STARTED_MS + 60_000 - serverAheadMs,
+      due: false,
+    });
+    view.advance(59_999);
+    expect(view.absence()).toMatchObject({ due: false });
     view.advance(1);
-    expect(view.opponent()).toBe('away');
-    view.advance(54_999);
-    expect(view.opponent()).toBe('away');
-    view.advance(1);
-    expect(view.opponent()).toBe('claimable');
+    expect(view.absence()).toMatchObject({ due: true });
+  }
+);
+
+test('only a draw is counted down for the side that cannot win', () => {
+  const view = mount({
+    game: { ...live, fen: 'fixture:bare-white' },
+    sinceTurnStartedMs: 0,
+    serverAheadMs: 0,
+  });
+  expect(view.absence()).toMatchObject({
+    who: 'opponent',
+    brings: 'draw',
+    deadline: TURN_STARTED_MS + 60_000,
+    due: false,
+  });
+});
+
+test('a device without a connection counts down its own way back', () => {
+  const view = mount({
+    game: live,
+    sinceTurnStartedMs: 20_000,
+    serverAheadMs: 0,
+    watching: {
+      presence: () => TOGETHER,
+      offlineSince: () => TURN_STARTED_MS + 10_000,
+    },
+  });
+  expect(view.absence()).toMatchObject({
+    who: 'viewer',
+    brings: 'either',
+    deadline: TURN_STARTED_MS + 70_000,
+    due: false,
+  });
+});
+
+test('a device that dropped after its opponent did is not counted down', () => {
+  const view = mount({
+    game: live,
+    sinceTurnStartedMs: 20_000,
+    serverAheadMs: 0,
+    watching: { offlineSince: () => TURN_STARTED_MS + 10_000 },
+  });
+  expect(view.absence()).toBeNull();
+});
+
+test('an opponent who used up their time away is waited for a shorter time', () => {
+  const view = mount({
+    game: live,
+    sinceTurnStartedMs: 3_000,
+    serverAheadMs: 0,
+    watching: {
+      presence: () => ({
+        ...BOB_LEFT,
+        bob: {
+          here: false,
+          since: TURN_STARTED_MS,
+          waitedMs: MATCH_AWAY_ALLOWANCE_MS,
+        },
+      }),
+    },
+  });
+  expect(view.absence()).toMatchObject({ deadline: TURN_STARTED_MS + 15_000 });
+});
+
+test.each([
+  ['the opponent', ['black'], 'forfeit'],
+  ['this player', ['white'], undefined],
+  ['both players', ['white', 'black'], undefined],
+] as const)(
+  'a live game paused for %s counts down only to the win of who stayed',
+  (_, missing, brings) => {
+    const view = mount({
+      game: { ...live, turn: '' },
+      sinceTurnStartedMs: 5_000,
+      serverAheadMs: 0,
+      watching: {
+        presence: () => TOGETHER,
+        execution: () => ({
+          epoch: 'one',
+          generation: 1,
+          inputGeneration: 1,
+          tick: 1,
+          acknowledged: {},
+          phase: 'paused',
+          started: true,
+          missing,
+          expiresAt: TURN_STARTED_MS + 30_000,
+        }),
+      },
+    });
+    expect(view.absence()?.brings).toBe(brings);
+    if (brings !== undefined)
+      expect(view.absence()?.deadline).toBe(TURN_STARTED_MS + 30_000);
   }
 );

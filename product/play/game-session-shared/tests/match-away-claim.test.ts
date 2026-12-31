@@ -2,10 +2,8 @@ import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import { runLiveMatchCommand } from '@product/game-matchmaking-shared/live-match-command';
-import {
-  MATCH_AWAY_CLAIM_MS,
-  matchPresence,
-} from '@product/game-matchmaking-shared/match-presence';
+import { MATCH_AWAY_CLAIM_MS } from '@product/game-matchmaking-shared/match-away-claim';
+import { matchPresence } from '@product/game-matchmaking-shared/match-presence';
 import {
   matchRoomGame,
   SubmitMatchMove,

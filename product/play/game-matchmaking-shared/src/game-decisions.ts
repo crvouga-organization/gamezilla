@@ -7,7 +7,7 @@ import {
   otherPerson,
   requireUnfinished,
 } from './game-state';
-import { STAYED_AWAY } from './match-presence';
+import { DRAWN_BY_ABSENCE, STAYED_AWAY } from './match-presence';
 import { stayedPeople } from './match-turn-limit';
 import {
   multiplayerPeople,
@@ -75,23 +75,31 @@ function drawByAgreement(game: MultiplayerGame): MultiplayerGame {
   return endMultiplayerGame(game, 'draw', AGREEMENT);
 }
 
+type Ending = Pick<MultiplayerGame, 'outcome' | 'reason'>;
+
+const ABSENCE_DRAW: Ending = { outcome: 'draw', reason: DRAWN_BY_ABSENCE };
+
 function askedFor(
   kind: string,
   game: MultiplayerGame,
   actorId: string
-): Pick<MultiplayerGame, 'outcome' | 'reason'> | null {
+): readonly Ending[] {
   switch (kind) {
     case 'abort':
-      return { outcome: 'aborted', reason: ABORT };
+      return [{ outcome: 'aborted', reason: ABORT }];
     case 'offer-draw':
     case 'accept-draw':
-      return { outcome: 'draw', reason: AGREEMENT };
+      return [{ outcome: 'draw', reason: AGREEMENT }];
+    case 'claim-draw':
+      return multiplayerSideOf(game, actorId) === null ? [] : [ABSENCE_DRAW];
     case 'claim-win': {
       const side = multiplayerSideOf(game, actorId);
-      return side === null ? null : { outcome: side, reason: STAYED_AWAY };
+      return side === null
+        ? []
+        : [{ outcome: side, reason: STAYED_AWAY }, ABSENCE_DRAW];
     }
     default:
-      return null;
+      return [];
   }
 }
 
@@ -100,11 +108,8 @@ export function hasComeTrue(
   game: MultiplayerGame,
   actorId: string
 ): boolean {
-  const asked = askedFor(kind, game, actorId);
-  return (
-    asked !== null &&
-    game.outcome === asked.outcome &&
-    game.reason === asked.reason
+  return askedFor(kind, game, actorId).some(
+    (asked) => game.outcome === asked.outcome && game.reason === asked.reason
   );
 }
 

@@ -23,6 +23,7 @@ import {
 import { type Accessor, createMemo } from 'solid-js';
 import { gameRecord } from './game-record';
 import type {
+  MatchAbsence,
   MultiplayerConfirm,
   MultiplayerGameCommands,
   MultiplayerGameView,
@@ -34,9 +35,10 @@ import {
   multiplayerOfferStatus,
 } from './multiplayer-offer';
 import { timeControlText } from './time-control-name';
+import { useMatchAbsence } from './use-match-absence';
 import type { MultiplayerControlsModel } from './use-multiplayer-controls';
 import type { MultiplayerData } from './use-multiplayer-data';
-import { useOpponentAway } from './use-opponent-away';
+import { useOfflineSince } from './use-offline-since';
 import type { OwnBoard } from './use-own-board';
 import { shownProfileId, useShownName } from './use-shown-name';
 import { useUnavailableOpponent } from './use-unavailable-opponent';
@@ -81,7 +83,7 @@ type GameViewDeps = {
   readonly view: OwnBoard;
   readonly rules: ReturnType<typeof useTurnGames>;
   readonly presentation: ReturnType<typeof useGamePresentation>;
-  readonly opponent: Accessor<MultiplayerGameView['opponent']>;
+  readonly absence: Accessor<MatchAbsence | null>;
   readonly unavailableOpponent: Accessor<boolean>;
 };
 
@@ -188,7 +190,7 @@ function gameViewOf(
     players: multiplayerPeople(game).length,
     ...commandsOf(game, deps, hasTurns),
     seat: seatOf(game, deps.data.myId(), rules),
-    opponent: deps.opponent(),
+    absence: deps.absence(),
     stakes: stakesOf(game),
     flip: flipOf(game, hasTurns, deps),
     moves: movesViewOf(game, hasTurns, deps),
@@ -198,24 +200,24 @@ function gameViewOf(
 
 export function useMultiplayerGameView(
   data: GameViewData,
-  view: OwnBoard,
-  online: Accessor<boolean>
+  view: OwnBoard
 ): Accessor<MultiplayerGameView | null> {
   const rules = useTurnGames();
   const presentation = useGamePresentation();
   const record = useGameRecord(data.game);
-  const opponent = useOpponentAway({
+  const absence = useMatchAbsence({
     game: data.game,
     myId: data.myId,
     presence: data.presence,
-    online,
+    execution: data.execution,
+    offlineSince: useOfflineSince(),
   });
   const deps: GameViewDeps = {
     data,
     view,
     rules,
     presentation,
-    opponent,
+    absence,
     unavailableOpponent: useUnavailableOpponent(data.game, data.myId),
   };
   return createMemo((): MultiplayerGameView | null => {

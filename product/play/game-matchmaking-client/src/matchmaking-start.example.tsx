@@ -8,11 +8,11 @@ import type { MatchmakingScreenViewProps } from './matchmaking-screen-view';
 import {
   renderStory,
   STORY_GAME,
-  StoryAnnouncement,
   StoryPlaces,
   StoryStage,
   storyMoves,
 } from './matchmaking-screen-view.example';
+import { StoryAnnouncement } from './story-announcement.example';
 
 export function MatchmakingStartExample(props: {
   match: MatchmakingScreenViewProps;

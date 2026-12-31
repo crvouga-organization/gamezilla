@@ -94,12 +94,12 @@ async function claimedWin(d: Director) {
     await d.step(
       ['gone', 'Connection', black.id],
       'Black loses the connection',
-      'White is told who is away and what a minute brings',
+      'White is told who is away and sees the wait counted down',
       async () => {
         await connection.setOffline(true);
         await black.page.reload();
         await black.see(H.statusConnectionMissing);
-        const words = 'After a minute you may claim the win';
+        const words = 'You may claim the win or a draw in';
         await eventually(white, 'multiplayer-announcement', words, 30000);
         await white.absent('multiplayer-claim-win');
       }
@@ -109,7 +109,7 @@ async function claimedWin(d: Director) {
       'Keep Black away for a full minute',
       'The game goes on and White may now claim the win',
       async () => {
-        const words = 'You may claim the win';
+        const words = 'You may claim the win or a draw.';
         await eventually(white, 'multiplayer-announcement', words, 80000);
         await white.attribute('multiplayer-game', 'data-outcome', 'ongoing');
       }

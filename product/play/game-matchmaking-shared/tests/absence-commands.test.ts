@@ -8,7 +8,6 @@ import {
 } from '@platform/matchmaking-sql-shared/tables';
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
-import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import sql from '@platform/sql-shared/sql';
 import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
@@ -21,23 +20,18 @@ import { abortMultiplayerMutation } from '@product/game-matchmaking-shared/abort
 import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { MATCH_AWAY_CLAIM_MS } from '@product/game-matchmaking-shared/match-away-claim';
 import {
-  DecideMultiplayerGame,
-  MATCH_NOT_IN_ROOM,
-} from '@product/game-matchmaking-shared/match-intent';
-import {
+  DRAWN_BY_ABSENCE,
   EVERYONE_LEFT,
-  MATCH_AWAY_CLAIM_MS,
-  MATCH_PRESENCE_KEY,
-  type MatchPresence,
   STAYED_AWAY,
 } from '@product/game-matchmaking-shared/match-presence';
-import { matchRoomTopic } from '@product/game-matchmaking-shared/match-room';
 import {
   STAND_IN_PLAY_MS,
   TURN_GRACE_MS,
 } from '@product/game-matchmaking-shared/match-turn-limit';
 import {
+  claimDrawMutation,
   claimWinMutation,
   takeSeatBackMutation,
 } from '@product/game-matchmaking-shared/multiplayer-absence-mutations';
@@ -53,6 +47,7 @@ import {
 } from '@product/permissions-shared/world';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import * as z from 'zod';
+import { roomsWith } from './absence-room-fixture';
 import { countingRules } from './counting-rules';
 import { billing } from './find-local-fixture';
 import { MULTISEAT_RULES } from './multiseat-fixture';
@@ -363,39 +358,18 @@ test('a game nobody got going ends without a result when everyone but one leaves
   });
 });
 
-function roomsWith(presence: MatchPresence): RoomServicePort {
-  return {
-    read: async (topic) =>
-      topic === matchRoomTopic('pair')
-        ? { [MATCH_PRESENCE_KEY]: presence }
-        : {},
-    hasAuthority: async () => false,
-    send: async (_topic, _id, payload) =>
-      DecideMultiplayerGame.is(payload)
-        ? {
-            ok: false,
-            error: {
-              type: ROOM_ERROR_TYPE.conflict,
-              code: MATCH_NOT_IN_ROOM,
-              reason: 'this game is unavailable',
-            },
-          }
-        : { ok: true, state: {} },
-    setAvailability: async () => undefined,
-    disconnect: async () => undefined,
-    sendAndDisconnect: async () => ({ ok: true, state: {} }),
-    eraseIdentity: async () => undefined,
-  };
-}
-
-test('an opponent who stays away for a minute loses to the person who waited', async () => {
+async function startPair(bob: 'here' | 'away'): Promise<RoomServicePort> {
   await startGame('pair', { whiteId: ME, blackId: 'bob' }, 'counting/5+0');
   await db().run(sql`UPDATE chess_multiplayer_games
     SET revision = ${2}, fen = ${'counting:1'}, turn = ${'bob'} WHERE id = ${'pair'}`);
-  const rooms = roomsWith({
+  return roomsWith({
     [ME]: { here: true, since: START_MS },
-    bob: { here: false, since: START_MS },
+    bob: { here: bob === 'here', since: START_MS },
   });
+}
+
+test('an opponent who stays away for a minute loses to the person who waited', async () => {
+  const rooms = await startPair('away');
   const claim = (nowMs: number, request: string, live?: RoomServicePort) =>
     claimWinMutation.run(at(nowMs, live), asked(request, 'pair'));
   const refusal = 'Your opponent may still return.';
@@ -411,6 +385,47 @@ test('an opponent who stays away for a minute loses to the person who waited', a
     outcome: 'white',
     reason: STAYED_AWAY,
   });
+});
+
+async function countedGames() {
+  const rows = await db().query(sql<{ games: number }>`
+    SELECT games FROM chess_multiplayer_ratings WHERE games > 0`);
+  return rows.map((row) => row.games);
+}
+
+test('claiming a draw twice rates the match once for each player', async () => {
+  const rooms = await startPair('away');
+  const claim = (nowMs: number, request: string) =>
+    claimDrawMutation.run(at(nowMs, rooms), asked(request, 'pair'));
+
+  await expect(
+    claim(START_MS + MATCH_AWAY_CLAIM_MS - 1, 'early')
+  ).rejects.toThrow('Your opponent may still return.');
+  await claim(START_MS + MATCH_AWAY_CLAIM_MS, 'claim');
+  await claim(START_MS + MATCH_AWAY_CLAIM_MS + 1, 'again');
+  expect(await countedGames()).toEqual([1, 1]);
+  expect(await saved('pair')).toMatchObject({
+    outcome: 'draw',
+    reason: DRAWN_BY_ABSENCE,
+  });
+});
+
+test('a claim that says the opponent left is worth nothing without the server seeing it', async () => {
+  const rooms = await startPair('here');
+  const nowMs = START_MS + 4 * MATCH_AWAY_CLAIM_MS;
+  for (const mutation of [claimWinMutation, claimDrawMutation]) {
+    const lie = {
+      ...asked(`lie-${mutation.name}`, 'pair'),
+      presence: { bob: { here: false, since: START_MS } },
+      nowMs: Number.MAX_SAFE_INTEGER,
+      actorId: 'bob',
+    };
+    await expect(mutation.run(at(nowMs, rooms), lie)).rejects.toThrow(
+      'Your opponent may still return.'
+    );
+  }
+  expect(await saved('pair')).toMatchObject({ outcome: 'ongoing' });
+  expect(await countedGames()).toEqual([]);
 });
 
 test('people who left lose to everyone who stayed and settle nothing between themselves', () => {

@@ -14,7 +14,7 @@ export async function closeApp(w: HarnessWorld, actor: string) {
     w.memo.set(`multiplayer:viewer:${actor}`, opponent);
 }
 
-async function reopenApp(w: HarnessWorld, actor: string) {
+export async function reopenApp(w: HarnessWorld, actor: string) {
   w.memo.delete(`multiplayer:viewer:${actor}`);
   await w.s.apply(reopenMultiplayerApp, actor);
 }

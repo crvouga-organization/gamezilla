@@ -12,7 +12,8 @@ import {
 } from './game-command';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
-import { claimWin, type MatchPresence, matchPresence } from './match-presence';
+import { claimDraw, claimWin } from './match-away-claim';
+import { type MatchPresence, matchPresence } from './match-presence';
 import { matchRoomTopic } from './match-room';
 import { takeSeatBack } from './match-stand-in';
 import { computerPlays } from './match-turn-limit';
@@ -45,6 +46,30 @@ export const claimWinMutation = defineMutation({
       { ...args, kind: 'claim-win' },
       async (game, actorId, nowMs) =>
         claimWin(game, actorId, {
+          presence: await connectedPeople(ctx, game.id),
+          nowMs,
+          rules: requireTurnGames(ctx.env),
+        })
+    ),
+});
+
+export const claimDrawMutation = defineMutation({
+  name: 'claimMultiplayerDraw',
+  sealsAtWrite: true,
+  requiresOnline: true,
+  pendingUx: 'pending',
+  args: gameCommandArgs,
+  readAhead: (tx, args, auth) => readGameCommandAhead(tx, args, auth),
+  prefetchTopics: (args, auth) => gameCommandPrefetchTopics(args, auth),
+  prepareRequiresRooms: true,
+  prepare: (ctx, args) =>
+    prepareGameCommand(ctx, { ...args, kind: 'claim-draw' }),
+  run: (ctx, args) =>
+    runGameCommand(
+      ctx,
+      { ...args, kind: 'claim-draw' },
+      async (game, actorId, nowMs) =>
+        claimDraw(game, actorId, {
           presence: await connectedPeople(ctx, game.id),
           nowMs,
         })

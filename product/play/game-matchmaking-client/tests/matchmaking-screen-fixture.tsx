@@ -26,7 +26,7 @@ export const GAME: MultiplayerGameView = {
   players: 2,
   leave: 'resign',
   seat: 'plain',
-  opponent: 'here',
+  absence: null,
   draw: 'offer',
   rematch: 'none',
   newOpponent: false,
