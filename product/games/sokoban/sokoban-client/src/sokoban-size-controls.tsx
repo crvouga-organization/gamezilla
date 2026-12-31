@@ -27,25 +27,27 @@ export function SokobanSizeControls(props: {
       toggleTestId="sokoban-size-toggle"
       dataSet={{ testid: 'sokoban-size' }}
     >
-      <Section purpose="editor">
-        <Field
-          meaning="dimension"
-          label={t`Columns`}
-          value={columns()}
-          limit={3}
-          disabled={props.disabled}
-          onEdit={setColumns}
-          dataSet={{ testid: 'sokoban-columns' }}
-        />
-        <Field
-          meaning="dimension"
-          label={t`Rows`}
-          value={rows()}
-          limit={3}
-          disabled={props.disabled}
-          onEdit={setRows}
-          dataSet={{ testid: 'sokoban-rows' }}
-        />
+      <Section purpose="form">
+        <Section purpose="editor">
+          <Field
+            meaning="dimension"
+            label={t`Columns`}
+            value={columns()}
+            limit={3}
+            disabled={props.disabled}
+            onEdit={setColumns}
+            dataSet={{ testid: 'sokoban-columns' }}
+          />
+          <Field
+            meaning="dimension"
+            label={t`Rows`}
+            value={rows()}
+            limit={3}
+            disabled={props.disabled}
+            onEdit={setRows}
+            dataSet={{ testid: 'sokoban-rows' }}
+          />
+        </Section>
         <Action
           purpose="alternative"
           label={t`Change size`}

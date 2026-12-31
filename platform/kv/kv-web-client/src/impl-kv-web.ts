@@ -1,7 +1,8 @@
 import { hotAssert } from '@platform/assert-shared/hot-asserts';
 import { assert } from '@platform/assert-shared/singleton';
 import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
-import type { StorageArea } from '@platform/browser-shared/storage-area';
+import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
+import type { StorageAreaPort } from '@platform/browser-shared/storage-area';
 import type { Keyword } from '@platform/keyword-shared/keyword';
 import { assertKvRecord } from '@platform/kv-shared/assert-kv-record';
 import type { Kv, KvRecord } from '@platform/kv-shared/interface';
@@ -20,7 +21,11 @@ export class KvImplWeb implements Kv {
   private changes = 0;
   private readonly queuedReads = new Map<Keyword, Promise<KvRecord | null>>();
 
-  constructor(prefix = '', area: StorageArea = deviceStorageArea) {
+  constructor(
+    private readonly prefix = '',
+    private readonly area: StorageAreaPort = deviceStorageArea,
+    private readonly page: Pick<PageLifecycle, 'onReturn'> | null = null
+  ) {
     assert.ok(typeof prefix === 'string', 'a prefix is text');
     this.inTurn = new StorageAreaTx(prefix, area);
   }
@@ -97,5 +102,20 @@ export class KvImplWeb implements Kv {
   async tx<T>(fn: (tx: Kv) => Promise<T>): Promise<T> {
     this.queuedReads.clear();
     return this.change(() => fn(this.inTurn));
+  }
+
+  onChangeElsewhere(key: Keyword, hear: () => void): () => void {
+    assertKvKey(key);
+    const stops = [
+      this.area.onChangeElsewhere((changed) => {
+        if (changed === this.prefix + key) hear();
+      }),
+      this.page?.onReturn((isRestored) => {
+        if (isRestored) hear();
+      }),
+    ];
+    return () => {
+      for (const stop of stops) stop?.();
+    };
   }
 }

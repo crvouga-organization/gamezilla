@@ -1,3 +1,4 @@
+import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
 // @io-wall-ok random network platform timers
 
 import { deferredModule } from '@platform/async-shared/deferred';
@@ -460,7 +461,7 @@ export function wallClientEnv(args: WallClientEnvArgs): ClientEnv {
   );
   const server = createOriginAwareFetch({ fetch: innerFetch, availability });
   const pubsubLogger = createLogger({ name: 'pubsub', now: wallClock.now });
-  const kv = new KvImplWeb();
+  const kv = new KvImplWeb('', deviceStorageArea, webPageLifecycle());
   const geolocation = wallWebGeolocationPort();
   const frame = args.frame ?? wallWebAnimationFramePort();
   const origin = (): string => readBrowserOrigin() ?? serverUrl;

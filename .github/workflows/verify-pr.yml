@@ -237,7 +237,7 @@ jobs:
                     !path.endsWith('.test.ts')) ||
                   (path.startsWith('platform/build/workspace-cli-harness/') &&
                     !path.endsWith('.test.ts') &&
-                    /^(?:biome-plugins|catalog|naming|port|scripts)\//.test(
+                    /^(?:(?:biome-plugins|catalog|naming|port|scripts)\/|[^/]+\.json$)/.test(
                       path.slice('platform/build/workspace-cli-harness/'.length)
                     ))
                 ) {

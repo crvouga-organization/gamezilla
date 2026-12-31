@@ -33,6 +33,9 @@
       "@platform/browser-model-harness/*": [
         "./platform/system/browser-model-harness/src/*"
       ],
+      "@platform/browser-scenarios-harness/*": [
+        "./platform/system/browser-scenarios-harness/src/*"
+      ],
       "@platform/browser-shared/*": ["./platform/system/browser-shared/src/*"],
       "@platform/bun-test-solid-client/*": [
         "./platform/testing/bun-test-solid-client/src/*"
@@ -990,6 +993,12 @@
       ],
       "@product/sokoban-shared/*": [
         "./product/games/sokoban/sokoban-shared/src/*"
+      ],
+      "@product/solo-spaces-client/*": [
+        "./product/spaces/solo-spaces-client/src/*"
+      ],
+      "@product/solo-spaces-scenarios-harness/*": [
+        "./product/spaces/solo-spaces-scenarios-harness/src/*"
       ],
       "@product/space-doorbell-client/*": [
         "./product/spaces/space-doorbell-client/src/*"
