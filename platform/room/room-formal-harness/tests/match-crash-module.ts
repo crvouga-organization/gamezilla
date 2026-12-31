@@ -181,10 +181,11 @@ function applyPlay(
   if (!isPlayer(who) || who !== game.turn || payload.at !== game.rev)
     return conflict('not active turn or stale revision');
   const nextTurn = opponent(who);
-  const pgn =
-    game.pgn.length === 0
+  const delta =
+    payload.note === undefined
       ? payload.pgnDelta
-      : `${game.pgn} ${payload.pgnDelta}`;
+      : `${payload.pgnDelta} {${payload.note}}`;
+  const pgn = game.pgn.length === 0 ? delta : `${game.pgn} ${delta}`;
   const next: CrashGame = {
     ...game,
     ...spentClocks(game, nowMs),
