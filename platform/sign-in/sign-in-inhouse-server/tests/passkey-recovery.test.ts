@@ -128,6 +128,26 @@ describe('a new recovery code', () => {
     ).toBe(200);
   });
 
+  test('is not given to a stolen session or for another passkey', async () => {
+    await using it = await passkeyFixture();
+    const victim = await it.register(it.newKeychain());
+    const thief = it.newKeychain();
+    await it.register(thief);
+    const asked = await it.ask({ purpose: 'renew-code' }, bearer(victim.token));
+    const passkey = thief.prove({ ...asked, allowCredentials: [] }, APP_ORIGIN);
+    expect(
+      await it.send('passkey/recovery-code', { passkey }, bearer(victim.token))
+    ).toMatchObject({ status: 401, error: 'passkey_refused' });
+    expect(
+      (await it.send('passkey/options', { purpose: 'renew-code' })).status
+    ).toBe(401);
+    expect((await it.send('passkey/recovery-code', { passkey })).status).toBe(
+      401
+    );
+  });
+});
+
+describe('a new recovery code asked for with a named passkey', () => {
   // regression: a-security-key-could-not-renew-the-recovery-code
   test('is given when the device leaves out whose passkey it is', async () => {
     await using it = await passkeyFixture();
@@ -164,24 +184,6 @@ describe('a new recovery code', () => {
       expect(
         await it.send('passkey/recovery-code', { passkey }, bearer(token))
       ).toMatchObject({ status: 401, error: 'passkey_refused' });
-  });
-
-  test('is not given to a stolen session or for another passkey', async () => {
-    await using it = await passkeyFixture();
-    const victim = await it.register(it.newKeychain());
-    const thief = it.newKeychain();
-    await it.register(thief);
-    const asked = await it.ask({ purpose: 'renew-code' }, bearer(victim.token));
-    const passkey = thief.prove({ ...asked, allowCredentials: [] }, APP_ORIGIN);
-    expect(
-      await it.send('passkey/recovery-code', { passkey }, bearer(victim.token))
-    ).toMatchObject({ status: 401, error: 'passkey_refused' });
-    expect(
-      (await it.send('passkey/options', { purpose: 'renew-code' })).status
-    ).toBe(401);
-    expect((await it.send('passkey/recovery-code', { passkey })).status).toBe(
-      401
-    );
   });
 });
 
