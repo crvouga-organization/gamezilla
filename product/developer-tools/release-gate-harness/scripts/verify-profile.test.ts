@@ -16,6 +16,7 @@ import {
 import {
   activeProfile,
   applyProfileEnv,
+  coveragePackagePart,
   localVerifyArgs,
   NIGHTLY_SUITES,
   profileDeadlineSeconds,
@@ -251,39 +252,35 @@ describe('Verify Nightly workflow', () => {
 });
 
 describe('Verify Nightly coverage sharding', () => {
-  test('coverage shards partition coverage and formal-nightly tasks without gaps', () => {
-    const first = present(
-      verifyAggregatorTasks(
-        'verify-nightly:coverage',
-        MAIN_VERIFY_TASKS,
-        undefined,
-        '1/2'
-      ),
-      'coverage 1/2'
-    );
-    const second = present(
-      verifyAggregatorTasks(
-        'verify-nightly:coverage',
-        MAIN_VERIFY_TASKS,
-        undefined,
-        '2/2'
-      ),
-      'coverage 2/2'
-    );
-    expect(first.every((t) => t.endsWith('#formal-nightly'))).toBe(true);
-    expect(second.some((t) => t.endsWith('#formal-nightly'))).toBe(false);
+  test('coverage shards run the formal models on one runner and split the packages over the others', () => {
+    const shard = (place: string) =>
+      present(
+        verifyAggregatorTasks(
+          'verify-nightly:coverage',
+          MAIN_VERIFY_TASKS,
+          undefined,
+          place
+        ),
+        'coverage ' + place
+      );
+    const [first, second, third] = ['1/3', '2/3', '3/3'].map(shard);
+    expect(first?.every((t) => t.endsWith('#formal-nightly'))).toBe(true);
+    expect(second?.some((t) => t.endsWith('#formal-nightly'))).toBe(false);
     expect(second).toContain('//#task:verify:coverage');
-    expect([...first, ...second].sort()).toEqual(
-      [...NIGHTLY_SUITES.coverage.tasks].sort()
-    );
-    expect(() =>
-      verifyAggregatorTasks(
-        'verify-nightly:coverage',
-        MAIN_VERIFY_TASKS,
-        undefined,
-        '3/2'
-      )
-    ).toThrow('Unexpected coverage shard');
+    expect(third).toEqual(['//#task:verify:coverage']);
+    expect(
+      [
+        ...new Set([...(first ?? []), ...(second ?? []), ...(third ?? [])]),
+      ].sort()
+    ).toEqual([...NIGHTLY_SUITES.coverage.tasks].sort());
+    expect(coveragePackagePart(undefined)).toEqual({ index: 0, count: 1 });
+    expect(coveragePackagePart('2/3')).toEqual({ index: 0, count: 2 });
+    expect(coveragePackagePart('3/3')).toEqual({ index: 1, count: 2 });
+    for (const wrong of ['1/3', '4/3', '2/2', 'two'])
+      expect(() => coveragePackagePart(wrong)).toThrow(
+        'Unexpected coverage shard'
+      );
+    expect(() => shard('4/3')).toThrow('Unexpected coverage shard');
   });
 });
 
