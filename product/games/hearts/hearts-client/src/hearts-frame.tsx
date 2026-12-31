@@ -7,6 +7,7 @@ import {
   standingsByScore,
 } from '@platform/turn-game-shared/game-frame';
 import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
+import '@product/hearts-board-client/table-room.css';
 import { cardsPerPass, scoreLimit } from '@product/hearts-shared/hearts-limits';
 import {
   decodeHearts,

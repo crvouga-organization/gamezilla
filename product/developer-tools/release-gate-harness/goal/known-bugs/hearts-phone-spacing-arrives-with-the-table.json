@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone, the board and the line under the players jumped by 28 px a moment after a Hearts game began. The spacing for a table that is still on its way was in the stylesheet that only loads together with that table, so it could never apply before the table was there.",
+  "regressionTest": "product/games/hearts/hearts-client/tests/hearts-frame-workspace.test.ts"
+}
