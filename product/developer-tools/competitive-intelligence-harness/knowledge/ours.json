@@ -8124,15 +8124,27 @@
       "feature": "screen-reader-play",
       "game": null,
       "status": "partial",
-      "statement": "Board cells, cards and seats have spoken names, chess has a live region that announces moves, and Battleship announces hits, sunk ships and turns. Pong and light cycles are exposed only as a named application with status text, which is not enough to play a real-time game by ear.",
+      "statement": "Chess players can type moves, follow named squares in a grid, hear replies and ask for the position, a rank or file, the last move and both clocks. Local games announce low time. Cards and seats have spoken names. Battleship announces hits, sunk ships and turns.",
       "quality": {
         "rating": 3,
-        "reason": "Turn games are described with care, but two live games cannot be played by listening and no blind user test is recorded."
+        "reason": "Keyboard tests cover a chess game through checkmate. Pong and Light Cycles still lack enough information to play by ear, and a blind player has yet to evaluate the experience."
       },
       "proof": [
         {
           "kind": "source",
-          "path": "product/games/chess/chess-board-client/src/chess-board-live-region/index.tsx"
+          "path": "product/games/chess/chess-board-client/src/chess-board/commands.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/developer-tools/storybook-harness/tests/storybook/chess/integration.checks.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-ui-client/tests/game-readings.test.tsx"
+        },
+        {
+          "kind": "spec",
+          "path": "product/app-shell/specs/screen-reader-play.feature"
         },
         {
           "kind": "source",
@@ -8168,7 +8180,7 @@
         }
       ],
       "limitations": [
-        "Labels and specifications were read; no real screen reader was used in this audit.",
+        "The tests inspect accessible names and live messages. Speech with a real screen reader and a comparison by a blind player remain unverified.",
         "In spaces with fewer than five people the invite button is named without the person, because names are loaded only for larger groups."
       ]
     },

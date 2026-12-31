@@ -5,6 +5,8 @@ import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import styles from '../game-ui.module.css';
 
+export { useBoardReader } from '../game-readings';
+
 const LOW_MARK_SIZE = 'sm';
 
 /**
