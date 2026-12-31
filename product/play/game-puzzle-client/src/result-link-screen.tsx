@@ -21,13 +21,16 @@ import { usePrepareGames } from './use-prepare-games';
 
 type Board = NonNullable<GameClientDefinition['presentation']>['Board'];
 
-export function SharedPosition(props: {
+type ResultBoard = {
   title: string;
   position: string;
   Board: Board;
   gameId: string;
-  play: (href: string) => void;
-}) {
+};
+
+export function SharedPosition(
+  props: ResultBoard & { play: (href: string) => void }
+) {
   return (
     <GameActivity
       activity="result"
@@ -82,24 +85,40 @@ export function ResultLinkScreen() {
     return { ...board, title: game.title, Board: game.presentation.Board };
   });
   return (
+    <ResultLinkScreenView
+      target={target()}
+      pending={!games.length || !rules.games.length}
+      onGoHome={() => router.replace('/')}
+      onPlay={(href) => router.push(href)}
+    />
+  );
+}
+
+export function ResultLinkScreenView(props: {
+  target: ResultBoard | null;
+  pending: boolean;
+  onGoHome: () => void;
+  onPlay: (href: string) => void;
+}) {
+  return (
     <Page
       purpose="workbench"
       route="result-link"
       trail={[{ name: t`Shared game` }]}
     >
       <Show
-        when={target()}
+        when={props.target}
         keyed
         fallback={
           <Empty
             scope="page"
             subject="history"
-            read={{ pending: !games.length || !rules.games.length }}
+            read={{ pending: props.pending }}
             title={t`This position is unavailable`}
             body={t`Check that you opened the whole link.`}
             action={{
               label: t`Go to home`,
-              onClick: () => router.replace('/'),
+              onClick: props.onGoHome,
             }}
           />
         }
@@ -110,7 +129,7 @@ export function ResultLinkScreen() {
             position={board.position}
             title={board.title}
             gameId={board.gameId}
-            play={(href) => router.push(href)}
+            play={props.onPlay}
           />
         )}
       </Show>
