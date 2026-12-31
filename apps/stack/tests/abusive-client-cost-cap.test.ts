@@ -169,7 +169,6 @@ test('one abusive client per IP per colo has a bounded daily cost cap under #444
   const g = await readMeasuredGuards();
   expect(g.waf.action).toBe('block');
   expect(g.waf.characteristics).toEqual(['cf.colo.id', 'ip.src']);
-  // Conservative WAF ceiling: ignores mitigation_timeout block pause.
   const wafReqPerDay =
     (g.waf.requestsPerPeriod / g.waf.period) * SECONDS_PER_DAY;
   expect(wafReqPerDay).toBe(2_592_000);

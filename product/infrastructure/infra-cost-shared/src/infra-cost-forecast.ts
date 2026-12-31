@@ -432,6 +432,7 @@ export function rowFromLoads(
   own: Load,
   values: AssumptionValues
 ): ForecastRow {
+  assert.positive(mau, 'a forecast needs people');
   const usage = addUsage(people.usage, own.usage);
   const database = databaseNeed(
     people.statements + own.statements,

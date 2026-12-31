@@ -47,10 +47,7 @@ function lichessMonthlyCounts(mau: number): ActionCounts {
   };
 }
 
-function readingsFromForecast(
-  mau: number,
-  days: number
-): MeteredReadings {
+function readingsFromForecast(mau: number, days: number): MeteredReadings {
   const row = forecastAt(mau);
   const usage = usageFromBill(row.bill);
   const factor = days / 30;

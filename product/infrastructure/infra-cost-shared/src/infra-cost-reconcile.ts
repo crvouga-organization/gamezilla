@@ -16,8 +16,8 @@ import {
   MOVES_PER_SAVED_ROW,
   MOVES_WHEN_MEASURED,
   ownLoad,
-  peopleLoadFromPlay,
   type Play,
+  peopleLoadFromPlay,
   rowFromLoads,
 } from './infra-cost-forecast';
 import {
@@ -128,6 +128,7 @@ export function monthlyUsageFromReadings(
   readings: MeteredReadings
 ): MonthlyUsage {
   assertReadings(readings);
+  assert.positive(readings.days, 'reconciliation readings need positive days');
   const scale = DAYS_PER_MONTH / readings.days;
   const { cloudflare, planetscale } = readings;
   return {
@@ -227,18 +228,24 @@ function playFromCounts(
   };
 }
 
-function derivedActivityValues(
-  known: number,
-  counts: ActionCounts,
-  values: AssumptionValues
-): AssumptionValues {
-  const opensTotal =
+function sumOpens(counts: ActionCounts): number {
+  return (
     (counts.openAfterFriend ?? 0) +
     (counts.openAfterPlay ?? 0) +
     (counts.openAfterPuzzles ?? 0) +
     (counts.openAfterGame ?? 0) +
     (counts.openAgain ?? 0) +
-    (counts.openUnchanged ?? 0);
+    (counts.openUnchanged ?? 0)
+  );
+}
+
+function derivedActivityValues(
+  known: number,
+  counts: ActionCounts,
+  values: AssumptionValues
+): AssumptionValues {
+  assert.positive(known, 'a forecast needs known players');
+  const opensTotal = sumOpens(counts);
   return {
     ...values,
     opens: opensTotal / known,
