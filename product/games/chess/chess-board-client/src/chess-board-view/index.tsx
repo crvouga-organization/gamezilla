@@ -1,4 +1,5 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useOptionalColorScheme } from '@platform/ui-client/theme-context';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import {
@@ -24,6 +25,7 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
+  untrack,
 } from 'solid-js';
 import styles from '../chess-board/chess-board.module.css';
 import { ChessBoardBackground } from '../chess-board-background/index';
@@ -126,12 +128,14 @@ type BoardBodyArgs = {
   readonly props: ChessBoardProps;
   readonly ctrl: BoardController;
   readonly boardTestId: () => string;
+  readonly commandMessage?: Accessor<string> | undefined;
 };
 
 function BoardVisuals(args: BoardBodyArgs): JSX.Element {
   const game = () => args.ctrl.model.game();
   const ix = () => args.ctrl.model.interaction();
-  const liveMessage = useSpokenLastMove(() => args.ctrl);
+  const liveMessage =
+    untrack(() => args.commandMessage) ?? useSpokenLastMove(() => args.ctrl);
   return (
     <>
       <ChessBoardLiveRegion
@@ -328,7 +332,9 @@ function boardKey(
 export function ChessBoardView(args: {
   readonly props: ChessBoardProps;
   readonly ctrl: BoardController;
+  readonly commandMessage?: Accessor<string> | undefined;
 }): JSX.Element {
+  const { t } = useLingui();
   const helpId = createUniqueId();
   const boardTestId = () =>
     args.props.dataSet?.['testid'] ?? DEFAULT_CHESS_BOARD_TEST_ID;
@@ -353,18 +359,23 @@ export function ChessBoardView(args: {
       ref={args.ctrl.setHost}
       onKeyDown={(event) => boardKey(args, event)}
       // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabindex={0}
+      tabindex={args.commandMessage === undefined ? 0 : -1}
       role="application"
       aria-describedby={helpId}
-      aria-label={`Chess board, ${args.ctrl.orientation()} facing you`}
+      aria-label={
+        args.ctrl.orientation() === 'white'
+          ? t`Chess board, white facing you`
+          : t`Chess board, black facing you`
+      }
     >
       <span id={helpId} hidden>
-        Arrow keys move the cursor. Enter or Space selects. Escape cancels.
+        {t`Arrow keys move the cursor. Enter or Space selects. Escape cancels.`}
         {args.props.onBrowse
-          ? ' Swipe sideways or use Page Up, Page Down, Home and End to review moves. Press F to flip.'
+          ? t` Swipe sideways or use Page Up, Page Down, Home and End to review moves. Press F to flip.`
           : ''}
       </span>
       <BoardVisuals
+        commandMessage={args.commandMessage}
         props={args.props}
         ctrl={args.ctrl}
         boardTestId={boardTestId}
