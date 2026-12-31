@@ -428,3 +428,32 @@ test('the audit server answers every question the app asks before sign-in', asyn
     await site.close();
   }
 });
+
+test('the audit names each reason the page cannot be kept for Back and Forward', () => {
+  const lines = performanceDiagnostics({
+    audits: {
+      'bf-cache': {
+        score: 0,
+        displayValue: '2 failure reasons',
+        details: {
+          items: [
+            {
+              reason: 'Pages that use SharedWorker are not yet eligible.',
+              failureType: 'Pending browser support',
+            },
+            {
+              reason: 'Pages whose main resource has cache-control:no-store.',
+              failureType: 'Actionable',
+            },
+          ],
+        },
+      },
+    },
+  });
+  expect(lines).toContain(
+    'bf-cache Pending browser support: Pages that use SharedWorker are not yet eligible.'
+  );
+  expect(lines).toContain(
+    'bf-cache Actionable: Pages whose main resource has cache-control:no-store.'
+  );
+});
