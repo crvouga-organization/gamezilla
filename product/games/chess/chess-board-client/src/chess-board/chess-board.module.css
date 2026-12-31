@@ -361,7 +361,6 @@
   white-space: nowrap;
 }
 
-.command:not(:focus-within),
 .guidance:not(:has(:focus-visible)),
 .guidance > :not(.guidanceRow),
 .guidanceRow > :not(:has(.keyboardTrigger)) {
@@ -375,7 +374,6 @@
 .guidance:not(:has(:focus-visible)) [data-slot="collapsible-trigger"] {
   inline-size: max-content;
 }
-.command:focus-within,
 .guidance:has(:focus-visible) {
   position: absolute;
   z-index: 5;

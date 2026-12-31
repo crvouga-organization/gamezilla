@@ -70,7 +70,3 @@ export const WalnutClassicArrows: StoryObj<typeof meta> = {
     ],
   },
 };
-
-export const KeyboardGame: StoryObj<typeof meta> = {
-  args: { showGuidance: true, matchInput: true },
-};

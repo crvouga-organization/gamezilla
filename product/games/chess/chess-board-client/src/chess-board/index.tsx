@@ -14,11 +14,10 @@ import type {
 import type { ChessBoardProps } from '@product/chess-board-shared/chess-board-types';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, merge, Show, untrack } from 'solid-js';
+import { createMemo, merge, Show, untrack } from 'solid-js';
 import { createBoardController } from '../chess-board-controller';
 import { OptionalChessBoardFrame } from '../chess-board-frame/index';
 import { ChessBoardView } from '../chess-board-view/index';
-import { MatchCommands } from './commands';
 import { ChessBoardGuidance } from './guidance';
 import { ChessBoardLayout } from './layout';
 import {
@@ -34,11 +33,15 @@ import {
   type Recommendation,
 } from './puzzle-policy';
 
-type BoardInput = ChessBoardProps & {
-  readonly matchInput?: boolean | undefined;
-};
-
-function useChessBoard(input: BoardInput) {
+/**
+ * Solid chess board. Owns the rules (chess.js via `ChessGame`) so a parent
+ * only passes a FEN and listens for moves; see {@link ChessBoardProps}.
+ *
+ * Rendering is compositor-first: pieces are HTML boxes placed by
+ * `transform`, slides are Web Animations on `transform`, and a drag writes
+ * one style per pointer event with no framework work.
+ */
+export function ChessBoard(input: ChessBoardProps): JSX.Element {
   const [turned, setTurned] = createSteadySignal(
     () => input.onBrowse !== undefined,
     () => false
@@ -64,35 +67,12 @@ function useChessBoard(input: BoardInput) {
     () => (onSelection() ? ctrl.model.interaction().selected : null),
     (square) => untrack(onSelection)?.(square)
   );
-  return { props, ctrl };
-}
-
-/**
- * Solid chess board. Owns the rules (chess.js via `ChessGame`) so a parent
- * only passes a FEN and listens for moves; see {@link ChessBoardProps}.
- *
- * Rendering is compositor-first: pieces are HTML boxes placed by
- * `transform`, slides are Web Animations on `transform`, and a drag writes
- * one style per pointer event with no framework work.
- */
-export function ChessBoard(input: BoardInput): JSX.Element {
-  const [message, announce] = createSignal('');
-  const { props, ctrl } = useChessBoard(input);
   return (
     <ChessBoardLayout
       fitSquare={props.fitSquare}
       guidancePlacement={props.guidancePlacement}
       guidance={
         <Show when={props.showGuidance}>
-          <Show when={props.matchInput !== undefined}>
-            <MatchCommands
-              ctrl={ctrl}
-              canMove={props.matchInput === true}
-              fen={props.fen}
-              lastMove={props.lastMove}
-              announce={announce}
-            />
-          </Show>
           <ChessBoardGuidance props={props} ctrl={ctrl} />
         </Show>
       }
@@ -103,15 +83,7 @@ export function ChessBoard(input: BoardInput): JSX.Element {
           props.showCoordinates ? props.coordinatePlacement : undefined
         }
       >
-        <ChessBoardView
-          props={props}
-          ctrl={ctrl}
-          commandMessage={
-            props.showGuidance && props.matchInput !== undefined
-              ? message
-              : undefined
-          }
-        />
+        <ChessBoardView props={props} ctrl={ctrl} />
       </OptionalChessBoardFrame>
     </ChessBoardLayout>
   );
@@ -281,7 +253,6 @@ export function ChessPosition(props: Position): JSX.Element {
       variantStudy={'variantStudy' in props && props.variantStudy}
       orientation={props.orientation}
       interactive={acceptsInput(props, seat())}
-      matchInput={props.activity === 'match' ? props.interactive : undefined}
       onBrowse={props.onBrowse}
       onMove={props.onMove}
       onSelectionChange={props.onSelectionChange}

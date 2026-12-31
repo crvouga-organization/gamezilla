@@ -3,7 +3,7 @@ import { Avatar } from '@platform/ui-client/avatar';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Signal, Status } from '@platform/ui-semantic-client/semantic-status';
 import { Show } from 'solid-js';
-import { GameClock, useClockWarning } from './game-clock';
+import { GameClock } from './game-clock';
 import { GameCountdown } from './game-countdown';
 import { GameTableSeat } from './game-table-seat';
 
@@ -120,7 +120,6 @@ type TimeBudget = {
 /** Explain the remaining time against the participant's current budget. */
 export function TimeLeft(props: TimeBudget) {
   const { t } = useLingui();
-  const warning = useClockWarning(props);
   const describe = () => {
     const label = props.name;
     if (props.scope === 'session') return label;
@@ -132,19 +131,14 @@ export function TimeLeft(props: TimeBudget) {
   const scope = () =>
     props.scope === 'session' ? 'game-session' : 'multiplayer';
   return (
-    <>
-      <span class="sr-only" role="status" aria-live="polite" aria-atomic="true">
-        {warning()}
-      </span>
-      <GameClock
-        active={props.running}
-        value={props.remaining}
-        label={props.name}
-        low={props.scope === 'match' && props.low}
-        ariaLabel={describe()}
-        dataSet={{ testid: `${scope()}-${props.side}-clock` }}
-      />
-    </>
+    <GameClock
+      active={props.running}
+      value={props.remaining}
+      label={props.name}
+      low={props.scope === 'match' && props.low}
+      ariaLabel={describe()}
+      dataSet={{ testid: `${scope()}-${props.side}-clock` }}
+    />
   );
 }
 

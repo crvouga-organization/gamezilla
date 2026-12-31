@@ -1,10 +1,13 @@
-import { useLingui } from '@platform/lingui-solid-client/macro';
-import { isSquare } from '@product/chess-board-core-shared/geometry';
+import {
+  indexFromSquare,
+  isSquare,
+} from '@product/chess-board-core-shared/geometry';
 import { chessBoardSquareTestId } from '@product/chess-board-core-shared/probe';
 import type {
   BoardOrientation,
   CellFeedback,
   FileChar,
+  PieceType,
   Position,
   RankChar,
   Square,
@@ -17,11 +20,14 @@ import {
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, For } from 'solid-js';
 import styles from '../chess-board/chess-board.module.css';
-import { useChessSpeech } from '../chess-board/chess-speech';
 import { ChessGrid } from './chess-grid';
 
 const FILES: readonly FileChar[] = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const RANKS: readonly RankChar[] = ['8', '7', '6', '5', '4', '3', '2', '1'];
+
+const SQUARES_A8_TO_H1: readonly Square[] = RANKS.flatMap((r) =>
+  FILES.map((f): Square => `${f}${r}`)
+);
 
 export type ChessBoardHitGridProps = {
   readonly boardTestId: string;
@@ -42,10 +48,26 @@ export type ChessBoardHitGridProps = {
   >;
 };
 
+const PIECE_NAMES: Readonly<Record<PieceType, string>> = {
+  p: 'pawn',
+  n: 'knight',
+  b: 'bishop',
+  r: 'rook',
+  q: 'queen',
+  k: 'king',
+};
+
 function focusedSquare(target: EventTarget | null): Square | undefined {
   if (!(target instanceof HTMLElement)) return undefined;
   const square = target.dataset['square'];
   return square !== undefined && isSquare(square) ? square : undefined;
+}
+
+function squareName(square: Square, position: Position): string {
+  const piece = position[indexFromSquare(square)];
+  return piece === null || piece === undefined
+    ? `${square}, empty`
+    : `${square}, ${piece.color === 'w' ? 'White' : 'Black'} ${PIECE_NAMES[piece.type]}`;
 }
 
 function pressed(props: ChessBoardHitGridProps, square: Square) {
@@ -63,8 +85,7 @@ function setupKey(
     event.preventDefault();
     const next = moveCursor(square, event.key, props.orientation);
     if (next)
-      event.currentTarget
-        .closest('[role=grid]')
+      event.currentTarget.parentElement
         ?.querySelector<HTMLElement>(`[data-square="${next}"]`)
         ?.focus();
   } else if (event.key === 'Enter' || event.key === ' ') {
@@ -73,32 +94,14 @@ function setupKey(
   }
 }
 
-function useSquareLabel(props: ChessBoardHitGridProps) {
-  const { t } = useLingui();
-  const speech = useChessSpeech();
-  const targets = createMemo(() => new Set(props.legalTargets()));
-  return (square: Square): string => {
-    const name = speech.square(square, props.position());
-    let base = name;
-    if (props.browsing) {
-      const left = square.charAt(0) < 'e' === (props.orientation === 'white');
-      base = left ? t`${name}, Previous move` : t`${name}, Next move`;
-    } else {
-      const feedback = props.cellFeedback()?.[square]?.label;
-      if (feedback !== undefined) base = t`${name}, ${feedback}`;
-    }
-    return targets().has(square) ? t`${base}, Legal destination` : base;
-  };
-}
-
 /** Expose each chess square as a focusable button with its position and piece for screen readers. */
 export function ChessBoardHitGrid(props: ChessBoardHitGridProps): JSX.Element {
-  const { t } = useLingui();
-  const ariaLabel = useSquareLabel(props);
+  const targets = createMemo(() => new Set(props.legalTargets()));
   const disabled = () => !props.interactive;
+  const disabledAttr = () => (disabled() ? 'true' : 'false');
   return (
     <ChessGrid
-      aria-label={t`Chess board squares`}
+      aria-label="Chess board squares"
       disabled={disabled()}
       onSquareActivate={(square) => props.onSquareActivate(square)}
       class={`box absolute inset-0 ${styles['grid']}`}
@@ -112,42 +115,41 @@ export function ChessBoardHitGrid(props: ChessBoardHitGridProps): JSX.Element {
         if (square !== undefined) props.onSquareFocus(square);
       }}
     >
-      <For each={RANKS}>
-        {(rank) => (
-          <div role="row">
-            <For each={FILES}>
-              {(file) => {
-                const square: Square = `${file}${rank}`;
-                return (
-                  <div role="gridcell">
-                    <button
-                      type="button"
-                      onKeyDown={
-                        props.direct
-                          ? (event) => setupKey(props, square, event)
-                          : undefined
-                      }
-                      class={`${styles['cell']} ${styles['square']}`}
-                      style={{
-                        transform: cellTransform(square, props.orientation),
-                      }}
-                      data-testid={chessBoardSquareTestId(
-                        props.boardTestId,
-                        square
-                      )}
-                      data-square={square}
-                      data-companion-cell={square}
-                      aria-disabled={disabled() ? 'true' : 'false'}
-                      aria-label={ariaLabel(square)}
-                      aria-pressed={pressed(props, square)}
-                      tabindex={props.cursor === square ? 0 : -1}
-                    />
-                  </div>
-                );
-              }}
-            </For>
-          </div>
-        )}
+      <For each={SQUARES_A8_TO_H1}>
+        {(square) => {
+          const ariaLabel = (): string => {
+            const name = squareName(square, props.position());
+            let base = name;
+            if (props.browsing) {
+              const left =
+                square.charAt(0) < 'e' === (props.orientation === 'white');
+              base = name + (left ? ', Previous move' : ', Next move');
+            } else {
+              const feedback = props.cellFeedback()?.[square]?.label;
+              if (feedback !== undefined) base = `${name}, ${feedback}`;
+            }
+            return targets().has(square) ? `${base}, Legal destination` : base;
+          };
+          return (
+            <button
+              type="button"
+              onKeyDown={
+                props.direct
+                  ? (event) => setupKey(props, square, event)
+                  : undefined
+              }
+              class={`${styles['cell']} ${styles['square']}`}
+              style={{ transform: cellTransform(square, props.orientation) }}
+              data-testid={chessBoardSquareTestId(props.boardTestId, square)}
+              data-square={square}
+              data-companion-cell={square}
+              aria-disabled={disabledAttr()}
+              aria-label={ariaLabel()}
+              aria-pressed={pressed(props, square)}
+              tabindex={props.cursor === square ? 0 : -1}
+            />
+          );
+        }}
       </For>
     </ChessGrid>
   );
