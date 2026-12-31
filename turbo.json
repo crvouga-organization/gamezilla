@@ -4574,6 +4574,46 @@
       "outputLogs": "errors-only",
       "outputs": [".cache/harness-report/part-181/**"]
     },
+    "test:spec:182": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
+        ".cache/spec-inputs/part-182.json"
+      ],
+      "env": [
+        "HARNESS_MODE",
+        "HARNESS_WITH_DOM",
+        "HARNESS_FIDELITY",
+        "PBT_NUM_RUNS",
+        "PBT_RANDOM",
+        "FC_SEED",
+        "QUINT_REPLAY_TRACES"
+      ],
+      "outputLogs": "errors-only",
+      "outputs": [".cache/harness-report/part-182/**"]
+    },
+    "test:spec:183": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
+        ".cache/spec-inputs/part-183.json"
+      ],
+      "env": [
+        "HARNESS_MODE",
+        "HARNESS_WITH_DOM",
+        "HARNESS_FIDELITY",
+        "PBT_NUM_RUNS",
+        "PBT_RANDOM",
+        "FC_SEED",
+        "QUINT_REPLAY_TRACES"
+      ],
+      "outputLogs": "errors-only",
+      "outputs": [".cache/harness-report/part-183/**"]
+    },
     "//#task:alerts": {
       "cache": false,
       "passThroughEnv": ["*"]
