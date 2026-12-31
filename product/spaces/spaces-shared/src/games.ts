@@ -7,7 +7,7 @@ import { createMessageRouter } from '@platform/message-shared/router';
 import type { HandleResult, RoomState } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 
-import type { GameCommandContext, GameDefinition } from './game';
+import type { GameCommandContext, GameDefinition, HeldGame } from './game';
 
 export type SelectedGameId = string | null;
 
@@ -68,13 +68,13 @@ export const GameScreenShown = gamesEvtNs(
 
 const SPACE_HELD_REASON = 'the space stays on the game under way';
 
-function heldGameScreen(
+export function heldGame(
   modules: readonly GameDefinition[],
   state: RoomState
-): string | null {
+): HeldGame | null {
   for (const module of modules) {
-    const screen = module.holdsSpace?.(state) ?? null;
-    if (screen !== null) return screen;
+    const held = module.holdsSpace?.(state) ?? null;
+    if (held !== null) return held;
   }
   return null;
 }
@@ -83,6 +83,13 @@ function refuseHeld(): HandleResult {
   return {
     ok: false,
     error: { type: ROOM_ERROR_TYPE.conflict, reason: SPACE_HELD_REASON },
+  };
+}
+
+function showHeld(game: string, screen: string): HandleResult {
+  return {
+    ok: true,
+    events: [GameSelected({ game }), GameScreenShown({ screen })],
   };
 }
 
@@ -107,11 +114,11 @@ function selectRegisteredGame(
   state: RoomState,
   game: SelectedGameId
 ): HandleResult {
-  if (
-    heldGameScreen(modules, state) !== null &&
-    game !== GamesRoomAttr.selected.from(state)
-  )
-    return refuseHeld();
+  const held = heldGame(modules, state);
+  if (held !== null && game !== GamesRoomAttr.selected.from(state))
+    return game !== null && game === held.game
+      ? showHeld(game, held.screen)
+      : refuseHeld();
   if (game !== null && !families.has(game))
     return { ok: true, events: [GameSelected({ game: null })] };
   const selected = GameSelected({ game });
@@ -126,8 +133,8 @@ function leadGameScreen(
   state: RoomState,
   screen: string
 ): HandleResult {
-  const held = heldGameScreen(modules, state);
-  if (held !== null && screen !== held) return refuseHeld();
+  const held = heldGame(modules, state);
+  if (held !== null && screen !== held.screen) return refuseHeld();
   return { ok: true, events: [GameScreenShown({ screen })] };
 }
 

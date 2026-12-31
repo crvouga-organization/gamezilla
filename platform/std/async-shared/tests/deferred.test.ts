@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import {
+  askAgainLater,
   deferredModule,
   prefetchDeferred,
+  setDeferredReachable,
   setDeferredRetryPause,
 } from '@platform/async-shared/deferred';
 
@@ -78,6 +80,116 @@ describe('a download the network lost', () => {
     const { screen, attempts } = failing(1, () => new Error('broken module'));
     await expect(screen.load()).rejects.toThrow('broken module');
     expect(attempts()).toBe(1);
+  });
+});
+
+const turns = async (count = 12): Promise<void> => {
+  for (let turn = 0; turn < count; turn++) await Promise.resolve();
+};
+
+function controlledPauses() {
+  const pauses: number[] = [];
+  let end: (() => void) | undefined;
+  setDeferredRetryPause((ms) => {
+    pauses.push(ms);
+    return new Promise((resolve) => {
+      end = resolve;
+    });
+  });
+  return {
+    pauses,
+    pass: async () => {
+      end?.();
+      await turns();
+    },
+  };
+}
+
+function unreachable(signals: AbortSignal[]) {
+  return (signal: AbortSignal): Promise<void> => {
+    const { promise, reject } = Promise.withResolvers<void>();
+    signals.push(signal);
+    signal.addEventListener('abort', () => reject(signal.reason));
+    return promise;
+  };
+}
+
+// regression: lost-parts-are-never-asked-for-again
+describe('a part the app is waiting for', () => {
+  afterEach(() => {
+    setDeferredRetryPause(undefined);
+    setDeferredReachable(undefined);
+  });
+
+  test('is asked for again after ever longer pauses, up to five minutes', async () => {
+    const { pauses, pass } = controlledPauses();
+    let asked = 0;
+    const stop = askAgainLater(async () => {
+      asked++;
+    });
+    expect(asked).toBe(0);
+    for (let round = 0; round < 7; round++) await pass();
+    stop();
+    expect(asked).toBe(7);
+    expect(pauses).toEqual([
+      10_000, 20_000, 40_000, 80_000, 160_000, 300_000, 300_000, 300_000,
+    ]);
+  });
+
+  test('is not asked for while the server cannot be reached', async () => {
+    const { pass } = controlledPauses();
+    let connect: (() => void) | undefined;
+    setDeferredReachable(
+      () =>
+        new Promise((resolve) => {
+          connect = resolve;
+        })
+    );
+    let asked = 0;
+    const stop = askAgainLater(async () => {
+      asked++;
+    });
+    await pass();
+    expect(asked).toBe(0);
+    connect?.();
+    await turns();
+    expect(asked).toBe(1);
+    stop();
+  });
+});
+
+describe('a part nobody waits for any more', () => {
+  afterEach(() => {
+    setDeferredRetryPause(undefined);
+    setDeferredReachable(undefined);
+  });
+
+  test('is not asked for', async () => {
+    const { pauses, pass } = controlledPauses();
+    let asked = 0;
+    const stop = askAgainLater(async () => {
+      asked++;
+    });
+    stop();
+    await pass();
+    expect(asked).toBe(0);
+    expect(pauses).toEqual([10_000]);
+  });
+
+  test('stops waiting for the server', async () => {
+    const { pass } = controlledPauses();
+    const signals: AbortSignal[] = [];
+    setDeferredReachable(unreachable(signals));
+    let asked = 0;
+    const stop = askAgainLater(async () => {
+      asked++;
+    });
+    await pass();
+    expect(signals.map((signal) => signal.aborted)).toEqual([false]);
+    stop();
+    await turns();
+    expect(signals.map((signal) => signal.aborted)).toEqual([true]);
+    expect(asked).toBe(0);
   });
 });
 

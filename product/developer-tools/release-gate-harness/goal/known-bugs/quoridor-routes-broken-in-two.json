@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone about 480 pixels high the button 'Routes' below the Quoridor board was so narrow that its word was broken into 'Rout' and 'es'.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/bot-game-result/integration.checks.ts"
+}

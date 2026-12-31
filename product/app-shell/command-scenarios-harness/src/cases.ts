@@ -71,13 +71,39 @@ const OWN_NOTES_OF_THE_SERVER =
 type Housekeeping = {
   readonly table: string;
   readonly reason: string;
-  readonly isIt: (change: Change) => boolean;
+  readonly isIt: (change: Change, moment: Moment) => boolean;
 };
 
 const isOver = (end: unknown, now: unknown): boolean =>
   typeof end === 'string' &&
   typeof now === 'string' &&
   Date.parse(end) <= Date.parse(now);
+
+const appliedMembers = (moment: Moment): ReadonlySet<string> =>
+  new Set(
+    moment.reactions.flatMap(({ delivery, verdicts }) =>
+      [...verdicts.values()].some(({ status }) => status === APPLIED)
+        ? [delivery.device.member]
+        : []
+    )
+  );
+
+function isForgottenMatch(change: Change, moment: Moment): boolean {
+  if (change.before === null || change.after !== null) return false;
+  const matchId = change.before['match_id'];
+  if (typeof matchId !== 'string') return false;
+  const senders = appliedMembers(moment);
+  if (senders.size === 0) return false;
+  const members = [
+    ...(moment.before.get('matchmaking_matched')?.values() ?? []),
+  ].filter((row) => row['match_id'] === matchId);
+  if (!members.some((row) => senders.has(String(row['owner_id'])))) {
+    return false;
+  }
+  const memberIds = new Set(members.map((row) => row['id']));
+  const owners = moment.after.get('matchmaking_owners')?.values() ?? [];
+  return [...owners].every((row) => !memberIds.has(row['current_id']));
+}
 
 export const HOUSEKEEPING: readonly Housekeeping[] = [
   {
@@ -104,16 +130,22 @@ export const HOUSEKEEPING: readonly Housekeeping[] = [
     isIt: ({ before, after }) =>
       before === null && after?.['current_id'] === null,
   },
+  {
+    table: 'matchmaking_matched',
+    reason:
+      'Whoever searches again forgets a finished match once nobody in it still holds that search.',
+    isIt: isForgottenMatch,
+  },
 ];
 
-export const isOwnNote = (change: Change): boolean =>
+export const isOwnNote = (change: Change, moment: Moment): boolean =>
   OWN_NOTES_OF_THE_SERVER.test(change.table) ||
   HOUSEKEEPING.some(
-    ({ table, isIt }) => table === change.table && isIt(change)
+    ({ table, isIt }) => table === change.table && isIt(change, moment)
   );
 
-export const effectsIn = ({ changes }: Moment): readonly Change[] =>
-  changes.filter((change) => !isOwnNote(change));
+export const effectsIn = (moment: Moment): readonly Change[] =>
+  moment.changes.filter((change) => !isOwnNote(change, moment));
 
 export type Case = {
   readonly moment: Moment;

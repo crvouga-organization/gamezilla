@@ -276,7 +276,7 @@ type FrameSpace =
   | boolean
   | 'mirror'
   | {
-      readonly access: 'active' | 'mirror';
+      readonly access: 'active' | 'mirror' | (() => 'active' | 'mirror');
       readonly paused?: () => boolean;
       readonly frame?: FramePort;
     };
@@ -288,12 +288,13 @@ export function mountFrame(
   inSpace: FrameSpace = false
 ) {
   const time = createHarnessClock();
-  const access =
-    typeof inSpace === 'object'
-      ? inSpace.access
-      : inSpace === 'mirror'
-        ? 'mirror'
-        : 'active';
+  const access = () => {
+    if (typeof inSpace !== 'object')
+      return inSpace === 'mirror' ? 'mirror' : 'active';
+    return typeof inSpace.access === 'function'
+      ? inSpace.access()
+      : inSpace.access;
+  };
   const paused = typeof inSpace === 'object' ? inSpace.paused : undefined;
   const frame = typeof inSpace === 'object' ? inSpace.frame : undefined;
 
@@ -304,7 +305,7 @@ export function mountFrame(
           when={inSpace !== false}
           fallback={<FrameScenario session={props} mode={mode} />}
         >
-          <VisitSession access={access} paused={paused?.() === true}>
+          <VisitSession access={access()} paused={paused?.() === true}>
             <FrameScenario session={props} mode={mode} />
           </VisitSession>
         </Show>

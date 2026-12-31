@@ -20,6 +20,7 @@ import {
 } from './identity';
 import type { ProviderAnswers } from './provider-walk';
 import { completeProviderSignIn } from './provider-walk';
+import { providerWindowOpened } from './provider-window';
 import { actorUsername } from './run-scope';
 
 const WAIT_MS = 15_000;
@@ -285,6 +286,7 @@ export const abandonSignIn = scenarioAction({
     ).catch(() => false);
     if (offered) {
       await method.tap({ timeoutMs: WAIT_MS });
+      await providerWindowOpened(s, actorId, provider);
       const actor = s.actors.get(actorId);
       if (actor !== undefined) {
         await actor.externalPage.close();

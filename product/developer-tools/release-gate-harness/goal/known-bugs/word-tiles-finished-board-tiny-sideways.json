@@ -1,0 +1,4 @@
+{
+  "summary": "After a game of Word Tiles the final scoring stood above the board on a phone held sideways and left it about a third of the height. The scoring now stands beside the board.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/word-tiles-sideways/integration.checks.ts"
+}

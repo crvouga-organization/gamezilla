@@ -63,7 +63,7 @@ function createAuthSessionStore(args: {
   readonly fetch: HttpFetch;
   readonly baseURL: string;
   readonly bearerStore: BearerTokenStore;
-  readonly beforeRefresh: () => void;
+  readonly beforeRefresh: () => Promise<void>;
 }): AuthSessionStore & { fail(error: Error): void } {
   const listeners = new Set<() => void>();
   let state: AuthSessionState = AUTH_SESSION_INITIAL;
@@ -85,7 +85,7 @@ function createAuthSessionStore(args: {
       };
     },
     async refresh() {
-      args.beforeRefresh();
+      await args.beforeRefresh();
       generation += 1;
       const mine = generation;
       const next = await loadSessionState(args);
@@ -181,9 +181,7 @@ export function createInhouseAuthClient(
     fetch: config.fetch,
     baseURL: config.baseURL,
     bearerStore,
-    beforeRefresh: () => {
-      void revocations.flush();
-    },
+    beforeRefresh: () => revocations.flush(),
   });
   void revocations.flush();
   const ctx: SignInCtx = { config, bearerStore, callbackUrl, session };

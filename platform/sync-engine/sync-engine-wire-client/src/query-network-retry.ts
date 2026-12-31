@@ -1,15 +1,10 @@
 import type { Timers } from '@platform/clock-shared/types';
-import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import type { QueryRetryNotice } from '@platform/sync-engine-shared/define-query';
-import { SyncHttpServerError } from './sync-http-server-error';
+import { SyncApiAuthError } from './sync-api-auth-error';
+import { parseRateLimitRetryMs } from './sync-http-rate-limit-error';
 
-function transient(error: unknown): boolean {
-  if (error instanceof HttpNetworkError) return true;
-  if (error instanceof SyncHttpServerError) return true;
-  return (
-    error instanceof Error &&
-    (error.name === 'HttpNetworkError' || error.name === 'SyncHttpServerError')
-  );
+function isFinal(error: unknown): boolean {
+  return error instanceof SyncApiAuthError && error.reason !== 'expired';
 }
 
 function createQueryNetworkRetry(timers: Timers, wake: () => void) {
@@ -28,9 +23,12 @@ function createQueryNetworkRetry(timers: Timers, wake: () => void) {
       if (withEverything || timer === null) reset();
     },
     failed: (error: unknown): number | null => {
-      if (!transient(error)) return null;
+      if (isFinal(error)) return null;
       if (timer !== null) return delay;
-      delay = Math.min(1000 * 2 ** failures, 30_000);
+      delay = Math.max(
+        parseRateLimitRetryMs(error) ?? 0,
+        Math.min(1000 * 2 ** failures, 30_000)
+      );
       failures = Math.min(failures + 1, 5);
       timer = timers.setTimeout(() => {
         timer = null;

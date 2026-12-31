@@ -1,0 +1,4 @@
+{
+  "summary": "A game found by name could start before its space had chosen that game. The space then refused the choice because a game was under way, although it was that very game. A friend who joined was told that the host was still choosing, and the player could not get back to their own game. The space now takes the game under way and shows its board.",
+  "regressionTest": "product/spaces/spaces-shared/tests/space-held-by-a-game.test.ts"
+}

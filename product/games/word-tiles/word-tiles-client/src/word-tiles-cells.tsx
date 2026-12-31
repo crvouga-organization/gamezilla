@@ -21,6 +21,7 @@ import {
 } from '@product/word-tiles-shared/word-tiles-tiles';
 import { createMemo } from 'solid-js';
 import type { Candidate } from './word-tiles-candidate';
+import { pointsText } from './word-tiles-counts';
 
 export function squareName(square: Bonus): string {
   switch (square) {
@@ -245,7 +246,7 @@ export function rackTiles(
         points,
         selected,
         placed,
-        label: `${name}, ${t`${points} points`}${state === '' ? '' : `, ${state}`}`,
+        label: `${name}, ${pointsText(points)}${state === '' ? '' : `, ${state}`}`,
         enabled: editable,
       },
     ];

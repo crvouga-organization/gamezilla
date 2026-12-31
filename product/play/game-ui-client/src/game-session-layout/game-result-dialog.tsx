@@ -90,9 +90,11 @@ export function GameResultDialog(props: {
       <div class={styles['body']}>
         {props.outcome}
         <ToastStack placement="dialog">{props.alerts}</ToastStack>
-        <div class={styles['primary']}>{props.primaryAction}</div>
-        <div class={styles['actions']}>{props.actions}</div>
-        <div class={styles['footer']}>{props.footer}</div>
+        <div class={styles['next']}>
+          <div class={styles['primary']}>{props.primaryAction}</div>
+          <div class={styles['actions']}>{props.actions}</div>
+          <div class={styles['footer']}>{props.footer}</div>
+        </div>
       </div>
     </ResponsiveSurface>
   );

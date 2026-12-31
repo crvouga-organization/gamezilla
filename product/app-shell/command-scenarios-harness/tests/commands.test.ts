@@ -259,14 +259,13 @@ const gameNumber = (index: number): JsonValue => ({
 });
 
 const housekeepingIn = ({ moments }: World): readonly string[] =>
-  moments
-    .flatMap(({ changes }) => changes)
-    .flatMap((change) =>
+  moments.flatMap((moment) =>
+    moment.changes.flatMap((change) =>
       HOUSEKEEPING.filter(
-        ({ table, isIt }) => table === change.table && isIt(change)
-      )
+        ({ table, isIt }) => table === change.table && isIt(change, moment)
+      ).map(({ reason }) => reason)
     )
-    .map(({ reason }) => reason);
+  );
 
 type RoomWithAGame = {
   readonly state: readonly unknown[];
@@ -311,6 +310,24 @@ async function letTimeRunOut(script: Commands, at: number): Promise<void> {
     recipe: {
       gameId: gameNumber(FINISHED_GAME_OF_SOMEBODY_GONE),
       requestId: { '#fresh': 0 },
+    },
+  });
+  await answerTo(script, 'moderator', {
+    name: 'findChessOpponent',
+    recipe: {
+      requestId: { '#fresh': 0 },
+      spaceId: { '#known space_id': 0 },
+      stakes: 'rated',
+      timeControl: '3d',
+    },
+  });
+  await answerTo(script, 'cleo', {
+    name: 'findChessOpponent',
+    recipe: {
+      requestId: { '#fresh': 0 },
+      spaceId: { '#known space_id': 0 },
+      stakes: 'casual',
+      timeControl: '5+0',
     },
   });
 }

@@ -1,7 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
-import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import {
+  createHarnessClock,
+  type HarnessClockBundle,
+} from '@platform/clock-shared/harness-clock';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
 import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
@@ -11,12 +14,13 @@ import { MutationClientContext } from '@platform/sync-engine-client/mutation-cli
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
+import { Observation } from '@platform/ui-evidence-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
 import { usePermissions } from '@product/permissions-client/use-permissions';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
 import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
-import { cleanup } from '@solidjs/testing-library';
+import { cleanup, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 
 afterEach(cleanup);
@@ -69,12 +73,17 @@ function isRowsOf<T extends Row>(rows: readonly Row[]): rows is T[] {
   return rows.every((row) => typeof row === 'object');
 }
 
-function rowsFor<T extends Row>(querySql: string): T[] {
+function rowsFor<T extends Row>(
+  querySql: string,
+  ledger: readonly Row[] = []
+): T[] {
   const rows: Row[] = querySql.includes('FROM client_config')
     ? [...CONFIG_ROWS]
     : querySql.includes('FROM billing_subscriptions')
       ? [...SUB_ROWS]
-      : [];
+      : querySql.includes('FROM permissions_quota_ledger')
+        ? [...ledger]
+        : [];
   if (!isRowsOf<T>(rows)) throw new TypeError('rows must be records');
   return rows;
 }
@@ -105,7 +114,10 @@ function fakeAuthPort(): AuthClientPort {
   };
 }
 
-function fakeSyncEngine(lastSyncedAtMs: number | null): SyncEngine {
+function fakeSyncEngine(
+  lastSyncedAtMs: number | null,
+  ledger: readonly Row[]
+): SyncEngine {
   return {
     db: {
       connect: unused,
@@ -116,7 +128,7 @@ function fakeSyncEngine(lastSyncedAtMs: number | null): SyncEngine {
       prepare: unused,
     },
     watch: (query) => ({
-      getSnapshot: () => rowsFor(query.sql),
+      getSnapshot: () => rowsFor(query.sql, ledger),
       getHydrated: () => true,
       subscribe: () => () => undefined,
     }),
@@ -151,8 +163,10 @@ function fakeSyncEngine(lastSyncedAtMs: number | null): SyncEngine {
   };
 }
 
-test('usePermissions.consume passes lastSyncedAtMs so offline grace expiry matches useAccessFacts', async () => {
-  const time = createHarnessClock({ startMs: NOW_MS });
+async function mountPermissions(
+  time: HarnessClockBundle,
+  ledger: readonly Row[] = []
+): Promise<ReturnType<typeof usePermissions>> {
   const stored: Record<string, string> = {
     lastLocalAccountId: ME,
     sessionToken: 'session-token',
@@ -170,8 +184,13 @@ test('usePermissions.consume passes lastSyncedAtMs so offline grace expiry match
 
   let api: ReturnType<typeof usePermissions> | undefined;
   function Probe() {
-    api = usePermissions();
-    return null;
+    const permissions = usePermissions();
+    api = permissions;
+    return (
+      <Observation testId="rated-puzzles-left">
+        {String(permissions.remaining(ACTION.puzzleRatedSolve))}
+      </Observation>
+    );
   }
 
   renderWithI18n(() => (
@@ -180,7 +199,7 @@ test('usePermissions.consume passes lastSyncedAtMs so offline grace expiry match
         <AuthClientProvider port={fakeAuthPort()}>
           <IdProvider createId={() => 'id-1'} random={() => 0.5}>
             <MutationClientContext value={mutationClient}>
-              <SyncEngineProvider value={fakeSyncEngine(STALE_SYNC_MS)}>
+              <SyncEngineProvider value={fakeSyncEngine(STALE_SYNC_MS, ledger)}>
                 <Probe />
               </SyncEngineProvider>
             </MutationClientContext>
@@ -194,10 +213,33 @@ test('usePermissions.consume passes lastSyncedAtMs so offline grace expiry match
     await Promise.resolve();
     flush();
   }
-
   if (!api) throw new Error('permissions hook did not mount');
+  return api;
+}
+
+test('usePermissions.consume passes lastSyncedAtMs so offline grace expiry matches useAccessFacts', async () => {
+  const api = await mountPermissions(createHarnessClock({ startMs: NOW_MS }));
   const canDecision = api.can(ACTION.puzzleRatedSolve);
   const consumeDecision = await api.consume(ACTION.puzzleRatedSolve, 'k-1');
   expect(canDecision.limit).toBe(2);
   expect(consumeDecision.limit).toBe(2);
+});
+
+// regression: daily-counts-stand-still-at-midnight
+test('the daily count on an open screen starts again at midnight UTC', async () => {
+  const time = createHarnessClock({ startMs: NOW_MS });
+  await mountPermissions(time, [
+    {
+      quota: ACTION.puzzleRatedSolve,
+      amount: 2,
+      consumed_at: new Date(NOW_MS).toISOString(),
+    },
+  ]);
+  const left = screen.getByTestId('rated-puzzles-left');
+  time.clock.set(Date.parse('2026-12-19T23:59:59.999Z'));
+  flush();
+  expect(left.textContent).toBe('0');
+  time.clock.advance(1);
+  flush();
+  expect(left.textContent).toBe('2');
 });
