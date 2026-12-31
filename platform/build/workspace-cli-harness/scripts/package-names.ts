@@ -143,7 +143,7 @@ const PRODUCT_FAMILIES = [
   [/^app-shell-(?:client|harness|server|shared)$/, COMPOSITION_ROOT],
   [/^app-shell-vite-server$/, 'build-tooling'],
   [
-    /^(?:command-scenarios|command-server|match-scenarios|journey-scenarios)-harness$/,
+    /^(?:command-scenarios|command-server|match-scenarios|journey-scenarios|product-server|question-scenarios|wander-scenarios)-harness$/,
     'integration',
   ],
   [/^app-shell-/, 'feature'],
