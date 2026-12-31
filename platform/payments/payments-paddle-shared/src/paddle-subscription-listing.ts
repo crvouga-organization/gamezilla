@@ -5,8 +5,9 @@ import type {
   SubscriptionListRequest,
 } from '@platform/payments-shared/subscription';
 import type { PaddleApi } from './paddle-api';
-import { arrayOf, isPaddleSubscription } from './paddle-guards';
+import { isPaddleSubscription } from './paddle-guards';
 import { toSubscription } from './paddle-subscription-fields';
+import { arrayOf } from './value-guards';
 import type { PaddleSubscription } from './wire';
 import { PADDLE_CUSTOM_DATA } from './wire';
 
@@ -18,7 +19,7 @@ function listingOf(
   paddleSubscription: PaddleSubscription,
   endedSinceMs: number | null
 ): SubscriptionListing | null {
-  const subscription = toSubscription(paddleSubscription, false);
+  const subscription = toSubscription(paddleSubscription);
   if (
     paddleSubscription.customer_id.length === 0 ||
     !isSubscriptionListed(subscription, endedSinceMs)
