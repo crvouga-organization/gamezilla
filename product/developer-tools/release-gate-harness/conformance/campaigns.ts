@@ -45,7 +45,7 @@ function gateProblems(
         ? gatingTasks.has(id)
         : contractGateCovered(manifest.name, manifest.scripts, gatingTasks);
     if (!covered)
-      problems.push(`${domain}: the release gate does not run ${id}`);
+      problems.push(`${domain}: the verification suite does not run ${id}`);
   }
   return problems;
 }

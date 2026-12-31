@@ -2,8 +2,8 @@
 
 ## Reporting a vulnerability
 
-Report a suspected vulnerability privately. Never open a public issue, pull
-request or discussion about it.
+Report vulnerabilities privately, including those found in CI. Keep details
+out of issues, PRs and logs.
 
 - **Preferred:** GitHub private vulnerability reporting, on this repository's
   **Security** tab → **Report a vulnerability**.
@@ -17,7 +17,7 @@ and what an attacker could do with it. Do not include real people's data.
 
 ## What to expect
 
-- An acknowledgement, and then updates as the report is assessed and fixed.
+- Acknowledgement and updates during assessment and repair.
 - Credit in the fix's notes if you want it.
 - There is no bug bounty.
 

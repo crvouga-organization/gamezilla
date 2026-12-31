@@ -222,7 +222,7 @@ test('a shared input outside the package reaches the tasks that declare it', () 
   ]);
 });
 
-test('every pull request scans its commits for secrets, even one that changes only documentation', () => {
+test('local diff verification scans its commits for secrets, even one that changes only documentation', () => {
   expect(verified()).toEqual([SECRETS]);
   expect(verified('README.md', 'docs/CI_STAGE_POLICY.md')).toEqual([SECRETS]);
 });
@@ -499,7 +499,9 @@ test('describePrSelection emits a visible warning when structural tasks are defe
     { path: 'turbo.json', deleted: false },
   ]);
   expect(lines.some((line) => line.startsWith('::warning::'))).toBe(true);
-  expect(lines.some((line) => line.includes('nightly stage'))).toBe(true);
+  expect(lines.some((line) => line.includes('independent verification'))).toBe(
+    true
+  );
 });
 
 test('workspace-only lock edits reach owners and dependents without unrelated packages', () => {

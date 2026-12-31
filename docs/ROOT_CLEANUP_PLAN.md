@@ -18,7 +18,7 @@ files whenever a path changes.
   belong to the workspace CLI. See [delivery](DELIVERY.md) for CI responsibilities.
 - Use `bun run tools --help` or `bun run tools --list`. The top-level app
   [assembles the commands](../apps/tools.ts). The remaining mise
-  tasks cover package checks, CI contracts, PR verification and release verification.
+  tasks run optional local checks. `mise run verify-pr` checks a diff locally. GitHub runs no PR checks.
 - [Lingui](../lingui.config.ts) supplies extraction, compilation and Solid macro
   settings for Vite and Bun tests.
 - Keep Markdown in docs or context specs. The naming check recognizes project

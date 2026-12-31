@@ -2,7 +2,7 @@
 
 ## Delivery
 
-Claim work with GitHub assignees. Leave CI issues open for verification.
+Assign yourself the GitHub issue. Fix it manually or with your chosen tools. Merge immediately and leave closure to verification.
 
 [Optimistic CI/CD](OPTIMISTIC_CI_CD.md) · [Runbook](DELIVERY.md)
 
@@ -66,7 +66,7 @@ Add a production story per distinct state with behavior checks. `bun run storybo
 
 Use `bun agent check --tests --path product/games/pong/pong-shared/src/pong-variant.ts --depth 1` for inferred same-owner Bun tests or pass a test file. This bypasses custom test scripts. `check --path product/games/pong/pong-shared` runs owner tc, test and lint until failure. Both refresh declared feature variants. Unscoped `check` covers staged, unstaged and untracked changes, whitespace, changed TS formatting and root gates for root edits. After a shared contract edit run `types`. Expand to `check --full` for shared configuration.
 
-Owner checks, fixes, `mise run check`, root lint and batch types queue across checkouts. Direct Biome and tsc run outside it. Preview Bun fixes with `bun agent fix --lint --path <pkg>`. Add `--write` to apply. See [root tooling](ROOT_CLEANUP_PLAN.md).
+Local checks, fixes and batch types share a queue across checkouts. Direct Biome and tsc run outside it. Preview Bun fixes with `bun agent fix --lint --path <pkg>`. Add `--write` to apply. See [root tooling](ROOT_CLEANUP_PLAN.md).
 
 `bun verify` stops on failure. With `VERIFY_KEEP_GOING=1` it finishes independent tasks and still exits nonzero. On Linux ARM64 set BUN_CHROME_PATH to an absolute path to local Chromium for browser and Storybook checks. Other hosts use the pinned mise renderer.
 

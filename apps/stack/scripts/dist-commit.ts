@@ -29,7 +29,7 @@ export function assertDistBuiltFor(
   )
     return files;
   throw new Error(
-    `product-worker: ${dist} was not built for ${commitHash}; build it with VITE_COMMIT_HASH=${commitHash}, as the Release workflow does`
+    `product-worker: ${dist} was not built for ${commitHash}; build it with VITE_COMMIT_HASH=${commitHash}, as Deploy Web does`
   );
 }
 
