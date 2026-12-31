@@ -6,14 +6,11 @@ import { SpaceEnded } from '@product/spaces-shared/space-log-messages';
 import {
   SpaceAwayChanged,
   SpaceHostObserved,
-  SpaceMembersRoomAttr,
   SpaceSeatLeft,
-  spaceSeatMemberIds,
 } from '@product/spaces-shared/space-members-messages';
 import {
-  changeGameSessionAbsence,
   GameSessionAbsenceAttr,
-  updateGameSessionStandInPause,
+  updateGameSessionAbsence,
 } from './game-session-absence';
 import { GameSessionAvailableAttr } from './game-session-availability';
 import { GameSessionAbsencePaused } from './game-session-commands';
@@ -126,34 +123,15 @@ function departingGameSession(
   return side === null ? game : resignation(game, side, now, rules);
 }
 
-function spaceWaiting(state: RoomState): boolean {
-  const seats = spaceSeatMemberIds(state);
-  const away = SpaceMembersRoomAttr.away.from(state);
-  return seats.length > 0 && seats.every((id) => Object.hasOwn(away, id));
-}
-
-function absenceAvailabilityChange(state: RoomState, pausedAt: number | null) {
-  const waiting = spaceWaiting(state);
-  if (waiting && pausedAt === null) return false;
-  if (!waiting && pausedAt !== null && GameSessionAvailableAttr.from(state))
-    return true;
-  return null;
-}
-
 function hostAbsenceChange(
   state: RoomState,
   game: GameSession | null,
   now: number
 ) {
   const previous = GameSessionAbsenceAttr.from(state);
-  const available = absenceAvailabilityChange(state, previous.pausedAt);
-  const sharedAbsence =
-    available === null
-      ? previous
-      : changeGameSessionAbsence(state, available, now, previous);
-  const absence = updateGameSessionStandInPause(state, {
+  const absence = updateGameSessionAbsence(state, {
     previous,
-    absence: sharedAbsence,
+    available: GameSessionAvailableAttr.from(state),
     game,
     now,
   });

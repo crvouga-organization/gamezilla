@@ -12,7 +12,7 @@ import type { CatalogueLoadScreenViewProps } from './catalogue-load-screen-view'
 import type { CatalogueSourceView } from './catalogue-load-view';
 import { StoryDevice } from './content-story-game.example';
 
-export const STORY_LOAD_COPY: CatalogueLoadCopy = {
+const STORY_LOAD_COPY: CatalogueLoadCopy = {
   title: () => 'Load chess puzzles',
   subtitle: () =>
     'Upload a missing Lichess file, then load its puzzles into this environment.',

@@ -273,6 +273,7 @@ function defersClientConfigMaterialization(
     pathname === MUTATIONS_PATH ||
     pathname === QUERY_PATH ||
     pathname === PUBLIC_ANSWERS_PATH ||
+    pathname === PUBSUB_PATH ||
     pathname === ROOM_PATH ||
     pathname === ROOM_TICKET_PATH ||
     isBlobsPath(pathname)
@@ -296,6 +297,7 @@ const SINGLE_CONNECTION_PATHS: ReadonlySet<string> = new Set([
   READINESS_PATH,
   MUTATIONS_PATH,
   PUBLIC_ANSWERS_PATH,
+  PUBSUB_PATH,
   ROOM_PATH,
   ROOM_TICKET_PATH,
   AUTH_SESSION_PATH,
@@ -304,17 +306,11 @@ const SINGLE_CONNECTION_PATHS: ReadonlySet<string> = new Set([
 ]);
 
 async function requestConnections(
-  request: Request,
-  clientConfigMaterialized: boolean
+  request: Request
 ): Promise<RequestConnections | undefined> {
   const { pathname } = new URL(request.url);
   if (SINGLE_CONNECTION_PATHS.has(pathname)) {
     return { connections: 1 };
-  }
-  if (pathname === PUBSUB_PATH) {
-    return clientConfigMaterialized
-      ? { connections: 2, expectedReads: 1 }
-      : { connections: 1 };
   }
   if (pathname === IDENTITY_REFRESH_PATH) {
     return { connections: 2, expectedReads: 1 };
@@ -425,10 +421,7 @@ async function attachRequestDatabase(
   const skipConfig = skipsClientConfigMaterialization(pathname, deferConfig);
   const sqlClient = await openRequestSqlClient(
     options,
-    await requestConnections(
-      c.req.raw,
-      clientConfigLatch.done || options.desiredClientConfig === null
-    )
+    await requestConnections(c.req.raw)
   );
   const sessionAuth = createSessionAuth(options);
   const followOns = followOnWork();

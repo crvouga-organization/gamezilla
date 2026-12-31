@@ -2,6 +2,7 @@
 
 import { normalizeSqliteType } from '@platform/db-schema-shared/type-map';
 import type {
+  CatalogHazard,
   IntrospectedCatalog,
   IntrospectedColumn,
   IntrospectedIndex,
@@ -9,6 +10,7 @@ import type {
 } from '@platform/db-schema-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { raw } from '@platform/sql-shared/sql';
+import { tableDdlHazards } from './table-ddl-hazards';
 
 type BatchedColumnRow = {
   readonly table_name: string;
@@ -19,12 +21,14 @@ type BatchedColumnRow = {
   readonly pk: number;
 };
 
-type BatchedIndexRow = {
+type BatchedRelationRow = {
+  readonly kind: string;
   readonly table_name: string;
-  readonly index_name: string;
-  readonly column_name: string;
+  readonly name: string;
+  readonly column_name: string | null;
   readonly is_unique: number;
   readonly is_partial: number;
+  readonly ddl: string | null;
 };
 
 const ALL_COLUMNS_SQL = raw<BatchedColumnRow>(
@@ -35,14 +39,18 @@ const ALL_COLUMNS_SQL = raw<BatchedColumnRow>(
    ORDER BY m.name, ti.cid`
 );
 
-const ALL_INDEXES_SQL = raw<BatchedIndexRow>(
-  `SELECT m.name AS table_name, il.name AS index_name, ii.name AS column_name,
-          il."unique" AS is_unique, il.partial AS is_partial
+const INDEXES_AND_HAZARD_SOURCES_SQL = raw<BatchedRelationRow>(
+  `SELECT 'index' AS kind, m.name AS table_name, il.name AS name, ii.name AS column_name,
+          il."unique" AS is_unique, il.partial AS is_partial, NULL AS ddl, ii.seqno AS seqno
    FROM sqlite_master AS m
    JOIN pragma_index_list(m.name) AS il
    JOIN pragma_index_info(il.name) AS ii
    WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite_%' AND il.origin != 'pk'
-   ORDER BY m.name, il.name, ii.seqno`
+   UNION ALL
+   SELECT type, tbl_name, name, NULL, 0, 0, CASE WHEN type = 'table' THEN sql END, 0
+   FROM sqlite_master
+   WHERE type IN ('table', 'trigger') AND name NOT LIKE 'sqlite_%'
+   ORDER BY table_name, name, seqno`
 );
 
 function toIntrospectedColumn(row: BatchedColumnRow): IntrospectedColumn {
@@ -57,49 +65,100 @@ function toIntrospectedColumn(row: BatchedColumnRow): IntrospectedColumn {
   };
 }
 
+type CollectedTables = {
+  readonly allTableNames: Set<string>;
+  readonly columnsByTable: Map<string, IntrospectedColumn[]>;
+  readonly looseTables: Set<string>;
+};
+
 function collectTables(
   rows: readonly BatchedColumnRow[],
   inspect?: ReadonlySet<string>
-): {
-  readonly allTableNames: Set<string>;
-  readonly tables: Map<string, IntrospectedTable>;
-} {
+): CollectedTables {
   const allTableNames = new Set<string>();
   const columnsByTable = new Map<string, IntrospectedColumn[]>();
+  const looseTables = new Set<string>();
   for (const row of rows) {
     allTableNames.add(row.table_name);
     if (inspect !== undefined && !inspect.has(row.table_name)) continue;
     const cols = columnsByTable.get(row.table_name) ?? [];
     cols.push(toIntrospectedColumn(row));
     columnsByTable.set(row.table_name, cols);
+    if (row.is_strict !== 1) looseTables.add(row.table_name);
   }
+  return { allTableNames, columnsByTable, looseTables };
+}
+
+function collectHazards(
+  rows: readonly BatchedRelationRow[],
+  collected: CollectedTables
+): Map<string, CatalogHazard[]> {
+  const hazards = new Map<string, CatalogHazard[]>();
+  const add = (table: string, found: readonly CatalogHazard[]): void => {
+    if (!collected.columnsByTable.has(table) || found.length === 0) return;
+    hazards.set(table, [...(hazards.get(table) ?? []), ...found]);
+  };
+  for (const table of collected.looseTables) {
+    add(table, [{ kind: 'not_strict' }]);
+  }
+  for (const row of rows) {
+    if (row.kind === 'trigger') {
+      add(row.table_name, [{ kind: 'trigger', name: row.name }]);
+      continue;
+    }
+    if (row.kind !== 'table') continue;
+    add(row.table_name, tableDdlHazards(row.ddl ?? ''));
+  }
+  return hazards;
+}
+
+function toIntrospectedTables(
+  collected: CollectedTables,
+  hazards: ReadonlyMap<string, readonly CatalogHazard[]>
+): Map<string, IntrospectedTable> {
   const tables = new Map<string, IntrospectedTable>();
-  for (const [name, columns] of columnsByTable) {
-    tables.set(name, { name, columns });
+  for (const [name, columns] of collected.columnsByTable) {
+    const found = hazards.get(name);
+    tables.set(
+      name,
+      found === undefined
+        ? { name, columns }
+        : { name, columns, hazards: found }
+    );
   }
-  return { allTableNames, tables };
+  return tables;
 }
 
 function collectIndexes(
-  rows: readonly BatchedIndexRow[],
+  rows: readonly BatchedRelationRow[],
   inspect?: ReadonlySet<string>
 ): IntrospectedIndex[] {
   const grouped = new Map<
     string,
-    { name: string; table: string; columns: string[]; fullUniqueKey: boolean }
+    {
+      name: string;
+      table: string;
+      columns: string[];
+      fullUniqueKey: boolean;
+      unique: boolean;
+      partial: boolean;
+    }
   >();
   for (const row of rows) {
+    if (row.kind !== 'index' || row.column_name === null) continue;
     if (inspect !== undefined && !inspect.has(row.table_name)) continue;
-    const key = `${row.table_name}\0${row.index_name}`;
+    const key = `${row.table_name}\0${row.name}`;
     const existing = grouped.get(key);
     if (existing !== undefined) {
       existing.columns.push(row.column_name);
     } else {
       grouped.set(key, {
-        name: row.index_name,
+        name: row.name,
         table: row.table_name,
         columns: [row.column_name],
         fullUniqueKey: row.is_unique === 1 && row.is_partial === 0,
+        unique: row.is_unique === 1,
+        partial: row.is_partial === 1,
       });
     }
   }
@@ -138,14 +197,17 @@ export async function readSqliteCatalog(
   inspect?: ReadonlySet<string>
 ): Promise<IntrospectedCatalog> {
   const colRows = await client.query<BatchedColumnRow>(ALL_COLUMNS_SQL);
-  const { allTableNames, tables } = collectTables(colRows, inspect);
-  if (tables.size === 0) {
-    return { tables, indexes: [], allTableNames };
+  const collected = collectTables(colRows, inspect);
+  const { allTableNames } = collected;
+  if (collected.columnsByTable.size === 0) {
+    return { tables: new Map(), indexes: [], allTableNames };
   }
-  const indexRows = await client.query<BatchedIndexRow>(ALL_INDEXES_SQL);
+  const rows = await client.query<BatchedRelationRow>(
+    INDEXES_AND_HAZARD_SOURCES_SQL
+  );
   return {
-    tables,
-    indexes: collectIndexes(indexRows, inspect),
+    tables: toIntrospectedTables(collected, collectHazards(rows, collected)),
+    indexes: collectIndexes(rows, inspect),
     allTableNames,
   };
 }

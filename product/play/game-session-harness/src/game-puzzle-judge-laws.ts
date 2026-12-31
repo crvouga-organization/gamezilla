@@ -1,10 +1,11 @@
+import { validation } from '@platform/assert-shared/singleton';
 import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
 import {
   type PuzzleGame,
   setupPuzzle,
 } from '@product/game-puzzle-shared/puzzle-setup';
 import type { GameLaw } from './game-law-framework';
-import { law, must } from './game-law-framework';
+import { law } from './game-law-framework';
 import { judged, kindOf, puzzlesOf, rulesTrail } from './game-puzzle-trails';
 import type { TurnHarnessGame } from './harness-game';
 import type { PuzzleFixture, PuzzleFixtureMove } from './known-puzzles';
@@ -13,9 +14,9 @@ import { steppedIndices } from './stepped-indices';
 function solutionFollows(puzzleGame: PuzzleGame, fixture: PuzzleFixture): void {
   const { record } = fixture;
   const setup = setupPuzzle(puzzleGame, record.position, record.line);
-  must(setup.kind === 'ready', `${record.id} is set up as invalid`);
+  validation.ok(setup.kind === 'ready', `${record.id} is set up as invalid`);
   if (setup.kind !== 'ready') return;
-  must(
+  validation.ok(
     setup.solverSide === fixture.solverSide,
     `${record.id} is solved by ${setup.solverSide}, not ${fixture.solverSide}`
   );
@@ -28,20 +29,20 @@ function solutionFollows(puzzleGame: PuzzleGame, fixture: PuzzleFixture): void {
     const followed =
       verdict.kind === 'correct' &&
       (verdict.via === 'line' || (last && verdict.via === 'win'));
-    must(
+    validation.ok(
       followed,
       `${record.id}: the solution's ${action} is judged ${kindOf(verdict)}`
     );
     if (verdict.kind !== 'correct') return;
-    must(
+    validation.ok(
       verdict.label === fixture.labels[at],
       `${record.id}: the solution's ${action} is labelled ${verdict.label}, not ${String(fixture.labels[at])}`
     );
-    must(
+    validation.ok(
       verdict.position === trail[at + 1],
       `${record.id}: the solution's ${action} reaches ${verdict.position}, not ${String(trail[at + 1])}`
     );
-    must(
+    validation.ok(
       verdict.ends === last,
       `${record.id}: the puzzle ${last ? 'goes on after' : 'ends at'} ${action}`
     );
@@ -57,7 +58,7 @@ function legalJudged(puzzleGame: PuzzleGame, fixture: PuzzleFixture): void {
     layout.solverStep
   ))
     for (const action of puzzleGame.rules.legal(trail[at] ?? ''))
-      must(
+      validation.ok(
         judged(puzzleGame, fixture, { at, action }).kind !== 'illegal',
         `${fixture.record.id}: the legal ${action} is refused as no move`
       );
@@ -69,12 +70,12 @@ function wonAnotherWay(
   move: PuzzleFixtureMove
 ): void {
   const verdict = judged(puzzleGame, fixture, move);
-  must(
+  validation.ok(
     verdict.kind === 'correct' && verdict.via === 'win' && verdict.ends,
     `${fixture.record.id}: the other win ${move.action} is judged ${kindOf(verdict)}`
   );
   const line = [...fixture.record.line.slice(0, move.at), move.action];
-  must(
+  validation.ok(
     verdict.kind === 'correct' &&
       JSON.stringify(verdict.line) === JSON.stringify(line),
     `${fixture.record.id}: the other win does not end the line there`
@@ -93,7 +94,7 @@ function winsOnlyByLine(puzzleGame: PuzzleGame, fixture: PuzzleFixture): void {
       continue;
     const position = trail[index] ?? '';
     for (const action of rules.legal(position))
-      must(
+      validation.ok(
         action === lineMove ||
           rules.play(position, action, '', [])?.winner !== fixture.solverSide,
         `${fixture.record.id}: ${action} wins off the line at move ${String(index)}, but the game names no puzzle won another way`
@@ -107,7 +108,7 @@ function transposes(
   move: PuzzleFixtureMove
 ): void {
   const verdict = judged(puzzleGame, fixture, move);
-  must(
+  validation.ok(
     verdict.kind === 'correct' &&
       verdict.via === 'transposition' &&
       !verdict.ends,
@@ -116,7 +117,7 @@ function transposes(
   const line = [...fixture.record.line];
   const later = move.at + puzzleLineLayout(puzzleGame.puzzles).solverStep;
   [line[move.at], line[later]] = [line[later] ?? '', line[move.at] ?? ''];
-  must(
+  validation.ok(
     verdict.kind === 'correct' &&
       JSON.stringify(verdict.line) === JSON.stringify(line),
     `${fixture.record.id}: the transposition does not reorder the line`
@@ -166,7 +167,7 @@ function noMoveLaw(
     game,
     "its refused move and its opponent's move are no move",
     eachFixture(known, (fixture) => {
-      must(
+      validation.ok(
         puzzleLineLayout(puzzleGame.puzzles).solverStep === 1 ||
           fixture.opponentMove !== undefined,
         `${fixture.record.id}: no opponent move is named`
@@ -177,7 +178,7 @@ function noMoveLaw(
       ] as const) {
         if (move === undefined) continue;
         const verdict = judged(puzzleGame, fixture, move);
-        must(
+        validation.ok(
           verdict.kind === 'illegal',
           `${fixture.record.id}: the ${name} ${move.action} is judged ${kindOf(verdict)}`
         );
@@ -202,7 +203,7 @@ function solvingLaws(
       'its wrong move is judged wrong',
       eachFixture(known, (fixture) => {
         const verdict = judged(puzzleGame, fixture, fixture.wrongMove);
-        must(
+        validation.ok(
           verdict.kind === 'wrong',
           `${fixture.record.id}: the wrong move ${fixture.wrongMove.action} is judged ${kindOf(verdict)}`
         );

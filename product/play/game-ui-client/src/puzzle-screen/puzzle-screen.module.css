@@ -70,6 +70,10 @@
       overflow: auto hidden;
       scrollbar-width: none;
     }
+    & > .info:not(:empty) ~ [data-component="PuzzleTimeline"]:empty {
+      display: block;
+      min-block-size: var(--ui-control-size-md);
+    }
     justify-content: safe center;
     & > .info {
       order: 1;

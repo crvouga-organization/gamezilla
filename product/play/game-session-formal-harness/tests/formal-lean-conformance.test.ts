@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import type { RoomState } from '@platform/room-shared/types';
 import {
   field,
   flag,
   items,
   maybeNatural,
   naturals,
-} from '@product/game-session-formal-harness/formal-json';
+} from '@platform/formal-tools-server/formal-json';
+import type { RoomState } from '@platform/room-shared/types';
 import {
   buildLean,
   leanVectors,

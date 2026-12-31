@@ -25,19 +25,14 @@ import {
   type PuzzlePackStageScreenViewProps,
 } from '@product/game-puzzle-client/puzzle-pack-stage-screen-view';
 import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
-import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
-import { markWritten } from '@product/moderation-shared/user-written';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
 import {
   type ContentGame,
   ContentGameProvider,
 } from '@product/puzzle-draft-client/game-context';
-import {
-  PuzzlePacksLibraryProvider,
-  type PuzzlePacksLibraryState,
-} from '@product/puzzle-draft-client/puzzle-packs-library-context';
+import { PuzzlePacksLibraryProvider } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import {
   cleanup,
   fireEvent,
@@ -50,83 +45,19 @@ import userEvent from '@testing-library/user-event';
 import { createSignal, flush } from 'solid-js';
 import { syncEngineDouble } from '../../sync-engine-double';
 import { StageProviders } from '../puzzle-feed/puzzle-feed-stage-providers';
+import {
+  attempt,
+  first,
+  library,
+  next,
+  pack,
+  unused,
+} from './puzzle-pack-progress-fixture';
 
 afterEach(cleanup);
 
-function unused(): never {
-  throw new Error('Unexpected fixture access');
-}
-
-const attempt: ContentAttempt = {
-  id: 'solved-attempt',
-  owner_id: 'player',
-  game_id: 'counting',
-  puzzle_id: 'first',
-  source_id: 'first-edition',
-  mode: 'ordinary',
-  pack_revision_id: 'pack-edition',
-  current_position_id: 'solved-position',
-  activity_order: 1,
-  rules_version: 1,
-  updated_at: '',
-  deleted_at: null,
-};
-
-function revision(
-  documentId: string,
-  kind: ContentRevision['kind'],
-  definition: string
-): ContentRevision {
+function puzzleTestEngine(status: typeof INITIAL_SYNC_STATUS) {
   return {
-    id: `${documentId}-edition`,
-    document_id: documentId,
-    owner_id: 'publisher',
-    game_id: attempt.game_id,
-    kind,
-    edition: 1,
-    title: markWritten('puzzleTitle', documentId),
-    description: markWritten('puzzleDescription', ''),
-    difficulty: '',
-    definition,
-    rules_version: 1,
-    deleted_at: null,
-  };
-}
-
-const first = revision('first', 'puzzle', '{}');
-const next = revision('next', 'puzzle', '{}');
-const pack = revision(
-  'pack',
-  'pack',
-  JSON.stringify({
-    items: [first, next].map((item) => ({
-      puzzleId: item.document_id,
-      revisionId: item.id,
-    })),
-  })
-);
-
-const library: PuzzlePacksLibraryState = {
-  content: () => ({
-    documents: [],
-    drafts: [],
-    revisions: [pack, first, next],
-  }),
-  play: () => ({ attempts: [attempt], completions: [], positions: [] }),
-  isLoading: unused,
-  isFetching: unused,
-  get pages() {
-    return unused();
-  },
-};
-
-function mount(
-  content: () => JSX.Element,
-  mutate: MutationClient['mutate'],
-  open: ContentGame['open'],
-  time = createHarnessClock()
-): void {
-  const engine = {
     ...syncEngineDouble(),
     watch: () => ({
       getSnapshot: () => [],
@@ -134,10 +65,23 @@ function mount(
       subscribe: () => () => undefined,
     }),
     status: {
-      getSnapshot: () => INITIAL_SYNC_STATUS,
+      getSnapshot: () => status,
       subscribe: () => () => undefined,
     },
   };
+}
+
+function mount(
+  content: () => JSX.Element,
+  mutate: MutationClient['mutate'],
+  open: ContentGame['open'],
+  options: {
+    readonly time?: ReturnType<typeof createHarnessClock>;
+    readonly status?: typeof INITIAL_SYNC_STATUS;
+  } = {}
+): void {
+  const { time = createHarnessClock(), status = INITIAL_SYNC_STATUS } = options;
+  const engine = puzzleTestEngine(status);
   const game: ContentGame = {
     id: attempt.game_id,
     title: 'Counting',
@@ -183,7 +127,8 @@ function mount(
 function mountSolvedPuzzle(
   place: PuzzlePackStageScreenViewProps['place'],
   mutate: MutationClient['mutate'],
-  open: ContentGame['open']
+  open: ContentGame['open'],
+  status = INITIAL_SYNC_STATUS
 ): void {
   mount(
     () => {
@@ -223,7 +168,8 @@ function mountSolvedPuzzle(
       );
     },
     mutate,
-    open
+    open,
+    { status }
   );
 }
 
@@ -323,7 +269,7 @@ test.each([
       () => <SolvingPuzzle complete={complete()} solved={solved} />,
       unused,
       unused,
-      time
+      { time }
     );
     const before = [
       'content-undo',
@@ -514,3 +460,30 @@ test('reaching the daily limit says so in words instead of naming the quota', as
   );
   expect(document.body.textContent).not.toContain('denied');
 });
+
+test.each([true, false])(
+  'an unavailable next puzzle explains how to continue when online is %s',
+  async (online) => {
+    const message = 'This puzzle is not available. Choose an available puzzle.';
+    const open = mock(() => undefined);
+    mountSolvedPuzzle(
+      { screen: 'progress' },
+      async () => ({
+        ok: false,
+        failures: [
+          { rule: 'startPuzzleAttempt', code: 'PUZZLE_UNAVAILABLE', message },
+        ],
+      }),
+      open,
+      { ...INITIAL_SYNC_STATUS, online }
+    );
+    fireEvent.click(screen.getByTestId('content-next-puzzle'));
+    const notice = await screen.findByTestId('content-play-failed');
+    expect(notice.textContent).toContain(
+      online
+        ? message
+        : 'Reconnect to get this puzzle. Your saved attempts are kept.'
+    );
+    expect(open).not.toHaveBeenCalled();
+  }
+);

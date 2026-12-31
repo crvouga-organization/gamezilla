@@ -5,7 +5,7 @@ import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import {
   AudioPlaybackProvider,
   SoundsPreferenceProvider,
-} from '@platform/sounds-client/solid';
+} from '@platform/sounds-client/contexts';
 import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
 import {
   type ThemeLayout,

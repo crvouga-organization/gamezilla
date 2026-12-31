@@ -4,11 +4,8 @@ import type {
   PlayedPosition,
   TurnGames,
 } from '@platform/turn-game-shared/game-rules';
-import {
-  GAME_SIDES,
-  gameSides,
-  plainWinner,
-} from '@platform/turn-game-shared/game-rules';
+import { GAME_SIDES, gameSides } from '@platform/turn-game-shared/game-rules';
+import { plainWinner } from '@platform/turn-game-shared/game-winner';
 import type { Account, Ending } from './account';
 import { sameAccount, setupPending, stayedIn } from './account';
 import type { Choice } from './choices';

@@ -10,7 +10,7 @@ import {
   realpathSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import type { ConformanceNeed } from './game-conformance';
+import type { ConformanceNeed } from './shared-specifications';
 
 type NeedCheck = (value: string) => value is ConformanceNeed;
 

@@ -1,8 +1,11 @@
 // @sql-vendor-ok
 
 import { present } from '@platform/assert-shared/present';
+import { REPAIRABLE_DEFAULT_COLUMNS } from '@platform/db-schema-shared/catalog-hazards';
 import { pgTypeToToken } from '@platform/db-schema-shared/type-map';
 import type {
+  CatalogHazard,
+  CatalogHazardKind,
   IntrospectedCatalog,
   IntrospectedIndex,
   IntrospectedTable,
@@ -10,7 +13,7 @@ import type {
 } from '@platform/db-schema-shared/types';
 import type { PostgresSqlClient } from '@platform/sql-client-shared/interface';
 import { quotePgIdent } from '@platform/sql-client-shared/postgres-db-scope';
-import type { Sql } from '@platform/sql-shared/sql';
+import type { Sql, SqlFragment } from '@platform/sql-shared/sql';
 import sql, { join, raw } from '@platform/sql-shared/sql';
 
 export type CatalogReader = Pick<PostgresSqlClient, 'query' | 'dbScope'>;
@@ -85,10 +88,171 @@ function groupDeclaredColumns(
   return byTable;
 }
 
+type RelationRow = {
+  kind: string;
+  table_name: string;
+  name: string | null;
+};
+
+const DEFAULT_COLLATION_OID = 100;
+
+const HAZARD_KINDS: ReadonlySet<string> = new Set([
+  'trigger',
+  'check',
+  'foreign_key',
+  'exclusion',
+  'generated',
+  'identity',
+  'collation',
+  'row_security',
+  'rule',
+] satisfies CatalogHazardKind[]);
+
+function isHazardKind(kind: string): kind is CatalogHazardKind {
+  return HAZARD_KINDS.has(kind);
+}
+
+function tableNamesSql(schemaName: string): Sql<RelationRow> {
+  return sql<RelationRow>`
+    SELECT 'table' AS kind, c.relname AS table_name, NULL::text AS name
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = ${schemaName}
+      AND c.relkind = 'r'`;
+}
+
+type Scope = { readonly schemaName: string; readonly declared: SqlFragment };
+
+function triggersSql({ schemaName, declared }: Scope): Sql<RelationRow> {
+  return sql<RelationRow>`
+    SELECT 'trigger' AS kind, c.relname AS table_name, tg.tgname::text AS name
+    FROM pg_trigger tg
+    JOIN pg_class c ON c.oid = tg.tgrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = ${schemaName}
+      AND c.relname IN (${declared})
+      AND NOT tg.tgisinternal`;
+}
+
+function constraintsSql({ schemaName, declared }: Scope): Sql<RelationRow> {
+  return sql<RelationRow>`
+    SELECT
+      CASE con.contype WHEN 'c' THEN 'check' WHEN 'f' THEN 'foreign_key' ELSE 'exclusion' END AS kind,
+      c.relname AS table_name,
+      con.conname::text AS name
+    FROM pg_constraint con
+    JOIN pg_class c ON c.oid = con.conrelid OR c.oid = con.confrelid
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = ${schemaName}
+      AND c.relname IN (${declared})
+      AND con.contype IN ('c', 'f', 'x')`;
+}
+
+function columnShapesSql({ schemaName, declared }: Scope): Sql<RelationRow> {
+  return sql<RelationRow>`
+    SELECT
+      CASE
+        WHEN a.attgenerated <> '' THEN 'generated'
+        WHEN a.attidentity <> '' THEN 'identity'
+        ELSE 'collation'
+      END AS kind,
+      c.relname AS table_name,
+      a.attname::text AS name
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    JOIN pg_attribute a ON a.attrelid = c.oid
+    WHERE n.nspname = ${schemaName}
+      AND c.relkind IN ('r', 'p')
+      AND c.relname IN (${declared})
+      AND a.attnum > 0
+      AND NOT a.attisdropped
+      AND (a.attgenerated <> '' OR a.attidentity <> '' OR a.attcollation NOT IN (0, ${DEFAULT_COLLATION_OID}))`;
+}
+
+function rowSecuritySql({ schemaName, declared }: Scope): Sql<RelationRow> {
+  return sql<RelationRow>`
+    SELECT 'row_security' AS kind, c.relname AS table_name, NULL::text AS name
+    FROM pg_class c
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = ${schemaName}
+      AND c.relkind IN ('r', 'p')
+      AND c.relname IN (${declared})
+      AND c.relrowsecurity`;
+}
+
+function rulesSql({ schemaName, declared }: Scope): Sql<RelationRow> {
+  return sql<RelationRow>`
+    SELECT 'rule' AS kind, c.relname AS table_name, r.rulename::text AS name
+    FROM pg_rewrite r
+    JOIN pg_class c ON c.oid = r.ev_class
+    JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = ${schemaName}
+      AND c.relkind IN ('r', 'p')
+      AND c.relname IN (${declared})`;
+}
+
+function relationsSql(
+  schemaName: string,
+  declaredSet: ReadonlySet<string>
+): Sql<RelationRow> {
+  if (declaredSet.size === 0) return tableNamesSql(schemaName);
+  const scope: Scope = { schemaName, declared: join([...declaredSet]) };
+  const branches = [
+    tableNamesSql(schemaName),
+    triggersSql(scope),
+    constraintsSql(scope),
+    columnShapesSql(scope),
+    rowSecuritySql(scope),
+    rulesSql(scope),
+  ];
+  return sql<RelationRow>`${join(branches, ' UNION ALL ', '', '')}`;
+}
+
+function collectRelations(rows: readonly RelationRow[]): {
+  readonly allTableNames: Set<string>;
+  readonly hazards: Map<string, CatalogHazard[]>;
+} {
+  const allTableNames = new Set<string>();
+  const hazards = new Map<string, CatalogHazard[]>();
+  for (const row of rows) {
+    if (row.kind === 'table') {
+      allTableNames.add(row.table_name);
+      continue;
+    }
+    if (!isHazardKind(row.kind)) {
+      throw new Error(
+        `db-schema postgres catalog returned an unknown relation kind '${row.kind}'`
+      );
+    }
+    const found = hazards.get(row.table_name) ?? [];
+    found.push(
+      row.name === null
+        ? { kind: row.kind }
+        : { kind: row.kind, name: row.name }
+    );
+    hazards.set(row.table_name, found);
+  }
+  return { allTableNames, hazards };
+}
+
+function defaultHazards(
+  columns: readonly IntrospectedColumnOf[]
+): CatalogHazard[] {
+  return columns
+    .filter(
+      (col) =>
+        col.columnDefault != null &&
+        col.columnDefault !== '' &&
+        !REPAIRABLE_DEFAULT_COLUMNS.has(col.name)
+    )
+    .map((col) => ({ kind: 'default', name: col.name }));
+}
+
 async function readDeclaredPostgresTables(
   client: CatalogReader,
   schemaName: string,
-  declaredSet: ReadonlySet<string>
+  declaredSet: ReadonlySet<string>,
+  relationHazards: ReadonlyMap<string, readonly CatalogHazard[]>
 ): Promise<Map<string, IntrospectedTable>> {
   const tables = new Map<string, IntrospectedTable>();
   if (declaredSet.size === 0) return tables;
@@ -117,7 +281,14 @@ async function readDeclaredPostgresTables(
   `);
 
   for (const [name, columns] of groupDeclaredColumns(colRows, declaredSet)) {
-    tables.set(name, { name, columns });
+    const hazards = [
+      ...(relationHazards.get(name) ?? []),
+      ...defaultHazards(columns),
+    ];
+    tables.set(
+      name,
+      hazards.length === 0 ? { name, columns } : { name, columns, hazards }
+    );
   }
   return tables;
 }
@@ -172,6 +343,8 @@ async function readPostgresIndexes(
       table: row.tablename,
       columns,
       fullUniqueKey,
+      unique: pgBool(row.indisunique),
+      partial: pgBool(row.has_predicate),
       ...(!pgBool(row.indisvalid) ? { invalid: true } : {}),
     });
   }
@@ -218,19 +391,15 @@ export async function readPostgresCatalogForTables(
   const schemaName = client.dbScope.schema;
   const declaredSet = new Set(tableNames);
 
-  const allTables = await client.query<{ table_name: string }>(sql`
-    SELECT c.relname AS table_name
-    FROM pg_class c
-    JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = ${schemaName}
-      AND c.relkind = 'r'
-  `);
-  const allTableNames = new Set(allTables.map((r) => r.table_name));
+  const { allTableNames, hazards } = collectRelations(
+    await client.query<RelationRow>(relationsSql(schemaName, declaredSet))
+  );
 
   const tables = await readDeclaredPostgresTables(
     client,
     schemaName,
-    declaredSet
+    declaredSet,
+    hazards
   );
   const indexes = await readPostgresIndexes(client, schemaName, declaredSet);
 
