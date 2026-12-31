@@ -10,6 +10,7 @@
     ]
   },
   "scripts": {
+    "build:openings": "bun run scripts/build-openings.ts",
     "export:puzzles-load": "bun run scripts/export-chess-puzzles-load.ts",
     "initialize:catalog": "bun run scripts/initialize-puzzle-catalog.ts",
     "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",

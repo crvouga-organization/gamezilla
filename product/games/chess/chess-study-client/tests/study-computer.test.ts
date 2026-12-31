@@ -1,13 +1,11 @@
-import { afterEach, expect, test } from 'bun:test';
+import { expect, test } from 'bun:test';
+import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import { cleanup, render } from '@solidjs/testing-library';
 import { createComponent, flush } from 'solid-js';
 import { MAX_PLIES, type TrainingSide } from '../src/study-book';
 import { type ComputerGame, useStudyComputer } from '../src/study-computer';
 import { firstSide, START, trace } from '../src/study-lines';
-
-afterEach(cleanup);
 
 test('a study reads the same first side with repeated FEN separators', () => {
   expect(firstSide('4k3/8/8/8/8/8/4R3/4K3  b - - 0 1')).toBe('black');
@@ -22,7 +20,7 @@ function mount(
 ) {
   const { clock, timers } = createHarnessClock();
   const games: ReturnType<typeof useStudyComputer>[] = [];
-  const view = render(() =>
+  const view = renderWithI18n(() =>
     createComponent(ClockProvider, {
       clock,
       timers,
