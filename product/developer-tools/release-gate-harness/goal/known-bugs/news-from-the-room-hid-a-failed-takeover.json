@@ -1,0 +1,4 @@
+{
+  "summary": "While a device was taking over a space, any news from the room started the wait over. In a busy space a takeover that failed was therefore never reported.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-device-takeover.test.ts"
+}

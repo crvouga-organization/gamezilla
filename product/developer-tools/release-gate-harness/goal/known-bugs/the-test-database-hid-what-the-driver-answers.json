@@ -1,0 +1,4 @@
+{
+  "summary": "The database behind the tests answered with other types than the driver in production, such as text for a point in time. Code that compares or stores these values passed its tests and failed for people.",
+  "regressionTest": "platform/sql/sql-client-postgres-server/tests/driver-values.test.ts"
+}

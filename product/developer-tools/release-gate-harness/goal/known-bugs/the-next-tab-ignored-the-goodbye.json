@@ -1,0 +1,4 @@
+{
+  "summary": "When the tab that owned the shared database closed, the tab that took over did not listen to its last message. Its own save that the closing tab had never begun failed instead of being carried out.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/requests-while-the-owner-changes.test.ts"
+}

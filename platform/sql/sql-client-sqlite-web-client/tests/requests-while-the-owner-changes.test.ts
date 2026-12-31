@@ -110,6 +110,7 @@ function handMadeTab(name: string) {
   };
 }
 
+// regression: the-next-tab-ignored-the-goodbye
 test('a tab that takes over carries out its own save that the leaving tab never began', async () => {
   using browser = installFakeBrowser();
   const lead = Promise.withResolvers<void>();

@@ -49,6 +49,7 @@ async function appearing(
   return view.container.querySelector('button');
 }
 
+// regression: opening-a-page-directly-crashed-its-buttons
 for (const [name, show] of Object.entries(BUTTONS))
   test(`a ${name} appears once it is known whether people may press it`, async () => {
     expect(await appearing(show, true)).toMatchObject({ disabled: true });

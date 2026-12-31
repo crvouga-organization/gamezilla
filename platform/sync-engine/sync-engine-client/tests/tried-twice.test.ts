@@ -182,6 +182,7 @@ describe.each<Answered>(['by the device', 'by the server'])(
     });
     afterEach(() => phone.db.disconnect());
 
+    // regression: a-change-tried-twice-saw-its-own-first-try
     test('is known to have written every row it wrote', async () => {
       const { changes, db, save } = phone;
       expect(await save(changes.startUnlessRunning)).toMatchObject({

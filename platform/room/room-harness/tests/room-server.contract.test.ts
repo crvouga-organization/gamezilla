@@ -185,6 +185,7 @@ describe('room server: a command the room cannot decide', () => {
     }),
   };
 
+  // regression: room-command-never-answered
   test.each(Object.entries(failing))(
     'that %s is refused, remembered and reported',
     async (_name, decide) => {

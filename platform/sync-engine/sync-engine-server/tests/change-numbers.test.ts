@@ -33,6 +33,7 @@ async function openDatabase(): Promise<{
   };
 }
 
+// regression: a-change-for-thousands-of-people-could-not-be-saved
 test('a change that thousands of people hear about is numbered for every one of them', async () => {
   const { db, valuesSent } = await openDatabase();
   const people = Array.from({ length: MANY }, (_, index) => `user:${index}`);

@@ -410,6 +410,7 @@ test('a room that finishes opening after switching spaces cannot replace the cur
   }
 });
 
+// regression: a-space-that-did-not-open-stayed-closed
 test('a space that could not be opened is opened again, over a new connection', async () => {
   const { clock, timers } = createHarnessClock();
   const { promise: noticed, resolve: notice } = Promise.withResolvers<void>();
