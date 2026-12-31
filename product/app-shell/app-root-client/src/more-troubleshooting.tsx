@@ -7,6 +7,7 @@ import type { JSX } from '@solidjs/web';
 import { flush } from 'solid-js';
 import { createConnectionCause } from './connection-copy';
 import { ConnectionScreenView } from './connection-screen-view';
+import { LanguageScope } from './language';
 import { useOfflinePreference } from './offline-preference';
 import { usePerfHudPreference } from './perf-hud-preference';
 import { useSyncStatus } from './sync-status-context';
@@ -36,19 +37,21 @@ export default function MoreTroubleshootingScreen(): JSX.Element {
   });
   return (
     <ConnectionDiagnostics cause={cause()}>
-      <ConnectionScreenView
-        cause={cause()}
-        lastSyncedAtMs={sync().lastSyncedAtMs}
-        perfEnabled={enabled()}
-        onNavigate={(href) => router.push(href)}
-        onCheckAgain={async () => {
-          await availability?.refresh();
-          flush();
-          return cause();
-        }}
-        onWorkOnline={() => setOffline(false)}
-        onRefresh={refresh}
-      />
+      <LanguageScope>
+        <ConnectionScreenView
+          cause={cause()}
+          lastSyncedAtMs={sync().lastSyncedAtMs}
+          perfEnabled={enabled()}
+          onNavigate={(href) => router.push(href)}
+          onCheckAgain={async () => {
+            await availability?.refresh();
+            flush();
+            return cause();
+          }}
+          onWorkOnline={() => setOffline(false)}
+          onRefresh={refresh}
+        />
+      </LanguageScope>
     </ConnectionDiagnostics>
   );
 }

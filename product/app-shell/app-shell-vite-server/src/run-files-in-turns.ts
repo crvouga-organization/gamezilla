@@ -72,7 +72,7 @@ const resolveFile = (href) => {
 export const __vitePreload = async (part, files = [], from) => {
   const own = partOf(String(part));
   const wanted = files.map((file) => resolveFile(assetsURL(file, from)));
-  if (own !== undefined)
+  if (own !== undefined && !own.includes('/language-catalogue-'))
     wanted.push(resolveFile(new URL(own, import.meta.url).href));
   await Promise.all(wanted.map(fileArrives));
   return bring(part, files, from);

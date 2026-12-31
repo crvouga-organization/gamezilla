@@ -264,11 +264,11 @@
     {
       "feature": "language-support",
       "game": null,
-      "choice": "leave",
-      "reason": "A careless translation of rules is worse than none, and nobody who knows the games has been named to read one. The text is ready for translation.",
-      "revisit": "As soon as the owner names a reader, or accepts machine translation marked as such.",
+      "choice": "fix",
+      "reason": "A marked draft now covers Settings and Connection status. Native readers still need to review it before the rollout reaches the most used screens, especially rules and refusals.",
+      "revisit": null,
       "pullRequests": [],
-      "decidedAt": "2026-12-22"
+      "decidedAt": "2026-12-30"
     },
     {
       "feature": "leaderboards",
