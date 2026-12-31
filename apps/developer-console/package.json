@@ -14,7 +14,7 @@
     "dev": "vite",
     "lint": "bun run ../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p tsconfig.json",
-    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --preload @product/test-world-harness/preload --timeout 240000 --path-ignore-patterns='tests/walkthroughs/**' tests && bun test --tsconfig-override ../../tsconfig.json --timeout 240000 tests/walkthroughs/"
+    "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --preload @product/test-world-harness/preload --timeout 240000 tests"
   },
   "dependencies": {
     "@lingui/core": "catalog:",
