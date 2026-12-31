@@ -196,7 +196,7 @@ function actionBarControllerInput(
 
 function actionBarContainerStyle(bar: ActionBarController): JSX.CSSProperties {
   return {
-    ...(bar.measures()
+    ...(bar.measures() && bar.measured()
       ? {
           width: cssPx(bar.naturalWidth()),
           'max-width': '100%',
