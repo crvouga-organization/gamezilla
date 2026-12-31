@@ -12,9 +12,12 @@ import {
   spaceUserEntityId,
 } from '@product/spaces-shared/participation-ids';
 import type {
+  LocalSoloPromotionOutcome,
   LocalSoloSpaceEntry,
   LocalSoloSpaces,
   PromoteSoloSpaceDeps,
+  SoloSpacesState,
+  SoloWaiterMap,
 } from './local-solo-spaces';
 import type { SpaceAdmissionsInFlight } from './space-admissions-in-flight';
 import { createSpaceRoomStorage } from './space-room-storage';
@@ -261,4 +264,141 @@ export async function promoteLocalSoloEntry(
       .mutate(renameSpaceMutation, { spaceId, title: savedTitle })
       .catch(() => undefined);
   }
+}
+
+function isOwnedEntry(
+  entry: LocalSoloSpaceEntry | undefined,
+  activeAccount: string | null
+): entry is LocalSoloSpaceEntry {
+  return (
+    entry !== undefined &&
+    (activeAccount === null || entry.accountId === activeAccount)
+  );
+}
+
+function settleWaiters(
+  waiters: SoloWaiterMap,
+  spaceId: string,
+  outcome: LocalSoloPromotionOutcome
+): void {
+  const listeners = waiters.get(spaceId);
+  if (listeners === undefined) return;
+  waiters.delete(spaceId);
+  for (const listener of listeners) listener(outcome);
+}
+
+async function commitSoloEntries(
+  state: SoloSpacesState,
+  next: Map<string, LocalSoloSpaceEntry>
+): Promise<void> {
+  state.currentEntries = next;
+  state.setEntries(new Map(next));
+  if (state.kv !== null) {
+    await state.kv.put(state.storageKey, serializeLocalSoloEntries(next));
+  }
+}
+
+async function updateSoloEntry(
+  state: SoloSpacesState,
+  spaceId: string,
+  updater: (existing: LocalSoloSpaceEntry) => LocalSoloSpaceEntry
+): Promise<void> {
+  await state.hydration;
+  const existing = state.currentEntries.get(spaceId);
+  if (existing === undefined) return;
+  const next = new Map(state.currentEntries);
+  next.set(spaceId, updater(existing));
+  await commitSoloEntries(state, next);
+}
+
+async function promoteSoloEntry(
+  state: SoloSpacesState,
+  spaceId: string,
+  deps: PromoteSoloSpaceDeps
+): Promise<void> {
+  await state.hydration;
+  const entry = state.currentEntries.get(spaceId);
+  if (entry === undefined || entry.stopped === true) return;
+  if (!isOwnedEntry(entry, state.accountId())) return;
+  deps.onPromoting?.();
+  await promoteLocalSoloEntry(spaceId, entry.title, deps);
+  const next = new Map(state.currentEntries);
+  next.delete(spaceId);
+  await commitSoloEntries(state, next);
+  settleWaiters(state.waiters, spaceId, 'promoted');
+}
+
+export async function registerSoloEntry(
+  state: SoloSpacesState,
+  spaceId: string,
+  ownerAccountId: string
+): Promise<void> {
+  await state.hydration;
+  const next = new Map(state.currentEntries);
+  next.set(spaceId, { accountId: ownerAccountId, title: null });
+  await commitSoloEntries(state, next);
+}
+
+export function setSoloEntryTitle(
+  state: SoloSpacesState,
+  spaceId: string,
+  title: string | null
+): Promise<void> {
+  return updateSoloEntry(state, spaceId, (existing) => ({
+    ...existing,
+    title,
+  }));
+}
+
+export async function markSoloEntryStopped(
+  state: SoloSpacesState,
+  spaceId: string
+): Promise<void> {
+  await updateSoloEntry(state, spaceId, (existing) => ({
+    ...existing,
+    stopped: true,
+  }));
+  settleWaiters(state.waiters, spaceId, 'removed');
+}
+
+export async function removeSoloEntry(
+  state: SoloSpacesState,
+  spaceId: string
+): Promise<void> {
+  await state.hydration;
+  const next = new Map(state.currentEntries);
+  next.delete(spaceId);
+  await commitSoloEntries(state, next);
+  settleWaiters(state.waiters, spaceId, 'removed');
+}
+
+export async function waitForSoloPromotion(
+  state: SoloSpacesState,
+  spaceId: string
+): Promise<LocalSoloPromotionOutcome> {
+  await state.hydration;
+  const entry = state.currentEntries.get(spaceId);
+  if (!isOwnedEntry(entry, state.accountId())) return 'promoted';
+  if (entry.stopped === true) return 'removed';
+  return new Promise((resolve) => {
+    const set =
+      state.waiters.get(spaceId) ??
+      new Set<(outcome: LocalSoloPromotionOutcome) => void>();
+    set.add(resolve);
+    state.waiters.set(spaceId, set);
+  });
+}
+
+export function promoteSoloOnce(
+  state: SoloSpacesState,
+  spaceId: string,
+  deps: PromoteSoloSpaceDeps
+): Promise<void> {
+  const existing = state.inFlight.get(spaceId);
+  if (existing !== undefined) return existing;
+  const task = promoteSoloEntry(state, spaceId, deps).finally(() => {
+    state.inFlight.delete(spaceId);
+  });
+  state.inFlight.set(spaceId, task);
+  return task;
 }
