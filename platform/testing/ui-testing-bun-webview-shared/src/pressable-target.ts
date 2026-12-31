@@ -80,7 +80,7 @@ export function pressableTargetScript(
     var id = ${JSON.stringify(pressId)};
     window.__uiTestingPressVisibility?.stop();
     // The page owns the frame and marker until native input lands or the page leaves.
-    ${visiblePredicateSource(false)}
+    ${visiblePredicateSource(true)}
     ${TRACK_PRESS_TARGET}
     var all = document.querySelectorAll(selector);
     var shown = [];

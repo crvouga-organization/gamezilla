@@ -1,0 +1,4 @@
+{
+  "summary": "A screen kept alive behind the current one was collapsed to no size without being hidden, so its copy of a control (such as nav-back) still counted as shown. When the visible copy was briefly covered, the tap fell back to the first match, the collapsed copy at 0,0, and timed out. The press now only aims at copies the browser draws.",
+  "regressionTest": "platform/testing/ui-testing-bun-webview-harness/tests/nav-back-collapsed-dup.test.ts"
+}
