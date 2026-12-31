@@ -1,0 +1,4 @@
+{
+  "summary": "The offer turned up in the account menu after it had opened and pushed Usage and the rows below it down by a row",
+  "regressionTest": "product/app-shell/app-root-client/tests/account-menu-rows-stay.test.tsx"
+}
