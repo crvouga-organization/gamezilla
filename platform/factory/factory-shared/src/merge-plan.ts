@@ -111,7 +111,9 @@ function currentState(request: PullRequest, now: number): MergeState {
   if (request.checks.length === 0 || hasCheck(request, 'running'))
     return stale ? 'stalled' : 'running';
   if (request.integration === 'clean')
-    return request.autoMerge ? 'ready' : 'auto-merge-off';
+    return request.autoMerge || request.author === 'factory'
+      ? 'ready'
+      : 'auto-merge-off';
   return stale ? 'blocked' : 'settling';
 }
 
