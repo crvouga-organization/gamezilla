@@ -12,7 +12,9 @@ import { basename, join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { steadyChunkNames } from '@platform/vite-exports-server/steady-chunk-names';
 import { filesArriveFirst } from '@product/app-shell-vite-server/run-files-in-turns';
+import { skipLoadedPreloads } from '@product/app-shell-vite-server/skip-loaded-preloads';
 import { build, type Plugin } from 'vite';
+import { buildSources } from './virtual-build';
 
 const SOURCES: Readonly<Record<string, string>> = {
   'virtual:entry': `globalThis.app.openGame = () => import('virtual:game');
@@ -44,6 +46,7 @@ const asked: string[] = [];
 const evaluated: string[] = [];
 const waiting: (() => void)[] = [];
 const app = {
+  openLanguage: (): Promise<unknown> => Promise.reject(new Error('not built')),
   openGame: (): Promise<unknown> => Promise.reject(new Error('not built')),
   openPart: (): Promise<unknown> => Promise.reject(new Error('not built')),
   evaluate: (name: string): string => {
@@ -131,6 +134,30 @@ test('a build with another preload helper is refused', async () => {
     build: { write: false, rolldownOptions: { input: 'virtual:entry' } },
   });
   await expect(attempt).rejects.toThrow('preload helper of Vite has changed');
+});
+
+test('a language catalogue loads by import without a second request from the web helper', async () => {
+  const files = await buildSources(
+    {
+      'virtual:entry':
+        "globalThis.app.openLanguage = () => import('virtual:language-catalogue-pl');",
+      'virtual:language-catalogue-pl': "export const message = 'Język';",
+      '@platform/ui-recovery-client/wall-arriving-files':
+        'export const fileArrives = (url) => globalThis.app.fileArrives(url);',
+    },
+    ['language-catalogue-pl'],
+    [skipLoadedPreloads(), filesArriveFirst()]
+  );
+  for (const file of files)
+    await Bun.write(join(root, file.fileName), file.code);
+  const first = files.find((file) => file.isEntry);
+  if (!first) throw new Error('Expected a first file');
+  await import(join(root, first.fileName));
+  asked.length = 0;
+  const opened = app.openLanguage();
+  await filesArrive();
+  expect(await opened).toHaveProperty('message', 'Język');
+  expect(asked).toEqual([]);
 });
 
 const ORIGIN = 'https://app.example.test';

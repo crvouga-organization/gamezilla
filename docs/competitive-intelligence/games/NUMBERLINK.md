@@ -9,7 +9,6 @@
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [flow-free.phone-layout](../rivals/FLOW_FREE.md#flow-freephone-layout) 5/5 | 5 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [connect-balls.language-support](../rivals/CONNECT_BALLS.md#connect-ballslanguage-support) | 4 |
 | Timed and streak modes | missing | [absent](../OURS.md#ourspuzzle-modesnumberlink) | [dot-knot.puzzle-modes.numberlink](../rivals/DOT_KNOT.md#dot-knotpuzzle-modesnumberlink) | 3 |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [dot-knot.turn-notifications](../rivals/DOT_KNOT.md#dot-knotturn-notifications) | 2 |
 | Puzzle library | behind | [present 3/5](../OURS.md#ourspuzzle-librarynumberlink) | [flow-free.puzzle-library.numberlink](../rivals/FLOW_FREE.md#flow-freepuzzle-librarynumberlink) 5/5 | 5 |
@@ -17,6 +16,7 @@
 | Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [connect-balls.native-app](../rivals/CONNECT_BALLS.md#connect-ballsnative-app) | 5 |
 | Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [connect-balls.primary-navigation](../rivals/CONNECT_BALLS.md#connect-ballsprimary-navigation) | 5 |
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [connect-balls.board-appearance](../rivals/CONNECT_BALLS.md#connect-ballsboard-appearance) | 3 |
+| Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [connect-balls.language-support](../rivals/CONNECT_BALLS.md#connect-ballslanguage-support) | 4 |
 | Moves and best solution | incomplete | [partial 2/5](../OURS.md#ourssolution-scoringnumberlink) | [flow-free.solution-scoring.numberlink](../rivals/FLOW_FREE.md#flow-freesolution-scoringnumberlink) 5/5 | 3 |
 | Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [dot-knot.leaderboards](../rivals/DOT_KNOT.md#dot-knotleaderboards) | 2 |
 | Share a result | incomplete | [partial 4/5](../OURS.md#oursshareable-result) | [flow-free.shareable-result](../rivals/FLOW_FREE.md#flow-freeshareable-result) | 2 |
@@ -66,7 +66,7 @@
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [connect-balls.board-appearance](../rivals/CONNECT_BALLS.md#connect-ballsboard-appearance) | 3 |
 | Sound and vibration | unrated | [present 4/5](../OURS.md#ourssound-and-haptics) | [dot-knot.sound-and-haptics](../rivals/DOT_KNOT.md#dot-knotsound-and-haptics) | 4 |
 | Dark appearance | unrated | [present 4/5](../OURS.md#oursdark-appearance) | [dot-knot.dark-appearance](../rivals/DOT_KNOT.md#dot-knotdark-appearance) | 4 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [connect-balls.language-support](../rivals/CONNECT_BALLS.md#connect-ballslanguage-support) | 4 |
+| Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [connect-balls.language-support](../rivals/CONNECT_BALLS.md#connect-ballslanguage-support) | 4 |
 | Chat and quick messages | unmatched | [present 4/5](../OURS.md#oursin-game-chat) |  | 1 |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [dot-knot.turn-notifications](../rivals/DOT_KNOT.md#dot-knotturn-notifications) | 2 |
 | Keyboard play | unknown | [present 4/5](../OURS.md#ourskeyboard-play) |  | 0 |

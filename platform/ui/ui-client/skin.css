@@ -260,8 +260,20 @@
 
   .switchTrack[data-on="true"] > .switchThumb {
     transform: translateX(
-      calc(var(--ui-toggle-width) - var(--ui-toggle-height))
+      calc(
+        (var(--ui-toggle-width) - var(--ui-toggle-height)) *
+        var(--ui-inline-sign, 1)
+      )
     );
+  }
+
+  [dir="rtl"] {
+    --ui-inline-sign: -1;
+  }
+
+  [dir="rtl"] [data-directional="true"],
+  [dir="rtl"] [data-component="SegmentIndicatorTrack"] {
+    transform: scaleX(-1);
   }
 
   @media (hover: hover) and (pointer: fine) {

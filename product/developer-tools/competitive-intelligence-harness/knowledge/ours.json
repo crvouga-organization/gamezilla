@@ -3766,24 +3766,28 @@
     {
       "feature": "language-support",
       "game": null,
-      "status": "absent",
-      "statement": "The interface is available in English only. Text is extracted for translation, but the app always activates English and no second catalogue exists. Word tiles also uses only an English word list.",
+      "status": "partial",
+      "statement": "Settings and Connection status follow the device or a saved choice of English, Polish or Arabic. Arabic reads right to left. A player can pause sync, see what works offline and resume in the same language.",
       "quality": {
-        "rating": 1,
-        "reason": "Everyone who does not read English is shut out, while leading free rivals offer dozens of languages."
+        "rating": 2,
+        "reason": "The choice follows the player across devices and only the selected translation downloads. Most of the app still requires English."
       },
       "proof": [
         {
           "kind": "source",
-          "path": "product/app-shell/app-root-shared/src/i18n-boot.ts"
+          "path": "product/app-shell/app-root-client/src/language.tsx"
         },
         {
           "kind": "test",
-          "path": "product/app-shell/app-root-client/tests/app-shell-i18n.test.ts"
+          "path": "product/app-shell/app-root-client/tests/language.test.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/app-shell/app-shell-harness/tests/steps/language.steps.ts"
         }
       ],
       "limitations": [
-        "Checked the locale configuration, the catalogues and settings for a language choice; only en exists."
+        "Polish and Arabic are machine drafts awaiting native review. Games, rules and Word Tiles dictionaries remain in English."
       ]
     },
     {

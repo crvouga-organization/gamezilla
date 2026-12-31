@@ -1,20 +1,38 @@
 import { expect, test } from 'bun:test';
 import {
+  matchmakingActivePartitions,
+  matchmakingMatched,
+  matchmakingOwners,
+  matchmakingRequests,
+  matchmakingRestrictions,
+  matchmakingWaiting,
+} from '@platform/matchmaking-sql-shared/tables';
+import {
   drainOutbox,
   kickRememberedPassOns,
 } from '@platform/outbox-shared/drain';
 import { insertOutboxEvent } from '@platform/outbox-shared/outbox';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import { withRememberedOutboxEvents } from '@platform/outbox-shared/remembered-events';
 import { rememberedPassOn } from '@platform/outbox-shared/remembered-pass-on';
+import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { rematchIdForGame } from '@product/game-matchmaking-shared/durable-names';
 import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
 import {
   MultiplayerGameChanged,
   matchRoomTopic,
 } from '@product/game-matchmaking-shared/match-room';
+import { acceptMultiplayerRematchMutation } from '@product/game-matchmaking-shared/multiplayer-rematch';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { multiplayerRoomGrants } from '@product/game-session-server/multiplayer-room-server';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { openConformanceDb } from '@product/permissions-shared/world';
 import { spaceRoomMembershipChanged } from '@product/spaces-shared/space-withdrawal';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import {
   GAMES,
   NOW_MS,
@@ -24,12 +42,19 @@ import {
   search,
 } from './opponent-search-fixture';
 
-// regression: match-room-first-opened-by-the-delivery-the-players-wait-on
-test("a waiting player's match room is opened before the opponent arrives", async () => {
+test('waiting searches do not pre-open match rooms before players match', async () => {
   const db = await openRoomDb();
   try {
     const opened: string[] = [];
-    const registry = registryFor(recordingRooms(opened));
+    const sent: Array<{ readonly topic: string; readonly options: unknown }> =
+      [];
+    const registry = registryFor({
+      ...recordingRooms(opened),
+      send: async (topic, _commandId, _message, options) => {
+        sent.push({ topic, options });
+        return { ok: true, state: {} };
+      },
+    });
     let nextId = 0;
     const deliver = () =>
       drainOutbox({
@@ -37,21 +62,26 @@ test("a waiting player's match room is opened before the opponent arrives", asyn
         clock: { now: () => NOW_MS },
         createId: () => `generated-${++nextId}`,
         registry,
-        eventIds: [`requested-alice`, `requested-bob`],
       });
 
     await search(db, 'alice', NOW_MS - 2_000);
     await deliver();
-    const waitingFor = [...opened];
-    expect(waitingFor).toHaveLength(1);
+    expect(opened).toEqual([]);
+    expect(sent).toEqual([]);
 
     await search(db, 'bob', NOW_MS);
+    await deliver();
     await deliver();
     const games = await db.query(
       sql<{ id: string }>`SELECT id FROM chess_multiplayer_games`
     );
-    expect(games.map((game) => matchRoomTopic(game.id))).toEqual(waitingFor);
-    expect(opened).toEqual(waitingFor);
+    expect(games).toHaveLength(1);
+    const topic = matchRoomTopic(games[0]?.id ?? '');
+    expect(opened).toEqual([]);
+    expect(sent).toEqual([
+      { topic, options: { isLast: false, mayBegin: false } },
+      { topic, options: { isLast: false, mayBegin: true } },
+    ]);
   } finally {
     await db.disconnect();
   }
@@ -105,8 +135,7 @@ async function offerRematch(db: SqlClient, gameId: string) {
   );
 }
 
-// regression: rematch-room-first-opened-by-the-delivery-the-players-wait-on
-test("an offered rematch's room is opened outside the timed delivery", async () => {
+test('offering a rematch does not pre-open its rematch room', async () => {
   const db = await openRoomDb();
   try {
     let nextId = 0;
@@ -133,11 +162,186 @@ test("an offered rematch's room is opened outside the timed delivery", async () 
     steps.length = 0;
     await offerRematch(db, 'first-game');
     await deliver();
-    expect(steps).toEqual([
-      'timing',
-      'timed',
-      `opened ${matchRoomTopic(rematchIdForGame('first-game'))}`,
+    expect(steps).toEqual(['timing', 'timed']);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+async function openRematchDb() {
+  const db = await openConformanceDb([
+    ...FRIENDS_TABLES,
+    ...SPACES_TABLES,
+    ...MULTIPLAYER_TABLES,
+    ...BILLING_TABLES,
+    matchmakingActivePartitions,
+    matchmakingMatched,
+    matchmakingOwners,
+    matchmakingRequests,
+    matchmakingRestrictions,
+    matchmakingWaiting,
+  ]);
+  await db.run(sql`CREATE TABLE auth_external_accounts (
+    user_id TEXT, provider TEXT, external_id TEXT, deleted_at TEXT
+  )`);
+  await db.run(sql`CREATE TABLE auth_users (
+    id TEXT, is_anon BOOLEAN, deleted_at TEXT
+  )`);
+  await reconcileOutbox(db);
+  return db;
+}
+
+async function seedRematchPeople(db: SqlClient) {
+  const iso = new Date(NOW_MS).toISOString();
+  for (const person of ['alice', 'bob', 'outsider']) {
+    await db.run(sql`INSERT INTO spaces (
+      id, host_id, host_member_id, host_account_id, created_at, updated_at, deleted_at
+    ) VALUES (${person}, ${person}, ${person}, ${null}, ${iso}, ${iso}, ${null})`);
+    await db.run(
+      sql`INSERT INTO auth_users (id, is_anon, deleted_at) VALUES (${person}, ${false}, ${null})`
+    );
+  }
+}
+
+function rematchEnvFor(
+  actorId: string,
+  rooms: RoomServicePort,
+  createId: () => string
+) {
+  return {
+    actorId,
+    deviceId: `dev-${actorId}`,
+    accountId: actorId,
+    isAnon: false,
+    now: () => new Date(NOW_MS),
+    serverNow: () => new Date(NOW_MS),
+    createId,
+    turnGames: GAMES,
+    rooms,
+  };
+}
+
+type SentRoomCall = { readonly topic: string; readonly options: unknown };
+
+async function seedFirstGameForRematch(
+  db: SqlClient,
+  createId: () => string,
+  registry: ReturnType<typeof registryFor>
+) {
+  await seedRematchPeople(db);
+  await db.transaction((tx) =>
+    createMultiplayerGame(
+      tx,
+      {
+        id: 'first-game',
+        whiteId: 'alice',
+        blackId: 'bob',
+        timeControl: '5+0',
+        rematchOf: null,
+        nowMs: NOW_MS,
+        createId,
+      },
+      GAMES
+    )
+  );
+  await offerRematch(db, 'first-game');
+  await drainOutbox({ db, clock: { now: () => NOW_MS }, createId, registry });
+}
+
+async function assertRematchRefusals(
+  db: SqlClient,
+  rooms: RoomServicePort,
+  createId: () => string,
+  rematchId: string
+) {
+  await expect(
+    db.transaction((tx) =>
+      acceptMultiplayerRematchMutation.run(
+        { tx, env: rematchEnvFor('outsider', rooms, createId) },
+        { spaceId: 'outsider', gameId: 'first-game', requestId: 'outsider' }
+      )
+    )
+  ).rejects.toThrow('No multiplayer game is available to you.');
+
+  const iso = new Date(NOW_MS).toISOString();
+  await db.run(sql`INSERT INTO friends_blocks (
+    id, blocker_id, blocked_id, created_at, updated_at, deleted_at
+  ) VALUES (${'block-1'}, ${'alice'}, ${'bob'}, ${iso}, ${iso}, ${null})`);
+  await expect(
+    db.transaction((tx) =>
+      acceptMultiplayerRematchMutation.run(
+        { tx, env: rematchEnvFor('bob', rooms, createId) },
+        { spaceId: 'bob', gameId: 'first-game', requestId: 'blocked' }
+      )
+    )
+  ).rejects.toThrow('The multiplayer rematch offer has ended.');
+  expect(
+    await db.query(
+      sql<{
+        id: string;
+      }>`SELECT id FROM chess_multiplayer_games WHERE id = ${rematchId}`
+    )
+  ).toEqual([]);
+}
+
+async function assertRematchGrants(db: SqlClient, rematchTopic: string) {
+  const grantsFor = (memberId: string) =>
+    multiplayerRoomGrants({
+      db,
+      topic: rematchTopic,
+      actor: { memberId, deviceId: memberId, accountId: memberId },
+      nowMs: NOW_MS,
+    });
+  expect(await grantsFor('alice')).toContain(PERMISSION.gameMultiplayerWatch);
+  expect(await grantsFor('bob')).toContain(PERMISSION.gameMultiplayerWatch);
+  expect(await grantsFor('outsider')).toEqual([]);
+  const iso = new Date(NOW_MS).toISOString();
+  await db.run(sql`INSERT INTO friends_blocks (
+    id, blocker_id, blocked_id, created_at, updated_at, deleted_at
+  ) VALUES (${'block-2'}, ${'alice'}, ${'bob'}, ${iso}, ${iso}, ${null})`);
+  expect(await grantsFor('bob')).toEqual([]);
+}
+
+test('accepting a rematch opens the fresh match room and refuses blocked or non-seated actors', async () => {
+  const db = await openRematchDb();
+  try {
+    let nextId = 0;
+    const createId = () => `generated-${++nextId}`;
+    const opened: string[] = [];
+    const sent: SentRoomCall[] = [];
+    const rooms: RoomServicePort = {
+      ...recordingRooms(opened),
+      send: async (topic, _commandId, _message, options) => {
+        sent.push({ topic, options });
+        return { ok: true, state: {} };
+      },
+    };
+    const registry = registryFor(rooms);
+    const rematchId = rematchIdForGame('first-game');
+    const rematchTopic = matchRoomTopic(rematchId);
+    await seedFirstGameForRematch(db, createId, registry);
+    expect(opened).toEqual([]);
+    sent.length = 0;
+
+    await assertRematchRefusals(db, rooms, createId, rematchId);
+    expect(sent).toEqual([]);
+
+    await db.run(
+      sql`DELETE FROM friends_blocks WHERE friends_blocks.id = ${'block-1'}`
+    );
+    await db.transaction((tx) =>
+      acceptMultiplayerRematchMutation.run(
+        { tx, env: rematchEnvFor('bob', rooms, createId) },
+        { spaceId: 'bob', gameId: 'first-game', requestId: 'accepted' }
+      )
+    );
+    await drainOutbox({ db, clock: { now: () => NOW_MS }, createId, registry });
+    expect(opened.filter((topic) => topic === rematchTopic)).toEqual([]);
+    expect(sent.filter((call) => call.topic === rematchTopic)).toEqual([
+      { topic: rematchTopic, options: { isLast: false, mayBegin: false } },
+      { topic: rematchTopic, options: { isLast: false, mayBegin: true } },
     ]);
+    await assertRematchGrants(db, rematchTopic);
   } finally {
     await db.disconnect();
   }
