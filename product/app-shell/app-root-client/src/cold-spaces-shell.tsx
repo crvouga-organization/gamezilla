@@ -1,3 +1,5 @@
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
 import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import { AppPreferences } from '@platform/design-system-client/application-host';
@@ -255,7 +257,7 @@ function ColdSpacesBody(
 
 /** Cold-start application shell shown on `/` before the full client runtime finishes loading. */
 export function ColdSpacesShell(props: ColdSpacesShellProps): JSX.Element {
-  const kv = new KvImplWeb();
+  const kv = new KvImplWeb('', deviceStorageArea, webPageLifecycle());
   const motion =
     props.reducedMotion === undefined
       ? wallWebMotionPreference()

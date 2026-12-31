@@ -180,6 +180,7 @@
     "@product/quick-play-client": 56,
     "@product/room-app-shared": 55,
     "@product/space-doorbell-client": 56,
+    "@product/solo-spaces-client": 57,
     "@product/space-membership-shared": 100,
     "@product/space-ui-client": 60,
     "@product/spaces-client": 55,

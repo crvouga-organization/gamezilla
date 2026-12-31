@@ -1,4 +1,5 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { createServerDemand } from '@platform/sync-engine-snapshots-client/server-demand';
 import { ServerNeedSinkProvider } from '@product/app-env-client/server-need';
 import { SpaceDoorbellProvider } from '@product/space-doorbell-client/space-doorbell-context';
@@ -34,6 +35,13 @@ function SpaceDetailWithSoloPromotion(props: {
   );
   const isActiveLocal = createMemo(
     () => localSoloSpaces?.isActiveLocal(props.spaceId) ?? false
+  );
+  createSteadyEffect(
+    () => localSoloSpaces?.isSharing(props.spaceId) ?? false,
+    (wasInterrupted) => {
+      if (wasInterrupted)
+        void promote(props.spaceId, 'share-again').catch(() => undefined);
+    }
   );
   const visitorDemand = createMemo(() => {
     if (!isActiveLocal()) return undefined;
