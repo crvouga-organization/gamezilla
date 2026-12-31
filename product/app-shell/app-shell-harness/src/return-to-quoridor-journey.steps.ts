@@ -65,6 +65,7 @@ When('Alice opens that space from the lobby', (w) =>
 
 Then('Alice sees the same board and turn in her Classic Quoridor game', (w) =>
   w.journey.act('observeResumedQuoridor', async (ui) => {
+    await expectVisible(ui, 'board-moves');
     await withBoardMoves(ui, () =>
       expectVisible(ui, 'game-session-review-move-2')
     );
