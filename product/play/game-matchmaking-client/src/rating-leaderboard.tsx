@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
@@ -13,7 +14,7 @@ import { useModeration } from '@product/moderation-client/moderation-context';
 import { usernameText } from '@product/moderation-shared/display';
 import { useEnsureGamesLoaded } from '@product/spaces-client/game-registry-source';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
-import { createEffect, createMemo, Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { RatingLeaderboardView } from './rating-leaderboard-view';
 import { SpeedName } from './speed-name';
 import { useProfileMatchGame } from './use-profile-match-game';
@@ -21,7 +22,7 @@ import { useProfileMatchGame } from './use-profile-match-game';
 function useRatingOptions() {
   const games = useTurnGames();
   const ensureGamesLoaded = useEnsureGamesLoaded();
-  createEffect(
+  createSteadyEffect(
     () => games.games.length === 0,
     (empty) => {
       if (empty) ensureGamesLoaded();
