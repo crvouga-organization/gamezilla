@@ -600,6 +600,14 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [ours.word-tiles-phone.setup](OURS.md#oursword-tiles-phonesetup) Word Tiles setup on a phone
 
+![Chess Study opponents on mobile](../../docs/competitive-intelligence/images/ours-3cb066826b45b9a8.webp)
+
+[ours.chess-practice.mobile](OURS.md#ourschess-practicemobile) Chess Study opponents on mobile
+
+![Chess Study opponents on desktop](../../docs/competitive-intelligence/images/ours-726e9f0ffab6cf5d.webp)
+
+[ours.chess-practice.desktop](OURS.md#ourschess-practicedesktop) Chess Study opponents on desktop
+
 ![Three chess opponents](../../docs/competitive-intelligence/images/cardgames-io-c941bede976a0db6.webp)
 
 [cardgames-io.chess-opponents.opponents](rivals/CARDGAMES_IO.md#cardgames-iochess-opponentsopponents) Three chess opponents
