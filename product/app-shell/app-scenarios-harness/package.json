@@ -9,11 +9,14 @@
   "scripts": {
     "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --shard=1/2 --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 240000 tests/changes-on-screen.test.ts tests/exploratory.test.ts tests/proven-rules.test.ts tests/regression.test.ts",
+    "test": "bun test --shard=1/5 --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 240000 tests/changes-on-screen-ben.test.ts tests/changes-on-screen-cleo.test.ts tests/changes-on-screen-moderator.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/proven-rules.test.ts tests/regression.test.ts",
+    "test:unit:1": "bun test --shard=2/5 --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 240000 tests/changes-on-screen-ben.test.ts tests/changes-on-screen-cleo.test.ts tests/changes-on-screen-moderator.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/proven-rules.test.ts tests/regression.test.ts",
+    "test:unit:2": "bun test --shard=3/5 --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 240000 tests/changes-on-screen-ben.test.ts tests/changes-on-screen-cleo.test.ts tests/changes-on-screen-moderator.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/proven-rules.test.ts tests/regression.test.ts",
+    "test:unit:3": "bun test --shard=4/5 --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 240000 tests/changes-on-screen-ben.test.ts tests/changes-on-screen-cleo.test.ts tests/changes-on-screen-moderator.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/proven-rules.test.ts tests/regression.test.ts",
+    "test:unit:4": "bun test --shard=5/5 --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 240000 tests/changes-on-screen-ben.test.ts tests/changes-on-screen-cleo.test.ts tests/changes-on-screen-moderator.test.ts tests/exploratory-0.test.ts tests/exploratory-1.test.ts tests/proven-rules.test.ts tests/regression.test.ts",
     "test:contract:0": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 240000 tests/app-defects.test.ts",
-    "test:exploratory": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 240000 tests/exploratory.test.ts",
-    "test:regression": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/regression.test.ts",
-    "test:unit:1": "bun test --shard=2/2 --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 240000 tests/changes-on-screen.test.ts tests/exploratory.test.ts tests/proven-rules.test.ts tests/regression.test.ts"
+    "test:exploratory": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 240000 tests/exploratory-0.test.ts tests/exploratory-1.test.ts",
+    "test:regression": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/regression.test.ts"
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",

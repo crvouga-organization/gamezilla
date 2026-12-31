@@ -3,10 +3,7 @@ import { performedFeature } from '@platform/deterministic-scenario-shared/featur
 import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import { catalogProblems } from '@platform/deterministic-scenario-shared/target';
 import { runExploratoryCampaign } from './exploratory-campaign';
-import type {
-  ExploratoryCampaignState,
-  TargetTally,
-} from './exploratory-campaign-state';
+import type { TargetTally } from './exploratory-campaign-state';
 import { tallyOf } from './exploratory-campaign-state';
 import type { ExploratoryFinding } from './exploratory-finding';
 import type { ExplorationStrategy } from './strategies';
@@ -39,16 +36,6 @@ const MOST_SHRINKS = 200;
 
 const isPerformed = ({ features }: TargetTally, action: string): boolean =>
   features.has(performedFeature(action));
-
-function lacksAnAction(
-  target: ScenarioTarget,
-  state: ExploratoryCampaignState
-): boolean {
-  const tally = tallyOf(state, target);
-  return target.actions.some(
-    ({ name, fault }) => fault === null && !isPerformed(tally, name)
-  );
-}
 
 function findingText(finding: ExploratoryFinding): string {
   const { failure, minimized, classification } = finding;
@@ -160,7 +147,7 @@ export async function exploreWithinBounds(
     goesOn: (soFar) =>
       soFar.batches < budget.batches + (budget.furtherBatches ?? 0) &&
       soFar.findings.length === 0 &&
-      lacksAnAction(target, soFar),
+      coverageProblems(target, tallyOf(soFar, target)).length > 0,
     maxShrinks: Math.min(MOST_SHRINKS, maxReplays),
     auditShare: budget.auditShare ?? AUDIT_SHARE,
     schedulesPerBase: budget.schedulesPerBase ?? SCHEDULES_PER_BASE,

@@ -85,6 +85,7 @@ export function markFirstOnNetworkError(
     if (entry.spec.settleOnNetworkError !== true) continue;
     if (gens.get(entry.scope) !== entry.generation) continue;
     if (!ctx.isRunning() || entry.stopped) continue;
+    entry.leftUnasked ||= !entry.firstDone;
     markSweepFirst(entry);
   }
 }

@@ -4,7 +4,7 @@ import { strikesAmidWork } from '../src/strikes';
 import { BROWSER_DATABASE_TARGETS } from '../src/targets';
 import type { Kind } from './faulty-browser';
 
-export function sweepStrikes(kind: Kind, half?: 0 | 1): void {
+export function sweepStrikes(kind: Kind, part: number, parts: number): void {
   const id = `browser-database/${kind}`;
   const target = present(
     BROWSER_DATABASE_TARGETS.find((known) => known.id === id),
@@ -12,8 +12,6 @@ export function sweepStrikes(kind: Kind, half?: 0 | 1): void {
   );
   sweepSuite(
     target,
-    strikesAmidWork(target).filter(
-      (_strike, at) => half === undefined || at % 2 === half
-    )
+    strikesAmidWork(target).filter((_strike, at) => at % parts === part - 1)
   );
 }
