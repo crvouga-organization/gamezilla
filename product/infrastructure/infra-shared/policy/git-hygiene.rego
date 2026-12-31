@@ -12,14 +12,12 @@ strict_main(after) if {
 	rules.deletion == true
 	rules.non_fast_forward == true
 	rules.required_linear_history == true
-	pr := rules.pull_request[0]
-	pr.dismiss_stale_reviews_on_push == true
-	pr.required_approving_review_count == 0
-	pr.require_last_push_approval == false
-	pr.required_review_thread_resolution == false
+	every gate in ["pull_request", "required_status_checks", "required_code_scanning", "merge_queue"] {
+		count(object.get(rules, gate, [])) == 0
+	}
 }
 
-deny contains "main must refuse deletion and force-pushes and keep immediate squash merges, linear history and no bypass actors" if {
+deny contains "main must refuse deletion and force-pushes and allow direct fast-forward updates, linear history and no bypass actors" if {
 	some resource in input.resource_changes
 	resource.address == "module.repository.github_repository_ruleset.main"
 	not strict_main(resource.change.after)
