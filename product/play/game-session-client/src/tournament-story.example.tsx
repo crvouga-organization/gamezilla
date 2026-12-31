@@ -231,7 +231,7 @@ function storyActions(args: TournamentStoryArgs): Actions {
     send: async (request) => args.onSend(request),
     pending: createMemo(() => args.pending),
     error: createMemo(() => args.error),
-    synced: createMemo(() => args.synced),
+    ready: createMemo(() => args.synced),
     disabled: () => !args.synced || args.pending,
   };
 }

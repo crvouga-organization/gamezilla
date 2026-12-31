@@ -147,7 +147,7 @@ export function tournamentActions(
     },
     pending,
     error,
-    synced: createMemo(() => true),
+    ready: createMemo(() => true),
     disabled: () => false,
   };
 }

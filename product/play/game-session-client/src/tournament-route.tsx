@@ -339,12 +339,14 @@ function History(props: { model: Model; route: StandingsProps }) {
   );
 }
 
-function Feedback(props: { actions: Actions }) {
+function Feedback(props: { actions: Actions; drafting: boolean }) {
   const actions = props.actions;
+  const disconnected = () =>
+    !actions.pending() && !actions.ready(props.drafting ? 'create' : undefined);
   return (
-    <Show when={!actions.synced() || actions.pending() || actions.error()}>
+    <Show when={disconnected() || actions.pending() || actions.error()}>
       <Narrative purpose="metadata" update="event" testId="tournament-feedback">
-        {!actions.synced()
+        {disconnected()
           ? t`Reconnect to update this tournament.`
           : actions.pending()
             ? t`Updating tournament…`
@@ -504,7 +506,7 @@ function TournamentContent(page: {
       <Show when={model.entry()}>
         {(entry) => <TournamentSummary entry={entry()} timed={model.timed()} />}
       </Show>
-      <Feedback actions={actions} />
+      <Feedback actions={actions} drafting={!model.entry()} />
       <LiveFixture route={props} model={model} actions={actions} />
       <Show when={model.entry()} fallback={page.setup}>
         {(entry) => (

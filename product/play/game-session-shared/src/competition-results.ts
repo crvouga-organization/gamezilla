@@ -1,6 +1,14 @@
 import { assert } from '@platform/assert-shared/singleton';
+import type { RoomState } from '@platform/room-shared/types';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
-import { arenaExcluded, arenaPaused, withinArena } from './arena-membership';
+import type { GameCommandContext } from '@product/spaces-shared/game';
+import {
+  arenaExcluded,
+  arenaPaused,
+  recordWithdrawal,
+  shortRoster,
+  withinArena,
+} from './arena-membership';
 import { createArenaRotation } from './arena-rotation';
 import {
   gameSessionOutcome,
@@ -10,12 +18,13 @@ import {
 import {
   type GameSession,
   type GameSessions,
+  GameSessionsAttr,
   gameSessionTerminal,
 } from './game-session-state';
-import { roundRobin } from './round-robin';
 import type { Tournament } from './space-tournament';
 import {
   remainingSwissPairings,
+  roundRobin,
   type SwissRound,
   swissPairings,
 } from './swiss-pairings';
@@ -436,4 +445,22 @@ function roundDetails(
         )
       : (rounds.at(-1)?.byes ?? []);
   return { round, scheduled, byes };
+}
+
+export function withdrawEntrant(
+  state: RoomState,
+  entry: Tournament,
+  ctx: Pick<GameCommandContext, 'identity' | 'ts'>,
+  rules: TurnGames
+) {
+  const update = recordWithdrawal(state, entry, ctx.identity, ctx.ts);
+  if (!update || entry.format === 'arena') return update;
+  if (
+    shortRoster(entry) ||
+    tournamentResults(entry, GameSessionsAttr.from(state), (fen) =>
+      competitiveGame(rules, fen)
+    ).finished
+  )
+    return null;
+  return update;
 }
