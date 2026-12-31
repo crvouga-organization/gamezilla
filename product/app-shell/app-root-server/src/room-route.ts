@@ -29,6 +29,11 @@ import type { Context } from 'hono';
 import { Hono } from 'hono';
 import { admissionDb } from './admission-db';
 import { settleAfterResponse } from './after-response';
+import {
+  allowEdgeRateLimit,
+  EDGE_RATE_LIMIT_PERIOD_SECONDS,
+  requestClientKey,
+} from './doorbell-route';
 import { mintRoomTicket, verifyRoomTicket } from './room-ticket';
 
 export const ROOM_ACTOR_ID_HEADER = 'x-actor-id';
@@ -109,6 +114,15 @@ async function openRoom(
   topic: string,
   ticket: string | null
 ): Promise<Response> {
+  const edgeAllowed = await allowEdgeRateLimit(
+    c.env?.ROOM_LIMITER,
+    'room:upgrade',
+    requestClientKey(c)
+  );
+  if (!edgeAllowed) {
+    c.header('retry-after', String(EDGE_RATE_LIMIT_PERIOD_SECONDS));
+    return c.json({ error: 'rate_limited' }, 429);
+  }
   const ns = c.env?.ROOM;
   if (ns === undefined || ns === null) {
     return c.json({ error: 'ROOM binding not configured' }, 503);
