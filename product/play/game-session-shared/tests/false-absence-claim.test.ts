@@ -62,8 +62,14 @@ async function underWay(f: Fixture) {
     await alice.transport.flush();
     await bob.transport.flush();
   }
-  await noted(f, 'alice', true);
-  await noted(f, 'bob', true);
+  expect(
+    f
+      .server()
+      .getRoster()
+      .map((actor) => actor.id)
+      .sort()
+  ).toEqual(['alice', 'bob']);
+  expect(matchPresence(room(f))).toEqual({});
   const claim = (
     kind: 'claim-win' | 'claim-draw' | 'sync',
     actorId: string,
@@ -125,6 +131,8 @@ function lies(f: Fixture): Record<string, Message> {
       anything
     )({
       present: ['alice'],
+      departed: ['bob'],
+      connectedAt: { alice: 0 },
     }),
     'bob has been gone since the start': forged(
       'presence-changed',
@@ -177,7 +185,13 @@ test('a client that says its opponent left changes neither the room nor the game
         `the server refuses: ${lie}`
       ).toBeDefined();
       expect(matchRoomGame(room(f))).toEqual(matchRoomGame(before));
-      expect(matchPresence(room(f))).toMatchObject({ bob: { here: true } });
+      expect(matchPresence(room(f))).toEqual(matchPresence(before));
+      expect(
+        f
+          .server()
+          .getRoster()
+          .some((actor) => actor.id === 'bob')
+      ).toBe(true);
     }
     for (const kind of ['claim-win', 'claim-draw'] as const)
       await expect(claim(kind, 'alice', `after-lies:${kind}`)).rejects.toThrow(
@@ -290,14 +304,26 @@ test('leaving again and again uses the wait up instead of starting it over', () 
     });
   }));
 
-test('a server that starts again waits a whole minute for people it has not seen back', () =>
+test('a restart with no recorded departure gives neither claim to the first player back', () =>
   whileUnderWay(async ({ f, alice, bob, claim }) => {
-    f.time.clock.advance(MATCH_AWAY_MS.grace);
     await f.coldRestart();
     close(alice);
     close(bob);
+    await f.connect('alice');
+    f.time.clock.advance(2 * MATCH_AWAY_MS.grace);
+    expect(matchPresence(room(f))).toEqual({});
+    for (const kind of ['claim-win', 'claim-draw'] as const) {
+      await expect(claim(kind, 'alice', kind)).rejects.toThrow(MAY_RETURN);
+    }
+  }));
+
+test('a server that starts again after both departures gives the first player back a fresh wait', () =>
+  whileUnderWay(async ({ f, alice, bob, claim }) => {
+    await leave(f, 'bob', bob);
+    await leave(f, 'alice', alice);
+    f.time.clock.advance(MATCH_AWAY_MS.grace);
+    await f.coldRestart();
     await comeBack(f, 'alice');
-    await noted(f, 'bob', false);
     await expect(claim('claim-win', 'alice', 'at-once')).rejects.toThrow(
       MAY_RETURN
     );

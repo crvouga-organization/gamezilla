@@ -1,3 +1,4 @@
+import { FriendshipRepository } from '@product/friends-shared/friendship-repository';
 import { joinSpaceFromLink } from '@product/spaces-harness/space-link';
 import {
   actorUi,
@@ -6,11 +7,13 @@ import {
   scenarioAction,
 } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
+import { playerIdOf } from '@product/test-world-harness/identity';
 import { bringToFront } from '@product/test-world-harness/observations';
 import {
   forgetMultiplayerReply,
   sendMultiplayerCommand,
 } from './multiplayer-commands';
+import { multiplayerFixture } from './multiplayer-fixtures-core';
 import { multiplayerView } from './multiplayer-reads';
 import { multiplayerSpaceId } from './multiplayer-spaces';
 
@@ -43,17 +46,39 @@ export async function multiplayerBoardShown(
   };
 }
 
+async function befriendHost(s: ProductHarness, watcher: string, host: string) {
+  await ensureActor(s, watcher);
+  const viewer = await playerIdOf(s, watcher);
+  if (!viewer) throw new Error('Missing watcher identity');
+  await multiplayerFixture(s, host, async (tx, env) => {
+    await new FriendshipRepository(tx).insert({
+      userA: viewer,
+      userB: env.actorId,
+      sourceRequestId: s.session.ports.createId(),
+      now: env.now().toISOString(),
+    });
+    return [viewer, env.actorId];
+  });
+}
+
 export const joinMultiplayerSpace = scenarioAction({
   name: 'joinMultiplayerSpace',
-  act: async (s, watcher: string, host: string) => {
+  act: async (
+    s,
+    watcher: string,
+    host: string,
+    relationship: 'friend' | 'stranger' = 'friend'
+  ) => {
     const spaceId = await multiplayerSpaceId(s, host);
     if (spaceId === null) throw new Error('The multiplayer host has no space');
+    if (relationship === 'friend') await befriendHost(s, watcher, host);
     const { opened, afterJoin } = await joinSpaceFromLink(
       s,
       watcher,
       `/space/${spaceId}`,
       'enter'
     );
+    if (relationship === 'stranger') return;
     const arrival =
       afterJoin === undefined ? opened : `${opened} → ${afterJoin}`;
     const gameId = (await multiplayerView(s, host)).game?.id ?? null;

@@ -12,7 +12,10 @@ export function hasAuthority(
   return false;
 }
 
-function participates(connection: RoomConnection, authority: boolean): boolean {
+export function participates(
+  connection: RoomConnection,
+  authority: boolean
+): boolean {
   const mode = connection.view.mode;
   return (
     mode === 'full' ||
@@ -56,13 +59,21 @@ export function refuseConnectionCommand(
   return true;
 }
 
+export function participatingConnections(
+  connections: ReadonlyMap<string, RoomConnection>
+): readonly RoomConnection[] {
+  const authority = hasAuthority(connections);
+  return [...connections.values()].filter((connection) =>
+    participates(connection, authority)
+  );
+}
+
 export function participatingRoster(
   connections: ReadonlyMap<string, RoomConnection>
 ): readonly RoomActor[] {
-  const authority = hasAuthority(connections);
-  return [...connections.values()]
-    .filter((connection) => participates(connection, authority))
-    .map((connection) => connection.actor);
+  return participatingConnections(connections).map(
+    (connection) => connection.actor
+  );
 }
 
 export function liveRoster(

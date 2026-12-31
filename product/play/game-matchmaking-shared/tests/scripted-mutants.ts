@@ -33,6 +33,14 @@ const presence = {
   file: 'product/play/game-matchmaking-shared/src/match-presence.ts',
   test: 'tests/match-presence.test.ts',
 };
+const report = {
+  file: 'product/play/game-matchmaking-shared/src/match-result-mutations.ts',
+  test: 'tests/report-opponent.test.ts',
+};
+const thinking = {
+  file: 'product/play/game-matchmaking-shared/src/rate-finished-game.ts',
+  test: 'tests/match-thinking-times.test.ts',
+};
 const mutants: readonly Mutant[] = [
   {
     ...clock,
@@ -238,6 +246,27 @@ const mutants: readonly Mutant[] = [
     evidence: /\(fail\).*starts the wait over when a paused game goes on/,
     find: 'if (!wasPaused || published.paused_at_ms !== null) return [];',
     replace: 'if (wasPaused || !wasPaused) return [];',
+  },
+  {
+    ...report,
+    id: 'send-any-number-of-reports',
+    evidence: /\(fail\) a person sends a limited number of reports a day/,
+    find: 'if (recent.length >= REPORTS_PER_DAY)',
+    replace: 'if (recent.length > REPORTS_PER_DAY)',
+  },
+  {
+    ...report,
+    id: 'report-a-match-without-a-result',
+    evidence: /\(fail\).*(ongoing|aborted)/,
+    find: 'if (!isFinished(game.outcome))',
+    replace: 'if (false)',
+  },
+  {
+    ...thinking,
+    id: 'measure-casual-matches',
+    evidence: /\(fail\) a casual match is neither read nor measured/,
+    find: "stakesOf(game) === 'rated' &&",
+    replace: '',
   },
 ];
 export const campaign = {

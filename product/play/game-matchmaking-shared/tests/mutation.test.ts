@@ -34,6 +34,9 @@ test('multiplayer clock and rating properties kill every scripted mutation', () 
       'give-the-whole-wait-back-each-time',
       'count-the-wait-while-nobody-waited',
       'charge-a-pause-to-the-player-away',
+      'send-any-number-of-reports',
+      'report-a-match-without-a-result',
+      'measure-casual-matches',
     ])
   );
 }, 30_000);

@@ -131,6 +131,7 @@
         "removeSpaceUser",
         "renameSpace",
         "renewOpponentSearch",
+        "reportMultiplayerOpponent",
         "requestPersonalDataExport",
         "resetGameLessonProgress",
         "resignMultiplayer",

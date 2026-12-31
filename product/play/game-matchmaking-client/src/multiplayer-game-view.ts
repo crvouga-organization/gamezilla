@@ -1,3 +1,4 @@
+import type { MultiplayerSide } from '@product/game-matchmaking-shared/game-state';
 import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
 import type { Participant } from '@product/game-ui-client/participants';
 import type { Absence } from '@product/game-ui-client/return-to-game';
@@ -57,7 +58,14 @@ export function mayConfirm(
   return kind === 'claim-draw' ? mayClaim(game) !== null : game.leave === kind;
 }
 
+export type ReportableOpponent = {
+  readonly id: string;
+  readonly side: MultiplayerSide;
+  readonly name: string;
+};
+
 export type MultiplayerGameView = {
+  readonly watching?: boolean;
   readonly timeControl?: string | undefined;
   readonly target?: string | undefined;
   readonly players: number;
@@ -70,6 +78,7 @@ export type MultiplayerGameView = {
   readonly rematch: MultiplayerOffer;
   readonly rematchVotes?: MultiplayerOfferVotes | undefined;
   readonly newOpponent: boolean;
+  readonly reportable: readonly ReportableOpponent[];
   readonly flip: { readonly flipped: boolean } | null;
   readonly moves: MultiplayerMovesShown | null;
   readonly record: MultiplayerRecordView | null;
@@ -85,6 +94,7 @@ export type MultiplayerGameCommands = {
   readonly acceptRematch: () => Promise<void>;
   readonly declineRematch: () => Promise<void>;
   readonly newOpponent: () => Promise<void>;
+  readonly report: (userId: string) => Promise<void>;
   readonly ask: (kind: MultiplayerConfirm) => void;
   readonly flip: () => void;
   readonly chooseMove: (ply: number) => void;

@@ -16,7 +16,7 @@ export function useGameDeadline(match: {
   useDeadlineSettle({
     game: match.data.current,
     stored: match.data.stored,
-    online: () => sync.status().online,
+    online: () => match.data.participant() && sync.status().online,
     turnLimited: () => {
       const game = match.data.current();
       return game !== null && matchTurnLimit(game, rules) !== null;

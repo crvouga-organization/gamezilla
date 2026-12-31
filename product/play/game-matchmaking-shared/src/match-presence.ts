@@ -26,62 +26,113 @@ export function matchPresence(state: RoomState): MatchPresence {
   return parsed.success ? parsed.data : {};
 }
 
+type PresenceUpdate = {
+  readonly present: readonly string[];
+  readonly people: readonly string[];
+  readonly nowMs: number;
+  readonly counted: boolean;
+  readonly departed?: readonly string[];
+  readonly connectedAt?: Readonly<Record<string, number>>;
+};
+
 function waitedFor(
   before: MatchPresence,
   person: string,
-  {
-    people,
-    nowMs,
-  }: { readonly people: readonly string[]; readonly nowMs: number }
+  { people, nowMs, counted }: PresenceUpdate
 ): number {
   const was = before[person];
   const waited = was?.waitedMs ?? 0;
+  if (!counted) return waited;
   const other = people.find((one) => one !== person);
   const waiting = other === undefined ? undefined : before[other];
   if (was === undefined || was.here || waiting?.here !== true) return waited;
   return waited + Math.max(0, nowMs - Math.max(was.since, waiting.since));
 }
 
-function noted(
-  was: MatchConnection | undefined,
-  now: {
-    readonly here: boolean;
-    readonly nowMs: number;
-    readonly waited: number;
+function validConnectedAt(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+    ? value
+    : fallback;
+}
+
+type PresenceStep = {
+  readonly entry?: MatchPresence[string];
+  readonly changed: boolean;
+  readonly away: boolean;
+  readonly ephemeral: boolean;
+};
+
+function stepPersonPresence(
+  was: MatchPresence[string] | undefined,
+  here: boolean,
+  departed: boolean,
+  nowMs: number
+): PresenceStep {
+  if (was === undefined) {
+    if (here) return { changed: false, away: false, ephemeral: true };
+    if (!departed) return { changed: false, away: false, ephemeral: false };
+    return {
+      entry: { here: false, since: nowMs },
+      changed: true,
+      away: true,
+      ephemeral: false,
+    };
   }
-): MatchConnection {
+  if (was.here === here) {
+    return { entry: was, changed: false, away: !here, ephemeral: false };
+  }
   return {
-    here: now.here,
-    since: was?.here === now.here ? was.since : now.nowMs,
-    ...(now.waited > 0 ? { waitedMs: now.waited } : {}),
+    entry: { here, since: nowMs },
+    changed: true,
+    away: !here,
+    ephemeral: false,
   };
+}
+
+function changedConnections(
+  before: MatchPresence,
+  now: PresenceUpdate
+): MatchPresence | null {
+  const after: MatchPresence = {};
+  const departedSet = new Set(now.departed);
+  const ephemeralPresent: string[] = [];
+  let changed = Object.keys(before).some(
+    (person) => !now.people.includes(person)
+  );
+  let anyAwayAfter = false;
+  for (const person of now.people) {
+    const step = stepPersonPresence(
+      before[person],
+      now.present.includes(person),
+      departedSet.has(person),
+      now.nowMs
+    );
+    if (step.entry !== undefined) after[person] = step.entry;
+    if (step.changed) changed = true;
+    if (step.away) anyAwayAfter = true;
+    if (step.ephemeral) ephemeralPresent.push(person);
+  }
+  if (anyAwayAfter) {
+    for (const person of ephemeralPresent) {
+      after[person] = {
+        here: true,
+        since: validConnectedAt(now.connectedAt?.[person], now.nowMs),
+      };
+      changed = true;
+    }
+  }
+  return changed ? after : null;
 }
 
 export function notedPresence(
   before: MatchPresence,
-  now: {
-    readonly present: readonly string[];
-    readonly people: readonly string[];
-    readonly nowMs: number;
-    readonly counted: boolean;
-  }
+  now: PresenceUpdate
 ): MatchPresence | null {
-  const { present, people, nowMs, counted } = now;
-  const changed =
-    Object.keys(before).some((person) => !people.includes(person)) ||
-    people.some(
-      (person) => (before[person]?.here ?? false) !== present.includes(person)
-    );
-  if (!changed) return null;
-  const after: MatchPresence = {};
-  for (const person of people) {
-    const was = before[person];
-    const here = present.includes(person);
-    if (was === undefined && !here) continue;
-    const waited = counted
-      ? waitedFor(before, person, now)
-      : (was?.waitedMs ?? 0);
-    after[person] = noted(was, { here, nowMs, waited });
+  const after = changedConnections(before, now);
+  if (after === null) return null;
+  for (const [person, entry] of Object.entries(after)) {
+    const waitedMs = waitedFor(before, person, now);
+    if (waitedMs > 0) after[person] = { ...entry, waitedMs };
   }
   return after;
 }

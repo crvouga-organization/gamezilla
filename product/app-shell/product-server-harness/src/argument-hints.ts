@@ -93,6 +93,7 @@ const PLAYED_FROM_A_SPACE = [
 const GAMES_BETWEEN_PEOPLE = [
   ...PLAYED_FROM_A_SPACE,
   'dismissMultiplayerResultNotice',
+  'reportMultiplayerOpponent',
   'synchronizeLiveMatch',
 ];
 const ASKED_BY_A_HOST = [

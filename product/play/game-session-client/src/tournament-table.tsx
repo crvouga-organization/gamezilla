@@ -71,7 +71,7 @@ function Progress(page: { table: TableProps; completed: number }) {
       <Narrative purpose="metadata" update="event" testId="tournament-status">
         {props.arena
           ? arenaStatus(props, page.completed)
-          : props.scores.finished
+          : props.scores.finished || props.expired
             ? t`Final standings`
             : props.closed
               ? t`Ended early`
@@ -104,18 +104,20 @@ function Overview(props: {
   const table = props.table;
   const closed = () => table.closed || table.expired;
   const arenaProgress = () => {
-    if (props.player.withdrawn) return t`Withdrawn`;
     if (closed()) return null;
     if (props.player.paused) return t`Pairings paused`;
     if (!props.pending) return t`Waiting for a turn`;
     return table.live ? t`Playing now` : t`Next game`;
   };
   const progress = () => {
+    if (props.player.withdrawn) return t`Withdrawn`;
     if (table.arena) return arenaProgress();
-    if (table.scores.byes.includes(props.player.person))
-      return t`Bye this round (+3)`;
     if (closed()) return t`${props.pending} unplayed`;
-    if (table.scores.round) return t`${props.pending} to play this round`;
+    if (table.scores.byes.includes(props.player.person))
+      return table.scores.swiss
+        ? t`Bye this round (+3)`
+        : t`Bye this round (0)`;
+    if (table.scores.swiss) return t`${props.pending} to play this round`;
     return t`${props.pending} to play`;
   };
   return (
@@ -133,6 +135,10 @@ function Overview(props: {
       </Show>
     </Narrative>
   );
+}
+
+function thisRound(scores: Scores, fixture: Scores['fixtures'][number]) {
+  return fixture.round === undefined || fixture.round === scores.round;
 }
 
 function useFixtures(props: TableProps) {
@@ -160,7 +166,7 @@ function useFixtures(props: TableProps) {
   });
   const next = () =>
     props.pair && !props.live && !props.expired && !props.closed
-      ? fixtures().pending[0]
+      ? fixtures().pending.find((f) => thisRound(props.scores, f))
       : undefined;
   return { setFilter, canFilter, mine, fixtures, next };
 }
@@ -282,10 +288,13 @@ function RoundProgress(props: { scores: Scores }) {
   return (
     <Show when={props.scores.round}>
       <Narrative purpose="metadata" update="event" testId="tournament-round">
-        <Trans>Round {props.scores.round} of 3</Trans>
+        <Trans>
+          Round {props.scores.round} of {props.scores.roundCount}
+        </Trans>
         <Show when={props.scores.byes.length}>
           {' · '}
-          <Trans>Bye (+3)</Trans> <Names players={props.scores.byes} />
+          {props.scores.swiss ? t`Bye (+3)` : t`Bye (0)`}{' '}
+          <Names players={props.scores.byes} />
         </Show>
       </Narrative>
     </Show>
@@ -294,7 +303,7 @@ function RoundProgress(props: { scores: Scores }) {
 
 function seatLabel(table: TableProps, people: string[]) {
   const n = people.indexOf(table.me) + 1;
-  return table.scores.round ? t`Seat ${n}` : t`Listed seat ${n}`;
+  return table.scores.swiss ? t`Seat ${n}` : t`Listed seat ${n}`;
 }
 
 function Upcoming(page: {
@@ -324,10 +333,13 @@ function Upcoming(page: {
         <For each={page.remaining}>
           {(fixture) => (
             <Show
-              when={props.pair}
+              when={props.pair && thisRound(props.scores, fixture)}
               fallback={
                 <Entry
                   behavior="read"
+                  description={
+                    fixture.round ? t`Round ${fixture.round}` : undefined
+                  }
                   title={<Names players={fixture.people} />}
                   value={seat(fixture.people)}
                   dataSet={{ testid: 'tournament-pairing' }}

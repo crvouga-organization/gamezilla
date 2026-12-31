@@ -4553,6 +4553,26 @@
       "outputLogs": "errors-only",
       "outputs": [".cache/harness-report/part-180/**"]
     },
+    "test:spec:181": {
+      "dependsOn": ["^src"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "$TURBO_ROOT$/product/developer-tools/test-world-harness/scripts/**",
+        ".cache/spec-inputs/part-181.json"
+      ],
+      "env": [
+        "HARNESS_MODE",
+        "HARNESS_WITH_DOM",
+        "HARNESS_FIDELITY",
+        "PBT_NUM_RUNS",
+        "PBT_RANDOM",
+        "FC_SEED",
+        "QUINT_REPLAY_TRACES"
+      ],
+      "outputLogs": "errors-only",
+      "outputs": [".cache/harness-report/part-181/**"]
+    },
     "//#task:alerts": {
       "cache": false,
       "passThroughEnv": ["*"]

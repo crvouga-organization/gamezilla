@@ -209,6 +209,48 @@ async function casualMatch(d: Director) {
     }
   );
 }
+async function sendReport(from: Player) {
+  await from.hit('multiplayer-report');
+  await from.see('multiplayer-report-send');
+  await from.verify('What a report does', async () => {
+    const words = from.page.getByText('Until then nothing changes');
+    await expect(words).toBeVisible();
+    return await words.innerText();
+  });
+  await from.hit('multiplayer-report-send');
+  await from.see('multiplayer-report-sent', 'A person will look at this match');
+  await from.hit('multiplayer-report-done');
+}
+async function reportOpponent(d: Director) {
+  const { white, black } = await opening(d);
+  await d.step(
+    ['resigned', 'Result', black.id],
+    'Black resigns',
+    'White won and both players can report their opponent',
+    async () => {
+      await command(black, 'multiplayer-resign');
+      await black.hit('multiplayer-confirm', 'multiplayer-dismiss');
+      await d.together(d.all, async (p) => {
+        const result = p === white ? 'You won' : 'You lost';
+        await p.see('multiplayer-announcement', result);
+        await p.hit('game-result-close');
+        await p.see('multiplayer-report');
+      });
+    }
+  );
+  await d.step(
+    ['report', 'Fair play', white.id],
+    'White reports Black for unfair play',
+    'White learns that a person will look. Black keeps the same result and is told nothing.',
+    async () => {
+      await sendReport(white);
+      await black.absent('multiplayer-report-sent');
+      await black.hit('game-show-result');
+      await black.see('multiplayer-announcement', 'You lost');
+      await black.see('multiplayer-casual-result', 'rating unchanged');
+    }
+  );
+}
 const standIns = (p: Player) =>
   p.page.locator('[data-testid$="-stand-in"]:visible');
 async function standInPlays(d: Director, quiet: Player) {
@@ -313,6 +355,20 @@ export const matchedPlay: Plan[] = [
       sources: ['play/matched-game-casual'],
     }),
     perform: casualMatch,
+  },
+  {
+    spec: journey({
+      id: 'report-opponent',
+      title: 'Report an opponent after a matched game',
+      description:
+        'Black resigns and White reports unfair play. The report only asks a person to look: Black keeps the same result and is told nothing. The review list and the daily limit are checked by the functional suite.',
+      features: ['games', 'matchmaking', 'chess'],
+      roles: ['Player', 'Opponent'],
+      routes: spaceRoutes,
+      states: ['playing', 'resigned', 'report explained', 'report sent'],
+      sources: ['play/matched-game-report'],
+    }),
+    perform: reportOpponent,
   },
   {
     spec: journey({

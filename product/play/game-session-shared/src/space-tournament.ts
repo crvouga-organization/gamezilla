@@ -13,15 +13,15 @@ import {
 } from '@product/spaces-shared/space-members-messages';
 import * as z from 'zod';
 import {
-  assignedToArena,
+  assignedToTournament,
   changeArenaPause,
-  withdrawArena,
   withinArena,
 } from './arena-membership';
 import {
   competitiveGame,
   matchesClock,
   tournamentResults,
+  withdrawEntrant,
 } from './competition-results';
 import { gameSessionCmdNs, gameSessionEvtNs } from './game-session-commands';
 import { refuseGameSession } from './game-session-result';
@@ -85,7 +85,10 @@ const request = z.union([
   z
     .object({ operation: z.enum(['start', 'close']), id, expected: id })
     .strict(),
-  z.object({ operation: z.enum(['join', 'leave', 'withdraw']), id }).strict(),
+  z.object({ operation: z.enum(['join', 'leave']), id }).strict(),
+  z
+    .object({ operation: z.literal('withdraw'), id, expected: id.optional() })
+    .strict(),
   z
     .object({
       operation: z.enum(['pause', 'resume']),
@@ -300,16 +303,21 @@ function createTournament(
   });
 }
 
-function leaveArena(
+function leaveTournament(
   state: RoomState,
   entry: Tournament,
-  ctx: GameCommandContext
+  ctx: GameCommandContext,
+  rules: TurnGames
 ) {
   if (
-    assignedToArena(GameSessionsAttr.from(state).current, entry, ctx.identity)
+    assignedToTournament(
+      GameSessionsAttr.from(state).current,
+      entry,
+      ctx.identity
+    )
   )
-    return refuseGameSession('finish your Arena game first');
-  const result = withdrawArena(state, entry, ctx.identity, ctx.ts);
+    return refuseGameSession('finish your tournament game first');
+  const result = withdrawEntrant(state, entry, ctx, rules);
   return result ? changed(result) : refuseGameSession('withdrawal unavailable');
 }
 
@@ -331,6 +339,13 @@ export function handleTournament(
   }
   if (!active || active.id !== choice.id)
     return refuseGameSession('tournament changed');
+  if (choice.operation === 'withdraw') {
+    const expected =
+      active.format === 'arena' ? undefined : tournamentRevision(active);
+    if (choice.expected !== expected)
+      return refuseGameSession('tournament changed');
+    return leaveTournament(state, active, ctx, rules);
+  }
   return updateTournament(state, active, ctx, choice);
 }
 
@@ -338,7 +353,10 @@ function updateTournament(
   state: RoomState,
   active: Tournament,
   ctx: GameCommandContext,
-  choice: Exclude<TournamentRequest, { operation: 'create' | 'pair' }>
+  choice: Exclude<
+    TournamentRequest,
+    { operation: 'create' | 'pair' | 'withdraw' }
+  >
 ): HandleResult {
   if ('expected' in choice)
     return choice.expected === tournamentRevision(active)
@@ -350,7 +368,6 @@ function updateTournament(
       ? changed(update)
       : refuseGameSession('Arena participation changed');
   }
-  if (choice.operation === 'withdraw') return leaveArena(state, active, ctx);
   return register(state, active, ctx.identity, choice.operation === 'join');
 }
 
@@ -403,6 +420,7 @@ function availablePairing(
   return scores.fixtures.some(
     (f) =>
       !f.game &&
+      (f.round === undefined || f.round === scores.round) &&
       f.people.every((p, i) =>
         entry.format ? p === players[i] : players.includes(p)
       )

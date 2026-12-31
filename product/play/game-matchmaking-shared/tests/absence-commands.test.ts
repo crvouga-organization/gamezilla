@@ -10,7 +10,6 @@ import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
 import sql from '@platform/sql-shared/sql';
 import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
-import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   OPPONENT_POOL_KEY,
   OPPONENT_RATING_KEY,
@@ -40,6 +39,7 @@ import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/pl
 import { pairScore } from '@product/game-matchmaking-shared/rate-finished-game';
 import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/resign-multiplayer-mutation';
 import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
+import { synchronizeLiveMatchMutation } from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import {
   mutationEnvFor,
@@ -47,47 +47,18 @@ import {
 } from '@product/permissions-shared/world';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import * as z from 'zod';
-import { roomsWith } from './absence-room-fixture';
-import { countingRules } from './counting-rules';
+import {
+  GAMES,
+  roomsWith,
+  TURN_SECONDS,
+  trackTableAccess,
+} from './absence-room-fixture';
 import { billing } from './find-local-fixture';
-import { MULTISEAT_RULES } from './multiseat-fixture';
 import { sealedTx } from './sealed-tx';
 
-const TURN_SECONDS = 30;
 const TURN_MS = TURN_SECONDS * 1_000 + TURN_GRACE_MS;
 const START_MS = CASE_NOW_MS;
 const ME = mutationEnvFor('account without a subscription', START_MS).actorId;
-
-const GAMES = createTurnGames([
-  {
-    rules: MULTISEAT_RULES,
-    capabilities: {
-      'vs-bot': {
-        bots: { difficulties: ['medium'], choose: () => 'step' },
-      },
-      matchmaking: {
-        namespace: 'four-seat-reference/',
-        notice: { side: String, ending: String },
-        turnLimit: {
-          seconds: TURN_SECONDS,
-          winners: (_position, stayed) => stayed,
-        },
-      },
-      history: { record: () => '' },
-    },
-  },
-  {
-    rules: countingRules('counting'),
-    capabilities: {
-      matchmaking: {
-        clockChoices: true,
-        namespace: 'counting/',
-        notice: { side: String, ending: String, timeoutDraw: String },
-      },
-      history: { record: () => '' },
-    },
-  },
-]);
 
 const held: { db?: Awaited<ReturnType<typeof openConformanceDb>> } = {};
 const db = () => present(held.db, 'the database of this test');
@@ -526,4 +497,41 @@ test('finishing a rated game leaves a prior stand-in waiting search in another r
       .record(z.string(), z.unknown())
       .parse(JSON.parse(waitingRow?.data ?? '{}'))[OPPONENT_RATING_KEY]
   ).toBe(1500);
+});
+
+test('a hostile joined watcher cannot reach the match through move, claim, settle, resign or sync', async () => {
+  await startTable();
+  await roundPlayed();
+  await db().run(
+    sql`INSERT INTO spaces_users(id, space_id, user_id, joined) VALUES ('guest', 'space-1', 'watcher', ${true})`
+  );
+  const before = await saved();
+  const { calls, rooms } = trackTableAccess();
+  const ctx = at(START_MS + MATCH_AWAY_MS.grace, rooms);
+  const watcher = {
+    ...ctx,
+    env: { ...ctx.env, actorId: 'watcher', accountId: 'watcher' },
+  };
+  const move = { ...asked('move'), revision: 4, uci: 'step' };
+  await playMultiplayerMoveMutation.prepare?.(watcher, move);
+  await expect(playMultiplayerMoveMutation.run(watcher, move)).rejects.toThrow(
+    'Only the matched'
+  );
+  for (const command of [
+    claimWinMutation,
+    claimDrawMutation,
+    settleMultiplayerClockMutation,
+    resignMultiplayerMutation,
+  ]) {
+    const args = asked(command.name);
+    await command.prepare?.(watcher, args);
+    await expect(command.run(watcher, args)).rejects.toThrow(
+      'Only the matched'
+    );
+  }
+  await expect(
+    synchronizeLiveMatchMutation.run(watcher, asked('sync'))
+  ).rejects.toThrow('No multiplayer game');
+  expect(calls).toEqual([]);
+  expect(await saved()).toEqual(before);
 });

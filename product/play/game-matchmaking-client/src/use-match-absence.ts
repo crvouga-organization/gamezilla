@@ -68,7 +68,10 @@ function claimWait(
   const presence =
     offlineSince === null
       ? known
-      : { ...known, [me]: { ...known[me], here: false, since: offlineSince } };
+      : {
+          [waiting]: known[waiting] ?? { here: true, since: offlineSince },
+          [me]: { ...known[me], here: false, since: offlineSince },
+        };
   const at = awayClaimAtMs(game, waiting, presence);
   if (at === null) return null;
   return {

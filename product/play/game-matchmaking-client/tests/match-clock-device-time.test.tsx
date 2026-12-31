@@ -212,13 +212,16 @@ test('only a draw is counted down for the side that cannot win', () => {
   });
 });
 
-test('a device without a connection counts down its own way back', () => {
+test.each<[string, MatchPresence]>([
+  ['before the first departure', {}],
+  ['with both players known to be present', TOGETHER],
+])('a disconnected device estimates its return time %s', (_when, presence) => {
   const view = mount({
     game: live,
     sinceTurnStartedMs: 20_000,
     serverAheadMs: 0,
     watching: {
-      presence: () => TOGETHER,
+      presence: () => presence,
       offlineSince: () => TURN_STARTED_MS + 10_000,
     },
   });
@@ -228,6 +231,16 @@ test('a device without a connection counts down its own way back', () => {
     deadline: TURN_STARTED_MS + 70_000,
     due: false,
   });
+});
+
+test('an empty presence record never lets a connected device claim', () => {
+  const view = mount({
+    game: live,
+    sinceTurnStartedMs: 90_000,
+    serverAheadMs: 0,
+    watching: { presence: () => ({}) },
+  });
+  expect(view.absence()).toBeNull();
 });
 
 test('a device that dropped after its opponent did is not counted down', () => {

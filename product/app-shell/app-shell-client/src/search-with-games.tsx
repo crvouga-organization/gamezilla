@@ -1,3 +1,4 @@
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import { useGamesFound } from '@product/quick-play-client/game-search';
 import { GamesFoundView } from '@product/quick-play-client/games-found-view';
 import {
@@ -10,7 +11,7 @@ import {
   useQuickPlay,
 } from '@product/spaces-client/use-quick-play';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo } from 'solid-js';
+import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
 
 export function useGamesNamed(
   query: Accessor<string>,
@@ -26,11 +27,19 @@ export function useGamesNamed(
 const playableGames: SearchGames = (query) =>
   useGamesNamed(query, useQuickPlay().play);
 
+const MyGames = deferredComponent(() => import('./search-my-games'));
+
 /** `/search` in the app: a game by that name comes before people. */
 export default function SearchWithGames(): JSX.Element {
+  const [personal, show] = createSignal(false);
   return (
     <SearchGamesProvider value={playableGames}>
-      <SearchScreen />
+      <Show
+        when={personal()}
+        fallback={<SearchScreen onHistory={() => show(true)} />}
+      >
+        <MyGames onBack={() => show(false)} />
+      </Show>
     </SearchGamesProvider>
   );
 }

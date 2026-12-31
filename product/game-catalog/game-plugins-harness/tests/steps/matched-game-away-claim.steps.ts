@@ -57,7 +57,17 @@ async function untilConnected(
 }
 
 async function bothThere(w: HarnessWorld): Promise<void> {
-  for (const person of pairOf(w)) await untilConnected(w, person, true);
+  for (const actor of pairOf(w)) {
+    const game = await matchedGameOf(w, actor);
+    const person = await ownerOf(w, actor);
+    await w.s.until(
+      (s) =>
+        s.harness.roomNode
+          .inspect(matchRoomTopic(game.id))
+          ?.roster.some((entry) => entry.id === person) ?? false,
+      { pred: (here) => here, maxMs: NOTICED_MS }
+    );
+  }
 }
 
 async function waitUntil(w: HarnessWorld, atMs: number): Promise<void> {

@@ -1,3 +1,4 @@
+import { isOpenInSafariTab } from '@platform/device-client/wall-web-device';
 import { useOptionalTts } from '@platform/tts-client/solid';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { useDeviceNotices } from '@product/app-module-client/device-notices-slot';
@@ -13,6 +14,7 @@ import { type Accessor, createSignal, onCleanup } from 'solid-js';
 import { useOfflinePreference } from './offline-preference';
 import { SettingsScreenView } from './settings-screen-view';
 import { createConnectivity } from './use-connectivity';
+import { installOffer } from './wall-install-offer';
 import { offlinePlayStatus } from './wall-offline-play';
 
 type Source<T> = { state(): T; subscribe(listener: () => void): () => void };
@@ -37,12 +39,23 @@ export function SettingsScreen(): JSX.Element {
   const connectivity = createConnectivity();
   const canViewBilling = useCan(PERMISSION.billingView);
   const { offline, setOffline } = useOfflinePreference();
+  const [canInstall, setCanInstall] = createSignal(installOffer.available());
+  onCleanup(
+    installOffer.subscribe(() => setCanInstall(installOffer.available()))
+  );
   const DeviceNotices = useDeviceNotices();
   const bugReports = bugReportsOf();
   const bugReport = useBugReporting(bugReports?.controller, null);
   return (
     <SettingsScreenView
       offlinePlay={offlinePlayStatus()}
+      install={
+        canInstall()
+          ? installOffer.prompt
+          : isOpenInSafariTab()
+            ? 'share'
+            : undefined
+      }
       companion={companion?.progress()}
       repairCompanion={companion?.repair}
       notices={<DeviceNotices />}

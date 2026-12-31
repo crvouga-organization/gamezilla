@@ -47,7 +47,7 @@ const FINISHED: MultiplayerGame = {
   turn: '',
 };
 
-function rematchOffered(
+function shownMatch(
   blocks: readonly Block[],
   game: MultiplayerGame = FINISHED,
   profiles: Record<string, string | null> = {}
@@ -83,8 +83,11 @@ function rematchOffered(
     profiles,
     blocks
   );
-  return shown?.()?.rematch;
+  return shown?.();
 }
+
+const rematchOffered = (...match: Parameters<typeof shownMatch>) =>
+  shownMatch(...match)?.rematch;
 
 // regression: rematch-offered-after-block
 test('a rematch is not offered to the person who blocked their opponent', () => {
@@ -118,4 +121,28 @@ test('a rematch is not offered against an account that was deleted', () => {
   expect(rematchOffered([], FINISHED, { bob: 'Bob', carol: null })).toBe(
     'offer'
   );
+});
+
+const reportable = (...match: Parameters<typeof shownMatch>) =>
+  shownMatch(...match)?.reportable;
+
+test('the opponent of a match with a result can be reported by name', () => {
+  expect(reportable([], FINISHED, { bob: 'Bob' })).toEqual([
+    { id: 'bob', side: 'black', name: 'Bob' },
+  ]);
+});
+
+test('nobody can be reported during a match, after an aborted one, or once their account is gone', () => {
+  expect(reportable([], MATCH)).toEqual([]);
+  expect(reportable([], { ...FINISHED, outcome: 'aborted' })).toEqual([]);
+  expect(reportable([], { ...FINISHED, reason: 'account deletion' })).toEqual(
+    []
+  );
+  expect(
+    reportable([], { ...FINISHED, black_id: 'deleted:match:black' })
+  ).toEqual([]);
+});
+
+test('somebody who watched a match cannot report its players', () => {
+  expect(reportable([], { ...FINISHED, white_id: 'carol' })).toEqual([]);
 });

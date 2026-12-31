@@ -14,6 +14,7 @@ import {
   DRAWN_BY_ABSENCE,
   MATCH_AWAY_MS,
   type MatchPresence,
+  notedPresence,
 } from '@product/game-matchmaking-shared/match-presence';
 
 const LEFT_AT = 100_000;
@@ -182,4 +183,86 @@ test('a claim gives only a draw to a side the board no longer lets win', () => {
       rules: rulesWhere((_position, side) => side === 'white'),
     })
   ).toMatchObject({ outcome: 'white' });
+});
+
+test('enforces exact awayClaimAtMs after pre-hibernation join and post-hibernation disconnect', () => {
+  const t1 = 10_000;
+  const t3 = 80_000;
+  const presence = present(
+    notedPresence(
+      {},
+      {
+        present: ['alice'],
+        people: ['alice', 'bob'],
+        counted: true,
+        nowMs: t3,
+        departed: ['bob'],
+        connectedAt: { alice: t1 },
+      }
+    ),
+    'departure presence'
+  );
+  expect(presence).toEqual({
+    alice: { here: true, since: t1 },
+    bob: { here: false, since: t3 },
+  });
+  expect(awayClaimAtMs(GAME, 'alice', presence)).toBe(t3 + MATCH_AWAY_MS.grace);
+  expect(() =>
+    claimWin(GAME, 'alice', {
+      rules: RULES,
+      presence,
+      nowMs: t3 + MATCH_AWAY_MS.grace - 1,
+    })
+  ).toThrow('Your opponent may still return.');
+  expect(
+    claimWin(GAME, 'alice', {
+      rules: RULES,
+      presence,
+      nowMs: t3 + MATCH_AWAY_MS.grace,
+    })
+  ).toMatchObject({ outcome: 'white', reason: 'opponent stayed away' });
+});
+
+test('prevents late-join snipe after last-socket disconnect', () => {
+  const t2 = 100_000;
+  const afterLeave = present(
+    notedPresence(
+      {},
+      {
+        present: [],
+        people: ['alice', 'bob'],
+        counted: true,
+        nowMs: t2,
+        departed: ['bob'],
+        connectedAt: {},
+      }
+    ),
+    'last socket leave'
+  );
+  expect(afterLeave).toEqual({ bob: { here: false, since: t2 } });
+
+  const joinAt = t2 + 70_000;
+  const afterJoin = present(
+    notedPresence(afterLeave, {
+      present: ['alice'],
+      people: ['alice', 'bob'],
+      counted: true,
+      nowMs: joinAt,
+      departed: [],
+      connectedAt: { alice: joinAt },
+    }),
+    'late join'
+  );
+  expect(afterJoin).toEqual({
+    bob: { here: false, since: t2 },
+    alice: { here: true, since: joinAt },
+  });
+  expect(awayClaimAtMs(GAME, 'alice', afterJoin)).toBe(t2 + 130_000);
+  expect(() =>
+    claimWin(GAME, 'alice', {
+      rules: RULES,
+      presence: afterJoin,
+      nowMs: t2 + 129_999,
+    })
+  ).toThrow('Your opponent may still return.');
 });
