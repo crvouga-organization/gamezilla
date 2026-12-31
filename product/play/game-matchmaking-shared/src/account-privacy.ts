@@ -64,6 +64,19 @@ async function withdrawFromGames(
   }
 }
 
+export async function eraseFairPlay({
+  tx,
+  env,
+}: Pick<MutationCtx, 'tx' | 'env'>): Promise<void> {
+  await tx.run(sql`UPDATE chess_multiplayer_thinking_times
+    SET game_id = NULL, owner_id = NULL, side = NULL, turns = NULL,
+      median_ms = NULL, spread_permille = NULL, quick_permille = NULL
+    WHERE owner_id = ${env.actorId}`);
+  await tx.run(sql`UPDATE chess_multiplayer_reports
+    SET game_id = NULL, reporter_id = NULL, subject_id = NULL
+    WHERE reporter_id = ${env.actorId} OR subject_id = ${env.actorId}`);
+}
+
 export async function withdrawMultiplayer(
   ctx: MutationCtx,
   loadTurnGames: () => Promise<TurnGames>
@@ -180,4 +193,5 @@ export async function eraseMultiplayer(ctx: MutationCtx): Promise<void> {
     }
   }
   await scrubPlayerTables(ctx);
+  await eraseFairPlay(ctx);
 }

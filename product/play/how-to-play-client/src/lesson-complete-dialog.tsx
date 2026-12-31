@@ -13,7 +13,7 @@ import {
 
 import type { LessonAttempt } from '@product/spaces-shared/games';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createContext, Show, useContext } from 'solid-js';
 import type { LessonStep } from './lesson';
 
 export function useRetryLabel(
@@ -49,6 +49,11 @@ export function PracticeNext(props: {
   );
 }
 
+export const LessonPlayContext = createContext<{
+  readonly resume: boolean;
+  readonly play: () => void;
+} | null>(null);
+
 export function PracticeSecondaryActions(props: {
   readonly complete: boolean;
   readonly courseComplete: boolean;
@@ -57,8 +62,21 @@ export function PracticeSecondaryActions(props: {
   readonly onLeave: () => void;
 }): JSX.Element {
   const { t } = useLingui();
+  const game = useContext(LessonPlayContext);
   return (
     <>
+      <Show when={game?.resume || props.complete ? game : undefined}>
+        {(offer) => (
+          <Action
+            scope="choice"
+            purpose="alternative"
+            label={offer().resume ? t`Back to game` : t`Easy game`}
+            task="play"
+            run={offer().play}
+            dataSet={{ testid: 'practice-play' }}
+          />
+        )}
+      </Show>
       <Show when={!props.complete || !props.courseComplete}>
         <Action
           scope="choice"

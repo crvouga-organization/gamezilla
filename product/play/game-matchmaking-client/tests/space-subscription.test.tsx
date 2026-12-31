@@ -11,6 +11,7 @@ import {
   useMultiplayerData,
   useMultiplayerHost,
 } from '@product/game-matchmaking-client/use-multiplayer-data';
+import * as watchedMatchModule from '@product/game-matchmaking-client/use-watched-match';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import * as localSoloModule from '@product/spaces-client/local-solo-spaces';
 import * as spaceRoomModule from '@product/spaces-client/space-room-context';
@@ -136,6 +137,9 @@ function stubSubscriptionHooks(
         permission === PERMISSION.gameMultiplayerWatch
           ? (options?.canWatch ?? controls.canWatch)
           : () => false
+    ),
+    spyOn(watchedMatchModule, 'useWatchedMatch').mockReturnValue(
+      () => undefined
     ),
     spyOn(matchRoomModule, 'useMatchRoom').mockReturnValue({
       game: () => null,

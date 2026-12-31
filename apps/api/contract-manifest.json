@@ -57,6 +57,7 @@
     "removeSpaceUser",
     "renameSpace",
     "renewOpponentSearch",
+    "reportMultiplayerOpponent",
     "requestPersonalDataExport",
     "resetGameLessonProgress",
     "resignMultiplayer",
@@ -90,6 +91,7 @@
     "withdrawPuzzleContent"
   ],
   "queries": [
+    "accessRulePreview",
     "billingSummary",
     "chessMultiplayerSession",
     "chessMultiplayerSpace",
@@ -113,7 +115,6 @@
     "matchLeaderboard",
     "matchRecord",
     "matchmakingStats",
-    "accessRulePreview",
     "myCancellationFeedback",
     "myLessonCompletions",
     "mySpaceUsers",

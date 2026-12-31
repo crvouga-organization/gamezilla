@@ -2,8 +2,8 @@ import { defineOutboxConsumer } from '@platform/outbox-shared/define-consumer';
 import { numberedTransaction } from '@platform/sync-engine-server/numbered-transaction';
 import { changesToOwners } from '@platform/sync-engine-shared/owner-changes';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
-import { dismissMultiplayerResultNotice } from '@product/game-matchmaking-shared/dismiss-result-notice-mutation';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import { dismissMultiplayerResultNotice } from '@product/game-matchmaking-shared/match-result-mutations';
 import {
   DISMISS_RESULT_NOTICE_ACTION,
   MULTIPLAYER_NOTICE_NAMESPACE,

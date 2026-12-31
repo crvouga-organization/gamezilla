@@ -3,7 +3,7 @@ import type {
   StoreBillingPort,
   StoreBillingProvider,
   StorePurchaseProof,
-} from '@platform/payments-shared/store-billing-port';
+} from '@platform/payments-shared/offer';
 import {
   billingReturnOrigin,
   buyInStore,

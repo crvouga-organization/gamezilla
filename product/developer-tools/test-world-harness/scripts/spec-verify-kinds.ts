@@ -6,7 +6,7 @@ import {
 import type { runDecisionSpec } from '@platform/dmn-server/bun-test';
 import { dmnStubFileName, dmnStubSource } from '@platform/dmn-shared/stubs';
 import type { runObjectiveSpec } from '@platform/openslo-server/bun-test';
-import { sloStubFileName, sloStubSource } from '@platform/openslo-shared/stubs';
+import { sloStubFileName, sloStubSource } from '@platform/openslo-shared/check';
 import type { runQuintModel } from '@platform/quint-server/bun-test';
 
 export type SpecRegistration = Parameters<typeof runDecisionSpec>[0] &

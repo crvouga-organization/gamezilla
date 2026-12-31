@@ -203,7 +203,7 @@ async function queryFinishedSummary(
   controls: readonly OfferedMatchControl[]
 ): Promise<FinishedSummary> {
   return parseFinishedSummary(
-    await db.query(finishedSummarySql(userId, controls)),
+    await db.query(await finishedSummarySql(userId, controls)),
     userId
   );
 }
@@ -260,7 +260,7 @@ async function readKeptSummary(
     db,
     KEPT_GAMES,
     `${KEPT_GAMES}_summary:${userId}`,
-    () => db.query(keptSummarySql(userId))
+    async () => db.query(await keptSummarySql(userId))
   );
   return parseKeptSummary(rows);
 }
@@ -377,7 +377,7 @@ async function runFilteredBoard(
   if (matchingControls.length === 0) {
     return { filter, overall: EMPTY_BOARD, games: [] };
   }
-  const rows = await db.query(filteredBoardSql(userId, matchingControls));
+  const rows = await db.query(await filteredBoardSql(userId, matchingControls));
   if (rows.length > 0 && !('p' in (rows[0] ?? {}))) {
     return filterRawRows(source, rows, filter, userId);
   }
@@ -441,7 +441,7 @@ function headToHeadRunner(gamesOf: GamesOf) {
     singleStatement: true,
     async run({ db, env }, { userId }) {
       if (userId === env.actorId) return { countedUntil: null, games: [] };
-      const rows = await db.query(gamesTogetherSql(env.actorId, userId));
+      const rows = await db.query(await gamesTogetherSql(env.actorId, userId));
       const gameOf = await gamesOf(rows.map(finishedMatchOf));
       return summarizeHeadToHead({
         rows,

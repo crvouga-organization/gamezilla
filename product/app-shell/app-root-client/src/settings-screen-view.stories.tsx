@@ -66,6 +66,19 @@ export const OfflineGamesReady: Story = {
   args: { offlinePlay: 'ready', offline: true, connectivity: 'offline' },
 };
 
+export const InstallApp: Story = {
+  args: { offlinePlay: 'ready', install: fn() },
+  play: async ({ canvasElement, args }) => {
+    const invite = await within(canvasElement).findByText('Install app');
+    await userEvent.click(invite);
+    await expect(args.install).toHaveBeenCalledOnce();
+  },
+};
+
+export const AddToHomeScreen: Story = {
+  args: { offlinePlay: 'ready', install: 'share' },
+};
+
 export const OfflineStorageUnavailable: Story = {
   args: { offlinePlay: 'unavailable' },
 };

@@ -27,6 +27,7 @@ import {
   decideMatchIntent,
   isDoAuthoritativeTurnGame,
   MATCH_NOT_IN_ROOM,
+  MATCH_ROOM_BEHIND,
   multiplayerGameFromRoom,
 } from '@product/game-matchmaking-shared/match-intent';
 import {
@@ -134,12 +135,21 @@ function submitDoTurnMove(
   }
 }
 
+function isBehind(current: MatchRoomGame, savedRevision = 0): boolean {
+  return current.outcome === 'ongoing' && current.revision < savedRevision;
+}
+
 function decideDoTurnMatch(
   current: MatchRoomGame,
   message: ReturnType<typeof DecideMultiplayerGame>,
   rules: TurnGames,
   at: { readonly nowMs: number; readonly presence: MatchPresence }
 ): HandleResult {
+  if (isBehind(current, message.payload.savedRevision))
+    return refuseMatchSimulation(
+      'This game is catching up. Try again.',
+      MATCH_ROOM_BEHIND
+    );
   const { nowMs, presence } = at;
   const base = multiplayerGameFromRoom(current);
   const settled = settleMultiplayerClock(base, nowMs, rules);

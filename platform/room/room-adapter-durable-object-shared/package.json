@@ -5,6 +5,7 @@
   "exports": {
     "./adapter-base-types": "./src/adapter-base-types.ts",
     "./do-schedule": "./src/do-schedule.ts",
+    "./event-rows": "./src/event-rows.ts",
     "./packed-rows": "./src/packed-rows.ts",
     "./packed-storage": "./src/packed-storage.ts",
     "./seal": "./src/seal.ts",

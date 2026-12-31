@@ -12,7 +12,7 @@ import type { RecordingAudioPlaybackPort } from '@platform/sounds-shared/recordi
 import type { ClientEnv } from '@product/app-env-client/client-env';
 import type { TestDevicePorts } from '@product/app-root-client/test-device-ports';
 import { TEST_DEVICE_PORTS_GLOBAL } from '@product/app-root-client/test-device-ports';
-import type { HarnessDevice } from './harness';
+import type { HarnessDevice, SharedLink } from './harness';
 
 const RECORDING_AUDIO_METHODS = [
   'players',
@@ -116,11 +116,39 @@ const DEVICE_RESULT_CHECKS: {
   setReducedMotion: isAbsent,
 };
 
+type RecordingShareLink = NonNullable<ClientEnv['shareLink']> & {
+  readonly shared: readonly SharedLink[];
+};
+
+function isRecordingShareLink(value: unknown): value is RecordingShareLink {
+  return typeof value === 'function' && 'shared' in value;
+}
+
+export function giveShareSheet(env: ClientEnv): void {
+  const shared: SharedLink[] = [];
+  const shareLink: RecordingShareLink = Object.assign(
+    (path: string, details?: { readonly text?: string | undefined }) => {
+      shared.push({ path, text: details?.text });
+      return Promise.resolve();
+    },
+    { shared }
+  );
+  if (!Reflect.set(env, 'shareLink', shareLink))
+    throw new Error('The device cannot take a share sheet');
+}
+
 export function inProcessDevice(
-  env: Pick<ClientEnv, 'audio' | 'motion' | 'kv' | 'clipboard' | 'haptics'>
+  env: Pick<
+    ClientEnv,
+    'audio' | 'motion' | 'kv' | 'clipboard' | 'haptics' | 'shareLink'
+  >
 ): HarnessDevice {
   const audio = () => recordingAudioOf(env.audio);
   return {
+    sharedLinks: () =>
+      Promise.resolve(
+        isRecordingShareLink(env.shareLink) ? [...env.shareLink.shared] : []
+      ),
     clipboardWrites: () => {
       if (
         !('writes' in env.clipboard) ||
@@ -237,6 +265,7 @@ export function webviewDevice(view: {
     return parsed;
   }
   return {
+    sharedLinks: () => Promise.resolve([]),
     clipboardWrites: () => call('clipboardWrites'),
     hapticCalls: () => call('hapticCalls'),
     soundsOn: () => call('soundsOn'),

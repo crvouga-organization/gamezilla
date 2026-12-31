@@ -9,6 +9,7 @@ export const CONNECT_FOUR_PLAYABLE: PlayableGame = {
     firstSideVictory: ['0', '1', '0', '1', '0', '1', '0'],
     firstSideVictoryLabels: ['1', '2', '1', '2', '1', '2', '1'],
     refusedOpenings: ['7', '-1', '00', 'a'],
+    publicFinalPosition: true,
     drawByRules: CONNECT_FOUR_FIXTURES.draw.map(String),
     secondSideCannotWin: CONNECT_FOUR_FIXTURES.onlyFirstSideCanWin.map(String),
   },

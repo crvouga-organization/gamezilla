@@ -25,8 +25,16 @@ const ownerChannel = (params: { readonly userId: string }) => [
   `user:${params.userId}`,
 ];
 
-const MATCHED_GAMES = 'chess_multiplayer_games';
-const PLAYED_GAMES = [MATCHED_GAMES, 'game_finished_sessions'] as const;
+const MATCHED_GAMES = [
+  'chess_multiplayer_games',
+  'match_history',
+  'match_history_extra_seats',
+] as const;
+const PLAYED_GAMES = [
+  ...MATCHED_GAMES,
+  'game_finished_sessions',
+  'match_history_spaces',
+] as const;
 
 const own = {
   params: ownParams,
@@ -110,7 +118,7 @@ export const matchLeaderboard = defineQuery<
 >({
   name: 'matchLeaderboard',
   ...own,
-  sources: [MATCHED_GAMES],
+  sources: MATCHED_GAMES,
   params: leaderboardParams,
   result: leaderboardResult,
 });
