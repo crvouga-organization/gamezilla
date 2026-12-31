@@ -9,14 +9,14 @@ import {
   outputArgs,
   stackDir,
 } from '@product/infra-shared/tofu-command';
-import { writeLine } from './stdout-line';
+import { writeLine } from './cli-runtime';
 import { fail, spawnTool, tofu } from './tofu-process';
 
 const OVERRIDE = 'zz_local_backend_override.tf';
 const MIGRATE_ATTEMPTS = 6;
 const MIGRATE_BACKOFF_MS = 10_000;
 
-export function localStatePath(paths: TofuPaths): string {
+function localStatePath(paths: TofuPaths): string {
   return join(paths.cacheDir, 'bootstrap-first-run.tfstate');
 }
 
