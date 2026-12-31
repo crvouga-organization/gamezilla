@@ -17,6 +17,26 @@ import {
   id       = each.value
 }
 
+import {
+  for_each = var.suffix == "production" ? toset(["ur5gkgmkdn8u"]) : toset([])
+  to       = module.database.planetscale_postgres_backup_policy.production_daily
+  id = jsonencode({
+    database     = module.names.database
+    id           = each.value
+    organization = var.planetscale.organization
+  })
+}
+
+import {
+  for_each = var.suffix == "production" ? toset(["wcazq04pz2ml"]) : toset([])
+  to       = module.database.planetscale_postgres_backup_policy.development_daily
+  id = jsonencode({
+    database     = module.names.database
+    id           = each.value
+    organization = var.planetscale.organization
+  })
+}
+
 removed {
   from = module.database.planetscale_neki_branch.production
   lifecycle {
