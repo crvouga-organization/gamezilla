@@ -8,10 +8,10 @@ import type {
   VideoCompressionInput,
   VideoCompressionOptions,
 } from '@product/feedback-shared/evidence';
+import type { ScreenshotFile } from '@product/feedback-shared/screenshots';
 import type {
   BugReportFiles,
   BugReportSubmission,
-  ScreenshotFile,
 } from '@product/feedback-shared/types';
 import { BugReportController } from '../src/controller';
 import type { ChosenFile } from '../src/draft-files';

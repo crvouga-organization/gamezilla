@@ -2,10 +2,12 @@ import { numberFormat } from '@platform/intl-format-client/intl-format';
 import {
   MAX_ATTACHMENT_MB,
   MAX_ATTACHMENTS,
-  MAX_DESCRIPTION_LENGTH,
+} from '@product/feedback-shared/attachments';
+import { MAX_DESCRIPTION_LENGTH } from '@product/feedback-shared/bug-report';
+import {
   MAX_SCREENSHOT_BYTES,
   MAX_SCREENSHOTS,
-} from '@product/feedback-shared/bug-report';
+} from '@product/feedback-shared/screenshots';
 
 export const MAX_SCREENSHOT_MB = Math.round(
   MAX_SCREENSHOT_BYTES / (1024 * 1024)

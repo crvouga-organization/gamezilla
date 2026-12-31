@@ -38,9 +38,9 @@ import {
   readRouteParam,
   useFriendUserProfile,
 } from './use-friend-user-profile';
+import { useRemoveFriend } from './use-friendship-change';
 import { useFriendshipRelation } from './use-friendship-status';
 import { usePersonLabel } from './use-person-label';
-import { useRemoveFriend } from './use-remove-friend';
 
 function useFriendUserPresence(
   userProfile: ReturnType<typeof useFriendUserProfile>

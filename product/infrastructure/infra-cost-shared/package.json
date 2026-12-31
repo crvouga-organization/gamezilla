@@ -9,6 +9,7 @@
     "./infra-cost-model": "./src/infra-cost-model.ts",
     "./infra-cost-prices": "./src/infra-cost-prices.ts",
     "./infra-cost-projection": "./src/infra-cost-projection.ts",
+    "./infra-cost-reconcile": "./src/infra-cost-reconcile.ts",
     "./infra-cost-slos": "./src/infra-cost-slos.ts",
     "./infra-cost-usage": "./src/infra-cost-usage.ts"
   },

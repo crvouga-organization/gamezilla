@@ -15,6 +15,7 @@
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [unblock-me.board-appearance](../rivals/UNBLOCK_ME.md#unblock-meboard-appearance) | 1 |
 | Hints and take-back | incomplete | [partial 3/5](../OURS.md#oursmove-help-in-play) | [unblock-me.move-help-in-play](../rivals/UNBLOCK_ME.md#unblock-memove-help-in-play) | 1 |
 | Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [unblock-me.native-app](../rivals/UNBLOCK_ME.md#unblock-menative-app) | 1 |
+| Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [unblock-me.primary-navigation](../rivals/UNBLOCK_ME.md#unblock-meprimary-navigation) | 1 |
 
 ## Every feature
 
@@ -24,9 +25,9 @@
 | Short path to the first move | unmatched | [partial 4/5](../OURS.md#ourstime-to-first-move) |  | 1 |
 | First-run guidance | unrated | [partial 3/5](../OURS.md#oursonboarding-guidance) | [unblock-me.onboarding-guidance](../rivals/UNBLOCK_ME.md#unblock-meonboarding-guidance) | 1 |
 | Sign-in methods | unrated | [partial 2/5](../OURS.md#ourssign-in-methods) | [unblock-me.sign-in-methods](../rivals/UNBLOCK_ME.md#unblock-mesign-in-methods) | 1 |
-| Guest progress carries over | unknown | [present 4/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
+| Guest progress carries over | unknown | [partial 3/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
 | Same state on every device | unrated | [partial 3/5](../OURS.md#ourscross-device-sync) | [unblock-me.cross-device-sync](../rivals/UNBLOCK_ME.md#unblock-mecross-device-sync) | 1 |
-| Primary navigation | unrated | [present 3/5](../OURS.md#oursprimary-navigation) | [unblock-me.primary-navigation](../rivals/UNBLOCK_ME.md#unblock-meprimary-navigation) | 1 |
+| Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [unblock-me.primary-navigation](../rivals/UNBLOCK_ME.md#unblock-meprimary-navigation) | 1 |
 | Search | unknown | [partial 3/5](../OURS.md#oursglobal-search) |  | 0 |
 | Return to unfinished play | unknown | [present 4/5](../OURS.md#oursresume-prompt) |  | 0 |
 | Game catalog | unknown | [partial 2/5](../OURS.md#oursgame-catalog) |  | 0 |
@@ -44,7 +45,7 @@
 | Share a result | unknown | [partial 2/5](../OURS.md#oursshareable-result) |  | 0 |
 | Skill rating | unknown | [present 4/5](../OURS.md#oursskill-rating) |  | 0 |
 | Leaderboards | unknown | [partial 2/5](../OURS.md#oursleaderboards) |  | 0 |
-| Game history | unknown | [present 4/5](../OURS.md#oursgame-history) |  | 0 |
+| Game history | unknown | [partial 3/5](../OURS.md#oursgame-history) |  | 0 |
 | Personal statistics | unknown | [present 4/5](../OURS.md#ourspersonal-statistics) |  | 0 |
 | Teaching the rules | level | [present 4/5](../OURS.md#oursrules-teachingsokoban) | [unblock-me.rules-teaching](../rivals/UNBLOCK_ME.md#unblock-merules-teaching) 4/5 | 1 |
 | Lessons | unknown | [partial 2/5](../OURS.md#oursstructured-lessonssokoban) |  | 0 |
@@ -68,9 +69,9 @@
 | Screen reader play | unmatched | [partial 3/5](../OURS.md#oursscreen-reader-play) |  | 1 |
 | Colour independence | unrated | [present 4/5](../OURS.md#ourscolour-independence) | [unblock-me.colour-independence](../rivals/UNBLOCK_ME.md#unblock-mecolour-independence) | 1 |
 | Reduced motion | unknown | [present 4/5](../OURS.md#oursreduced-motion) |  | 0 |
-| Play offline | unrated | [present 5/5](../OURS.md#oursoffline-play) | [unblock-me.offline-play](../rivals/UNBLOCK_ME.md#unblock-meoffline-play) | 1 |
+| Play offline | unrated | [present 4/5](../OURS.md#oursoffline-play) | [unblock-me.offline-play](../rivals/UNBLOCK_ME.md#unblock-meoffline-play) | 1 |
 | Recovery after interruption | unknown | [present 4/5](../OURS.md#oursreconnect-recovery) |  | 0 |
-| Perceived load speed | unknown | [present](../OURS.md#oursperceived-load-speed) |  | 0 |
+| Perceived load speed | unknown | [present 3/5](../OURS.md#oursperceived-load-speed) |  | 0 |
 | Clear errors | unrated | [present 4/5](../OURS.md#ourserror-clarity) | [unblock-me.error-clarity](../rivals/UNBLOCK_ME.md#unblock-meerror-clarity) | 1 |
 | Phone layout | unrated | [present 3/5](../OURS.md#oursphone-layout) | [unblock-me.phone-layout](../rivals/UNBLOCK_ME.md#unblock-mephone-layout) | 1 |
 | Desktop use of space | unknown | [present 4/5](../OURS.md#ourswide-layout) |  | 0 |

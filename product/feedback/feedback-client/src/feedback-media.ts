@@ -1,15 +1,14 @@
 import { openRemoteActor } from '@platform/actor-shared/actor';
-import {
-  MAX_ATTACHMENT_BYTES,
-  MAX_IMAGE_SOURCE_BYTES,
-  MAX_SCREENSHOT_BYTES,
-  pictureType,
-} from '@product/feedback-shared/bug-report';
-
+import { MAX_ATTACHMENT_BYTES } from '@product/feedback-shared/attachments';
 import {
   DEFAULT_MAX_DIMENSION,
   type EvidenceMediaPort,
 } from '@product/feedback-shared/evidence';
+import {
+  MAX_IMAGE_SOURCE_BYTES,
+  MAX_SCREENSHOT_BYTES,
+  pictureType,
+} from '@product/feedback-shared/screenshots';
 
 const LARGE_ATTACHMENT_BYTES = 4 * 1024 * 1024;
 const LARGE_NATIVE_CHARS = 1024 * 1024;

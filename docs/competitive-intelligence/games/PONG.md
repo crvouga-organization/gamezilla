@@ -17,9 +17,9 @@
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [poki.in-game-chat](../rivals/POKI.md#pokiin-game-chat) | 2 |
 | Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [crazygames.native-app](../rivals/CRAZYGAMES.md#crazygamesnative-app) | 4 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [crazygames.game-catalog](../rivals/CRAZYGAMES.md#crazygamesgame-catalog) 4/5 | 3 |
+| Guest progress carries over | incomplete | [partial 3/5](../OURS.md#oursguest-to-account-carryover) | [crazygames.guest-to-account-carryover](../rivals/CRAZYGAMES.md#crazygamesguest-to-account-carryover) | 3 |
 | Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 4 |
 | Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [crazygames.leaderboards](../rivals/CRAZYGAMES.md#crazygamesleaderboards) 4/5 | 3 |
-| First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [poki.onboarding-guidance](../rivals/POKI.md#pokionboarding-guidance) 4/5 | 3 |
 
 ## Every feature
 
@@ -29,9 +29,9 @@
 | Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [poki.time-to-first-move](../rivals/POKI.md#pokitime-to-first-move) 4/5 | 3 |
 | First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [poki.onboarding-guidance](../rivals/POKI.md#pokionboarding-guidance) 4/5 | 3 |
 | Sign-in methods | incomplete | [partial 2/5](../OURS.md#ourssign-in-methods) | [crazygames.sign-in-methods](../rivals/CRAZYGAMES.md#crazygamessign-in-methods) 4/5 | 3 |
-| Guest progress carries over | unrated | [present 4/5](../OURS.md#oursguest-to-account-carryover) | [crazygames.guest-to-account-carryover](../rivals/CRAZYGAMES.md#crazygamesguest-to-account-carryover) | 3 |
+| Guest progress carries over | incomplete | [partial 3/5](../OURS.md#oursguest-to-account-carryover) | [crazygames.guest-to-account-carryover](../rivals/CRAZYGAMES.md#crazygamesguest-to-account-carryover) | 3 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [crazygames.cross-device-sync](../rivals/CRAZYGAMES.md#crazygamescross-device-sync) | 3 |
-| Primary navigation | behind | [present 3/5](../OURS.md#oursprimary-navigation) | [crazygames.primary-navigation](../rivals/CRAZYGAMES.md#crazygamesprimary-navigation) 4/5 | 2 |
+| Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [crazygames.primary-navigation](../rivals/CRAZYGAMES.md#crazygamesprimary-navigation) 4/5 | 2 |
 | Search | incomplete | [partial 3/5](../OURS.md#oursglobal-search) | [crazygames.global-search](../rivals/CRAZYGAMES.md#crazygamesglobal-search) 3/5 | 3 |
 | Return to unfinished play | ahead | [present 4/5](../OURS.md#oursresume-prompt) | [crazygames.resume-prompt](../rivals/CRAZYGAMES.md#crazygamesresume-prompt) 2/5 | 2 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [crazygames.game-catalog](../rivals/CRAZYGAMES.md#crazygamesgame-catalog) 4/5 | 3 |
@@ -42,17 +42,17 @@
 | Computer characters | unmatched | [partial 3/5](../OURS.md#ourscomputer-personalities) |  | 1 |
 | Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 4 |
 | Hints and take-back | unknown | [partial 3/5](../OURS.md#oursmove-help-in-play) |  | 0 |
-| Invite by link | unrated | [present 3/5](../OURS.md#oursinvite-by-link) | [crazygames.invite-by-link](../rivals/CRAZYGAMES.md#crazygamesinvite-by-link) | 4 |
+| Invite by link | unrated | [partial 2/5](../OURS.md#oursinvite-by-link) | [crazygames.invite-by-link](../rivals/CRAZYGAMES.md#crazygamesinvite-by-link) | 4 |
 | Guests can accept an invitation | unrated | [present 3/5](../OURS.md#oursinvite-without-account) | [crazygames.invite-without-account](../rivals/CRAZYGAMES.md#crazygamesinvite-without-account) | 2 |
 | Private game | unrated | [present 3/5](../OURS.md#oursprivate-game) | [crazygames.private-game](../rivals/CRAZYGAMES.md#crazygamesprivate-game) | 2 |
 | Open games to join | unmatched | [partial 2/5](../OURS.md#ourspublic-open-games) |  | 1 |
 | Rematch | unrated | [present 4/5](../OURS.md#oursrematch) | [two-player-games.rematch](../rivals/TWO_PLAYER_GAMES.md#two-player-gamesrematch) | 1 |
 | Ending early | unknown | [present 4/5](../OURS.md#oursdraw-resign-abort) |  | 0 |
 | Absent opponent handling | unrated | [present 3/5](../OURS.md#oursdisconnect-handlingpong) | [crazygames.disconnect-handling](../rivals/CRAZYGAMES.md#crazygamesdisconnect-handling) | 1 |
-| Quick pairing | unmatched | [present 3/5](../OURS.md#oursquick-pairing) |  | 2 |
+| Quick pairing | unmatched | [partial 2/5](../OURS.md#oursquick-pairing) |  | 2 |
 | Pairing by skill | unmatched | [present 4/5](../OURS.md#oursskill-based-pairing) |  | 1 |
-| Waiting for an opponent | unknown | [present 4/5](../OURS.md#ourswaiting-experience) |  | 0 |
-| Fallback when nobody is there | unrated | [partial 3/5](../OURS.md#ourslow-population-fallback) | [crazygames.low-population-fallback](../rivals/CRAZYGAMES.md#crazygameslow-population-fallback) | 1 |
+| Waiting for an opponent | unknown | [present 3/5](../OURS.md#ourswaiting-experience) |  | 0 |
+| Fallback when nobody is there | unrated | [partial 2/5](../OURS.md#ourslow-population-fallback) | [crazygames.low-population-fallback](../rivals/CRAZYGAMES.md#crazygameslow-population-fallback) | 1 |
 | Friends list | ahead | [present 4/5](../OURS.md#oursfriends-list) | [crazygames.friends-list](../rivals/CRAZYGAMES.md#crazygamesfriends-list) 3/5 | 3 |
 | Player profile | unrated | [present 4/5](../OURS.md#oursplayer-profile) | [crazygames.player-profile](../rivals/CRAZYGAMES.md#crazygamesplayer-profile) | 2 |
 | Clubs and groups | unknown | [absent 1/5](../OURS.md#oursclubs-or-groups) |  | 2 |
@@ -66,10 +66,10 @@
 | Share a result | unmatched | [partial 2/5](../OURS.md#oursshareable-result) |  | 1 |
 | Skill rating | unrated | [present 4/5](../OURS.md#oursskill-rating) | [ping-pong-fury.skill-rating](../rivals/PING_PONG_FURY.md#ping-pong-furyskill-rating) | 1 |
 | Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [crazygames.leaderboards](../rivals/CRAZYGAMES.md#crazygamesleaderboards) 4/5 | 3 |
-| Casual or rated choice | unrated | [partial 2/5](../OURS.md#oursunrated-choice) | [ping-pong-fury.unrated-choice.pong](../rivals/PING_PONG_FURY.md#ping-pong-furyunrated-choicepong) | 1 |
+| Casual or rated choice | unrated | [partial 3/5](../OURS.md#oursunrated-choice) | [ping-pong-fury.unrated-choice.pong](../rivals/PING_PONG_FURY.md#ping-pong-furyunrated-choicepong) | 1 |
 | Scheduled tournaments | unknown | [absent 1/5](../OURS.md#oursscheduled-tournaments) |  | 3 |
 | Player-made tournaments | unmatched | [partial 3/5](../OURS.md#oursplayer-made-tournaments) |  | 2 |
-| Game history | unrated | [present 4/5](../OURS.md#oursgame-history) | [crazygames.game-history](../rivals/CRAZYGAMES.md#crazygamesgame-history) | 1 |
+| Game history | unrated | [partial 3/5](../OURS.md#oursgame-history) | [crazygames.game-history](../rivals/CRAZYGAMES.md#crazygamesgame-history) | 1 |
 | Personal statistics | unmatched | [present 4/5](../OURS.md#ourspersonal-statistics) |  | 1 |
 | Teaching the rules | unrated | [present 3/5](../OURS.md#oursrules-teachingpong) | [poki.rules-teaching](../rivals/POKI.md#pokirules-teaching) | 3 |
 | Lessons | unrated | [present 3/5](../OURS.md#oursstructured-lessonspong) | [ping-pong-fury.structured-lessons](../rivals/PING_PONG_FURY.md#ping-pong-furystructured-lessons) | 2 |
@@ -87,9 +87,9 @@
 | Screen reader play | unmatched | [partial 3/5](../OURS.md#oursscreen-reader-play) |  | 3 |
 | Colour independence | unrated | [present 4/5](../OURS.md#ourscolour-independence) | [ping-pong-fury.colour-independence](../rivals/PING_PONG_FURY.md#ping-pong-furycolour-independence) | 2 |
 | Reduced motion | unmatched | [present 4/5](../OURS.md#oursreduced-motion) |  | 2 |
-| Play offline | unrated | [present 5/5](../OURS.md#oursoffline-play) | [crazygames.offline-play](../rivals/CRAZYGAMES.md#crazygamesoffline-play) | 4 |
+| Play offline | unrated | [present 4/5](../OURS.md#oursoffline-play) | [crazygames.offline-play](../rivals/CRAZYGAMES.md#crazygamesoffline-play) | 4 |
 | Recovery after interruption | unrated | [present 4/5](../OURS.md#oursreconnect-recovery) | [crazygames.reconnect-recovery](../rivals/CRAZYGAMES.md#crazygamesreconnect-recovery) | 1 |
-| Perceived load speed | unrated | [present](../OURS.md#oursperceived-load-speed) | [poki.perceived-load-speed](../rivals/POKI.md#pokiperceived-load-speed) 4/5 | 2 |
+| Perceived load speed | behind | [present 3/5](../OURS.md#oursperceived-load-speed) | [poki.perceived-load-speed](../rivals/POKI.md#pokiperceived-load-speed) 4/5 | 2 |
 | Clear errors | ahead | [present 4/5](../OURS.md#ourserror-clarity) | [poki.error-clarity](../rivals/POKI.md#pokierror-clarity) 3/5 | 2 |
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [crazygames.phone-layout](../rivals/CRAZYGAMES.md#crazygamesphone-layout) 4/5 | 4 |
 | Desktop use of space | ahead | [present 4/5](../OURS.md#ourswide-layout) | [crazygames.wide-layout](../rivals/CRAZYGAMES.md#crazygameswide-layout) 3/5 | 3 |
