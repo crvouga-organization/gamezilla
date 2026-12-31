@@ -1,0 +1,4 @@
+{
+  "summary": "The API Worker asked Lichess for a player's games with redirect mode 'error'. The Workers runtime refuses that mode, so every import of Lichess games failed before a request left the Worker. Use 'manual' and treat a redirect as a failed download.",
+  "regressionTest": "apps/api/tests/worker-bundle.test.ts"
+}

@@ -1,6 +1,6 @@
 import '@product/test-world-harness/preload';
 
-import { test } from 'bun:test';
+import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { operateGameSession } from '@product/game-session-harness/game-session-controls';
 import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
@@ -45,9 +45,12 @@ test('a game with a friend costs what the cost model plans', async () => {
 
   await s.apply(restartApp, 'bob');
   await pass(6 * MINUTE);
-  expectPlanned('openAfterFriend', take(), { onlineReports: 3 });
+  const firstOpen = take();
+  expectPlanned('openAfterFriend', firstOpen, { onlineReports: 3 });
 
   await s.apply(restartApp, 'bob');
   await pass(6 * MINUTE);
-  expectPlanned('openSharedAgain', take(), { onlineReports: 3 });
+  const reopened = take();
+  expectPlanned('openSharedAgain', reopened, { onlineReports: 3 });
+  expect(reopened.sentBytes).toBeLessThanOrEqual(firstOpen.sentBytes);
 }, 240_000);

@@ -9,6 +9,7 @@ import {
   startupFailureReference,
 } from '@product/app-root-client/start-browser-application';
 import { tabMark } from '@product/app-root-client/tab-mark';
+import { installOffer } from '@product/app-root-client/wall-install-offer';
 import { wallOfflineNetworkController } from '@product/app-root-client/wall-offline-network';
 import {
   createWallOfflineHttp,
@@ -23,6 +24,9 @@ import { bugReportEndpoint } from '@product/feedback-client/sender';
 import { bootBrowserBugReports } from '@product/feedback-client/wall';
 import { technicalKey } from '@product/product-identity-shared/technical-names';
 import { revealNativeSplash } from './load-platform-ports';
+
+if (import.meta.env.PROD && import.meta.env.MODE !== 'mobile')
+  installOffer.listen(window);
 
 const installed = import.meta.env.MODE === 'mobile';
 const restore = !installed && hasAnyPriorLocalDatabase();

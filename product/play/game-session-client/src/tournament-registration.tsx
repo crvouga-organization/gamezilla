@@ -131,7 +131,9 @@ export function RegistrationStep(props: RegistrationProps) {
   );
 }
 
-export function Registration(props: Omit<RegistrationProps, 'actions'>) {
+export function Registration(
+  props: Omit<RegistrationProps, 'actions'> & { share: () => void }
+) {
   const ready = useStartReady(() => props.entry.startsAt);
   const size = createMemo(() =>
     tournamentSize(props.entry.seats, props.entry.format)
@@ -140,6 +142,24 @@ export function Registration(props: Omit<RegistrationProps, 'actions'>) {
     <Section purpose="workflow">
       <Schedule startsAt={props.entry.startsAt} ready={ready()} />
       <RegistrationList entry={props.entry} limit={size().max} me={props.me} />
+      <Show
+        when={
+          props.entry.limit === null &&
+          props.entry.players.length < size().max &&
+          props.entry.players.includes(props.me)
+        }
+      >
+        <Section purpose="quickActions">
+          <Action
+            purpose="alternative"
+            scope="task"
+            task="share"
+            label={t`Invite friends by link`}
+            dataSet={{ testid: 'tournament-share' }}
+            run={props.share}
+          />
+        </Section>
+      </Show>
     </Section>
   );
 }

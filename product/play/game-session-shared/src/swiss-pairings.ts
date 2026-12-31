@@ -77,23 +77,58 @@ function addTable(candidate: Candidate, tables: Table[]): Candidate[] {
   return options;
 }
 
+function validateRoster(
+  players: readonly string[],
+  seats: number,
+  rounds: readonly SwissRound[]
+) {
+  if (
+    ![2, 3, 4].includes(seats) ||
+    players.length > 8 ||
+    new Set(players).size !== players.length ||
+    rounds.length >= 3
+  )
+    throw new RangeError('Invalid Swiss roster or round');
+}
+
 export function swissPairings(
   players: readonly string[],
   seats: number,
   rounds: readonly SwissRound[],
   points: ReadonlyMap<string, number>
 ): SwissRound {
-  if (
-    ![2, 3, 4].includes(seats) ||
-    players.length < 2 * seats ||
-    players.length > 8 ||
-    new Set(players).size !== players.length ||
-    rounds.length >= 3
-  )
+  validateRoster(players, seats, rounds);
+  if (players.length < 2 * seats)
     throw new RangeError('Invalid Swiss roster or round');
   assert.inRange(seats, 2, 4, 'Swiss seat count must be between 2 and 4');
   const count = Math.floor(players.length / seats);
   assert.inRange(count, 2, 4, 'Swiss table count must be between 2 and 4');
+  return present(
+    drawSwiss(players, { seats, count }, rounds, points),
+    'a fresh Swiss pairing'
+  );
+}
+
+export function remainingSwissPairings(
+  players: readonly string[],
+  seats: number,
+  rounds: readonly SwissRound[],
+  points: ReadonlyMap<string, number>
+): SwissRound | null {
+  validateRoster(players, seats, rounds);
+  assert.inRange(seats, 2, 4, 'Swiss seat count must be between 2 and 4');
+  if (players.length < seats) return null;
+  const count = Math.floor(players.length / seats);
+  return drawSwiss(players, { seats, count }, rounds, points);
+}
+
+function drawSwiss(
+  players: readonly string[],
+  { seats, count }: { seats: number; count: number },
+  rounds: readonly SwissRound[],
+  points: ReadonlyMap<string, number>
+): SwissRound | null {
+  assert.inRange(count, 1, 4, 'Swiss table count must be between 1 and 4');
   if (
     !rounds.length &&
     new Set(players.map((p) => points.get(p) ?? 0)).size === 1
@@ -131,6 +166,74 @@ export function swissPairings(
       a.spread - b.spread ||
       a.repeatedSeats - b.repeatedSeats
   );
-  const { groups, byes } = present(ranked[0], 'a fresh Swiss pairing');
-  return { groups, byes };
+  const best = ranked[0];
+  return best ? { groups: best.groups, byes: best.byes } : null;
+}
+
+function pairs(players: readonly string[]) {
+  const ring: (string | undefined)[] = players.slice(1);
+  if (players.length % 2) ring.push(undefined);
+  const first = present(players[0], 'first entrant');
+  const rounds: string[][][] = [];
+  for (let turn = 0; turn < ring.length; turn++) {
+    const groups: string[][] = [];
+    for (let i = 0; i <= Math.floor(ring.length / 2); i++) {
+      const a = i === 0 ? first : ring[i];
+      const b = i === 0 ? ring[0] : ring[ring.length - i];
+      if (a && b) groups.push(balancedSeats(players, [a, b]));
+    }
+    rounds.push(groups);
+    ring.push(ring.shift());
+  }
+  return rounds;
+}
+
+export function roundRobin(players: readonly string[], size: number) {
+  if (
+    new Set(players).size !== players.length ||
+    players.length > 6 ||
+    ![2, 3, 4].includes(size)
+  )
+    throw new RangeError('Invalid round robin roster or table size');
+  assert.inRange(size, 2, 4, 'round robin seat count');
+  if (players.length < size) return [];
+  if (size === 2) return pairs(players);
+  const groups: string[][] = [[]];
+  for (const person of players) {
+    const next = groups
+      .filter((g) => g.length < size)
+      .map((g) => [...g, person]);
+    groups.push(...next);
+  }
+  const rounds: string[][][] = [];
+  for (const group of groups) {
+    if (group.length !== size) continue;
+    const round = rounds.find((tables) =>
+      tables.every((table) => table.every((p) => !group.includes(p)))
+    );
+    const people = balancedSeats(players, group);
+    if (round) round.push(people);
+    else rounds.push([people]);
+  }
+  return rounds;
+}
+
+function balancedSeats(players: readonly string[], group: string[]) {
+  const distance = (person: string, first: string) => {
+    assert.positiveInteger(
+      players.length,
+      'balancedSeats requires a non-empty player roster'
+    );
+    return (
+      (players.indexOf(person) - players.indexOf(first) + players.length) %
+      players.length
+    );
+  };
+  const rotation = group.map((first, i) => {
+    const order = [...group.slice(i), ...group.slice(0, i)];
+    return { order, key: order.map((p) => distance(p, first)).join(',') };
+  });
+  return rotation.reduce((best, choice) =>
+    choice.key < best.key ? choice : best
+  ).order;
 }

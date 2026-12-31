@@ -5,7 +5,7 @@ import {
   verificationTimeLimitsEnabled,
   verifyDeadlineMs,
 } from '@platform/quint-shared/options';
-import { wallDeadline } from '@platform/quint-shared/wall';
+import { wallDeadline } from '@platform/quint-shared/timers';
 import fc from 'fast-check';
 
 test('an unlimited deadline never overflows into an immediate cancellation', () => {

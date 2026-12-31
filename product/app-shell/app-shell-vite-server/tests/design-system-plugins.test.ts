@@ -84,3 +84,13 @@ test.each(['application', 'installed', 'site'] as const)(
     expect(nonceTags?.[0]).not.toContain('content=');
   }
 );
+
+test.each(['application', 'installed', 'site'] as const)(
+  '%s fits the safe area and resizes for the keyboard',
+  (subject) => {
+    const html = openingDocument(repoRoot, subject).render('');
+    expect(html).toMatch(
+      /name="viewport"[^>]+viewport-fit=cover, interactive-widget=resizes-content/
+    );
+  }
+);

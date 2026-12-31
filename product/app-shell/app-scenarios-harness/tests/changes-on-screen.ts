@@ -1,5 +1,8 @@
 import type { ListedScenario } from '@platform/exploratory-testing-shared/exploratory-suite';
-import type { JsonValue } from '@platform/test-runtime-shared/json';
+import {
+  assertJsonValue,
+  type JsonValue,
+} from '@platform/test-runtime-shared/json';
 import { createRng } from '@platform/test-runtime-shared/rng';
 import { MODERATOR } from '@product/command-contents-harness/people';
 import type { Question } from '@product/question-scenarios-harness/questions';
@@ -19,10 +22,12 @@ const FAR_AWAY = 4;
 const KNOWN = /("#known [a-z_]+":)(\d+)/g;
 
 const farAway = (recipe: JsonValue): JsonValue =>
-  JSON.parse(
-    JSON.stringify(recipe).replace(
-      KNOWN,
-      (_token, noun: string, n: string) => noun + String(Number(n) + FAR_AWAY)
+  assertJsonValue(
+    JSON.parse(
+      JSON.stringify(recipe).replace(
+        KNOWN,
+        (_token, noun: string, n: string) => noun + String(Number(n) + FAR_AWAY)
+      )
     )
   );
 

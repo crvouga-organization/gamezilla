@@ -4,7 +4,7 @@ import { basename, join } from 'node:path';
 import { contextSpecPaths } from '@platform/conformance-server/spec-locations';
 import { claimsSpecFile } from '@platform/conformance-shared/spec-paths';
 import { isSyntheticFeatureSource } from '@platform/gherkin-shared/tags';
-import { isLiveObjectiveSource } from '@platform/openslo-shared/live';
+import { isLiveObjectiveSource } from '@platform/openslo-shared/parse';
 import { SPEC_GLOBS } from './spec-verify-kinds';
 
 export type SpecManifest = {

@@ -8,7 +8,6 @@ import {
 } from '@platform/matchmaking-sql-shared/tables';
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
-import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import sql from '@platform/sql-shared/sql';
 import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
@@ -21,10 +20,6 @@ import { abortMultiplayerMutation } from '@product/game-matchmaking-shared/abort
 import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
-import {
-  DecideMultiplayerGame,
-  MATCH_NOT_IN_ROOM,
-} from '@product/game-matchmaking-shared/match-intent';
 import {
   EVERYONE_LEFT,
   MATCH_AWAY_CLAIM_MS,
@@ -46,6 +41,7 @@ import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/pl
 import { pairScore } from '@product/game-matchmaking-shared/rate-finished-game';
 import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/resign-multiplayer-mutation';
 import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
+import { synchronizeLiveMatchMutation } from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import {
   mutationEnvFor,
@@ -54,6 +50,7 @@ import {
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import * as z from 'zod';
 import { countingRules } from './counting-rules';
+import { emptyMatchRooms } from './empty-match-rooms';
 import { billing } from './find-local-fixture';
 import { MULTISEAT_RULES } from './multiseat-fixture';
 import { sealedTx } from './sealed-tx';
@@ -364,28 +361,9 @@ test('a game nobody got going ends without a result when everyone but one leaves
 });
 
 function roomsWith(presence: MatchPresence): RoomServicePort {
-  return {
-    read: async (topic) =>
-      topic === matchRoomTopic('pair')
-        ? { [MATCH_PRESENCE_KEY]: presence }
-        : {},
-    hasAuthority: async () => false,
-    send: async (_topic, _id, payload) =>
-      DecideMultiplayerGame.is(payload)
-        ? {
-            ok: false,
-            error: {
-              type: ROOM_ERROR_TYPE.conflict,
-              code: MATCH_NOT_IN_ROOM,
-              reason: 'this game is unavailable',
-            },
-          }
-        : { ok: true, state: {} },
-    setAvailability: async () => undefined,
-    disconnect: async () => undefined,
-    sendAndDisconnect: async () => ({ ok: true, state: {} }),
-    eraseIdentity: async () => undefined,
-  };
+  return emptyMatchRooms(async (topic) =>
+    topic === matchRoomTopic('pair') ? { [MATCH_PRESENCE_KEY]: presence } : {}
+  );
 }
 
 test('an opponent who stays away for a minute loses to the person who waited', async () => {
@@ -511,4 +489,50 @@ test('finishing a rated game leaves a prior stand-in waiting search in another r
       .record(z.string(), z.unknown())
       .parse(JSON.parse(waitingRow?.data ?? '{}'))[OPPONENT_RATING_KEY]
   ).toBe(1500);
+});
+
+test('a hostile joined watcher cannot reach the match through move, claim, settle, resign or sync', async () => {
+  await startTable();
+  await roundPlayed();
+  await db().run(
+    sql`INSERT INTO spaces_users(id, space_id, user_id, joined) VALUES ('guest', 'space-1', 'watcher', ${true})`
+  );
+  const before = await saved();
+  const calls: string[] = [];
+  const ctx = at(START_MS + MATCH_AWAY_CLAIM_MS, {
+    ...roomsWith({}),
+    read: async (topic) => {
+      if (topic === matchRoomTopic('table')) calls.push(topic);
+      return {};
+    },
+    send: async (topic) => {
+      calls.push(topic);
+      return { ok: true, state: {} };
+    },
+  });
+  const watcher = {
+    ...ctx,
+    env: { ...ctx.env, actorId: 'watcher', accountId: 'watcher' },
+  };
+  const move = { ...asked('move'), revision: 4, uci: 'step' };
+  await playMultiplayerMoveMutation.prepare?.(watcher, move);
+  await expect(playMultiplayerMoveMutation.run(watcher, move)).rejects.toThrow(
+    'Only the matched'
+  );
+  for (const command of [
+    claimWinMutation,
+    settleMultiplayerClockMutation,
+    resignMultiplayerMutation,
+  ]) {
+    const args = asked(command.name);
+    await command.prepare?.(watcher, args);
+    await expect(command.run(watcher, args)).rejects.toThrow(
+      'Only the matched'
+    );
+  }
+  await expect(
+    synchronizeLiveMatchMutation.run(watcher, asked('sync'))
+  ).rejects.toThrow('No multiplayer game');
+  expect(calls).toEqual([]);
+  expect(await saved()).toEqual(before);
 });

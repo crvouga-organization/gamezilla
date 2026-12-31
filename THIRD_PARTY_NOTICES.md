@@ -12,6 +12,7 @@ The product's own code is proprietary ([`LICENSE`](LICENSE)). Third-party materi
 | Chess piece artwork (`Cburnett` by Colin M.L. Burnett, from `lichess-org/lila`) | CC BY-SA 3.0 / GFDL (Wikimedia Commons); GPLv2+ (`lichess-org/lila`) — do not modify the SVGs |
 | [DeepMind Boxoban levels](https://github.com/google-deepmind/boxoban-levels) (`78011d8c86ad423bfb2e1005012393b4c3c24409`) | Apache-2.0 — [`product/games/sokoban/sokoban-shared/src/catalog/boxoban-levels-license.txt`](product/games/sokoban/sokoban-shared/src/catalog/boxoban-levels-license.txt). Credit: Guez et al., *An investigation of Model-free planning: boxoban levels*, 2018 |
 | [Tsunagi Numberlink levels](https://github.com/johnmorrisdotca/tsunagi) (`dce56fa4e72ce006d2e259d1a5db7d51dce8b7ca`) | MIT — Copyright (c) 2026 John Morris (full notice below) |
+| Data of 1,200 [Lichess games](https://database.lichess.org/), January 2024, no names ([use](docs/FAIR_PLAY.md)) | CC0-1.0 |
 | ENABLE word list (`enable1.txt`, ENABLE2K by Alan Beale & M. Cooper) | Public domain |
 | Sharp, FFmpeg (`ffmpeg-static`), npm dependencies | Upstream licenses ship in `node_modules` |
 | Infrastructure-map logos | CC0 / CC BY 4.0 — credited in `product/infrastructure/infra-shared/src/infra-render.ts` |
