@@ -196,7 +196,7 @@ export const chessPresentation: GameClientPresentation = {
         onAction={props.onAction}
         testId={props.testId}
       />
-      <Show when={props.replay}>
+      <Show when={props.replay && chessRulesOf(props.position) !== CHESS960}>
         <ChessReviewExplorer
           position={props.position}
           play={props.onAction}
