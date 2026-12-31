@@ -32,3 +32,27 @@ test('a guest can fix a bad paste, replay PGN and download again without a saved
     'chess-game.pgn'
   );
 }, 60000);
+
+test('a guest can replay a pasted Chess960 game through its castle and download it again', async () => {
+  await using s = await openConformanceHarness();
+  await s.apply(startSpace, 'alice');
+  await s.apply(pickGame, 'alice', 'chess');
+  await s.apply(openGameHistory, 'alice');
+  const ui = await s.read(actorUi, 'alice');
+  await ui.get('history-menu').tap();
+  await ui.get('history-open').tap();
+  await ui
+    .get('history-pgn')
+    .input(
+      '[Variant "Chess960"]\n[FEN "bqnnrkrb/pppppppp/8/8/8/8/PPPPPPPP/BQNNRKRB w GEge - 0 1"]\n\n1. O-O e5 1-0'
+    );
+  await ui.get('history-file-replay').tap();
+  await ui.get('game-history-review-move').expect.visible();
+  const position = await s.read(gameHistoryReviewPosition, 'alice');
+  expect(position).toStartWith(
+    'bqnnrkrb/pppp1ppp/8/4p3/8/8/PPPPPPPP/BQNNRRKB w '
+  );
+  await ui.get('game-session-commands').tap();
+  const link = ui.get('replay-download');
+  expect(await link.attribute('download')).toBe('chess-game.pgn');
+}, 60000);

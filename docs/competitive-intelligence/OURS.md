@@ -852,11 +852,11 @@ Proof: [source](../../product/games/battleship/battleship-client/src/battleship-
 
 present · 3/5
 
-Chess offers colour choice, all 14 matchmaking clocks and a custom increment of 0 to 30 seconds on live minutes, but only standard rules. No Chess960, blitz variants, custom start position or odds are offered in live play.
+Chess offers colour choice, all 14 matchmaking clocks and a custom increment of 0 to 30 seconds on live minutes, plus Chess960 for games with a friend or the computer. Matched games use standard rules only. No other variant, custom start position or odds are offered in live play.
 
 **Why.** Clocks match expectations, but major rivals include several variants and custom positions, so an enthusiast will notice the gap.
 
-**Limits.** Searched chess source for chess960, fischer random, antichess and three-check; only study and puzzle tools matched.
+**Limits.** Searched chess source for antichess and three-check; only study and puzzle tools matched.
 
 Proof: [source](../../product/games/chess/chess-game-shared/src/chess-game.ts), [source](../../product/games/chess/chess-root-client/src/chess-game-client.tsx), [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [spec](../../product/play/specs/finding-an-opponent-clock-choices.feature), [test](../../product/play/game-matchmaking-client/tests/multiplayer-find-layout.test.tsx), [test](../../product/play/game-session-client/tests/friend-clock.test.tsx)
 

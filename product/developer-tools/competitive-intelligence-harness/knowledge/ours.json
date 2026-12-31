@@ -2694,7 +2694,7 @@
       "feature": "game-setup-options",
       "game": "chess",
       "status": "present",
-      "statement": "Chess offers colour choice, all 14 matchmaking clocks and a custom increment of 0 to 30 seconds on live minutes, but only standard rules. No Chess960, blitz variants, custom start position or odds are offered in live play.",
+      "statement": "Chess offers colour choice, all 14 matchmaking clocks and a custom increment of 0 to 30 seconds on live minutes, plus Chess960 for games with a friend or the computer. Matched games use standard rules only. No other variant, custom start position or odds are offered in live play.",
       "quality": {
         "rating": 3,
         "reason": "Clocks match expectations, but major rivals include several variants and custom positions, so an enthusiast will notice the gap."
@@ -2726,7 +2726,7 @@
         }
       ],
       "limitations": [
-        "Searched chess source for chess960, fischer random, antichess and three-check; only study and puzzle tools matched."
+        "Searched chess source for antichess and three-check; only study and puzzle tools matched."
       ]
     },
     {

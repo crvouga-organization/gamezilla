@@ -22,6 +22,19 @@ export function chess960Initial(start: number): string {
   return withStart(start960(start), start);
 }
 
+export function chess960FromFen(fen: string): string | null {
+  const placement = `${fen.split(' ')[0]} `;
+  for (let start = 0; start < STARTS; start += 1) {
+    const initial = start960(start);
+    if (!initial.startsWith(placement)) continue;
+    const { rights } = homes(start);
+    return fen === initial || fen === initial.replace(rights, 'KQkq')
+      ? withStart(initial, start)
+      : null;
+  }
+  return null;
+}
+
 export function withStart(fen: string, start: number): string {
   assert.inRange(start, 0, STARTS - 1, 'a Chess960 start is numbered 0 to 959');
   return `${fen} 960:${start}`;

@@ -1,4 +1,8 @@
 import type { PortableGame } from '@platform/turn-game-shared/game-presentation';
+import {
+  chess960Fen,
+  isChess960,
+} from '@product/chess-rules-shared/chess960-position';
 import { readReplayPgn } from './study-pgn';
 import { START } from './study-position';
 
@@ -23,7 +27,9 @@ function write(game: PortableGame) {
     '[Black "?"]',
     '[Result "' + result + '"]',
   ];
-  if (start !== START) tags.push('[SetUp "1"]', '[FEN "' + start + '"]');
+  if (isChess960(start)) tags.push('[Variant "Chess960"]');
+  if (start !== START)
+    tags.push('[SetUp "1"]', '[FEN "' + chess960Fen(start) + '"]');
   const rows: string[] = [];
   let line = '';
   function append(token: string) {
