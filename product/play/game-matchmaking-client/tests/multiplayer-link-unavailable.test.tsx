@@ -8,6 +8,7 @@ import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 
 afterEach(cleanup);
 
+// regression: an-outdated-multiplayer-link-was-a-dead-end
 test('an outdated multiplayer link leads on to Spaces', async () => {
   const visited: unknown[] = [];
   const harness = createHarnessClock();

@@ -68,6 +68,7 @@ function onDemand(failures = 0) {
 }
 
 describe('a live connection whose code is downloaded when it is needed', () => {
+  // regression: one-failed-download-ended-live-updates
   test('is tried again, ever more patiently, until the download works', async () => {
     const { pubsub, hub, loads, warnings, wait } = onDemand(4);
     const heard: unknown[] = [];
@@ -132,6 +133,7 @@ describe('whoever uses a live connection before it was downloaded', () => {
     pubsub.close();
   });
 
+  // regression: a-screen-that-left-early-still-heard-the-connection
   test('hears nothing any more once they left, before or after it arrived', async () => {
     const { pubsub, hub, holdLoading, wait } = onDemand();
     const arrives = holdLoading();
