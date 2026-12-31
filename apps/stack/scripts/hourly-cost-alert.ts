@@ -224,6 +224,34 @@ function ensureLabels(gh: GhRunner, repository: string): void {
   ]);
 }
 
+function createHourlyCostIssue(input: {
+  readonly gh: GhRunner;
+  readonly repository: string;
+  readonly title: string;
+  readonly body: string;
+  readonly owner: string;
+}): void {
+  ensureLabels(input.gh, input.repository);
+  input.gh(
+    [
+      'issue',
+      'create',
+      '--repo',
+      input.repository,
+      '--title',
+      input.title,
+      '--label',
+      HOURLY_COST_LABEL,
+      '--label',
+      FACTORY_READY_LABEL,
+      ...(input.owner === '' ? [] : ['--assignee', input.owner]),
+      '--body-file',
+      '-',
+    ],
+    input.body
+  );
+}
+
 export function syncHourlyCostIssue(input: {
   readonly cost: HourlyCost;
   readonly window: UsageWindow;
@@ -243,26 +271,13 @@ export function syncHourlyCostIssue(input: {
     runUrl: runUrlFromEnv(input.env),
   });
   if (action.kind === 'create') {
-    ensureLabels(input.gh, repository);
-    const owner = input.env['CI_TRIAGE_OWNER']?.trim() ?? '';
-    input.gh(
-      [
-        'issue',
-        'create',
-        '--repo',
-        repository,
-        '--title',
-        action.title,
-        '--label',
-        HOURLY_COST_LABEL,
-        '--label',
-        FACTORY_READY_LABEL,
-        ...(owner === '' ? [] : ['--assignee', owner]),
-        '--body-file',
-        '-',
-      ],
-      action.body
-    );
+    createHourlyCostIssue({
+      gh: input.gh,
+      repository,
+      title: action.title,
+      body: action.body,
+      owner: input.env['CI_TRIAGE_OWNER']?.trim() ?? '',
+    });
     input.write('hourly-cost-alert: opened deduped issue\n');
   } else if (action.kind === 'update') {
     input.gh(

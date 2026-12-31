@@ -279,7 +279,7 @@ function projectedMonthFromHour(usage: HourlyUsage): MonthlyUsage {
   };
 }
 
-function hourlyChecks(
+function hourlyWorkerAndObjectChecks(
   usage: HourlyUsage,
   limits: HourlyCostLimits,
   projectedMonthlyOverageUsd: number
@@ -320,6 +320,14 @@ function hourlyChecks(
       usage.objectRowsWritten,
       limits.objectRowsWritten
     ),
+  ];
+}
+
+function hourlyStorageAndDbChecks(
+  usage: HourlyUsage,
+  limits: HourlyCostLimits
+): readonly MeasuredCostCheck[] {
+  return [
     atMost(
       'share of the hour the busiest Durable Object stayed awake',
       usage.busiestObjectAwakeShare,
@@ -340,6 +348,17 @@ function hourlyChecks(
       usage.r2ClassBOps,
       limits.r2ClassBOps
     ),
+  ];
+}
+
+function hourlyChecks(
+  usage: HourlyUsage,
+  limits: HourlyCostLimits,
+  projectedMonthlyOverageUsd: number
+): readonly MeasuredCostCheck[] {
+  return [
+    ...hourlyWorkerAndObjectChecks(usage, limits, projectedMonthlyOverageUsd),
+    ...hourlyStorageAndDbChecks(usage, limits),
   ];
 }
 
