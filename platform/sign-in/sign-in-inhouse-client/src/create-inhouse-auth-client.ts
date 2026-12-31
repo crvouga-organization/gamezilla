@@ -15,14 +15,13 @@ import { AUTH_SESSION_INITIAL } from '@platform/sign-in-shared/auth-session-stat
 import { apiUrl, sessionBodyOf, toVerified } from './auth-client-http';
 import type { HeldTicket } from './auth-client-linking';
 import type { AuthClientAdapterConfig, SignInCtx } from './auth-client-oauth';
-import { codeOrThrow, exchangeCode, signInOauth } from './auth-client-oauth';
-import { readCallbackOutcome } from './auth-errors';
 import {
-  emailLinkTokenIn,
-  requestEmailLink,
+  codeOrThrow,
+  exchangeCode,
   retireReplacedSession,
-  signInWithEmailLink,
-} from './email-link-auth-client';
+  signInOauth,
+} from './auth-client-oauth';
+import { emailLinkTokenIn, readCallbackOutcome } from './auth-errors';
 import { createPasskeyClient } from './passkey-client';
 import {
   createSignOutRevocations,
@@ -34,6 +33,7 @@ import { watchedValue } from './watched-value';
 const SESSION_CAPTURE_RESUME_MS = 500;
 
 const LINKING = deferredModule(() => import('./auth-client-linking'));
+const EMAIL_LINKS = deferredModule(() => import('./email-link-auth-client'));
 
 async function loadSessionState(args: {
   readonly fetch: HttpFetch;
@@ -132,6 +132,13 @@ function createSignOut(args: {
   };
 }
 
+async function signInWithEmailLink(
+  ctx: SignInCtx,
+  link: string
+): Promise<void> {
+  await (await EMAIL_LINKS.load()).signInWithEmailLink(ctx, link);
+}
+
 async function completeRedirect(ctx: SignInCtx, href: string): Promise<void> {
   if (emailLinkTokenIn(href) !== null) {
     await signInWithEmailLink(ctx, href);
@@ -196,7 +203,8 @@ export function createInhouseAuthClient(
     session,
     passkeys:
       config.loadPasskeys && createPasskeyClient(ctx, config.loadPasskeys),
-    requestEmailLink: (email, options) => requestEmailLink(ctx, email, options),
+    requestEmailLink: async (email, options) =>
+      (await EMAIL_LINKS.load()).requestEmailLink(ctx, email, options),
     signInWithEmailLink: (link) => signInWithEmailLink(ctx, link),
     async signIn(provider, options) {
       await signInOauth(ctx, provider, options);

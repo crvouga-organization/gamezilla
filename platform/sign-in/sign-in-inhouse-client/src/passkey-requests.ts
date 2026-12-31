@@ -11,9 +11,11 @@ import type { PasskeyAttempt } from '@platform/sign-in-shared/passkey-client';
 import { PasskeyRefusedError } from '@platform/sign-in-shared/passkey-client';
 import { apiUrl, postJson, recordOf } from './auth-client-http';
 import type { AttemptPasskey, SignInCtx } from './auth-client-oauth';
-import { persistSessionFromResponse } from './auth-client-oauth';
+import {
+  persistSessionFromResponse,
+  retireReplacedSession,
+} from './auth-client-oauth';
 import { onPasskeyDevice } from './device-refusal';
-import { retireReplacedSession } from './email-link-auth-client';
 
 type PasskeyArgs = Parameters<AttemptPasskey>[0] & {
   readonly device: PasskeyDevice;

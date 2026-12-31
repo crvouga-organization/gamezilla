@@ -92,6 +92,19 @@ export async function exchangeCode(
   await persistSessionFromResponse(ctx, res);
 }
 
+export async function retireReplacedSession(
+  ctx: SignInCtx,
+  previous: string | null
+): Promise<void> {
+  if (previous === null || previous === (await ctx.bearerStore.read())) return;
+  await postJson(
+    ctx.config.fetch,
+    apiUrl(ctx.config.baseURL, '/auth/sign-out'),
+    {},
+    previous
+  );
+}
+
 function blockedAware(err: unknown): never {
   if (isPopupBlockedError(err)) throw new Error(AUTH_SSO_POPUP_BLOCKED_ERROR);
   throw err;
