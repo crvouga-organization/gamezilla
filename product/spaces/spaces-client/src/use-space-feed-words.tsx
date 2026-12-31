@@ -1,6 +1,7 @@
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useMyId } from '@product/auth-client/use-current-user';
+import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
 import {
   type SpaceFeedItem,
   spaceFeedPeople,
@@ -18,7 +19,13 @@ function line(text: string, event: SpaceEvent): SpaceFeedLine {
   return { text, event };
 }
 
-type Who = (id: string | null) => string;
+export type SpaceFeedPerson = {
+  readonly acting: string;
+  readonly affected: string;
+  readonly you: boolean;
+};
+
+type Who = (id: string | null) => SpaceFeedPerson;
 type Words = (item: SpaceFeedItem) => SpaceFeedLine | null;
 
 function usePeopleWords(who: Who): Words {
@@ -26,25 +33,25 @@ function usePeopleWords(who: Who): Words {
   return ({ event }) => {
     switch (event.kind) {
       case 'joined': {
-        const name = who(event.personId);
+        const name = who(event.personId).acting;
         return line(t`${name} joined`, 'arrived');
       }
       case 'left': {
-        const name = who(event.personId);
+        const name = who(event.personId).acting;
         return line(t`${name} left`, 'left');
       }
       case 'removed': {
-        const name = who(event.personId);
-        const by = who(event.byId);
+        const name = who(event.personId).affected;
+        const by = who(event.byId).acting;
         return line(t`${by} removed ${name}`, 'removed');
       }
       case 'away': {
-        const name = who(event.personId);
+        const name = who(event.personId).acting;
         return line(t`${name} stepped away`, 'away');
       }
       case 'back': {
-        const name = who(event.personId);
-        return line(t`${name} is back`, 'back');
+        const { acting: name, you } = who(event.personId);
+        return line(you ? t`You're back` : t`${name} is back`, 'back');
       }
       default:
         return null;
@@ -58,7 +65,7 @@ function useSpaceChangeWords(
 ): Words {
   const { t } = useLingui();
   return ({ event, actorId }) => {
-    const by = who(actorId);
+    const by = who(actorId).acting;
     switch (event.kind) {
       case 'renamed': {
         const title = event.title;
@@ -86,10 +93,13 @@ type Invitation = Extract<
 function useInvitationWords(who: Who): (event: Invitation) => SpaceFeedLine {
   const { t } = useLingui();
   return (event) => {
-    const name = who(event.personId);
-    if (event.kind === 'game-invitation-declined')
+    const person = who(event.personId);
+    if (event.kind === 'game-invitation-declined') {
+      const name = person.acting;
       return line(t`${name} declined the invitation`, 'declined-invitation');
-    const by = who(event.byId);
+    }
+    const name = person.affected;
+    const by = who(event.byId).acting;
     return line(t`${by} invited ${name} to the game`, 'invited');
   };
 }
@@ -99,10 +109,10 @@ type Readiness = Extract<SpaceFeedItem['event'], { kind: 'game-ready' }>;
 function useReadinessWords(who: Who): (event: Readiness) => SpaceFeedLine {
   const { t } = useLingui();
   return (event) => {
-    const name = who(event.personId);
-    return event.ready
-      ? line(t`${name} is ready`, 'ready')
-      : line(t`${name} is not ready`, 'unready');
+    const { acting: name, you } = who(event.personId);
+    if (event.ready)
+      return line(you ? t`You're ready` : t`${name} is ready`, 'ready');
+    return line(you ? t`You're not ready` : t`${name} is not ready`, 'unready');
   };
 }
 
@@ -113,7 +123,7 @@ function useGameSetupWords(who: Who): Words {
   return ({ event }) => {
     switch (event.kind) {
       case 'game-created': {
-        const name = who(event.personId);
+        const name = who(event.personId).acting;
         return line(
           event.bot
             ? t`${name} set up a game against a bot`
@@ -125,7 +135,7 @@ function useGameSetupWords(who: Who): Words {
       case 'game-invitation-declined':
         return invitation(event);
       case 'game-seated': {
-        const name = who(event.personId);
+        const name = who(event.personId).acting;
         return line(t`${name} took a seat`, 'seated');
       }
       case 'game-ready':
@@ -147,7 +157,7 @@ function useGameEndedWords(who: Who): (event: GameEnded) => SpaceFeedLine {
   const early = (event: GameEnded): string => {
     if (event.endedBy === undefined)
       return t`The game ended early. Nobody won.`;
-    const name = who(event.endedBy.personId);
+    const { acting: name, you } = who(event.endedBy.personId);
     switch (event.endedBy.how) {
       case 'resigned':
         return t`${name} resigned. Nobody won the game.`;
@@ -156,7 +166,9 @@ function useGameEndedWords(who: Who): (event: GameEnded) => SpaceFeedLine {
       case 'left':
         return t`${name} left the game. Nobody won.`;
       case 'removed':
-        return t`${name} was removed from the game. Nobody won.`;
+        return you
+          ? t`You were removed from the game. Nobody won.`
+          : t`${name} was removed from the game. Nobody won.`;
     }
   };
   return (event) => {
@@ -166,7 +178,7 @@ function useGameEndedWords(who: Who): (event: GameEnded) => SpaceFeedLine {
     if (event.draw) return line(t`The game ended in a draw`, 'draw');
     if (winner === undefined || event.winnerIds.length > 1)
       return line(t`The game ended`, 'finished');
-    const name = who(winner);
+    const name = who(winner).acting;
     return line(t`${name} won the game`, 'won');
   };
 }
@@ -176,15 +188,15 @@ function useGameOfferWords(who: Who): Words {
   return ({ event }) => {
     switch (event.kind) {
       case 'game-draw-offered': {
-        const name = who(event.personId);
+        const name = who(event.personId).acting;
         return line(t`${name} offered a draw`, 'offered-draw');
       }
       case 'game-rematch-offered': {
-        const name = who(event.personId);
+        const name = who(event.personId).acting;
         return line(t`${name} offered a rematch`, 'offered-rematch');
       }
       case 'game-rematch-declined': {
-        const name = who(event.personId);
+        const name = who(event.personId).acting;
         return line(t`${name} declined the rematch`, 'declined-rematch');
       }
       default:
@@ -197,7 +209,7 @@ function useGamePlayWords(who: Who): Words {
   const { t } = useLingui();
   const ended = useGameEndedWords(who);
   const mover = (person: string | null, local = false) => {
-    if (person !== null) return who(person);
+    if (person !== null) return who(person).acting;
     return local ? t`A local player` : t`A bot`;
   };
   return ({ event }) => {
@@ -246,21 +258,34 @@ export function useSpaceFeedWordsFor(
   };
 }
 
+export type SpaceFeedDescription = {
+  (item: SpaceFeedItem): SpaceFeedLine;
+  readonly knowsPeopleOf: (item: SpaceFeedItem) => boolean;
+};
+
 export function useSpaceFeedWords(
   items: Accessor<readonly SpaceFeedItem[]>
-): (item: SpaceFeedItem) => SpaceFeedLine {
+): SpaceFeedDescription {
   const { t } = useLingui();
   const myId = useMyId();
   const games = useGamesRegistry();
-  const names = useSpaceNames(() =>
-    items().flatMap((item) => spaceFeedPeople(item))
-  );
-  const who = (id: string | null): string => {
-    if (id === null) return t`Someone`;
-    if (id === myId()) return t`You`;
-    return names().get(id) ?? t`Someone`;
+  const people = () => items().flatMap((item) => spaceFeedPeople(item));
+  const names = useSpaceNames(people);
+  useSyncedProfiles(people);
+  const nameOf = (id: string): string => names().get(id) ?? '';
+  const isMe = (id: string): boolean => id.length > 0 && id === myId();
+  const who = (id: string | null): SpaceFeedPerson => {
+    if (id !== null && isMe(id))
+      return { acting: t`You`, affected: t`you`, you: true };
+    const name = id === null ? '' : nameOf(id);
+    return name.length > 0
+      ? { acting: name, affected: name, you: false }
+      : { acting: t`Someone`, affected: t`someone`, you: false };
   };
   const gameName = (id: string): string =>
     games.find((game) => game.id === id)?.title ?? id;
-  return useSpaceFeedWordsFor(who, gameName);
+  return Object.assign(useSpaceFeedWordsFor(who, gameName), {
+    knowsPeopleOf: (item: SpaceFeedItem): boolean =>
+      spaceFeedPeople(item).every((id) => isMe(id) || nameOf(id).length > 0),
+  });
 }

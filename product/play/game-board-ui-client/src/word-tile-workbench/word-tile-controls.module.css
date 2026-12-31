@@ -62,7 +62,7 @@
 }
 
 @media (max-height: 30rem) {
-  [data-component="ScrollView"]:has(.letters) {
+  :global(.scroll):has(.letters) {
     scrollbar-gutter: auto;
   }
   [data-component="ScrollViewContent"]:has(.letters) {

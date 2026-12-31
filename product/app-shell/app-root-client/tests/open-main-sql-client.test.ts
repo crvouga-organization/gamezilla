@@ -1,10 +1,12 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from 'bun:test';
 import { SpanStatusCode, trace } from '@opentelemetry/api';
 import { present } from '@platform/assert-shared/present';
+import { createNoopLogger } from '@platform/logger-shared/logger';
 import type { BrowserTelemetry } from '@platform/observability-client/browser';
 import { createBrowserTelemetry } from '@platform/observability-client/browser';
 import { ATTR } from '@platform/observability-shared/attributes';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { noStorageError } from '@platform/sql-client-sqlite-web-client/no-storage-error';
 import { openMainSqlClient } from '@product/app-env-client/open-main-sql-client';
 
 type FinishedSpan = {
@@ -134,4 +136,14 @@ test('a failed durable open is reported with its cause', async () => {
   expect(opens[0]?.status.message).toContain('local SQLite unavailable');
   expect(opens[0]?.events.map((event) => event.name)).toContain('exception');
   expect(warnings).toHaveLength(0);
+});
+
+test('a private window, which has no durable database, is not counted as a failed open', async () => {
+  const connect = () => Promise.reject(noStorageError());
+  const client = Object.assign(SqlClientImplEmulatesSqlite.open(), { connect });
+  await expect(
+    openMainSqlClient('private', TIMERS, createNoopLogger(), () => client)
+  ).rejects.toThrow('keeps no files');
+  await runtime.current().forceFlush();
+  expect(finished.filter((span) => span.name === 'db.open')).toEqual([]);
 });

@@ -136,6 +136,8 @@ test('both winning ends are credited on larger boards and explained to the playe
         .review({ moves, viewer: 'white', from: moves.length - 1 })
         .next();
       expect(verdict?.grade).toBe('best');
+      expect(verdict?.score).toContain('Winning line · 1 turn');
+      expect(verdict?.score).not.toContain('1 turns');
       expect(verdict?.message).toContain(size + ' in a row');
       expect(verdict?.message).toContain(
         'column ' + (other + 1) + ' also wins'

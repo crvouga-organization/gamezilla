@@ -3,6 +3,7 @@ import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { LightCyclesBoardView } from '@product/light-cycles-client/light-cycles-board-view';
 import { lightCyclesCompanionTip } from '@product/light-cycles-client/light-cycles-companion';
 import { lightCyclesFrame } from '@product/light-cycles-client/light-cycles-frame';
+import { initialDrive } from '@product/light-cycles-shared/light-cycles-arcade';
 import {
   type LightCyclesRiderCount,
   lightCyclesConfig,
@@ -119,7 +120,7 @@ test('Speedway, Storm Zone and Labyrinth show hazards and describe rules', () =>
   view.set(stormState);
   expect(view.container.querySelector('[data-storm-inset="1"]')).not.toBeNull();
   expect(view.getByTestId('arena-description').textContent).toContain(
-    'Storm perimeter has closed 1 rings inward'
+    'Storm perimeter has closed 1 ring inward'
   );
   expect(
     lightCyclesCompanionTip(trio.encode(stormState), 'white')?.message
@@ -169,6 +170,27 @@ test('round replay seeks locally and clears when play resumes', () => {
   expect(position()).toBe(last);
   view.set(lightCyclesStart(3, 3));
   expect(view.queryByRole('slider', { name: 'Round replay' })).toBeNull();
+});
+
+test('one win, one cutoff and one pickup are not spoken of like several', () => {
+  const start: LightCyclesState = {
+    ...lightCyclesStart(3, 1),
+    overtime: true,
+    powers: 'standard',
+  };
+  const frame = lightCyclesFrame(3);
+  expect(frame.target?.(trio.encode(start))).toBe('1 win · lead by two');
+  const over = finishRound(start);
+  const position = trio.encode({
+    ...over,
+    riders: over.riders.map((rider) => ({
+      ...rider,
+      drive: { ...initialDrive, used: 1, cutoffs: 1 },
+    })),
+  });
+  const facts = frame.seats.facts(position, 'white', []);
+  expect(facts).toContain('1 cutoff');
+  expect(facts).toContain('1 pickup');
 });
 
 function finishRound(start: LightCyclesState) {

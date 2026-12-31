@@ -215,9 +215,6 @@
   .playerRail[data-paired="true"][data-has-trailing] {
     & [data-profile-id] .chipName {
       font-size: var(--ui-font-size-xs);
-      & [data-component="Text"] {
-        font-size: inherit;
-      }
     }
     & .chipTrailing [data-component="GameClock"] {
       padding-inline: var(--ui-space-1);
