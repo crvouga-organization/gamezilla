@@ -76,6 +76,18 @@ function ownerQuery(
   };
 }
 
+const SAVED_CHOICES = {
+  'chess:theme': 'emerald',
+  'chess:confirmation': 'always',
+  'chess:pieces': 'high-contrast',
+  'tiles:theme': 'plain',
+  'chess:premoves': 'on',
+  'chess:legal-moves': 'off',
+  'chess:last-move': 'off',
+  'sound:muted': 'on',
+  'sound:volume': '25',
+};
+
 async function saveBoardChoices(
   ctx: Parameters<typeof updateProfileAppearanceMutation.run>[0]
 ) {
@@ -163,17 +175,7 @@ test('only the owner syncs saved preferences, including when the profile reads a
     );
     const [local] = await db.query(profileDetailsByOwnerSql('alice'));
     for (const row of [batched['profile_details']?.[0], local]) {
-      expect(JSON.parse(String(row?.['profile_theme']))).toEqual({
-        'chess:theme': 'emerald',
-        'chess:confirmation': 'always',
-        'chess:pieces': 'high-contrast',
-        'tiles:theme': 'plain',
-        'chess:premoves': 'on',
-        'chess:legal-moves': 'off',
-        'chess:last-move': 'off',
-        'sound:muted': 'on',
-        'sound:volume': '25',
-      });
+      expect(JSON.parse(String(row?.['profile_theme']))).toEqual(SAVED_CHOICES);
       expect(savedProfileAppearance(row)).toEqual({
         showBadge: true,
         pet: { ...FIRST_PET, shared: true, name: 'Mochi' },
