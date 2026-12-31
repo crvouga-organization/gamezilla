@@ -369,13 +369,10 @@ function expectPopulatedSpaceAndPuzzles(
   });
 }
 
-test('non-self match profiles, space snapshots, and populated puzzle loads stay within 2 DB waves', async () => {
-  const metrics = createMetrics();
-  const server = await bootServer(metrics);
-  await postQuery(server, [{ name: 'ownUser', params: {} }], {
-    bearerToken: SESSION_TOKEN,
-  });
-
+async function expectOtherProfileThenLeaderboard(
+  server: Awaited<ReturnType<typeof bootServer>>,
+  metrics: QueryMetrics
+): Promise<void> {
   const otherProfileBatch = await measureSignedInBatch(server, metrics, [
     { name: 'matchRecord', params: { userId: OTHER_USER_ID } },
     { name: 'matchActivity', params: { userId: OTHER_USER_ID } },
@@ -400,6 +397,16 @@ test('non-self match profiles, space snapshots, and populated puzzle loads stay 
   expect(otherLeaderboard.statuses).toEqual(['ok']);
   expect(otherLeaderboard.waves).toBe(1);
   expect(otherLeaderboard.maxWaveStatements).toBeLessThanOrEqual(2);
+}
+
+test('non-self match profiles, space snapshots, and populated puzzle loads stay within 2 DB waves', async () => {
+  const metrics = createMetrics();
+  const server = await bootServer(metrics);
+  await postQuery(server, [{ name: 'ownUser', params: {} }], {
+    bearerToken: SESSION_TOKEN,
+  });
+
+  await expectOtherProfileThenLeaderboard(server, metrics);
 
   const spaceRefreshBatch = await measureSignedInBatch(server, metrics, [
     { name: 'mySpaces', params: {} },
