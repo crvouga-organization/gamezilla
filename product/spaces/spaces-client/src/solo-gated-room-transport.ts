@@ -55,7 +55,7 @@ export function createSoloGatedRoomTransport(
   openInner: () => ClientTransport,
   soloSpaces: LocalSoloSpaces,
   spaceId: string
-): ClientTransport {
+): Required<ClientTransport> {
   const state: GatedTransportState = {
     inner: null,
     connecting: null,
@@ -80,6 +80,9 @@ export function createSoloGatedRoomTransport(
     },
     probeLiveness: () => {
       state.inner?.probeLiveness?.();
+    },
+    sendWaiting: () => {
+      state.inner?.sendWaiting?.();
     },
     reconnect: () => {
       if (state.inner !== null) state.inner.reconnect?.();
