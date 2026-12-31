@@ -166,3 +166,61 @@ test('RT-13: sendCommitted hides unsaved from non-keepers and commandId on withh
   expect(specJson).not.toContain('secret-cmd');
   expect(specJson).not.toContain('AS');
 });
+
+const SeatCard = ns(
+  'seat-card',
+  (v): v is { readonly to: string; readonly card: string } =>
+    typeof v === 'object' && v !== null && 'to' in v && 'card' in v
+);
+
+test('RT-13: multi-seat commits keep commandId for visible or authored entries', () => {
+  const alice = makeConnection('a1', 'alice');
+  const bob = makeConnection('b1', 'bob');
+  const eve = makeConnection('e1', 'eve');
+  const conns = new Map([
+    [alice.conn.id, alice.conn],
+    [bob.conn.id, bob.conn],
+    [eve.conn.id, eve.conn],
+  ]);
+  const module = { audience: (e: unknown) => (SeatCard.is(e) ? [e.to] : null) };
+  sendCommitted({
+    connections: conns,
+    module,
+    commits: [
+      {
+        commandId: 'deal-1',
+        actorId: 'alice',
+        entries: [
+          { seq: 1, event: SeatCard({ to: 'alice', card: 'AS' }), ts: 10 },
+          { seq: 2, event: SeatCard({ to: 'bob', card: 'KD' }), ts: 10 },
+        ],
+      },
+    ],
+    reads: () => true,
+    waiting: {},
+  });
+  expect(JSON.stringify(alice.sent[0])).toContain('"commandId":"deal-1"');
+  expect(JSON.stringify(alice.sent[0])).not.toContain('KD');
+  expect(JSON.stringify(bob.sent[0])).toContain('"commandId":"deal-1"');
+  expect(JSON.stringify(bob.sent[0])).not.toContain('AS');
+  expect(JSON.stringify(eve.sent[0])).not.toContain('deal-1');
+  sendCommitted({
+    connections: conns,
+    module,
+    commits: [
+      {
+        commandId: 'priv-1',
+        actorId: 'alice',
+        entries: [
+          { seq: 3, event: SeatCard({ to: 'bob', card: 'QH' }), ts: 11 },
+        ],
+      },
+    ],
+    reads: () => true,
+    waiting: {},
+  });
+  expect(JSON.stringify(alice.sent[1])).toContain('"commandId":"priv-1"');
+  expect(JSON.stringify(alice.sent[1])).not.toContain('QH');
+  expect(JSON.stringify(bob.sent[1])).toContain('"commandId":"priv-1"');
+  expect(JSON.stringify(eve.sent[1])).not.toContain('priv-1');
+});

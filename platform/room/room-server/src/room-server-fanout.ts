@@ -40,8 +40,27 @@ export function viewOf<E extends RoomEvent>(
   return (entries) => entriesFor(module, entries, conn.actor.id);
 }
 
-function hasWithheldEntry(entries: readonly LogEntry[]): boolean {
-  return entries.some((entry) => RoomEventWithheld.is(entry.event));
+function hidesCommandMetadata(
+  commits: readonly {
+    readonly actorId?: string;
+    readonly entries: readonly LogEntry[];
+  }[],
+  projected: readonly LogEntry[],
+  actorId: string
+): boolean {
+  let offset = 0;
+  for (const commit of commits) {
+    const slice = projected.slice(offset, offset + commit.entries.length);
+    offset += commit.entries.length;
+    if (
+      commit.actorId !== actorId &&
+      slice.length > 0 &&
+      slice.every((entry) => RoomEventWithheld.is(entry.event))
+    ) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function sendCommitted<E extends RoomEvent>(args: {
@@ -49,6 +68,7 @@ export function sendCommitted<E extends RoomEvent>(args: {
   readonly module: RoomAudience<E>;
   readonly commits: readonly {
     readonly commandId: string;
+    readonly actorId?: string;
     readonly entries: readonly LogEntry<E>[];
   }[];
   readonly reads: (connection: RoomConnection) => boolean;
@@ -99,7 +119,11 @@ export function sendCommitted<E extends RoomEvent>(args: {
     args.connections,
     (conn) => {
       const projected = view(conn.actor.id);
-      return frame(conn, projected, !hasWithheldEntry(projected));
+      return frame(
+        conn,
+        projected,
+        !hidesCommandMetadata(args.commits, projected, conn.actor.id)
+      );
     },
     args.reads
   );
