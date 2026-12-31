@@ -245,7 +245,8 @@ function wallOpenAuthSession(args: WallClientEnvArgs) {
   return (authorizationUrl: string, callbackUrl: string) => {
     if (args.offline.isOffline()) return Promise.reject(offlineNetworkError());
     const open =
-      args.platform?.openAuthSession ?? createWallOpenAuthSession(wallTimers);
+      args.platform?.openAuthSession ??
+      createWallOpenAuthSession(browserRuntime.timers);
     return open(authorizationUrl, callbackUrl);
   };
 }
