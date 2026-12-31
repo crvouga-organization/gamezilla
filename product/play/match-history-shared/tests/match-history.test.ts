@@ -136,6 +136,35 @@ test('ratings bit-pack round-trips signed deltas and null casual games', () => {
   expect(MATCH_HISTORY_RATINGS.unpack(null)).toBeNull();
 });
 
+test('compact history shows rating changes only for a known rated online game', () => {
+  const ratings = MATCH_HISTORY_RATINGS.pack({
+    whiteBefore: 1520,
+    whiteDiff: -18,
+    blackBefore: 1495,
+    blackDiff: 18,
+  });
+  for (const [codecVersion, flags, stakes] of [
+    [1, META_FLAG.rated | META_FLAG.clocksRounded, 'rated'],
+    [1, 0, 'casual'],
+    [1, META_FLAG.friendSpace | META_FLAG.rated, 'casual'],
+    [2, META_FLAG.rated, 'casual'],
+  ] as const) {
+    const meta = MATCH_HISTORY_META.pack({
+      codecVersion,
+      gameKind: 'chess',
+      timeControlId: META_CODES.timeControl('5+0'),
+      outcome: 'black',
+      reasonCode: META_CODES.reason('resign'),
+      flags,
+    });
+    expect(normalizeMatchHistoryRow({ meta, ratings })).toMatchObject({
+      stakes,
+      white_rating_diff: stakes === 'rated' ? -18 : null,
+      black_rating_diff: stakes === 'rated' ? 18 : null,
+    });
+  }
+});
+
 test('base64url round-trips and rejects malformed text', () => {
   const sample = Uint8Array.from([0, 1, 62, 63, 127, 128, 254, 255]);
   const encoded = base64UrlEncode(sample);

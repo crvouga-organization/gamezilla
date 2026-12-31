@@ -80,8 +80,9 @@ export function matchHistoryOnlinePredicate(): Sql<unknown> {
 }
 
 function matchHistoryRatedPredicate(): Sql<unknown> {
-  // The low four bits are the version. Bits 27 and 28 hold rated and friendSpace.
-  return sql`(mh.meta % 16) = ${MATCH_HISTORY_META_VERSION} AND ((mh.meta / 134217728) % 4) = 1`;
+  const version = sql`(mh.meta % 16)`;
+  const ratedAndFriendFlags = sql`((mh.meta / 134217728) % 4)`;
+  return sql`${version} = ${MATCH_HISTORY_META_VERSION} AND ${ratedAndFriendFlags} = 1`;
 }
 
 export function matchHistoryFriendPredicate(): Sql<unknown> {
