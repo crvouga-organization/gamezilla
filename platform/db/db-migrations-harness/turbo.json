@@ -1,0 +1,17 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/db-migrations-server#src",
+        "@platform/db-migrations-shared#src",
+        "@platform/db-migrations-sqlite-shared#src",
+        "@platform/db-schema-shared#src",
+        "@platform/sql-client-shared#src",
+        "@platform/sql-client-sqlite-server#src",
+        "@platform/sql-shared#src"
+      ]
+    }
+  }
+}

@@ -614,6 +614,86 @@
         "typescript": "catalog:",
       },
     },
+    "platform/db/db-migrations-harness": {
+      "name": "@platform/db-migrations-harness",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+        "@platform/db-migrations-server": "workspace:*",
+        "@platform/fs-server": "workspace:*",
+        "@platform/sql-client-sqlite-server": "workspace:*",
+        "@platform/sql-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "platform/db/db-migrations-postgres-shared": {
+      "name": "@platform/db-migrations-postgres-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/db-migrations-shared": "workspace:*",
+        "@platform/db-schema-postgres-shared": "workspace:*",
+        "@platform/db-schema-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "platform/db/db-migrations-server": {
+      "name": "@platform/db-migrations-server",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/clock-shared": "workspace:*",
+        "@platform/db-migrations-shared": "workspace:*",
+        "@platform/db-schema-postgres-shared": "workspace:*",
+        "@platform/db-schema-shared": "workspace:*",
+        "@platform/db-schema-sqlite-shared": "workspace:*",
+        "@platform/fs-server": "workspace:*",
+        "@platform/sql-client-postgres-server": "workspace:*",
+        "@platform/sql-client-shared": "workspace:*",
+        "@platform/sql-client-sqlite-server": "workspace:*",
+        "@platform/sql-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@platform/assert-shared": "workspace:*",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "platform/db/db-migrations-shared": {
+      "name": "@platform/db-migrations-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@noble/hashes": "catalog:",
+        "@platform/assert-shared": "workspace:*",
+        "@platform/db-schema-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "platform/db/db-migrations-sqlite-shared": {
+      "name": "@platform/db-migrations-sqlite-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/db-migrations-shared": "workspace:*",
+        "@platform/db-schema-shared": "workspace:*",
+        "@platform/db-schema-sqlite-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "platform/db/db-schema-harness": {
       "name": "@platform/db-schema-harness",
       "version": "0.0.0",
@@ -11468,6 +11548,16 @@
     "@platform/db-indexes-sqlite-harness": ["@platform/db-indexes-sqlite-harness@workspace:platform/db/db-indexes-sqlite-harness"],
 
     "@platform/db-indexes-sqlite-shared": ["@platform/db-indexes-sqlite-shared@workspace:platform/db/db-indexes-sqlite-shared"],
+
+    "@platform/db-migrations-harness": ["@platform/db-migrations-harness@workspace:platform/db/db-migrations-harness"],
+
+    "@platform/db-migrations-postgres-shared": ["@platform/db-migrations-postgres-shared@workspace:platform/db/db-migrations-postgres-shared"],
+
+    "@platform/db-migrations-server": ["@platform/db-migrations-server@workspace:platform/db/db-migrations-server"],
+
+    "@platform/db-migrations-shared": ["@platform/db-migrations-shared@workspace:platform/db/db-migrations-shared"],
+
+    "@platform/db-migrations-sqlite-shared": ["@platform/db-migrations-sqlite-shared@workspace:platform/db/db-migrations-sqlite-shared"],
 
     "@platform/db-schema-harness": ["@platform/db-schema-harness@workspace:platform/db/db-schema-harness"],
 
