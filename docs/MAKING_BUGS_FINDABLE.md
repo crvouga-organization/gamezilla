@@ -91,7 +91,7 @@ A kind simulation hides bugs. Compare timing, order and lifecycle with real brow
 
 - Say in `sources` which screens a target plays. Nobody searches a bug planted elsewhere.
 - Planted bugs run nightly in `test:contract:<n>`. Give a rare one a listed sweep or a better aim.
-- `sweepSuite` plays the correct product: in `test` on every pull request, or nightly when it takes minutes. `sweptDefectSuite` finds its planted bugs with the same list.
+- `sweepSuite` plays the correct product: in `test` on every pull request, or nightly if it takes minutes. `sweptDefectSuite` finds its planted bugs with the same list.
 - One case is active per rule and target. A newer case for the same claim replaces the older one.
 - After tuning a search, play the correct system with new seeds. A finding there is a false alarm or a bug.
 - `scenario record <group>` after adding a command, fault or rule. Coverage may only grow.
