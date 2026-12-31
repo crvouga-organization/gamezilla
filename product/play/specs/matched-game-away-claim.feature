@@ -119,7 +119,7 @@ Feature: Claim a matched game from an opponent who stays away
 
     Scenario: Alice reconnects first after the server restarts
       Given Alice has the first side against Bob in a 5+0 matched game after their first moves
-      And the matched game server restarted after 60 seconds with both people away
+      And the matched game restarted after 60 seconds with both people away
       And Alice reopens the matched game after the restart
       When Alice claims a draw in the matched game
       Then Alice is told her opponent may still return

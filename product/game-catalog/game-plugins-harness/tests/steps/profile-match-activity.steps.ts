@@ -67,13 +67,21 @@ Then(
     await seesFigures(w, actor, { finished, won, drawn });
   }
 );
+async function seesRecentWin(w: HarnessWorld, actor: string) {
+  await profileMatches(w, actor);
+  const shown = await w.s.read(profileMatchActivity, actor);
+  expect(shown.feed?.toLowerCase()).toContain(gameOf(w).label.toLowerCase());
+  expect(shown.feed).toContain('Won');
+}
+Then('{actor} sees a win in recent matched game activity', seesRecentWin);
 Then(
-  '{actor} sees a win in recent matched game activity',
-  async (w, actor: string) => {
-    await profileMatches(w, actor);
-    const shown = await w.s.read(profileMatchActivity, actor);
-    expect(shown.feed?.toLowerCase()).toContain(gameOf(w).label.toLowerCase());
-    expect(shown.feed).toContain('Won');
+  '{actor} sees {int} finished game(s), {int} win(s) and {int} draw(s) on the profile, with a win in recent matched game activity',
+  async (
+    w,
+    ...[actor, finished, won, drawn]: [string, number, number, number]
+  ) => {
+    await seesFigures(w, actor, { finished, won, drawn });
+    await seesRecentWin(w, actor);
   }
 );
 Then(

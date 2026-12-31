@@ -85,6 +85,21 @@ async function shownOnce(
 
 const points = (rating: string) => Number(rating.replace('?', ''));
 
+Then(
+  '{actor} sees the result left her {word} rating unchanged at {int}',
+  async (w, actor: string, speed: string, rating: number) => {
+    const said = await w.s.until(
+      (s) => shownMultiplayerText(s, actor, 'multiplayer-casual-result'),
+      { pred: (text) => text !== null && text.trim() !== '' }
+    );
+    expect(said?.trim()).toBe('Casual game, rating unchanged.');
+    expect(
+      await w.s.read(shownMultiplayerText, actor, 'multiplayer-rating-change')
+    ).toBeNull();
+    expect(points(await shown(w, actor, speed))).toBe(rating);
+  }
+);
+
 async function newAccounts(w: HarnessWorld) {
   for (const person of pairOf(w))
     expect((await w.s.read(multiplayerView, person)).ratings).toEqual([]);

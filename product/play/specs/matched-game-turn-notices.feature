@@ -54,8 +54,8 @@ Feature: Turn notices for daily games
 
     Scenario: A person's own accepted move takes their turn notice away
       Given Alice has the first side against Bob in a new daily game at 3 days per move
-      When Alice makes her first move
-      Then Alice's inbox stops showing the turn notice for their daily game with Bob within 15 seconds
+      And Alice makes her first move
+      And Alice's inbox stops showing the turn notice for their daily game with Bob within 15 seconds
       When Alice chooses Your turn in the inbox
       Then Alice sees no moves waiting in Your turn
 
@@ -96,8 +96,8 @@ Feature: Turn notices for daily games
 
     Scenario: Opening a turn notice does not make the move
       Given Alice is hosting a space
-      When Alice opens their turn notice
-      Then Alice's inbox still shows one turn notice for their daily game with Bob after 15 seconds
+      And Alice opens their turn notice
+      And Alice's inbox still shows one turn notice for their daily game with Bob after 15 seconds
       And Alice's turn notice is no longer unread
       When Alice chooses Your turn in the inbox
       Then Alice sees her daily game in Your turn

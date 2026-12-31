@@ -36,10 +36,9 @@ Feature: Learn on a practice board and try a game against the computer
 
     Scenario: An easy game after a lesson ignores a previous clock preset
       Given Alice is choosing how to play chess
-      When Alice starts a bot game with the 5+3 preset
-      And Alice leaves that practice board
-      And Alice returns from bot setup to the chess choices
-      And Alice opens the first pawn lesson
+      And Alice starts a bot game with the 5+3 preset
+      And Alice leaves that practice board for the chess choices
+      When Alice opens the first pawn lesson
       And Alice moves the practice pawn from e2 to e4
       And Alice chooses to play the computer from the lesson
       Then Alice has the first move in an easy chess game

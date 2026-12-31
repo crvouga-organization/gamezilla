@@ -11,15 +11,12 @@ Feature: Play a matched game casually or for a rating
 
     Scenario: A casual win stays in personal history and leaves the rating and leaderboard unchanged
       Given Alice, seeking a casual 5+0 game, is paired with Bob, seeking a casual game, after their first moves
-      When Bob resigns the matched game
-      Then Alice sees the result left her rating unchanged
-      And Alice's blitz rating is still 1500
-      When Alice opens their profile after playing
-      Then Alice sees 1 finished game, 1 win and 0 draws on the profile
-      And Alice sees a win in recent matched game activity
+      And Bob resigns the matched game
+      And Alice sees the result left her blitz rating unchanged at 1500
+      And Alice opens their profile after playing
+      And Alice sees 1 finished game, 1 win and 0 draws on the profile, with a win in recent matched game activity
       And Alice sees no places on the matched game leaderboard
-      When Alice chooses the rating board for that matched game
-      And Alice chooses everyone on the rating leaderboard
+      When Alice chooses everyone on the rating board for that matched game
       Then Alice sees no rated games towards a public place
 
   Rule: Only people seeking the same stakes can play together

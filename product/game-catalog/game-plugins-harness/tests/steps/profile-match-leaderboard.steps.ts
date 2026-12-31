@@ -58,16 +58,24 @@ Then(
   }
 );
 
+async function chooseRatingBoard(w: HarnessWorld, viewer: string) {
+  await profileStats(w, viewer);
+  const pool = present(
+    matchChoiceOf(timeControlFor(w)),
+    'match choice'
+  ).ratingPool;
+  await w.s.apply(pressProfileControl, viewer, 'rating-pool');
+  await w.s.apply(pressProfileControl, viewer, `rating-pool-${pool}`);
+}
 When(
   '{actor} chooses the rating board for that matched game',
+  chooseRatingBoard
+);
+When(
+  '{actor} chooses everyone on the rating board for that matched game',
   async (w, viewer: string) => {
-    await profileStats(w, viewer);
-    const pool = present(
-      matchChoiceOf(timeControlFor(w)),
-      'match choice'
-    ).ratingPool;
-    await w.s.apply(pressProfileControl, viewer, 'rating-pool');
-    await w.s.apply(pressProfileControl, viewer, `rating-pool-${pool}`);
+    await chooseRatingBoard(w, viewer);
+    await w.s.apply(pressProfileControl, viewer, 'rating-everyone');
   }
 );
 

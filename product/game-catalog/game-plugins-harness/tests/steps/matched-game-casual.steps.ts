@@ -131,19 +131,6 @@ Then(
   (w, actor: string, stakes: string) => suggested(w, actor, stakesNamed(stakes))
 );
 Then(
-  '{actor} sees the result left her rating unchanged',
-  async (w, actor: string) => {
-    const said = await w.s.until(
-      (s) => shownMultiplayerText(s, actor, 'multiplayer-casual-result'),
-      { pred: (text) => text !== null && text.trim() !== '' }
-    );
-    expect(said?.trim()).toBe('Casual game, rating unchanged.');
-    expect(
-      await w.s.read(shownMultiplayerText, actor, 'multiplayer-rating-change')
-    ).toBeNull();
-  }
-);
-Then(
   'both people see their matched game is {word}',
   async (w, stakes: string) => {
     for (const person of pairOf(w)) {
