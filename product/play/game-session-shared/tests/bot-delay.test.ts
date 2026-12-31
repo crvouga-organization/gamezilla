@@ -1,9 +1,7 @@
 import { expect, test } from 'bun:test';
 import { ScheduleEffect } from '@platform/room-shared/builtin';
-import {
-  BOT_DIFFICULTIES,
-  createTurnGames,
-} from '@platform/turn-game-shared/game-rules';
+import { BOT_DIFFICULTIES } from '@platform/turn-game-shared/game-capabilities';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { PlayGameSessionBot } from '@product/game-session-shared/game-session-commands';
 import {
   GAME_SESSION_BOT_DELAY_MS,

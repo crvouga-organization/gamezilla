@@ -5,6 +5,8 @@ import {
   recoverWithCode,
   renewRecoveryCode,
   signInWithPasskey,
+} from '@platform/sign-in-harness/passkey-actions';
+import {
   signOut,
   unlinkProvider,
 } from '@platform/sign-in-harness/sign-in-actions';

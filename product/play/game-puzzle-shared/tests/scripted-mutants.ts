@@ -1,6 +1,7 @@
 import {
   type Mutant,
   runMutations,
+  type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
 const rating =
@@ -140,7 +141,9 @@ const mutants: readonly Mutant[] = [
   },
 ];
 
-export const puzzleCampaign = { entry: import.meta, mutants };
-runMutations(puzzleCampaign);
-
-export const poolId = 'game-puzzle-shared-ts';
+export const campaign = {
+  poolId: 'game-puzzle-shared-ts',
+  entry: import.meta,
+  mutants,
+} satisfies ScriptedCampaign;
+runMutations(campaign);

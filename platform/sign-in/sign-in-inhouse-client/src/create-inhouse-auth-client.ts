@@ -2,7 +2,7 @@ import { deferredModule } from '@platform/async-shared/deferred';
 import type { Timers } from '@platform/clock-shared/types';
 import type { HttpFetch } from '@platform/http-client-shared/types';
 import type { BearerTokenStore } from '@platform/sign-in-inhouse-shared/bearer-token-store';
-import { IDP_PROVIDER_LABEL } from '@platform/sign-in-inhouse-shared/provider-label';
+import { IDP_PROVIDER_LABEL } from '@platform/sign-in-inhouse-shared/identity-providers';
 import type {
   AuthClientPort,
   GetFreshTokenOptions,

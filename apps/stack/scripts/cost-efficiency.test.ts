@@ -1,11 +1,16 @@
 import { expect, test } from 'bun:test';
 import { PLACED_ROUND_STATUS } from '@apps/api/placed-schedule';
 import { MEASURED_PRODUCTION_WEEK } from '@product/infra-cost-shared/infra-cost-assumptions';
-import { judgeMeasuredCost } from '@product/infra-cost-shared/infra-cost-usage';
+import {
+  judgeHourlyCost,
+  judgeMeasuredCost,
+} from '@product/infra-cost-shared/infra-cost-usage';
 import {
   lastCompleteDays,
+  lastCompleteHour,
   namespaceUsageReport,
   r2OperationClass,
+  readCloudflareHourlyUsage,
   readCloudflareUsage,
   readCloudflareUsageReport,
 } from './cloudflare-usage';
@@ -231,4 +236,101 @@ test('per-namespace Durable Object usage breaks down requests, duration, active 
   expect(output).toContain(table);
   expect(output).toContain(projectionReport(report.usage));
   expect(output).toContain(`${window.from} to ${window.to}: `);
+});
+
+const hourWindow = lastCompleteHour(Date.UTC(2026, 11, 21, 6, 12, 34));
+
+function readHour(accounts: readonly unknown[], status = 200) {
+  const sent: string[] = [];
+  const answers = [...accounts];
+  const usage = readCloudflareHourlyUsage({
+    accountId: 'account',
+    token: 'token',
+    script: 'app-production',
+    bucket: 'app-production',
+    database: 'database',
+    window: hourWindow,
+    fetch: async (_url, init) => {
+      sent.push(String(init?.body));
+      return Response.json(answers.shift(), { status });
+    },
+  });
+  return { usage, sent };
+}
+
+test('the hourly window is the last complete 60-minute UTC hour', () => {
+  expect(hourWindow).toEqual({
+    from: '2026-12-21T05:00:00Z',
+    to: '2026-12-21T06:00:00Z',
+  });
+});
+
+test('hourly usage queries datetime bounds and detects a spike', async () => {
+  const { usage, sent } = readHour([
+    account({
+      objects: [
+        { sum: { requests: 12_000 }, dimensions: { namespaceId: 'h' } },
+      ],
+    }),
+    account({
+      worker: [{ sum: { requests: 55_000, cpuTimeUs: 900_000_000 } }],
+      database: [{ sum: { queryLatency: 45_000 } }],
+      r2: [
+        { sum: { requests: 1_500 }, dimensions: { actionType: 'PutObject' } },
+        { sum: { requests: 4_000 }, dimensions: { actionType: 'GetObject' } },
+        { sum: { requests: 20 }, dimensions: { actionType: 'DeleteObject' } },
+      ],
+    }),
+    account({
+      duration: [
+        { sum: { duration: 400, rowsRead: 2_000, rowsWritten: 3_000 } },
+      ],
+      busiest: [{ sum: { activeTime: 1_800_000_000 } }],
+    }),
+  ]);
+  const measured = await usage;
+  expect(measured).toEqual({
+    workerRequests: 55_000,
+    workerCpuMs: 900_000,
+    objectRequests: 12_000,
+    objectGbSeconds: 400,
+    objectRowsRead: 2_000,
+    objectRowsWritten: 3_000,
+    busiestObjectAwakeShare: 0.5,
+    databaseBusiestMinuteMs: 45_000,
+    r2ClassAOps: 1_500,
+    r2ClassBOps: 4_000,
+  });
+  expect(sent).toHaveLength(3);
+  expect(sent[0]).toContain('datetime_geq:$from,datetime_lt:$to');
+  expect(sent[1]).toContain('datetime_geq:$from,datetime_lt:$to');
+  expect(sent[1]).toContain('"database":"database"');
+  expect(sent[2]).toContain('"namespaces":["h"]');
+  const cost = judgeHourlyCost(measured);
+  expect(cost.passed).toBe(false);
+  expect(
+    cost.checks.filter((check) => !check.passed).map((check) => check.name)
+  ).toEqual(['Worker requests in the hour']);
+});
+
+test('hourly usage with zero Durable Object activity skips object lookup', async () => {
+  const { usage, sent } = readHour([
+    account({ objects: [] }),
+    account({ worker: [], database: [], r2: [] }),
+  ]);
+  const measured = await usage;
+  expect(sent).toHaveLength(2);
+  expect(measured).toEqual({
+    workerRequests: 0,
+    workerCpuMs: 0,
+    objectRequests: 0,
+    objectGbSeconds: 0,
+    objectRowsRead: 0,
+    objectRowsWritten: 0,
+    busiestObjectAwakeShare: 0,
+    databaseBusiestMinuteMs: 0,
+    r2ClassAOps: 0,
+    r2ClassBOps: 0,
+  });
+  expect(judgeHourlyCost(measured).passed).toBe(true);
 });

@@ -411,6 +411,8 @@ type OptionsProps = Common & {
   readonly name: string;
   readonly actions: readonly Option[];
   readonly defaultOpen?: boolean | undefined;
+  /** Notified when a press opens the choices. */
+  readonly onOpen?: (() => void) | undefined;
 } & (
     | {
         scope: 'account';
@@ -458,6 +460,7 @@ export function Options(props: OptionsProps): JSX.Element {
       width={policy().width}
       icon={policy().icon}
       defaultOpen={props.defaultOpen}
+      onClick={props.onOpen}
       dataSet={props.dataSet}
     />
   );

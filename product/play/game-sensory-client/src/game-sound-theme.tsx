@@ -10,7 +10,7 @@ import {
   createGatedHaptics,
   type HapticsPort,
 } from '@platform/device-shared/haptics';
-import { useOptionalSoundEngine } from '@platform/sounds-client/solid';
+import { useOptionalSoundEngine } from '@platform/sounds-client/contexts';
 import { semanticWeightFor } from '@platform/sounds-shared/semantic-sound';
 import type { SoundThemeId } from '@platform/sounds-shared/sound-presets';
 import { type SoundId, sounds } from '@platform/sounds-shared/sounds.generated';

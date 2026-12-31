@@ -21,7 +21,6 @@
         "@platform/policy-shared#src",
         "@platform/secure-storage-client#src",
         "@platform/secure-storage-shared#src",
-        "@platform/sign-in-shared#src",
         "@platform/sql-shared#src",
         "@platform/sync-engine-client#src",
         "@platform/sync-engine-harness#src",
