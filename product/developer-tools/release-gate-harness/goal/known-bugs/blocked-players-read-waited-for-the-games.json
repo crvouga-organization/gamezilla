@@ -1,0 +1,4 @@
+{
+  "summary": "The leaderboard on a profile asked who is blocked only after the player's games had come back from the database, so every signed-in start needed one more statement and one more trip to the database.",
+  "regressionTest": "product/play/game-session-server/tests/blocked-players-read-with-the-games.test.ts"
+}

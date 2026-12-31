@@ -42,7 +42,7 @@ export class LinkedIdentityMirror {
     userId: string,
     identities: readonly AuthIdentity[]
   ): Promise<void> {
-    const providers = [...OAUTH_PROVIDER_IDS];
+    const providers = [...OAUTH_PROVIDER_IDS, 'passkey'];
     const present = providers.flatMap((provider) => {
       const identity = identities.find((row) => row.provider === provider);
       return identity === undefined ? [] : [identity];

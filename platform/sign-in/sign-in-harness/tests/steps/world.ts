@@ -37,6 +37,7 @@ export type SignInSteps = {
   readonly tried: Map<string, OauthProviderId>;
   readonly asked: string[];
   readonly links: Map<string, number>;
+  readonly codes: Map<string, string>;
 };
 
 export const { Given, When, Then } = stepsFor<SignInSteps>();
@@ -138,6 +139,7 @@ export function signInLifecycle(
       tried: new Map(),
       asked: [],
       links: new Map(),
+      codes: new Map(),
     })
   );
 }

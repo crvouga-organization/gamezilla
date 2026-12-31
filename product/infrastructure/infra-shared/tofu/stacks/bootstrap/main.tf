@@ -46,6 +46,7 @@ module "repository" {
   name                        = var.github.repo
   owner_is_organization       = var.github.owner_is_organization
   settings                    = var.github.settings
+  merge_queue                 = var.github.merge_queue
   environments                = var.github.environments
   main_only_environments      = ["production", "mobile-internal", "mobile-production"]
   variables                   = {}

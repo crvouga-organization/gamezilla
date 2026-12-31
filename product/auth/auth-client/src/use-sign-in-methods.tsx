@@ -11,6 +11,7 @@ import type {
 } from '@platform/sign-in-shared/sign-in-method';
 import { isOauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { usePasskeyLabel } from '@product/auth-passkey-client/passkey-label-context';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { useAuthClientPort } from './auth-client-provider';
 import { explainingAuthFailure } from './auth-flow-messages';
@@ -20,6 +21,7 @@ import {
   useSignInCapabilities,
 } from './sign-in-capabilities-context';
 import type { SignInMethodsView } from './sign-in-methods-section';
+import { useMyId } from './use-current-user';
 import { useFirstSyncFailed } from './use-first-sync-failed';
 import { useIdentityRefresh } from './use-identity-refresh';
 import type { LinkedIdentities, LinkedIdentity } from './use-linked-identities';
@@ -82,16 +84,38 @@ export type SignInMethods = {
   readonly removing: Accessor<SignInMethodId | null>;
   readonly connect: (provider: OauthProviderId) => Promise<void>;
   readonly remove: (method: SignInMethodId) => void;
+  readonly connectPasskey: () => Promise<void>;
+  readonly renewRecoveryCode: () => Promise<void>;
   readonly cancelRemove: () => void;
   readonly confirmRemove: () => Promise<void>;
   readonly refresh: () => Promise<void>;
 };
+
+function usePasskeyUpkeep(): Pick<
+  SignInMethods,
+  'connectPasskey' | 'renewRecoveryCode'
+> {
+  const { i18n } = useLingui();
+  const { passkeys } = useAuthClientPort();
+  const label = usePasskeyLabel(useMyId());
+  return {
+    connectPasskey: () =>
+      explainingAuthFailure(i18n(), async () => {
+        await passkeys?.attempt({ purpose: 'connect', name: label() });
+      }),
+    renewRecoveryCode: () =>
+      explainingAuthFailure(i18n(), async () => {
+        await passkeys?.attempt({ purpose: 'renew-code' });
+      }),
+  };
+}
 
 export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
   const { i18n } = useLingui();
   const capabilities = useSignInCapabilities();
   useServerSignInMethods(() => true);
   const port = useAuthClientPort();
+  const passkeys = usePasskeyUpkeep();
   const linked = useLinkedIdentities();
   const { arriving, syncFailed } = useMethodsArrival(signedIn, linked);
   const refresh = useIdentityRefresh();
@@ -118,6 +142,7 @@ export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
       syncFailed: syncFailed(),
       identities: linked.identities(),
       providers: providers(),
+      passkeysOffered: port.passkeys !== undefined,
     })
   );
   return {
@@ -126,6 +151,7 @@ export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
     connect: (provider) =>
       explainingAuthFailure(i18n(), () => port.linkProvider(provider)),
     remove: setRemoving,
+    ...passkeys,
     cancelRemove: () => setRemoving(null),
     confirmRemove: async () => {
       try {

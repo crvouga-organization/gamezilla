@@ -26,6 +26,8 @@ const RAW_USER_TEXT_ALLOWED: Readonly<Record<string, string>> = {
 const HANDLE = 'names test handles and route parameters, never the screen';
 
 const UNWRAPS_USER_TEXT: Readonly<Record<string, string>> = {
+  'product/profile/profile-client/src/use-own-name.ts':
+    'labels the passkey on its owner’s own device with their own name',
   'product/friends/friends-client/src/friend-request-decision-modal.tsx':
     HANDLE,
   'product/friends/friends-client/src/friend-request-notification-card.tsx':
