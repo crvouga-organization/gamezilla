@@ -15,10 +15,12 @@ const SHORT = [
   { width: 390, height: 480 },
 ];
 
-async function openStory(page: Page, name: string): Promise<void> {
-  await page.goto(
-    `/iframe.html?id=screens-games-word-tiles-board-states--${name}&viewMode=story`
-  );
+function openStory(page: Page, name: string): Promise<void> {
+  return openStoryById(page, `screens-games-word-tiles-board-states--${name}`);
+}
+
+async function openStoryById(page: Page, id: string): Promise<void> {
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
   const root = page.locator('#storybook-root');
   await expect(root).toHaveAttribute('data-story-ready', 'true');
   await expect(root).not.toHaveAttribute('data-story-status', 'error');
@@ -95,3 +97,73 @@ test('storybook integration: a player card says in full how many tiles the other
     ).toEqual([{ text: '7 tiles', cut: 0 }]);
   }
 });
+
+type Part = {
+  readonly text: string;
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+};
+
+const EMPTY_LINE_SPACE = 4;
+
+function partsOfCards(page: Page): Promise<Part[][]> {
+  return page.locator('[data-chip-frame]').evaluateAll((cards) =>
+    cards.map((card) => {
+      const line = card.querySelector('[data-chip-name]')?.parentElement;
+      return [
+        ...(line?.children ?? []),
+        ...(line?.nextElementSibling?.children ?? []),
+      ]
+        .map((part) => ({ part, box: part.getBoundingClientRect() }))
+        .filter(({ box }) => box.width > 2 && box.height > 2)
+        .map(({ part, box }) => ({
+          text: part.textContent,
+          left: box.left,
+          right: box.right,
+          top: box.top,
+          bottom: box.bottom,
+        }));
+    })
+  );
+}
+
+function overlaps(one: Part, two: Part): boolean {
+  const across = Math.min(one.right, two.right) - Math.max(one.left, two.left);
+  const down = Math.min(one.bottom, two.bottom) - Math.max(one.top, two.top);
+  return across > 1 && down > EMPTY_LINE_SPACE;
+}
+
+async function partsDrawnOverEachOther(page: Page): Promise<string[]> {
+  const cards = await partsOfCards(page);
+  expect(cards.flat().length).toBeGreaterThan(cards.length);
+  return cards.flatMap((parts) =>
+    parts.flatMap((one, index) =>
+      parts
+        .slice(index + 1)
+        .filter((two) => overlaps(one, two))
+        .map((two) => `${one.text} / ${two.text}`)
+    )
+  );
+}
+
+for (const story of [
+  'screens-games-quoridor-classic--opening',
+  'screens-games-quoridor-four--opening',
+  'screens-games-battleship-board--opening',
+]) {
+  test(`storybook integration: a player card keeps its name, its mark and its figure apart on ${story}`, async ({
+    page,
+  }) => {
+    for (const phone of [...PHONES, ...SHORT]) {
+      await page.setViewportSize(phone);
+      await openStoryById(page, story);
+      await expect(page.locator('[data-chip-frame]').first()).toBeVisible();
+      expect(
+        await partsDrawnOverEachOther(page),
+        `${phone.width}x${phone.height}`
+      ).toEqual([]);
+    }
+  });
+}
