@@ -35,12 +35,12 @@ function expectNoRequiredChecks() {
     ?.split('resource "')[0];
   expect(main).toBeDefined();
   expect(main).not.toMatch(
-    /required_code_scanning|required_status_checks|merge_queue/
+    /pull_request|required_code_scanning|required_status_checks|merge_queue/
   );
 }
 
 // regression: repository-ruleset-solo-approval
-test('main permits immediate squash merges and refuses deletion and force-pushes', () => {
+test('main permits direct fast-forward integration and refuses deletion and force-pushes', () => {
   expect(repository).toMatch(/resource "github_repository_ruleset" "main"/);
   for (const rule of [
     'creation',
@@ -52,11 +52,6 @@ test('main permits immediate squash merges and refuses deletion and force-pushes
   }
   expect(repository).toMatch(/include\s*=\s*\["refs\/heads\/main"\]/);
   expect(repository).toMatch(/enforcement\s*=\s*"active"/);
-  expect(repository).toMatch(/\bpull_request\s*\{/);
-  expect(repository).toMatch(/required_approving_review_count\s*=\s*0/);
-  expect(repository).toMatch(/require_last_push_approval\s*=\s*false/);
-  expect(repository).toMatch(/dismiss_stale_reviews_on_push\s*=\s*true/);
-  expect(repository).toMatch(/required_review_thread_resolution\s*=\s*false/);
   expectNoRequiredChecks();
   const bypasses = [...repository.matchAll(/bypass_actors\s*\{([^}]*)\}/g)].map(
     (match) => match[1]?.replace(/\s+/g, ' ').trim()
@@ -64,7 +59,6 @@ test('main permits immediate squash merges and refuses deletion and force-pushes
   expect(bypasses).toEqual([
     'actor_id = 5 actor_type = "RepositoryRole" bypass_mode = "always"',
   ]);
-  expect(repository).toMatch(/allowed_merge_methods\s*=\s*\["squash"\]/);
   expect(repository).not.toMatch(/resource "github_branch_protection"/);
 });
 
