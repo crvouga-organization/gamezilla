@@ -310,7 +310,7 @@ test('prepareGameCommand handles simulation decisions and DO errors', async () =
       base
     );
     await db.run(
-      sql`UPDATE chess_multiplayer_games SET outcome = ${'white'}, reason = ${'checkmate'} WHERE id = ${'game-1'}`
+      sql`UPDATE chess_multiplayer_games SET outcome = ${ended.outcome}, reason = ${ended.reason} WHERE id = ${'game-1'}`
     );
     await resignMultiplayerMutation.run(
       { tx: db, env: simEnv, prepared: simPrepared },
