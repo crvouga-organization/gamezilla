@@ -22,7 +22,7 @@ Feature: Flip the multiplayer board
       When Alice flips the board
       Then Alice's multiplayer board faces White
 
-    Scenario: Black queues a reply from the White side of the board
+    Scenario: Black chooses a reply in advance from the White side of the board
       Given Bob has flipped the board
       And Bob has queued b8 to c6 on his multiplayer board
       When Alice plays g1 to f3 as a multiplayer move
