@@ -13,6 +13,13 @@
     "innovation": 3,
     "reason": "The simplest successful private room by link."
   },
+  "audience": {
+    "storeRatings": null,
+    "androidDownloads": null,
+    "siteRank": 18278,
+    "exception": null,
+    "measuredAt": "2026-12-22"
+  },
   "access": {
     "automation": "allowed",
     "note": "The site answered an ordinary automated browser, and its robots rules are checked before every page."
@@ -34,7 +41,7 @@
       "title": "After the podium",
       "description": "The game ends on a podium with the winning avatars and names, here two players sharing first place, and a line in the log records the score.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:20:38Z",
+      "capturedAt": "2026-12-28T22:13:43Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -59,7 +66,7 @@
       "title": "Late in the game",
       "description": "The drawer has a white board with a palette of twenty six colours, a brush size button, pencil, fill, undo and clear below it. Small letters on the tools name their keys.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:20:18Z",
+      "capturedAt": "2026-12-28T22:13:24Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -84,7 +91,7 @@
       "title": "Second round under way",
       "description": "A single line on the dark board announces the second of two rounds, while the bar at the top shows the round, a clock and the word waiting.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:19:19Z",
+      "capturedAt": "2026-12-28T22:12:25Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -109,7 +116,7 @@
       "title": "Score change after a turn",
       "description": "At the end of a turn the board darkens and shows the word, the reason that the turn ended and the points of each player, here both without a gain. The log beside it keeps every word so far.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:18:41Z",
+      "capturedAt": "2026-12-28T22:11:46Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -134,7 +141,7 @@
       "title": "About, news and how to play",
       "description": "Below the start card three panels explain the game, list the news of the 2022 redesign and show how to play as a five step picture carousel. Links to terms, credits and privacy follow.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:20:49Z",
+      "capturedAt": "2026-12-28T22:13:53Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -165,7 +172,7 @@
       "title": "Drawer's phone during a turn",
       "description": "The drawer's phone: the word stands above the board, and one row below holds colour, brush size, pencil, fill, undo and clear, with players and log underneath. The palette is folded behind the colour button.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:48:33Z",
+      "capturedAt": "2026-12-28T22:14:29Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -190,7 +197,7 @@
       "title": "Guesser's phone during a turn",
       "description": "The guesser's phone: the drawing fills the upper part with thumbs up and down in its corner, the word length stands above as ten blanks, and players and log share the lower half over the guess field.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:48:33Z",
+      "capturedAt": "2026-12-28T22:14:29Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -215,7 +222,7 @@
       "title": "Phone lobby",
       "description": "On a phone the settings fold into two compact columns above the invite row, with the player list and event log side by side below.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:22:07Z",
+      "capturedAt": "2026-12-28T22:14:53Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -240,7 +247,7 @@
       "title": "Waiting for the word choice",
       "description": "While the drawer picks, everyone else sees who is choosing, their avatar and a countdown.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:22:57Z",
+      "capturedAt": "2026-12-28T22:15:38Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -265,7 +272,7 @@
       "title": "Drawer view while drawing",
       "description": "The drawer sees the word at the top while drawing with the palette and tools below the board; an advert box covers the upper part of the log beside it.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:23:04Z",
+      "capturedAt": "2026-12-28T22:15:45Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -290,7 +297,7 @@
       "title": "Guest view of the lobby",
       "description": "The invited guest sees the same settings greyed out with Start disabled and the own row marked; an advert box covers the upper part of the log.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:22:38Z",
+      "capturedAt": "2026-12-28T22:15:18Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -315,7 +322,7 @@
       "title": "Guesser view while drawing",
       "description": "The guesser sees strokes appear live, a countdown, the word length as blanks, like and dislike thumbs and a guess field beside the event log.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:23:04Z",
+      "capturedAt": "2026-12-28T22:15:45Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -340,7 +347,7 @@
       "title": "Landing with name and avatar",
       "description": "One card holds name, language, an avatar builder with a random button, a large play button for public games and a private room button, with a looping how-to beside news.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:22:16Z",
+      "capturedAt": "2026-12-28T22:15:01Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -371,7 +378,7 @@
       "title": "Host lobby with settings",
       "description": "The host lobby shows players, draw time, rounds, mode, word count, hints and custom words as plain dropdowns, with the invite link, copy and start in one bottom row.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:22:23Z",
+      "capturedAt": "2026-12-28T22:15:08Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -396,7 +403,7 @@
       "title": "Turn end and next word choice",
       "description": "After a correct guess the word is announced in the log, points appear beside both names and the next drawer is offered three words over the dimmed last drawing.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:23:38Z",
+      "capturedAt": "2026-12-28T22:16:19Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -421,7 +428,7 @@
       "title": "What the host sees",
       "description": "The guest's reload counts as leaving: with one player left the game ends at once, showing the host a podium and a log line that the guest left.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:24:17Z",
+      "capturedAt": "2026-12-28T22:16:58Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -446,7 +453,7 @@
       "title": "Rejoining the same room",
       "description": "Pressing play again returns the guest to the same room lobby as a new player with zero points.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:24:22Z",
+      "capturedAt": "2026-12-28T22:17:03Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -471,7 +478,7 @@
       "title": "Guest after reloading",
       "description": "Reloading the invite address mid-game drops the guest back on the start page with the name remembered; nothing offers to resume the seat.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:24:16Z",
+      "capturedAt": "2026-12-28T22:16:57Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -502,7 +509,7 @@
       "title": "Settings dialog",
       "description": "Opened by the gear during a game, the settings dialog has a volume slider, five drawing keys that can be changed with a Reset button, and phone options for an own keyboard, the place of the text field, pen pressure and chat bubbles over the board.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:24:54Z",
+      "capturedAt": "2026-12-28T22:17:36Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -527,7 +534,7 @@
       "title": "Actions on another player",
       "description": "A press on another player opens a small card with the avatar and, for the owner of the room, Kick, Ban, Mute and Report. Behind it the guesser sees one revealed letter among blanks, the word length and thumbs up and down.",
       "url": "https://skribbl.io/",
-      "capturedAt": "2026-12-22T04:25:16Z",
+      "capturedAt": "2026-12-28T22:17:57Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -580,7 +587,7 @@
       },
       "verification": "verified",
       "evidence": ["skribbl.private-round.landing"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -601,7 +608,7 @@
         "skribbl.private-round.lobby",
         "skribbl.private-round.friend-lobby"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -621,7 +628,7 @@
         "skribbl.private-round.lobby",
         "skribbl.private-round.friend-lobby"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -641,7 +648,7 @@
         "skribbl.private-round.friend-lobby",
         "skribbl.private-round.drawing"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -661,7 +668,7 @@
         "skribbl.private-round.landing",
         "skribbl.private-round.lobby"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -678,7 +685,7 @@
       },
       "verification": "verified",
       "evidence": ["skribbl.private-round.lobby", "skribbl.src.page"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -695,7 +702,7 @@
       },
       "verification": "verified",
       "evidence": ["skribbl.private-round.lobby"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -712,7 +719,7 @@
       },
       "verification": "verified",
       "evidence": ["skribbl.private-round.lobby"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": ["Only the normal mode was played."],
       "history": []
     },
@@ -732,7 +739,7 @@
         "skribbl.private-round.friend-lobby",
         "skribbl.private-round.lobby"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [
         "Live settings updates and the return to the lobby after a full game were seen in a probe only."
       ],
@@ -755,7 +762,7 @@
         "skribbl.private-round.friend-lobby",
         "skribbl.reload-mid-game.left-notice"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -775,7 +782,7 @@
         "skribbl.private-round.choosing",
         "skribbl.private-round.turn-end"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -796,7 +803,7 @@
         "skribbl.private-round.turn-end",
         "skribbl.reload-mid-game.left-notice"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": ["Hint letters being revealed were not captured."],
       "history": []
     },
@@ -817,7 +824,7 @@
         "skribbl.reload-mid-game.left-notice",
         "skribbl.reload-mid-game.rejoin"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [
         "The three-player score loss was seen in an exploratory session that left no capture.",
         "A loss of points after reloading in a three-player round was noted in a probe and is not captured."
@@ -837,7 +844,7 @@
       },
       "verification": "verified",
       "evidence": ["skribbl.reload-mid-game.left-notice"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -857,7 +864,7 @@
         "skribbl.private-round.friend-lobby",
         "skribbl.private-round.drawing"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": ["Placement changed between two visits on the same day."],
       "history": []
     },
@@ -878,7 +885,7 @@
         "skribbl.src.page",
         "skribbl.landing-lower.about"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -899,7 +906,7 @@
         "skribbl.phone-game.friend",
         "skribbl.phone-room.lobby"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -920,7 +927,7 @@
         "skribbl.private-round.landing",
         "skribbl.full-game.late"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -937,7 +944,7 @@
       },
       "verification": "verified",
       "evidence": ["skribbl.reload-mid-game.rejoin", "skribbl.full-game.after"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -951,7 +958,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.private-round.landing", "skribbl.src.page"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -965,7 +972,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.reload-mid-game.reloaded", "skribbl.src.page"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -979,7 +986,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.private-round.landing", "skribbl.src.page"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1000,7 +1007,7 @@
         "skribbl.landing-lower.about",
         "skribbl.full-game.late"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1014,7 +1021,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.landing-lower.about", "skribbl.src.page"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1028,7 +1035,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.reload-mid-game.reloaded"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1045,7 +1052,7 @@
         "skribbl.private-round.landing",
         "skribbl.private-round.lobby"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1066,7 +1073,7 @@
         "skribbl.private-round.guessing",
         "skribbl.src.page"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1080,7 +1087,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.private-round.lobby", "skribbl.src.page"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1094,7 +1101,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.private-round.landing", "skribbl.full-game.after"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1108,7 +1115,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.private-round.lobby", "skribbl.src.page"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1122,7 +1129,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.landing-lower.about"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1136,7 +1143,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.private-round.guessing", "skribbl.src.page"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1150,7 +1157,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.full-game.after", "skribbl.src.page"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1164,7 +1171,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.full-game.after", "skribbl.src.page"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1181,7 +1188,7 @@
       },
       "verification": "verified",
       "evidence": ["skribbl.private-round.guessing", "skribbl.full-game.after"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1195,7 +1202,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.full-game.after", "skribbl.src.page"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1209,7 +1216,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.src.page", "skribbl.private-round.landing"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1226,7 +1233,7 @@
       },
       "verification": "verified",
       "evidence": ["skribbl.landing-lower.about"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1240,7 +1247,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.landing-lower.about", "skribbl.src.page"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1254,7 +1261,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.full-game.round-two", "skribbl.src.page"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1268,7 +1275,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.private-round.landing", "skribbl.src.page"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1282,7 +1289,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.private-round.landing", "skribbl.full-game.after"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1296,7 +1303,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.full-game.after", "skribbl.src.page"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1313,7 +1320,7 @@
       },
       "verification": "verified",
       "evidence": ["skribbl.private-round.landing", "skribbl.settings.dialog"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1330,7 +1337,7 @@
       },
       "verification": "verified",
       "evidence": ["skribbl.settings.dialog", "skribbl.src.page"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1344,7 +1351,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.settings.dialog"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1365,7 +1372,7 @@
         "skribbl.private-round.lobby",
         "skribbl.src.page"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1385,7 +1392,7 @@
         "skribbl.private-round.guessing",
         "skribbl.private-round.turn-end"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1399,7 +1406,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.src.page", "skribbl.private-round.choosing"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1416,7 +1423,7 @@
       },
       "verification": "verified",
       "evidence": ["skribbl.full-game.late", "skribbl.settings.dialog"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1430,7 +1437,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.src.page", "skribbl.private-round.guessing"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1447,7 +1454,7 @@
       },
       "verification": "verified",
       "evidence": ["skribbl.full-game.turn-result", "skribbl.full-game.late"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1461,7 +1468,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.settings.dialog", "skribbl.src.page"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1495,7 +1502,7 @@
         "skribbl.private-round.landing",
         "skribbl.private-round.friend-lobby"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": ["Judged from captures, not timed."],
       "history": []
     },
@@ -1516,7 +1523,7 @@
         "skribbl.reload-mid-game.left-notice",
         "skribbl.reload-mid-game.reloaded"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1533,7 +1540,7 @@
       },
       "verification": "verified",
       "evidence": ["skribbl.private-round.guessing", "skribbl.full-game.late"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1547,7 +1554,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.src.page", "skribbl.landing-lower.about"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1561,7 +1568,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.src.page", "skribbl.private-round.landing"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1575,7 +1582,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["skribbl.private-round.lobby", "skribbl.src.page"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1596,7 +1603,7 @@
         "skribbl.private-round.drawing",
         "skribbl.src.page"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1617,7 +1624,7 @@
         "skribbl.full-game.turn-result",
         "skribbl.full-game.round-two"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1634,7 +1641,7 @@
       },
       "verification": "verified",
       "evidence": ["skribbl.full-game.late"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": ["The clear button was not pressed in the visit."],
       "history": []
     }
@@ -1870,12 +1877,5 @@
       ],
       "recordedAt": "2026-12-22"
     }
-  ],
-  "audience": {
-    "storeRatings": null,
-    "androidDownloads": null,
-    "siteRank": 18278,
-    "exception": null,
-    "measuredAt": "2026-12-22"
-  }
+  ]
 }

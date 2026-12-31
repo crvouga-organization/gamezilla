@@ -1,10 +1,18 @@
 # Low costs and local-first sync
 
-The app must cost its flat plans up to 1,000 people a month and only a little more after that. It gets there by asking the server for as little as possible. These rules keep it that way.
+The app must cost its flat plans up to 100 Lichess-like people a month (1,000 at $10.24) and only a little more after that. It gets there by asking the server for as little as possible. These rules keep it that way.
 
 ## Where the money goes
 
 `bun apps/stack/scripts/cost-report-data.ts` recomputes the forecast for 1 to 1,000,000,000 monthly users from [the model](../product/infrastructure/infra-cost-shared/src/infra-cost-actions.ts). The review console shows it. Run it after every change to the model.
+
+## Funding free play
+
+The [monetization strategy](../product/billing/specs/monetization-strategy.yaml) pairs one optional subscription with equal play, hosting and history for everyone. Everybody starts with a neutral dinosaur and can try the 3D studio. Supporters can save a custom look and opt into using it as their public avatar. The last shared portrait stays until reset, even after a subscription ends. A group can keep playing together even if its last subscriber cancels.
+
+Budget for people as well as infrastructure. At the current US web prices, a hypothetical even mix of monthly and yearly subscribers yields $6 per month on average. Allowing 15% for fees and losses leaves $5.10. At 100,000 monthly Lichess-like players the model projects $134.23 of infrastructure. Twenty-seven subscriptions would cover that alone. Funding another $5,000 of work would take 1,007 subscriptions. Replace these assumptions with actual costs and net settlements before committing to recurring work.
+
+## Cost checks
 
 | Guard | What it holds |
 | --- | --- |
@@ -56,7 +64,7 @@ A release leaves busy rooms and hubs on the old code for up to a day. Installed 
 | What | Kept |
 | --- | --- |
 | Matches, finished puzzles, spaces | For good. Deleting an account removes the person from them. |
-| Full receipts of saved changes | 7 days, then a fingerprint for 13 months |
+| Full receipts of saved changes | 7 days, then a fingerprint for 13 months. If the clock of the device was ahead, the 7 days start at the date the device gave. |
 | Delivered internal messages, earlier opponent searches | 7 days |
 | Used daily allowances | 100 days |
 | Room of a finished match | Until its result is saved |

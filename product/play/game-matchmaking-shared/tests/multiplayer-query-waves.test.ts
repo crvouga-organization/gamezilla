@@ -209,3 +209,59 @@ test('only the waiting space sees a live search, but both spaces receive its tom
     await db.disconnect();
   }
 });
+
+test('chessMultiplayerSession bookmark keeps only the newest settled game and opens ongoing or rematch games', async () => {
+  const bookmark = multiplayerSessionQuery.bookmark;
+  if (bookmark === undefined) throw new Error('expected bookmark');
+  const mark = bookmark.next(
+    {
+      chess_multiplayer_games: [
+        {
+          id: 'g-old',
+          outcome: 'white',
+          created_at: '2026-12-01T00:00:00.000Z',
+        },
+        {
+          id: 'g-new',
+          outcome: 'black',
+          created_at: '2026-12-02T00:00:00.000Z',
+        },
+        {
+          id: 'g-live',
+          outcome: 'ongoing',
+          created_at: '2026-12-03T00:00:00.000Z',
+        },
+      ],
+    },
+    true
+  );
+  expect(mark).toBe('2026-12-01T23:59:00.000Z');
+
+  const db = await seedMultiplayerSessionDb();
+  try {
+    await db.run(sql`
+      INSERT INTO chess_multiplayer_games
+        (id, match_id, white_id, black_id, outcome, rematch_offer_by, rematch_votes, created_at, updated_at)
+      VALUES
+        ('g-settled', 'm-settled', 'alice', 'bob', 'white', '', NULL, ${SESSION_STAMP}, ${SESSION_STAMP}),
+        ('g-offer', 'm-offer', 'alice', 'bob', 'black', 'alice', NULL, ${SESSION_STAMP}, ${SESSION_STAMP}),
+        ('g-votes', 'm-votes', 'alice', 'bob', 'draw', '', '["alice"]', ${SESSION_STAMP}, ${SESSION_STAMP}),
+        ('g-live', 'm-live', 'alice', 'bob', 'ongoing', '', NULL, ${SESSION_STAMP}, ${SESSION_STAMP})
+    `);
+    const open = await bookmark.open(
+      {
+        db: attachRequestReadScope({
+          query: (q) => db.query(sql<Record<string, unknown>>`${q}`),
+        }),
+        env: createWaveCountingCtx().ctx.env,
+      },
+      {}
+    );
+    expect(open).toContain('g-live');
+    expect(open).toContain('g-offer');
+    expect(open).toContain('g-votes');
+    expect(open).not.toContain('g-settled');
+  } finally {
+    await db.disconnect();
+  }
+});

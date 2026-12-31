@@ -1,0 +1,4 @@
+{
+  "summary": "In games a person's live name was drawn as a block in its own type: it stood on a line of its own above \"offered you a draw.\", which was then cut off, and read thin beside a bold bot on the player cards. Stories passed plain words, so no check saw it. A name now takes the line and the type of the words around it, and stories draw it with the part the app uses.",
+  "regressionTest": "product/play/game-session-client/tests/live-people.test.tsx"
+}

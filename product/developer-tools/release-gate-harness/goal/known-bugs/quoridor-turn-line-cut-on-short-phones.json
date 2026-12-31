@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone about 480 pixels high the line that says whose turn it is in Quoridor against the computer lost its second half, so nobody could read which row to reach.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/bot-game-result/integration.checks.ts"
+}

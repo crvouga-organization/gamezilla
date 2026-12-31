@@ -11,6 +11,11 @@ import type {
   SystemInvariant,
 } from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import {
+  createFaultController,
+  type Fault,
+  faultyClient,
+} from '@platform/sql-client-shared/fault-injecting-sql-client';
 import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
@@ -19,11 +24,6 @@ import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { gen } from '@platform/test-runtime-shared/fast-check';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
-import {
-  createFaultController,
-  type Fault,
-  faultyClient,
-} from './fault-client';
 import { insertRow, selectColumns } from './probe-statements';
 import { isOlderBuildDrift } from './reconcile-older-build-drift';
 import { recoveryInvariant } from './reconcile-recovery';
@@ -219,6 +219,18 @@ const lostCommit = defineAction<World, [number, number?]>({
     attemptReconcile(s, version, { kind: 'ambiguous-commit', at }),
 });
 
+export function deployVersion(
+  world: Pick<World, 'reconciled' | 'deployed' | 'outcome'>,
+  version: number
+): boolean {
+  if (!world.reconciled.has(version) || world.deployed.has(version)) {
+    return false;
+  }
+  world.deployed.add(version);
+  world.outcome = null;
+  return true;
+}
+
 const deploy = defineAction({
   name: 'deploy',
   weight: 2,
@@ -228,8 +240,7 @@ const deploy = defineAction({
     return present(open[Math.floor(rng.next() * open.length)], 'open version');
   },
   act: (s: World, version: number) => {
-    s.deployed.add(version);
-    s.outcome = null;
+    deployVersion(s, version);
   },
 });
 

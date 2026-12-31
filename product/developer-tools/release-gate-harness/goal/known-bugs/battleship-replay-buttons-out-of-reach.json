@@ -1,0 +1,4 @@
+{
+  "summary": "In a recorded Battleship game on a phone the buttons to step through the moves lay below the screen, on short phones the speech bubble covered both player cards, and sideways the menu button lay under the bar of the app.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/battleship-small-screens/integration.checks.ts"
+}

@@ -3,7 +3,6 @@ import type {
   PolicyVersion,
   RoleSpec,
 } from '@platform/policy-shared/policy';
-import { ENTITLEMENT } from './access-facts';
 import {
   ACTION,
   type AppLimit,
@@ -101,7 +100,7 @@ function adjustedRole(role: Role, rules: AccessRules, roleId: string): Role {
   if (roleId !== ROLE.guest) {
     for (const key of [
       PERMISSION.profileShowBadge,
-      PERMISSION.profileApplyTheme,
+      PERMISSION.profileCustomizePet,
     ] as const) {
       const rule = rules[key];
       if (rule?.value === true) grants.add(key);
@@ -133,22 +132,6 @@ function applyVersion(
   for (const id of [ROLE.account, ROLE.entitled, ROLE.guest]) {
     const role = base.roles[id];
     if (role) roles[id] = adjustedRole(role, rules, id);
-  }
-  const spaceTheme = rules[PERMISSION.spacesApplyTheme];
-  if (spaceTheme?.value === true) {
-    roles[ROLE.customHost] = {
-      when: { auth: 'verified', controlsSpace: true },
-      permissions: [PERMISSION.spacesApplyTheme],
-    };
-  }
-  if (
-    spaceTheme?.value === false &&
-    roles[ROLE.customHost]?.permissions?.includes(PERMISSION.spacesApplyTheme)
-  ) {
-    roles[ROLE.customHost] = {
-      when: { auth: 'verified', controlsSpace: true, [ENTITLEMENT]: 'active' },
-      permissions: [PERMISSION.spacesApplyTheme],
-    };
   }
   const restrictions = { ...base.restrictions };
   if (rules[PERMISSION.billingSubscribe]?.value === false) {

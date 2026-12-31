@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import sql, { bulk, retypeSql, type Sql } from '@platform/sql-shared/sql';
+import sql, { bulk, Sql } from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import {
   createTurnGames,
@@ -63,7 +63,7 @@ const rules = createTurnGames([
 ]);
 
 function rowStatement(statement: Sql<unknown>): Sql<Record<string, unknown>> {
-  return retypeSql<Record<string, unknown>>(statement);
+  return Sql.retype<Record<string, unknown>>(statement);
 }
 
 const NOW_MS = Date.parse('2026-12-21T08:00:00.000Z');

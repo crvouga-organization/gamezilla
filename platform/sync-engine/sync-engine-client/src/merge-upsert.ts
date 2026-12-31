@@ -2,13 +2,7 @@
 
 import { assert } from '@platform/assert-shared/singleton';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, {
-  bulk,
-  ident,
-  join,
-  rebindSql,
-  unsafe,
-} from '@platform/sql-shared/sql';
+import sql, { bulk, ident, join, Sql, unsafe } from '@platform/sql-shared/sql';
 import { querySqlChunks } from '@platform/sql-shared/sql-batches';
 
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
@@ -184,7 +178,7 @@ async function executeGroups(
     for (const bindings of chunks) {
       const statement =
         template?.values.length === bindings.length
-          ? rebindSql(template, bindings)
+          ? Sql.rebind(template, bindings)
           : statementForGroup(table, cols, bindings, keepHeldRows);
       template = statement;
       pending.push(tx.run(statement));
@@ -222,11 +216,15 @@ function validRowIdOf(row: QueryRow): string[] {
   return isValidRowId(id) ? [id] : [];
 }
 
+function hasOnly(row: QueryRow, columns: readonly string[]): boolean {
+  return Object.keys(row).every((column) => columns.includes(column));
+}
+
 export class IncompleteRowImageError extends Error {
   override readonly name = 'IncompleteRowImageError';
 }
 
-export async function assertCompleteNewRowImages(
+export async function assertUsableRowImages(
   tx: SqlClient,
   table: string,
   rows: readonly QueryRow[]
@@ -250,13 +248,11 @@ export async function assertCompleteNewRowImages(
   const held = new Set(found.map((row) => row.id));
   for (const row of partial) {
     const id = row['id'];
-    if (!isValidRowId(id) || held.has(id)) continue;
+    if (!isValidRowId(id) || (held.has(id) && hasOnly(row, cols))) continue;
     const missing = required.filter((c) => !Object.hasOwn(row, c));
-    if (missing.length > 0) {
-      throw new IncompleteRowImageError(
-        `${table} ${id}: new row image lacks ${missing.join(', ')}`
-      );
-    }
+    throw new IncompleteRowImageError(
+      `${table} ${id}: ${held.has(id) ? 'row' : 'new row'} image lacks ${missing.join(', ')}`
+    );
   }
 }
 

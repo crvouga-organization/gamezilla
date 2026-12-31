@@ -33,20 +33,21 @@ function hardwareLine(device: AccountDeviceView): string | null {
 export function AccountDeviceListCaptionText(
   props: AccountDeviceListCaptionTextProps
 ): JSX.Element {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
+  const dayOf = (value: string | null) => formatDay(value, i18n().locale);
   const hardware = () =>
     deviceGivenName(props.device) === null && props.device.osVersion === null
       ? null
       : hardwareLine(props.device);
   const activity = (): string => {
     const device = props.device;
-    const expires = formatDay(device.latestSessionExpiresAt);
+    const expires = dayOf(device.latestSessionExpiresAt);
     if (device.current) {
       return expires === null ? t`Signed in` : t`Signed in until ${expires}`;
     }
-    const last = formatDay(device.lastSeenAt);
+    const last = dayOf(device.lastSeenAt);
     if (last !== null) return t`Last active ${last}`;
-    const added = formatDay(device.createdAt);
+    const added = dayOf(device.createdAt);
     return added === null ? t`Not active yet` : t`Added ${added}`;
   };
   return (

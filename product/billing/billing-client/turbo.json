@@ -9,6 +9,7 @@
         "@platform/cache-shared#src",
         "@platform/clock-client#src",
         "@platform/clock-shared#src",
+        "@platform/dinosaur-pet-client#src",
         "@platform/intl-format-client#src",
         "@platform/keyword-shared#src",
         "@platform/kv-client#src",

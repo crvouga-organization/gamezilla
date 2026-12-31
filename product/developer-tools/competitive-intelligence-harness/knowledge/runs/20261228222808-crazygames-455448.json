@@ -1,0 +1,104 @@
+{
+  "id": "20261228222808-crazygames-455448",
+  "startedAt": "2026-12-28T22:28:08Z",
+  "finishedAt": "2026-12-28T22:36:51Z",
+  "scope": "captures for competitor crazygames",
+  "units": [
+    {
+      "id": "crazygames.account-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.battleship-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.chess-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.chess-menu-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.chess-opponents-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.chess-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.chess-play-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.computer-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.friends-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.landing-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.landing-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.leaderboards-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.missing-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.search-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.two-player-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "crazygames.with-friends-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    }
+  ]
+}

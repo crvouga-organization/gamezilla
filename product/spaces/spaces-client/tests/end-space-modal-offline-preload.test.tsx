@@ -263,6 +263,26 @@ test('a space whose games cannot be downloaded offers another try, which downloa
   expect(view.queryByRole('button', { name: 'Try again' })).toBeNull();
 });
 
+// regression: stop-and-leave-dialogs-arrive-last
+test('a space on screen fetches its leave and stop dialogs beside its games', async () => {
+  const leaveLoad = spyOn(leave, 'prefetchLeaveSpaceConfirmModal');
+  const stopLoad = spyOn(stop, 'prefetchStopSpaceConfirmModal');
+  try {
+    const loadGames = mock(() => new Promise<GameRegistry>(() => undefined));
+    const view = mountDeferredSpace(loadGames);
+    expect(leaveLoad).not.toHaveBeenCalled();
+    expect(
+      await view.findByRole('heading', { name: 'This space has stopped' })
+    ).toBeTruthy();
+    await waitFor(() => expect(loadGames).toHaveBeenCalledTimes(1));
+    expect(leaveLoad).toHaveBeenCalledTimes(1);
+    expect(stopLoad).toHaveBeenCalledTimes(1);
+  } finally {
+    leaveLoad.mockRestore();
+    stopLoad.mockRestore();
+  }
+});
+
 test('loading every deferred part ahead of time includes the games of a space', async () => {
   const loadGames = mock(async () => ({ games: [], clients: [] }));
   createDeferredSpacesClient({

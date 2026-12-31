@@ -1,0 +1,4 @@
+{
+  "summary": "The seat at the top of the Hearts table was meant to leave room for the counter of played tricks in the corner, but a stronger rule took its width limit away. With the phone held sideways the counter covered that player's face, and on narrow tables it touched the left player's name. The browser regression requires the counter clear of every face and name on ten phone sizes.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/hearts-table-marks/integration.checks.ts"
+}

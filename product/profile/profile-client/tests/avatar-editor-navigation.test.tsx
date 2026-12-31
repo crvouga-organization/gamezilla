@@ -1,18 +1,16 @@
-import { afterEach, beforeAll, expect, mock, test } from 'bun:test';
+import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { FIRST_PET } from '@product/permissions-shared/dinosaur';
 import { AvatarEditorScreenView } from '@product/profile-client/avatar-editor-screen-view';
-import { prefetchAvatarStyles } from '@product/profile-client/avatar-style';
 import { useAvatarEditorNavigation } from '@product/profile-client/use-leave-profile-editor';
-import { createDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
 import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { STILL_CLOCK } from './still-clock';
 
 afterEach(cleanup);
-beforeAll(prefetchAvatarStyles);
 
 function mount(
   options: {
@@ -37,15 +35,19 @@ function mount(
     );
     return (
       <AvatarEditorScreenView
-        fromProfile={options.fromProfile}
+        fromProfile={!!options.fromProfile}
         status={options.loading ? 'loading' : 'ready'}
-        draft={createDefaultAvatarConfig('dove')}
-        seedFallback="dove"
+        draft={FIRST_PET}
+        editable
+        canUndo={false}
+        canReset={options.dirty === true}
+        canRedo={false}
+        onUndo={mock()}
+        onRedo={mock()}
+        onReset={mock()}
         canSave={options.dirty === true}
         confirmingDiscard={leave.confirming()}
         onDraftChange={mock()}
-        onRandomizeSeed={mock()}
-        onCopySeed={mock()}
         onBack={leave.onBack}
         onConfirmDiscard={leave.onConfirmDiscard}
         onKeepEditing={leave.onKeepEditing}
@@ -77,9 +79,9 @@ test('the Avatar trail includes Edit profile and each ancestor leads to its own 
     'Profile',
     'Edit profile',
   ]);
-  expect(screen.getByRole('heading', { name: 'Avatar' }).isConnected).toBe(
-    true
-  );
+  expect(
+    screen.getByRole('heading', { name: 'Dinosaur studio' }).isConnected
+  ).toBe(true);
   press(screen.getByRole('link', { name: 'Profile' }));
   expect(router.replace).toHaveBeenCalledWith('/profile');
   expect(router.back).not.toHaveBeenCalled();

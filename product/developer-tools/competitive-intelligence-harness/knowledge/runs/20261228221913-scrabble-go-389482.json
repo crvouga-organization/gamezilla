@@ -1,0 +1,62 @@
+{
+  "id": "20261228221913-scrabble-go-389482",
+  "startedAt": "2026-12-28T22:19:13Z",
+  "finishedAt": "2026-12-28T22:25:19Z",
+  "scope": "captures for competitor scrabble-go",
+  "units": [
+    {
+      "id": "scrabble-go.web-computer-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "scrabble-go.web-computer-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "scrabble-go.web-daily-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "scrabble-go.web-dark-board-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "scrabble-go.web-dark-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "scrabble-go.web-dictionary-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "scrabble-go.web-finish-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "scrabble-go.web-friend-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "scrabble-go.web-summit-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    }
+  ]
+}

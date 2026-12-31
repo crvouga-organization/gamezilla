@@ -8,11 +8,11 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Landing
 
-![Front page for a new visitor](../../docs/competitive-intelligence/images/ours-b8216510bd4068d8.webp)
+![Front page for a new visitor](../../docs/competitive-intelligence/images/ours-289a8a85e2556806.webp)
 
 [ours.first-visit-desktop.landing](OURS.md#oursfirst-visit-desktoplanding) Front page for a new visitor
 
-![Front page on a phone](../../docs/competitive-intelligence/images/ours-c7774ba7f34b1700.webp)
+![Front page on a phone](../../docs/competitive-intelligence/images/ours-e7ec7aee51e011a0.webp)
 
 [ours.first-visit-phone.landing](OURS.md#oursfirst-visit-phonelanding) Front page on a phone
 
@@ -130,15 +130,15 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Home
 
-![Front page with an unfinished game](../../docs/competitive-intelligence/images/ours-da0cf59893ae893a.webp)
+![Front page with an unfinished game](../../docs/competitive-intelligence/images/ours-45bda672866aa67c.webp)
 
 [ours.resume-game-desktop.home-with-game](OURS.md#oursresume-game-desktophome-with-game) Front page with an unfinished game
 
-![Front page with one open space](../../docs/competitive-intelligence/images/ours-76b1a52a3cbd0b51.webp)
+![Front page with one open space](../../docs/competitive-intelligence/images/ours-b9ec13f23eb3a830.webp)
 
 [ours.returning-guest-desktop.home](OURS.md#oursreturning-guest-desktophome) Front page with one open space
 
-![Front page on a phone with one open space](../../docs/competitive-intelligence/images/ours-9d16b5a635bcb449.webp)
+![Front page on a phone with one open space](../../docs/competitive-intelligence/images/ours-afbc5bb913ce202c.webp)
 
 [ours.returning-guest-phone.home](OURS.md#oursreturning-guest-phonehome) Front page on a phone with one open space
 
@@ -236,11 +236,11 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Game catalog
 
-![Game picker inside a new space](../../docs/competitive-intelligence/images/ours-5f30f0702dd906a3.webp)
+![Game picker inside a new space](../../docs/competitive-intelligence/images/ours-12fee830507fb107.webp)
 
 [ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog) Game picker inside a new space
 
-![Game picker on a phone](../../docs/competitive-intelligence/images/ours-ff0bc25bdc10e573.webp)
+![Game picker on a phone](../../docs/competitive-intelligence/images/ours-503c48c3a5cc3261.webp)
 
 [ours.first-visit-phone.catalog](OURS.md#oursfirst-visit-phonecatalog) Game picker on a phone
 
@@ -358,15 +358,15 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Game home
 
-![Chess mode menu](../../docs/competitive-intelligence/images/ours-5e8b93fdb139ddac.webp)
+![Chess mode menu](../../docs/competitive-intelligence/images/ours-2b4268454ae4fe2d.webp)
 
 [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu) Chess mode menu
 
-![Quoridor menu on a phone](../../docs/competitive-intelligence/images/ours-18748466a1cf56f5.webp)
+![Quoridor menu on a phone](../../docs/competitive-intelligence/images/ours-e13d478831f1494b.webp)
 
 [ours.quoridor-phone.menu](OURS.md#oursquoridor-phonemenu) Quoridor menu on a phone
 
-![Sokoban menu](../../docs/competitive-intelligence/images/ours-f0763f5538b60da6.webp)
+![Sokoban menu](../../docs/competitive-intelligence/images/ours-6436feae4a0ad58e.webp)
 
 [ours.sokoban-puzzle-desktop.game-menu](OURS.md#ourssokoban-puzzle-desktopgame-menu) Sokoban menu
 
@@ -512,91 +512,91 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Game setup
 
-![Battleship setup](../../docs/competitive-intelligence/images/ours-c254fd51f6b72ccc.webp)
+![Battleship setup](../../docs/competitive-intelligence/images/ours-412120a26eaa73c4.webp)
 
 [ours.battleship-computer-desktop.setup](OURS.md#oursbattleship-computer-desktopsetup) Battleship setup
 
-![After pressing rematch against the computer](../../docs/competitive-intelligence/images/ours-4f1d43cab43d5cea.webp)
+![Play again against the computer](../../docs/competitive-intelligence/images/ours-6d06bd4c33c63f8d.webp)
 
-[ours.chess-computer-desktop.rematch-setup](OURS.md#ourschess-computer-desktoprematch-setup) After pressing rematch against the computer
+[ours.chess-computer-desktop.rematch-setup](OURS.md#ourschess-computer-desktoprematch-setup) Play again against the computer
 
-![Connect Four setup](../../docs/competitive-intelligence/images/ours-7b4bc6f12a1357ce.webp)
+![Connect Four setup](../../docs/competitive-intelligence/images/ours-a7209a1467ea7b0a.webp)
 
 [ours.connect-four-computer-desktop.setup](OURS.md#oursconnect-four-computer-desktopsetup) Connect Four setup
 
-![Connect Four setup on a phone](../../docs/competitive-intelligence/images/ours-e3f87f3fe34d7d27.webp)
+![Connect Four setup on a phone](../../docs/competitive-intelligence/images/ours-0fa9bdcab3743f2e.webp)
 
 [ours.connect-four-phone.setup](OURS.md#oursconnect-four-phonesetup) Connect Four setup on a phone
 
-![Chess setup against the computer](../../docs/competitive-intelligence/images/ours-c083efa8588064f9.webp)
+![Chess setup against the computer](../../docs/competitive-intelligence/images/ours-1bca81b6db5fc4d1.webp)
 
 [ours.first-visit-desktop.bot-setup](OURS.md#oursfirst-visit-desktopbot-setup) Chess setup against the computer
 
-![Chess setup on a phone](../../docs/competitive-intelligence/images/ours-2ee0d2d95e6088fc.webp)
+![Chess setup on a phone](../../docs/competitive-intelligence/images/ours-7e6cdaeb521f33ac.webp)
 
 [ours.first-visit-phone.setup](OURS.md#oursfirst-visit-phonesetup) Chess setup on a phone
 
-![Friend receives a second invitation](../../docs/competitive-intelligence/images/ours-9d5da5958f3855e0.webp)
+![Friend receives the invitation to play](../../docs/competitive-intelligence/images/ours-528e544d0a6ef84c.webp)
 
-[ours.friend-link-desktop.friend-invited](OURS.md#oursfriend-link-desktopfriend-invited) Friend receives a second invitation
+[ours.friend-link-desktop.friend-invited](OURS.md#oursfriend-link-desktopfriend-invited) Friend receives the invitation to play
 
-![Friend waiting for the host](../../docs/competitive-intelligence/images/ours-76265b080aa65c1f.webp)
+![Friend waiting for the host](../../docs/competitive-intelligence/images/ours-90f34b794908f243.webp)
 
 [ours.friend-link-desktop.friend-waits](OURS.md#oursfriend-link-desktopfriend-waits) Friend waiting for the host
 
-![Host setup with the friend present](../../docs/competitive-intelligence/images/ours-bb1f96ef9c01a9ad.webp)
+![Host setup with the friend present](../../docs/competitive-intelligence/images/ours-39fcf8ad52f7db56.webp)
 
 [ours.friend-link-desktop.host-setup](OURS.md#oursfriend-link-desktophost-setup) Host setup with the friend present
 
-![Both players must confirm they are ready](../../docs/competitive-intelligence/images/ours-88c6a4659aee0cd3.webp)
+![Friend has accepted, seen by the host](../../docs/competitive-intelligence/images/ours-6d01305c42c184d6.webp)
 
-[ours.friend-link-desktop.ready-room](OURS.md#oursfriend-link-desktopready-room) Both players must confirm they are ready
+[ours.friend-link-desktop.ready-room](OURS.md#oursfriend-link-desktopready-room) Friend has accepted, seen by the host
 
-![Rematch returns both players to the ready room](../../docs/competitive-intelligence/images/ours-b380092b446dc43f.webp)
+![Rematch offered, seen by the host](../../docs/competitive-intelligence/images/ours-899953d2d2954ea9.webp)
 
-[ours.friend-link-desktop.rematch-ready-room](OURS.md#oursfriend-link-desktoprematch-ready-room) Rematch returns both players to the ready room
+[ours.friend-link-desktop.rematch-ready-room](OURS.md#oursfriend-link-desktoprematch-ready-room) Rematch offered, seen by the host
 
-![Hearts setup](../../docs/competitive-intelligence/images/ours-983884fd7af2bd59.webp)
+![Hearts setup](../../docs/competitive-intelligence/images/ours-bf34c5559de07105.webp)
 
 [ours.hearts-computer-desktop.setup](OURS.md#ourshearts-computer-desktopsetup) Hearts setup
 
-![Hearts setup on a phone](../../docs/competitive-intelligence/images/ours-4dc084ef99bf9602.webp)
+![Hearts setup on a phone](../../docs/competitive-intelligence/images/ours-b195441ca2a3c815.webp)
 
 [ours.hearts-phone.setup](OURS.md#ourshearts-phonesetup) Hearts setup on a phone
 
-![Light Cycles setup](../../docs/competitive-intelligence/images/ours-74a89535c23fd942.webp)
+![Light Cycles setup](../../docs/competitive-intelligence/images/ours-4a82690b3e8e15cf.webp)
 
 [ours.light-cycles-computer-desktop.setup](OURS.md#ourslight-cycles-computer-desktopsetup) Light Cycles setup
 
-![Light Cycles setup on a phone](../../docs/competitive-intelligence/images/ours-823b20a488a7ff43.webp)
+![Light Cycles setup on a phone](../../docs/competitive-intelligence/images/ours-bda02a88e970609f.webp)
 
 [ours.light-cycles-phone.setup](OURS.md#ourslight-cycles-phonesetup) Light Cycles setup on a phone
 
-![Pong setup](../../docs/competitive-intelligence/images/ours-a85a0c9e6f405a98.webp)
+![Pong setup](../../docs/competitive-intelligence/images/ours-1b09f8cdde220d59.webp)
 
 [ours.pong-computer-desktop.setup](OURS.md#ourspong-computer-desktopsetup) Pong setup
 
-![Pong setup on a phone](../../docs/competitive-intelligence/images/ours-91c9dca09bdd5132.webp)
+![Pong setup on a phone](../../docs/competitive-intelligence/images/ours-ae45ee8b1c0a3499.webp)
 
 [ours.pong-phone.setup](OURS.md#ourspong-phonesetup) Pong setup on a phone
 
-![Quoridor setup](../../docs/competitive-intelligence/images/ours-435b7667f91f6c92.webp)
+![Quoridor setup](../../docs/competitive-intelligence/images/ours-16684a383721965c.webp)
 
 [ours.quoridor-computer-desktop.setup](OURS.md#oursquoridor-computer-desktopsetup) Quoridor setup
 
-![Quoridor setup on a phone](../../docs/competitive-intelligence/images/ours-51e5e39484a6f6c0.webp)
+![Quoridor setup on a phone](../../docs/competitive-intelligence/images/ours-68d67c2566b1e0c1.webp)
 
 [ours.quoridor-phone.setup](OURS.md#oursquoridor-phonesetup) Quoridor setup on a phone
 
-![Setting up the tournament game](../../docs/competitive-intelligence/images/ours-7baca99e6d92f0ab.webp)
+![Setting up the tournament game](../../docs/competitive-intelligence/images/ours-23f4febc403370a1.webp)
 
 [ours.space-tournament-desktop.pairing](OURS.md#oursspace-tournament-desktoppairing) Setting up the tournament game
 
-![Word Tiles setup](../../docs/competitive-intelligence/images/ours-b1379b69e883c990.webp)
+![Word Tiles setup](../../docs/competitive-intelligence/images/ours-a6a575927100663f.webp)
 
 [ours.word-tiles-computer-desktop.setup](OURS.md#oursword-tiles-computer-desktopsetup) Word Tiles setup
 
-![Word Tiles setup on a phone](../../docs/competitive-intelligence/images/ours-1cba17825f6cc37f.webp)
+![Word Tiles setup on a phone](../../docs/competitive-intelligence/images/ours-06fc90685e4c6b1a.webp)
 
 [ours.word-tiles-phone.setup](OURS.md#oursword-tiles-phonesetup) Word Tiles setup on a phone
 
@@ -786,19 +786,19 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Finding an opponent
 
-![After stopping the search](../../docs/competitive-intelligence/images/ours-4a6b2863f62d2533.webp)
+![After stopping the search](../../docs/competitive-intelligence/images/ours-a91cf8b8dfb944e6.webp)
 
 [ours.find-opponent-desktop.cancelled](OURS.md#oursfind-opponent-desktopcancelled) After stopping the search
 
-![Rated match choices](../../docs/competitive-intelligence/images/ours-936654e61def4769.webp)
+![Rated match choices](../../docs/competitive-intelligence/images/ours-de6d14e9f27f687b.webp)
 
 [ours.find-opponent-desktop.clock-choice](OURS.md#oursfind-opponent-desktopclock-choice) Rated match choices
 
-![Searching for an opponent](../../docs/competitive-intelligence/images/ours-2e7a90b5e5bcfeac.webp)
+![Searching for an opponent](../../docs/competitive-intelligence/images/ours-fca7a3b7e5ea1184.webp)
 
 [ours.find-opponent-desktop.searching](OURS.md#oursfind-opponent-desktopsearching) Searching for an opponent
 
-![Multiplayer asks for a display name](../../docs/competitive-intelligence/images/cardgames-io-33e7cc009bd87cbb.webp)
+![Multiplayer asks for a display name](../../docs/competitive-intelligence/images/cardgames-io-ee461e5df80d07c6.webp)
 
 [cardgames-io.hearts-panels.multiplayer-name](rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsmultiplayer-name) Multiplayer asks for a display name
 
@@ -836,143 +836,143 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Board in play
 
-![Battleship after several shots](../../docs/competitive-intelligence/images/ours-d9f57b7b69c79fa9.webp)
+![Battleship after several shots](../../docs/competitive-intelligence/images/ours-6e91119c000f8019.webp)
 
 [ours.battleship-computer-desktop.firing](OURS.md#oursbattleship-computer-desktopfiring) Battleship after several shots
 
-![Empty fleet placement board](../../docs/competitive-intelligence/images/ours-d54e771550ee67b7.webp)
+![Empty fleet placement board](../../docs/competitive-intelligence/images/ours-4ace5a04f76e0622.webp)
 
 [ours.battleship-computer-desktop.placement-empty](OURS.md#oursbattleship-computer-desktopplacement-empty) Empty fleet placement board
 
-![Fleet placed at random](../../docs/competitive-intelligence/images/ours-9686604f6f71ce40.webp)
+![Fleet placed at random](../../docs/competitive-intelligence/images/ours-cd91adce5ff6b606.webp)
 
 [ours.battleship-computer-desktop.placement-random](OURS.md#oursbattleship-computer-desktopplacement-random) Fleet placed at random
 
-![Firing on a phone](../../docs/competitive-intelligence/images/ours-2bdfaac22b193596.webp)
+![Firing on a phone](../../docs/competitive-intelligence/images/ours-313d8bbbeb7e0b17.webp)
 
 [ours.battleship-phone.firing](OURS.md#oursbattleship-phonefiring) Firing on a phone
 
-![Fleet placement on a phone](../../docs/competitive-intelligence/images/ours-a2c735eee7792c4b.webp)
+![Fleet placement on a phone](../../docs/competitive-intelligence/images/ours-bb7bc99aa79f7998.webp)
 
 [ours.battleship-phone.placement](OURS.md#oursbattleship-phoneplacement) Fleet placement on a phone
 
-![Same game after a page reload](../../docs/competitive-intelligence/images/ours-52e1505a784b147f.webp)
+![Same game after a page reload](../../docs/competitive-intelligence/images/ours-f8b1b201f8432fef.webp)
 
 [ours.chess-computer-desktop.after-reload](OURS.md#ourschess-computer-desktopafter-reload) Same game after a page reload
 
-![First hint press](../../docs/competitive-intelligence/images/ours-1811a4066e38e4bb.webp)
+![First hint press](../../docs/competitive-intelligence/images/ours-fdc0a4e8d6d40e97.webp)
 
 [ours.chess-computer-desktop.first-hint](OURS.md#ourschess-computer-desktopfirst-hint) First hint press
 
-![Chess after three moves each](../../docs/competitive-intelligence/images/ours-3f4aa94eecfb7386.webp)
+![Chess after three moves each](../../docs/competitive-intelligence/images/ours-6c58048b1b13f6a5.webp)
 
 [ours.chess-computer-desktop.mid-game](OURS.md#ourschess-computer-desktopmid-game) Chess after three moves each
 
-![Resign confirmation](../../docs/competitive-intelligence/images/ours-4193fdcb39796418.webp)
+![Resign confirmation](../../docs/competitive-intelligence/images/ours-807f8537429c9458.webp)
 
 [ours.chess-computer-desktop.resign-confirm](OURS.md#ourschess-computer-desktopresign-confirm) Resign confirmation
 
-![Second hint press](../../docs/competitive-intelligence/images/ours-b8b7ea5e30679ba5.webp)
+![Second hint press](../../docs/competitive-intelligence/images/ours-51bd3b72eaf0e488.webp)
 
 [ours.chess-computer-desktop.second-hint](OURS.md#ourschess-computer-desktopsecond-hint) Second hint press
 
-![Selected pawn with legal squares](../../docs/competitive-intelligence/images/ours-2c6597684ed23fe9.webp)
+![Selected pawn with legal squares](../../docs/competitive-intelligence/images/ours-f1d744414021efc3.webp)
 
 [ours.chess-computer-desktop.selected-piece](OURS.md#ourschess-computer-desktopselected-piece) Selected pawn with legal squares
 
-![Hint pressed on an empty board](../../docs/competitive-intelligence/images/ours-4b83096e5947722b.webp)
+![Hint pressed on an empty board](../../docs/competitive-intelligence/images/ours-048d7b131cc5630d.webp)
 
 [ours.connect-four-computer-desktop.hint-empty-board](OURS.md#oursconnect-four-computer-desktophint-empty-board) Hint pressed on an empty board
 
-![Connect Four after three drops each](../../docs/competitive-intelligence/images/ours-bdeae1f297abbe62.webp)
+![Connect Four after three drops each](../../docs/competitive-intelligence/images/ours-84d9a7d9d14de3d3.webp)
 
 [ours.connect-four-computer-desktop.mid-game](OURS.md#oursconnect-four-computer-desktopmid-game) Connect Four after three drops each
 
-![Connect Four game on a phone](../../docs/competitive-intelligence/images/ours-7b518e6de1ed7e9c.webp)
+![Connect Four game on a phone](../../docs/competitive-intelligence/images/ours-d76b499c81a6ad77.webp)
 
 [ours.connect-four-phone.board](OURS.md#oursconnect-four-phoneboard) Connect Four game on a phone
 
-![First chess board](../../docs/competitive-intelligence/images/ours-cbe974154b7b9a85.webp)
+![First chess board](../../docs/competitive-intelligence/images/ours-2dec15936ffbddc9.webp)
 
 [ours.first-visit-desktop.first-board](OURS.md#oursfirst-visit-desktopfirst-board) First chess board
 
-![Chess on a phone](../../docs/competitive-intelligence/images/ours-d984ecfaaafd7fc2.webp)
+![Chess on a phone](../../docs/competitive-intelligence/images/ours-f42af9c798f1202c.webp)
 
 [ours.first-visit-phone.board](OURS.md#oursfirst-visit-phoneboard) Chess on a phone
 
-![Friends game under way](../../docs/competitive-intelligence/images/ours-9b355358e5264bf9.webp)
+![Friends game under way](../../docs/competitive-intelligence/images/ours-644d52331fa2562c.webp)
 
 [ours.friend-link-desktop.mid-game](OURS.md#oursfriend-link-desktopmid-game) Friends game under way
 
-![First trick in Hearts](../../docs/competitive-intelligence/images/ours-fbd032a28c5e5330.webp)
+![First trick in Hearts](../../docs/competitive-intelligence/images/ours-55d8cab6f53175db.webp)
 
 [ours.hearts-computer-desktop.first-trick](OURS.md#ourshearts-computer-desktopfirst-trick) First trick in Hearts
 
-![Three cards chosen to pass](../../docs/competitive-intelligence/images/ours-5d0fd1678d9b90ba.webp)
+![Three cards chosen to pass](../../docs/competitive-intelligence/images/ours-7cca8496e577fece.webp)
 
 [ours.hearts-computer-desktop.passing](OURS.md#ourshearts-computer-desktoppassing) Three cards chosen to pass
 
-![Hearts after the first trick](../../docs/competitive-intelligence/images/ours-8b577bf19a0e6974.webp)
+![Hearts after two tricks](../../docs/competitive-intelligence/images/ours-d6648bbef7c935b9.webp)
 
-[ours.hearts-computer-desktop.second-trick](OURS.md#ourshearts-computer-desktopsecond-trick) Hearts after the first trick
+[ours.hearts-computer-desktop.second-trick](OURS.md#ourshearts-computer-desktopsecond-trick) Hearts after two tricks
 
-![Passing cards on a phone](../../docs/competitive-intelligence/images/ours-789c3b2348c5eff7.webp)
+![Passing cards on a phone](../../docs/competitive-intelligence/images/ours-2cade52089101948.webp)
 
 [ours.hearts-phone.passing](OURS.md#ourshearts-phonepassing) Passing cards on a phone
 
-![Light Cycles later in the match](../../docs/competitive-intelligence/images/ours-712f15fae6cfed61.webp)
+![Light Cycles later in the match](../../docs/competitive-intelligence/images/ours-e475b89861220a0f.webp)
 
 [ours.light-cycles-computer-desktop.mid-game](OURS.md#ourslight-cycles-computer-desktopmid-game) Light Cycles later in the match
 
-![Light Cycles at the start of a round](../../docs/competitive-intelligence/images/ours-bc2265852c831ba8.webp)
+![Light Cycles at the start of a round](../../docs/competitive-intelligence/images/ours-017bbc1646b61c56.webp)
 
 [ours.light-cycles-computer-desktop.round-start](OURS.md#ourslight-cycles-computer-desktopround-start) Light Cycles at the start of a round
 
-![Light Cycles arena on a phone](../../docs/competitive-intelligence/images/ours-7a59ad8dcf9b5497.webp)
+![Light Cycles arena on a phone](../../docs/competitive-intelligence/images/ours-44ad70001491d19e.webp)
 
 [ours.light-cycles-phone.board](OURS.md#ourslight-cycles-phoneboard) Light Cycles arena on a phone
 
-![Pong a moment after starting](../../docs/competitive-intelligence/images/ours-7de64b5b243d0139.webp)
+![Pong a moment after starting](../../docs/competitive-intelligence/images/ours-9abfc878b20d1f6a.webp)
 
 [ours.pong-computer-desktop.kick-off](OURS.md#ourspong-computer-desktopkick-off) Pong a moment after starting
 
-![Pong a few seconds in](../../docs/competitive-intelligence/images/ours-b5c7041e5afda348.webp)
+![Pong a few seconds in](../../docs/competitive-intelligence/images/ours-aa8436954bc995a2.webp)
 
 [ours.pong-computer-desktop.mid-game](OURS.md#ourspong-computer-desktopmid-game) Pong a few seconds in
 
-![Pong court on a phone](../../docs/competitive-intelligence/images/ours-b2dc5abf11dacece.webp)
+![Pong court on a phone](../../docs/competitive-intelligence/images/ours-4df9c3be922ddb51.webp)
 
 [ours.pong-phone.board](OURS.md#ourspong-phoneboard) Pong court on a phone
 
-![After the wall is placed](../../docs/competitive-intelligence/images/ours-b2fba85a59f3ce06.webp)
+![After the wall is placed](../../docs/competitive-intelligence/images/ours-5c7e1e8fcdabb850.webp)
 
 [ours.quoridor-computer-desktop.wall-placed](OURS.md#oursquoridor-computer-desktopwall-placed) After the wall is placed
 
-![Wall preview before confirming](../../docs/competitive-intelligence/images/ours-a4c1c5b568856e02.webp)
+![Wall preview before confirming](../../docs/competitive-intelligence/images/ours-5102c7cac6340c88.webp)
 
 [ours.quoridor-computer-desktop.wall-preview](OURS.md#oursquoridor-computer-desktopwall-preview) Wall preview before confirming
 
-![Quoridor wall preview on a phone](../../docs/competitive-intelligence/images/ours-ee96d4b4b8b5e7f3.webp)
+![Quoridor wall preview on a phone](../../docs/competitive-intelligence/images/ours-5f353f79534603bb.webp)
 
 [ours.quoridor-phone.board](OURS.md#oursquoridor-phoneboard) Quoridor wall preview on a phone
 
-![Chess game reopened from the front page](../../docs/competitive-intelligence/images/ours-1b09fff8fab85309.webp)
+![Chess game reopened from the front page](../../docs/competitive-intelligence/images/ours-bc9c3ff8854d0a7c.webp)
 
 [ours.resume-game-desktop.resumed](OURS.md#oursresume-game-desktopresumed) Chess game reopened from the front page
 
-![Word Tiles before pressing Hint](../../docs/competitive-intelligence/images/ours-37e24e54ef37733c.webp)
+![Word Tiles before pressing Hint](../../docs/competitive-intelligence/images/ours-a111ec697bd99028.webp)
 
 [ours.word-tiles-computer-desktop.before-hint](OURS.md#oursword-tiles-computer-desktopbefore-hint) Word Tiles before pressing Hint
 
-![Twelve seconds after pressing Hint](../../docs/competitive-intelligence/images/ours-b8fbf1c3c68657c0.webp)
+![Word Tiles after one hint](../../docs/competitive-intelligence/images/ours-fe77780ca7d5a8db.webp)
 
-[ours.word-tiles-computer-desktop.hint](OURS.md#oursword-tiles-computer-desktophint) Twelve seconds after pressing Hint
+[ours.word-tiles-computer-desktop.hint](OURS.md#oursword-tiles-computer-desktophint) Word Tiles after one hint
 
-![Two tentative tiles checked before playing](../../docs/competitive-intelligence/images/ours-e65da54be199fca6.webp)
+![Two tentative tiles checked before playing](../../docs/competitive-intelligence/images/ours-c4cd97d0f311105d.webp)
 
 [ours.word-tiles-computer-desktop.live-check](OURS.md#oursword-tiles-computer-desktoplive-check) Two tentative tiles checked before playing
 
-![Word Tiles board on a phone](../../docs/competitive-intelligence/images/ours-6495e3de21df1ea7.webp)
+![Word Tiles board on a phone](../../docs/competitive-intelligence/images/ours-a8a3ef4e4a4333f5.webp)
 
 [ours.word-tiles-phone.board](OURS.md#oursword-tiles-phoneboard) Word Tiles board on a phone
 
@@ -1012,19 +1012,19 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [cardgames-io.hearts-desktop.refusal](rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoprefusal) An illegal tap explains itself
 
-![Phone table before the deal](../../docs/competitive-intelligence/images/cardgames-io-19bc365e9af04f08.webp)
+![Phone table before the deal](../../docs/competitive-intelligence/images/cardgames-io-540a218230c6e35e.webp)
 
 [cardgames-io.hearts-phone.landing](rivals/CARDGAMES_IO.md#cardgames-iohearts-phonelanding) Phone table before the deal
 
-![Phone passing step](../../docs/competitive-intelligence/images/cardgames-io-f0e7dd2ea8c87011.webp)
+![Phone passing step](../../docs/competitive-intelligence/images/cardgames-io-395af7f978a1965c.webp)
 
 [cardgames-io.hearts-phone.pass](rivals/CARDGAMES_IO.md#cardgames-iohearts-phonepass) Phone passing step
 
-![Phone with three cards picked](../../docs/competitive-intelligence/images/cardgames-io-6e3062c1da4f50c5.webp)
+![Phone with three cards picked](../../docs/competitive-intelligence/images/cardgames-io-1ca1c365e058954f.webp)
 
 [cardgames-io.hearts-phone.pass-picked](rivals/CARDGAMES_IO.md#cardgames-iohearts-phonepass-picked) Phone with three cards picked
 
-![Phone trick play](../../docs/competitive-intelligence/images/cardgames-io-70eadc803fc3d140.webp)
+![Phone trick play](../../docs/competitive-intelligence/images/cardgames-io-25ebc78f2adc6e29.webp)
 
 [cardgames-io.hearts-phone.play](rivals/CARDGAMES_IO.md#cardgames-iohearts-phoneplay) Phone trick play
 
@@ -1040,13 +1040,9 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [cardgames-io.hearts-reload.wrong-suit](rivals/CARDGAMES_IO.md#cardgames-iohearts-reloadwrong-suit) Tapping a card that breaks the rules
 
-![Table with the renamed opponent](../../docs/competitive-intelligence/images/cardgames-io-eb2aba7e0b403f3a.webp)
+![Table with the renamed opponent](../../docs/competitive-intelligence/images/cardgames-io-d07277030e512b38.webp)
 
 [cardgames-io.opponents-desktop.named](rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopnamed) Table with the renamed opponent
-
-![Table without the holiday theme](../../docs/competitive-intelligence/images/cardgames-io-8505e29c16d4e4ab.webp)
-
-[cardgames-io.opponents-desktop.plain](rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopplain) Table without the holiday theme
 
 ![Dark theme](../../docs/competitive-intelligence/images/cardgames-io-86fd45c909fe4648.webp)
 
@@ -1678,55 +1674,55 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Result
 
-![Battleship result after resigning](../../docs/competitive-intelligence/images/ours-1007f4e6379ee0f2.webp)
+![Battleship result after resigning](../../docs/competitive-intelligence/images/ours-9c14303251a15bc0.webp)
 
 [ours.battleship-result-desktop.result](OURS.md#oursbattleship-result-desktopresult) Battleship result after resigning
 
-![Acknowledgement after resigning](../../docs/competitive-intelligence/images/ours-fbfb8bb432b1bdd9.webp)
+![Result after resigning](../../docs/competitive-intelligence/images/ours-3b0d34c5efc9b203.webp)
 
-[ours.chess-computer-desktop.resign-done](OURS.md#ourschess-computer-desktopresign-done) Acknowledgement after resigning
+[ours.chess-computer-desktop.resign-done](OURS.md#ourschess-computer-desktopresign-done) Result after resigning
 
-![Result of a lost game](../../docs/competitive-intelligence/images/ours-36fa075513ac36f3.webp)
+![Result dialog of a lost game](../../docs/competitive-intelligence/images/ours-0a92ab8a3c086c37.webp)
 
-[ours.chess-computer-desktop.result](OURS.md#ourschess-computer-desktopresult) Result of a lost game
+[ours.chess-computer-desktop.result](OURS.md#ourschess-computer-desktopresult) Result dialog of a lost game
 
-![Result on a phone](../../docs/competitive-intelligence/images/ours-dfe27230e34da9a6.webp)
+![Result on a phone](../../docs/competitive-intelligence/images/ours-56d19360c96c811d.webp)
 
 [ours.connect-four-phone.result](OURS.md#oursconnect-four-phoneresult) Result on a phone
 
-![Connect Four result after resigning](../../docs/competitive-intelligence/images/ours-834e7f1af0db2f69.webp)
+![Connect Four result after resigning](../../docs/competitive-intelligence/images/ours-5ca23f9c8aaaeb26.webp)
 
 [ours.finished-games-desktop.result](OURS.md#oursfinished-games-desktopresult) Connect Four result after resigning
 
-![Loser sees the result](../../docs/competitive-intelligence/images/ours-c2f8f37b9249e70e.webp)
+![Loser sees the result](../../docs/competitive-intelligence/images/ours-c7785b424f6a1055.webp)
 
 [ours.friend-link-desktop.friend-result](OURS.md#oursfriend-link-desktopfriend-result) Loser sees the result
 
-![Winner sees the result](../../docs/competitive-intelligence/images/ours-4b4bb9341416e99b.webp)
+![Winner sees the result](../../docs/competitive-intelligence/images/ours-576eb93d19e80ce2.webp)
 
 [ours.friend-link-desktop.host-result](OURS.md#oursfriend-link-desktophost-result) Winner sees the result
 
-![Hearts result after resigning](../../docs/competitive-intelligence/images/ours-16a478d468102ab2.webp)
+![Hearts result after resigning](../../docs/competitive-intelligence/images/ours-8a36dbb1a941989d.webp)
 
 [ours.hearts-result-desktop.result](OURS.md#ourshearts-result-desktopresult) Hearts result after resigning
 
-![Light Cycles result after three rounds](../../docs/competitive-intelligence/images/ours-0e9c8098cabc4bc5.webp)
+![Light Cycles result after three rounds](../../docs/competitive-intelligence/images/ours-640e6c2b4b84e895.webp)
 
 [ours.light-cycles-result-desktop.result](OURS.md#ourslight-cycles-result-desktopresult) Light Cycles result after three rounds
 
-![Pong result at eleven points](../../docs/competitive-intelligence/images/ours-0e0cf711dc2bdb21.webp)
+![Pong result at eleven points](../../docs/competitive-intelligence/images/ours-f43d225fdc28bb2c.webp)
 
 [ours.pong-result-desktop.result](OURS.md#ourspong-result-desktopresult) Pong result at eleven points
 
-![Quoridor result after resigning](../../docs/competitive-intelligence/images/ours-8cde0e6ea23a4ab4.webp)
+![Quoridor result after resigning](../../docs/competitive-intelligence/images/ours-1f8c70e0b2ea04b2.webp)
 
 [ours.quoridor-result-desktop.result](OURS.md#oursquoridor-result-desktopresult) Quoridor result after resigning
 
-![Result of a tournament game](../../docs/competitive-intelligence/images/ours-cc2e19043579cc5a.webp)
+![Result of a tournament game](../../docs/competitive-intelligence/images/ours-c98d98d77d5de313.webp)
 
 [ours.space-tournament-desktop.game-result](OURS.md#oursspace-tournament-desktopgame-result) Result of a tournament game
 
-![Word Tiles result after resigning](../../docs/competitive-intelligence/images/ours-a805e49facfd030d.webp)
+![Word Tiles result after resigning](../../docs/competitive-intelligence/images/ours-9630065c87945e3c.webp)
 
 [ours.word-tiles-result-desktop.result](OURS.md#oursword-tiles-result-desktopresult) Word Tiles result after resigning
 
@@ -1868,23 +1864,23 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Game review
 
-![Review after three arrow-key presses](../../docs/competitive-intelligence/images/ours-ced4c0087363e3ab.webp)
+![Review after three arrow-key presses](../../docs/competitive-intelligence/images/ours-db0d97901f79f2ba.webp)
 
 [ours.chess-computer-desktop.review-arrow-keys](OURS.md#ourschess-computer-desktopreview-arrow-keys) Review after three arrow-key presses
 
-![Game review report](../../docs/competitive-intelligence/images/ours-460dd02f2bdf3974.webp)
+![Game review report](../../docs/competitive-intelligence/images/ours-8429912fd8f17965.webp)
 
 [ours.chess-computer-desktop.review-report](OURS.md#ourschess-computer-desktopreview-report) Game review report
 
-![Stepping through the review](../../docs/competitive-intelligence/images/ours-7e2ffbe45e913552.webp)
+![Stepping through the review](../../docs/competitive-intelligence/images/ours-1f917e23a31f92a7.webp)
 
 [ours.chess-computer-desktop.review-step](OURS.md#ourschess-computer-desktopreview-step) Stepping through the review
 
-![Finished game opened from history](../../docs/competitive-intelligence/images/ours-45afc0b964fb81f9.webp)
+![Finished game opened from history](../../docs/competitive-intelligence/images/ours-c5a387b414271382.webp)
 
 [ours.finished-games-desktop.replay](OURS.md#oursfinished-games-desktopreplay) Finished game opened from history
 
-![Review summary shown when a finished game is opened](../../docs/competitive-intelligence/images/ours-28b869940145cea9.webp)
+![Review summary shown when a finished game is opened](../../docs/competitive-intelligence/images/ours-8946f51d5b44972c.webp)
 
 [ours.finished-games-desktop.review-summary](OURS.md#oursfinished-games-desktopreview-summary) Review summary shown when a finished game is opened
 
@@ -1938,31 +1934,31 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Puzzle selection
 
-![Chess puzzle menu](../../docs/competitive-intelligence/images/ours-55a5a41b931c781f.webp)
+![Chess puzzle page](../../docs/competitive-intelligence/images/ours-d4be633f90557db1.webp)
 
-[ours.chess-puzzle-desktop.puzzle-menu](OURS.md#ourschess-puzzle-desktoppuzzle-menu) Chess puzzle menu
+[ours.chess-puzzle-desktop.puzzle-menu](OURS.md#ourschess-puzzle-desktoppuzzle-menu) Chess puzzle page
 
-![Chess puzzle page on a phone](../../docs/competitive-intelligence/images/ours-a68d9528f2b13180.webp)
+![Chess puzzle page on a phone](../../docs/competitive-intelligence/images/ours-97ca7a16e3783656.webp)
 
 [ours.chess-puzzle-phone.puzzle-menu](OURS.md#ourschess-puzzle-phonepuzzle-menu) Chess puzzle page on a phone
 
-![Start opens the pack list instead of the puzzle](../../docs/competitive-intelligence/images/ours-506f332479de1c2c.webp)
+![Start opens the pack list instead of the puzzle](../../docs/competitive-intelligence/images/ours-cf0e82ec47f19f72.webp)
 
 [ours.numberlink-early-start-desktop.pack-list](OURS.md#oursnumberlink-early-start-desktoppack-list) Start opens the pack list instead of the puzzle
 
-![Numberlink packs on a phone](../../docs/competitive-intelligence/images/ours-8a2197d91cfc6051.webp)
+![Numberlink packs on a phone](../../docs/competitive-intelligence/images/ours-476784cc7be194de.webp)
 
 [ours.numberlink-phone.packs](OURS.md#oursnumberlink-phonepacks) Numberlink packs on a phone
 
-![Numberlink packs](../../docs/competitive-intelligence/images/ours-86baa3a5cf9ed129.webp)
+![Numberlink packs](../../docs/competitive-intelligence/images/ours-96f3c6ace35de39b.webp)
 
 [ours.numberlink-puzzle-desktop.packs](OURS.md#oursnumberlink-puzzle-desktoppacks) Numberlink packs
 
-![Sokoban packs on a phone](../../docs/competitive-intelligence/images/ours-bf3b15c1b5bfc945.webp)
+![Sokoban packs on a phone](../../docs/competitive-intelligence/images/ours-dc3eb0ad2998e9ad.webp)
 
 [ours.sokoban-phone.packs](OURS.md#ourssokoban-phonepacks) Sokoban packs on a phone
 
-![Sokoban packs](../../docs/competitive-intelligence/images/ours-6f15628adc857c6b.webp)
+![Sokoban packs](../../docs/competitive-intelligence/images/ours-7f4042c2d5f65cd0.webp)
 
 [ours.sokoban-puzzle-desktop.packs](OURS.md#ourssokoban-puzzle-desktoppacks) Sokoban packs
 
@@ -2036,43 +2032,47 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Puzzle in play
 
-![Puzzle after the move is revealed](../../docs/competitive-intelligence/images/ours-1e6fc47a890b0f41.webp)
+![Puzzle after the move is revealed](../../docs/competitive-intelligence/images/ours-8c9816660fb452b6.webp)
 
 [ours.chess-puzzle-desktop.after-reveal](OURS.md#ourschess-puzzle-desktopafter-reveal) Puzzle after the move is revealed
 
-![Puzzle after one hint](../../docs/competitive-intelligence/images/ours-01907e5f2a2476f8.webp)
+![Puzzle after one hint](../../docs/competitive-intelligence/images/ours-852b8b2049bbdb18.webp)
 
 [ours.chess-puzzle-desktop.hint](OURS.md#ourschess-puzzle-desktophint) Puzzle after one hint
 
-![First chess puzzle](../../docs/competitive-intelligence/images/ours-a5a5290ddc70250c.webp)
+![Puzzle after two hints](../../docs/competitive-intelligence/images/ours-94c6c12b08ff1fde.webp)
+
+[ours.chess-puzzle-desktop.piece-shown](OURS.md#ourschess-puzzle-desktoppiece-shown) Puzzle after two hints
+
+![First chess puzzle](../../docs/competitive-intelligence/images/ours-c401c90a547ae513.webp)
 
 [ours.chess-puzzle-desktop.puzzle](OURS.md#ourschess-puzzle-desktoppuzzle) First chess puzzle
 
-![Chess puzzle on a phone](../../docs/competitive-intelligence/images/ours-4ff8f0b9e976c426.webp)
+![Chess puzzle on a phone](../../docs/competitive-intelligence/images/ours-4955b4a738e1693b.webp)
 
 [ours.chess-puzzle-phone.puzzle](OURS.md#ourschess-puzzle-phonepuzzle) Chess puzzle on a phone
 
-![Numberlink puzzle on a phone](../../docs/competitive-intelligence/images/ours-1d7144a5b3238a71.webp)
+![Numberlink puzzle on a phone](../../docs/competitive-intelligence/images/ours-1a99a2506e1ea53e.webp)
 
 [ours.numberlink-phone.puzzle](OURS.md#oursnumberlink-phonepuzzle) Numberlink puzzle on a phone
 
-![Numberlink after one hint](../../docs/competitive-intelligence/images/ours-eb68076124f1b66b.webp)
+![Numberlink after one hint](../../docs/competitive-intelligence/images/ours-851949bf700ed2ad.webp)
 
 [ours.numberlink-puzzle-desktop.hint](OURS.md#oursnumberlink-puzzle-desktophint) Numberlink after one hint
 
-![Second path drawn by hand](../../docs/competitive-intelligence/images/ours-2670faebf7c7da3b.webp)
+![Second path drawn by hand](../../docs/competitive-intelligence/images/ours-79007cf3dd94c881.webp)
 
 [ours.numberlink-puzzle-desktop.two-paths](OURS.md#oursnumberlink-puzzle-desktoptwo-paths) Second path drawn by hand
 
-![Sokoban puzzle on a phone](../../docs/competitive-intelligence/images/ours-0073c95beaf739b8.webp)
+![Sokoban puzzle on a phone](../../docs/competitive-intelligence/images/ours-c6e9359e90b5c2df.webp)
 
 [ours.sokoban-phone.puzzle](OURS.md#ourssokoban-phonepuzzle) Sokoban puzzle on a phone
 
-![First Sokoban puzzle](../../docs/competitive-intelligence/images/ours-4974551a1721b5bd.webp)
+![First Sokoban puzzle](../../docs/competitive-intelligence/images/ours-06217c2598d4e7d6.webp)
 
 [ours.sokoban-puzzle-desktop.first-puzzle](OURS.md#ourssokoban-puzzle-desktopfirst-puzzle) First Sokoban puzzle
 
-![Sokoban after one hint](../../docs/competitive-intelligence/images/ours-9e9ee564b36f5d68.webp)
+![Sokoban after one hint](../../docs/competitive-intelligence/images/ours-bf879af70bb4e7d8.webp)
 
 [ours.sokoban-puzzle-desktop.hint](OURS.md#ourssokoban-puzzle-desktophint) Sokoban after one hint
 
@@ -2274,15 +2274,15 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Puzzle completion
 
-![Puzzle after ending the attempt](../../docs/competitive-intelligence/images/ours-6ce34f9f4548f27b.webp)
+![Puzzle after ending the attempt](../../docs/competitive-intelligence/images/ours-6c0a06c3e1dc7e5a.webp)
 
 [ours.chess-puzzle-desktop.ended](OURS.md#ourschess-puzzle-desktopended) Puzzle after ending the attempt
 
-![First Numberlink puzzle solved](../../docs/competitive-intelligence/images/ours-01b573d3493bfcba.webp)
+![First Numberlink puzzle solved](../../docs/competitive-intelligence/images/ours-3505c442ed1c01e5.webp)
 
 [ours.numberlink-puzzle-desktop.solved](OURS.md#oursnumberlink-puzzle-desktopsolved) First Numberlink puzzle solved
 
-![First Sokoban puzzle solved](../../docs/competitive-intelligence/images/ours-253ef547cba9fae5.webp)
+![First Sokoban puzzle solved](../../docs/competitive-intelligence/images/ours-fa5487cd202406f0.webp)
 
 [ours.sokoban-puzzle-desktop.solved](OURS.md#ourssokoban-puzzle-desktopsolved) First Sokoban puzzle solved
 
@@ -2328,11 +2328,11 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Profile
 
-![Guest profile](../../docs/competitive-intelligence/images/ours-fcf7ab527ba44284.webp)
+![Guest profile](../../docs/competitive-intelligence/images/ours-7e98891be7d9e16a.webp)
 
 [ours.guest-record-desktop.profile](OURS.md#oursguest-record-desktopprofile) Guest profile
 
-![Profile on a phone](../../docs/competitive-intelligence/images/ours-12a48e508b945a2a.webp)
+![Profile on a phone](../../docs/competitive-intelligence/images/ours-e969a8eb2f450565.webp)
 
 [ours.returning-guest-phone.profile](OURS.md#oursreturning-guest-phoneprofile) Profile on a phone
 
@@ -2378,11 +2378,11 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Statistics
 
-![Guest statistics](../../docs/competitive-intelligence/images/ours-36c2808375cf4420.webp)
+![Guest statistics](../../docs/competitive-intelligence/images/ours-ae6acefdb12e3f42.webp)
 
 [ours.guest-record-desktop.stats](OURS.md#oursguest-record-desktopstats) Guest statistics
 
-![Statistics page](../../docs/competitive-intelligence/images/cardgames-io-e09f098862dca615.webp)
+![Statistics page](../../docs/competitive-intelligence/images/cardgames-io-52e13ad31bb70a30.webp)
 
 [cardgames-io.hearts-panels.stats](rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsstats) Statistics page
 
@@ -2406,7 +2406,7 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [nyt-games.store.307569751.screen-5](rivals/NYT_GAMES.md#nyt-gamesstore307569751screen-5) NYT Games: Wordle & Crossword, store screenshot 5
 
-![Leaderboards](../../docs/competitive-intelligence/images/colonist-5b05ed666469ce51.webp)
+![Leaderboards](../../docs/competitive-intelligence/images/colonist-496732dd21687fa5.webp)
 
 [colonist.more.leaderboards](rivals/COLONIST.md#colonistmoreleaderboards) Leaderboards
 
@@ -2428,11 +2428,11 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Game history
 
-![Finished games in this space](../../docs/competitive-intelligence/images/ours-c0753139a348c52b.webp)
+![Finished games in this space](../../docs/competitive-intelligence/images/ours-0e75e0758f57fda9.webp)
 
 [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory) Finished games in this space
 
-![Match list on the profile](../../docs/competitive-intelligence/images/ours-d138fdbd80cf56ca.webp)
+![Match list on the profile](../../docs/competitive-intelligence/images/ours-f001eeb1bf90d0b4.webp)
 
 [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches) Match list on the profile
 
@@ -2454,23 +2454,23 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Friends and people
 
-![Log of what happened in the space](../../docs/competitive-intelligence/images/ours-f2f3832b9a687ec2.webp)
+![Log of what happened in the space](../../docs/competitive-intelligence/images/ours-603331e65379385c.webp)
 
 [ours.finished-games-desktop.space-activity](OURS.md#oursfinished-games-desktopspace-activity) Log of what happened in the space
 
-![Discover tab while another guest hosts a space](../../docs/competitive-intelligence/images/ours-f326a85803c10f16.webp)
+![Discover tab while another guest hosts a space](../../docs/competitive-intelligence/images/ours-855b3b2ad8b681f3.webp)
 
 [ours.open-spaces-desktop.discover-list](OURS.md#oursopen-spaces-desktopdiscover-list) Discover tab while another guest hosts a space
 
-![Discover tab](../../docs/competitive-intelligence/images/ours-44958e12f923d72e.webp)
+![Discover tab](../../docs/competitive-intelligence/images/ours-4b87c8e35a23df95.webp)
 
 [ours.returning-guest-desktop.discover](OURS.md#oursreturning-guest-desktopdiscover) Discover tab
 
-![Search tab](../../docs/competitive-intelligence/images/ours-4a72c5f76831b6a0.webp)
+![Search tab](../../docs/competitive-intelligence/images/ours-2960e5063a913bf7.webp)
 
 [ours.returning-guest-desktop.find-people](OURS.md#oursreturning-guest-desktopfind-people) Search tab
 
-![Friends page for a guest](../../docs/competitive-intelligence/images/ours-f1b5d019b766e731.webp)
+![Friends page for a guest](../../docs/competitive-intelligence/images/ours-db1d7980ec6aa28a.webp)
 
 [ours.returning-guest-desktop.friends](OURS.md#oursreturning-guest-desktopfriends) Friends page for a guest
 
@@ -2544,19 +2544,19 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Shared room
 
-![What the friend sees on opening the link](../../docs/competitive-intelligence/images/ours-1ac9505c8d8de199.webp)
+![What the friend sees on opening the link](../../docs/competitive-intelligence/images/ours-3eaba5af41a09818.webp)
 
 [ours.friend-link-desktop.friend-arrives](OURS.md#oursfriend-link-desktopfriend-arrives) What the friend sees on opening the link
 
-![Host screen as the friend joins](../../docs/competitive-intelligence/images/ours-c3f164e4d7857ba0.webp)
+![Host screen as the friend joins](../../docs/competitive-intelligence/images/ours-db3a58a0a2543bc0.webp)
 
 [ours.friend-link-desktop.host-sees-join](OURS.md#oursfriend-link-desktophost-sees-join) Host screen as the friend joins
 
-![Invite panel](../../docs/competitive-intelligence/images/ours-2a1f243645b23cf1.webp)
+![Invite panel](../../docs/competitive-intelligence/images/ours-4cc9675372fc01f4.webp)
 
 [ours.friend-link-desktop.invite-panel](OURS.md#oursfriend-link-desktopinvite-panel) Invite panel
 
-![People in the space during a game](../../docs/competitive-intelligence/images/ours-b954dc30f8f6940f.webp)
+![People in the space during a game](../../docs/competitive-intelligence/images/ours-1817656a81d5883b.webp)
 
 [ours.watch-game-desktop.people](OURS.md#ourswatch-game-desktoppeople) People in the space during a game
 
@@ -2634,11 +2634,11 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Watching
 
-![The end as the watcher sees it](../../docs/competitive-intelligence/images/ours-616f8facc2fe8750.webp)
+![The end as the watcher sees it](../../docs/competitive-intelligence/images/ours-0a801ace3872214c.webp)
 
 [ours.watch-game-desktop.watched-result](OURS.md#ourswatch-game-desktopwatched-result) The end as the watcher sees it
 
-![A third guest arrives during the game](../../docs/competitive-intelligence/images/ours-3949e5c2c98ad0af.webp)
+![A third guest arrives during the game](../../docs/competitive-intelligence/images/ours-b0da3af7b83f2b55.webp)
 
 [ours.watch-game-desktop.watching](OURS.md#ourswatch-game-desktopwatching) A third guest arrives during the game
 
@@ -2654,7 +2654,7 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [playok.watch-phone.table](rivals/PLAYOK.md#playokwatch-phonetable) Watching a public table
 
-![Games open for watching](../../docs/competitive-intelligence/images/colonist-9e46f62505d3fc13.webp)
+![Games open for watching](../../docs/competitive-intelligence/images/colonist-59ec2ade6963cba4.webp)
 
 [colonist.spectate-list.list](rivals/COLONIST.md#colonistspectate-listlist) Games open for watching
 
@@ -2664,19 +2664,19 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Tournament
 
-![Tournament setup](../../docs/competitive-intelligence/images/ours-225b911b527201a2.webp)
+![Tournament setup](../../docs/competitive-intelligence/images/ours-9e1a1e8ba93d60a2.webp)
 
 [ours.space-tournament-desktop.create](OURS.md#oursspace-tournament-desktopcreate) Tournament setup
 
-![Tournament reached again through the history](../../docs/competitive-intelligence/images/ours-7db07f8c6893d371.webp)
+![Tournament reached again through the history](../../docs/competitive-intelligence/images/ours-e4c77de65ddc8e32.webp)
 
 [ours.space-tournament-desktop.final-standings](OURS.md#oursspace-tournament-desktopfinal-standings) Tournament reached again through the history
 
-![Invitation to register, seen by the friend](../../docs/competitive-intelligence/images/ours-75c8d6783aece5b4.webp)
+![Invitation to register, seen by the friend](../../docs/competitive-intelligence/images/ours-894d15c4dd1b27bb.webp)
 
 [ours.space-tournament-desktop.join](OURS.md#oursspace-tournament-desktopjoin) Invitation to register, seen by the friend
 
-![Tournament under way, seen by the host](../../docs/competitive-intelligence/images/ours-e82fce304c289ef2.webp)
+![Tournament under way, seen by the host](../../docs/competitive-intelligence/images/ours-7c460b5c120363f2.webp)
 
 [ours.space-tournament-desktop.standings](OURS.md#oursspace-tournament-desktopstandings) Tournament under way, seen by the host
 
@@ -2692,7 +2692,7 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [sea-battle-2.store.913173849.screen-6](rivals/SEA_BATTLE_2.md#sea-battle-2store913173849screen-6) Tournament quarterfinal
 
-![Championship page](../../docs/competitive-intelligence/images/colonist-e2dfddb977e97b84.webp)
+![Championship page](../../docs/competitive-intelligence/images/colonist-104a426af4acd12f.webp)
 
 [colonist.spectate-list.championship](rivals/COLONIST.md#colonistspectate-listchampionship) Championship page
 
@@ -2702,51 +2702,51 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Learning
 
-![First Battleship lesson](../../docs/competitive-intelligence/images/ours-71a2bf35cafcf7f7.webp)
+![First Battleship lesson](../../docs/competitive-intelligence/images/ours-1f4a7f12a5de17db.webp)
 
 [ours.learn-battleship-desktop.first-lesson](OURS.md#ourslearn-battleship-desktopfirst-lesson) First Battleship lesson
 
-![First chess lesson](../../docs/competitive-intelligence/images/ours-b4f59774cd430acc.webp)
+![First chess lesson](../../docs/competitive-intelligence/images/ours-bcf4731e9aca2011.webp)
 
 [ours.learn-chess-desktop.first-lesson](OURS.md#ourslearn-chess-desktopfirst-lesson) First chess lesson
 
-![First Connect Four lesson](../../docs/competitive-intelligence/images/ours-a66420693102a08f.webp)
+![First Connect Four lesson](../../docs/competitive-intelligence/images/ours-1ac165cd3325da40.webp)
 
 [ours.learn-connect-four-desktop.first-lesson](OURS.md#ourslearn-connect-four-desktopfirst-lesson) First Connect Four lesson
 
-![Lesson complete](../../docs/competitive-intelligence/images/ours-08ca4e1be9a623a5.webp)
+![Lesson complete](../../docs/competitive-intelligence/images/ours-4b2914dca1305e09.webp)
 
 [ours.learn-connect-four-desktop.lesson-complete](OURS.md#ourslearn-connect-four-desktoplesson-complete) Lesson complete
 
-![First Hearts lesson](../../docs/competitive-intelligence/images/ours-1234e892ade1d213.webp)
+![First Hearts lesson](../../docs/competitive-intelligence/images/ours-f6bfa77a8b413946.webp)
 
 [ours.learn-hearts-desktop.first-lesson](OURS.md#ourslearn-hearts-desktopfirst-lesson) First Hearts lesson
 
-![First Light Cycles lesson](../../docs/competitive-intelligence/images/ours-9f35db187efe4586.webp)
+![First Light Cycles lesson](../../docs/competitive-intelligence/images/ours-fe3b9b98e6081c29.webp)
 
 [ours.learn-light-cycles-desktop.first-lesson](OURS.md#ourslearn-light-cycles-desktopfirst-lesson) First Light Cycles lesson
 
-![First Numberlink lesson](../../docs/competitive-intelligence/images/ours-d43fd4e48c270235.webp)
+![First Numberlink lesson](../../docs/competitive-intelligence/images/ours-7a171b194d0eeb87.webp)
 
 [ours.learn-numberlink-desktop.first-lesson](OURS.md#ourslearn-numberlink-desktopfirst-lesson) First Numberlink lesson
 
-![First Pong lesson](../../docs/competitive-intelligence/images/ours-150b38dcc5d90789.webp)
+![First Pong lesson](../../docs/competitive-intelligence/images/ours-d20333d51e365edc.webp)
 
 [ours.learn-pong-desktop.first-lesson](OURS.md#ourslearn-pong-desktopfirst-lesson) First Pong lesson
 
-![First Quoridor lesson](../../docs/competitive-intelligence/images/ours-a01679eb79686d75.webp)
+![First Quoridor lesson](../../docs/competitive-intelligence/images/ours-0df01d577d36818e.webp)
 
 [ours.learn-quoridor-desktop.first-lesson](OURS.md#ourslearn-quoridor-desktopfirst-lesson) First Quoridor lesson
 
-![How to play Quoridor](../../docs/competitive-intelligence/images/ours-c7822c71501f98fa.webp)
+![How to play Quoridor](../../docs/competitive-intelligence/images/ours-78be3a830a2748aa.webp)
 
 [ours.learn-rules-desktop.rules](OURS.md#ourslearn-rules-desktoprules) How to play Quoridor
 
-![First Sokoban lesson](../../docs/competitive-intelligence/images/ours-b58d9d7099bcdb5c.webp)
+![First Sokoban lesson](../../docs/competitive-intelligence/images/ours-2a1505d4ae4b7159.webp)
 
 [ours.learn-sokoban-desktop.first-lesson](OURS.md#ourslearn-sokoban-desktopfirst-lesson) First Sokoban lesson
 
-![First Word Tiles lesson](../../docs/competitive-intelligence/images/ours-e0a6ef28f9dcea66.webp)
+![First Word Tiles lesson](../../docs/competitive-intelligence/images/ours-938afb4b77b9b4c3.webp)
 
 [ours.learn-word-tiles-desktop.first-lesson](OURS.md#ourslearn-word-tiles-desktopfirst-lesson) First Word Tiles lesson
 
@@ -2832,7 +2832,7 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Rules and guides
 
-![Written rule behind a lesson](../../docs/competitive-intelligence/images/ours-1ec5d6b6c5b96e7d.webp)
+![Written rule behind a lesson](../../docs/competitive-intelligence/images/ours-823a95df50569c66.webp)
 
 [ours.learn-connect-four-desktop.how-it-works](OURS.md#ourslearn-connect-four-desktophow-it-works) Written rule behind a lesson
 
@@ -2876,11 +2876,11 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [skribbl.landing-lower.about](rivals/SKRIBBL.md#skribbllanding-lowerabout) About, news and how to play
 
-![Questions and answers](../../docs/competitive-intelligence/images/colonist-ecd0c4c8ec0bf0f9.webp)
+![Questions and answers](../../docs/competitive-intelligence/images/colonist-d8e8ee40a35834f6.webp)
 
 [colonist.more.faq](rivals/COLONIST.md#colonistmorefaq) Questions and answers
 
-![Rules page](../../docs/competitive-intelligence/images/colonist-6c833539a97bfbea.webp)
+![Rules page](../../docs/competitive-intelligence/images/colonist-264146955c06590f.webp)
 
 [colonist.more.rules](rivals/COLONIST.md#colonistmorerules) Rules page
 
@@ -2890,19 +2890,19 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Settings
 
-![Settings on a phone](../../docs/competitive-intelligence/images/ours-456728ad569aa4ab.webp)
+![Settings on a phone](../../docs/competitive-intelligence/images/ours-6720cbb7cc527186.webp)
 
 [ours.returning-guest-phone.settings](OURS.md#oursreturning-guest-phonesettings) Settings on a phone
 
-![Chess board settings](../../docs/competitive-intelligence/images/ours-ce80e6252ae6d531.webp)
+![Chess board settings](../../docs/competitive-intelligence/images/ours-ef8ba7b0a0b2e76c.webp)
 
 [ours.settings-desktop.board-settings](OURS.md#ourssettings-desktopboard-settings) Chess board settings
 
-![Dark appearance with sound categories open](../../docs/competitive-intelligence/images/ours-a1bd6244f4685ad9.webp)
+![Dark appearance with sound categories open](../../docs/competitive-intelligence/images/ours-207302b9b2eb3750.webp)
 
 [ours.settings-desktop.dark-and-sound](OURS.md#ourssettings-desktopdark-and-sound) Dark appearance with sound categories open
 
-![Settings before any change](../../docs/competitive-intelligence/images/ours-770fb8fd0cc1ee58.webp)
+![Settings before any change](../../docs/competitive-intelligence/images/ours-c707544eaff07087.webp)
 
 [ours.settings-desktop.settings](OURS.md#ourssettings-desktopsettings) Settings before any change
 
@@ -2910,11 +2910,11 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [cardgames-io.chess-opponents.options](rivals/CARDGAMES_IO.md#cardgames-iochess-opponentsoptions) Chess options
 
-![Options panel](../../docs/competitive-intelligence/images/cardgames-io-e44ac2b1e6dff295.webp)
+![Options panel](../../docs/competitive-intelligence/images/cardgames-io-5d3aa58308a94908.webp)
 
 [cardgames-io.hearts-panels.options](rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions) Options panel
 
-![Opponent editor](../../docs/competitive-intelligence/images/cardgames-io-97da6cc63c382e32.webp)
+![Opponent editor](../../docs/competitive-intelligence/images/cardgames-io-c63e4aeeea173af6.webp)
 
 [cardgames-io.opponents-desktop.editor](rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopeditor) Opponent editor
 
@@ -2996,7 +2996,7 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Sign in
 
-![Sign-in dialog](../../docs/competitive-intelligence/images/ours-4611281c1811aed1.webp)
+![Sign-in dialog](../../docs/competitive-intelligence/images/ours-54e6b02f0828dd4a.webp)
 
 [ours.returning-guest-desktop.sign-in](OURS.md#oursreturning-guest-desktopsign-in) Sign-in dialog
 
@@ -3062,15 +3062,15 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Plans and purchases
 
-![Daily limits for a guest](../../docs/competitive-intelligence/images/ours-98658ee01fb16679.webp)
+![Daily limits for a guest](../../docs/competitive-intelligence/images/ours-1a863efc20486bba.webp)
 
 [ours.guest-record-desktop.limits](OURS.md#oursguest-record-desktoplimits) Daily limits for a guest
 
-![Plans page](../../docs/competitive-intelligence/images/ours-93becfcec89ae8dc.webp)
+![Plans page](../../docs/competitive-intelligence/images/ours-4a396ad9e36b38d8.webp)
 
 [ours.guest-record-desktop.plans](OURS.md#oursguest-record-desktopplans) Plans page
 
-![Starting a second space](../../docs/competitive-intelligence/images/ours-bfd8a60d42e9f904.webp)
+![Starting a second space](../../docs/competitive-intelligence/images/ours-ab624521ac072378.webp)
 
 [ours.guest-record-desktop.second-space](OURS.md#oursguest-record-desktopsecond-space) Starting a second space
 
@@ -3128,11 +3128,11 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Error or recovery
 
-![Unknown address](../../docs/competitive-intelligence/images/ours-44e856c86570646e.webp)
+![Unknown address](../../docs/competitive-intelligence/images/ours-b1c9322580f3c917.webp)
 
 [ours.bad-links-desktop.unknown-page](OURS.md#oursbad-links-desktopunknown-page) Unknown address
 
-![Invite link to a space that does not exist](../../docs/competitive-intelligence/images/ours-6383e3d63146b891.webp)
+![Invite link to a space that does not exist](../../docs/competitive-intelligence/images/ours-67b7dddfe5cc2ed8.webp)
 
 [ours.bad-links-desktop.unknown-space](OURS.md#oursbad-links-desktopunknown-space) Invite link to a space that does not exist
 
@@ -3140,7 +3140,7 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [board-game-arena.missing.missing](rivals/BOARD_GAME_ARENA.md#board-game-arenamissingmissing) Unknown address
 
-![Unknown address](../../docs/competitive-intelligence/images/cardgames-io-f19a4ffd4d31defb.webp)
+![Unknown address](../../docs/competitive-intelligence/images/cardgames-io-c6e31c9c392655b6.webp)
 
 [cardgames-io.opponents-desktop.missing](rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopmissing) Unknown address
 
@@ -3168,7 +3168,7 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [scrabble-go.web-computer-desktop.placement-error](rivals/SCRABBLE_GO.md#scrabble-goweb-computer-desktopplacement-error) Rejected placement
 
-![Unknown address](../../docs/competitive-intelligence/images/colonist-6a3e2a80fd8018c6.webp)
+![Unknown address](../../docs/competitive-intelligence/images/colonist-cf55b12afbdea3a3.webp)
 
 [colonist.spectate-list.missing](rivals/COLONIST.md#colonistspectate-listmissing) Unknown address
 
@@ -3178,15 +3178,15 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Menu
 
-![Way back shown on another page](../../docs/competitive-intelligence/images/ours-2a4f38255cece4d1.webp)
+![Way back shown on another page](../../docs/competitive-intelligence/images/ours-eebe8653ee8f5a1d.webp)
 
 [ours.resume-game-desktop.return-button](OURS.md#oursresume-game-desktopreturn-button) Way back shown on another page
 
-![Menu behind the face](../../docs/competitive-intelligence/images/ours-3e10dce845f57f10.webp)
+![Menu behind the face](../../docs/competitive-intelligence/images/ours-6a6d8e4a3574ede5.webp)
 
 [ours.returning-guest-desktop.account-menu](OURS.md#oursreturning-guest-desktopaccount-menu) Menu behind the face
 
-![Command palette](../../docs/competitive-intelligence/images/ours-06a041d9fde15591.webp)
+![Command palette](../../docs/competitive-intelligence/images/ours-5d9594c5b62fb9f9.webp)
 
 [ours.returning-guest-desktop.command-palette](OURS.md#oursreturning-guest-desktopcommand-palette) Command palette
 
@@ -3226,11 +3226,11 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [scrabble-go.web-dark-desktop.menu-open](rivals/SCRABBLE_GO.md#scrabble-goweb-dark-desktopmenu-open) Expanded side menu
 
-![Language choice](../../docs/competitive-intelligence/images/colonist-71ef338ca947b2bc.webp)
+![Language choice](../../docs/competitive-intelligence/images/colonist-c5c4499bf882b43f.webp)
 
 [colonist.more.language](rivals/COLONIST.md#colonistmorelanguage) Language choice
 
-![More menu](../../docs/competitive-intelligence/images/colonist-bc54c4522b5bc9de.webp)
+![More menu](../../docs/competitive-intelligence/images/colonist-f9c289576f03b91d.webp)
 
 [colonist.more.more](rivals/COLONIST.md#colonistmoremore) More menu
 

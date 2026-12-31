@@ -343,9 +343,13 @@ export function actionSlots(width: number) {
 }
 export function useCommandSpace() {
   const width = useContext(CommandSpace);
+  const height = useContext(CommandStageHeight);
   const mode = useLayoutMode();
+  const flat = () => width() >= 550 && height() > 0 && height() < 440;
   return {
-    separated: () => (width() > 0 ? width() >= 880 : mode() === 'wide'),
+    flat,
+    separated: () =>
+      width() > 0 ? width() >= 880 && !flat() : mode() === 'wide',
     capacity: () => actionSlots(width()),
   };
 }

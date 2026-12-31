@@ -1,0 +1,4 @@
+{
+  "summary": "Every start of the app sent a health check, although the first answer from the server already proves that it is up.",
+  "regressionTest": "platform/system/http-client-shared/tests/origin-proven-by-use.test.ts"
+}

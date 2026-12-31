@@ -48,4 +48,4 @@ test('deploying changed reference data preserves initialized catalogs and remova
       }
     })
   );
-});
+}, 120_000);

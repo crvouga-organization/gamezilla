@@ -8,7 +8,7 @@ import { createContext, createMemo, createSignal, useContext } from 'solid-js';
 const FriendRequestDecisionModal = deferredComponent(
   () => import('./friend-request-decision-modal'),
   'FriendRequestDecisionModal',
-  { fallback: () => null }
+  { fallback: () => null, whenMissing: 'say-so' }
 );
 
 export type FriendRequestDecision = {

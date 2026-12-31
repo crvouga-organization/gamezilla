@@ -1,0 +1,4 @@
+{
+  "summary": "A Word Tiles game against a bot could not be played on short phone screens, such as an iPhone in Safari: the board was a strip of 44 pixels and the letters were not on the screen.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/word-tiles-short-phones/integration.checks.ts"
+}

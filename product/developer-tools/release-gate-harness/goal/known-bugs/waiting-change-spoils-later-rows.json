@@ -1,0 +1,4 @@
+{
+  "summary": "A change that waits for its confirmation is applied again to rows that arrive meanwhile, but only the rows it wrote at first were remembered as its own; the later ones kept a wrong value on that device for good. Now every row it writes is remembered, and read again once the server has answered.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/replayed-changes.test.ts"
+}

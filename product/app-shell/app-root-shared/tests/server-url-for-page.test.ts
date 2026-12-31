@@ -8,6 +8,7 @@ import {
 const LIVE_API = brandOrigin('api');
 const LOCAL_API = 'http://127.0.0.1:5276';
 
+// regression: every-request-from-the-website-asks-permission-first
 test('the live website asks its own address', () => {
   for (const page of [webOrigin(), brandOrigin()])
     expect(serverUrlForPage(LIVE_API, page)).toBe(page);

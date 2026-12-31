@@ -27,7 +27,6 @@ const meta = {
       onRemove={args.onRemove}
       onClose={args.onClose}
       settings={args.settings}
-      canApplyTheme={args.canApplyTheme}
       guest={args.guest}
       presenceOnly={args.presenceOnly}
       onRename={args.onRename}
@@ -112,12 +111,21 @@ export const HostInLobby: Story = {
   },
 };
 
+/** Without a connection this device cannot tell who else is there. */
 export const Offline: Story = {
   args: {
-    members: MEMBERS.filter((member) => member.isYou).map((member) => ({
+    members: MEMBERS.map((member) => ({
       ...member,
-      devices: null,
+      idle: false,
+      devices: member.isYou ? null : ('unknown' as const),
     })),
+  },
+  play: async ({ canvasElement }) => {
+    const sheet = within(
+      await within(canvasElement.ownerDocument.body).findByRole('dialog')
+    );
+    await expect(sheet.getAllByText('Offline')).toHaveLength(1);
+    await expect(sheet.getAllByText('–')).toHaveLength(MEMBERS.length - 1);
   },
 };
 
@@ -227,40 +235,5 @@ export const GuestSettings: Story = {
     await expect(
       dialog.getByRole('switch', { name: 'Game music' })
     ).toBeVisible();
-  },
-};
-
-export const ApplyTheme: Story = {
-  args: { settings: true, canApplyTheme: true },
-  play: async ({ canvasElement }) => {
-    const dialog = within(
-      await within(canvasElement.ownerDocument.body).findByRole('dialog')
-    );
-    await userEvent.click(dialog.getByRole('tab', { name: 'Theme' }));
-    await userEvent.click(dialog.getByRole('radio', { name: 'Twilight' }));
-    await expect(
-      dialog.getByText('Current space theme: Default')
-    ).toBeVisible();
-    await userEvent.click(
-      dialog.getByRole('button', { name: 'Apply to space' })
-    );
-    await expect(
-      await dialog.findByText('Current space theme: Twilight')
-    ).toBeVisible();
-  },
-};
-
-export const PreviewTheme: Story = {
-  args: { settings: true, guest: true },
-  play: async ({ canvasElement }) => {
-    const dialog = within(
-      await within(canvasElement.ownerDocument.body).findByRole('dialog')
-    );
-    await userEvent.click(dialog.getByRole('tab', { name: 'Theme' }));
-    await userEvent.click(dialog.getByRole('radio', { name: 'Aurora' }));
-    await expect(dialog.getByRole('radio', { name: 'Aurora' })).toBeChecked();
-    await expect(
-      dialog.queryByRole('button', { name: 'Apply to space' })
-    ).toBeNull();
   },
 };

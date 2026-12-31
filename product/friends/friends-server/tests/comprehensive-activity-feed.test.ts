@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { defineTable } from '@platform/db-schema-shared/define-table';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import {
   type ComputedResult,
@@ -22,6 +22,8 @@ const spaces = defineTable({
     host_id: 'text',
     host_member_id: 'text',
     host_account_id: 'text',
+    visibility: 'text',
+    discoverable: 'boolean',
   },
 });
 
@@ -97,7 +99,7 @@ function plain<R>(output: R | ComputedResult<R>): R {
 }
 
 function rowStatement(statement: Sql<unknown>): Sql<Record<string, unknown>> {
-  return retypeSql<Record<string, unknown>>(statement);
+  return Sql.retype<Record<string, unknown>>(statement);
 }
 
 function ctx(db: SqlClient, actorId: string): QueryCtx {
@@ -124,7 +126,7 @@ async function seedProfiles(db: SqlClient): Promise<void> {
   `);
 }
 
-async function seedSoloActivities(db: SqlClient): Promise<void> {
+async function createPuzzleRatings(db: SqlClient): Promise<void> {
   await db.run(sql`
     CREATE TABLE chess_puzzle_rating_events (
       id TEXT PRIMARY KEY,
@@ -138,6 +140,10 @@ async function seedSoloActivities(db: SqlClient): Promise<void> {
       deleted_at TEXT
     )
   `);
+}
+
+async function seedSoloActivities(db: SqlClient): Promise<void> {
+  await createPuzzleRatings(db);
   await db.run(sql`
     INSERT INTO game_lesson_completions (id, owner_id, game_id, lesson_id, created_at, updated_at)
     VALUES ('alice:tactics:develop-a-knight', 'alice', 'tactics', 'develop-a-knight', '2026-10-02T00:00:00.000Z', '2026-10-02T00:00:00.000Z')
@@ -170,24 +176,24 @@ async function seedSoloActivities(db: SqlClient): Promise<void> {
 
 async function seedSpaceActivities(db: SqlClient): Promise<void> {
   await db.run(sql`
-    INSERT INTO spaces (id, title, host_id, host_member_id, host_account_id, created_at, updated_at)
-    VALUES ('sp-hosted', 'Alice Room', 'alices-phone', 'alice', 'alice', '2026-10-06T00:00:00.000Z', '2026-10-06T00:00:00.000Z')
+    INSERT INTO spaces (id, title, host_id, host_member_id, host_account_id, visibility, discoverable, created_at, updated_at)
+    VALUES ('sp-hosted', 'Alice Room', 'alices-phone', 'alice', 'alice', 'public', TRUE, '2026-10-06T00:00:00.000Z', '2026-10-06T00:00:00.000Z')
   `);
   await db.run(sql`
     INSERT INTO spaces_users (id, space_id, user_id, joined, created_at, updated_at)
     VALUES ('su-hosted', 'sp-hosted', 'alice', ${true}, '2026-10-06T00:00:00.000Z', '2026-10-06T00:00:00.000Z')
   `);
   await db.run(sql`
-    INSERT INTO spaces (id, title, host_id, host_member_id, host_account_id, created_at, updated_at)
-    VALUES ('sp-bob', 'Bob Club', 'bobs-phone', 'bob', 'bob', '2026-10-01T00:00:00.000Z', '2026-10-01T00:00:00.000Z')
+    INSERT INTO spaces (id, title, host_id, host_member_id, host_account_id, visibility, discoverable, created_at, updated_at)
+    VALUES ('sp-bob', 'Bob Club', 'bobs-phone', 'bob', 'bob', 'public', TRUE, '2026-10-01T00:00:00.000Z', '2026-10-01T00:00:00.000Z')
   `);
   await db.run(sql`
     INSERT INTO spaces_users (id, space_id, user_id, joined, created_at, updated_at)
     VALUES ('su-bob', 'sp-bob', 'alice', ${true}, '2026-10-07T00:00:00.000Z', '2026-10-07T00:00:00.000Z')
   `);
   await db.run(sql`
-    INSERT INTO spaces (id, title, host_id, host_member_id, host_account_id, created_at, updated_at)
-    VALUES ('sp-invite', 'Invite Only', 'bobs-phone', 'bob', 'bob', '2026-10-01T00:00:00.000Z', '2026-10-01T00:00:00.000Z')
+    INSERT INTO spaces (id, title, host_id, host_member_id, host_account_id, visibility, discoverable, created_at, updated_at)
+    VALUES ('sp-invite', 'Invite Only', 'bobs-phone', 'bob', 'bob', 'public', TRUE, '2026-10-01T00:00:00.000Z', '2026-10-01T00:00:00.000Z')
   `);
   await db.run(sql`
     INSERT INTO spaces_users (id, space_id, user_id, joined, created_at, updated_at)
@@ -270,8 +276,8 @@ test('joined spaces respect presence visibility while single-player activities r
     VALUES ('priv-alice', 'alice', 'nobody', '2026-09-01T00:00:00.000Z', '2026-09-01T00:00:00.000Z')
   `);
   await db.run(sql`
-    INSERT INTO spaces (id, title, host_id, host_member_id, host_account_id, created_at, updated_at)
-    VALUES ('sp-bob', 'Bob Club', 'bobs-phone', 'bob', 'bob', '2026-10-01T00:00:00.000Z', '2026-10-01T00:00:00.000Z')
+    INSERT INTO spaces (id, title, host_id, host_member_id, host_account_id, visibility, discoverable, created_at, updated_at)
+    VALUES ('sp-bob', 'Bob Club', 'bobs-phone', 'bob', 'bob', 'public', TRUE, '2026-10-01T00:00:00.000Z', '2026-10-01T00:00:00.000Z')
   `);
   await db.run(sql`
     INSERT INTO spaces_users (id, space_id, user_id, joined, created_at, updated_at)
@@ -288,3 +294,139 @@ test('joined spaces respect presence visibility while single-player activities r
   expect(feed.restricted).toBe(false);
   expect(feed.items.map((item) => item.kind)).toEqual(['lesson', 'joined']);
 });
+
+const CIRCLE = ['alice', 'bob', 'carol', 'dave', 'erin', 'frank'] as const;
+
+const STAMP = '2026-10-01T00:00:00.000Z';
+
+async function befriend(db: SqlClient, low: string, high: string) {
+  await db.run(sql`
+    INSERT INTO friends_friendships (id, user_low, user_high, created_at, updated_at)
+    VALUES (${`${low}:${high}`}, ${low}, ${high}, ${STAMP}, ${STAMP})
+  `);
+}
+
+async function block(db: SqlClient, blocker: string, blocked: string) {
+  await db.run(sql`
+    INSERT INTO friends_blocks (id, blocker_id, blocked_id, created_at, updated_at)
+    VALUES (${`${blocker}:${blocked}`}, ${blocker}, ${blocked}, ${STAMP}, ${STAMP})
+  `);
+}
+
+async function hostSpace(
+  db: SqlClient,
+  space: {
+    readonly id: string;
+    readonly at: string;
+    readonly discoverable: boolean | null;
+    readonly visibility?: string;
+    readonly guests?: readonly string[];
+  }
+) {
+  await db.run(sql`
+    INSERT INTO spaces (id, title, host_id, host_member_id, host_account_id, visibility, discoverable, created_at, updated_at)
+    VALUES (${space.id}, ${space.id}, 'alices-phone', 'alice', 'alice',
+      ${space.visibility ?? 'public'}, ${space.discoverable}, ${space.at}, ${space.at})
+  `);
+  for (const person of ['alice', ...(space.guests ?? [])]) {
+    await db.run(sql`
+      INSERT INTO spaces_users (id, space_id, user_id, joined, created_at, updated_at)
+      VALUES (${`${space.id}:${person}`}, ${space.id}, ${person}, ${true}, ${space.at}, ${space.at})
+    `);
+  }
+}
+
+async function openCircle(matches: 'kept' | 'missing'): Promise<SqlClient> {
+  const db = await openConformanceDb(ALL_TABLES);
+  await createPuzzleRatings(db);
+  if (matches === 'kept') {
+    await db.run(sql`
+      CREATE TABLE chess_multiplayer_games (
+        id TEXT PRIMARY KEY, white_id TEXT, black_id TEXT, red_id TEXT, blue_id TEXT,
+        outcome TEXT, winners TEXT, created_at TEXT, deleted_at TEXT
+      )
+    `);
+  }
+  for (const id of CIRCLE) {
+    await db.run(sql`
+      INSERT INTO profile (id, username, username_norm, created_at, updated_at)
+      VALUES (${id}, ${id}, ${id}, ${STAMP}, ${STAMP})
+    `);
+  }
+  await befriend(db, 'alice', 'carol');
+  await befriend(db, 'alice', 'erin');
+  await befriend(db, 'carol', 'dave');
+  await block(db, 'alice', 'bob');
+  await block(db, 'bob', 'dave');
+  return db;
+}
+
+async function shownTo(db: SqlClient, viewer: string, userId: string) {
+  const feed = plain(
+    await userActivityFeedRunner.run(ctx(db, viewer), { userId })
+  );
+  return {
+    friends: feed.items
+      .flatMap((item) => (item.relatedUserId === null ? [] : [item]))
+      .map((item) => item.relatedUserId)
+      .toSorted(),
+    spaces: feed.items
+      .flatMap((item) => (item.spaceId === null ? [] : [item.spaceId]))
+      .toSorted(),
+  };
+}
+
+// regression: profile-activity-lists-hidden-spaces
+test.each([{ matches: 'kept' }, { matches: 'missing' }] as const)(
+  'activity lists a space only for people who may find it (match table $matches)',
+  async ({ matches }) => {
+    const db = await openCircle(matches);
+    for (const day of ['11', '12', '13', '14', '15', '16']) {
+      await hostSpace(db, {
+        id: `hidden-${day}`,
+        at: `2026-10-${day}T00:00:00.000Z`,
+        discoverable: false,
+        guests: ['carol', 'frank'],
+      });
+    }
+    const older = { at: '2026-10-02T00:00:00.000Z', guests: ['carol'] };
+    await hostSpace(db, { ...older, id: 'listed', discoverable: true });
+    await hostSpace(db, { ...older, id: 'unset', discoverable: null });
+    await hostSpace(db, {
+      ...older,
+      id: 'private',
+      discoverable: null,
+      visibility: 'private',
+    });
+    const hidden = ['11', '12', '13', '14', '15', '16'].map(
+      (day) => `hidden-${day}`
+    );
+    const spaces = async (viewer: string, userId: string) =>
+      (await shownTo(db, viewer, userId)).spaces;
+    for (const stranger of ['dave', 'nobody-yet']) {
+      expect(await spaces(stranger, 'alice')).toEqual(['listed', 'unset']);
+    }
+    expect(await spaces('bob', 'carol')).toEqual([]);
+    expect(await spaces('erin', 'alice')).toEqual(hidden);
+    expect(await spaces('erin', 'carol')).toEqual(hidden);
+    expect(await spaces('dave', 'carol')).toEqual(hidden);
+    expect(await spaces('frank', 'alice')).toEqual(hidden);
+    expect(await spaces('alice', 'carol')).toEqual(hidden);
+    expect(await spaces('alice', 'alice')).toEqual(hidden);
+    expect(await spaces('carol', 'carol')).toEqual(hidden);
+  }
+);
+
+// regression: profile-activity-names-a-blocked-person
+test.each([{ matches: 'kept' }, { matches: 'missing' }] as const)(
+  'activity names no friend who is on either side of a block with the viewer (match table $matches)',
+  async ({ matches }) => {
+    const db = await openCircle(matches);
+    const friends = async (viewer: string, userId: string) =>
+      (await shownTo(db, viewer, userId)).friends;
+    expect(await friends('bob', 'carol')).toEqual([]);
+    expect(await friends('bob', 'erin')).toEqual([]);
+    expect(await friends('frank', 'carol')).toEqual(['alice', 'dave']);
+    expect(await friends('carol', 'carol')).toEqual(['alice', 'dave']);
+  }
+);

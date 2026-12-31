@@ -1,7 +1,6 @@
 const REFUSED_CHANGES_TOLD_IN_CONTEXT = [
   'renameSpace',
   'setSpaceDiscoverable',
-  'setSpaceTheme',
   'stopSpace',
   'leaveSpace',
   'startSpace',
@@ -13,6 +12,7 @@ const REFUSED_CHANGES_TOLD_IN_CONTEXT = [
   'cancelFriendRequest',
   'declineFriendRequest',
   'patchAvatar',
+  'updateProfileAppearance',
   'savePuzzleFeedSettings',
   'publishPuzzleContent',
 ] as const;

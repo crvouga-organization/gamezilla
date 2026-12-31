@@ -1,0 +1,4 @@
+{
+  "summary": "One changed file gave new names to about half of the app's files, so returning visitors downloaded them all again after each release.",
+  "regressionTest": "platform/build/vite-exports-server/tests/steady-chunk-names.test.ts"
+}

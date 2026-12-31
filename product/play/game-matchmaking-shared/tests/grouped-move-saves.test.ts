@@ -43,13 +43,13 @@ function showing(game: MatchRoomGame) {
   );
 }
 
-describe('a match saves every move at once', () => {
+describe('a match saves its moves in groups', () => {
   test('while the game goes on', () => {
-    expect(mayWait(MatchMoveApplied(MOVE))).toBe(false);
+    expect(mayWait(MatchMoveApplied(MOVE))).toBe(true);
   });
 
   test.each(['white', 'black', 'red', 'blue', 'draw', 'aborted'] as const)(
-    'and so is a move that ends it with %s',
+    'but a move that ends it with %s is saved at once',
     (outcome) => {
       expect(mayWait(MatchMoveApplied({ ...MOVE, outcome }))).toBe(false);
     }

@@ -24,6 +24,7 @@ import {
 import type { BillingActions } from '@product/billing-client/subscription-actions';
 import { useNativeStorePrices } from '@product/billing-client/use-native-store-prices';
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
 import { Handles } from '@product/test-ids-shared/handles';
 
@@ -108,9 +109,62 @@ test('an offer with no exclusive benefits keeps its message and permitted checko
   renderView(view, { benefits: [] });
   expect(textOf(Handles.billingSubscribe)).toBe(`Become a ${OFFER_NAME}`);
   expect(screen.queryByTestId(Handles.billingBenefits)).toBeNull();
+  expect(screen.getByText(SUBSCRIPTION_OFFER.product.description)).toBeTruthy();
+  expect(screen.queryByTestId('pet-preview')).toBeNull();
+});
+
+test('previewing a dinosaur leaves the price and trial unchanged', () => {
+  renderView(buildBillingView(account({})), {
+    benefits: [PERMISSION.profileCustomizePet],
+  });
+  fireEvent.click(priceRow('subscription_yearly'));
+  flush();
+  const terms = textOf(Handles.billingSubscribeTerms);
+  expect(terms).toContain('$60.00 per year');
+  fireEvent.click(screen.getByTestId('pet-part-species'));
+  flush();
+  fireEvent.click(screen.getByTestId('pet-species-stegosaurus'));
+  flush();
+  expect(screen.getByTestId('pet-preview')).toHaveAttribute(
+    'data-species',
+    'stegosaurus'
+  );
+  expect(textOf(Handles.billingSubscribeTerms)).toBe(terms);
+  expect(textOf(Handles.billingSubscribe)).toContain('7-day free trial');
+  expect(screen.queryByTestId('profile-save-pet')).toBeNull();
+});
+
+test('a live subscription points to the profile editor', () => {
+  renderView(
+    buildBillingView(account({ row: row('active'), canSubscribe: false }))
+  );
   expect(
-    screen.getByText('Everyone can play and host games for free without ads.')
-  ).toBeTruthy();
+    screen.getByRole('link', { name: 'Open dinosaur studio' })
+  ).toHaveAttribute('href', '/profile/avatar');
+  expect(screen.queryByTestId('pet-preview')).toBeNull();
+});
+
+test('an offer with only the badge never advertises a dinosaur', () => {
+  renderView(buildBillingView(account({})), {
+    benefits: [PERMISSION.profileShowBadge],
+  });
+  expect(textOf(Handles.billingBenefits)).toContain('optional profile badge');
+  expect(screen.queryByTestId('pet-preview')).toBeNull();
+});
+
+test('a guest can try a dinosaur before signing in', () => {
+  renderView(buildBillingView(inputFor('guest', 'none', true, false)), {
+    benefits: [PERMISSION.profileCustomizePet],
+  });
+  fireEvent.click(screen.getByTestId('pet-part-species'));
+  flush();
+  fireEvent.click(screen.getByTestId('pet-species-triceratops'));
+  flush();
+  expect(screen.getByTestId('pet-preview')).toHaveAttribute(
+    'data-species',
+    'triceratops'
+  );
+  expect(screen.queryByTestId(Handles.billingSubscribe)).toBeNull();
 });
 
 describe('billing screen: subscription name', () => {
@@ -161,9 +215,8 @@ describe('billing screen: what subscribing costs, beside the button', () => {
     renderView(buildBillingView(account({})));
     const benefits = textOf(Handles.billingBenefits);
     expect(benefits).toContain('optional profile badge');
-    expect(benefits).toContain('Exclusive themes');
-    expect(benefits).toContain('spaces you host');
-    expect(benefits).toContain('free without ads');
+    expect(benefits).toContain('Make your dinosaur avatar your own');
+    expect(benefits).toContain(SUBSCRIPTION_OFFER.product.description);
     expect(benefits).not.toMatch(/unlimited|as many spaces|servers/i);
   });
 

@@ -1,6 +1,4 @@
 import { present } from '@platform/assert-shared/present';
-import { Narrative } from '@platform/ui-semantic-client/semantic-content';
-import { ThemeBanner } from '@platform/ui-semantic-client/semantic-identity';
 import {
   type AvailableGame,
   Gather,
@@ -9,7 +7,7 @@ import {
 } from '@product/space-ui-client/visit';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Show } from 'solid-js';
+import { createMemo } from 'solid-js';
 import type { GameOutline } from './game-registry-source';
 import {
   SPACE_QUICK_ACTIONS_TEST_ID,
@@ -22,6 +20,7 @@ import { SpaceScreenNotice, useSpaceScreenChrome } from './space-screen-chrome';
 export type SpaceHomeGame = GameOutline;
 
 export type SpaceHomeScreenViewProps = {
+  readonly companions?: JSX.Element;
   readonly offline?: boolean | undefined;
   readonly canDownload?: boolean | undefined;
   readonly games: readonly SpaceHomeGame[];
@@ -114,17 +113,8 @@ export function SpaceHomeScreenView(
       roleKnown={props.roleKnown !== false}
       offer={
         <>
-          <Show when={model.chrome.theme !== 'default' && model.chrome.theme}>
-            {(theme) => (
-              <ThemeBanner
-                palette={theme()}
-                testId={Handles.spaceHomeTheme(theme())}
-              >
-                <Narrative purpose="body">{model.chrome.spaceName}</Narrative>
-              </ThemeBanner>
-            )}
-          </Show>
           <SpaceOffer />
+          {props.companions}
         </>
       }
       permissions={props.can}

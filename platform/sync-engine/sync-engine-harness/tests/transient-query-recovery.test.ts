@@ -6,6 +6,8 @@ import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-
 import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
 import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
 import { warmEngine } from '@platform/sync-engine-harness/warm-engine';
+import { SyncApiAuthError } from '@platform/sync-engine-wire-client/sync-api-auth-error';
+import { SyncHttpRateLimitError } from '@platform/sync-engine-wire-client/sync-http-rate-limit-error';
 import { SyncHttpServerError } from '@platform/sync-engine-wire-client/sync-http-server-error';
 import fc from 'fast-check';
 
@@ -148,22 +150,18 @@ test('an unrelated query answering does not cancel recovery of an unanswered loo
   }
 });
 
-// regression: query-server-error-waits-for-reconcile
-test('a 500 on the first lookup is retried within a second, not at the next reconciliation', async () => {
-  const fixture = await openTransientQuery(
-    1,
-    () =>
-      new SyncHttpServerError(
-        '/api/query',
-        500,
-        'Worker returned HTTP 500 in a standard environment'
-      )
-  );
+async function isAskedAgainAfter(
+  failure: () => Error,
+  waitMs: number
+): Promise<void> {
+  const fixture = await openTransientQuery(1, failure);
   try {
     await fixture.engine.connect();
     await settle();
+    fixture.time.clock.advance(waitMs - 1);
+    await settle();
     expect(fixture.answered()).toBe(false);
-    fixture.time.clock.advance(1000);
+    fixture.time.clock.advance(1);
     await settle();
     expect(fixture.answered()).toBe(true);
     const requests = fixture.requests();
@@ -174,4 +172,54 @@ test('a 500 on the first lookup is retried within a second, not at the next reco
     await fixture.close();
   }
   expect(fixture.time.clock.pendingOneShotCount()).toBe(0);
+}
+
+// regression: query-server-error-waits-for-reconcile
+test('a 500 on the first lookup is retried within a second, not at the next reconciliation', async () => {
+  await isAskedAgainAfter(
+    () =>
+      new SyncHttpServerError(
+        '/api/query',
+        500,
+        'Worker returned HTTP 500 in a standard environment'
+      ),
+    1000
+  );
 });
+
+test.each([
+  ['a sign-in the server does not know yet', new SyncApiAuthError('expired')],
+  ['a page that is not an answer', new SyntaxError('Unexpected token <')],
+  ['a proxy that forbids it', new Error('/api/query failed (403)')],
+])(
+  'a first lookup refused because of %s is retried within a second',
+  async (_why, refusal) => {
+    await isAskedAgainAfter(() => refusal, 1000);
+  }
+);
+
+test('a lookup refused because of too many requests is retried when the server allows it', async () => {
+  await isAskedAgainAfter(() => new SyncHttpRateLimitError(5000), 5000);
+  await isAskedAgainAfter(() => new SyncHttpRateLimitError(10), 1000);
+});
+
+test.each(['revoked', 'upgrade_required'] as const)(
+  'a lookup refused for good (%s) is not retried',
+  async (reason) => {
+    const fixture = await openTransientQuery(
+      Number.POSITIVE_INFINITY,
+      () => new SyncApiAuthError(reason)
+    );
+    try {
+      await fixture.engine.connect();
+      await settle();
+      const requests = fixture.requests();
+      fixture.time.clock.advance(60_000);
+      await settle();
+      expect(fixture.requests()).toBe(requests);
+      expect(fixture.time.clock.pendingOneShotCount()).toBe(0);
+    } finally {
+      await fixture.close();
+    }
+  }
+);

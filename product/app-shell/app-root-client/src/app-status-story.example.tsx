@@ -28,13 +28,13 @@ export function storyConnectionCause(
   args: unknown,
   table?: unknown
 ): ConnectionCause {
+  const connection = argOf(args, 'connection') ?? argOf(table, 'connection');
+  if (connection === 'chosen-offline') return 'workingOffline';
   const offline =
     argOf(args, 'online') === false ||
     argOf(args, 'offline') === true ||
     argOf(args, 'connectivity') === 'offline' ||
-    DEVICE_OFFLINE_CONNECTIONS.includes(
-      argOf(args, 'connection') ?? argOf(table, 'connection')
-    );
+    DEVICE_OFFLINE_CONNECTIONS.includes(connection);
   return offline ? 'deviceOffline' : 'connected';
 }
 

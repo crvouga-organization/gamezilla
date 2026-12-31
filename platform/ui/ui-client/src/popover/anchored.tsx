@@ -1,7 +1,4 @@
-import {
-  type ComponentDataSet,
-  componentId,
-} from '@platform/ui-shared/component-id';
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { collectTabbable } from '@platform/ui-shared/focus-trap-logic';
 import type { JSX } from '@solidjs/web';
 import {
@@ -117,7 +114,7 @@ export function PopoverAnchor(props: {
       class={
         props.anchorWidth === 'fill' ? 'box w-full' : 'inline-flex self-start'
       }
-      data-component={componentId('PopoverAnchor')}
+      data-component="PopoverAnchor"
     >
       <PopoverTriggerView
         trigger={props.trigger}

@@ -258,6 +258,8 @@ const protocolCut = definePoolAction<[string]>({
   name: 'protocolCut',
   sample: drawClient,
   act: (s, clientId) => {
+    if (!s.clients.has(clientId) && !s.runtime.kernel.metas.has(clientId))
+      return;
     s.node(clientId).auth('upgrade_required');
     oweRestart(s, clientId);
   },

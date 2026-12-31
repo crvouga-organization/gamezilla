@@ -1,11 +1,17 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { GameCommand } from '@product/game-ui-client/game-command';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import type { FrameNext, FrameRematch } from './game-frame-view-types';
 import type { FramePlayProps } from './game-session-screen-view';
+
+export function useConnectionPause(): () => boolean {
+  const session = useSpaceSessionStatus();
+  return () => session?.paused === true && !session.following;
+}
 
 type Choosing = Pick<FramePlayProps, 'phase' | 'error' | 'onChoose'>;
 
@@ -51,9 +57,11 @@ export function RematchAction(props: {
   readonly quiet?: boolean | undefined;
   readonly label?: JSX.Element;
 }): JSX.Element {
+  const paused = useConnectionPause();
   return (
     <GameCommand
       intent="rematch"
+      disabled={paused()}
       cancelled={props.quiet === true}
       label={
         <Show
@@ -82,9 +90,11 @@ function AcceptRematch(props: {
   readonly session: Choosing;
   readonly rematch: FrameRematch;
 }): JSX.Element {
+  const paused = useConnectionPause();
   return (
     <GameCommand
       intent="accept-rematch"
+      disabled={paused()}
       label={
         <>
           <Trans>Accept rematch</Trans>
@@ -119,9 +129,11 @@ function RematchOffered(props: {
 export function DeclineRematch(props: {
   readonly session: Choosing;
 }): JSX.Element {
+  const paused = useConnectionPause();
   return (
     <GameCommand
       intent="decline-rematch"
+      disabled={paused()}
       label={<Trans>Decline</Trans>}
       dataSet={{ testid: 'game-session-decline-rematch' }}
       run={() => props.session.onChoose({ operation: 'declineRematch' })}

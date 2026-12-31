@@ -46,7 +46,7 @@ Setup and battle were captured on a phone; the easy opponent needs more turns th
 
 #### cardgames-io.guest-play
 
-available · fact, verified · 5/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 5/5 · observed 2026-12-28 · review by 2027-02-11
 
 A visitor deals a hand against three computer players with no account, name or cookie dialog; the only thing on the table is a Deal button.
 
@@ -110,7 +110,7 @@ Evidence: [cardgames-io.hearts-desktop.late-hand](../rivals/CARDGAMES_IO.md#card
 
 #### cardgames-io.hearts-rule-options.hearts
 
-not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+not-offered · claim, documented · not rated · observed 2026-12-28 · review by 2027-03-28
 
 There is one set of rules: pass left, right, across, then keep; the queen may be played before hearts are broken without breaking them; the moon gives 26 to the others. The options change only sound, scores and speed.
 
@@ -128,19 +128,21 @@ Evidence: [cardgames-io.hearts-hand-end.result](../rivals/CARDGAMES_IO.md#cardga
 
 #### cardgames-io.board-appearance
 
-partial · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+partial · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-02-11
 
-Holiday themes redecorate the page and avatars by date and can be switched off; options add a dark theme and spread cards, and every opponent can be renamed and redrawn. Card faces, backs and table colour are fixed, apart from a simple deck in solitaire.
+Holiday themes redecorate the page and avatars by date, and a line under the table turns them off while they run. Options add a dark theme and spread cards, and every opponent can be renamed and redrawn. Card faces, backs and table colour are fixed, apart from a simple deck in solitaire.
 
 **Why.** Few choices for the table itself, but the own opponents and seasonal looks give it real character for free.
 
-Evidence: [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding), [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions), [cardgames-io.opponents-desktop.editor](../rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopeditor), [cardgames-io.opponents-desktop.named](../rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopnamed), [cardgames-io.opponents-desktop.plain](../rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopplain)
+Evidence: [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding), [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions), [cardgames-io.opponents-desktop.editor](../rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopeditor), [cardgames-io.opponents-desktop.named](../rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopnamed)
 
 Earlier (2026-12-22, available): Holiday themes redecorate the page and avatars by date and can be turned off from a line under the table; options add a dark theme, spread cards and custom opponents. The opponent editor and the theme switch were used.
 
+Earlier (2026-12-22, partial): Holiday themes redecorate the page and avatars by date and can be switched off; options add a dark theme and spread cards, and every opponent can be renamed and redrawn. Card faces, backs and table colour are fixed, apart from a simple deck in solitaire. The Christmas theme ended by itself, and its two switches left the options with it.
+
 #### cardgames-io.dark-appearance
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-03-28
 
 A switch in the options turns the background night purple and the table dark green while cards stay white. It is off at first.
 
@@ -150,7 +152,7 @@ Evidence: [cardgames-io.rules-desktop.dark](../rivals/CARDGAMES_IO.md#cardgames-
 
 #### cardgames-io.personal-statistics
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-02-11
 
 A statistics page kept without an account counts hands started, finished and abandoned, time per hand, wins and losses, average score, tricks taken, shot-the-moon count and streaks.
 
@@ -172,7 +174,7 @@ Evidence: [cardgames-io.hearts-desktop.refusal](../rivals/CARDGAMES_IO.md#cardga
 
 #### cardgames-io.phone-layout
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-01-14
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-01-20
 
 At 390 pixels the table fills the screen with a menu button, opponents on three sides and the hand in one overlapping row where each card shows only its rank and suit corner.
 
@@ -192,7 +194,7 @@ Evidence: [cardgames-io.hearts-desktop.mid-hand](../rivals/CARDGAMES_IO.md#cardg
 
 #### cardgames-io.language-support
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-03-28
 
 A picker at the top right offers ten languages: German, English, Spanish, French, Hindi, Italian, Dutch, Polish, Portuguese and simplified Chinese, each with its own address.
 
@@ -236,7 +238,7 @@ Evidence: [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iod
 
 #### cardgames-io.invite-without-account.hearts
 
-partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+partial · fact, verified · not rated · observed 2026-12-28 · review by 2027-02-11
 
 Entering multiplayer asks only for a display name to show other players, with OK disabled until something is typed; no account field appears.
 
@@ -246,7 +248,7 @@ Evidence: [cardgames-io.hearts-panels.multiplayer-name](../rivals/CARDGAMES_IO.m
 
 #### cardgames-io.in-game-chat
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-02-11
 
 Multiplayer chat is a fixed list of preset lines plus a grid of emoji, according to the page text, with blocked and favourite user lists in options.
 
@@ -284,7 +286,7 @@ Evidence: [cardgames-io.chess-desktop.targets](../rivals/CARDGAMES_IO.md#cardgam
 
 #### cardgames-io.move-help-in-play
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-02-11
 
 Chess has an Undo button that takes back both the last move and the reply and says so. Neither chess nor Hearts suggests a move.
 
@@ -324,7 +326,7 @@ Evidence: [cardgames-io.seabattle-desktop.firing](../rivals/CARDGAMES_IO.md#card
 
 #### cardgames-io.computer-opponent.connect-four
 
-not-observed · interpretation, reported · not rated · observed 2026-12-22 · review by 2027-02-05
+not-observed · interpretation, reported · not rated · observed 2026-12-28 · review by 2027-02-11
 
 No four-in-a-row game was found on CardGames.io; the nearest offer captured on its sister site is Four Tac Toe, nine small noughts and crosses grids with human or easy, normal and hard computer opponents.
 
@@ -334,7 +336,7 @@ Evidence: [cardgames-io.four-tac-toe.opponents](../rivals/CARDGAMES_IO.md#cardga
 
 #### cardgames-io.sound-and-haptics
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-03-28
 
 The first Sea Battle start asks to play with sounds, described as loud, or silently, and points at the options panel to change later.
 
@@ -378,7 +380,7 @@ Evidence: [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodoc
 
 #### cardgames-io.primary-navigation
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-01-14
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-01-20
 
 A row of eight popular games and More games sits above the title, and a second row holds New Game, Rules, About, Options, Multiplayer and Statistics. On a phone one menu lists the current game's actions first.
 
@@ -388,7 +390,7 @@ Evidence: [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardga
 
 #### cardgames-io.global-search
 
-not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+not-observed · fact, documented · not rated · observed 2026-12-28 · review by 2027-02-11
 
 Neither the home page nor the full game menu has a search field; about fifty games are found by icon or by group.
 
@@ -404,7 +406,7 @@ Evidence: [cardgames-io.hearts-reload.before](../rivals/CARDGAMES_IO.md#cardgame
 
 #### cardgames-io.game-catalog
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-01-14
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-01-20
 
 The home page shows some fifty games as a grid of drawn icons in alphabetical order; the menu lists the same games in four groups with a random game button.
 
@@ -434,7 +436,7 @@ Evidence: [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardga
 
 #### cardgames-io.computer-difficulty.hearts
 
-not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+not-offered · claim, documented · not rated · observed 2026-12-28 · review by 2027-02-11
 
 Hearts has one level of play. The questions page says that better robot opponents are not planned.
 
@@ -520,7 +522,7 @@ Evidence: [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iod
 
 #### cardgames-io.quick-pairing.hearts
 
-partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+partial · claim, documented · not rated · observed 2026-12-28 · review by 2027-02-11
 
 There is no single find-a-game button: the visitor enters a lobby and presses a table or a person.
 
@@ -544,7 +546,7 @@ Evidence: [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iod
 
 #### cardgames-io.low-population-fallback.hearts
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-02-11
 
 Playing the computer is the default on every page, so a visitor who finds no table already has a game open.
 
@@ -552,7 +554,7 @@ Evidence: [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardga
 
 #### cardgames-io.friends-list
 
-partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+partial · claim, documented · not rated · observed 2026-12-28 · review by 2027-03-28
 
 Without accounts there is no friends list. A player can be marked as favourite and is later shown with a small heart; the list is kept in options.
 
@@ -560,7 +562,7 @@ Evidence: [cardgames-io.doc.chess](../rivals/CARDGAMES_IO.md#cardgames-iodocches
 
 #### cardgames-io.player-profile
 
-partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+partial · claim, documented · not rated · observed 2026-12-28 · review by 2027-02-11
 
 A player is a drawn face and a chosen name, edited on one page and stored in the browser. Others see these and a check mark, not a page of results.
 
@@ -568,7 +570,7 @@ Evidence: [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodoc
 
 #### cardgames-io.clubs-or-groups
 
-not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+not-offered · claim, documented · not rated · observed 2026-12-28 · review by 2027-02-11
 
 The site links to an outside social network group for its community and has no groups of its own.
 
@@ -576,7 +578,7 @@ Evidence: [cardgames-io.doc.home](../rivals/CARDGAMES_IO.md#cardgames-iodochome)
 
 #### cardgames-io.activity-feed
 
-not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+not-observed · fact, documented · not rated · observed 2026-12-28 · review by 2027-01-20
 
 No feed of other players' activity appears on the home page or in the menus.
 
@@ -666,7 +668,7 @@ Evidence: [cardgames-io.doc.chess](../rivals/CARDGAMES_IO.md#cardgames-iodocches
 
 #### cardgames-io.scheduled-tournaments.hearts
 
-not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+not-observed · fact, documented · not rated · observed 2026-12-28 · review by 2027-01-20
 
 Neither the menus nor the questions page mention tournaments.
 
@@ -674,7 +676,7 @@ Evidence: [cardgames-io.home-desktop.all-games](../rivals/CARDGAMES_IO.md#cardga
 
 #### cardgames-io.player-made-tournaments.hearts
 
-not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+not-observed · fact, documented · not rated · observed 2026-12-28 · review by 2027-02-11
 
 A host can make a private table with a code, not an event.
 
@@ -682,7 +684,7 @@ Evidence: [cardgames-io.doc.hearts-page](../rivals/CARDGAMES_IO.md#cardgames-iod
 
 #### cardgames-io.game-history
 
-not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+not-observed · fact, documented · not rated · observed 2026-12-28 · review by 2027-03-28
 
 Statistics are totals; the Hearts statistics page has no list of past games to open.
 
@@ -690,7 +692,7 @@ Evidence: [cardgames-io.hearts-panels.stats](../rivals/CARDGAMES_IO.md#cardgames
 
 #### cardgames-io.rules-teaching
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-02-11
 
 Every game has its rules as a numbered list on the same page as the table, written in the first person with reasons, plus a link to a two-minute video.
 
@@ -700,7 +702,7 @@ Evidence: [cardgames-io.rules-desktop.rules](../rivals/CARDGAMES_IO.md#cardgames
 
 #### cardgames-io.structured-lessons
 
-not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+not-observed · fact, documented · not rated · observed 2026-12-28 · review by 2027-03-28
 
 Rules, a video and a blog article per game are all there is; no exercises or steps were found.
 
@@ -782,7 +784,7 @@ Evidence: [cardgames-io.chess-opponents.options](../rivals/CARDGAMES_IO.md#cardg
 
 #### cardgames-io.streaks
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-01-14
+available · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-01-20
 
 Statistics keep the longest winning and losing run for each game, and the daily solitaire shows a current and a longest streak of days.
 
@@ -792,7 +794,7 @@ Evidence: [cardgames-io.hearts-panels.stats](../rivals/CARDGAMES_IO.md#cardgames
 
 #### cardgames-io.achievements
 
-not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+not-observed · fact, documented · not rated · observed 2026-12-28 · review by 2027-01-20
 
 Neither the statistics page nor the options contain badges or levels; the multiplayer check mark is the only sign of merit.
 
@@ -800,7 +802,7 @@ Evidence: [cardgames-io.hearts-panels.stats](../rivals/CARDGAMES_IO.md#cardgames
 
 #### cardgames-io.turn-notifications
 
-partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+partial · fact, verified · not rated · observed 2026-12-28 · review by 2027-03-28
 
 Chess has a notifications switch, off by default, in its options; Hearts has none.
 
@@ -838,13 +840,15 @@ Evidence: [cardgames-io.hearts-desktop.mid-hand](../rivals/CARDGAMES_IO.md#cardg
 
 #### cardgames-io.reduced-motion
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-03-28
 
-Options have separate switches for holiday animations, confetti and a photosensitive mode, and falling snow can be stopped from a line under the table.
+Options have separate switches for confetti and a photosensitive mode all year. While a holiday theme runs, a line under the table stops its falling snow or turns the whole theme off.
 
 **Why.** Several precise switches, though motion is on by default.
 
 Evidence: [cardgames-io.hearts-panels.options](../rivals/CARDGAMES_IO.md#cardgames-iohearts-panelsoptions), [cardgames-io.hearts-desktop.landing](../rivals/CARDGAMES_IO.md#cardgames-iohearts-desktoplanding)
+
+Earlier (2026-12-22, available): Options have separate switches for holiday animations, confetti and a photosensitive mode, and falling snow can be stopped from a line under the table. The switch for holiday animations left the options when the Christmas theme ended.
 
 #### cardgames-io.reconnect-recovery
 
@@ -858,7 +862,7 @@ Evidence: [cardgames-io.hearts-reload.before](../rivals/CARDGAMES_IO.md#cardgame
 
 #### cardgames-io.perceived-load-speed
 
-available · fact, verified · 5/5 · observed 2026-12-22 · review by 2027-01-14
+available · fact, verified · 5/5 · observed 2026-12-28 · review by 2027-01-20
 
 The Hearts table with its Deal button is complete about a second and a half after opening, before the advertisement beside it arrives.
 
@@ -968,7 +972,7 @@ Evidence: [cardgames-io.doc.questions](../rivals/CARDGAMES_IO.md#cardgames-iodoc
 
 #### cardgames-io.player-counts.hearts
 
-not-offered · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+not-offered · claim, documented · not rated · observed 2026-12-28 · review by 2027-03-28
 
 Hearts always has four seats, filled by the computer or by people.
 
@@ -1153,9 +1157,9 @@ Start a game, look back and take a move back.
 
 ### cardgames-io.flow.own-opponent
 
-**Draw an own opponent and drop the holiday theme**
+**Draw an own opponent**
 
-customize-board · hearts · verified · 3 steps · 2026-12-22
+customize-board · hearts · verified · 2 steps · 2026-12-28
 
 Change who sits at the table and how it looks.
 
@@ -1166,14 +1170,14 @@ Change who sits at the table and how it looks.
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
 | 1 | player | Opens options and presses Customize opponents. | A page shows the three opponents; pressing one opens a face editor with a name field. | [cardgames-io.opponents-desktop.editor](../rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopeditor) |
-| 2 | player | Types a new name and saves the face. | Back at the table the renamed opponent sits in its place, in the snowy December theme. | [cardgames-io.opponents-desktop.named](../rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopnamed) |
-| 3 | player | Switches holiday themes off in the options and loads the page again. | The table stands on a plain light page; the renamed opponent is kept. | [cardgames-io.opponents-desktop.plain](../rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopplain) |
+| 2 | player | Types a new name and saves the face. | Back at the table the renamed opponent sits in its place. | [cardgames-io.opponents-desktop.named](../rivals/CARDGAMES_IO.md#cardgames-ioopponents-desktopnamed) |
 
 **Complete when.** Names and look are kept in this browser without an account.
 
 **Branches**
 
 - A dark theme is a separate switch in the same panel.
+- While a holiday theme runs, a line under the table turns it off.
 
 **What works**
 
@@ -1370,7 +1374,7 @@ Picking one of your pieces tints its square and every square it may go to in gre
 
 **After Undo**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:33:27Z · [source](https://cardgames.io/chess/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:37:20Z · [source](https://cardgames.io/chess/)
 
 Undo takes back the last exchange of moves and shortens the move list, leaving the visitor to move again.
 
@@ -1380,7 +1384,7 @@ Undo takes back the last exchange of moves and shortens the move list, leaving t
 
 **Tapping a piece of the other side**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:33:29Z · [source](https://cardgames.io/chess/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:37:22Z · [source](https://cardgames.io/chess/)
 
 Tapping an opposing piece changes nothing on the board and a short line under it says that the piece is not yours.
 
@@ -1400,7 +1404,7 @@ A small panel over the board offers three drawn opponents by name, marked easy, 
 
 **Chess options**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:33:44Z · [source](https://cardgames.io/chess/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:37:36Z · [source](https://cardgames.io/chess/)
 
 Chess has switches for sounds, highlighted moves, the history panel and notifications plus five game speeds, beside the switches shared by all games.
 
@@ -1410,7 +1414,7 @@ Chess has switches for sounds, highlighted moves, the history panel and notifica
 
 **Phone opponent choice**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T07:13:37Z · [source](https://cardgames.io/chess/)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T22:37:46Z · [source](https://cardgames.io/chess/)
 
 New Game from the phone menu puts a small card over the board with three drawn opponents marked easy, medium and hard. The board fills the width, with the move strip and Multiplayer button under it.
 
@@ -1504,7 +1508,7 @@ Rules, difficulty levels, input by mouse or keyboard and puzzle generation.
 
 **Opponent choice on the sister site**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:33:55Z · [source](https://simplegames.io/four-tac-toe/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:38:18Z · [source](https://simplegames.io/four-tac-toe/)
 
 The sister site linked from More games opens its nine-grid tic-tac-toe with a choice between a local human and named computer opponents labelled easy, normal and hard.
 
@@ -1514,7 +1518,7 @@ The sister site linked from More games opens its nine-grid tic-tac-toe with a ch
 
 **Hearts opens on the table**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:43:42Z · [source](https://cardgames.io/hearts/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:38:22Z · [source](https://cardgames.io/hearts/)
 
 The Hearts page opens straight onto a table with three named computer faces, one Deal button, a status box and a running score table. No sign-in, setup or cookie wall comes first.
 
@@ -1584,77 +1588,77 @@ A panel names who won the hand and shows a table with this hand and the running 
 
 **Multiplayer asks for a display name**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:37:32Z · [source](https://cardgames.io/hearts/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:11:28Z · [source](https://cardgames.io/hearts/)
 
 Pressing Multiplayer asks only for a display name to show other players, with Cancel and a disabled OK until something is typed.
 
-![Multiplayer asks for a display name](../../../docs/competitive-intelligence/images/cardgames-io-33e7cc009bd87cbb.webp)
+![Multiplayer asks for a display name](../../../docs/competitive-intelligence/images/cardgames-io-ee461e5df80d07c6.webp)
 
 #### cardgames-io.hearts-panels.options
 
 **Options panel**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:37:22Z · [source](https://cardgames.io/hearts/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:11:18Z · [source](https://cardgames.io/hearts/)
 
-One options panel splits Hearts settings (sound, scorecard, opponent points, five-step game speed) from site-wide switches for card spread, interstitial ads, dark theme, photosensitive mode, holiday themes, confetti and opponent customisation.
+One options panel splits Hearts settings (sound, scorecard, opponent points, five-step game speed) from site-wide switches for card spread, interstitial ads, dark theme, photosensitive mode, confetti and the multiplayer button, with links to customise opponents and to blocked and favourite users.
 
-![Options panel](../../../docs/competitive-intelligence/images/cardgames-io-e44ac2b1e6dff295.webp)
+![Options panel](../../../docs/competitive-intelligence/images/cardgames-io-5d3aa58308a94908.webp)
 
 #### cardgames-io.hearts-panels.stats
 
 **Statistics page**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:37:25Z · [source](https://cardgames.io/hearts/statistics/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:11:21Z · [source](https://cardgames.io/hearts/statistics/)
 
 A statistics page counts hands started, finished and abandoned, time per hand, win and loss rates, average score, tricks taken, shot-the-moon count and winning and losing streaks, all without an account.
 
-![Statistics page](../../../docs/competitive-intelligence/images/cardgames-io-e09f098862dca615.webp)
+![Statistics page](../../../docs/competitive-intelligence/images/cardgames-io-52e13ad31bb70a30.webp)
 
 #### cardgames-io.hearts-phone.landing
 
 **Phone table before the deal**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T04:37:36Z · [source](https://cardgames.io/hearts/)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T23:11:32Z · [source](https://cardgames.io/hearts/)
 
-On a phone the table fills the screen with a menu button, opponents on three sides, one Deal button and the score table at the bottom; a holiday theme notice sits below.
+On a phone the table fills the screen with a menu button, opponents on three sides, one Deal button and the score table at the bottom.
 
-![Phone table before the deal](../../../docs/competitive-intelligence/images/cardgames-io-19bc365e9af04f08.webp)
+![Phone table before the deal](../../../docs/competitive-intelligence/images/cardgames-io-540a218230c6e35e.webp)
 
 #### cardgames-io.hearts-phone.pass
 
 **Phone passing step**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T04:37:40Z · [source](https://cardgames.io/hearts/)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T23:11:37Z · [source](https://cardgames.io/hearts/)
 
 The phone passing step shows the overlapping hand in one row, each card exposing only its rank and suit corner, with the pass arrow mid-table.
 
-![Phone passing step](../../../docs/competitive-intelligence/images/cardgames-io-f0e7dd2ea8c87011.webp)
+![Phone passing step](../../../docs/competitive-intelligence/images/cardgames-io-395af7f978a1965c.webp)
 
 #### cardgames-io.hearts-phone.pass-picked
 
 **Phone with three cards picked**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T04:37:43Z · [source](https://cardgames.io/hearts/)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T23:11:39Z · [source](https://cardgames.io/hearts/)
 
 Three picked cards rise slightly in the phone hand and the status box above it asks to press the arrow.
 
-![Phone with three cards picked](../../../docs/competitive-intelligence/images/cardgames-io-6e3062c1da4f50c5.webp)
+![Phone with three cards picked](../../../docs/competitive-intelligence/images/cardgames-io-1ca1c365e058954f.webp)
 
 #### cardgames-io.hearts-phone.play
 
 **Phone trick play**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T04:37:47Z · [source](https://cardgames.io/hearts/)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T23:11:44Z · [source](https://cardgames.io/hearts/)
 
 On a phone a trick starts with the two of clubs in the middle while the whole hand stays in one overlapping row and the status box says it is your turn.
 
-![Phone trick play](../../../docs/competitive-intelligence/images/cardgames-io-70eadc803fc3d140.webp)
+![Phone trick play](../../../docs/competitive-intelligence/images/cardgames-io-25ebc78f2adc6e29.webp)
 
 #### cardgames-io.hearts-reload.after
 
 **After loading the page again**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:41:42Z · [source](https://cardgames.io/hearts/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:42:43Z · [source](https://cardgames.io/hearts/)
 
 Loading the page again drops the hand: the table is empty and shows the Deal button and zero scores, with no offer to continue.
 
@@ -1684,7 +1688,7 @@ Tapping a card that may not be played leaves it in the hand, and the yellow box 
 
 **Full game menu**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:38:16Z · [source](https://cardgames.io/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:42:53Z · [source](https://cardgames.io/)
 
 The More games link unfolds a full menu grouped by kind of game, with cards for a daily solitaire, a random game and a sister site.
 
@@ -1694,7 +1698,7 @@ The More games link unfolds a full menu grouped by kind of game, with cards for 
 
 **Home page**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:38:13Z · [source](https://cardgames.io/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:42:50Z · [source](https://cardgames.io/)
 
 The home page is a grid of drawn icons for every game in alphabetical order, with a cartoon host greeting the visitor, a row of popular games on top and advertising on both sides.
 
@@ -1704,7 +1708,7 @@ The home page is a grid of drawn icons for every game in alphabetical order, wit
 
 **Home page on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T04:38:23Z · [source](https://cardgames.io/)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T22:43:00Z · [source](https://cardgames.io/)
 
 On a phone the games are a grid of icons four across under the site name and a menu button.
 
@@ -1714,7 +1718,7 @@ On a phone the games are a grid of icons four across under the site name and a m
 
 **Menu on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T04:38:29Z · [source](https://cardgames.io/hearts/)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T22:43:06Z · [source](https://cardgames.io/hearts/)
 
 The menu button opens a full-height list with the actions of the current game first and the other games below.
 
@@ -1724,47 +1728,37 @@ The menu button opens a full-height list with the actions of the current game fi
 
 **Opponent editor**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:14:50Z · [source](https://cardgames.io/opponents/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:10:59Z · [source](https://cardgames.io/opponents/)
 
 The opponent editor from the options panel: a large drawn face, a name field and tabs for skin colour, eyes, hairstyle, hair colour, mouth and ready-made faces, with a Save face button.
 
-![Opponent editor](../../../docs/competitive-intelligence/images/cardgames-io-97da6cc63c382e32.webp)
+![Opponent editor](../../../docs/competitive-intelligence/images/cardgames-io-c63e4aeeea173af6.webp)
 
 #### cardgames-io.opponents-desktop.missing
 
 **Unknown address**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:15:13Z · [source](https://cardgames.io/no-such-game/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:11:12Z · [source](https://cardgames.io/no-such-game/)
 
 The page for an unknown address keeps the normal menu; a drawn host says sorry in a speech bubble and the full grid of games follows at once.
 
-![Unknown address](../../../docs/competitive-intelligence/images/cardgames-io-f19a4ffd4d31defb.webp)
+![Unknown address](../../../docs/competitive-intelligence/images/cardgames-io-c6e31c9c392655b6.webp)
 
 #### cardgames-io.opponents-desktop.named
 
 **Table with the renamed opponent**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:14:57Z · [source](https://cardgames.io/hearts/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:11:07Z · [source](https://cardgames.io/hearts/)
 
-Back at the hearts table the renamed opponent sits at the top under the new name, inside the snowy Christmas theme that is on by default in December.
+Back at the hearts table the renamed opponent sits at the top under the new name, with the face that was saved.
 
-![Table with the renamed opponent](../../../docs/competitive-intelligence/images/cardgames-io-eb2aba7e0b403f3a.webp)
-
-#### cardgames-io.opponents-desktop.plain
-
-**Table without the holiday theme**
-
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:15:09Z · [source](https://cardgames.io/hearts/)
-
-The same table after switching holiday themes off and loading the page again: a plain light blue page without snow, hats or snowman; the renamed opponent is kept.
-
-![Table without the holiday theme](../../../docs/competitive-intelligence/images/cardgames-io-8505e29c16d4e4ab.webp)
+![Table with the renamed opponent](../../../docs/competitive-intelligence/images/cardgames-io-d07277030e512b38.webp)
 
 #### cardgames-io.rules-desktop.dark
 
 **Dark theme**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:38:46Z · [source](https://cardgames.io/hearts/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:45:26Z · [source](https://cardgames.io/hearts/)
 
 The dark theme switched on from the options panel.
 
@@ -1774,7 +1768,7 @@ The dark theme switched on from the options panel.
 
 **Hearts rules**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:38:36Z · [source](https://cardgames.io/hearts/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:45:16Z · [source](https://cardgames.io/hearts/)
 
 The rules are a numbered list written in the first person on the same page as the table, with a link to a video version at the top.
 
@@ -1794,7 +1788,7 @@ Both grids sit side by side: hits are red crosses, misses blue dots, a sunk ship
 
 **The first shot**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:41:55Z · [source](https://cardgames.io/seabattle/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:45:39Z · [source](https://cardgames.io/seabattle/)
 
 After the first exchange of shots a sentence under the grids names the opponent's target by coordinate, its result and whose turn it is, while a dot marks each miss.
 
@@ -1814,7 +1808,7 @@ Ships arrive already placed on your grid; dragging moves them, a click rotates, 
 
 **Sound choice on the first start**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T04:41:49Z · [source](https://cardgames.io/seabattle/)
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:45:33Z · [source](https://cardgames.io/seabattle/)
 
 The first start asks whether to play with loud sounds or silently and says where to change it later.
 
@@ -1824,7 +1818,7 @@ The first start asks whether to play with loud sounds or silently and says where
 
 **Phone battle**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T07:34:22Z · [source](https://cardgames.io/seabattle/)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T22:47:56Z · [source](https://cardgames.io/seabattle/)
 
 Phone battle: the target grid keeps the full width while the own fleet shrinks to a small grid in the lower corner. Misses are dots, hits red crosses, and a line tells where the opponent shot and whose turn it is.
 
@@ -1834,7 +1828,7 @@ Phone battle: the target grid keeps the full width while the own fleet shrinks t
 
 **Phone fleet placement**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T07:33:51Z · [source](https://cardgames.io/seabattle/)
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T22:47:24Z · [source](https://cardgames.io/seabattle/)
 
 Phone placement: the fleet is already spread over a full-width grid, a line explains dragging and tapping to rotate, a small button reshuffles, and Ready to start sits at the bottom.
 

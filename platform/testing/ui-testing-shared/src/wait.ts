@@ -1,3 +1,4 @@
+import { sleep } from '@platform/clock-shared/sleep';
 import type { Timers } from '@platform/clock-shared/types';
 
 import { TimeoutError } from './timeout-error';
@@ -59,10 +60,4 @@ async function betweenPolls(
     return;
   }
   await sleep(intervalMs, timers);
-}
-
-function sleep(ms: number, timers: Timers): Promise<void> {
-  return new Promise((resolve) => {
-    timers.setTimeout(resolve, ms);
-  });
 }

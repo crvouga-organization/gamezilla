@@ -4,11 +4,14 @@ import { onBoard, onReview } from './game-frame-board.example';
 import { FRAME_NO_PLAY } from './game-frame-empty';
 import {
   AVERY,
+  AVERY_LONG,
   BOT,
   FRAME_CONTROLS_EXCLUDE,
   frameArgs,
   FRAME_HELD as HELD,
   JORDAN,
+  JORDAN_LONG,
+  LONG_NAMED_PEOPLE,
   MID_GAME_MOVES,
   MID_GAME_RECORD,
   MORGAN,
@@ -334,25 +337,11 @@ export const LongContent: Story = {
   args: {
     error:
       'Every side makes its secret choice before play goes on. Wait for the other players, then try again.',
+    people: LONG_NAMED_PEOPLE,
     table: {
       shape: 'strip',
-      near: playSeat(
-        seat(
-          'white',
-          person('avery'),
-          'avery_the_extraordinarily_patient_strategist'
-        ),
-        { deciding: true }
-      ),
-      others: [
-        playSeat(
-          seat(
-            'black',
-            person('jordan'),
-            'jordan_plays_every_single_evening_online'
-          )
-        ),
-      ],
+      near: playSeat(AVERY_LONG, { deciding: true }),
+      others: [playSeat(JORDAN_LONG)],
     },
   },
 };

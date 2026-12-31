@@ -28,6 +28,7 @@ import type { SubscriptionRuntime } from './subscription-runtime';
 
 export type AckFence = {
   readonly statements: readonly Sql<unknown>[];
+  readonly read?: (tx: SqlClient) => Promise<void>;
   readonly committed: (
     numbers: Readonly<Record<string, string>> | undefined
   ) => void;
@@ -172,6 +173,7 @@ export async function fenceSave(
     engine.refreshTopics?.();
   }
   const saved = runtime.checks.positions.saving();
+  let rowsWritten = rows;
   return {
     statements: [
       ...(change === null
@@ -179,10 +181,13 @@ export async function fenceSave(
         : outdateEarlierAnswers(registry, { tables, untouched }, change)),
       ...forgetPositions(registry, rows),
     ],
+    read: async (tx) => {
+      if (rows !== null) rowsWritten = await readRowsWritten(tx, mutationIds);
+    },
     committed: (numbers) => {
       const save: OwnSave = {
         numbers: numbers ?? {},
-        rows,
+        rows: rowsWritten,
         holds: ({ name }, table) =>
           isHeldBy(registry[name], table === null ? null : [table]),
       };

@@ -45,7 +45,7 @@ const tabNames = () => screen.getAllByRole('tab').map((tab) => tab.textContent);
 test('a guest opens Space settings straight onto Sound, with the Game music switch', () => {
   const page = openSettings(false);
   expect(page()).toEqual({ area: 'settings', tab: 'sound' });
-  expect(tabNames()).toEqual(['Sound', 'People', 'Theme']);
+  expect(tabNames()).toEqual(['Sound', 'People']);
   expect(screen.getByTestId('settings-music-switch')).toBeTruthy();
   expect(screen.queryByTestId(Handles.spaceSettingsName)).toBeNull();
 });
@@ -53,7 +53,7 @@ test('a guest opens Space settings straight onto Sound, with the Game music swit
 test('whoever manages the space keeps General first and reaches Sound beside it', () => {
   const page = openSettings(true);
   expect(page()).toEqual({ area: 'settings', tab: 'general' });
-  expect(tabNames()).toEqual(['General', 'Sound', 'People', 'Theme']);
+  expect(tabNames()).toEqual(['General', 'Sound', 'People']);
   expect(screen.getByTestId(Handles.spaceSettingsName).textContent).toBe(
     'Game night'
   );
@@ -115,7 +115,7 @@ test('a following device keeps Space settings enabled and opens Sound controls e
   flush();
 
   expect(page()).toEqual({ area: 'settings', tab: 'sound' });
-  expect(tabNames()).toEqual(['Sound', 'People', 'Theme']);
+  expect(tabNames()).toEqual(['Sound', 'People']);
   expect(screen.getByTestId('sound-effects-switch')).toBeTruthy();
   expect(screen.getByTestId('settings-companion-speech-switch')).toBeTruthy();
   expect(screen.getByTestId('settings-music-switch')).toBeTruthy();

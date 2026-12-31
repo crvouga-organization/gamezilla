@@ -1,297 +1,261 @@
+import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Edit } from '@platform/ui-semantic-client/semantic-field';
+import { PreferenceToggle } from '@platform/ui-semantic-client/semantic-collection';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import { Edit, Field } from '@platform/ui-semantic-client/semantic-field';
+import { useOptionalRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { Ancestor } from '@platform/ui-semantic-client/semantic-page';
-import { Page } from '@platform/ui-semantic-client/semantic-page';
-import {
-  PortraitPreview,
-  PortraitSeed,
-} from '@platform/ui-semantic-client/semantic-profile';
-import {
-  Related,
-  Section,
-  Supplementary,
-  Task,
-} from '@platform/ui-semantic-client/semantic-section';
+import { Section, Task } from '@platform/ui-semantic-client/semantic-section';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import { Confirmation } from '@platform/ui-semantic-client/semantic-surface';
-import type { AvatarConfig } from '@product/profile-shared/avatar-config';
-import { resolveAvatarSeed } from '@product/profile-shared/avatar-config';
+import {
+  DinosaurDesigner,
+  useAccessContent,
+} from '@product/permissions-client/access-content';
+import type { ProfilePet } from '@product/profile-shared/profile-appearance';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
-import { avatarEditorFields, avatarStyleKey } from './avatar-editor-fields';
-import {
-  BackgroundChoice,
-  PortraitFeature,
-  PortraitStyle,
-} from './avatar-editor-pickers';
-import { avatarStyle, avatarStyleSettled } from './avatar-style';
-import { selectedVariantForField } from './option-helpers';
-import { ProfileDiceBearAvatar } from './public-profile-dicebear-avatar';
+import { createSignal, Show } from 'solid-js';
 import type { AvatarDestination } from './use-leave-profile-editor';
 
-type AvatarEditorStatus = 'loading' | 'ready';
-
 export type AvatarEditorScreenViewProps = {
-  readonly status: AvatarEditorStatus;
-  readonly fromProfile?: boolean | undefined;
-  /** The look being edited; starts as the saved avatar. */
-  readonly draft: AvatarConfig;
-  /** The profile (or device) id a blank seed falls back to. */
-  readonly seedFallback: string;
-  /** The draft differs from the saved avatar and there is a profile to save to. */
-  readonly canSave: boolean;
-  /** Leaving with unsaved changes asks first. */
-  readonly confirmingDiscard: boolean;
-  /** Inline notice for a refused avatar change, under the preview. */
-  readonly notice?: JSX.Element;
-  readonly onDraftChange: (draft: AvatarConfig) => void;
-  readonly onRandomizeSeed: () => void;
-  readonly onCopySeed: () => void;
-  /** Breadcrumb and Cancel: leaves, or asks first when the draft is dirty. */
-  readonly onBack: (destination?: AvatarDestination) => void;
-  readonly onConfirmDiscard: () => void;
-  readonly onKeepEditing: () => void;
-  /** Saves the draft; rejects when the change is refused. */
-  readonly onSave: () => Promise<void>;
+  status: 'ready' | 'loading';
+  fromProfile: boolean;
+  draft: ProfilePet;
+  editable: boolean;
+  canSave: boolean;
+  canReset: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
+  confirmingDiscard: boolean;
+  nameError?: LocalizedString | undefined;
+  notice?: JSX.Element;
+  onDraftChange: (draft: ProfilePet) => void;
+  onUndo: () => void;
+  onRedo: () => void;
+  onReset: () => void;
+  onBack: (destination?: AvatarDestination) => void;
+  onConfirmDiscard: () => void;
+  onKeepEditing: () => void;
+  onSave: () => Promise<void>;
 };
 
-function EditorLoading(props: {
-  breadcrumbs: readonly Ancestor[];
-}): JSX.Element {
-  return (
-    <Page purpose="editor" route="avatar-editor" trail={props.breadcrumbs}>
-      <Related relationship="settings">
-        <Task>
-          <PortraitPreview>
-            <Loading scope="preview" />
-          </PortraitPreview>
-        </Task>
-      </Related>
-    </Page>
-  );
-}
+type StudioProps = {
+  editor: AvatarEditorScreenViewProps;
+  saving: boolean;
+};
 
-function TraitPickers(props: {
-  readonly fields: readonly ReturnType<
-    typeof avatarEditorFields
-  >['featureEnums'][number][];
-  readonly styleKey: ReturnType<typeof avatarStyleKey>;
-  readonly seed: string;
-  readonly options: Record<string, unknown>;
-  readonly onOptionsChange: (options: Record<string, unknown>) => void;
-}): JSX.Element {
-  return (
-    <Show when={props.fields.length > 0}>
-      <Supplementary subject="traits">
-        <Related relationship="attributes">
-          <For each={props.fields}>
-            {(field, index) => (
-              <PortraitFeature
-                field={field}
-                styleKey={props.styleKey}
-                seed={props.seed}
-                options={props.options}
-                selectedVariant={selectedVariantForField(
-                  field,
-                  props.options[field.key]
-                )}
-                triggerTestId={
-                  index() === 0 ? Handles.profileAvatarTrait : null
-                }
-                onSelect={(variant) => {
-                  const next = { ...props.options };
-                  if (variant === null) delete next[field.key];
-                  else next[field.key] = [variant];
-                  props.onOptionsChange(next);
-                }}
-              />
-            )}
-          </For>
-        </Related>
-      </Supplementary>
-    </Show>
-  );
-}
-
-function StyleAndTraits(props: {
-  readonly editor: Pick<
-    AvatarEditorScreenViewProps,
-    'draft' | 'seedFallback' | 'onDraftChange'
-  >;
-}): JSX.Element {
-  const styleKey = createMemo(() => avatarStyleKey(props.editor.draft));
-  const fields = createMemo(() => avatarEditorFields(avatarStyle(styleKey())));
-  const seed = () =>
-    props.editor.draft.seed.trim() || props.editor.seedFallback;
-  const setOptions = (options: Record<string, unknown>) =>
-    props.editor.onDraftChange({ ...props.editor.draft, options });
-  return (
-    <>
-      <PortraitStyle
-        styleKey={styleKey()}
-        seed={seed()}
-        onChange={(key) =>
-          props.editor.onDraftChange({
-            ...props.editor.draft,
-            style: key,
-            options: {},
-          })
-        }
-      />
-      <TraitPickers
-        fields={fields().featureEnums}
-        styleKey={styleKey()}
-        seed={seed()}
-        options={props.editor.draft.options}
-        onOptionsChange={setOptions}
-      />
-      <For each={fields().colorFields}>
-        {(field) => (
-          <BackgroundChoice
-            field={field}
-            options={props.editor.draft.options}
-            onOptionsChange={setOptions}
-          />
-        )}
-      </For>
-    </>
-  );
-}
-
-function EditorContent(props: {
-  readonly editor: AvatarEditorScreenViewProps;
-}): JSX.Element {
+function DraftTools(props: StudioProps): JSX.Element {
   const { t } = useLingui();
-  const heroConfig = createMemo<AvatarConfig>(() => ({
-    style: avatarStyleKey(props.editor.draft),
-    seed: resolveAvatarSeed(props.editor.draft, props.editor.seedFallback),
-    options: props.editor.draft.options,
-  }));
   return (
-    <Related relationship="settings">
-      <Task>
-        <PortraitPreview>
-          <ProfileDiceBearAvatar
-            config={heroConfig()}
-            fallbackSeed={props.editor.seedFallback}
-            purpose="editor"
-          />
-        </PortraitPreview>
-        <Action
-          scope="step"
-          purpose="alternative"
-          label={t`Shuffle`}
-          name={t`Shuffle for a new look`}
-          task="shuffle"
-          run={() => props.editor.onRandomizeSeed()}
-          dataSet={{ testid: 'profile-avatar-shuffle' }}
+    <Section purpose="identity">
+      <Action
+        purpose="support"
+        label={t`Undo`}
+        run={() => props.editor.onUndo()}
+        disabled={props.saving || !props.editor.canUndo}
+        dataSet={{ testid: 'pet-undo' }}
+      />
+      <Action
+        purpose="support"
+        label={t`Redo`}
+        run={() => props.editor.onRedo()}
+        disabled={props.saving || !props.editor.canRedo}
+        dataSet={{ testid: 'pet-redo' }}
+      />
+      <Action
+        purpose="support"
+        label={t`Start over`}
+        run={() => props.editor.onReset()}
+        disabled={props.saving || !props.editor.canReset}
+        dataSet={{ testid: 'pet-reset' }}
+      />
+    </Section>
+  );
+}
+
+function PetIdentity(props: StudioProps): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Section purpose="preference">
+      <Field
+        meaning="proper-name"
+        label={<Trans>Dinosaur name</Trans>}
+        disabled={props.saving}
+        limit={20}
+        value={props.editor.draft.name}
+        onEdit={(name) =>
+          props.editor.onDraftChange({ ...props.editor.draft, name })
+        }
+        error={props.editor.nameError}
+        dataSet={{ testid: 'profile-pet-name' }}
+      />
+      <PreferenceToggle
+        title={t`Use this dinosaur as my public avatar`}
+        description={t`People will see this look beside your name across the app until you reset it, even if support ends. Profile privacy controls who can see its nickname.`}
+        value={props.editor.draft.shared}
+        disabled={props.saving}
+        change={(shared) =>
+          props.editor.onDraftChange({ ...props.editor.draft, shared })
+        }
+        switchDataSet={{ testid: 'profile-share-pet' }}
+      />
+    </Section>
+  );
+}
+
+function GuestPreview(): JSX.Element {
+  const copy = useAccessContent();
+  return (
+    <Section purpose="preference">
+      <Narrative purpose="body">
+        <Trans>
+          Try every look for free. With {copy.name}, you can save your own
+          dinosaur. Everyone plays the same games without ads.
+        </Trans>
+      </Narrative>
+    </Section>
+  );
+}
+
+function Studio(props: StudioProps): JSX.Element {
+  return (
+    <Task>
+      <Section purpose="preference">
+        <DinosaurDesigner
+          name={props.editor.draft.name}
+          disabled={props.saving}
+          look={props.editor.draft.look}
+          change={(look) =>
+            props.editor.onDraftChange({ ...props.editor.draft, look })
+          }
+          tools={<DraftTools editor={props.editor} saving={props.saving} />}
         />
         {props.editor.notice}
-      </Task>
-      <Section purpose="form">
-        <StyleAndTraits editor={props.editor} />
-        <Supplementary subject="seed">
-          <PortraitSeed
-            testId={Handles.profileAvatarSeed}
-            seed={props.editor.draft.seed}
-            onSeedChange={(seed) =>
-              props.editor.onDraftChange({ ...props.editor.draft, seed })
-            }
-            onCopy={() => props.editor.onCopySeed()}
-          />
-        </Supplementary>
       </Section>
-    </Related>
+      <Show when={props.editor.editable} fallback={<GuestPreview />}>
+        <PetIdentity editor={props.editor} saving={props.saving} />
+      </Show>
+    </Task>
   );
 }
 
-function avatarEditorBreadcrumbs(
-  fromProfile: AvatarEditorScreenViewProps['fromProfile'],
-  onBack: AvatarEditorScreenViewProps['onBack']
-): readonly Ancestor[] {
-  const profile = {
+function trail(p: AvatarEditorScreenViewProps): readonly Ancestor[] {
+  const home = {
     name: <Trans>Profile</Trans>,
     href: '/profile',
-    onClick: () => onBack('/profile'),
+    onClick: () => p.onBack('/profile'),
   };
-  const avatar = { name: <Trans>Avatar</Trans> };
-  if (fromProfile) return [profile, avatar];
-  return [
-    profile,
-    {
-      name: <Trans>Edit profile</Trans>,
-      href: '/profile/edit',
-      onClick: () => onBack('/profile/edit'),
+  const studio = { name: <Trans>Dinosaur studio</Trans> };
+  return p.fromProfile
+    ? [home, studio]
+    : [
+        home,
+        {
+          name: <Trans>Edit profile</Trans>,
+          href: '/profile/edit',
+          onClick: () => p.onBack('/profile/edit'),
+        },
+        studio,
+      ];
+}
+
+function DiscardPrompt(props: {
+  editor: AvatarEditorScreenViewProps;
+}): JSX.Element {
+  return (
+    <Confirmation
+      consequence="destructive"
+      visible={props.editor.confirmingDiscard}
+      title={<Trans>Discard changes?</Trans>}
+      message={<Trans>You’ll lose your unsaved dinosaur changes.</Trans>}
+      confirmLabel={<Trans>Discard changes</Trans>}
+      cancelLabel={<Trans>Keep editing</Trans>}
+      onConfirm={() => props.editor.onConfirmDiscard()}
+      onCancel={() => props.editor.onKeepEditing()}
+      confirmDataSet={{ testid: Handles.profileAvatarDiscardConfirm }}
+      cancelDataSet={{ testid: Handles.profileAvatarDiscardKeep }}
+    />
+  );
+}
+function useStudioSave(p: AvatarEditorScreenViewProps) {
+  const router = useOptionalRouter();
+  const [saving, setSaving] = createSignal(false);
+  const save = async () => {
+    setSaving(true);
+    try {
+      await p.onSave();
+    } finally {
+      setSaving(false);
+    }
+  };
+  return {
+    saving,
+    allowed: () => p.status === 'ready' && (p.editable ? p.canSave : !!router),
+    run: () => {
+      if (p.editable) return save();
+      router?.push('/more/billing');
+      return Promise.resolve('handled' as const);
     },
-    avatar,
-  ];
+  };
 }
 
 /**
- * `/profile/avatar`, presentational: the avatar preview with Shuffle for a
- * new look under it, the style, trait and background pickers, the seed that
- * names the look last, Save / Cancel and the discard confirmation.
- * `AvatarEditorScreen` owns the draft and the save mutation.
+ * Presents the dinosaur studio for a draft supplied by the caller. Everyone
+ * can preview a look. The caller controls editing, save eligibility and
+ * navigation away from unsaved changes.
  */
 export function AvatarEditorScreenView(
-  props: AvatarEditorScreenViewProps
+  p: AvatarEditorScreenViewProps
 ): JSX.Element {
   const { t } = useLingui();
-  const breadcrumbs = createMemo(() =>
-    avatarEditorBreadcrumbs(props.fromProfile, props.onBack)
-  );
-  const opened = createMemo<boolean>(
-    (was) =>
-      was === true ||
-      (props.status === 'ready' &&
-        avatarStyleSettled(avatarStyleKey(props.draft)))
-  );
+  const save = useStudioSave(p);
+  const copy = useAccessContent();
   return (
     <>
-      <Confirmation
-        consequence="destructive"
-        visible={props.confirmingDiscard}
-        title={<Trans>Discard changes?</Trans>}
-        message={
-          <Trans>Your avatar changes are not saved and will be lost.</Trans>
-        }
-        confirmLabel={<Trans>Discard changes</Trans>}
-        cancelLabel={<Trans>Keep editing</Trans>}
-        onConfirm={() => props.onConfirmDiscard()}
-        onCancel={() => props.onKeepEditing()}
-        confirmDataSet={{ testid: Handles.profileAvatarDiscardConfirm }}
-        cancelDataSet={{ testid: Handles.profileAvatarDiscardKeep }}
-      />
-      <Show
-        when={opened()}
-        fallback={<EditorLoading breadcrumbs={breadcrumbs()} />}
+      <DiscardPrompt editor={p} />
+      <Edit
+        subject="portrait"
+        route="avatar-editor"
+        reading={p.status === 'loading'}
+        trail={trail(p)}
+        cancel={{
+          label: <Trans>Close</Trans>,
+          run: () => p.onBack(),
+          dataSet: { testid: Handles.profileAvatarCancel },
+        }}
+        save={{
+          label: p.editable ? (
+            p.draft.shared ? (
+              <Trans>Save as public avatar</Trans>
+            ) : (
+              <Trans>Save privately</Trans>
+            )
+          ) : (
+            <Trans>Explore {copy.name}</Trans>
+          ),
+          pending: p.editable ? (
+            <Trans>Saving…</Trans>
+          ) : (
+            <Trans>Opening…</Trans>
+          ),
+          success: t`Saved`,
+          failure: t`Couldn’t save your dinosaur`,
+          run: save.run,
+          get allowed() {
+            return save.allowed();
+          },
+          dataSet: { testid: Handles.profileAvatarSave },
+        }}
       >
-        <Edit
-          subject="portrait"
-          route="avatar-editor"
-          trail={breadcrumbs()}
-          cancel={{
-            label: <Trans>Cancel</Trans>,
-            run: () => props.onBack(),
-            dataSet: { testid: Handles.profileAvatarCancel },
-          }}
-          save={{
-            label: <Trans>Save</Trans>,
-            pending: <Trans>Saving…</Trans>,
-            success: t`Saved`,
-            failure: t`Couldn't save`,
-            run: () => props.onSave(),
-            get allowed() {
-              return props.canSave;
-            },
-            dataSet: { testid: Handles.profileAvatarSave },
-          }}
+        <Show
+          when={p.status === 'ready'}
+          fallback={<Loading scope="preview" />}
         >
-          <EditorContent editor={props} />
-        </Edit>
-      </Show>
+          <Studio editor={p} saving={save.saving()} />
+        </Show>
+      </Edit>
     </>
   );
 }

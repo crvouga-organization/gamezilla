@@ -1,0 +1,83 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-late-resignation-was-told-to-abort",
+  "summary": "Resigning after the end of a matched game was refused with the advice to abort it: late news had started its emptied room again at the opening",
+  "invariant": "matched-command.answer-says-what-happened",
+  "issue": 4258,
+  "failedAt": "365bce6e1cb340747f186610cd2e434d8f24c73e",
+  "minimumSteps": 10,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "1a37804de6d752c9",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 14,
+      "input": {
+        "begins": "played",
+        "choices": ["7d"],
+        "opening": {
+          "from": "4k3/4q3/8/8/3K4/8/8/8 w - - 0 1",
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextRoomCallIsLate",
+          "args": [1]
+        },
+        {
+          "action": "findChessOpponent",
+          "args": ["bob-phone", "5+0"]
+        },
+        {
+          "action": "findChessOpponent",
+          "args": ["ann-phone", "5+0"]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["ann-laptop", "d4c4", 0]
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["bob-phone", "e8d8", 0]
+        },
+        {
+          "action": "nextRoomCallIsLate",
+          "args": [1]
+        },
+        {
+          "action": "resignMultiplayer",
+          "args": ["ann-laptop"]
+        },
+        {
+          "action": "resignMultiplayer",
+          "args": ["bob-phone"]
+        },
+        {
+          "action": "nextRoomCallFails",
+          "args": []
+        },
+        {
+          "action": "elapse",
+          "args": [1]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { wallTimers } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createIsolatedProcess } from '@platform/os-server/wall-isolated-process';
 import type { IsolatedWorker } from '@platform/os-server/wall-isolated-worker';
 import { browserProcessChannel } from './browser-process-channel';
@@ -100,6 +100,15 @@ async function openBrowserTab<Open>(
   }
   return {
     driver: { ...driver, close },
+    beginFailureCleanup: () =>
+      acknowledged(
+        rpc({
+          target: 'driver',
+          path: [],
+          method: 'beginFailureCleanup',
+          args: [],
+        })
+      ),
     screencast: remoteScreencast(rpc),
     console: channel.consoleLines,
     network: channel.networkLines,

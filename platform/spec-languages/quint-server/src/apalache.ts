@@ -1,22 +1,14 @@
-// @io-wall-ok network filesystem process platform
+// @io-wall-ok filesystem platform
 
-import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
-import { createServer } from 'node:net';
-import { delimiter, join } from 'node:path';
+import { existsSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { delimiter, join, resolve } from 'node:path';
+import { miseWhere } from '@platform/formal-tools-server/tool-run';
 
 export const APALACHE_VERSION = '0.56.1';
 
 const INSTALL_HINT = `run \`mise install\` at the repo root (mise.toml pins Apalache ${APALACHE_VERSION} as http:apalache and the JVM it needs), or set APALACHE_HOME to an Apalache ${APALACHE_VERSION} distribution`;
 
 type Env = Readonly<Record<string, string | undefined>>;
-
-function miseWhere(tool: string, cwd: string): string | null {
-  const result = spawnSync('mise', ['where', tool], { cwd, encoding: 'utf8' });
-  if (result.error !== undefined || result.status !== 0) return null;
-  const path = result.stdout.trim();
-  return path.length > 0 ? path : null;
-}
 
 function jar(home: string): string {
   return join(home, 'lib', 'apalache.jar');
@@ -29,7 +21,7 @@ export function resolveApalache(
   const home =
     fromEnv !== undefined && fromEnv.length > 0
       ? fromEnv
-      : miseWhere('http:apalache', import.meta.dir);
+      : miseWhere(import.meta.dir, 'http:apalache');
   if (home === null) {
     return {
       error: `quint verify: Apalache is not installed — ${INSTALL_HINT}`,
@@ -44,7 +36,7 @@ export function resolveApalache(
 }
 
 function pathWithJava(path: string, platform: NodeJS.Platform): string {
-  const java = miseWhere('java', import.meta.dir);
+  const java = miseWhere(import.meta.dir, 'java');
   const binary = platform === 'win32' ? 'java.exe' : 'java';
   if (java === null || !existsSync(join(java, 'bin', binary))) return path;
   return `${join(java, 'bin')}${delimiter}${path}`;
@@ -121,18 +113,12 @@ export function verifyEnv(input: {
   };
 }
 
-export async function freePort(): Promise<number> {
-  return await new Promise((resolve, reject) => {
-    const server = createServer();
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const address = server.address();
-      const port =
-        typeof address === 'object' && address !== null ? address.port : 0;
-      server.close(() => {
-        if (port === 0) reject(new Error('quint verify: no free port'));
-        else resolve(port);
-      });
-    });
-  });
+export function prepareQuintTemp(cwd: string): string {
+  const temporary = join(resolve(cwd), 'tmp');
+  mkdirSync(temporary, { recursive: true });
+  return temporary;
+}
+
+export function createSanyTemp(temporary: string): string {
+  return mkdtempSync(join(temporary, 'SANY'));
 }

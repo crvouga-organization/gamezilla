@@ -85,7 +85,7 @@ test('private grants replace public caps only for the intended account until exp
     await publish('alice', 0, {
       rules: {
         [LIMIT.hostedSpaces]: { value: 5, expiresAtMs },
-        [PERMISSION.spacesApplyTheme]: { value: true, expiresAtMs },
+        [PERMISSION.profileCustomizePet]: { value: true, expiresAtMs },
       },
     });
     expect((await hosting(alice, 4)).allowed).toBe(true);
@@ -96,25 +96,12 @@ test('private grants replace public caps only for the intended account until exp
       identity: alice,
       nowMs,
       clientAtMs: nowMs,
-      key: PERMISSION.spacesApplyTheme,
-      scope: { spacePresence: 'host', spaceInControl: true },
+      key: PERMISSION.profileCustomizePet,
+      scope: { person: { relation: 'self' } },
     } as const;
     expect((await decideForActor(db, check)).allowed).toBe(true);
     expect(
-      (
-        await decideForActor(db, {
-          ...check,
-          scope: { spacePresence: 'guest' },
-        })
-      ).allowed
-    ).toBe(false);
-    expect(
-      (
-        await decideForActor(db, {
-          ...check,
-          scope: { spacePresence: 'host', spaceInControl: false },
-        })
-      ).allowed
+      (await decideForActor(db, { ...check, identity: bob })).allowed
     ).toBe(false);
     expect(
       (await decideForActor(db, { ...check, nowMs: expiresAtMs })).allowed
@@ -138,7 +125,7 @@ test('sync only exposes global rules and the current account’s own settings', 
     const expiresAtMs = nowMs + 10;
     await publish(null, 0, { rules: { [LIMIT.hostedSpaces]: { value: 2 } } });
     await publish('alice', 0, {
-      rules: { [PERMISSION.profileApplyTheme]: { value: true, expiresAtMs } },
+      rules: { [PERMISSION.profileCustomizePet]: { value: true, expiresAtMs } },
     });
     const rows = await readAccessRules(db, 'alice');
     expect(effectiveAccessPolicy(policy, rows, 'alice', nowMs).next).toBe(
@@ -195,7 +182,7 @@ test('pausing sales preserves management and cosmetics while hosting limits stil
     await publish(null, 0, {
       rules: {
         [PERMISSION.billingSubscribe]: { value: false },
-        [PERMISSION.profileApplyTheme]: { value: false },
+        [PERMISSION.profileCustomizePet]: { value: false },
         [LIMIT.hostedSpaces]: { value: 0 },
       },
     });
@@ -212,7 +199,7 @@ test('pausing sales preserves management and cosmetics while hosting limits stil
       (
         await decideForActor(db, {
           ...check,
-          key: PERMISSION.profileApplyTheme,
+          key: PERMISSION.profileCustomizePet,
         })
       ).allowed
     ).toBe(true);
@@ -269,7 +256,7 @@ test('only an administrator can publish and safety permissions are outside the s
     for (const invalid of [
       { [PERMISSION.adminAccess]: { value: true } },
       { [LIMIT.hostedSpaces]: { value: -1 } },
-      { [PERMISSION.profileApplyTheme]: { value: 'true' } },
+      { [PERMISSION.profileCustomizePet]: { value: 'true' } },
     ]) {
       expect(accessRulesSchema.safeParse(invalid).success).toBe(false);
     }

@@ -29,7 +29,7 @@ export const MUTANTS: readonly Mutant[] = [
     file: 'platform/sync-engine/sync-engine-server/src/replay-mutation-engine.ts',
     find: 'return claimed.length > 0;',
     replace: 'return claimed.length >= 0;',
-    test: 'tests/long-offline.property.test.ts',
+    test: 'tests/offline-fault-adversary.property.test.ts',
   },
   {
     id: 'offline-refresh-never-settles',

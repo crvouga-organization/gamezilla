@@ -10,7 +10,6 @@ import type {
   FriendProfile,
   FriendshipStatus,
 } from '@product/friends-shared/friends-types';
-import { useModeration } from '@product/moderation-client/moderation-context';
 import { storedText } from '@product/moderation-shared/user-written';
 import { ProfileBioMetaView } from '@product/profile-client/profile-bio-meta-view';
 import type { ProfileTabKey } from '@product/profile-client/social-profile-tabs-view';
@@ -31,7 +30,7 @@ import {
   FriendUserPlaceholder,
 } from './friend-user-screen-content';
 import { useFriendOptions } from './use-friend-options';
-import { friendUserBreadcrumbName } from './use-friend-user-profile';
+import { usePersonLabel } from './use-person-label';
 
 export type FriendUserConfirming = 'remove' | 'block' | 'report' | null;
 
@@ -98,13 +97,8 @@ function isBlocked(status: FriendshipStatus): boolean {
 function useShownName(props: {
   readonly relationship: FriendUserScreenViewProps;
 }): () => string {
-  const moderation = useModeration();
-  return () =>
-    friendUserBreadcrumbName(
-      moderation(),
-      props.relationship.profile,
-      props.relationship.profile.userId
-    );
+  const label = usePersonLabel();
+  return () => label(props.relationship.profile);
 }
 
 function FriendUserBlockedState(props: {
@@ -198,17 +192,13 @@ function FriendUserWords(props: {
 function useFriendUserBreadcrumbs(props: {
   readonly relationship: FriendUserScreenViewProps;
 }) {
-  const moderation = useModeration();
+  const name = useShownName(props);
   const heading = () => {
     if (props.relationship.presence === 'deleted')
       return <Trans>Account deleted</Trans>;
     if (props.relationship.presence === 'unavailable')
       return <Trans>Profile unavailable</Trans>;
-    return friendUserBreadcrumbName(
-      moderation(),
-      props.relationship.profile,
-      props.relationship.profile.userId
-    );
+    return name();
   };
   return createMemo(() => [
     { name: <Trans>Profile</Trans>, href: '/profile' },

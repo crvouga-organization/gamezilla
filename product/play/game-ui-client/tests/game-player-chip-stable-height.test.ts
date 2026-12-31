@@ -56,7 +56,7 @@ test('timed compact player chips keep chipName on one line without 2lh expansion
 
 test('short landscape rails leave space for the gap between each pair of seats', () => {
   const compact = read(SHEET).split(
-    '@container game-column (550px <= width < 880px) and (height < 440px)'
+    '@container game-column (width >= 550px) and (height < 440px)'
   )[1];
   expect(compact?.split('@container')[0]).toMatch(
     /\.playerRail\[data-seats-4plus="true"\] \{\s*padding-inline: 0;/
@@ -85,4 +85,20 @@ test('a changing multiplayer username takes the space left by the rating', () =>
   const sheet = read(SHEET);
   expect(sheet).toMatch(/& > span \{[^}]*display: flex;/);
   expect(sheet).toMatch(/> span:first-child \{[^}]*flex: 1;/);
+});
+
+// regression: names-jump-when-a-player-is-away
+test('a name glides to make room for a badge and never changes its place in the layout', () => {
+  const sheet = read(SHEET);
+  const alone =
+    /:has\(\.chipFacts\[data-has-facts="true"\]\)\s*\)\s*\.chipNameLine \{([^}]*)\}/.exec(
+      sheet
+    )?.[1];
+  expect(alone).toContain(
+    'transform: translateY(calc(var(--ui-space-xl) / 2));'
+  );
+  expect(alone).not.toContain('grid-');
+  expect(rule(sheet, '.chipFacts')).toContain(
+    'min-height: var(--ui-space-xl);'
+  );
 });

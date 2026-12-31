@@ -133,6 +133,8 @@ export const regressions = [
   'screens-games-word-tiles-board--your-turn@320x568-dark-none',
   'screens-space-join--join-not-confirmed@320x568-dark-none',
   'space-in-game--screen-battleship-guest@320x568-light-iphone',
+  'screens-space-join--join-not-confirmed@599x360-dark-iphone',
+  'screens-game-sessions-home--connection-needed@599x360-light-none',
 ];
 
 function profileOffset(key: string) {

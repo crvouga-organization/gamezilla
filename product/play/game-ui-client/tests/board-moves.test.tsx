@@ -4,8 +4,9 @@ import {
   ClockProvider,
   type ClockProviderProps,
 } from '@platform/clock-client/solid';
+import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
-import { screen } from '@solidjs/testing-library';
+import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { BoardMoves } from '../src/game-screen/index';
 
@@ -61,4 +62,43 @@ test('new moves replace the timed notice without replaying the record on entry o
   expect(pending.size).toBe(1);
   view.unmount();
   expect(pending.size).toBe(0);
+});
+
+// regression: move-menu-actions-slide-away
+test('a move that arrives while the menu is open leaves its buttons where they are', () => {
+  const [count, advance] = createSignal(0);
+  render(() => (
+    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+      <SurfaceStackProvider>
+        <BoardMoves
+          count={count()}
+          latest="e4"
+          review={() => {}}
+          history={() => {}}
+          testId="review"
+        >
+          <p data-testid="record">{count()}</p>
+        </BoardMoves>
+      </SurfaceStackProvider>
+    </ThemeProvider>
+  ));
+  fireEvent.click(screen.getByTestId('board-moves'));
+  flush();
+  const order = () =>
+    ['review', 'game-session-history-stats', 'record']
+      .map((id) => screen.getByTestId(id))
+      .every(
+        (element, index, all) =>
+          index === 0 ||
+          (all[index - 1]?.compareDocumentPosition(element) ?? 0) &
+            Node.DOCUMENT_POSITION_FOLLOWING
+      );
+  const review = screen.getByTestId('review');
+  expect(review).toBeDisabled();
+  expect(order()).toBe(true);
+  advance(1);
+  flush();
+  expect(screen.getByTestId('review')).toBe(review);
+  expect(review).toBeEnabled();
+  expect(order()).toBe(true);
 });

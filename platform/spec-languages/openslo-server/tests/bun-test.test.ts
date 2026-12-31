@@ -1,7 +1,12 @@
 import { expect, test } from 'bun:test';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readEvidence } from '@platform/conformance-server/evidence-store';
-import { runObjectiveSpec } from '@platform/openslo-server/bun-test';
+import {
+  checkObjectiveDocument,
+  runObjectiveSpec,
+} from '@platform/openslo-server/bun-test';
 import './openslo/index';
 import { removeTree } from '@platform/fs-server/remove-tree';
 
@@ -49,4 +54,38 @@ test('records one passing obligation per objective, plus validity and binding', 
   const p95 = record.obligations.find((o) => o.id.endsWith('p95 under 200 ms'));
   expect(p95?.detail).toContain('vs target 0.95');
   expect(p95?.detail).toContain('considered');
+});
+
+test('document checks record validity alone, even when the syntax is invalid', () => {
+  const reportDir = mkdtempSync(join(tmpdir(), 'objective-document-'));
+  const options = {
+    packageName: '@platform/openslo-server',
+    specPath: join(import.meta.dir, 'fixtures/note-delivery.openslo.yaml'),
+    specUri: SPEC_URI,
+    reportDir,
+  };
+  try {
+    const obligations = () =>
+      readEvidence(reportDir).records.flatMap((record) =>
+        record.obligations.map(({ id, layer, status }) => ({
+          id,
+          layer,
+          status,
+        }))
+      );
+    expect(checkObjectiveDocument(options).slos.length).toBeGreaterThan(0);
+    expect(obligations()).toEqual([
+      { id: 'valid', layer: 'specification', status: 'pass' },
+    ]);
+    const invalid = join(reportDir, 'invalid.openslo.yaml');
+    writeFileSync(invalid, 'kind: [');
+    expect(() =>
+      checkObjectiveDocument({ ...options, specPath: invalid })
+    ).toThrow('not a well-formed objective');
+    expect(obligations()).toEqual([
+      { id: 'valid', layer: 'specification', status: 'fail' },
+    ]);
+  } finally {
+    removeTree(reportDir);
+  }
 });

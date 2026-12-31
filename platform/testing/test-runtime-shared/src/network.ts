@@ -85,10 +85,10 @@ function partitionApi(
 > {
   return {
     partition(a, b) {
-      setPartition(state, a, b, true);
+      setPartition(state, a, b, 'cut');
     },
     heal(a, b) {
-      setPartition(state, a, b, false);
+      setPartition(state, a, b, 'healed');
     },
     healAll() {
       state.partitioned.clear();

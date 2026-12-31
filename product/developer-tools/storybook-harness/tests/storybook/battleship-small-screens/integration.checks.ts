@@ -1,0 +1,112 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from '../../../storybook/browser-test';
+
+const SHORT = [
+  { width: 320, height: 454 },
+  { width: 320, height: 480 },
+  { width: 360, height: 480 },
+];
+const UPRIGHT = [
+  { width: 320, height: 568 },
+  { width: 360, height: 640 },
+  { width: 390, height: 664 },
+  { width: 414, height: 714 },
+];
+const SIDEWAYS = [
+  { width: 667, height: 375 },
+  { width: 844, height: 390 },
+];
+
+const RUNNING = 'screens-games-battleship-board--vs-bot';
+const RECORDED = 'screens-games-battleship-review--recorded-game';
+
+async function openStory(page: Page, id: string): Promise<void> {
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  const root = page.locator('#storybook-root');
+  await expect(root).toHaveAttribute('data-story-ready', 'true');
+  await expect(root).not.toHaveAttribute('data-story-status', 'error');
+}
+
+function coveredParts(page: Page, parts: string): Promise<string[]> {
+  return page.locator(parts).evaluateAll((elements) =>
+    elements
+      .filter((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        const top = document.elementFromPoint(x + width / 2, y + height / 2);
+        return !element.contains(top);
+      })
+      .map(
+        (element) =>
+          element.getAttribute('aria-label') ?? element.textContent.trim()
+      )
+  );
+}
+
+function seaPastItsRoom(page: Page): Promise<number> {
+  return page
+    .locator('[data-board-theme="battleship"]:visible')
+    .first()
+    .evaluate((sea) => {
+      const room = sea.closest('[data-game-board]');
+      if (room === null) throw new Error('The sea lies outside the stage');
+      const { right } = room.getBoundingClientRect();
+      return Math.round(sea.getBoundingClientRect().right - right);
+    });
+}
+
+// regression: battleship-bot-covers-the-players-on-short-phones
+test('storybook integration: in Battleship against the computer a short phone shows both players and all ten columns', async ({
+  page,
+}) => {
+  for (const size of SHORT) {
+    const phone = `${size.width}x${size.height}`;
+    await page.setViewportSize(size);
+    await openStory(page, RUNNING);
+    await expect(page.locator('[data-chip-frame]')).toHaveCount(2);
+    expect(await coveredParts(page, '[data-chip-frame]'), phone).toEqual([]);
+    expect(await seaPastItsRoom(page), phone).toBeLessThanOrEqual(0);
+  }
+});
+
+// regression: battleship-replay-squashed
+test('storybook integration: the squares of a recorded Battleship game are square on every phone', async ({
+  page,
+}) => {
+  for (const size of [...SHORT, ...UPRIGHT, ...SIDEWAYS]) {
+    await page.setViewportSize(size);
+    await openStory(page, RECORDED);
+    const square = await page
+      .locator('[data-board-theme="battleship"]:visible [data-cell]')
+      .first()
+      .evaluate((cell) => {
+        const { width, height } = cell.getBoundingClientRect();
+        return width / height;
+      });
+    expect(square, `${size.width}x${size.height}`).toBeCloseTo(1, 1);
+  }
+});
+
+// regression: battleship-replay-buttons-out-of-reach
+test('storybook integration: a recorded Battleship game shows its players, the whole sea and every button on every phone', async ({
+  page,
+}) => {
+  for (const size of [...SHORT, ...UPRIGHT, ...SIDEWAYS]) {
+    const phone = `${size.width}x${size.height}`;
+    await page.setViewportSize(size);
+    await openStory(page, RECORDED);
+    await expect(
+      page.getByRole('button', { name: 'Review shots' })
+    ).toBeInViewport({ ratio: 0.9 });
+    await expect(page.getByRole('button', { name: 'Next' })).toBeInViewport({
+      ratio: 0.9,
+    });
+    expect(
+      await coveredParts(
+        page,
+        '[data-chip-frame], [data-screen-intro-actions] button, [data-game-slot="controls"] button:visible'
+      ),
+      phone
+    ).toEqual([]);
+    expect(await seaPastItsRoom(page), phone).toBeLessThanOrEqual(0);
+  }
+});

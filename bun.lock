@@ -497,7 +497,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/db-indexes-shared": "workspace:*",
-        "@platform/fs-server": "workspace:*",
+        "@platform/formal-tools-server": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "catalog:",
@@ -2420,6 +2420,19 @@
         "typescript": "catalog:",
       },
     },
+    "platform/spec-languages/formal-tools-server": {
+      "name": "@platform/formal-tools-server",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+        "@platform/fs-server": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "platform/spec-languages/gherkin-server": {
       "name": "@platform/gherkin-server",
       "version": "0.0.0",
@@ -2492,6 +2505,7 @@
         "@platform/assert-shared": "workspace:*",
         "@platform/conformance-server": "workspace:*",
         "@platform/conformance-shared": "workspace:*",
+        "@platform/formal-tools-server": "workspace:*",
         "@platform/fs-server": "workspace:*",
         "@platform/os-shared": "workspace:*",
         "@platform/quint-shared": "workspace:*",
@@ -2571,7 +2585,6 @@
       "name": "@platform/postgres-emulates-server",
       "version": "0.0.0",
       "dependencies": {
-        "@platform/dev-owner-server": "workspace:*",
         "@platform/object-store-node-fs-server": "workspace:*",
         "@platform/object-store-shared": "workspace:*",
         "@platform/postgres-local-shared": "workspace:*",
@@ -2856,8 +2869,6 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/os-shared": "workspace:*",
-        "@platform/sql-client-shared": "workspace:*",
-        "@platform/sql-client-sqlite-server": "workspace:*",
         "@platform/sql-client-sqlite-web-shared": "workspace:*",
         "@sqlite.org/sqlite-wasm": "catalog:",
       },
@@ -2889,7 +2900,6 @@
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
-        "vite": "catalog:",
       },
     },
     "platform/sql/sql-context-client": {
@@ -3001,7 +3011,6 @@
         "@platform/assert-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/http-client-shared": "workspace:*",
-        "@platform/logger-shared": "workspace:*",
       },
       "devDependencies": {
         "@platform/property-shared": "workspace:*",
@@ -3384,7 +3393,6 @@
         "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
-        "@platform/http-client-shared": "workspace:*",
         "@platform/sync-engine-results-shared": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
         "@platform/sync-engine-snapshots-client": "workspace:*",
@@ -3574,7 +3582,6 @@
       "name": "@platform/os-server",
       "version": "0.0.0",
       "dependencies": {
-        "@platform/os-shared": "workspace:*",
         "@platform/ui-tools-server": "workspace:*",
       },
       "devDependencies": {
@@ -3711,7 +3718,6 @@
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-harness": "workspace:*",
         "@platform/test-runtime-shared": "workspace:*",
-        "fast-check": "catalog:",
       },
       "devDependencies": {
         "@platform/bun-test-solid-client": "workspace:*",
@@ -3870,7 +3876,6 @@
         "@platform/lingui-solid-client": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
-        "happy-dom": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -4056,6 +4061,25 @@
         "storybook-solidjs-vite": "catalog:",
         "typescript": "catalog:",
       },
+    },
+    "platform/ui/dinosaur-pet-client": {
+      "name": "@platform/dinosaur-pet-client",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@solidjs/web": "catalog:",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "solid-js": "catalog:",
+        "typescript": "catalog:",
+      },
+      "peerDependencies": {
+        "@solidjs/web": "catalog:",
+        "solid-js": "catalog:",
+      },
+      "optionalPeers": [
+        "@solidjs/web",
+        "solid-js",
+      ],
     },
     "platform/ui/solid-context-client": {
       "name": "@platform/solid-context-client",
@@ -4273,7 +4297,9 @@
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
         "@platform/async-shared": "workspace:*",
+        "@platform/browser-client": "workspace:*",
         "@platform/clock-client": "workspace:*",
+        "@platform/dinosaur-pet-client": "workspace:*",
         "@platform/i18n-shared": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/ui-client": "workspace:*",
@@ -4283,6 +4309,7 @@
       },
       "devDependencies": {
         "@platform/bun-test-solid-client": "workspace:*",
+        "@solidjs/testing-library": "catalog:",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "storybook": "catalog:",
@@ -4597,8 +4624,6 @@
         "web-vitals": "catalog:",
       },
       "devDependencies": {
-        "@dicebear/collection": "catalog:",
-        "@dicebear/core": "catalog:",
         "@opentelemetry/sdk-trace-base": "catalog:",
         "@platform/a11y-shared": "workspace:*",
         "@platform/bun-test-solid-client": "workspace:*",
@@ -5314,6 +5339,7 @@
         "@platform/cache-shared": "workspace:*",
         "@platform/clock-client": "workspace:*",
         "@platform/clock-shared": "workspace:*",
+        "@platform/dinosaur-pet-client": "workspace:*",
         "@platform/intl-format-client": "workspace:*",
         "@platform/keyword-shared": "workspace:*",
         "@platform/kv-client": "workspace:*",
@@ -7625,7 +7651,6 @@
       "devDependencies": {
         "@platform/bun-test-solid-client": "workspace:*",
         "@product/game-session-client": "workspace:*",
-        "@product/profile-shared": "workspace:*",
         "@solidjs/testing-library": "catalog:",
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
@@ -9799,6 +9824,7 @@
       "name": "@product/account-privacy-server",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/assert-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/object-store-shared": "workspace:*",
         "@platform/observability-shared": "workspace:*",
@@ -9847,11 +9873,12 @@
       "version": "0.0.0",
       "dependencies": {
         "@lingui/core": "catalog:",
-        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
         "@platform/async-client": "workspace:*",
         "@platform/cache-shared": "workspace:*",
         "@platform/clock-client": "workspace:*",
+        "@platform/dinosaur-pet-client": "workspace:*",
+        "@platform/i18n-shared": "workspace:*",
         "@platform/intl-format-client": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/secure-storage-client": "workspace:*",
@@ -9860,7 +9887,6 @@
         "@platform/sync-engine-shared": "workspace:*",
         "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
-        "@platform/uuid-client": "workspace:*",
         "@product/app-env-client": "workspace:*",
         "@product/app-module-client": "workspace:*",
         "@product/auth-client": "workspace:*",
@@ -10375,6 +10401,7 @@
       "name": "@product/space-ui-client",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/async-client": "workspace:*",
         "@platform/clock-client": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/ui-client": "workspace:*",
@@ -10408,6 +10435,7 @@
         "@platform/design-system-client": "workspace:*",
         "@platform/device-client": "workspace:*",
         "@platform/device-shared": "workspace:*",
+        "@platform/dinosaur-pet-client": "workspace:*",
         "@platform/http-context-client": "workspace:*",
         "@platform/intl-format-client": "workspace:*",
         "@platform/kv-client": "workspace:*",
@@ -10616,7 +10644,7 @@
     "micromatch": "file:./platform/std/glob-match-shared",
     "parse5": "8.1.1",
     "plist": "5.0.1",
-    "tar": "^8.0.5",
+    "tar": "^8.2.3",
     "undici": "7.30.1",
     "vite-plugin-solid": "npm:@solidjs/vite-plugin@^3.0.1",
     "ws": "^8.23.1",
@@ -10701,7 +10729,7 @@
     "ffmpeg-static": "5.3.0",
     "fzstd": "^0.1.1",
     "happy-dom": "^21.0.4",
-    "hono": "^4.13.23",
+    "hono": "^4.13.28",
     "jose": "^6.2.13",
     "modern-screenshot": "^4.7.0",
     "node-sql-parser": "^5.4.0",
@@ -11139,6 +11167,8 @@
 
     "@ionic/utils-terminal": ["@ionic/utils-terminal@2.3.5", "", { "dependencies": { "@types/slice-ansi": "^4.0.0", "debug": "^4.0.0", "signal-exit": "^3.0.3", "slice-ansi": "^4.0.0", "string-width": "^4.1.0", "strip-ansi": "^6.0.0", "tslib": "^2.0.1", "untildify": "^4.0.0", "wrap-ansi": "^7.0.0" } }, "sha512-3cKScz9Jx2/Pr9ijj1OzGlBDfcmx7OMVBt4+P1uRR0SSW4cm1/y3Mo4OY3lfkuaYifMNBW8Wz6lQHbs1bihr7A=="],
 
+    "@isaacs/nonrecursive-glob-match": ["@isaacs/nonrecursive-glob-match@1.1.14", "", {}, "sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q=="],
+
     "@istanbuljs/schema": ["@istanbuljs/schema@0.1.6", "", {}, "sha512-+Sg6GCR/wy1oSmQDFq4LQDAhm3ETKnorxN+y5nbLULOR3P0c14f2Wurzj3/xqPXtasLFfHd5iRFQ7AJt4KH2cw=="],
 
     "@jest/schemas": ["@jest/schemas@29.6.3", "", { "dependencies": { "@sinclair/typebox": "^0.27.8" } }, "sha512-mo5j5X+jIZmJQveBKeS/clAueipV7KgiX1vMgCxam1RNYiqE1w62n0/tJJnHtjW8ZHcQco5gY85jA3mi0L+nSA=="],
@@ -11467,6 +11497,8 @@
 
     "@platform/device-shared": ["@platform/device-shared@workspace:platform/device/device-shared"],
 
+    "@platform/dinosaur-pet-client": ["@platform/dinosaur-pet-client@workspace:platform/ui/dinosaur-pet-client"],
+
     "@platform/dmn-server": ["@platform/dmn-server@workspace:platform/spec-languages/dmn-server"],
 
     "@platform/dmn-shared": ["@platform/dmn-shared@workspace:platform/spec-languages/dmn-shared"],
@@ -11478,6 +11510,8 @@
     "@platform/equal-shared": ["@platform/equal-shared@workspace:platform/std/equal-shared"],
 
     "@platform/exploratory-testing-shared": ["@platform/exploratory-testing-shared@workspace:platform/testing/exploratory-testing-shared"],
+
+    "@platform/formal-tools-server": ["@platform/formal-tools-server@workspace:platform/spec-languages/formal-tools-server"],
 
     "@platform/fs-server": ["@platform/fs-server@workspace:platform/system/fs-server"],
 
@@ -12667,7 +12701,7 @@
 
     "bplist-parser": ["bplist-parser@0.3.2", "", { "dependencies": { "big-integer": "1.6.x" } }, "sha512-apC2+fspHGI3mMKj+dGevkGo/tCqVB8jMb6i+OX+E29p0Iposz07fABkRIfVUPNd5A5VbuOz1bZbnmkKLYF+wQ=="],
 
-    "brace-expansion": ["brace-expansion@5.0.12", "", { "dependencies": { "balanced-match": "^4.0.2" } }, "sha512-YovQ3rzhaLMIrDjNDMkNS01tea93qhEhG5xy8f6+R0l+dw3Ki+5sCoIoI942iuLZTHWogWktgwVDhU09iNEimQ=="],
+    "brace-expansion": ["brace-expansion@5.1.6", "", { "dependencies": { "balanced-match": "^4.0.2" } }, "sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw=="],
 
     "brorand": ["brorand@1.1.0", "", {}, "sha512-cKV8tMCEpQs4hK/ik71d6LrPOnpkpGBR0wzxqr68g2m/LB2GxVYQroAjMJZRVM1Y4BCjCKc3vAamxSzOY2RP+w=="],
 
@@ -12947,7 +12981,7 @@
 
     "hmac-drbg": ["hmac-drbg@1.0.1", "", { "dependencies": { "hash.js": "^1.0.3", "minimalistic-assert": "^1.0.0", "minimalistic-crypto-utils": "^1.0.1" } }, "sha512-Tti3gMqLdZfhOQY1Mzf/AanLiqh1WTiJgEj26ZuYQ9fbkLomzGchCws4FyrSd4VkpBfiNhaE1On+lOz894jvXg=="],
 
-    "hono": ["hono@4.13.23", "", {}, "sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg=="],
+    "hono": ["hono@4.13.28", "", {}, "sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw=="],
 
     "html-entities": ["html-entities@2.3.3", "", {}, "sha512-DV5Ln36z34NNTDgnz0EWGBLZENelNAtkiFA4kyNOG2tDI6Mz1uSWiq1wAKdyjnJwyDiDO7Fa2SO1CTxPXL8VxA=="],
 
@@ -13141,7 +13175,7 @@
 
     "minimalistic-crypto-utils": ["minimalistic-crypto-utils@1.0.1", "", {}, "sha512-JIYlbt6g8i5jKfJ3xz7rF0LXmv2TkDxBLUkiBeZ7bAx4GnnNMr8xFpGnOxn6GhTEHx3SjRrZEoU+j04prX1ktg=="],
 
-    "minimatch": ["minimatch@10.2.5", "", { "dependencies": { "brace-expansion": "^5.0.5" } }, "sha512-MULkVLfKGYDFYejP07QOurDLLQpcjk7Fw+7jXS2R2czRQzR56yHRveU5NDJEOviH+hETZKSkIk5c+T23GjFUMg=="],
+    "minimatch": ["minimatch@11.0.30", "", { "dependencies": { "@isaacs/nonrecursive-glob-match": "^1.1.14", "brace-expansion": "^5.1.6" } }, "sha512-7jF/p7FDA/FuNluiP75H1ZBHTpJLQNAVOv4GLorK2Dua+jONERuMawbEJ3Za5UHmK4RxIe4Nth/44zpMQDD+uw=="],
 
     "minipass": ["minipass@7.1.3", "", {}, "sha512-tEBHqDnIoM/1rXME1zgka9g6Q2lcoCkxHLuc7ODJ5BxbP5d4c2Z5cGgtXAku59200Cx7diuHTOYfSBD8n6mm8A=="],
 
@@ -13393,7 +13427,7 @@
 
     "seedrandom": ["seedrandom@3.0.5", "", {}, "sha512-8OwmbklUNzwezjGInmZ+2clQmExQPvomqjL7LFqOYqtmuxRgQYqOD3mHaU+MvZn5FLUeVxVfQjwLZW/n/JFuqg=="],
 
-    "semver": ["semver@7.8.5", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA=="],
+    "semver": ["semver@7.8.6", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw=="],
 
     "serialize-error": ["serialize-error@8.1.0", "", { "dependencies": { "type-fest": "^0.20.2" } }, "sha512-3NnuWfM6vBYoy5gZFvHiYsVbafvI9vZv/+jlIigFn4oP4zjNPK3LhcY0xSCgeb1a5L8jO71Mit9LlNoi2UfDDQ=="],
 
@@ -13503,7 +13537,7 @@
 
     "tapable": ["tapable@2.3.3", "", {}, "sha512-uxc/zpqFg6x7C8vOE7lh6Lbda8eEL9zmVm/PLeTPBRhh1xCgdWaQ+J1CUieGpIfm2HdtsUpRv+HshiasBMcc6A=="],
 
-    "tar": ["tar@8.0.5", "", {}, "sha512-iYroSHv/iVs5Bfy7uXCZVTye64oecqEETP3jvxksDcJlf8E3hreHYyhT+Qu7b+JgniditLaQbk4ZujNAnPEX9w=="],
+    "tar": ["tar@8.2.3", "", {}, "sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ=="],
 
     "thingies": ["thingies@2.6.1", "", { "peerDependencies": { "tslib": "^2" } }, "sha512-cV/CMGTK3M4MlnJ/0At6ismOw/A0EEniDNScajjz/Br3c1sqE72YD01rGpPTKwd27wAxI5Pr+6+0w8yofzFRYw=="],
 
@@ -13665,11 +13699,11 @@
 
     "zone.js": ["zone.js@0.16.3", "", {}, "sha512-ihXL9+vhYyEhXz4TDNpHeAOZN9FVrbog0Il64OIEI28UP/n5AaI6gsccRuOHBfx+206agzyoK527bYIO0Foy6A=="],
 
-    "@babel/core/semver": ["semver@6.3.1", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA=="],
+    "@babel/core/semver": ["semver@6.3.2", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ=="],
 
-    "@babel/helper-compilation-targets/semver": ["semver@6.3.1", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA=="],
+    "@babel/helper-compilation-targets/semver": ["semver@6.3.2", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ=="],
 
-    "@babel/helper-create-class-features-plugin/semver": ["semver@6.3.1", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA=="],
+    "@babel/helper-create-class-features-plugin/semver": ["semver@6.3.2", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ=="],
 
     "@babel/helper-module-transforms/@babel/helper-module-imports": ["@babel/helper-module-imports@7.29.7", "", { "dependencies": { "@babel/traverse": "^7.29.7", "@babel/types": "^7.29.7" } }, "sha512-ejHwrQQYcm9xnTivShn2IDOlIzInN34AXskvq9QicvCtEzq1Vzclu/tKF8Jq1Cg8JG2GL6/EmjgsCT7lXepE3g=="],
 

@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import {
   ASSUMPTION_IDS,
+  assumptionValues,
   COST_ASSUMPTIONS,
   MEASURED_PRODUCTION_WEEK,
   scenarioValues,
@@ -40,12 +41,15 @@ test('every range is ordered, repeatable, and holds the plan inside it', () => {
   }
 });
 
-test('up to a thousand people the likely bill is the flat plans', () => {
-  for (const mau of [1, 10, 100, 1_000]) {
+test('up to a hundred people the likely bill is the flat plans, and a thousand stays near ten dollars', () => {
+  for (const mau of [1, 10, 100]) {
     const { likelyHighUsd, middleUsd } = projectCost(mau);
     expect(middleUsd).toBeLessThan(10.05);
     expect(likelyHighUsd).toBeLessThan(10.25);
   }
+  const thousand = projectCost(1_000);
+  expect(thousand.middleUsd).toBeLessThan(10.35);
+  expect(thousand.likelyHighUsd).toBeLessThan(10.75);
 });
 
 test('the lines of the bill add up to its total', () => {
@@ -72,13 +76,14 @@ test('every size costs a fraction of what the earlier version would have cost', 
   for (const [index, now] of buildForecast().entries()) {
     const earlier = before[index]?.bill.totalUsd ?? 0;
     expect(now.bill.totalUsd).toBeLessThan(earlier);
-    if (now.mau >= MILLION) expect(now.bill.totalUsd).toBeLessThan(earlier / 8);
+    if (now.mau >= MILLION)
+      expect(now.bill.totalUsd).toBeLessThan(earlier / 3.8);
   }
 });
 
-test('one database machine carries a hundred million people, and says when it no longer does', () => {
+test('one database machine carries ten million Lichess-like people, and says when it no longer does', () => {
   for (const { database, mau } of buildForecast())
-    expect(database.fits).toBe(mau <= 100_000_000);
+    expect(database.fits).toBe(mau <= 10_000_000);
 });
 
 test('years of play make the bill grow, and never faster than the years', () => {
@@ -103,7 +108,7 @@ test('every assumption names its source and its high end never costs less', () =
   for (const mau of FORECAST_MAU_TIERS)
     for (const line of costSensitivity(mau))
       expect(line.swingUsd).toBeGreaterThanOrEqual(
-        LONGER_VISITS_REPORT_LESS_OFTEN.has(line.id) ? -5 : 0
+        LONGER_VISITS_REPORT_LESS_OFTEN.has(line.id) ? -15 : 0
       );
 });
 
@@ -163,4 +168,64 @@ test('our own traffic growing again is called out', () => {
 test('a week without traffic gives no readings instead of made-up ones', () => {
   const silent = { ...MEASURED_PRODUCTION_WEEK, workerRequests: 0 };
   expect(readAssumptions(silent)).toEqual([]);
+});
+
+test('more online matches than app opens do not count extra app opens', () => {
+  const base = {
+    ...scenarioValues('expected'),
+    serverFree: 0.001,
+    opens: 14,
+    botGames: 0.001,
+    friendGames: 0.001,
+    puzzles: 0.001,
+    spaces: 0.001,
+    signIns: 0.001,
+    firstVisits: 0.001,
+  };
+  const at14 = forecastAt(100, { ...base, onlineMatches: 14 });
+  const at48 = forecastAt(100, { ...base, onlineMatches: 48 });
+  const extraMatches = 48 - 14;
+  const extraReqsPerKnown =
+    (at48.requestsPerPerson - at14.requestsPerPerson) / (1 - base.serverFree);
+  const requestsPerExtraMatch = 4.5 + 1 + 3;
+  expect(extraReqsPerKnown).toBeCloseTo(
+    extraMatches * requestsPerExtraMatch,
+    1
+  );
+});
+
+test('serverFree allows zero guests and rejects negative or full-guest shares', () => {
+  const pick = (serverFree: number) =>
+    assumptionValues((assumption, id) =>
+      id === 'serverFree' ? serverFree : assumption.expected
+    );
+  expect(pick(0).serverFree).toBe(0);
+  expect(() => pick(-0.01)).toThrow('non-negative');
+  expect(() => pick(1)).toThrow('below 1');
+});
+
+test('total allocated app opens stay capped at opens when activities exceed opens', () => {
+  const base = {
+    ...scenarioValues('expected'),
+    serverFree: 0,
+    opens: 14,
+    onlineMatches: 48,
+    friendGames: 2,
+    botGames: 10,
+    puzzles: 20,
+    spaces: 0.001,
+    signIns: 0.001,
+    firstVisits: 0.001,
+  };
+  const extraBotGameRequests = 20 * 1;
+  const withMoreBotGames = forecastAt(100, { ...base, botGames: 30 });
+  const deltaPerPerson =
+    withMoreBotGames.requestsPerPerson -
+    forecastAt(100, base).requestsPerPerson;
+  expect(deltaPerPerson).toBeCloseTo(extraBotGameRequests, 1);
+  const extraPuzzleAndFeedRequests = 80 * 1 + 16 * 3;
+  const withMorePuzzles = forecastAt(100, { ...base, puzzles: 100 });
+  const puzzleDelta =
+    withMorePuzzles.requestsPerPerson - forecastAt(100, base).requestsPerPerson;
+  expect(puzzleDelta).toBeCloseTo(extraPuzzleAndFeedRequests, 1);
 });

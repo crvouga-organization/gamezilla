@@ -276,7 +276,12 @@ describe('wrangler.toml', () => {
         directory: '../dist',
         binding: 'ASSETS',
         not_found_handling: 'none',
-        run_worker_first: ['/api', '/api/*', '/robots.txt'],
+        run_worker_first: [
+          '/api',
+          '/api/*',
+          '/robots.txt',
+          '/artifact-provenance.json',
+        ],
       });
       expect(rendered['triggers']).toEqual({ crons: ['* * * * *'] });
       expect(rendered['durable_objects']).toEqual({

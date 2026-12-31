@@ -188,7 +188,7 @@
       "title": "After Undo",
       "description": "Undo takes back the last exchange of moves and shortens the move list, leaving the visitor to move again.",
       "url": "https://cardgames.io/chess/",
-      "capturedAt": "2026-12-22T04:33:27Z",
+      "capturedAt": "2026-12-28T22:37:20Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -234,7 +234,7 @@
       "title": "Tapping a piece of the other side",
       "description": "Tapping an opposing piece changes nothing on the board and a short line under it says that the piece is not yours.",
       "url": "https://cardgames.io/chess/",
-      "capturedAt": "2026-12-22T04:33:29Z",
+      "capturedAt": "2026-12-28T22:37:22Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -327,7 +327,7 @@
       "title": "Chess options",
       "description": "Chess has switches for sounds, highlighted moves, the history panel and notifications plus five game speeds, beside the switches shared by all games.",
       "url": "https://cardgames.io/chess/",
-      "capturedAt": "2026-12-22T04:33:44Z",
+      "capturedAt": "2026-12-28T22:37:36Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -403,7 +403,7 @@
       "title": "Phone opponent choice",
       "description": "New Game from the phone menu puts a small card over the board with three drawn opponents marked easy, medium and hard. The board fills the width, with the move strip and Multiplayer button under it.",
       "url": "https://cardgames.io/chess/",
-      "capturedAt": "2026-12-22T07:13:37Z",
+      "capturedAt": "2026-12-28T22:37:46Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -686,7 +686,7 @@
       "title": "Opponent choice on the sister site",
       "description": "The sister site linked from More games opens its nine-grid tic-tac-toe with a choice between a local human and named computer opponents labelled easy, normal and hard.",
       "url": "https://simplegames.io/four-tac-toe/",
-      "capturedAt": "2026-12-22T04:33:55Z",
+      "capturedAt": "2026-12-28T22:38:18Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -734,7 +734,7 @@
       "title": "Hearts opens on the table",
       "description": "The Hearts page opens straight onto a table with three named computer faces, one Deal button, a status box and a running score table. No sign-in, setup or cookie wall comes first.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T04:43:42Z",
+      "capturedAt": "2026-12-28T22:38:22Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1008,7 +1008,7 @@
       "title": "Multiplayer asks for a display name",
       "description": "Pressing Multiplayer asks only for a display name to show other players, with Cancel and a disabled OK until something is typed.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T04:37:32Z",
+      "capturedAt": "2026-12-28T23:11:28Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1026,7 +1026,7 @@
         "Cancel",
         "Deal",
         "Full Screen",
-        "How to play Hearts",
+        "How to play Farkle",
         "Multiplayer",
         "Next Video",
         "Not sure? Random game",
@@ -1045,18 +1045,18 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/cardgames-io-33e7cc009bd87cbb.webp",
-        "sha256": "33e7cc009bd87cbb21ef0dc905419200465e75f5b76d1302bf5750c3594a59da",
-        "dhash": "e3d6c4e2e4642616"
+        "path": "docs/competitive-intelligence/images/cardgames-io-ee461e5df80d07c6.webp",
+        "sha256": "ee461e5df80d07c67a6519570168e7129814c683fb6cfbc4d16ad4e8e325d5fc",
+        "dhash": "272d2d646666261e"
       },
       "limitations": []
     },
     {
       "id": "cardgames-io.hearts-panels.options",
       "title": "Options panel",
-      "description": "One options panel splits Hearts settings (sound, scorecard, opponent points, five-step game speed) from site-wide switches for card spread, interstitial ads, dark theme, photosensitive mode, holiday themes, confetti and opponent customisation.",
+      "description": "One options panel splits Hearts settings (sound, scorecard, opponent points, five-step game speed) from site-wide switches for card spread, interstitial ads, dark theme, photosensitive mode, confetti and the multiplayer button, with links to customise opponents and to blocked and favourite users.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T04:37:22Z",
+      "capturedAt": "2026-12-28T23:11:18Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1081,9 +1081,7 @@
         "Full Screen",
         "Game speed",
         "Hide Multiplayer button",
-        "Holiday animations",
-        "Holiday themes",
-        "How to play Hearts",
+        "How to play Addiction",
         "Interstitial ads",
         "Multiplayer",
         "Next Video",
@@ -1112,9 +1110,9 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/cardgames-io-e44ac2b1e6dff295.webp",
-        "sha256": "e44ac2b1e6dff295fd179341b6e3f3477cc19650e4d4f6e1189cbc5620bc3603",
-        "dhash": "e1d2d2d2d2d2d236"
+        "path": "docs/competitive-intelligence/images/cardgames-io-5d3aa58308a94908.webp",
+        "sha256": "5d3aa58308a94908012590388436056e2cd6d01376120a9405701dc6542a5694",
+        "dhash": "242d535252525616"
       },
       "limitations": []
     },
@@ -1123,7 +1121,7 @@
       "title": "Statistics page",
       "description": "A statistics page counts hands started, finished and abandoned, time per hand, win and loss rates, average score, tricks taken, shot-the-moon count and winning and losing streaks, all without an account.",
       "url": "https://cardgames.io/hearts/statistics/",
-      "capturedAt": "2026-12-22T04:37:25Z",
+      "capturedAt": "2026-12-28T23:11:21Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1139,7 +1137,13 @@
         "Advertisement",
         "CLOSE GAME MENU",
         "Clear statistics",
+        "Full Screen",
+        "How to play Skat",
+        "Next Video",
         "Not sure? Random game",
+        "Previous Video",
+        "Share",
+        "Sound Off",
         "heading: Game Statistics",
         "heading: HEARTS",
         "heading: Singleplayerstatistics",
@@ -1149,18 +1153,18 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/cardgames-io-e09f098862dca615.webp",
-        "sha256": "e09f098862dca615236318e4f2f92ec97dff9063a1b7eb52050f98640c9624a9",
-        "dhash": "e1e1e0e1e0f25256"
+        "path": "docs/competitive-intelligence/images/cardgames-io-52e13ad31bb70a30.webp",
+        "sha256": "52e13ad31bb70a309cff68bd2e41c26aa27d963031de6b11ad3e4a2a3046b6e7",
+        "dhash": "242d656726765656"
       },
       "limitations": []
     },
     {
       "id": "cardgames-io.hearts-phone.landing",
       "title": "Phone table before the deal",
-      "description": "On a phone the table fills the screen with a menu button, opponents on three sides, one Deal button and the score table at the bottom; a holiday theme notice sits below.",
+      "description": "On a phone the table fills the screen with a menu button, opponents on three sides, one Deal button and the score table at the bottom.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T04:37:36Z",
+      "capturedAt": "2026-12-28T23:11:32Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -1188,9 +1192,9 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/cardgames-io-19bc365e9af04f08.webp",
-        "sha256": "19bc365e9af04f08ea037c72de07fb67b73dd2a207e9f54aec6b80d3b5cbfbc1",
-        "dhash": "692810e9690cf254"
+        "path": "docs/competitive-intelligence/images/cardgames-io-540a218230c6e35e.webp",
+        "sha256": "540a218230c6e35e607700920c934de709fdcf75cc0b90f24afbbda23504f860",
+        "dhash": "282890f169166006"
       },
       "limitations": []
     },
@@ -1199,7 +1203,7 @@
       "title": "Phone passing step",
       "description": "The phone passing step shows the overlapping hand in one row, each card exposing only its rank and suit corner, with the pass arrow mid-table.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T04:37:40Z",
+      "capturedAt": "2026-12-28T23:11:37Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -1225,9 +1229,9 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/cardgames-io-f0e7dd2ea8c87011.webp",
-        "sha256": "f0e7dd2ea8c870111fafa85faaf762e153ac48c2a26aac3590d93a0eeb19d67d",
-        "dhash": "2a69b09686e9d056"
+        "path": "docs/competitive-intelligence/images/cardgames-io-395af7f978a1965c.webp",
+        "sha256": "395af7f978a1965c2f4c5e3ed384fcd7709aeb54bf94660f9bd1fcd75c30f3d4",
+        "dhash": "2869b2b68aa5b496"
       },
       "limitations": []
     },
@@ -1236,7 +1240,7 @@
       "title": "Phone with three cards picked",
       "description": "Three picked cards rise slightly in the phone hand and the status box above it asks to press the arrow.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T04:37:43Z",
+      "capturedAt": "2026-12-28T23:11:39Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -1262,9 +1266,9 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/cardgames-io-6e3062c1da4f50c5.webp",
-        "sha256": "6e3062c1da4f50c500166ad99e40a15194eb0c46bb06073d6aabd53b5c72cbc1",
-        "dhash": "2a69b096869bd054"
+        "path": "docs/competitive-intelligence/images/cardgames-io-1ca1c365e058954f.webp",
+        "sha256": "1ca1c365e058954fb62f5f6c358a9090206f9741148e68e53825fcb6ebd45fcf",
+        "dhash": "2869b2b68aa6b496"
       },
       "limitations": []
     },
@@ -1273,7 +1277,7 @@
       "title": "Phone trick play",
       "description": "On a phone a trick starts with the two of clubs in the middle while the whole hand stays in one overlapping row and the status box says it is your turn.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T04:37:47Z",
+      "capturedAt": "2026-12-28T23:11:44Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -1299,9 +1303,9 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/cardgames-io-70eadc803fc3d140.webp",
-        "sha256": "70eadc803fc3d140ee3b7379abd0abb478c15ec74e0715955659bf0e4e7397aa",
-        "dhash": "2969b0a2aa95b456"
+        "path": "docs/competitive-intelligence/images/cardgames-io-25ebc78f2adc6e29.webp",
+        "sha256": "25ebc78f2adc6e297ff70039952abbb03e3f321607575edd98efa4db4a599933",
+        "dhash": "2869b2b29ae4d096"
       },
       "limitations": []
     },
@@ -1310,7 +1314,7 @@
       "title": "After loading the page again",
       "description": "Loading the page again drops the hand: the table is empty and shows the Deal button and zero scores, with no offer to continue.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T04:41:42Z",
+      "capturedAt": "2026-12-28T22:42:43Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1436,7 +1440,7 @@
       "title": "Full game menu",
       "description": "The More games link unfolds a full menu grouped by kind of game, with cards for a daily solitaire, a random game and a sister site.",
       "url": "https://cardgames.io/",
-      "capturedAt": "2026-12-22T04:38:16Z",
+      "capturedAt": "2026-12-28T22:42:53Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1474,7 +1478,7 @@
       "title": "Home page",
       "description": "The home page is a grid of drawn icons for every game in alphabetical order, with a cartoon host greeting the visitor, a row of popular games on top and advertising on both sides.",
       "url": "https://cardgames.io/",
-      "capturedAt": "2026-12-22T04:38:13Z",
+      "capturedAt": "2026-12-28T22:42:50Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1512,7 +1516,7 @@
       "title": "Home page on a phone",
       "description": "On a phone the games are a grid of icons four across under the site name and a menu button.",
       "url": "https://cardgames.io/",
-      "capturedAt": "2026-12-22T04:38:23Z",
+      "capturedAt": "2026-12-28T22:43:00Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -1550,7 +1554,7 @@
       "title": "Menu on a phone",
       "description": "The menu button opens a full-height list with the actions of the current game first and the other games below.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T04:38:29Z",
+      "capturedAt": "2026-12-28T22:43:06Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -1589,7 +1593,7 @@
       "title": "Opponent editor",
       "description": "The opponent editor from the options panel: a large drawn face, a name field and tabs for skin colour, eyes, hairstyle, hair colour, mouth and ready-made faces, with a Save face button.",
       "url": "https://cardgames.io/opponents/",
-      "capturedAt": "2026-12-22T07:14:50Z",
+      "capturedAt": "2026-12-28T23:10:59Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1614,9 +1618,9 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/cardgames-io-97da6cc63c382e32.webp",
-        "sha256": "97da6cc63c382e32065fbca31be467ed3ca28646054839120a13aaad814f7b46",
-        "dhash": "71c9d4f0b0b0b096"
+        "path": "docs/competitive-intelligence/images/cardgames-io-c63e4aeeea173af6.webp",
+        "sha256": "c63e4aeeea173af6959c6ff8d7bf7a8906ea00ed768b5c200c93b0e5bc033b2f",
+        "dhash": "328f97d7f3f3f397"
       },
       "limitations": []
     },
@@ -1625,7 +1629,7 @@
       "title": "Unknown address",
       "description": "The page for an unknown address keeps the normal menu; a drawn host says sorry in a speech bubble and the full grid of games follows at once.",
       "url": "https://cardgames.io/no-such-game/",
-      "capturedAt": "2026-12-22T07:15:13Z",
+      "capturedAt": "2026-12-28T23:11:12Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1647,18 +1651,18 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/cardgames-io-f19a4ffd4d31defb.webp",
-        "sha256": "f19a4ffd4d31defb1b8ae7dbf8a938b248e71bcddc7b3b0090696f85b04cc217",
-        "dhash": "2a07333327173727"
+        "path": "docs/competitive-intelligence/images/cardgames-io-c6e31c9c392655b6.webp",
+        "sha256": "c6e31c9c392655b6ce660191a42be5ccb55b78d07d2759786e3c42c8a20b7f54",
+        "dhash": "2a07333323171727"
       },
       "limitations": []
     },
     {
       "id": "cardgames-io.opponents-desktop.named",
       "title": "Table with the renamed opponent",
-      "description": "Back at the hearts table the renamed opponent sits at the top under the new name, inside the snowy Christmas theme that is on by default in December.",
+      "description": "Back at the hearts table the renamed opponent sits at the top under the new name, with the face that was saved.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T07:14:57Z",
+      "capturedAt": "2026-12-28T23:11:07Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1675,12 +1679,12 @@
         "CLOSE GAME MENU",
         "Deal",
         "Full Screen",
-        "How to play Hearts",
         "Multiplayer",
         "Next Video",
         "Not sure? Random game",
         "Previous Video",
         "Share",
+        "Solitarie - Easy",
         "Sound Off",
         "heading: About Hearts",
         "heading: HEARTS",
@@ -1692,54 +1696,9 @@
         "♦SOLITAIRES"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/cardgames-io-eb2aba7e0b403f3a.webp",
-        "sha256": "eb2aba7e0b403f3aa6be30be843358342edc16c9336e9844a7978326868fe39a",
-        "dhash": "e1d6d4e2f0663636"
-      },
-      "limitations": []
-    },
-    {
-      "id": "cardgames-io.opponents-desktop.plain",
-      "title": "Table without the holiday theme",
-      "description": "The same table after switching holiday themes off and loading the page again: a plain light blue page without snow, hats or snowman; the renamed opponent is kept.",
-      "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T07:15:09Z",
-      "platform": "web-desktop",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "auth": "anonymous",
-      "role": "player",
-      "screen": "board",
-      "game": "hearts",
-      "method": "browser-automation",
-      "manifestStep": "opponents-desktop.plain",
-      "landmarks": [
-        "Advertisement",
-        "CLOSE GAME MENU",
-        "Deal",
-        "Full Screen",
-        "How to play Hearts",
-        "Multiplayer",
-        "Next Video",
-        "Not sure? Random game",
-        "Previous Video",
-        "Share",
-        "Sound Off",
-        "heading: About Hearts",
-        "heading: HEARTS",
-        "heading: Hearts Rules",
-        "heading: Need to contact us?",
-        "♠CARD GAMES",
-        "♣MISCELLANEOUSMISC.",
-        "♥TRICK-TAKING",
-        "♦SOLITAIRES"
-      ],
-      "image": {
-        "path": "docs/competitive-intelligence/images/cardgames-io-8505e29c16d4e4ab.webp",
-        "sha256": "8505e29c16d4e4ab1b81d17a37820a841f175f7f380b6b2451571a07c2be8ffa",
-        "dhash": "242d2d2e36662616"
+        "path": "docs/competitive-intelligence/images/cardgames-io-d07277030e512b38.webp",
+        "sha256": "d07277030e512b384f080b6a816c3fff2acb37493d0701b985f114e6e57e5e15",
+        "dhash": "242e2e2f36662616"
       },
       "limitations": []
     },
@@ -1748,7 +1707,7 @@
       "title": "Dark theme",
       "description": "The dark theme switched on from the options panel.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T04:38:46Z",
+      "capturedAt": "2026-12-28T22:45:26Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1793,7 +1752,7 @@
       "title": "Hearts rules",
       "description": "The rules are a numbered list written in the first person on the same page as the table, with a link to a video version at the top.",
       "url": "https://cardgames.io/hearts/",
-      "capturedAt": "2026-12-22T04:38:36Z",
+      "capturedAt": "2026-12-28T22:45:16Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1879,7 +1838,7 @@
       "title": "The first shot",
       "description": "After the first exchange of shots a sentence under the grids names the opponent's target by coordinate, its result and whose turn it is, while a dot marks each miss.",
       "url": "https://cardgames.io/seabattle/",
-      "capturedAt": "2026-12-22T04:41:55Z",
+      "capturedAt": "2026-12-28T22:45:39Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1972,7 +1931,7 @@
       "title": "Sound choice on the first start",
       "description": "The first start asks whether to play with loud sounds or silently and says where to change it later.",
       "url": "https://cardgames.io/seabattle/",
-      "capturedAt": "2026-12-22T04:41:49Z",
+      "capturedAt": "2026-12-28T22:45:33Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2022,7 +1981,7 @@
       "title": "Phone battle",
       "description": "Phone battle: the target grid keeps the full width while the own fleet shrinks to a small grid in the lower corner. Misses are dots, hits red crosses, and a line tells where the opponent shot and whose turn it is.",
       "url": "https://cardgames.io/seabattle/",
-      "capturedAt": "2026-12-22T07:34:22Z",
+      "capturedAt": "2026-12-28T22:47:56Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -2060,7 +2019,7 @@
       "title": "Phone fleet placement",
       "description": "Phone placement: the fleet is already spread over a full-width grid, a line explains dragging and tapping to rotate, a small button reshuffles, and Ready to start sits at the bottom.",
       "url": "https://cardgames.io/seabattle/",
-      "capturedAt": "2026-12-22T07:33:51Z",
+      "capturedAt": "2026-12-28T22:47:24Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -2428,7 +2387,7 @@
       },
       "verification": "verified",
       "evidence": ["cardgames-io.hearts-desktop.landing"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2553,7 +2512,7 @@
         "cardgames-io.rules-desktop.rules",
         "cardgames-io.doc.questions"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2583,7 +2542,7 @@
       "game": null,
       "kind": "fact",
       "availability": "partial",
-      "statement": "Holiday themes redecorate the page and avatars by date and can be switched off; options add a dark theme and spread cards, and every opponent can be renamed and redrawn. Card faces, backs and table colour are fixed, apart from a simple deck in solitaire.",
+      "statement": "Holiday themes redecorate the page and avatars by date, and a line under the table turns them off while they run. Options add a dark theme and spread cards, and every opponent can be renamed and redrawn. Card faces, backs and table colour are fixed, apart from a simple deck in solitaire.",
       "quality": {
         "rating": 4,
         "reason": "Few choices for the table itself, but the own opponents and seasonal looks give it real character for free."
@@ -2593,10 +2552,9 @@
         "cardgames-io.hearts-desktop.landing",
         "cardgames-io.hearts-panels.options",
         "cardgames-io.opponents-desktop.editor",
-        "cardgames-io.opponents-desktop.named",
-        "cardgames-io.opponents-desktop.plain"
+        "cardgames-io.opponents-desktop.named"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": [
         {
@@ -2604,6 +2562,12 @@
           "availability": "available",
           "statement": "Holiday themes redecorate the page and avatars by date and can be turned off from a line under the table; options add a dark theme, spread cards and custom opponents.",
           "reason": "The opponent editor and the theme switch were used."
+        },
+        {
+          "at": "2026-12-22",
+          "availability": "partial",
+          "statement": "Holiday themes redecorate the page and avatars by date and can be switched off; options add a dark theme and spread cards, and every opponent can be renamed and redrawn. Card faces, backs and table colour are fixed, apart from a simple deck in solitaire.",
+          "reason": "The Christmas theme ended by itself, and its two switches left the options with it."
         }
       ]
     },
@@ -2623,7 +2587,7 @@
         "cardgames-io.rules-desktop.dark",
         "cardgames-io.hearts-panels.options"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2640,7 +2604,7 @@
       },
       "verification": "verified",
       "evidence": ["cardgames-io.hearts-panels.stats"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [
         "Only the empty state before any recorded hand was captured."
       ],
@@ -2685,7 +2649,7 @@
         "cardgames-io.chess-phone.opponents",
         "cardgames-io.seabattle-phone.battle"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2726,7 +2690,7 @@
         "cardgames-io.hearts-desktop.landing",
         "cardgames-io.doc.questions"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2805,7 +2769,7 @@
         "cardgames-io.hearts-panels.multiplayer-name",
         "cardgames-io.doc.hearts-page"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": ["The lobby behind the name prompt was not entered."],
       "history": []
     },
@@ -2822,7 +2786,7 @@
         "cardgames-io.doc.hearts-page",
         "cardgames-io.hearts-panels.options"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2900,7 +2864,7 @@
       },
       "verification": "verified",
       "evidence": ["cardgames-io.chess-desktop.undo"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2969,7 +2933,7 @@
       "quality": null,
       "verification": "reported",
       "evidence": ["cardgames-io.four-tac-toe.opponents"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": ["The full game menu of CardGames.io was not captured."],
       "history": []
     },
@@ -2986,7 +2950,7 @@
       },
       "verification": "verified",
       "evidence": ["cardgames-io.seabattle-desktop.sound-prompt"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3070,7 +3034,7 @@
         "cardgames-io.home-desktop.all-games",
         "cardgames-io.home-phone.menu"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3087,7 +3051,7 @@
         "cardgames-io.home-desktop.home",
         "cardgames-io.home-desktop.all-games"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3124,7 +3088,7 @@
         "cardgames-io.home-desktop.home",
         "cardgames-io.home-desktop.all-games"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3182,7 +3146,7 @@
         "cardgames-io.doc.questions",
         "cardgames-io.hearts-panels.options"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3354,7 +3318,7 @@
         "cardgames-io.doc.questions",
         "cardgames-io.hearts-panels.multiplayer-name"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3402,7 +3366,7 @@
         "cardgames-io.hearts-desktop.landing",
         "cardgames-io.doc.questions"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3419,7 +3383,7 @@
         "cardgames-io.doc.chess",
         "cardgames-io.hearts-panels.options"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3436,7 +3400,7 @@
         "cardgames-io.doc.questions",
         "cardgames-io.hearts-panels.multiplayer-name"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3453,7 +3417,7 @@
         "cardgames-io.doc.home",
         "cardgames-io.hearts-desktop.landing"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3470,7 +3434,7 @@
         "cardgames-io.home-desktop.home",
         "cardgames-io.home-phone.menu"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3645,7 +3609,7 @@
         "cardgames-io.home-desktop.all-games",
         "cardgames-io.doc.questions"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3662,7 +3626,7 @@
         "cardgames-io.doc.hearts-page",
         "cardgames-io.home-desktop.all-games"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3676,7 +3640,7 @@
       "quality": null,
       "verification": "documented",
       "evidence": ["cardgames-io.hearts-panels.stats"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3693,7 +3657,7 @@
       },
       "verification": "verified",
       "evidence": ["cardgames-io.rules-desktop.rules"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3710,7 +3674,7 @@
         "cardgames-io.rules-desktop.rules",
         "cardgames-io.doc.questions"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3886,7 +3850,7 @@
         "cardgames-io.hearts-panels.stats",
         "cardgames-io.doc.daily"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3904,7 +3868,7 @@
         "cardgames-io.hearts-panels.options",
         "cardgames-io.doc.questions"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3921,7 +3885,7 @@
         "cardgames-io.chess-opponents.options",
         "cardgames-io.hearts-panels.options"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3992,7 +3956,7 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "Options have separate switches for holiday animations, confetti and a photosensitive mode, and falling snow can be stopped from a line under the table.",
+      "statement": "Options have separate switches for confetti and a photosensitive mode all year. While a holiday theme runs, a line under the table stops its falling snow or turns the whole theme off.",
       "quality": {
         "rating": 4,
         "reason": "Several precise switches, though motion is on by default."
@@ -4002,9 +3966,16 @@
         "cardgames-io.hearts-panels.options",
         "cardgames-io.hearts-desktop.landing"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
-      "history": []
+      "history": [
+        {
+          "at": "2026-12-22",
+          "availability": "available",
+          "statement": "Options have separate switches for holiday animations, confetti and a photosensitive mode, and falling snow can be stopped from a line under the table.",
+          "reason": "The switch for holiday animations left the options when the Christmas theme ended."
+        }
+      ]
     },
     {
       "id": "cardgames-io.reconnect-recovery",
@@ -4040,7 +4011,7 @@
       },
       "verification": "verified",
       "evidence": ["cardgames-io.hearts-desktop.landing"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [
         "Timed loosely from an automated browser on a fast line."
       ],
@@ -4246,7 +4217,7 @@
         "cardgames-io.hearts-desktop.landing",
         "cardgames-io.doc.hearts-page"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4519,7 +4490,7 @@
     {
       "id": "cardgames-io.flow.own-opponent",
       "journey": "customize-board",
-      "title": "Draw an own opponent and drop the holiday theme",
+      "title": "Draw an own opponent",
       "objective": "Change who sits at the table and how it looks.",
       "game": "hearts",
       "features": ["board-appearance", "computer-personalities"],
@@ -4535,17 +4506,14 @@
         {
           "actor": "player",
           "action": "Types a new name and saves the face.",
-          "result": "Back at the table the renamed opponent sits in its place, in the snowy December theme.",
+          "result": "Back at the table the renamed opponent sits in its place.",
           "evidence": ["cardgames-io.opponents-desktop.named"]
-        },
-        {
-          "actor": "player",
-          "action": "Switches holiday themes off in the options and loads the page again.",
-          "result": "The table stands on a plain light page; the renamed opponent is kept.",
-          "evidence": ["cardgames-io.opponents-desktop.plain"]
         }
       ],
-      "branches": ["A dark theme is a separate switch in the same panel."],
+      "branches": [
+        "A dark theme is a separate switch in the same panel.",
+        "While a holiday theme runs, a line under the table turns it off."
+      ],
       "completion": "Names and look are kept in this browser without an account.",
       "recovery": [],
       "strengths": [
@@ -4559,10 +4527,9 @@
       "verification": "verified",
       "evidence": [
         "cardgames-io.opponents-desktop.editor",
-        "cardgames-io.opponents-desktop.named",
-        "cardgames-io.opponents-desktop.plain"
+        "cardgames-io.opponents-desktop.named"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": []
     },
     {
