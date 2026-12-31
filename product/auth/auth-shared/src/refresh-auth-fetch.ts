@@ -61,6 +61,12 @@ export async function refreshAuth(
       `auth/refresh response was not JSON (status ${String(res.status)}): ${text}`
     );
   }
+  if (json === null || typeof json !== 'object' || Array.isArray(json)) {
+    throw new RefreshAuthError(
+      res.ok ? 401 : res.status,
+      `auth/refresh empty/non-object body (status ${String(res.status)}, bytes ${String(text.length)}): ${text}`
+    );
+  }
   if (!res.ok) {
     assert.record(json, 'auth/refresh error body');
     const err = json['error'];
@@ -69,12 +75,6 @@ export async function refreshAuth(
       typeof err === 'string'
         ? err
         : `auth/refresh failed (${String(res.status)}): ${text}`
-    );
-  }
-  if (json === null || typeof json !== 'object' || Array.isArray(json)) {
-    throw new RefreshAuthError(
-      401,
-      `auth/refresh empty/non-object body (status ${String(res.status)}, bytes ${String(text.length)}): ${text}`
     );
   }
   assert.record(json, 'auth/refresh success body');
