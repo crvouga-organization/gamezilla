@@ -87,7 +87,10 @@ function PersonalDownload(props: { game: GamePresentation; model: Model }) {
     <Show when={mine().length}>
       <Section purpose="unit">
         <DownloadGames game={props.game} rows={mine()} />
-        <Narrative purpose="metadata">{t`${props.game.name()} games on this device · ${mine().length}. Names and private choices stay out of the file.`}</Narrative>
+        <Narrative
+          purpose="metadata"
+          testId="history-download-summary"
+        >{t`${props.game.name()} games on this device · ${mine().length}. Names and private choices stay out of the file.`}</Narrative>
       </Section>
     </Show>
   );
@@ -276,6 +279,7 @@ export function HistoryFiles(props: ImportProps & { model: Model }) {
           fallback={
             <Action
               purpose="alternative"
+              dataSet={{ testid: 'history-prepare' }}
               label={t`Prepare all my games on this device`}
               run={() => prepare(true)}
             />
