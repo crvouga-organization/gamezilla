@@ -37,12 +37,14 @@ import {
 export type { SimulationReplicaSample } from './simulation-replica-options';
 
 type Rendered = { readonly epoch: string; readonly tick: number };
+type Drawn = Rendered & { readonly through?: number };
 
 export class SimulationReplica {
   private latest: SimulationSnapshotPayload | null = null;
   private latestBase: ReplicaBase | null = null;
   private timeline: RollbackTimeline<unknown, unknown> | null = null;
   private rendered: Rendered | null = null;
+  private seenAt = 0;
   private receivedAt = 0;
   private readonly cadence = heldInputCadence();
   private measuredAt = Number.NEGATIVE_INFINITY;
@@ -78,6 +80,7 @@ export class SimulationReplica {
     this.commands = replicaCommandOutbox(options);
   }
 
+  private readonly now = () => this.options.clock.now();
   private remoteFrame: PreparedSimulation['watched'] = null;
   private requestFrame: ((target: number) => void) | undefined;
 
@@ -87,7 +90,7 @@ export class SimulationReplica {
       'frame requester must be callable'
     );
     if (!request && this.rendered && this.options.watching())
-      this.spectator.resume(this.rendered.tick, this.options.clock.now());
+      this.spectator.resume(this.rendered.tick, this.seenAt);
     this.streaming = false;
     this.requestFrame = request;
     this.remoteFrame = null;
@@ -348,19 +351,20 @@ export class SimulationReplica {
     return [...this.held.keys()];
   }
 
-  display(frame: Rendered & { readonly through?: number }): void {
+  display(frame: Drawn, seenAt = this.now()): void {
     assert.number(frame.tick, 'displayed tick must be finite');
     const now = this.options.clock.now();
     this.measureIfDue(now);
     if (frame === this.rendered) return;
     this.rendered = frame;
+    this.seenAt = seenAt;
     if (!this.options.watching()) {
-      this.playback.follow(frame.through ?? frame.tick, now);
+      this.playback.follow(frame.through ?? frame.tick, seenAt);
       if (!this.respondAt) this.recordInputRender(now);
     }
   }
 
-  needsFeedback(input: number, tick: number): boolean {
+  needsFeedback(input: number, tick: number, seenAt = this.now()): boolean {
     const snapshot = this.latest;
     if (!snapshot || snapshot.paused) return false;
     assert.number(tick, 'feedback tick must be finite');
@@ -369,31 +373,29 @@ export class SimulationReplica {
       this.respondAt = 0;
       return false;
     }
-    return (
-      this.playback.target(snapshot, this.options.clock.now()) >= this.respondAt
-    );
+    return this.playback.target(snapshot, seenAt) >= this.respondAt;
   }
 
   sampledTick(): number | null {
     return this.rendered?.tick ?? null;
   }
 
-  sample(): unknown | null {
+  sample(seenAt = this.now()): unknown | null {
     const snapshot = this.latest;
     if (snapshot === null) return null;
-    const now = this.options.clock.now();
-    this.measureIfDue(now);
+    this.measureIfDue(this.now());
     const timeline = this.timeline;
     if (timeline === null || snapshot.paused)
       return this.latestBase?.state ?? null;
-    const watched = this.watched(snapshot.epoch, now);
+    const watched = this.watched(snapshot.epoch, seenAt);
     if (watched !== null) return watched.state;
-    return this.predicted(snapshot, timeline, now);
+    return this.predicted(snapshot, timeline, seenAt);
   }
 
   private watched(epoch: string, now: number): { state: unknown } | null {
     assert.number(now, 'spectator sample timestamp must be finite');
     if (!this.options.watching()) return null;
+    this.seenAt = now;
     if (this.remoteFrame) this.requestFrame?.(0);
     const watched = this.remoteFrame ?? this.spectator.sample(now);
     if (watched !== null) this.rendered = { epoch, tick: watched.tick };
@@ -416,7 +418,7 @@ export class SimulationReplica {
     const tick = this.playback.tick;
     if (state === null || tick === null) return null;
     this.rendered = { epoch: snapshot.epoch, tick };
-    if (this.playback.predicted) this.recordInputRender(now);
+    if (this.playback.predicted) this.recordInputRender(this.now());
     return state;
   }
 

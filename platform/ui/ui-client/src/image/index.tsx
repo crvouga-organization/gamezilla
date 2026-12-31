@@ -1,6 +1,6 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { componentId } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { createSignal } from 'solid-js';
 import { type CornerShape, shapeClass, spaced } from '../layout-classes';
 
 export type ImageRatio = 'square' | '4:3' | '16:9';
@@ -79,11 +79,9 @@ function pictureClass(image: ImageProps, state: ImageLoadState): string {
  * ```
  */
 export function Image(props: ImageProps): JSX.Element {
-  const [state, setState] = createSignal(
-    (): ImageLoadState => {
-      void props.src;
-      return 'loading';
-    },
+  const [state, setState] = createSteadySignal(
+    () => props.src,
+    (): ImageLoadState => 'loading',
     { ownedWrite: true }
   );
   return (

@@ -2,12 +2,18 @@ import { assert } from '@platform/assert-shared/singleton';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 import { assertJsonValue } from '@platform/test-runtime-shared/json';
 import { createRng } from '@platform/test-runtime-shared/rng';
+import type { Moment } from '@platform/test-runtime-shared/runtime-types';
 import { missingAt } from './fidelity-gaps';
 import { deadlineOffsets, type ScenarioOutcome } from './outcome';
 import type { Scenario } from './scenario';
 import { parseScenario } from './scenario';
 import { ELAPSE } from './system-definition';
-import type { ElapseRange, ExecutionLimits, ScenarioTarget } from './target';
+import type {
+  ElapseRange,
+  ExecutionLimits,
+  ScenarioTarget,
+  StartRange,
+} from './target';
 
 export const REPLAY_SCHEMA = 'scenario-replay';
 export const REPLAY_VERSION = 1;
@@ -43,6 +49,9 @@ export function scenarioReplay(
 
 type JsonRecord = { readonly [key: string]: JsonValue };
 
+const inRange = (startsAt: number, { firstMs, lastMs }: StartRange): boolean =>
+  startsAt >= firstMs && startsAt <= lastMs;
+
 function isRecord(value: JsonValue | undefined): value is JsonRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -77,11 +86,23 @@ export function readReplay(value: unknown): ScenarioReplay {
   );
 }
 
+function unreachableStart(
+  { id, starts }: ScenarioTarget,
+  { startsAt }: Moment
+): readonly string[] {
+  if (startsAt === undefined) return [];
+  if (starts !== null && inRange(startsAt, starts)) return [];
+  return [`${id} cannot start at ${String(startsAt)}`];
+}
+
 export function requireSupport(
   target: ScenarioTarget,
-  scenario: Pick<Scenario, 'fidelity' | 'steps' | 'network'>
+  scenario: Pick<Scenario, 'fidelity' | 'steps' | 'network'> & Moment
 ): void {
-  const missing = missingAt(target, scenario, scenario.fidelity);
+  const missing = [
+    ...missingAt(target, scenario, scenario.fidelity),
+    ...unreachableStart(target, scenario),
+  ];
   if (missing.length > 0) throw new IncompatibleReplay(missing.join(', '));
 }
 

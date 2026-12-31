@@ -1,0 +1,50 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-goodbye-came-after-its-tab-was-gone",
+  "summary": "The shared worker heard that a tab was gone before it had read the tab's last message, and failed a save that the message would have named as untouched.",
+  "invariant": "browser-database.calm-requests-succeed",
+  "issue": null,
+  "failedAt": "55b2a1d511e77373036d9600e05568cb87733e54",
+  "minimumSteps": 2,
+  "supersededBy": "a-late-goodbye-failed-a-waiting-commit",
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "9bff3b16ffa9dfcc",
+    "scenario": {
+      "target": "browser-database/shared-worker",
+      "fidelity": "in-process",
+      "seed": 1750294537,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "isLoaded": true,
+        "pace": "slow messages",
+        "spareBytes": null,
+        "tabs": 1
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "openTab",
+          "args": [1, 5]
+        },
+        {
+          "action": "hideTab",
+          "args": [0, 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

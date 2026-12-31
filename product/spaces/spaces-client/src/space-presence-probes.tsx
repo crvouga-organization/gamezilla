@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { RoomActor, RoomState } from '@platform/room-shared/types';
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
@@ -14,7 +15,7 @@ import {
 } from '@product/spaces-shared/space-quiet';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 
 import { useSpaceOpenRoomEntries } from './space-open-rooms-store';
 import { SpaceProbe } from './space-probe';
@@ -82,7 +83,7 @@ function useRoomRevision(entries: ReturnType<typeof useSpaceOpenRoomEntries>) {
   const bump = (): void => {
     setRevision((n) => n + 1);
   };
-  createEffect(
+  createSteadyEffect(
     () => [...entries().values()],
     (open) => {
       const stops = open.flatMap(({ room }) => [

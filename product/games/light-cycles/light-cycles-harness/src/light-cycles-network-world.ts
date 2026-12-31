@@ -3,6 +3,7 @@ import type { RoomHarnessRuntime } from '@platform/room-harness/api';
 import { createRoomHarnessRuntime } from '@platform/room-harness/create-room-harness';
 import type { RoomNetEffect } from '@platform/room-harness/network';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import type { SimulationRoomParts } from '@product/game-session-harness/room-module-changes';
 import {
   simulationRoomFixture,
   simulationRoomGame,
@@ -84,6 +85,7 @@ export type LightCyclesWorld = {
   readonly links: Map<string, RoomNetEffect>;
   readonly injected: WeakSet<object>;
   readonly errors: string[];
+  readonly connect: typeof connectSimulationRoomFixture;
 };
 
 export const FORGED_SEQUENCE_BASE = 1_000_000;
@@ -184,7 +186,7 @@ export async function addLightCyclesPeer(
         });
       return;
     }
-    peer.connection ??= connectSimulationRoomFixture(lightCyclesQuadShared, {
+    peer.connection ??= world.connect(lightCyclesQuadShared, {
       owner: id,
       room,
       clock: session.ports.clock,
@@ -218,20 +220,23 @@ function unforgedTap(
 
 async function openNetworkRoom(
   session: Session,
-  host: Session
+  host: Session,
+  { module = (production) => production }: SimulationRoomParts
 ): Promise<RoomHarnessRuntime> {
   const kit = await createRoomHarnessRuntime({
     session: host,
-    module: simulationRoomFixture(
-      {
-        game: lightCyclesQuadShared,
-        id: session.ports.createId(),
-        players: Object.values(LIGHT_CYCLES_RIDERS),
-        viewers: [LIGHT_CYCLES_SPECTATOR, LIGHT_CYCLES_LATE_SPECTATOR],
-        position: ridingQuadPosition(),
-      },
-      session.ports.clock,
-      session.ports.random
+    module: module(
+      simulationRoomFixture(
+        {
+          game: lightCyclesQuadShared,
+          id: session.ports.createId(),
+          players: Object.values(LIGHT_CYCLES_RIDERS),
+          viewers: [LIGHT_CYCLES_SPECTATOR, LIGHT_CYCLES_LATE_SPECTATOR],
+          position: ridingQuadPosition(),
+        },
+        session.ports.clock,
+        session.ports.random
+      )
     ),
     topic: 'space:light-cycles-network',
   });
@@ -241,17 +246,18 @@ async function openNetworkRoom(
 }
 
 export async function createLightCyclesWorld(
-  session: Session
+  session: Session,
+  parts: SimulationRoomParts = {}
 ): Promise<LightCyclesWorld> {
   const tap = new LightCyclesWireTap(session.ports.clock.now);
   const injected = new WeakSet<object>();
   const network = orderedNetwork(session, unforgedTap(tap, injected));
   const probe = timerProbe(session.ports.clock, session.ports.timers);
-  const kit = await openNetworkRoom(session, {
-    ...session,
-    network,
-    ports: { ...session.ports, timers: probe.timers },
-  });
+  const kit = await openNetworkRoom(
+    session,
+    { ...session, network, ports: { ...session.ports, timers: probe.timers } },
+    parts
+  );
   const world: LightCyclesWorld = {
     session,
     kit,
@@ -266,6 +272,7 @@ export async function createLightCyclesWorld(
     links: new Map(),
     injected,
     errors: [],
+    connect: parts.connect ?? connectSimulationRoomFixture,
   };
   const devices: readonly LightCyclesPeerId[] = [
     ...Object.values(LIGHT_CYCLES_RIDERS),

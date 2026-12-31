@@ -1,4 +1,5 @@
-import { createRenderEffect, onCleanup, untrack } from 'solid-js';
+import { createSteadyRenderEffect } from '@platform/clock-client/steady';
+import { onCleanup, untrack } from 'solid-js';
 import type { ElementHandle } from './element-handle';
 import { attachElement, detachElement } from './element-handle';
 import type { FocusTarget } from './focus';
@@ -45,7 +46,7 @@ export function bindElementTargets(targets: ElementTargetProps): ElementRef {
     for (const handle of next) attachElement(handle, host);
     attached = next;
   };
-  createRenderEffect(() => {
+  createSteadyRenderEffect(() => {
     wanted = currentHandles(targets);
     return wanted;
   }, sync);

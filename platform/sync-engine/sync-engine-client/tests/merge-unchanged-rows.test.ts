@@ -93,6 +93,56 @@ test('rows the device already holds are not announced as changed', async () => {
   }
 });
 
+test('an answer that leaves out the times keeps the ones the device holds', async () => {
+  const { db, deps, boardChanges } = await arrange();
+  const withoutTimes = (id: string, definition: string) => ({
+    id,
+    title: 'River',
+    definition,
+    deleted_at: null,
+  });
+  try {
+    let checkpoint = 0;
+    const merge = (...rows: readonly Record<string, unknown>[]) =>
+      applyFullMerge(deps, {
+        scopeHash: 'boards',
+        checkpoint: `2026-12-17T10:00:0${++checkpoint}.000Z`,
+        hash: String(checkpoint),
+        tables: { puzzle_boards: rows },
+      });
+    await merge(board('a'));
+    const held = boardChanges();
+    await merge(withoutTimes('river', 'a'));
+    expect(boardChanges()).toBe(held);
+
+    await merge(withoutTimes('river', 'b'), withoutTimes('lake', 'c'));
+    const { created_at: before } = board('a');
+    const arrived = deps.env.now().toISOString();
+    expect(
+      await db.query(
+        sql<
+          Record<string, unknown>
+        >`SELECT id, definition, created_at, updated_at FROM puzzle_boards ORDER BY id DESC`
+      )
+    ).toEqual([
+      {
+        id: 'river',
+        definition: 'b',
+        created_at: before,
+        updated_at: before,
+      },
+      {
+        id: 'lake',
+        definition: 'c',
+        created_at: arrived,
+        updated_at: arrived,
+      },
+    ]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
 test.each(['remote', 'broken', 'local'])(
   'large merges preserve values, timestamps and stale fences (%s)',
   async (mode) => {

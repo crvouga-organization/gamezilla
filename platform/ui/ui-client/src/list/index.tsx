@@ -1,9 +1,9 @@
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, For, children as resolveChildren, Show } from 'solid-js';
 import styles from '../../timeline.module.css';
+import { SdkButton } from '../button-parts/index';
 import type { IconComponent } from '../create-icon/index';
 import { OutlineHeading } from '../heading/index';
 import { useUiCue } from '../theme-context/index';

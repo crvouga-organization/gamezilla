@@ -108,6 +108,11 @@ function defineEntityQuery(q: QueryDefInput<unknown>): QueryDef<unknown> {
     q.changesAlsoWith === undefined || q.changesWith === 'owner',
     `Query ${q.name}: only a list of the owner names what else changes it`
   );
+  assert.ok(
+    q.trustedForMs === undefined ||
+      (q.changesWith !== undefined && q.trustedForMs > 0),
+    `Query ${q.name}: only a list whose changes are announced is trusted`
+  );
   let resolvedHydrates: string[] | null = null;
 
   const baseParams = q.params ?? emptyObjectSchema;

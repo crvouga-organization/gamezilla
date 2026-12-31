@@ -2,7 +2,11 @@ import { assert } from '@platform/assert-shared/singleton';
 
 export type WriteKind = 'transaction' | 'urgent' | 'save' | 'bookkeeping';
 
-type Work<T> = (letGo: AbortSignal, letNextStart: () => void) => Promise<T>;
+type TakeBack = () => boolean;
+
+export type LetNextStart = () => TakeBack;
+
+type Work<T> = (letGo: AbortSignal, letNextStart: LetNextStart) => Promise<T>;
 
 export type WriteOrder = {
   readonly inOrder: <T>(kind: WriteKind, work: Work<T>) => Promise<T>;
@@ -26,46 +30,76 @@ function nextToStart(
   return urgent ?? (running.has('transaction') ? undefined : waiting[0]);
 }
 
-export function createWriteOrder(): WriteOrder {
+function createTurns() {
   const waiting: Waiting[] = [];
   const running = new Set<WriteKind>();
-  let visit = new AbortController();
+  let started = 0;
 
   const startWaiting = (): void => {
     for (let left = waiting.length; left > 0; left -= 1) {
       const next = nextToStart(waiting, running);
       if (next === undefined) return;
       waiting.splice(waiting.indexOf(next), 1);
+      started += 1;
       next.start();
     }
   };
 
+  return {
+    wait: (one: Waiting): void => {
+      waiting.push(one);
+      startWaiting();
+    },
+    refuseAll: (reason: Error): void => {
+      for (const { refuse } of waiting.splice(0)) refuse(reason);
+    },
+    take: (kind: WriteKind) => {
+      const isTransactionRunning = running.has(kind);
+      assert.ok(
+        !isTransactionRunning,
+        'transactions of one kind run one at a time within a client'
+      );
+      running.add(kind);
+      let isRunning = true;
+      const end = (): void => {
+        if (!isRunning) return;
+        isRunning = false;
+        running.delete(kind);
+        startWaiting();
+      };
+      const letNextStart: LetNextStart = () => {
+        const startedBefore = started;
+        end();
+        return () => {
+          if (started !== startedBefore) return false;
+          isRunning = true;
+          running.add(kind);
+          return true;
+        };
+      };
+      return { end, letNextStart };
+    },
+  };
+}
+
+export function createWriteOrder(): WriteOrder {
+  const turns = createTurns();
+  let visit = new AbortController();
+
   const runTransaction = <T>(
     kind: 'transaction' | 'urgent',
-    run: (letNextStart: () => void) => Promise<T>
+    run: (letNextStart: LetNextStart) => Promise<T>
   ): Promise<T> => {
-    const isTransactionRunning = running.has(kind);
-    assert.ok(
-      !isTransactionRunning,
-      'transactions of one kind run one at a time within a client'
-    );
-    running.add(kind);
-    let isRunning = true;
-    const letNextStart = (): void => {
-      if (!isRunning) return;
-      isRunning = false;
-      running.delete(kind);
-      startWaiting();
-    };
+    const { end, letNextStart } = turns.take(kind);
     const work = run(letNextStart);
-    work.then(letNextStart, letNextStart);
+    work.then(end, end);
     return work;
   };
 
   const begin = <T>(kind: WriteKind, work: Work<T>, letGo: AbortSignal) => {
     if (kind === 'urgent')
       return runTransaction(kind, (letNextStart) => work(letGo, letNextStart));
-    const run = () => work(letGo, () => undefined);
+    const run = () => work(letGo, () => () => true);
     return kind === 'transaction' ? runTransaction(kind, run) : run();
   };
 
@@ -73,18 +107,17 @@ export function createWriteOrder(): WriteOrder {
     inOrder: <T>(kind: WriteKind, work: Work<T>): Promise<T> => {
       const { signal } = visit;
       const asked = Promise.withResolvers<T>();
-      waiting.push({
+      turns.wait({
         kind,
         start: () => asked.resolve(begin(kind, work, signal)),
         refuse: asked.reject,
       });
-      startWaiting();
       return asked.promise;
     },
     letGo: (reason) => {
       visit.abort(reason);
       visit = new AbortController();
-      for (const { refuse } of waiting.splice(0)) refuse(reason);
+      turns.refuseAll(reason);
     },
   };
 }

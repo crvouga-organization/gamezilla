@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useWaitForPaint } from '@platform/clock-client/use-wait-for-paint';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
@@ -9,7 +10,6 @@ import { useMyId } from '@product/auth-client/use-current-user';
 import type { QuickPlayKind } from '@product/quick-play-client/quick-play-kind';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -29,7 +29,7 @@ function useOnceTrue(source: Accessor<boolean>): () => Promise<void> {
   const reached = createMemo<boolean>((was) => was === true || source());
   const waiting = new Set<() => void>();
   let answered = false;
-  createEffect(reached, (ready) => {
+  createSteadyEffect(reached, (ready) => {
     answered = ready;
     if (!ready) return;
     for (const resolve of waiting) resolve();

@@ -11,6 +11,7 @@
         "product/spaces/spaces-client",
         "product/spaces/spaces-device-shared",
         "product/permissions/permissions-shared",
+        "product/play/game-puzzle-shared",
         "product/play/game-session-shared",
         "platform/room/room-client",
         "platform/room/room-server",
@@ -39,10 +40,13 @@
         "forgeCommand",
         "greetAfterJoining",
         "joinSpace",
+        "leavePuzzle",
         "leaveSpace",
         "noteActivity",
+        "openPuzzle",
         "partition",
         "pauseNetwork",
+        "playPuzzle",
         "redeliverMembership",
         "removePerson",
         "renameSpace",
@@ -76,6 +80,7 @@
         "setFaults"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "spaces.closed-space-rests",
         "spaces.ended-session-changes-nothing",
         "spaces.host-is-the-founder",
@@ -95,6 +100,18 @@
     }
   },
   "invariants": {
+    "code.nothing-fails-unseen": {
+      "contract": "No assertion fails, no promise is rejected unheard and no error escapes a callback, even when other code hides it.",
+      "domain": "recovery",
+      "guarantee": "safety",
+      "scope": "all code that runs from opening the system to closing it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error and where it was thrown",
+      "basis": "platform/ui/ui-recovery-client/src/recovery.ts",
+      "needs": [],
+      "trust": "proven"
+    },
     "spaces.closed-space-rests": {
       "contract": "As soon as a device has closed the space none of its timers run, whatever was still under way.",
       "domain": "resources",

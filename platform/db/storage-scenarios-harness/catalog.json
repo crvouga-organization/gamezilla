@@ -30,6 +30,7 @@
       ],
       "faults": ["select-build-fault", "set-write-interruption"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "index-safety.bounded-completions",
         "index-safety.ownership",
         "index-safety.read-only-planning",
@@ -70,6 +71,7 @@
         "serverCrashes"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "indexes.a-finished-run-serves-every-declared-lookup",
         "indexes.a-report-says-what-happened",
         "indexes.a-run-fails-only-because-of-a-fault",
@@ -119,6 +121,7 @@
         "workerStandsStill"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "outbox.a-bad-event-stops-nobody",
         "outbox.a-failed-attempt-leaves-nothing",
         "outbox.a-pass-fails-only-because-of-a-fault",
@@ -159,6 +162,7 @@
         "loseReconcileCommitAnswer"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "reconcile.acknowledgedRowsSurvive",
         "reconcile.catalogOnlyGrows",
         "reconcile.deployedVersionsStaySupported",
@@ -206,6 +210,7 @@
         "serverCrashes"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "schema.a-completed-start-has-what-it-declares",
         "schema.a-second-start-changes-nothing",
         "schema.an-interrupted-start-can-be-finished",
@@ -262,6 +267,7 @@
         "statementFails"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "transactions.a-failure-blocks-nothing",
         "transactions.a-refusal-has-a-known-reason",
         "transactions.a-rule-over-several-rows-holds",
@@ -274,6 +280,18 @@
     }
   },
   "invariants": {
+    "code.nothing-fails-unseen": {
+      "contract": "No assertion fails, no promise is rejected unheard and no error escapes a callback, even when other code hides it.",
+      "domain": "recovery",
+      "guarantee": "safety",
+      "scope": "all code that runs from opening the system to closing it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error and where it was thrown",
+      "basis": "platform/ui/ui-recovery-client/src/recovery.ts",
+      "needs": [],
+      "trust": "proven"
+    },
     "index-safety.bounded-completions": {
       "contract": "Completed builds respect the configured limit and completed creates and drops agree with the catalog.",
       "domain": "persistence",

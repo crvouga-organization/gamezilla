@@ -63,12 +63,12 @@ function isAnnounced(query: QueryContract | undefined): boolean {
 }
 
 function keepsForMs(query: QueryContract | undefined): number {
-  if (isAnnounced(query)) return TRUSTED_FOR_MS;
-  const staleAfterMs =
-    query !== undefined && isResultQuery(query)
-      ? query.staleAfterMs
-      : FOREGROUND_RECONCILE_FRESH_MS;
-  return Math.min(FOREGROUND_RECONCILE_FRESH_MS, staleAfterMs);
+  if (query === undefined) return FOREGROUND_RECONCILE_FRESH_MS;
+  if (isResultQuery(query))
+    return Math.min(FOREGROUND_RECONCILE_FRESH_MS, query.staleAfterMs);
+  return isAnnounced(query)
+    ? Math.min(TRUSTED_FOR_MS, query.trustedForMs ?? TRUSTED_FOR_MS)
+    : FOREGROUND_RECONCILE_FRESH_MS;
 }
 
 type CheckFacts = {

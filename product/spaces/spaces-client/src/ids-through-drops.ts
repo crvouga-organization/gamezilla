@@ -1,9 +1,9 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { RoomActor } from '@platform/room-shared/types';
 import type { SpaceSeatsMap } from '@product/spaces-shared/space-members-messages';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   mapArray,
@@ -31,7 +31,7 @@ export function useConfirmedAbsences(
     const [missed, setMissed] = createSignal(false);
     const afterMs =
       id === untrack(hostId) ? HOST_MISSED_AFTER_MS : GUEST_MISSED_AFTER_MS;
-    createEffect(
+    createSteadyEffect(
       () => afterMs,
       (ms) => {
         const timer = timers.setTimeout(() => setMissed(true), ms);

@@ -1,4 +1,4 @@
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, screen, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ConnectionScreenView } from './connection-screen-view';
 
@@ -13,7 +13,7 @@ const meta = {
     lastSyncedAtMs: Date.UTC(2026, 10, 2, 18, 30),
     perfEnabled: false,
     onNavigate: fn(),
-    onCheckAgain: fn(),
+    onCheckAgain: fn(async () => 'connected' as const),
     onWorkOnline: fn(),
   },
 } satisfies Meta<typeof ConnectionScreenView>;
@@ -60,6 +60,8 @@ export const CheckAgain: Story = {
     const target = await canvas.findByRole('button', { name: 'Check again' });
     await userEvent.click(target);
     await expect(args.onCheckAgain).toHaveBeenCalledOnce();
+    const answer = await screen.findByTestId('toast');
+    await expect(answer).toHaveTextContent('Connected');
   },
 };
 

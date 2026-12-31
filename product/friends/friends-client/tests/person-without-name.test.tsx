@@ -1,5 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { FriendProfileHeader } from '@product/friends-client/friend-profile-header';
 import { FriendUserRow } from '@product/friends-client/friend-user-row';
@@ -25,20 +27,23 @@ const router = {
   back: () => undefined,
   canGoBack: () => false,
 };
+const { clock, timers } = createHarnessClock();
 const done = () => Promise.resolve();
 const noop = () => undefined;
 
 function renderOnPhone(children: () => JSX.Element) {
   const { container } = renderWithI18n(() => (
-    <ModerationProvider rules={shippedModerationRules()}>
-      <TaskContext
-        scope="content"
-        viewport={{ width: 390, height: 844 }}
-        destination={router}
-      >
-        {children()}
-      </TaskContext>
-    </ModerationProvider>
+    <ClockProvider clock={clock} timers={timers}>
+      <ModerationProvider rules={shippedModerationRules()}>
+        <TaskContext
+          scope="content"
+          viewport={{ width: 390, height: 844 }}
+          destination={router}
+        >
+          {children()}
+        </TaskContext>
+      </ModerationProvider>
+    </ClockProvider>
   ));
   return container;
 }
@@ -57,9 +62,8 @@ function renderProfile(presence: 'loading' | 'unreachable') {
         cancelRequest: done,
         unblock: done,
       }}
-      addFailureCode={null}
       confirming={null}
-      onRetry={noop}
+      onRetry={() => Promise.resolve()}
       onChanged={noop}
       onRequestRemove={noop}
       onRequestBlock={noop}

@@ -4,8 +4,9 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
-import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
+import { createMemo, createSignal, untrack } from 'solid-js';
 import type { GameHistoryRow } from './game-history-screen-view';
 import {
   INDEX_PAGE,
@@ -132,17 +133,21 @@ export function useHistoryIndex(
     return missing(records(), cache, needed() === 'plain');
   });
   const [finished, setFinished] = createSignal<readonly MoveLine[]>();
-  createEffect(pending, (lines) => {
-    setFinished(undefined);
-    if (!lines || !timers) return undefined;
-    return prepareHistoryIndex({
-      lines,
-      cache,
-      timers,
-      now,
-      done: () => setFinished(lines),
-    });
-  });
+  createSteadyEffect(
+    pending,
+    (lines) => {
+      setFinished(undefined);
+      if (!lines || !timers) return undefined;
+      return prepareHistoryIndex({
+        lines,
+        cache,
+        timers,
+        now,
+        done: () => setFinished(lines),
+      });
+    },
+    { equals: Object.is }
+  );
   return {
     cache,
     ready: () => active() && (!pending() || finished() === pending()),

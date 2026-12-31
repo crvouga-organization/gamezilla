@@ -1,10 +1,10 @@
 import { askBeforeLeaving } from '@platform/browser-client/web-page-lifecycle';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createComponent,
   createContext,
-  createEffect,
   createMemo,
   useContext,
 } from 'solid-js';
@@ -15,6 +15,8 @@ import {
 } from './pending-navigation-state';
 
 const PendingNavigationContext = createContext<PendingNavigation | null>(null);
+
+export const AskBeforeLeavingContext = createContext(askBeforeLeaving);
 
 type OperationScope = Pick<
   PendingNavigation,
@@ -50,7 +52,7 @@ export function usePendingOperation(
 ): void {
   const navigation = usePendingNavigation();
   const scope = useContext(PendingOperationScopeContext);
-  createEffect(createMemo(pending), (isPending) => {
+  createSteadyEffect(createMemo(pending), (isPending) => {
     if (!isPending) return undefined;
     const leaveNavigation = navigation?.register({ pending, cancel });
     const leaveScope = scope?.register({ pending, cancel });
@@ -73,12 +75,11 @@ export function PendingNavigationProvider(props: {
   children: JSX.Element;
 }): JSX.Element {
   const navigation = createPendingNavigation();
-  createEffect(
+  const ask = useContext(AskBeforeLeavingContext);
+  createSteadyEffect(
     () => navigation.blocked(),
     (blocked) =>
-      blocked
-        ? askBeforeLeaving(() => navigation.pendingOperations().length > 0)
-        : undefined
+      blocked ? ask(() => navigation.pendingOperations().length > 0) : undefined
   );
   return createComponent(PendingNavigationContext, {
     value: navigation,

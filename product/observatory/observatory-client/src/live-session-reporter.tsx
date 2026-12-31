@@ -3,6 +3,7 @@ import {
   useOptionalVisibilityPort,
   useTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useClientEnv } from '@product/app-env-client/client-env-context';
 import { useServerIsNeeded } from '@product/app-env-client/server-need';
 import { defineSubClient } from '@product/app-module-client/client';
@@ -23,7 +24,7 @@ import {
   type LiveHeartbeatAnswer,
 } from '@product/observatory-shared/live-session';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, onCleanup, untrack } from 'solid-js';
+import { createSignal, onCleanup, untrack } from 'solid-js';
 import {
   type createLiveReport,
   createPatientReport,
@@ -132,12 +133,12 @@ export function useLiveHeartbeatLoop(args: {
   const visibility = useOptionalVisibilityPort();
   const isHidden = (): boolean =>
     visibility !== undefined && !visibility.isVisible();
-  const [due, setDue] = createSignal<object | null>(null);
+  const [due, setDue] = createSignal(0);
   const beats = createBeats({
     report: args.report,
     timers,
     isHidden,
-    onDue: () => setDue({}),
+    onDue: () => setDue((times) => times + 1),
   });
   const watch = createWatchLease(timers);
   const report = (): void => {
@@ -147,15 +148,15 @@ export function useLiveHeartbeatLoop(args: {
   const leave = (): void => {
     if (beats.last() !== null && !beats.isTurnedAway()) void args.report.end();
   };
-  createEffect(args.activity, (doing) => {
+  createSteadyEffect(args.activity, (doing) => {
     if (doing === null) return;
     const last = beats.last();
     if (last === null || watch.isWatched()) void beats.send(doing);
     else if (doing.activity !== last.activity || doing.game !== last.game)
       beats.gather();
   });
-  createEffect(due, (next) => {
-    if (next !== null) report();
+  createSteadyEffect(due, (times) => {
+    if (times > 0) report();
   });
   const stopWanted = args.onPlaceWanted?.(() => {
     watch.renew();
@@ -194,7 +195,7 @@ function useLiveSessionReport(): void {
   const activity = useLiveActivity();
   const account = useAccountIdRead();
   const wanted = new Set<() => void>();
-  createEffect(
+  createSteadyEffect(
     () => (account.isHydrated() ? account.value() : null),
     (accountId) => {
       if (accountId === null) return;

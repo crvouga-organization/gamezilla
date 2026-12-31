@@ -1,16 +1,17 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import {
   usePathname,
   useRouter,
 } from '@platform/ui-semantic-client/semantic-navigation';
+import { useHostingInvite } from '@product/app-module-client/hosting-invite-slot';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { useLimitRead } from '@product/permissions-client/use-can';
 import { LIMIT } from '@product/permissions-shared/permission-catalog';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createEffect, createMemo } from 'solid-js';
-import { useHostingInvite } from './hosting-invite';
+import { type Accessor, createMemo } from 'solid-js';
 import { hostingOverLimit } from './hosting-over-limit';
 import { SpaceProbe } from './space-probe';
 import { spaceDetailHref } from './space-routes';
@@ -148,14 +149,14 @@ export function MeetHostedSpaces(): JSX.Element {
       })
   );
   const limit = useLimitRead(LIMIT.hostedSpaces, () => (over() ? 1 : 0));
-  createEffect(
+  createSteadyEffect(
     () => (over() && !limit.isLoading() ? limit.decision() : null),
     (answer) => {
       if (answer !== null && !answer.allowed) invited.note(answer);
     }
   );
 
-  createEffect(
+  createSteadyEffect(
     () => {
       const current = routeSpaceId(path());
       const earliest = live.value()[0];

@@ -212,8 +212,10 @@ export function realTimeRuntime(opts: RealTimeRuntimeOptions): Runtime<Ports> {
   const faults: NetworkFaults = opts.networkFaults ?? RELIABLE_NETWORK;
   return createRuntime({
     caps,
-    open: async (seed, plan) => {
+    open: async (seed, plan, { startsAt, zone } = {}) => {
       if (plan !== undefined) throw new CapabilityError('decisions');
+      if (startsAt !== undefined || zone !== undefined)
+        throw new CapabilityError('virtualTime');
       return openRealTimeSession(opts, caps, faults, seed);
     },
   });

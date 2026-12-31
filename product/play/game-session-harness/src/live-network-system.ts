@@ -1,4 +1,7 @@
 import { present } from '@platform/assert-shared/present';
+import type { HarnessFrames } from '@platform/clock-shared/harness-frames';
+import { createHarnessFrames } from '@platform/clock-shared/harness-frames';
+import type { SystemDefinition } from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type { Message } from '@platform/message-shared/message';
 import type { OpenRoomHarnessArgs } from '@platform/room-harness/api';
@@ -37,7 +40,6 @@ import { checkDelivery } from './network-observations';
 import { decode, networkRace } from './network-race';
 import { simulationDeviceRoom } from './simulation-device-room';
 import { simulationRoomFixture } from './simulation-room-fixture';
-import { virtualFrames } from './simulation-room-presentation';
 
 export { submitRaceInput } from './delivery-actions';
 
@@ -67,7 +69,7 @@ export type LiveNetworkOptions = {
   ) => DisplayFrames;
 };
 
-export type DisplayFrames = ReturnType<typeof virtualFrames>;
+export type DisplayFrames = HarnessFrames;
 type DeviceRoom = ReturnType<typeof simulationDeviceRoom>;
 
 function overheard(
@@ -134,6 +136,28 @@ function recordView(
   observed.distances.set(identity, history);
 }
 
+function hearingOf(
+  identity: string,
+  observed: ReturnType<typeof networkObservations>,
+  options: LiveNetworkOptions
+): Pick<
+  Parameters<typeof connectRoomSimulation>[0],
+  'accepted' | 'changed' | 'failed'
+> {
+  return {
+    accepted: (message) => {
+      if (!SimulationStateChanged.is(message)) return;
+      observed.snapshots.set(identity, message.payload);
+      options.accepted?.(identity, message.payload);
+    },
+    changed: (next) => {
+      recordView(observed, identity, next);
+      options.shown?.(identity, next);
+    },
+    failed: (error) => observed.errors.push(error),
+  };
+}
+
 export async function createNetworkSurface(
   session: Session,
   id: string,
@@ -154,7 +178,10 @@ export async function createNetworkSurface(
       kit.clients.get(identity)?.room(),
       'the room of a viewer'
     );
-    const screen = virtualFrames(session.ports);
+    const screen = createHarnessFrames({
+      clock: session.scheduler.clock,
+      timers: session.ports.timers,
+    });
     const connection = connectRoomSimulation({
       room: overheard(simulationDeviceRoom(room, identity), (message) =>
         options.sent?.(identity, message)
@@ -170,16 +197,7 @@ export async function createNetworkSurface(
       timers: options.timersOf?.(identity) ?? session.ports.timers,
       frames: options.framesOf?.(identity, screen) ?? screen,
       createId: session.ports.createId,
-      accepted: (message) => {
-        if (!SimulationStateChanged.is(message)) return;
-        observed.snapshots.set(identity, message.payload);
-        options.accepted?.(identity, message.payload);
-      },
-      changed: (next) => {
-        recordView(observed, identity, next);
-        options.shown?.(identity, next);
-      },
-      failed: (error) => observed.errors.push(error),
+      ...hearingOf(identity, observed, options),
     });
     connections.set(identity, connection);
     session.onDispose(connection.dispose);
@@ -236,7 +254,31 @@ export async function pauseRaceForEverybody({
   await kit.runFor(SCREEN_REFRESH_MS);
 }
 
-export const LIVE_DELIVERY_TARGET = systemTarget<Delivery>({
+export function liveDeliverySystem(
+  parts: Pick<LiveNetworkOptions, 'module'> = {}
+): SystemDefinition<Delivery>['system'] {
+  return defineSystem<Delivery, { id: string }>({
+    name: 'live-counting-race-network',
+    runtimes: [ROOM_VIRTUAL_RUNTIME],
+    args: { id: 'race-1' },
+    create: async (session, { id }) => ({
+      ...(await createNetworkSurface(session, id, {
+        ...parts,
+        room: { carryOnAfterMs: SLOWEST_DELIVERY_MS },
+      })),
+      samples: { replies: [] },
+    }),
+    actions: [
+      raceTogether,
+      impairNetwork,
+      playThroughPartition,
+      restartRace,
+      retrySnapshots,
+    ],
+  });
+}
+
+export const LIVE_DELIVERY: SystemDefinition<Delivery> = {
   id: 'services/live-delivery',
   title: 'Live game delivery over lossy, unordered links',
   domain: 'multiplayer',
@@ -249,24 +291,7 @@ export const LIVE_DELIVERY_TARGET = systemTarget<Delivery>({
   mechanisms: ['invariant', 'fault-injection'],
   simulation:
     'Two players and a watcher use the production room and replica with virtual display frames. In-memory datagrams may be lost, held, duplicated or reordered.',
-  system: defineSystem<Delivery, { id: string }>({
-    name: 'live-counting-race-network',
-    runtimes: [ROOM_VIRTUAL_RUNTIME],
-    args: { id: 'race-1' },
-    create: async (session, { id }) => ({
-      ...(await createNetworkSurface(session, id, {
-        room: { carryOnAfterMs: SLOWEST_DELIVERY_MS },
-      })),
-      samples: { replies: [] },
-    }),
-    actions: [
-      raceTogether,
-      impairNetwork,
-      playThroughPartition,
-      restartRace,
-      retrySnapshots,
-    ],
-  }),
+  system: liveDeliverySystem(),
   watchFaults: watchRoomInjections<Delivery>(
     {
       impairNetwork: () => IMPAIRMENTS.map((window) => [window]),
@@ -324,4 +349,6 @@ export const LIVE_DELIVERY_TARGET = systemTarget<Delivery>({
     errors: s.errors.length,
   }),
   maxSteps: 4,
-});
+};
+
+export const LIVE_DELIVERY_TARGET = systemTarget(LIVE_DELIVERY);

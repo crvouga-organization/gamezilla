@@ -2,20 +2,17 @@ import {
   deferredComponent,
   isDeferredDownloadError,
 } from '@platform/async-client/deferred-component';
-import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import { createDisplaySubscription } from '@platform/solid-context-client/subscription-signal';
+import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import {
   useLocalSearchParams,
   useRouter,
 } from '@platform/ui-semantic-client/semantic-navigation';
 import { Region } from '@platform/ui-semantic-client/semantic-section';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
-import {
-  Alert,
-  Alerts,
-  Failure,
-  Loading,
-} from '@platform/ui-semantic-client/semantic-state';
+import { Failure, Loading } from '@platform/ui-semantic-client/semantic-state';
 import { quickPlayKind } from '@product/quick-play-client/quick-play-kind';
 import { useTellStillPlaying } from '@product/quick-play-client/quick-start-context';
 import { useDoorbellWhenCompanyAwaited } from '@product/space-doorbell-client/space-doorbell-context';
@@ -25,14 +22,7 @@ import type { SelectedGameId } from '@product/spaces-shared/games';
 import { GamesRoomAttr, ShowGameScreen } from '@product/spaces-shared/games';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  Errored,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, createSignal, Errored, Show, untrack } from 'solid-js';
 import { useGameOutlines } from './game-registry-source';
 import { GameSetupModeContext } from './game-setup-mode';
 import { useGamesRegistry } from './games-registry-context';
@@ -87,7 +77,7 @@ function useOpenLinkedGame(args: {
     if (running !== undefined) tellStillPlaying(running.title);
     router.replace(spaceDetailHref(sessionUi.spaceId));
   };
-  createEffect(
+  createSteadyEffect(
     () => {
       const game = params()[SPACE_GAME_PARAM];
       if (
@@ -127,16 +117,6 @@ function gameModes(
           },
         ]
       : []
-  );
-}
-
-function HostChoosesNotice(): JSX.Element {
-  return (
-    <Alerts scope="page" lifetime="event">
-      <Alert severity="info" dataSet={{ testid: Handles.spaceHostChoosesGame }}>
-        <Trans>The host picks the game for this space.</Trans>
-      </Alert>
-    </Alerts>
   );
 }
 
@@ -182,16 +162,12 @@ function OfflineGameDownloadFallback(props: {
 function SelectedGameMenu(
   props: GamesProps & {
     readonly game: GameClientDefinition;
-    readonly hostChooses: boolean;
     readonly offline: boolean;
     readonly onBackToGames: () => void;
   }
 ): JSX.Element {
   return (
     <>
-      <Show when={props.hostChooses}>
-        <HostChoosesNotice />
-      </Show>
       <GameSetupModeContext
         value={{
           gameName: props.game.mode?.game,
@@ -261,25 +237,22 @@ function useSelectSpaceAction(chooseGame: (game: SelectedGameId) => void): {
 }
 
 function useBackToGames(
-  shownGame: () => SelectedGameId,
   canSelectGame: () => boolean,
   showList: () => void
-): {
-  readonly hostChooses: () => boolean;
-  readonly onBackToGames: () => void;
-} {
-  const [hostChooses, setHostChooses] = createSignal(() => {
-    shownGame();
-    return false;
-  });
-  const onBackToGames = (): void => {
-    if (!canSelectGame()) {
-      setHostChooses(true);
+): () => void {
+  const { t } = useLingui();
+  const tell = useOutcome();
+  return () => {
+    if (canSelectGame()) {
+      showList();
       return;
     }
-    showList();
+    tell({
+      result: 'deferred',
+      message: t`The host picks the game for this space.`,
+      testId: Handles.spaceHostChoosesGame,
+    });
   };
-  return { hostChooses, onBackToGames };
 }
 
 type EarlyChoice = { readonly game: string; readonly screen?: string };
@@ -294,7 +267,7 @@ function useChoiceBeforeGames(args: {
   const params = useLocalSearchParams<{ game?: string | undefined }>();
   const [held, setHeld] = createSignal<EarlyChoice | null>(null);
   const waiting = () => args.games.length === 0 && outlines.length > 0;
-  createEffect(
+  createSteadyEffect(
     () => (waiting() ? null : held()),
     (choice) => {
       if (choice === null) return;
@@ -339,13 +312,9 @@ function useGameMenu(browse: StoredBrowse) {
   const sessionUi = useSpaceSessionUi();
   const viewerCan = useSpaceViewerCan(() => sessionUi.spaceId);
   const canSelectGame = () => viewerCan.chooseGame;
-  const { hostChooses, onBackToGames } = useBackToGames(
-    shownGame,
-    canSelectGame,
-    () => {
-      if (!lock.held()) showList();
-    }
-  );
+  const onBackToGames = useBackToGames(canSelectGame, () => {
+    if (!lock.held()) showList();
+  });
   useOpenLinkedGame({
     games,
     selectedGame: shownGame,
@@ -378,7 +347,6 @@ function useGameMenu(browse: StoredBrowse) {
     chooseGame,
     recentActionKeys,
     canSelectGame,
-    hostChooses,
     onBackToGames,
   };
 }
@@ -412,7 +380,6 @@ export function GamesMainMenu(props: {
     chooseGame,
     recentActionKeys,
     canSelectGame,
-    hostChooses,
     onBackToGames,
   } = useGameMenu(props.browse);
   const { chooseMode, takeArena } = arenaSelection(chooseGame);
@@ -448,7 +415,6 @@ export function GamesMainMenu(props: {
               canSelectGame={canSelectGame()}
               chooseGame={chooseMode}
               takeArena={takeArena}
-              hostChooses={hostChooses()}
               offline={offline()}
               onBackToGames={onBackToGames}
             />

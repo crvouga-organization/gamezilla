@@ -28,7 +28,6 @@
     "@platform/sync-engine-shared": "workspace:*",
     "@platform/test-runtime-shared": "workspace:*",
     "@product/app-root-server": "workspace:*",
-    "@product/app-shell-server": "workspace:*",
     "@product/auth-shared": "workspace:*"
   },
   "devDependencies": {

@@ -1,5 +1,7 @@
+import { explained } from '@platform/ui-semantic-client/semantic-content';
 import type { FriendActionMutations } from '@product/friends-shared/friend-action-types';
-import { type Accessor, createSignal } from 'solid-js';
+import type { Accessor } from 'solid-js';
+import { useFriendRequestErrorText } from './friend-request-error-label';
 import { useAcceptFriendRequest } from './use-accept-friend-request';
 import { useCancelFriendRequest } from './use-cancel-friend-request';
 import { useDeclineFriendRequest } from './use-decline-friend-request';
@@ -13,26 +15,20 @@ export function useFriendActionMutations(input: {
   readonly userId: Accessor<string>;
   readonly incomingRequestId: Accessor<string | null>;
   readonly outgoingRequestId: Accessor<string | null>;
-}): {
-  readonly mutations: FriendActionMutations;
-  readonly addFailureCode: Accessor<string | null>;
-} {
+}): FriendActionMutations {
+  const refusalText = useFriendRequestErrorText();
   const sendFriendRequest = useSendFriendRequest();
   const acceptFriendRequest = useAcceptFriendRequest();
   const declineFriendRequest = useDeclineFriendRequest();
   const cancelFriendRequest = useCancelFriendRequest();
   const unblockUser = useUnblockUser();
-  const [addFailureCode, setAddFailureCode] = createSignal<string | null>(null);
 
   const addFriend = async () => {
-    setAddFailureCode(null);
     try {
       await sendFriendRequest(input.userId());
     } catch (error) {
-      if (error instanceof SendFriendRequestError) {
-        setAddFailureCode(error.code);
-      }
-      throw error;
+      if (!(error instanceof SendFriendRequestError)) throw error;
+      throw explained(refusalText(error.code));
     }
   };
   const confirmRequest = async () => {
@@ -54,14 +50,5 @@ export function useFriendActionMutations(input: {
     await unblockUser(input.userId());
   };
 
-  return {
-    mutations: {
-      addFriend,
-      confirmRequest,
-      deleteRequest,
-      cancelRequest,
-      unblock,
-    },
-    addFailureCode,
-  };
+  return { addFriend, confirmRequest, deleteRequest, cancelRequest, unblock };
 }

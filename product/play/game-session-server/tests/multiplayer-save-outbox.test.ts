@@ -303,7 +303,7 @@ function createDismissNoticeDb(
   return client;
 }
 
-test('dismissing a multiplayer result notice via inbox action returns captured notification row images', async () => {
+test('dismissing a multiplayer result notice via inbox action returns captured notification row images, and a repeated one tells its person again', async () => {
   registerMultiplayerNoticeActions();
   const activeRow = {
     ...storedTurnNotice('n-res-1'),
@@ -332,7 +332,7 @@ test('dismissing a multiplayer result notice via inbox action returns captured n
   expect(updatedEffects.numbers).toEqual(new Map([['user:alice', '7']]));
   expect(updatedEffects.rows?.['notifications']).toEqual([dismissedRow]);
 
-  const noopEffects = await dispatchNotificationAction({
+  const repeatedEffects = await dispatchNotificationAction({
     db: createDismissNoticeDb(dismissedRow, false),
     actorId: 'alice',
     deviceId: 'phone',
@@ -341,9 +341,9 @@ test('dismissing a multiplayer result notice via inbox action returns captured n
     clock: { now: () => 2_000 },
     createId: () => 'id-2',
   });
-  expect(noopEffects.notifyUserIds).toEqual([]);
-  expect(noopEffects.numbers).toEqual(new Map());
-  expect(noopEffects.rows).toBeUndefined();
+  expect(repeatedEffects.notifyUserIds).toEqual(['alice']);
+  expect(repeatedEffects.numbers).toEqual(new Map());
+  expect(repeatedEffects.rows).toBeUndefined();
 });
 
 test('separate publications at one move number reach the room and retries reuse their receipt', async () => {

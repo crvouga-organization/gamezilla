@@ -43,7 +43,7 @@ export type LiveWatchScreenViewProps = {
   /** Set when the person may not watch someone live; replaces the screen. */
   readonly denial?: DenialView | undefined;
   /** Tries again after a failed read. */
-  readonly onRetry: () => void;
+  readonly onRetry: () => Promise<unknown>;
   /** Stops watching: back to the list of those online now. */
   readonly onBack: () => void;
 };

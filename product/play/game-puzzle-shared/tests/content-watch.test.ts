@@ -67,7 +67,7 @@ function run(
   return { state: next, events: result.events };
 }
 
-test('host publishes, updates, deduplicates, and clears the watched attempt', () => {
+test('host publishes, updates, repeats, and clears the watched attempt', () => {
   const published = run(
     {},
     'host',
@@ -81,7 +81,8 @@ test('host publishes, updates, deduplicates, and clears the watched attempt', ()
     'host',
     PublishContentAttempt({ attempt: SAMPLE_ATTEMPT })
   );
-  expect(same.events).toEqual([]);
+  expect(same.events).toEqual(published.events);
+  expect(same.state).toEqual(published.state);
 
   const moved: WatchedContentAttempt = {
     ...SAMPLE_ATTEMPT,
@@ -97,13 +98,9 @@ test('host publishes, updates, deduplicates, and clears the watched attempt', ()
   );
   expect(ContentWatchAttr.active.from(updated.state)).toEqual(moved);
 
-  const wrongGameClear = run(
-    updated.state,
-    'host',
-    ClearContentAttempt({ game: 'other-pack-game' })
-  );
-  expect(wrongGameClear.events).toEqual([]);
-  expect(ContentWatchAttr.active.from(wrongGameClear.state)).toEqual(moved);
+  expect(() =>
+    run(updated.state, 'host', ClearContentAttempt({ game: 'other-pack-game' }))
+  ).toThrow('refused');
 
   const cleared = run(
     updated.state,
@@ -112,62 +109,36 @@ test('host publishes, updates, deduplicates, and clears the watched attempt', ()
   );
   expect(cleared.events).toHaveLength(1);
   expect(ContentWatchAttr.active.from(cleared.state)).toBeNull();
+
+  const clearedAgain = run(
+    cleared.state,
+    'host',
+    ClearContentAttempt({ game: 'pack-game' })
+  );
+  expect(clearedAgain.events).toEqual(cleared.events);
+  expect(clearedAgain.state).toEqual(cleared.state);
 });
 
-test('deduplicates and diffs watched attempts by value across board, outcome, and pack fields', () => {
-  const initial = run(
-    {},
-    'host',
-    PublishContentAttempt({ attempt: SAMPLE_ATTEMPT })
-  );
-  const clone: WatchedContentAttempt = {
+test('compares watched attempts by value across board, outcome, and pack fields', () => {
+  const { same } = ContentWatchAttr;
+  const copy: WatchedContentAttempt = {
     ...SAMPLE_ATTEMPT,
     pack: SAMPLE_ATTEMPT.pack ? { ...SAMPLE_ATTEMPT.pack } : null,
   };
-  expect(
-    run(initial.state, 'host', PublishContentAttempt({ attempt: clone })).events
-  ).toEqual([]);
-
-  const boardChange: WatchedContentAttempt = {
-    ...clone,
-    state:
-      '{"worker":{"x":1,"y":1},"crates":[{"x":2,"y":1}],"moves":1,"pushes":0}',
-  };
-  const afterBoard = run(
-    initial.state,
-    'host',
-    PublishContentAttempt({ attempt: boardChange })
-  );
-  expect(afterBoard.events).toHaveLength(1);
-
-  const packPositionChange: WatchedContentAttempt = {
-    ...boardChange,
-    pack: { title: 'Warehouse basics', position: 2, total: 4 },
-  };
-  const afterPackPosition = run(
-    afterBoard.state,
-    'host',
-    PublishContentAttempt({ attempt: packPositionChange })
-  );
-  expect(afterPackPosition.events).toHaveLength(1);
-
-  const standalone: WatchedContentAttempt = {
-    ...packPositionChange,
-    pack: null,
-  };
-  const afterStandalone = run(
-    afterPackPosition.state,
-    'host',
-    PublishContentAttempt({ attempt: standalone })
-  );
-  expect(afterStandalone.events).toHaveLength(1);
-  expect(
-    run(
-      afterStandalone.state,
-      'host',
-      PublishContentAttempt({ attempt: { ...standalone } })
-    ).events
-  ).toEqual([]);
+  expect(same(SAMPLE_ATTEMPT, copy)).toBe(true);
+  expect(same(null, null)).toBe(true);
+  expect(same(null, SAMPLE_ATTEMPT)).toBe(false);
+  expect(same({ ...copy, pack: null }, { ...copy, pack: null })).toBe(true);
+  const changes: readonly Partial<WatchedContentAttempt>[] = [
+    { attemptId: 'attempt-2' },
+    { state: '{"worker":{"x":1,"y":1},"crates":[],"moves":1,"pushes":0}' },
+    { complete: true },
+    { hintsUsed: 1 },
+    { pack: { title: 'Warehouse basics', position: 2, total: 4 } },
+    { pack: null },
+  ];
+  for (const change of changes)
+    expect(same(SAMPLE_ATTEMPT, { ...copy, ...change })).toBe(false);
 });
 
 test('only the host is authorized to publish or clear a watched attempt', async () => {

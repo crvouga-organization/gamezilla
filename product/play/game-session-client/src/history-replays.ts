@@ -2,6 +2,10 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import {
+  createSteadyEffect,
+  createSteadyMemo,
+} from '@platform/clock-client/steady';
 import type {
   GamePositionRules,
   RecordedMove,
@@ -9,7 +13,7 @@ import type {
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { decodeTurnTimes } from '@product/game-matchmaking-shared/multiplayer-clock';
 import type { GameSession } from '@product/game-session-shared/game-session-state';
-import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
+import { createMemo, createSignal, untrack } from 'solid-js';
 import { sameGameSnapshot } from './history-identity';
 import {
   loadReplays,
@@ -130,7 +134,10 @@ export function useHistoryReplays<T extends Game>(
 ) {
   const timers = useOptionalTimers();
   const now = useOptionalFramePort()?.monotonicNow;
-  const source = createMemo(() => ({ games: games(), rules: selected() }));
+  const source = createSteadyMemo(() => ({
+    games: games(),
+    rules: selected(),
+  }));
   type Page = {
     source: ReturnType<typeof source>;
     replays: ReadonlyMap<string, HistoryReplay<T>>;
@@ -150,7 +157,7 @@ export function useHistoryReplays<T extends Game>(
         : new Map<string, HistoryReplay<T>>();
     return { current, ...prepare(current.games, retained) };
   });
-  createEffect(batch, ({ current, missing, cached, finish }) => {
+  createSteadyEffect(batch, ({ current, missing, cached, finish }) => {
     setFailure(undefined);
     setPage({ source: current, replays: cached, loading: !!missing.length });
     if (!missing.length) return;

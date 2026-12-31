@@ -94,6 +94,8 @@ const GESTURE_EVENTS: ReadonlySet<string> = new Set([
 const SILENT: Readonly<Record<string, string>> = {
   'platform/ui/ui-client/src/combobox-list/index.tsx':
     'an option press is cued by the Combobox controller (picker-select) that owns the pick',
+  'platform/ui/ui-client/src/button-parts/index.tsx':
+    'it passes the press on to the component that drew it, which plays the cue',
   'platform/ui/ui-client/src/select-trigger/index.tsx':
     'the grouped picker opens a ResponsiveSurface, which cues its own opening',
   'platform/ui/ui-client/src/select-options/index.tsx':
@@ -191,7 +193,10 @@ function rootIdentifier(tag: ts.JsxTagNameExpression): string {
   return tag.getText().split('.')[0] ?? '';
 }
 
+const PASSES_PRESSES_ON = /\/button-parts(?:\/index)?$/;
+
 function isDesignSystemModule(specifier: string): boolean {
+  if (PASSES_PRESSES_ON.test(specifier)) return false;
   return (
     specifier.startsWith('.') ||
     auditedImports.some((prefix) => specifier.startsWith(prefix))

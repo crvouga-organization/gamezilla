@@ -340,6 +340,37 @@ test('restoring a verified copy leaves newer protected journal entries intact', 
   ).toEqual([{ revision: 0 }]);
 });
 
+const SETTINGS: Readonly<Record<string, string>> = {
+  words: '"dark"',
+  digits: '"12"',
+  number: '12',
+  yes: 'true',
+  nothing: '[]',
+  list: '["a", {"b": null}, "\\"c\\""]',
+  object: '{"a": {"b": [1, 2]}}',
+};
+
+test('a recovered database holds the same JSON as the one that was saved', async () => {
+  await using f = await fixture();
+  await f.db.run(
+    sql`INSERT INTO client_config (id, created_at, updated_at, value) VALUES ${bulk(
+      Object.entries(SETTINGS).map(([id, value]) => [id, stamp, stamp, value])
+    )}`
+  );
+  const stored = () =>
+    f.db.query(
+      sql<Record<string, unknown>>`
+        SELECT id, value::text AS value, created_at, updated_at
+        FROM client_config ORDER BY id`
+    );
+  const saved = await stored();
+  expect(saved).toHaveLength(Object.keys(SETTINGS).length);
+  const receipt = await f.recovery.save('checkpoint');
+  await f.db.run(sql`DELETE FROM client_config`);
+  await f.recovery.recover('checkpoint', receipt);
+  expect(await stored()).toEqual(saved);
+});
+
 test('reconciled tables with retired physical columns save only their current fields and recover with the pinned receipt', async () => {
   await using f = await fixture();
   await f.db.run(

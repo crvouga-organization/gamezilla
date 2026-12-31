@@ -1,4 +1,6 @@
 import type { LostFolder } from './origin-files';
+import type { Pace } from './pace';
+import { EVEN_PACE } from './pace';
 
 export type BrowserKind = {
   readonly hasSharedWorkers: boolean;
@@ -11,6 +13,7 @@ export type BrowserKind = {
   readonly cutsOffLeavingPages: boolean;
   readonly lostFolder: LostFolder;
   readonly savesAreasAfterMs: number;
+  readonly pace: Pace;
 };
 
 export const CHROMIUM: BrowserKind = {
@@ -24,6 +27,7 @@ export const CHROMIUM: BrowserKind = {
   cutsOffLeavingPages: false,
   lostFolder: 'NotFoundError',
   savesAreasAfterMs: 5_000,
+  pace: EVEN_PACE,
 };
 
 export const FIREFOX: BrowserKind = {
@@ -37,6 +41,7 @@ export const FIREFOX: BrowserKind = {
   cutsOffLeavingPages: true,
   lostFolder: 'UnknownError',
   savesAreasAfterMs: 5_000,
+  pace: EVEN_PACE,
 };
 
 export const LINUX_WEBKIT: BrowserKind = {
@@ -50,4 +55,5 @@ export const LINUX_WEBKIT: BrowserKind = {
   cutsOffLeavingPages: false,
   lostFolder: 'NotFoundError',
   savesAreasAfterMs: 0,
+  pace: EVEN_PACE,
 };

@@ -1,3 +1,7 @@
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import { createMappedQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { keptSessionOf } from '@product/game-session-app-module-shared/finished-sessions';
@@ -8,12 +12,7 @@ import {
   finishedSessionsQuery,
   heldFinishedSessions,
 } from '@product/game-session-app-module-shared/finished-sessions-query';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { type Accessor, createMemo } from 'solid-js';
 import { retain } from './history-pagination';
 
 export function useKeptSessions(
@@ -21,11 +20,9 @@ export function useKeptSessions(
   gameId: Accessor<string>
 ) {
   const sync = useSyncEngine();
-  const [pages, setPages] = createSignal<readonly FinishedSessionsCursor[]>(
-    () => {
-      gameId();
-      return [FINISHED_SESSIONS_START];
-    }
+  const [pages, setPages] = createSteadySignal(
+    gameId,
+    (): readonly FinishedSessionsCursor[] => [FINISHED_SESSIONS_START]
   );
   const asked = createMemo(() =>
     pages().map((page) => ({
@@ -33,11 +30,8 @@ export function useKeptSessions(
       params: { gameId: gameId(), ...page },
     }))
   );
-  const [answered, setAnswered] = createSignal(() => {
-    asked();
-    return false;
-  });
-  createEffect(asked, (queries) => {
+  const [answered, setAnswered] = createSteadySignal(asked, () => false);
+  createSteadyEffect(asked, (queries) => {
     const held = sync.subscribeQueries(queries);
     let live = true;
     void held.ready.then((ready) => {

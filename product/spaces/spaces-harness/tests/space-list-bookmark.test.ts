@@ -32,7 +32,9 @@ const ENV = {
 type Space = {
   readonly id: string;
   readonly host: string | null;
+  readonly hostAccount?: string | null;
   readonly guest?: string | null;
+  readonly cameIn?: boolean;
   readonly stopped?: boolean;
 };
 
@@ -50,13 +52,14 @@ async function open(spaces: readonly Space[]) {
 }
 
 async function addSpace(db: SqlClient, space: Space) {
-  const { guest = 'guest', host, id, stopped = false } = space;
+  const { cameIn = true, guest = 'guest', host, id, stopped = false } = space;
+  const { hostAccount = host } = space;
   await db.run(sql`INSERT INTO spaces
     (id, title, host_id, host_member_id, host_account_id, stopped_at)
-    VALUES (${id}, ${id}, 'device', ${host}, ${host}, ${stopped ? STOPPED : null})`);
+    VALUES (${id}, ${id}, 'device', ${host}, ${hostAccount}, ${stopped ? STOPPED : null})`);
   await db.run(sql`INSERT INTO spaces_users
     (id, space_id, user_id, joined, participation_revision)
-    VALUES (${`guest-of-${id}`}, ${id}, ${guest}, ${true}, ${0})`);
+    VALUES (${`guest-of-${id}`}, ${id}, ${guest}, ${cameIn}, ${0})`);
 }
 
 const stop = (db: SqlClient, id: string) =>
@@ -149,6 +152,38 @@ test('naming the space of strangers tells nothing about it', async () => {
     users: ['live'],
   });
 });
+
+test.each(['mySpaces', 'mySpaceUsers'] as const)(
+  'a device that believes every space to be live is told what a new device is told (%s)',
+  async (list) => {
+    const spaces: readonly Space[] = [
+      { id: 'as-member', host: 'ada', hostAccount: null },
+      { id: 'as-account', host: null, hostAccount: 'ada' },
+      { id: 'as-guest', host: 'zoe', guest: 'ada', cameIn: false },
+      { id: 'friend-as-member', host: 'eve', hostAccount: null },
+      { id: 'friend-as-account', host: null, hostAccount: 'eve' },
+      { id: 'friend-came-in', host: 'zoe', guest: 'eve' },
+      { id: 'friend-only-asked', host: 'zoe', guest: 'eve', cameIn: false },
+      OF_STRANGERS,
+    ];
+    await using db = await open(
+      spaces.flatMap((space) => [
+        space,
+        { ...space, id: `old-${space.id}`, stopped: true },
+      ])
+    );
+    const everything = await ask(db, list);
+    const naming = spaces.flatMap(({ id }) => [id, `old-${id}`]);
+    const again = await ask(
+      db,
+      list,
+      tokenNaming(everything.bookmark ?? '', naming)
+    );
+    expect(again.spaces).toEqual(everything.spaces);
+    expect(everything.spaces).toContain('old-as-guest');
+    expect(everything.spaces).not.toContain('friend-only-asked');
+  }
+);
 
 test('somebody with more old spaces than a list holds still gets a bookmark', async () => {
   const old = Array.from({ length: 220 }, (_, index) => ({

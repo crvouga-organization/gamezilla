@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLogger } from '@platform/logger-client/solid';
 import type { SignInOptions } from '@platform/sign-in-shared/auth-client-port';
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
@@ -11,7 +12,6 @@ import {
   type Component,
   createComponent,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   dynamicComponent,
@@ -122,7 +122,7 @@ function useSignInModalConnection(args: {
   const { pending, isHydrated } = useSignInPending();
   const resumePending = createMemo(() => isHydrated() && pending() !== null);
 
-  createEffect(
+  createSteadyEffect(
     () => resumePending(),
     (value) => {
       if (value) args.openSignInModal();
