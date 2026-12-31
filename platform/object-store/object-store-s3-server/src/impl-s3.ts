@@ -215,7 +215,11 @@ class ObjectStoreImplS3 implements ObjectStore {
         current.length !== bytes.length ||
         !current.every((byte, index) => byte === bytes[index])
       )
-        throw new Error('Object changed before publication');
+        throw new Error(
+          expected
+            ? 'Object changed before publication (If-Match)'
+            : 'Object already exists (If-None-Match)'
+        );
     }
   }
 
@@ -223,7 +227,7 @@ class ObjectStoreImplS3 implements ObjectStore {
     if (expected !== undefined && expected !== null) {
       if (
         !expected ||
-        expected === '*' ||
+        !/^"[^"\r\n]+"$/.test(expected) ||
         (this.pointers && !this.pointers.has(key))
       )
         throw new Error('Cannot replace immutable object');
