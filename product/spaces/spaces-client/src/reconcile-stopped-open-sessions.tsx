@@ -6,32 +6,16 @@ import { useMutationClient } from '@platform/sync-engine-client/mutation-client-
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useDeviceId } from '@product/auth-client/use-device-id';
 import { closeEndedOpenSessionsMutation } from '@product/spaces-shared/close-stopped-open-sessions-mutation';
-import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 
 type StoppedSessionRow = {
   readonly space_id: string;
 };
-
-function serverStoppedSpaceIds(
-  rows: readonly StoppedSessionRow[],
-  localSoloSpaces: ReturnType<typeof useOptionalLocalSoloSpaces>
-): string {
-  if (localSoloSpaces === null) {
-    return rows.map((row) => row.space_id).join(' ');
-  }
-  if (!localSoloSpaces.ready()) return '';
-  return rows
-    .filter((row) => !localSoloSpaces.isLocal(row.space_id))
-    .map((row) => row.space_id)
-    .join(' ');
-}
 
 export function ReconcileStoppedOpenSessions(): null {
   const { paintReady } = useSyncEngine();
   const deviceId = useDeviceId();
   const mutationClient = useMutationClient();
   const timers = useTimers();
-  const localSoloSpaces = useOptionalLocalSoloSpaces();
   const runningRef = { current: false };
   const query = createQuery(() =>
     paintReady()
@@ -50,7 +34,10 @@ export function ReconcileStoppedOpenSessions(): null {
 
   const ended = (): string =>
     paintReady() && !query.isLoading()
-      ? serverStoppedSpaceIds(query.rows(), localSoloSpaces)
+      ? query
+          .rows()
+          .map((row) => row.space_id)
+          .join(' ')
       : '';
   createSteadyEffect(ended, (spaces) => {
     if (spaces === '' || runningRef.current) return;
