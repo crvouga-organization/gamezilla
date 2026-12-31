@@ -1,5 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { injectRequestHeaders } from '@platform/observability-server/worker-worker';
+import { emitTamperRefusal } from '@platform/room-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { isUuid } from '@platform/uuid-shared/uuid';
 import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
@@ -41,6 +42,8 @@ const SPACE_ROOM_PREFIX = 'space:';
 const MATCH_ROOM_PREFIX = 'chess-match:';
 
 const REMATCH_GAME_PREFIX = 'rematch:';
+
+const MAX_REMATCH_DEPTH = 2;
 
 const ROOM_TOPIC_MAX_LENGTH = 256;
 
@@ -275,11 +278,18 @@ function matchGameId(id: string): boolean {
     REMATCH_GAME_PREFIX.length,
     'rematch game prefix must be non-empty'
   );
-  const limit = Math.floor(id.length / REMATCH_GAME_PREFIX.length);
   let rest = id;
-  for (let step = 0; step < limit; step += 1) {
+  for (let step = 0; step < MAX_REMATCH_DEPTH; step += 1) {
     if (!rest.startsWith(REMATCH_GAME_PREFIX)) break;
     rest = rest.slice(REMATCH_GAME_PREFIX.length);
+  }
+  if (rest.startsWith(REMATCH_GAME_PREFIX)) {
+    emitTamperRefusal({
+      code: 'rematch_depth_exceeded',
+      layer: 'gateway',
+      reason: 'rematch prefix nesting exceeded allowed depth',
+    });
+    return false;
   }
   return singleRoomId(rest);
 }

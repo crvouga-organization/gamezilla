@@ -49,6 +49,7 @@ Feature: Chess960 in a game session
 
     Scenario: The replay starts from the shuffled back row
       Given Alice has an active Chess960 game session with Bob where White can castle
+      And Alice moves White's king onto its own rook
       And Bob resigns the game session
       When Alice replays the finished game from the history
       Then Alice sees the replay start from the shuffled back row

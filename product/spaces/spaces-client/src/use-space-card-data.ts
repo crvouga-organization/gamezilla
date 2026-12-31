@@ -6,7 +6,6 @@ import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
 import { type Accessor, createMemo } from 'solid-js';
 import { useGamesRegistry } from './games-registry-context';
 import { useOpenSpacePeople } from './use-open-space-presence';
-import { useIsSpaceOpenLocally } from './use-open-space-session-ids';
 import { useSpaceAccess } from './use-space-can';
 import { SpaceField } from './use-space-column';
 import { useSpaceIdentity } from './use-space-display-title';
@@ -76,7 +75,6 @@ export function useSpaceCardData(
   const stoppedAt = space.column(SpaceField.stoppedAt);
   const createdAt = space.column(SpaceField.createdAt);
   const hostPerson = useSpacePerson(() => host()?.profileId ?? null, hostRow);
-  const isOpen = useIsSpaceOpenLocally(spaceId);
   const { presence, can } = useSpaceAccess(spaceId);
   const people = useSpaceCardPeople(
     spaceId,
@@ -89,7 +87,7 @@ export function useSpaceCardData(
   );
   return createMemo((): SpaceCardRead => {
     const stopped = stoppedAt() !== null;
-    const currentPresence = presence();
+    const active = presence().status === 'active';
     const hostedByViewer = myId().length > 0 && host()?.profileId === myId();
     const capabilities = capabilitiesOf();
     return {
@@ -97,8 +95,8 @@ export function useSpaceCardData(
       title: title(),
       host: hostPerson(),
       hostUsername: storedText(hostRow.row()?.username),
-      badge: stopped ? 'none' : isOpen() ? 'current' : 'live',
-      active: currentPresence.status === 'active',
+      badge: stopped ? 'none' : active ? 'current' : 'live',
+      active,
       hostedByViewer,
       viewerId: myId().length > 0 ? myId() : undefined,
       hostHere: people.hostHere(),

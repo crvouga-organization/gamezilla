@@ -1,6 +1,7 @@
 import type { DecisionLayer } from '@platform/dmn-shared/registry';
 import { bindDecisions } from '@platform/dmn-shared/registry';
 import sql from '@platform/sql-shared/sql';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { MATCH_ROOM_MODULE } from '@product/game-matchmaking-shared/match-room';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import type { HarnessGame } from '@product/game-session-harness/harness-game';
@@ -47,7 +48,7 @@ function seedWatchedGame(game: HarnessGame) {
 
 function serverEnforcementIn(game: HarnessGame): DecisionLayer {
   return serverEnforcementLayer({
-    tables: [...SPACE_TABLES, ...MULTIPLAYER_TABLES],
+    tables: [...SPACE_TABLES, ...MULTIPLAYER_TABLES, ...FRIENDS_TABLES],
     seed: seedWatchedGame(game),
     operationFor: () => async (c) => {
       const grants = await multiplayerRoomGrants({

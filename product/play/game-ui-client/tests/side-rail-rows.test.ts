@@ -87,7 +87,9 @@ test('portrait review fits both the history strip and current move under the com
 
 test('short replays reserve a board beside complete seats and keep interactive guidance', async () => {
   const layout = await sheet('game-session-layout');
-  const narrow = layout.split('(height < 32rem)')[1]?.split('\n}')[0];
+  const narrow = layout
+    .split('(width < 550px) and (height < 440px)')[1]
+    ?.split('\n}')[0];
   expect(narrow).toContain('minmax(12.5rem, 60%)');
   expect(narrow).toMatch(/\[data-game-players\]\s*\{\s*grid-area: 2 \/ 2;/);
   expect(narrow).toMatch(/\[data-game-information\]\s*\{\s*grid-area: 3 \/ 2;/);
