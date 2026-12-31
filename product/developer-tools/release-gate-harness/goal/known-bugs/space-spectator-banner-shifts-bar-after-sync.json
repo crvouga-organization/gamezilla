@@ -1,0 +1,4 @@
+{
+  "summary": "Opening a space on a second device painted SpaceBar while syncing and then inserted SpectatorBanner in-flow above SpaceBar once sync settled, shifting SpaceBar and the stage down by 60-63 px (CLS 0.079) during Numberlink and Sokoban continuity journeys. SpaceShell now floats a spectator banner that arrives after first paint in a persistent ToastStack instead of growing SpaceBar.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-spectator-banner-stability.test.tsx"
+}

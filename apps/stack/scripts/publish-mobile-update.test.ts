@@ -137,3 +137,15 @@ test('a lost update race cannot overwrite a later descriptor', async () => {
     'newer'
   );
 });
+
+test('bridge configuration, Gradle and native project settings each identify a new runtime', () => {
+  const tree = 'MainActivity.java AppDelegate.swift';
+  for (const path of [
+    'capacitor.config.ts',
+    'variables.gradle',
+    'App.xcodeproj/project.pbxproj',
+  ])
+    expect(nativeLane(tree + ' 1 ' + path)).not.toEqual(
+      nativeLane(tree + ' 2 ' + path)
+    );
+});

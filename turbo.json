@@ -1903,10 +1903,6 @@
       "cache": false,
       "passThroughEnv": ["*"]
     },
-    "//#task:branches:cleanup": {
-      "cache": false,
-      "passThroughEnv": ["*"]
-    },
     "//#task:inspect": {
       "cache": false,
       "passThroughEnv": ["*"]

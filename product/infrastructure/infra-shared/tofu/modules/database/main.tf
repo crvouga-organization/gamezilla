@@ -184,6 +184,7 @@ locals {
 
 resource "terraform_data" "delivery_grants" {
   triggers_replace = [
+    "authenticated-role-v2",
     planetscale_postgres_branch_role.migrate.id,
     planetscale_postgres_branch_role.runtime.id,
     planetscale_postgres_branch_role.delivery.id,

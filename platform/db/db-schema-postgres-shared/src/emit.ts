@@ -147,7 +147,7 @@ BEGIN
     SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
     WHERE n.nspname='public' AND c.relname=target AND c.relkind='r'
       AND NOT c.relispartition AND NOT c.relhassubclass
-      AND has_table_privilege('delivery', c.oid, 'SELECT')
+      AND has_table_privilege((SELECT delivery FROM delivery_api.principals), c.oid, 'SELECT')
       AND pg_has_role(current_user,c.relowner,'USAGE')
   ) THEN RAISE EXCEPTION 'Unmanaged expansion target'; END IF;
   IF source_col IS NOT NULL AND (
@@ -180,7 +180,7 @@ BEGIN
      OR jsonb_typeof(cols) IS DISTINCT FROM 'array' OR jsonb_typeof(keys) IS DISTINCT FROM 'array'
   THEN RAISE EXCEPTION 'Invalid table expansion'; END IF;
   EXECUTE format('CREATE TABLE public.%I (id text PRIMARY KEY, created_at timestamptz, updated_at timestamptz, deleted_at timestamptz)',target);
-  EXECUTE format('GRANT SELECT ON public.%I TO delivery',target);
+  EXECUTE format('GRANT SELECT ON public.%I TO %I',target,(SELECT delivery FROM delivery_api.principals));
   FOR item IN SELECT jsonb_array_elements(cols) LOOP
     PERFORM delivery_api.add_column(target,item);
   END LOOP;
@@ -193,3 +193,15 @@ BEGIN
     EXECUTE format('CREATE UNIQUE INDEX %I ON public.%I (%s)',item->>'name',target,members);
   END LOOP;
 END $body$`;
+
+export function provisionPrincipals(roles: {
+  runtime: string;
+  delivery: string;
+}) {
+  return [
+    sql`CREATE TABLE IF NOT EXISTS delivery_api.principals (runtime name NOT NULL, delivery name NOT NULL, CHECK(runtime<>delivery))`,
+    sql`REVOKE ALL ON delivery_api.principals FROM PUBLIC`,
+    sql`DELETE FROM delivery_api.principals`,
+    sql`INSERT INTO delivery_api.principals(runtime,delivery) VALUES (${roles.runtime},${roles.delivery})`,
+  ] as const;
+}

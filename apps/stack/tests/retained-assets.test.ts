@@ -54,16 +54,14 @@ test('an open tab can load its original board and styles after two newer release
     'board-old12345.css': '.board { color: blue; }',
     'pieces-old12345.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>',
   };
-  await retainReleaseAssets(await release(original), store, NOW);
+  await retainReleaseAssets(await release(original), store);
   await retainReleaseAssets(
     await release({ 'board-new12345.js': 'new board' }),
-    store,
-    NOW
+    store
   );
   await retainReleaseAssets(
     await release({ 'board-last1234.js': 'latest board' }),
-    store,
-    NOW
+    store
   );
   for (const [name, content] of Object.entries(original)) {
     const response = await serveAsset(
@@ -89,10 +87,10 @@ test('an old tab finds its files two weeks after the release that dropped them, 
   for (let day = 0; day < 7; day++) {
     const releasedAt = NOW + day * DAY_MS;
     const store = new ObjectStoreImplInMemory();
-    await retainReleaseAssets(
-      await release({ 'board-12345678.js': 'old board' }),
-      store,
-      releasedAt
+    await store.put(
+      archiveKey('board-12345678.js', releasedAt),
+      new TextEncoder().encode('old board'),
+      'text/javascript'
     );
     const response = await serveRetainedAsset(
       oldTabRequest('/assets/board-12345678.js'),
@@ -103,20 +101,12 @@ test('an old tab finds its files two weeks after the release that dropped them, 
   }
 });
 
-test('a file still in use is archived again before its first copy expires', async () => {
+test('publishing a repeated build stores only a permanent asset key', async () => {
   const store = new ObjectStoreImplInMemory();
   const directory = await release({ 'board-12345678.js': 'board' });
-  await retainReleaseAssets(directory, store, NOW);
-  await retainReleaseAssets(directory, store, NOW);
-  expect(await store.listKeys()).toHaveLength(1);
-  await retainReleaseAssets(directory, store, NOW + 7 * DAY_MS);
-  await store.delete(archiveKey('board-12345678.js', NOW));
-  const response = await serveRetainedAsset(
-    oldTabRequest('/assets/board-12345678.js'),
-    store,
-    NOW + 21 * DAY_MS
-  );
-  expect(await response?.text()).toBe('board');
+  await retainReleaseAssets(directory, store);
+  await retainReleaseAssets(directory, store);
+  expect(await store.listKeys()).toEqual(['board-12345678.js']);
 });
 
 test('files archived before epochs existed are still served', async () => {
@@ -150,8 +140,7 @@ test('HEAD returns the archived metadata without a body', async () => {
   const store = new ObjectStoreImplInMemory();
   await retainReleaseAssets(
     await release({ 'board-12345678.css': '.board {}' }),
-    store,
-    NOW
+    store
   );
   const response = await serveRetainedAsset(
     oldTabRequest('/assets/board-12345678.css', 'HEAD'),
@@ -226,13 +215,11 @@ test('publishing an existing hash does not overwrite its original bytes', async 
   const store = new ObjectStoreImplInMemory();
   await retainReleaseAssets(
     await release({ 'board-12345678.js': 'original' }),
-    store,
-    NOW
+    store
   );
   await retainReleaseAssets(
     await release({ 'board-12345678.js': 'unexpected replacement' }),
-    store,
-    NOW
+    store
   );
   const response = await serveRetainedAsset(
     oldTabRequest('/assets/board-12345678.js'),
@@ -245,16 +232,12 @@ test('publishing an existing hash does not overwrite its original bytes', async 
 test('a release fails if any asset cannot be archived', async () => {
   const directory = await release({ 'board-12345678.js': 'board' });
   await expect(
-    retainReleaseAssets(
-      directory,
-      {
-        head: async () => false,
-        put: async () => {
-          throw new Error('Upload failed');
-        },
+    retainReleaseAssets(directory, {
+      head: async () => false,
+      put: async () => {
+        throw new Error('Upload failed');
       },
-      NOW
-    )
+    })
   ).rejects.toThrow('Upload failed');
 });
 
@@ -278,23 +261,26 @@ test('a release survives a storage server error that clears on retry', async () 
         return new Response(null, { status: method === 'HEAD' ? 404 : 200 });
       },
     },
-    RELEASE_STORE_ATTEMPTS
+    RELEASE_STORE_ATTEMPTS,
+    'supported-assets'
   );
   if (store === null) throw new Error('Expected a release asset store');
   await retainReleaseAssets(
     await release({ 'board-12345678.js': 'board' }),
-    store,
-    NOW
+    store
   );
   expect(requests).toEqual(['HEAD', 'HEAD', 'PUT', 'PUT']);
 });
 
-test('unversioned files cannot enter the immutable archive', async () => {
-  const directory = await release({ 'board.js': 'board' });
-  await expect(
-    retainReleaseAssets(directory, new ObjectStoreImplInMemory(), NOW)
-  ).rejects.toThrow('not a versioned file');
-});
+test.each(['board.js', 'board-12345678.map'])(
+  '%s cannot enter the public immutable archive',
+  async (name) => {
+    const directory = await release({ [name]: 'board' });
+    await expect(
+      retainReleaseAssets(directory, new ObjectStoreImplInMemory())
+    ).rejects.toThrow('not a versioned file');
+  }
+);
 
 test('a slow archive lookup does not block the next available upload slot', async () => {
   const files = Array.from({ length: 65 }, (_, i) => [
@@ -306,25 +292,21 @@ test('a slow archive lookup does not block the next available upload slot', asyn
   const seen = new Set<string>();
   let active = 0;
   let peak = 0;
-  await retainReleaseAssets(
-    directory,
-    {
-      head: async (key) => {
-        active++;
-        peak = Math.max(peak, active);
-        seen.add(key);
-        if (seen.size === 1) await first.promise;
-        else await Promise.resolve();
-        if (seen.size === files.length) first.resolve();
-        active--;
-        return true;
-      },
-      put: async () => {
-        throw new Error('A retained asset was overwritten');
-      },
+  await retainReleaseAssets(directory, {
+    head: async (key) => {
+      active++;
+      peak = Math.max(peak, active);
+      seen.add(key);
+      if (seen.size === 1) await first.promise;
+      else await Promise.resolve();
+      if (seen.size === files.length) first.resolve();
+      active--;
+      return true;
     },
-    NOW
-  );
+    put: async () => {
+      throw new Error('A retained asset was overwritten');
+    },
+  });
   expect(peak).toBe(32);
   expect(seen.size).toBe(files.length);
 });
@@ -397,8 +379,7 @@ test('a repeated lookup of an archived file is answered from the edge with the s
   const inner = new ObjectStoreImplInMemory();
   await retainReleaseAssets(
     await release({ 'board-12345678.js': 'board' }),
-    inner,
-    NOW
+    inner
   );
   const counted = countingStore(inner);
   const lookup = (method = 'GET') =>
@@ -441,8 +422,7 @@ test('a failed edge write never fails the asset response', async () => {
   const inner = new ObjectStoreImplInMemory();
   await retainReleaseAssets(
     await release({ 'board-12345678.js': 'board' }),
-    inner,
-    NOW
+    inner
   );
   const pending: Promise<void>[] = [];
   const response = await serveRetainedAsset(
@@ -485,7 +465,7 @@ test('an old tab recovers after late archival across promotion, rollback and red
   ).toBe(404);
   await edge.settled();
   for (const name of names)
-    await retainReleaseAssets(await release({ [name]: name }), store, NOW);
+    await retainReleaseAssets(await release({ [name]: name }), store);
   for (const live of [...names, ...names]) {
     for (const name of names)
       expect(await (await load(name, live, NOW + 5000)).text()).toBe(name);
@@ -497,20 +477,10 @@ test('the supported copy survives expiry of every rolling archive and later publ
   const rolling = new ObjectStoreImplInMemory();
   const supported = new ObjectStoreImplInMemory();
   const name = 'board-12345678.js';
-  await retainReleaseAssets(
-    await release({ [name]: 'old' }),
-    rolling,
-    NOW,
-    supported
-  );
-  await rolling.deleteMany(await rolling.listKeys());
+  await retainReleaseAssets(await release({ [name]: 'old' }), supported);
+  expect(await rolling.listKeys()).toEqual([]);
   const later = NOW + 90 * DAY_MS;
-  await retainReleaseAssets(
-    await release({ [name]: 'collision' }),
-    rolling,
-    later,
-    supported
-  );
+  await retainReleaseAssets(await release({ [name]: 'collision' }), supported);
   const response = await serveRetainedAsset(
     oldTabRequest('/assets/' + name),
     { get: (key) => rolling.get(key), supported },

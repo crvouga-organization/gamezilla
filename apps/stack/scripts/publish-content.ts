@@ -51,7 +51,7 @@ export async function publishContent(
   const index = contentIndex(collection, files, objects);
   const destination = store.withPrefix(collection + '/');
   const prior = await destination.get(INDEX);
-  await prior?.body.cancel();
+  const priorIndex = prior ? await new Response(prior.body).bytes() : null;
   const present = new Set(await destination.listKeys());
   const remaining = objects.values();
   async function upload() {
@@ -67,6 +67,11 @@ export async function publishContent(
   await Promise.all(
     Array.from({ length: Math.min(objects.length, 16) }, upload)
   );
+  if (
+    priorIndex?.length === index.bytes.length &&
+    priorIndex.every((byte, i) => byte === index.bytes[i])
+  )
+    return;
   await destination.put(
     INDEX,
     index.bytes,

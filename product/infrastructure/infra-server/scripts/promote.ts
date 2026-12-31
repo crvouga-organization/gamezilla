@@ -1,6 +1,7 @@
-// @io-wall-ok filesystem environment
+// @io-wall-ok filesystem environment process
 import { appendFileSync, readFileSync } from 'node:fs';
 import {
+  type Deployment,
   deploymentsOf,
   latestDeployment,
   releaseTarget,
@@ -17,11 +18,14 @@ import {
   sameCrons,
 } from '../src/promotion.ts';
 import {
+  compareGithub,
+  currentWebSource,
   githubRelation,
   requireReleaseWorkflow,
   withReadRetries,
 } from '../src/release-context.ts';
 import { webDeploySequence } from '../src/release-outputs.ts';
+import { fieldOf } from '../src/wire-shape.ts';
 import { releaseTime, writeLine } from './cli-runtime.ts';
 import {
   abandonedVersions,
@@ -38,6 +42,7 @@ export type PromotePorts = {
     candidate: string
   ) => Promise<CommitRelation>;
   readonly sleep: (ms: number) => Promise<void>;
+  readonly desired?: () => Promise<boolean>;
 };
 
 export type PromoteRequest = {
@@ -46,6 +51,7 @@ export type PromoteRequest = {
   readonly versionId: string;
   readonly commit: string;
   readonly crons: readonly string[];
+  readonly artifact?: string;
 };
 
 export type PromoteOutcome =
@@ -83,6 +89,69 @@ async function switchTrafficOnce(
   }
 }
 
+export async function refusedCandidate(
+  history: readonly Deployment[],
+  candidate: PromoteRequest,
+  version: (id: string) => Promise<unknown>
+) {
+  const abandoned = abandonedVersions(history);
+  if (abandoned.has(candidate.versionId)) return true;
+  if (
+    history.some((entry) =>
+      entry.annotations?.['workers/message']?.startsWith(
+        'rollback: ' + candidate.commit + ' failed '
+      )
+    )
+  )
+    return true;
+  if (
+    history.some(
+      (entry) =>
+        entry.annotations?.['workers/message'] === candidate.commit &&
+        entry.versions.some((v) => abandoned.has(v.version_id))
+    )
+  )
+    return true;
+  const digest = candidate.artifact;
+  if (!digest || !abandoned.size) return false;
+  const versions = await Promise.all([...abandoned].map(version));
+  return versions.some((remote) => {
+    const message = fieldOf(fieldOf(remote, 'annotations'), 'workers/message');
+    return (
+      typeof message === 'string' &&
+      (message.startsWith(candidate.commit + ' sha256:') ||
+        message.endsWith(' sha256:' + digest))
+    );
+  });
+}
+
+function activeSource(history: readonly Deployment[]) {
+  const current = latestDeployment(history);
+  const live = liveRelease(history);
+  if (!current || current.versions.length !== 1 || !live.commit)
+    throw new Error('Cannot establish the live commit');
+  return { current, live: { ...live, commit: live.commit } };
+}
+
+export async function reconcileSchedules(
+  call: CloudflareCall,
+  path: string,
+  crons: readonly string[],
+  expected?: Deployment
+) {
+  const endpoint = path + '/schedules';
+  if (sameCrons(scheduledCrons(await call('GET', endpoint)), crons)) return;
+  if (expected) {
+    const history = deploymentsOf(await call('GET', path + '/deployments'));
+    requireSameDeployment(latestDeployment(history), expected);
+  }
+  await call(
+    'PUT',
+    endpoint,
+    crons.map((cron) => ({ cron }))
+  );
+}
+
 export async function promote(
   transport: PromotePorts,
   request: PromoteRequest
@@ -94,12 +163,13 @@ export async function promote(
   const deployments = async () =>
     deploymentsOf(await ports.call('GET', path + '/deployments'));
   const history = await deployments();
-  const current = latestDeployment(history);
-  const live = liveRelease(history);
-  if (!current || current.versions.length !== 1 || !live.commit)
-    throw new Error('Cannot establish the live commit');
-  if (abandonedVersions(history).has(versionId))
-    throw new Error('Worker version was previously rolled back');
+  const { current, live } = activeSource(history);
+  if (
+    await refusedCandidate(history, request, (id) =>
+      ports.call('GET', path + '/versions/' + id)
+    )
+  )
+    return { kind: 'skipped', reason: 'previously rolled back' };
   const same = live.versionId === versionId;
   if (!same) {
     const decision = decidePromotion(
@@ -109,30 +179,18 @@ export async function promote(
     if (decision.kind === 'refuse') throw new Error(decision.reason);
     if (decision.kind === 'skip')
       return { kind: 'skipped', reason: decision.reason };
+    if (transport.desired && !(await transport.desired()))
+      return { kind: 'skipped', reason: 'superseded' };
     requireSameDeployment(latestDeployment(await deployments()), current);
     await switchTrafficOnce(ports.call, path, request);
   }
-  const cronPath = path + '/schedules';
-  const schedules = scheduledCrons(await ports.call('GET', cronPath));
-  if (!sameCrons(schedules, crons)) {
-    await ports.call(
-      'PUT',
-      cronPath,
-      crons.map((cron) => ({ cron }))
-    );
-  }
+  await reconcileSchedules(ports.call, path, crons);
   return same
     ? { kind: 'skipped', reason: 'already live' }
     : { kind: 'promoted', from: live.versionId };
 }
 
-async function main(): Promise<void> {
-  requireReleaseWorkflow(process.env);
-  if (
-    required('RELEASE_SEQUENCE') !==
-    String(webDeploySequence(required('GITHUB_RUN_NUMBER')))
-  )
-    throw new Error('Production data was not published by this deployment');
+function readRequest(): PromoteRequest {
   const envFile = new URL(
     '../../infra-shared/tofu/envs/prd.tfvars.json',
     import.meta.url
@@ -141,14 +199,16 @@ async function main(): Promise<void> {
     readFileSync(envFile, 'utf8'),
     required('PRODUCT_IDENTITY_JSON')
   );
-  const request: PromoteRequest = {
+  const { versionId, artifact } = releaseTarget(
+    readFileSync(required('RELEASE_RECORD')),
+    required('RELEASE_RECORD_SHA256'),
+    required('GITHUB_SHA')
+  );
+  return {
     accountId: required('CLOUDFLARE_ACCOUNT_ID'),
     workerName,
-    versionId: releaseTarget(
-      readFileSync(required('RELEASE_RECORD')),
-      required('RELEASE_RECORD_SHA256'),
-      required('GITHUB_SHA')
-    ),
+    versionId,
+    artifact,
     commit: required('GITHUB_SHA'),
     crons: parseCrons(
       readFileSync(
@@ -157,9 +217,49 @@ async function main(): Promise<void> {
       )
     ),
   };
+}
+
+async function main(): Promise<void> {
+  requireReleaseWorkflow(process.env);
+  const select = process.argv[2] === 'select';
+  if (
+    !select &&
+    required('RELEASE_SEQUENCE') !==
+      String(webDeploySequence(required('GITHUB_RUN_NUMBER')))
+  )
+    throw new Error('Production data was not published by this deployment');
+  const request = readRequest();
+  const { workerName } = request;
+  const call = cloudflare(required('CLOUDFLARE_API_TOKEN'));
+  const desired = async () =>
+    currentWebSource(
+      await compareGithub(
+        required('GITHUB_REPOSITORY'),
+        required('GITHUB_TOKEN'),
+        request.commit,
+        'main'
+      )
+    );
+  if (select) {
+    const path =
+      '/accounts/' + request.accountId + '/workers/scripts/' + workerName;
+    const history = deploymentsOf(await call('GET', path + '/deployments'));
+    const publish =
+      activeSource(history).live.commit !== request.commit &&
+      (await desired()) &&
+      !(await refusedCandidate(history, request, (id) =>
+        call('GET', path + '/versions/' + id)
+      ));
+    appendFileSync(
+      required('GITHUB_OUTPUT'),
+      'publish=' + String(publish) + '\n'
+    );
+    return;
+  }
   const outcome = await promote(
     {
-      call: cloudflare(required('CLOUDFLARE_API_TOKEN')),
+      call,
+      desired,
       relation: githubRelation(
         required('GITHUB_REPOSITORY'),
         required('GITHUB_TOKEN')

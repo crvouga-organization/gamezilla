@@ -41,3 +41,20 @@ test('voice publication restricts file names and preserves the last nonempty ind
     await new Response((await store.get('voice/index.json'))?.body).json()
   ).toEqual([key + '.mp3']);
 });
+
+test('an unchanged index needs no writes, a missing immutable object is restored', async () => {
+  const store = new ObjectStoreImplInMemory();
+  const files = [textFile(key + '.json', '{}'), index];
+  await publishContent(store, 'answers', files);
+  const write = store.put.bind(store);
+  const written: string[] = [];
+  store.put = async (name, ...args) => {
+    written.push(name);
+    await write(name, ...args);
+  };
+  await publishContent(store, 'answers', files);
+  expect(written).toEqual([]);
+  await store.delete('answers/' + key + '.json');
+  await publishContent(store, 'answers', files);
+  expect(written).toEqual(['answers/' + key + '.json']);
+});

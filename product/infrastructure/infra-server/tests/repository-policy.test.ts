@@ -455,3 +455,19 @@ test('the main ruleset that already exists on GitHub is adopted, never created a
     /import \{\s*to\s*=\s*module\.repository\.github_repository_ruleset\.main\s*id\s*=\s*"\$\{var\.github\.repo\}:\d+"\s*\}/
   );
 });
+
+// regression: git-cleanup-closed-unmerged
+// regression: health-cleanup-diff-temporarily-unavailable
+// regression: health-cleanup-oversized-comparison
+// regression: health-cleanup-unrelated-history
+// regression: health-cleanup-terminated-comparison
+test('only GitHub removes merged heads, with no automated deletion of other branches', () => {
+  const dir = join(findWorkspaceRoot(TOFU), '.github/workflows');
+  expect(repository).toMatch(/delete_branch_on_merge\s*=\s*true/);
+  for (const file of readdirSync(dir)) {
+    const source = readFileSync(join(dir, file), 'utf8');
+    expect(source, file).not.toMatch(
+      /git push[^\n]*--delete|deleteRef\(|git\/refs\/heads[^\n]*--method DELETE|branch-maintenance\.ts/
+    );
+  }
+});
