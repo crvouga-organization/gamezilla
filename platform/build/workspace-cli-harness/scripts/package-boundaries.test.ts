@@ -9,7 +9,7 @@ const workspace = new Map([
   ['@product/y-server', { category: 'server' }],
   ['@product/y-harness', { category: 'harness' }],
 ]);
-const lib = { tier: 'libs', sources: [], workspace };
+const lib = { tier: 'product', sources: [], workspace };
 
 // regression: external-workspace-category
 test('upstream workspace packages do not adopt product package categories', () => {
@@ -20,7 +20,7 @@ test('upstream workspace packages do not adopt product package categories', () =
         category: 'harness',
         devDependencies: { '@upstream/tooling': 'workspace:*' },
       },
-      { tier: 'libs', sources: [] }
+      { tier: 'product', sources: [] }
     )
   ).toEqual([]);
   expect(
@@ -30,7 +30,7 @@ test('upstream workspace packages do not adopt product package categories', () =
         category: 'harness',
         devDependencies: { '@platform/missing-category': 'workspace:*' },
       },
-      { tier: 'libs', sources: [] }
+      { tier: 'product', sources: [] }
     )
   ).toEqual([
     'devDependencies names @platform/missing-category, whose name spells no category',
@@ -42,7 +42,7 @@ test('upstream workspace packages do not adopt product package categories', () =
         category: 'client',
         dependencies: { '@product/identity': 'workspace:*' },
       },
-      { tier: 'libs', sources: [], neutral: new Set(['@product/identity']) }
+      { tier: 'product', sources: [], neutral: new Set(['@product/identity']) }
     )
   ).toEqual([]);
 });
@@ -268,7 +268,9 @@ test('UI component slices keep stories and local styles beside a JSX entrypoint'
       text: 'export const Disabled = {};',
     },
   ];
-  expect(categoryViolations(manifest, { tier: 'pkgs', sources })).toEqual([]);
+  expect(categoryViolations(manifest, { tier: 'platform', sources })).toEqual(
+    []
+  );
   expect(
     categoryViolations(manifest, {
       tier: 'product',
@@ -281,7 +283,7 @@ test('UI component slices keep stories and local styles beside a JSX entrypoint'
   ).toHaveLength(2);
   expect(
     categoryViolations(manifest, {
-      tier: 'pkgs',
+      tier: 'platform',
       sources: [present(sources[1], 'sources[1]')],
     })
   ).toEqual([

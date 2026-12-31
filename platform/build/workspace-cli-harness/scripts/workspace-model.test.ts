@@ -47,9 +47,9 @@ function fixture(globs: string[]) {
   return { root, add, write };
 }
 
-const modern = ['apps/*', 'product/*/*', 'product/games/*/*', 'platform/*/*'];
+const globs = ['apps/*', 'product/*/*', 'product/games/*/*', 'platform/*/*'];
 function nested() {
-  const f = fixture(modern);
+  const f = fixture(globs);
   f.add('apps/native-swift', '@apps/native-swift', 'client', {
     language: 'swift',
   });
@@ -112,7 +112,7 @@ function checkLayout(root: string, files: string[] = []) {
 }
 
 test('discovery uses workspace globs, aliases shared and ignores nonmembers', () => {
-  const { root, add } = fixture([...modern, '!product/play/ignored-server']);
+  const { root, add } = fixture([...globs, '!product/play/ignored-server']);
   add('product/play/ignored-server', '@product/ignored-server', 'server');
   add('product/play/track-shared', '@product/track-shared', 'shared');
   add('platform/std/time-shared', '@platform/time-shared', 'isomorphic');
@@ -142,7 +142,6 @@ test('nested discovery resolves arbitrary game package stems, references and lay
     "import '@product/track-shared/path'; import '../../../../play/session-server/src/session';"
   );
   const model = readWorkspaceModel(root);
-  expect(model.modern).toBe(true);
   expect(model.owner(file)).toMatchObject({
     name: '@product/display-client',
     dir,

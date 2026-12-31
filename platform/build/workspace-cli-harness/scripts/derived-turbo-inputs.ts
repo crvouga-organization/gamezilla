@@ -125,9 +125,6 @@ function rootInput(paths: readonly string[], suffix: string): string {
 function repositoryInputRules(root: string): readonly InputRule[] {
   const globs = workspaceGlobs(root).filter((glob) => !glob.startsWith('!'));
   const packageGlobs = globs.filter((glob) => !glob.startsWith('apps/'));
-  const legacy = packageGlobs.includes('libs/*');
-  const suffix = legacy ? '-ts' : '';
-  const catalogGlobs = legacy ? ['libs/*'] : packageGlobs;
   return [
     {
       name: '@platform/db-schema-harness',
@@ -146,11 +143,11 @@ function repositoryInputRules(root: string): readonly InputRule[] {
       suffixes: [CATALOG, MANIFEST, SCENARIO_SOURCES],
       inputs: () => [
         rootInput(
-          catalogGlobs.map((glob) => glob + '-scenarios-harness' + suffix),
+          packageGlobs.map((glob) => glob + '-scenarios-harness'),
           CATALOG
         ),
         rootInput(
-          packageGlobs.map((glob) => glob + '-shared' + suffix),
+          packageGlobs.map((glob) => glob + '-shared'),
           MANIFEST
         ),
         rootInput(globs, SCENARIO_SOURCES),

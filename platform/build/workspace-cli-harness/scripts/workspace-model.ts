@@ -12,18 +12,9 @@ const ROOT = join(import.meta.dirname, '../../../..');
 export function tierOf(
   root: string
 ): 'apps' | 'product' | 'platform' | undefined {
-  switch (root) {
-    case 'apps':
-      return 'apps';
-    case 'libs':
-    case 'product':
-      return 'product';
-    case 'pkgs':
-    case 'platform':
-      return 'platform';
-    default:
-      return undefined;
-  }
+  return root === 'apps' || root === 'platform' || root === 'product'
+    ? root
+    : undefined;
 }
 
 export function packageSpecifier(specifier: string): string {
@@ -120,7 +111,6 @@ export function readWorkspaceModel(root: string) {
   return {
     root,
     globs,
-    modern: globs.includes('platform/*/*'),
     packages,
     byName,
     byDir,

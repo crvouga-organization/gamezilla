@@ -51,11 +51,8 @@ if (misplaced.length > 0) {
   process.exit(1);
 }
 
-const workspace = repositoryWorkspace();
-if (workspace.modern) {
-  const problems = workspaceLayoutViolations(workspace, files);
-  if (problems.length) {
-    console.error(problems.join('\n'));
-    process.exit(1);
-  }
+const problems = workspaceLayoutViolations(repositoryWorkspace(), files);
+if (problems.length) {
+  console.error(problems.join('\n'));
+  process.exit(1);
 }

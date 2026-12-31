@@ -27,7 +27,6 @@ export function workspaceImportViolations(
   files: readonly ModuleFile[],
   model: WorkspaceModel
 ): string[] {
-  if (!model.modern) return [];
   const out: string[] = [];
   function check(path: string, target: WorkspacePackage | undefined) {
     if (!target || from === target) return;

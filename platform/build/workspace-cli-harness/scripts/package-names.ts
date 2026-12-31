@@ -159,12 +159,13 @@ function startsFamily(name: string, family: string): boolean {
 
 export function familyOf(name: string): string | undefined {
   const [scope, family = ''] = name.split('/');
-  if (scope === '@product') {
-    const mapped = PRODUCT_FAMILIES.find(([pattern]) => pattern.test(family));
-    if (mapped) return mapped[1];
-  } else if (scope !== '@libs') return undefined;
-  const found = FAMILIES.find((prefix) => startsFamily(family, prefix));
-  return found ?? (scope === '@product' ? 'feature' : undefined);
+  if (scope !== '@product') return undefined;
+  const mapped = PRODUCT_FAMILIES.find(([pattern]) => pattern.test(family));
+  return (
+    mapped?.[1] ??
+    FAMILIES.find((prefix) => startsFamily(family, prefix)) ??
+    'feature'
+  );
 }
 
 export type FamilyRule = {
