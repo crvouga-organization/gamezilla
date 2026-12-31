@@ -122,6 +122,7 @@ const FEED_SETTINGS = JSON.stringify({
 });
 
 const OTHERS: Readonly<Record<string, Hint>> = {
+  'updateProfileAppearance.board.key': words('chess:theme', 'chess:pieces'),
   'publishAccessRules.reason': words('Temporary access', 'Restore settings'),
   'publishAccessRules.expectedRevision': {
     source: 'numbers',

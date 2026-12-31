@@ -3,7 +3,7 @@
 
 import { spawn } from 'node:child_process';
 import { relative } from 'node:path';
-import { wallTimers } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { contextSpecAt } from '@platform/conformance-shared/spec-paths';
 import { slashPath } from '@platform/os-shared/slash-path';
 import { exportSecretsMapLive } from '@product/infra-secrets-server/secrets-io';

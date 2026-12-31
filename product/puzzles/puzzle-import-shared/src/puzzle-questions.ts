@@ -6,6 +6,7 @@ import {
   PUBLISHED_PAGE_START,
   type PublishedPageCursor,
 } from '@product/game-puzzle-shared/content-query-scope';
+import { puzzlePoolPageCount } from '@product/game-puzzle-shared/pool-pages';
 import {
   PUZZLE_RATING_BAND_SIZE,
   type PuzzlePoolRange,
@@ -22,13 +23,17 @@ export type PuzzlePoolNeed = {
 
 export function puzzlePoolQuestions(
   namespace: string,
-  { bands, nearest }: PuzzlePoolNeed
+  { bands, nearest }: PuzzlePoolNeed,
+  utcDay = 0
 ): readonly ReleasedQuestion[] {
   const scope = namespace === '' ? {} : { namespace };
+  const pages = puzzlePoolPageCount(namespace);
+  const page = pages > 0 ? utcDay % pages : 0;
+  const pool = page !== 0 ? { page } : scope;
   return [
     ...bands.map((range) => ({
       name: 'chessPuzzlePool',
-      params: { ...range, ...scope },
+      params: { ...range, ...pool },
     })),
     { name: 'chessPuzzleNearest', params: { rating: nearest, ...scope } },
   ];
@@ -60,12 +65,16 @@ function everyFeedRating(): readonly number[] {
 function everyPuzzlePoolQuestion(
   namespace: string
 ): readonly ReleasedQuestion[] {
-  const questions = everyFeedRating().flatMap((rating) =>
-    puzzlePoolQuestions(namespace, {
+  const questions: ReleasedQuestion[] = [];
+  for (const rating of everyFeedRating()) {
+    const targets = {
       bands: puzzlePoolRangesForRating(rating),
       nearest: puzzleNearestRating(rating),
-    })
-  );
+    };
+    for (let day = 0; day < puzzlePoolPageCount(namespace); day++) {
+      questions.push(...puzzlePoolQuestions(namespace, targets, day));
+    }
+  }
   return [
     ...new Map(
       questions.map((question) => [releasedQuestionKey(question), question])

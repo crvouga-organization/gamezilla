@@ -5,7 +5,8 @@ import { hostname } from 'node:os';
 import { join } from 'node:path';
 import { assert } from '@platform/assert-shared/singleton';
 import type { Clock } from '@platform/clock-shared/types';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { KvImplPostgres } from '@platform/kv-postgres-shared/impl-postgres';
 import { reconcileKvPostgres } from '@platform/kv-postgres-shared/reconcile-postgres';
 import type { Logger } from '@platform/logger-shared/logger';
@@ -28,9 +29,8 @@ import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import { seedStarterContent } from '@product/game-puzzle-shared/starter-content';
 import { assertNonProdDatabaseUrlForTooling } from '@product/infra-database-server/database-url-policy-tooling';
 import { readDevVarsDatabaseUrl } from '@product/infra-database-server/dev-vars';
-import { fetchSecret } from '@product/infra-database-server/secret-io';
 import { isProductionEnv } from '@product/infra-shared/env-file';
-import { PRODUCTION_ENV_NAMES, secretsEnv } from '@product/infra-shared/envs';
+import { secretsEnv } from '@product/infra-shared/envs';
 import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import { migrationDeadline, remainingMigrationMs } from './index-deadline';
 import {
@@ -68,11 +68,6 @@ export type MigratePostgresAppOptions = {
   readonly databaseUrl?: string;
 };
 
-function preferLocalSecretsOnly(): boolean {
-  const raw = process.env['LOCAL_SECRETS']?.trim().toLowerCase() ?? '';
-  return raw === '1' || raw === 'true';
-}
-
 function isPostgresUrl(url: string): boolean {
   return url.startsWith('postgresql://') || url.startsWith('postgres://');
 }
@@ -103,28 +98,11 @@ async function resolveSecretsEnvForMigrate(): Promise<string> {
   return (await resolveSecretsScope(configStore)).env;
 }
 
-async function fetchLiveDatabaseUrl(): Promise<string | undefined> {
-  if (preferLocalSecretsOnly()) return undefined;
-  try {
-    return await fetchSecret('DATABASE_URL');
-  } catch (error: unknown) {
-    createLogger({ name: 'api:db:migrate', now }).info(
-      'live DATABASE_URL unavailable; falling back to local configuration',
-      { error: error instanceof Error ? error.message : String(error) }
-    );
-    return undefined;
-  }
-}
-
 async function resolveDatabaseUrlForMigrate(
   override: string | undefined
 ): Promise<string> {
-  const explicit = selectMigrateDatabaseUrl({ override });
-  if (explicit !== undefined) return explicit;
-
-  const live = await fetchLiveDatabaseUrl();
   const selected = selectMigrateDatabaseUrl({
-    live,
+    override,
     injected: process.env['DATABASE_URL'],
   });
   if (selected !== undefined) return selected;
@@ -140,7 +118,7 @@ async function resolveDatabaseUrlForMigrate(
 async function assertMigrateDatabasePolicy(databaseUrl: string): Promise<void> {
   const secretsEnvName = await resolveSecretsEnvForMigrate();
   if (isProductionEnv(secretsEnv(secretsEnvName))) return;
-  await assertNonProdDatabaseUrlForTooling(databaseUrl, PRODUCTION_ENV_NAMES, {
+  await assertNonProdDatabaseUrlForTooling(databaseUrl, {
     surface: 'api:db:migrate',
     secretsEnv: secretsEnvName,
   });

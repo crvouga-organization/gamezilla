@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { assert } from '@platform/assert-shared/singleton';
 import { wallClock } from '@platform/clock-shared/wall';
 import {
-  assertNonProductionSecretsEnv,
+  assertDevelopmentWipeTarget,
   normalizeDatabaseUrlForCompare,
 } from '@platform/database-url-policy-shared/database-url-policy';
 import { createLogger } from '@platform/logger-shared/logger';
@@ -14,9 +14,8 @@ import { createPgPool } from '@platform/sql-client-postgres-server/connect';
 import { raw } from '@platform/sql-shared/sql';
 import { reconcilePostgres } from '@product/app-shell-server/reconcile-postgres';
 import { readDevVarsDatabaseUrl } from '@product/infra-database-server/dev-vars';
-import { fetchSecretFrom } from '@product/infra-database-server/secret-io';
 import { PRODUCTION_ENV_NAMES } from '@product/infra-shared/envs';
-import { assertNonProdDatabaseUrl } from '@product/infra-storage-shared/database-url-policy';
+import { PRODUCT_CONFIG } from '@product/infra-storage-shared/product-config';
 import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 
 const REPO_ROOT = join(import.meta.dirname, '../../../..');
@@ -34,76 +33,28 @@ function isPostgresUrl(url: string): boolean {
 
 function resolveDatabaseUrlForWipe(): string {
   const fromDevVars = readDevVarsDatabaseUrl();
-  if (fromDevVars !== null && isPostgresUrl(fromDevVars)) {
-    return fromDevVars;
-  }
-  const fromEnv = (process.env['DATABASE_URL'] ?? '').trim();
+  const target =
+    fromDevVars !== null && isPostgresUrl(fromDevVars)
+      ? fromDevVars
+      : (process.env['DATABASE_URL'] ?? '').trim();
   assert.nonEmptyString(
-    fromEnv,
+    target,
     'db:wipe:dev requires DATABASE_URL from `.dev.vars` or secrets-run ' +
       '(secrets env `dev`). Run `bun run db:wipe:dev` after setup.',
     { surface: 'api:wipe-dev' }
   );
-  if (!isPostgresUrl(fromEnv)) {
-    assert.fail(
-      'db:wipe:dev: DATABASE_URL must be a postgres:// or postgresql:// wire URL',
-      {
-        surface: 'api:wipe-dev',
-        url: normalizeDatabaseUrlForCompare(fromEnv),
-      }
-    );
-  }
-  return fromEnv;
-}
-
-async function fetchProductionDatabaseUrls(
-  secretsEnv: string
-): Promise<readonly string[]> {
-  const urls: string[] = [];
-  for (const env of PRODUCTION_ENV_NAMES) {
-    let url = '';
-    try {
-      url = (await fetchSecretFrom(env, 'DATABASE_URL')).trim();
-    } catch (error) {
-      assert.fail(
-        `db:wipe:dev requires fetching secrets env \`${env}\` DATABASE_URL for ` +
-          'dual-compare before any destructive SQL. Fetch failed.',
-        { surface: 'api:wipe-dev', secretsEnv, error }
-      );
-    }
-    assert.nonEmptyString(
-      url,
-      `db:wipe:dev: secrets env \`${env}\` DATABASE_URL must be non-empty for dual-compare`,
-      { surface: 'api:wipe-dev', secretsEnv }
-    );
-    urls.push(url);
-  }
-  return urls;
-}
-
-async function assertWipeDatabasePolicy(databaseUrl: string): Promise<void> {
-  const secretsEnv = await resolveSecretsEnvForWipe();
-  assertNonProductionSecretsEnv(secretsEnv, PRODUCTION_ENV_NAMES);
-
-  if (process.env['ALLOW_PRODUCTION_DATABASE_URL'] === '1') {
-    assert.fail(
-      'db:wipe:dev refuses ALLOW_PRODUCTION_DATABASE_URL=1. ' +
-        'Wiping production is never allowed.',
-      { surface: 'api:wipe-dev', secretsEnv }
-    );
-  }
-
-  await assertNonProdDatabaseUrl(
-    databaseUrl,
-    { surface: 'api:wipe-dev', secretsEnv },
-    { productionUrls: await fetchProductionDatabaseUrls(secretsEnv) }
-  );
+  return target;
 }
 
 async function main(): Promise<void> {
   const log = createLogger({ name: 'api:wipe-dev', now: wallClock.now });
   const databaseUrl = resolveDatabaseUrlForWipe();
-  await assertWipeDatabasePolicy(databaseUrl);
+  assertDevelopmentWipeTarget(databaseUrl, {
+    secretsEnv: await resolveSecretsEnvForWipe(),
+    productionEnvs: PRODUCTION_ENV_NAMES,
+    productionUrl: process.env['PRODUCTION_DATABASE_URL'],
+    productionHostnames: PRODUCT_CONFIG.postgres.productionHostnames,
+  });
 
   const target = normalizeDatabaseUrlForCompare(databaseUrl);
   log.info('wiping development database', { target });

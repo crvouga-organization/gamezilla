@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
 import type { Keyword } from '@platform/keyword-shared/keyword';
 import { asKeyword } from '@platform/keyword-shared/keyword';
 import type { Message } from '@platform/message-shared/message';
@@ -106,6 +107,18 @@ export type RoomConnectionView =
   | { readonly mode: 'dependent-read'; readonly reason: string }
   | { readonly mode: 'presence'; readonly reason: string };
 
+export type RoomCommandAdmission<
+  S extends RoomState = RoomState,
+  C extends RoomCommandPayload = RoomCommandPayload,
+  Identity = unknown,
+> = {
+  readonly state: S;
+  readonly command: RoomCommand<C>;
+  readonly identity: Identity;
+  readonly readRoom: ((topic: string) => Promise<RoomState>) | undefined;
+  readonly timers: Timers | undefined;
+};
+
 export type RoomModule<
   S extends RoomState = RoomState,
   C extends RoomCommandPayload = RoomCommandPayload,
@@ -114,6 +127,9 @@ export type RoomModule<
 > = {
   readonly name: RoomModuleName;
   initial(): S;
+  authorizeCommand?(
+    admission: RoomCommandAdmission<S, C, Identity>
+  ): Promise<RoomError | null> | RoomError | null;
   decide(
     state: S,
     command: RoomCommand<C>,
@@ -178,7 +194,8 @@ export type RoomTamperCode =
   | 'reserved_identity_rejected'
   | 'settled_match_mutation_blocked'
   | 'active_player_slot_conflict'
-  | 'blocked_actor_match_room';
+  | 'blocked_actor_match_room'
+  | 'match_decision_refused';
 
 export type RoomTamperRefusal = {
   readonly code: RoomTamperCode;

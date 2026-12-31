@@ -1,5 +1,7 @@
 import type { Timers } from '@platform/clock-shared/types';
 import type { Logger } from '@platform/logger-shared/logger';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { isSqlOwnerWipeWorthyError, type SqlOwner } from './sql-owner';
 
 const OPEN_DATABASE_TIMEOUT_MS = 25_000;
 
@@ -102,4 +104,42 @@ export async function openWithWaitRetry<T>(args: {
     }
   }
   throw lastError instanceof Error ? lastError : new Error(String(lastError));
+}
+
+export async function openSqlOwnerWithRecovery(args: {
+  readonly dbName: string;
+  readonly owner: SqlOwner;
+  readonly timers: Timers;
+  readonly logger: Logger;
+  readonly migrate: (client: SqlClient) => Promise<void>;
+  readonly signal?: AbortSignal;
+}): Promise<SqlClient> {
+  const open = () =>
+    openWithWaitRetry({
+      databaseName: args.dbName,
+      timers: args.timers,
+      logger: args.logger,
+      ...(args.signal === undefined ? {} : { signal: args.signal }),
+      openOnce: async () => {
+        args.signal?.throwIfAborted();
+        try {
+          const client = await args.owner.open();
+          await args.migrate(client);
+          args.signal?.throwIfAborted();
+          return client;
+        } catch (error: unknown) {
+          await args.owner.close();
+          throw error;
+        }
+      },
+    });
+  try {
+    return await open();
+  } catch (error: unknown) {
+    await args.owner.close();
+    args.signal?.throwIfAborted();
+    if (!isSqlOwnerWipeWorthyError(error)) throw error;
+    await args.owner.resetStore();
+    return open();
+  }
 }

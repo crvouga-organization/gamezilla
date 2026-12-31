@@ -1,0 +1,64 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "pong-spectator-drops-after-a-broken-link",
+  "summary": "Alice's broken link was not reopened before the spectator left, so her own pause looked like the spectator's doing",
+  "invariant": "pong-room.interruptions",
+  "issue": null,
+  "failedAt": "bda9de904a63c6ea0c5ff58025b29f9a821ed249",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "34177262d6ac8cc7",
+    "scenario": {
+      "target": "games/pong/room",
+      "fidelity": "in-process",
+      "seed": 241807627,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "interruptPongConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "interruptPongConnection",
+          "args": ["carol"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": [
+            {
+              "link": "room:client:bob>room:server",
+              "nth": 4,
+              "deliveries": [63, 46]
+            },
+            {
+              "link": "room:server>room:client:bob",
+              "nth": 22,
+              "deliveries": [60, 56]
+            },
+            {
+              "link": "room:server>room:client:bob",
+              "nth": 23,
+              "deliveries": [37, 65]
+            },
+            {
+              "link": "room:server>room:client:alice",
+              "nth": 33,
+              "deliveries": []
+            }
+          ]
+        }
+      }
+    }
+  }
+}

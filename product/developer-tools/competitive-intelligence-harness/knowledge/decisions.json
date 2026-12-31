@@ -1,15 +1,6 @@
 {
   "decisions": [
     {
-      "feature": "achievements",
-      "game": null,
-      "choice": "fix",
-      "reason": "After the first sessions nothing marks progress or suggests a next goal besides the rating.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
       "feature": "activity-feed",
       "game": null,
       "choice": "fix",
@@ -535,7 +526,7 @@
       "feature": "puzzle-library",
       "game": "chess",
       "choice": "fix",
-      "reason": "Two thousand puzzles last a keen solver a few weeks, and the open source we use holds millions. The starting set will grow without slowing a release.",
+      "reason": "The graded library now has 30,600 puzzles. Rival catalogues still go deeper, and a rare combination of theme and opening can exhaust a daily selection.",
       "revisit": null,
       "pullRequests": [],
       "decidedAt": "2026-12-22"

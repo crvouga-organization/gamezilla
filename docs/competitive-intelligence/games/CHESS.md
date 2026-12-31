@@ -10,7 +10,6 @@
 | --- | --- | --- | --- | --- |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 11 |
 | Invite by link | incomplete | [partial 2/5](../OURS.md#oursinvite-by-link) | [poki.invite-by-link.chess](../rivals/POKI.md#pokiinvite-by-linkchess) 4/5 | 12 |
-| Puzzle library | incomplete | [partial 2/5](../OURS.md#ourspuzzle-librarychess) | [chess-com.puzzle-library.chess](../rivals/CHESS_COM.md#chess-compuzzle-librarychess) 4/5 | 9 |
 | Quick pairing | incomplete | [partial 2/5](../OURS.md#oursquick-pairing) | [chess-com.quick-pairing.chess](../rivals/CHESS_COM.md#chess-comquick-pairingchess) 5/5 | 12 |
 | Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 12 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [papergames.in-game-chat](../rivals/PAPERGAMES.md#papergamesin-game-chat) 4/5 | 12 |
@@ -20,6 +19,7 @@
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 11 |
 | Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [poki.disconnect-handling.chess](../rivals/POKI.md#pokidisconnect-handlingchess) 4/5 | 9 |
 | Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [papergames.game-history](../rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 8 |
+| Fallback when nobody is there | incomplete | [partial 2/5](../OURS.md#ourslow-population-fallback) | [poki.low-population-fallback.chess](../rivals/POKI.md#pokilow-population-fallbackchess) 4/5 | 8 |
 
 ## Every feature
 
@@ -36,7 +36,7 @@
 | Return to unfinished play | ahead | [present 4/5](../OURS.md#oursresume-prompt) | [crazygames.resume-prompt](../rivals/CRAZYGAMES.md#crazygamesresume-prompt) 2/5 | 11 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 12 |
 | Configurable game setup | behind | [present 3/5](../OURS.md#oursgame-setup-optionschess) | [chess-com.game-setup-options](../rivals/CHESS_COM.md#chess-comgame-setup-options) 4/5 | 10 |
-| One-press presets | incomplete | [partial 3/5](../OURS.md#ourssetup-presets) | [chess-com.setup-presets](../rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 7 |
+| One-press presets | incomplete | [partial 4/5](../OURS.md#ourssetup-presets) | [chess-com.setup-presets](../rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 7 |
 | Computer opponent | level | [present 4/5](../OURS.md#ourscomputer-opponent) | [cardgames-io.computer-opponent.chess](../rivals/CARDGAMES_IO.md#cardgames-iocomputer-opponentchess) 4/5 | 16 |
 | Graded computer difficulty | level | [present 4/5](../OURS.md#ourscomputer-difficultychess) | [crazygames.computer-difficulty.chess](../rivals/CRAZYGAMES.md#crazygamescomputer-difficultychess) 4/5 | 11 |
 | Computer characters | behind | [present 4/5](../OURS.md#ourscomputer-personalitieschess) | [chess-com.computer-personalities.chess](../rivals/CHESS_COM.md#chess-comcomputer-personalitieschess) 5/5 | 11 |
@@ -77,7 +77,7 @@
 | Computer analysis | behind | [present 3/5](../OURS.md#oursgame-analysischess) | [chess-com.game-analysis.chess](../rivals/CHESS_COM.md#chess-comgame-analysischess) 4/5 | 12 |
 | Explained review | ahead | [present 4/5](../OURS.md#oursplain-language-reviewchess) | [chess-com.plain-language-review.chess](../rivals/CHESS_COM.md#chess-complain-language-reviewchess) 3/5 | 8 |
 | Guide during play | level | [present 4/5](../OURS.md#oursin-game-assistantchess) | [cardgames-io.in-game-assistant](../rivals/CARDGAMES_IO.md#cardgames-ioin-game-assistant) 4/5 | 8 |
-| Puzzle library | incomplete | [partial 2/5](../OURS.md#ourspuzzle-librarychess) | [chess-com.puzzle-library.chess](../rivals/CHESS_COM.md#chess-compuzzle-librarychess) 4/5 | 9 |
+| Puzzle library | behind | [present 3/5](../OURS.md#ourspuzzle-librarychess) | [chess-com.puzzle-library.chess](../rivals/CHESS_COM.md#chess-compuzzle-librarychess) 4/5 | 9 |
 | Adaptive puzzle difficulty | unrated | [present 4/5](../OURS.md#ourspuzzle-adaptive-difficultychess) | [chess-com.puzzle-adaptive-difficulty.chess](../rivals/CHESS_COM.md#chess-compuzzle-adaptive-difficultychess) | 8 |
 | Timed and streak modes | behind | [present 2/5](../OURS.md#ourspuzzle-modeschess) | [poki.puzzle-modes.chess](../rivals/POKI.md#pokipuzzle-modeschess) 3/5 | 7 |
 | Daily puzzle | behind | [present 3/5](../OURS.md#oursdaily-puzzlechess) | [poki.daily-puzzle.chess](../rivals/POKI.md#pokidaily-puzzlechess) 5/5 | 11 |
@@ -85,7 +85,7 @@
 | Completion feedback | level | [present 4/5](../OURS.md#ourspuzzle-completion-feedbackchess) | [papergames.puzzle-completion-feedback.chess](../rivals/PAPERGAMES.md#papergamespuzzle-completion-feedbackchess) 4/5 | 7 |
 | Make and share puzzles | missing | [absent](../OURS.md#ourspuzzle-creationchess) | [chess-com.puzzle-creation](../rivals/CHESS_COM.md#chess-compuzzle-creation) | 7 |
 | Streaks | behind | [present 3/5](../OURS.md#oursstreaks) | [papergames.streaks](../rivals/PAPERGAMES.md#papergamesstreaks) 4/5 | 7 |
-| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [chess-com.achievements](../rivals/CHESS_COM.md#chess-comachievements) 4/5 | 13 |
+| Achievements and levels | level | [present 4/5](../OURS.md#oursachievements) | [chess-com.achievements](../rivals/CHESS_COM.md#chess-comachievements) 4/5 | 13 |
 | Board and piece appearance | behind | [present 3/5](../OURS.md#oursboard-appearancechess) | [cardgames-io.board-appearance](../rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 13 |
 | Sound and vibration | level | [present 4/5](../OURS.md#ourssound-and-haptics) | [crazygames.sound-and-haptics](../rivals/CRAZYGAMES.md#crazygamessound-and-haptics) 4/5 | 13 |
 | Dark appearance | level | [present 4/5](../OURS.md#oursdark-appearance) | [papergames.dark-appearance](../rivals/PAPERGAMES.md#papergamesdark-appearance) 4/5 | 11 |

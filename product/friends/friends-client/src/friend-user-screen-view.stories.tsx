@@ -11,6 +11,7 @@ import {
   type StoryFeed,
   type StoryFriendsTab,
   StorySocialTabs,
+  visitBadges,
 } from '@product/profile-client/profile-social-story.example';
 import type { ProfileTabKey } from '@product/profile-client/social-profile-tabs-view';
 import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
@@ -96,6 +97,7 @@ function SocialFriendUser(props: {
           activeTab={tab()}
           onTabChange={setTab}
           isOwnProfile={false}
+          isFriend={props.args.status === 'friends'}
           profileView={props.view}
           feed={props.feed}
           friends={props.friends}
@@ -479,9 +481,7 @@ export const BlockDismissed: Story = {
  * friend and Share profile, then their activity timeline (no composer, no
  * Delete: it is not their own).
  */
-export const SocialStranger: Story = {
-  render: (args) => <SocialFriendUser args={args} view={MORGAN_VIEW} />,
-};
+export const SocialStranger: Story = {};
 
 /** A friend who is hosting now: the room under their name, and Join beside Share profile. */
 export const SocialFriend: Story = {
@@ -572,6 +572,8 @@ export const SocialStatsTab: Story = {
     <SocialFriendUser args={args} view={MORGAN_VIEW} tab="stats" />
   ),
 };
+
+export const Badges: Story = { ...Friends, play: visitBadges('friend') };
 
 /** Their stats are private. */
 export const SocialStatsTabPrivate: Story = {

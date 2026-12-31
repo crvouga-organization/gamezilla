@@ -36,7 +36,7 @@
 | Return to unfinished play | unrated | [present 4/5](../OURS.md#oursresume-prompt) | [board-game-arena.resume-prompt](../rivals/BOARD_GAME_ARENA.md#board-game-arenaresume-prompt) | 6 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 4 |
 | Configurable game setup | ahead | [present 4/5](../OURS.md#oursgame-setup-optionshearts) | [cardgames-io.game-setup-options.hearts](../rivals/CARDGAMES_IO.md#cardgames-iogame-setup-optionshearts) 3/5 | 6 |
-| One-press presets | incomplete | [partial 3/5](../OURS.md#ourssetup-presets) | [cardgames-io.setup-presets.hearts](../rivals/CARDGAMES_IO.md#cardgames-iosetup-presetshearts) 4/5 | 3 |
+| One-press presets | incomplete | [partial 4/5](../OURS.md#ourssetup-presets) | [cardgames-io.setup-presets.hearts](../rivals/CARDGAMES_IO.md#cardgames-iosetup-presetshearts) 4/5 | 3 |
 | Computer opponent | ahead | [present 4/5](../OURS.md#ourscomputer-opponent) | [cardgames-io.computer-opponent.hearts](../rivals/CARDGAMES_IO.md#cardgames-iocomputer-opponenthearts) 3/5 | 6 |
 | Graded computer difficulty | unrated | [present 3/5](../OURS.md#ourscomputer-difficultyhearts) | [hearts-fiogonia.computer-difficulty.hearts](../rivals/HEARTS_FIOGONIA.md#hearts-fiogoniacomputer-difficultyhearts) | 3 |
 | Computer characters | incomplete | [partial 3/5](../OURS.md#ourscomputer-personalities) | [cardgames-io.computer-personalities.hearts](../rivals/CARDGAMES_IO.md#cardgames-iocomputer-personalitieshearts) 4/5 | 5 |
@@ -79,7 +79,7 @@
 | Guide during play | incomplete | [partial 3/5](../OURS.md#oursin-game-assistanthearts) | [cardgames-io.in-game-assistant](../rivals/CARDGAMES_IO.md#cardgames-ioin-game-assistant) 4/5 | 3 |
 | Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzlehearts) | [cardgames-io.daily-puzzle](../rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 5 |
 | Streaks | level | [present 3/5](../OURS.md#oursstreaks) | [cardgames-io.streaks](../rivals/CARDGAMES_IO.md#cardgames-iostreaks) 3/5 | 2 |
-| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [board-game-arena.achievements](../rivals/BOARD_GAME_ARENA.md#board-game-arenaachievements) | 6 |
+| Achievements and levels | unrated | [present 4/5](../OURS.md#oursachievements) | [board-game-arena.achievements](../rivals/BOARD_GAME_ARENA.md#board-game-arenaachievements) | 6 |
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [cardgames-io.board-appearance](../rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 6 |
 | Sound and vibration | ahead | [present 4/5](../OURS.md#ourssound-and-haptics) | [cardgames-io.sound-and-haptics](../rivals/CARDGAMES_IO.md#cardgames-iosound-and-haptics) 3/5 | 5 |
 | Dark appearance | ahead | [present 4/5](../OURS.md#oursdark-appearance) | [cardgames-io.dark-appearance](../rivals/CARDGAMES_IO.md#cardgames-iodark-appearance) 3/5 | 4 |

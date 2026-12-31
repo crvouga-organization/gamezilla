@@ -77,18 +77,6 @@ export const SECRETS: readonly Secret[] = [
   GITHUB_ADMIN_TOKEN,
 ];
 
-export function getSecretMap(): readonly Secret[] {
-  return SECRETS;
-}
-
-export function getRegistrySecretNames(): ReadonlySet<string> {
-  return new Set(SECRETS.map((s) => s.name));
-}
-
 export function getApiWorkerSecrets(): readonly Secret[] {
   return SECRETS.filter((s) => s.pushToApiWorker);
-}
-
-export function getTofuManagedSecrets(): readonly Secret[] {
-  return SECRETS.filter((s) => s.managedBy === 'tofu');
 }

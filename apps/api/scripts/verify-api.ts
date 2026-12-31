@@ -1,11 +1,19 @@
 #!/usr/bin/env bun
-// @io-wall-ok clock timers network filesystem process environment platform
 
-import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
+// @io-wall-ok filesystem process environment
+
+import { spawn } from 'node:child_process';
 import { closeSync, existsSync, openSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { monotonicClock } from '@platform/clock-shared/wall';
+import {
+  wallSleep,
+  wallTimeoutSignal,
+} from '@platform/clock-shared/wall-timers';
 
-const DEFAULT_LOCAL_PREVIEW_API_ORIGIN = 'http://localhost:8788';
+import { globalHttpFetch } from '@platform/http-client-shared/global';
+import { DEFAULT_LOCAL_PREVIEW_API_ORIGIN } from '@product/app-config-shared/local-preview-api-origin';
+import { type OwnedGroup, ownGroup } from './serve-api';
 
 const REPO_ROOT = join(import.meta.dirname, '../../..');
 const HEALTH_URL = `${DEFAULT_LOCAL_PREVIEW_API_ORIGIN}/api/health`;
@@ -13,11 +21,14 @@ const API_LOG_PATH = join(REPO_ROOT, '.verify-api.log');
 const DEFAULT_WAIT_MS = 240_000;
 const POLL_MS = 500;
 
-async function probeApiHealth(): Promise<boolean> {
+async function probeApiHealth(
+  signal: AbortSignal,
+  waitMs = 2000
+): Promise<boolean> {
   try {
-    const response = await fetch(HEALTH_URL, {
+    const response = await globalHttpFetch(HEALTH_URL, {
       redirect: 'manual',
-      signal: AbortSignal.timeout(2000),
+      signal: AbortSignal.any([signal, wallTimeoutSignal(waitMs)]),
     });
     if (response.status !== 200) {
       await response.body?.cancel();
@@ -46,10 +57,6 @@ function runIntegrationTests() {
   );
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 function readApiLogTail(maxLines = 200): string {
   if (!existsSync(API_LOG_PATH)) return '';
   try {
@@ -69,60 +76,32 @@ function formatApiLog(): string {
 }
 
 async function waitForApiHealth(
+  signal: AbortSignal,
   timeoutMs: number = Number(
     process.env['API_HEALTH_WAIT_MS'] ?? DEFAULT_WAIT_MS
   )
 ): Promise<void> {
-  const deadline = Date.now() + timeoutMs;
+  const deadline = monotonicClock.now() + timeoutMs;
   const maxProbes = Math.ceil(timeoutMs / POLL_MS);
-  for (let probe = 0; probe < maxProbes && Date.now() < deadline; probe++) {
-    if (await probeApiHealth()) {
+  for (
+    let probe = 0;
+    probe < maxProbes && monotonicClock.now() < deadline;
+    probe++
+  ) {
+    if (signal.aborted) return;
+    const budget = Math.ceil(deadline - monotonicClock.now());
+    if (budget <= 0) break;
+    if (await probeApiHealth(signal, Math.min(budget, 2000))) {
       process.stdout.write(`[verify-api] ready ${HEALTH_URL}\n`);
       return;
     }
-    await sleep(POLL_MS);
+    if (signal.aborted) return;
+    const delay = Math.min(POLL_MS, deadline - monotonicClock.now());
+    if (delay > 0) await wallSleep(delay);
   }
   throw new Error(
     `[verify-api] timed out waiting for ${HEALTH_URL} (${String(timeoutMs)}ms)${formatApiLog()}`
   );
-}
-
-function killProcessGroup(pid: number, signal: NodeJS.Signals): void {
-  if (process.platform === 'win32') {
-    spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], {
-      stdio: 'ignore',
-      windowsHide: true,
-    });
-    return;
-  }
-  try {
-    process.kill(-pid, signal);
-  } catch (error) {
-    if (!(error instanceof Error && 'code' in error && error.code === 'ESRCH'))
-      throw error;
-  }
-}
-
-type OwnedGroup = {
-  readonly exited: Promise<number>;
-  readonly stop: () => Promise<void>;
-};
-
-function ownGroup(child: ChildProcess): OwnedGroup {
-  const exited = new Promise<number>((resolve) => {
-    child.once('error', () => resolve(1));
-    child.once('exit', (code) => resolve(code ?? 1));
-  });
-  return {
-    exited,
-    stop: async () => {
-      const pid = child.pid;
-      if (pid === undefined) return;
-      killProcessGroup(pid, 'SIGTERM');
-      await Promise.race([exited, sleep(3000)]);
-      if (process.platform !== 'win32') killProcessGroup(pid, 'SIGKILL');
-    },
-  };
 }
 
 function startApi() {
@@ -145,11 +124,12 @@ function startApi() {
   }
 }
 
-async function waitForApiOrExit(api: {
-  readonly exited: Promise<number>;
-}): Promise<void> {
+async function waitForApiOrExit(
+  api: OwnedGroup,
+  signal: AbortSignal
+): Promise<void> {
   await Promise.race([
-    waitForApiHealth(),
+    waitForApiHealth(signal),
     api.exited.then((code) => {
       throw new Error(
         `[verify-api] API exited early (code ${String(code)}); see ${API_LOG_PATH}${formatApiLog()}`
@@ -160,24 +140,29 @@ async function waitForApiOrExit(api: {
 
 export async function verifyApi(
   start: (() => OwnedGroup) | undefined,
-  ready: (api: OwnedGroup) => Promise<void>,
+  ready: (api: OwnedGroup, signal: AbortSignal) => Promise<void>,
   test: () => OwnedGroup,
   signal: AbortSignal
 ): Promise<number> {
-  const cancelled = new Promise<number>((resolve) => {
-    signal.addEventListener('abort', () => resolve(1), { once: true });
-  });
   if (signal.aborted) return 1;
-  const api = start?.();
+  const startup = new AbortController();
+  const cancelled = Promise.withResolvers<number>();
+  const cancel = () => cancelled.resolve(1);
+  signal.addEventListener('abort', cancel, { once: true });
+  let api: OwnedGroup | undefined;
   let tests: OwnedGroup | undefined;
   try {
-    if (api) await Promise.race([ready(api), cancelled]);
+    api = start?.();
+    if (api)
+      await Promise.race([ready(api, startup.signal), cancelled.promise]);
     if (signal.aborted) return 1;
     tests = test();
-    const outcomes = [tests.exited, cancelled];
+    const outcomes = [tests.exited, cancelled.promise];
     if (api) outcomes.push(api.exited.then(() => 1));
     return await Promise.race(outcomes);
   } finally {
+    signal.removeEventListener('abort', cancel);
+    startup.abort();
     await Promise.all([tests?.stop(), api?.stop()]);
   }
 }
@@ -186,7 +171,7 @@ async function main(): Promise<number> {
   const controller = new AbortController();
   for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP'] as const)
     process.once(signal, () => controller.abort());
-  const reuse = await probeApiHealth();
+  const reuse = await probeApiHealth(controller.signal);
   if (!reuse)
     process.stdout.write('[verify-api] API not running — starting…\n');
   return verifyApi(

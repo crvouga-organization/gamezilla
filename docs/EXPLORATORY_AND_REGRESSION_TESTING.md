@@ -71,28 +71,34 @@ Register packages in `scenario-groups.ts`. Keep `catalog.json` in sync with `bun
 
 ### Exercising faults
 
-Register monitors with `watchFaults`. Use `directFaults` for observable changes and `createFaultSlot` for deferred failures. Track registration (`watch`), opportunity (`site`), effect (`fired`) and targeted replay (`swept`). Arming earns no credit. A replay earns `recovered` only when the intended fault fires and every proven settled check passes in that run. Bounded and daily checks require recovery evidence for every fault action and observed phase. Targets with network profiles also need a confirmed change to a message sent during the workload (`swept:network`, `recovered:network`).
+Use `watchFaults`, `directFaults` (observable changes) and `createFaultSlot` (deferred failures). Track `watch`, `site`, `fired` and targeted replay (`swept`). Arming is insufficient. For `recovered`, fire the intended fault and pass every proven settled check in that run. Bounded and daily checks require recovery per action and phase. Network profiles must alter a workload message (`swept:network`, `recovered:network`).
 
-Record `phase` at both offer and effect. Confirm the consuming step, arguments and phase. Inspect `byPhase` in sweep JSON. The [command matrix](../product/app-shell/command-scenarios-harness/tests/fault-matrix.test.ts) covers `before-commit`, `after-commit`, `before-ack`, `retry` and `recovery`. To stop a worker retrying a refused commit in a `commands/everybody` recording, run
+Record `phase` at offer and effect. Check step, arguments and `byPhase` in sweep JSON. The [command matrix](../product/app-shell/command-scenarios-harness/tests/fault-matrix.test.ts) covers `before-commit`, `after-commit`, `before-ack`, `retry` and `recovery`. Stop a retry in `commands/everybody` with
 
 ```sh
 bun run --silent exploratory sweep --replay file.json --fault nextCommitIsRefused --then-fault nextWorkerStops --then-phase retry --require-fired
 ```
 
-Add another fault with `--pairs` (same filters) or a separate filter with `--then-fault` or `--then-phase`. Add competing task orders with `--races`. With `--deadlines`, pairs can interrupt the timer created by the first fault. `confirmedTimedPairs` counts pairs retaining both effects and the live deadline. Exit 1 reports failures, 2 an empty or truncated search. With `--require-fired`, skips, missing effects or recovery checks and empty requested modes also exit 2.
+Use `--pairs` (same filters) or `--then-fault` / `--then-phase`, `--races` for competing orders and `--deadlines` to interrupt the first fault’s timer. `confirmedTimedPairs` counts pairs keeping both effects and a live deadline. Exit 1 means failure, 2 empty or truncated search. With `--require-fired`, skips, missing effects or recovery checks and empty modes also exit 2.
 
-In-process targets with `elapse` share a search budget across faults, timers and reorderings. Insert or replace one wait before work or settlement from `elapse.minMs` to `elapse.maxMs`. Try integer deadlines exactly and ±1 ms, fractional ones rounded both ways. Skip cancelled timers and duplicate waits. The [chessboard test](../product/game-catalog/game-scenarios-harness/tests/exploratory-0.test.ts) delivers a refusal at 149, 150 and 151 ms.
+In process, `elapse` shares the fault and ordering budget. Insert or replace one wait before work or settlement within `elapse.minMs` to `elapse.maxMs`. Skip cancelled timers and duplicate waits. Round fractional deadlines both ways. Try integers at ±1 and exactly, like [refusing e2–e4](../product/game-catalog/game-scenarios-harness/tests/exploratory-0.test.ts) at 149/150/151 ms.
 
-Campaigns branch from in-process regressions at early or late cuts. Novel passing reorderings join the corpus. Mutations retain prefix decisions and resample the tail. In app journeys `faultProbeSteps` shortens only targeted probes with eligible sites in the prefix.
+Branch early or late from in-process regressions. Keep new passing orders and prefix decisions. Resample tails. In apps `faultProbeSteps` shortens only targeted probes with eligible prefix sites.
 
 Assert offline, open **Send feedback** and reconnect. Check for one automatic issue. On iOS, queue work after a failed `BEGIN`.
 
-Run `bun run experience:coverage --policy full` for layout. Check these faults too.
+Run `bun run experience:coverage --policy full`.
 
-- Delay location past 15 s. Save must wait. Deny access and check the message is visible.
-- Fail screenshot refresh during markup. Keep the draft and omit stale images.
-- Hide a game before a cue. Expect silence and no vibration.
-- Reject SQL copy. Expect a cue only after a successful retry.
+- Delay location past 15 s. Save waits. Check denial message.
+- Fail screenshot refresh in markup. Keep draft, omit stale images.
+- Hide a game before a cue. No sound or vibration.
+- Reject SQL copy. Cue only on retry success.
+- Retry a broken Lichess import. No duplicates.
+- Drop a move reply at `before-ack`. Reconnect on the same board, apply once. Refuse search, check retry.
+- Fill storage at probe or migration. Keep unsent rows across worker errors. Deny files, check exit warnings.
+- Pause timers, freeze and resume two tabs. Close the owner, check takeover.
+- Return 503, discard or stall updates and crash reloads. Retry at 15 s. Dismiss, then activate late without reload.
+- Jump ±30 s mid-turn, check server correction. Return after 183 days, pruning and an upgrade, sync once.
 
 ### Fidelities
 

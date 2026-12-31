@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { isHostLimit } from '@platform/gherkin-shared/registry';
+import { isHostLimit } from '@platform/gherkin-shared/failure';
 import { timeLeftInWait } from '@product/game-matchmaking-harness/matched-game-wait';
 import { FIRST_MOVE_MS } from '@product/game-matchmaking-shared/multiplayer-clock';
 

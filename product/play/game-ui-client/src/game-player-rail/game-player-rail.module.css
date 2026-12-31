@@ -392,7 +392,10 @@
 }
 @container game-column (width < 550px) and (height < 720px) {
   .playerRail[data-seats-3plus="true"] [data-profile-id] .chipFrame,
-  [data-game-board-stage]:has([data-component="TrailArena"])
+  [data-game-board-stage]:is(
+      [data-playfield="arena"],
+      :has([data-component="TrailArena"])
+    )
     .playerRail[data-seats-3plus="true"]
     .chipFrame {
     & .chipNameLine {

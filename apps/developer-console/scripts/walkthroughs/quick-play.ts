@@ -1,3 +1,4 @@
+import { expect, type Locator } from '@playwright/test';
 import { searchPeople } from '@product/app-shell-harness/account-gestures';
 import { expectGameSessionReady } from '@product/app-shell-harness/game-session-journey';
 import { journey, spaceRoutes } from '@product/experience-harness/catalog';
@@ -8,6 +9,8 @@ import type {
   Player,
 } from '@product/walkthrough-harness/director';
 import { open } from './actions/people';
+import { host } from './actions/play';
+import { hosting } from './actions/variants';
 
 const firstMove = 'game-session-review-move-1';
 const botReply = 'game-session-review-move-2';
@@ -111,7 +114,143 @@ async function followPlayLink(d: Director) {
   );
 }
 
+async function chessPreset(d: Director) {
+  await open(d);
+  const a = d.actor('A');
+  const preset = 'bot-preset-5+3';
+  await d.step(
+    ['practice', 'Chess', 'A'],
+    'Start a space and open Chess',
+    'The clock choices include five minutes with a three second increment',
+    async () => {
+      await host(a);
+      await a.hit(H.gameMenu('chess'));
+      await a.see(preset, '5 + 3');
+    }
+  );
+  await d.step(
+    ['start', 'Chess', 'A'],
+    'Press 5 + 3 once',
+    'The board opens without another start button',
+    async () => {
+      await a.hit(preset);
+      await readyBoard(a);
+    }
+  );
+  await d.step(
+    ['return', 'Chess', 'A'],
+    'Leave the board and confirm resignation',
+    'The same preset is marked as last played',
+    async () => {
+      await a.hit(H.navBack, 'game-back-confirm');
+      await a.see('game-session-start');
+      await a.hit(H.navBack);
+      await a.see(preset, 'Last played');
+    }
+  );
+  await d.step(
+    ['custom', 'Chess', 'A'],
+    'Open Custom',
+    'Settings and Start game are available before play',
+    async () => {
+      await a.hit(H.gameChoice('vs-bot'));
+      await a.see('play-bots-settings');
+      await a.see('game-session-start');
+    }
+  );
+}
+
+async function tabTo(player: Player, target: Locator) {
+  const focused = target.and(player.page.locator(':focus'));
+  for (let i = 0; i < 45; i++) {
+    if (await focused.count()) break;
+    await player.page.keyboard.press('Tab');
+  }
+  await expect(target).toBeFocused();
+}
+
+async function keyboardChess(d: Director) {
+  await hosting(d);
+  const player = d.actor('A');
+  const keys = player.page.keyboard;
+  const field = player.page.getByRole('textbox', {
+    name: 'Chess move or command',
+  });
+  const message = player.loc('game-session-board').getByRole('status');
+  await d.step(
+    ['start', 'Keyboard chess', 'A'],
+    'Tab to Chess vs bots and press Enter',
+    'The board opens and Tab reaches the move field',
+    async () => {
+      await tabTo(player, player.loc('space-quick-action-chess-vs-bot'));
+      await keys.press('Enter');
+      await readyBoard(player);
+      await tabTo(player, field);
+    }
+  );
+  await d.step(
+    ['correct', 'Keyboard chess', 'A'],
+    'Type e5 and press Enter',
+    'The board announces an illegal move and leaves the pawn on e2',
+    async () => {
+      await keys.type('e5');
+      await keys.press('Enter');
+      await expect(message).toHaveText(/^Illegal move\./);
+      await expect(field).toBeFocused();
+      await player.attribute(pawn, 'aria-label', 'e2, White pawn');
+    }
+  );
+  await d.step(
+    ['reply', 'Keyboard chess', 'A'],
+    'Correct the move to e4 and press Enter',
+    'The board announces Black’s reply and keeps the move field focused',
+    async () => {
+      await keys.type('e4');
+      await keys.press('Enter');
+      await player.verify(
+        'The reply is available to a screen reader',
+        async () => {
+          await expect(message).toHaveText(
+            /^Black (knight|pawn) [a-h][78] to [a-h][56]\./
+          );
+          await expect(field).toBeFocused();
+          return message.ariaSnapshot();
+        }
+      );
+    }
+  );
+}
+
 export const quickPlay: Plan[] = [
+  {
+    spec: journey({
+      id: 'keyboard-chess',
+      title: 'Type a move and hear the computer’s reply',
+      description:
+        'A guest starts chess from a space, corrects an illegal move and hears the reply without leaving the move field.',
+      features: ['games', 'chess', 'accessibility'],
+      roles: ['Guest'],
+      routes: spaceRoutes,
+      states: ['keyboard focus', 'illegal move', 'bot reply'],
+      sources: ['app-shell/screen-reader-play'],
+    }),
+    perform: keyboardChess,
+  },
+  {
+    spec: journey({
+      id: 'chess-setup-presets',
+      title: 'Start chess with a familiar clock',
+      description:
+        'A guest starts a timed game, returns to the last clock and opens custom setup.',
+      features: ['games', 'chess'],
+      roles: ['Guest'],
+      routes: spaceRoutes,
+      states: ['preset choices', 'ready board', 'last played', 'custom setup'],
+      sources: ['chess/setup-presets'],
+      theme: 'dark',
+    }),
+    perform: chessPreset,
+  },
   {
     spec: journey({
       id: 'lobby-offers-spaces',

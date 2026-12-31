@@ -10,8 +10,8 @@ import type { SystemOverview } from '../src/infra-system';
 import { systemOverview } from '../src/infra-system';
 
 const ROOT = findWorkspaceRoot(import.meta.dirname);
-export const WORKFLOW_DIR = join(ROOT, '.github/workflows');
-export const WRANGLER = 'apps/stack/wrangler.toml';
+const WORKFLOW_DIR = join(ROOT, '.github/workflows');
+const WRANGLER = 'apps/stack/wrangler.toml';
 
 export const WORKFLOW_TEXTS: ReadonlyMap<string, string> = new Map(
   readdirSync(WORKFLOW_DIR)

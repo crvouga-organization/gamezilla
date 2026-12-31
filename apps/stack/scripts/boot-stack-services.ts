@@ -1,9 +1,12 @@
-// @io-wall-ok clock random network filesystem environment
+// @io-wall-ok random filesystem environment
 
 import type { ChildProcess } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { wallClock } from '@platform/clock-shared/wall';
 import { spawnOwned as spawn } from '@platform/dev-owner-server/dev-owner-spawn';
+import { replacePrivateTextFile } from '@platform/fs-server/rename-replacing';
+import { globalHttpFetch } from '@platform/http-client-shared/global';
 import { createLogger } from '@platform/logger-shared/logger';
 import { SUBSCRIPTION_PROVIDER_MODULES } from '@platform/payments-providers-server/billing-providers';
 import { subscriptionCallbackPath } from '@platform/payments-shared/providers';
@@ -13,7 +16,7 @@ import {
   StripeBindingKeys,
   StripeSecretKeys,
 } from '@platform/payments-stripe-shared/secret-keys';
-import { STACK_BILLING_TEST_KEY } from '@product/app-module-shared/harness-constants';
+import { STACK_BILLING_TEST_KEY } from '@product/app-module-shared/billing-fixtures';
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { NAMESPACE } from '@product/product-identity-shared/product-identity';
 import {
@@ -62,12 +65,12 @@ export async function startBillingProvider(args: {
   await STRIPE_SUBSCRIPTION_PROVIDER.reconcile?.({
     readSecret: (name) => Promise.resolve(bindings[name] ?? null),
     offer: SUBSCRIPTION_OFFER,
-    now: () => Date.now(),
-    fetch: (input, init) => fetch(input, init),
+    now: wallClock.now,
+    fetch: globalHttpFetch,
     callbackUrl: `${args.apiOrigin}${subscriptionCallbackPath(SUBSCRIPTION_OFFER, STRIPE_PROVIDER)}`,
     log: createLogger({
       name: 'localhost-stack:billing',
-      now: () => Date.now(),
+      now: wallClock.now,
     }),
   });
   const endpoint = server.runtime.instance().apiWebhookEndpoints()[0];
@@ -140,7 +143,7 @@ export type ApiTier = {
   readonly backends: { readonly id: string; readonly origin: string }[];
 };
 
-export type BillingBinding = {
+type BillingBinding = {
   readonly origin: string;
   readonly webhookSecret: string;
 };
@@ -186,9 +189,10 @@ export async function startApiTier(args: ApiTierArgs): Promise<ApiTier> {
   const sharedDataEnv =
     args.sharedDataBindings ?? isolatedSharedDataEnv(args.infraEnv);
   const roomServiceToken = crypto.randomUUID();
-  writeFileSync(join(args.dataDir, 'room-service.token'), roomServiceToken, {
-    mode: 0o600,
-  });
+  replacePrivateTextFile(
+    join(args.dataDir, 'room-service.token'),
+    roomServiceToken
+  );
   const children: ChildProcess[] = [];
   const backends: { readonly id: string; readonly origin: string }[] = [];
   const { reservations, roomPeers } = await reserveApiTier(

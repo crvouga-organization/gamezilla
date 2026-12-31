@@ -88,11 +88,12 @@ export function centerOf(square: Square): { x: number; y: number } {
   return { x: (file + 0.5) * CELL, y: (7.5 - rank) * CELL };
 }
 
+type FixtureProps = Partial<ChessBoardProps> & { matchInput?: boolean };
 type Harness = ReturnType<typeof createHarnessClock>;
 type EmittedCue = Parameters<GameCuePort['play']>[0];
 
 function renderBoard(args: {
-  readonly props: Partial<ChessBoardProps>;
+  readonly props: FixtureProps;
   readonly harness: Harness;
   readonly orientation: Accessor<'white' | 'black'>;
   readonly moves: string[];
@@ -187,7 +188,7 @@ function boardQueries(host: HTMLElement) {
   };
 }
 
-export function mountBoard(props: Partial<ChessBoardProps> = {}) {
+export function mountBoard(props: FixtureProps = {}) {
   const harness = createHarnessClock();
   const [orientation, setOrientation] = createSignal<'white' | 'black'>(
     props.orientation ?? 'white'

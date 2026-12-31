@@ -1,7 +1,7 @@
 import {
   SPACE_CLIENT_DEVICE_CODES,
   SPACE_CLIENT_PLACE_PREFIX,
-} from '@product/app-module-shared/space-client-id';
+} from '@product/app-module-shared/room-schema';
 
 const AWAY_PREFIX = SPACE_CLIENT_PLACE_PREFIX['hosting-from-lobby'];
 const LOBBY_PREFIX = SPACE_CLIENT_PLACE_PREFIX.lobby;

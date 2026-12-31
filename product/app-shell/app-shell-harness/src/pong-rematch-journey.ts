@@ -1,4 +1,5 @@
-import { check, JOURNEY_WAIT_MS, tap } from './journey-gestures';
+import { validation } from '@platform/assert-shared/singleton';
+import { JOURNEY_WAIT_MS, tap } from './journey-gestures';
 import { type JourneyHost, journeyDevice } from './journey-types';
 import {
   type PongJourneyStart,
@@ -40,9 +41,12 @@ export async function observePongRematch(
       ui,
       start.side === 'white' ? 'black' : 'white'
     );
-    check(next.gameId !== start.gameId, 'The rematch reused the finished game');
-    check(next.side !== start.side, 'Alice kept her earlier paddle');
-    check(
+    validation.ok(
+      next.gameId !== start.gameId,
+      'The rematch reused the finished game'
+    );
+    validation.ok(next.side !== start.side, 'Alice kept her earlier paddle');
+    validation.ok(
       next.score.left === 0 && next.score.right === 0,
       'The rematch kept old points'
     );
@@ -50,9 +54,12 @@ export async function observePongRematch(
   });
   await host.actAsGuest('observePongRematch', async (ui) => {
     const next = await pongJourneyStart(ui, start.side);
-    check(next.gameId === rematchId, 'The people see different rematches');
-    check(next.side === start.side, 'Bob kept his earlier paddle');
-    check(
+    validation.ok(
+      next.gameId === rematchId,
+      'The people see different rematches'
+    );
+    validation.ok(next.side === start.side, 'Bob kept his earlier paddle');
+    validation.ok(
       next.score.left === 0 && next.score.right === 0,
       'Bob sees the earlier score'
     );
@@ -65,8 +72,9 @@ export async function observePongTarget(
 ): Promise<void> {
   for (const act of [host.act, host.actAsGuest]) {
     await act('observePongTarget', async (ui) => {
-      check(
-        (await pongJourneyCourt(ui)).targetScore === target,
+      const rematchCourt = await pongJourneyCourt(ui);
+      validation.ok(
+        rematchCourt.targetScore === target,
         'The rematch changed its target score'
       );
     });

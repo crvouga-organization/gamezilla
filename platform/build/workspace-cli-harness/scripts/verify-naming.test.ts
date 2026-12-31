@@ -18,60 +18,69 @@ import {
   rulesFromTsconfigPaths,
 } from '../naming/workspace-resolver';
 
+const NAMING_RULE_CASES: [string, boolean][] = [
+  ['src/foo-bar.ts', true],
+  ['src/foo-bar.test.ts', true],
+  ['src/assets.d.ts', true],
+  ['src/foo.harness.test.ts', true],
+  ['img/icon@2x.png', true],
+  ['.github/workflows/verify-pr.yml', true],
+  ['.gitignore', true],
+  ['.env.local', true],
+  ['docs/GOAL.md', true],
+  ['platform/db/x/README.md', true],
+  ['.agents/commands/git-sync.md', false],
+  ['apps/x/Dockerfile', true],
+  [
+    'apps/client/android/app/src/androidTest/java/app/product/mobile/NumberlinkDragTest.java',
+    true,
+  ],
+  [
+    'apps/client/android/app/src/test/java/app/product/mobile/StoreBillingPluginTest.java',
+    true,
+  ],
+  ['apps/client/android/app/src/test/java/Bad/Foo.java', false],
+  ['apps/client/android/app/src/test/java/app/Foo.ts', false],
+  ['apps/client/android/app/src/androidTest/Foo.ts', false],
+  ['src/androidTest/Foo.java', false],
+  ['src/fooBar.ts', false],
+  ['src/foo_bar.ts', false],
+  ['src/Foo.ts', false],
+  ['src/foo.TS', false],
+  // regression: competitor-research-uppercase-extensions
+  ['docs/captures/barricade-clip.PNG', false],
+  ['src/_internal/a.ts', false],
+  ['docs/goal.md', false],
+  ['docs/Low-End.md', false],
+  ['.agents/commands/PR_READY.md', true],
+  ['sounds/marimba a3 80.m4a', false],
+  ['platform/std/clock-shared-swift/Package.swift', true],
+  ['platform/std/clock-shared-swift/Package.resolved', true],
+  ['apps/a-swift/Info.plist', true],
+  ['apps/a-swift/apple-client.xcodeproj/project.pbxproj', true],
+  ['apps/a-swift/assets.xcassets/app-icon.appiconset/Contents.json', true],
+  ['apps/a-swift/src/root-view.swift', true],
+  ['apps/a-swift/AppleClient.xcodeproj/project.pbxproj', false],
+  ['apps/a-swift/src/RootView.swift', false],
+  ['apps/a-swift/src/Contents.json', false],
+  ['apps/a-swift/src/my.xcodeproj.d/a.ts', false],
+];
+
+test('only the published audit links use lower-case report filenames', () => {
+  expect(convertPath('docs/audits/bdd/REMEDIATION_PLAN.md')).toBe(
+    'docs/audits/bdd/remediation-plan.md'
+  );
+  expect(convertPath('docs/audits/bdd/summary.md')).toBe(
+    'docs/audits/bdd/summary.md'
+  );
+  expect(convertPath('docs/audits/bdd/other.md')).toBe(
+    'docs/audits/bdd/OTHER.md'
+  );
+  expect(convertPath('docs/summary.md')).toBe('docs/SUMMARY.md');
+});
+
 describe('naming rules', () => {
-  test('only the published audit links use lower-case report filenames', () => {
-    expect(convertPath('docs/audits/bdd/REMEDIATION_PLAN.md')).toBe(
-      'docs/audits/bdd/remediation-plan.md'
-    );
-    expect(convertPath('docs/audits/bdd/summary.md')).toBe(
-      'docs/audits/bdd/summary.md'
-    );
-    expect(convertPath('docs/audits/bdd/other.md')).toBe(
-      'docs/audits/bdd/OTHER.md'
-    );
-    expect(convertPath('docs/summary.md')).toBe('docs/SUMMARY.md');
-  });
-  test.each([
-    ['src/foo-bar.ts', true],
-    ['src/foo-bar.test.ts', true],
-    ['src/assets.d.ts', true],
-    ['src/foo.harness.test.ts', true],
-    ['img/icon@2x.png', true],
-    ['.github/workflows/verify-pr.yml', true],
-    ['.gitignore', true],
-    ['.env.local', true],
-    ['docs/GOAL.md', true],
-    ['platform/db/x/README.md', true],
-    ['.agents/commands/git-sync.md', false],
-    ['apps/x/Dockerfile', true],
-    [
-      'apps/client/android/app/src/androidTest/java/app/product/mobile/NumberlinkDragTest.java',
-      true,
-    ],
-    ['apps/client/android/app/src/androidTest/Foo.ts', false],
-    ['src/androidTest/Foo.java', false],
-    ['src/fooBar.ts', false],
-    ['src/foo_bar.ts', false],
-    ['src/Foo.ts', false],
-    ['src/foo.TS', false],
-    // regression: competitor-research-uppercase-extensions
-    ['docs/captures/barricade-clip.PNG', false],
-    ['src/_internal/a.ts', false],
-    ['docs/goal.md', false],
-    ['docs/Low-End.md', false],
-    ['.agents/commands/PR_READY.md', true],
-    ['sounds/marimba a3 80.m4a', false],
-    ['platform/std/clock-shared-swift/Package.swift', true],
-    ['platform/std/clock-shared-swift/Package.resolved', true],
-    ['apps/a-swift/Info.plist', true],
-    ['apps/a-swift/apple-client.xcodeproj/project.pbxproj', true],
-    ['apps/a-swift/assets.xcassets/app-icon.appiconset/Contents.json', true],
-    ['apps/a-swift/src/root-view.swift', true],
-    ['apps/a-swift/AppleClient.xcodeproj/project.pbxproj', false],
-    ['apps/a-swift/src/RootView.swift', false],
-    ['apps/a-swift/src/Contents.json', false],
-    ['apps/a-swift/src/my.xcodeproj.d/a.ts', false],
-  ])('%s → ok=%p', (path, ok) => {
+  test.each(NAMING_RULE_CASES)('%s → ok=%p', (path, ok) => {
     expect(findNamingViolations([path]).length === 0).toBe(ok);
   });
 });

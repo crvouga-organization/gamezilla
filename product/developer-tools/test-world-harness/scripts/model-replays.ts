@@ -13,7 +13,7 @@ import { REPLAY_PLAN_PATH, readReplayPlans } from './replay-plans';
 import type { PlannedModel } from './spec-parts';
 import { packageSpecs } from './spec-sources';
 
-export function formatReplayPlans(plans: ReplayPlans): string {
+function formatReplayPlans(plans: ReplayPlans): string {
   const sorted = Object.fromEntries(
     Object.keys(plans)
       .sort()

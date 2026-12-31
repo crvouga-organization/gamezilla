@@ -3,15 +3,14 @@ import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import type { PrefetchIo } from './turbo-preflight';
 import {
-  artifactUrl,
   localCacheFlag,
   planFromDryRun,
   prefetchArtifacts,
   readsRemoteCache,
   resolveRemoteHits,
   restoreEveryHit,
-  retryRateLimited,
 } from './turbo-preflight';
+import { artifactUrl, retryRateLimited } from './verify-remote-cache';
 
 function dryRun(tasks: readonly unknown[]): string {
   return JSON.stringify({ id: 'run', tasks });

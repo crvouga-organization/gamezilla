@@ -1,6 +1,6 @@
 import { defineTable } from '@platform/db-schema-shared/define-table';
 
-export const observatoryLiveSessions = defineTable({
+const observatoryLiveSessions = defineTable({
   domain: 'population',
   name: 'population_live_sessions',
   columns: {

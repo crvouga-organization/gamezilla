@@ -6,7 +6,7 @@ import { registerDevSimulator } from '@platform/dev-owner-server/dev-owner-resou
 import { command } from '@platform/os-server/setup-command';
 import { SetupError } from '@platform/os-server/tool-form';
 import { SIM_SPEC } from './sim-spec';
-import { readDeviceList } from './simctl';
+import { readDeviceList, selectDevice } from './simctl';
 
 export async function openDevices(ids: string[]) {
   const specs = SIM_SPEC.filter((spec) => ids.includes(spec.id));
@@ -20,12 +20,14 @@ export async function openDevices(ids: string[]) {
   );
   const devices = readDeviceList(JSON.parse(raw));
   const selected = specs.map((spec) => {
-    const device = Object.values(devices)
-      .flat()
-      .find((row) => row.name === spec.name);
-    if (!device || !/^[a-f0-9-]{36}$/i.test(device.udid))
+    const device = selectDevice(spec, devices);
+    if (!device)
       throw new SetupError(
-        'Create ' + spec.name + ' in Xcode Devices and Simulators first.'
+        'Expected exactly one ' +
+          spec.name +
+          ' for ' +
+          spec.runtime +
+          ' in Xcode Devices and Simulators.'
       );
     return device;
   });

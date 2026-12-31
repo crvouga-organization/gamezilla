@@ -5,7 +5,7 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
     'oxlint.config.mts':
       '3a66a83b83ff9dfe8bdd3be3ccf26fe64ae8bed26482148359a7837a69f81794',
     'biome.json':
-      'b0e9a55f15013d28ea0eed619632abd6b046aaa50487f401d39e0d08ddcb75d9 c7ac935214d5d09771a11dc2d91367b00f3291332eb9b12ae021d8ffc7a47345 94f8f01414f93e965582b90476a9ef1c87016fa3d065e4e1e913224361748aed 71323e9cd4a8ca64c75e2b470f1e5dc749fb9411c1c5d3f65fa0fb26e92793ca',
+      'b0e9a55f15013d28ea0eed619632abd6b046aaa50487f401d39e0d08ddcb75d9 c7ac935214d5d09771a11dc2d91367b00f3291332eb9b12ae021d8ffc7a47345 94f8f01414f93e965582b90476a9ef1c87016fa3d065e4e1e913224361748aed 71323e9cd4a8ca64c75e2b470f1e5dc749fb9411c1c5d3f65fa0fb26e92793ca dac3f9475e24b544fbebacbcb547a45a80d7dfc86d092bdb0d387c012a433a74',
     'platform/build/workspace-cli-harness/port/solid-scope.json':
       '87710453e915460db6ccfff8b72e9f7d5172a24733dbdee46c37b196f5b9dfd9 751c20dca9ebccc67fb13db1f6140df90cabb45dd854ac31bf9ce221f44bdd87',
     'platform/build/workspace-cli-harness/scripts/lint-package.ts':
@@ -19,7 +19,7 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
     'product/developer-tools/release-gate-harness/scripts/coverage-thresholds.ts':
       'd5567d4c6a3e94d7fd36a8a2e9c644f7f50522e3bda79697ecb3254d019e187c',
     'product/developer-tools/release-gate-harness/scripts/verify-coverage.ts':
-      '7febe4994fd5b034c501d2f3f67167ba88c48227af28328a06713c6ef0bc2175 68c5260b2e800f09f1adf471c898ca34d7bf30a1ff537a3f072558a640c664f1',
+      '7febe4994fd5b034c501d2f3f67167ba88c48227af28328a06713c6ef0bc2175 68c5260b2e800f09f1adf471c898ca34d7bf30a1ff537a3f072558a640c664f1 79175a8a8c2442ab1aaa39c8ed224570eb22116406069603d02fa4b70a983fd8',
     'platform/build/workspace-cli-harness/scripts/dbc-rules.ts':
       'a45c1d9cee4519fcd238d21a61d4c416ade62423ce7e53e25c4f8ec3d1e69860',
     'platform/build/workspace-cli-harness/scripts/dbc-analyze.ts':

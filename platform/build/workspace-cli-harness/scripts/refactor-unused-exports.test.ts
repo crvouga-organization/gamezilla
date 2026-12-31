@@ -4,11 +4,14 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import {
   buildRepoReferenceIndex,
   refactorUnusedExportsInText,
   runUnusedExportsRefactor,
 } from './refactor-unused-exports';
+
+isolateGitFixtures();
 
 test('unexports locally referenced declarations and deletes dead pure declarations', () => {
   const file = 'product/play/demo-shared/src/math.ts';

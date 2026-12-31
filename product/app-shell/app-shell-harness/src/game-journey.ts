@@ -1,10 +1,10 @@
+import { validation } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import type { PlayableGame } from '@product/game-session-harness/harness-game';
 import { playedRulesOf } from '@product/game-session-harness/played-rules';
 import { Handles } from '@product/test-ids-shared/handles';
 import { withBoardMoves } from './game-session-move-list';
 import {
-  check,
   hostSpace,
   JOURNEY_WAIT_MS,
   openGameSetupInSpace,
@@ -154,11 +154,23 @@ async function playEndingMove(
   await playMove(ui, game, action, { ply, accepted: 'multiplayer-open-moves' });
 }
 
+type FirstPlayer = 'host' | 'guest';
+
+export function isFirstPlayer(value: unknown): value is FirstPlayer {
+  return value === 'host' || value === 'guest';
+}
+
+function playersInOrder(host: JourneyHost, first: FirstPlayer) {
+  return first === 'host'
+    ? ([host.act, host.actAsGuest] as const)
+    : ([host.actAsGuest, host.act] as const);
+}
+
 export async function playGameJourney(
   host: JourneyHost,
   game: PlayableGame,
   beforeMove?: () => Promise<void>
-): Promise<boolean> {
+): Promise<FirstPlayer> {
   const id = game.shared.id;
   await host.open('signed-in');
   await host.openPeer('signed-in');
@@ -169,15 +181,14 @@ export async function playGameJourney(
   await host.act('findGameOpponent', findOpponent(game));
   await host.actAsGuest('findGameOpponent', findOpponent(game));
   await expectSharedMultiplayerGame(host, JOURNEY_WAIT_MS);
-  let first = false;
+  let hostStarts = false;
   if (game.fixtures.setups === undefined)
     await host.act('readGameSide', async (ui) => {
-      first = await playsFirst(ui);
+      hostStarts = await playsFirst(ui);
     });
-  else first = await readyKnownSetups(host, game);
-  const [mover, opponent] = first
-    ? [host.act, host.actAsGuest]
-    : [host.actAsGuest, host.act];
+  else hostStarts = await readyKnownSetups(host, game);
+  const first = hostStarts ? 'host' : 'guest';
+  const [mover, opponent] = playersInOrder(host, first);
   const victory = game.fixtures.firstSideVictory;
   for (const [index, action] of victory.entries()) {
     await beforeMove?.();
@@ -193,19 +204,20 @@ export async function playGameJourney(
 export async function observeGameJourney(
   host: JourneyHost,
   game: PlayableGame,
-  first: boolean
+  first: FirstPlayer
 ): Promise<void> {
-  const [winner, loser] = first
-    ? [host.act, host.actAsGuest]
-    : [host.actAsGuest, host.act];
+  const [winner, loser] = playersInOrder(host, first);
   const victory = game.fixtures.firstSideVictory;
   const finished = playedRulesOf(game, 'matched').replay(
     victory,
     victory.length
   );
   const sameGame = async (ui: Driver) => {
-    check(
-      (await ui.get('multiplayer-game').attribute('data-fen')) === finished,
+    const recordedPosition = await ui
+      .get('multiplayer-game')
+      .attribute('data-fen');
+    validation.ok(
+      recordedPosition === finished,
       'The finished game lost a move'
     );
   };

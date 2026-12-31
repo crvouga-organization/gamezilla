@@ -14,8 +14,23 @@ import {
   untouched,
   wasUntouched,
 } from '@platform/sql-client-sqlite-web-shared/rpc';
+import {
+  isFullStorageError,
+  isSqlOwnerWipeWorthyError,
+} from '@platform/sql-client-sqlite-web-shared/sql-owner';
 
 describe('web rpc wire format', () => {
+  test('a migration that ran out of space still rules out a reset after a worker reply', () => {
+    const quota = Object.assign(new Error('No room'), {
+      name: 'QuotaExceededError',
+    });
+    const failed = new Error('migrateLocalSchema failed', { cause: quota });
+    const received = rehydrateError(serializeError(failed));
+    expect(received.message).toBe(failed.message);
+    expect(isFullStorageError(received)).toBe(true);
+    expect(isSqlOwnerWipeWorthyError(received)).toBe(false);
+  });
+
   test('serializeSql copies sql + values (CloneSafe wire)', () => {
     const wire = serializeSql({
       sql: 'SELECT ?',

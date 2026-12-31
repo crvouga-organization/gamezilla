@@ -207,14 +207,19 @@
   font-family: var(--ui-font-sans);
   font-weight: var(--ui-font-weight-semibold);
   text-rendering: geometricPrecision;
+  paint-order: stroke fill;
+  stroke-width: 0.22em;
+  stroke-linejoin: round;
 }
 
 .coords text[data-ink="on-light"] {
   fill: var(--chess-coord-on-light);
+  stroke: var(--chess-sq-light);
 }
 
 .coords text[data-ink="on-dark"] {
   fill: var(--chess-coord-on-dark);
+  stroke: var(--chess-sq-dark);
 }
 
 @container chess-frame (min-width: 280px) {
@@ -356,6 +361,7 @@
   white-space: nowrap;
 }
 
+.command:not(:focus-within),
 .guidance:not(:has(:focus-visible)),
 .guidance > :not(.guidanceRow),
 .guidanceRow > :not(:has(.keyboardTrigger)) {
@@ -369,6 +375,7 @@
 .guidance:not(:has(:focus-visible)) [data-slot="collapsible-trigger"] {
   inline-size: max-content;
 }
+.command:focus-within,
 .guidance:has(:focus-visible) {
   position: absolute;
   z-index: 5;
@@ -483,4 +490,20 @@
 }
 .root[data-travel="end"]::after {
   content: "⇥";
+}
+
+.sample {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  width: min(100%, 24rem);
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: var(--ui-radius-sm);
+}
+
+.sample > div {
+  aspect-ratio: 1;
+  background-position: center;
+  background-size: 94%;
+  background-repeat: no-repeat;
 }

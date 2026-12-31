@@ -49,9 +49,24 @@ function acceptUploads(
   return (url: unknown, init?: RequestInit): Promise<Response> => {
     if (!String(url).endsWith('/api/mutations'))
       return Promise.resolve(Response.json({ responses: [] }));
-    const { mutations }: { mutations: readonly { id: string }[] } = JSON.parse(
-      String(init?.body)
-    );
+    const body: unknown = JSON.parse(String(init?.body));
+    if (
+      !body ||
+      typeof body !== 'object' ||
+      !('mutations' in body) ||
+      !Array.isArray(body.mutations)
+    )
+      throw new Error('Expected a mutation batch');
+    const mutations = body.mutations.map((item: unknown) => {
+      if (
+        !item ||
+        typeof item !== 'object' ||
+        !('id' in item) ||
+        typeof item.id !== 'string'
+      )
+        throw new Error('Expected a mutation ID');
+      return { id: item.id };
+    });
     for (const { id } of mutations) uploaded(id);
     return Promise.resolve(
       Response.json({
