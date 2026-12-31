@@ -86,3 +86,19 @@ test('a changing multiplayer username takes the space left by the rating', () =>
   expect(sheet).toMatch(/& > span \{[^}]*display: flex;/);
   expect(sheet).toMatch(/> span:first-child \{[^}]*flex: 1;/);
 });
+
+// regression: names-jump-when-a-player-is-away
+test('a name glides to make room for a badge and never changes its place in the layout', () => {
+  const sheet = read(SHEET);
+  const alone =
+    /:has\(\.chipFacts\[data-has-facts="true"\]\)\s*\)\s*\.chipNameLine \{([^}]*)\}/.exec(
+      sheet
+    )?.[1];
+  expect(alone).toContain(
+    'transform: translateY(calc(var(--ui-space-xl) / 2));'
+  );
+  expect(alone).not.toContain('grid-');
+  expect(rule(sheet, '.chipFacts')).toContain(
+    'min-height: var(--ui-space-xl);'
+  );
+});

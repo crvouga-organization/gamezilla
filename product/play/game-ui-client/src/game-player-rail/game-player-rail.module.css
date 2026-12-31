@@ -41,7 +41,15 @@
     :has(.chipFacts[data-has-facts="true"])
   )
   .chipNameLine {
-  grid-row: 1 / 3;
+  transform: translateY(calc(var(--ui-space-xl) / 2));
+}
+.playerRail .chipNameLine {
+  transition: transform var(--ui-duration-fast) var(--ui-easing-standard);
+}
+@media (prefers-reduced-motion: reduce) {
+  .playerRail .chipNameLine {
+    transition: none;
+  }
 }
 .chipName,
 .chipName > * {

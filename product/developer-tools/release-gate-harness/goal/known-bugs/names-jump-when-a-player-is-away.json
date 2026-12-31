@@ -1,0 +1,4 @@
+{
+  "summary": "The names above the board jumped 12 pixels when a player went away or came back.",
+  "regressionTest": "product/play/game-ui-client/tests/game-player-chip-stable-height.test.ts"
+}
