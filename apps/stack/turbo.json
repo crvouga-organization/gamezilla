@@ -264,6 +264,8 @@
         "@product/product-brand-shared#src",
         "@product/product-identity-shared#src",
         "@product/quoridor-harness#src",
+        "@product/solo-spaces-client#src",
+        "@product/space-doorbell-client#src",
         "@product/spaces-client#src",
         "@product/test-ids-shared#src",
         "@product/test-world-harness#src",
