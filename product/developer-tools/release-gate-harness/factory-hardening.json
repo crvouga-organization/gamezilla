@@ -28,6 +28,35 @@
     "verifyApi": "bun run --filter @apps/api verify:api",
     "runtimeScenarios": "cd product/app-shell/app-shell-harness && bun run test:spec"
   },
+  "ciThroughput": {
+    "objective": "With a backlog, sustain at least 21 successful merges in each of three consecutive hours and p95 time to green at or below five minutes. Preserve required checks, coverage, security and rollback readiness. Stop on a red Release.",
+    "measurement": {
+      "successfulMergesPerHour": "Health uses ci-budgets.json and the existing 24h Release history. Count a main squash ending in (#number) once per PR and SHA when its first push Release succeeds. Group by creation hour. Report the mean including idle hours and the best floor over three adjacent hours. Low demand alone never fails CI.",
+      "limitations": "Pending, cancelled, retried, superseded and manual releases earn no credit. Nonstandard titles and intermediate commits in multi-commit pushes can undercount. Compare deployed SHAs with actual queue membership before scaling.",
+      "ready": "Use the first green pr-checks status per event and SHA. Its elapsed seconds include runner wait, retries and visible checks since the earliest Verify PR creation. Include any additional wait for independent required contexts such as factory-scope. Report nearest-rank p50 and p95 over 24h, separating PRs and groups. Track approval, queue and green-to-merge waits separately.",
+      "guardrails": "Compare backlogged windows by change size and UI impact. Include failed, timed-out, cancelled and still-waiting heads. Track runner-minutes per healthy merge, job queue time, peak running jobs and cache hits from existing Actions exports. Health applies Verify PR's 60s p95 target and 300s ceiling to queue runs too. UI keeps its separate deadline."
+    },
+    "baseline": {
+      "sample": "65 first-parent squash diffs ending at ac057f3b10. The 13:00, 14:00 and 15:00 UTC hours on 2026-12-31 accepted 13, 13 and 16 squashes. These arrivals precede Release filtering. The minimumCd measurements below predate the strict status policy change.",
+      "replay": "Run both versions of verify-size.steps[1] locally on each git diff --name-status -z -M SHA^ SHA. Supply PR files with rename pairs, that revision's bun.lock and turbo.json, and its parent's bun.lock. Disable push-delta history. Sum the lengths of the emitted shard arrays. Use workflow-pr-sizing.test.ts for boundary regressions.",
+      "shardJobs": [1555, 1332],
+      "fullMatrices": [46, 30],
+      "estimate": "223 fewer requested shards (14.3%). The former UI filters matched 27 of 65. Charging two additional short UI jobs and one aggregate job for each of the other 38 leaves 109 fewer requests. This model excludes retries, superseded pushes, queue builds, runner time and cache latency. No hosted speedup is established.",
+      "taskCoverage": "All 16 resized change sets kept every selected task ID when partitioned 1, 8, 10, 16, 20, 24 and 32 ways against a single local Turbo plan. For 5a09e8917e both 24 and 32 kept at most three scenario tasks per shard across 298 selected tasks, 48 scenarios.",
+      "cancellations": "Run 53003319975 showed 27 cancelled shards on the first page and a spaces test failure on shard 21 of 32 about 90s after job start. Keep matrix fail-fast. A serial generic preflight adds a handoff to every success and would miss that assertion. Run contracts in parallel and retain the checked docs shortcut.",
+      "overlap": "15 diffs changed both competitive knowledge and generated OURS.md, 14 changed the SRP ratchet and 13 changed the lock. These counts measure overlap. Reconcile sources, regenerate with bun run --silent competitive docs and verify with bun run --silent competitive docs --check. Preserve exact generated output checks and frozen installs. Never union-merge derived state."
+    },
+    "rollout": [
+      "Land reviewed workflows on main before queue activation. The workflow_run publisher reads trusted default-branch code. Confirm verify:end, pr-checks, factory-scope and ui-quality:report for UI and non-UI PRs. Supersede old PR pushes, refresh evidence on ready and reopen, and isolate each combined SHA. Keep main-seeded type state, pinned tools, one generation-cache writer and no remote Turbo credential for PRs or groups.",
+      "In a separate reviewed admin change reconcile live ownership, plan and status issuers with the OpenTofu repository module. The checked-in owner flag is false. The organization path requires UI and configures ALLGREEN squash with up to four builds and four entries. If factory/merge is enabled, verify its independent ordered membership and full UI evidence first. Preserve every required context.",
+      "Stage one build and one entry per merge. Confirm base-to-head coverage and aggregate delivery on the combined SHA. Exercise a failing earlier member, docs-only tip, removal, rebuild and stale completion. Check concurrent group isolation before scaling one step at a time. A wide matrix plus 18 UI shards can exceed the UI estimator's 20-slot model with two reserved. Require measured spare capacity, green Releases and stable tail latency and cancellation rates."
+    ],
+    "rollback": "Pause admissions on stale or missing verdicts, Release failures or sustained regressions. Drain or remove pending groups, restore the prior reviewed ruleset with every check intact, then revert workflows. Revert sizing independently for shard pressure. Never bypass a check.",
+    "references": [
+      "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue",
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#merge_group"
+    ]
+  },
   "minimumCd": {
     "standard": "https://minimumcd.org/",
     "definitions": [

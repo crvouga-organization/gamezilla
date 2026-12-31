@@ -25,11 +25,11 @@ Never report a vulnerability in a public issue or pull request. Follow
 
 ## Verification
 
-Entry points live in `apps`. The `platform` layer never imports `product`.
-Check manifests and tests.
-Run `bun install --frozen-lockfile`,
-`mise run check -- @scope/package`, `mise run ci-contracts` for CI edits,
-`mise run verify-pr` with local caching before review and `mise run verify` for release.
+Aim for 21 green merges/hour for 3h and p95 PR green in 5 min under load.
 
-PR, queue and UI workflows require separate digest approval. See the
-[factory ledger](product/developer-tools/release-gate-harness/factory-hardening.json) and [behavior guide](docs/BDD.md).
+Entry points in `apps`. No `product` imports in `platform`. Check manifests and tests.
+Run `bun install --frozen-lockfile` then `mise run` with `check -- @scope/package`,
+`ci-contracts` for CI edits, `verify-pr` cached before review and `verify` for release.
+
+PR, queue and UI workflows need separate digest approval. See
+[factory ledger](product/developer-tools/release-gate-harness/factory-hardening.json) and [BDD](docs/BDD.md).

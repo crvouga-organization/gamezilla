@@ -276,7 +276,9 @@ test('the UI report verifies every prepared scenario for PRs and merge groups', 
     'Verify all stories for ${{ github.event_name }} at ${{ github.sha }}';
   const proof = report.find((step) => step['name'] === title);
   if (!proof) throw new Error('Missing check of UI audit scope');
-  expect(proof['if']).toBe(event);
+  expect(proof['if']).toBe(
+    "(github.event_name == 'pull_request' && env.UI_UNCHANGED != 'true') || github.event_name == 'merge_group'"
+  );
   const body = jsonString(proof['run']);
   for (const token of [
     'git rev-parse HEAD',

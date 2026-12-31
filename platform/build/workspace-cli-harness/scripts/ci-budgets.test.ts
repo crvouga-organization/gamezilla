@@ -74,6 +74,16 @@ describe('the budget file', () => {
 });
 
 describe('the budget file rejects edits that break an invariant', () => {
+  test('successful merges must keep pace with the daily release target', () => {
+    for (const value of [0, 20, 20.9]) {
+      const budgets = edit((draft) => {
+        draft.throughput.successfulMergesPerHour = value;
+      });
+      expect(budgetInvariantViolations(budgets).join('\n')).toContain(
+        'hourly successful merges'
+      );
+    }
+  });
   // regression: release-budget-above-mandated-ceiling
   test('a ceiling above the mandated maximum is refused', () => {
     const budgets = edit((d) => {

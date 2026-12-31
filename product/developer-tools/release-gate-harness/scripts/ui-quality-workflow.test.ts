@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { jsonString } from '@platform/workspace-cli-harness/json-fields';
@@ -85,5 +85,77 @@ test('the UI report accepts a flattened single-shard artifact download', () => {
     expect(runVerify(body, layouts.flat, head.stdout.trim()).status).toBe(0);
   } finally {
     removeTree(root);
+  }
+});
+
+function uiScopeScript(): string {
+  const ui = readYamlFixture(join(WORKFLOWS, 'ui-quality.yml'));
+  expect(valueAt(ui, 'on', 'pull_request', 'paths')).toBeUndefined();
+  expect(valueAt(ui, 'concurrency', 'group')).toContain(
+    'github.event.merge_group.head_sha'
+  );
+  const steps = valueAt(ui, 'jobs', 'ui-quality-prepare', 'steps');
+  const scope = Array.isArray(steps)
+    ? steps.filter(isFixtureRecord).find((step) => step['id'] === 'scope')
+    : undefined;
+  expect(scope?.['if']).toBe("github.event_name == 'pull_request'");
+  const body = jsonString(scope?.['run']);
+  if (!body) throw new Error('Missing UI scope check');
+  expect(valueAt(ui, 'jobs', 'ui-quality-report', 'env', 'UI_UNCHANGED')).toBe(
+    "${{ github.event_name == 'pull_request' && needs.ui-quality-prepare.result == 'success' && needs.ui-quality-prepare.outputs.unchanged == 'true' && needs.ui-quality-shard.result == 'skipped' }}"
+  );
+  return body;
+}
+
+test('every PR gets a report, and only a proven non-UI PR can omit the sweep', () => {
+  const body = uiScopeScript();
+  const dir = mkdtempSync(join(REPO, '.cache', 'ui-impact-'));
+  try {
+    writeFileSync(
+      join(dir, 'git'),
+      `#!/bin/bash
+if [[ "$*" == "rev-parse HEAD" ]]; then echo head; exit 0; fi
+[[ "$*" == "diff --name-only --no-renames -z HEAD^1 HEAD --" ]] || exit 2
+printf '%b' "$CHANGES"
+exit "$STATUS"
+`,
+      { mode: 0o755 }
+    );
+    const output = join(dir, 'output');
+    const check = (paths: string[], status = '0', head = 'head') => {
+      writeFileSync(output, '');
+      const result = spawnSync('bash', ['-c', body], {
+        cwd: dir,
+        env: {
+          PATH: dir + ':' + process.env['PATH'],
+          RUNNER_TEMP: dir,
+          GITHUB_OUTPUT: output,
+          GITHUB_SHA: head,
+          CHANGES: paths.map((path) => path + '\\0').join(''),
+          STATUS: status,
+        },
+      });
+      return [result.status, readFileSync(output, 'utf8')];
+    };
+    const unrelated = [
+      'product/games/pong/pong-client/src/game.test.tsx',
+      'product/developer-tools/test-console-client/src/list.ts',
+      'docs/README.md',
+    ];
+    expect(check(unrelated)).toEqual([0, 'unchanged=true\n']);
+    expect(check(unrelated, '1')).toEqual([1, '']);
+    expect(check(unrelated, '0', 'stale')).toEqual([1, '']);
+    for (const path of [
+      'product/games/pong/pong-client/src/game.tsx',
+      'product/play/game-ui-client/src/a\nb.tsx',
+      'platform/ui/ui-shared/src/colors.ts',
+      'platform/i18n/locale-client/src/copy.ts',
+      'apps/stack/src/storybook-intro.example.tsx',
+      'product/developer-tools/storybook-harness/storybook/preview.ts',
+      '.github/workflows/ui-quality.yml',
+    ])
+      expect(check([...unrelated, path])).toEqual([0, '']);
+  } finally {
+    removeTree(dir);
   }
 });
