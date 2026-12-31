@@ -351,7 +351,7 @@ export class RoomClient<
       },
       onClose: () => {
         this.inbox?.reset();
-        this.syncRetry.pause();
+        this.syncRetry.connectionClosed();
         this.hasRoster = false;
         this.core.synced = false;
         this.notify();

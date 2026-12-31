@@ -2,7 +2,7 @@
 import { join, resolve } from 'node:path';
 import { productSpecFile } from '@platform/conformance-server/spec-locations';
 import type { ProductSpecFile } from '@platform/conformance-shared/spec-paths';
-import { observeCase } from '@platform/gherkin-shared/observed-cases';
+import { observeCase } from '@platform/gherkin-shared/failure';
 import {
   type DrivenRoute,
   productTrace,

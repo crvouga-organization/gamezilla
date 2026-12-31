@@ -1,5 +1,5 @@
 // @io-wall-ok process environment
-import { availableParallelism } from 'node:os';
+import { hostRuntime } from './host';
 import { HOST_PROBE, type MemoryProbe, memoryBudget } from './memory-budget';
 
 const GIB = 1024 * 1024 * 1024;
@@ -35,7 +35,7 @@ export function specWorkerCeiling(cpus: number, budgetBytes: number): number {
 export function specParallelism(
   env: NodeJS.ProcessEnv,
   probe: MemoryProbe = HOST_PROBE,
-  cpus: number = availableParallelism()
+  cpus: number = hostRuntime.availableParallelism
 ): number {
   return testConcurrency(env, specWorkerCeiling(cpus, memoryBudget(probe)));
 }

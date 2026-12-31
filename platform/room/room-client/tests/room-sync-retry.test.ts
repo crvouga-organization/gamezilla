@@ -376,6 +376,36 @@ test('repeated stalled syncs back off exponentially across reconnect opens and s
   }
 });
 
+// regression: fresh-room-connection-inherits-the-long-wait
+test('a connection that dropped by itself comes back with the first short wait, not the last long one', async () => {
+  const rig = await openTestRoom();
+  const wait = (...delays: readonly number[]) => {
+    for (const delay of delays) rig.clock.advance(delay);
+  };
+  try {
+    wait(5_000, 5_000, 10_000, 20_000);
+    expect(rig.reconnects()).toBe(3);
+
+    rig.dropAndReturn();
+    wait(5_000);
+    expect(rig.reconnects()).toBe(3);
+    wait(5_000);
+    expect(rig.reconnects()).toBe(4);
+    wait(10_000 - 1);
+    expect(rig.reconnects()).toBe(4);
+    wait(1);
+    expect(rig.reconnects()).toBe(5);
+
+    wait(20_000, 40_000, 60_000, 60_000, 60_000, 300_000);
+    const givenUp = rig.reconnects();
+    rig.dropAndReturn();
+    wait(5_000, 5_000);
+    expect(rig.reconnects()).toBe(givenUp + 1);
+  } finally {
+    rig.room.close();
+  }
+});
+
 test('readmission enforces cooldown after admitted, backs off with jitter, caps attempts, and resets after quiet window', () => {
   const { clock } = createHarnessClock({ startMs: 1_000 });
   let asks = 0;

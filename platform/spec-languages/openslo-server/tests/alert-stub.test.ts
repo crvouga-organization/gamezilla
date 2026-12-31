@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { readEvidence } from '@platform/conformance-server/evidence-store';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { readFailures } from '@platform/openslo-server/failures';
-import { sloStubFileName, sloStubSource } from '@platform/openslo-shared/stubs';
+import { sloStubFileName, sloStubSource } from '@platform/openslo-shared/check';
 
 const PACKAGE_DIR = join(import.meta.dir, '..');
 const SPEC_URI =

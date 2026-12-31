@@ -13,6 +13,7 @@ export type RoomDoKeyNs = {
   topic: string;
   missingSince: string;
   eventPrefix: string;
+  singleLog: string;
   dedupPrefix: string;
   legacyBlob: Keyword;
 };
@@ -31,6 +32,7 @@ export function roomDoKeyNs(moduleName?: RoomModuleName): RoomDoKeyNs {
     topic: `${base}.topic`,
     missingSince: `${base}.missing-since`,
     eventPrefix: `${base}.e.`,
+    singleLog: `${base}.log`,
     dedupPrefix: `${base}.d.`,
     legacyBlob: legacy,
   };

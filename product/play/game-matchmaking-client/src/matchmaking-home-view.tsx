@@ -11,6 +11,7 @@ import {
   type PlayStakes,
   stakesOf,
 } from '@product/game-matchmaking-shared/match-choice';
+import { createLossAfterFirstConnection } from '@product/game-session-client/settled-connection-loss';
 import { GameCommand } from '@product/game-ui-client/game-command';
 import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
 import { PlayConditions } from '@product/game-ui-client/game-subject';
@@ -147,8 +148,9 @@ function MatchNotes(props: {
       </Show>
       <Phrase purpose="citation" testId="multiplayer-find-space">
         <Trans>
-          Everyone in this space can watch. Other players join from their own
-          spaces.
+          Up to eight people can watch across the players’ spaces. Only friends
+          of the host can watch rated games. Choose Nobody under Live spaces
+          &amp; online status in Privacy to stop people watching.
         </Trans>
       </Phrase>
     </Narrative>
@@ -251,11 +253,14 @@ function StakesChoice(props: { readonly match: FindProps }): JSX.Element {
 }
 
 function FindDock(props: { readonly match: FindProps }): JSX.Element {
+  const lost = createLossAfterFirstConnection(
+    () => props.match.offline === true
+  );
   return (
     <PreparationStep
       task="search"
       progress={
-        <Show when={props.match.offline === true}>
+        <Show when={lost()}>
           <DockOfflineLine players={props.match.find.players} />
         </Show>
       }

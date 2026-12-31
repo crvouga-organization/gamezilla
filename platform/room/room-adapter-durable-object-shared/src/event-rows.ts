@@ -107,3 +107,44 @@ export function eventRows(
       } satisfies CommandDedupOutcome;
   return rows;
 }
+
+export type KeyedEventRow = {
+  readonly key: string;
+  readonly row: StoredEventRow;
+  readonly seq: number;
+};
+
+function keyedRow(
+  key: string,
+  row: StoredEventRow | undefined
+): KeyedEventRow | null {
+  if (row === undefined) return null;
+  const seq = storedRowLastSeq(row);
+  return seq === null ? null : { key, row, seq };
+}
+
+export function selectLastRow(
+  singleLogKey: string,
+  singleRow: StoredEventRow | undefined,
+  listed: ReadonlyMap<string, StoredEventRow>
+): KeyedEventRow | null {
+  const single = keyedRow(singleLogKey, singleRow);
+  const firstEvent = listed.entries().next().value;
+  const event =
+    firstEvent === undefined ? null : keyedRow(firstEvent[0], firstEvent[1]);
+  if (single === null) return event;
+  if (event === null) return single;
+  return single.seq >= event.seq ? single : event;
+}
+
+export function mergedStoredEntries(
+  singleRow: StoredEventRow | undefined,
+  listed: Iterable<StoredEventRow>
+): readonly StoredLogEntry[] {
+  const eventEntries: StoredLogEntry[] = [];
+  for (const row of listed) eventEntries.push(...unpackStoredRow(row));
+  if (singleRow === undefined) return eventEntries;
+  const singleEntries = unpackStoredRow(singleRow);
+  if (eventEntries.length === 0) return singleEntries;
+  return [...singleEntries, ...eventEntries].sort((a, b) => a.seq - b.seq);
+}

@@ -10,7 +10,7 @@ import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   ArenaDuration,
   ArenaTime,
-  ArenaWithdrawal,
+  TournamentWithdrawal,
   useArenaExpired,
 } from '@product/game-session-client/tournament-arena';
 import {
@@ -188,7 +188,7 @@ function controls() {
     <TaskContext scope="content">
       <RoomClientsProvider rooms={rooms(current())}>
         <SpacesNavProvider>
-          <ArenaWithdrawal entry={entry()} me={me()} actions={actions} />
+          <TournamentWithdrawal entry={entry()} me={me()} actions={actions} />
         </SpacesNavProvider>
       </RoomClientsProvider>
     </TaskContext>

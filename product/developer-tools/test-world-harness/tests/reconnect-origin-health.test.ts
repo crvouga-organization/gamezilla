@@ -82,7 +82,7 @@ test.each(['one', 'all'] as const)(
         clock.advance(delay);
         await flush();
       }
-      expect(clock.nextDueAt()).toBe(clock.now() + 30_000);
+      expect(clock.nextDueAt()).toBe(clock.now() + 32_000);
       let resumed = false;
       const recovery = server.availability.waitUntilAvailable().then(() => {
         resumed = true;

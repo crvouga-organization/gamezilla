@@ -4,6 +4,10 @@ import type {
   TopicMapEntry,
 } from '@platform/sync-engine-shared/topic-map';
 import {
+  hasErasedMatchHistorySeat,
+  MATCH_HISTORY_TOPIC_MAP,
+} from '@product/match-history-shared/match-history-tables';
+import {
   multiplayerTopics,
   multiplayerTopicsByGameId,
   multiplayerTopicsByRow,
@@ -65,8 +69,10 @@ export const MULTIPLAYER_TOPIC_MAP = {
     topics: (row, _ctx, db) => gameTopics(row, db),
     topicsByRow: (rows, _ctx, db) => gameTopicsByRow(rows, db),
     reachesBehindBookmarks: (row) =>
-      rowOwners(row).some((id) => id.startsWith('deleted:')),
+      rowOwners(row).some((id) => id.startsWith('deleted:')) ||
+      hasErasedMatchHistorySeat(row['meta']),
   },
+  ...MATCH_HISTORY_TOPIC_MAP,
   chess_multiplayer_players: ownedRows,
   chess_opponent_searches: ownedRows,
   chess_multiplayer_ratings: { topics: ownerTopic },
@@ -79,6 +85,14 @@ export const MULTIPLAYER_TOPIC_MAP = {
     rowImage: { publish: () => false },
   },
   chess_multiplayer_hidden: {
+    topics: () => [],
+    rowImage: { publish: () => false },
+  },
+  chess_multiplayer_thinking_times: {
+    topics: () => [],
+    rowImage: { publish: () => false },
+  },
+  chess_multiplayer_reports: {
     topics: () => [],
     rowImage: { publish: () => false },
   },

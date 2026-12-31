@@ -1,0 +1,4 @@
+{
+  "summary": "On the Find a match screen a connection that dropped for about a second put \"Connect to find an opponent.\" above the Find button and took it away again, so the bar at the foot grew by 60 px and shrank back. The line now appears only after the connection has stayed lost for a few seconds; a screen opened without a connection still says so at once.",
+  "regressionTest": "product/play/game-matchmaking-client/tests/multiplayer-find-layout.test.tsx"
+}

@@ -58,11 +58,13 @@ test('gates room transport until promote succeeds and replays queued rename', as
     gated.subscribe((raw) => received.push(raw));
     const connecting = gated.connect();
     gated.sendJson({ hello: true });
+    gated.sendWaiting?.();
     gated.probeLiveness?.();
     gated.reconnect?.();
     expect(opens()).toBe(0);
     expect(inner.connects()).toBe(0);
     expect(inner.sends()).toBe(0);
+    expect(inner.flushes()).toBe(0);
     expect(inner.probes()).toBe(0);
 
     const promotedEvents: string[] = [];
@@ -93,6 +95,8 @@ test('gates room transport until promote succeeds and replays queued rename', as
     expect(store.isLocal('space-solo')).toBe(false);
     expect(opens()).toBe(1);
     expect(inner.connects()).toBe(1);
+    gated.sendWaiting?.();
+    expect(inner.flushes()).toBe(1);
     inner.emit('welcome');
     expect(received).toEqual(['welcome']);
     gated.destroy();
