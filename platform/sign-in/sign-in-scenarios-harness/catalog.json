@@ -538,6 +538,12 @@
       "replays": "ba1c6096bca34f55",
       "minimumSteps": 4
     },
+    "signing-in-while-the-passkey-owner-creates-another-account": {
+      "target": "services/sign-in",
+      "invariant": "sign-in.only-proven-accounts-open",
+      "replays": "dac26525e038caa9",
+      "minimumSteps": 6
+    },
     "stopped-background-sign-out-poisons-later-request": {
       "target": "services/sign-in",
       "invariant": "sign-in.answers-follow-the-rules",

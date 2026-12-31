@@ -1,0 +1,84 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "signing-in-while-the-passkey-owner-creates-another-account",
+  "summary": "One device signed in with a passkey kept by another device while that device created one more account. The authenticator signed with the new passkey, but the simulation had noted the older one as proof, so a proven sign-in looked unproven.",
+  "invariant": "sign-in.only-proven-accounts-open",
+  "issue": 4728,
+  "failedAt": "32ffc879ef2db6f085109bb43184808f0c09ba0d",
+  "minimumSteps": 6,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "f40aa8c21728dc09",
+    "scenario": {
+      "target": "services/sign-in",
+      "fidelity": "in-process",
+      "seed": 277684545,
+      "input": {
+        "cast": [],
+        "devices": 2,
+        "fabric": "emulates-sqlite"
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "createPasskeyAccount",
+          "args": ["c1"]
+        },
+        {
+          "action": "connectPasskey",
+          "args": ["c1"]
+        },
+        {
+          "action": "createPasskeyAccount",
+          "args": ["c1"]
+        },
+        {
+          "action": "signOut",
+          "args": ["c1"]
+        },
+        {
+          "action": "requestEmailLink",
+          "args": [
+            {
+              "clientId": "c1",
+              "email": "chris@gmail.com"
+            }
+          ]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "signInWithPasskey",
+                "args": [
+                  {
+                    "clientId": "c0",
+                    "keptBy": "c1"
+                  }
+                ]
+              },
+              {
+                "action": "createPasskeyAccount",
+                "args": ["c1"]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

@@ -32,6 +32,7 @@ export type ActorState = {
   readonly bearerStore: BearerTokenStore;
   readonly keychain: PasskeyKeychainEmulator;
   unlocks: PasskeyKeychainEmulator;
+  signedWith: string | null;
   online: boolean;
   answers: ProviderAnswers;
   pendingLink: {

@@ -370,7 +370,43 @@ const codeStaysGood = database({
     sql`UPDATE idp_passkeys SET recovery_code_hash = ${values[7]} WHERE user_id = ${values[6]}`,
 });
 
+const passkeyOpensAnotherAccount: SignInParts = {
+  database: (inner) => {
+    const state = { proven: false };
+    return tampered(inner, [
+      {
+        on: 'UPDATE idp_passkeys SET sign_count = ?',
+        rows: (rows) => {
+          state.proven = rows.length > 0;
+          return rows;
+        },
+      },
+      {
+        on: 'INSERT INTO idp_sessions (',
+        then: ([id, , , user]) => {
+          const { proven } = state;
+          state.proven = false;
+          return proven
+            ? sql`UPDATE idp_sessions SET user_id =
+                (SELECT id FROM idp_users WHERE id <> ${user} ORDER BY id LIMIT 1)
+                WHERE id = ${id}
+                AND EXISTS (SELECT id FROM idp_users WHERE id <> ${user})`
+            : sql`UPDATE idp_sessions SET user_id = ${user} WHERE id = ${id}`;
+        },
+      },
+    ]);
+  },
+};
+
 export const PASSKEY_DEFECTS = defects(
+  [
+    'a passkey that opens the account of somebody else',
+    'only-proven-accounts-open',
+    {
+      ...passkeyOpensAnotherAccount,
+      actions: ['createPasskeyAccount', 'signInWithPasskey'],
+    },
+  ],
   [
     'a recovery code that is never used up',
     'recovery-code-works-once',
