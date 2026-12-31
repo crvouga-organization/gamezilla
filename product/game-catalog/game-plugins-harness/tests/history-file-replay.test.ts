@@ -70,7 +70,7 @@ test('the opening explorer, made from standard games, is offered only for a stan
     await ui.get('companion-analysis-open').tap();
     await ui.get('companion-analysis-board').expect.visible();
     await s.read((world) => world.session.waitForIdle());
-    return (await ui.snapshotHtml()).includes('Opening explorer');
+    return (await ui.snapshotHtml())?.includes('Opening explorer');
   };
   expect(await explorerFor('1. e4 e5 1-0')).toBe(true);
   expect(await explorerFor(CASTLED_AT_ONCE)).toBe(false);
