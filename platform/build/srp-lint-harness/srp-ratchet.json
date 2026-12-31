@@ -530,7 +530,7 @@
     "SRP-PKG-COHESION": 1
   },
   "product/games/chess/chess-rules-shared": {
-    "SRP-MOD-EXPORTS": 1
+    "SRP-MOD-EXPORTS": 0
   },
   "platform/room/collab-shared": {
     "SRP-PKG-COHESION": 1
