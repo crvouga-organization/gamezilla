@@ -107,6 +107,7 @@
     "deletionReceipts",
     "downloadPersonalDataExport",
     "finishedGameSessions",
+    "friendActivity",
     "friendRequests",
     "friendships",
     "gameSessionSeats",

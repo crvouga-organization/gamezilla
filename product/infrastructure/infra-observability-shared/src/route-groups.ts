@@ -44,6 +44,7 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { prefix: '/api/pubsub', group: 'session' },
   { prefix: '/api/pubsub/health', group: 'machine' },
   { prefix: '/api/room', group: 'room' },
+  { prefix: '/api/watch-match', group: 'room' },
   { prefix: '/api/billing', group: 'billing' },
   { prefix: '/api/tts', group: 'media' },
   { prefix: '/api/observability', group: 'telemetry' },
