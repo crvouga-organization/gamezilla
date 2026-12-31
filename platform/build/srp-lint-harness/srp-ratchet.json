@@ -265,8 +265,8 @@
     "SRP-MOD-EXPORTS": 0
   },
   "product/infrastructure/infra-server": {
-    "SRP-MOD-EXPORTS": 4,
-    "SRP-MOD-IO-CAPS": 5,
+    "SRP-MOD-EXPORTS": 2,
+    "SRP-MOD-IO-CAPS": 0,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
