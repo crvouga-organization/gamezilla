@@ -138,7 +138,7 @@ function buildDecisionPayload(
     readonly kind: ClientMatchDecisionKind;
   },
   control: {
-    readonly spaceId: string;
+    readonly spaceId?: string | undefined;
     readonly spaceControl?: {
       readonly clientId: string;
       readonly token: string;
@@ -148,7 +148,9 @@ function buildDecisionPayload(
   return SubmitMatchDecision({
     gameId: decision.gameId,
     kind: decision.kind,
-    spaceId: control.spaceId,
+    ...(control.spaceId === undefined || control.spaceId.length === 0
+      ? {}
+      : { spaceId: control.spaceId }),
     ...(control.spaceControl === undefined
       ? {}
       : { spaceControl: control.spaceControl }),
@@ -165,7 +167,11 @@ async function sendRoomDecision(
 ): Promise<'committed' | 'fallback'> {
   if (commands.control === undefined) return 'fallback';
   const control = await commands.control();
-  if (control.spaceId.length === 0) return 'fallback';
+  if (
+    (control.spaceId === undefined || control.spaceId.length === 0) &&
+    control.spaceControl === undefined
+  )
+    return 'fallback';
   const result = await room
     .command(buildDecisionPayload(decision, control))
     .wait();
@@ -235,8 +241,9 @@ async function submitMutationMove(
   uci: string
 ): Promise<boolean> {
   try {
+    const spaceId = commands.spaceId();
     await commands.send(playMultiplayerMoveMutation, {
-      spaceId: commands.spaceId(),
+      ...(spaceId === undefined || spaceId.length === 0 ? {} : { spaceId }),
       gameId: game.id,
       revision: game.revision,
       uci,

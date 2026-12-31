@@ -47,7 +47,6 @@ import {
 } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { unfinishedGamesOffer } from '@product/permissions-shared/unfinished-games-permission';
-import { useSpaceMutationControl } from '@product/spaces-client/use-space-mutation-control';
 import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
@@ -65,6 +64,7 @@ import {
 } from './optimistic-commands';
 import type { OptimisticMatchmaking } from './optimistic-matchmaking';
 import { useKeptSearch } from './use-kept-search';
+import { spaceArg, useMultiplayerControlCapture } from './use-match-room';
 import type { MultiplayerData } from './use-multiplayer-data';
 import { useMatchedGameToday } from './use-multiplayer-data';
 import {
@@ -86,17 +86,21 @@ function useSearchLease(data: MultiplayerData) {
   const client = useMutationClient();
   const session = useSpaceSessionStatus();
   const sync = useSyncEngine();
-  const capture = useSpaceMutationControl();
+  const capture = useMultiplayerControlCapture(data);
   useKeptSearch({
     search: () => {
       const row = data.rawSearch();
+      if (
+        row?.standing !== 'waiting' ||
+        !data.seeksForSpace() ||
+        !sync.status().online ||
+        session?.readOnly ||
+        session?.checking
+      )
+        return null;
+      if (row.space_id == null) return { searchId: row.search_id };
       const spaceId = data.spaceId();
-      return row?.standing === 'waiting' &&
-        data.seeksForSpace() &&
-        sync.status().online &&
-        !session?.readOnly &&
-        !session?.checking &&
-        spaceId
+      return !data.standalone() && spaceId && row.space_id === spaceId
         ? { spaceId, searchId: row.search_id }
         : null;
     },
@@ -110,21 +114,18 @@ function useSearchLease(data: MultiplayerData) {
 
 function createControlReader(deps: {
   readonly session: ReturnType<typeof useSpaceSessionStatus>;
-  readonly captureControl: ReturnType<typeof useSpaceMutationControl>;
+  readonly captureControl: ReturnType<typeof useMultiplayerControlCapture>;
   readonly data: MultiplayerData;
   readonly sync: ReturnType<typeof useSyncEngine>;
-}) {
+}): NonNullable<OptimisticCommandPort['control']> {
   return async () => {
     if (deps.session?.readOnly)
       throw new Error('Use this device before changing the game.');
-    const args: {
-      readonly spaceId: string;
-      readonly spaceControl?: {
-        readonly clientId: string;
-        readonly token: string;
-      };
-    } = { spaceId: deps.data.spaceId() ?? '' };
-    return deps.captureControl(args, deps.sync.status().online);
+    const id = deps.data.standalone() ? undefined : deps.data.spaceId();
+    return deps.captureControl(
+      spaceArg(id ?? undefined),
+      deps.sync.status().online
+    );
   };
 }
 
@@ -132,7 +133,7 @@ function createCommandSender(
   deps: {
     readonly client: ReturnType<typeof useMutationClient>;
     readonly session: ReturnType<typeof useSpaceSessionStatus>;
-    readonly captureControl: ReturnType<typeof useSpaceMutationControl>;
+    readonly captureControl: ReturnType<typeof useMultiplayerControlCapture>;
     readonly sync: ReturnType<typeof useSyncEngine>;
   },
   data: MultiplayerData,
@@ -166,7 +167,7 @@ function useCommands(
   const sync = useSyncEngine();
   const clock = useClock();
   const session = useSpaceSessionStatus();
-  const captureControl = useSpaceMutationControl();
+  const captureControl = useMultiplayerControlCapture(data);
   const control = createControlReader({ session, captureControl, data, sync });
   const commandsFor = (origin?: string): OptimisticCommandPort => {
     const send = createCommandSender(
@@ -183,7 +184,8 @@ function useCommands(
           searchId,
           requestId: createId(),
         }),
-      spaceId: () => data.spaceId() ?? '',
+      spaceId: () =>
+        data.standalone() ? undefined : (data.spaceId() ?? undefined),
       requestId: createId,
       online: () => sync.status().online,
       now: () => clock.now() + sync.getStatus().serverAheadMs,
@@ -379,7 +381,7 @@ function chooseSetupCommand(
     },
     () =>
       commands.send(chooseMultiplayerSetupMutation, {
-        spaceId: commands.spaceId(),
+        ...spaceArg(commands.spaceId()),
         gameId: data.rawGame()?.id ?? 'no-game',
         requestId: commands.requestId(),
         setup,
@@ -394,7 +396,7 @@ function createOnGame(
   return (mutation: Mutation<GameCommandArgs>) => async () => {
     const gameId = data.rawGame()?.id;
     await commands.send(mutation, {
-      spaceId: commands.spaceId(),
+      ...spaceArg(commands.spaceId()),
       gameId: gameId ?? 'no-game',
       requestId: commands.requestId(),
     });
@@ -494,7 +496,7 @@ export function useMultiplayerControls(
     settle: async (gameId: string) => {
       if (!data.participant()) return;
       await client.mutate(settleMultiplayerClockMutation, {
-        spaceId: commands.spaceId(),
+        ...spaceArg(commands.spaceId()),
         gameId,
         requestId: createId(),
       });

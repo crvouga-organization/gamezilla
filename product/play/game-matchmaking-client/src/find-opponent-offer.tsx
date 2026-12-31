@@ -2,6 +2,7 @@ import { Trans } from '@platform/lingui-solid-client/macro';
 import { findPositionRules } from '@platform/turn-game-shared/game-capabilities';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { useMyId } from '@product/auth-client/use-current-user';
+import { useCan } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import { useSpaceCan } from '@product/spaces-client/use-space-can';
@@ -9,7 +10,10 @@ import { useSpaceCan } from '@product/spaces-client/use-space-can';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
-import { useMultiplayerScopeQueries } from './use-multiplayer-data';
+import {
+  useMultiplayerScopeQueries,
+  useMultiplayerStandalone,
+} from './use-multiplayer-data';
 import { holdsBack, useUnfinishedGame } from './use-unfinished-game';
 
 const FIND_OPPONENT_OFFER = 'game-choice-multiplayer-offer';
@@ -29,11 +33,14 @@ export function FindOpponentOffer(props: {
   const rules = useTurnGames();
   const { game, isLoading } = useUnfinishedGame();
   const spaceId = useSpaceRoomSessionId();
-  const seeks = useSpaceCan(
+  const { standalone } = useMultiplayerStandalone(spaceId);
+  const spaceSeeks = useSpaceCan(
     () => spaceId() ?? '',
     PERMISSION.matchmakingSeekForSpace
   );
-  const scope = useMultiplayerScopeQueries(myId, spaceId);
+  const canUse = useCan(PERMISSION.matchmakingUse);
+  const seeks = () => (standalone() ? canUse() : spaceSeeks());
+  const scope = useMultiplayerScopeQueries(myId, spaceId, standalone);
   const searching = () => scope.searches.rows()[0]?.standing === 'waiting';
   const offer = (): string => {
     if (holdsBack(game())) return 'return';

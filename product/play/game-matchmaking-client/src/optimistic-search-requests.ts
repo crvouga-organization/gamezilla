@@ -27,7 +27,7 @@ export type OptimisticCommandPort = {
     pendingFind: string,
     searchId: string
   ) => Promise<void>;
-  readonly spaceId: () => string;
+  readonly spaceId: () => string | undefined;
   readonly requestId: () => string;
   readonly online: () => boolean;
   readonly now: () => number;
@@ -38,7 +38,7 @@ export type OptimisticCommandPort = {
     | undefined;
   readonly control?:
     | (() => Promise<{
-        readonly spaceId: string;
+        readonly spaceId?: string | undefined;
         readonly spaceControl?: {
           readonly clientId: string;
           readonly token: string;

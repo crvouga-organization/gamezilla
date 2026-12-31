@@ -1,5 +1,11 @@
-import { multiplayerSpaceControl } from '@product/game-matchmaking-shared/multiplayer-device-control';
+import {
+  multiplayerSpaceControl,
+  STANDALONE_CONTROL_CLIENT_ID_KEY,
+  STANDALONE_CONTROL_TOKEN_KEY,
+  standaloneControlKey,
+} from '@product/game-matchmaking-shared/multiplayer-device-control';
 import type { ProductHarness } from '@product/test-world-harness/harness';
+import { playerIdOf } from '@product/test-world-harness/identity';
 import {
   bringToFront,
   nodeText,
@@ -25,4 +31,19 @@ export async function multiplayerDeviceControl(
   );
   if (control === undefined) return undefined;
   return multiplayerSpaceControl.parse(control);
+}
+
+export async function standaloneDeviceControl(
+  s: ProductHarness,
+  actor: string
+): Promise<{ clientId: string; token: string } | undefined> {
+  const ownerId = await playerIdOf(s, actor);
+  if (ownerId === null) return undefined;
+  const client = await s.harness.client(actor);
+  const raw = await client.kv.get(await standaloneControlKey(ownerId));
+  if (raw === null) return undefined;
+  return multiplayerSpaceControl.parse({
+    clientId: raw[STANDALONE_CONTROL_CLIENT_ID_KEY],
+    token: raw[STANDALONE_CONTROL_TOKEN_KEY],
+  });
 }

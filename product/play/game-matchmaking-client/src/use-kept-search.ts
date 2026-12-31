@@ -9,7 +9,7 @@ const MAX_SEARCH_FAILURES = 6;
 const MAX_SEARCH_TURNS = 1_000_000;
 
 export type KeptSearch = {
-  readonly spaceId: string;
+  readonly spaceId?: string | undefined;
   readonly searchId: string;
 };
 
