@@ -1,3 +1,10 @@
+import { useHttpClient } from '@platform/http-context-client/solid';
+import { useConfigService } from '@product/auth-client/config-service-context';
+import { useMyDeviceId } from '@product/auth-client/use-current-user';
+import {
+  useFreshAuthToken,
+  useGetFreshAuthToken,
+} from '@product/auth-client/use-fresh-auth-token';
 import {
   ROOM_ENDED,
   SPACE_ROOM_MODULE_NAME,
@@ -6,6 +13,7 @@ import {
   apiUrlToRoomAdmissionUrl,
   requestRoomTicket,
 } from '@product/spaces-shared/space-room-url';
+import { type Accessor, untrack } from 'solid-js';
 
 export type SpaceRoomAdmission =
   | { readonly verdict: 'admitted' }
@@ -42,43 +50,41 @@ export async function readSpaceRoomAdmission(
   return { verdict: 'unknown', reason: `status ${response.status}` };
 }
 
-type FetchSpaceRoomAdmissionArgs = {
-  readonly fetch: (url: string, init?: RequestInit) => Promise<Response>;
-  readonly apiUrl: string;
-  readonly spaceId: string;
-  readonly installId: string | null;
-  readonly sessionToken: string | null;
-};
-
-export async function fetchSpaceRoomAdmission(
-  args: FetchSpaceRoomAdmissionArgs
-): Promise<SpaceRoomAdmission> {
-  try {
-    const topic = `space:${args.spaceId}`;
-    const roomTicket = await requestRoomTicket(
-      (url, init) => args.fetch(url, init),
-      {
-        apiUrl: args.apiUrl,
-        topic,
-        installId: args.installId,
-        sessionToken: args.sessionToken,
-      }
-    );
-    const response = await args.fetch(
-      apiUrlToRoomAdmissionUrl({
-        apiUrl: args.apiUrl,
-        topic,
-        module: SPACE_ROOM_MODULE_NAME,
-        roomTicket,
-        installId: args.installId,
-        clientId: null,
-      })
-    );
-    return await readSpaceRoomAdmission(response);
-  } catch (cause) {
-    return {
-      verdict: 'unknown',
-      reason: cause instanceof Error ? cause.message : String(cause),
-    };
-  }
+export function useSpaceRoomAdmission(
+  spaceId: Accessor<string>
+): () => Promise<SpaceRoomAdmission> {
+  const http = useHttpClient();
+  const configService = useConfigService();
+  const deviceId = useMyDeviceId();
+  const ambientToken = useFreshAuthToken();
+  const getFreshToken = useGetFreshAuthToken();
+  return async () => {
+    try {
+      const token =
+        (await getFreshToken().catch(() => null)) ?? untrack(ambientToken);
+      const apiUrl = configService.getApiUrl();
+      const topic = `space:${untrack(spaceId)}`;
+      const installId = untrack(deviceId);
+      const roomTicket = await requestRoomTicket(
+        (url, init) => http.fetch(url, init),
+        { apiUrl, topic, installId, sessionToken: token }
+      );
+      const response = await http.fetch(
+        apiUrlToRoomAdmissionUrl({
+          apiUrl,
+          topic,
+          module: SPACE_ROOM_MODULE_NAME,
+          roomTicket,
+          installId,
+          clientId: null,
+        })
+      );
+      return await readSpaceRoomAdmission(response);
+    } catch (cause) {
+      return {
+        verdict: 'unknown',
+        reason: cause instanceof Error ? cause.message : String(cause),
+      };
+    }
+  };
 }

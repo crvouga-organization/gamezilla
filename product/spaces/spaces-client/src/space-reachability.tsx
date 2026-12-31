@@ -1,21 +1,11 @@
-import {
-  deferredComponent,
-  deferredModule,
-} from '@platform/async-client/deferred-component';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import { useTimers } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
-import { useHttpClient } from '@platform/http-context-client/solid';
 import { useLogger } from '@platform/logger-client/solid';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
-import { useConfigService } from '@product/auth-client/config-service-context';
-import { useMyDeviceId } from '@product/auth-client/use-current-user';
-import {
-  useFreshAuthToken,
-  useGetFreshAuthToken,
-} from '@product/auth-client/use-fresh-auth-token';
 import { registerFeedbackContext } from '@product/feedback-shared/context';
 import type { JSX } from '@solidjs/web';
 import {
@@ -31,14 +21,13 @@ import { useEnsureGamesLoaded } from './game-registry-source';
 import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 import { spaceMembershipUploadPending } from './space-membership-upload';
 import { useSpaceOpenRoomEntry } from './space-open-rooms-store';
-import type { SpaceRoomAdmission } from './space-room-admission';
+import {
+  type SpaceRoomAdmission,
+  useSpaceRoomAdmission,
+} from './space-room-admission';
 import { leaveForSpaces } from './space-routes';
 import { useSpaceDisplayTitle } from './use-space-display-title';
 import { useSpaceRoomStatusField } from './use-space-room-selector';
-
-const SPACE_ROOM_ADMISSION = deferredModule(
-  () => import('./space-room-admission')
-);
 
 const SpaceStoppedScreen = deferredComponent(
   () => import('./space-stopped-screen'),
@@ -158,36 +147,6 @@ function resolveSpaceLink(args: {
     return 'offline';
   }
   return reachesServer(args.status()) ? 'waiting' : 'offline';
-}
-
-function useSpaceRoomAdmission(
-  spaceId: Accessor<string>
-): () => Promise<SpaceRoomAdmission> {
-  const http = useHttpClient();
-  const configService = useConfigService();
-  const deviceId = useMyDeviceId();
-  const ambientToken = useFreshAuthToken();
-  const getFreshToken = useGetFreshAuthToken();
-  return async () => {
-    try {
-      const token =
-        (await getFreshToken().catch(() => null)) ?? untrack(ambientToken);
-      const { fetchSpaceRoomAdmission } = await SPACE_ROOM_ADMISSION.load();
-      return await fetchSpaceRoomAdmission({
-        fetch: (url, init) =>
-          init === undefined ? http.fetch(url) : http.fetch(url, init),
-        apiUrl: configService.getApiUrl(),
-        spaceId: untrack(spaceId),
-        installId: untrack(deviceId),
-        sessionToken: token,
-      });
-    } catch (cause) {
-      return {
-        verdict: 'unknown',
-        reason: cause instanceof Error ? cause.message : String(cause),
-      };
-    }
-  };
 }
 
 async function askSpaceAdmission(args: {
