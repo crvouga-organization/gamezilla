@@ -230,6 +230,10 @@ export function Tooltip(props: TooltipProps): JSX.Element {
         if (untrack(message)) hide();
       }, 3600);
       return () => timers.clearTimeout(timeout);
+    },
+    {
+      equals: (before, after) =>
+        before.update === after.update && before.timers === after.timers,
     }
   );
   onCleanup(() => releaseActiveTooltip(dismiss));
