@@ -4,6 +4,7 @@ import { ROOM_SCHEDULER_IDENTITY } from '@platform/room-shared/builtin';
 import { emitTamperRefusal } from '@platform/room-shared/room-server-types';
 import {
   MAX_UNSAVED_ENTRIES,
+  MAX_UNSAVED_READ_ENTRIES,
   type ReturnedEntries,
   unsavedText,
 } from '@platform/room-shared/unsaved';
@@ -103,10 +104,10 @@ test('one player disconnecting mid-match flushes held entries', async () => {
   await playPlies(world, 0, 7);
   expect(world.storage().hasPending()).toBe(true);
   expect(await world.savedLog()).toHaveLength(2);
-  await world.disconnect('bob');
+  await world.disconnect('alice');
   expect(world.storage().hasPending()).toBe(false);
   expect(await world.savedLog()).toHaveLength(8);
-  await world.send('alice', buildChessMove(7));
+  await world.send('bob', buildChessMove(7));
   expect(world.storage().hasPending()).toBe(false);
   expect(await world.savedLog()).toHaveLength(9);
 });
@@ -274,7 +275,12 @@ test('truncated returnedEntries fail wire parse or HMAC check', async () => {
     keepsEntries: true,
     returns: { ...valid, entries: valid.entries.slice(0, -1) },
   };
-  expect(parseClientToServerWire(mismatched)).toBeNull();
+  expect<unknown>(parseClientToServerWire(mismatched)).toEqual({
+    v: WIRE_VERSION,
+    kind: ROOM_WIRE_KIND.sync,
+    fromSeq: 2,
+    keepsEntries: true,
+  });
   const shortened: ReturnedEntries = {
     ...valid,
     ids: valid.ids.slice(0, -1),
@@ -291,7 +297,7 @@ test('truncated returnedEntries fail wire parse or HMAC check', async () => {
 test('outdated returnedEntries outside tail window are refused', async () => {
   const world = await createMatchCrashWorld();
   await startCasual(world);
-  await playPlies(world, 0, 24);
+  await playPlies(world, 0, MAX_UNSAVED_READ_ENTRIES + 4);
   await world.disconnect('bob');
   const outOfWindow: ReturnedEntries = {
     after: 0,
@@ -312,7 +318,7 @@ test('outdated returnedEntries outside tail window are refused', async () => {
   expect(
     world.tampers.filter((t) => t.code === 'take_back_out_of_bounds')
   ).toHaveLength(2);
-  expect(world.state()?.rev).toBe(24);
+  expect(world.state()?.rev).toBe(MAX_UNSAVED_READ_ENTRIES + 4);
 });
 
 test('wrong-match returnedEntries sealed for another topic fail', async () => {
