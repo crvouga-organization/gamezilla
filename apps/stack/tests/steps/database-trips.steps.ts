@@ -1,4 +1,4 @@
-// @io-wall-ok clock random
+// @io-wall-ok clock timers random
 
 import { expect } from 'bun:test';
 import { wallClock } from '@platform/clock-shared/wall';

@@ -1,4 +1,4 @@
-// @io-wall-ok clock
+// @io-wall-ok clock timers
 
 import { expect } from 'bun:test';
 import { wallClock } from '@platform/clock-shared/wall';
