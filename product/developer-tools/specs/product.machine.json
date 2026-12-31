@@ -8109,6 +8109,7 @@
                       "product/play/specs/matched-game-ready.openslo.yaml",
                       "product/play/specs/matched-game-recovery.feature",
                       "product/play/specs/matched-game-rematch.feature",
+                      "product/play/specs/matched-game-report.feature",
                       "product/play/specs/matched-game-result-notices.feature",
                       "product/play/specs/finding-an-opponent-clock-choices.feature",
                       "product/play/specs/matched-game-turn-notices.feature",
