@@ -195,7 +195,7 @@ test('self social batches and full-sync(34..37) stay within 1 Postgres RTT', asy
     SESSION_TOKEN
   );
   expect(metrics.waves).toBe(1);
-  expect(metrics.statements.length).toBeLessThanOrEqual(5);
+  expect(metrics.statements.length).toBeLessThanOrEqual(4);
 
   resetMetrics(metrics);
   await postQuery(

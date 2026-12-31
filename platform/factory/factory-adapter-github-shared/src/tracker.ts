@@ -44,6 +44,13 @@ function rank(issue: Issue, labels: GitHubLabels): number {
   if (first >= 0) return first;
   return labels.priority.length + (labeled(issue, labels.keepsOpen) ? 1 : 0);
 }
+function attempts(issue: Issue, labels: GitHubLabels): number {
+  const counts = issue.labels
+    .filter(({ name }) => name.startsWith(labels.attempt))
+    .map(({ name }) => Number(name.slice(labels.attempt.length)))
+    .filter((count) => Number.isSafeInteger(count) && count > 0);
+  return Math.max(0, ...counts);
+}
 function queued(issue: Issue, labels: GitHubLabels): boolean {
   return (
     issue.state === 'open' &&
@@ -55,12 +62,14 @@ function queued(issue: Issue, labels: GitHubLabels): boolean {
 
 export function toItem(value: unknown, labels: GitHubLabels): WorkItem {
   const issue = checked(isIssue, value, 'the issue');
+  const attempt = attempts(issue, labels);
   return {
     id: String(issue.number),
     title: issue.title,
     body: typeof issue.body === 'string' ? issue.body : null,
     ready: queued(issue, labels),
     closes: !labeled(issue, labels.keepsOpen),
+    ...(attempt > 0 ? { attempt } : {}),
   };
 }
 
@@ -104,6 +113,21 @@ function workQueue({ api, labels, at, issue }: Scope): WorkQueue {
       await api.rest('POST', issue(id, '/comments'), {
         body: `The software factory could not fix this, so it needs a person.\n\n> ${plain(reason).replaceAll('@', '')}`,
       });
+    },
+    failed: async (id, note) => {
+      const found = checked(
+        isIssue,
+        await api.rest('GET', issue(id)),
+        'the issue'
+      );
+      const attempt = attempts(found, labels) + 1;
+      await api.rest('POST', issue(id, '/labels'), {
+        labels: [`${labels.attempt}${attempt}`],
+      });
+      await api.rest('POST', issue(id, '/comments'), {
+        body: `A software factory attempt failed.\n\n> ${plain(note).replaceAll('@', '')}`,
+      });
+      return attempt;
     },
   };
 }

@@ -183,39 +183,28 @@ test('manual Storybook diagnostics preserve every ordinary nightly gate', () => 
   ).toHaveLength(1);
 });
 
-test('a visual verdict requires successful completion of every scheduled matrix', () => {
-  const visual = Object.keys(workflow.jobs).filter((job) =>
-    job.startsWith('verify-nightly-visual')
-  );
+test('Verify Nightly leaves the visual verdict to its own workflow', () => {
+  expect(
+    Object.keys(workflow.jobs).filter((job) =>
+      job.startsWith('verify-nightly-visual')
+    )
+  ).toEqual([]);
   const success = Object.fromEntries(
-    visual.map((job) => [job, { result: 'success' }])
+    Object.keys(workflow.jobs).map((job) => [job, { result: 'success' }])
   );
-  for (const selection of ['all', 'visual']) {
-    const groups = (needs: typeof success) =>
-      nightlyGroups(needs, selection).filter((group) =>
-        group.name.startsWith('visual')
-      );
-    expect(groups(success).map(({ name, result }) => [name, result])).toEqual([
-      ['visual', 'success'],
-    ]);
-    for (const job of visual) {
-      const missing = { ...success };
-      delete missing[job];
-      expect(groups(missing)[0]?.result).toBe('missing');
-      for (const result of ['failure', 'cancelled', 'skipped'])
-        expect(groups({ ...success, [job]: { result } })[0]?.result).toBe(
-          result
-        );
-    }
-  }
+  expect(nightlyGroups(success).map(({ name }) => name)).not.toContain(
+    'visual'
+  );
+  expect(failedGroups(nightlyGroups(success))).toEqual([]);
+  expect(() => nightlyGroupNames('visual')).toThrow('Unknown nightly group');
 });
 
-test('all eight visual partitions execute the same browser checks and the MCP server runs once', () => {
+test('all twelve visual partitions execute the same browser checks and the MCP server runs once', () => {
   const partition = '@product/storybook-harness#storybook:partition';
   const mcp = '@product/storybook-harness#storybook:mcp:test';
-  for (let index = 1; index <= 8; index++) {
+  for (let index = 1; index <= 12; index++) {
     expect(
-      verifyAggregatorTasks('verify-nightly:visual', [], `${index}/8`)
+      verifyAggregatorTasks('verify-nightly:visual', [], `${index}/12`)
     ).toEqual(index === 1 ? [partition, mcp] : [partition]);
   }
   expect(verifyAggregatorTasks('verify-nightly:visual', [])).toEqual([

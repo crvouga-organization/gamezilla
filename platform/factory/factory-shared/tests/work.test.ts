@@ -168,6 +168,9 @@ test('the job key is scoped to the work item text and the trunk revision', async
   expect(key).not.toBe(await jobKey(item, 'new'));
   expect(key).not.toBe(await jobKey({ ...item, title: 'new' }, 'base'));
   expect(key).not.toBe(await jobKey({ ...item, closes: false }, 'base'));
+  const again = await jobKey({ ...item, attempt: 1 }, 'base');
+  expect(again).not.toBe(key);
+  expect(again).not.toBe(await jobKey({ ...item, attempt: 2 }, 'base'));
 });
 
 for (const failure of ['save', 'open', 'label', 'done']) {

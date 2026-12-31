@@ -22,9 +22,15 @@ function flag(value: unknown): boolean {
   if (typeof value !== 'boolean') throw new Error(UNKNOWN);
   return value;
 }
+function attemptOf(value: unknown): { readonly attempt?: number } {
+  if (value === undefined) return {};
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1)
+    throw new Error(UNKNOWN);
+  return { attempt: value };
+}
 function job(value: unknown): Job {
   const { item, base, key } = record(value);
-  const { id, title, body, ready, closes } = record(item);
+  const { id, title, body, ready, closes, attempt } = record(item);
   if (
     !ITEM_ID.test(text(id, 64)) ||
     !/^[0-9a-f]{40}$/.test(text(base, 40)) ||
@@ -38,6 +44,7 @@ function job(value: unknown): Job {
       body: body === null ? null : text(body, 200_000),
       ready: flag(ready),
       closes: flag(closes),
+      ...attemptOf(attempt),
     },
     base: text(base, 40),
     key: text(key, 24),
