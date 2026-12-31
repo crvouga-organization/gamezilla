@@ -6,10 +6,8 @@ import type { CreateId } from '@platform/uuid-shared/create-id';
 import { isUuid } from '@platform/uuid-shared/uuid';
 import { AnonUserService } from './anon-user-service';
 import type { AppAuth, AppAuthContext, AppClientContext } from './auth-context';
-import { appAuth, buildAppAuthContext } from './auth-context';
+import { ANON_ID_HEADER, appAuth, buildAppAuthContext } from './auth-context';
 import { BearerAuthResolver } from './bearer-resolve';
-
-export const ANON_ID_HEADER = 'x-anon-id';
 
 const UNAUTH_CLIENT_CONTEXT: AppClientContext = {};
 

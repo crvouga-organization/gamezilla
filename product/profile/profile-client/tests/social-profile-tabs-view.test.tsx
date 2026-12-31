@@ -97,7 +97,7 @@ function mountTabs(options: {
   readonly tab: 'activity' | 'friends';
   readonly state: Snapshot;
   readonly onRefresh?: () => Promise<void>;
-  readonly onRetry?: () => void;
+  readonly onRetry?: () => Promise<unknown>;
   readonly onFindFriends?: () => void;
 }) {
   const pushed: string[] = [];

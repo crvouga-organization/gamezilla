@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
@@ -15,7 +16,7 @@ import {
   catalogueLoadId,
 } from '@product/puzzle-import-shared/catalogue-load';
 import { startCatalogueLoad } from '@product/puzzle-import-shared/catalogue-load-mutations';
-import { createEffect, createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal } from 'solid-js';
 import { useCatalogueLoadStop } from './use-catalogue-load-stop';
 import { useCatalogueSourceUpload } from './use-catalogue-source-upload';
 import { useSavedCatalogueSource } from './use-saved-catalogue-source';
@@ -28,7 +29,7 @@ export function useCatalogueLoadJob(offer: CatalogueSourceOffer) {
   const allowed = () => decision().allowed && connection.status().online;
   const source = useSavedCatalogueSource(offer.source);
   const sourceUpload = useCatalogueSourceUpload(offer.source);
-  createEffect(source.source, (saved) => {
+  createSteadyEffect(source.source, (saved) => {
     if (saved !== null) sourceUpload.setFile(null);
   });
   const id = catalogueLoadId(offer.namespace);
@@ -75,7 +76,7 @@ function useLoadSubscription(namespace: string, allowed: () => boolean) {
   const sync = useSyncEngineInstance();
   const [ready, setReady] = createSignal(false);
   const enabled = createMemo(allowed);
-  createEffect(enabled, (on) => {
+  createSteadyEffect(enabled, (on) => {
     setReady(false);
     if (!on) return;
     const held = sync.subscribeQueries([

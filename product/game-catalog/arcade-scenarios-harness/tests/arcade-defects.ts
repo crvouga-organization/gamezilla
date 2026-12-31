@@ -239,6 +239,16 @@ const rewardsTheOther = ridersStep((before, after) =>
     : after
 );
 
+const catchesTheBallForGood = pongStep((_before, after) =>
+  after.variant?.obstacles === undefined
+    ? after
+    : { ...after, variant: { ...after.variant, obstacles: undefined } }
+);
+
+const staysBetweenTwoRounds = ridersStep((before, after) =>
+  before.phase === 'round-over' ? before : after
+);
+
 type Known = readonly [
   name: string,
   breaks: string,
@@ -324,6 +334,17 @@ const KNOWN: readonly Known[] = [
     'counts only the top wall',
     'pong.mirrored-play-mirrors-the-result',
     countsOnlyTheTopWall,
+  ],
+  [
+    'throws the ball in a circle between its portals',
+    'arcade.play-goes-on',
+    catchesTheBallForGood,
+  ],
+  [
+    'never starts the next round',
+    'arcade.play-goes-on',
+    staysBetweenTwoRounds,
+    'light-cycles',
   ],
   [
     'forgets the second of two quick turns',

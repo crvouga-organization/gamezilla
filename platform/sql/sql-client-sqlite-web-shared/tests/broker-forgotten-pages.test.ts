@@ -10,9 +10,14 @@ type Page = {
 
 const CHANGED = { type: 'db-changed', dbName: 'app' };
 
-async function openPage(broker: BrokerCore, id: string): Promise<Page> {
+async function openPage(
+  broker: BrokerCore,
+  id: string,
+  beforeItsFirstLetter = (): void => undefined
+): Promise<Page> {
   const inbox: unknown[] = [];
   broker.attachPort({ id, postMessage: (message) => inbox.push(message) });
+  beforeItsFirstLetter();
   const send = (op: RpcOp, payload: unknown = {}): void =>
     broker.handleMessage(id, { id: `${id}-${op}`, dbName: 'app', op, payload });
   send('connect');
@@ -50,6 +55,23 @@ test('a page that the broker forgot is back with its next heartbeat', async () =
   expect(owner.inbox.filter((sent) => Bun.deepEquals(sent, CHANGED))).toEqual([
     CHANGED,
   ]);
+});
+
+test('a page that closed before its first letter was read never runs the database', async () => {
+  const { broker, second, third } = await openPages();
+  const late = await openPage(broker, 'late', () => broker.detachPort('late'));
+  expect(broker.getSlot('app')?.portIds).not.toContain('late');
+  expect(broker.getPortLastSeen('late')).toBeUndefined();
+
+  for (const gone of ['owner', 'second']) broker.detachPort(gone);
+  expect(broker.getSlot('app')).toMatchObject({
+    ownerPortId: 'third',
+    refCount: 1,
+  });
+  const chosen = expect.objectContaining({ op: 'becomeOwner' });
+  expect(second.inbox).toContainEqual(chosen);
+  expect(third.inbox).toContainEqual(chosen);
+  expect(late.inbox).toEqual([]);
 });
 
 test('the others look again when the owner vanished', async () => {

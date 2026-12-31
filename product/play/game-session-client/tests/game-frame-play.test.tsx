@@ -33,7 +33,7 @@ import { VisitSession } from '@product/space-ui-client/testing';
 
 import { screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createSignal, flush } from 'solid-js';
+import { createEffect, createSignal, flush } from 'solid-js';
 
 const NAMES: Readonly<Record<GameSide, string>> = {
   white: 'Erin',
@@ -101,6 +101,74 @@ test('handoff locks mounted boards and previously bound real-time callbacks', ()
   board.simulation?.onInput('white', {});
   expect(events).toEqual(['move', 'input']);
 });
+
+function boardOfTouchedRow(access?: 'active') {
+  const [row, setRow] = createSignal({ position: 'start', chat: 0 });
+  const seen: string[] = [];
+  let endings = 0;
+  function Listener(props: {
+    readonly board: ReturnType<typeof useDeviceBoardProps>;
+  }) {
+    createEffect(
+      () => ({ position: props.board.position, seats: props.board.seats }),
+      ({ position }) => {
+        seen.push(position);
+        return () => {
+          endings += 1;
+        };
+      }
+    );
+    return null;
+  }
+  function Board() {
+    const board = useDeviceBoardProps({
+      testId: 'game',
+      get position() {
+        return row().position;
+      },
+      interactive: true,
+      syncKey: 0,
+      orientation: 'white',
+      viewer: 'white',
+      get seats() {
+        return row().position === ''
+          ? []
+          : GAME_SIDES.map((side) => ({ side }));
+      },
+      setup: null,
+      hand: null,
+      committed: [],
+      commitment: null,
+      onAction: () => {},
+    });
+    return <Listener board={board} />;
+  }
+  themed(() =>
+    access ? (
+      <VisitSession access={access}>
+        <Board />
+      </VisitSession>
+    ) : (
+      <Board />
+    )
+  );
+  return { setRow, seen, endings: () => endings };
+}
+
+for (const access of ['active', undefined] as const)
+  test(`what a board has begun goes on when its game is only written again (${access ? 'in a space' : 'alone'})`, () => {
+    const board = boardOfTouchedRow(access);
+    for (let chat = 1; chat <= 3; chat += 1) {
+      board.setRow({ position: 'start', chat });
+      flush();
+    }
+    expect(board.seen).toEqual(['start']);
+    expect(board.endings()).toBe(0);
+    board.setRow({ position: 'moved', chat: 3 });
+    flush();
+    expect(board.seen).toEqual(['start', 'moved']);
+    expect(board.endings()).toBe(1);
+  });
 
 describe('the table around the board', () => {
   test('one other seat is a strip, two or more a rail, a solo table none', () => {

@@ -1,0 +1,4 @@
+{
+  "summary": "When the first request of a start failed, a result fetched ahead of its screen (match record, recent matches, leaderboard, billing) counted as asked. Nobody watched it, so the retry skipped it, and a screen that then opened did not ask either: it said the data was not downloaded until the answer went stale. An unanswered result now stays unasked, so the screen asks.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/opened-after-a-failed-start.test.ts"
+}

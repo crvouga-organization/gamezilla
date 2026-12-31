@@ -11,7 +11,10 @@ import {
   applyRecordedAction,
   openRun,
 } from '@platform/test-runtime-shared/run';
-import type { Capability } from '@platform/test-runtime-shared/runtime-types';
+import type {
+  Capability,
+  Moment,
+} from '@platform/test-runtime-shared/runtime-types';
 import { JudgedError } from './failure';
 import {
   abstractState,
@@ -21,14 +24,17 @@ import {
 } from './features';
 import type { Deadlines, TimelineEntry } from './outcome';
 import type { ScenarioSetup, ScenarioStep } from './scenario';
+import { HOME_ZONE, momentOf } from './scenario';
 import type { ScenarioProbe, SystemCatalog } from './system-definition';
 import { commandsOf, ELAPSE, overlapping, TOGETHER } from './system-definition';
 import type { InvariantTiming } from './target';
+import type { UnseenFailures } from './unseen-failures';
 
 export type SystemSession<S> = {
   readonly catalog: SystemCatalog<S>;
   readonly setup: ScenarioSetup;
   readonly handle: RunHandle<S>;
+  readonly openedAt: number;
   readonly elapsedMs: () => number;
   readonly probe: ScenarioProbe<S>;
   readonly steps: ScenarioStep[];
@@ -83,10 +89,20 @@ function checksFor<S>(
   };
 }
 
+function momentFor(setup: ScenarioSetup, driver: Driver): Moment {
+  const isPlayedAnywhere =
+    driver === 'scenario' && setup.fidelity === 'in-process';
+  return {
+    ...(isPlayedAnywhere ? { zone: HOME_ZONE } : {}),
+    ...momentOf(setup),
+  };
+}
+
 export async function openSession<S>(
   catalog: SystemCatalog<S>,
   setup: ScenarioSetup,
-  driver: Driver
+  driver: Driver,
+  unseen: UnseenFailures
 ): Promise<SystemSession<S>> {
   const { definition } = catalog;
   const unsupported = new Map<string, string>();
@@ -96,10 +112,14 @@ export async function openSession<S>(
     runtime: definition.runtimes?.[setup.fidelity],
     args: setup.input ?? undefined,
     ...(setup.decisions === null ? {} : { decisions: setup.decisions }),
+    moment: momentFor(setup, driver),
   });
   try {
     await definition.prepare?.(handle.run);
-    return await initializeSession(catalog, setup, handle, unsupported);
+    return await initializeSession(catalog, setup, handle, {
+      unsupported,
+      unseen,
+    });
   } catch (error) {
     await handle.run[Symbol.asyncDispose]();
     throw error;
@@ -110,7 +130,12 @@ async function initializeSession<S>(
   catalog: SystemCatalog<S>,
   setup: ScenarioSetup,
   handle: RunHandle<S>,
-  unsupported: ReadonlyMap<string, string>
+  {
+    unsupported,
+    unseen,
+  }: Pick<SystemSession<S>, 'unsupported'> & {
+    readonly unseen: UnseenFailures;
+  }
 ): Promise<SystemSession<S>> {
   if (setup.network !== null)
     handle.internal.session.network.setFaults(setup.network);
@@ -123,12 +148,14 @@ async function initializeSession<S>(
     catalog,
     setup,
     handle,
+    openedAt,
     elapsedMs: () => clock.now() - openedAt,
     probe: {
       run: handle.run,
       surface: handle.internal.surface,
       evidence: () => runEvidence(handle.run),
       timeline,
+      unseen,
     },
     steps: [],
     timeline,
@@ -182,7 +209,7 @@ async function drawArgs<S>(
   if (action.sample === undefined)
     return (action.args ?? []).map((arg) => assertJsonValue(arg));
   const sampler = await action.sample(session.handle.internal.surface);
-  const drawn = sampler(rng);
+  const drawn = await sampler(rng);
   const args: readonly unknown[] = Array.isArray(drawn) ? drawn : [drawn];
   return args.map((arg) => assertJsonValue(arg));
 }
@@ -279,6 +306,7 @@ export async function checkInvariants<S>(
     try {
       await invariant.check(session.probe);
     } catch (error) {
+      if (error instanceof JudgedError) throw error;
       throw new JudgedError(
         `invariant ${invariant.id} is broken`,
         { kind: 'invariant', invariant: invariant.id },

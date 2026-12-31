@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import type { Timers } from '@platform/clock-shared/types';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import type { HttpFetch } from '@platform/http-client-shared/types';
 import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
@@ -8,22 +8,13 @@ import type { CreateId } from '@platform/uuid-shared/create-id';
 import {
   AuthBridgeRefresh,
   type AuthBridgeRefreshDeps,
+  createAuthBridgeRefs,
 } from '@product/auth-client/auth-bridge-refresh';
 import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SIGNED_OUT_NOTICE_KEY,
 } from '@product/auth-shared/auth-storage-keys';
 import { SessionCapabilityStore } from '@product/auth-shared/session-capability';
-
-const syncTimers: Timers = {
-  setTimeout: (fn) => {
-    fn();
-    return 0;
-  },
-  clearTimeout: () => undefined,
-  setInterval: () => 0,
-  clearInterval: () => undefined,
-};
 
 const LOCAL_ID = '22222222-2222-4222-8222-222222222222';
 const SERVER_ID = '11111111-1111-4111-8111-111111111111';
@@ -40,6 +31,7 @@ function makeDeps(
   fetchFn: HttpFetch,
   createId: CreateId = () => LOCAL_ID
 ): AuthBridgeRefreshDeps {
+  const { timers } = createHarnessClock();
   return {
     apiUrl: 'http://localhost',
     deviceId: 'device-1',
@@ -50,13 +42,9 @@ function makeDeps(
       warn: () => undefined,
       error: () => undefined,
     },
-    timers: syncTimers,
+    timers,
     createId,
-    lastSyncedTokenRef: { current: null },
-    inFlightRef: { current: false },
-    pendingTokenRef: { current: null },
-    signingInTokenRef: { current: null },
-    signOutIntentRef: { current: false },
+    ...createAuthBridgeRefs(timers),
   };
 }
 

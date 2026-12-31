@@ -1,8 +1,8 @@
 import { createBoundedCache } from '@platform/cache-shared/bounded-cache';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   useContext,
@@ -226,7 +226,7 @@ export function useScrollRestoration(
   let restoring = false;
   let key: string | undefined;
   let lastTop = 0;
-  createEffect(
+  createSteadyEffect(
     () => ({
       isActive: active(),
       scroller: scrollerEl(),

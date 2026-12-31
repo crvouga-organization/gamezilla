@@ -1,6 +1,5 @@
 import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
 import { AuthLinkRequiredError } from '@platform/sign-in-client/auth-link-required-error';
-import { AUTH_SSO_CANCELLED_ERROR } from '@platform/sign-in-inhouse-client/auth-client-http';
 import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
 import {
   createAuthCookieJar,
@@ -11,7 +10,6 @@ import {
   createBearerTokenStore,
   createInMemoryAuthClientStorage,
 } from '@platform/sign-in-inhouse-shared/bearer-token-store';
-import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 
 import {
@@ -80,9 +78,6 @@ function classify(error: unknown): ActorOutcome {
   if (error instanceof AuthFlowError)
     return { kind: 'error', code: error.code };
   const message = error instanceof Error ? error.message : String(error);
-  if (message === AUTH_SSO_CANCELLED_ERROR) {
-    return { kind: 'error', code: AUTH_ERROR.cancelled };
-  }
   return { kind: 'failed', message };
 }
 

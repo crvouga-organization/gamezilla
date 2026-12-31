@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import type { SystemDefinition } from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import { ROOM_VIRTUAL_RUNTIME } from '@platform/room-harness/boot';
 import { watchRoomInjections } from '@platform/room-harness/connection-faults';
@@ -15,6 +16,7 @@ import {
   SLOWEST_DELIVERY_MS,
   watchDelivery,
 } from '@product/game-session-harness/delivery-window';
+import type { SimulationRoomParts } from '@product/game-session-harness/room-module-changes';
 import { simulationDeviceRoom } from '@product/game-session-harness/simulation-device-room';
 import {
   simulationRoomCourt,
@@ -104,13 +106,18 @@ function recordView(record: NetworkRecord, owner: string, view: PongView) {
   if (state !== null) appendHistory(record.history, owner, state);
 }
 
+type NetworkOwner = {
+  readonly owner: string;
+  readonly room: NetworkRoom;
+  readonly connect?: SimulationRoomParts['connect'];
+};
+
 function connectNetworkOwner(
   session: Session,
   record: NetworkRecord,
-  owner: string,
-  room: NetworkRoom
+  { owner, room, connect = connectSimulationRoomFixture }: NetworkOwner
 ) {
-  const connection = connectSimulationRoomFixture(pongGameShared, {
+  const connection = connect(pongGameShared, {
     owner,
     room,
     clock: session.ports.clock,
@@ -127,23 +134,32 @@ function connectNetworkOwner(
   return connection;
 }
 
-async function createNetworkPong(session: Session) {
+function openNetworkRoom(
+  session: Session,
+  { module = (production) => production }: SimulationRoomParts
+) {
   const id = session.ports.createId();
-  const kit = await createRoomHarnessRuntime({
+  return createRoomHarnessRuntime({
     session,
-    module: simulationRoomFixture(
-      {
-        game: pongGameShared,
-        id,
-        viewers: ['carol'],
-        position: rallyPosition(id),
-      },
-      session.ports.clock,
-      session.ports.random
+    module: module(
+      simulationRoomFixture(
+        {
+          game: pongGameShared,
+          id,
+          viewers: ['carol'],
+          position: rallyPosition(id),
+        },
+        session.ports.clock,
+        session.ports.random
+      )
     ),
     topic: 'space:pong-network',
     carryOnAfterMs: SLOWEST_DELIVERY_MS,
   });
+}
+
+async function createNetworkPong(session: Session, parts: SimulationRoomParts) {
+  const kit = await openNetworkRoom(session, parts);
   Object.assign(session, { waitForIdle: kit.drain });
   const record: NetworkRecord = {
     views: new Map(),
@@ -158,7 +174,11 @@ async function createNetworkPong(session: Session) {
     const room = present(client.room(), 'client.room()');
     record.connections.set(
       owner,
-      connectNetworkOwner(session, record, owner, room)
+      connectNetworkOwner(session, record, {
+        owner,
+        room,
+        connect: parts.connect,
+      })
     );
   }
   await kit.runFor(20);
@@ -288,7 +308,16 @@ async function settlePongDelivery(s: PongNetwork) {
   await s.kit.runFor(20);
 }
 
-export const PONG_NETWORK_TARGET = systemTarget<PongNetwork>({
+export function pongNetworkSystem(parts: SimulationRoomParts = {}) {
+  return defineSystem({
+    name: 'pong-adverse-delivery',
+    runtimes: [ROOM_VIRTUAL_RUNTIME],
+    create: (session) => createNetworkPong(session, parts),
+    actions: [impairPongDelivery, interruptPongConnection, challengePongInput],
+  });
+}
+
+export const PONG_NETWORK: SystemDefinition<PongNetwork> = {
   id: 'games/pong/room',
   title: 'Pong delivery, disconnects and recovery in a shared room',
   domain: 'multiplayer',
@@ -301,12 +330,7 @@ export const PONG_NETWORK_TARGET = systemTarget<PongNetwork>({
   mechanisms: ['invariant', 'fault-injection'],
   simulation:
     'Two players and a spectator start during a rally in the production room with virtual time and in-memory datagrams.',
-  system: defineSystem({
-    name: 'pong-adverse-delivery',
-    runtimes: [ROOM_VIRTUAL_RUNTIME],
-    create: createNetworkPong,
-    actions: [impairPongDelivery, interruptPongConnection, challengePongInput],
-  }),
+  system: pongNetworkSystem(),
   watchFaults: watchRoomInjections<PongNetwork>(
     {
       interruptPongConnection: ({ kit }) =>
@@ -349,4 +373,6 @@ export const PONG_NETWORK_TARGET = systemTarget<PongNetwork>({
   },
   invariants: PONG_NETWORK_INVARIANTS,
   maxSteps: 4,
-});
+};
+
+export const PONG_NETWORK_TARGET = systemTarget(PONG_NETWORK);

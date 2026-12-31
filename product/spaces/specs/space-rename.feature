@@ -18,6 +18,12 @@ Feature: Rename a space
       When Alice renames the space to "Friday puzzles"
       Then Bob's lobby lists Alice's space as "Friday puzzles" within 15 seconds
 
+    Scenario: The lobby of a guest's friend lists the space by its new name
+      Given Alice and Bob are friends
+      And Carol is hosting a space that Alice joined from the link
+      When Carol renames the space to "Friday puzzles"
+      Then Bob's lobby lists Carol's space as "Friday puzzles" within 15 seconds
+
     Scenario: Only the host can rename the space
       Given Alice is hosting a space that Bob joined from the link
       When Alice renames the space to "Friday puzzles"

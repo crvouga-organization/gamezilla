@@ -1,3 +1,4 @@
+import { explained } from '@platform/ui-semantic-client/semantic-content';
 import { Restriction } from '@platform/ui-semantic-client/semantic-state';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
@@ -214,8 +215,9 @@ export const AddFailed: Story = {
         addPeopleSlots(undefined, {
           kind: 'failed',
           name: MORGAN.name,
-          reason:
-            "Couldn't reach the server. Check your connection and try again.",
+          failure: explained(
+            "Couldn't reach the server. Check your connection and try again."
+          ),
         }),
     }),
   play: async ({ canvasElement }) => {

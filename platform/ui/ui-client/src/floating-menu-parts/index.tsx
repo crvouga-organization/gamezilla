@@ -1,8 +1,8 @@
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { Separator } from '@ui-sdk/solid/separator';
 import { dynamicComponent, Show } from 'solid-js';
+import { SdkButton } from '../button-parts/index';
 import type {
   FloatingMenuHeaderSpec,
   FloatingMenuItemRow,

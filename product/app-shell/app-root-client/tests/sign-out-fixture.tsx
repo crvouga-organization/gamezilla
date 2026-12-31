@@ -31,18 +31,20 @@ import { silentOfflineLogger } from './offline-test-logger';
 const ACCOUNT_ID = '11111111-1111-4111-8111-111111111111';
 export const GUEST_ID = '22222222-2222-4222-8222-222222222222';
 
+type Answer = Promise<Response> | Response | undefined;
+
 type SignOutFixtureOptions = {
   readonly online: boolean;
   readonly hydrated: boolean;
   readonly providerSession: boolean;
   readonly revoke?: () => Promise<Response>;
   readonly refresh?: () => Promise<Response>;
+  readonly respond?: (url: string, init: RequestInit | undefined) => Answer;
+  readonly createId?: () => string;
+  readonly countUnshared?: () => Promise<number>;
 };
 
-function scriptedResponse(
-  url: string,
-  options: SignOutFixtureOptions
-): Promise<Response> | Response | undefined {
+function scriptedResponse(url: string, options: SignOutFixtureOptions): Answer {
   if (url.includes('/auth/sign-out') && options.revoke) return options.revoke();
   if (url.includes('/identity/refresh') && options.refresh) {
     return options.refresh();
@@ -65,10 +67,11 @@ function defaultBody(url: string): unknown {
 }
 
 function fixtureFetch(options: SignOutFixtureOptions): HttpFetch {
-  return async (input) => {
+  return async (input, init) => {
     if (!options.online) throw new HttpNetworkError('offline');
     const url = String(input);
-    const scripted = scriptedResponse(url, options);
+    const scripted =
+      options.respond?.(url, init) ?? scriptedResponse(url, options);
     if (scripted !== undefined) return scripted;
     return Response.json(defaultBody(url));
   };
@@ -104,12 +107,14 @@ function renderSignOut(args: {
   readonly store: Awaited<ReturnType<typeof seededStorage>>['store'];
   readonly fetch: HttpFetch;
   readonly port: ReturnType<typeof createOfflineAuthClient>;
+  readonly createId: () => string;
+  readonly countUnshared: () => Promise<number>;
   readonly Probe: () => null;
 }) {
   return render(() => (
     <ClockProvider clock={args.time.clock} timers={args.time.timers}>
       <AppLifecycleProvider value={alwaysOnLifecycle()}>
-        <IdProvider createId={() => GUEST_ID} random={() => 0.5}>
+        <IdProvider createId={args.createId} random={() => 0.5}>
           <LoggerProvider value={createNoopLogger()}>
             <HttpClientProvider value={{ fetch: args.fetch }}>
               <SecureStorageStoreProvider value={args.store}>
@@ -117,7 +122,7 @@ function renderSignOut(args: {
                   value={{ getApiUrl: () => 'http://localhost' }}
                 >
                   <AuthClientProvider port={args.port}>
-                    <AuthBridge>
+                    <AuthBridge countUnshared={args.countUnshared}>
                       <args.Probe />
                     </AuthBridge>
                   </AuthClientProvider>
@@ -158,7 +163,15 @@ export async function signOutFixture(options: SignOutFixtureOptions) {
     async () => undefined
   );
   const probe = signOutProbe();
-  const view = renderSignOut({ time, store, fetch, port, Probe: probe.Probe });
+  const view = renderSignOut({
+    time,
+    store,
+    fetch,
+    port,
+    createId: options.createId ?? (() => GUEST_ID),
+    countUnshared: options.countUnshared ?? (async () => 0),
+    Probe: probe.Probe,
+  });
   return {
     store,
     bearer,

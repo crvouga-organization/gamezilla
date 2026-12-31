@@ -5,7 +5,7 @@
     "src": {
       "dependsOn": [
         "@platform/assert-shared#src",
-        "@platform/attribute-shared#src",
+        "@platform/async-shared#src",
         "@platform/db-schema-shared#src",
         "@platform/sql-client-shared#src",
         "@platform/sql-shared#src",

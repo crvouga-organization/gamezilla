@@ -1,11 +1,11 @@
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, dynamicComponent, For, Show } from 'solid-js';
 import styles from '../app-bar/bar-surface.module.css';
 import { Bar, scrollActiveTabPaneToTop } from '../app-frame-chrome/index';
 import { Badge } from '../badge/index';
+import { SdkButton } from '../button-parts/index';
 import type { IconComponent } from '../create-icon/index';
 import { LinkHost } from '../link-host';
 import { useOptionalReducedMotion, useUiCue } from '../theme-context/index';

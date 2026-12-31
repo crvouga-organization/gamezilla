@@ -14,11 +14,13 @@ import {
   OperationRefused,
   serverEnforcementLayer,
 } from '@product/permissions-shared/server';
+import {
+  SPACE_ID,
+  SPACE_TABLES,
+} from '@product/space-server-harness/space-tables';
 import { useSpaceCan } from '@product/spaces-client/use-space-can';
 import {
   memberIdOf,
-  SPACE_ID,
-  SPACE_TABLES,
   seedPlaceInSpace,
   seedPlaceInSpaceOnDevice,
 } from '@product/spaces-harness/space-decision-world';

@@ -27,6 +27,9 @@
         },
         "localhost": {
           "actions": {
+            "putAppAway": "the real browser of the stack always shows its page, and nobody can put it away from outside",
+            "phoneFallsAsleep": "the real browser of the stack always shows its page, and nobody can put it away from outside",
+            "personReturns": "the real browser of the stack always shows its page, and nobody can put it away from outside",
             "loseRoomConnection": "a real browser cannot drop its room socket and keep its other requests",
             "requestsFail": "only the simulated network can hold, fail or half-answer the requests of one device",
             "requestsWait": "only the simulated network can hold, fail or half-answer the requests of one device",
@@ -35,9 +38,7 @@
             "phoneGetsSlow": "the database worker of a real browser takes the time it takes, and nobody can slow it down from outside",
             "phoneGetsVerySlow": "the database worker of a real browser takes the time it takes, and nobody can slow it down from outside"
           },
-          "observations": {
-            "app.no-error-screen": "a real browser shows the text of the error screen but lists no errors"
-          },
+          "observations": {},
           "noise": {
             "MainThreadFreezeError": "how long a page is blocked depends on the machine, and UI Quality measures it under controlled conditions",
             "LayoutStabilityError": "how much a page shifts while it loads depends on how fast it loads, and UI Quality measures it under controlled conditions"
@@ -71,8 +72,11 @@
         "moveOnToNextPuzzle",
         "openApp",
         "openPuzzles",
+        "personReturns",
+        "phoneFallsAsleep",
         "phoneGetsSlow",
         "phoneGetsVerySlow",
+        "putAppAway",
         "reloadApp",
         "removeFriend",
         "removeFromSpace",
@@ -96,23 +100,28 @@
         "loseConnection",
         "loseRoomConnection",
         "loseServer",
+        "phoneFallsAsleep",
         "phoneGetsSlow",
         "phoneGetsVerySlow",
+        "putAppAway",
         "requestsFail",
         "requestsWait"
       ],
       "invariants": [
         "accounts.device-shows-its-account",
         "accounts.guests-see-nothing-private",
+        "accounts.server-knows-who-is-here",
         "app.account-menu-stays-in-reach",
         "app.next-puzzle-differs",
         "app.no-error-screen",
         "app.offered-actions-finish",
         "app.recovers-from-outages",
         "app.search-answers",
+        "code.nothing-fails-unseen",
         "friends.both-sides-agree",
         "friends.tie-follows-the-choices",
         "games.board-follows-the-moves",
+        "games.finished-games-are-kept",
         "games.players-see-one-game",
         "spaces.one-device-acts-for-a-person",
         "spaces.only-members-are-inside",
@@ -153,6 +162,7 @@
         "teamStopsReceiving"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "feedback.accepted-reports-arrive",
         "feedback.delivered-once"
       ]
@@ -182,14 +192,15 @@
         },
         "localhost": {
           "actions": {
+            "putAppAway": "the real browser of the stack always shows its page, and nobody can put it away from outside",
+            "phoneFallsAsleep": "the real browser of the stack always shows its page, and nobody can put it away from outside",
+            "personReturns": "the real browser of the stack always shows its page, and nobody can put it away from outside",
             "requestsFail": "only the simulated network can hold, fail or half-answer the requests of one device",
             "requestsWait": "only the simulated network can hold, fail or half-answer the requests of one device",
             "answersGetLost": "only the simulated network can hold, fail or half-answer the requests of one device",
             "phoneGetsSlow": "the database worker of a real browser takes the time it takes, and nobody can slow it down from outside"
           },
-          "observations": {
-            "app.no-error-screen": "a real browser shows the text of the error screen but lists no errors"
-          },
+          "observations": {},
           "noise": {
             "MainThreadFreezeError": "how long a page is blocked depends on the machine, and UI Quality measures it under controlled conditions",
             "LayoutStabilityError": "how much a page shifts while it loads depends on how fast it loads, and UI Quality measures it under controlled conditions"
@@ -211,7 +222,10 @@
         "declineRequest",
         "lookAtInbox",
         "openApp",
+        "personReturns",
+        "phoneFallsAsleep",
         "phoneGetsSlow",
+        "putAppAway",
         "removeFriend",
         "requestsFail",
         "requestsWait",
@@ -223,19 +237,23 @@
       ],
       "faults": [
         "answersGetLost",
+        "phoneFallsAsleep",
         "phoneGetsSlow",
+        "putAppAway",
         "requestsFail",
         "requestsWait"
       ],
       "invariants": [
         "accounts.device-shows-its-account",
         "accounts.guests-see-nothing-private",
+        "accounts.server-knows-who-is-here",
         "app.account-menu-stays-in-reach",
         "app.next-puzzle-differs",
         "app.no-error-screen",
         "app.offered-actions-finish",
         "app.recovers-from-outages",
         "app.search-answers",
+        "code.nothing-fails-unseen",
         "friends.both-sides-agree",
         "friends.tie-follows-the-choices"
       ]
@@ -246,7 +264,9 @@
       "system": "journeys",
       "sources": [
         "product/app-shell/app-shell-harness",
-        "product/app-shell/app-root-client"
+        "product/app-shell/app-root-client",
+        "product/play/game-session-server",
+        "product/spaces/spaces-client"
       ],
       "mechanisms": [
         "model-based",
@@ -265,13 +285,14 @@
         },
         "localhost": {
           "actions": {
+            "putAppAway": "the real browser of the stack always shows its page, and nobody can put it away from outside",
+            "phoneFallsAsleep": "the real browser of the stack always shows its page, and nobody can put it away from outside",
+            "personReturns": "the real browser of the stack always shows its page, and nobody can put it away from outside",
             "loseRoomConnection": "a real browser cannot drop its room socket and keep its other requests",
             "loseServer": "the servers of the real stack are processes of its launcher",
             "phoneGetsSlow": "the database worker of a real browser takes the time it takes, and nobody can slow it down from outside"
           },
-          "observations": {
-            "app.no-error-screen": "a real browser shows the text of the error screen but lists no errors"
-          },
+          "observations": {},
           "noise": {
             "MainThreadFreezeError": "how long a page is blocked depends on the machine, and UI Quality measures it under controlled conditions",
             "LayoutStabilityError": "how much a page shifts while it loads depends on how fast it loads, and UI Quality measures it under controlled conditions"
@@ -294,7 +315,10 @@
         "makeWrongMove",
         "moveOnToNextPuzzle",
         "openPuzzles",
+        "personReturns",
+        "phoneFallsAsleep",
         "phoneGetsSlow",
+        "putAppAway",
         "reloadApp",
         "removeFromSpace",
         "resign",
@@ -310,18 +334,23 @@
         "loseConnection",
         "loseRoomConnection",
         "loseServer",
-        "phoneGetsSlow"
+        "phoneFallsAsleep",
+        "phoneGetsSlow",
+        "putAppAway"
       ],
       "invariants": [
         "accounts.device-shows-its-account",
         "accounts.guests-see-nothing-private",
+        "accounts.server-knows-who-is-here",
         "app.account-menu-stays-in-reach",
         "app.next-puzzle-differs",
         "app.no-error-screen",
         "app.offered-actions-finish",
         "app.recovers-from-outages",
         "app.search-answers",
+        "code.nothing-fails-unseen",
         "games.board-follows-the-moves",
+        "games.finished-games-are-kept",
         "games.players-see-one-game",
         "spaces.one-device-acts-for-a-person",
         "spaces.only-members-are-inside",
@@ -354,6 +383,18 @@
       "severity": "critical",
       "evidence": "the device, the names it shows and where it shows them",
       "basis": "product/friends/specs/friends-gates.feature and the lobby in product/spaces/specs/ubiquitous-language.yml",
+      "needs": [],
+      "trust": "proven"
+    },
+    "accounts.server-knows-who-is-here": {
+      "contract": "The server knows each device by the person the device itself goes by, guests included. Only a new guest who has not needed the server yet is unknown to it, and the device says so.",
+      "domain": "auth",
+      "guarantee": "quiescent",
+      "scope": "every device in use, once every outage is over",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the person a device goes by and the one the server has for it",
+      "basis": "product/auth/specs/sign-in-ends.feature",
       "needs": [],
       "trust": "proven"
     },
@@ -429,6 +470,18 @@
       "needs": [],
       "trust": "proven"
     },
+    "code.nothing-fails-unseen": {
+      "contract": "No assertion fails, no promise is rejected unheard and no error escapes a callback, even when other code hides it.",
+      "domain": "recovery",
+      "guarantee": "safety",
+      "scope": "all code that runs from opening the system to closing it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error and where it was thrown",
+      "basis": "platform/ui/ui-recovery-client/src/recovery.ts",
+      "needs": [],
+      "trust": "proven"
+    },
     "feedback.accepted-reports-arrive": {
       "contract": "After recovery the team gets every accepted bug report with its original description.",
       "domain": "ui",
@@ -489,6 +542,18 @@
       "needs": [],
       "trust": "proven"
     },
+    "games.finished-games-are-kept": {
+      "contract": "A game that people finished together is in their history, however soon its space stopped afterwards.",
+      "domain": "persistence",
+      "guarantee": "quiescent",
+      "scope": "every space that has stopped",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the finished games of the stopped spaces that no history has",
+      "basis": "product/play/specs/game-history.feature",
+      "needs": [],
+      "trust": "proven"
+    },
     "games.players-see-one-game": {
       "contract": "Everyone in a space sees the same game: the same moves, the same turn and the same result. Only a game that is over may be missing for somebody who came later.",
       "domain": "gameplay",
@@ -502,10 +567,10 @@
       "trust": "proven"
     },
     "spaces.one-device-acts-for-a-person": {
-      "contract": "When a person has a space open on several devices, exactly one of them acts and the others follow.",
+      "contract": "When a person has a space open on several devices, exactly one of them acts and the others follow. The only device of a person never waits for another one.",
       "domain": "spaces",
       "guarantee": "quiescent",
-      "scope": "every person who has one space open on several devices",
+      "scope": "every person who has a space open",
       "timing": "settled",
       "severity": "high",
       "evidence": "the devices of that person and whether each of them acts",
@@ -618,6 +683,13 @@
       "contract": "One of two servers goes away for a release. It finishes what it was answering, and the next request reaches the other, which remembers none of it."
     },
     {
+      "action": "phoneFallsAsleep",
+      "fault": "lifecycle-race",
+      "boundary": "phone and app",
+      "level": "ordinary",
+      "contract": "A phone in a pocket stops the app and drops its connections. When it wakes up, everything the app was waiting for is overdue at once."
+    },
+    {
       "action": "phoneGetsSlow",
       "fault": "latency",
       "boundary": "page and the worker that owns its database",
@@ -630,6 +702,13 @@
       "boundary": "page and the worker that owns its database",
       "level": "harsh",
       "contract": "A phone that is busy or short of memory answers every statement late, and opening the app takes well over a hundred of them, one after the other."
+    },
+    {
+      "action": "putAppAway",
+      "fault": "lifecycle-race",
+      "boundary": "person and app",
+      "level": "ordinary",
+      "contract": "A person looks at another app or another tab for a while. The page behind it draws nothing and its timers run once a second, as browsers do it."
     },
     {
       "action": "reopenApp",
@@ -706,8 +785,8 @@
     "decline-request-waits-for-modal-close": {
       "target": "journeys/people",
       "invariant": "app.offered-actions-finish",
-      "replays": "60b883cf2225927b",
-      "minimumSteps": 81
+      "replays": "166f5b898e5568d4",
+      "minimumSteps": 80
     },
     "declined-ask-from-second-device": {
       "target": "journeys/people",
@@ -720,6 +799,12 @@
       "invariant": "app.offered-actions-finish",
       "replays": "242d7a0799279288",
       "minimumSteps": 22
+    },
+    "finished-game-lost-with-its-space": {
+      "target": "journeys/app",
+      "invariant": "games.finished-games-are-kept",
+      "replays": "b3a1e72f9536873a",
+      "minimumSteps": 3
     },
     "host-other-device-never-in-space-still-host-offline": {
       "target": "journeys/spaces",

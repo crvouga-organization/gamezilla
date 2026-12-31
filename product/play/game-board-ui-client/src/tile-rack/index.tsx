@@ -1,9 +1,10 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import { type UiCuePort, useUiCue } from '@platform/ui-client/theme-context';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import paint from '@product/game-ui-client/game-tile/game-tile.module.css';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createEffect, createMemo, For, Show } from 'solid-js';
+import { createMemo, For, Show } from 'solid-js';
 import {
   bindWordPointers,
   type Contact,
@@ -42,7 +43,7 @@ export function TileRack(props: TileRackProps): JSX.Element {
   const cue = useUiCue();
   let rack: HTMLDivElement | undefined;
   const boardId = createMemo(() => props.placement?.boardId);
-  createEffect(boardId, (id) =>
+  createSteadyEffect(boardId, (id) =>
     rack && id ? bindRackDrag(rack, () => props.placement, cue) : undefined
   );
   return (

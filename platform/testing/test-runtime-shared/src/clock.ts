@@ -1,3 +1,5 @@
+import type { Clock } from '@platform/clock-shared/types';
+
 export type VirtualClock = {
   readonly now: () => number;
   readonly advance: (ms: number) => void;
@@ -28,4 +30,8 @@ export function createVirtualClock(startMs = 0): VirtualClock {
       t = ms;
     },
   };
+}
+
+export function timeOfDay(exact: Clock): Clock {
+  return { now: () => Math.floor(exact.now()) };
 }

@@ -1,6 +1,7 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { SpacePresence } from '@product/spaces-shared/resolve-space-presence';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { useEnsureGamesLoaded } from './game-registry-source';
 import { useSpacePresence } from './public-use-space-presence';
 import { useSpaceModuleReady } from './space-module-context';
@@ -19,7 +20,7 @@ function SpaceOpenRoomSlot(props: {
   const setEntry = useSpaceOpenRoomsRegistry();
   const state: SpaceRoomUiState = useSpaceRoom(() => props.spaceId);
 
-  createEffect(
+  createSteadyEffect(
     () => ({
       spaceId: props.spaceId,
       room: state.room,
@@ -72,7 +73,7 @@ export function SpaceRoomCandidate(props: {
       props.isOpen ||
       (rooms.viewingIds().has(props.spaceId) && preview().status === 'live')
   );
-  createEffect(
+  createSteadyEffect(
     () => ({
       pending: needsRoom() && !moduleReady(),
       viewing: rooms.viewingIds().has(props.spaceId),

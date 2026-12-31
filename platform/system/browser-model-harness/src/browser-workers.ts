@@ -5,16 +5,20 @@ import type { BrowserThread } from './browser-thread';
 import { startThread } from './browser-thread';
 import type { MessageEnd } from './messages';
 import { connectPorts } from './messages';
+import type { Arrivals } from './pace';
+import { inOrder } from './pace';
 import type { BrowserGlobals } from './scripts';
 
-const START_MS = 4;
 const LOAD_ERROR = {
   message: 'The script could not be loaded',
   preventDefault: () => undefined,
 };
 const MOST_STARTS = 40;
+const MOST_STARTS_ALONE = 10;
+const SECOND_MS = 1_000;
 
 export const SPINNING = `more than ${String(MOST_STARTS)} workers were started within one second`;
+export const RESTLESS = `more than ${String(MOST_STARTS_ALONE)} workers were started within one second, long after anybody did anything`;
 
 type WorkerProgram = (globals: BrowserGlobals, thread: BrowserThread) => object;
 
@@ -30,11 +34,13 @@ function handlerOf(scope: object, name: string, event: object): void {
   if (typeof handler === 'function') Reflect.apply(handler, scope, [event]);
 }
 
-function isSpinning({ host, workerStarts }: Browser): boolean {
+function isSpinning({ host, workerStarts, people }: Browser): boolean {
   if (workerStarts.length > MOST_STARTS) return true;
   const now = host.session.ports.clock.now();
-  const recent = workerStarts.filter((at) => at > now - 1_000);
+  const recent = workerStarts.filter((at) => at > now - SECOND_MS);
   workerStarts.splice(0, workerStarts.length, ...recent, now);
+  const isAlone = now - people.movedAtMs >= 2 * SECOND_MS;
+  if (isAlone && workerStarts.length > MOST_STARTS_ALONE) host.report(RESTLESS);
   if (workerStarts.length <= MOST_STARTS) return false;
   host.report(SPINNING);
   return true;
@@ -58,13 +64,14 @@ type SimulatedWorker = Pick<MessageEnd, 'onmessage' | 'postMessage'> & {
 };
 
 export function workerConstructorFor(browser: Browser, page: BrowserThread) {
-  const { host, troubles, tampering, workers, programs } = browser;
+  const { host, troubles, tampering, workers, programs, rhythm } = browser;
   function StartedWorker(url: string): SimulatedWorker {
     const thread = startThread(host, `${page.name} worker`, page);
     workers.set(thread, page);
     thread.onEnd(() => workers.delete(thread));
     const [outside, inside] = connectPorts(page, thread, {
       announcesClosing: false,
+      lasts: rhythm.message,
       toFirst: tampering.fromDatabaseWorker,
       toSecond: tampering.toDatabaseWorker,
     });
@@ -97,7 +104,7 @@ export function workerConstructorFor(browser: Browser, page: BrowserThread) {
       );
       inside.onmessage = (event) => handlerOf(scope, 'onmessage', event);
       inside.start();
-    }, START_MS);
+    }, rhythm.start());
     return worker;
   }
   return StartedWorker;
@@ -107,6 +114,7 @@ type RunningWorker = {
   readonly thread: BrowserThread;
   readonly pages: Set<BrowserThread>;
   readonly broken: (() => void)[];
+  readonly arrivals: Arrivals;
   scope: object | null;
 };
 
@@ -126,12 +134,13 @@ function launch(
   running: Running,
   { key, name, url }: Readonly<Record<'key' | 'name' | 'url', string>>
 ): RunningWorker {
-  const { host, troubles, programs } = browser;
+  const { host, troubles, programs, rhythm } = browser;
   const thread = startThread(host, `shared worker ${name}`);
   const worker: RunningWorker = {
     thread,
     pages: new Set(),
     broken: [],
+    arrivals: inOrder(thread, rhythm.start),
     scope: null,
   };
   const program = programs.sharedWorker(url);
@@ -139,7 +148,7 @@ function launch(
   thread.onEnd(() => {
     if (running.get(key) === worker) running.delete(key);
   });
-  thread.later(() => {
+  worker.arrivals(() => {
     if (program === undefined || troubles.sharedLoad.fails()) {
       for (const tell of worker.broken) tell();
       thread.end();
@@ -148,18 +157,19 @@ function launch(
         workerGlobals(browser, thread, { onconnect: null }),
         thread
       );
-  }, START_MS);
+  });
   return worker;
 }
 
 function join(
-  { kind, tampering }: Browser,
+  { kind, tampering, rhythm }: Browser,
   page: BrowserThread,
   worker: RunningWorker
 ): SharedWorker {
-  const { thread, pages, broken } = worker;
+  const { thread, pages, broken, arrivals } = worker;
   const [outside, inside] = connectPorts(page, thread, {
     announcesClosing: kind.announcesClosing,
+    lasts: rhythm.message,
     toFirst: tampering.toTab,
     toSecond: tampering.toSharedWorker,
   });
@@ -170,10 +180,10 @@ function join(
     pages.delete(page);
     if (pages.size === 0) thread.end();
   });
-  thread.later(() => {
+  arrivals(() => {
     assert.ok(worker.scope !== null, 'a shared worker connects after it ran');
     handlerOf(worker.scope, 'onconnect', { ports: [inside] });
-  }, START_MS);
+  });
   return joined;
 }
 

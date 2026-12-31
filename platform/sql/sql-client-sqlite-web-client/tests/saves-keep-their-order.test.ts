@@ -111,6 +111,36 @@ test('what a person does stays behind an earlier save', async () => {
   expect(await db.names()).toEqual(['transaction 1', 'save 2', 'urgent 3']);
 });
 
+test('a transaction of the background is saved however often a person interrupts it', async () => {
+  await using db = await openSaves();
+  const attempts: (() => void)[] = [];
+  const begun = ['once', 'twice', 'three times', 'four times'].map((often) => ({
+    often,
+    ...Promise.withResolvers<void>(),
+  }));
+  const background = db.client.transaction(async (tx) => {
+    await save(tx, 'background');
+    const release = Promise.withResolvers<void>();
+    begun[attempts.length]?.resolve();
+    attempts.push(release.resolve);
+    await release.promise;
+  });
+  const urgent: Promise<unknown>[] = [];
+  for (const [at, { promise, often }] of begun.entries()) {
+    await promise;
+    urgent.push(db.transact(often, 'foreground-local-write'));
+    attempts[at]?.();
+  }
+  await Promise.all([background, ...urgent]);
+  expect(await db.names()).toEqual([
+    'once',
+    'twice',
+    'three times',
+    'background',
+    'four times',
+  ]);
+});
+
 // regression: prepared-statement-waits-for-its-own-transaction
 test('a prepared statement of a transaction is part of that transaction', async () => {
   await using db = await openSaves();

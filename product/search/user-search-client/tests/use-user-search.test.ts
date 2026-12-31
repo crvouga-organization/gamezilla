@@ -22,9 +22,7 @@ test('stops reporting searching when online sync fails and invokes retry callbac
       rateLimited: () => false,
       online,
       lastError,
-      onRetry: () => {
-        refreshed += 1;
-      },
+      onRetry: () => Promise.resolve((refreshed += 1)),
     }),
     dispose: disposeRoot,
   }));
@@ -71,7 +69,7 @@ test('a new query hides results and notices from the previous search during debo
       rateLimited: () => true,
       online: () => true,
       lastError: () => null,
-      onRetry: () => undefined,
+      onRetry: () => Promise.resolve(),
     }),
     dispose,
   }));

@@ -1,5 +1,6 @@
 import { useFrameWork } from '@platform/clock-client/display-refresh';
 import { useOptionalTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { runFrameSlices } from '@platform/clock-shared/frame-work';
 import sql, { join } from '@platform/sql-shared/sql';
 import {
@@ -17,7 +18,6 @@ import {
 } from '@product/profile-shared/profile-row-sql';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   mapArray,
@@ -125,7 +125,7 @@ function openNamePages(all: ReturnType<typeof createIdPages>) {
     const kept = pages.filter((page) => known.has(page));
     return { pages, kept };
   });
-  createEffect(opening, ({ pages, kept }) => {
+  createSteadyEffect(opening, ({ pages, kept }) => {
     setOpened({ pages, live: kept });
     if (kept.length === pages.length) return;
     const known = new Set(kept);
@@ -162,7 +162,7 @@ function waitForNames(
     if (group.length < 2) return undefined;
     return group.some((page) => !page().size) ? group : undefined;
   });
-  createEffect(pending, (group) => {
+  createSteadyEffect(pending, (group) => {
     setExpired(false);
     if (!group || !timers) return;
     const timer = timers.setTimeout(() => setExpired(true), 250);

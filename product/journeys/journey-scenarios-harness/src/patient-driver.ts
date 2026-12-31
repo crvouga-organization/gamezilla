@@ -15,10 +15,7 @@ import {
   runExpectText,
   runExpectVisible,
 } from '@platform/ui-testing-shared/driver-expect';
-import {
-  hasErrorTexts,
-  hasInventory,
-} from '@platform/ui-testing-shared/inventory';
+import { hasInventory } from '@platform/ui-testing-shared/inventory';
 import { TimeoutError } from '@platform/ui-testing-shared/timeout-error';
 import type { PollHarness } from '@product/test-world-harness/actor-ui';
 import { pollUntil } from '@product/test-world-harness/actor-ui';
@@ -158,7 +155,6 @@ export function patientDriver(s: PollHarness, ui: Driver): Driver {
       await ui.activate?.();
     },
     activeFocus: async () => (await ui.activeFocus?.()) ?? null,
-    ...(hasErrorTexts(ui) ? { errorTexts: () => ui.errorTexts() } : {}),
     ...(hasInventory(ui) ? { inventory: () => ui.inventory() } : {}),
   };
 }

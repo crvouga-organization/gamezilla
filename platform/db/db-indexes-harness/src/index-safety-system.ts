@@ -42,8 +42,14 @@ import {
   tuningFixture,
 } from './index-tuning';
 
+export type IndexParts = {
+  readonly portOf?: (port: DbPort) => DbPort;
+  readonly reconcileWith?: typeof reconcileIndexes;
+};
+
 export type IndexSafety = {
   readonly session: Session;
+  readonly parts: IndexParts;
   readonly sites: FaultRecorder;
   name: string | null;
   tuning: Tuning | null;
@@ -133,7 +139,7 @@ async function executeSafetyAction(
 }
 
 function safetyPort(s: IndexSafety): DbPort {
-  return {
+  const port: DbPort = {
     introspectIndexes: () => s.db.introspectIndexes(),
     introspectTables: () => s.db.introspectTables(),
     readOwnedMeta: () => s.db.readOwnedMeta(),
@@ -150,6 +156,7 @@ function safetyPort(s: IndexSafety): DbPort {
     holdReconcileLease: (owner, ttlMs) => s.db.holdReconcileLease(owner, ttlMs),
     releaseReconcileLease: (owner) => s.db.releaseReconcileLease(owner),
   };
+  return s.parts.portOf?.(port) ?? port;
 }
 
 const RUN_BUDGET = 60_000;
@@ -166,7 +173,8 @@ function fixtureFor(name: string): SafetyFixture {
 
 function initial(
   session: Session,
-  name: string | null,
+  parts: IndexParts,
+  name: string | null = null,
   sites = createFaultRecorder()
 ): IndexSafety {
   const fixture = fixtureFor(name ?? 'new build');
@@ -176,6 +184,7 @@ function initial(
   const clock = { now: () => session.ports.clock.now() + offset };
   return {
     session,
+    parts,
     sites,
     name,
     tuning: null,
@@ -196,7 +205,7 @@ function initial(
 }
 
 async function select(s: IndexSafety, name: string): Promise<void> {
-  Object.assign(s, initial(s.session, name, s.sites));
+  Object.assign(s, initial(s.session, s.parts, name, s.sites));
   if (name === CHANGING)
     s.tuning = {
       indexes: new Map(),
@@ -265,7 +274,8 @@ async function reconcile(s: IndexSafety): Promise<void> {
   s.error = null;
   s.plan = null;
   if (s.tuning !== null) predictTuning(s.tuning, s.clock.now());
-  s.report = await reconcileIndexes({
+  const run = s.parts.reconcileWith ?? reconcileIndexes;
+  s.report = await run({
     leaseOwner: 'harness-reconciler',
     manifest: s.fixture.manifest,
     db: safetyPort(s),
@@ -356,37 +366,41 @@ function accepts({ action, args }: ScenarioStep): boolean {
     : args.length === 1 && valid(first);
 }
 
-const system = defineSystem<IndexSafety>({
-  name: 'storage/index-safety',
-  create: (session) => initial(session, null),
-  runtimes: [
-    defineRuntime({
-      default: true,
-      name: 'virtual',
-      create: () => virtualTimeRuntime(),
-    }),
-  ],
-  actions: [
-    selectSafetyFixture,
-    selectBuildFault,
-    ...TUNING_ACTIONS,
-    setRunBudget,
-    setWriteInterruption,
-    runSafetyReconcile,
-    resumeSafetyReconcile,
-    runSafetyPlan,
-  ],
-});
+const safetySystem = (parts: IndexParts) =>
+  defineSystem<IndexSafety>({
+    name: 'storage/index-safety',
+    create: (session) => initial(session, parts),
+    runtimes: [
+      defineRuntime({
+        default: true,
+        name: 'virtual',
+        create: () => virtualTimeRuntime(),
+      }),
+    ],
+    actions: [
+      selectSafetyFixture,
+      selectBuildFault,
+      ...TUNING_ACTIONS,
+      setRunBudget,
+      setWriteInterruption,
+      runSafetyReconcile,
+      resumeSafetyReconcile,
+      runSafetyPlan,
+    ],
+  });
 
-export const INDEX_SAFETY: SystemDefinition<IndexSafety> = {
-  id: system.name,
+export const indexSafety = (
+  id: string,
+  parts: IndexParts = {}
+): SystemDefinition<IndexSafety> => ({
+  id,
   title: 'Index planning, ownership and recovery at persisted writes',
   domain: 'persistence',
   sources: ['platform/db/db-indexes-shared', 'platform/db/db-indexes-harness'],
   mechanisms: ['model-based', 'invariant', 'fault-injection'],
   simulation:
     'The production planner and reconciler run against a catalog in memory with controlled costs, usage and write outcomes. PostgreSQL statements and concurrent servers are exercised separately by storage/indexes.',
-  system,
+  system: safetySystem(parts),
   accepts,
   watchFaults: ({ sites }, step) =>
     step.action === runSafetyReconcile.name
@@ -433,6 +447,8 @@ export const INDEX_SAFETY: SystemDefinition<IndexSafety> = {
   },
   elapse: { minMs: SAFETY_DAY_MS, maxMs: 40 * SAFETY_DAY_MS },
   maxSteps: 24,
-};
+});
 
-export const INDEX_SAFETY_TARGET = systemTarget(INDEX_SAFETY);
+export const INDEX_SAFETY_TARGET = systemTarget(
+  indexSafety('storage/index-safety')
+);

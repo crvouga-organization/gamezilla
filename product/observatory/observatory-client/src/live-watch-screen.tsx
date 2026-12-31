@@ -37,7 +37,7 @@ function LiveWatchContent(): JSX.Element {
       fallback={
         <LiveWatchScreenView
           state={{ kind: 'offline', username: null }}
-          onRetry={() => undefined}
+          onRetry={() => Promise.resolve()}
           onBack={goBack}
         />
       }
@@ -58,7 +58,7 @@ export function LiveWatchScreen(): JSX.Element {
         <LiveWatchScreenView
           denial={denial}
           state={{ kind: 'loading' }}
-          onRetry={() => undefined}
+          onRetry={() => Promise.resolve()}
           onBack={() => undefined}
         />
       )}

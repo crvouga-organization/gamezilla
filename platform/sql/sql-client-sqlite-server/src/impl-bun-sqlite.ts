@@ -6,6 +6,7 @@ import type {
   SqlClient,
 } from '@platform/sql-client-shared/interface';
 import { applySqliteConnectionPragmas } from '@platform/sql-client-sqlite-shared/connection-pragmas';
+import { runLocalTransaction } from '@platform/sql-client-sqlite-shared/local-transaction';
 import { createSerializedSqliteClient } from '@platform/sql-client-sqlite-shared/serialized-sqlite-client';
 import type { Sql, Value } from '@platform/sql-shared/sql';
 
@@ -110,14 +111,14 @@ export class SqlClientImplBunSqlite implements SqlClient {
     return Promise.resolve(rows);
   }
 
-  private async runInConnection(query: Sql<unknown>): Promise<RunResult> {
+  private runInConnection(query: Sql<unknown>): Promise<RunResult> {
     const result = this.db
       .query<unknown, SQLQueryBindings[]>(query.sql)
       .run(...toBunBindings(query.values));
-    return {
+    return Promise.resolve({
       changes: result.changes,
       lastInsertRowid: Number(result.lastInsertRowid),
-    };
+    });
   }
 
   private prepareInConnection<T extends Record<string, unknown>>(
@@ -126,10 +127,12 @@ export class SqlClientImplBunSqlite implements SqlClient {
     const stmt = this.db.query<T, SQLQueryBindings[]>(query.sql);
     return {
       query: (params?: Value[]) => {
-        return Promise.resolve(stmt.all(...toBunBindings(params ?? [])));
+        return Promise.resolve(
+          stmt.all(...toBunBindings(params ?? query.values))
+        );
       },
       run: (params?: Value[]) => {
-        const result = stmt.run(...toBunBindings(params ?? []));
+        const result = stmt.run(...toBunBindings(params ?? query.values));
         return Promise.resolve({
           changes: result.changes,
           lastInsertRowid: Number(result.lastInsertRowid),
@@ -138,17 +141,11 @@ export class SqlClientImplBunSqlite implements SqlClient {
     };
   }
 
-  private async execTransaction<T>(
-    fn: (tx: SqlClient) => Promise<T>
-  ): Promise<T> {
-    this.db.run('BEGIN');
-    try {
-      const result = await fn(this.connection);
-      this.db.run('COMMIT');
-      return result;
-    } catch (e) {
-      this.db.run('ROLLBACK');
-      throw e;
-    }
+  private execTransaction<T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> {
+    return runLocalTransaction(
+      this.connection,
+      (statement) => this.db.run(statement),
+      fn
+    );
   }
 }
