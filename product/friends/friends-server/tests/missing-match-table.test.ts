@@ -399,7 +399,7 @@ test('a seven-day restriction hides a shared-space contact with or without match
   expect(await candidates()).toEqual(['bob', 'eve']);
 });
 
-test('only distinct established reporters can temporarily suppress discovery', async () => {
+test('open reports from established accounts never suppress discovery', async () => {
   const db = await openConformanceDb(SOCIAL_TABLES);
   for (const id of ['alice', 'bob', 'r1', 'r2', 'r3'])
     await insertProfile(db, id);
@@ -416,7 +416,7 @@ test('only distinct established reporters can temporarily suppress discovery', a
     await db.run(
       sql`UPDATE profile SET created_at='2026-01-01T00:00:00.000Z' WHERE id = ${id}`
     );
-    expect(await count()).toBe(id === 'r3' ? 0 : 1);
+    expect(await count()).toBe(1);
   }
   await db.run(
     sql`UPDATE friends_reports SET created_at='2026-09-01T00:00:00.000Z' WHERE reporter_id='r1'`
@@ -425,7 +425,7 @@ test('only distinct established reporters can temporarily suppress discovery', a
   await db.run(
     sql`UPDATE friends_reports SET created_at=${STAMP} WHERE reporter_id='r1'`
   );
-  expect(await count()).toBe(0);
+  expect(await count()).toBe(1);
   await db.run(
     sql`UPDATE friends_reports SET decision='dismiss' WHERE reporter_id='r1'`
   );
@@ -487,3 +487,27 @@ test('a profile counts and lists a shared win as a win for each winner only', as
     ['carol', 1, 1, 'won'],
   ]);
 });
+
+test.each([
+  ['alice', 'bob'],
+  ['bob', 'alice'],
+])(
+  'activity is private after %s blocks %s despite an old profile link',
+  async (one, other) => {
+    const db = await openConformanceDb(SOCIAL_TABLES);
+    try {
+      await insertProfile(db, 'alice');
+      await insertProfile(db, 'bob');
+      await insertFinishedGame(db);
+      await db.run(
+        sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id) VALUES ('x',${one},${other})`
+      );
+      const feed = plain(
+        await userActivityFeedRunner.run(ctx(db, 'alice'), { userId: 'bob' })
+      );
+      expect(feed).toMatchObject({ restricted: true, items: [] });
+    } finally {
+      await db.disconnect();
+    }
+  }
+);

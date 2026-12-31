@@ -22,7 +22,7 @@ export function useRefusedChangeCopy(): RefusedChangeCopy {
       startSpace: () => t`Your new space wasn't created`,
       addSpaceUser: () => t`That person wasn't added to the space`,
       removeSpaceUser: () => t`That person wasn't removed from the space`,
-      blockUser: () => t`That person wasn't blocked`,
+      blockUser: () => t`Your block or report wasn't saved`,
       unblockUser: () => t`That person wasn't unblocked`,
       removeFriend: () => t`That friend wasn't removed`,
       cancelFriendRequest: () => t`Your friend request wasn't cancelled`,

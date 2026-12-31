@@ -4,6 +4,7 @@ import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, mapArray } from 'solid-js';
+import { usePlayerSafety } from './player-safety';
 import {
   type MemberConnection,
   memberConnection,
@@ -106,6 +107,7 @@ function usePresentMembers(args: {
  */
 export function SpaceMemberRoster(props: SpaceMemberRosterProps): JSX.Element {
   const myId = useMyId();
+  const safety = usePlayerSafety();
   const presence = useOpenSpacePresence(() => props.spaceId);
   const selfClientId = useSpaceRoomClientId();
   const controls = useSpaceRoomSelector(SpaceDeviceControlAttr.controls.from);
@@ -152,6 +154,7 @@ export function SpaceMemberRoster(props: SpaceMemberRosterProps): JSX.Element {
 
   return (
     <SpaceMemberRosterView
+      onSafety={safety()}
       onInvited={props.presenceOnly ? undefined : props.onInvited}
       loading={props.loading}
       actions={props.presenceOnly === true ? undefined : props.actions}
