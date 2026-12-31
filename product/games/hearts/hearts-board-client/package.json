@@ -7,7 +7,7 @@
   ],
   "exports": {
     "./deal": "./src/deal.tsx",
-    "./table-room.css": "./src/table-room.css"
+    "./playfield": "./src/playfield.ts"
   },
   "scripts": {
     "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",

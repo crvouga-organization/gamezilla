@@ -13,13 +13,14 @@ test('the table lays itself out, so the stage never narrows it to a square board
 
 // regression: hearts-phone-spacing-arrives-with-the-table
 test('the room around the table loads with the frame, so nothing moves when the table itself arrives', () => {
-  const frame = readFileSync(
-    join(HEARTS, 'hearts-client/src/hearts-frame.tsx'),
-    'utf8'
-  );
-  const early = [
-    ...frame.matchAll(/^import '@product\/hearts-board-client\/(.+\.css)';$/gm),
-  ].map((found) => found[1]);
+  const imports = (path: string) =>
+    [
+      ...readFileSync(join(HEARTS, path), 'utf8').matchAll(
+        /^import .*'(?:\.|@product\/hearts-board-client)\/(.+)';$/gm
+      ),
+    ].map((found) => found[1]);
+  expect(imports('hearts-client/src/hearts-frame.tsx')).toContain('playfield');
+  const early = imports('hearts-board-client/src/playfield.ts');
   const awaiting = readdirSync(STYLES).filter(
     (file) =>
       file.endsWith('.css') &&
