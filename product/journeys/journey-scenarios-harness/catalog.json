@@ -854,6 +854,12 @@
       "replays": "7a31efa3de1d5a76",
       "minimumSteps": 86
     },
+    "repeated-column-lands-as-the-later-move": {
+      "target": "journeys/app",
+      "invariant": "games.board-follows-the-moves",
+      "replays": "16ef13db5ff316c2",
+      "minimumSteps": 15
+    },
     "second-device-at-the-door-asked-to-leave": {
       "target": "journeys/spaces",
       "invariant": "app.offered-actions-finish",
