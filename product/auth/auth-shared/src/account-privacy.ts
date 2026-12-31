@@ -6,7 +6,12 @@ import { Outbox } from '@platform/outbox-shared/outbox';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
-import { userTopic } from '@product/app-module-shared/sync';
+import {
+  AUTH_REVOCATION_EVENT_TYPE,
+  AUTH_REVOCATION_TOPIC,
+  type AuthRevocationEvent,
+  type AuthRevocationReason,
+} from './topic-map';
 
 const ACCOUNT_CACHE_TTL_MS = 60_000;
 const ACCOUNT_CACHE_MAX = 2_048;
@@ -180,58 +185,13 @@ export const bearerAccountCache = {
   write: writeCachedAccount,
 };
 
-export const AUTH_REVOCATION_EVENT_TYPE = 'auth.revocation' as const;
-
-export type AuthRevocationReason =
-  | 'account_withdrawn'
-  | 'account_erased'
-  | 'session_revoked'
-  | 'signed_out'
-  | 'identity_unlinked'
-  | 'permissions_changed';
-
-export type AuthRevocationEvent = {
-  readonly type: typeof AUTH_REVOCATION_EVENT_TYPE;
-  readonly accountId: string;
-  readonly reason: AuthRevocationReason;
-  readonly issuedAtMs: number;
-};
-
 export type AuthRevocationPublisher = {
   readonly publish: (topic: string, data: unknown) => Promise<void> | void;
 };
 
-const VALID_REASONS = new Set<string>([
-  'account_withdrawn',
-  'account_erased',
-  'session_revoked',
-  'signed_out',
-  'identity_unlinked',
-  'permissions_changed',
-]);
-
 const publisherState: { current: AuthRevocationPublisher | null } = {
   current: null,
 };
-
-export function AUTH_REVOCATION_TOPIC(accountId: string): string {
-  return userTopic(accountId);
-}
-
-export function isAuthRevocationEvent(
-  value: unknown
-): value is AuthRevocationEvent {
-  if (!isPlainRecord(value)) return false;
-  return (
-    value['type'] === AUTH_REVOCATION_EVENT_TYPE &&
-    typeof value['accountId'] === 'string' &&
-    value['accountId'].length > 0 &&
-    typeof value['reason'] === 'string' &&
-    VALID_REASONS.has(value['reason']) &&
-    typeof value['issuedAtMs'] === 'number' &&
-    Number.isFinite(value['issuedAtMs'])
-  );
-}
 
 export function registerAuthRevocationPublisher(
   publisher: AuthRevocationPublisher | null

@@ -16,8 +16,6 @@ import {
 } from '@product/auth-server/changed-auth-user-consumer';
 import { LinkedIdentityMirror } from '@product/auth-server/linked-identity-mirror';
 import {
-  AUTH_REVOCATION_EVENT_TYPE,
-  AUTH_REVOCATION_TOPIC,
   type AuthRevocationPublisher,
   registerAuthRevocationPublisher,
 } from '@product/auth-shared/account-privacy';
@@ -28,6 +26,10 @@ import {
   clearBearerAccountCache,
 } from '@product/auth-shared/bearer-resolve';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
+import {
+  AUTH_REVOCATION_EVENT_TYPE,
+  AUTH_REVOCATION_TOPIC,
+} from '@product/auth-shared/topic-map';
 import { UnauthorizedError } from '@product/auth-shared/unauthorized-error';
 import { Hono } from 'hono';
 import {

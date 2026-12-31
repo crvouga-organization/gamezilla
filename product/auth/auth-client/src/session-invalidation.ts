@@ -6,7 +6,7 @@ import {
   AUTH_REVOCATION_TOPIC,
   type AuthRevocationEvent,
   isAuthRevocationEvent,
-} from '@product/auth-shared/account-privacy';
+} from '@product/auth-shared/topic-map';
 import type { Accessor } from 'solid-js';
 
 type SessionRevalidationReason =
