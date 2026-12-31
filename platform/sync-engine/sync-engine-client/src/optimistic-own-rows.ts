@@ -20,6 +20,7 @@ import {
   createAckPeerEmptyProbe,
   markOptimisticPeerRowsPresent,
 } from './optimistic-peer-rows';
+import { forgetBookmarks } from './scope-progress';
 
 const FRAMEWORK_TABLE_SET: ReadonlySet<string> = new Set(FRAMEWORK_TABLE_NAMES);
 const MAX_SQLITE_VARS = 999;
@@ -206,6 +207,15 @@ function buildMarkDeletedStatements(
   return statements;
 }
 
+function refusedWithoutKeptRows(
+  verdict: UploadVerdict,
+  clearIds: readonly string[]
+): boolean {
+  return (
+    verdict.status === 'rejected' && !clearIds.includes(verdict.mutationId)
+  );
+}
+
 export function buildUploadAckStatements(args: {
   readonly clientId: string;
   readonly clearIds: readonly string[];
@@ -220,6 +230,9 @@ export function buildUploadAckStatements(args: {
     if (verdict.status === 'rejected') {
       statements.push(buildStoreRejectionStatement(clientId, verdict, nowIso));
     }
+  }
+  if (result.verdicts.some((v) => refusedWithoutKeptRows(v, clearIds))) {
+    statements.push(forgetBookmarks());
   }
   statements.push(
     ...buildMarkDeletedStatements(
