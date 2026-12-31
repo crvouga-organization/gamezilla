@@ -37,7 +37,7 @@ export function ActionNotice(props: ActionNoticeProps): JSX.Element {
         </div>
         <Show when={props.action}>
           {(action) => (
-            <div class="box shrink-0 self-start">
+            <div class="box shrink-0 self-start sm:self-auto">
               <Button
                 title={action().label}
                 onClick={() => action().onClick()}
