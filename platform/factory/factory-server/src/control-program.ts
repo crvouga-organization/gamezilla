@@ -51,6 +51,7 @@ Model:
   INFERENCE_PROTOCOL (chat-completions or ollama), INFERENCE_ENDPOINT (HTTPS) and
   INFERENCE_MODEL, plus the optional INFERENCE_TOKEN.
 Work waits in the tracker during an outage. Factory pull requests merge on their own once the required checks pass.
+One whose checks fail is closed and its work item is tried again, at most three times.
 ${config.notes}`;
 }
 

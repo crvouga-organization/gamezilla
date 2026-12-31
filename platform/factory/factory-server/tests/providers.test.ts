@@ -103,6 +103,40 @@ test('the whole factory runs without GitHub and without a person: work, pull req
   expect(calls).toEqual([]);
 });
 
+test('a factory pull request that fails is closed and tried again, and the third failure goes to triage (regression: factory-failed-pr-waits-forever)', async () => {
+  const { capabilities, saved } = host('all=local', { items: [item] });
+  const fail = () => {
+    const state = saved();
+    const requests = state.requests.map((request) =>
+      request.open
+        ? {
+            ...request,
+            checks: [{ name: 'local', state: 'failed', startedAt: '' }],
+          }
+        : request
+    );
+    capabilities
+      .state('state.json')
+      .write(JSON.stringify({ ...state, requests }));
+  };
+  for (const attempt of [1, 2]) {
+    await work(capabilities);
+    fail();
+    const report = await runMergeQueue(wire(capabilities));
+    expect(report.retried).toEqual([String(attempt)]);
+    expect(saved().items[0]).toMatchObject({ ready: true, attempt });
+  }
+  expect(new Set(saved().requests.map(({ branch }) => branch)).size).toBe(2);
+  await work(capabilities);
+  fail();
+  await runMergeQueue(wire(capabilities));
+  expect(saved().items[0]).toMatchObject({ ready: false, attempt: 3 });
+  expect(saved().triaged).toEqual([
+    { id: '12', reason: '3 pull requests failed their checks' },
+  ]);
+  expect(saved().requests.filter((request) => request.open)).toEqual([]);
+});
+
 test('ports mix: GitHub issues feed a local code host, and the local pause stops both', async () => {
   const issue = {
     number: 12,
