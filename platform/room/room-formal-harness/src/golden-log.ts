@@ -19,16 +19,8 @@ import { RoomServer } from '@platform/room-server/room-server';
 import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
 import type { LogEntry, RoomState } from '@platform/room-shared/types';
 import { FORMAL_DIR } from './formal-tools';
-import {
-  anything,
-  type Guard,
-  list,
-  num,
-  optional,
-  parseWith,
-  shape,
-  text,
-} from './json-guard';
+import { type Guard, parseWith, shape } from './json-guard';
+import { anything, list, num, optional, text } from './value-guards';
 
 const GOLDEN_LOG_PATH = join(FORMAL_DIR, 'golden', 'game-room-log.json');
 

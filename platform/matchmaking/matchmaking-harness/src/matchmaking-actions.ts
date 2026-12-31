@@ -1,8 +1,7 @@
-import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import { gen } from '@platform/test-runtime-shared/fast-check';
-import type { JsonValue } from '@platform/test-runtime-shared/json';
 import fc from 'fast-check';
+import { answerIsLost, statementFails } from './database-trouble';
 import type { PersonDevice } from './devices';
 import { deviceAt, deviceConnected } from './devices';
 import { httpStatus } from './http';
@@ -240,61 +239,6 @@ export const ready = defineAction({
   },
 });
 
-const RANDOM_STATEMENTS = 12;
-
-export const statementFails = defineAction<MatchmakingWorld, [number, number?]>(
-  {
-    name: 'statementFails',
-    enabled: ({ database }: MatchmakingWorld) => !database.isExpected(),
-    sample: () => gen(fc.tuple(fc.integer({ min: 1, max: RANDOM_STATEMENTS }))),
-    act: ({ database }, at, round = 1) => {
-      database.expect({ kind: 'statement-fails', at, round });
-    },
-  }
-);
-
-export const answerIsLost = defineAction<MatchmakingWorld, [number?, number?]>({
-  name: 'answerIsLost',
-  enabled: ({ database }: MatchmakingWorld) => !database.isExpected(),
-  act: ({ database }, at = 1, round = 1) => {
-    database.expect({ kind: 'answer-is-lost', at, round });
-  },
-});
-
-const DECLARED_VALUES: Readonly<Record<string, readonly unknown[]>> = {
-  person: [...PEOPLE, 'dave', 'eve'],
-  of: [...PEOPLE, 'dave', 'eve'],
-  place: [...PLACES, 'computer'],
-  server: [0, 1, 2],
-  pool: [...POOLS, 'nearby', 'elsewhere'],
-  groupSize: [...GROUP_SIZES, 4],
-};
-
-function hasDeclaredValues(value: JsonValue): boolean {
-  if (typeof value !== 'object' || value === null) return true;
-  return Object.entries(value).every(([field, given]) => {
-    if (field === 'rating') return given === null || typeof given === 'number';
-    if (field === 'range')
-      return typeof given === 'number' && (given === -1 || given >= 0);
-    return DECLARED_VALUES[field]?.includes(given) ?? true;
-  });
-}
-
-export function isMatchmakingStep({ action, args }: ScenarioStep): boolean {
-  if (action === 'statementFails' || action === 'answerIsLost')
-    return (
-      (action === 'answerIsLost' || args.length > 0) &&
-      args.length <= 2 &&
-      args.every(
-        (position) =>
-          typeof position === 'number' &&
-          Number.isSafeInteger(position) &&
-          position > 0
-      )
-    );
-  return args.every(hasDeclaredValues);
-}
-
 export const MATCHMAKING_ACTIONS = [
   wait,
   stop,
@@ -310,14 +254,3 @@ export const MATCHMAKING_ACTIONS = [
   ready,
   httpStatus,
 ];
-
-export const OVERLAPPING_ACTIONS = [
-  'wait',
-  'stop',
-  'changeRange',
-  'requestArrivesAgain',
-  'setAvailable',
-  'setRestriction',
-  'pairUp',
-  'pairUpEverywhere',
-] as const;

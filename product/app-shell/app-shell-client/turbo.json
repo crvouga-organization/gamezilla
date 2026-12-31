@@ -5,9 +5,11 @@
     "src": {
       "dependsOn": [
         "@platform/async-client#src",
+        "@platform/clock-client#src",
         "@platform/lingui-solid-client#src",
         "@platform/sync-engine-client#src",
         "@platform/sync-engine-results-shared#src",
+        "@platform/ui-semantic-client#src",
         "@product/account-privacy-client#src",
         "@product/app-env-client#src",
         "@product/app-module-client#src",

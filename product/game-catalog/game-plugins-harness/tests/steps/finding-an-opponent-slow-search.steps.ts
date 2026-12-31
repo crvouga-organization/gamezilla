@@ -1,4 +1,5 @@
 import { expect } from 'bun:test';
+import { openSearchDetails } from '@product/game-matchmaking-harness/multiplayer-presentation';
 import { multiplayerText } from '@product/game-matchmaking-harness/multiplayer-reads';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { Then, When } from '@product/test-world-harness/define';
@@ -28,12 +29,7 @@ function chooseHelp(w: HarnessWorld, actor: string, row: string) {
 
 async function readDetails(s: ProductHarness, actor: string, target: string) {
   const ui = await actorUi(s, actor);
-  const toggle = ui.get('multiplayer-search-details');
-  if (
-    (await toggle.isVisible()) &&
-    !(await ui.get('multiplayer-search-description').isVisible())
-  )
-    await toggle.tap();
+  await openSearchDetails(ui);
   return multiplayerText(s, actor, target);
 }
 

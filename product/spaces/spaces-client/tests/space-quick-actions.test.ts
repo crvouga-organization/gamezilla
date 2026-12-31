@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test';
 import {
+  gameToStart,
   type SpaceActionGame,
   spaceQuickActions,
+  startAlone,
 } from '@product/spaces-client/space-home-actions';
 
 const BOARD: SpaceActionGame = {
@@ -119,4 +121,45 @@ test('offline shortcuts keep playable history and skip online choices and privat
     'paths:puzzle-library',
     'board:vs-bot',
   ]);
+});
+
+test('playing without naming a game starts the first for somebody new and the last one for everybody else', () => {
+  expect(gameToStart(GAMES, [])).toEqual({
+    id: 'board',
+    name: 'Board Tactics',
+    kind: 'computer',
+  });
+  expect(gameToStart(GAMES, ['race:matchmaking', 'board:vs-bot'])).toEqual({
+    id: 'race',
+    name: 'Neon Trails',
+    kind: 'computer',
+  });
+  expect(gameToStart(GAMES, ['paths:puzzle-library'])).toEqual({
+    id: 'paths',
+    name: 'Path Finder',
+    kind: 'puzzle',
+  });
+});
+
+test('playing without naming a game passes over one that is gone, needs a friend or needs a connection', () => {
+  const placed: SpaceActionGame = {
+    id: 'placed',
+    title: 'Placed Pieces',
+    actions: [{ kind: 'vs-bot', screen: 'vs-bot', requiresConnection: true }],
+  };
+  expect(
+    gameToStart(
+      [placed, ...GAMES],
+      [
+        'gone:vs-bot',
+        'not a key',
+        'cards:vs-human',
+        'placed:vs-bot',
+        'race:vs-human',
+      ]
+    )?.id
+  ).toBe('race');
+  expect(gameToStart([placed, CARDS, DISCS], [])).toBeUndefined();
+  expect(startAlone(placed)?.kind).toBe('computer');
+  expect(startAlone(CARDS)).toBeUndefined();
 });

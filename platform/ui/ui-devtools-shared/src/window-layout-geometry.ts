@@ -1,15 +1,15 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { postorder } from './tree-walk';
 import {
   sumSizes,
   WINDOW_MIN_SHARE,
   type WindowEdge,
   type WindowLayout,
-  type WindowLayoutCommand,
   type WindowNode,
   type WindowSplit,
   type WindowSplitDirection,
-} from './window-layout';
+} from './layout-tree';
+import { postorder } from './tree-walk';
+import type { WindowLayoutCommand } from './window-layout';
 
 export type WindowRect = {
   readonly left: number;

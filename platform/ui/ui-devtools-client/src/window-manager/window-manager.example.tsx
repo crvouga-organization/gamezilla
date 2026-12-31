@@ -9,10 +9,10 @@ import {
   ScrollTextIcon,
   TerminalIcon,
 } from '@platform/ui-client/icons';
+import type { WindowLayout } from '@platform/ui-devtools-shared/layout-tree';
 import {
   applyWindowLayoutCommand,
   createWindowLayout,
-  type WindowLayout,
   type WindowLayoutCommand,
   type WindowLayoutSpec,
 } from '@platform/ui-devtools-shared/window-layout';

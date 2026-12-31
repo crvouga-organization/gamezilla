@@ -144,6 +144,7 @@ test('overdue monitors start, and a pause stops them but not the clock', async (
   expect(paused.started).toHaveLength(1);
 });
 
+// regression: outside-probes-skip-every-other-slice
 test('monitors run once in every quarter-hour slice the outside probes report on', () => {
   const at = (iso: string) => run(5, { createdAt: iso });
   const now = Date.parse('2026-12-29T12:16:00Z');

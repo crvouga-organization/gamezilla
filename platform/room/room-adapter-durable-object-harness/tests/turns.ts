@@ -95,7 +95,7 @@ export function lastWord(
 
 type HowToPlay = Partial<Pick<Move, 'ends' | 'note'>>;
 
-export function sendMove(phone: Phone, how: HowToPlay = {}): void {
+function sendMove(phone: Phone, how: HowToPlay = {}): void {
   const at = movesIn(phone.room.state.read());
   phone.room.command(Play({ at, ends: false, ...how }));
 }
