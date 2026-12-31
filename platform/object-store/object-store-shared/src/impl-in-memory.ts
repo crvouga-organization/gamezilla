@@ -3,6 +3,7 @@ import { ObjectStoreWithPrefix } from './impl-with-prefix';
 import type { ObjectStore, StoredObject } from './interface';
 
 type Entry = {
+  readonly etag: string;
   readonly bytes: Uint8Array;
   readonly contentType: string;
 };
@@ -12,6 +13,7 @@ export type ObjectStoreImplInMemoryOptions = {
 };
 
 export class ObjectStoreImplInMemory implements ObjectStore {
+  private revision = 0;
   private readonly store = new Map<string, Entry>();
   private fault: (() => Error | null | undefined) | null;
   private armedFault: Error | null = null;
@@ -54,6 +56,7 @@ export class ObjectStoreImplInMemory implements ObjectStore {
       },
     });
     return {
+      etag: entry.etag,
       body: stream,
       contentType: entry.contentType,
       size: entry.bytes.byteLength,
@@ -63,10 +66,24 @@ export class ObjectStoreImplInMemory implements ObjectStore {
   async put(
     key: string,
     bytes: Uint8Array,
-    contentType: string
+    contentType: string,
+    expected?: string | null
   ): Promise<void> {
     this.maybeThrow();
-    this.store.set(key, { bytes: bytes.slice(), contentType });
+    if (
+      expected !== undefined &&
+      expected !== (this.store.get(key)?.etag ?? null)
+    )
+      throw new Error('Object changed before publication');
+    assert.ok(
+      Number.isSafeInteger(this.revision + 1),
+      'object revision overflow'
+    );
+    this.store.set(key, {
+      etag: String(++this.revision),
+      bytes: Uint8Array.from(bytes),
+      contentType,
+    });
   }
 
   async head(key: string): Promise<boolean> {

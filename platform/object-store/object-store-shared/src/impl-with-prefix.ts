@@ -40,8 +40,13 @@ export class ObjectStoreWithPrefix implements ObjectStore {
     return objectSize(this.inner, this.scopedKey(key));
   }
 
-  put(key: string, bytes: Uint8Array, contentType: string): Promise<void> {
-    return this.inner.put(this.scopedKey(key), bytes, contentType);
+  put(
+    key: string,
+    bytes: Uint8Array,
+    contentType: string,
+    expected?: string | null
+  ): Promise<void> {
+    return this.inner.put(this.scopedKey(key), bytes, contentType, expected);
   }
 
   head(key: string): Promise<boolean> {

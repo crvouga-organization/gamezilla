@@ -1,7 +1,5 @@
 # Product behavior and evidence
 
-[Test upgrade, rollback and replay](EVOLUTIONARY_ARCHITECTURE.md).
-
 ## Context map
 
 Start with the [shared vocabulary](../product/shared-kernel/specs/ubiquitous-language.yml). The person using the app may be a guest or signed into an account. A space is a place people can share. A room is the separate synchronization contract. A matched game pairs people seeking opponents. A game session starts in a space. A puzzle attempt belongs to its solver, even when other people watch. A saved local choice, a confirmed shared change and a result seen on another device are three different observations.

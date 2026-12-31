@@ -225,5 +225,3 @@ GITHUB_REPOSITORY=<owner/name> bun product/developer-tools/exploratory-findings-
 - Order varies at each `await`, timer and message. Synchronous JavaScript runs to completion.
 - Check layout separately. Local browser and socket samples omit phone operating systems and third parties.
 - The report measures a bounded search. Passing cannot prove correctness.
-
-Inject a rollback between a write and its retry. Preserve the fixture and [check both readers](EVOLUTIONARY_ARCHITECTURE.md).

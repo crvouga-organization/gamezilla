@@ -1,15 +1,17 @@
 import { expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
-import { version } from '@apps/client/package.json';
+import { installedLane, nativeLane } from '@apps/client/native-lane';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import { webOrigin } from '@product/product-identity-shared/brand-hosts';
 import { publishMobileUpdate } from './publish-mobile-update';
+
+const version = installedLane();
 
 const descriptor = 'mobile-update/' + version + '.json';
 const commit = '0123456789abcdef0123456789abcdef01234567';
 const bytes = Buffer.from('installed client');
 const checksum = createHash('sha256').update(bytes).digest('hex');
-const update = { commit, bytes, checksum };
+const update = { lane: version, commit, bytes, checksum };
 
 test('mobile publication writes the checksum archive before advertising it to installed apps', async () => {
   const store = new ObjectStoreImplInMemory();
@@ -69,6 +71,7 @@ test('a retry cannot rebind an advertised native version or overwrite its archiv
   ).rejects.toThrow('bundle identity');
   await expect(
     publishMobileUpdate(store, {
+      lane: version,
       commit,
       bytes: changed,
       checksum: createHash('sha256').update(changed).digest('hex'),
@@ -104,5 +107,33 @@ test('an interrupted pointer write can be replayed without disturbing another na
   expect(await store.listKeys()).toHaveLength(3);
   expect(await new Response((await store.get(legacy))?.body).text()).toBe(
     'previous'
+  );
+});
+
+test('a different native implementation selects a distinct update URL without reusing the legacy lane', () => {
+  const first = 'MainActivity.java AppDelegate.swift';
+  expect(nativeLane(first)).not.toBe(nativeLane(first + ' changed'));
+  expect(nativeLane(first)).not.toBe(version);
+  expect(() => nativeLane('')).toThrow('Incomplete native');
+});
+
+test('a lost update race cannot overwrite a later descriptor', async () => {
+  const store = new ObjectStoreImplInMemory();
+  await publishMobileUpdate(store, update);
+  await expect(
+    publishMobileUpdate(
+      {
+        get: (key) => store.get(key),
+        put: async (key, body, type, expected) => {
+          if (key === descriptor)
+            await store.put(key, Buffer.from('newer'), type);
+          await store.put(key, body, type, expected);
+        },
+      },
+      update
+    )
+  ).rejects.toThrow('changed before publication');
+  expect(await new Response((await store.get(descriptor))?.body).text()).toBe(
+    'newer'
   );
 });

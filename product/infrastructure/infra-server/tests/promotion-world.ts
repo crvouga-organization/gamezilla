@@ -232,7 +232,9 @@ function minuteStamps(prefix: string): () => string {
   let minute = 0;
   return () => {
     minute += 1;
-    return `${prefix}${String(minute).padStart(2, '0')}:00Z`;
+    return new Date(
+      Date.parse(prefix + '00:00Z') + minute * 60_000
+    ).toISOString();
   };
 }
 
