@@ -1027,6 +1027,12 @@
       "replays": "139c5f765068977a",
       "minimumSteps": 0
     },
+    "cut-protocol-of-an-unopened-client": {
+      "target": "services/sync",
+      "invariant": null,
+      "replays": "2ff182654e832f83",
+      "minimumSteps": 1
+    },
     "ending-a-sign-in-left-one-tab-on-a-deleted-database": {
       "target": "services/sync",
       "invariant": "sync.saved-write-is-never-lost",
