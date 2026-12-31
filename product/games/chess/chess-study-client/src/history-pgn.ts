@@ -1,6 +1,6 @@
 import type { PortableGame } from '@platform/turn-game-shared/game-presentation';
-import { readReplayPgn } from '@product/chess-study-client/study-pgn';
-import { START } from '@product/chess-study-client/study-position';
+import { readReplayPgn } from './study-pgn';
+import { START } from './study-position';
 
 function resultOf(game: PortableGame) {
   if (game.result === 'aborted') return '*';

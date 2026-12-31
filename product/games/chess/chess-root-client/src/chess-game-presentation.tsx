@@ -27,6 +27,7 @@ import {
   useChessBoardLook,
 } from '@product/chess-puzzle-client/chess-board-preferences';
 import { ChessStudy } from '@product/chess-puzzle-client/chess-puzzle-feed-client';
+import { historyPgn } from '@product/chess-study-client/history-pgn';
 import {
   confirmableBoard,
   type GameClientPresentation,
@@ -34,7 +35,6 @@ import {
 import type { ComponentProps, JSX } from '@solidjs/web';
 import type { ChessCompanion } from './chess-companion';
 import { confirmChessMoves } from './chess-settings';
-import { historyPgn } from './history-pgn';
 
 export function loadChessBoard() {
   return preloadMatchPosition();

@@ -6,7 +6,7 @@ import {
   encodeChessHistory,
 } from '@product/chess-history-shared/history-codec';
 import { replayChess } from '@product/chess-match-shared/chess-line';
-import { historyPgn } from '@product/chess-root-client/history-pgn';
+import { historyPgn } from '@product/chess-study-client/history-pgn';
 import { studyPgnReader } from '@product/chess-study-client/study-pgn-jobs';
 import { Chess } from 'chess.js';
 import fc from 'fast-check';
