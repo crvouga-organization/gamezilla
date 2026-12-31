@@ -199,7 +199,6 @@ function useSessionPlace(props: ScreenProps) {
   return { session, confirm, exit };
 }
 
-/** Setup or Play, from the game's phase alone, with shared denial and confirmation controls. */
 function SessionScreenView(props: ScreenProps): JSX.Element {
   const { session, confirm, exit } = useSessionPlace(props);
   return (
