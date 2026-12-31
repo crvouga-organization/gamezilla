@@ -3,6 +3,7 @@ import {
   userFriendsList,
   userProfileView,
 } from '@product/profile-shared/social-result-queries';
+import { userAchievements } from '@product/profile-shared/user-achievements-query';
 import { searchPeople } from '@product/user-search-shared/search-people-query';
 import { friendRequests } from './friend-requests-query';
 import { friendships } from './friendships-query';
@@ -18,6 +19,7 @@ export const FRIENDS_QUERIES = [
   searchProfiles,
   searchPeople,
   recommendedFriends,
+  userAchievements,
   userProfileView,
   userActivityFeed,
   userFriendsList,

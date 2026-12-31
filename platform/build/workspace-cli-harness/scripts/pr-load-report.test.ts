@@ -4,7 +4,10 @@ import { mkdirSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import { dispatchRevisions, distribution } from './pr-load-report';
+
+isolateGitFixtures();
 
 // regression: throughput-sweep-sampled-only-ninety
 test('a requested 100-job burst refuses a history window of only 90 revisions', () => {

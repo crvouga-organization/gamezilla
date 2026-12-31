@@ -49,6 +49,7 @@ const ACCESS_QUERIES: ReadonlySet<string> = new Set([
   'matchRecord',
   'mySubscription',
   'recommendedFriends',
+  'userAchievements',
   'userActivityFeed',
   'userFriendsList',
   'userProfileView',

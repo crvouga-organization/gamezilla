@@ -61,5 +61,6 @@
     "typescript": "catalog:"
   },
   "category": "client",
+  "gameNames": true,
   "language": "typescript"
 }

@@ -1,5 +1,5 @@
-// @io-wall-ok random filesystem process environment
-import { createPublicKey, randomBytes } from 'node:crypto';
+// @io-wall-ok filesystem process environment
+import { createPublicKey } from 'node:crypto';
 import {
   existsSync,
   mkdtempSync,
@@ -119,9 +119,7 @@ async function exportEvidence(runId: string): Promise<void> {
   const publicKey = recipientPublicKey();
   assertRsaRecipient(publicKey);
   const emit = (record: string): void => {
-    process.stdout.write(
-      `${sealEvidence(record, publicKey, randomBytes(44))}\n`
-    );
+    process.stdout.write(`${sealEvidence(record, publicKey)}\n`);
   };
   const sealed = await withScratchDirectory((directory) =>
     sealStorybookResults(runId, directory, emit)
