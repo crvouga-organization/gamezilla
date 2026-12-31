@@ -65,23 +65,36 @@ type Props = {
   readonly phase: 'turn' | 'waiting' | 'finished';
 };
 
-function useReactions(props: Props) {
+function useIncomingReaction(props: Props, enabled: () => boolean) {
   const timers = useTimers();
-  const mute = useMute();
-  const muted = () => mute.choices()[props.me] === true;
   const [shown, show] = createSignal<
     ReturnType<typeof MatchReaction>['payload'] | null
   >(null);
-  const [sent, count] = createSignal(0);
-  const [waiting, wait] = createSignal(false);
   createSteadyEffect(
     () => props.live,
     (live) =>
       live.watch((message) => {
-        if (MatchReaction.is(message) && mute.hydrated() && !muted())
-          show(message.payload);
+        if (MatchReaction.is(message) && enabled()) show(message.payload);
       })
   );
+  createSteadyEffect(shown, (value) => {
+    if (!value) return;
+    const timer = timers.setTimeout(() => show(null), 4_000);
+    return () => timers.clearTimeout(timer);
+  });
+  return { shown, clear: () => show(null) };
+}
+
+function useReactions(props: Props) {
+  const timers = useTimers();
+  const mute = useMute();
+  const muted = () => mute.choices()[props.me] === true;
+  const incoming = useIncomingReaction(
+    props,
+    () => mute.hydrated() && !muted()
+  );
+  const [sent, count] = createSignal(0);
+  const [waiting, wait] = createSignal(false);
   createSteadyEffect(
     () => props.phase === 'finished',
     (finished) => {
@@ -91,11 +104,6 @@ function useReactions(props: Props) {
       }
     }
   );
-  createSteadyEffect(shown, (value) => {
-    if (!value) return;
-    const timer = timers.setTimeout(() => show(null), 4_000);
-    return () => timers.clearTimeout(timer);
-  });
   createSteadyEffect(waiting, (active) => {
     if (!active) return;
     const timer = timers.setTimeout(
@@ -110,12 +118,12 @@ function useReactions(props: Props) {
   return {
     hydrated: mute.hydrated,
     muted,
-    shown,
+    shown: incoming.shown,
     ready,
     left,
     waiting,
     toggle() {
-      show(null);
+      incoming.clear();
       mute.save(props.me, !muted());
     },
     send(id: ReactionId) {
