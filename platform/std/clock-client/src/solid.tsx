@@ -263,25 +263,26 @@ export function createTimedValue<T>(
   compute: (nowMs: number) => T,
   changesAt: (value: T, nowMs: number) => number | null
 ): Accessor<T> {
-  const clock = useClock();
-  const timers = useTimers();
-  const visibility = useOptionalVisibilityPort();
+  const ctx = useClockContext();
   const [tick, setTick] = createSignal(0);
   const reading = createMemo(() => {
     tick();
+    const clock = ctx.clock;
     const nowMs = clock.now();
     const value = compute(nowMs);
     return { value, at: changesAt(value, nowMs) };
   });
   createEffect(reading, ({ at }) => {
     if (at === null) return;
+    const clock = ctx.clock;
+    const timers = ctx.timers;
     const waitForChange = () =>
       timers.setTimeout(
         () => setTick((n) => n + 1),
         Math.max(0, at - clock.now())
       );
     let handle = waitForChange();
-    const stopWatching = visibility?.subscribe(() => {
+    const stopWatching = ctx.visibility?.subscribe(() => {
       timers.clearTimeout(handle);
       handle = waitForChange();
     });
