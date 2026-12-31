@@ -12,10 +12,14 @@ export async function expectPrecisionDefault(
   const canvas = within(canvasElement);
   const board = canvas.getByTestId(testId);
   const least = leastBoard(board);
+  const view = canvasElement.ownerDocument.defaultView;
+  const puzzleBeside =
+    board.closest('[data-task="puzzle"]:not([data-fill])') !== null &&
+    view?.matchMedia('(min-width: 33rem) and (max-height: 30rem)').matches;
   const enlarged =
     least.lettersBeside ||
-    canvasElement.ownerDocument.defaultView?.matchMedia('(max-width: 639px)')
-      .matches;
+    puzzleBeside ||
+    view?.matchMedia('(max-width: 639px)').matches;
   await expect(board).toHaveAttribute('data-enlarged', String(enlarged));
   if (!enlarged) return;
   const viewport = canvas.getByRole('region', {
