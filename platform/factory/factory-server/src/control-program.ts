@@ -50,7 +50,7 @@ Providers:
 Model:
   INFERENCE_PROTOCOL (chat-completions or ollama), INFERENCE_ENDPOINT (HTTPS) and
   INFERENCE_MODEL, plus the optional INFERENCE_TOKEN.
-Work waits in the tracker during an outage. Factory pull requests wait for a person to enable auto-merge.
+Work waits in the tracker during an outage. Factory pull requests merge on their own once the required checks pass.
 ${config.notes}`;
 }
 

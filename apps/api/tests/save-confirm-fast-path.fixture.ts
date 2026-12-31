@@ -7,6 +7,7 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import { freePostgresPort } from '@platform/postgres-emulates-server/free-port';
 import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import { createRecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
@@ -23,6 +24,10 @@ import { APP_AUTH_PROVIDER } from '@product/app-shell-server/app-auth-provider';
 import { appSubServers } from '@product/app-shell-server/app-sub-servers';
 import { migrateHarnessPostgres } from '@product/app-shell-server/migrate-harness-postgres';
 import { APP } from '@product/app-shell-shared/app-subs';
+import {
+  DecideMultiplayerGame,
+  MATCH_NOT_IN_ROOM,
+} from '@product/game-matchmaking-shared/match-intent';
 import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 
@@ -149,7 +154,17 @@ const noopRooms: Parameters<typeof appSubServers>[0]['rooms'] = {
   read: async () => ({}),
   hasAuthority: async () => false,
   setAvailability: async () => undefined,
-  send: async () => ({ ok: true as const, state: {} }),
+  send: async (_topic, _id, payload) =>
+    DecideMultiplayerGame.is(payload)
+      ? {
+          ok: false as const,
+          error: {
+            type: ROOM_ERROR_TYPE.conflict,
+            reason: 'this game is unavailable',
+            code: MATCH_NOT_IN_ROOM,
+          },
+        }
+      : { ok: true as const, state: {} },
   disconnect: async () => undefined,
   sendAndDisconnect: async () => ({ ok: true as const, state: {} }),
   eraseIdentity: async () => undefined,
