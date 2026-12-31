@@ -17,8 +17,7 @@ import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import {
   MatchReaction,
   REACTION_IDS,
-  REACTION_INTERVAL_MS,
-  REACTION_LIMIT,
+  REACTION_POLICY,
   type ReactionId,
   ReactToMatch,
 } from '@product/game-session-shared/simulation-match-input';
@@ -99,10 +98,14 @@ function useReactions(props: Props) {
   });
   createSteadyEffect(waiting, (active) => {
     if (!active) return;
-    const timer = timers.setTimeout(() => wait(false), REACTION_INTERVAL_MS);
+    const timer = timers.setTimeout(
+      () => wait(false),
+      REACTION_POLICY.intervalMs
+    );
     return () => timers.clearTimeout(timer);
   });
-  const left = () => (props.phase === 'finished' ? 1 : REACTION_LIMIT) - sent();
+  const left = () =>
+    (props.phase === 'finished' ? 1 : REACTION_POLICY.perPlayer) - sent();
   const ready = () => props.phase !== 'waiting' && !waiting() && left() > 0;
   return {
     hydrated: mute.hydrated,

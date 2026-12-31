@@ -20,11 +20,9 @@ import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messa
 import {
   type MatchSimulationControl as ControlProof,
   MatchReaction,
-  REACTION_INTERVAL_MS,
-  REACTION_LIMIT,
+  REACTION_POLICY,
   type ReactionId,
   ReactToMatch,
-  SIGN_OFF_MS,
 } from './simulation-match-input';
 
 const MATCH_CONTROL_REFRESH_MS = 250;
@@ -212,11 +210,14 @@ async function takePlayingReaction(
 ): Promise<boolean> {
   const budget = budgets.get(player) ??
     (await store?.read(player)) ?? { count: 0, next: 0 };
-  if (budget.count >= REACTION_LIMIT || now < budget.next) {
+  if (budget.count >= REACTION_POLICY.perPlayer || now < budget.next) {
     budgets.set(player, budget);
     return false;
   }
-  const next = { count: budget.count + 1, next: now + REACTION_INTERVAL_MS };
+  const next = {
+    count: budget.count + 1,
+    next: now + REACTION_POLICY.intervalMs,
+  };
   await store?.save(player, next);
   budgets.set(player, next);
   return true;
@@ -240,7 +241,7 @@ function createReactionTable() {
     players = stayedPeople({ ...game, stand_ins: game.stand_ins ?? null });
     if (game.outcome !== 'ongoing') {
       if (started && game.outcome !== 'aborted')
-        signOffUntil = now + SIGN_OFF_MS;
+        signOffUntil = now + REACTION_POLICY.signOffMs;
       started = false;
       return;
     }
@@ -274,7 +275,7 @@ function createReactionTable() {
       if (await take(player, ports.clock.now(), ports.reactionStore))
         ports.broadcast(MatchReaction({ from: player, id }), players);
     } catch {
-      budgets.set(player, { count: REACTION_LIMIT, next: 0 });
+      budgets.set(player, { count: REACTION_POLICY.perPlayer, next: 0 });
     }
     return null;
   }

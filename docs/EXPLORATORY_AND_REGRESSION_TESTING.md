@@ -87,12 +87,13 @@ Branch early or late from in-process regressions. Keep new passing orders and pr
 
 Assert offline, open **Send feedback** and reconnect. Check for one automatic issue. On iOS, queue work after a failed `BEGIN`.
 
-Check layout via `bun run experience:coverage --policy full`.
+Run `bun run experience:coverage --policy full`.
 
-- Delay location past 15 s. Save waits. Deny access and check the message.
-- Fail screenshot refresh in markup. Keep the draft, omit stale images.
-- Hide a game before a cue. Expect silence and no vibration.
-- Reject SQL copy. Cue only after retry succeeds.
+- Delay location past 15 s. Save waits. Check denial message.
+- Fail screenshot refresh in markup. Keep draft, omit stale images.
+- Hide a game before a cue. No sound or vibration.
+- Reject SQL copy. Cue only on retry success.
+- Retry a broken Lichess import. No duplicates.
 - Drop a move reply at `before-ack`. Reconnect on the same board, apply once. Refuse search, check retry.
 - Fill storage at probe or migration. Keep unsent rows across worker errors. Deny files, check exit warnings.
 - Pause timers, freeze and resume two tabs. Close the owner, check takeover.

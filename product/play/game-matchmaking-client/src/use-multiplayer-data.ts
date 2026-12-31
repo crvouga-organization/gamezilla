@@ -12,7 +12,7 @@ import {
 import type { MatchRoomGame } from '@product/game-matchmaking-shared/match-room';
 import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
-import { SIGN_OFF_MS } from '@product/game-session-shared/simulation-match-input';
+import { REACTION_POLICY } from '@product/game-session-shared/simulation-match-input';
 import { useMatchedGameAllowance } from '@product/permissions-client/use-can';
 import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
@@ -242,7 +242,10 @@ export function usePlayingRoom(
     () => (finished() === id() ? finished() : undefined),
     (ended) => {
       if (!ended) return;
-      const timer = timers.setTimeout(() => expire(ended), SIGN_OFF_MS);
+      const timer = timers.setTimeout(
+        () => expire(ended),
+        REACTION_POLICY.signOffMs
+      );
       return () => timers.clearTimeout(timer);
     }
   );

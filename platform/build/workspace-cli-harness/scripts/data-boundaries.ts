@@ -14,7 +14,7 @@ export const DATA_TRANSPORT_CATEGORIES = [
   'INJECTED_CLIENT',
 ] as const;
 
-export type DataTransportCategory = (typeof DATA_TRANSPORT_CATEGORIES)[number];
+type DataTransportCategory = (typeof DATA_TRANSPORT_CATEGORIES)[number];
 
 export type DataTransportOwner = {
   readonly path: string;
@@ -24,7 +24,7 @@ export type DataTransportOwner = {
 
 export type DataSource = { readonly path: string; readonly text: string };
 
-export type DataUseRule =
+type DataUseRule =
   | 'http-client'
   | 'fetch'
   | 'api-url'
@@ -57,7 +57,7 @@ const DESCRIPTIONS: Record<DataUseRule, string> = {
 const HTTP_CLIENT_MODULE = new RegExp(
   [
     '^@platform/http-client-server(/|$)',
-    '^@platform/http-client-shared/(types|global|deadline-fetch|fresh-connection|hono-http-client|origin-aware-fetch|origin-health-probe|response-scope|run-http-invocation|scoped-http-client)$',
+    '^@platform/http-client-shared/(types|global|deadline-fetch|fresh-connection|origin-aware-fetch|origin-health-probe|response-scope|run-http-invocation|scoped-http-client)$',
   ].join('|')
 );
 const SOCKET_MODULE = new Set([

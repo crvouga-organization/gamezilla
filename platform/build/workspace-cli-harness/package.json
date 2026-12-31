@@ -49,7 +49,6 @@
     "./test-parts": "./scripts/test-parts.ts",
     "./test-scripts": "./scripts/test-scripts.ts",
     "./toolchain-policy": "./scripts/toolchain-policy.ts",
-    "./ts-node-walk": "./scripts/ts-node-walk.ts",
     "./turbo-ci-catalog": "./scripts/turbo-ci-catalog.ts",
     "./turbo-ci-run": "./scripts/turbo-ci-run.ts",
     "./turbo-ci-threads": "./scripts/turbo-ci-threads.ts",
