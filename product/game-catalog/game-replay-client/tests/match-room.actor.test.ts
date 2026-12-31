@@ -198,7 +198,7 @@ test('the bundled match actor reduces a compact chess move identically to create
   const reply = await askActor(committedWork(seed, event));
   const result = resultData(reply);
   const actual = patchedGame(chessStartGame, result.committed);
-  expect(actual).toEqual(expected);
+  expect<unknown>(actual).toEqual(expected);
   expect(actual).toMatchObject({
     revision: 2,
     fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
