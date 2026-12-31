@@ -7,7 +7,6 @@ import type {
 } from '@product/game-puzzle-shared/interaction-entities';
 import type { Accessor } from 'solid-js';
 import { PuzzleInteractionDb } from './puzzle-interaction-db';
-import type { AcceptedMove } from './recover-puzzle-moves';
 
 type AppendExtra = {
   uci?: string | null;
@@ -22,7 +21,6 @@ type PuzzleWriteArgs = {
   solveIdx: Accessor<number>;
   attemptKey: Accessor<string | null>;
   followedLine?: Accessor<string>;
-  missingMoves?: Accessor<readonly AcceptedMove[]>;
 };
 
 export function usePuzzleInteractionWrites(args: PuzzleWriteArgs): {
@@ -46,18 +44,15 @@ export function usePuzzleInteractionWrites(args: PuzzleWriteArgs): {
     extra?: AppendExtra
   ): Promise<void> => {
     if (myId().length === 0) return;
-    await interactionDb.appendRow(
-      {
-        ownerId: myId(),
-        puzzleId: args.puzzleId(),
-        puzzleRating: args.puzzleRating(),
-        kind,
-        solveIdx: extra?.solveIdx ?? args.solveIdx(),
-        uci: extra?.uci ?? null,
-        correct: extra?.correct ?? null,
-      },
-      args.attemptKey()
-    );
+    await interactionDb.appendRow({
+      ownerId: myId(),
+      puzzleId: args.puzzleId(),
+      puzzleRating: args.puzzleRating(),
+      kind,
+      solveIdx: extra?.solveIdx ?? args.solveIdx(),
+      uci: extra?.uci ?? null,
+      correct: extra?.correct ?? null,
+    });
   };
 
   const finalizePlay = async (
@@ -74,8 +69,6 @@ export function usePuzzleInteractionWrites(args: PuzzleWriteArgs): {
       puzzleRating: args.puzzleRating(),
       puzzleRatingDeviation: args.puzzleRatingDeviation(),
       solveIdx: args.solveIdx(),
-      missingMoves:
-        terminalKind === 'solved' ? (args.missingMoves?.() ?? []) : [],
       terminalKind,
       scorePermille,
       followedLine:

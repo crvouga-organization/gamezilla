@@ -2,11 +2,11 @@ import type { Timers } from '@platform/clock-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
 import type { BlobTransport } from '@platform/sync-engine-results-shared/blob-wire';
+import type { ReleasedAnswers } from '@platform/sync-engine-results-shared/released-answers';
 import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import type { QueryRetryNotice } from '@platform/sync-engine-shared/define-query';
 import type {
   AnyServerMutation,
-  Mutation,
   MutationEnv,
   MutationRegistry,
   MutationResult,
@@ -19,11 +19,20 @@ import type {
 } from '@platform/sync-engine-shared/queries-types';
 import type { EngineBlobs } from '@platform/sync-engine-snapshots-client/engine-blobs';
 import type {
+  MutationFeedback,
+  MutationFeedbackScope,
+  MutationStatus,
+  UnackedWriteRejection,
+} from '@platform/sync-engine-snapshots-client/mutation-status';
+import type {
   OperationSelection,
   OperationWatch,
 } from '@platform/sync-engine-snapshots-client/operation-observer';
 import type { QueryWatch } from '@platform/sync-engine-snapshots-client/query-state';
 import type { RetentionLimits } from '@platform/sync-engine-snapshots-client/result-retention';
+import type { ServerDemand } from '@platform/sync-engine-snapshots-client/server-demand';
+import type { ScheduleNotify } from '@platform/sync-engine-snapshots-client/sql-watch';
+import type { SyncStatusSubscription } from '@platform/sync-engine-snapshots-client/sync-status';
 import type { PostQueries } from '@platform/sync-engine-wire-client/query-wire-response';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { SyncEnginePushOptions } from './attach-configured-push';
@@ -32,19 +41,11 @@ import type {
   LocalDomainSchema,
   LocalMigratePhase,
 } from './local-schema-migrate';
-import type {
-  MutationFeedback,
-  MutationFeedbackScope,
-  MutationStatus,
-  UnackedWriteRejection,
-} from './mutation-status';
 import type { MutationUploadRow } from './mutation-upload-queue';
-import type { ScheduleNotify } from './sql-watch';
 import type {
   QuerySubscription,
   QuerySubscriptionSpec,
 } from './subscription-runtime';
-import type { SyncStatusSubscription } from './sync-status';
 import type { WriteRefusal } from './write-outcome-reads';
 
 export type SyncEngineQuerySubscriptionSpec = {
@@ -73,6 +74,8 @@ export type ClearLocalDataReason =
   | 'revoked'
   | 'replaced';
 
+export type RefreshedLists = 'all' | 'changed';
+
 export type SyncEngine = {
   readonly db: SqlClient;
   watch<T extends Record<string, unknown>>(
@@ -88,11 +91,12 @@ export type SyncEngine = {
     readonly reason?: ClearLocalDataReason;
   }): Promise<void>;
   waitForFirstSync(): Promise<void>;
-  refreshQueries(): Promise<void>;
+  refreshQueries(lists?: RefreshedLists): Promise<void>;
   readonly subscribeQuery: (
     queryName: string,
     parameters: Readonly<Record<string, unknown>>,
     options?: {
+      readonly asksAgain?: boolean;
       readonly onQueryNotice?: (notice: QueryRetryNotice | null) => void;
     }
   ) => QuerySubscription;
@@ -112,6 +116,7 @@ export type SyncEngine = {
   readonly listRejections: () => Promise<readonly UnackedWriteRejection[]>;
   readonly unheardRefusals: () => WatchSubscription<readonly WriteRefusal[]>;
   readonly pendingMutationCount: () => Promise<number>;
+  readonly shareWaitingChanges?: (() => Promise<void>) | undefined;
   readonly blobs: EngineBlobs;
   readonly cancelUnacceptedMutation: (
     mutationId: string
@@ -120,11 +125,6 @@ export type SyncEngine = {
     | ((id: string, signal: AbortSignal) => (() => void) | undefined)
     | undefined;
   readonly wakeUploads: () => void;
-  readonly notifyLocalMutation: (
-    mutation: Mutation<unknown>,
-    args: unknown,
-    capture: import('@platform/sync-engine-shared/write-capture').WriteCaptureSnapshot
-  ) => void;
   readonly ensurePush: () => void;
   readonly registerMutationDrain: (drain: () => Promise<void>) => () => void;
 };
@@ -155,6 +155,8 @@ export type CreateLocalSyncEngineOptions = {
   readonly reconcileIntervalMs?: number;
   readonly schemaEpoch?: number;
   readonly waitUntilAvailable?: (signal?: AbortSignal | null) => Promise<void>;
+  readonly serverDemand?: ServerDemand | undefined;
+  readonly releasedAnswers?: ReleasedAnswers | undefined;
   readonly onLocalMigratePhase?: (
     phase: LocalMigratePhase
   ) => void | Promise<void>;

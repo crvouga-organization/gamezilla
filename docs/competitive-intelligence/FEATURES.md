@@ -20,7 +20,7 @@ How quickly does a newcomer reach a first meaningful move?
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Play without an account | behind | [present 4/5](OURS.md#oursguest-play) | [cardgames-io.guest-play](rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 36 |
-| Short path to the first move | incomplete | [partial 2/5](OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 28 |
+| Short path to the first move | incomplete | [partial 3/5](OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 28 |
 | First-run guidance | incomplete | [partial 3/5](OURS.md#oursonboarding-guidance) | [cardgames-io.onboarding-guidance](rivals/CARDGAMES_IO.md#cardgames-ioonboarding-guidance) 4/5 | 23 |
 
 ## Account and identity
@@ -40,7 +40,7 @@ Can a player find what they want and get back again?
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Primary navigation | behind | [present 3/5](OURS.md#oursprimary-navigation) | [cardgames-io.primary-navigation](rivals/CARDGAMES_IO.md#cardgames-ioprimary-navigation) 4/5 | 33 |
-| Search | incomplete | [partial 2/5](OURS.md#oursglobal-search) | [colonist.global-search](rivals/COLONIST.md#colonistglobal-search) 3/5 | 19 |
+| Search | incomplete | [partial 3/5](OURS.md#oursglobal-search) | [colonist.global-search](rivals/COLONIST.md#colonistglobal-search) 3/5 | 19 |
 | Return to unfinished play | level | [present 4/5](OURS.md#oursresume-prompt) | [words-with-friends.resume-prompt](rivals/WORDS_WITH_FRIENDS.md#words-with-friendsresume-prompt) 4/5 | 24 |
 
 ## Game discovery and setup
@@ -73,10 +73,10 @@ How do people get into the same game and through it?
 | --- | --- | --- | --- | --- |
 | Invite by link | behind | [present 3/5](OURS.md#oursinvite-by-link) | [papergames.invite-by-link.connect-four](rivals/PAPERGAMES.md#papergamesinvite-by-linkconnect-four) 5/5 | 29 |
 | Guests can accept an invitation | behind | [present 3/5](OURS.md#oursinvite-without-account) | [skribbl.invite-without-account](rivals/SKRIBBL.md#skribblinvite-without-account) 5/5 | 20 |
-| Private game | behind | [present 2/5](OURS.md#oursprivate-game) | [papergames.private-game.connect-four](rivals/PAPERGAMES.md#papergamesprivate-gameconnect-four) 4/5 | 23 |
+| Private game | behind | [present 3/5](OURS.md#oursprivate-game) | [papergames.private-game.connect-four](rivals/PAPERGAMES.md#papergamesprivate-gameconnect-four) 4/5 | 23 |
 | Open games to join | incomplete | [partial 2/5](OURS.md#ourspublic-open-games) | [colonist.public-open-games](rivals/COLONIST.md#colonistpublic-open-games) 4/5 | 19 |
 | Play over days | incomplete | [partial 2/5](OURS.md#ourscorrespondence-play) | [chess-com.correspondence-play.chess](rivals/CHESS_COM.md#chess-comcorrespondence-playchess) 4/5 | 17 |
-| Rematch | behind | [present 2/5](OURS.md#oursrematch) | [cardgames-io.rematch.hearts](rivals/CARDGAMES_IO.md#cardgames-iorematchhearts) 4/5 | 17 |
+| Rematch | level | [present 4/5](OURS.md#oursrematch) | [cardgames-io.rematch.hearts](rivals/CARDGAMES_IO.md#cardgames-iorematchhearts) 4/5 | 17 |
 | Ending early | level | [present 4/5](OURS.md#oursdraw-resign-abort) | [fleet-battle.draw-resign-abort.battleship](rivals/FLEET_BATTLE.md#fleet-battledraw-resign-abortbattleship) 4/5 | 18 |
 | Absent opponent handling | incomplete | [partial 3/5](OURS.md#oursdisconnect-handling) | [poki.disconnect-handling.chess](rivals/POKI.md#pokidisconnect-handlingchess) 4/5 | 22 |
 
@@ -110,7 +110,7 @@ What persistent or live places can a group share?
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Shared room | level | [present 4/5](OURS.md#oursshared-room) | [skribbl.shared-room](rivals/SKRIBBL.md#skribblshared-room) 4/5 | 17 |
-| Presence | behind | [present 3/5](OURS.md#oursroom-presence) | [skribbl.room-presence](rivals/SKRIBBL.md#skribblroom-presence) 4/5 | 17 |
+| Presence | level | [present 4/5](OURS.md#oursroom-presence) | [skribbl.room-presence](rivals/SKRIBBL.md#skribblroom-presence) 4/5 | 17 |
 | Voice or video | missing | [absent 1/5](OURS.md#oursvoice-or-video) | [board-game-arena.voice-or-video](rivals/BOARD_GAME_ARENA.md#board-game-arenavoice-or-video) | 18 |
 
 ## Watching
@@ -120,7 +120,7 @@ Can other people follow a game as it happens or afterwards?
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Watch live | incomplete | [partial 3/5](OURS.md#ourslive-spectating) | [playok.live-spectating.chess](rivals/PLAYOK.md#playoklive-spectatingchess) 4/5 | 17 |
-| Replay a finished game | behind | [present 3/5](OURS.md#oursreplay-viewer) | [cardgames-io.replay-viewer.chess](rivals/CARDGAMES_IO.md#cardgames-ioreplay-viewerchess) 4/5 | 18 |
+| Replay a finished game | level | [present 4/5](OURS.md#oursreplay-viewer) | [cardgames-io.replay-viewer.chess](rivals/CARDGAMES_IO.md#cardgames-ioreplay-viewerchess) 4/5 | 18 |
 | Share a result | incomplete | [partial 2/5](OURS.md#oursshareable-result) | [playok.shareable-result.chess](rivals/PLAYOK.md#playokshareable-resultchess) 3/5 | 22 |
 
 ## Ratings and rankings
@@ -157,15 +157,15 @@ How does the product help a player improve?
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Teaching the rules (battleship) | incomplete | [partial 3/5](OURS.md#oursrules-teachingbattleship) | [fleet-battle.rules-teaching](rivals/FLEET_BATTLE.md#fleet-battlerules-teaching) 4/5 | 9 |
-| Teaching the rules (chess) | incomplete | [partial 2/5](OURS.md#oursrules-teachingchess) | [poki.rules-teaching.chess](rivals/POKI.md#pokirules-teachingchess) 4/5 | 16 |
+| Teaching the rules (battleship) | level | [present 4/5](OURS.md#oursrules-teachingbattleship) | [fleet-battle.rules-teaching](rivals/FLEET_BATTLE.md#fleet-battlerules-teaching) 4/5 | 9 |
+| Teaching the rules (chess) | level | [present 4/5](OURS.md#oursrules-teachingchess) | [poki.rules-teaching.chess](rivals/POKI.md#pokirules-teachingchess) 4/5 | 16 |
 | Teaching the rules (connect-four) | ahead | [present 4/5](OURS.md#oursrules-teachingconnect-four) | [plato.rules-teaching](rivals/PLATO.md#platorules-teaching) 3/5 | 6 |
 | Teaching the rules (hearts) | level | [present 3/5](OURS.md#oursrules-teachinghearts) | [cardgames-io.rules-teaching](rivals/CARDGAMES_IO.md#cardgames-iorules-teaching) 3/5 | 6 |
 | Teaching the rules (light-cycles) | unknown | [partial 2/5](OURS.md#oursrules-teachinglight-cycles) |  | 0 |
 | Teaching the rules (numberlink) | unrated | [present 4/5](OURS.md#oursrules-teachingnumberlink) | [connect-balls.rules-teaching](rivals/CONNECT_BALLS.md#connect-ballsrules-teaching) | 3 |
 | Teaching the rules (pong) | unrated | [present 3/5](OURS.md#oursrules-teachingpong) | [poki.rules-teaching](rivals/POKI.md#pokirules-teaching) | 3 |
 | Teaching the rules (quoridor) | unrated | [present 4/5](OURS.md#oursrules-teachingquoridor) | [board-game-arena.rules-teaching](rivals/BOARD_GAME_ARENA.md#board-game-arenarules-teaching) | 1 |
-| Teaching the rules (sokoban) | behind | [present 3/5](OURS.md#oursrules-teachingsokoban) | [unblock-me.rules-teaching](rivals/UNBLOCK_ME.md#unblock-merules-teaching) 4/5 | 1 |
+| Teaching the rules (sokoban) | level | [present 4/5](OURS.md#oursrules-teachingsokoban) | [unblock-me.rules-teaching](rivals/UNBLOCK_ME.md#unblock-merules-teaching) 4/5 | 1 |
 | Teaching the rules (word-tiles) | unrated | [present 3/5](OURS.md#oursrules-teachingword-tiles) | [classic-words.rules-teaching](rivals/CLASSIC_WORDS.md#classic-wordsrules-teaching) | 5 |
 | Lessons | behind | [present 3/5](OURS.md#oursstructured-lessons) | [board-game-arena.structured-lessons](rivals/BOARD_GAME_ARENA.md#board-game-arenastructured-lessons) 4/5 | 24 |
 | Computer analysis (battleship) | unrated | [partial 3/5](OURS.md#oursgame-analysisbattleship) | [game-pigeon.game-analysis](rivals/GAME_PIGEON.md#game-pigeongame-analysis) | 3 |
@@ -180,7 +180,7 @@ How does the product help a player improve?
 | Explained review (hearts) | unmatched | [partial 2/5](OURS.md#oursplain-language-reviewhearts) |  | 1 |
 | Explained review (quoridor) | unknown | [present 4/5](OURS.md#oursplain-language-reviewquoridor) |  | 0 |
 | Explained review (word-tiles) | unrated | [present 3/5](OURS.md#oursplain-language-reviewword-tiles) | [nyt-crossplay.plain-language-review.word-tiles](rivals/NYT_CROSSPLAY.md#nyt-crossplayplain-language-reviewword-tiles) | 5 |
-| Guide during play | incomplete | [partial 3/5](OURS.md#oursin-game-assistant) | [cardgames-io.in-game-assistant](rivals/CARDGAMES_IO.md#cardgames-ioin-game-assistant) 4/5 | 18 |
+| Guide during play | incomplete | [partial 4/5](OURS.md#oursin-game-assistant) | [cardgames-io.in-game-assistant](rivals/CARDGAMES_IO.md#cardgames-ioin-game-assistant) 4/5 | 18 |
 
 ## Puzzles and practice
 
@@ -201,21 +201,21 @@ How is solo problem solving selected, paced and rewarded?
 | Timed and streak modes (quoridor) | unknown | [absent](OURS.md#ourspuzzle-modesquoridor) |  | 0 |
 | Timed and streak modes (sokoban) | missing | [absent](OURS.md#ourspuzzle-modessokoban) | [unblock-me.puzzle-modes.sokoban](rivals/UNBLOCK_ME.md#unblock-mepuzzle-modessokoban) | 1 |
 | Daily puzzle (battleship) | missing | [absent](OURS.md#oursdaily-puzzlebattleship) | [cardgames-io.daily-puzzle](rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 6 |
-| Daily puzzle (chess) | incomplete | [partial 2/5](OURS.md#oursdaily-puzzlechess) | [poki.daily-puzzle.chess](rivals/POKI.md#pokidaily-puzzlechess) 5/5 | 11 |
+| Daily puzzle (chess) | behind | [present 3/5](OURS.md#oursdaily-puzzlechess) | [poki.daily-puzzle.chess](rivals/POKI.md#pokidaily-puzzlechess) 5/5 | 11 |
 | Daily puzzle (connect-four) | missing | [absent](OURS.md#oursdaily-puzzleconnect-four) | [papergames.daily-puzzle](rivals/PAPERGAMES.md#papergamesdaily-puzzle) 4/5 | 4 |
 | Daily puzzle (hearts) | missing | [absent](OURS.md#oursdaily-puzzlehearts) | [cardgames-io.daily-puzzle](rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 5 |
 | Daily puzzle (light-cycles) | unknown | [absent](OURS.md#oursdaily-puzzlelight-cycles) |  | 0 |
-| Daily puzzle (numberlink) | unrated | [present 2/5](OURS.md#oursdaily-puzzlenumberlink) | [dot-knot.daily-puzzle](rivals/DOT_KNOT.md#dot-knotdaily-puzzle) | 4 |
+| Daily puzzle (numberlink) | unrated | [present 3/5](OURS.md#oursdaily-puzzlenumberlink) | [dot-knot.daily-puzzle](rivals/DOT_KNOT.md#dot-knotdaily-puzzle) | 4 |
 | Daily puzzle (pong) | unknown | [absent](OURS.md#oursdaily-puzzlepong) |  | 0 |
 | Daily puzzle (quoridor) | unknown | [absent](OURS.md#oursdaily-puzzlequoridor) |  | 1 |
-| Daily puzzle (sokoban) | unrated | [present 2/5](OURS.md#oursdaily-puzzlesokoban) | [unblock-me.daily-puzzle](rivals/UNBLOCK_ME.md#unblock-medaily-puzzle) | 1 |
-| Daily puzzle (word-tiles) | behind | [present 2/5](OURS.md#oursdaily-puzzleword-tiles) | [scrabble-go.daily-puzzle](rivals/SCRABBLE_GO.md#scrabble-godaily-puzzle) 4/5 | 5 |
-| Hints and solutions (chess) | behind | [present 3/5](OURS.md#ourspuzzle-hintschess) | [chess-com.puzzle-hints.chess](rivals/CHESS_COM.md#chess-compuzzle-hintschess) 5/5 | 9 |
+| Daily puzzle (sokoban) | unrated | [present 3/5](OURS.md#oursdaily-puzzlesokoban) | [unblock-me.daily-puzzle](rivals/UNBLOCK_ME.md#unblock-medaily-puzzle) | 1 |
+| Daily puzzle (word-tiles) | behind | [present 3/5](OURS.md#oursdaily-puzzleword-tiles) | [scrabble-go.daily-puzzle](rivals/SCRABBLE_GO.md#scrabble-godaily-puzzle) 4/5 | 5 |
+| Hints and solutions (chess) | behind | [present 4/5](OURS.md#ourspuzzle-hintschess) | [chess-com.puzzle-hints.chess](rivals/CHESS_COM.md#chess-compuzzle-hintschess) 5/5 | 9 |
 | Hints and solutions (numberlink) | unrated | [partial 3/5](OURS.md#ourspuzzle-hintsnumberlink) | [dot-knot.puzzle-hints.numberlink](rivals/DOT_KNOT.md#dot-knotpuzzle-hintsnumberlink) | 5 |
 | Hints and solutions (quoridor) | unknown | [partial 3/5](OURS.md#ourspuzzle-hintsquoridor) |  | 0 |
 | Hints and solutions (sokoban) | unrated | [partial 3/5](OURS.md#ourspuzzle-hintssokoban) | [unblock-me.puzzle-hints.sokoban](rivals/UNBLOCK_ME.md#unblock-mepuzzle-hintssokoban) | 1 |
 | Completion feedback (chess) | behind | [present 3/5](OURS.md#ourspuzzle-completion-feedbackchess) | [papergames.puzzle-completion-feedback.chess](rivals/PAPERGAMES.md#papergamespuzzle-completion-feedbackchess) 4/5 | 7 |
-| Completion feedback (numberlink) | behind | [present 3/5](OURS.md#ourspuzzle-completion-feedbacknumberlink) | [flow-free.puzzle-completion-feedback.numberlink](rivals/FLOW_FREE.md#flow-freepuzzle-completion-feedbacknumberlink) 4/5 | 3 |
+| Completion feedback (numberlink) | level | [present 4/5](OURS.md#ourspuzzle-completion-feedbacknumberlink) | [flow-free.puzzle-completion-feedback.numberlink](rivals/FLOW_FREE.md#flow-freepuzzle-completion-feedbacknumberlink) 4/5 | 3 |
 | Completion feedback (quoridor) | unknown | [partial 3/5](OURS.md#ourspuzzle-completion-feedbackquoridor) |  | 0 |
 | Completion feedback (sokoban) | unknown | [present 4/5](OURS.md#ourspuzzle-completion-feedbacksokoban) |  | 0 |
 | Make and share puzzles (chess) | missing | [absent](OURS.md#ourspuzzle-creationchess) | [chess-com.puzzle-creation](rivals/CHESS_COM.md#chess-compuzzle-creation) | 7 |
@@ -229,7 +229,7 @@ What brings a player back tomorrow?
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Streaks | incomplete | [partial 2/5](OURS.md#oursstreaks) | [papergames.streaks](rivals/PAPERGAMES.md#papergamesstreaks) 4/5 | 23 |
+| Streaks | behind | [present 3/5](OURS.md#oursstreaks) | [papergames.streaks](rivals/PAPERGAMES.md#papergamesstreaks) 4/5 | 23 |
 | Achievements and levels | missing | [absent 1/5](OURS.md#oursachievements) | [chess-com.achievements](rivals/CHESS_COM.md#chess-comachievements) 4/5 | 32 |
 
 ## Preferences
@@ -291,8 +291,8 @@ What is paid, how is it asked for, and what does it interrupt?
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Advertising load | ahead | [present 5/5](OURS.md#oursad-interruption) | [fleet-battle.ad-interruption](rivals/FLEET_BATTLE.md#fleet-battlead-interruption) 4/5 | 37 |
-| Paid plan | behind | [present 3/5](OURS.md#ourspaid-tier) | [colonist.paid-tier](rivals/COLONIST.md#colonistpaid-tier) 4/5 | 38 |
-| Limits and upsell timing | behind | [present 2/5](OURS.md#ourspaywall-timing) | [board-game-arena.paywall-timing](rivals/BOARD_GAME_ARENA.md#board-game-arenapaywall-timing) 4/5 | 37 |
+| Paid plan | level | [present 4/5](OURS.md#ourspaid-tier) | [colonist.paid-tier](rivals/COLONIST.md#colonistpaid-tier) 4/5 | 38 |
+| Limits and upsell timing | level | [present 4/5](OURS.md#ourspaywall-timing) | [board-game-arena.paywall-timing](rivals/BOARD_GAME_ARENA.md#board-game-arenapaywall-timing) 4/5 | 37 |
 
 ## Board interaction
 

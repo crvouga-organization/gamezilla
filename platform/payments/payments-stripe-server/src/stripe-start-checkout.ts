@@ -26,7 +26,7 @@ async function createStripeCustomer(
       ...(input.email === null ? {} : { email: input.email }),
       metadata: { accountId: input.accountId },
     },
-    { idempotencyKey: `membership-customer:${input.accountId}` }
+    { idempotencyKey: `subscription-customer:${input.accountId}` }
   );
   return created.id;
 }
@@ -128,7 +128,7 @@ async function createSubscriptionSession(
       cancel_url: args.returnUrl,
     },
     {
-      idempotencyKey: `membership-checkout:${args.customer}:${args.generation}`,
+      idempotencyKey: `subscription-checkout:${args.customer}:${args.generation}`,
     }
   );
   return session.url ?? '';
@@ -152,7 +152,7 @@ async function liveSubscription(
   const change = live === null ? null : await args.changeOf(live);
   return change === null
     ? null
-    : { kind: 'live_membership', customerId: customer, change };
+    : { kind: 'live_subscription', customerId: customer, change };
 }
 
 export async function startStripeCheckout(

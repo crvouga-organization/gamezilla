@@ -186,7 +186,7 @@ function ShownBoard(props: {
   );
   const turn = seatTurn(props, cells);
   const offer = createMemo(() => {
-    const play = pending();
+    const play = props.draft.over() ? null : pending();
     return play
       ? challengeOffer({
           draft: props.draft,
@@ -206,7 +206,7 @@ function ShownBoard(props: {
         points={points()}
         bonuses={bonuses()}
         scoring={<FinalScoring game={props} />}
-        finished={props.position.ended !== null || completedReplay(props.draft)}
+        finished={props.draft.over() || completedReplay(props.draft)}
         replay={props.draft.props.replay}
         turn={offer() ? heldRack(turn()) : turn()}
         offer={offer()}

@@ -51,6 +51,11 @@ export type PongArenaGeometry = {
 export const PORTAL_WARP_COOLDOWN_TICKS = 18;
 export const BUMPER_SPEED_KICK = 18;
 export const PORTAL_SPEED_KICK = 12;
+const CONTACTS_BETWEEN_RETURNS = 5;
+
+export function arenaRests(contacts: number): boolean {
+  return contacts >= CONTACTS_BETWEEN_RETURNS;
+}
 
 const EMPTY_GEOMETRY: PongArenaGeometry = Object.freeze({
   bumpers: [],

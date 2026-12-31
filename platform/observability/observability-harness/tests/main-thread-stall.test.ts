@@ -9,6 +9,7 @@ import {
   installMainThreadStallWatch,
   STALL_PROBE_MS,
   STALL_THRESHOLD_MS,
+  webLongTasks,
 } from '@platform/observability-client/main-thread-stall';
 import { ATTR } from '@platform/observability-shared/attributes';
 
@@ -114,4 +115,67 @@ test('a hidden page is not watched, and time spent hidden is not a stall', async
   expect(await stalls()).toEqual([]);
   watched.remove();
   expect(watched.watching()).toBe(false);
+});
+
+type Report = ConstructorParameters<typeof PerformanceObserver>[0];
+
+function observerOf(supported: readonly string[]) {
+  const reports = new Set<Report>();
+  class ReportedEntries {
+    static readonly supportedEntryTypes = supported;
+    constructor(private readonly report: Report) {}
+    observe(options: PerformanceObserverInit) {
+      expect(options).toEqual({ type: 'longtask' });
+      reports.add(this.report);
+    }
+    disconnect() {
+      reports.delete(this.report);
+    }
+  }
+  const Observer: typeof PerformanceObserver = Object.assign(ReportedEntries);
+  const hold = (startTime: number, duration: number) => {
+    for (const report of reports)
+      Reflect.apply(report, undefined, [
+        { getEntries: () => [{ startTime, duration }] },
+      ]);
+  };
+  return { Observer, hold };
+}
+
+test('a browser that reports long tasks is watched without waking the page', async () => {
+  const { Observer, hold } = observerOf(['longtask']);
+  let timers = 0;
+  const tab = createInMemoryPage();
+  const remove = installMainThreadStallWatch({
+    now: () => START_MS,
+    timers: {
+      setInterval: () => {
+        timers += 1;
+      },
+      clearInterval: () => undefined,
+    },
+    page: tab.page,
+    longTasks: webLongTasks(START_MS, Observer),
+  });
+
+  hold(200, STALL_THRESHOLD_MS - 1);
+  hold(500, 520);
+  tab.setHidden(true);
+  hold(2_000, 900);
+  tab.setHidden(false);
+  hold(4_000, 300);
+  remove();
+  hold(6_000, 300);
+
+  expect(await stalls()).toEqual([
+    { startMs: START_MS + 500, heldMs: 520 },
+    { startMs: START_MS + 4_000, heldMs: 300 },
+  ]);
+  expect(timers).toBe(0);
+});
+
+test('a browser with no long task report is probed instead', () => {
+  const { Observer } = observerOf(['paint']);
+
+  expect(webLongTasks(START_MS, Observer)).toBeUndefined();
 });

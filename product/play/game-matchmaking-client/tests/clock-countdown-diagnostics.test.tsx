@@ -6,7 +6,7 @@ import {
   SyncEngineProvider,
   useSyncEngineInstance,
 } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { useClockCountdown } from '@product/game-matchmaking-client/use-low-on-time';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { GameCuePortProvider } from '@product/turn-game-client/game-cue-port';

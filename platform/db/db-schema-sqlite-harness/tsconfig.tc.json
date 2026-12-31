@@ -6,6 +6,7 @@
   },
   "include": [
     "../../std/ts-reset-shared/src/ts-reset.ts",
+    "./src/**/*.ts",
     "./tests/**/*.ts",
     "./tests/**/*.tsx"
   ],

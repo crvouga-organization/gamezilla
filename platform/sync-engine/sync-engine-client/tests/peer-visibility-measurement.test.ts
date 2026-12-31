@@ -19,9 +19,9 @@ import {
 import { migrateLocalSchema } from '@platform/sync-engine-client/local-schema-migrate';
 import { createPushSubscriptions } from '@platform/sync-engine-client/push-subscriptions';
 import { SubscriptionRuntime } from '@platform/sync-engine-client/subscription-runtime';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { readLastPushSeq } from '@platform/sync-engine-shared/push-applied';
 import type { QueryDef } from '@platform/sync-engine-shared/queries-types';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { emptySql, unexpectedCall } from './engine-doubles';
 
 afterEach(() => metrics.disable());

@@ -19,5 +19,9 @@ test('Hearts is played with people through the vs-human choice', async () => {
   expect(offered).toContain('vs-human');
   expect(offered).not.toContain('game-session');
   await s.apply(openGameChoice, 'alice', 'vs-human');
-  expect(await s.read(readGameSessionScreen, 'alice')).not.toBeNull();
+  const screen = await s.until(
+    (world) => readGameSessionScreen(world, 'alice'),
+    { maxMs: 5000, pred: (shown) => shown !== null }
+  );
+  expect(screen).not.toBeNull();
 }, 30_000);

@@ -145,7 +145,7 @@ class OtherProviderBilling implements SubscriptionBilling {
     const live = this.livePlan(customerId);
     if (live !== undefined) {
       return Promise.resolve({
-        kind: 'live_membership',
+        kind: 'live_subscription',
         customerId,
         change: this.changeOf(live, false),
       });
@@ -186,7 +186,7 @@ class OtherProviderBilling implements SubscriptionBilling {
     const plan = this.world.plans.get(event.ref);
     if (plan === undefined) return Promise.resolve({ kind: 'ignored' });
     return Promise.resolve({
-      kind: 'membership',
+      kind: 'subscription',
       ...this.changeOf(plan, event.topic === 'plan.subscription_ended'),
     });
   }
@@ -219,7 +219,7 @@ class OtherProviderBilling implements SubscriptionBilling {
       )
       .filter((plan) =>
         isSubscriptionListed(
-          this.changeOf(plan, false).membership,
+          this.changeOf(plan, false).subscription,
           request.endedSinceMs
         )
       )
@@ -230,7 +230,7 @@ class OtherProviderBilling implements SubscriptionBilling {
         subscriptionId: plan.ref,
         customerId: plan.holder,
         accountId: plan.buyer,
-        subscription: this.changeOf(plan, false).membership,
+        subscription: this.changeOf(plan, false).subscription,
       })),
       cursor: live.length > page.length ? (page.at(-1)?.ref ?? null) : null,
     });
@@ -246,7 +246,7 @@ class OtherProviderBilling implements SubscriptionBilling {
       customerId: plan.holder,
       subscriptionId: plan.ref,
       offerPriceKey: offerKey ?? null,
-      membership: {
+      subscription: {
         status,
         periodEndMs: plan.stoppedAt ?? plan.paidThrough,
         endsAtPeriodEnd: status !== 'ended' && plan.phase === 'stopping',

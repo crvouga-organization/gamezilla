@@ -40,6 +40,7 @@ function assertConsumerPayload<P>(
 type UnpreparedDef<P> = {
   readonly id: string;
   readonly delivery?: OutboxConsumerDef['delivery'];
+  readonly erases?: readonly string[];
   readonly on: MessageTag<P>;
   readonly retryPolicy?: OutboxRetryPolicy;
   readonly prepare?: undefined;
@@ -80,6 +81,7 @@ export function defineOutboxConsumer<P, Prepared>(
       ...(def.retryPolicy !== undefined
         ? { retryPolicy: def.retryPolicy }
         : {}),
+      ...(def.erases === undefined ? {} : { erases: def.erases }),
       handler: def.handler,
     };
   }
@@ -121,6 +123,7 @@ type PassOnDef<P> = {
   readonly delivery?: OutboxConsumerDef['delivery'];
   readonly on: MessageTag<P>;
   readonly retryPolicy?: OutboxRetryPolicy;
+  readonly unordered?: true;
   readonly passOn: (
     ctx: OutboxPrepareCtx,
     payload: P
@@ -129,6 +132,7 @@ type PassOnDef<P> = {
 
 export function defineOutboxPassOn<P>({
   passOn,
+  unordered,
   ...def
 }: PassOnDef<P>): OutboxConsumerDef<P> {
   return {
@@ -138,6 +142,7 @@ export function defineOutboxPassOn<P>({
       handler: async (_ctx, _payload, passedOn) => passedOn,
     }),
     writesNothing: true,
+    ...(unordered === undefined ? {} : { unordered }),
   };
 }
 
@@ -154,6 +159,7 @@ function eraseConsumer<P>(consumer: OutboxConsumerDef<P>): OutboxConsumerDef {
       : {}),
     ...(consumer.erases !== undefined ? { erases: consumer.erases } : {}),
     ...(consumer.writesNothing === undefined ? {} : { writesNothing: true }),
+    ...(consumer.unordered === undefined ? {} : { unordered: true }),
     ...(consumer.prepareAndBind === undefined
       ? {}
       : { prepareAndBind: consumer.prepareAndBind }),
@@ -184,6 +190,40 @@ export class OutboxConsumerRegistry {
     this.byId.set(erased.id, erased);
     list.push(erased);
     this.byType.set(erased.on.type, list);
+  }
+
+  replace<P>(consumer: OutboxConsumerDef<P>): void {
+    const existing = this.byId.get(consumer.id);
+    assert.defined(
+      existing,
+      `cannot replace unregistered outbox consumer id: ${consumer.id}`
+    );
+    assert.ok(
+      existing.on.type === consumer.on.type,
+      `replacement outbox consumer ${consumer.id} must handle ${existing.on.type}`
+    );
+    const list = this.byType.get(existing.on.type);
+    assert.defined(
+      list,
+      `missing message type bucket for outbox consumer: ${consumer.id}`
+    );
+    assert.ok(
+      list.length === 1 ||
+        (consumer.recurEveryMs === undefined &&
+          list.every(
+            (other) =>
+              other.id === consumer.id || other.recurEveryMs === undefined
+          )),
+      `a recurring outbox consumer must be the only consumer of ${consumer.on.type}: each recurring consumer sends one event per slot, and every consumer of the type receives it`
+    );
+    const index = list.findIndex((item) => item.id === consumer.id);
+    assert.ok(
+      index !== -1,
+      `missing outbox consumer ${consumer.id} in type bucket`
+    );
+    const erased = eraseConsumer(consumer);
+    this.byId.set(erased.id, erased);
+    list[index] = erased;
   }
 
   registerAll(consumers: ReadonlyArray<OutboxConsumerDef>): void {

@@ -127,6 +127,7 @@ function createTopicEntry(
     authorize: createSpaceRoomAuthorizer(games),
     timers: env.timers,
     effectHandlers: [schedule.handler],
+    onForgotten: () => schedule.runtime.replaceAll([]),
   });
   schedule.bindInject((cmd) =>
     server.injectCommand({
@@ -357,8 +358,8 @@ async function admitLoopbackTransport(
 function createRoomServices(state: RoomNodeState): RoomServerApp['services'] {
   const { getOrCreate } = state;
   const services: RoomServerApp['services'] = {
-    async sendAndDisconnect(topic, commandId, payload, identity) {
-      const receipt = await services.send(topic, commandId, payload);
+    async sendAndDisconnect(topic, commandId, payload, ...[identity, options]) {
+      const receipt = await services.send(topic, commandId, payload, options);
       await services.disconnect(topic, identity);
       return receipt;
     },
@@ -376,13 +377,14 @@ function createRoomServices(state: RoomNodeState): RoomServerApp['services'] {
       const entry = state.topics.get(topic);
       return entry !== undefined && entry.server.hasAuthority();
     },
-    async send(topic, commandId, payload) {
+    async send(topic, commandId, payload, options) {
       const entry = getOrCreate(topic);
       await entry.ready;
       return entry.server.injectServiceCommand({
         id: commandId,
         identity: ROOM_SERVICE_IDENTITY,
         payload,
+        ...options,
       });
     },
     async eraseIdentity(topic, identity, replacement) {

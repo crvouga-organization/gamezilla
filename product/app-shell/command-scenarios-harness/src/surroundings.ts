@@ -1,10 +1,77 @@
 import { present } from '@platform/assert-shared/present';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import {
+  canSubscribeToTopic,
+  defaultEntryChannel,
+} from '@product/app-module-shared/sync';
 import type { createServer } from '@product/app-root-server/create-server';
+import { APP } from '@product/app-shell-shared/app-subs';
 import { LOADED_GAME_PLUGINS } from '@product/app-shell-shared/game-plugins-loader';
+import { localSchema } from '@product/app-shell-shared/local-schema';
+import type { Table } from '@product/command-contents-harness/database';
+import type { AppOnThePhone } from '@product/command-contents-harness/phones';
+import { mutationEnvFor } from '@product/permissions-shared/world';
 import type { RoomServerApp } from '@product/spaces-harness/in-process-room-node';
 import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
-import type { Table } from './database';
+
+const OF_A_GAME = { gameId: 'sokoban' };
+const FROM_THE_START = {
+  beforeAt: '9999-12-31T23:59:59.999Z',
+  beforeId: '',
+};
+
+const ALSO_ASKED: AppOnThePhone['alsoAsked'] = {
+  puzzleContentAttemptsOwned: {
+    ...OF_A_GAME,
+    ...FROM_THE_START,
+    beforeOrder: Number.MAX_SAFE_INTEGER,
+    unfinishedOnly: false,
+  },
+  puzzleContentOwned: { ...OF_A_GAME, afterId: '' },
+  puzzleContentPackProgress: OF_A_GAME,
+  puzzleContentPlatformPacks: OF_A_GAME,
+  puzzleContentPublished: { ...OF_A_GAME, ...FROM_THE_START },
+};
+
+const isDeleted = ({ deleted_at }: Readonly<Record<string, unknown>>) =>
+  deleted_at !== null;
+
+const HEARD_ANOTHER_WAY: AppOnThePhone['heardAnotherWay'] = [
+  {
+    list: 'chessMultiplayerSession',
+    table: 'profile',
+    reason:
+      'the new name of an earlier opponent is read when they meet or are looked up',
+    isIt: (row) => !isDeleted(row),
+  },
+  {
+    list: 'openSpaceSessions',
+    table: 'spaces_open_sessions',
+    reason:
+      'a device closes its own session as soon as it hears that the space stopped',
+    isIt: isDeleted,
+  },
+];
+
+export const THIS_APP: AppOnThePhone = {
+  queries: APP.queries,
+  topicMap: APP.topicMap,
+  ownChannel: defaultEntryChannel,
+  mayHear: canSubscribeToTopic,
+  alsoAsked: ALSO_ASKED,
+  heardAnotherWay: HEARD_ANOTHER_WAY,
+  schema: localSchema,
+  envOf: ({ id, member, hasAccount }, nowMs) => ({
+    ...mutationEnvFor(
+      hasAccount ? 'account without a subscription' : 'guest',
+      nowMs
+    ),
+    actorId: member,
+    accountId: hasAccount ? member : null,
+    deviceId: id,
+    createId: () => id,
+  }),
+};
 
 type ServerEnv = Parameters<typeof createServer>[0];
 export type FileStore = NonNullable<ServerEnv['blob']>;
@@ -218,32 +285,33 @@ export function tableOfFiles(files: Files): Table {
 
 export type Payments = NonNullable<ServerEnv['billing']>;
 type Provider = Payments['checkout'];
-type Membership = NonNullable<
+type Subscription = NonNullable<
   Awaited<ReturnType<Provider['readLiveSubscription']>>
 >;
 
-export const PROVIDER = 'stripe';
+export const LEAVING_MEMBER = {
+  provider: 'stripe',
+  customerId: 'customer-who-is-leaving',
+};
 const PRICE = 'subscription_monthly';
-export const LEAVING_CUSTOMER = 'customer-who-is-leaving';
-const LEAVING_MEMBERSHIP = 'membership-that-is-ending';
+const LEAVING_SUBSCRIPTION = 'subscription-that-is-ending';
 const CHECKOUT_PAGE = 'https://pay.example.test/checkout';
 const PORTAL_PAGE = 'https://pay.example.test/portal';
 
-function membershipThatEnds(periodEndMs: number): Membership {
+function subscriptionThatEnds(periodEndMs: number): Subscription {
   return {
-    provider: PROVIDER,
-    customerId: LEAVING_CUSTOMER,
-    subscriptionId: LEAVING_MEMBERSHIP,
+    ...LEAVING_MEMBER,
+    subscriptionId: LEAVING_SUBSCRIPTION,
     offerPriceKey: PRICE,
-    membership: { periodEndMs, endsAtPeriodEnd: true, status: 'active' },
+    subscription: { periodEndMs, endsAtPeriodEnd: true, status: 'active' },
   };
 }
 
-export function paymentsWithOneMembership(periodEndMs: number): Payments {
-  const ending = membershipThatEnds(periodEndMs);
-  const { customerId, subscriptionId, membership } = ending;
+export function paymentsWithOneSubscription(periodEndMs: number): Payments {
+  const ending = subscriptionThatEnds(periodEndMs);
+  const { customerId, subscriptionId, subscription } = ending;
   const provider: Provider = {
-    provider: PROVIDER,
+    provider: LEAVING_MEMBER.provider,
     cancelSubscription: () => Promise.resolve(),
     readPayments: () => Promise.resolve([]),
     refundPayment: () => Promise.resolve(),
@@ -267,12 +335,15 @@ export function paymentsWithOneMembership(periodEndMs: number): Payments {
             subscriptionId,
             customerId,
             accountId: null,
-            subscription: membership,
+            subscription: subscription,
           },
         ],
         cursor: null,
       }),
     readPaidCheckout: () => Promise.resolve(null),
   };
-  return { checkout: provider, byId: new Map([[PROVIDER, provider]]) };
+  return {
+    checkout: provider,
+    byId: new Map([[LEAVING_MEMBER.provider, provider]]),
+  };
 }

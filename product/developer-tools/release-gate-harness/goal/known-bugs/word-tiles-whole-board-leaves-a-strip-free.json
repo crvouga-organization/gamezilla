@@ -1,0 +1,4 @@
+{
+  "summary": "Where the whole Word Tiles board is shown (three or four players, people watching, and after a game) it kept 44 pixels free below it for a button that no longer exists, so its squares were smaller than the phone allows.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/word-tiles-short-phones/integration.checks.ts"
+}

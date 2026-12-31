@@ -20,6 +20,11 @@ type TelemetryExport = {
   ) => Promise<Response>;
 };
 
+export type EdgeCache = {
+  readonly match: (url: string) => Promise<Response | undefined>;
+  readonly put: (url: string, response: Response) => Promise<void>;
+};
+
 export type ServerEnv = {
   readonly deliverBusinessEvent?: (input: {
     readonly contract: EventContract;
@@ -34,6 +39,7 @@ export type ServerEnv = {
   readonly openSqlClient: OpenSqlClient;
   readonly events: PubSub | null;
   readonly kv: Kv | null;
+  readonly edgeCache?: EdgeCache;
   readonly blob: ObjectStore;
   readonly billing: SubscriptionProviders | null;
   readonly secrets: SecretStore;
@@ -41,7 +47,6 @@ export type ServerEnv = {
   readonly moderation: ModerationRules;
   readonly protection: DeploymentProtection;
   readonly adminAccountIds?: readonly string[];
-  readonly usageLimitsJson?: string;
   readonly featureFlags?: FeatureFlagOverrides;
   readonly serverUrl: string | null;
   readonly telemetryExport?: TelemetryExport;

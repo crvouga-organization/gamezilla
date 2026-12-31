@@ -1,19 +1,25 @@
+import { parseJsonValue } from '@platform/matchmaking-sql-shared/matchmaker-internals';
 import {
   getRequestReadScope,
   type RequestReadScope,
   requestReadSharing,
   requestReadVersion,
 } from '@platform/sql-client-shared/statement-cache';
-import sql from '@platform/sql-shared/sql';
+import sql, { join } from '@platform/sql-shared/sql';
+import {
+  type Bookmark,
+  markBefore,
+} from '@platform/sync-engine-shared/bookmark';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
-import { DEFAULT_QUERY_LIMIT } from '@platform/sync-engine-shared/queries-types';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { queryRequires } from '@product/permissions-shared/query-permission';
 
 type Row = Record<string, unknown>;
 
 const MULTIPLAYER_GAMES_CACHE_KEY = 'chess_multiplayer_games';
-export const MULTIPLAYER_SESSION_GAMES_LIMIT = DEFAULT_QUERY_LIMIT;
+export const MULTIPLAYER_SESSION_GAMES_LIMIT = 1_000;
+export const MULTIPLAYER_SESSION_ROWS_LIMIT = 5_000;
+const FINISHED_GAMES_IN_VIEW = 1;
 
 type UserGamesCacheEntry = {
   readonly version: number;
@@ -67,22 +73,64 @@ export function readSharedUserMultiplayerGames(
   return queryUserGames(db, userId);
 }
 
+function sinceMarkSql(bookmark: Bookmark | undefined) {
+  return bookmark === undefined
+    ? sql``
+    : sql`AND created_at >= ${bookmark.mark}`;
+}
+
+function namedGamesSql(actor: string, ids: readonly string[]) {
+  if (ids.length === 0) return sql``;
+  return sql`UNION
+  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games
+  WHERE id IN (${join([...ids])}) AND ${actor} IN (white_id, black_id, red_id, blue_id)`;
+}
+
+function gamesInViewSql(actor: string, bookmark: Bookmark | undefined) {
+  return sql`
+  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE white_id = ${actor} ${sinceMarkSql(bookmark)}
+  UNION
+  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE black_id = ${actor} ${sinceMarkSql(bookmark)}
+  UNION
+  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE red_id = ${actor} ${sinceMarkSql(bookmark)}
+  UNION
+  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${sinceMarkSql(bookmark)}
+  ${namedGamesSql(actor, bookmark?.open ?? [])}`;
+}
+
+function withDeletedPlayerSql() {
+  return sql`AND COALESCE(white_id, '') || ' ' || COALESCE(black_id, '') || ' '
+    || COALESCE(red_id, '') || ' ' || COALESCE(blue_id, '') LIKE '%deleted:%'`;
+}
+
+function gamesWithDeletedPlayersSql(actor: string) {
+  return sql`UNION
+  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE white_id = ${actor} ${withDeletedPlayerSql()}
+  UNION
+  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE black_id = ${actor} ${withDeletedPlayerSql()}
+  UNION
+  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE red_id = ${actor} ${withDeletedPlayerSql()}
+  UNION
+  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${withDeletedPlayerSql()}`;
+}
+
+function ownGamesSql(actor: string, bookmark?: Bookmark) {
+  return sql`
+WITH user_games AS (
+  ${gamesInViewSql(actor, bookmark)}
+  ${bookmark?.changedBehind === true ? gamesWithDeletedPlayersSql(actor) : sql``}
+)
+SELECT g.* FROM user_games
+INNER JOIN chess_multiplayer_games AS g ON g.id = user_games.id
+ORDER BY CASE WHEN g.outcome = 'ongoing' THEN 0 ELSE 1 END,
+  g.created_at DESC NULLS LAST, g.id ASC`;
+}
+
 function queryUserGames(
   db: { readonly query: (q: ReturnType<typeof sql>) => Promise<Row[]> },
   actor: string
 ): Promise<readonly Row[]> {
-  const statement = sql`
-WITH user_games AS (
-  SELECT * FROM chess_multiplayer_games WHERE white_id = ${actor}
-  UNION
-  SELECT * FROM chess_multiplayer_games WHERE black_id = ${actor}
-  UNION
-  SELECT * FROM chess_multiplayer_games WHERE red_id = ${actor}
-  UNION
-  SELECT * FROM chess_multiplayer_games WHERE blue_id = ${actor}
-)
-SELECT * FROM user_games
-ORDER BY created_at DESC NULLS LAST, id ASC`;
+  const statement = ownGamesSql(actor);
   const scope = getRequestReadScope(db);
   if (scope === undefined) return db.query(statement);
   const byUser = userGamesBucketFor(
@@ -106,7 +154,7 @@ ORDER BY created_at DESC NULLS LAST, id ASC`;
   return pending;
 }
 
-function ownedSessionTablesSql(actor: string) {
+function ownedSessionTablesSql(actor: string, bookmark?: Bookmark) {
   return sql`
 WITH pl AS (
   SELECT id, created_at, updated_at, deleted_at, owner_id, game_id
@@ -122,13 +170,16 @@ rt AS (
     speed, rating, rating_deviation, volatility_micros, games
   FROM chess_multiplayer_ratings WHERE owner_id = ${actor}
 ),
+user_games AS (${gamesInViewSql(actor, bookmark)}),
 st AS (
-  SELECT id, created_at, updated_at, deleted_at, owner_id, game_id, side, setup
-  FROM chess_multiplayer_setups WHERE owner_id = ${actor}
+  SELECT s.id, s.created_at, s.updated_at, s.deleted_at, s.owner_id, s.game_id, s.side, s.setup
+  FROM user_games INNER JOIN chess_multiplayer_setups AS s ON s.game_id = user_games.id
+  WHERE ${actor} IN (s.owner_id)
 ),
 hn AS (
-  SELECT id, created_at, updated_at, deleted_at, owner_id, game_id, side, hand
-  FROM chess_multiplayer_hands WHERE owner_id = ${actor}
+  SELECT h.id, h.created_at, h.updated_at, h.deleted_at, h.owner_id, h.game_id, h.side, h.hand
+  FROM user_games INNER JOIN chess_multiplayer_hands AS h ON h.game_id = user_games.id
+  WHERE ${actor} IN (h.owner_id)
 ),
 payload AS (
   SELECT id, 'player' AS row_kind FROM pl
@@ -197,7 +248,7 @@ function splitOwnedSessionRows(rows: readonly Row[]): OwnedSessionTables {
         match_id: row['match_id'],
         joined_at_ms: row['joined_at_ms'],
         observed_at_ms: row['observed_at_ms'],
-        formulas: row['formulas'],
+        formulas: parseJsonValue(row['formulas']),
         time_control: row['time_control'],
       });
     } else if (kind === 'rating') {
@@ -228,53 +279,20 @@ function splitOwnedSessionRows(rows: readonly Row[]): OwnedSessionTables {
   return { players, searches, ratings, setups, hands };
 }
 
-async function queryOwnedSessionTables(
-  db: { readonly query: (q: ReturnType<typeof sql>) => Promise<Row[]> },
-  actor: string
-): Promise<OwnedSessionTables> {
-  const combined = await db.query(ownedSessionTablesSql(actor));
-  if (combined.length <= DEFAULT_QUERY_LIMIT) {
-    return splitOwnedSessionRows(combined);
-  }
-  const [players, searches, ratings, setups, hands] = await Promise.all([
-    db.query(
-      sql`SELECT * FROM chess_multiplayer_players WHERE owner_id = ${actor} ORDER BY id`
-    ),
-    db.query(
-      sql`SELECT * FROM chess_opponent_searches WHERE owner_id = ${actor} ORDER BY id`
-    ),
-    db.query(
-      sql`SELECT * FROM chess_multiplayer_ratings WHERE owner_id = ${actor} ORDER BY id`
-    ),
-    db.query(
-      sql`SELECT * FROM chess_multiplayer_setups WHERE owner_id = ${actor} ORDER BY id`
-    ),
-    db.query(
-      sql`SELECT * FROM chess_multiplayer_hands WHERE owner_id = ${actor} ORDER BY id`
-    ),
-  ]);
-  return { players, searches, ratings, setups, hands };
-}
-
-function participantProfilesSql(actor: string) {
+function participantProfilesSql(actor: string, bookmark?: Bookmark) {
+  const among = bookmark?.changedBehind === true ? undefined : bookmark;
   return sql`
 WITH user_games AS (
-  SELECT white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE white_id = ${actor}
-  UNION ALL
-  SELECT white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE black_id = ${actor}
-  UNION ALL
-  SELECT white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE red_id = ${actor}
-  UNION ALL
-  SELECT white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE blue_id = ${actor}
+  ${gamesInViewSql(actor, among)}
 ),
-participant_ids AS (
-  SELECT white_id AS id FROM user_games WHERE white_id IS NOT NULL AND white_id <> ''
+met AS (
+  SELECT white_id AS id FROM user_games WHERE white_id <> ''
   UNION
-  SELECT black_id AS id FROM user_games WHERE black_id IS NOT NULL AND black_id <> ''
+  SELECT black_id AS id FROM user_games WHERE black_id <> ''
   UNION
-  SELECT red_id AS id FROM user_games WHERE red_id IS NOT NULL AND red_id <> ''
+  SELECT red_id AS id FROM user_games WHERE red_id <> ''
   UNION
-  SELECT blue_id AS id FROM user_games WHERE blue_id IS NOT NULL AND blue_id <> ''
+  SELECT blue_id AS id FROM user_games WHERE blue_id <> ''
 )
 SELECT p.id, p.created_at, p.updated_at,
   CASE WHEN p.deleted_at IS NULL THEN p.username ELSE '' END AS username,
@@ -283,35 +301,101 @@ SELECT p.id, p.created_at, p.updated_at,
   CASE WHEN p.deleted_at IS NULL THEN p.account_kind ELSE NULL END AS account_kind,
   p.username_changed_at, p.deleted_at
 FROM profile AS p
-INNER JOIN participant_ids AS pid ON pid.id = p.id
+INNER JOIN met ON met.id = p.id
 ORDER BY p.id
 `;
 }
 
+type Session = {
+  readonly profiles: readonly Row[];
+  readonly games: readonly Row[];
+  readonly setups: readonly Row[];
+  readonly hands: readonly Row[];
+};
+
+function newestGamesOnly(session: Session): Session {
+  if (session.games.length <= MULTIPLAYER_SESSION_GAMES_LIMIT) return session;
+  const games = session.games.slice(0, MULTIPLAYER_SESSION_GAMES_LIMIT);
+  const listed = new Set(games.map((game) => game['id']));
+  return {
+    games,
+    profiles: session.profiles,
+    setups: session.setups.filter((row) => listed.has(row['game_id'])),
+    hands: session.hands.filter((row) => listed.has(row['game_id'])),
+  };
+}
+
+function peopleInView(
+  { games, profiles }: Session,
+  bookmark: Bookmark | undefined
+): Row[] {
+  const seated = new Set(
+    games.flatMap((game) => [
+      game['white_id'],
+      game['black_id'],
+      game['red_id'],
+      game['blue_id'],
+    ])
+  );
+  return profiles.filter(
+    (person) =>
+      seated.has(person['id']) ||
+      (bookmark?.changedBehind === true && person['deleted_at'] !== null)
+  );
+}
+
 const authorizeMatchmakingView = queryRequires(PERMISSION.matchmakingView);
+
+function ongoingGamesSql(actor: string) {
+  return sql`
+SELECT id FROM chess_multiplayer_games
+WHERE (outcome = 'ongoing' OR rematch_offer_by <> '' OR rematch_votes IS NOT NULL)
+  AND (white_id = ${actor} OR black_id = ${actor}
+  OR red_id = ${actor} OR blue_id = ${actor})
+ORDER BY id ASC`;
+}
 
 export const multiplayerSessionQuery = defineQuery({
   name: 'chessMultiplayerSession',
   changesWith: 'owner',
+  limit: MULTIPLAYER_SESSION_ROWS_LIMIT,
+  bookmark: {
+    next: ({ chess_multiplayer_games: games = [] }, isWhole) =>
+      isWhole
+        ? markBefore({
+            settled: games.filter((game) => game['outcome'] !== 'ongoing'),
+            keep: FINISHED_GAMES_IN_VIEW,
+          })
+        : null,
+    async open({ db, env }) {
+      const games = await db.query(ongoingGamesSql(env.actorId));
+      return games.map((game) => String(game['id']));
+    },
+  },
   authorize(ctx) {
-    markSessionInScope(ctx.db, ctx.env.actorId);
+    if (ctx.bookmark === undefined) markSessionInScope(ctx.db, ctx.env.actorId);
     return authorizeMatchmakingView(ctx);
   },
-  async run(ctx) {
-    const actor = ctx.env.actorId;
+  async run({ db, env, bookmark }) {
+    const actor = env.actorId;
     const [owned, games, profiles] = await Promise.all([
-      queryOwnedSessionTables(ctx.db, actor),
-      queryUserGames(ctx.db, actor),
-      ctx.db.query(participantProfilesSql(actor)),
+      db.query(ownedSessionTablesSql(actor, bookmark)),
+      bookmark === undefined
+        ? queryUserGames(db, actor)
+        : db.query(ownGamesSql(actor, bookmark)),
+      db.query(participantProfilesSql(actor, bookmark)),
     ]);
+    const { hands, players, ratings, searches, setups } =
+      splitOwnedSessionRows(owned);
+    const session = newestGamesOnly({ games, hands, profiles, setups });
     return {
-      profile: profiles,
-      chess_multiplayer_ratings: owned.ratings,
-      chess_multiplayer_setups: owned.setups,
-      chess_multiplayer_hands: owned.hands,
-      chess_multiplayer_players: owned.players,
-      chess_multiplayer_games: games,
-      chess_opponent_searches: owned.searches,
+      profile: peopleInView(session, bookmark),
+      chess_multiplayer_ratings: ratings,
+      chess_multiplayer_setups: session.setups,
+      chess_multiplayer_hands: session.hands,
+      chess_multiplayer_players: players,
+      chess_multiplayer_games: session.games,
+      chess_opponent_searches: searches,
     };
   },
 });

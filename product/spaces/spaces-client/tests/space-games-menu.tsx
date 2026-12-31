@@ -3,20 +3,19 @@ import { deferredComponent } from '@platform/async-client/deferred-component';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import type {
-  OriginAvailability,
-  OriginAvailabilityPhase,
-} from '@platform/http-client-shared/origin-availability';
+import type { OriginAvailability } from '@platform/http-client-shared/origin-availability';
 import { OriginAvailabilityProvider } from '@platform/http-context-client/solid';
 import { LoggerProvider } from '@platform/logger-client/solid';
 import { createLogger } from '@platform/logger-shared/logger';
 import { OFFLINE_STATUS, readable } from '@platform/room-client/room-client';
+import { assertRoomModuleName } from '@platform/room-shared/types';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
 import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { Observation } from '@platform/ui-evidence-client/testing';
+import { InteractionHost } from '@platform/ui-semantic-client/semantic-page';
 import {
   FeedbackRecorder,
   NavigationSession,
@@ -32,6 +31,7 @@ import {
 } from '@product/spaces-client/game-registry-source';
 import { GamesMainMenu } from '@product/spaces-client/games-main-menu';
 import { GamesRegistryProvider } from '@product/spaces-client/games-registry-context';
+import { SpaceModuleProvider } from '@product/spaces-client/space-module-context';
 import {
   SpaceOpenRoomsStoreProvider,
   useSpaceOpenRoomsRegistry,
@@ -45,19 +45,23 @@ import { SpaceScreenFrame } from '@product/spaces-client/space-screen-frame';
 import { SpaceSessionUiProvider } from '@product/spaces-client/space-session-ui-context';
 import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
 import type { StoredBrowse } from '@product/spaces-client/use-offline-game-browse';
-import type { GameClientDefinition } from '@product/spaces-shared/game';
+import type {
+  GameClientDefinition,
+  GameDefinition,
+} from '@product/spaces-shared/game';
 import {
   GamesRoomAttr,
   type SelectedGameId,
   SelectGame,
 } from '@product/spaces-shared/games';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
 import { Handles } from '@product/test-ids-shared/handles';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Errored, flush } from 'solid-js';
 import { openSpaceRoom, watchTestRoom } from './open-space-room';
-import { createOriginDouble } from './origin-double';
+import { createOriginDouble, type OriginDoublePhase } from './origin-double';
 import { stubAuthPort } from './stub-auth-port';
 import {
   answeredEmpty,
@@ -279,40 +283,42 @@ function SpaceTestTree(props: {
   return (
     <ClockProvider clock={props.time.clock} timers={props.time.timers}>
       <TaskContext viewport={{ width: 390, height: 844 }}>
-        <IdProvider createId={() => USER_ID} random={() => 0.5}>
-          <LoggerProvider
-            value={createLogger({ name: 'test', now: props.time.clock.now })}
-          >
-            <ConfigServiceProvider
-              value={{ getApiUrl: () => 'https://api.example' }}
+        <InteractionHost scope="recovery">
+          <IdProvider createId={() => USER_ID} random={() => 0.5}>
+            <LoggerProvider
+              value={createLogger({ name: 'test', now: props.time.clock.now })}
             >
-              <SecureStorageStoreProvider value={props.store}>
-                <AuthClientProvider port={stubAuthPort()}>
-                  <OriginAvailabilityProvider value={props.origin}>
-                    <SyncEngineProvider value={props.engine}>
-                      <SpaceOpenRoomsStoreProvider>
-                        <HeldRoom room={props.room} />
-                        <SpaceRoomProvider spaceId={SPACE_ID}>
-                          <props.Router>
-                            {(route) => (
-                              <SpaceRouteProviders
-                                games={props.games}
-                                outlines={props.outlines}
-                                outerErrors={props.outerErrors}
-                              >
-                                {route.children}
-                              </SpaceRouteProviders>
-                            )}
-                          </props.Router>
-                        </SpaceRoomProvider>
-                      </SpaceOpenRoomsStoreProvider>
-                    </SyncEngineProvider>
-                  </OriginAvailabilityProvider>
-                </AuthClientProvider>
-              </SecureStorageStoreProvider>
-            </ConfigServiceProvider>
-          </LoggerProvider>
-        </IdProvider>
+              <ConfigServiceProvider
+                value={{ getApiUrl: () => 'https://api.example' }}
+              >
+                <SecureStorageStoreProvider value={props.store}>
+                  <AuthClientProvider port={stubAuthPort()}>
+                    <OriginAvailabilityProvider value={props.origin}>
+                      <SyncEngineProvider value={props.engine}>
+                        <SpaceOpenRoomsStoreProvider>
+                          <HeldRoom room={props.room} />
+                          <SpaceRoomProvider spaceId={SPACE_ID}>
+                            <props.Router>
+                              {(route) => (
+                                <SpaceRouteProviders
+                                  games={props.games}
+                                  outlines={props.outlines}
+                                  outerErrors={props.outerErrors}
+                                >
+                                  {route.children}
+                                </SpaceRouteProviders>
+                              )}
+                            </props.Router>
+                          </SpaceRoomProvider>
+                        </SpaceOpenRoomsStoreProvider>
+                      </SyncEngineProvider>
+                    </OriginAvailabilityProvider>
+                  </AuthClientProvider>
+                </SecureStorageStoreProvider>
+              </ConfigServiceProvider>
+            </LoggerProvider>
+          </IdProvider>
+        </InteractionHost>
       </TaskContext>
     </ClockProvider>
   );
@@ -339,12 +345,26 @@ function createSpaceRouter(browse: StoredBrowse, search = '') {
   });
 }
 
+async function listOrLinkShown(search: string | undefined): Promise<void> {
+  for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
+  flush();
+  if (search !== undefined) return;
+  await waitFor(() =>
+    expect(
+      screen
+        .getByTestId(Handles.gameMenu(GAME_ID))
+        .getAttribute('aria-disabled')
+    ).not.toBe('true')
+  );
+}
+
 export async function mountSpaceGames(options: {
   readonly online: boolean;
-  readonly originPhase?: OriginAvailabilityPhase;
+  readonly originPhase?: OriginDoublePhase;
   readonly game: GameClientDefinition;
   readonly outlines?: readonly GameOutline[];
   readonly search?: string;
+  readonly rules?: readonly GameDefinition[];
 }) {
   const [games, setGames] = createSignal<readonly GameClientDefinition[]>(
     options.outlines === undefined ? [options.game] : []
@@ -362,31 +382,29 @@ export async function mountSpaceGames(options: {
   });
   const Router = createSpaceRouter(browseState.browse, options.search);
   const cues: UiCue[] = [];
+  const spaceModule = createSpaceModule(
+    assertRoomModuleName('space'),
+    options.rules ?? [],
+    { now: time.clock.now, random: () => 0, authority: false }
+  );
   const view = renderWithI18n(() => (
     <FeedbackRecorder record={(cue) => cues.push(cue)}>
-      <SpaceTestTree
-        time={time}
-        store={store}
-        origin={origin.availability}
-        engine={sync.engine}
-        room={room}
-        games={games()}
-        outlines={options.outlines ?? []}
-        outerErrors={outerErrors}
-        Router={Router}
-      />
+      <SpaceModuleProvider value={spaceModule}>
+        <SpaceTestTree
+          time={time}
+          store={store}
+          origin={origin.availability}
+          engine={sync.engine}
+          room={room}
+          games={games()}
+          outlines={options.outlines ?? []}
+          outerErrors={outerErrors}
+          Router={Router}
+        />
+      </SpaceModuleProvider>
     </FeedbackRecorder>
   ));
-  for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
-  flush();
-  if (options.search === undefined)
-    await waitFor(() =>
-      expect(
-        screen
-          .getByTestId(Handles.gameMenu(GAME_ID))
-          .getAttribute('aria-disabled')
-      ).not.toBe('true')
-    );
+  await listOrLinkShown(options.search);
 
   return {
     view,

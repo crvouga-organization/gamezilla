@@ -126,11 +126,9 @@ terms:
 
   - term: hosting limit
     definition: >-
-      How many spaces a person may host at once: one for a guest or a free
-      account, no limit for a Plus member. Reaching it is an invitation to
-      Plus, never an error. When paid access ends, existing spaces stay open;
-      a new space can be started only when the person is below the free
-      hosting limit.
+      How many spaces a person may host at once. By default everyone can
+      host as many as they like, including after subscription entitlement ends. When a
+      hosting limit is set, stopping an open space frees a place.
     forms: [hosting limits]
     avoid: [space limit, space quota]
     published: true
@@ -290,12 +288,6 @@ terms:
       An offline device keeps applying the naming rules it already knows.
     avoid: [banned, flagged, censored, moderated]
 
-  - term: invited to Plus
-    definition: >-
-      What a person sees on reaching their hosting limit: an offer of Plus so
-      they can host more spaces, instead of an error.
-    forms: [invited to get Plus, invitation to Plus]
-
   - term: what happens in a space
     definition: >-
       What people do in a space, such as joining, leaving and moving pieces,
@@ -334,6 +326,8 @@ terms:
     from: chess
   - term: keyboard
     from: app-shell
+  - term: address
+    from: app-shell
   - term: avatar
     from: profile
   - term: guest
@@ -342,13 +336,13 @@ terms:
     from: profile
   - term: sign in
     from: profile
-  - term: Plus
+  - term: subscription offer
     from: billing
-  - term: Plus member
+  - term: subscriber
     from: billing
-  - term: free account
+  - term: account without a subscription
     from: billing
-  - term: paid access
+  - term: subscription entitlement
     from: billing
   - term: friend
     from: friends

@@ -41,19 +41,14 @@ export async function readJsonObject(
   return text === null ? null : parseDocument(key, text);
 }
 
-export async function readHourDocuments(
+export async function readHourKeys(
   store: ObjectStore,
   environment: string,
   signal: TelemetrySignal,
   atMs: number
-): Promise<readonly unknown[]> {
+): Promise<readonly string[]> {
   const keys = await store.listKeys(hourPrefix(environment, signal, atMs));
-  const documents = await mapLimited(
-    keys.filter((key) => key.endsWith('.json')),
-    16,
-    (key) => readJsonObject(store, key)
-  );
-  return documents.filter((document) => document !== null);
+  return keys.filter((key) => key.endsWith('.json'));
 }
 
 export async function mapLimited<T, R>(

@@ -35,15 +35,19 @@
         "@platform/observability-shared": "workspace:*",
         "@platform/payments-providers-server": "workspace:*",
         "@platform/payments-shared": "workspace:*",
+        "@platform/pubsub-shared": "workspace:*",
         "@platform/pubsub-websocket-server": "workspace:*",
+        "@platform/pubsub-websocket-shared": "workspace:*",
         "@platform/s3-server": "workspace:*",
         "@platform/secret-store-shared": "workspace:*",
         "@platform/sign-in-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
+        "@platform/sync-engine-server": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
         "@platform/web-push-server": "workspace:*",
         "@product/app-config-shared": "workspace:*",
         "@product/app-module-shared": "workspace:*",
+        "@product/app-pubsub-server": "workspace:*",
         "@product/app-root-server": "workspace:*",
         "@product/app-root-shared": "workspace:*",
         "@product/app-shell-server": "workspace:*",
@@ -97,7 +101,6 @@
       "name": "@apps/client",
       "version": "1.0.0",
       "dependencies": {
-        "@capacitor-community/admob": "9.1.0",
         "@capacitor/android": "9.1.0",
         "@capacitor/app": "9.0.2",
         "@capacitor/browser": "9.0.2",
@@ -294,6 +297,7 @@
         "@platform/room-harness": "workspace:*",
         "@platform/s3-server": "workspace:*",
         "@platform/sync-engine-harness": "workspace:*",
+        "@platform/tts-shared": "workspace:*",
         "@platform/ui-recovery-client": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
         "@platform/ui-testing-bun-webview-server": "workspace:*",
@@ -369,6 +373,10 @@
         "@platform/sql-client-sqlite-shared": "workspace:*",
         "@platform/sql-client-sqlite-web-server": "workspace:*",
         "@platform/sql-shared": "workspace:*",
+        "@platform/sync-engine-results-shared": "workspace:*",
+        "@platform/sync-engine-server": "workspace:*",
+        "@platform/sync-engine-shared": "workspace:*",
+        "@platform/tts-client": "workspace:*",
         "@platform/ui-shared": "workspace:*",
         "@platform/vite-exports-server": "workspace:*",
         "@product/app-shell-vite-server": "workspace:*",
@@ -378,6 +386,7 @@
         "@product/collab-ui-client": "workspace:*",
         "@product/companion-audio-server": "workspace:*",
         "@product/feedback-server": "workspace:*",
+        "@product/game-puzzle-shared": "workspace:*",
         "@product/infra-cost-shared": "workspace:*",
         "@product/infra-observability-server": "workspace:*",
         "@product/infra-secrets-server": "workspace:*",
@@ -488,7 +497,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/db-indexes-shared": "workspace:*",
-        "@platform/fs-server": "workspace:*",
+        "@platform/formal-tools-server": "workspace:*",
       },
       "devDependencies": {
         "@types/bun": "catalog:",
@@ -686,11 +695,14 @@
     "platform/db/db-schema-sqlite-harness": {
       "name": "@platform/db-schema-sqlite-harness",
       "version": "0.0.0",
-      "devDependencies": {
+      "dependencies": {
         "@platform/db-schema-shared": "workspace:*",
         "@platform/db-schema-sqlite-shared": "workspace:*",
+        "@platform/sql-client-shared": "workspace:*",
         "@platform/sql-client-sqlite-server": "workspace:*",
         "@platform/sql-shared": "workspace:*",
+      },
+      "devDependencies": {
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
@@ -788,7 +800,6 @@
       "name": "@platform/device-capacitor-client",
       "version": "0.0.0",
       "dependencies": {
-        "@capacitor-community/admob": "9.1.0",
         "@capacitor/app": "9.0.2",
         "@capacitor/browser": "9.0.2",
         "@capacitor/core": "9.1.0",
@@ -1029,6 +1040,7 @@
       "devDependencies": {
         "@platform/fs-server": "workspace:*",
         "@platform/gherkin-shared": "workspace:*",
+        "@platform/matchmaking-sql-shared": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
@@ -1675,6 +1687,7 @@
       "name": "@platform/pubsub-contract-harness",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/assert-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/pubsub-shared": "workspace:*",
       },
@@ -1708,12 +1721,14 @@
         "@platform/actor-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/logger-shared": "workspace:*",
+        "@platform/property-shared": "workspace:*",
         "@platform/pubsub-contract-harness": "workspace:*",
         "@platform/pubsub-shared": "workspace:*",
         "@platform/pubsub-websocket-server": "workspace:*",
         "@platform/pubsub-websocket-shared": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
+        "fast-check": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -1722,11 +1737,13 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
+        "@platform/clock-shared": "workspace:*",
         "@platform/logger-shared": "workspace:*",
         "@platform/pubsub-shared": "workspace:*",
         "@platform/pubsub-websocket-shared": "workspace:*",
       },
       "devDependencies": {
+        "@platform/async-shared": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
@@ -1803,12 +1820,15 @@
       "devDependencies": {
         "@opentelemetry/sdk-trace-base": "catalog:",
         "@platform/clock-shared": "workspace:*",
+        "@platform/keyword-shared": "workspace:*",
+        "@platform/message-shared": "workspace:*",
         "@platform/observability-server": "workspace:*",
         "@platform/observability-shared": "workspace:*",
         "@platform/property-shared": "workspace:*",
         "@platform/room-adapter-durable-object-server": "workspace:*",
         "@platform/room-adapter-durable-object-shared": "workspace:*",
         "@platform/room-adapter-memory-shared": "workspace:*",
+        "@platform/room-client": "workspace:*",
         "@platform/room-harness": "workspace:*",
         "@platform/room-server": "workspace:*",
         "@platform/room-shared": "workspace:*",
@@ -1978,7 +1998,9 @@
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
+        "@platform/keyword-shared": "workspace:*",
         "@platform/message-shared": "workspace:*",
+        "@platform/object-store-shared": "workspace:*",
         "@platform/room-shared": "workspace:*",
       },
       "devDependencies": {
@@ -2398,6 +2420,19 @@
         "typescript": "catalog:",
       },
     },
+    "platform/spec-languages/formal-tools-server": {
+      "name": "@platform/formal-tools-server",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+        "@platform/fs-server": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "platform/spec-languages/gherkin-server": {
       "name": "@platform/gherkin-server",
       "version": "0.0.0",
@@ -2470,6 +2505,7 @@
         "@platform/assert-shared": "workspace:*",
         "@platform/conformance-server": "workspace:*",
         "@platform/conformance-shared": "workspace:*",
+        "@platform/formal-tools-server": "workspace:*",
         "@platform/fs-server": "workspace:*",
         "@platform/os-shared": "workspace:*",
         "@platform/quint-shared": "workspace:*",
@@ -2549,7 +2585,6 @@
       "name": "@platform/postgres-emulates-server",
       "version": "0.0.0",
       "dependencies": {
-        "@platform/dev-owner-server": "workspace:*",
         "@platform/object-store-node-fs-server": "workspace:*",
         "@platform/object-store-shared": "workspace:*",
         "@platform/postgres-local-shared": "workspace:*",
@@ -2834,8 +2869,6 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/os-shared": "workspace:*",
-        "@platform/sql-client-shared": "workspace:*",
-        "@platform/sql-client-sqlite-server": "workspace:*",
         "@platform/sql-client-sqlite-web-shared": "workspace:*",
         "@sqlite.org/sqlite-wasm": "catalog:",
       },
@@ -2867,7 +2900,6 @@
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
-        "vite": "catalog:",
       },
     },
     "platform/sql/sql-context-client": {
@@ -2979,7 +3011,6 @@
         "@platform/assert-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/http-client-shared": "workspace:*",
-        "@platform/logger-shared": "workspace:*",
       },
       "devDependencies": {
         "@platform/property-shared": "workspace:*",
@@ -3169,7 +3200,6 @@
         "@platform/clock-shared": "workspace:*",
         "@platform/db-schema-shared": "workspace:*",
         "@platform/db-schema-sqlite-shared": "workspace:*",
-        "@platform/equal-shared": "workspace:*",
         "@platform/http-client-shared": "workspace:*",
         "@platform/observability-shared": "workspace:*",
         "@platform/outbox-shared": "workspace:*",
@@ -3202,6 +3232,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
+        "@platform/async-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/db-schema-shared": "workspace:*",
         "@platform/db-schema-sqlite-shared": "workspace:*",
@@ -3209,6 +3240,7 @@
         "@platform/http-client-shared": "workspace:*",
         "@platform/object-store-shared": "workspace:*",
         "@platform/os-shared": "workspace:*",
+        "@platform/pubsub-contract-harness": "workspace:*",
         "@platform/pubsub-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
         "@platform/sql-client-sqlite-server": "workspace:*",
@@ -3331,13 +3363,20 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
+        "@platform/async-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
+        "@platform/db-schema-shared": "workspace:*",
+        "@platform/db-schema-sqlite-shared": "workspace:*",
         "@platform/equal-shared": "workspace:*",
+        "@platform/observability-shared": "workspace:*",
+        "@platform/pubsub-shared": "workspace:*",
+        "@platform/solid-context-client": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-results-shared": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
         "@platform/uuid-shared": "workspace:*",
+        "solid-js": "catalog:",
       },
       "devDependencies": {
         "@platform/property-shared": "workspace:*",
@@ -3354,7 +3393,6 @@
         "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
-        "@platform/http-client-shared": "workspace:*",
         "@platform/sync-engine-results-shared": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
         "@platform/sync-engine-snapshots-client": "workspace:*",
@@ -3544,7 +3582,6 @@
       "name": "@platform/os-server",
       "version": "0.0.0",
       "dependencies": {
-        "@platform/os-shared": "workspace:*",
         "@platform/ui-tools-server": "workspace:*",
       },
       "devDependencies": {
@@ -3681,7 +3718,6 @@
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-harness": "workspace:*",
         "@platform/test-runtime-shared": "workspace:*",
-        "fast-check": "catalog:",
       },
       "devDependencies": {
         "@platform/bun-test-solid-client": "workspace:*",
@@ -3840,7 +3876,6 @@
         "@platform/lingui-solid-client": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
-        "happy-dom": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -4026,6 +4061,25 @@
         "storybook-solidjs-vite": "catalog:",
         "typescript": "catalog:",
       },
+    },
+    "platform/ui/dinosaur-pet-client": {
+      "name": "@platform/dinosaur-pet-client",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@solidjs/web": "catalog:",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "solid-js": "catalog:",
+        "typescript": "catalog:",
+      },
+      "peerDependencies": {
+        "@solidjs/web": "catalog:",
+        "solid-js": "catalog:",
+      },
+      "optionalPeers": [
+        "@solidjs/web",
+        "solid-js",
+      ],
     },
     "platform/ui/solid-context-client": {
       "name": "@platform/solid-context-client",
@@ -4243,7 +4297,9 @@
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
         "@platform/async-shared": "workspace:*",
+        "@platform/browser-client": "workspace:*",
         "@platform/clock-client": "workspace:*",
+        "@platform/dinosaur-pet-client": "workspace:*",
         "@platform/i18n-shared": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/ui-client": "workspace:*",
@@ -4253,6 +4309,7 @@
       },
       "devDependencies": {
         "@platform/bun-test-solid-client": "workspace:*",
+        "@solidjs/testing-library": "catalog:",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "storybook": "catalog:",
@@ -4309,6 +4366,7 @@
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
         "@product/app-config-shared": "workspace:*",
         "@solidjs/web": "catalog:",
@@ -4329,6 +4387,8 @@
         "@platform/equal-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
         "@platform/sql-shared": "workspace:*",
+        "@platform/sync-engine-server": "workspace:*",
+        "@platform/sync-engine-shared": "workspace:*",
         "@product/app-config-shared": "workspace:*",
       },
       "devDependencies": {
@@ -4392,6 +4452,7 @@
         "@platform/sync-engine-client": "workspace:*",
         "@platform/sync-engine-results-shared": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
         "@platform/uuid-client": "workspace:*",
         "@platform/uuid-shared": "workspace:*",
@@ -4465,6 +4526,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/pubsub-shared": "workspace:*",
+        "@platform/pubsub-websocket-server": "workspace:*",
         "@product/app-config-shared": "workspace:*",
         "@product/app-module-shared": "workspace:*",
       },
@@ -4528,8 +4590,11 @@
         "@platform/sql-context-client": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
+        "@platform/sync-engine-results-shared": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/tts-client": "workspace:*",
+        "@platform/tts-shared": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
         "@platform/ui-evidence-shared": "workspace:*",
         "@platform/ui-recovery-client": "workspace:*",
@@ -4559,8 +4624,6 @@
         "web-vitals": "catalog:",
       },
       "devDependencies": {
-        "@dicebear/collection": "catalog:",
-        "@dicebear/core": "catalog:",
         "@opentelemetry/sdk-trace-base": "catalog:",
         "@platform/a11y-shared": "workspace:*",
         "@platform/bun-test-solid-client": "workspace:*",
@@ -4585,11 +4648,11 @@
       "dependencies": {
         "@opentelemetry/api": "catalog:",
         "@platform/assert-shared": "workspace:*",
+        "@platform/async-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/http-client-shared": "workspace:*",
         "@platform/kv-postgres-shared": "workspace:*",
         "@platform/logger-shared": "workspace:*",
-        "@platform/notification-adapter-shared": "workspace:*",
         "@platform/object-store-s3-server": "workspace:*",
         "@platform/object-store-s3-shared": "workspace:*",
         "@platform/object-store-shared": "workspace:*",
@@ -4629,17 +4692,18 @@
       "devDependencies": {
         "@opentelemetry/sdk-metrics": "catalog:",
         "@opentelemetry/sdk-trace-base": "catalog:",
+        "@platform/db-schema-postgres-shared": "workspace:*",
         "@platform/db-schema-shared": "workspace:*",
         "@platform/db-schema-sqlite-shared": "workspace:*",
         "@platform/message-shared": "workspace:*",
         "@platform/observability-archive-shared": "workspace:*",
         "@platform/property-shared": "workspace:*",
         "@platform/sql-client-sqlite-server": "workspace:*",
-        "@product/game-matchmaking-shared": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "fast-check": "catalog:",
         "typescript": "catalog:",
+        "zod": "catalog:",
       },
     },
     "product/app-shell/app-root-shared": {
@@ -4697,6 +4761,9 @@
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/sounds-shared": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
+        "@platform/sync-engine-results-shared": "workspace:*",
+        "@platform/sync-engine-shared": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
         "@product/account-privacy-client": "workspace:*",
         "@product/app-env-client": "workspace:*",
         "@product/app-module-client": "workspace:*",
@@ -4705,7 +4772,9 @@
         "@product/billing-client": "workspace:*",
         "@product/friends-client": "workspace:*",
         "@product/game-matchmaking-client": "workspace:*",
+        "@product/game-menu-client": "workspace:*",
         "@product/game-plugins-client": "workspace:*",
+        "@product/game-plugins-shared": "workspace:*",
         "@product/game-puzzle-client": "workspace:*",
         "@product/moderation-shared": "workspace:*",
         "@product/notifications-client": "workspace:*",
@@ -4713,6 +4782,7 @@
         "@product/observatory-shared": "workspace:*",
         "@product/permissions-client": "workspace:*",
         "@product/profile-client": "workspace:*",
+        "@product/puzzle-import-shared": "workspace:*",
         "@product/quick-play-client": "workspace:*",
         "@product/search-client": "workspace:*",
         "@product/spaces-client": "workspace:*",
@@ -4731,8 +4801,8 @@
         "@platform/ui-semantic-client": "workspace:*",
         "@product/app-root-shared": "workspace:*",
         "@product/auth-client": "workspace:*",
-        "@product/game-plugins-shared": "workspace:*",
         "@product/game-sensory-client": "workspace:*",
+        "@product/product-identity-shared": "workspace:*",
         "@product/test-ids-shared": "workspace:*",
         "@solidjs/router": "catalog:",
         "@solidjs/testing-library": "catalog:",
@@ -4753,6 +4823,7 @@
         "@platform/conformance-shared": "workspace:*",
         "@platform/gherkin-shared": "workspace:*",
         "@platform/sql-shared": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
         "@platform/ui-testing-shared": "workspace:*",
         "@product/account-privacy-harness": "workspace:*",
@@ -4783,6 +4854,7 @@
         "@product/numberlink-harness": "workspace:*",
         "@product/pong-harness": "workspace:*",
         "@product/profile-harness": "workspace:*",
+        "@product/puzzle-import-shared": "workspace:*",
         "@product/quoridor-harness": "workspace:*",
         "@product/search-harness": "workspace:*",
         "@product/sokoban-harness": "workspace:*",
@@ -4793,15 +4865,20 @@
       },
       "devDependencies": {
         "@platform/a11y-shared": "workspace:*",
+        "@platform/async-shared": "workspace:*",
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/db-indexes-harness": "workspace:*",
         "@platform/db-indexes-shared": "workspace:*",
         "@platform/db-schema-shared": "workspace:*",
+        "@platform/db-schema-sqlite-harness": "workspace:*",
         "@platform/fs-server": "workspace:*",
         "@platform/logger-shared": "workspace:*",
+        "@platform/sql-client-shared": "workspace:*",
         "@platform/sync-engine-server": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
         "@platform/test-runtime-shared": "workspace:*",
+        "@product/app-config-shared": "workspace:*",
+        "@product/infra-cost-shared": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
@@ -4827,6 +4904,7 @@
         "@platform/outbox-shared": "workspace:*",
         "@platform/payments-shared": "workspace:*",
         "@platform/postgres-sqlite-compat-shared": "workspace:*",
+        "@platform/room-server": "workspace:*",
         "@platform/room-shared": "workspace:*",
         "@platform/secret-store-shared": "workspace:*",
         "@platform/secrets-config-server": "workspace:*",
@@ -4865,6 +4943,7 @@
         "@product/notifications-shared": "workspace:*",
         "@product/observatory-server": "workspace:*",
         "@product/observatory-shared": "workspace:*",
+        "@product/permissions-server": "workspace:*",
         "@product/permissions-shared": "workspace:*",
         "@product/profile-shared": "workspace:*",
         "@product/puzzle-catalogue-server": "workspace:*",
@@ -4874,7 +4953,10 @@
       },
       "devDependencies": {
         "@platform/database-url-policy-shared": "workspace:*",
+        "@platform/db-schema-sqlite-shared": "workspace:*",
         "@platform/postgres-emulates-server": "workspace:*",
+        "@platform/sql-client-sqlite-shared": "workspace:*",
+        "@platform/sync-engine-server": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
@@ -4887,6 +4969,7 @@
         "@platform/db-indexes-shared": "workspace:*",
         "@platform/db-schema-shared": "workspace:*",
         "@platform/observability-shared": "workspace:*",
+        "@platform/sync-engine-results-shared": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
         "@product/account-privacy-shared": "workspace:*",
         "@product/app-config-shared": "workspace:*",
@@ -4909,6 +4992,7 @@
       "devDependencies": {
         "@platform/db-schema-postgres-shared": "workspace:*",
         "@platform/db-schema-sqlite-shared": "workspace:*",
+        "@platform/pubsub-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -4962,6 +5046,30 @@
         "typescript": "catalog:",
       },
     },
+    "product/app-shell/command-contents-harness": {
+      "name": "@product/command-contents-harness",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+        "@platform/pubsub-shared": "workspace:*",
+        "@platform/sql-client-postgres-server": "workspace:*",
+        "@platform/sql-client-postgres-shared": "workspace:*",
+        "@platform/sql-client-shared": "workspace:*",
+        "@platform/sql-client-sqlite-shared": "workspace:*",
+        "@platform/sql-shared": "workspace:*",
+        "@platform/storage-and-pubsub-scenarios-harness": "workspace:*",
+        "@platform/sync-engine-client": "workspace:*",
+        "@platform/sync-engine-shared": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
+        "@platform/sync-engine-wire-client": "workspace:*",
+        "@platform/test-runtime-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "product/app-shell/command-scenarios-harness": {
       "name": "@product/command-scenarios-harness",
       "version": "0.0.0",
@@ -4969,8 +5077,6 @@
         "@platform/assert-shared": "workspace:*",
         "@platform/deterministic-scenario-shared": "workspace:*",
         "@platform/secret-store-shared": "workspace:*",
-        "@platform/sql-client-postgres-server": "workspace:*",
-        "@platform/sql-client-postgres-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/storage-and-pubsub-scenarios-harness": "workspace:*",
@@ -4980,6 +5086,7 @@
         "@product/app-root-server": "workspace:*",
         "@product/app-shell-server": "workspace:*",
         "@product/app-shell-shared": "workspace:*",
+        "@product/command-contents-harness": "workspace:*",
         "@product/moderation-shared": "workspace:*",
         "@product/permissions-shared": "workspace:*",
         "@product/spaces-harness": "workspace:*",
@@ -5091,7 +5198,6 @@
         "@platform/async-client": "workspace:*",
         "@platform/browser-client": "workspace:*",
         "@platform/clock-shared": "workspace:*",
-        "@platform/device-client": "workspace:*",
         "@platform/ui-client": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
         "@platform/ui-shared": "workspace:*",
@@ -5136,6 +5242,7 @@
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
         "@platform/uuid-client": "workspace:*",
@@ -5173,6 +5280,7 @@
         "@platform/sign-in-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
         "@platform/sql-shared": "workspace:*",
+        "@platform/sync-engine-server": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
         "@platform/uuid-shared": "workspace:*",
         "@product/app-module-shared": "workspace:*",
@@ -5184,6 +5292,7 @@
         "@platform/db-schema-sqlite-shared": "workspace:*",
         "@platform/property-shared": "workspace:*",
         "@platform/sql-client-sqlite-server": "workspace:*",
+        "@product/permissions-server": "workspace:*",
         "@typescript/native": "catalog:",
         "fast-check": "catalog:",
         "typescript": "catalog:",
@@ -5230,6 +5339,7 @@
         "@platform/cache-shared": "workspace:*",
         "@platform/clock-client": "workspace:*",
         "@platform/clock-shared": "workspace:*",
+        "@platform/dinosaur-pet-client": "workspace:*",
         "@platform/intl-format-client": "workspace:*",
         "@platform/keyword-shared": "workspace:*",
         "@platform/kv-client": "workspace:*",
@@ -5251,7 +5361,6 @@
         "@product/permissions-client": "workspace:*",
         "@product/permissions-shared": "workspace:*",
         "@product/product-identity-shared": "workspace:*",
-        "@product/spaces-client": "workspace:*",
         "@product/test-ids-shared": "workspace:*",
         "@solidjs/web": "catalog:",
         "solid-js": "catalog:",
@@ -5403,8 +5512,8 @@
         "typescript": "catalog:",
       },
     },
-    "product/billing/membership-scenarios-harness": {
-      "name": "@product/membership-scenarios-harness",
+    "product/billing/subscription-scenarios-harness": {
+      "name": "@product/subscription-scenarios-harness",
       "version": "0.0.0",
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
@@ -5842,6 +5951,7 @@
         "@platform/payments-stripe-shared": "workspace:*",
         "@platform/postgres-emulates-server": "workspace:*",
         "@platform/postgres-local-shared": "workspace:*",
+        "@platform/pubsub-contract-harness": "workspace:*",
         "@platform/pubsub-shared": "workspace:*",
         "@platform/pubsub-websocket-server": "workspace:*",
         "@platform/pubsub-websocket-shared": "workspace:*",
@@ -5865,8 +5975,10 @@
         "@platform/sql-client-sqlite-shared": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
+        "@platform/sync-engine-results-shared": "workspace:*",
         "@platform/sync-engine-server": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/test-console-shared": "workspace:*",
         "@platform/test-runtime-shared": "workspace:*",
         "@platform/tts-shared": "workspace:*",
@@ -5885,6 +5997,8 @@
         "@product/auth-shared": "workspace:*",
         "@product/infra-storage-shared": "workspace:*",
         "@product/moderation-shared": "workspace:*",
+        "@product/permissions-client": "workspace:*",
+        "@product/permissions-server": "workspace:*",
         "@product/permissions-shared": "workspace:*",
         "@product/product-identity-shared": "workspace:*",
         "@product/room-app-shared": "workspace:*",
@@ -6115,6 +6229,7 @@
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
         "@platform/uuid-client": "workspace:*",
         "@product/app-env-client": "workspace:*",
@@ -6459,9 +6574,12 @@
       "name": "@product/game-plugins-shared",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+        "@platform/async-shared": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
         "@product/battleship-shared": "workspace:*",
         "@product/chess-game-shared": "workspace:*",
+        "@product/chess-puzzle-shared": "workspace:*",
         "@product/connect-four-shared": "workspace:*",
         "@product/game-session-shared": "workspace:*",
         "@product/hearts-shared": "workspace:*",
@@ -6476,7 +6594,6 @@
       "devDependencies": {
         "@platform/clock-shared": "workspace:*",
         "@platform/fs-server": "workspace:*",
-        "@platform/message-shared": "workspace:*",
         "@product/game-simulation-shared": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -7534,7 +7651,6 @@
       "devDependencies": {
         "@platform/bun-test-solid-client": "workspace:*",
         "@product/game-session-client": "workspace:*",
-        "@product/profile-shared": "workspace:*",
         "@solidjs/testing-library": "catalog:",
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
@@ -8392,6 +8508,8 @@
         "@platform/http-client-shared": "workspace:*",
         "@platform/http-context-client": "workspace:*",
         "@platform/intl-format-client": "workspace:*",
+        "@platform/keyword-shared": "workspace:*",
+        "@platform/kv-shared": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
@@ -8444,6 +8562,7 @@
         "@product/observatory-shared": "workspace:*",
         "@product/permissions-shared": "workspace:*",
         "@product/search-harness": "workspace:*",
+        "@product/spaces-harness": "workspace:*",
         "@product/test-world-harness": "workspace:*",
       },
       "devDependencies": {
@@ -8459,7 +8578,6 @@
       "dependencies": {
         "@hono/zod-validator": "catalog:",
         "@platform/clock-shared": "workspace:*",
-        "@platform/pubsub-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-server": "workspace:*",
@@ -8513,12 +8631,11 @@
         "@lingui/core": "catalog:",
         "@platform/async-client": "workspace:*",
         "@platform/clock-client": "workspace:*",
-        "@platform/device-client": "workspace:*",
-        "@platform/http-context-client": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/policy-shared": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
         "@platform/uuid-client": "workspace:*",
         "@product/app-config-client": "workspace:*",
@@ -8527,6 +8644,7 @@
         "@product/auth-client": "workspace:*",
         "@product/auth-shared": "workspace:*",
         "@product/permissions-shared": "workspace:*",
+        "@product/product-identity-shared": "workspace:*",
         "@solidjs/web": "catalog:",
         "solid-js": "catalog:",
       },
@@ -8575,6 +8693,8 @@
       "devDependencies": {
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/conformance-server": "workspace:*",
+        "@platform/sync-engine-server": "workspace:*",
+        "@product/permissions-server": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
@@ -8585,7 +8705,9 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/clock-shared": "workspace:*",
+        "@platform/policy-shared": "workspace:*",
         "@platform/pubsub-shared": "workspace:*",
+        "@platform/sign-in-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-server": "workspace:*",
@@ -8617,6 +8739,7 @@
         "@product/app-module-shared": "workspace:*",
         "@product/auth-shared": "workspace:*",
         "@product/moderation-shared": "workspace:*",
+        "@product/product-identity-shared": "workspace:*",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -8762,9 +8885,11 @@
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
         "@platform/uuid-client": "workspace:*",
+        "@product/app-env-client": "workspace:*",
         "@product/app-module-client": "workspace:*",
         "@product/auth-client": "workspace:*",
         "@product/collab-ui-client": "workspace:*",
@@ -8939,6 +9064,7 @@
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
         "@product/auth-client": "workspace:*",
@@ -9006,6 +9132,7 @@
         "@platform/solid-context-client": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
         "@platform/uuid-client": "workspace:*",
@@ -9253,11 +9380,13 @@
         "@platform/room-shared": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
         "@platform/uuid-client": "workspace:*",
         "@platform/uuid-shared": "workspace:*",
         "@product/app-config-shared": "workspace:*",
+        "@product/app-env-client": "workspace:*",
         "@product/auth-client": "workspace:*",
         "@product/game-board-ui-client": "workspace:*",
         "@product/game-companion-client": "workspace:*",
@@ -9344,6 +9473,7 @@
         "@platform/ui-testing-shared": "workspace:*",
         "@platform/uuid-shared": "workspace:*",
         "@product/account-privacy-harness": "workspace:*",
+        "@product/app-config-shared": "workspace:*",
         "@product/app-root-server": "workspace:*",
         "@product/auth-shared": "workspace:*",
         "@product/billing-harness": "workspace:*",
@@ -9390,6 +9520,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
+        "@platform/matchmaking-sql-shared": "workspace:*",
         "@platform/outbox-shared": "workspace:*",
         "@platform/room-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
@@ -9412,7 +9543,6 @@
         "@product/spaces-shared": "workspace:*",
       },
       "devDependencies": {
-        "@platform/matchmaking-sql-shared": "workspace:*",
         "@product/billing-shared": "workspace:*",
         "@product/friends-shared": "workspace:*",
         "@product/game-matchmaking-search-shared": "workspace:*",
@@ -9661,6 +9791,7 @@
         "@platform/secure-storage-client": "workspace:*",
         "@platform/secure-storage-shared": "workspace:*",
         "@platform/sign-in-shared": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/ui-evidence-client": "workspace:*",
         "@platform/uuid-client": "workspace:*",
         "@solidjs/testing-library": "catalog:",
@@ -9693,9 +9824,12 @@
       "name": "@product/account-privacy-server",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/assert-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
+        "@platform/object-store-shared": "workspace:*",
         "@platform/observability-shared": "workspace:*",
         "@platform/outbox-shared": "workspace:*",
+        "@platform/room-server": "workspace:*",
         "@platform/room-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
         "@platform/sql-shared": "workspace:*",
@@ -9708,7 +9842,6 @@
       "devDependencies": {
         "@platform/db-schema-shared": "workspace:*",
         "@platform/db-schema-sqlite-shared": "workspace:*",
-        "@platform/object-store-shared": "workspace:*",
         "@platform/sql-client-sqlite-server": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -9740,25 +9873,29 @@
       "version": "0.0.0",
       "dependencies": {
         "@lingui/core": "catalog:",
-        "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
         "@platform/async-client": "workspace:*",
         "@platform/cache-shared": "workspace:*",
         "@platform/clock-client": "workspace:*",
+        "@platform/dinosaur-pet-client": "workspace:*",
+        "@platform/i18n-shared": "workspace:*",
         "@platform/intl-format-client": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/secure-storage-client": "workspace:*",
         "@platform/solid-context-client": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
-        "@platform/uuid-client": "workspace:*",
         "@product/app-env-client": "workspace:*",
         "@product/app-module-client": "workspace:*",
         "@product/auth-client": "workspace:*",
         "@product/auth-shared": "workspace:*",
         "@product/moderation-client": "workspace:*",
         "@product/moderation-shared": "workspace:*",
+        "@product/permissions-client": "workspace:*",
+        "@product/permissions-shared": "workspace:*",
+        "@product/product-identity-shared": "workspace:*",
         "@product/profile-shared": "workspace:*",
         "@product/test-ids-shared": "workspace:*",
         "@product/ui-records-client": "workspace:*",
@@ -9807,9 +9944,11 @@
         "@platform/sql-client-shared": "workspace:*",
         "@platform/sql-client-sqlite-server": "workspace:*",
         "@platform/sql-shared": "workspace:*",
+        "@platform/sync-engine-server": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
         "@product/account-privacy-harness": "workspace:*",
         "@product/account-privacy-server": "workspace:*",
+        "@product/app-config-shared": "workspace:*",
         "@product/billing-harness": "workspace:*",
         "@product/game-puzzle-shared": "workspace:*",
         "@product/game-session-app-module-shared": "workspace:*",
@@ -9839,6 +9978,7 @@
         "@product/app-module-shared": "workspace:*",
         "@product/auth-shared": "workspace:*",
         "@product/moderation-shared": "workspace:*",
+        "@product/permissions-shared": "workspace:*",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -9950,7 +10090,9 @@
         "@platform/turn-game-shared": "workspace:*",
         "@product/app-module-shared": "workspace:*",
         "@product/game-matchmaking-shared": "workspace:*",
+        "@product/game-puzzle-shared": "workspace:*",
         "@product/permissions-shared": "workspace:*",
+        "@product/spaces-shared": "workspace:*",
         "fzstd": "catalog:",
         "zod": "catalog:",
       },
@@ -9996,6 +10138,7 @@
         "@lingui/core": "catalog:",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
         "@product/app-env-client": "workspace:*",
         "@product/game-puzzle-shared": "workspace:*",
@@ -10179,6 +10322,21 @@
         "typescript": "catalog:",
       },
     },
+    "product/spaces/space-doorbell-client": {
+      "name": "@product/space-doorbell-client",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/clock-client": "workspace:*",
+        "@product/app-env-client": "workspace:*",
+        "@solidjs/web": "catalog:",
+        "solid-js": "catalog:",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "product/spaces/space-realtime-scenarios-harness": {
       "name": "@product/space-realtime-scenarios-harness",
       "version": "0.0.0",
@@ -10243,6 +10401,7 @@
       "name": "@product/space-ui-client",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/async-client": "workspace:*",
         "@platform/clock-client": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/ui-client": "workspace:*",
@@ -10276,6 +10435,7 @@
         "@platform/design-system-client": "workspace:*",
         "@platform/device-client": "workspace:*",
         "@platform/device-shared": "workspace:*",
+        "@platform/dinosaur-pet-client": "workspace:*",
         "@platform/http-context-client": "workspace:*",
         "@platform/intl-format-client": "workspace:*",
         "@platform/kv-client": "workspace:*",
@@ -10291,6 +10451,7 @@
         "@platform/solid-context-client": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
         "@platform/uuid-client": "workspace:*",
@@ -10311,6 +10472,7 @@
         "@product/profile-client": "workspace:*",
         "@product/profile-shared": "workspace:*",
         "@product/quick-play-client": "workspace:*",
+        "@product/space-doorbell-client": "workspace:*",
         "@product/space-ui-client": "workspace:*",
         "@product/spaces-device-shared": "workspace:*",
         "@product/spaces-shared": "workspace:*",
@@ -10337,6 +10499,7 @@
         "@platform/secure-storage-shared": "workspace:*",
         "@platform/sign-in-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
+        "@platform/sync-engine-shared": "workspace:*",
         "@platform/ui-evidence-client": "workspace:*",
         "@product/app-config-shared": "workspace:*",
         "@product/app-module-shared": "workspace:*",
@@ -10382,6 +10545,7 @@
         "@product/notifications-shared": "workspace:*",
         "@product/permissions-shared": "workspace:*",
         "@product/profile-shared": "workspace:*",
+        "@product/space-doorbell-client": "workspace:*",
         "@product/spaces-client": "workspace:*",
         "@product/spaces-server": "workspace:*",
         "@product/spaces-shared": "workspace:*",
@@ -10392,11 +10556,14 @@
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/db-schema-shared": "workspace:*",
         "@platform/db-schema-sqlite-shared": "workspace:*",
+        "@platform/object-store-shared": "workspace:*",
+        "@platform/property-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
         "@platform/sql-client-sqlite-server": "workspace:*",
         "@platform/sync-engine-server": "workspace:*",
         "@product/spaces-device-shared": "workspace:*",
         "@typescript/native": "catalog:",
+        "fast-check": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -10408,6 +10575,7 @@
         "@platform/message-shared": "workspace:*",
         "@platform/outbox-shared": "workspace:*",
         "@platform/policy-shared": "workspace:*",
+        "@platform/room-server": "workspace:*",
         "@platform/room-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
         "@platform/sql-shared": "workspace:*",
@@ -10476,7 +10644,7 @@
     "micromatch": "file:./platform/std/glob-match-shared",
     "parse5": "8.1.1",
     "plist": "5.0.1",
-    "tar": "^8.0.5",
+    "tar": "^8.2.3",
     "undici": "7.30.1",
     "vite-plugin-solid": "npm:@solidjs/vite-plugin@^3.0.1",
     "ws": "^8.23.1",
@@ -10561,7 +10729,7 @@
     "ffmpeg-static": "5.3.0",
     "fzstd": "^0.1.1",
     "happy-dom": "^21.0.4",
-    "hono": "^4.13.23",
+    "hono": "^4.13.28",
     "jose": "^6.2.13",
     "modern-screenshot": "^4.7.0",
     "node-sql-parser": "^5.4.0",
@@ -10728,8 +10896,6 @@
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.5.7", "", { "os": "win32", "cpu": "x64" }, "sha512-V+0wu/nrj2S+MhP4EQ0uHNolP0IALEsz45pg0WoKkHfDeh0+ItHwP/p7bX5RPoMOl9NkpHYWdYPhIcy2mACHvQ=="],
 
     "@bufbuild/protobuf": ["@bufbuild/protobuf@1.10.1", "", {}, "sha512-wJ8ReQbHxsAfXhrf9ixl0aYbZorRuOWpBNzm8pL8ftmSxQx/wnJD5Eg861NwJU/czy2VXFIebCeZnZrI9rktIQ=="],
-
-    "@capacitor-community/admob": ["@capacitor-community/admob@9.1.0", "", { "dependencies": { "@rdlabo/capacitor-docgen": "^0.4.1", "@webview-native-ui/engine": "^1.2.1" }, "peerDependencies": { "@capacitor/core": ">=9.0.0" } }, "sha512-OXzXSImsFoivw7XRGJkwpguLwzFgKxQoyAWXlDTEBNnGN+d2n6NsuuYswx4vC1H9TbY6APUvuS6GI8YmVSosdA=="],
 
     "@capacitor/android": ["@capacitor/android@9.1.0", "", { "peerDependencies": { "@capacitor/core": "^9.1.0" } }, "sha512-aP5oOStCT8VkeZBvKRnQ9Ovv7hRX/1HhV1Any3B/0msJ2e2IEVP2O60wLy5jExCKKHIrovh3HnNhZpOgKFbNrQ=="],
 
@@ -11000,6 +11166,8 @@
     "@ionic/utils-subprocess": ["@ionic/utils-subprocess@3.0.1", "", { "dependencies": { "@ionic/utils-array": "2.1.6", "@ionic/utils-fs": "3.1.7", "@ionic/utils-process": "2.1.12", "@ionic/utils-stream": "3.1.7", "@ionic/utils-terminal": "2.3.5", "cross-spawn": "^7.0.3", "debug": "^4.0.0", "tslib": "^2.0.1" } }, "sha512-cT4te3AQQPeIM9WCwIg8ohroJ8TjsYaMb2G4ZEgv9YzeDqHZ4JpeIKqG2SoaA3GmVQ3sOfhPM6Ox9sxphV/d1A=="],
 
     "@ionic/utils-terminal": ["@ionic/utils-terminal@2.3.5", "", { "dependencies": { "@types/slice-ansi": "^4.0.0", "debug": "^4.0.0", "signal-exit": "^3.0.3", "slice-ansi": "^4.0.0", "string-width": "^4.1.0", "strip-ansi": "^6.0.0", "tslib": "^2.0.1", "untildify": "^4.0.0", "wrap-ansi": "^7.0.0" } }, "sha512-3cKScz9Jx2/Pr9ijj1OzGlBDfcmx7OMVBt4+P1uRR0SSW4cm1/y3Mo4OY3lfkuaYifMNBW8Wz6lQHbs1bihr7A=="],
+
+    "@isaacs/nonrecursive-glob-match": ["@isaacs/nonrecursive-glob-match@1.1.14", "", {}, "sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q=="],
 
     "@istanbuljs/schema": ["@istanbuljs/schema@0.1.6", "", {}, "sha512-+Sg6GCR/wy1oSmQDFq4LQDAhm3ETKnorxN+y5nbLULOR3P0c14f2Wurzj3/xqPXtasLFfHd5iRFQ7AJt4KH2cw=="],
 
@@ -11329,6 +11497,8 @@
 
     "@platform/device-shared": ["@platform/device-shared@workspace:platform/device/device-shared"],
 
+    "@platform/dinosaur-pet-client": ["@platform/dinosaur-pet-client@workspace:platform/ui/dinosaur-pet-client"],
+
     "@platform/dmn-server": ["@platform/dmn-server@workspace:platform/spec-languages/dmn-server"],
 
     "@platform/dmn-shared": ["@platform/dmn-shared@workspace:platform/spec-languages/dmn-shared"],
@@ -11340,6 +11510,8 @@
     "@platform/equal-shared": ["@platform/equal-shared@workspace:platform/std/equal-shared"],
 
     "@platform/exploratory-testing-shared": ["@platform/exploratory-testing-shared@workspace:platform/testing/exploratory-testing-shared"],
+
+    "@platform/formal-tools-server": ["@platform/formal-tools-server@workspace:platform/spec-languages/formal-tools-server"],
 
     "@platform/fs-server": ["@platform/fs-server@workspace:platform/system/fs-server"],
 
@@ -11799,6 +11971,8 @@
 
     "@product/collab-ui-client": ["@product/collab-ui-client@workspace:product/spaces/collab-ui-client"],
 
+    "@product/command-contents-harness": ["@product/command-contents-harness@workspace:product/app-shell/command-contents-harness"],
+
     "@product/command-scenarios-harness": ["@product/command-scenarios-harness@workspace:product/app-shell/command-scenarios-harness"],
 
     "@product/command-server-harness": ["@product/command-server-harness@workspace:product/app-shell/command-server-harness"],
@@ -11951,8 +12125,6 @@
 
     "@product/match-scenarios-harness": ["@product/match-scenarios-harness@workspace:product/game-catalog/match-scenarios-harness"],
 
-    "@product/membership-scenarios-harness": ["@product/membership-scenarios-harness@workspace:product/billing/membership-scenarios-harness"],
-
     "@product/moderation-client": ["@product/moderation-client@workspace:product/moderation/moderation-client"],
 
     "@product/moderation-shared": ["@product/moderation-shared@workspace:product/moderation/moderation-shared"],
@@ -12071,6 +12243,8 @@
 
     "@product/sounds-catalog-server": ["@product/sounds-catalog-server@workspace:product/play/sounds-catalog-server"],
 
+    "@product/space-doorbell-client": ["@product/space-doorbell-client@workspace:product/spaces/space-doorbell-client"],
+
     "@product/space-realtime-scenarios-harness": ["@product/space-realtime-scenarios-harness@workspace:product/spaces/space-realtime-scenarios-harness"],
 
     "@product/space-scenarios-harness": ["@product/space-scenarios-harness@workspace:product/spaces/space-scenarios-harness"],
@@ -12088,6 +12262,8 @@
     "@product/spaces-shared": ["@product/spaces-shared@workspace:product/spaces/spaces-shared"],
 
     "@product/storybook-harness": ["@product/storybook-harness@workspace:product/developer-tools/storybook-harness"],
+
+    "@product/subscription-scenarios-harness": ["@product/subscription-scenarios-harness@workspace:product/billing/subscription-scenarios-harness"],
 
     "@product/test-console-client": ["@product/test-console-client@workspace:product/developer-tools/test-console-client"],
 
@@ -12144,10 +12320,6 @@
     "@protobufjs/pool": ["@protobufjs/pool@1.1.0", "", {}, "sha512-0kELaGSIDBKvcgS4zkjz1PeddatrjYcmMWOlAuAPwAeccUrPHdUqo/J6LiymHHEiJT5NrF1UVwxY14f+fy4WQw=="],
 
     "@protobufjs/utf8": ["@protobufjs/utf8@1.1.2", "", {}, "sha512-b1UQwcEZ4yCnMCD8DAL1VlbvBJE9/IX4FTIp7BG1xYpf29SLazLSrqUkj4w7Y5y7cCVP6E5tcqqcI0xemPkHug=="],
-
-    "@rdlabo/capacitor-docgen": ["@rdlabo/capacitor-docgen@0.4.1", "", { "dependencies": { "colorette": "^2.0.20", "github-slugger": "^1.5.0", "minimist": "^1.2.8", "typescript": "~4.2.4" }, "bin": { "docgen": "bin/docgen" } }, "sha512-zUB0lwha4Omqyr5URy/QaFjP6Gh2xxTKAFI0MClqrmUxQwmV8c84+wGvqAoWPCzg4jk1MsU6oiRVuTkUV7xseA=="],
-
-    "@rdlabo/ionic-theme-utils": ["@rdlabo/ionic-theme-utils@0.1.5", "", { "peerDependencies": { "@ionic/core": ">=8.8.1 <10" }, "optionalPeers": ["@ionic/core"], "bin": { "rdlabo-check-esm": "scripts/check-esm.mjs", "rdlabo-build-theme": "scripts/build-theme.mjs", "rdlabo-copy-structured-list": "scripts/copy-structured-list.mjs" } }, "sha512-LTf+GQ3S786xF1R6ITs9PtfDfSZxPcWJqzIzk046X9dvwgS+9+cCmdA5ENXYbo2Xbdv4KnxS/LKvm4fPL9THGQ=="],
 
     "@react-aria/utils": ["@react-aria/utils@3.34.1", "", { "dependencies": { "@swc/helpers": "^0.5.0", "react-aria": "^3.48.0", "react-stately": "^3.46.0" }, "peerDependencies": { "react": "^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1", "react-dom": "^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1" } }, "sha512-H6+rGZL+0f58bBNaUMfctEnT+NogqwAk+nHiB8sR3K+YlQ37GTuCijy2U/pPvQtFMS5mURrjZeBH5JNNXsx14A=="],
 
@@ -12465,8 +12637,6 @@
 
     "@webcontainer/env": ["@webcontainer/env@1.1.1", "", {}, "sha512-6aN99yL695Hi9SuIk1oC88l9o0gmxL1nGWWQ/kNy81HigJ0FoaoTXpytCj6ItzgyCEwA9kF1wixsTuv5cjsgng=="],
 
-    "@webview-native-ui/engine": ["@webview-native-ui/engine@1.2.1", "", { "dependencies": { "@rdlabo/ionic-theme-utils": "0.1.5" }, "peerDependencies": { "@capacitor/core": "^8.0.0 || ^9.0.0", "@ionic/core": ">=8.8.1 <10" }, "optionalPeers": ["@capacitor/core", "@ionic/core"] }, "sha512-B2xzCMPjxw8fV5BdT/E10zlyfMp6ujs5dSwuPn7PIG2P/Kpq91uvD2mNkGDlEZuUVSu/E1BElE3BNBPJ046wAg=="],
-
     "@xmldom/xmldom": ["@xmldom/xmldom@0.8.15", "", {}, "sha512-/5NV/vDALVFDXgLmfsy9TRCBlKwO2LNBFzpzvb9iIj+jR+eSc6DLYYvVOdivT/jm7MtU6TebYuRmzEOI7w40UA=="],
 
     "acorn": ["acorn@8.19.0", "", { "bin": { "acorn": "bin/acorn" } }, "sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw=="],
@@ -12531,7 +12701,7 @@
 
     "bplist-parser": ["bplist-parser@0.3.2", "", { "dependencies": { "big-integer": "1.6.x" } }, "sha512-apC2+fspHGI3mMKj+dGevkGo/tCqVB8jMb6i+OX+E29p0Iposz07fABkRIfVUPNd5A5VbuOz1bZbnmkKLYF+wQ=="],
 
-    "brace-expansion": ["brace-expansion@5.0.12", "", { "dependencies": { "balanced-match": "^4.0.2" } }, "sha512-YovQ3rzhaLMIrDjNDMkNS01tea93qhEhG5xy8f6+R0l+dw3Ki+5sCoIoI942iuLZTHWogWktgwVDhU09iNEimQ=="],
+    "brace-expansion": ["brace-expansion@5.1.6", "", { "dependencies": { "balanced-match": "^4.0.2" } }, "sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw=="],
 
     "brorand": ["brorand@1.1.0", "", {}, "sha512-cKV8tMCEpQs4hK/ik71d6LrPOnpkpGBR0wzxqr68g2m/LB2GxVYQroAjMJZRVM1Y4BCjCKc3vAamxSzOY2RP+w=="],
 
@@ -12616,8 +12786,6 @@
     "color-convert": ["color-convert@2.0.1", "", { "dependencies": { "color-name": "~1.1.4" } }, "sha512-RRECPsj7iu/xb5oKYcsFHSppFNnsj/52OVTRKb4zP5onXwVF3zVmmToNcOfGC+CRDpfK/U584fMg38ZHCaElKQ=="],
 
     "color-name": ["color-name@1.1.4", "", {}, "sha512-dOy+3AuW3a2wNbZHIuMZpTcgjGuLU/uBL/ubcZF9OXbDo8ff4O8yVp5Bf0efS8uEoYo5q4Fx7dY9OgQGXgAsQA=="],
-
-    "colorette": ["colorette@2.0.20", "", {}, "sha512-IfEDxwoWIjkeXL1eXcDiow4UbKjhLdq6/EuSVR9GMN7KVH3r9gQ83e73hsz1Nd1T3ijd5xv1wcWRYO+D6kCI2w=="],
 
     "commander": ["commander@14.0.3", "", {}, "sha512-H+y0Jo/T1RZ9qPP4Eh1pkcQcLRglraJaSLoyOtHxu6AapkjWVCy2Sit1QQ4x3Dng8qDlSsZEet7g5Pq06MvTgw=="],
 
@@ -12777,8 +12945,6 @@
 
     "git-hooks-list": ["git-hooks-list@4.2.1", "", {}, "sha512-WNvqJjOxxs/8ZP9+DWdwWJ7cDsd60NHf39XnD82pDVrKO5q7xfPqpkK6hwEAmBa/ZSEE4IOoR75EzbbIuwGlMw=="],
 
-    "github-slugger": ["github-slugger@1.5.0", "", {}, "sha512-wIh+gKBI9Nshz2o46B0B3f5k/W+WI9ZAv6y5Dn5WJ5SK1t0TnDimB4WE5rmTD05ZAIn8HALCZVmCsvj0w0v0lw=="],
-
     "glob": ["glob@14.0.7", "", { "dependencies": { "minimatch": "^11.0.5", "minipass": "^7.1.3", "path-scurry": "^3.0.0" } }, "sha512-ob8P0VbyEjcLG2ycNYmzYhZj65kkcN5b7tt5moGhTq3rkXtuU8MB+i0GIzPtLnSHVF2DkK4M+nQRojDvsOGVJw=="],
 
     "glob-to-regex.js": ["glob-to-regex.js@1.3.1", "", { "peerDependencies": { "tslib": "2" } }, "sha512-zhWhMRsgnOym+1txhUmYJGD6eUsbUdrZv55gCYKuJX8t2p3+M8My23PD09bEIsreGUs5pnSa/idmcfp2/IlqGg=="],
@@ -12815,7 +12981,7 @@
 
     "hmac-drbg": ["hmac-drbg@1.0.1", "", { "dependencies": { "hash.js": "^1.0.3", "minimalistic-assert": "^1.0.0", "minimalistic-crypto-utils": "^1.0.1" } }, "sha512-Tti3gMqLdZfhOQY1Mzf/AanLiqh1WTiJgEj26ZuYQ9fbkLomzGchCws4FyrSd4VkpBfiNhaE1On+lOz894jvXg=="],
 
-    "hono": ["hono@4.13.23", "", {}, "sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg=="],
+    "hono": ["hono@4.13.28", "", {}, "sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw=="],
 
     "html-entities": ["html-entities@2.3.3", "", {}, "sha512-DV5Ln36z34NNTDgnz0EWGBLZENelNAtkiFA4kyNOG2tDI6Mz1uSWiq1wAKdyjnJwyDiDO7Fa2SO1CTxPXL8VxA=="],
 
@@ -13009,9 +13175,7 @@
 
     "minimalistic-crypto-utils": ["minimalistic-crypto-utils@1.0.1", "", {}, "sha512-JIYlbt6g8i5jKfJ3xz7rF0LXmv2TkDxBLUkiBeZ7bAx4GnnNMr8xFpGnOxn6GhTEHx3SjRrZEoU+j04prX1ktg=="],
 
-    "minimatch": ["minimatch@10.2.5", "", { "dependencies": { "brace-expansion": "^5.0.5" } }, "sha512-MULkVLfKGYDFYejP07QOurDLLQpcjk7Fw+7jXS2R2czRQzR56yHRveU5NDJEOviH+hETZKSkIk5c+T23GjFUMg=="],
-
-    "minimist": ["minimist@1.2.8", "", {}, "sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA=="],
+    "minimatch": ["minimatch@11.0.30", "", { "dependencies": { "@isaacs/nonrecursive-glob-match": "^1.1.14", "brace-expansion": "^5.1.6" } }, "sha512-7jF/p7FDA/FuNluiP75H1ZBHTpJLQNAVOv4GLorK2Dua+jONERuMawbEJ3Za5UHmK4RxIe4Nth/44zpMQDD+uw=="],
 
     "minipass": ["minipass@7.1.3", "", {}, "sha512-tEBHqDnIoM/1rXME1zgka9g6Q2lcoCkxHLuc7ODJ5BxbP5d4c2Z5cGgtXAku59200Cx7diuHTOYfSBD8n6mm8A=="],
 
@@ -13263,7 +13427,7 @@
 
     "seedrandom": ["seedrandom@3.0.5", "", {}, "sha512-8OwmbklUNzwezjGInmZ+2clQmExQPvomqjL7LFqOYqtmuxRgQYqOD3mHaU+MvZn5FLUeVxVfQjwLZW/n/JFuqg=="],
 
-    "semver": ["semver@7.8.5", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA=="],
+    "semver": ["semver@7.8.6", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw=="],
 
     "serialize-error": ["serialize-error@8.1.0", "", { "dependencies": { "type-fest": "^0.20.2" } }, "sha512-3NnuWfM6vBYoy5gZFvHiYsVbafvI9vZv/+jlIigFn4oP4zjNPK3LhcY0xSCgeb1a5L8jO71Mit9LlNoi2UfDDQ=="],
 
@@ -13373,7 +13537,7 @@
 
     "tapable": ["tapable@2.3.3", "", {}, "sha512-uxc/zpqFg6x7C8vOE7lh6Lbda8eEL9zmVm/PLeTPBRhh1xCgdWaQ+J1CUieGpIfm2HdtsUpRv+HshiasBMcc6A=="],
 
-    "tar": ["tar@8.0.5", "", {}, "sha512-iYroSHv/iVs5Bfy7uXCZVTye64oecqEETP3jvxksDcJlf8E3hreHYyhT+Qu7b+JgniditLaQbk4ZujNAnPEX9w=="],
+    "tar": ["tar@8.2.3", "", {}, "sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ=="],
 
     "thingies": ["thingies@2.6.1", "", { "peerDependencies": { "tslib": "^2" } }, "sha512-cV/CMGTK3M4MlnJ/0At6ismOw/A0EEniDNScajjz/Br3c1sqE72YD01rGpPTKwd27wAxI5Pr+6+0w8yofzFRYw=="],
 
@@ -13535,11 +13699,11 @@
 
     "zone.js": ["zone.js@0.16.3", "", {}, "sha512-ihXL9+vhYyEhXz4TDNpHeAOZN9FVrbog0Il64OIEI28UP/n5AaI6gsccRuOHBfx+206agzyoK527bYIO0Foy6A=="],
 
-    "@babel/core/semver": ["semver@6.3.1", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA=="],
+    "@babel/core/semver": ["semver@6.3.2", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ=="],
 
-    "@babel/helper-compilation-targets/semver": ["semver@6.3.1", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA=="],
+    "@babel/helper-compilation-targets/semver": ["semver@6.3.2", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ=="],
 
-    "@babel/helper-create-class-features-plugin/semver": ["semver@6.3.1", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA=="],
+    "@babel/helper-create-class-features-plugin/semver": ["semver@6.3.2", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ=="],
 
     "@babel/helper-module-transforms/@babel/helper-module-imports": ["@babel/helper-module-imports@7.29.7", "", { "dependencies": { "@babel/traverse": "^7.29.7", "@babel/types": "^7.29.7" } }, "sha512-ejHwrQQYcm9xnTivShn2IDOlIzInN34AXskvq9QicvCtEzq1Vzclu/tKF8Jq1Cg8JG2GL6/EmjgsCT7lXepE3g=="],
 
@@ -13626,8 +13790,6 @@
     "@parcel/watcher/node-addon-api": ["node-addon-api@7.1.1", "", {}, "sha512-5m3bsyrjFWE1xf7nz7YXdN4udnVtXK6/Yfgn5qnahL6bCkf2yKt4k3nuTKAtT4r3IG8JNR2ncsIMdZuAzJjHQQ=="],
 
     "@poppinss/dumper/supports-color": ["supports-color@10.2.2", "", {}, "sha512-SS+jx45GF1QjgEXQx4NJZV9ImqmO2NPz5FNsIHrsDjh2YsHnawpan7SNQ1o8NuhrbHZy9AZhIoCUiCeaW/C80g=="],
-
-    "@rdlabo/capacitor-docgen/typescript": ["typescript@4.2.4", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-V+evlYHZnQkaz8TRBuxTA92yZBPotr5H+WhQ7bD3hZUndx5tGOa1fuCgeSjxAzM1RiN5IzvadIXTVefuuwZCRg=="],
 
     "@solidjs/compiler-wasm32-wasi/@emnapi/core": ["@emnapi/core@1.11.3", "", { "dependencies": { "@emnapi/wasi-threads": "1.2.3", "tslib": "^2.4.0" } }, "sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg=="],
 

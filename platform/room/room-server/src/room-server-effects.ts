@@ -9,24 +9,31 @@ import type { RoomEffect } from '@platform/room-shared/types';
 
 const crash: Assert = Assert.crash();
 
-export function createRoomEffectDelivery(args: {
-  readonly handlers: readonly RoomEffectHandler[];
-  readonly topic: string;
-  readonly clock: Clock;
-  readonly injectCommand: RoomEffectContext['injectCommand'];
-}): (effects: readonly RoomEffect[]) => Promise<void> {
+export function createRoomEffectDelivery(
+  room: {
+    readonly module: {
+      readonly effects: { readonly handlers: readonly RoomEffectHandler[] };
+    };
+    readonly effectHandlers?: readonly RoomEffectHandler[] | undefined;
+    readonly topic: string;
+    readonly clock: Clock;
+  },
+  injectCommand: RoomEffectContext['injectCommand']
+): (effects: readonly RoomEffect[]) => Promise<void> {
+  const { clock, effectHandlers = [], module, topic } = room;
+  const handlers = [...effectHandlers, ...module.effects.handlers];
   return async (effects) => {
     if (effects.length === 0) return;
     crash.ok(
-      args.handlers.length > 0,
+      handlers.length > 0,
       'Tiger: handle produced effects but RoomServer has no effectHandlers',
       { count: effects.length }
     );
-    await applyRoomEffects(effects, args.handlers, {
-      topic: args.topic,
-      clock: args.clock,
-      now: args.clock.now(),
-      injectCommand: args.injectCommand,
+    await applyRoomEffects(effects, handlers, {
+      topic,
+      clock,
+      now: clock.now(),
+      injectCommand,
     });
   };
 }

@@ -5,20 +5,34 @@ import { CHROMIUM } from '@platform/browser-model-harness/browser-kinds';
 import { openTab } from '@platform/browser-model-harness/tab-moves';
 import sql from '@platform/sql-shared/sql';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
-import { loadPage, type Page } from '../src/browser-page';
+import { DATABASE, loadPage, type Page } from '../src/browser-page';
 import type { World } from '../src/browser-world';
+import { DATA_STARTS_AT, type Kept, keptRowsReader } from '../src/kept-rows';
 import {
   bundleProductScripts,
   type ProductScripts,
 } from '../src/product-scripts';
 import { startWorld } from '../src/targets';
 import { partOf, whenever } from './tampered-messages';
+import { watchWrites } from './watch-writes';
 
 const scripts = await bundleProductScripts();
 const table = sql`CREATE TABLE IF NOT EXISTS work (place INTEGER PRIMARY KEY, work INTEGER, part INTEGER, seen INTEGER)`;
 const insert = (id: number) =>
   sql`INSERT INTO work (work, part) VALUES (${id}, 0)`;
 const read = sql<{ work: number }>`SELECT work FROM work ORDER BY place`;
+
+function poolFiles({ browser }: Pick<World, 'browser'>) {
+  return browser.files.filesIn('sqlite-web', DATABASE, '.opaque');
+}
+
+function logBytes(world: Pick<World, 'browser'>): number {
+  const path = new TextEncoder().encode(`/${DATABASE}.sqlite3-wal`);
+  const log = poolFiles(world).find(({ bytes }) =>
+    path.every((byte, at) => bytes[at] === byte)
+  );
+  return present(log, 'the write-ahead log').size - DATA_STARTS_AT;
+}
 
 function openPages(world: World) {
   const pages: Page[] = [];
@@ -246,5 +260,68 @@ for (const transport of ['leader-election', 'shared-worker']) {
     } finally {
       await session.dispose();
     }
+  });
+
+  test(`${transport} keeps every saved row at each write that folds the log, so a kill then loses nothing`, async () => {
+    await using db = await database(shared);
+    const { browser, finish, guest, owner, session, expectRows } = db;
+    const saved = Array.from({ length: 40 }, (_, at) => at + 1);
+    for (const id of saved) await finish(owner.run(insert(id)), 10);
+    const states: Kept[] = [];
+    using _writes = watchWrites(poolFiles(db), () => {
+      states.push(keptRowsReader(browser.files, DATABASE)());
+    });
+    await session.advanceTime(1_900);
+    expect(states).toHaveLength(0);
+    expect(logBytes(db)).toBeGreaterThan(40 * 4_096);
+    await session.advanceTime(200);
+    expect(logBytes(db)).toBe(0);
+    expect(states.length).toBeGreaterThan(2);
+    for (const { rows } of states)
+      expect(rows.map(({ work }) => work)).toEqual(saved);
+    await session.advanceTime(60_000);
+    const folded = states.length;
+    await finish(guest.query(read));
+    await session.advanceTime(60_000);
+    expect(states).toHaveLength(folded);
+    await expectRows(saved);
+  });
+
+  test(`${transport} keeps saved rows when the owner is killed before its log is folded, and the next owner folds it`, async () => {
+    await using db = await database(shared);
+    const { finish, guest, owner, pages, session, expectRows } = db;
+    const saved = Array.from({ length: 40 }, (_, at) => at + 1);
+    for (const id of saved) await finish(owner.run(insert(id)), 10);
+    present(pages.shift(), 'the owning page').thread.end();
+    expect(logBytes(db)).toBeGreaterThan(40 * 4_096);
+    await session.advanceTime(1_000);
+    await finish(guest.connect());
+    expect(guest.isOwner()).toBe(true);
+    await finish(guest.run(insert(41)));
+    await expectRows([...saved, 41]);
+    await session.advanceTime(2_100);
+    expect(logBytes(db)).toBe(0);
+    await expectRows([...saved, 41]);
+  });
+
+  test(`${transport} lets go of the files and of every lock when the owning page is left, even to return`, async () => {
+    await using db = await database(shared);
+    const { browser, finish, guest, owner, pages, session, expectRows } = db;
+    await finish(owner.run(insert(1)));
+    const left = present(pages.shift(), 'the owning page');
+    const [worker] = browser.workers.keys();
+    const pool = `opfs-sahpool:${DATABASE}`;
+    expect(
+      browser.locks.heldBy(present(worker, 'the database worker'))
+    ).toEqual([pool]);
+    expect(browser.locks.isUsedBy(left.thread)).toBe(true);
+    left.leave({ toReturn: true });
+    expect(browser.locks.isUsedBy(present(worker, 'the database worker'))).toBe(
+      false
+    );
+    await session.advanceTime(1_000);
+    await finish(guest.run(insert(2)));
+    expect(guest.isOwner()).toBe(true);
+    await expectRows([1, 2]);
   });
 }

@@ -9,6 +9,7 @@
   width: 50%;
   display: flex;
   pointer-events: none;
+  contain: size layout;
 }
 .half[data-side="first"] {
   left: 0;
@@ -188,6 +189,7 @@
 .feedback {
   position: absolute;
   inset: 0;
+  container: paddle-feedback / size;
   contain: strict;
   pointer-events: none;
 }
@@ -225,6 +227,18 @@
     inset: 50% 4% auto;
     padding: var(--ui-space-1);
     font-size: var(--ui-font-size-sm);
+  }
+}
+@container paddle-feedback (height < 12.5rem) {
+  .status[data-stage="finished"] {
+    inset-inline: 0;
+    padding: var(--ui-space-1);
+    font-size: var(--ui-font-size-sm);
+  }
+}
+@container paddle-feedback (height < 9.5rem) {
+  .status[data-stage="finished"] {
+    font-size: var(--ui-font-size-xs);
   }
 }
 .court:has(.status:is([data-stage="paused"], [data-stage="reconnecting"]))
@@ -305,7 +319,7 @@
 }
 .activity {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   min-height: var(--ui-space-8);
   padding-inline: var(--ui-space-3);
@@ -325,6 +339,7 @@
   white-space: nowrap;
 }
 .activity strong {
+  display: contents;
   color: var(--ui-color-game-pong-two);
   text-align: end;
 }
@@ -396,6 +411,10 @@
   stroke-width: 4;
   stroke-dasharray: 10 12;
   opacity: 0.55;
+}
+
+.obstacles[data-resting] {
+  opacity: 0.3;
 }
 
 .bumper {

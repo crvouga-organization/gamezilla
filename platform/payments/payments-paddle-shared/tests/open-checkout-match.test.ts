@@ -19,7 +19,7 @@ function openCheckout(price: {
         price: {
           id: 'pri_1',
           product_id: 'pro_1',
-          description: 'Plus',
+          description: 'Sample offer',
           name: null,
           status: 'active',
           billing_cycle: { interval: 'month', frequency: 1 },
@@ -33,7 +33,7 @@ function openCheckout(price: {
   };
 }
 
-test('an open checkout is used again only when it charges for the chosen plan', () => {
+test('an open checkout is used again only when it charges for the chosen price', () => {
   const pick = { catalogPriceId: MONTHLY, trialEligible: true };
   expect(
     chargesFor(openCheckout({ catalogPriceId: MONTHLY, trial: true }), pick)

@@ -9,11 +9,10 @@ import type {
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
-import {
-  applyCurrentMembership,
-  transactWith,
-} from '@product/billing-server/apply-membership-change';
+import { applyCurrentSubscription } from '@product/billing-server/apply-subscription-change';
+import { transactWith } from '@product/billing-server/billing-changes';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 
 const ACCOUNT = '11111111-1111-4111-8111-111111111414';
@@ -29,7 +28,7 @@ function changeOf(reading: {
     customerId: 'cus_fence',
     subscriptionId: 'sub_fence',
     offerPriceKey: 'subscription_monthly',
-    membership: {
+    subscription: {
       status: reading.status,
       periodEndMs: reading.periodEndMs,
       endsAtPeriodEnd: false,
@@ -45,6 +44,7 @@ async function openStore() {
     db,
     registerTables([...AUTH_TABLES, ...BILLING_TABLES, ...OUTBOX_TABLES])
   );
+  await reconcileSqliteSchema(db, syncEngineServerSchema);
   const time = { now: NOW };
   return { db, time, clock: { now: () => time.now } };
 }
@@ -69,7 +69,7 @@ async function stored(store: Store) {
       };
 }
 
-describe('a membership reading', () => {
+describe('a subscription reading', () => {
   test('from a slow reconciler never shows after the cancellation it missed was installed', async () => {
     // regression: billing-older-reading-overwrites-newer
     const store = await openStore();
@@ -78,8 +78,8 @@ describe('a membership reading', () => {
       const ended = changeOf({ status: 'ended', periodEndMs });
       const stillActive = changeOf({ status: 'active', periodEndMs });
       store.time.now = NOW + 1_000;
-      await applyCurrentMembership({
-        transact: transactWith(store.db),
+      await applyCurrentSubscription({
+        transact: transactWith(store.db, () => store.clock.now()),
         clock: store.clock,
         accountId: ACCOUNT,
         change: ended,
@@ -89,7 +89,7 @@ describe('a membership reading', () => {
 
       store.time.now = NOW + 2_000;
       const seenAfterEachWrite: (string | undefined)[] = [];
-      await applyCurrentMembership({
+      await applyCurrentSubscription({
         transact: async (work) => {
           const result = await store.db.transaction(work);
           seenAfterEachWrite.push((await stored(store))?.status);

@@ -32,7 +32,6 @@
     "@platform/lingui-solid-client": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
-    "happy-dom": "catalog:",
     "typescript": "catalog:"
   },
   "category": "client",

@@ -55,8 +55,7 @@ import {
 } from './replay-mutation';
 import type { SyncSqlVariables } from './resolve-request-sql';
 import { resolveRequestSql } from './resolve-request-sql';
-import { retryMutationTransaction } from './retry-mutation-transaction';
-import { openSaveWave } from './save-wave';
+import { openSaveWave, retryMutationTransaction } from './save-wave';
 import type { SyncAppAuth } from './sync-app-auth';
 import { assertSyncProtocol } from './sync-protocol-gate';
 
@@ -317,7 +316,7 @@ async function handleSingleMutationRollback(
   }
   const outcome = await readDuplicateVerdict(
     db,
-    deps.mutations,
+    { registry: deps.mutations, now: deps.now },
     error.mutation
   );
   return singleOutcomeNotification(deps.mutations, error.mutation, outcome);

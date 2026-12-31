@@ -1,4 +1,3 @@
-import { deferredModule } from '@platform/async-shared/deferred';
 import { webTabLocks } from '@platform/browser-client/web-tab-locks';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import { wallWebAppLifecycle } from '@platform/device-client/wall-web-device';
@@ -15,10 +14,15 @@ import type {
   GetFreshAuthToken,
   SyncClientAuth,
 } from '@platform/sync-engine-client/sync-http-client';
-import { SyncApiAuthError } from '@platform/sync-engine-client/sync-http-client';
+import {
+  SyncApiAuthError,
+  warmSyncClient,
+} from '@platform/sync-engine-client/sync-http-client';
+import type { ReleasedAnswers } from '@platform/sync-engine-results-shared/released-answers';
 import { prewarmSpecs } from '@platform/sync-engine-results-shared/session-queries';
 import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
+import type { ServerDemand } from '@platform/sync-engine-snapshots-client/server-demand';
 import type { CreateId, Random } from '@platform/uuid-shared/create-id';
 import type { ComposedSubs } from '@product/app-module-shared/compose';
 import type {
@@ -51,21 +55,24 @@ import {
   sessionPubSubCredentials,
 } from './create-client-pubsub';
 import { initializeWithOwnerHandoff } from './initialize-with-owner-handoff';
-import { openMainSqlClient } from './open-main-sql-client';
+import {
+  isUnusableDeviceData,
+  openDisposableSqlClient,
+  openMainSqlClient,
+} from './open-main-sql-client';
 import type { SyncApiFetch } from './sync-api';
 import {
   appBlobTransport,
   postAppQueries,
   postMutationBatch,
-  primeAppReads,
-  primeAppWrites,
 } from './sync-api';
-import { keepWritePermissionWarm } from './write-permission';
 
 export type CreateAppLocalSyncEngineArgs = {
   readonly loadApp: () => Promise<ComposedSubs>;
   readonly config: ConfigService;
   readonly fetchFn: SyncApiFetch;
+  readonly serverDemand?: ServerDemand | undefined;
+  readonly releasedAnswers?: ReleasedAnswers | undefined;
   readonly userId: string;
   readonly databaseName: string;
   readonly getFreshAuthToken: GetFreshAuthToken;
@@ -261,7 +268,7 @@ function buildEngine(params: {
   readonly db: SqlClient;
   readonly isOwner: boolean;
   readonly handedOver?: Promise<void> | undefined;
-  readonly lifecycle: EngineLifecycle;
+  readonly lifecycle: DisposableAppLifecycle;
 }): Promise<SyncEngine> {
   const { args, app, db, isOwner, handedOver, lifecycle } = params;
   const pushCtx = createMembershipChannels({
@@ -284,6 +291,8 @@ function buildEngine(params: {
     sessionQueries: sessionQuerySpecs(args, app),
     postQueries: (requests) => postAppQueries({ ...args, requests }),
     postMutations: (mutations) => postMutationBatch({ ...args, mutations }),
+    serverDemand: args.serverDemand,
+    releasedAnswers: args.releasedAnswers,
     blobs: appBlobTransport(args),
     isAuthRevoked: (error) =>
       error instanceof SyncApiAuthError && error.reason === 'revoked',
@@ -297,7 +306,6 @@ function buildEngine(params: {
       ? {}
       : {
           uploadsHandedOver: handedOver.then(async () => {
-            lifecycle.warmWrites(true);
             pubsubUrlHolder.url = await readPubSubUrl(db);
           }),
         }),
@@ -326,70 +334,16 @@ async function readPubSubUrl(db: SqlClient): Promise<string | null> {
   }
 }
 
-const UNUSABLE_DEVICE_DATA =
-  /SQLITE_(?:CORRUPT|NOTADB)|disk image is malformed|file is not a database/iu;
-
-function isUnusableDeviceData(error: unknown): boolean {
-  return error instanceof Error && UNUSABLE_DEVICE_DATA.test(error.message);
-}
-
-const DISPOSABLE_SQLITE = deferredModule(
-  () => import('@platform/sql-client-sqlite-shared/impl-emulates-sqlite')
-);
-
-async function openDisposableSqlClient(
-  args: CreateAppLocalSyncEngineArgs,
-  reason: unknown
-): Promise<SqlClient> {
-  createLogger({ name: 'local-database', now: args.clock.now }).warn(
-    'device data is unusable: opening on a disposable database',
-    { error: reason instanceof Error ? reason.message : String(reason) }
-  );
-  const { SqlClientImplEmulatesSqlite } = await DISPOSABLE_SQLITE.load();
-  const client = SqlClientImplEmulatesSqlite.open();
-  await client.connect();
-  return client;
-}
-
 type OpenedEngine = { readonly engine: SyncEngine; readonly db: SqlClient };
 
-type EngineLifecycle = DisposableAppLifecycle & {
-  readonly warmWrites: (isOwner: boolean) => void;
-};
-
-function engineLifecycle(args: CreateAppLocalSyncEngineArgs): EngineLifecycle {
-  const lifecycle = createAppSyncLifecycle(
+function engineLifecycle(
+  args: CreateAppLocalSyncEngineArgs
+): DisposableAppLifecycle {
+  return createAppSyncLifecycle(
     args.network,
     args.lifecycle ??
       (typeof window === 'undefined' ? undefined : wallWebAppLifecycle())
   );
-  const stopReads = keepWritePermissionWarm({
-    prime: () => primeAppReads(args),
-    timers: args.timers,
-    lifecycle,
-    askImmediately: false,
-  });
-  let stopWrites: (() => void) | undefined;
-  const warmWrites = (owner: boolean): void => {
-    if (!owner || stopWrites !== undefined) return;
-    stopWrites = keepWritePermissionWarm({
-      prime: () => primeAppWrites(args),
-      timers: args.timers,
-      lifecycle,
-    });
-  };
-  return {
-    isForeground: () => lifecycle.isForeground(),
-    isOnline: () => lifecycle.isOnline(),
-    subscribe: (cb) => lifecycle.subscribe(cb),
-    warmWrites,
-    dispose: () => {
-      stopReads();
-      stopWrites?.();
-      stopWrites = undefined;
-      lifecycle.dispose();
-    },
-  };
 }
 
 type DurableOpen = {
@@ -402,7 +356,7 @@ async function buildOnUsableDb(
   args: CreateAppLocalSyncEngineArgs,
   app: ComposedSubs,
   durable: DurableOpen,
-  lifecycle: EngineLifecycle
+  lifecycle: DisposableAppLifecycle
 ): Promise<OpenedEngine> {
   const { result, held } = durable;
   try {
@@ -430,9 +384,8 @@ async function buildOnUsableDb(
   } catch (error: unknown) {
     if (!isUnusableDeviceData(error)) throw error;
     await held.db?.disconnect().catch(() => undefined);
-    const db = await openDisposableSqlClient(args, error);
+    const db = await openDisposableSqlClient(args.clock, error);
     held.db = db;
-    lifecycle.warmWrites(true);
     return {
       engine: await buildEngine({ args, app, db, isOwner: true, lifecycle }),
       db,
@@ -444,7 +397,7 @@ function attachEngineTeardown(params: {
   readonly engine: SyncEngine;
   readonly db: SqlClient;
   readonly databaseName: string;
-  readonly lifecycle: EngineLifecycle;
+  readonly lifecycle: DisposableAppLifecycle;
   readonly lease: Awaited<ReturnType<typeof acquireSyncLease>>;
 }): SyncEngine {
   const { engine, db, databaseName, lifecycle, lease } = params;
@@ -472,7 +425,7 @@ function attachEngineTeardown(params: {
 export async function createAppLocalSyncEngine(
   args: CreateAppLocalSyncEngineArgs
 ): Promise<SyncEngine> {
-  void primeAppReads(args);
+  if (args.serverDemand?.isNeeded() !== false) void warmSyncClient();
   const lifecycle = engineLifecycle(args);
   let syncLease: Awaited<ReturnType<typeof acquireSyncLease>> | undefined;
   const held: { db?: SqlClient | undefined } = {};
@@ -480,7 +433,6 @@ export async function createAppLocalSyncEngine(
     syncLease = await traceBrowserStartup('client.boot.lease', () =>
       acquireSyncLease(args)
     );
-    lifecycle.warmWrites(syncLease.isOwner);
     const [appResult, dbResult, moderationResult] = await Promise.allSettled([
       traceBrowserStartup('client.boot.app', args.loadApp),
       openAppLocalDb(args),

@@ -101,7 +101,7 @@ test('the client revokes object URLs it no longer needs, and all on dispose', as
     revoked.push(url);
   });
   const client = new TtsClient({
-    apiUrl: 'https://api.test',
+    recordingsUrl: 'https://api.test',
     objectStore: new ObjectStoreImplInMemory(),
     fetch: async () =>
       new Response(new ArrayBuffer(4), {

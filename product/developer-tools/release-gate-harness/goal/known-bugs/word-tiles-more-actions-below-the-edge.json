@@ -1,0 +1,4 @@
+{
+  "summary": "The list of other actions in Word Tiles opened below the edge of the screen on a phone held sideways, because a positioned part between the list and the stage held it down at the buttons. The list now covers the column of the letters.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/word-tiles-sideways/integration.checks.ts"
+}

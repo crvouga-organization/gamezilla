@@ -1,79 +1,38 @@
-import { expect } from '@playwright/test';
-import { expectPlusPrices } from '@product/app-shell-harness/billing-gestures';
+import { expectOfferPrices } from '@product/app-shell-harness/billing-gestures';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import { openGlobalMenu } from '@product/test-world-harness/driver-gestures';
 import type { Director } from '@product/walkthrough-harness/director';
 import { authenticate } from './actions/people';
-import { activateTrial, membership, subscribe } from './membership';
-
-async function openMenuItem(d: Director, label: string): Promise<void> {
-  const a = d.actor('A');
-  await openGlobalMenu(a.ui, H.globalMenuSettings, 20000);
-  const item = a.page.getByRole('menuitem', { name: label });
-  await expect(item).toBeVisible({ timeout: 20000 });
-  await item.click();
-}
-
-async function verifyUsageFree(d: Director): Promise<void> {
-  const a = d.actor('A');
-  await d.step(
-    ['usage-free', 'Membership', 'A'],
-    'Open Usage from the global account menu on the free plan',
-    'The central Usage screen shows daily allowances, reset time and upgrade path',
-    async () => {
-      await openMenuItem(d, 'Usage');
-      await expect(
-        a.page.getByRole('heading', { name: 'Usage', exact: true })
-      ).toBeVisible({ timeout: 20000 });
-      await a.see('usage-matched-games', 'Matched games');
-      await a.see('usage-rated-puzzles', 'Rated puzzles');
-      await a.see('usage-hosted-spaces', 'Hosted spaces');
-      await expect(a.page.getByText(/midnight UTC/i).first()).toBeVisible();
-    }
-  );
-}
-
-async function verifyUsagePlus(d: Director): Promise<void> {
-  const a = d.actor('A');
-  await d.step(
-    ['usage-plus', 'Membership', 'A'],
-    'Open Usage again as a Plus member',
-    'All daily limits show Unlimited and no ad recharge prompt appears',
-    async () => {
-      await openMenuItem(d, 'Usage');
-      await expect(
-        a.page.getByRole('heading', { name: 'Usage', exact: true })
-      ).toBeVisible({ timeout: 20000 });
-      await a.see('usage-matched-games', 'Unlimited');
-      await a.see('usage-hosted-spaces', 'Unlimited');
-      await expect(
-        a.page.getByRole('button', { name: /Watch an ad/i })
-      ).toHaveCount(0);
-    }
-  );
-}
+import {
+  activateTrial,
+  expectEntitlement,
+  subscribe,
+  subscription,
+} from './subscription';
+import { verifyFreePlay } from './usage-limits';
 
 async function selectAndActivatePlan(d: Director): Promise<void> {
   await authenticate(d);
   const a = d.actor('A');
-  await verifyUsageFree(d);
+  await verifyFreePlay(d, 'usage-free');
   await d.step(
-    ['menu', 'Membership', 'A'],
-    'Open Billing from the global account menu',
+    ['menu', 'Subscription', 'A'],
+    'Open the subscription from the account menu',
     'Billing opens directly with prices, monthly terms and tax disclosure',
     async () => {
-      await openMenuItem(d, 'Billing');
+      await openGlobalMenu(a.ui, H.globalMenuOffer, 20000);
+      await a.hit(H.globalMenuOffer);
       await a.see(H.billingPricing);
-      await expectPlusPrices(a.ui);
-      await a.attribute(H.billingTier, 'data-tier', 'free');
-      await a.see(H.billingPricing, 'Plus applicable tax.');
+      await expectOfferPrices(a.ui);
+      await expectEntitlement(a, 'none');
+      await a.see(H.billingPricing, 'Applicable tax is extra.');
       await a.see(H.billingSubscribeTerms, 'per month');
       await a.see(H.billingSubscribe);
     }
   );
   await d.step(
-    ['interval', 'Membership', 'A'],
-    'Switch between Monthly and Yearly plans before checkout',
+    ['interval', 'Subscription', 'A'],
+    'Switch between monthly and yearly billing before checkout',
     'The subscribe terms update with the selected billing interval',
     async () => {
       await a.hit(H.billingPrice('subscription_yearly'));
@@ -86,25 +45,25 @@ async function selectAndActivatePlan(d: Director): Promise<void> {
   );
   await subscribe(d, a);
   await activateTrial(d, a);
-  await verifyUsagePlus(d);
+  await verifyFreePlay(d, 'usage-subscriber');
 }
 
-export const monetizationPlans = [
-  membership([
-    'monetization-plans',
-    'Check central Usage, choose a plan, and activate Plus',
-    'Open Usage from the global account menu, open Billing, compare Monthly and Yearly plans with tax disclosure, complete checkout and activation, and confirm Unlimited usage.',
+export const offerWalkthroughs = [
+  subscription([
+    'subscription-pricing',
+    'Check free play before and after starting a subscription',
+    'Check unlimited access, compare monthly and yearly prices with tax disclosure, complete checkout and verify play stays unlimited.',
     [
       'usage-free',
       'menu',
-      'free',
+      'no subscription',
       'yearly',
       'checkout',
       'trial',
       'active',
-      'usage-plus',
+      'usage-subscriber',
     ],
-    ['subscribe', 'open-provider-pages', 'free-trial', 'membership-renewal'],
+    ['subscribe', 'open-provider-pages', 'free-trial', 'subscription-renewal'],
     selectAndActivatePlan,
   ]),
 ];

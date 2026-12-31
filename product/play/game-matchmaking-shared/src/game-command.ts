@@ -13,6 +13,7 @@ import type { AppGrantKey } from '@product/permissions-shared/permission-catalog
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { readSpaceMembership } from '@product/spaces-shared/stored-space-presence';
 import * as z from 'zod';
+import { hasComeTrue } from './game-decisions';
 import {
   MultiplayerGameRepository,
   readMultiplayerCommandReceipt,
@@ -98,6 +99,7 @@ async function decideInRecord(
   stored: MultiplayerGame,
   { nowMs, rules, decide }: Deciding
 ): Promise<MultiplayerGame> {
+  if (hasComeTrue(args.kind, stored, ctx.env.actorId)) return stored;
   const game = settleMultiplayerClock(stored, nowMs, rules);
   if (
     game !== stored &&
@@ -267,8 +269,14 @@ export async function runGameCommand(
   requirePlayableSeat(stored, args.kind, ctx.env.actorId);
   const rules = requireTurnGames(ctx.env);
   const decision =
-    (await resolvePreparedDecision({ prepared, ctx, stored, nowMs, decide })) ??
-    (await decideCommand(ctx, args, stored, { nowMs, rules, decide }));
+    (await resolvePreparedDecision({
+      prepared,
+      kind: args.kind,
+      ctx,
+      stored,
+      nowMs,
+      decide,
+    })) ?? (await decideCommand(ctx, args, stored, { nowMs, rules, decide }));
   await persistGameCommand({
     ctx,
     command: args,

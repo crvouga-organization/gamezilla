@@ -148,3 +148,35 @@ test('the production web build rejects a concrete registry before tree-shaking',
     'ISOLATED_CLIENT_FORBIDDEN_GAME: @product/game-plugins-client'
   );
 }, 120_000);
+
+test('a fresh web visit can reveal the lobby before downloading the local database modules', async () => {
+  const result = await build({
+    configFile: join(CLIENT, 'vite.config.mts'),
+    logLevel: 'silent',
+    build: { write: false },
+  });
+  if (Array.isArray(result) || 'close' in result)
+    throw new Error('Expected one web bundle');
+  const index = result.output.find(
+    (output) => output.fileName === 'index.html'
+  );
+  if (index?.type !== 'asset' || typeof index.source !== 'string')
+    throw new Error('Missing web entry');
+  const page = new DOMParser().parseFromString(index.source, 'text/html');
+  const opening = page
+    .querySelector('meta[name="opening-stages"]')
+    ?.getAttribute('content');
+  const returning = page
+    .querySelector('meta[name="staged:returning"]')
+    ?.getAttribute('content');
+  expect(opening).toContain('/assets/opening-');
+  for (const module of ['app-subs-boot', 'create-local-sync-engine']) {
+    expect(opening).not.toContain('/assets/' + module + '-');
+    expect(returning).toContain('/assets/' + module + '-');
+    expect(
+      page.querySelector(
+        `link[rel="modulepreload"][href^="/assets/${module}-"]`
+      )
+    ).toBeNull();
+  }
+}, 120_000);

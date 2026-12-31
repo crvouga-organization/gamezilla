@@ -1,4 +1,9 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Combobox } from '@platform/ui-client/combobox';
+import {
+  HighlightedText,
+  rangesOfMatch,
+} from '@platform/ui-client/highlighted-text';
 import { Icon } from '@platform/ui-client/icon';
 import { ClockIcon, RefreshCwIcon } from '@platform/ui-client/icons';
 import { ProfileScreenLayout } from '@platform/ui-client/profile-screen-layout';
@@ -12,10 +17,11 @@ import type {
   ScreenBaseBreadcrumb,
 } from '@platform/ui-client/screen-base-types';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
+import type { ComboboxOption } from '@platform/ui-shared/combobox-types';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { type Option, optionPolicy, profilePolicy } from './action-policy';
-import { messagePlan } from './content-policy';
+import { messagePlan, type PortraitPurpose } from './content-policy';
 import { Action, Activate } from './semantic-action';
 import { Options } from './semantic-collection';
 import { Narrative } from './semantic-content';
@@ -321,67 +327,6 @@ export function InboxMessage(props: MessageProps) {
   );
 }
 
-import { Combobox } from '@platform/ui-client/combobox';
-import { MultiSelectSwatchGrid } from '@platform/ui-client/multi-select-swatch-grid';
-import { PickerSection } from '@platform/ui-client/picker-section';
-import type { ComboboxOption } from '@platform/ui-shared/combobox-types';
-import { Command } from './semantic-action';
-import { Field } from './semantic-field';
-export function PortraitSeed(props: {
-  /**
-   * The draft's own seed, not the effective one: empty while the person is
-   * retyping it (the avatar falls back to their default look meanwhile).
-   */
-  seed: string;
-  testId: string;
-  onSeedChange: (seed: string) => void;
-  /** Omitted where the page offers its own labelled way to a new look. */
-  onRandomize?: (() => void) | undefined;
-  onCopy: () => void;
-  disabled?: boolean | undefined;
-}): JSX.Element {
-  const { t } = useLingui();
-
-  return (
-    <PickerSection
-      label={<Trans>Seed</Trans>}
-      description={
-        <Trans>The code for this look. Paste one to get the same avatar.</Trans>
-      }
-    >
-      <Section purpose="editor">
-        <Section purpose="field">
-          <Field
-            meaning="seed"
-            value={props.seed}
-            placeholder={t`Your default look`}
-            onEdit={props.onSeedChange}
-            accessibleName={t`Seed`}
-            disabled={props.disabled === true}
-            dataSet={{ testid: props.testId }}
-          />
-        </Section>
-        <Show when={props.onRandomize}>
-          {(randomize) => (
-            <Command
-              intent="randomize-seed"
-              run={randomize()}
-              disabled={props.disabled === true}
-              label={t`Randomize`}
-            />
-          )}
-        </Show>
-        <Command
-          intent="copy-seed"
-          run={() => props.onCopy()}
-          disabled={props.disabled === true}
-          label={t`Copy seed`}
-        />
-      </Section>
-    </PickerSection>
-  );
-}
-
 type ImageSource = (id: string, resolution: number) => string | undefined;
 type StyleChoice = {
   readonly selection: string;
@@ -507,40 +452,133 @@ export function PortraitAttribute(props: Attribute): JSX.Element {
   );
 }
 
-const NO_BACKGROUND = 'transparent';
-
-/** One background color, or `null` to let the seed pick it (Random). */
-export function PortraitBackground(props: {
-  name: string;
-  choices: readonly string[];
-  selection: string | null;
-  choose: (value: string | null) => void;
+/** A person's name as a list row title, the typed part of it emphasised. */
+export function MatchedParticipant(props: {
+  readonly label: string;
+  readonly query: string | undefined;
 }): JSX.Element {
-  const selected = () => (props.selection === null ? [] : [props.selection]);
-  const available = createMemo(() =>
-    [...new Set([...props.choices, ...selected()])].filter(
-      (color) => color !== NO_BACKGROUND
-    )
+  const ranges = createMemo(() =>
+    rangesOfMatch(props.label, props.query ?? '')
   );
   return (
-    <PickerSection label={props.name}>
-      <MultiSelectSwatchGrid
-        label={null}
-        palette={available()}
-        defaultPalette={[]}
-        value={selected()}
-        allowTransparent
-        transparentToken={NO_BACKGROUND}
-        allowCustomEntry={false}
-        onChange={(next) => props.choose(next.at(-1) ?? null)}
+    <Show when={ranges().length > 0} fallback={props.label}>
+      <HighlightedText
+        text={props.label}
+        ranges={ranges()}
+        variant="rowTitle"
+        boldVariant="label"
+        numberOfLines={1}
       />
-    </PickerSection>
+    </Show>
   );
 }
 
-export {
-  EditPortrait,
-  MatchedParticipant,
-  MemberSearch,
-  PortraitPreview,
-} from './profile-identity';
+type Candidate = { id: string; name: string; searchText: string };
+
+function MemberSearchTrigger(props: {
+  readonly adding: boolean;
+  readonly disabled: boolean;
+  readonly expanded: boolean;
+  readonly controls: string;
+  readonly testId: string;
+  readonly onPress: () => void;
+}): JSX.Element {
+  return (
+    <Action
+      scope="choice"
+      purpose="alternative"
+      task="invite"
+      label={<Trans>Add person</Trans>}
+      pending={props.adding}
+      pendingLabel={<Trans>Adding…</Trans>}
+      disabled={props.disabled}
+      run={props.onPress}
+      opens="dialog"
+      expanded={props.expanded}
+      controls={props.controls}
+      dataSet={{ testid: props.testId }}
+    />
+  );
+}
+
+type MemberSearchProps<T extends Candidate> = {
+  results: Pick<readonly T[], 'length' | 'at'>;
+  onOpenChange?: ((open: boolean) => void) | undefined;
+  query: string;
+  change: (value: string) => void;
+  select: (person: T) => void;
+  portrait: (person: T, purpose: PortraitPurpose) => JSX.Element;
+  state: 'searching' | 'adding' | 'ready';
+  identify: (id: string) => string;
+  testId: string;
+  queryId: string;
+};
+
+function memberResults<T extends Candidate>(props: MemberSearchProps<T>) {
+  const options = new WeakMap<T, ComboboxOption<number>>();
+  return {
+    get length() {
+      return props.results.length;
+    },
+    at(index: number) {
+      const person = props.results.at(index);
+      if (!person) return undefined;
+      const previous = options.get(person);
+      if (previous?.value === index) return previous;
+      const option = {
+        value: index,
+        label: person.name,
+        get dataSet() {
+          return { testid: props.identify(person.id) };
+        },
+        get preview() {
+          return props.portrait(person, 'candidate');
+        },
+      };
+      options.set(person, option);
+      return option;
+    },
+  };
+}
+
+export function MemberSearch<T extends Candidate>(
+  props: MemberSearchProps<T>
+): JSX.Element {
+  const { t } = useLingui();
+  const results = memberResults(props);
+  function select(index: number) {
+    const member = props.results.at(index);
+    if (member) props.select(member);
+  }
+  return (
+    <Combobox
+      label={t`Add person`}
+      surfaceTitle={<Trans>Add person</Trans>}
+      results={results}
+      onOpenChange={props.onOpenChange}
+      onValueChange={select}
+      query={props.query}
+      onQueryChange={props.change}
+      placeholder={t`Search by username`}
+      searchPlaceholder={t`Search by username`}
+      loading={props.state === 'searching' && results.length === 0}
+      disabled={props.state === 'adding'}
+      emptyMessage={
+        props.query.trim().length > 0 && props.state === 'ready' ? (
+          <Trans>No people found</Trans>
+        ) : undefined
+      }
+      renderTrigger={(trigger) => (
+        <MemberSearchTrigger
+          adding={props.state === 'adding'}
+          disabled={trigger.disabled}
+          expanded={trigger.expanded}
+          controls={trigger.controls}
+          testId={props.testId}
+          onPress={trigger.onPress}
+        />
+      )}
+      searchDataSet={{ testid: props.queryId }}
+    />
+  );
+}

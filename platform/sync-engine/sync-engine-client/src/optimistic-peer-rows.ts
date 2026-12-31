@@ -5,6 +5,7 @@ import { querySqlChunks } from '@platform/sql-shared/sql-batches';
 import { SYNC_ENGINE_OPTIMISTIC_PEER_ROWS } from '@platform/sync-engine-shared/tables';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import { resolveDbCacheKey } from './merge-upsert';
+import { forgetBookmarks } from './scope-progress';
 
 const MAX_SQLITE_VARS = 999;
 const peerRowsEmpty = new WeakMap<object, boolean>();
@@ -61,6 +62,22 @@ export async function hasActivePeerMarkers(tx: SqlClient): Promise<boolean> {
     peerRowsEmpty.set(key, true);
   }
   return present;
+}
+
+export async function hasUnprovenRows(db: SqlClient): Promise<boolean> {
+  if (isOptimisticPeerCacheKnownEmpty(db)) return false;
+  const [unproven] = await db.query(sql<{ hit: number }>`
+    SELECT 1 AS hit FROM ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)}
+    WHERE deleted_at IS NULL
+      AND (
+        mutation_id IS NULL
+        OR mutation_id NOT IN (
+          SELECT id FROM sync_engine_mutations WHERE deleted_at IS NULL
+        )
+      )
+    LIMIT 1
+  `);
+  return unproven !== undefined;
 }
 
 export function createAckPeerEmptyProbe(
@@ -289,6 +306,7 @@ export async function healOptimisticPeerOrphans(
   for (const item of healed) {
     if (item.changed && !changed.includes(item.table)) changed.push(item.table);
   }
+  if (changed.length > 0) await tx.run(forgetBookmarks());
   return changed;
 }
 
@@ -331,38 +349,6 @@ export async function reconcileOptimisticPeerMarkers(
     }
   }
   return changed;
-}
-
-type Acknowledged = {
-  readonly name: string;
-  readonly optimistic_writes: number | string | null;
-};
-
-export async function readTablesAtRisk(
-  db: SqlClient,
-  mutationIds: readonly string[],
-  savesNothingToRead: (name: string) => boolean
-): Promise<ReadonlySet<string> | null> {
-  const acknowledged = await db.query(sql<Acknowledged>`
-    SELECT name, optimistic_writes FROM sync_engine_mutations
-    WHERE id IN (${join([...mutationIds])})
-  `);
-  if (acknowledged.length !== mutationIds.length) return null;
-  let wrote = false;
-  for (const mutation of acknowledged) {
-    if (Number(mutation.optimistic_writes) === 1) wrote = true;
-    else if (!savesNothingToRead(mutation.name)) return null;
-  }
-  if (!wrote) return new Set();
-  const rows = await db.query(sql<{ table_name: string }>`
-    SELECT DISTINCT table_name FROM ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)}
-    WHERE deleted_at IS NULL
-      OR mutation_id IN (${join([...mutationIds])})
-      OR mutation_id IN (
-        SELECT id FROM sync_engine_mutations WHERE deleted_at IS NULL
-      )
-  `);
-  return rows.length === 0 ? null : new Set(rows.map((row) => row.table_name));
 }
 
 export function peerEmptyProbe(db: object): () => void {

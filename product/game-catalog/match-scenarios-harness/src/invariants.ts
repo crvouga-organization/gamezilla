@@ -90,7 +90,7 @@ const WHILE_PLAYING: Readonly<Partial<Record<Subject, Told>>> = {
   },
   answers: {
     contract:
-      'A person is told what happened: a confirmed command took effect or changed nothing because it was repeated, a refused one did not, and the refusal names a reason that was true between the command and its answer. The same command is answered alike however often it arrives.',
+      'A person is told what happened: a confirmed command took effect or changed nothing because it was repeated, a refused one did not, and the refusal names a reason that was true between the command and its answer. The same command is answered alike however often it arrives. Only a move that arrives again after its game is over may find the room of the game emptied, and is then told that the game is unavailable.',
     guarantee: 'transaction',
     scope: 'every answered command, from any device',
     severity: 'high',
@@ -273,6 +273,16 @@ const AFTER_ALL_TROUBLE: Readonly<Partial<Record<Subject, Told>>> = {
     evidence: 'the people who still wait, their ratings and since when',
     basis:
       'platform/matchmaking/specs/waiting-for-a-match.feature and platform/matchmaking/specs/complete-groups.feature',
+  },
+  roomEmpties: {
+    contract:
+      'Once the result of a matched game is saved, its room keeps nothing: what the app stores does not grow with the games that were played in the past.',
+    domain: 'resources',
+    guarantee: 'resource',
+    scope: 'the room of every matched game that is over',
+    severity: 'medium',
+    evidence: 'the game, its ending and how many entries its room still keeps',
+    basis: 'product/app-shell/specs/cost-efficiency.openslo.yaml',
   },
   outboxEmpty: {
     contract:

@@ -1,0 +1,4 @@
+{
+  "summary": "When a rival gave up or ran out of time on their own turn, Battleship still offered to queue the next shot",
+  "regressionTest": "product/games/battleship/battleship-client/tests/board-after-resigning.test.tsx"
+}

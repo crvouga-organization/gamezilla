@@ -23,11 +23,11 @@ export const STRIPE_PAGE = {
   checkoutCancel: 'stripe-mock-cancel',
   portalReturn: 'stripe-mock-portal-return',
   portalNotice: 'stripe-mock-portal-notice',
-  portalCancelPlan: 'stripe-mock-portal-cancel-plan',
+  portalCancelSubscription: 'stripe-mock-portal-cancel-plan',
   portalCancelReason: (reason: string) => `stripe-mock-portal-reason-${reason}`,
   portalCancelConfirm: 'stripe-mock-portal-cancel-confirm',
   portalRenew: 'stripe-mock-portal-renew',
-  portalUpdatePlan: 'stripe-mock-portal-update-plan',
+  portalChangeInterval: 'stripe-mock-portal-update-plan',
   portalPriceOption: (lookupKey: string) =>
     `stripe-mock-portal-price-option-${lookupKey}`,
   portalContinue: 'stripe-mock-portal-continue',
@@ -85,20 +85,20 @@ type PersonNode = {
 
 export type PersonUi = { readonly get: (testId: string) => PersonNode };
 
-export async function dismissPlusWelcomeOn(ui: PersonUi): Promise<void> {
-  const welcome = ui.get(Handles.billingPlusWelcome);
+export async function dismissOfferWelcomeOn(ui: PersonUi): Promise<void> {
+  const welcome = ui.get(Handles.billingOfferWelcome);
   if (!(await welcome.isVisible())) return;
   await ui
-    .get(Handles.billingPlusWelcomeContinue)
+    .get(Handles.billingOfferWelcomeContinue)
     .tap({ timeoutMs: BILLING_WAIT_MS });
   await welcome.expect.hidden({ timeoutMs: BILLING_WAIT_MS });
 }
 
-export async function dismissPlusWelcome(
+export async function dismissOfferWelcome(
   s: ProductHarness,
   actorId: string
 ): Promise<void> {
-  await dismissPlusWelcomeOn(await actorUi(s, actorId));
+  await dismissOfferWelcomeOn(await actorUi(s, actorId));
 }
 
 export async function pressBillingButton(
@@ -114,7 +114,7 @@ export async function pressBillingButton(
       description: `the billing ${which} button to accept a press`,
     }
   );
-  await dismissPlusWelcome(s, actorId);
+  await dismissOfferWelcome(s, actorId);
   const ui = await actorUi(s, actorId);
   await ui
     .get(

@@ -20,6 +20,7 @@ async function reportsAfter(failure: Error): Promise<readonly string[]> {
     },
   };
   const transport: WebSqlTransport = {
+    pageReleased: false,
     connect: () => Promise.resolve({ role: 'proxy' }),
     disconnect: () => Promise.resolve(),
     leaveOnUnload: () => undefined,

@@ -1,17 +1,11 @@
-import { createBoundedCache } from '@platform/cache-shared/bounded-cache';
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { portraitArtwork } from '@platform/ui-semantic-client/semantic-identity';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
-import { renderAvatarSvg } from '@product/profile-client/avatar-style';
-import {
-  parseAvatarConfig,
-  resolveAvatarSeed,
-} from '@product/profile-shared/avatar-config';
+import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
+import { dinosaurFromAvatar } from '@product/profile-shared/profile-appearance';
 import type {
   SpacePersonCapability,
-  SpacePresencePerson,
   SpaceReferences,
   SpacePerson as SpaceShellPerson,
   SpaceUpdate,
@@ -30,7 +24,6 @@ import {
 import { SpaceHostOfflineNotice } from './space-connection-notice';
 import { SpaceDeviceControlProvider } from './space-device-control-bar';
 import { SpaceGameInvites } from './space-management-context';
-import type { SpacePerson } from './space-person-view';
 import {
   useSpaceParticipants,
   useSpacePresenceFaces,
@@ -46,7 +39,7 @@ import {
   SpaceScreenOverlays,
   useSpaceOverlays,
 } from './space-screen-overlays';
-import { spaceScreenPeople, spaceScreenPresence } from './space-screen-people';
+import { spaceScreenPeople } from './space-screen-people';
 import { useSpaceSessionUi } from './space-session-ui-context';
 import {
   useSpacesNavBack,
@@ -72,7 +65,6 @@ export type SpaceScreenChromeValue = {
   readonly hostName: string;
   readonly presentCount?: number;
   readonly inviting?: boolean | undefined;
-  readonly presentPeople?: readonly SpacePresencePerson[] | undefined;
   readonly people: readonly SpaceShellPerson[];
   readonly hostOffline: boolean;
   readonly status: SpaceDetailStatus;
@@ -93,26 +85,6 @@ export type SpaceScreenChromeValue = {
   readonly testIds: SpaceReferences;
 };
 
-function usePresentPeople(
-  host: Accessor<SpaceHostMembershipDisplay | null>,
-  participants: ReturnType<typeof useSpaceParticipants>
-): Accessor<readonly SpacePresencePerson[]> {
-  const faces = useSpacePresenceFaces(participants);
-  const myId = useMyId();
-  const idle = useIdleMemberIds();
-  return createMemo(() =>
-    spaceScreenPresence({
-      faces: faces().map((face) => ({
-        id: face.actor.id,
-        name: face.person?.name ?? null,
-      })),
-      hostId: host()?.profileId ?? null,
-      myId: myId(),
-      idle: idle(),
-    })
-  );
-}
-
 function usePeople(
   host: Accessor<SpaceHostMembershipDisplay | null>,
   participants: ReturnType<typeof useSpaceParticipants>
@@ -120,28 +92,15 @@ function usePeople(
   const faces = useSpacePresenceFaces(participants);
   const myId = useMyId();
   const idle = useIdleMemberIds();
-  const art = createBoundedCache<string, string>(64);
-  const svg = (person: SpacePerson): string | undefined => {
-    const config = parseAvatarConfig(person.avatarConfig);
-    if (config === null) return undefined;
-    const key = `${person.id}\n${person.avatarConfig ?? ''}`;
-    const cached = art.get(key);
-    if (cached !== undefined) return cached;
-    const rendered = portraitArtwork('participant', (resolution) =>
-      renderAvatarSvg(
-        { ...config, seed: resolveAvatarSeed(config, person.id) },
-        resolution
-      )
-    );
-    if (rendered !== undefined) art.set(key, rendered);
-    return rendered;
-  };
   return createMemo(() =>
     spaceScreenPeople({
       faces: faces().map((face) => ({
         id: face.actor.id,
         name: face.person?.name ?? null,
-        svg: face.person === null ? undefined : svg(face.person),
+        svg: undefined,
+        dinosaur: dinosaurFromAvatar(
+          parseAvatarConfig(face.person?.avatarConfig)
+        ),
       })),
       hostId: host()?.profileId ?? null,
       myId: myId(),
@@ -226,7 +185,6 @@ function useSpaceChromeSources() {
   const canRename = can(PERMISSION.spacesRename);
   const hostPerson = useSpacePerson(() => host()?.profileId ?? null);
   const participants = useLazy(useSpaceParticipants);
-  const presentPeople = useLazy(() => usePresentPeople(host, participants));
   const people = useLazy(() => usePeople(host, participants));
   const back = useBack(title);
   const screenTitle = useSpacesNavTitle();
@@ -247,7 +205,6 @@ function useSpaceChromeSources() {
     canRename,
     hostPerson,
     participants,
-    presentPeople,
     people,
     back,
     screenTitle,
@@ -337,9 +294,6 @@ function spaceChromeValue(
     },
     get inviting() {
       return hostIsAlone(sources, props.status);
-    },
-    get presentPeople() {
-      return sources.presentPeople();
     },
     get people() {
       return sources.people();

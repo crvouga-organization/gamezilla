@@ -1,4 +1,4 @@
-import sql, { join } from '@platform/sql-shared/sql';
+import sql, { join, type Sql } from '@platform/sql-shared/sql';
 import { wireInstant } from '@platform/sync-engine-results-shared/result-values';
 import { implementQuery } from '@platform/sync-engine-server/implement-query';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
@@ -44,6 +44,7 @@ import {
 } from './social-activity-sql';
 import {
   otherActivityFeedWithScopeSql,
+  otherCoreActivitySql,
   otherFriendListWithScopeSql,
   parseActivityScopeRow,
   parseFriendsScopeRow,
@@ -186,10 +187,11 @@ function splitActivityRows(
 async function fetchActivitySourcesFallback(
   db: QueryDb,
   userId: string,
-  flags: ActivityFlags
+  flags: ActivityFlags,
+  core: Sql<unknown>
 ): Promise<ActivitySourcesResult> {
   const [coreRows, lessons, puzzles, matches] = await Promise.all([
-    db.query(coreSocialActivitySql(userId, flags)),
+    db.query(core),
     rowsOrEmpty(db, userLessonsSql(userId)),
     rowsOrEmpty(db, userPuzzlesSql(userId)),
     flags.canMatches ? rowsOrEmpty(db, userMatchesSql(userId)) : [],
@@ -207,7 +209,12 @@ async function fetchActivitySources(
     return splitActivityRows(rows, flags);
   } catch (err) {
     if (!isMissingRelation(err)) throw err;
-    return fetchActivitySourcesFallback(db, userId, flags);
+    return fetchActivitySourcesFallback(
+      db,
+      userId,
+      flags,
+      coreSocialActivitySql(userId, flags)
+    );
   }
 }
 
@@ -360,7 +367,15 @@ async function runOtherActivityFeed(
   };
   const sources = combinedResult.ok
     ? splitActivityRows(combinedResult.rows, flags)
-    : await fetchActivitySourcesFallback(ctx.db, userId, flags);
+    : filterActivitySources(
+        await fetchActivitySourcesFallback(
+          ctx.db,
+          userId,
+          flags,
+          otherCoreActivitySql(viewerId, userId)
+        ),
+        flags
+      );
   return buildFeedResponse(ctx.db, viewerId, userId, sources);
 }
 

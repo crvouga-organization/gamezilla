@@ -1,11 +1,14 @@
 import { expect, test } from 'bun:test';
+import { FactoryPauseError, readPulls } from './factory-lane-input';
 import {
   type Gh,
   type LanePull,
   laneReport,
   laneState,
+  laneSummary,
   planLane,
   runLane,
+  waitsForGitHub,
 } from './factory-merge-lane';
 
 const NOW = Date.parse('2026-12-21T21:00:00Z');
@@ -51,7 +54,7 @@ test('a PR that keeps being overtaken does not hold up green PRs (regression: fa
   expect(planLane([overtaken, pull(2)], NOW).update?.number).toBe(2);
 });
 
-test('every behind PR gets its turn before any PR gets a second one', () => {
+test('every behind PR gets its turn before any PR gets a second one (regression: factory-merge-order-thrash)', () => {
   const turns = new Map([1, 2, 3, 4].map((number) => [number, 0]));
   const order: number[] = [];
   for (let round = 0; round < 8; round += 1) {
@@ -162,7 +165,7 @@ function fakeGitHub(
   return { io, actions };
 }
 
-test('one run merges the ready PR and starts the next turn at once', async () => {
+test('one run merges the ready PR and starts the next turn at once (regression: factory-clean-pr-never-merges)', async () => {
   const { io, actions } = fakeGitHub([
     [pull(1, { mergeState: 'CLEAN' }), pull(2)],
     [pull(1, { mergeState: 'CLEAN' }), pull(2, { mergeable: 'UNKNOWN' })],
@@ -185,6 +188,14 @@ test('a green PR without auto-merge is armed', async () => {
   );
   expect(actions[0]).toContain('-f id=node-1 -f head=head-1');
   expect(actions.join(' ')).not.toContain('pr merge');
+});
+
+test('a pull request the factory wrote waits for a person to arm it', async () => {
+  const { io, actions } = fakeGitHub([
+    [pull(1, { armed: false, branch: 'factory/issue-12-abc' })],
+  ]);
+  await runLane('owner/repo', io);
+  expect(actions.join(' ')).not.toContain('enablePullRequestAutoMerge');
 });
 
 test('a refused action is reported instead of claimed', async () => {
@@ -400,4 +411,45 @@ test('pause evidence is required on discovery and every pre-write refresh', asyn
       expect(actions).toEqual([]);
     }
   }
+});
+
+test('open pull requests are read page by page, so no single query outlasts GitHub', async () => {
+  const { io } = fakeGitHub([[pull(1)], [pull(2)], [pull(3)]]);
+  const cursors: (string | undefined)[] = [];
+  const paged =
+    (last: number): Gh =>
+    (args) => {
+      cursors.push(args.find((arg) => arg.startsWith('after=')));
+      const page = JSON.parse(io.gh(args).text);
+      const next = cursors.length < last ? `c${cursors.length}` : null;
+      return { ok: true, text: JSON.stringify({ ...page, next }) };
+    };
+  const { pulls } = readPulls('owner/repo', paged(3));
+  expect(pulls.map(({ number }) => number)).toEqual([1, 2, 3]);
+  expect(cursors).toEqual([undefined, 'after=c1', 'after=c2']);
+  expect(() => readPulls('owner/repo', paged(99))).toThrow('Too many open');
+});
+
+test('a pause or a GitHub outage waits for the next sweep, and bad credentials fail', () => {
+  for (const text of [
+    'gh: HTTP 502',
+    'spawnSync gh ETIMEDOUT',
+    'HTTP 429',
+    "Cannot read pull requests: invalid character '<' looking for beginning of value",
+    'unexpected end of JSON input',
+  ])
+    expect(waitsForGitHub(new Error(text))).toBeTrue();
+  expect(waitsForGitHub(new FactoryPauseError('paused'))).toBeTrue();
+  for (const text of ['gh: Bad credentials (HTTP 401)', 'unknown shape'])
+    expect(waitsForGitHub(new Error(text))).toBeFalse();
+});
+
+test('the run summary names each PR and why it needs attention, without its title', async () => {
+  const { io } = fakeGitHub([
+    [pull(1, { title: '<img src=x>', mergeState: 'DIRTY' })],
+  ]);
+  const summary = laneSummary(await runLane('owner/repo', io));
+  expect(summary).toContain('- #1 needs attention: conflict');
+  expect(summary).toContain('- Merged: none');
+  expect(summary).not.toContain('img');
 });

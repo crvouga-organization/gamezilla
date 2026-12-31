@@ -7,7 +7,11 @@ import {
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { signedInAccountOf } from '@product/test-world-harness/identity';
-import { cancelPlus, openBilling, subscribeToPlus } from './billing-actions';
+import {
+  cancelSubscription,
+  openBilling,
+  subscribeToOffer,
+} from './billing-actions';
 
 const REASON_LABELS: Readonly<Record<string, string>> = {
   '': 'Prefer not to say',
@@ -45,8 +49,8 @@ export const setupCancellationFeedback = scenarioAction({
     if (!(await ui.get('billing-cancellation-feedback').isVisible())) {
       await Promise.resolve(signInWithGoogle.act(s, actor));
       await Promise.resolve(openBilling.act(s, actor));
-      await Promise.resolve(subscribeToPlus.act(s, actor));
-      await Promise.resolve(cancelPlus.act(s, actor));
+      await Promise.resolve(subscribeToOffer.act(s, actor));
+      await Promise.resolve(cancelSubscription.act(s, actor));
     }
     await Promise.resolve(
       shareCancellationFeedback.act(s, actor, reason, comment)

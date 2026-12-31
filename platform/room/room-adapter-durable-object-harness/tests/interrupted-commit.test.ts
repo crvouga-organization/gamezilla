@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { DurableObjectRoomStorage } from '@platform/room-adapter-durable-object-shared/storage';
+import { DO_KV_MULTI_KEY_LIMIT } from '@platform/room-adapter-durable-object-shared/storage-keys';
 import {
   AddOne,
   gameRoomModule,
@@ -71,28 +72,35 @@ test('a lost storage reply reloads the live room before its next command', async
   expect(await new DurableObjectRoomStorage(kv).getLastSeq('room:one')).toBe(2);
 });
 
-test('an interrupted multi-batch command saves neither a prefix nor a retry verdict', async () => {
+test('an interrupted batch that takes several writes saves none of its commands and no retry verdict', async () => {
   // regression: room-event-saved-without-retry-verdict
   const kv = new MemoryKv();
   const storage = new DurableObjectRoomStorage(kv);
   await storage.getLastSeq('room:one');
-  const entries = Array.from({ length: 129 }, (_, i) => ({
+  const changes = Array.from({ length: 129 }, (_, i) => ({
     seq: i + 1,
     event: TallyChanged({ by: 1 }),
   }));
+  const commits = [
+    { commandId: 'many-events', entries: changes },
+    ...Array.from({ length: DO_KV_MULTI_KEY_LIMIT }, (_, i) => ({
+      commandId: `no-op-${String(i)}`,
+      entries: [],
+    })),
+  ];
   kv.failPutNumber = kv.puts + 2;
-  await expect(
-    storage.commitCommand('room:one', 'many-events', entries)
-  ).rejects.toThrow('interrupted write');
+  await expect(storage.commitCommands('room:one', commits)).rejects.toThrow(
+    'interrupted write'
+  );
   expect(await storage.loadEventsAfter('room:one', 0)).toEqual([]);
   expect(await storage.getLastSeq('room:one')).toBe(0);
   expect(await storage.getDedupOutcome('room:one', 'many-events')).toBeNull();
   kv.failPutNumber = null;
-  await storage.commitCommand('room:one', 'many-events', entries);
-  await storage.commitCommand('room:one', 'many-events', entries);
+  await storage.commitCommands('room:one', commits);
+  await storage.commitCommands('room:one', commits);
   expect(await storage.loadEventsAfter('room:one', 0)).toHaveLength(129);
   expect(await storage.getDedupOutcome('room:one', 'many-events')).toEqual({
     kind: 'committed',
-    entries,
+    entries: changes,
   });
 });

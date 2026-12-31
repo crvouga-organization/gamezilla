@@ -14,8 +14,8 @@ import {
   setupReadySides,
 } from '@product/game-matchmaking-shared/game-state';
 import { standInSides } from '@product/game-matchmaking-shared/match-turn-limit';
-import { multiplayerOwner } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { PrivateSetupReadiness } from '@product/game-session-client/game-frame-seat-tags';
+import { RatedOpponent } from '@product/game-ui-client/game-subject';
 import { Player } from '@product/game-ui-client/participants';
 import { AccountAutomationLabel } from '@product/profile-client/account-automation-label';
 import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
@@ -26,6 +26,7 @@ import { useGameSideLabel } from '@product/turn-game-client/use-game-side-label'
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 import { SeatClock } from './multiplayer-clocks';
+import { shownProfileId } from './use-shown-name';
 
 export type MultiplayerViewer = {
   readonly myId: string;
@@ -96,9 +97,11 @@ function SeatName(props: {
           </>
         }
       >
-        <Phrase purpose="citation" testId="multiplayer-opponent" liveValue>
-          {`${props.viewer.opponentName} (${props.viewer.opponentRating})`}
-        </Phrase>
+        <RatedOpponent
+          name={props.viewer.opponentName}
+          rating={props.viewer.opponentRating}
+          testId="multiplayer-opponent"
+        />
       </Show>
       <Show when={!props.multiple}>
         <SeatRatingDiff diff={diff()} side={props.side} />
@@ -226,7 +229,7 @@ export function MultiplayerSeat(props: SeatProps): JSX.Element {
   const presentation = useGamePresentation();
   const frame = () => presentation(props.game.fen).frame;
   const gameSideLabel = useGameSideLabel();
-  const profileId = () => multiplayerOwner(props.game, props.side);
+  const profileId = () => shownProfileId(props.game, props.side);
   return (
     <Player
       scope="match"

@@ -1,5 +1,4 @@
 import { expect, test } from 'bun:test';
-import type { MutationFeedback } from '@platform/sync-engine-client/mutation-status';
 import type { WatchSubscription } from '@platform/sync-engine-client/sync-engine-port';
 import { exampleSystem } from '@platform/sync-engine-harness/example-app-system';
 import { pendingNote } from '@platform/sync-engine-harness/mutations';
@@ -17,6 +16,7 @@ import {
 import type { SyncHarness } from '@platform/sync-engine-harness/scenario-system';
 import { lastMutationOk } from '@platform/sync-engine-harness/sync-observations';
 import { acknowledgeWriteRejectionMutation } from '@platform/sync-engine-shared/acknowledge-write-rejection';
+import type { MutationFeedback } from '@platform/sync-engine-snapshots-client/mutation-status';
 
 type Run = Awaited<ReturnType<typeof exampleSystem.run>>;
 type Feedback = WatchSubscription<readonly MutationFeedback[]>;

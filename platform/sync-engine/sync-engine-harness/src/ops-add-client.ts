@@ -189,7 +189,7 @@ function createPubSubFactory(
     createPubSub: () => {
       remakeCount += 1;
       pubsubInstance?.close();
-      pubsubInstance = ctx.broker.createPubSub(pubEndpoint);
+      pubsubInstance = ctx.broker.createPubSub(pubEndpoint, ctx.timers);
       return pubsubInstance;
     },
     pubsubRemakeCount: () => remakeCount,
@@ -281,7 +281,6 @@ function harnessClientBuildArgs(
     },
     ...pubsub,
     rowImageFanout: ctx.clientOpts.rowImageFanout !== false,
-    bufferOutboundLive: ctx.clientOpts.bufferOutboundLive === true,
     atAppPace: ctx.clientOpts.atAppPace === true,
     tableRegistry: clientArgs.localSchema ?? ctx.domain.localSchema,
     mutationRegistry:

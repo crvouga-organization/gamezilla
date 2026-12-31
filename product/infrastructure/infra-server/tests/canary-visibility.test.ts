@@ -64,7 +64,7 @@ const releaseManifest = (commit: string) =>
   });
 
 function propagation(
-  respond: (elapsedMs: number) => Response,
+  respond: (elapsedMs: number, init: RequestInit) => Response,
   canary = DEFAULT_CANARY_POLICY
 ) {
   const w = world({ relation: 'ahead' });
@@ -77,14 +77,15 @@ function propagation(
     ...w.ports,
     sleep,
     now: () => clock,
-    probe: async (url, timeoutMs, headers) => {
+    probe: async (url, timeoutMs, headers, options) => {
       if (w.posts.length === 0) splitAt = clock;
       if (!headers || !url.includes(MANIFEST_PATH)) return true;
       return healthy(url, timeoutMs, headers, {
-        send: async () => respond(clock - splitAt),
+        send: async (_url, init) => respond(clock - splitAt, init),
         report: () => undefined,
         now: () => clock,
         sleep,
+        ...options,
       });
     },
   };
@@ -126,6 +127,37 @@ test('a version that takes 30 seconds to propagate is judged after it arrives', 
   );
   expect((await run()).kind).toBe('promoted');
   expect(w.posts).toHaveLength(2);
+});
+
+test('a single early manifest match followed by stale reads waits until consecutive matches converge', async () => {
+  const connections: (string | null)[] = [];
+  const { w, run } = propagation((elapsed, init) => {
+    connections.push(new Headers(init.headers).get('connection'));
+    const converged = elapsed < 6500 || elapsed >= 17_000;
+    return new Response(
+      releaseManifest(converged ? REQUEST.commit : 'c'.repeat(40))
+    );
+  });
+  expect((await run()).kind).toBe('promoted');
+  expect(w.posts).toHaveLength(2);
+  expect(connections.length).toBeGreaterThan(4);
+  expect(connections.every((value) => value === 'close')).toBe(true);
+});
+
+test('a flapping candidate that never delivers consecutive matching manifests rolls back', async () => {
+  let seen = 0;
+  const { w, run } = propagation(() => {
+    seen += 1;
+    const isCandidate = seen % 4 !== 0;
+    return new Response(
+      releaseManifest(isCandidate ? REQUEST.commit : 'c'.repeat(40))
+    );
+  });
+  await expect(run()).rejects.toThrow(
+    'failed canary (the new version was never reachable)'
+  );
+  expect(w.posts).toHaveLength(2);
+  expect(w.live()).toBe(REQUEST.previous);
 });
 
 test('every retry for a new version opens its own connection', async () => {
@@ -245,7 +277,7 @@ function canaryLatencyWorld(options: {
     ...w.ports,
     sleep,
     now: () => clock,
-    probe: async (url, timeoutMs, headers) => {
+    probe: async (url, timeoutMs, headers, probeOptions) => {
       const inCanary = w.posts.length === 1;
       if (url.includes(MANIFEST_PATH)) {
         const currentCall = ++manifestCall;
@@ -262,6 +294,7 @@ function canaryLatencyWorld(options: {
           report: () => undefined,
           now: () => clock,
           sleep,
+          ...probeOptions,
         });
       }
       const started = clock;

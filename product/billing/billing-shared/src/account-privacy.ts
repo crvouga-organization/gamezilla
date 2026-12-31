@@ -8,6 +8,7 @@ import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
 import { CustomerLinks } from './customer-links';
+import { SUBSCRIPTION_DELIVERY } from './durable-billing-ids';
 
 type OpenSubscription = {
   readonly provider: string;
@@ -89,11 +90,11 @@ type CloseAccount = {
   readonly subscriptionId: string;
   readonly customerId: string | null;
 };
-export const closeAccountMembership = createMessageNamespace(
+export const closeAccountSubscription = createMessageNamespace(
   'billing',
   'privacy'
 )(
-  'close-membership',
+  SUBSCRIPTION_DELIVERY.closeMessage,
   (value): value is CloseAccount =>
     isPlainRecord(value) &&
     ['accountId', 'provider', 'subscriptionId'].every(
@@ -149,7 +150,7 @@ async function sendClosureMessages(
   for (const { row, customerId } of plans) {
     await new Outbox(ctx).send({
       id: ctx.env.createId(),
-      message: closeAccountMembership({
+      message: closeAccountSubscription({
         accountId: ctx.env.actorId,
         provider: row.provider,
         subscriptionId: row.provider_subscription_id,
@@ -160,14 +161,14 @@ async function sendClosureMessages(
 }
 
 export const BILLING_PRIVACY: AccountPrivacyContribution = {
-  name: 'payments and membership',
+  name: 'payments and subscription',
   snapshot: async ({ tx, env }) => ({
     cancellationFeedback: await tx.query(
       sql<
         Record<string, unknown>
       >`SELECT reason, comment, created_at, updated_at FROM billing_cancellation_feedback WHERE account_id = ${env.actorId} AND deleted_at IS NULL`
     ),
-    memberships: await tx.query(
+    subscriptions: await tx.query(
       sql<
         Record<string, unknown>
       >`SELECT provider, price_key, status, current_period_end, cancel_at_period_end, credit_cents FROM billing_subscriptions WHERE account_id = ${env.actorId}`

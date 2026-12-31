@@ -1,11 +1,17 @@
 import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
 import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import type {
+  Change,
+  Row,
+  Trace,
+} from '@product/command-contents-harness/database';
+import { REFUSALS, rowsOf } from '@product/command-contents-harness/database';
+import type { Device } from '@product/command-contents-harness/people';
+import type { Answer } from '@product/command-contents-harness/phones';
 import { commandNamed, fieldsIn } from './commands';
-import { type Change, type Row, rowsOf, type Trace } from './database';
 import type { Moment } from './moments';
 import { isAlone } from './moments';
-import type { Device } from './people';
-import type { Answer, Envelope, Verdict } from './product-server';
+import type { Envelope, Verdict } from './product-server';
 import { APPLIED, toldAs } from './product-server';
 import type { Decision } from './rights';
 import { decisionOn } from './rights';
@@ -65,13 +71,39 @@ const OWN_NOTES_OF_THE_SERVER =
 type Housekeeping = {
   readonly table: string;
   readonly reason: string;
-  readonly isIt: (change: Change) => boolean;
+  readonly isIt: (change: Change, moment: Moment) => boolean;
 };
 
 const isOver = (end: unknown, now: unknown): boolean =>
   typeof end === 'string' &&
   typeof now === 'string' &&
   Date.parse(end) <= Date.parse(now);
+
+const appliedMembers = (moment: Moment): ReadonlySet<string> =>
+  new Set(
+    moment.reactions.flatMap(({ delivery, verdicts }) =>
+      [...verdicts.values()].some(({ status }) => status === APPLIED)
+        ? [delivery.device.member]
+        : []
+    )
+  );
+
+function isForgottenMatch(change: Change, moment: Moment): boolean {
+  if (change.before === null || change.after !== null) return false;
+  const matchId = change.before['match_id'];
+  if (typeof matchId !== 'string') return false;
+  const senders = appliedMembers(moment);
+  if (senders.size === 0) return false;
+  const members = [
+    ...(moment.before.get('matchmaking_matched')?.values() ?? []),
+  ].filter((row) => row['match_id'] === matchId);
+  if (!members.some((row) => senders.has(String(row['owner_id'])))) {
+    return false;
+  }
+  const memberIds = new Set(members.map((row) => row['id']));
+  const owners = moment.after.get('matchmaking_owners')?.values() ?? [];
+  return [...owners].every((row) => !memberIds.has(row['current_id']));
+}
 
 export const HOUSEKEEPING: readonly Housekeeping[] = [
   {
@@ -98,16 +130,22 @@ export const HOUSEKEEPING: readonly Housekeeping[] = [
     isIt: ({ before, after }) =>
       before === null && after?.['current_id'] === null,
   },
+  {
+    table: 'matchmaking_matched',
+    reason:
+      'Whoever searches again forgets a finished match once nobody in it still holds that search.',
+    isIt: isForgottenMatch,
+  },
 ];
 
-export const isOwnNote = (change: Change): boolean =>
+export const isOwnNote = (change: Change, moment: Moment): boolean =>
   OWN_NOTES_OF_THE_SERVER.test(change.table) ||
   HOUSEKEEPING.some(
-    ({ table, isIt }) => table === change.table && isIt(change)
+    ({ table, isIt }) => table === change.table && isIt(change, moment)
   );
 
-export const effectsIn = ({ changes }: Moment): readonly Change[] =>
-  changes.filter((change) => !isOwnNote(change));
+export const effectsIn = (moment: Moment): readonly Change[] =>
+  moment.changes.filter((change) => !isOwnNote(change, moment));
 
 export type Case = {
   readonly moment: Moment;
@@ -150,6 +188,7 @@ export function casesIn(moment: Moment): readonly Case[] {
         isApplied: verdict?.status === APPLIED,
         told: toldAs(verdict, answer),
         decision: decisionOn({
+          nowMs: fromMs,
           before,
           ...(together ? { after } : {}),
           device,
@@ -204,7 +243,7 @@ export function receiptProblem(found: Case): Evidence {
 }
 
 function refusalProblem(found: Case, verdict: Verdict): Evidence {
-  const refusals = receiptRows(found, 'sync_engine_write_rejections');
+  const refusals = receiptRows(found, REFUSALS);
   if (verdict.status === 'applied')
     return refusals.length === 0 ? null : 'an applied command has a refusal';
   const [refusal] = refusals;
@@ -233,10 +272,11 @@ function issueWithNotice(
     : 'the refusal notice gives a different reason';
 }
 
-function missingNotice({ moments, stage, gone }: World): Breach {
-  const notices = rowsOf(stage.place.database, 'sync_engine_write_rejections');
+function missingNotice({ moments, memory, stage, gone }: World): Breach {
+  const refusals =
+    memory.ending.refusals ?? rowsOf(stage.place.database, REFUSALS);
   const byCommand = Map.groupBy(
-    [...notices.values()].filter((row) => row['deleted_at'] === null),
+    [...refusals.values()].filter((row) => row['deleted_at'] === null),
     (row) => row['mutation_id']
   );
   for (const moment of moments) {

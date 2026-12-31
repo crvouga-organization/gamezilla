@@ -1,11 +1,11 @@
 import { BILLING_CLIENT } from '@product/billing-client/sub-client';
 import { createBillingServer } from '@product/billing-server/sub-server';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
 import { BILLING_SUB } from '@product/billing-shared/sub';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import type { HarnessSlice } from '@product/test-world-harness/slices';
 import {
   agePaymentRetention,
-  makeMembershipPayment,
+  makeSubscriptionPayment,
   pauseCancellation,
   paymentAfterDeletion,
   resumeCancellation,
@@ -22,7 +22,7 @@ export const BILLING_HARNESS_SLICE: HarnessSlice = {
   sub: BILLING_SUB,
   client: BILLING_CLIENT,
   server: (deps) => createBillingServer(deps.billing, deps.externalReads),
-  billingOffer: PLUS_MEMBERSHIP_OFFER,
+  billingOffer: SUBSCRIPTION_OFFER,
   actions: [
     setupCancellationFeedback,
     shareCancellationFeedback,
@@ -32,6 +32,6 @@ export const BILLING_HARNESS_SLICE: HarnessSlice = {
     resumeCancellation,
     paymentAfterDeletion,
     agePaymentRetention,
-    makeMembershipPayment,
+    makeSubscriptionPayment,
   ],
 };

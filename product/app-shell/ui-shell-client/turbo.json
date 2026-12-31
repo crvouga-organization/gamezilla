@@ -9,7 +9,6 @@
         "@platform/async-client#src",
         "@platform/browser-client#src",
         "@platform/clock-shared#src",
-        "@platform/device-client#src",
         "@platform/ui-client#src",
         "@platform/ui-semantic-client#src",
         "@platform/ui-shared#src",

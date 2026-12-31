@@ -6,17 +6,17 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
 import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
-import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
+import { storeRejection } from '@platform/sync-engine-client/mutation-upload-queue';
+import { createSharedWatchRegistry } from '@platform/sync-engine-client/shared-watch-registry';
+import { pendingNote } from '@platform/sync-engine-harness/mutations';
+import { exampleAppSchema } from '@platform/sync-engine-harness/schema';
+import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
 import {
   awaitMutationVerdict,
   mutationVerdict,
-} from '@platform/sync-engine-client/mutation-status';
-import { storeRejection } from '@platform/sync-engine-client/mutation-upload-queue';
-import { createSharedWatchRegistry } from '@platform/sync-engine-client/shared-watch-registry';
-import { createSqlWatch } from '@platform/sync-engine-client/sql-watch';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
-import { pendingNote } from '@platform/sync-engine-harness/mutations';
-import { exampleAppSchema } from '@platform/sync-engine-harness/schema';
+} from '@platform/sync-engine-snapshots-client/mutation-status';
+import { createSqlWatch } from '@platform/sync-engine-snapshots-client/sql-watch';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
 
 const at = '2026-11-26T22:01:40.871Z';

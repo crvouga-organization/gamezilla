@@ -2,19 +2,13 @@
 
 import { assert } from '@platform/assert-shared/singleton';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, {
-  bulk,
-  ident,
-  join,
-  rebindSql,
-  unsafe,
-} from '@platform/sql-shared/sql';
+import sql, { bulk, ident, join, Sql, unsafe } from '@platform/sql-shared/sql';
 import { querySqlChunks } from '@platform/sql-shared/sql-batches';
 
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
-
+import type { TableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import {
   MAX_SQLITE_VARS,
   type MergeGroup,
@@ -26,7 +20,6 @@ import type {
 } from '@platform/sync-engine-wire-client/query-wire-response';
 import type { MutationRegistrySource } from './framework-options';
 import type { Held } from './scope-progress';
-import type { TableChangeBus } from './table-change-bus';
 
 type Prepared = {
   readonly columns: readonly string[];
@@ -50,6 +43,7 @@ function isValidRowId(id: unknown): id is string {
 
 const pragmaCache = new WeakMap<object, Map<string, readonly string[]>>();
 const txParentDb = new WeakMap<object, object>();
+const foregroundWrites = new WeakMap<object, Set<Promise<unknown>>>();
 
 export function bindTxToDb(tx: object, db: object): void {
   if (tx !== db) txParentDb.set(tx, db);
@@ -63,6 +57,26 @@ export function resolveDbCacheKey(tx: object): object {
     current = parent;
   }
   return current;
+}
+
+export function trackForegroundWrite(
+  db: SqlClient,
+  write: Promise<unknown>
+): void {
+  const key = resolveDbCacheKey(db);
+  let writes = foregroundWrites.get(key);
+  if (!writes) {
+    writes = new Set();
+    foregroundWrites.set(key, writes);
+  }
+  writes.add(write);
+  const finished = () => writes.delete(write);
+  void write.then(finished, finished);
+}
+
+export function pendingForegroundWrites(db: SqlClient) {
+  const writes = foregroundWrites.get(resolveDbCacheKey(db));
+  return writes?.size ? Promise.allSettled(writes) : undefined;
 }
 
 export function invalidateTableColumnsCache(db: object): void {
@@ -164,7 +178,7 @@ async function executeGroups(
     for (const bindings of chunks) {
       const statement =
         template?.values.length === bindings.length
-          ? rebindSql(template, bindings)
+          ? Sql.rebind(template, bindings)
           : statementForGroup(table, cols, bindings, keepHeldRows);
       template = statement;
       pending.push(tx.run(statement));
@@ -202,11 +216,15 @@ function validRowIdOf(row: QueryRow): string[] {
   return isValidRowId(id) ? [id] : [];
 }
 
+function hasOnly(row: QueryRow, columns: readonly string[]): boolean {
+  return Object.keys(row).every((column) => columns.includes(column));
+}
+
 export class IncompleteRowImageError extends Error {
   override readonly name = 'IncompleteRowImageError';
 }
 
-export async function assertCompleteNewRowImages(
+export async function assertUsableRowImages(
   tx: SqlClient,
   table: string,
   rows: readonly QueryRow[]
@@ -230,13 +248,11 @@ export async function assertCompleteNewRowImages(
   const held = new Set(found.map((row) => row.id));
   for (const row of partial) {
     const id = row['id'];
-    if (!isValidRowId(id) || held.has(id)) continue;
+    if (!isValidRowId(id) || (held.has(id) && hasOnly(row, cols))) continue;
     const missing = required.filter((c) => !Object.hasOwn(row, c));
-    if (missing.length > 0) {
-      throw new IncompleteRowImageError(
-        `${table} ${id}: new row image lacks ${missing.join(', ')}`
-      );
-    }
+    throw new IncompleteRowImageError(
+      `${table} ${id}: ${held.has(id) ? 'row' : 'new row'} image lacks ${missing.join(', ')}`
+    );
   }
 }
 
@@ -352,6 +368,8 @@ export type MergeFullInput = {
   readonly keepHeldRows?: boolean;
   readonly hash: string;
   readonly stamp?: string | undefined;
+  readonly askedFrom?: string | undefined;
+  readonly bookmark?: string | undefined;
   readonly tables: MergeTables;
   readonly isCurrent?: () => boolean;
   readonly onRebasedPending?: () => void;

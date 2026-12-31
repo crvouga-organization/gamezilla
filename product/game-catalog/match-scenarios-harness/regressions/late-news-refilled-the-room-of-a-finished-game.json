@@ -1,0 +1,83 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "late-news-refilled-the-room-of-a-finished-game",
+  "summary": "The news that a matched game had begun reached its room late, and until then nobody had reserved it, so a sweep passed it on a second time. The late copy arrived after the game was over and filled the room again. The call that empties such a room failed and was never repeated.",
+  "invariant": "match-room.keeps-nothing-of-a-game-that-is-over",
+  "issue": 4243,
+  "failedAt": "40dc009c39530a03d0f6ea56c3fe58d1950bb048",
+  "minimumSteps": 10,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "5f85fc2fa279fe5a",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 1504573434,
+      "input": {
+        "begins": "played",
+        "choices": ["light-cycles/play"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextRoomCallIsLate",
+          "args": [20000]
+        },
+        {
+          "action": "findChessOpponent",
+          "args": ["ann-phone", "light-cycles/play"]
+        },
+        {
+          "action": "findChessOpponent",
+          "args": ["bob-phone", "light-cycles/play"]
+        },
+        {
+          "action": "timePasses",
+          "args": [400]
+        },
+        {
+          "action": "offerMultiplayerDraw",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "timePasses",
+          "args": [12000]
+        },
+        {
+          "action": "acceptMultiplayerDraw",
+          "args": ["bob-phone"]
+        },
+        {
+          "action": "timePasses",
+          "args": [5000]
+        },
+        {
+          "action": "nextRoomCallFails",
+          "args": []
+        },
+        {
+          "action": "timePasses",
+          "args": [5000]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

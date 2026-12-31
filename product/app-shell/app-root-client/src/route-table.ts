@@ -17,12 +17,14 @@ const AccountDeviceScreen = deferredComponent(
   () => import('./account-device'),
   {
     fallback: () => createComponent(AccountDeviceLoading, {}),
+    whenMissing: 'reach-the-boundary',
   }
 );
 const AccountDevicesScreen = deferredComponent(
   () => import('./account-devices'),
   {
     fallback: () => createComponent(AccountDevicesLoading, {}),
+    whenMissing: 'reach-the-boundary',
   }
 );
 const ClientEventsScreen = deferredComponent(() => import('./client-events'));

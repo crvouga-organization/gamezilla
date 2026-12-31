@@ -466,7 +466,7 @@ function fromAppServer(inner: ServerHttp): ServerHttp {
   };
 }
 
-export function harnessMembershipBilling(args: {
+export function harnessSubscriptionBilling(args: {
   readonly billing: HarnessBillingProviders | null;
   readonly net: HarnessNet;
   readonly from: string;

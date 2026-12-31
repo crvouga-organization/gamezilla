@@ -15,11 +15,9 @@ import {
   syncDefinition,
 } from '@platform/sync-engine-harness/system';
 import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
-import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 
-type Append =
-  typeof appendNote extends Mutation<infer Args> ? Mutation<Args> : never;
+type Append = typeof appendNote;
 
 const { pack } = exampleApp;
 
@@ -104,9 +102,8 @@ const whileDoing = (
 
 const NOTHING_NEW = { status: 'not_modified' } as const;
 
-const takesItselfForCurrentOnReturn = rightAfter(
-  'background',
-  ({ clients }, [device]) => {
+const takesItselfForCurrent = (when: 'returning' | 'staying'): SyncParts =>
+  rightAfter('background', ({ clients }, [device]) => {
     const client = clients.get(String(device));
     if (client === undefined) return;
     const { http, lifecycle } = client;
@@ -116,15 +113,14 @@ const takesItselfForCurrentOnReturn = rightAfter(
       state.hasJustReturned = event === 'foreground';
     });
     const read: typeof postQueries = (requests) => {
-      const { hasJustReturned } = state;
+      const now = state.hasJustReturned ? 'returning' : 'staying';
       state.hasJustReturned = false;
-      return hasJustReturned
+      return now === when
         ? Promise.resolve(requests.map(() => NOTHING_NEW))
         : postQueries(requests);
     };
     Object.assign(http, { postQueries: read });
-  }
-);
+  });
 
 const LONG_AGO = '2000-01-01T00:00:00.000Z';
 
@@ -231,20 +227,12 @@ const ON_DEVICES: Planted = [
   [
     'a device forgets on its return what it was told while it was hidden',
     'sync.returning-shows-what-changed',
-    takesItselfForCurrentOnReturn,
+    takesItselfForCurrent('returning'),
   ],
   [
-    'a device no longer remembers which notice came last once it was hidden',
+    'a device that was hidden once asks only on its return, and otherwise takes its notices for complete',
     'sync.lost-notice-is-made-up-for',
-    whileDoing(
-      'background',
-      onTheDevice,
-      sql`CREATE TRIGGER IF NOT EXISTS forget_the_last_notice
-        AFTER UPDATE ON sync_engine_push_applied
-        BEGIN
-          UPDATE sync_engine_push_applied SET deleted_at = '2000-01-01';
-        END`
-    ),
+    takesItselfForCurrent('staying'),
   ],
 ];
 

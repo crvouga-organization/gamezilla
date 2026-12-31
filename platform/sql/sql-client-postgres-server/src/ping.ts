@@ -1,4 +1,5 @@
 import { crash } from '@platform/assert-shared/crash';
+import { sleep } from '@platform/clock-shared/sleep';
 import type { Timers } from '@platform/clock-shared/types';
 import { pgQueryRows } from '@platform/sql-client-postgres-shared/normalize-pg-int8';
 import { sanitizePostgresUrlForNodePg } from '@platform/sql-client-postgres-shared/sanitize-url-for-node-pg';
@@ -169,12 +170,6 @@ async function endAfterFailedProbe(
     );
   }
   throw probeError;
-}
-
-function sleep(ms: number, timers: Pick<Timers, 'setTimeout'>): Promise<void> {
-  return new Promise((resolve) => {
-    timers.setTimeout(resolve, ms);
-  });
 }
 
 function readErrorCode(error: Error): string {

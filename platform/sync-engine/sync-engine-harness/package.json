@@ -26,6 +26,7 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
+    "@platform/async-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/db-schema-shared": "workspace:*",
     "@platform/db-schema-sqlite-shared": "workspace:*",
@@ -33,6 +34,7 @@
     "@platform/http-client-shared": "workspace:*",
     "@platform/object-store-shared": "workspace:*",
     "@platform/os-shared": "workspace:*",
+    "@platform/pubsub-contract-harness": "workspace:*",
     "@platform/pubsub-shared": "workspace:*",
     "@platform/sql-client-shared": "workspace:*",
     "@platform/sql-client-sqlite-server": "workspace:*",

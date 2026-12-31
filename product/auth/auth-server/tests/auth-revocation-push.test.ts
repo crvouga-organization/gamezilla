@@ -7,6 +7,7 @@ import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { AuthApiRoutes } from '@product/auth-server/auth-routes';
 import {
@@ -93,6 +94,7 @@ async function openSeededRouteApp(args: {
   await db.connect();
   await reconcileOutbox(db);
   await reconcileSqliteSchema(db, registerTables(AUTH_TABLES));
+  await reconcileSqliteSchema(db, syncEngineServerSchema);
   const ports = createHarnessAdapters({
     seed: args.seed,
     startMs: args.startMs,

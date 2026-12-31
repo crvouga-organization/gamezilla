@@ -1,18 +1,19 @@
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
 import { profilesByIds } from '@product/profile-shared/profiles-by-ids-query';
 import { render } from '@solidjs/testing-library';
-import type { Accessor } from 'solid-js';
+import { type Accessor, For } from 'solid-js';
 import { fakeSyncEngine } from './fake-sync-engine';
 
 type ProfileSubscription = {
   readonly ids: readonly string[];
   readonly params: Readonly<Record<string, unknown>>;
+  readonly asksAgain: boolean;
   closed: boolean;
 };
 
-function subscriptionEngine() {
+export function subscriptionEngine() {
   const subscriptions: ProfileSubscription[] = [];
   const engine = fakeSyncEngine({
     watch: () => ({
@@ -26,7 +27,8 @@ function subscriptionEngine() {
     },
     subscribeQuery: (
       name: string,
-      params: Readonly<Record<string, unknown>>
+      params: Readonly<Record<string, unknown>>,
+      options?: { readonly asksAgain?: boolean }
     ) => {
       if (name !== profilesByIds.name)
         throw new Error('Unexpected profile query');
@@ -34,7 +36,12 @@ function subscriptionEngine() {
       if (!Array.isArray(ids) || !ids.every((id) => typeof id === 'string')) {
         throw new Error('Expected profile identifiers');
       }
-      const subscription = { ids, params, closed: false };
+      const subscription = {
+        ids,
+        params,
+        closed: false,
+        asksAgain: options?.asksAgain === true,
+      };
       subscriptions.push(subscription);
       return {
         unsubscribe: () => {
@@ -54,11 +61,20 @@ function ProfileSubscriptions(props: {
   return null;
 }
 
-export function mountProfileSubscriptions(ids: Accessor<readonly string[]>) {
+export function mountProfileSubscriptions(
+  ids: Accessor<readonly string[]>,
+  mode: 'single' | 'per-row' = 'single'
+) {
   const probe = subscriptionEngine();
   const view = render(() => (
     <SyncEngineProvider value={probe.engine}>
-      <ProfileSubscriptions ids={ids} />
+      {mode === 'per-row' ? (
+        <For each={ids()}>
+          {(id) => <ProfileSubscriptions ids={() => [id]} />}
+        </For>
+      ) : (
+        <ProfileSubscriptions ids={ids} />
+      )}
     </SyncEngineProvider>
   ));
   return {

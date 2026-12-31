@@ -13,7 +13,6 @@ import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import type { SpaceManagementPage } from './space-management-context';
-
 export type SpaceManagementViewProps = {
   readonly visible?: boolean | undefined;
   readonly page: SpaceManagementPage;

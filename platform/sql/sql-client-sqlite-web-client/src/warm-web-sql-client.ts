@@ -49,7 +49,7 @@ function warmSharedWorkerHost(
   }
 }
 
-export function warmWebSqlClient(): void {
+export function warmWebSqlClient(program?: string): void {
   warmSharedWorkerHost(DEFAULT_DB_HOST_SHARED_WORKER_URL);
-  warmSqliteWorker();
+  warmSqliteWorker(program);
 }

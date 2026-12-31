@@ -90,24 +90,24 @@ The final column links findings through their IDs. “Items” means expanded ex
 |[product/billing/specs/access.dmn](../../../product/billing/specs/access.dmn)|Lower-level functional specification|1|108|FAIL|D01|
 |[product/billing/specs/billing-access-per-person.feature](../../../product/billing/specs/billing-access-per-person.feature)|Story-based behavioral specification|1|2|FAIL|X01|
 |[product/billing/specs/billing-offline-grace.feature](../../../product/billing/specs/billing-offline-grace.feature)|Story-based behavioral specification|1|1|UNVERIFIED||
-|[product/billing/specs/billing-plans-details.feature](../../../product/billing/specs/billing-plans-details.feature)|Story-based behavioral specification|1|10|UNVERIFIED||
-|[product/billing/specs/billing-plans.feature](../../../product/billing/specs/billing-plans.feature)|Story-based behavioral specification|1|10|FAIL|X01|
+|[product/billing/specs/subscription-offer-details.feature](../../../product/billing/specs/subscription-offer-details.feature)|Story-based behavioral specification|1|10|UNVERIFIED||
+|[product/billing/specs/subscription-offer.feature](../../../product/billing/specs/subscription-offer.feature)|Story-based behavioral specification|1|10|FAIL|X01|
 |[product/billing/specs/billing-portal.feature](../../../product/billing/specs/billing-portal.feature)|Story-based behavioral specification|1|3|UNVERIFIED||
 |[product/billing/specs/cancellation-feedback.feature](../../../product/billing/specs/cancellation-feedback.feature)|Story-based behavioral specification|1|13|FAIL|X01|
 |[product/billing/specs/deleted-account-payments.feature](../../../product/billing/specs/deleted-account-payments.feature)|Story-based behavioral specification|1|6|UNVERIFIED||
 |[product/billing/specs/expired-card.feature](../../../product/billing/specs/expired-card.feature)|Story-based behavioral specification|1|2|UNVERIFIED||
 |[product/billing/specs/free-trial.feature](../../../product/billing/specs/free-trial.feature)|Story-based behavioral specification|1|2|UNVERIFIED||
 |[product/billing/specs/grace-ends.feature](../../../product/billing/specs/grace-ends.feature)|Story-based behavioral specification|1|7|FAIL|B05|
-|[product/billing/specs/membership-cancellation.feature](../../../product/billing/specs/membership-cancellation.feature)|Story-based behavioral specification|1|4|UNVERIFIED||
-|[product/billing/specs/membership-interval-switch.feature](../../../product/billing/specs/membership-interval-switch.feature)|Story-based behavioral specification|1|1|UNVERIFIED||
-|[product/billing/specs/membership-recovery.openslo.yaml](../../../product/billing/specs/membership-recovery.openslo.yaml)|Lower-level functional specification|4|4|FAIL|Q01 Q05|
-|[product/billing/specs/membership-renewal.feature](../../../product/billing/specs/membership-renewal.feature)|Story-based behavioral specification|1|2|UNVERIFIED||
+|[product/billing/specs/subscription-cancellation.feature](../../../product/billing/specs/subscription-cancellation.feature)|Story-based behavioral specification|1|4|UNVERIFIED||
+|[product/billing/specs/subscription-interval-switch.feature](../../../product/billing/specs/subscription-interval-switch.feature)|Story-based behavioral specification|1|1|UNVERIFIED||
+|[product/billing/specs/subscription-recovery.openslo.yaml](../../../product/billing/specs/subscription-recovery.openslo.yaml)|Lower-level functional specification|4|4|FAIL|Q01 Q05|
+|[product/billing/specs/subscription-renewal.feature](../../../product/billing/specs/subscription-renewal.feature)|Story-based behavioral specification|1|2|UNVERIFIED||
 |[product/billing/specs/open-provider-pages.feature](../../../product/billing/specs/open-provider-pages.feature)|Story-based behavioral specification|1|2|FAIL|X18|
 |[product/billing/specs/payment-failures.feature](../../../product/billing/specs/payment-failures.feature)|Story-based behavioral specification|1|3|UNVERIFIED||
 |[product/billing/specs/payment-provider-switch.feature](../../../product/billing/specs/payment-provider-switch.feature)|Story-based behavioral specification|1|7|UNVERIFIED||
 |[product/billing/specs/payments.feature](../../../product/billing/specs/payments.feature)|Story-based behavioral specification|1|2|FAIL|B01 X11|
 |[product/billing/specs/payments.openslo.yaml](../../../product/billing/specs/payments.openslo.yaml)|Lower-level functional specification|3|3|FAIL|Q01 Q05|
-|[product/billing/specs/plus-credit.feature](../../../product/billing/specs/plus-credit.feature)|Story-based behavioral specification|1|3|UNVERIFIED||
+|[product/billing/specs/subscription-credit.feature](../../../product/billing/specs/subscription-credit.feature)|Story-based behavioral specification|1|3|UNVERIFIED||
 |[product/billing/specs/refunds.feature](../../../product/billing/specs/refunds.feature)|Story-based behavioral specification|1|3|UNVERIFIED||
 |[product/billing/specs/subscribe.feature](../../../product/billing/specs/subscribe.feature)|Story-based behavioral specification|1|4|UNVERIFIED||
 |[product/billing/specs/ubiquitous-language.yml](../../../product/billing/specs/ubiquitous-language.yml)|Supporting test infrastructure|0|47|FAIL|U03|
@@ -294,7 +294,7 @@ The final column links findings through their IDs. “Items” means expanded ex
 |[product/play/specs/puzzle-guest-play.feature](../../../product/play/specs/puzzle-guest-play.feature)|Story-based behavioral specification|1|1|UNVERIFIED||
 |[product/play/specs/puzzle-interruption-recovery.feature](../../../product/play/specs/puzzle-interruption-recovery.feature)|Story-based behavioral specification|1|5|UNVERIFIED||
 |[product/play/specs/puzzle-late-watcher.feature](../../../product/play/specs/puzzle-late-watcher.feature)|Story-based behavioral specification|1|3|UNVERIFIED||
-|[product/play/specs/puzzle-limit-upgrade.feature](../../../product/play/specs/puzzle-limit-upgrade.feature)|Story-based behavioral specification|1|1|UNVERIFIED||
+|[product/play/specs/puzzle-limit-usage.feature](../../../product/play/specs/puzzle-limit-usage.feature)|Story-based behavioral specification|1|1|UNVERIFIED||
 |[product/play/specs/puzzle-limits-by-kind.feature](../../../product/play/specs/puzzle-limits-by-kind.feature)|Story-based behavioral specification|1|5|UNVERIFIED||
 |[product/play/specs/puzzle-link.feature](../../../product/play/specs/puzzle-link.feature)|Story-based behavioral specification|1|10|UNVERIFIED||
 |[product/play/specs/puzzle-load-controls.feature](../../../product/play/specs/puzzle-load-controls.feature)|Story-based behavioral specification|1|24|FAIL|X01|

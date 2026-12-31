@@ -16,8 +16,13 @@ import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import type { Gen } from '@platform/test-runtime-shared/gen';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
+import { NO_TROUBLE } from '@product/command-contents-harness/connection';
+import type { Row, Trace } from '@product/command-contents-harness/database';
+import { REFUSALS, rowsOf } from '@product/command-contents-harness/database';
+import { MEMBERS } from '@product/command-contents-harness/people';
+import { isUnfinished } from '@product/command-contents-harness/people-concerned';
+import { acceptsStep } from './accepted-steps';
 import {
-  acceptsStep,
   COMMAND_STEPS,
   COURSE_ACTIONS,
   comeBack,
@@ -28,13 +33,11 @@ import {
   watchProofs,
 } from './actions';
 import { oneOf } from './arguments';
-import { COMMANDS, isUnfinished } from './commands';
-import type { Row, Trace } from './database';
-import { NO_TROUBLE } from './database';
+import { COMMANDS } from './commands';
 import { COMMAND_INVARIANTS, RIGHTS_INVARIANTS } from './invariants';
+import { unlikeListsReadInFull } from './kept-lists';
 import type { Moment } from './moments';
 import { sendAgain, workInBackground } from './moments';
-import { MEMBERS } from './people';
 import { dataThatChanged, sayFarewell } from './personal-data';
 import type { Parts } from './stage';
 import { nowOn, PRODUCTION_PARTS } from './stage';
@@ -236,11 +239,19 @@ async function comeToRest({
   if (queues.length > 0) await sendAgain(world, queues);
   const unfinished = unfinishedWork(world);
   const altered = await dataThatChanged(world);
+  const refusals = rowsOf(world.stage.place.database, REFUSALS);
   const [person = leaver] = gone;
+  const lists = await unlikeListsReadInFull(world);
+  const farewell = person === null ? null : await sayFarewell(world, person);
   memory.ending = {
+    refusals,
     unfinished,
     altered,
-    farewell: person === null ? null : await sayFarewell(world, person),
+    farewell,
+    lists:
+      farewell === null || lists.length > 0
+        ? lists
+        : await unlikeListsReadInFull(world),
   };
 }
 

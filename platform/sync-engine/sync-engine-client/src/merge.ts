@@ -27,9 +27,10 @@ import type {
   MergeFullInput,
 } from './merge-upsert';
 import {
-  assertCompleteNewRowImages,
+  assertUsableRowImages,
   bindTxToDb,
   filterRowImageTables,
+  pendingForegroundWrites,
   prefetchTableColumns,
   startMergeTables,
 } from './merge-upsert';
@@ -209,6 +210,8 @@ async function mergeChunkedLocal(
       changed
     );
     if (applied === 'stale') return 'stale';
+    const writes = pendingForegroundWrites(deps.db);
+    if (writes !== undefined) await writes;
   }
   const finished = await applyLocalMerge(
     deps,
@@ -255,22 +258,20 @@ async function writeRowImagesWave(args: {
   const { tx, deps, filtered, tableCols, hasPending, push, target, changed } =
     args;
   const nowIso = deps.env.now().toISOString();
-  const baseWrites: Promise<unknown>[] = [
-    ...startMergeTables({
-      tx,
-      env: deps.env,
-      tables: filtered,
-      changed,
-      skipInvalidIds: true,
-      tableCols,
-    }),
+  const baseWrites = startMergeTables({
+    tx,
+    env: deps.env,
+    tables: filtered,
+    changed,
+    skipInvalidIds: true,
+    tableCols,
+  });
+  const lastWrites = (): readonly Promise<unknown>[] => [
     clearOptimisticPeerRows(tx, filtered, nowIso),
+    ...startOutdateAnswersBefore(tx, push, target, nowIso),
   ];
   if (!hasPending) {
-    const wave = Promise.all([
-      ...baseWrites,
-      ...startOutdateAnswersBefore(tx, push, target, nowIso),
-    ]);
+    const wave = Promise.all([...baseWrites, ...lastWrites()]);
     schedulePipelinedCommit(tx);
     await wave;
     await observeSync('rebase', () => rebasePending(tx, deps, changed));
@@ -278,7 +279,7 @@ async function writeRowImagesWave(args: {
   }
   await Promise.all(baseWrites);
   await observeSync('rebase', () => rebasePending(tx, deps, changed));
-  const tail = Promise.all(startOutdateAnswersBefore(tx, push, target, nowIso));
+  const tail = Promise.all(lastWrites());
   schedulePipelinedCommit(tx);
   await tail;
 }
@@ -290,11 +291,9 @@ async function validateRowImages(
   const checks: Promise<unknown>[] = [];
   for (const [table, rows] of nonEmptyEntries) {
     checks.push(
-      observeSync(
-        'validate',
-        () => assertCompleteNewRowImages(tx, table, rows),
-        { [ATTR.APP_SYNC_BATCH_SIZE]: rows.length }
-      )
+      observeSync('validate', () => assertUsableRowImages(tx, table, rows), {
+        [ATTR.APP_SYNC_BATCH_SIZE]: rows.length,
+      })
     );
   }
   await Promise.all(checks);
@@ -416,7 +415,8 @@ export async function denyScope(
         ),
         tx.run(sql`
           UPDATE sync_engine_scope_meta
-          SET deleted_at = ${nowIso}, updated_at = ${nowIso}
+          SET deleted_at = ${nowIso}, updated_at = ${nowIso},
+              last_positions = NULL, last_bookmark = NULL
           WHERE scope_hash = ${args.scopeHash} AND deleted_at IS NULL
         `),
       ]);

@@ -10,7 +10,7 @@ declare global {
 
 const hotAssertState: { enabled: boolean } = { enabled: isDevBuild() };
 
-export function isDevBuild(): boolean {
+function isDevBuild(): boolean {
   const dev = globalThis.__DEV__;
   if (typeof dev === 'boolean') return dev;
   if (typeof process !== 'undefined') {
@@ -22,10 +22,6 @@ export function isDevBuild(): boolean {
 
 export function hotAssert(): Assert {
   return hotAssertState.enabled ? crashAssert : noopAssert;
-}
-
-export function areHotAssertsEnabled(): boolean {
-  return hotAssertState.enabled;
 }
 
 export function setHotAssertsEnabled(value: boolean): void {

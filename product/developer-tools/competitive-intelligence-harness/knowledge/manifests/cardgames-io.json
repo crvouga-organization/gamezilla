@@ -722,7 +722,7 @@
           "id": "options",
           "title": "Options panel",
           "screen": "settings",
-          "describes": "One options panel splits Hearts settings (sound, scorecard, opponent points, five-step game speed) from site-wide switches for card spread, interstitial ads, dark theme, photosensitive mode, holiday themes, confetti and opponent customisation."
+          "describes": "One options panel splits Hearts settings (sound, scorecard, opponent points, five-step game speed) from site-wide switches for card spread, interstitial ads, dark theme, photosensitive mode, confetti and the multiplayer button, with links to customise opponents and to blocked and favourite users."
         },
         {
           "do": "goto",
@@ -785,7 +785,7 @@
           "id": "landing",
           "title": "Phone table before the deal",
           "screen": "board",
-          "describes": "On a phone the table fills the screen with a menu button, opponents on three sides, one Deal button and the score table at the bottom; a holiday theme notice sits below."
+          "describes": "On a phone the table fills the screen with a menu button, opponents on three sides, one Deal button and the score table at the bottom."
         },
         {
           "do": "click",
@@ -2724,7 +2724,7 @@
     },
     {
       "id": "opponents-desktop",
-      "title": "Make an own opponent and drop the holiday theme",
+      "title": "Make an own opponent",
       "game": "hearts",
       "features": [
         "board-appearance",
@@ -2811,48 +2811,7 @@
           "id": "named",
           "title": "Table with the renamed opponent",
           "screen": "board",
-          "describes": "Back at the hearts table the renamed opponent sits at the top under the new name, inside the snowy Christmas theme that is on by default in December."
-        },
-        {
-          "do": "click",
-          "selector": "a[href=\"#options\"] >> visible=true"
-        },
-        {
-          "do": "wait",
-          "ms": 900
-        },
-        {
-          "do": "click",
-          "selector": "label[title^=\"Special holiday\"]"
-        },
-        {
-          "do": "wait",
-          "ms": 500
-        },
-        {
-          "do": "click",
-          "role": "button",
-          "name": "Close",
-          "exact": true
-        },
-        {
-          "do": "wait",
-          "ms": 500
-        },
-        {
-          "do": "goto",
-          "url": "https://cardgames.io/hearts/"
-        },
-        {
-          "do": "wait",
-          "ms": 2500
-        },
-        {
-          "do": "capture",
-          "id": "plain",
-          "title": "Table without the holiday theme",
-          "screen": "board",
-          "describes": "The same table after switching holiday themes off and loading the page again: a plain light blue page without snow, hats or snowman; the renamed opponent is kept."
+          "describes": "Back at the hearts table the renamed opponent sits at the top under the new name, with the face that was saved."
         },
         {
           "do": "goto",

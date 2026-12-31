@@ -70,7 +70,7 @@ export const SQL_CATALOG_GLOBS = [
   'platform/kv/kv-shared/src/tables.ts',
   'platform/matchmaking/matchmaking-sql-shared/src/tables.ts',
   'platform/outbox/outbox-shared/src/tables.ts',
-  'platform/sync-engine/sync-engine-client/src/local-schema.ts',
+  'platform/sync-engine/sync-engine-snapshots-client/src/local-schema.ts',
   'platform/sync-engine/sync-engine-shared/src/tables.ts',
 ] as const;
 

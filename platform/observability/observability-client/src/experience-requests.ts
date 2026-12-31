@@ -3,6 +3,7 @@ import type { HttpFetch } from '@platform/http-client-shared/types';
 import { recordExperience } from '@platform/observability-shared/experience-metrics';
 import { requestOutcome } from './experience-rules';
 
+const API_PATH = '/api/';
 const TELEMETRY_PATH = '/api/observability/';
 
 function requestUrl(input: RequestInfo | URL, base: string): URL | null {
@@ -30,6 +31,7 @@ export function measureApiRequests(
     const measured =
       url !== null &&
       url.origin === args.apiOrigin &&
+      url.pathname.startsWith(API_PATH) &&
       !url.pathname.startsWith(TELEMETRY_PATH);
     if (!measured) return inner(input, init);
     try {

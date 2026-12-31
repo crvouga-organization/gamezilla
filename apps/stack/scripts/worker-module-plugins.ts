@@ -1,5 +1,6 @@
 import { createRequire, isBuiltin } from 'node:module';
 import { dirname, join } from 'node:path';
+import { withoutJsonSchemas, ZOD_SCHEMAS } from './zod-without-json-schemas';
 
 const fromHere = createRequire(import.meta.url);
 const fromWrangler = createRequire(fromHere.resolve('wrangler/package.json'));
@@ -458,6 +459,20 @@ export function nativeBigIntegerPlugin(): WorkerModulePlugin {
         { filter: /.*/, namespace: NATIVE_BIG_INTEGER_NAMESPACE },
         () => ({ contents: 'module.exports = BigInt;\n', loader: 'js' })
       );
+    },
+  };
+}
+
+export function zodWithoutJsonSchemasPlugin(
+  read: (path: string) => string
+): WorkerModulePlugin {
+  return {
+    name: 'worker-zod-without-json-schemas',
+    setup(build) {
+      build.onLoad({ filter: ZOD_SCHEMAS, namespace: 'file' }, (args) => ({
+        contents: withoutJsonSchemas(read(args.path)),
+        loader: 'js',
+      }));
     },
   };
 }

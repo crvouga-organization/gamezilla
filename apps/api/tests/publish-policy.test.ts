@@ -6,6 +6,9 @@ import {
 import type { Clock } from '@platform/clock-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
+import { clientConfigTopic } from '@product/app-config-shared/sync-topics';
+
+const NUMBERED = JSON.stringify([{ topic: clientConfigTopic(), n: '1' }]);
 
 const clock: Clock = {
   now: () => Date.UTC(2026, 11, 22, 12),
@@ -33,10 +36,12 @@ function createFakeSession(behavior?: {
   const sqlClient: SqlClient = {
     connect: () => Promise.resolve(),
     disconnect: () => Promise.resolve(),
-    query: () =>
-      behavior?.queryError !== undefined
-        ? Promise.reject(behavior.queryError)
-        : Promise.resolve([]),
+    query: (statement) => {
+      if (behavior?.queryError !== undefined)
+        return Promise.reject(behavior.queryError);
+      const isNumbered = statement.sql.includes('sync_engine_topic_seq');
+      return Promise.resolve(JSON.parse(isNumbered ? NUMBERED : '[]'));
+    },
     run: (statement) => {
       writes.push(statement);
       return Promise.resolve({ changes: 1, lastInsertRowid: 0 });
@@ -81,7 +86,7 @@ test('publish-policy retries on a fresh session when the first query resets with
     },
     clock,
     timers,
-    config: { adminAccountIds: ['admin-1'] },
+    adminAccountIds: ['admin-1'],
   });
 
   expect(opened).toBe(2);
@@ -122,7 +127,7 @@ test('publish-policy retries on a fresh session when a transaction rollback fail
     },
     clock,
     timers,
-    config: { adminAccountIds: ['admin-1'] },
+    adminAccountIds: ['admin-1'],
   });
 
   expect(opened).toBe(2);
@@ -147,7 +152,7 @@ test('publish-policy fails immediately on a non-transient database error', async
       },
       clock,
       timers,
-      config: { adminAccountIds: ['admin-1'] },
+      adminAccountIds: ['admin-1'],
     })
   ).rejects.toBe(denied);
 
@@ -172,7 +177,7 @@ test('publish-policy stops retrying after the bounded backoff and closes every s
       },
       clock,
       timers,
-      config: { adminAccountIds: ['admin-1'] },
+      adminAccountIds: ['admin-1'],
     })
   ).rejects.toBe(reset);
 
@@ -201,7 +206,7 @@ test('publish-policy retries on a fresh session after pool connection and query 
     },
     clock,
     timers,
-    config: { adminAccountIds: ['admin-1'] },
+    adminAccountIds: ['admin-1'],
   });
 
   expect(opened).toBe(3);

@@ -29,7 +29,6 @@ async function run(
       target: SYNC_TARGET.id,
       input: {
         atAppPace: false,
-        bufferOutboundLive: false,
         clientCount: 2,
         liveResendOnReconnect: false,
         rowImageFanout: false,
@@ -251,4 +250,28 @@ test('each active flow can sample every profile during a deterministic sweep', a
         });
     }
   }
+});
+
+test('protocolCut for a client that was never created finishes without error', async () => {
+  const result = await replayScenario(
+    SYNC_TARGET,
+    {
+      ...syncSetup(27),
+      target: SYNC_TARGET.id,
+      input: {
+        atAppPace: false,
+        clientCount: 1,
+        liveResendOnReconnect: false,
+        rowImageFanout: false,
+      },
+      decisions: {
+        schedule: { rest: 'first', picks: [] },
+        network: { rest: 'reliable', picks: [] },
+      },
+      steps: [{ action: 'protocolCut', args: ['c3'] }],
+    },
+    null
+  );
+  expect(result.failure).toBeNull();
+  expect(result.commands.skipped).toBe(0);
 });

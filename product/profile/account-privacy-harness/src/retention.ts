@@ -9,6 +9,7 @@ function preservation(s: ProductHarness) {
     createId: s.session.ports.createId,
     contributions: s.harness.composition.app.accountPrivacy,
     rooms: s.harness.roomNode.services,
+    objectStore: s.harness.server.blob,
   });
 }
 

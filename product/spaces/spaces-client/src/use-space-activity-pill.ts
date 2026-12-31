@@ -17,6 +17,7 @@ import { useSpaceFeedWords } from './use-space-feed-words';
 import { useSpaceRoomStatusField } from './use-space-room-selector';
 
 const SPACE_ACTIVITY_PILL_MS = 5_000;
+const NAMES_EXPECTED_WITHIN_MS = 1_000;
 
 export function spaceFeedItemIsMine(
   item: SpaceFeedItem,
@@ -35,6 +36,10 @@ export function spaceFeedItemIsMine(
   return item.actorId === myId;
 }
 
+function isArrivalOf(item: SpaceFeedItem, personId: string): boolean {
+  return item.event.kind === 'joined' && item.event.personId === personId;
+}
+
 export function newestToTell(
   items: readonly SpaceFeedItem[],
   seen: number,
@@ -42,7 +47,8 @@ export function newestToTell(
 ): SpaceFeedItem | null {
   for (let i = items.length - 1; i >= 0; i--) {
     const item = items[i];
-    if (item === undefined || item.seq <= seen) return null;
+    if (item === undefined || item.seq <= seen || isArrivalOf(item, myId))
+      return null;
     if (spaceFeedImportant(item.event) && !spaceFeedItemIsMine(item, myId))
       return item;
   }
@@ -61,14 +67,11 @@ export function createActivityWatch(): (
   let seen: number | null = null;
   return ({ items, synced, me }) => {
     if (!synced) return null;
-    const last = items.at(-1)?.seq ?? 0;
-    if (seen === null) {
-      seen = last;
-      return null;
-    }
-    const next = newestToTell(items, seen, me);
-    seen = Math.max(seen, last);
-    return next;
+    const before = seen;
+    seen = Math.max(seen ?? 0, items.at(-1)?.seq ?? 0);
+    if (before === null) return null;
+    const arrived = before > 0 || items.some((item) => isArrivalOf(item, me));
+    return arrived ? newestToTell(items, before, me) : null;
   };
 }
 
@@ -81,25 +84,30 @@ export function useSpaceActivity(
   const myId = useMyId();
   const synced = useSpaceRoomStatusField('isSynced');
   const [told, setTold] = createSignal<SpaceFeedItem | null>(null);
+  const [namesOverdue, setNamesOverdue] = createSignal(false);
   const watch = createActivityWatch();
-  let folding: ReturnType<typeof timers.setTimeout> | null = null;
-  const unfold = (): void => {
-    if (folding !== null) timers.clearTimeout(folding);
-    folding = null;
+  let ending: readonly ReturnType<typeof timers.setTimeout>[] = [];
+  const stopWaiting = (): void => {
+    for (const timer of ending) timers.clearTimeout(timer);
+    ending = [];
   };
-  onCleanup(unfold);
+  onCleanup(stopWaiting);
   createEffect(
     () => ({ items: items(), synced: synced(), me: myId() }),
     (reading) => {
       const next = watch(reading);
       if (next === null) return;
       if (next.event.kind === 'ended') cue('session-ended');
-      unfold();
+      stopWaiting();
       setTold(next);
-      folding = timers.setTimeout(() => {
-        folding = null;
-        setTold(null);
-      }, SPACE_ACTIVITY_PILL_MS);
+      setNamesOverdue(false);
+      ending = [
+        timers.setTimeout(
+          () => setNamesOverdue(true),
+          NAMES_EXPECTED_WITHIN_MS
+        ),
+        timers.setTimeout(() => setTold(null), SPACE_ACTIVITY_PILL_MS),
+      ];
     }
   );
   const describe = useSpaceFeedWords(() => {
@@ -107,10 +115,13 @@ export function useSpaceActivity(
     const current = told();
     return current === null ? [] : [current];
   });
-  const activity = createMemo<SpaceUpdate | null>(() => {
+  const activity = createMemo<SpaceUpdate | null>((said) => {
     const item = told();
     if (item === null) return null;
+    const before = said?.id === item.id ? said : null;
+    if (!namesOverdue() && !describe.knowsPeopleOf(item)) return before;
     const words = describe(item);
+    if (before?.text === words.text) return before;
     return { id: item.id, text: words.text, event: words.event };
   });
   return { activity, describe };

@@ -6,7 +6,7 @@ import {
   BILLING_SERIAL_KEY,
   confirmCheckoutReturn,
   openBillingPortal,
-  refreshMembership,
+  refreshSubscription,
   startCheckout,
 } from '@product/billing-shared/billing-operations';
 import { CustomerLinks } from '@product/billing-shared/customer-links';
@@ -38,18 +38,20 @@ describe('billing operations schemas and serialization', () => {
     expect('issues' in badCurrency).toBe(true);
   });
 
-  test('exports expected operations, rejection codes, and membership serial keys', () => {
+  test('exports expected operations, rejection codes, and subscription serial keys', () => {
     expect(BILLING_OPERATIONS.map((op) => op.name)).toEqual([
       'startCheckout',
       'openBillingPortal',
       'confirmCheckoutReturn',
-      'refreshMembership',
+      'refreshSubscription',
     ]);
-    expect(BILLING_OPERATION_REJECTIONS.hasMembership).toBe('has_membership');
+    expect(BILLING_OPERATION_REJECTIONS.hasSubscription).toBe(
+      'has_subscription'
+    );
     const serialized = [
       startCheckout.serializeBy?.({ returnUrl: 'https://app.test/billing' }),
       confirmCheckoutReturn.serializeBy?.({ sessionId: 'cs_1' }),
-      refreshMembership.serializeBy?.({}),
+      refreshSubscription.serializeBy?.({}),
     ];
     expect(serialized).toEqual([
       BILLING_SERIAL_KEY,
@@ -57,21 +59,21 @@ describe('billing operations schemas and serialization', () => {
       BILLING_SERIAL_KEY,
     ]);
   });
+});
 
-  test('CustomerLinks.link throws when neither account nor customer row exists after insert', async () => {
-    const emptyTx: SqlTx = {
-      query: async () => [],
-      run: async () => ({ changes: 0, lastInsertRowid: 0 }),
-    };
-    const links = new CustomerLinks(emptyTx);
-    await expect(
-      links.link({
-        accountId: 'alice',
-        provider: 'stripe',
-        customerId: 'cus_missing',
-        now: () => 1_700_000_000_000,
-        createId: () => 'id-missing',
-      })
-    ).rejects.toThrow('customer link missing after insert');
-  });
+test('CustomerLinks.link throws when neither account nor customer row exists after insert', async () => {
+  const emptyTx: SqlTx = {
+    query: async () => [],
+    run: async () => ({ changes: 0, lastInsertRowid: 0 }),
+  };
+  const links = new CustomerLinks(emptyTx);
+  await expect(
+    links.link({
+      accountId: 'alice',
+      provider: 'stripe',
+      customerId: 'cus_missing',
+      now: () => 1_700_000_000_000,
+      createId: () => 'id-missing',
+    })
+  ).rejects.toThrow('customer link missing after insert');
 });

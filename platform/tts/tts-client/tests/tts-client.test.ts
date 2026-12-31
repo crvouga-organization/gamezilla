@@ -11,7 +11,7 @@ const request = {
 test('downloads once by hash without sending text or requesting synthesis', async () => {
   const calls: string[] = [];
   const client = new TtsClient({
-    apiUrl: 'https://example.test/',
+    recordingsUrl: 'https://example.test/voice/',
     objectStore: new ObjectStoreImplInMemory(),
     fetch: async (url, init) => {
       expect(init?.method ?? 'GET').toBe('GET');
@@ -24,14 +24,12 @@ test('downloads once by hash without sending text or requesting synthesis', asyn
   expect(
     (await client.loadRecording({ ...request, text: ' Nice  find. ' })).cached
   ).toBe(true);
-  expect(calls).toEqual([
-    `https://example.test/api/tts/audio/${result.hash}.mp3`,
-  ]);
+  expect(calls).toEqual([`https://example.test/voice/${result.hash}.mp3`]);
 });
 test('missing recordings stay silent without a generation fallback', async () => {
   let calls = 0;
   const client = new TtsClient({
-    apiUrl: '',
+    recordingsUrl: '',
     objectStore: new ObjectStoreImplInMemory(),
     fetch: async () => {
       calls++;
@@ -42,50 +40,71 @@ test('missing recordings stay silent without a generation fallback', async () =>
   expect(calls).toBe(1);
 });
 
-test('localRecordings returns an empty set on 404 for localhost without firing audio requests', async () => {
+async function listing(answer: () => Response) {
   const urls: string[] = [];
   const client = new TtsClient({
-    apiUrl: 'http://127.0.0.1:4173',
+    recordingsUrl: 'https://example.test/voice',
     objectStore: new ObjectStoreImplInMemory(),
     fetch: async (url) => {
       urls.push(String(url));
-      return new Response('{"error":"not_found"}', { status: 404 });
+      return answer();
     },
   });
-  const available = await client.localRecordings(new AbortController().signal);
-  expect(available).toBeDefined();
-  expect(available?.size).toBe(0);
+  const available = await client.availableRecordings(
+    new AbortController().signal
+  );
+  return { client, urls, available };
+}
+
+test('a folder without recordings is asked for its list once and for no recording', async () => {
+  const { client, urls, available } = await listing(
+    () => new Response('{"error":"not_found"}', { status: 404 })
+  );
+  expect(available).toEqual(new Set());
   await expect(
     client.preloadRecording({ ...request, available })
   ).rejects.toThrow('Recording not downloaded');
-  expect(urls).toEqual(['http://127.0.0.1:4173/api/tts/recordings']);
+  expect(urls).toEqual(['https://example.test/voice/index.json']);
+});
+
+test('a list that cannot be trusted is no list', async () => {
+  const file = `${'a'.repeat(32)}.mp3`;
+  expect((await listing(() => Response.json([file]))).available).toEqual(
+    new Set([file])
+  );
+  for (const answer of [
+    () => new Response(null, { status: 500 }),
+    () => Response.json({ files: [file] }),
+    () => Response.json([file, '../private.mp3']),
+  ])
+    expect((await listing(answer)).available).toBeUndefined();
 });
 
 test('trims multiple trailing slashes and handles long repeated slash runs in linear time', async () => {
   const repeatedSlashes = '/'.repeat(200_000);
   const cases = [
     {
-      apiUrl: 'https://example.test///',
-      expectedPrefix: 'https://example.test/api/tts/audio/',
+      recordingsUrl: 'https://example.test///',
+      expectedPrefix: 'https://example.test/',
     },
     {
-      apiUrl: '///',
-      expectedPrefix: '/api/tts/audio/',
+      recordingsUrl: '///',
+      expectedPrefix: '/',
     },
     {
-      apiUrl: `https://example.test${repeatedSlashes}`,
-      expectedPrefix: 'https://example.test/api/tts/audio/',
+      recordingsUrl: `https://example.test${repeatedSlashes}`,
+      expectedPrefix: 'https://example.test/',
     },
     {
-      apiUrl: `https://example.test${repeatedSlashes}a`,
-      expectedPrefix: `https://example.test${repeatedSlashes}a/api/tts/audio/`,
+      recordingsUrl: `https://example.test${repeatedSlashes}a`,
+      expectedPrefix: `https://example.test${repeatedSlashes}a/`,
     },
   ];
 
-  for (const { apiUrl, expectedPrefix } of cases) {
+  for (const { recordingsUrl, expectedPrefix } of cases) {
     const calls: string[] = [];
     const client = new TtsClient({
-      apiUrl,
+      recordingsUrl,
       objectStore: new ObjectStoreImplInMemory(),
       fetch: async (url) => {
         calls.push(String(url));

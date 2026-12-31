@@ -1,4 +1,4 @@
-import { expect, test } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { defineTable } from '@platform/db-schema-shared/define-table';
 import { matchmakingOwners } from '@platform/matchmaking-sql-shared/tables';
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
@@ -9,6 +9,9 @@ import {
   createTurnGames,
   type GameRules,
 } from '@platform/turn-game-shared/game-rules';
+import { hasComeTrue } from '@product/game-matchmaking-shared/game-decisions';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { STAYED_AWAY } from '@product/game-matchmaking-shared/match-presence';
 import {
   MATCH_GAME_KEY,
   type MatchRoomGame,
@@ -48,7 +51,37 @@ const TURN_RULES: GameRules = {
 
 const GAMES = createTurnGames([{ rules: TURN_RULES, capabilities: {} }]);
 
-async function openEndedTurnGame() {
+const ONGOING: MultiplayerGame = {
+  id: 'game-1',
+  white_id: 'alice',
+  black_id: 'bob',
+  fen: 'turn:2',
+  pgn: '',
+  revision: 2,
+  turn: 'alice',
+  outcome: 'ongoing',
+  reason: null,
+  time_control: '5+0',
+  white_ms: 300_000,
+  black_ms: 300_000,
+  clock_at_ms: 0,
+  paused_at_ms: null,
+  draw_offer_by: null,
+  rematch_offer_by: null,
+  rematch_of: null,
+  white_rating: null,
+  black_rating: null,
+  white_rating_diff: null,
+  black_rating_diff: null,
+  setup_ready: null,
+};
+
+const DRAWN_BY_AGREEMENT = { outcome: 'draw', reason: 'agreement' } as const;
+const RESIGNED = { outcome: 'black', reason: 'resignation' } as const;
+
+type Ending = typeof DRAWN_BY_AGREEMENT | typeof RESIGNED;
+
+async function openEndedTurnGame(ending: Ending) {
   const db = await openConformanceDb([
     ...SPACES_TABLES,
     ...MULTIPLAYER_TABLES,
@@ -57,7 +90,7 @@ async function openEndedTurnGame() {
   ]);
   await reconcileOutbox(db);
   const env = {
-    ...mutationEnvFor('free account', CASE_NOW_MS),
+    ...mutationEnvFor('account without a subscription', CASE_NOW_MS),
     turnGames: GAMES,
   };
   const nowIso = env.now().toISOString();
@@ -77,8 +110,7 @@ async function openEndedTurnGame() {
     fen: 'turn:0',
     revision: 2,
     turn: '',
-    outcome: 'draw',
-    reason: 'agreement',
+    ...ending,
     time_control: '5+0',
   });
   await db.run(sql`
@@ -169,8 +201,11 @@ async function acceptDrawOnEndedTurnGame(args: {
   readonly room: Partial<MatchRoomGame> | null;
   readonly committedRequestIds: readonly string[];
   readonly requestId: string;
+  readonly ending?: Ending;
 }) {
-  const { db, env } = await openEndedTurnGame();
+  const { db, env } = await openEndedTurnGame(
+    args.ending ?? DRAWN_BY_AGREEMENT
+  );
   try {
     const sentCommandIds: string[] = [];
     const rooms = makeRoomService({
@@ -204,7 +239,10 @@ async function acceptDrawOnEndedTurnGame(args: {
 }
 
 test('retrying a draw acceptance whose room end was already stored remembers the receipt without rejecting as game over', async () => {
-  const actorId = mutationEnvFor('free account', CASE_NOW_MS).actorId;
+  const actorId = mutationEnvFor(
+    'account without a subscription',
+    CASE_NOW_MS
+  ).actorId;
   expect(
     await acceptDrawOnEndedTurnGame({
       room: { outcome: 'draw', reason: 'agreement', revision: 2 },
@@ -219,7 +257,10 @@ test('retrying a draw acceptance whose room end was already stored remembers the
 });
 
 test('a fresh draw acceptance after a DO-authoritative turn game ended in the room is still refused as game over', async () => {
-  const actorId = mutationEnvFor('free account', CASE_NOW_MS).actorId;
+  const actorId = mutationEnvFor(
+    'account without a subscription',
+    CASE_NOW_MS
+  ).actorId;
   expect(
     await acceptDrawOnEndedTurnGame({
       room: { outcome: 'draw', reason: 'agreement', revision: 2 },
@@ -235,7 +276,7 @@ test('a fresh draw acceptance after a DO-authoritative turn game ended in the ro
   });
 });
 
-test('a draw acceptance after a DO-authoritative turn game ended without a room falls back without seeding a room', async () => {
+test('a repeated draw acceptance is taken as done once the drawn game has no room left to remember it', async () => {
   expect(
     await acceptDrawOnEndedTurnGame({
       room: null,
@@ -243,8 +284,60 @@ test('a draw acceptance after a DO-authoritative turn game ended without a room 
       requestId: 'req-draw-no-room',
     })
   ).toEqual({
+    result: 'accepted',
+    receipts: ['accept-draw'],
+    sentCommandIds: [],
+  });
+});
+
+test('a draw acceptance after a turn game without a room ended another way is refused without seeding a room', async () => {
+  expect(
+    await acceptDrawOnEndedTurnGame({
+      room: null,
+      committedRequestIds: [],
+      requestId: 'req-draw-too-late',
+      ending: RESIGNED,
+    })
+  ).toEqual({
     result: 'CHESS_GAME_OVER',
     receipts: [],
     sentCommandIds: [],
+  });
+});
+
+describe('what somebody asked for has already come true', () => {
+  const over = (
+    outcome: MultiplayerGame['outcome'],
+    reason: string
+  ): MultiplayerGame => ({ ...ONGOING, outcome, reason, turn: '' });
+  const aborted = over('aborted', 'abort');
+  const agreed = over('draw', 'agreement');
+  const claimed = over('white', STAYED_AWAY);
+
+  test.each([
+    ['abort', aborted],
+    ['offer-draw', agreed],
+    ['accept-draw', agreed],
+    ['claim-win', claimed],
+  ])('%s, by a game that ended just that way', (kind, game) => {
+    expect(hasComeTrue(kind, game, 'alice')).toBe(true);
+    expect(hasComeTrue(kind, ONGOING, 'alice')).toBe(false);
+  });
+
+  test.each([
+    ['abort', over('aborted', 'account deletion')],
+    ['offer-draw', over('draw', 'stalemate')],
+    ['accept-draw', over('draw', 'stalemate')],
+    ['claim-win', over('white', 'checkmate')],
+    ['decline-draw', agreed],
+    ['resign', over('white', 'resignation')],
+    ['move', over('white', 'checkmate')],
+  ])('but not %s, by a game that ended in another way', (kind, game) => {
+    expect(hasComeTrue(kind, game, 'alice')).toBe(false);
+  });
+
+  test('but not a win that went to the opponent, or to nobody who asks', () => {
+    expect(hasComeTrue('claim-win', claimed, 'bob')).toBe(false);
+    expect(hasComeTrue('claim-win', claimed, 'carol')).toBe(false);
   });
 });

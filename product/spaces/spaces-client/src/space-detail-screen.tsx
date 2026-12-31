@@ -1,4 +1,5 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { SpaceDoorbellProvider } from '@product/space-doorbell-client/space-doorbell-context';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { ActiveSpace } from './active-space';
@@ -27,7 +28,9 @@ export function SpaceDetailScreen(): JSX.Element {
         <Show when={spaceId()} keyed>
           {(id) => (
             <SpaceRoomProvider spaceId={id}>
-              <SpaceDetailBody spaceId={id} />
+              <SpaceDoorbellProvider spaceId={id}>
+                <SpaceDetailBody spaceId={id} />
+              </SpaceDoorbellProvider>
             </SpaceRoomProvider>
           )}
         </Show>
@@ -37,7 +40,7 @@ export function SpaceDetailScreen(): JSX.Element {
 }
 
 function SpaceDetailBody(props: { readonly spaceId: string }): JSX.Element {
-  const linkAnswered = useSpaceByLink(() => props.spaceId);
+  const link = useSpaceByLink(() => props.spaceId);
   const presence = useReopenLostHostSession(() => props.spaceId);
 
   return (
@@ -52,7 +55,8 @@ function SpaceDetailBody(props: { readonly spaceId: string }): JSX.Element {
       join={
         <SpaceJoinPrompt
           spaceId={props.spaceId}
-          linkAnswered={linkAnswered()}
+          linkAnswered={link.answered()}
+          askLinkAgain={link.askAgain}
         />
       }
     />

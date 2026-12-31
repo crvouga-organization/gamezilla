@@ -1,6 +1,5 @@
 import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
-import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
 import { directFaults } from '@platform/deterministic-scenario-shared/system-definition';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type {
@@ -9,28 +8,26 @@ import type {
 } from '@platform/test-runtime-shared/effect';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 import type { Rng } from '@platform/test-runtime-shared/rng';
+import { NO_TROUBLE } from '@product/command-contents-harness/connection';
+import type { Device } from '@product/command-contents-harness/people';
+import {
+  MEMBERS,
+  NOBODY,
+  SECOND_DEVICE,
+} from '@product/command-contents-harness/people';
 import { between, oneOf, recipeFor, weighted } from './arguments';
 import type { Command } from './commands';
 import { COMMANDS, commandNamed } from './commands';
-import { NO_TROUBLE } from './database';
+import { opensTheApp } from './kept-lists';
 import { send, sendAgain, workInBackground } from './moments';
-import type { Device } from './people';
-import { DEVICE_NAMES, MEMBERS, NOBODY, SECOND_DEVICE } from './people';
 import { signInAt } from './personal-data';
 import type { Envelope } from './product-server';
 import type { PuzzleResult } from './puzzle-ratings';
 import { playOf, puzzleResult, ratingOf } from './puzzle-ratings';
-import { exampleFrom, isWellFormed } from './recipes';
 import { hasRight, LEAVING } from './rights';
 import { nowOn } from './stage';
 import type { Asked, Delivery, FieldChange, NextTrouble, World } from './world';
-import {
-  canStopRetry,
-  deviceNamed,
-  envelopeFor,
-  isFieldChange,
-  signInOf,
-} from './world';
+import { canStopRetry, deviceNamed, envelopeFor, signInOf } from './world';
 
 const travelsAlone = ({ name }: Envelope): boolean =>
   commandNamed(name).needsConnection;
@@ -316,6 +313,7 @@ export const COURSE_ACTIONS: readonly CatalogAction<World>[] = [
   backgroundRound,
   goesOffline,
   comesBack,
+  opensTheApp,
   signsInAgain,
   modifiedClientSends,
   sendsChangedFields,
@@ -435,7 +433,7 @@ export const FAULT_ACTIONS: readonly CatalogAction<World>[] = [
 
 const PROOF_AGES_MS = [0, 1, 599_999, 600_000, 600_001, 3_600_000] as const;
 const CLOCKS_AHEAD_BY_MS = [1, 60_000] as const;
-const PRIVATE_COMMANDS = [LEAVING, 'requestPersonalDataExport'] as const;
+export const PRIVATE_COMMANDS = [LEAVING, 'requestPersonalDataExport'] as const;
 
 function asksAfterSigningIn(
   name: string,
@@ -486,63 +484,3 @@ export const PROOF_ACTIONS: readonly CatalogAction<World>[] = [
     CLOCKS_AHEAD_BY_MS.map((ms) => -ms)
   ),
 ];
-
-const isDevice = (name: JsonValue | undefined): boolean =>
-  DEVICE_NAMES.some((known) => known === name);
-
-const isCount = (value: JsonValue | undefined): boolean =>
-  typeof value === 'number' && Number.isInteger(value) && value >= 0;
-
-function isUsual(name: string, recipe: JsonValue): boolean {
-  return (
-    isWellFormed(recipe) && commandNamed(name).isValid(exampleFrom(recipe))
-  );
-}
-
-type Accepts = (args: ScenarioStep['args']) => boolean;
-
-const isPerson: Accepts = ([name]) => MEMBERS.some((person) => person === name);
-const isDeviceNamed: Accepts = ([name]) => isDevice(name);
-const isPlace: Accepts = ([at]) => isCount(at) && at !== 0;
-const isPrivateRequest: Accepts = ([person = null, command, ageMs]) =>
-  isPerson([person]) &&
-  PRIVATE_COMMANDS.some((name) => name === command) &&
-  Number.isInteger(ageMs);
-
-const isModifiedRequest: Accepts = ([device, name, recipe = null]) =>
-  isDevice(device) &&
-  typeof name === 'string' &&
-  COMMANDS.has(name) &&
-  isWellFormed(recipe);
-
-const ACCEPTS: ReadonlyMap<string, Accepts> = new Map([
-  ['modifiedClientSends', isModifiedRequest],
-  [
-    'sendsChangedFields',
-    (args) => isModifiedRequest(args) && isFieldChange(args[3]),
-  ],
-  ['goesOffline', isDeviceNamed],
-  ['comesBack', isDeviceNamed],
-  ['signsInAgain', isPerson],
-  ['nextAnswerIsLost', (args) => args.length === 0 || isPlace(args)],
-  ['nextCommitIsRefused', (args) => args.length === 0 || isPlace(args)],
-  ['nextStatementMeetsDeadlock', isPlace],
-  [
-    'nextWorkerStops',
-    (args) =>
-      (args.length === 1 && args[0] === 'retry') ||
-      (isPlace(args) &&
-        (args.length === 1 ||
-          (args.length === 2 && args[1] === 'after-commit'))),
-  ],
-  ['backgroundRoundStops', isPlace],
-  ['arrivesAgain', ([index]) => isCount(index)],
-  ['asksAfterSigningIn', isPrivateRequest],
-  ['asksWithASignInFromTheFuture', isPrivateRequest],
-]);
-
-export function acceptsStep({ action, args }: ScenarioStep): boolean {
-  const [device, recipe = null] = args;
-  if (COMMANDS.has(action)) return isDevice(device) && isUsual(action, recipe);
-  return ACCEPTS.get(action)?.(args) ?? true;
-}

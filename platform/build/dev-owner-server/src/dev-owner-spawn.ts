@@ -7,12 +7,9 @@ import {
 } from 'node:child_process';
 import { join } from 'node:path';
 import { ownedBunArgs } from './dev-owner-command.cjs';
-import {
-  ensureDevOwnerGate,
-  type OwnedProcess,
-  ownerProcess,
-  writeOwnerRecord,
-} from './dev-owner-state';
+import { ensureDevOwnerGate } from './dev-owner-paths';
+import { type OwnedProcess, ownerProcess } from './dev-owner-process';
+import { writeOwnerRecord } from './dev-owner-state';
 
 const HOOK = join(import.meta.dirname, 'dev-owner-hook.cjs');
 const GATE = join(import.meta.dirname, 'dev-owner-gate.sh');

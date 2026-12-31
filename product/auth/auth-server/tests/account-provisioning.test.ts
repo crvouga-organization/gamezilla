@@ -257,3 +257,116 @@ describe('AccountProvisioningService synthetic accounts', () => {
     expect(await syntheticAt(accountId)).toBeNull();
   });
 });
+
+const GUEST_ID = '44444444-4444-4444-8444-444444444444';
+
+async function linkGuestElsewhere(tx: SqlClient): Promise<void> {
+  await tx.run(
+    sql<void>`UPDATE auth_users SET is_anon = ${false} WHERE id = ${GUEST_ID}`
+  );
+  await new ExternalAccountRepository(tx).insertExternalAccountIfAbsent({
+    userId: GUEST_ID,
+    provider: PRIMARY_AUTH_PROVIDER,
+    externalId: EXTERNAL_USER_ID,
+    now: adapters.clock.now,
+    createId: adapters.createId,
+  });
+}
+
+function writeOf(text: string): string | null {
+  const write = /^\s*(INSERT|UPDATE)\s+(INTO\s+)?(\w+)/i.exec(text);
+  return write === null ? null : `${write[1]?.toUpperCase()} ${write[3]}`;
+}
+
+function racedByAnotherRequest(db: SqlClient) {
+  const writes: string[] = [];
+  const modes: (string | undefined)[] = [];
+  let raced = false;
+  const beforeWrite = async (tx: SqlClient, text: string) => {
+    const write = writeOf(text);
+    if (write === null) return;
+    writes.push(write);
+    if (raced) return;
+    raced = true;
+    await linkGuestElsewhere(tx);
+  };
+  const client: SqlClient = {
+    ...db,
+    transaction: (fn, mode) => {
+      modes.push(mode);
+      return db.transaction(
+        (tx) =>
+          fn({
+            ...tx,
+            query: async (query) => {
+              await beforeWrite(tx, query.sql);
+              return tx.query(query);
+            },
+            run: async (query) => {
+              await beforeWrite(tx, query.sql);
+              return tx.run(query);
+            },
+          }),
+        mode
+      );
+    },
+  };
+  return { client, writes, modes };
+}
+
+async function openWithGuest(): Promise<SqlClient> {
+  const db = await openAuthDb();
+  const now = new Date(adapters.clock.now()).toISOString();
+  await db.run(sql<void>`
+    INSERT INTO auth_users (id, created_at, is_anon)
+    VALUES (${GUEST_ID}, ${now}, ${true})
+  `);
+  return db;
+}
+
+describe('AccountProvisioningService guest upgrades racing each other', () => {
+  let sqlClient: SqlClient;
+
+  beforeEach(async () => {
+    sqlClient = await openWithGuest();
+  });
+
+  afterEach(async () => {
+    await sqlClient.disconnect();
+  });
+
+  // regression: concurrent-guest-upgrades-conflict-on-the-guest-row
+  test('a request that loses the upgrade to a concurrent one adopts the winner without writing the guest row', async () => {
+    const { client, writes, modes } = racedByAnotherRequest(sqlClient);
+
+    const accountId = await provisioningFor(client).execute({
+      externalUserId: EXTERNAL_USER_ID,
+      upgradeUserId: GUEST_ID,
+    });
+
+    expect(accountId).toBe(GUEST_ID);
+    expect(modes).toEqual(['read-committed']);
+    expect(writes).toEqual(['INSERT auth_external_accounts']);
+    expect(
+      await sqlClient.query(sql<{ id: string }>`SELECT id FROM outbox_events`)
+    ).toHaveLength(0);
+  });
+
+  test('the request that wins the upgrade links the guest, clears the guest flag and announces it once', async () => {
+    const accountId = await provisioningFor(sqlClient).execute({
+      externalUserId: EXTERNAL_USER_ID,
+      upgradeUserId: GUEST_ID,
+    });
+
+    expect(accountId).toBe(GUEST_ID);
+    const rows = await sqlClient.query(
+      sql<{
+        is_anon: unknown;
+      }>`SELECT is_anon FROM auth_users WHERE id = ${GUEST_ID}`
+    );
+    expect(Boolean(present(rows[0], 'rows[0]').is_anon)).toBe(false);
+    expect(
+      await sqlClient.query(sql<{ id: string }>`SELECT id FROM outbox_events`)
+    ).toHaveLength(1);
+  });
+});

@@ -1,0 +1,4 @@
+{
+  "summary": "When the payments of a deleted account stopped, only the deleted account was told, so the people now using its devices never saw it.",
+  "regressionTest": "product/profile/account-privacy-server/tests/deletion-receipt-news.test.ts"
+}

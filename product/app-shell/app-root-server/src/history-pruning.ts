@@ -1,0 +1,161 @@
+import { assert } from '@platform/assert-shared/singleton';
+import { boundedAttemptsAsync } from '@platform/async-shared/bounded-iteration';
+import type { Clock } from '@platform/clock-shared/types';
+import { createLogger } from '@platform/logger-shared/logger';
+import { pruneSettledOutbox } from '@platform/outbox-shared/prune-settled';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
+import sql from '@platform/sql-shared/sql';
+import {
+  forgetOldestMonths,
+  forgetSettledReceipts,
+} from '@platform/sync-engine-server/known-mutations';
+import { pruneObservabilityEvents } from '@platform/sync-engine-server/prune-observability-events';
+import { USED_ALLOWANCE_KEPT_MS } from '@product/permissions-shared/ledger-time';
+import { isMissingTable } from './missing-table';
+
+const MINUTE_MS = 60_000;
+export const PRUNE_EVERY_MINUTES = 10;
+const BOOKKEEPING_AT_MINUTE = 0;
+const SAVED_CHANGES_AT_MINUTE = 5;
+const PRUNE_BATCH = 25;
+const PRUNE_BATCHES_PER_ROUND = 4_000;
+
+type HistoryArgs = {
+  readonly db: SqlClient;
+  readonly clock: Pick<Clock, 'now'>;
+  readonly reconcileSinceMs: number;
+  readonly shouldYield: () => boolean;
+};
+
+type History = {
+  readonly name: string;
+  readonly atMinute: number;
+  readonly prune: (nowMs: number, limit: number) => Promise<number>;
+};
+
+export async function retirePlayerReports(db: SqlClient, nowMs: number) {
+  const cutoff = new Date(nowMs - 7 * 86400000).toISOString();
+  const expired = sql`friends_reports.created_at <= ${cutoff} AND (friends_reports.reviewed_at IS NULL OR friends_reports.reviewed_at <= ${cutoff})`;
+  try {
+    await db.run(sql`DELETE FROM friends_reports WHERE friends_reports.id IN
+ (SELECT friends_reports.id FROM friends_reports WHERE ${expired} ORDER BY friends_reports.created_at,friends_reports.id LIMIT 200)
+ AND ${expired}`);
+  } catch (error: unknown) {
+    if (!isMissingTable(error)) throw error;
+  }
+}
+
+async function pruneUsedAllowances(
+  db: Pick<SqlClient, 'query'>,
+  nowMs: number,
+  limit: number
+): Promise<number> {
+  assert.positiveInteger(limit, 'allowance prune limit must be positive');
+  const cutoff = new Date(nowMs - USED_ALLOWANCE_KEPT_MS).toISOString();
+  const pruned = await db.query(sql<{ id: string }>`
+    DELETE FROM permissions_quota_ledger
+     WHERE permissions_quota_ledger.id IN (
+       SELECT l.id
+         FROM permissions_quota_ledger AS l
+        WHERE l.consumed_at <= ${cutoff}
+        ORDER BY l.consumed_at, l.id
+        LIMIT ${limit}
+     )
+    RETURNING permissions_quota_ledger.id
+  `);
+  return pruned.length;
+}
+
+function historiesOf({ db, reconcileSinceMs }: HistoryArgs): History[] {
+  return [
+    {
+      name: 'player reports',
+      atMinute: BOOKKEEPING_AT_MINUTE,
+      prune: async (nowMs) => {
+        await retirePlayerReports(db, nowMs);
+        return 0;
+      },
+    },
+    {
+      name: 'delivered work',
+      atMinute: BOOKKEEPING_AT_MINUTE,
+      prune: (nowMs, limit) =>
+        pruneSettledOutbox(db, {
+          nowMs,
+          reconciledMs: reconcileSinceMs,
+          limit,
+        }),
+    },
+    {
+      name: 'investigation trail',
+      atMinute: BOOKKEEPING_AT_MINUTE,
+      prune: (nowMs, limit) => pruneObservabilityEvents(db, { nowMs, limit }),
+    },
+    {
+      name: 'receipts of saved changes',
+      atMinute: SAVED_CHANGES_AT_MINUTE,
+      prune: (nowMs, limit) => forgetSettledReceipts(db, { nowMs, limit }),
+    },
+    {
+      name: 'marks of saved changes',
+      atMinute: SAVED_CHANGES_AT_MINUTE,
+      prune: (nowMs, limit) => forgetOldestMonths(db, { nowMs, limit }),
+    },
+    {
+      name: 'used allowances',
+      atMinute: SAVED_CHANGES_AT_MINUTE,
+      prune: (nowMs, limit) => pruneUsedAllowances(db, nowMs, limit),
+    },
+  ];
+}
+
+export class HistoryPruner {
+  private readonly startedMs: number;
+  private readonly waiting: History[];
+  private readonly batches = new Map<string, number>();
+
+  constructor(private readonly args: HistoryArgs) {
+    this.startedMs = args.clock.now();
+    assert.number(this.startedMs, 'pruning starts at a known time');
+    const minute = Math.floor(this.startedMs / MINUTE_MS) % PRUNE_EVERY_MINUTES;
+    this.waiting = historiesOf(args).filter(
+      ({ atMinute }) => atMinute === minute
+    );
+  }
+
+  async workUntil(untilMs: number): Promise<void> {
+    assert.number(untilMs, 'pruning needs a time to stop at');
+    const batchesLeft = this.waiting.length * PRUNE_BATCHES_PER_ROUND;
+    await boundedAttemptsAsync(batchesLeft + 1, async () => {
+      if (this.args.clock.now() >= untilMs || this.args.shouldYield())
+        return true;
+      const history = this.waiting.shift();
+      if (history === undefined) return true;
+      if (await this.hasMoreAfterBatch(history)) this.waiting.push(history);
+      return undefined;
+    });
+  }
+
+  private async hasMoreAfterBatch(history: History): Promise<boolean> {
+    const batch = (this.batches.get(history.name) ?? 0) + 1;
+    assert.ok(
+      batch <= PRUNE_BATCHES_PER_ROUND,
+      'a round prunes a bounded number of batches'
+    );
+    this.batches.set(history.name, batch);
+    try {
+      const pruned = await history.prune(this.startedMs, PRUNE_BATCH);
+      return pruned === PRUNE_BATCH && batch < PRUNE_BATCHES_PER_ROUND;
+    } catch (error: unknown) {
+      if (!isMissingTable(error))
+        createLogger({
+          name: 'history-retention',
+          now: this.args.clock.now,
+        }).error('expired history could not be pruned', {
+          history: history.name,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      return false;
+    }
+  }
+}

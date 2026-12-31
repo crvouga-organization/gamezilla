@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
+import { assert } from '@platform/assert-shared/singleton';
 import sql from '@platform/sql-shared/sql';
 import {
   createPostgresCluster,
@@ -7,9 +8,16 @@ import {
 } from '@platform/storage-scenarios-harness/postgres-cluster';
 import { waitQuiescence } from '@platform/test-runtime-shared/idle';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
-import { connectionTo, contentsOf, NO_TROUBLE, rowsOf } from '../src/database';
 import {
-  type Answer,
+  connectionTo,
+  NO_TROUBLE,
+} from '@product/command-contents-harness/connection';
+import { contentsOf, rowsOf } from '@product/command-contents-harness/database';
+import type { Answer } from '@product/command-contents-harness/phones';
+import { isOwnNote } from '../src/cases';
+import type { Moment } from '../src/moments';
+import {
+  APPLIED,
   type Envelope,
   inVirtualTime,
   saving,
@@ -26,6 +34,7 @@ import {
 } from '../src/stage';
 import { START_MS, signIn, startingPoint } from '../src/starting-point';
 import { deviceNamed } from '../src/world';
+import { ask, openCommands } from './command-script';
 import { withTampering } from './tampered-connection';
 
 type App = Setting & Stage;
@@ -343,4 +352,127 @@ test('four simultaneous or batched decisions give the same verdicts and friendsh
   expect(accepted.verdicts).not.toEqual(declined.verdicts);
   expect([accepted, declined]).toContainEqual(await decideRequest('overlap'));
   expect(await decideRequest('batch')).toEqual(accepted);
+});
+
+test('searching again forgets only a finished match that nobody still holds', async () => {
+  await using script = await openCommands();
+  const { matchId, sharedIds } = await script.read((world) => {
+    const cleo = deviceNamed(world, 'cleo').member;
+    const moderator = deviceNamed(world, 'moderator').member;
+    const owners = world.memory.contents.get('matchmaking_owners');
+    const cleoCurrent = owners?.get(cleo)?.['current_id'];
+    const modCurrent = owners?.get(moderator)?.['current_id'];
+    const rows = [
+      ...(world.memory.contents.get('matchmaking_matched')?.values() ?? []),
+    ];
+    const match = rows.find((row) => row['id'] === cleoCurrent)?.['match_id'];
+    assert.ok(typeof match === 'string', 'cleo starts holding a match');
+    assert.ok(
+      rows.find((row) => row['id'] === modCurrent)?.['match_id'] === match,
+      'moderator holds the same match'
+    );
+    const ids = new Set(
+      rows.filter((row) => row['match_id'] === match).map((row) => row['id'])
+    );
+    return { matchId: match, sharedIds: ids };
+  });
+  expect(sharedIds.size).toBe(2);
+  for (const [who, stakes, timeControl] of [
+    ['moderator', 'rated', '3d'],
+    ['cleo', 'casual', '5+0'],
+  ] as const) {
+    const recipe = {
+      requestId: { '#fresh': 0 },
+      spaceId: { '#known space_id': 0 },
+      stakes,
+      timeControl,
+    };
+    const { verdicts } = await ask(script, who, {
+      name: 'findChessOpponent',
+      recipe,
+    });
+    expect([...verdicts.values()][0]?.status).toBe(APPLIED);
+  }
+  const remaining = await script.read(({ memory }) => [
+    ...(memory.contents.get('matchmaking_matched')?.values() ?? []),
+  ]);
+  expect(remaining.filter((row) => row['match_id'] === matchId)).toEqual([]);
+});
+
+function matchCleanupMoment(
+  before: Moment['before'],
+  member: string,
+  status: 'applied' | 'rejected',
+  after: Moment['after']
+): Moment {
+  const device = {
+    name: 'cleo',
+    person: 'cleo',
+    id: 'device-cleo',
+    member,
+    hasAccount: true,
+    isStaff: false,
+  };
+  const delivery = { device, signIn: null, isModified: false, envelopes: [] };
+  const answer = { status: 200, text: '', failures: [] };
+  const verdicts = new Map([['cmd-1', { status, code: null, message: null }]]);
+  return {
+    kind: 'saves',
+    trouble: 'none',
+    struck: false,
+    fromMs: 0,
+    untilMs: 0,
+    reactions: [{ delivery, answer, verdicts }],
+    before,
+    after,
+    changes: [],
+    failures: [],
+    involved: new Set(),
+    goneBefore: new Set(),
+    goneAfter: new Set(),
+    answeredBefore: new Map(),
+    unlike: null,
+  };
+}
+
+test('isOwnNote excuses only applied deletion of an unheld finished match', () => {
+  const matchedRow = { id: 'm1', owner_id: 'cleo', match_id: 'match-1' };
+  const otherRow = { id: 'm2', owner_id: 'moderator', match_id: 'match-1' };
+  const before = new Map([
+    [
+      'matchmaking_matched',
+      new Map([
+        ['m1', matchedRow],
+        ['m2', otherRow],
+      ]),
+    ],
+  ]);
+  const owners = (key: string, id: string) =>
+    new Map([
+      ['matchmaking_owners', new Map([[key, { id: key, current_id: id }]])],
+    ]);
+  const idleAfter = owners('cleo', 'm3');
+  const heldAfter = owners('moderator', 'm2');
+  const del = {
+    table: 'matchmaking_matched',
+    id: 'm2',
+    before: otherRow,
+    after: null,
+  };
+  const upd = { ...del, after: otherRow };
+  expect(
+    isOwnNote(del, matchCleanupMoment(before, 'cleo', APPLIED, idleAfter))
+  ).toBe(true);
+  expect(
+    isOwnNote(del, matchCleanupMoment(before, 'cleo', APPLIED, heldAfter))
+  ).toBe(false);
+  expect(
+    isOwnNote(del, matchCleanupMoment(before, 'ada', APPLIED, idleAfter))
+  ).toBe(false);
+  expect(
+    isOwnNote(upd, matchCleanupMoment(before, 'cleo', APPLIED, idleAfter))
+  ).toBe(false);
+  expect(
+    isOwnNote(del, matchCleanupMoment(before, 'cleo', 'rejected', idleAfter))
+  ).toBe(false);
 });

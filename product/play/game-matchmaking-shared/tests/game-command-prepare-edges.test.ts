@@ -153,7 +153,7 @@ async function openEdgeFixture() {
   ]);
   await reconcileOutbox(db);
   const env = {
-    ...mutationEnvFor('free account', CASE_NOW_MS),
+    ...mutationEnvFor('account without a subscription', CASE_NOW_MS),
     turnGames: GAMES,
   };
   const iso = env.now().toISOString();
@@ -310,7 +310,7 @@ test('prepareGameCommand handles simulation decisions and DO errors', async () =
       base
     );
     await db.run(
-      sql`UPDATE chess_multiplayer_games SET outcome = ${'white'}, reason = ${'checkmate'} WHERE id = ${'game-1'}`
+      sql`UPDATE chess_multiplayer_games SET outcome = ${ended.outcome}, reason = ${ended.reason} WHERE id = ${'game-1'}`
     );
     await resignMultiplayerMutation.run(
       { tx: db, env: simEnv, prepared: simPrepared },

@@ -1,6 +1,7 @@
 import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
 import { Outbox } from '@platform/outbox-shared/outbox';
 import type { OutboxConsumerCtx } from '@platform/outbox-shared/types';
+import { roomsWithKept } from '@platform/room-server/kept-rooms';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
 import { runWithSqlSavepoint } from '@platform/sql-client-shared/statements';
 import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
@@ -22,6 +23,7 @@ import {
   privacyRequestOf,
   recordPrivacyRequest,
 } from './privacy-request-outcomes';
+import { inStableOrder } from './snapshot-order';
 
 function accountContext(
   ctx: OutboxConsumerCtx,
@@ -31,6 +33,19 @@ function accountContext(
     tx: ctx.tx,
     env: accountMutationEnv(accountId, ctx),
   };
+}
+
+async function peopleOnDevicesOf(
+  ctx: OutboxConsumerCtx,
+  accountId: string
+): Promise<readonly string[]> {
+  const rows = await ctx.tx.query(sql<{ readonly user_id: string }>`
+    SELECT DISTINCT device.user_id
+    FROM auth_account_devices AS used
+    INNER JOIN auth_devices AS device ON device.id = used.device_id
+    WHERE used.user_id = ${accountId} AND device.user_id IS NOT NULL
+  `);
+  return rows.map((row) => row.user_id);
 }
 
 async function updateWithdrawalStatus(
@@ -54,7 +69,8 @@ async function updateWithdrawalStatus(
   await ctx.tx.run(
     sql`UPDATE profile_deletion_receipts SET cancellation_status = ${status} WHERE owner_id = ${accountId}`
   );
-  return { notifyUserIds: [accountId] };
+  const people = await peopleOnDevicesOf(ctx, accountId);
+  return { notifyUserIds: [...new Set([accountId, ...people])] };
 }
 
 async function buildAndUploadExport(args: {
@@ -66,10 +82,10 @@ async function buildAndUploadExport(args: {
 }): Promise<void> {
   const { ctx, accountId, ports, exportKey } = args;
   const categories: Record<string, unknown> = {};
+  const rooms = roomsWithKept(ports.rooms, ctx.objectStore);
   for (const contribution of ports.contributions) {
-    categories[contribution.name] = await contribution.snapshot(
-      accountContext(ctx, accountId),
-      ports.rooms
+    categories[contribution.name] = inStableOrder(
+      await contribution.snapshot(accountContext(ctx, accountId), rooms)
     );
   }
   const detail = JSON.stringify({ accountId, categories }, null, 2);
@@ -153,8 +169,9 @@ async function eraseAccountData(
   ports: ExportPorts
 ): Promise<void> {
   const before = await privacyRequestOf(ctx, accountId);
+  const rooms = roomsWithKept(ports.rooms, ctx.objectStore);
   for (const contribution of ports.contributions)
-    await contribution.erase(accountContext(ctx, accountId), ports.rooms);
+    await contribution.erase(accountContext(ctx, accountId), rooms);
   const nowMs = ctx.clock.now();
   await ctx.tx.run(
     sql`UPDATE profile_account_privacy SET erased_at = ${new Date(nowMs).toISOString()}, export_detail = ${null}, export_summary = ${null} WHERE owner_id = ${accountId}`

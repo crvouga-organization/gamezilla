@@ -14,7 +14,7 @@ import { AUTH_SESSION_INITIAL } from '@platform/sign-in-shared/auth-session-stat
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { Journey } from '@platform/ui-semantic-client/semantic-page';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
@@ -26,7 +26,6 @@ import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_TOKEN_KEY,
 } from '@product/auth-shared/auth-storage-keys';
-import { isActiveGameRoute } from '@product/spaces-client/hosting-collapse';
 import {
   HostingAccount,
   useHostingInvite,
@@ -53,12 +52,12 @@ const BILLING_ON: readonly Row[] = [
   { id: 'billing_enabled', value: 'true', deleted_at: null },
 ];
 
-function rowsFor(querySql: string): readonly Row[] {
+function rowsFor(querySql: string, spaces: readonly Row[]): readonly Row[] {
   if (querySql.includes('FROM client_config')) return BILLING_ON;
   if (querySql.includes('FROM billing_subscriptions')) return [];
   if (querySql.includes('COUNT(*) AS hosted'))
-    return [{ hosted: SPACES.length }];
-  if (querySql.includes('FROM spaces')) return SPACES;
+    return [{ hosted: spaces.length }];
+  if (querySql.includes('FROM spaces')) return spaces;
   return [];
 }
 
@@ -87,13 +86,18 @@ function fakeAuthPort(): AuthClientPort {
   };
 }
 
-function makeDb() {
+function makeDb(startSpaces: readonly Row[]) {
   const stopped: unknown[] = [];
+  let spaces = startSpaces;
+  const listeners = new Set<() => void>();
   const engine = syncEngineDouble({
     watch: watchRows((query) => ({
-      rows: () => rowsFor(query.sql),
+      rows: () => rowsFor(query.sql, spaces),
       hydrated: () => true,
-      subscribe: () => () => undefined,
+      subscribe: (listener) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
     })),
     unheardRefusals: () => ({
       getSnapshot: () => [],
@@ -118,7 +122,12 @@ function makeDb() {
       return { ok: true, mutationId: `m-${stopped.length}` };
     },
   };
-  return { engine, mutationClient, stopped };
+  const holdSpaces = (next: readonly Row[]): void => {
+    spaces = next;
+    for (const listener of listeners) listener();
+    flush();
+  };
+  return { engine, mutationClient, stopped, holdSpaces };
 }
 
 function makeStorage() {
@@ -192,8 +201,9 @@ function mountHosting(args: {
   readonly kv: KvImplInMemory;
   readonly initialPath?: string;
   readonly localDbReady?: (() => boolean) | undefined;
+  readonly spaces?: readonly Row[];
 }) {
-  const db = makeDb();
+  const db = makeDb(args.spaces ?? SPACES);
   const history = memoryHistory();
   if (args.initialPath !== undefined) history.set({ value: args.initialPath });
   const Router = createRouter({
@@ -232,22 +242,8 @@ async function settle(): Promise<void> {
   }
 }
 
-test('isActiveGameRoute recognizes active game routes and space game params', () => {
-  expect(isActiveGameRoute('/play/stub-game')).toBe(true);
-  expect(isActiveGameRoute('/game/123')).toBe(true);
-  expect(isActiveGameRoute('/games/stub-game/123')).toBe(true);
-  expect(isActiveGameRoute('/match/abc')).toBe(true);
-  expect(isActiveGameRoute('/daily-game/multiplayer')).toBe(true);
-  expect(isActiveGameRoute('/space/s1', 'stub-game')).toBe(true);
-  expect(isActiveGameRoute('/space/s1', ['stub-game'])).toBe(true);
-
-  expect(isActiveGameRoute('/')).toBe(false);
-  expect(isActiveGameRoute('/profile')).toBe(false);
-  expect(isActiveGameRoute('/space/s1')).toBe(false);
-  expect(isActiveGameRoute('/space/s1', '')).toBe(false);
-});
-
-test('HostingCollapse defers collapse and denial modal while on an active game route', async () => {
+// regression: automatic-space-ending-refusal-reappears-after-dismiss
+test('returning from a game leaves both devices’ spaces open without a prompt', async () => {
   const mounted = mountHosting({
     kv: new KvImplInMemory(),
     initialPath: '/space/second-space?game=stub-game',
@@ -262,12 +258,9 @@ test('HostingCollapse defers collapse and denial modal while on an active game r
   expect(screen.queryAllByTestId(Handles.spacesHostingLimit)).toHaveLength(0);
 
   mounted.history.set({ value: '/' });
-  await waitFor(() => {
-    expect(mounted.db.stopped).toEqual([{ spaceId: 'second-space' }]);
-    expect(
-      screen.queryAllByTestId(Handles.spacesHostingLimit).length
-    ).toBeGreaterThan(0);
-  });
+  await settle();
+  expect(mounted.db.stopped).toEqual([]);
+  expect(screen.queryAllByTestId(Handles.spacesHostingLimit)).toHaveLength(0);
 });
 
 test('HostingAccount persists dismissal in KV across reloads while honoring explicit offer', async () => {
@@ -282,6 +275,7 @@ test('HostingAccount persists dismissal in KV across reloads while honoring expl
   };
 
   const first = mountHosting({ kv });
+  first.invite().note(decision);
   await waitFor(() =>
     expect(
       screen.queryAllByTestId(Handles.spacesHostingLimit).length
@@ -303,6 +297,9 @@ test('HostingAccount persists dismissal in KV across reloads while honoring expl
   await settle();
   expect(screen.queryAllByTestId(Handles.spacesHostingLimit)).toHaveLength(0);
 
+  reloaded.invite().note(decision);
+  await settle();
+  expect(screen.queryAllByTestId(Handles.spacesHostingLimit)).toHaveLength(0);
   reloaded.invite().offer(decision);
   await waitFor(() =>
     expect(
@@ -311,7 +308,7 @@ test('HostingAccount persists dismissal in KV across reloads while honoring expl
   );
 });
 
-test('HostingAccount defers HostingCollapse until the local database is ready', async () => {
+test('HostingAccount defers the hosted space query until the local database is ready', async () => {
   const [dbReady, setDbReady] = createSignal(false);
   const mounted = mountHosting({
     kv: new KvImplInMemory(),
@@ -328,4 +325,48 @@ test('HostingAccount defers HostingCollapse until the local database is ready', 
       'second-space'
     )
   );
+});
+
+const MADE_HERE_OFFLINE: Row = { id: 'made-here', host_id: 'phone' };
+const MADE_ELSEWHERE: Row = { id: 'made-elsewhere', host_id: 'laptop' };
+
+function mountWithUnprovenSpace() {
+  return mountHosting({
+    kv: new KvImplInMemory(),
+    spaces: [{ ...MADE_HERE_OFFLINE, awaits_server: 1 }, MADE_ELSEWHERE],
+  });
+}
+
+async function loadStopSpace(): Promise<void> {
+  await import('@product/spaces-shared/stop-space-mutation');
+  await settle();
+}
+
+// regression: offline-space-ends-the-other-device-space
+test('a space started here without a connection ends no other space before the server has accepted it', async () => {
+  const mounted = mountWithUnprovenSpace();
+  await loadStopSpace();
+  expect(mounted.db.stopped).toEqual([]);
+  expect(screen.queryAllByTestId(Handles.spacesHostingLimit)).toHaveLength(0);
+
+  mounted.db.holdSpaces([MADE_ELSEWHERE]);
+  await settle();
+  expect(mounted.db.stopped).toEqual([]);
+});
+
+test('accepting an offline start keeps both hosted spaces open by default', async () => {
+  const mounted = mountWithUnprovenSpace();
+  await loadStopSpace();
+  mounted.db.holdSpaces([
+    { ...MADE_HERE_OFFLINE, awaits_server: 0 },
+    MADE_ELSEWHERE,
+  ]);
+  await settle();
+  await waitFor(() =>
+    expect(screen.getByTestId(Handles.spacesHostedProbe).textContent).toBe(
+      'made-here\nmade-elsewhere'
+    )
+  );
+  expect(mounted.db.stopped).toEqual([]);
+  expect(screen.queryAllByTestId(Handles.spacesHostingLimit)).toHaveLength(0);
 });

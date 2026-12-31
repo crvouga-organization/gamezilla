@@ -6,8 +6,8 @@ import {
   formatMinorUnits,
   summarizeOffer,
 } from '@product/billing-client/billing-view-model';
-import type { MembershipRow } from '@product/billing-shared/membership-row';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
+import type { SubscriptionRow } from '@product/billing-shared/subscription-row';
 import fc from 'fast-check';
 import type { RowKind } from './billing-matrix';
 import {
@@ -23,7 +23,7 @@ import {
 const KINDS: readonly RowKind[] = ROW_KIND_LIST;
 
 const FC = { numRuns: 300, seed: 424_242 } as const;
-const arbRow: fc.Arbitrary<MembershipRow | null> = fc.option(
+const arbRow: fc.Arbitrary<SubscriptionRow | null> = fc.option(
   fc.record({
     status: fc.option(
       fc.oneof(
@@ -93,7 +93,7 @@ const arbInput: fc.Arbitrary<BillingViewInput> = fc.record({
 });
 describe('offer summary', () => {
   test('prices come from the offer, with the yearly saving', () => {
-    const [monthly, yearly] = summarizeOffer(PLUS_MEMBERSHIP_OFFER);
+    const [monthly, yearly] = summarizeOffer(SUBSCRIPTION_OFFER);
     expect(monthly).toMatchObject({
       key: 'subscription_monthly',
       unitAmount: 700,
@@ -114,7 +114,7 @@ describe('offer summary', () => {
   });
 
   test('regional offer summary resolves prices, taxBehavior, and savings within the active currency', () => {
-    const [monthly, yearly] = summarizeOffer(PLUS_MEMBERSHIP_OFFER, 'jpy');
+    const [monthly, yearly] = summarizeOffer(SUBSCRIPTION_OFFER, 'jpy');
     expect(monthly).toMatchObject({
       key: 'subscription_monthly',
       unitAmount: 1050,
@@ -179,7 +179,7 @@ describe('billing view: asking the payment provider', () => {
     );
   });
 
-  test('a membership still loading from the local database waits', () => {
+  test('a subscription still loading from the local database waits', () => {
     const input = inputFor('account', 'none', true, true);
     expect(
       buildBillingView({ ...input, row: null, loading: true }).askProvider
@@ -187,7 +187,7 @@ describe('billing view: asking the payment provider', () => {
   });
 });
 
-describe('billing view: a membership the payment provider could not confirm', () => {
+describe('billing view: a subscription the payment provider could not confirm', () => {
   const unconfirmedFor = (sinceEndMs: number): BillingViewInput => ({
     ...inputFor('account', 'active', true, true),
     graceMs: 7 * DAY,
@@ -198,23 +198,23 @@ describe('billing view: a membership the payment provider could not confirm', ()
 
   test('a day past the period end it is still confirmed and says nothing', () => {
     const view = buildBillingView(unconfirmedFor(DAY));
-    expect(view.tier).toBe('paid');
+    expect(view.entitlement).toBe('active');
     expect(view.notice).toBeNull();
     expect(view.askProvider).toBe(false);
   });
 
   test('within grace it stays paid, says it could not be confirmed and asks again', () => {
     const view = buildBillingView(unconfirmedFor(6 * DAY));
-    expect(view.tier).toBe('paid');
+    expect(view.entitlement).toBe('active');
     expect(view.notice).toBe('unverified');
     expect(view.askProvider).toBe(true);
     expect(view.checkAgain).toBe(true);
     expect(view.primary).toBe('none');
   });
 
-  test('past grace it is free, keeps the membership and never offers a second checkout', () => {
+  test('past grace it is free, keeps the subscription and never offers a second checkout', () => {
     const view = buildBillingView(unconfirmedFor(8 * DAY));
-    expect(view.tier).toBe('free');
+    expect(view.entitlement).toBe('none');
     expect(view.state).toBe('active');
     expect(view.notice).toBe('unverified');
     expect(view.primary).toBe('none');
@@ -230,13 +230,13 @@ describe('billing view: a membership the payment provider could not confirm', ()
         confirmed_at: new Date(lapsed.nowMs).toISOString(),
       },
     });
-    expect(reconfirmed.tier).toBe('paid');
+    expect(reconfirmed.entitlement).toBe('active');
     expect(reconfirmed.notice).toBeNull();
   });
 
-  test('the notice never shows for a membership that is not live', () => {
+  test('the notice never shows for a subscription that is not live', () => {
     assertProperty(
-      'the notice never shows for a membership that is not live',
+      'the notice never shows for a subscription that is not live',
       fc.property(arbInput, (input) => {
         const view = buildBillingView(input);
         if (view.notice !== 'unverified') return;

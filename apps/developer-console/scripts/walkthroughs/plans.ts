@@ -168,7 +168,7 @@ async function removeGuest(d: Director) {
   await d.step(
     ['removed', 'People', 'A'],
     'Remove Basil',
-    'Alice keeps hosting while Basil loses membership',
+    'Alice keeps hosting while Basil loses subscription',
     async () => {
       await a.hit(H.spaceRemoveConfirm);
       await a.see(H.spaceRemoveSuccess);

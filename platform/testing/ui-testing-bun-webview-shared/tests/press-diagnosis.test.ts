@@ -1,4 +1,3 @@
-// @io-wall-ok clock timers
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -61,7 +60,7 @@ test('a selected attempt button timeout retains its cause and bounded geometry e
   try {
     const caught = await new BunWebviewDriver({
       view: failingAttemptView(window, original, state),
-      timers: createHarnessClock().timers,
+      ...createHarnessClock(),
     })
       .get('content-start-attempt')
       .tap()

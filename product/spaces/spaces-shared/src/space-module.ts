@@ -27,7 +27,7 @@ import {
   counterEventReducer,
   counterEvtNs,
 } from './counter';
-import type { GameCommandContext, GameDefinition } from './game';
+import type { GameCommandContext, GameDefinition, HeldGame } from './game';
 import { mergeGameRouterEntries } from './game';
 import { gameModules } from './game-modules';
 import {
@@ -38,6 +38,7 @@ import {
   GamesRoomAttr,
   gamesCmdNs,
   gamesEvtNs,
+  heldGame,
 } from './games';
 import {
   spaceActivityCmdNs,
@@ -91,6 +92,7 @@ export type SpaceModule = RoomModule<RoomState, Message, Message, string> & {
     now: number
   ) => Message;
   readonly feedProjectors: readonly SpaceFeedProjector[];
+  readonly heldGame: (state: RoomState) => HeldGame | null;
 };
 
 export type SpaceModulePorts = {
@@ -132,6 +134,19 @@ function composedAudience(
         if (audience !== null) return audience;
       }
       return null;
+    },
+  };
+}
+
+function composedGroupedSaves(
+  games: readonly GameDefinition[]
+): Pick<RoomModule<RoomState, Message, Message, string>, 'groupedSaves'> {
+  const saves = games.flatMap(({ groupedSaves }) => groupedSaves ?? []);
+  if (saves.length === 0) return {};
+  return {
+    groupedSaves: {
+      mayWait: (event) => saves.some(({ mayWait }) => mayWait(event)),
+      keepers: (state) => saves.flatMap(({ keepers }) => [...keepers(state)]),
     },
   };
 }
@@ -243,8 +258,6 @@ function composedRuntime(
   );
   if (live.length > 1)
     throw new Error('one shared execution owns the space room');
-  if (live[0] === undefined && !games.some((game) => game.puzzlePacks))
-    return {};
   return { live: { start: deviceControlledRuntime(live[0]) } };
 }
 
@@ -304,6 +317,7 @@ function handleSpaceCommand(
   const ctx = {
     identity,
     ts: command.ts,
+    ...(command.madeAt === undefined ? {} : { madeAt: command.madeAt }),
     commandId: command.id,
     random: route.random,
     authority: route.authority,
@@ -348,6 +362,7 @@ export function createSpaceModule(
       name,
       ...composedRuntime(games),
       ...composedAudience(games),
+      ...composedGroupedSaves(games),
       initial: (): RoomState => buildInitialState(games),
       decide: (state, command, identity) =>
         handleSpaceCommand(route, state, command, identity),
@@ -371,6 +386,7 @@ export function createSpaceModule(
     feedProjectors: [
       ...new Set(games.flatMap((game) => (game.feed ? [game.feed] : []))),
     ],
+    heldGame: (state) => heldGame(games, state),
     recoverLocalEffects: (state) =>
       games.flatMap((game) => [...(game.recoverLocalEffects?.(state) ?? [])]),
     startScheduledCommand: scheduledCommands(games, random),

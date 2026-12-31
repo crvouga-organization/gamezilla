@@ -15,15 +15,13 @@ import { wallOfflineNetworkController } from '@product/app-root-client/wall-offl
 import { prepareOfflinePlay } from '@product/app-root-client/wall-offline-play';
 import {
   APP_SUB_CLIENTS,
+  appReleasedAnswers,
   onAppGamePluginsLoaded,
   preloadNavigation,
 } from '@product/app-shell-client/app-sub-clients';
 import { technicalKey } from '@product/product-identity-shared/technical-names';
 import { wallSpaceRoomTransport } from '@product/spaces-client/wall-room-transport';
-import {
-  ApplicationRewards,
-  renderApplication,
-} from '@product/ui-shell-client/browser-entry';
+import { renderApplication } from '@product/ui-shell-client/browser-entry';
 import {
   BrowserOpening,
   useBrowserOpening,
@@ -72,6 +70,7 @@ onAppGamePluginsLoaded(() => {
 const client = createClient(clientEnv, {
   subs: APP_SUB_CLIENTS,
   loadApp: () => appSubs.load().then((loaded) => loaded.APP),
+  releasedAnswers: appReleasedAnswers,
   poolGlobalKey: `__${technicalKey('sync_engine_pool', '_')}__`,
   offlineController: offline,
 });
@@ -213,11 +212,7 @@ function AppBoot(props: {
     cancelPreload();
     props.onDisposeAgent();
   });
-  return (
-    <ApplicationRewards platform={platform}>
-      <client.App />
-    </ApplicationRewards>
-  );
+  return <client.App />;
 }
 const uiAgent = createAfterRevealLoader();
 const dispose = renderApplication(

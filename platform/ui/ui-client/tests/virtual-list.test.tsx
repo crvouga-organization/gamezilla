@@ -333,3 +333,62 @@ test('rows a jump brings in count at their real height before a frame is drawn',
     restore();
   }
 });
+
+test('a prepended inline record updates positions and keeps the focused row mounted offscreen', async () => {
+  const rows = Array.from({ length: 200 }, (_, i) => `row-${i}`);
+  const [items, setItems] = createSignal(rows);
+  const view = render(() => (
+    <div
+      data-testid="scroll"
+      style={{ 'overflow-y': 'auto' }}
+      ref={(el) => {
+        Object.defineProperty(el, 'clientHeight', { value: 200 });
+      }}
+    >
+      <InlineVirtualList
+        items={items()}
+        keyExtractor={(item) => item}
+        renderItem={(item, index) => (
+          <button type="button" data-testid={item}>
+            {index() + 1}
+          </button>
+        )}
+        estimateSize={40}
+      />
+    </div>
+  ));
+  await Promise.resolve();
+  const button = view.getByTestId('row-0');
+  button.focus();
+  flush();
+  setItems(['new', ...rows]);
+  flush();
+  expect(button.textContent).toBe('2');
+  const row = button.closest('[role="listitem"]');
+  expect(row?.getAttribute('aria-posinset')).toBe('2');
+  expect(row?.getAttribute('data-index')).toBe('1');
+  expect(row?.getAttribute('aria-setsize')).toBe('201');
+  const scroll = view.getByTestId('scroll');
+  scroll.scrollTop = 4000;
+  scroll.dispatchEvent(new Event('scroll'));
+  flush();
+  expect(view.queryByTestId('new')).toBeNull();
+  expect(document.activeElement === button).toBe(true);
+});
+
+test('a renderer with a numeric index receives the new position when a record moves', () => {
+  const [items, setItems] = createSignal(['A', 'B']);
+  const view = render(() => (
+    <VirtualList
+      items={items()}
+      keyExtractor={(item) => item}
+      renderItem={(item, index) => `${item} at ${index}`}
+      fixedViewport={{ width: 300, height: 200 }}
+    />
+  ));
+  expect(view.getByText('A at 0')).toBeInTheDocument();
+  setItems(['B', 'A']);
+  flush();
+  expect(view.getByText('A at 1')).toBeInTheDocument();
+  expect(view.getByText('B at 0')).toBeInTheDocument();
+});

@@ -13,6 +13,7 @@ import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/resul
 import { runQuery } from '@platform/sync-engine-server/run-query';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
+import { syncEngineTopicSeq } from '@platform/sync-engine-shared/tables';
 import {
   GAME_SIDES,
   type GameSide,
@@ -103,6 +104,7 @@ const TABLES = uniqueTables([
   ...PROFILE_TABLES,
   ...MULTIPLAYER_TABLES,
   ...OTHER_ACTIVITY_TABLES,
+  syncEngineTopicSeq,
 ]);
 
 const COUNTED = [
@@ -144,6 +146,19 @@ const friendGames = defineQuery({
   },
 });
 
+const friendGamesSummary = defineQuery({
+  name: 'friendGamesSummary',
+  async run({ db, env }) {
+    const rows = await requestReadSharing.shareRows(
+      db,
+      'game_finished_sessions',
+      `game_finished_sessions_summary:${env.actorId}`,
+      async () => [{ k: 's', n: 3, w: 2, d: 0 }]
+    );
+    return { game_finished_sessions: rows };
+  },
+});
+
 function readingAs(viewer: string, db: SqlClient) {
   const statements: Sql<unknown>[] = [];
   const watched: SqlClient = {
@@ -161,6 +176,7 @@ function readingAs(viewer: string, db: SqlClient) {
     db: withScopedRequestCache(watched),
     registry: queryRegistry([
       friendGames,
+      friendGamesSummary,
       friendships,
       multiplayerSessionQuery,
       ownPrivacySettings,
@@ -286,6 +302,27 @@ test.each([
     });
   }
 );
+
+test('a profile built from shared friend-game summary rows adds its counts without re-querying match_total', async () => {
+  await using played = await openPlayedGames();
+  const { read, statements } = readingAs('white', played.db);
+  await Promise.all(
+    [
+      ownProfile,
+      ownProfileDetails,
+      ownPrivacySettings,
+      friendships,
+      multiplayerSessionQuery,
+      friendGamesSummary,
+    ].map(({ name }) => read(name))
+  );
+  expect(await read('userProfileView', { userId: 'white' })).toMatchObject({
+    result: { value: { matchesCount: 7, winsCount: 4 } },
+  });
+  expect(statements.some((each) => each.sql.includes('match_total'))).toBe(
+    false
+  );
+});
 
 test('the activity feed shows a shared victory as won to everybody who shares it and as lost to the others', async () => {
   await using played = await openPlayedGames();

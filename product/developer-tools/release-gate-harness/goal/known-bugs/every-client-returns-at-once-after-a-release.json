@@ -1,0 +1,4 @@
+{
+  "summary": "A release closes every live connection, and all devices came back in the same moment. The hub now says how long the return should be spread over.",
+  "regressionTest": "platform/pubsub/pubsub-websocket-harness/tests/returning.test.ts"
+}

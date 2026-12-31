@@ -4,13 +4,14 @@ import {
   bumpRequestReadVersion,
   withScopedRequestCache,
 } from '@platform/sql-client-shared/statement-cache';
-import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
 import { runQuery } from '@platform/sync-engine-server/run-query';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import type { ComputedResult } from '@platform/sync-engine-shared/result-query';
 import { isComputedResult } from '@platform/sync-engine-shared/result-query';
+import { syncEngineTopicSeq } from '@platform/sync-engine-shared/tables';
 import {
   createTurnGames,
   type GameRules,
@@ -58,7 +59,7 @@ function plain<R>(output: R | ComputedResult<R>): R {
 }
 
 function rowStatement(statement: Sql<unknown>): Sql<Record<string, unknown>> {
-  return retypeSql<Record<string, unknown>>(statement);
+  return Sql.retype<Record<string, unknown>>(statement);
 }
 
 function ctxFor(db: SqlClient, actorId: string): QueryCtx {
@@ -93,6 +94,7 @@ async function open() {
     ...MULTIPLAYER_TABLES,
     ...PROFILE_TABLES,
     ...BILLING_TABLES,
+    syncEngineTopicSeq,
     finishedSessions,
   ]);
   await seed(db);
@@ -388,7 +390,8 @@ function countingUserGamesScans(db: SqlClient) {
     query: (statement) => {
       if (
         statement.sql.includes('chess_multiplayer_games') &&
-        !statement.sql.includes('participant_ids')
+        !statement.sql.includes('FROM profile AS p') &&
+        !statement.sql.includes('chess_multiplayer_setups')
       ) {
         scans += 1;
       }
@@ -476,6 +479,61 @@ test('a shared win counts as won for each winner and as lost for the rest', asyn
       ['ben', 0, 0, 'lost'],
       ['cat', 1, 0, 'won'],
     ]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('with 120 finished games, record, activity, and leaderboard transfer O(1) bytes from SQL', async () => {
+  const { db } = await open();
+  try {
+    let bytes = 0;
+    const metered: SqlClient = {
+      connect: () => db.connect(),
+      disconnect: () => db.disconnect(),
+      run: (statement) => db.run(statement),
+      prepare: (statement) => db.prepare(statement),
+      transaction: (fn, mode) => db.transaction(fn, mode),
+      query: async <T extends Record<string, unknown>>(statement: Sql<T>) => {
+        const rows = await db.query(statement);
+        bytes += JSON.stringify(rows).length;
+        return rows;
+      },
+    };
+    for (let i = 0; i < 120; i++) {
+      const day = new Date(Date.UTC(2026, 0, 1 + i)).toISOString();
+      await db.run(sql`INSERT INTO chess_multiplayer_games
+        (id, created_at, fen, time_control, white_id, black_id, outcome)
+        VALUES (${'hist-' + i}, ${day}, 'game-a-fen', '5+0', 'heavy', ${'rival-' + i}, ${i % 2 === 0 ? 'white' : 'black'})`);
+    }
+    const deps = {
+      db: withScopedRequestCache(metered),
+      registry: queryRegistry(PROFILE_MATCH_QUERIES),
+      runners: resultRunnerRegistry(profileMatchRunners(rules)),
+      auth: {
+        actorId: 'heavy',
+        deviceId: 'device',
+        accountId: 'heavy',
+        isAnon: false,
+        now: () => new Date(0),
+      },
+      nextCheckpoint: () => 'cp-1',
+    };
+    const [recordRes, activityRes, leaderboardRes] = await Promise.all([
+      runQuery(deps, { name: 'matchRecord', params: { userId: 'heavy' } }),
+      runQuery(deps, { name: 'matchActivity', params: { userId: 'heavy' } }),
+      runQuery(deps, { name: 'matchLeaderboard', params: { userId: 'heavy' } }),
+    ]);
+    expect(recordRes).toMatchObject({
+      status: 'ok',
+      result: { value: { finished: 120, won: 60, drawn: 0 } },
+    });
+    expect(activityRes).toMatchObject({ status: 'ok' });
+    expect(leaderboardRes).toMatchObject({
+      status: 'ok',
+      result: { value: { overall: { total: 121 } } },
+    });
+    expect(bytes).toBeLessThan(6_000);
   } finally {
     await db.disconnect();
   }

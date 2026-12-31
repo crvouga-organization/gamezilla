@@ -9,7 +9,6 @@ import type {
 } from '@platform/policy-shared/policy';
 import { useClientConfig } from '@product/app-config-client/use-client-config';
 import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
-import { useIsSignedIn } from '@product/auth-client/access-facts';
 import { parsePermissionPolicy } from '@product/permissions-shared/parse-permission-policy';
 import type {
   AppLimit,
@@ -33,30 +32,22 @@ export function usePermissionPolicy({
 }
 
 export function createUnlockResolver(
-  policy: Accessor<PolicyVersion>,
-  signedIn: Accessor<boolean>
+  policy: Accessor<PolicyVersion>
 ): (decision: Decision) => UnlockEntry | undefined {
   return (decision) => {
     if (decision.unlockRef === undefined) return undefined;
     const entry = resolveUnlockRef(policy(), decision.unlockRef);
     if (
-      decision.reason === 'quota_exhausted' &&
-      entry?.ctaTarget === 'signup' &&
-      signedIn()
+      (decision.reason === 'quota_exhausted' ||
+        decision.reason === 'limit_reached') &&
+      (entry?.ctaTarget === 'signup' || entry?.ctaTarget === 'billing')
     ) {
-      return {
-        ...entry,
-        bodyKey: 'unlock.usage.limit.body',
-        ctaTarget: 'usage',
-      };
+      return { ...entry, ctaTarget: 'usage' };
     }
     return entry;
   };
 }
 
 export function useUnlockEntry() {
-  return createUnlockResolver(
-    usePermissionPolicy(useClientConfig()),
-    useIsSignedIn()
-  );
+  return createUnlockResolver(usePermissionPolicy(useClientConfig()));
 }

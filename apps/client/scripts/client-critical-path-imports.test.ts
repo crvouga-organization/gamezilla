@@ -38,6 +38,13 @@ describe('client-critical-path-imports', () => {
     expect(isDeniedSpecifier('@dicebear/core')).toBe(false);
   });
 
+  // regression: opening-downloaded-the-schema-library
+  test('keeps the schema library out of the opening', () => {
+    expect(isDeniedSpecifier('zod')).toBe(true);
+    expect(isDeniedSpecifier('zod/v4')).toBe(true);
+    expect(isDeniedSpecifier('@product/spaces-shared/zodiac')).toBe(false);
+  });
+
   // regression: flat-package-critical-path-boundaries
   test('allows eager product imports while excluding harness modules', () => {
     expect(isDeniedSpecifier('@product/chess-puzzle-client/x')).toBe(false);
@@ -61,6 +68,15 @@ describe('client-critical-path-imports', () => {
       isDeniedResolvedPath('/repo/apps/client/public/sql-workers/sqlite3.wasm')
     ).toBe(false);
     expect(isDeniedResolvedPath('/repo/apps/client/src/main.tsx')).toBe(false);
+  });
+
+  // regression: opening-downloaded-the-right-click-menu
+  test('keeps the right-click menu with the feedback tools that show it', () => {
+    const menu = 'product/app-shell/ui-shell-client/src/context-menu.ts';
+    expect(isDeniedResolvedPath(`/repo/${menu}`)).toBe(true);
+    expect(
+      isDeniedResolvedPath(`C:\\repo\\${menu.replaceAll('/', '\\')}`)
+    ).toBe(true);
   });
 });
 
@@ -145,6 +161,16 @@ describe('client-critical-path resolution', () => {
 });
 
 describe('client-critical-path denylist', () => {
+  test('the opening can use dinosaur data without loading artwork or a renderer', () => {
+    expect(isDeniedSpecifier('@platform/dinosaur-pet-client/catalog')).toBe(
+      false
+    );
+    expect(isDeniedSpecifier('@platform/dinosaur-pet-client/solid')).toBe(true);
+    expect(isDeniedSpecifier('@platform/dinosaur-pet-client/renderer')).toBe(
+      true
+    );
+  });
+
   test('keeps the puzzle-pack catalogs and seed lists out of every client graph', () => {
     for (const denied of [
       '@product/sokoban-shared/sokoban-seed-packs',

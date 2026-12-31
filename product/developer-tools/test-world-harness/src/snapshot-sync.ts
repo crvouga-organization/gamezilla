@@ -41,9 +41,9 @@ async function pendingMutationTotal(
   return total;
 }
 
-function wakeAllUploads(ctx: DrainCtx): void {
+async function shareAllWaiting(ctx: DrainCtx): Promise<void> {
   for (const live of ctx.maps.lives.values()) {
-    peekEngine(live)?.wakeUploads();
+    await peekEngine(live)?.shareWaitingChanges?.();
   }
 }
 
@@ -52,7 +52,7 @@ export async function awaitProductHarnessMutationDrain(
   clientIds: readonly string[]
 ): Promise<void> {
   for (let i = 0; i < 200; i += 1) {
-    wakeAllUploads(ctx);
+    await shareAllWaiting(ctx);
     if ((await pendingMutationTotal(ctx, clientIds)) === 0) return;
     await ctx.scheduler.runFor(25);
     await Promise.resolve();

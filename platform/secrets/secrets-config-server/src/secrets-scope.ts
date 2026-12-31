@@ -1,5 +1,4 @@
 // @io-wall-ok environment
-import { join } from 'node:path';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
 import type {
   ResolvedSecretsScope,
@@ -11,10 +10,6 @@ const DEFAULT_PROJECT_ID = 'github';
 
 function readTrimmedEnv(name: string): string {
   return (process.env[name] ?? '').trim();
-}
-
-export function resolveSecretsConfigPath(repoRoot: string): string {
-  return join(repoRoot, 'package.json');
 }
 
 export async function readSecretsConfig(

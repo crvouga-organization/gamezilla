@@ -3,6 +3,7 @@ import type {
   MutationRegistry,
 } from '@platform/sync-engine-shared/mutations-types';
 import { withFrameworkMutations } from '@platform/sync-engine-shared/with-framework-mutations';
+import { awaitMutationVerdict } from '@platform/sync-engine-snapshots-client/mutation-status';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import { onCleanup, type ParentProps, untrack } from 'solid-js';
 import type {
@@ -11,7 +12,6 @@ import type {
 } from './create-mutation-client';
 import { createMutationClient } from './create-mutation-client';
 import { MutationClientContext } from './mutation-client-context';
-import { awaitMutationVerdict } from './mutation-status';
 import { useSyncEngineInstance } from './sync-engine-context';
 
 export type MutationClientProviderProps = {
@@ -56,10 +56,7 @@ export function MutationClientProvider(
     },
     awaitVerdict: (mutationId, retryWhile) =>
       awaitMutationVerdict(engine, mutationId, retryWhile),
-    onQueued: ({ mutation, args, capture }) => {
-      engine.wakeUploads();
-      engine.notifyLocalMutation(mutation, args, capture);
-    },
+    onQueued: () => engine.wakeUploads(),
   });
   const unregisterMutationDrain = engine.registerMutationDrain(() =>
     client.drain()

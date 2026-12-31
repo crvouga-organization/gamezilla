@@ -29,7 +29,7 @@
   & > * {
     flex-shrink: 0;
   }
-  & [data-component="StackHorizontal"] {
+  & :global(div.box.flex-row) {
     flex-wrap: nowrap;
     flex-shrink: 0;
   }
@@ -38,7 +38,7 @@
   (width >= 550px) and (height < 440px)
 ) {
   .info,
-  .info [data-component="StackHorizontal"] {
+  .info :global(div.box.flex-row) {
     flex-shrink: 1;
     flex-wrap: wrap;
     min-width: 0;
@@ -97,6 +97,26 @@
   }
 }
 
+@container puzzle-title (width < 21rem) {
+  [data-screen="puzzle-stage"]
+    [data-game-column]
+    > [data-component="PuzzleTitle"][data-game-heading][data-keep-title]:first-child
+    > [data-game-facts] {
+    & > [role="img"] {
+      grid-area: 1 / 2;
+      justify-self: end;
+    }
+    & > div {
+      grid-area: 2 / 1 / 3 / -1;
+      justify-self: stretch;
+      justify-content: space-between;
+      gap: var(--ui-space-1);
+      & > :first-child {
+        gap: var(--ui-space-1);
+      }
+    }
+  }
+}
 [data-screen="puzzle-stage"]
   [data-game-column]
   > [data-component="PuzzleTitle"][data-game-heading][data-keep-title]:first-child:has(
@@ -109,19 +129,6 @@
   @container puzzle-title (width < 21rem) {
     & > [data-game-facts] {
       display: contents;
-      & > [role="img"] {
-        grid-area: 1 / 2;
-        justify-self: end;
-      }
-      & > div {
-        grid-area: 2 / 1 / 3 / -1;
-        justify-self: stretch;
-        justify-content: space-between;
-        gap: var(--ui-space-1);
-        & > :first-child {
-          gap: var(--ui-space-1);
-        }
-      }
     }
   }
   @container game-column (width < 880px) and (aspect-ratio > 0.58) and (
@@ -167,10 +174,10 @@
       container-type: inline-size;
       &:has([data-speech-room] [aria-expanded="true"]) {
         overflow: visible;
-        & [data-speech-room] > div {
-          max-height: min(10rem, 42cqb);
-          overflow-y: auto;
-        }
+      }
+      & [data-speech-room] > div:has([aria-expanded="true"]) {
+        max-height: min(10rem, 42cqb);
+        overflow-y: auto;
       }
       & [data-component="SpeakingAvatar"] {
         --speech-heading: 1.5rem;

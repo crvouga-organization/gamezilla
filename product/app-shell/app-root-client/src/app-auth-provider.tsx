@@ -14,14 +14,22 @@ export function AppAuthProvider(props: {
   const pool = useSyncEnginePool();
   const engineOf = (accountId: string) =>
     pool.peekReady(env.resolveDatabaseName({ userId: accountId }));
-  const countUnshared = async (accountId: string): Promise<number | null> =>
-    engineOf(accountId)?.pendingMutationCount() ?? null;
+  const countUnshared = async (accountId: string): Promise<number | null> => {
+    const engine = engineOf(accountId);
+    await engine?.shareWaitingChanges?.();
+    return engine?.pendingMutationCount() ?? null;
+  };
   const forgetUnshared = async (accountId: string): Promise<void> => {
     await engineOf(accountId)?.clearLocalData({ reason: 'signed-out' });
   };
   return (
     <AuthClientProvider port={env.createAuthClient(env.server)}>
-      <AuthBridge countUnshared={countUnshared} forgetUnshared={forgetUnshared}>
+      <AuthBridge
+        countUnshared={countUnshared}
+        forgetUnshared={forgetUnshared}
+        serverDemand={env.serverDemand}
+        revocationChannel={env.directMessages}
+      >
         <LocalIdentityProvider>{props.children}</LocalIdentityProvider>
       </AuthBridge>
     </AuthClientProvider>

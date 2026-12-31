@@ -236,16 +236,21 @@ function ColdSpacesBody(
         if (href !== '/') props.onIntent({ kind: 'tab', href, target: testID });
       }}
       account={
-        <ColdAccountButton
-          onOpen={() => props.onIntent({ kind: 'account-menu' })}
-        />
-      }
-      wrapBody={(renderBody) => (
         <OpeningStep>
-          <OpeningContent>{renderBody()}</OpeningContent>
+          <ColdAccountButton
+            onOpen={() => props.onIntent({ kind: 'account-menu' })}
+          />
+        </OpeningStep>
+      }
+      drawPart={(part, render) => (
+        <OpeningStep>
+          {part === 'body' ? (
+            <OpeningContent>{render()}</OpeningContent>
+          ) : (
+            render()
+          )}
         </OpeningStep>
       )}
-      wrapNavigation={(renderNav) => <OpeningStep>{renderNav()}</OpeningStep>}
     />
   );
 }

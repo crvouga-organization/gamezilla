@@ -5,7 +5,7 @@
     <decisionTable id="profile-audience-table" hitPolicy="UNIQUE">
       <input id="who" label="who is asking">
         <inputExpression id="who-expression" typeRef="string"><text>who is asking</text></inputExpression>
-        <inputValues id="who-values"><text>"guest","free account","Plus member"</text></inputValues>
+        <inputValues id="who-values"><text>"guest","account without a subscription","subscriber"</text></inputValues>
       </input>
       <input id="relation" label="who they are to the person">
         <inputExpression id="relation-expression" typeRef="string"><text>who they are to the person</text></inputExpression>

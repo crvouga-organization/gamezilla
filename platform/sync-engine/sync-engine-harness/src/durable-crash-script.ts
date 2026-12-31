@@ -1,4 +1,4 @@
-import { SCHEMA_EPOCH } from '@platform/sync-engine-client/local-schema';
+import { SCHEMA_EPOCH } from '@platform/sync-engine-snapshots-client/local-schema';
 import type { Run } from '@platform/test-runtime-shared/run-types';
 import {
   clientAlive,

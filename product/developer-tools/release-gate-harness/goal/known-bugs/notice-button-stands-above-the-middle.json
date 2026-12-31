@@ -1,0 +1,4 @@
+{
+  "summary": "On a desktop the button of a notice hung at the top of its row instead of the middle: 26 px too high beside “Sign in to find people” in a space's share sheet, 16 px on the privacy screen, 6 px in friends, search, matchmaking and puzzle packs. The button had set its own place, which overruled the row that centres its content.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/notice-buttons/integration.checks.ts"
+}

@@ -1,9 +1,12 @@
 import type { Clock } from '@platform/clock-shared/types';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { roomsWithKept } from '@platform/room-server/kept-rooms';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
 import { accountMutationEnv } from '@product/auth-shared/account-mutation-env';
+import { inStableOrder } from './snapshot-order';
 
 type Preservation = {
   readonly accountId: string;
@@ -13,6 +16,7 @@ type Preservation = {
 };
 type Ports = {
   readonly rooms: RoomServicePort;
+  readonly objectStore: ObjectStore;
   readonly clock: Clock;
   readonly createId: () => string;
   readonly contributions: readonly AccountPrivacyContribution[];
@@ -38,7 +42,12 @@ export class LegalPreservation {
         tx,
         env: accountMutationEnv(input.accountId, this.ports),
       };
-      const data = await contribution.snapshot(context, this.ports.rooms);
+      const data = inStableOrder(
+        await contribution.snapshot(
+          context,
+          roomsWithKept(this.ports.rooms, this.ports.objectStore)
+        )
+      );
       await tx.run(
         sql`INSERT INTO profile_legal_preservations (id, created_at, updated_at, owner_id, purpose, end_condition, category, preserved_data) VALUES (${this.ports.createId()}, ${now}, ${now}, ${input.accountId}, ${input.purpose}, ${input.endCondition}, ${input.category}, ${JSON.stringify(data)})`
       );

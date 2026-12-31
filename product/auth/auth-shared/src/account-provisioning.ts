@@ -83,6 +83,54 @@ export class AccountProvisioningService {
     return ownerId;
   }
 
+  async claimGuestUpgrade(args: {
+    readonly synthetic?: boolean;
+    readonly externalUserId: string;
+    readonly upgradeUserId: string;
+    readonly now?: () => number;
+    readonly createId?: CreateId;
+  }): Promise<string | null> {
+    const { externalUserId, upgradeUserId } = args;
+    assertUuid(upgradeUserId, 'upgradeUserId must be UUID');
+    const now = args.now ?? this.time.clock.now;
+    const createId = args.createId ?? this.time.createId;
+    const provider = this.authServer.provider;
+    const externalAccounts = new ExternalAccountRepository(this.tx);
+    const anonUsers = new AnonUserService(this.tx, this.time);
+    const existingUserId =
+      await externalAccounts.findUserIdByPrimaryAuthExternalId(
+        provider,
+        externalUserId
+      );
+    if (existingUserId !== null) {
+      assertUuid(existingUserId, 'userId must be UUID');
+      return existingUserId;
+    }
+    const state = await anonUsers.readUserAnonState(upgradeUserId);
+    if (!(state.exists && state.isAnon)) return null;
+    const { ownerId, claimed } = await externalAccounts.claimExternalAccount({
+      userId: upgradeUserId,
+      provider,
+      externalId: externalUserId,
+      metadata: {},
+      now,
+      createId,
+    });
+    assertUuid(ownerId, 'userId must be UUID');
+    if (!claimed) return ownerId;
+    await anonUsers.clearUserAnonFlag(ownerId, now);
+    if (args.synthetic === true)
+      await anonUsers.markUserSynthetic(ownerId, now);
+    await this.recordProvisioned({
+      ownerId,
+      nowIso: new Date(now()).toISOString(),
+      now,
+      createId,
+      synthetic: args.synthetic,
+    });
+    return ownerId;
+  }
+
   private async materializeCandidateUser(args: {
     readonly anonUsers: AnonUserService;
     readonly externalAccounts: ExternalAccountRepository;

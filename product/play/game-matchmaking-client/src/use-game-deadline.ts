@@ -23,6 +23,6 @@ export function useGameDeadline(match: {
     },
     initialDelayMs: () => settleLeadDelayMs(match.data.current(), myId()),
     settle: match.controls.settle,
-    refresh: sync.refreshQueries,
+    refresh: () => sync.refreshQueries('changed'),
   });
 }

@@ -1,0 +1,4 @@
+{
+  "summary": "Whenever somebody left a space or it ended, chess.match-room-membership woke the room of every match its host had ever played to the end, so the cost of one departure grew with the host's whole history. Only rooms of matches that still run are told now.",
+  "regressionTest": "product/play/game-session-server/tests/match-room-membership.test.ts"
+}

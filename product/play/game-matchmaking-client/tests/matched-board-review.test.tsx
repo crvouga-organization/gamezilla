@@ -90,7 +90,7 @@ for (const me of [AVERY, CASEY]) {
 }
 
 // regression: watchers-lose-the-moves-when-the-space-locks
-test('a guest whose space is locked reads the moves from the bar and returns to the live turn', () => {
+test('a guest whose space is locked reads the moves from the bar and returns to the live turn', async () => {
   const game = matchAfter(MID_GAME);
   mountBoard(() => (
     <VisitSession access="mirror">
@@ -103,7 +103,7 @@ test('a guest whose space is locked reads the moves from the bar and returns to 
     screen.getByTestId('multiplayer-game').closest('fieldset:disabled');
   expect(locked()).not.toBeNull();
   expect(screen.queryByTestId('board-moves')).toBeNull();
-  const moves = screen.getByRole('button', { name: 'Moves' });
+  const moves = await screen.findByRole('button', { name: 'Moves' });
   expect(moves).toBeEnabled();
   fireEvent.click(moves);
   flush();

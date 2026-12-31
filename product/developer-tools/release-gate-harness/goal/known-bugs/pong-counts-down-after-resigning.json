@@ -1,0 +1,4 @@
+{
+  "summary": "After a resignation Pong kept the countdown to the next serve on the court",
+  "regressionTest": "product/games/pong/pong-client/tests/board-after-resigning.test.tsx"
+}

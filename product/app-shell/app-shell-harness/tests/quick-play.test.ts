@@ -3,6 +3,9 @@ import '@product/test-world-harness/preload';
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { searchPeople } from '@product/app-shell-harness/account-gestures';
+import { APP_COMPOSITION } from '@product/app-shell-harness/app-composition';
+import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-game';
+import { CONNECT_FOUR_HARNESS_GAME } from '@product/connect-four-harness/connect-four-harness-game';
 import {
   openGameChoice,
   pickGame,
@@ -12,6 +15,7 @@ import {
   gameSessionView,
   readGameSessionProbe,
 } from '@product/game-session-harness/game-session-probe';
+import { registerHarnessGames } from '@product/game-session-harness/harness-game-of';
 import {
   openSpacesTab,
   startSpace,
@@ -19,6 +23,11 @@ import {
 import { hostedSpaceCount } from '@product/spaces-harness/spaces-ui-reads';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import { openHarness } from './open-app-harness';
+
+registerHarnessGames(APP_COMPOSITION, [
+  CHESS_HARNESS_GAME,
+  CONNECT_FOUR_HARNESS_GAME,
+]);
 
 const LESSON = 'play-bots-learn';
 const OPENING_MS = 60_000;

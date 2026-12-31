@@ -6,7 +6,7 @@ import {
 import sql, { join, type Sql } from '@platform/sql-shared/sql';
 import { friendIdsForMemberIncludingTombstonesSql } from '@product/spaces-shared/actor-visible-spaces-sql';
 import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
-import { spaceByLink } from '@product/spaces-shared/space-by-link-query';
+import { spaceByLink } from '@product/spaces-shared/space-queries';
 import {
   type SpaceActor,
   type SpacePresenceRow,
@@ -30,6 +30,7 @@ function toSnapshotRow(
 ): SpaceMembershipSnapshotRow | null {
   const spaceId = row['space_id'];
   if (typeof spaceId !== 'string') return null;
+  const departures = row['departures'];
   return {
     space_id: spaceId,
     host_id: nullableString(row['host_id']),
@@ -38,6 +39,7 @@ function toSnapshotRow(
     visibility: nullableString(row['visibility']),
     listed_id: nullableString(row['listed_id']),
     joined_id: nullableString(row['joined_id']),
+    departures: typeof departures === 'number' ? departures : null,
   };
 }
 
@@ -68,6 +70,7 @@ function presenceRowFromSnapshot(
       visibility: first.visibility,
       listed_id: null,
       joined_id: null,
+      departures: null,
     }
   );
 }
@@ -120,7 +123,8 @@ export function prefetchSpaceMemberships(
   const pending = db
     .query(sql`
       SELECT s.id AS space_id, s.host_id, s.host_member_id, s.host_account_id, s.visibility,
-        su.id AS listed_id, CASE WHEN su.joined = ${true} THEN su.id END AS joined_id
+        su.id AS listed_id, CASE WHEN su.joined = ${true} THEN su.id END AS joined_id,
+        su.participation_revision AS departures
       FROM spaces AS s
       LEFT JOIN spaces_users AS su
         ON su.space_id = s.id
@@ -162,15 +166,14 @@ export const serverSpaceByLink: typeof spaceByLink = {
         s.id, s.title, s.host_id, s.created_at, s.stopped_at, s.ended_at, s.visibility,
         s.host_account_id, s.host_member_id, s.deleted_at
       FROM spaces AS s
+      LEFT JOIN spaces_users AS viewer
+        ON viewer.space_id = s.id AND viewer.user_id = ${actor}
       WHERE s.id = ${spaceId}
         AND (
           s.visibility = 'public'
           OR s.host_member_id = ${actor}
           OR s.host_account_id = ${actor}
-          OR EXISTS (
-            SELECT 1 FROM spaces_users AS su
-            WHERE su.space_id = s.id AND su.user_id = ${actor}
-          )
+          OR viewer.user_id IS NOT NULL
           OR EXISTS (
             SELECT 1 FROM friends AS f
             WHERE f.friend_id = s.host_account_id OR f.friend_id = s.host_member_id

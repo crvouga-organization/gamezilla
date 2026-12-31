@@ -1,0 +1,4 @@
+{
+  "summary": "The chess practice list compared the day of the last solved daily tactic with today only when it was drawn. Left open over midnight UTC it still said \"Daily tactic solved\", although a new tactic was waiting. The regression keeps the list open over midnight UTC and requires the note to go.",
+  "regressionTest": "product/games/chess/chess-puzzle-client/tests/study-recovery.test.tsx"
+}

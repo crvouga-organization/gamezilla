@@ -1,0 +1,38 @@
+{
+  "id": "20261228222519-colonist-439581",
+  "startedAt": "2026-12-28T22:25:19Z",
+  "finishedAt": "2026-12-28T22:28:07Z",
+  "scope": "captures for competitor colonist",
+  "units": [
+    {
+      "id": "colonist.bots-preset",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "colonist.guest-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "colonist.more",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "colonist.phone-entry",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "colonist.spectate-list",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone held sideways the card of the second player, and the second row of cards with three or four players, was cut or hidden behind the buttons in games between people. The browser regression opens a running match, a table of four and a finished match on ten sideways phones and requires every card to be whole.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/sideways-phones/integration.checks.ts"
+}

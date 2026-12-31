@@ -1,0 +1,4 @@
+{
+  "summary": "After an online match on a phone held sideways, an invisible placeholder pushed the last small button past the right edge of the screen. The browser regression closes the result card of two online matches and requires every button to be whole on ten sideways phones.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/sideways-phones/integration.checks.ts"
+}

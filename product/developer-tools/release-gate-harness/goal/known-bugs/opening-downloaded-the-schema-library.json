@@ -1,0 +1,4 @@
+{
+  "summary": "The first screen downloaded and ran a schema validation library, about 27 KB compressed, before it could draw. Nothing on that screen validates with it. It was pulled in by a server-only settings parser and by a list of every space query, when the screen needed only one of them. The parser now has its own module, the one query checks its own list of ids, and the opening import check refuses the library.",
+  "regressionTest": "apps/client/scripts/client-critical-path-imports.test.ts"
+}

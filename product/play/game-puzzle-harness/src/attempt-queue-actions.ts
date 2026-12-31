@@ -3,9 +3,10 @@ import {
   attemptContinuations,
   readAttemptLibrary,
 } from '@product/game-puzzle-shared/attempt-library';
+import type { AttemptCommand } from '@product/game-puzzle-shared/attempt-types';
 import { fireEvent } from '@solidjs/testing-library';
 import { selectedPlay } from './attempt-actions';
-import { contentClient } from './content-actions';
+import { contentClient, recordContentResult } from './content-actions';
 import { openContentPlace, openLibraryEntry } from './content-screen-places';
 import { contentWait, waitForContent } from './content-sync';
 import type { ContentHarness } from './content-system';
@@ -44,5 +45,21 @@ export const playTwoMovesAtOnce = defineAction({
     } finally {
       view.unmount();
     }
+  },
+});
+
+export const playOnAlone = defineAction({
+  pool: false,
+  name: 'playOnAlone',
+  act: async (s: ContentHarness, clientId: string, command: AttemptCommand) => {
+    const { attemptId, positionId: parentId } = selectedPlay(s, clientId);
+    const positionId = s.session.ports.createId();
+    const name = 'changePuzzleAttempt';
+    const args = { attemptId, parentId, positionId, command };
+    const change = s.runtime.app.pack.mutationRegistry[name];
+    if (change === undefined) throw new Error('Puzzle steps are not offered');
+    const result = await contentClient(s, clientId).mutate(change, args);
+    recordContentResult(s, clientId, { name, args }, result);
+    if (result.ok) s.playSelections.set(clientId, { attemptId, positionId });
   },
 });

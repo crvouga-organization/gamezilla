@@ -3,12 +3,12 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { PubSub, PubSubStatus } from '@platform/pubsub-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import { attachPush } from '@platform/sync-engine-client/attach-push';
-import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import type { MergeApplierDeps } from '@platform/sync-engine-client/merge';
 import { SubscriptionRuntime } from '@platform/sync-engine-client/subscription-runtime';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import type { QueryDef } from '@platform/sync-engine-shared/queries-types';
 import type { QueryResponse } from '@platform/sync-engine-shared/v2';
+import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 
 const TICK_MS = 30_000;
 
@@ -45,15 +45,23 @@ async function openDb() {
 }
 
 function liveUpdates() {
-  const live: { status: PubSubStatus } = { status: 'connected' };
+  let current: PubSubStatus = 'connected';
+  const listeners = new Set<(status: PubSubStatus) => void>();
   const pubsub: PubSub = {
     publish: async () => undefined,
     subscribe: () => () => undefined,
-    status: () => live.status,
-    onStatus: () => () => undefined,
+    status: () => current,
+    onStatus: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
     close: () => undefined,
   };
-  return { live, pubsub };
+  const turn = (status: PubSubStatus): void => {
+    current = status;
+    for (const listener of listeners) listener(status);
+  };
+  return { turn, pubsub };
 }
 
 function countingServer() {
@@ -84,7 +92,7 @@ function fail(error: unknown): never {
 async function openApp() {
   const { clock, timers } = createHarnessClock();
   const { db, mergeDeps } = await openDb();
-  const { live, pubsub } = liveUpdates();
+  const { turn, pubsub } = liveUpdates();
   const { server, asked, postQueries } = countingServer();
   const runtime = new SubscriptionRuntime({
     actorId: () => 'actor',
@@ -94,6 +102,7 @@ async function openApp() {
     onError: fail,
     onSynced: () => undefined,
     timers,
+    now: clock.now,
     coalesceMs: 0,
     reconcileIntervalMs: TICK_MS,
   });
@@ -133,13 +142,13 @@ async function openApp() {
     await runtime.stopAndDrain();
     await db.disconnect();
   };
-  return { runtime, server, live, ticksAsking, close };
+  return { runtime, server, turn, ticksAsking, close };
 }
 
-test('unchanged queries progressively back off whether push-covered or not (regression: idle-app-reloads-everything-every-tick)', async () => {
+test('unchanged queries progressively back off, slower while live updates cover them (regression: idle-app-reloads-everything-every-tick)', async () => {
   const app = await openApp();
   try {
-    expect(await app.ticksAsking('announced', 32)).toEqual([1, 3, 7, 15, 31]);
+    expect(await app.ticksAsking('announced', 140)).toEqual([20, 60, 140]);
   } finally {
     await app.close();
   }
@@ -153,27 +162,45 @@ test('unchanged queries progressively back off whether push-covered or not (regr
   }
 });
 
-test('a changed answer or a saved change brings a query back to every tick', async () => {
+test('a changed answer or a saved change brings a query without live updates back to every tick', async () => {
   const app = await openApp();
   try {
-    await app.ticksAsking('announced', 7);
+    await app.ticksAsking('silent', 7);
     app.server.version = 2;
-    expect(await app.ticksAsking('announced', 9)).toEqual([8, 9]);
+    expect(await app.ticksAsking('silent', 9)).toEqual([8, 9]);
 
-    await app.ticksAsking('announced', 20);
-    app.runtime.fenceAcknowledged(new Set());
-    expect(await app.ticksAsking('announced', 2)).toEqual([1]);
+    await app.ticksAsking('silent', 20);
+    app.runtime.fenceAcknowledged({
+      tables: new Set(),
+      untouched: new Set(),
+    });
+    expect(await app.ticksAsking('silent', 2)).toEqual([1]);
   } finally {
     await app.close();
   }
 });
 
-test('losing live updates triggers an immediate reconcile then progressively backs off when idle', async () => {
+// regression: every-save-checks-every-list-again
+test('a saved change asks nothing more of a query that live updates cover', async () => {
+  const app = await openApp();
+  try {
+    await app.ticksAsking('announced', 12);
+    app.runtime.fenceAcknowledged({
+      tables: new Set(),
+      untouched: new Set(),
+    });
+    expect(await app.ticksAsking('announced', 8)).toEqual([8]);
+  } finally {
+    await app.close();
+  }
+});
+
+test('live updates that stay away for a minute trigger a reconcile that progressively backs off when idle', async () => {
   const app = await openApp();
   try {
     await app.ticksAsking('announced', 7);
-    app.live.status = 'down';
-    expect(await app.ticksAsking('announced', 10)).toEqual([1, 3, 7]);
+    app.turn('down');
+    expect(await app.ticksAsking('announced', 10)).toEqual([2, 4, 8]);
   } finally {
     await app.close();
   }

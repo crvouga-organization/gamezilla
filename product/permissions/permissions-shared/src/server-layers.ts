@@ -76,7 +76,7 @@ export function dailyPuzzleLimitServerLayer(options: {
 export function administrationServerLayer(
   tables: readonly TableDef[]
 ): DecisionLayer {
-  const identity = identityFor('free account');
+  const identity = identityFor('account without a subscription');
   const routes = {
     'open the administration site': routeGuardOperation(PERMISSION.adminAccess),
     'view the User Observatory': queryGuardOperation(
@@ -93,7 +93,7 @@ export function administrationServerLayer(
           : []
       );
       return accessServerLayer({ tables, policy, routes }).decide(
-        { ...input, 'who is asking': 'free account' },
+        { ...input, 'who is asking': 'account without a subscription' },
         context
       );
     },

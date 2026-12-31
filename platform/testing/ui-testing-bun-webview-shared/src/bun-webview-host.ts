@@ -24,7 +24,7 @@ export type BunWebView = {
 };
 
 export type BunWebviewHost = {
-  readonly clock?: Clock;
+  readonly clock: Clock;
   readonly timers: Timers;
   readonly drawnBoxes?: boolean;
   readonly nextPressId: () => number;

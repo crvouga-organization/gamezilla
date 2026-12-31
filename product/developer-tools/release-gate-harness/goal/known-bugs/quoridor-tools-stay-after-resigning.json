@@ -1,0 +1,4 @@
+{
+  "summary": "After a resignation Quoridor kept Move pawn and Place wall under the board and told listeners to wait for the next player",
+  "regressionTest": "product/games/quoridor/quoridor-client/tests/board-after-resigning.test.tsx"
+}

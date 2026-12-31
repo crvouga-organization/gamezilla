@@ -4,16 +4,14 @@ import { isEqual } from '@platform/equal-shared/is-equal';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
+import { validateSync } from '@platform/sync-engine-results-shared/operation-outcome';
 import { canonicalJson } from '@platform/sync-engine-shared/canonical';
 import type {
   ObservableQuery,
   QueryParams,
   QueryValue,
 } from '@platform/sync-engine-shared/queries-types';
-import type {
-  ResultPeriod,
-  ResultQueryDef,
-} from '@platform/sync-engine-shared/result-query';
+import type { ResultPeriod } from '@platform/sync-engine-shared/result-query';
 import {
   InvalidQueryParams,
   parseParamsSync,
@@ -57,7 +55,7 @@ export type ObservedStatus = {
 
 export type ObserverDeps = {
   readonly subscribeScope: (spec: ScopeSubscriptionSpec) => ScopeSubscription;
-  readonly wakeScope: (scope: string) => void;
+  readonly refreshStale: (scope: string) => void;
   readonly activity: ScopeActivityStore;
   readonly watch: <T extends Record<string, unknown>>(
     query: Sql<T>
@@ -91,22 +89,26 @@ function isRecord(value: unknown): value is ObservedParams {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function schemaAccepts(
-  schema: ResultQueryDef['result'],
-  value: unknown
-): boolean {
-  const result = schema['~standard'].validate(value);
-  return !(result instanceof Promise) && !result.issues;
+type Answer<D extends AnyDef> = {
+  readonly definition: D;
+  readonly value: QueryValue<D>;
+};
+
+function answerIn(definition: AnyDef, held: unknown): Answer<AnyDef> | null {
+  if (definition.storage === 'result') {
+    const read = validateSync(definition.result, held);
+    return read.ok ? { definition, value: read.value } : null;
+  }
+  return Array.isArray(held) && held.every(isRecord)
+    ? { definition, value: held }
+    : null;
 }
 
-function isQueryValue<D extends AnyDef>(
-  def: D,
-  value: unknown
-): value is QueryValue<D> {
-  const contract: AnyDef = def;
-  if (contract.storage === 'result')
-    return schemaAccepts(contract.result, value);
-  return Array.isArray(value) && value.every(isRecord);
+function isAnswerFor<D extends AnyDef>(
+  answer: Answer<AnyDef> | null,
+  def: D
+): answer is Answer<D> {
+  return answer?.definition === def;
 }
 
 function isObservedFor<D extends AnyDef>(
@@ -126,7 +128,8 @@ function watchOf<D extends AnyDef>(
 }
 
 const PENDING_WRITES = sql<{ c: number | string }>`
-  SELECT COUNT(*) AS c FROM sync_engine_mutations WHERE deleted_at IS NULL
+  SELECT COUNT(*) AS c FROM sync_engine_mutations
+  WHERE deleted_at IS NULL AND waits_until IS NULL
 `;
 
 function snapshotQuery(scope: string): Sql<SnapshotRow> {
@@ -298,22 +301,20 @@ class ObservedQuery<D extends AnyDef> {
     );
     if (row === undefined) return { ok: false };
     if (attached.rows !== null) {
-      const rows = attached.rows.getSnapshot();
-      return row.state === 'present' && isQueryValue(this.definition, rows)
-        ? { ok: true, value: rows }
+      if (row.state !== 'present') return { ok: false };
+      const rows = answerIn(this.definition, attached.rows.getSnapshot());
+      return isAnswerFor(rows, this.definition)
+        ? { ok: true, value: rows.value }
         : { ok: false };
     }
     if (this.parsed !== null && this.parsed.raw === row.value)
       return { ok: true, value: this.parsed.value };
-    const parsed = parseStoredResultValue(row);
-    if (
-      !parsed.ok ||
-      row.value === null ||
-      !isQueryValue(this.definition, parsed.value)
-    )
-      return { ok: false };
-    this.parsed = { raw: row.value, value: parsed.value };
-    return { ok: true, value: parsed.value };
+    const held = parseStoredResultValue(row);
+    if (!held.ok || row.value === null) return { ok: false };
+    const answer = answerIn(this.definition, held.value);
+    if (!isAnswerFor(answer, this.definition)) return { ok: false };
+    this.parsed = { raw: row.value, value: answer.value };
+    return { ok: true, value: answer.value };
   }
 
   private recompute(): void {
@@ -379,7 +380,7 @@ class ObservedQuery<D extends AnyDef> {
       this.detach();
       this.attach();
     } else {
-      this.deps.wakeScope(attached.scope);
+      this.deps.refreshStale(attached.scope);
     }
     this.recompute();
     this.schedule();
@@ -428,7 +429,7 @@ export function createEngineObservers(args: {
   readonly db: SqlClient;
   readonly runtime: {
     readonly subscribe: (spec: ScopeSubscriptionSpec) => ScopeSubscription;
-    readonly wakeScope: (scope: string) => void;
+    readonly refreshStale: (scope: string) => void;
     readonly activity: ScopeActivityStore;
   };
   readonly watch: ObserverDeps['watch'];
@@ -441,7 +442,7 @@ export function createEngineObservers(args: {
   const lastTouched = new Map<string, number>();
   return createQueryObservers({
     subscribeScope: (spec) => args.runtime.subscribe(spec),
-    wakeScope: (scope) => args.runtime.wakeScope(scope),
+    refreshStale: (scope) => args.runtime.refreshStale(scope),
     activity: args.runtime.activity,
     watch: args.watch,
     status: args.status,

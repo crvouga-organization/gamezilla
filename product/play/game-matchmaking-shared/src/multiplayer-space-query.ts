@@ -1,3 +1,4 @@
+import { parseJsonValue } from '@platform/matchmaking-sql-shared/matchmaker-internals';
 import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
 import type { Sql } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
@@ -5,6 +6,7 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { scopedDeciderForActor } from '@product/permissions-shared/decide-for-actor';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { isOwnSpaceHere } from '@product/spaces-shared/actor-visible-spaces-sql';
 import { storedSpacePresence } from '@product/spaces-shared/stored-space-presence';
 import * as z from 'zod';
 
@@ -27,6 +29,8 @@ async function queryRecordRows<T extends Record<string, unknown>>(
 
 export const multiplayerSpaceQuery = defineQuery({
   name: 'chessMultiplayerSpace',
+  changesWith: 'followed',
+  heldByNewOwner: isOwnSpaceHere,
   params: z.object({ spaceId: z.string().min(1) }),
   entryChannel: (params) => [`room:${params.spaceId}`],
   sampleParams: { spaceId: 'friday-chess' },
@@ -101,12 +105,14 @@ ORDER BY p.id
       profile: profiles,
       chess_multiplayer_players: players,
       chess_multiplayer_games: games,
-      chess_opponent_searches: searches.filter(
-        (row) =>
-          row['deleted_at'] != null ||
-          row['standing'] !== 'waiting' ||
-          row['space_id'] === params.spaceId
-      ),
+      chess_opponent_searches: searches
+        .filter(
+          (row) =>
+            row['deleted_at'] != null ||
+            row['standing'] !== 'waiting' ||
+            row['space_id'] === params.spaceId
+        )
+        .map((row) => ({ ...row, formulas: parseJsonValue(row['formulas']) })),
     };
   },
 });

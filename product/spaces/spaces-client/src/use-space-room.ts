@@ -16,6 +16,7 @@ import {
   useFreshAuthToken,
   useGetFreshAuthToken,
 } from '@product/auth-client/use-fresh-auth-token';
+import { useCan } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   type SpaceClientPlace,
@@ -27,7 +28,7 @@ import { type Accessor, createMemo } from 'solid-js';
 import { useSpaceOpenRooms } from './space-open-rooms-store';
 import { useRoomQueryRefresh } from './use-room-query-refresh';
 import { useRoomResumeLiveness } from './use-room-resume-liveness';
-import { useSpaceCan } from './use-space-can';
+import { useSpacePermissionScope } from './use-space-can';
 import { useSpaceRoomConnection } from './use-space-room-connection';
 
 type SpaceRoom = RoomClient<RoomState, RoomCommandPayload, RoomEvent, string>;
@@ -47,7 +48,8 @@ function resolveId(spaceId: string | Accessor<string>): string {
 
 function useSpaceRoomIdentity(
   spaceId: string | Accessor<string>,
-  hostsSpace: Accessor<boolean>
+  hostsSpace: Accessor<boolean>,
+  roleKnown: Accessor<boolean>
 ) {
   const deviceId = useMyDeviceId();
   const memberId = useMyId();
@@ -77,7 +79,8 @@ function useSpaceRoomIdentity(
       id.length === 0 ||
       device.length === 0 ||
       member.length === 0 ||
-      client.length === 0
+      client.length === 0 ||
+      !roleKnown()
     ) {
       return null;
     }
@@ -102,15 +105,19 @@ function useSpaceRoomIdentity(
 export function useSpaceRoom(
   spaceId: string | Accessor<string>
 ): SpaceRoomUiState {
-  const hostsSpace = useSpaceCan(
-    () => resolveId(spaceId),
-    PERMISSION.spacesRunRoom
+  const { scope, roleKnown } = useSpacePermissionScope(() =>
+    resolveId(spaceId)
   );
+  const hostsSpace = useCan(PERMISSION.spacesRunRoom, scope);
   const configService = useConfigService();
   const kv = useKv();
   const sessionToken = useFreshAuthToken();
   const getFreshToken = useGetFreshAuthToken();
-  const { clientId, bootstrap } = useSpaceRoomIdentity(spaceId, hostsSpace);
+  const { clientId, bootstrap } = useSpaceRoomIdentity(
+    spaceId,
+    hostsSpace,
+    roleKnown
+  );
 
   const { room, transport, connectedClientId, roomIsCurrent } =
     useSpaceRoomConnection({

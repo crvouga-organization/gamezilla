@@ -1,0 +1,35 @@
+:where([data-dinosaur-root]) {
+  --dino-berry: #f87171;
+  --dino-color-primary: #5842cc;
+  --dino-color-surface: Canvas;
+  --dino-color-surface-muted: ButtonFace;
+  --dino-color-text: CanvasText;
+  --dino-color-text-muted: GrayText;
+  --dino-crown: 0;
+  --dino-duration-slow: 320ms;
+  --dino-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --dino-ember: #be123c;
+  --dino-font-size-sm: 14px;
+  --dino-font-size-xs: 12px;
+  --dino-font-weight-semibold: 600;
+  --dino-forest: #15803d;
+  --dino-honey: #facc15;
+  --dino-ink: #3a3554;
+  --dino-leading-normal: 1.5;
+  --dino-lilac: #c084fc;
+  --dino-mint: #4ade80;
+  --dino-ocean: #0369a1;
+  --dino-outline: #151821;
+  --dino-peach: #fb923c;
+  --dino-pearl: #f4f5f7;
+  --dino-radius-lg: 12px;
+  --dino-radius-md: 8px;
+  --dino-shade: 0.5;
+  --dino-sky: #60a5fa;
+  --dino-space-md: 12px;
+  --dino-space-sm: 8px;
+  --dino-space-xs: 4px;
+  --dino-stone: #8a8794;
+  --dino-umber: #8b5a33;
+  --dino-white: #ffffff;
+}

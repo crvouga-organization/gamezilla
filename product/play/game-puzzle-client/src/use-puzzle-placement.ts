@@ -1,5 +1,4 @@
 import type { Decision } from '@platform/policy-shared/decision';
-import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import {
   usePathname,
   useRouter,
@@ -16,9 +15,9 @@ import { useUnlock } from '@product/permissions-client/unlock';
 import { useGameScreen } from '@product/spaces-client/use-game-screen';
 import { useModeVisit } from '@product/spaces-client/use-mode-visit';
 import {
+  useSpaceCaughtUp,
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
-  useSpaceRoomStatusField,
 } from '@product/spaces-client/use-space-room-selector';
 import {
   type Accessor,
@@ -431,8 +430,7 @@ export function useDriverPlacement(
   const dispatch = useSpaceRoomDispatch();
   const canPick = useIsPuzzleDriver();
   const roomStatus = useSpaceRoomSelector(PuzzlePlayAttr.status.from);
-  const roomSynced = useSpaceRoomStatusField('isSynced');
-  const { status: syncStatus } = useSyncEngine();
+  const roomCaughtUp = useSpaceCaughtUp();
   const gate = useRatedStartGate();
   const clearRoomPuzzle = (): void => {
     dispatch(ClearPuzzlePlay({}));
@@ -440,10 +438,7 @@ export function useDriverPlacement(
   const placement = usePuzzlePlacement({
     myId,
     roomPuzzleId: useShownRoomPuzzle(inMode),
-    roomReady: () =>
-      roomSynced() ||
-      roomStatus() !== PUZZLE_PLAY_STATUS.idle ||
-      !syncStatus().online,
+    roomReady: () => roomCaughtUp() || roomStatus() !== PUZZLE_PLAY_STATUS.idle,
     poolReady,
     canPick,
     gate,

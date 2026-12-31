@@ -150,7 +150,7 @@ export const fixtureTurnGames: TurnGames = {
   capability: () => undefined,
 };
 
-const presentation: GamePresentation<JSX.Element> = {
+export const fixturePresentation: GamePresentation<JSX.Element> = {
   id: 'fixture',
   name: () => 'Reference game',
   canFlip: true,
@@ -194,7 +194,7 @@ export function renderPendingFrame(
         <SyncedClock time={time} serverAheadMs={serverAheadMs}>
           <TurnGamesProvider
             rules={fixtureTurnGames}
-            presentations={[presentation]}
+            presentations={[fixturePresentation]}
           >
             {children()}
           </TurnGamesProvider>

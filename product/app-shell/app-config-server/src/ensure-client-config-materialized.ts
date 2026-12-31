@@ -5,12 +5,19 @@ import {
   bumpRequestReadVersion,
   requestReadSharing,
 } from '@platform/sql-client-shared/statement-cache';
+import {
+  numberedTransaction,
+  type RaisedNumbers,
+} from '@platform/sync-engine-server/numbered-transaction';
+import { changesTo } from '@platform/sync-engine-shared/owner-changes';
 import type { ClientConfigKeyId } from '@product/app-config-shared/client-config-keys';
 import {
+  ACCESS_RULES_ACTIVE,
   CLIENT_CONFIG_KEYS,
   ClientConfigKey,
 } from '@product/app-config-shared/client-config-keys';
 import type { FeatureFlagOverrides } from '@product/app-config-shared/feature-flags';
+import { clientConfigChannels } from '@product/app-config-shared/sync-topics';
 import {
   ClientConfigRepository,
   type ClientConfigStoredRow,
@@ -142,6 +149,10 @@ function liveStoredSnapshot(
   return snapshotForCompare(rows.filter((r) => r.deleted_at === null));
 }
 
+export type MaterializedClientConfig =
+  | { readonly updated: false }
+  | { readonly updated: true; readonly numbers: RaisedNumbers };
+
 export class EnsureClientConfigMaterialized {
   constructor(
     private readonly db: SqlClient,
@@ -150,7 +161,7 @@ export class EnsureClientConfigMaterialized {
 
   async execute(
     desired: DesiredClientConfig
-  ): Promise<{ readonly updated: boolean }> {
+  ): Promise<MaterializedClientConfig> {
     for (let attempt = 0; attempt < MAX_MATERIALIZE_ATTEMPTS - 1; attempt++) {
       try {
         return await this.materialize(desired);
@@ -163,7 +174,7 @@ export class EnsureClientConfigMaterialized {
 
   private async materialize(
     desired: DesiredClientConfig
-  ): Promise<{ readonly updated: boolean }> {
+  ): Promise<MaterializedClientConfig> {
     const desiredRows = buildDesiredRows(desired);
     const all = storedRowsOf(
       await requestReadSharing.shareRows(
@@ -174,6 +185,7 @@ export class EnsureClientConfigMaterialized {
       )
     );
     const stored = all.filter((row) => {
+      if (row.id === ACCESS_RULES_ACTIVE) return false;
       if (desired.kind === 'admin')
         return row.id === ClientConfigKey.permissionPolicy;
       if (desired.kind === 'product')
@@ -187,22 +199,28 @@ export class EnsureClientConfigMaterialized {
     const known = new Set<string>(CLIENT_CONFIG_KEYS);
 
     try {
-      await this.db.transaction(async (tx) => {
-        const repo = new ClientConfigRepository(tx, this.clock);
-        const writes: Promise<unknown>[] = desiredRows.map((row) =>
-          repo.upsert({ id: row.id, value: row.value })
-        );
-        for (const row of stored) {
-          if (known.has(row.id)) continue;
-          if (row.deleted_at !== null) continue;
-          writes.push(repo.softDelete(row.id));
+      const { numbers } = await numberedTransaction(
+        this.db,
+        async (tx) => {
+          const repo = new ClientConfigRepository(tx, this.clock);
+          const writes: Promise<unknown>[] = desiredRows.map((row) =>
+            repo.upsert({ id: row.id, value: row.value })
+          );
+          for (const row of stored) {
+            if (known.has(row.id)) continue;
+            if (row.deleted_at !== null) continue;
+            writes.push(repo.softDelete(row.id));
+          }
+          await Promise.all(writes);
+        },
+        {
+          now: () => this.clock.now(),
+          changed: () => changesTo(clientConfigChannels(), ['client_config']),
         }
-        await Promise.all(writes);
-      });
+      );
+      return { updated: true, numbers };
     } finally {
       bumpRequestReadVersion(this.db, 'access');
     }
-
-    return { updated: true };
   }
 }

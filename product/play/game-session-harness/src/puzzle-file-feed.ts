@@ -4,6 +4,7 @@ import {
 } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import type { ProductHarness } from '@product/test-world-harness/harness';
+import { makeNewRelease } from '@product/test-world-harness/release';
 import {
   finishCatalogueLoad,
   joinPuzzleTeam,
@@ -60,6 +61,7 @@ export const addPuzzlesInPlaceOfPool = scenarioAction({
           : null,
       { maxMs: 15000, description: 'the added puzzles in the pool' }
     );
+    await makeNewRelease(s);
   },
 });
 

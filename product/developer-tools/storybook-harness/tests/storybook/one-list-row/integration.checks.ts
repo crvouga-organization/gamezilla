@@ -9,7 +9,7 @@ const PERSON_LISTS = [
 ] as const;
 
 const CARD_PAGES = [
-  'screens-billing--free-plan',
+  'screens-billing--no-subscription',
   'screens-profile-dashboard--populated',
   'screens-notifications-inbox--populated',
   'screens-friends-list--populated',

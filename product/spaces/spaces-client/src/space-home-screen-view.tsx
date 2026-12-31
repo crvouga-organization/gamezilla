@@ -17,12 +17,12 @@ import {
 import { SpaceOffer } from './space-offer-context';
 import { SpaceScreenNotice, useSpaceScreenChrome } from './space-screen-chrome';
 
-export type SpaceHomeGame = GameOutline & {
-  readonly preloadMenu?: () => Promise<unknown>;
-};
+export type SpaceHomeGame = GameOutline;
 
 export type SpaceHomeScreenViewProps = {
+  readonly companions?: JSX.Element;
   readonly offline?: boolean | undefined;
+  readonly canDownload?: boolean | undefined;
   readonly games: readonly SpaceHomeGame[];
   readonly can: SpaceViewerCan;
   /**
@@ -111,13 +111,18 @@ export function SpaceHomeScreenView(
       visit={model.chrome}
       notice={<SpaceScreenNotice />}
       roleKnown={props.roleKnown !== false}
-      offer={<SpaceOffer />}
+      offer={
+        <>
+          <SpaceOffer />
+          {props.companions}
+        </>
+      }
       permissions={props.can}
       present={model.presentCount()}
       games={model.games()}
       quickActions={model.quickActions()}
       prepare={(key) => {
-        if (props.offline) return;
+        if (!(props.canDownload ?? !props.offline)) return;
         const game = props.games.find((candidate) => candidate.id === key);
         void game?.preloadMenu?.().catch(() => undefined);
       }}

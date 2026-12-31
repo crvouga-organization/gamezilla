@@ -14,6 +14,7 @@ import {
   startScheduledBot,
 } from './game-session-local';
 import { gameSessionCommandPermission } from './game-session-permissions';
+import { gameSessionGroupedSaves } from './game-session-progress';
 import {
   createGameSessionCommandRouter,
   gameSessionEventReducer,
@@ -24,25 +25,29 @@ import { reactGameSessionToSpaceEvent } from './game-session-space-events';
 import { gameSessionStandInEffects } from './game-session-stand-in';
 import { GameSessionsAttr } from './game-session-state';
 
-export function withGameSessions(
-  game: GameDefinition,
-  rules: TurnGames
-): GameDefinition {
-  const privately = rules.games.some(
+function audienceOf(rules: TurnGames): Pick<GameDefinition, 'audience'> {
+  const isPrivate = rules.games.some(
     (g) =>
       g.rules.setup !== undefined ||
       rules.turnsForPosition(g.rules.initial())?.hands !== undefined
   );
+  if (!isPrivate) return {};
+  return {
+    audience: (event) =>
+      gameSessionSetupAudience(event) ??
+      gameSessionHandsAudience(event) ??
+      gameSessionCommitmentAudience(event),
+  };
+}
+
+export function withGameSessions(
+  game: GameDefinition,
+  rules: TurnGames
+): GameDefinition {
   return {
     ...game,
-    ...(privately
-      ? {
-          audience: (event) =>
-            gameSessionSetupAudience(event) ??
-            gameSessionHandsAudience(event) ??
-            gameSessionCommitmentAudience(event),
-        }
-      : {}),
+    ...audienceOf(rules),
+    groupedSaves: gameSessionGroupedSaves,
     availabilityChange: createGameSessionAvailabilityChange(rules),
     startScheduledCommand: (state, payload, turn) =>
       startScheduledBot(state, payload, turn, rules),
@@ -63,7 +68,9 @@ export function withGameSessions(
       reactGameSessionToSpaceEvent(state, ctx, event, rules),
     holdsSpace: (state) => {
       const game = GameSessionsAttr.from(state).current;
-      return game?.status === 'active' ? game.mode : null;
+      if (game?.status !== 'active') return null;
+      const known = rules.games.find((g) => g.rules.recognizes(game.fen));
+      return { game: known?.rules.id ?? null, screen: game.mode };
     },
     permissionForCommand: gameSessionCommandPermission,
     feed: gameSessionFeedProjector,

@@ -1,0 +1,4 @@
+{
+  "summary": "A pack nobody had played said '64 puzzles' until its puzzles were on the device, then '0 of 64 solved' above an empty bar. The packs' puzzles arrive one pack after another, so a new guest saw the list grow 8 px a dozen times while choosing. Production Health counted that as layout shifts and failed the Sokoban pack journeys. A pack is now started only once one of its puzzles was solved or opened, and solved puzzles count before their boards arrive.",
+  "regressionTest": "product/play/game-puzzle-client/tests/puzzle-practice/puzzle-packs/puzzle-pack-return.test.tsx"
+}

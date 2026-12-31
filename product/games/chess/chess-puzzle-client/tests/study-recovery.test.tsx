@@ -277,6 +277,27 @@ test('challenge records persist independently of practice mastery and lower scor
   again.close();
 });
 
+// regression: daily-tactic-note-outlives-its-day
+test('the note about the solved daily tactic ends with its day on an open screen', async () => {
+  const kv = chessSavedKv({});
+  const first = await session(kv);
+  first.book.runs.record({ ...startRun('daily', 0), correct: 1, streak: 1 });
+  flush();
+  first.close();
+  const view = studyView(kv);
+  try {
+    (await view.findByTestId('study-lines')).click();
+    flush();
+    expect(await view.findByText('Daily tactic solved')).toBeTruthy();
+    view.clock.advance(86_400_000);
+    flush();
+    expect(view.queryByText('Daily tactic solved')).toBeNull();
+    expect(view.getByText('Daily tactic')).toBeTruthy();
+  } finally {
+    view.unmount();
+  }
+});
+
 test('a short line stays editable alongside a 257-ply line from the v1 study book', async () => {
   const kv = chessSavedKv({});
   const long = branch(

@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   PreparedStatement,
   ProjectedQuery,
@@ -75,6 +76,21 @@ export function createSqliteWorkerRpc(port: SqliteWorkerPort): SqliteWorkerRpc {
       abortAll(reason);
     },
   };
+}
+
+const EARLY_PREPARE_ID = 'early-prepare';
+
+export function prepareProgramEarly(
+  port: Pick<SqliteWorkerPort, 'postMessage'>,
+  module: string
+): void {
+  assert.nonEmptyString(module, 'an early program must be named');
+  port.postMessage(
+    sqliteWorkerRequest(EARLY_PREPARE_ID, 'prepareProgram', {
+      module,
+      input: { kind: 'prepare', target: 'base' },
+    })
+  );
 }
 
 export type SqliteWorkerSqlClient = SqlClient & {

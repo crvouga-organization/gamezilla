@@ -102,8 +102,9 @@ async function seedMultiplayerSessionDb() {
     VALUES ('player-1', 'alice', 'game-1', ${SESSION_STAMP}, ${SESSION_STAMP})
   `);
   await db.run(sql`
-    INSERT INTO chess_opponent_searches (id, owner_id, search_id, standing, joined_at_ms, created_at, updated_at)
-    VALUES ('search-1', 'alice', 's-1', 'waiting', ${100}, ${SESSION_STAMP}, ${SESSION_STAMP})
+    INSERT INTO chess_opponent_searches (id, owner_id, search_id, standing, joined_at_ms, formulas, created_at, updated_at)
+    VALUES ('search-1', 'alice', 's-1', 'waiting', ${100},
+      ${'[{"numeric": [{"path": "player/rating", "weight": 1}]}]'}, ${SESSION_STAMP}, ${SESSION_STAMP})
   `);
   await db.run(sql`
     INSERT INTO chess_multiplayer_ratings (id, owner_id, speed, rating, rating_deviation, volatility_micros, games, created_at, updated_at)
@@ -152,6 +153,7 @@ test('chessMultiplayerSession returns all five owner tables from one combined st
         owner_id: 'alice',
         search_id: 's-1',
         joined_at_ms: 100,
+        formulas: [{ numeric: [{ path: 'player/rating', weight: 1 }] }],
       },
     ]);
     expect(tables['chess_multiplayer_ratings']).toMatchObject([
@@ -188,16 +190,77 @@ test('only the waiting space sees a live search, but both spaces receive its tom
       (await multiplayerSpaceQuery.run(ctx, { spaceId }))[
         'chess_opponent_searches'
       ];
-    expect(await searches('first')).toMatchObject([{ id: 'search-1' }]);
+    expect(await searches('first')).toMatchObject([
+      {
+        id: 'search-1',
+        formulas: [{ numeric: [{ path: 'player/rating', weight: 1 }] }],
+      },
+    ]);
     expect(await searches('second')).toEqual([]);
     await db.run(
-      sql`UPDATE chess_opponent_searches SET deleted_at = ${SESSION_STAMP} WHERE id = 'search-1'`
+      sql`UPDATE chess_opponent_searches SET deleted_at = ${SESSION_STAMP}, formulas = NULL WHERE id = 'search-1'`
     );
     for (const spaceId of ['first', 'second']) {
       expect(await searches(spaceId)).toMatchObject([
-        { id: 'search-1', deleted_at: SESSION_STAMP },
+        { id: 'search-1', deleted_at: SESSION_STAMP, formulas: null },
       ]);
     }
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('chessMultiplayerSession bookmark keeps only the newest settled game and opens ongoing or rematch games', async () => {
+  const bookmark = multiplayerSessionQuery.bookmark;
+  if (bookmark === undefined) throw new Error('expected bookmark');
+  const mark = bookmark.next(
+    {
+      chess_multiplayer_games: [
+        {
+          id: 'g-old',
+          outcome: 'white',
+          created_at: '2026-12-01T00:00:00.000Z',
+        },
+        {
+          id: 'g-new',
+          outcome: 'black',
+          created_at: '2026-12-02T00:00:00.000Z',
+        },
+        {
+          id: 'g-live',
+          outcome: 'ongoing',
+          created_at: '2026-12-03T00:00:00.000Z',
+        },
+      ],
+    },
+    true
+  );
+  expect(mark).toBe('2026-12-01T23:59:00.000Z');
+
+  const db = await seedMultiplayerSessionDb();
+  try {
+    await db.run(sql`
+      INSERT INTO chess_multiplayer_games
+        (id, match_id, white_id, black_id, outcome, rematch_offer_by, rematch_votes, created_at, updated_at)
+      VALUES
+        ('g-settled', 'm-settled', 'alice', 'bob', 'white', '', NULL, ${SESSION_STAMP}, ${SESSION_STAMP}),
+        ('g-offer', 'm-offer', 'alice', 'bob', 'black', 'alice', NULL, ${SESSION_STAMP}, ${SESSION_STAMP}),
+        ('g-votes', 'm-votes', 'alice', 'bob', 'draw', '', '["alice"]', ${SESSION_STAMP}, ${SESSION_STAMP}),
+        ('g-live', 'm-live', 'alice', 'bob', 'ongoing', '', NULL, ${SESSION_STAMP}, ${SESSION_STAMP})
+    `);
+    const open = await bookmark.open(
+      {
+        db: attachRequestReadScope({
+          query: (q) => db.query(sql<Record<string, unknown>>`${q}`),
+        }),
+        env: createWaveCountingCtx().ctx.env,
+      },
+      {}
+    );
+    expect(open).toContain('g-live');
+    expect(open).toContain('g-offer');
+    expect(open).toContain('g-votes');
+    expect(open).not.toContain('g-settled');
   } finally {
     await db.disconnect();
   }

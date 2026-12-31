@@ -9,6 +9,7 @@ import { packSolvedLine } from './puzzle-pack-solved-line';
 export type PuzzlePacksLibraryProgress = {
   readonly completed: number;
   readonly total: number;
+  readonly started?: boolean | undefined;
   readonly segments?: readonly ProgressSegmentState[] | undefined;
 };
 

@@ -41,12 +41,12 @@ const DISMISSED_CODEC = jsonKvCodec<Dismissed>(
 const DenialModal = deferredComponent(
   () => import('@product/permissions-client/denial-modal'),
   'DenialModal',
-  { fallback: () => null }
+  { fallback: () => null, whenMissing: 'say-so' }
 );
 
-const HostingCollapse = deferredComponent(
-  () => import('./hosting-collapse'),
-  'HostingCollapse',
+const HostedSpacesProbe = deferredComponent(
+  () => import('./hosted-spaces-probe'),
+  'HostedSpacesProbe',
   { fallback: () => null }
 );
 
@@ -97,7 +97,7 @@ function useDismissedHostingInvite() {
   };
 }
 
-/** Hosting count, the Plus invitation, and ending a second space another device made. */
+/** Show a configured hosting limit only when a start was refused. */
 export function HostingAccount(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
@@ -137,7 +137,7 @@ export function HostingAccount(props: {
   return (
     <HostingInviteContext value={api}>
       <Show when={dbReady()}>
-        <HostingCollapse note={note} />
+        <HostedSpacesProbe />
       </Show>
       <Show when={decision()}>
         {(shown) => (

@@ -3,8 +3,8 @@ import { expect } from 'bun:test';
 import { openBilling } from '@product/billing-harness/billing-actions';
 import {
   checkoutTakesPayment,
-  membershipsCharged,
   newestOpenCheckout,
+  subscriptionsCharged,
 } from '@product/billing-harness/billing-payment-facts';
 import {
   goBackFromCheckout,
@@ -40,9 +40,12 @@ Given(
   }
 );
 
-When('{actor} tries to subscribe to Plus again', async (w, actor: Actor) => {
-  await w.s.apply(trySubscribingAgain, actor);
-});
+When(
+  '{actor} tries to subscribe to the offer again',
+  async (w, actor: Actor) => {
+    await w.s.apply(trySubscribingAgain, actor);
+  }
+);
 
 Then(
   "{actor}'s earlier checkout can no longer take a payment",
@@ -54,8 +57,11 @@ Then(
   }
 );
 
-Then('{actor} is charged for only one membership', async (w, actor: Actor) => {
-  const accountId = await w.s.read(signedInAccountOf, actor);
-  if (accountId === null) throw new Error(`${actor} is not signed in`);
-  expect(await w.s.read(membershipsCharged, String(accountId))).toBe(1);
-});
+Then(
+  '{actor} is charged for only one subscription',
+  async (w, actor: Actor) => {
+    const accountId = await w.s.read(signedInAccountOf, actor);
+    if (accountId === null) throw new Error(`${actor} is not signed in`);
+    expect(await w.s.read(subscriptionsCharged, String(accountId))).toBe(1);
+  }
+);

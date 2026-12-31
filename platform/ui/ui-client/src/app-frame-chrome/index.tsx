@@ -303,7 +303,7 @@ export function scrollActiveTabPaneToTop(
   const frame =
     target.closest('[data-component="AppFrame"]') ?? target.ownerDocument;
   const scrollers = frame.querySelectorAll<HTMLElement>(
-    '[data-tab-active="true"]:not([data-tab-pane="__tabs__"]) :is(.scroll, [data-component="VirtualList"])'
+    '[data-tab-active="true"]:not([data-tab-pane="__tabs__"]) .scroll'
   );
   for (const scroller of scrollers) {
     if (

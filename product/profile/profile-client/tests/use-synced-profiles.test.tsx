@@ -1,14 +1,15 @@
 import { expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
 import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
 import { profilesByIds } from '@product/profile-shared/profiles-by-ids-query';
 import { render } from '@solidjs/testing-library';
 import fc from 'fast-check';
 import { createSignal, flush, Show } from 'solid-js';
-import { fakeSyncEngine } from './fake-sync-engine';
-import { mountProfileSubscriptions } from './profile-subscription-probe';
+import {
+  mountProfileSubscriptions,
+  subscriptionEngine,
+} from './profile-subscription-probe';
 
 function profileIds(count: number): string[] {
   return Array.from(
@@ -16,6 +17,75 @@ function profileIds(count: number): string[] {
     (_, index) => `person-${String(index).padStart(4, '0')}`
   );
 }
+
+test('a list opens only its final profile pages and retains full pages on prepend', () => {
+  const initial = profileIds(401);
+  const [wanted, setWanted] = createSignal(initial);
+  const probe = mountProfileSubscriptions(wanted, 'per-row');
+  try {
+    expect(probe.activeIds()).toEqual(initial);
+    expect(probe.subscriptions.length).toBe(3);
+    setWanted(['alice', ...initial]);
+    flush();
+    expect(probe.activeIds()).toEqual(['alice', ...initial]);
+    expect(probe.subscriptions.length).toBe(4);
+    setWanted(initial.slice(1));
+    flush();
+    expect(probe.activeIds()).toEqual(initial.slice(1));
+    expect(probe.subscriptions.length).toBe(5);
+    setWanted([]);
+    flush();
+    expect(probe.activeIds()).toEqual([]);
+    expect(probe.subscriptions.length).toBe(5);
+  } finally {
+    probe.unmount();
+  }
+});
+
+test('new callers share a settled page even after its first caller leaves', async () => {
+  const { engine, subscriptions: opens } = subscriptionEngine();
+  const [first, setFirst] = createSignal(true);
+  const [second, setSecond] = createSignal(false);
+  const [id, setId] = createSignal('alice');
+  let settled = () => false;
+  function Caller() {
+    settled = useSyncedProfiles(() => [id()]);
+    return null;
+  }
+  const view = render(() => (
+    <SyncEngineProvider value={engine}>
+      <Show when={first()}>
+        <Caller />
+      </Show>
+      <Show when={second()}>
+        <Caller />
+      </Show>
+    </SyncEngineProvider>
+  ));
+  try {
+    await Promise.resolve();
+    flush();
+    expect(settled()).toBe(true);
+    setSecond(true);
+    flush();
+    expect(settled()).toBe(true);
+    expect(opens).toHaveLength(1);
+    setFirst(false);
+    flush();
+    setId('bob');
+    flush();
+    expect(settled()).toBe(false);
+    setId('alice');
+    flush();
+    expect(settled()).toBe(false);
+    await Promise.resolve();
+    flush();
+    expect(settled()).toBe(true);
+    expect(opens).toHaveLength(3);
+  } finally {
+    view.unmount();
+  }
+});
 
 test('keeps the 201st requested profile subscribed', async () => {
   // regression: profile-subscriptions-truncate-large-lists
@@ -92,29 +162,7 @@ test('retains every distinct requested profile within the existing query bound',
 });
 
 test('coalesces concurrent callers on the same engine and releases cleanly on unmount', () => {
-  const opened: { readonly ids: readonly string[]; closed: boolean }[] = [];
-  const engine = fakeSyncEngine({
-    watch: () => ({
-      getSnapshot: () => [],
-      getHydrated: () => true,
-      subscribe: () => () => undefined,
-    }),
-    status: {
-      getSnapshot: () => INITIAL_SYNC_STATUS,
-      subscribe: () => () => undefined,
-    },
-    subscribeQuery: (_name, params) => {
-      const ids = Array.isArray(params['ids']) ? params['ids'].map(String) : [];
-      const entry = { ids, closed: false };
-      opened.push(entry);
-      return {
-        unsubscribe: () => {
-          entry.closed = true;
-        },
-        waitForFirstSync: () => Promise.resolve(),
-      };
-    },
-  });
+  const { engine, subscriptions: opened } = subscriptionEngine();
   function Caller(props: { readonly ids: readonly string[] }) {
     useSyncedProfiles(() => props.ids);
     return null;
@@ -143,6 +191,42 @@ test('coalesces concurrent callers on the same engine and releases cleanly on un
     setShowSecond(false);
     flush();
     expect(opened.filter((s) => !s.closed)).toEqual([]);
+  } finally {
+    view.unmount();
+  }
+});
+
+test('a person opened on purpose is asked for again, also when a list already holds them', async () => {
+  const { engine, subscriptions: opens } = subscriptionEngine();
+  const [opened, setOpened] = createSignal(false);
+  function List() {
+    useSyncedProfiles(() => ['alice']);
+    return null;
+  }
+  function Person() {
+    useSyncedProfiles(() => ['alice'], { asksAgain: true });
+    return null;
+  }
+  const view = render(() => (
+    <SyncEngineProvider value={engine}>
+      <List />
+      <Show when={opened()}>
+        <Person />
+      </Show>
+    </SyncEngineProvider>
+  ));
+  try {
+    await Promise.resolve();
+    flush();
+    expect(opens.map(({ asksAgain }) => asksAgain)).toEqual([false]);
+    setOpened(true);
+    flush();
+    expect(opens.map(({ ids, asksAgain }) => [ids, asksAgain])).toEqual([
+      [['alice'], false],
+      [['alice'], true],
+    ]);
+    expect(opens[0]?.closed).toBe(false);
+    expect(opens[1]?.closed).toBe(true);
   } finally {
     view.unmount();
   }

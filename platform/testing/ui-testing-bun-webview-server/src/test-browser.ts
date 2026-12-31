@@ -1,8 +1,9 @@
-// @io-wall-ok filesystem process environment platform
+// @io-wall-ok filesystem environment
 
 import { existsSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { join, win32 } from 'node:path';
+import { capture, findExecutable } from '@platform/os-server/command';
+import { hostRuntime } from '@platform/os-server/host';
 
 const CHROME_NAMES = [
   'google-chrome-stable',
@@ -18,7 +19,7 @@ function standardChromePaths(): readonly string[] {
   const mac = 'Google Chrome.app/Contents/MacOS/Google Chrome';
   return [
     join('/Applications', mac),
-    join(homedir(), 'Applications', mac),
+    join(hostRuntime.homeDirectory, 'Applications', mac),
     '/usr/bin/google-chrome',
     '/usr/bin/chromium',
     '/snap/bin/chromium',
@@ -45,8 +46,8 @@ export type ChromeHost = {
 
 const HOST: ChromeHost = {
   env: process.env,
-  platform: process.platform,
-  which: (name) => Bun.which(name),
+  platform: hostRuntime.platform,
+  which: findExecutable,
   exists: existsSync,
 };
 
@@ -65,20 +66,16 @@ export function findChrome(host: ChromeHost = HOST): string | null {
 }
 
 type RunVersion = (
-  argv: readonly string[],
+  argv: readonly [string, ...string[]],
   env?: NodeJS.ProcessEnv
 ) => { readonly exitCode: number; readonly stdout: string };
 
-const runVersion: RunVersion = (argv, env) => {
-  const result = Bun.spawnSync([...argv], {
-    stdout: 'pipe',
-    stderr: 'ignore',
+const runVersion: RunVersion = ([command, ...args], env) => {
+  const result = capture(command, args, {
+    timeoutMs: 10_000,
     ...(env === undefined ? {} : { env }),
   });
-  return {
-    exitCode: result.exitCode ?? 1,
-    stdout: result.stdout.toString(),
-  };
+  return { exitCode: result.status ?? 1, stdout: result.stdout };
 };
 
 const WINDOWS_VERSION_COMMAND =
@@ -86,7 +83,7 @@ const WINDOWS_VERSION_COMMAND =
 
 export function chromeVersion(
   path: string,
-  platform: NodeJS.Platform = process.platform,
+  platform: NodeJS.Platform = hostRuntime.platform,
   run: RunVersion = runVersion
 ): string | null {
   const result =
