@@ -12,6 +12,7 @@
     "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/device-contracts.test.ts tests/device-faults.test.ts tests/regression.test.ts tests/exploratory.test.ts tests/proven-rules.test.ts",
     "test:contract:0": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/kept-defects.test.ts",
     "test:contract:1": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/tab-defects.test.ts",
+    "test:contract:2": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/solo-defects.test.ts",
     "test:exploratory": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/exploratory.test.ts",
     "test:regression": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/regression.test.ts"
   },
@@ -29,6 +30,7 @@
     "@platform/storage-scenarios-harness": "workspace:*",
     "@platform/test-runtime-shared": "workspace:*",
     "@product/app-root-shared": "workspace:*",
+    "@product/spaces-client": "workspace:*",
     "fast-check": "catalog:"
   },
   "devDependencies": {

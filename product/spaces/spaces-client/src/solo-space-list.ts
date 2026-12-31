@@ -68,6 +68,11 @@ function parseLocalSoloEntries(
   return parsed;
 }
 
+/** `true` is shorter than `false`, so a full device can still set a mark. */
+function withRoomForMarks({ stopped, sharing, ...entry }: LocalSoloSpaceEntry) {
+  return { ...entry, stopped: stopped === true, sharing: sharing === true };
+}
+
 type Change = (
   known: LocalSoloSpaceEntry | undefined
 ) => LocalSoloSpaceEntry | null;
@@ -93,6 +98,24 @@ export const marked =
     known === undefined ? null : { ...known, ...mark };
 
 const forgotten: Change = () => null;
+
+/** Changes a space here, or on the server if it is there or on its way. */
+export async function changeWhereItLives(
+  spaceId: string,
+  change: {
+    readonly whileKept: SoloSpaceList['whileKept'] | undefined;
+    readonly here: () => Promise<void>;
+    readonly finishSharing: () => Promise<void>;
+    readonly onServer: () => Promise<void>;
+  }
+): Promise<void> {
+  const isDoneHere = async (): Promise<boolean> =>
+    (await change.whileKept?.(spaceId, change.here)) === true;
+  if (await isDoneHere()) return;
+  await change.finishSharing();
+  if (await isDoneHere()) return;
+  await change.onServer();
+}
 
 function replaced(
   entries: SoloEntries,
@@ -134,7 +157,9 @@ export function openSoloSpaceList(args: {
       const stored = parseLocalSoloEntries(await tx.get(SOLO_SPACES_KEY));
       const next = replaced(stored, spaceId, change);
       await tx.put(SOLO_SPACES_KEY, {
-        [SOLO_SPACES_ATTR]: Object.fromEntries(next),
+        [SOLO_SPACES_ATTR]: Object.fromEntries(
+          [...next].map(([id, entry]) => [id, withRoomForMarks(entry)])
+        ),
       });
       learn(next);
     });
@@ -160,7 +185,7 @@ export function openSoloSpaceList(args: {
     share: (spaceId, upload) =>
       inTurn(spaceId, async (entry) => {
         if (entry === undefined || entry.stopped === true) return;
-        await save(spaceId, marked({ sharing: true })).catch(() => undefined);
+        await save(spaceId, marked({ sharing: true }));
         try {
           await upload(entry.title);
         } catch (refusal) {

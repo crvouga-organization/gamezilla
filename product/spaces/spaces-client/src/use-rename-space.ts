@@ -7,6 +7,7 @@ import {
   useOptionalLocalSoloSpaces,
   usePromoteSoloSpace,
 } from './local-solo-spaces';
+import { changeWhereItLives } from './solo-space-list';
 import { useSpaceRoomDispatch } from './use-space-room-selector';
 
 export function useRenameSpace() {
@@ -19,27 +20,25 @@ export function useRenameSpace() {
   return async (spaceId: string, title: string) => {
     const saved = title.trim();
     const nextTitle = saved.length > 0 ? saved : null;
-    const isRenamedHere = await localSoloSpaces?.whileKept(
-      spaceId,
-      async () => {
-        await localSoloSpaces.setTitle(spaceId, nextTitle);
+    await changeWhereItLives(spaceId, {
+      whileKept: localSoloSpaces?.whileKept,
+      here: async () => {
+        await localSoloSpaces?.setTitle(spaceId, nextTitle);
         await engine.db.run(sql`
           UPDATE spaces
           SET title = ${nextTitle}
           WHERE id = ${spaceId}
         `);
-      }
-    );
-    if (isRenamedHere === true) {
-      if (nextTitle !== null) dispatch(AnnounceRenamed({ title: nextTitle }));
-      return;
-    }
-    await finishSharing(spaceId, 'rename');
-    const result = await mutationClient.mutate(renameSpaceMutation, {
-      spaceId,
-      title,
+      },
+      finishSharing: () => finishSharing(spaceId, 'rename'),
+      onServer: async () => {
+        const result = await mutationClient.mutate(renameSpaceMutation, {
+          spaceId,
+          title,
+        });
+        if (!result.ok) throw new Error(result.failures[0]?.message);
+      },
     });
-    if (!result.ok) throw new Error(result.failures[0]?.message);
-    if (saved.length > 0) dispatch(AnnounceRenamed({ title: saved }));
+    if (nextTitle !== null) dispatch(AnnounceRenamed({ title: nextTitle }));
   };
 }

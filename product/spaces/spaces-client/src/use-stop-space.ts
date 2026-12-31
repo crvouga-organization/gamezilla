@@ -11,6 +11,7 @@ import {
   useOptionalLocalSoloSpaces,
   usePromoteSoloSpace,
 } from './local-solo-spaces';
+import { changeWhereItLives } from './solo-space-list';
 import { useOptionalSpaceOpenRooms } from './space-open-rooms-store';
 
 const SOLO_SPACE_ACTIONS = deferredModule(
@@ -28,12 +29,12 @@ export function useStopSpace() {
   const openRooms = useOptionalSpaceOpenRooms();
   const invite = useHostingInvite();
   return async (spaceId: string) => {
-    const isStoppedHere = await localSoloSpaces?.whileKept(
-      spaceId,
-      async () => {
+    await changeWhereItLives(spaceId, {
+      whileKept: localSoloSpaces?.whileKept,
+      here: async () => {
         const entry = openRooms?.getEntry(spaceId) ?? null;
         const { stopLocalSoloSpace } = await SOLO_SPACE_ACTIONS.load();
-        await localSoloSpaces.markStopped(spaceId);
+        await localSoloSpaces?.markStopped(spaceId);
         await stopLocalSoloSpace({
           db: engine.db,
           kv,
@@ -42,15 +43,15 @@ export function useStopSpace() {
           viewingId: entry?.clientId.replace(/^away:/, ''),
           now: new Date(clock.now()).toISOString(),
         });
-      }
-    );
-    if (isStoppedHere === true) {
-      invite.clear();
-      return;
-    }
-    await finishSharing(spaceId, 'stop');
-    const result = await mutationClient.mutate(stopSpaceMutation, { spaceId });
-    if (!result.ok) throw new Error(result.failures[0]?.message);
+      },
+      finishSharing: () => finishSharing(spaceId, 'stop'),
+      onServer: async () => {
+        const result = await mutationClient.mutate(stopSpaceMutation, {
+          spaceId,
+        });
+        if (!result.ok) throw new Error(result.failures[0]?.message);
+      },
+    });
     invite.clear();
   };
 }

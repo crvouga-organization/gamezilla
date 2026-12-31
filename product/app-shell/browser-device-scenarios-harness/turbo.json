@@ -1,6 +1,8 @@
 {
   "$schema": "https://v2-11-3.turborepo.dev/schema.json",
-  "extends": ["//"],
+  "extends": [
+    "//"
+  ],
   "tasks": {
     "src": {
       "dependsOn": [
@@ -16,7 +18,8 @@
         "@platform/secure-storage-web-client#src",
         "@platform/storage-scenarios-harness#src",
         "@platform/test-runtime-shared#src",
-        "@product/app-root-shared#src"
+        "@product/app-root-shared#src",
+        "@product/spaces-client#src"
       ]
     }
   }

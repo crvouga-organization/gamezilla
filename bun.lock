@@ -5233,6 +5233,7 @@
         "@platform/storage-scenarios-harness": "workspace:*",
         "@platform/test-runtime-shared": "workspace:*",
         "@product/app-root-shared": "workspace:*",
+        "@product/spaces-client": "workspace:*",
         "fast-check": "catalog:",
       },
       "devDependencies": {
