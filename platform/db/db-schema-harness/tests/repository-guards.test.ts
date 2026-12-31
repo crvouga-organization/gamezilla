@@ -108,8 +108,6 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
     'automatic index management (own lifecycle, not covered by this assurance case)',
   'product/games/chess/chess-puzzle-server/src/defer-indexes.ts':
     'known exception: drops indexes during a catalogue load; not covered',
-  'product/infrastructure/infra-database-server/src/postgres-ping-source.ts':
-    'known exception: ownership repair; not covered',
   'platform/kv/kv-postgres-shared/src/postgres-storage-knobs.ts':
     'known exception: storage parameters and SET UNLOGGED; not covered',
   'platform/sql/sql-client-postgres-server/src/impl-emulates-postgres.ts':

@@ -157,7 +157,7 @@
   "@product/friends-client#test": 18,
   "@product/friends-harness#lint": 16,
   "@product/friends-harness#tc": 44,
-  "@product/friends-harness#test": 64,
+  "@product/friends-harness#test": 60,
   "@product/friends-harness#test:spec:0": 30,
   "@product/friends-harness#test:spec:1": 57,
   "@product/friends-harness#test:spec:10": 11,
