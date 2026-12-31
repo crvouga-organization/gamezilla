@@ -137,6 +137,18 @@ function textRowWidth(
   return row;
 }
 
+function inlineWidthsKnown(
+  layout: ActionBarLayout,
+  widths: KeyedWidths
+): boolean {
+  return (
+    layout.partition.visible.every(
+      (item) => widths.width(itemKey(item.id)) !== undefined
+    ) &&
+    layout.inlineText.every((a) => widths.width(textKey(a.id)) !== undefined)
+  );
+}
+
 function naturalWidth(args: {
   items: readonly ActionBarItem[];
   resolved: ResolvedActionBarProps;
@@ -160,6 +172,7 @@ export type ActionBarController = {
   layout: Accessor<ActionBarLayout>;
   hasContent: Accessor<boolean>;
   measures: Accessor<boolean>;
+  measured: Accessor<boolean>;
   setContainer: (el: HTMLElement) => void;
   setEndSlot: (el: HTMLElement) => void;
   widths: KeyedWidths;
@@ -264,6 +277,7 @@ export function useActionBarController(
     layout,
     hasContent,
     measures,
+    measured: () => inlineWidthsKnown(layout(), widths),
     setContainer: (el) => setContainer(el),
     setEndSlot: (el) => setEndSlot(el),
     widths,
