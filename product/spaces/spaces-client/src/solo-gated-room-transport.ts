@@ -55,7 +55,7 @@ export function createSoloGatedRoomTransport(
   openInner: () => ClientTransport,
   soloSpaces: LocalSoloSpaces,
   spaceId: string
-): ClientTransport {
+): Required<ClientTransport> {
   const state: GatedTransportState = {
     inner: null,
     connecting: null,
