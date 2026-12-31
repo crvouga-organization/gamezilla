@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { setupI18n } from '@lingui/core';
 import { I18nProvider } from '@platform/lingui-solid-client/runtime';
-import { LoadingState } from '@platform/ui-client/loading-state';
+import { contentBelow, LoadingState } from '@platform/ui-client/loading-state';
 import { Tabs } from '@platform/ui-client/tabs';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { fireEvent, render } from '@solidjs/testing-library';
@@ -34,6 +34,10 @@ test('a tab that starts to load does not share the page with the tab before it',
   expect(stats?.classList.contains('hidden')).toBe(false);
   fireEvent.click(view.getByRole('tab', { name: 'Matches' }));
   expect(stats?.classList.contains('hidden')).toBe(true);
+  const wait = view.container.querySelector('[data-component="LoadingState"]');
+  if (wait === null) throw new Error('expected a loading match history');
   fireEvent.click(view.getByRole('tab', { name: 'Stats' }));
   expect(stats?.classList.contains('hidden')).toBe(false);
+  expect(wait.isConnected).toBe(true);
+  expect(contentBelow(wait)).toBeNull();
 });

@@ -230,7 +230,7 @@ What brings a player back tomorrow?
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Streaks | behind | [present 3/5](OURS.md#oursstreaks) | [papergames.streaks](rivals/PAPERGAMES.md#papergamesstreaks) 4/5 | 23 |
-| Achievements and levels | missing | [absent 1/5](OURS.md#oursachievements) | [chess-com.achievements](rivals/CHESS_COM.md#chess-comachievements) 4/5 | 32 |
+| Achievements and levels | level | [present 4/5](OURS.md#oursachievements) | [chess-com.achievements](rivals/CHESS_COM.md#chess-comachievements) 4/5 | 32 |
 
 ## Preferences
 
