@@ -23,7 +23,11 @@ import {
   EnginePosition,
   MAX_LINE,
 } from '@product/chess-companion-shared/engine-position';
-import { checkMark, moveNotation, positionText } from './board-notation';
+import {
+  checkMark,
+  moveNotation,
+  positionText,
+} from '@product/chess-match-shared/board-notation';
 import type { PrefixBucket } from './move-bit-stream';
 
 export const MOVE_ORDER_VERSION_V1 = 1;

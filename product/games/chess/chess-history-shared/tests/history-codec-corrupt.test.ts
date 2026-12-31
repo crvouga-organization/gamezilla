@@ -3,7 +3,7 @@ import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   readQuantizedClocksV1,
   writeQuantizedClocksV1,
-} from '@product/chess-match-shared/clock-history-v1';
+} from '@product/chess-history-shared/clock-history-v1';
 import {
   CHESS_HISTORY_FORMAT_VERSION,
   decodeChessHistory,
@@ -11,7 +11,7 @@ import {
   MAX_ENCODED_BYTES,
   MAX_FEN_BYTES,
   MAX_HISTORY_PLIES,
-} from '@product/chess-match-shared/history-codec';
+} from '@product/chess-history-shared/history-codec';
 import {
   type BitReader,
   crc8,
@@ -20,7 +20,7 @@ import {
   decodePrefixIndex,
   encodePrefixIndex,
   writeVarint,
-} from '@product/chess-match-shared/move-bit-stream';
+} from '@product/chess-history-shared/move-bit-stream';
 import { DEFAULT_POSITION } from 'chess.js';
 import fc from 'fast-check';
 

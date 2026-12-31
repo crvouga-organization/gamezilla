@@ -1,8 +1,8 @@
 import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import { moveUci } from '@product/chess-companion-shared/engine-move-code';
+import { readChessPosition } from '@product/chess-match-shared/chess-position';
 import { DEFAULT_POSITION } from 'chess.js';
-import { readChessPosition } from './chess-position';
 import {
   CLOCK_RESOLUTION_POLICY,
   readQuantizedClocksV1,

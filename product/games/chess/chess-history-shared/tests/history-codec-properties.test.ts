@@ -6,19 +6,19 @@ import {
   engineLegalMoves,
   isCapture,
 } from '@product/chess-companion-shared/engine-moves';
-import { chessMoveInput } from '@product/chess-match-shared/chess-line';
 import {
   CLOCK_QUANT_BANDS_V1,
   MAX_CLOCK_MS_V1,
-} from '@product/chess-match-shared/clock-history-v1';
+} from '@product/chess-history-shared/clock-history-v1';
 import {
   decodeChessHistory,
   encodeChessHistory,
-} from '@product/chess-match-shared/history-codec';
+} from '@product/chess-history-shared/history-codec';
 import {
   createPositionCursor,
   stepPositionCursor,
-} from '@product/chess-match-shared/move-order-v1';
+} from '@product/chess-history-shared/move-order-v1';
+import { chessMoveInput } from '@product/chess-match-shared/chess-line';
 import { Chess, DEFAULT_POSITION } from 'chess.js';
 import fc from 'fast-check';
 

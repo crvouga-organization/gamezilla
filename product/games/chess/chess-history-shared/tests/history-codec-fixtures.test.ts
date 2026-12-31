@@ -3,23 +3,23 @@ import { present } from '@platform/assert-shared/present';
 import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
 import { moveUci } from '@product/chess-companion-shared/engine-move-code';
 import { EnginePosition } from '@product/chess-companion-shared/engine-position';
-import { chooseChessBotMove } from '@product/chess-match-shared/chess-bots';
 import {
   CLOCK_QUANT_BANDS_V1,
   CLOCK_RESOLUTION_POLICY,
   dequantizeClockTick,
   MAX_CLOCK_TICK_V1,
   quantizeClockMs,
-} from '@product/chess-match-shared/clock-history-v1';
+} from '@product/chess-history-shared/clock-history-v1';
 import {
   CHESS_HISTORY_FORMAT_VERSION,
   decodeChessHistory,
   encodeChessHistory,
-} from '@product/chess-match-shared/history-codec';
+} from '@product/chess-history-shared/history-codec';
 import {
   MOVE_PREFIX_BUCKETS_V1,
   orderedLegalMovesV1,
-} from '@product/chess-match-shared/move-order-v1';
+} from '@product/chess-history-shared/move-order-v1';
+import { chooseChessBotMove } from '@product/chess-match-shared/chess-bots';
 import { Chess, DEFAULT_POSITION } from 'chess.js';
 
 const POSTGRES_SHORT_VARLENA_MAX = 126;
