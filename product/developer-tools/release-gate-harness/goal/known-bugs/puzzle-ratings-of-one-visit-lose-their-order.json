@@ -1,0 +1,4 @@
+{
+  "summary": "The rated puzzles of one visit were all stored with the same time, so the rating chart, the best streak and the list of played puzzles showed them in a random order.",
+  "regressionTest": "product/play/game-puzzle-shared/tests/batched-ratings-keep-their-order.test.ts"
+}
